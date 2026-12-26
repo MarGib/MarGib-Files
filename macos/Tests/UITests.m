@@ -1,0 +1,414 @@
+// Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
+// The same program takes the pictures of the README: "./build.sh screenshots".
+#import "NCMain.h"
+#import "NCLocalization.h"
+#import "NCUI.h"
+#import <dlfcn.h>
+#import <objc/runtime.h>
+
+static int checks, failures;
+#define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
+
+static NCMain *app;
+static NSString *home, *left, *right;
+
+static void Wait(double seconds) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]]; }
+
+/// Runs the event loop until the condition holds, at most five seconds.
+static BOOL Until(BOOL (^condition)(void)) {
+    for (int i = 0; i < 250; i++) { if (condition()) return YES; Wait(0.02); }
+    return condition();
+}
+#define UNTIL(x) CHECK(Until(^BOOL { return (BOOL)(x); }))
+
+static NSString *P(NSString *folder, NSString *name) { return [folder stringByAppendingPathComponent:name]; }
+static BOOL Exists(NSString *path) { return [NCFileOps exists:path]; }
+static void Send(NSString *action) { [NSApp sendAction:NSSelectorFromString(action) to:app from:nil]; }
+
+static void Key(unichar key, NSEventModifierFlags flags) {
+    NSString *s = [NSString stringWithCharacters:&key length:1];
+    NSEvent *e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0
+        windowNumber:app.window.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0];
+    if (![NSApp.mainMenu performKeyEquivalent:e]) [app.window.firstResponder keyDown:e];
+    Wait(0.05);
+}
+
+static id Find(NSView *root, BOOL (^test)(NSView *)) {
+    if (test(root)) return root;
+    for (NSView *v in root.subviews) { id found = Find(v, test); if (found) return found; }
+    return nil;
+}
+static NSWindow *Sheet(void) { NSWindow *w = app.window.attachedSheet; while (w.attachedSheet) w = w.attachedSheet; return w; }
+
+static void Press(NSString *title) {
+    if (!Until(^BOOL { return Sheet() != nil; })) { printf("nothing to press %s in\n", title.UTF8String); CHECK(!"no sheet"); return; }
+    NSButton *b = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; });
+    if (!b) printf("no button %s\n", title.UTF8String);
+    CHECK(b != nil);
+    NSWindow *sheet = b.window;
+    [b performClick:nil];
+    Until(^BOOL { return !sheet.visible || [title isEqualToString:@"Search"]; });   // the sheet slides away
+    Wait(0.05);
+}
+
+static void Type(NSUInteger index, NSString *text) {   // into the n-th editable field of the sheet
+    if (!Until(^BOOL { return Sheet() != nil; })) { CHECK(!"no sheet"); return; }
+    __block NSUInteger n = 0;
+    NSTextField *f = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && ((NSTextField *)v).editable && n++ == index; });
+    CHECK(f != nil);
+    f.stringValue = text;
+    [NSNotificationCenter.defaultCenter postNotificationName:NSControlTextDidChangeNotification object:f];
+}
+
+static void Select(NCPanel *panel, NSArray<NSString *> *names) {
+    [panel focusList];
+    [panel selectMatching:^BOOL(NCItem *it) { return [names containsObject:it->name.precomposedStringWithCanonicalMapping]; }];
+}
+
+static BOOL Shows(NCPanel *panel, NSString *name) {
+    for (NCItem *it in panel.items) if ([it->name.precomposedStringWithCanonicalMapping isEqualToString:name]) return YES;
+    return NO;
+}
+
+/// The application may always picture its own windows, so no Screen Recording permission is needed.
+static void Shot(NSString *name) {
+    NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    if (!folder) return;
+    Wait(0.6);
+    NSWindow *window = Sheet() ?: app.window;
+    CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    CGImageRef image = capture ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
+    NSBitmapImageRep *rep = image ? [[NSBitmapImageRep alloc] initWithCGImage:image] : nil;
+    if (!rep) {
+        NSView *frame = window.contentView.superview;
+        rep = [frame bitmapImageRepForCachingDisplayInRect:frame.bounds];
+        [frame cacheDisplayInRect:frame.bounds toBitmapImageRep:rep];
+    }
+    if (image) CGImageRelease(image);
+    [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, [name stringByAppendingString:@".png"]) atomically:YES];
+}
+
+static void TestNavigation(void) {
+    UNTIL(app.left.items.count && app.right.items.count);
+    CHECK([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right] && app.active == app.left);
+    CHECK(app.left.items[0]->isParent && Shows(app.left, @"zażółć.txt") && !Shows(app.left, @".hidden"));
+    Send(@"toggleHidden:");
+    UNTIL(Shows(app.left, @".hidden"));
+    Send(@"toggleHidden:");
+    UNTIL(!Shows(app.left, @".hidden"));
+
+    Select(app.left, @[@"Photos"]);
+    Key('\r', 0);
+    UNTIL([app.left.path isEqualToString:P(left, @"Photos")]);
+    Key(NSDeleteCharacter, 0);
+    UNTIL([app.left.path isEqualToString:left]);
+    CHECK([app.left.cursor->name isEqualToString:@"Photos"]);   // going up lands on the folder we came from
+    Send(@"goBack:");
+    UNTIL([app.left.path isEqualToString:P(left, @"Photos")]);
+    Send(@"goForward:");
+    UNTIL([app.left.path isEqualToString:left]);
+
+    Send(@"newTab:");
+    CHECK(app.left.tabCount == 2);
+    [app.left go:right];
+    UNTIL([app.left.path isEqualToString:right]);
+    Key(NSTabCharacter, NSEventModifierFlagControl);
+    UNTIL([app.left.path isEqualToString:left]);
+    Send(@"nextTab:");
+    Send(@"closeTab:");
+    UNTIL(app.left.tabCount == 1 && [app.left.path isEqualToString:left]);
+
+    Key(NSTabCharacter, 0);
+    CHECK(app.active == app.right);
+    Key(NSTabCharacter, 0);
+    CHECK(app.active == app.left);
+    Key(NSEndFunctionKey, 0);
+    CHECK(app.left.cursor == app.left.items.lastObject);
+    Key(NSHomeFunctionKey, 0);
+    CHECK(app.left.cursor == app.left.items.firstObject && !app.left.targets.count);
+    Key(NSDownArrowFunctionKey, 0);
+    Key(' ', NSEventModifierFlagShift);
+    Key(' ', NSEventModifierFlagShift);
+    CHECK(app.left.targets.count == 2);   // two marked, the cursor stands on the third
+
+    [app.left sortBy:NCSortName];
+    CHECK(app.left.items[1]->isFolder && [app.left.items.lastObject->name.precomposedStringWithCanonicalMapping isEqualToString:@"zażółć.txt"]);
+    [app runCommand:@"cd Photos"];
+    UNTIL([app.left.path isEqualToString:P(left, @"Photos")]);
+    [app runCommand:@"cd .."];
+    UNTIL([app.left.path isEqualToString:left]);
+}
+
+static void TestFiles(void) {
+    Select(app.left, @[@"notes.txt"]);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.right, @"notes.txt"));
+    CHECK(Exists(P(left, @"notes.txt")));
+    // Again: now it exists.
+    Send(@"copyToOther:");
+    Press(@"Cancel");
+    Send(@"copyToOther:");
+    Press(@"Keep both");
+    UNTIL(Shows(app.right, @"notes_copy.txt"));
+
+    Select(app.left, @[@"move me.bin"]);
+    Send(@"moveToOther:");
+    UNTIL(Shows(app.right, @"move me.bin") && !Shows(app.left, @"move me.bin"));
+
+    Select(app.left, @[@"notes.txt"]);
+    Send(@"rename:");
+    Type(0, @"renamed.txt");
+    Press(@"OK");
+    UNTIL(Shows(app.left, @"renamed.txt") && !Shows(app.left, @"notes.txt"));
+    CHECK([app.left.cursor->name isEqualToString:@"renamed.txt"]);
+
+    Send(@"newFolder:");
+    Type(0, @"Fresh");
+    Press(@"OK");
+    UNTIL(Shows(app.left, @"Fresh"));
+    Send(@"newFolder:");
+    Type(0, @"a/b");
+    Press(@"OK");
+    Press(@"OK");   // the error message
+    CHECK(!Exists(P(left, @"a")));
+
+    Select(app.left, @[@"renamed.txt"]);
+    Send(@"duplicate:");
+    UNTIL(Shows(app.left, @"renamed_copy.txt"));
+    Select(app.left, @[@"renamed_copy.txt"]);
+    Send(@"deleteForever:");
+    Press(@"Cancel");
+    CHECK(Exists(P(left, @"renamed_copy.txt")));
+    Send(@"deleteForever:");
+    Press(@"Delete");
+    UNTIL(!Shows(app.left, @"renamed_copy.txt"));
+
+    // Another program changes the folder.
+    [@"x" writeToFile:P(left, @"outside.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(Shows(app.left, @"outside.txt"));
+
+    Select(app.left, @[@"Photos", @"renamed.txt"]);
+    Send(@"pack:");
+    Type(0, @"packed");
+    Press(@"OK");
+    UNTIL(Shows(app.left, @"packed.zip"));
+    Select(app.left, @[@"packed.zip"]);
+    Send(@"unpack:");
+    UNTIL(Shows(app.left, @"packed"));
+    CHECK(Exists(P(left, @"packed/Photos/IMG_1.jpg")));
+    Send(@"browseArchive:");
+    Press(@"Close");
+
+    Select(app.left, @[@"renamed.txt"]);
+    Send(@"encrypt:");
+    Type(0, @"secret");
+    Press(@"OK");
+    Type(0, @"secret");
+    Press(@"OK");
+    UNTIL(Shows(app.left, @"renamed.txt.ncenc"));
+    Send(@"checksums:");
+    Press(@"Close");
+    Send(@"metadata:");
+    Press(@"Close");
+
+    [app.left focusList];
+    Select(app.left, @[@"outside.txt"]);
+    Send(@"copyPath:");
+    CHECK([[NSPasteboard.generalPasteboard stringForType:NSPasteboardTypeString] isEqualToString:P(left, @"outside.txt")]);
+}
+
+static void TestTools(void) {
+    Send(@"comparePanels:");
+    BOOL marked = NO;
+    for (NCItem *it in app.left.items) marked |= it->compare == NCCompareUnique;
+    CHECK(marked);
+    Shot(@"compare-test");
+    Send(@"comparePanels:");
+
+    Send(@"syncFolders:");
+    Shot(@"sync-test");
+    Press(@"Cancel");
+
+    [app.left go:P(left, @"Photos")];
+    UNTIL([app.left.path hasSuffix:@"Photos"]);
+    [app.left selectMatching:^BOOL(NCItem *it) { return YES; }];
+    Send(@"multiRename:");
+    Type(0, @"IMG_");
+    Type(1, @"Trip ");
+    Type(2, @"[C]-");
+    Shot(@"rename-test");
+    Press(@"Rename");
+    UNTIL(Shows(app.left, @"01-2024") && Shows(app.left, @"07-Trip 6.jpg"));
+
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    Send(@"search:");
+    Type(0, @"*.jpg");
+    [(NSButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCButton.class] && [((NSButton *)v).title isEqualToString:@"Search"]; }) performClick:nil];
+    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    UNTIL(grid.rows.count >= 6);
+    Shot(@"search-test");
+    Press(@"Feed to panel");
+    UNTIL(app.left.place.found.count >= 6 && app.left.items.count >= 7);
+    Send(@"goUp:");
+    UNTIL(app.left.place.isLocalFolder);
+
+    for (NSString *action in @[@"settings:", @"siteManager:", @"macros:", @"shortcuts:"]) {
+        Send(action);
+        UNTIL(Sheet() != nil);
+        Shot([action stringByAppendingString:@"test"]);
+        Press([action isEqualToString:@"settings:"] ? @"Cancel" : @"Close");
+        UNTIL(Sheet() == nil);
+    }
+    Send(@"togglePreview:");
+    Select(app.left, @[@"renamed.txt"]);
+    Shot(@"preview-test");
+    Send(@"togglePreview:");
+    CHECK(app.preview.hidden);
+    Send(@"quickLook:");
+    UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
+    CHECK([app numberOfPreviewItemsInPreviewPanel:QLPreviewPanel.sharedPreviewPanel] == 1);
+    if (NSApp.active) CHECK(QLPreviewPanel.sharedPreviewPanel.dataSource == app);
+    printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
+    Send(@"quickLook:");
+    UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    Send(@"folderSizes:");
+    UNTIL(({ BOOL all = YES; for (NCItem *it in app.left.items) all &= it->isParent || it->sizeKnown; all; }));
+
+    for (NSString *name in NCTheme.names) { [NCTheme use:name]; [app rebuild]; Wait(0.1); Shot([@"theme " stringByAppendingString:name]); }
+    for (NSString *code in NCLanguage.codes) { NCLanguage.current = code; [app rebuild]; Wait(0.05); }
+    NCLanguage.current = @"pl";
+    [app rebuild];
+    UNTIL([app.left.path isEqualToString:left] && app.left.items.count);
+    Shot(@"polish-test");
+}
+
+static NSWindow *WindowTitled(NSString *title) {
+    for (NSWindow *w in NSApp.windows) if (w.visible && [w.title isEqualToString:title]) return w;
+    return nil;
+}
+
+static void TestEditor(void) {
+    Select(app.left, @[@"zażółć.txt"]);
+    Send(@"edit:");
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(app.left.cursor->name)) != nil);
+    NSTextView *text = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    CHECK([text.string hasPrefix:@"zażółć"]);
+    [text insertText:@"Ala: " replacementRange:NSMakeRange(0, 0)];
+    CHECK(w.documentEdited);
+    [w.windowController performSelector:@selector(saveDocument:) withObject:nil];
+    CHECK(!w.documentEdited && [[NSString stringWithContentsOfFile:P(left, @"zażółć.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"Ala: zażółć gęślą jaźń\n"]);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
+/// Two seconds of a very quiet tone.
+static void WriteTone(NSString *path) {
+    enum { Rate = 44100, Count = Rate * 2 };
+    struct { char riff[4]; uint32_t size; char wave[8]; uint32_t length; uint16_t format, channels; uint32_t rate, bytes; uint16_t block, bits; char data[4]; uint32_t count; } header =
+        { {'R','I','F','F'}, 36 + Count * 2, {'W','A','V','E','f','m','t',' '}, 16, 1, 1, Rate, Rate * 2, 2, 16, {'d','a','t','a'}, Count * 2 };
+    NSMutableData *d = [NSMutableData dataWithBytes:&header length:44];
+    for (int i = 0; i < Count; i++) { int16_t v = (int16_t)(60 * sin(i * 2 * M_PI * 440 / Rate)); [d appendBytes:&v length:2]; }
+    [d writeToFile:path atomically:NO];
+}
+
+static void TestPlayer(void) {
+    WriteTone(P(left, @"tone.wav"));
+    UNTIL(Shows(app.left, @"tone.wav"));
+    Select(app.left, @[@"tone.wav"]);
+    Send(@"view:");
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"tone.wav")) != nil);
+    NSSlider *seek = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSlider.class]; });
+    if (w.occlusionState & NSWindowOcclusionStateVisible) UNTIL(seek.doubleValue > 0.1);
+    NSView *spectrum = Find(w.contentView, ^BOOL(NSView *v) { return [NSStringFromClass(v.class) isEqualToString:@"NCSpectrum"]; });
+    __block id samples;
+    UNTIL((samples = [spectrum valueForKey:@"samples"]) != nil);
+    if (!samples) return;
+    Ivar ring = class_getInstanceVariable([samples class], "ring");
+    float *level = (float *)((char *)(__bridge void *)samples + ivar_getOffset(ring));
+    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 2048; i++) sound |= level[i] != 0; sound; }));
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
+static void TestServer(void) {
+    NSString *port = NSProcessInfo.processInfo.environment[@"NC_FTP_PORT"];
+    if (!port.length) { puts("skipped: no FTP server"); return; }
+    NCSite *site = [NCSite new];
+    site.name = @"Test"; site.protocol = @"FTP"; site.host = @"127.0.0.1"; site.port = port.integerValue; site.user = @"user"; site.password = @"p\"a\\ss";
+    NCPlace *place = [NCPlace path:@"/"];
+    place.site = site;
+    [app.right goTo:place select:nil];
+    UNTIL(app.right.place.site == site);
+    Select(app.left, @[@"tone.wav"]);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.right, @"tone.wav"));
+    [app.left go:P(left, @"Fresh")];
+    UNTIL([app.left.path hasSuffix:@"Fresh"]);
+    Select(app.right, @[@"tone.wav"]);
+    Send(@"moveToTrash:");   // refused: servers are read and copied to only
+    CHECK(!Sheet());
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.left, @"tone.wav"));
+    CHECK([[NSData dataWithContentsOfFile:P(left, @"Fresh/tone.wav")] isEqualToData:[NSData dataWithContentsOfFile:P(left, @"tone.wav")]]);
+    Send(@"disconnect:");
+    UNTIL(!app.right.place.site);
+    [app.right go:right];
+    [app.left go:left];
+    UNTIL([app.right.path isEqualToString:right] && [app.left.path isEqualToString:left]);
+    [app.left focusList];
+}
+
+/// Every menu command has a method behind it.
+static void TestMenus(NSMenu *menu) {
+    for (NSMenuItem *item in menu.itemArray) {
+        if (item.submenu) { TestMenus(item.submenu); continue; }
+        if (!item.action) continue;
+        BOOL ok = [app respondsToSelector:item.action] || [NSApp respondsToSelector:item.action] || [app.window respondsToSelector:item.action]
+               || [NSTextView instancesRespondToSelector:item.action] || [@[@"saveDocument:", @"undo:", @"redo:"] containsObject:NSStringFromSelector(item.action)];
+        if (!ok) printf("no method for %s\n", sel_getName(item.action));
+        CHECK(ok);
+    }
+}
+
+@interface NCUITests : NSObject
+@end
+@implementation NCUITests
++ (void)load {
+    [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
+            // A timer, not the main queue: nested event loops could not serve the queue from inside one of its blocks.
+            [NSTimer scheduledTimerWithTimeInterval:0.01 repeats:NO block:^(NSTimer *t) { [self run]; }];
+        });
+    }];
+}
+
++ (void)run {
+    app = (NCMain *)NSApp.delegate;
+    home = NSHomeDirectory();
+    left = NSProcessInfo.processInfo.environment[@"NC_LEFT"];
+    right = NSProcessInfo.processInfo.environment[@"NC_RIGHT"];
+    if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
+    // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
+    NSString *domain = NSProcessInfo.processInfo.processName;
+    [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+    NCLanguage.current = @"en";
+    [app rebuild];
+    Shot(@"start");
+    TestMenus(NSApp.mainMenu);
+    TestNavigation();
+    Shot(@"after-navigation");
+    TestFiles();
+    Shot(@"after-files");
+    TestEditor();
+    TestPlayer();
+    TestServer();
+    TestTools();
+    printf("%d interface checks, %d failed\n", checks, failures);
+    [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+    [NSUserDefaults.standardUserDefaults synchronize];
+    exit(failures != 0);
+}
+@end

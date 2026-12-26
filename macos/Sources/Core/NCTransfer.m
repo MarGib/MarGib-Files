@@ -219,7 +219,8 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
 + (NCJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(NCConflict)conflict bufferKB:(NSInteger)bufferKB completion:(void (^)(NCJob *))completion {
     NCJob *job = [NCJob new];
-    job.title = [NSString stringWithFormat:@"%@ %lu → %@", move ? L(@"Move", @"Przenoszenie:") : L(@"Copy", @"Kopiowanie:"), paths.count, folder.lastPathComponent];
+    job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:", @"Przenoszenie:") : L(@"Copy:", @"Kopiowanie:"),
+                 paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items", @"elementy: %lu"), paths.count], folder.lastPathComponent];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NCTransferWorker *w = [NCTransferWorker new];
         w->job = job;
@@ -253,7 +254,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
             if (!job.errorCount) job.fraction = 1;
             job.detail = job.errorCount
                 ? [NSString stringWithFormat:L(@"%lu error(s): %@", @"Błędy: %lu. %@"), job.errorCount, job->_firstError]
-                : [NSString stringWithFormat:L(@"Done (%@)", @"Gotowe (%@)"), NCFormatBytes(w->done)];
+                : !w->done ? L(@"Done", @"Gotowe") : [NSString stringWithFormat:L(@"Done (%@)", @"Gotowe (%@)"), NCFormatBytes(w->done)];
             job.state = job.errorCount ? NCJobFailed : NCJobDone;
         } else job.detail = L(@"Cancelled", @"Anulowano");
         for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];

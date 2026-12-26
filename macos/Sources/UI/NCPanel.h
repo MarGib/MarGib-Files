@@ -1,0 +1,69 @@
+// One side of the window: tabs, places, breadcrumbs, the file list and its status line.
+#import <Cocoa/Cocoa.h>
+#import "NCDirectory.h"
+#import "NCRemote.h"
+#import "NCTools.h"
+
+@class NCPanel;
+
+/// Where a panel can be: a local folder, a folder on a server, or a list of found files.
+@interface NCPlace : NSObject
+@property (copy) NSString *path;
+@property NCSite *site;
+@property (copy) NSArray<NCItem *> *found;
++ (instancetype)path:(NSString *)path;
+@property (readonly) BOOL isLocalFolder;
+@end
+
+@protocol NCPanelOwner <NSObject>
+- (void)panelBecameActive:(NCPanel *)panel;
+- (void)panelChangedSelection:(NCPanel *)panel;
+- (void)panelChangedFolder:(NCPanel *)panel;
+- (void)panel:(NCPanel *)panel open:(NCItem *)item;
+- (void)panel:(NCPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
+- (void)panel:(NCPanel *)panel failed:(NSError *)error;
+- (void)panelWantsOppositeFolder:(NCPanel *)panel;
+- (NSMenu *)contextMenuForPanel:(NCPanel *)panel;
+- (NSMenu *)bookmarksMenuForPanel:(NCPanel *)panel;
+@end
+
+@interface NCPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>
+- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
+
+@property (readonly) NCPlace *place;
+@property (readonly) NSString *path;
+@property (readonly) NSArray<NCItem *> *items;         // as shown, with the filter applied
+@property (readonly) NCItem *cursor;                   // nil or the row the keyboard is on
+@property (readonly) NSArray<NCItem *> *targets;       // marked and selected items, never ".."
+@property (readonly) NSArray<NSString *> *targetPaths;
+@property (nonatomic) BOOL active;
+@property (readonly) NCSortKey sortKey;
+
+- (void)go:(NSString *)path;
+- (void)goTo:(NCPlace *)place select:(NSString *)name;
+- (void)back;
+- (void)forward;
+- (void)up;
+- (void)reload;
+- (void)reloadSelecting:(NSString *)name;
+- (void)refreshVolumes;
+- (void)redraw;
+
+- (void)newTab:(NSString *)path;
+- (void)closeTab;
+- (void)nextTab:(NSInteger)step;
+@property (readonly) NSInteger tabCount, selectedTab;
+/// Folders of all tabs, for restoring the session.
+@property (readonly) NSArray<NSString *> *tabPaths;
+
+- (void)sortBy:(NCSortKey)key;
+- (void)selectMatching:(BOOL (^)(NCItem *item))test;
+- (void)markCursor;
+- (void)computeSizes;
+- (void)focusList;
+- (void)focusFilter;
+- (void)editPath;
+@end
+
+/// Icons by file type, cached: asking the system for every row would be slow.
+NSImage *NCIconFor(NCItem *item);

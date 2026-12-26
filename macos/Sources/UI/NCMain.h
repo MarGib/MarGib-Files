@@ -1,0 +1,48 @@
+// The application: one window with two panels, and every command of the menus.
+#import <Cocoa/Cocoa.h>
+#import <Quartz/Quartz.h>
+#import "NCFileOps.h"
+#import "NCPanel.h"
+#import "NCPreview.h"
+#import "NCQueue.h"
+
+@interface NCMain : NSObject <NSApplicationDelegate, NSWindowDelegate, NSToolbarDelegate, NCPanelOwner>
+@property (readonly) NSWindow *window;
+@property (readonly) NCPanel *left, *right, *active;
+@property (readonly) NCPanel *other;
+@property (readonly) NCQueue *queue;
+@property (readonly) NCPreview *preview;
+/// Runs while "check for differences every 60 s" is on.
+@property NSTimer *autoSync;
+
+/// A short message in the corner of the window.
+- (void)toast:(NSString *)text;
+/// Rebuilds the window in the current language and theme; tabs stay.
+- (void)rebuild;
+- (void)reloadBoth;
+- (void)focusOther;
+/// Runs `work` in the background with a note in the corner, then refreshes both panels and shows the outcome.
+/// `work` returns the message for success, or nil and an error.
+- (void)run:(NSString *)title work:(NSString *(^)(NSError **error))work;
+@end
+
+@interface NCMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
+- (void)openItem:(NCItem *)item;
+- (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
+- (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
+- (void)upload:(NSArray<NSString *> *)paths to:(NCPlace *)place;
+- (void)runCommand:(NSString *)command;
+/// Selected files of a local panel; tells the user why when there are none.
+- (NSArray<NCItem *> *)localTargets;
+- (BOOL)requireLocal:(NCPanel *)panel;
+@end
+
+@interface NCMain (Dialogs)
+- (void)syncQuietly:(BOOL)quietly;
+@end
+
+@interface NCMain (Menus) <NSMenuItemValidation>
+- (void)buildMenus;
+- (NSMenu *)menuForPanel:(NCPanel *)panel;
+- (NSMenu *)bookmarksFor:(NCPanel *)panel;
+@end

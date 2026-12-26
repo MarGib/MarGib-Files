@@ -1,0 +1,51 @@
+// Small building blocks shared by the main window and all dialogs.
+#import <Cocoa/Cocoa.h>
+#import "NCTheme.h"
+
+typedef void (^NCBlock)(void);
+
+/// A button that runs a block.
+@interface NCButton : NSButton
++ (instancetype)title:(NSString *)title run:(NCBlock)block;
++ (instancetype)symbol:(NSString *)symbol tip:(NSString *)tip run:(NCBlock)block;
+@property (copy) NCBlock block;
+@end
+
+NSTextField *NCLabel(NSString *text, NSColor *color);
+NSTextField *NCField(NSString *value, NSString *placeholder, CGFloat width);
+NSButton *NCCheckbox(NSString *title, BOOL on);
+NSStackView *NCRow(NSArray<NSView *> *views);
+NSStackView *NCColumn(NSArray<NSView *> *views);
+/// An invisible view that takes the free space of a row.
+NSView *NCSpacer(void);
+/// Label on the left, control on the right, labels aligned.
+NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
+/// Read-only or editable text in a scroll view; `documentView` is the NSTextView.
+NSScrollView *NCTextArea(NSString *text, BOOL editable);
+NSImage *NCSymbol(NSString *name, NSString *description);
+
+/// Opens `content` as a sheet of `parent`. The last button closes on Escape; the first one is the default.
+NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
+void NCEndSheet(NSWindow *sheet);
+
+void NCAlert(NSWindow *parent, NSString *title, NSString *text);
+void NCShowError(NSWindow *parent, NSError *error);
+/// `answer` receives the index of the pressed button. The last button is the one Escape presses.
+void NCAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger index));
+/// Asks for one line of text. Selects the name without its extension. Not called when cancelled.
+void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, BOOL secret, void (^answer)(NSString *value));
+void NCShowText(NSWindow *parent, NSString *title, NSString *text);
+void NCCopyText(NSString *text);
+
+/// Runs `work` in the background and `done` on the main thread.
+void NCBackground(NCBlock work, NCBlock done);
+
+/// A plain table of texts for dialogs.
+@interface NCGrid : NSScrollView <NSTableViewDataSource, NSTableViewDelegate>
+- (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable;
+@property (readonly) NSTableView *table;
+@property (nonatomic, copy) NSArray<NSArray<NSString *> *> *rows;
+@property (readonly) NSMutableIndexSet *checked;
+@property (copy) void (^opened)(NSInteger row);
+@property (copy) NSColor *(^color)(NSInteger row);
+@end

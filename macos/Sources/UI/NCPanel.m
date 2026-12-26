@@ -1,0 +1,972 @@
+#import "NCPanel.h"
+#import "NCLocalization.h"
+#import "NCUI.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <fcntl.h>
+#import <stdatomic.h>
+
+NSImage *NCIconFor(NCItem *it) {
+    static NSCache<NSString *, NSImage *> *cache;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [NSCache new]; cache.countLimit = 500; });
+    if (it->isParent) return NCSymbol(@"arrow.turn.left.up", @"..");
+    BOOL own = it->isPackage && !it->isRemote;   // applications have icons of their own
+    NSString *key = own ? it.path : it->isFolder ? @"/" : it->extension;
+    NSImage *icon = [cache objectForKey:key];
+    if (!icon) {
+        NSWorkspace *ws = NSWorkspace.sharedWorkspace;
+        UTType *type = it->isFolder ? UTTypeFolder : [UTType typeWithFilenameExtension:it->extension.lowercaseString];
+        icon = own ? [ws iconForFile:key] : [ws iconForContentType:type ?: UTTypeData];
+        icon.size = NSMakeSize(16, 16);
+        [cache setObject:icon forKey:key];
+    }
+    return icon;
+}
+
+@implementation NCPlace
++ (instancetype)path:(NSString *)path {
+    NCPlace *p = [self new];
+    p.path = path;
+    return p;
+}
+- (BOOL)isLocalFolder { return !self.site && !self.found; }
+- (BOOL)isSameAs:(NCPlace *)other { return [self.path isEqualToString:other.path] && self.site == other.site && self.found == other.found; }
+- (NSString *)title {
+    if (self.found) return L(@"Search results", @"Wyniki wyszukiwania");
+    if (self.site) return self.site.name.length ? self.site.name : self.site.host;
+    return [NSFileManager.defaultManager displayNameAtPath:self.path];
+}
+@end
+
+@interface NCTab : NSObject
+@property NCPlace *place;
+@property NSMutableArray<NCPlace *> *back, *forward;
+@end
+@implementation NCTab
+- (instancetype)init {
+    if ((self = [super init])) { _back = [NSMutableArray array]; _forward = [NSMutableArray array]; }
+    return self;
+}
+@end
+
+#pragma mark Table
+
+enum { ColName, ColExtension, ColSize, ColModified, ColAttributes, ColumnCount };
+static const NCSortKey columnSort[ColumnCount] = { NCSortName, NCSortExtension, NCSortSize, NCSortModified, NCSortAttributes };
+
+/// Draws a whole row at once. One view per row instead of six keeps scrolling smooth in huge folders.
+@interface NCRowView : NSTableRowView
+@property (nonatomic) NCItem *item;
+@property (weak) NSTableView *table;
+@end
+
+@implementation NCRowView
+
+- (void)setItem:(NCItem *)item { _item = item; self.needsDisplay = YES; }
+
+static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, NSTextAlignment alignment) {
+    static NSMutableParagraphStyle *styles[3];
+    int i = alignment == NSTextAlignmentRight ? 1 : alignment == NSTextAlignmentCenter ? 2 : 0;
+    if (!styles[i]) {
+        styles[i] = [NSMutableParagraphStyle new];
+        styles[i].alignment = alignment;
+        styles[i].lineBreakMode = NSLineBreakByTruncatingMiddle;
+    }
+    CGFloat height = ceil(font.ascender - font.descender);
+    cell.origin.y += floor((cell.size.height - height) / 2);
+    cell.size.height = height + 2;
+    [text drawWithRect:cell options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine
+            attributes:@{ NSFontAttributeName: font, NSForegroundColorAttributeName: color, NSParagraphStyleAttributeName: styles[i] }
+               context:nil];
+}
+
+- (void)drawRect:(NSRect)dirty {
+    NCTheme *theme = NCTheme.current;
+    NCItem *it = self.item;
+    NSTableView *table = self.table;
+    NSInteger row = [table rowForView:self];
+    if (!it || row < 0) return;
+
+    NSRect bounds = self.bounds;
+    [row & 1 ? theme.stripe : theme.background set];
+    NSRectFill(bounds);
+    NSColor *tint = it->compare == NCCompareUnique ? NSColor.systemGreenColor : it->compare == NCCompareNewer ? NSColor.systemBlueColor
+                  : it->compare == NCCompareDifferent ? NSColor.systemOrangeColor : nil;
+    if (tint) { [[tint colorWithAlphaComponent:0.2] set]; NSRectFillUsingOperation(bounds, NSCompositingOperationSourceOver); }
+
+    BOOL selected = self.selected, strong = selected && self.emphasized;
+    if (selected) {
+        [strong ? theme.accent : [theme.dim colorWithAlphaComponent:0.25] set];
+        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:5 yRadius:5] fill];
+    }
+    // Light accents (yellow, cyan) need dark letters.
+    NSColor *accent = [theme.accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    CGFloat luminance = 0.299 * accent.redComponent + 0.587 * accent.greenComponent + 0.114 * accent.blueComponent;
+    NSColor *over = luminance > 0.62 ? NSColor.blackColor : NSColor.whiteColor;
+    NSColor *dim = strong ? [over colorWithAlphaComponent:0.85] : theme.dim;
+    NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : [theme colorForKind:it->kind];
+    if (it->attributes & NCAttrHidden) text = [text colorWithAlphaComponent:0.6];
+    NSFont *font = NCTheme.font, *digits = NCTheme.digits;
+
+    for (NSInteger c = 0; c < table.numberOfColumns; c++) {
+        NSTableColumn *column = table.tableColumns[c];
+        NSRect cell = [self convertRect:[table frameOfCellAtColumn:c row:row] fromView:table];
+        cell.origin.y = 0;
+        cell.size.height = bounds.size.height;
+        if (!NSIntersectsRect(cell, dirty)) continue;
+        cell = NSInsetRect(cell, 4, 0);
+        switch (column.identifier.integerValue) {
+            case ColName: {
+                NSRect icon = NSMakeRect(cell.origin.x + 2, floor((cell.size.height - 16) / 2), 16, 16);
+                NSImage *image = NCIconFor(it);
+                if (image.template) {
+                    image = [image imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:dim]];
+                    icon = NSInsetRect(icon, 1, 2);
+                }
+                [image drawInRect:icon fromRect:NSZeroRect operation:NSCompositingOperationSourceOver
+                         fraction:it->attributes & NCAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
+                cell.origin.x += 24;
+                cell.size.width -= 24;
+                NSColor *tag = [NCTheme colorForTag:it->tag];
+                if (tag) {
+                    [tag set];
+                    [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(NSMaxX(cell) - 9, NSMidY(cell) - 4, 8, 8)] fill];
+                    cell.size.width -= 14;
+                }
+                DrawText(it->name, cell, font, text, NSTextAlignmentLeft);
+                break;
+            }
+            case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
+            case ColSize:
+                if (it->sizeRatio > 0) {
+                    NSRect bar = NSMakeRect(cell.origin.x, NSMaxY(cell) - 4, cell.size.width * it->sizeRatio, 2);
+                    [[strong ? over : theme.accent colorWithAlphaComponent:0.55] set];
+                    [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:1 yRadius:1] fill];
+                }
+                DrawText(it.sizeText, cell, digits, dim, NSTextAlignmentRight);
+                break;
+            case ColModified: DrawText(it.modifiedText, cell, digits, dim, NSTextAlignmentLeft); break;
+            case ColAttributes: DrawText(it.attributesText, cell, digits, dim, NSTextAlignmentCenter); break;
+        }
+    }
+}
+
+- (NSString *)accessibilityLabel {
+    NCItem *it = self.item;
+    if (it->isParent) return L(@"Parent folder", @"Folder nadrzędny");
+    return [NSString stringWithFormat:@"%@, %@, %@%@", it->name, it->isFolder ? L(@"folder", @"folder") : it.sizeText, it.modifiedText,
+            it->marked ? L(@", marked", @", zaznaczony") : @""];
+}
+@end
+
+@interface NCTable : NSTableView
+@property (weak) NCPanel *panel;
+@end
+
+@interface NCPanel ()
+- (void)openCursor;
+- (void)tableGotFocus;
+- (void)plainClick;
+- (NSMenu *)menuForRow:(NSInteger)row;
+@end
+
+@implementation NCTable
+
+- (BOOL)becomeFirstResponder {
+    BOOL ok = [super becomeFirstResponder];
+    if (ok) [self.panel tableGotFocus];
+    return ok;
+}
+
+- (void)mouseDown:(NSEvent *)event {
+    if (!(event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift))) [self.panel plainClick];
+    [super mouseDown:event];
+}
+
+- (NSMenu *)menuForEvent:(NSEvent *)event {
+    [self.window makeFirstResponder:self];
+    return [self.panel menuForRow:[self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]]];
+}
+
+- (void)selectAll:(id)sender { [self.panel selectMatching:^BOOL(NCItem *item) { return YES; }]; }
+
+/// Moves the selection, not only the view, as file managers do.
+- (void)moveTo:(NSInteger)row extend:(BOOL)extend {
+    row = MAX(0, MIN(row, self.numberOfRows - 1));
+    if (!self.numberOfRows) return;
+    NSIndexSet *set = [NSIndexSet indexSetWithIndex:row];
+    if (extend && self.selectedRow >= 0) {
+        NSInteger from = self.selectedRow;
+        set = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(MIN(from, row), labs(from - row) + 1)];
+    }
+    [self selectRowIndexes:set byExtendingSelection:extend];
+    [self scrollRowToVisible:row];
+}
+
+- (void)keyDown:(NSEvent *)event {
+    // Windows habits: the Ctrl shortcuts of the original work next to the Command ones of the menus.
+    static const struct { unichar key; const char *action; } control[] = {
+        { 'h', "toggleHidden:" }, { 'q', "togglePreview:" }, { 'f', "focusFilter:" }, { 'r', "refresh:" }, { 'd', "duplicate:" },
+        { 't', "newTab:" }, { 'w', "closeTab:" }, { 'a', "selectAll:" }, { 'c', "copy:" }, { 'x', "cut:" }, { 'v', "paste:" },
+        { 'm', "multiRename:" }, { 'l', "editPath:" },
+    };
+    NSEventModifierFlags flags = event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift | NSEventModifierFlagOption | NSEventModifierFlagControl);
+    BOOL shift = flags & NSEventModifierFlagShift;
+    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers.lowercaseString characterAtIndex:0] : 0;
+    if ((flags & ~NSEventModifierFlagShift) == NSEventModifierFlagControl) {
+        if (key == NSTabCharacter || key == NSBackTabCharacter) { [self.panel nextTab:shift ? -1 : 1]; return; }
+        if (shift && key == 'f') { [NSApp sendAction:@selector(search:) to:nil from:self]; return; }
+        for (size_t i = 0; i < sizeof control / sizeof *control; i++)
+            if (control[i].key == key && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
+    }
+    if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
+    if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
+    if (!(flags & ~NSEventModifierFlagShift)) {
+        NSInteger page = MAX(1, (NSInteger)(self.enclosingScrollView.contentView.bounds.size.height / (self.rowHeight + self.intercellSpacing.height)) - 1);
+        NSInteger edge = [self.selectedRowIndexes indexGreaterThanIndex:self.selectedRow] == NSNotFound ? self.selectedRow : (NSInteger)self.selectedRowIndexes.lastIndex;
+        switch (key) {
+            case NSCarriageReturnCharacter: case NSEnterCharacter: [self.panel openCursor]; return;
+            case NSTabCharacter: case NSBackTabCharacter: [NSApp sendAction:@selector(switchPanel:) to:nil from:self]; return;
+            case NSDeleteCharacter: case NSBackspaceCharacter: [self.panel up]; return;
+            case NSDeleteFunctionKey: [NSApp sendAction:shift ? @selector(deleteForever:) : @selector(moveToTrash:) to:nil from:self]; return;
+            case ' ': if (shift) [self.panel markCursor]; else [NSApp sendAction:@selector(quickLook:) to:nil from:self]; return;
+            case NSInsertFunctionKey: case NSHelpFunctionKey: [self.panel markCursor]; return;
+            case NSHomeFunctionKey: [self moveTo:0 extend:shift]; return;
+            case NSEndFunctionKey: [self moveTo:self.numberOfRows - 1 extend:shift]; return;
+            case NSPageUpFunctionKey: [self moveTo:self.selectedRow - page extend:shift]; return;
+            case NSPageDownFunctionKey: [self moveTo:edge + page extend:shift]; return;
+        }
+    }
+    [super keyDown:event];
+}
+@end
+
+#pragma mark Panel
+
+@implementation NCPanel {
+    __weak id<NCPanelOwner> _owner;
+    NSString *_name;
+    NSMutableArray<NCTab *> *_tabs;
+    NSArray<NCItem *> *_all;          // before filtering
+    NCTable *_table;
+    NSSegmentedControl *_tabBar;
+    NSStackView *_volumes;
+    NSPathControl *_crumbs;
+    NSTextField *_pathField, *_status, *_free;
+    NSSearchField *_filter;
+    NCButton *_back, *_forward;
+    NSBox *_frame;
+    BOOL _ascending, _loading;
+    dispatch_queue_t _queue;
+    dispatch_source_t _watcher;
+    _Atomic(NSUInteger) _generation;  // changes with every load; older results are dropped
+}
+
+- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name tabs:(NSArray<NSString *> *)paths selected:(NSInteger)selected {
+    if (!(self = [super initWithFrame:NSMakeRect(0, 0, 500, 500)])) return nil;
+    _owner = owner;
+    _name = name;
+    _queue = dispatch_queue_create("panel", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
+    _tabs = [NSMutableArray array];
+    for (NSString *p in paths) {
+        NCTab *tab = [NCTab new];
+        tab.place = [NCPlace path:p];
+        [_tabs addObject:tab];
+    }
+    _selectedTab = MAX(0, MIN(selected, (NSInteger)_tabs.count - 1));
+    [self useDefaultSort];
+    [self build];
+    [self refreshVolumes];
+    [self showTabs];
+    [self load:_tabs[_selectedTab].place record:NO select:nil keep:NO];
+    return self;
+}
+
+- (void)dealloc { if (_watcher) dispatch_source_cancel(_watcher); }
+
+- (void)useDefaultSort {
+    NSInteger key = [NSUserDefaults.standardUserDefaults integerForKey:@"sortKey"];
+    _sortKey = key >= NCSortKind && key <= NCSortAttributes ? key : NCSortModified;
+    _ascending = _sortKey != NCSortModified && _sortKey != NCSortSize;
+}
+
+- (void)build {
+    NCTheme *theme = NCTheme.current;
+    __weak NCPanel *me = self;
+
+    _volumes = NCRow(@[]);
+    _volumes.spacing = 2;
+    [_volumes setClippingResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_volumes setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    NCButton *star = [NCButton symbol:@"star" tip:L(@"Bookmarks", @"Zakładki") run:nil];
+    __weak NCButton *weakStar = star;
+    star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
+    NSStackView *places = NCRow(@[_volumes, star,
+        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)", @"Nowa karta (⌘T)") run:^{ [me newTab:nil]; }]]);
+    places.spacing = 2;
+
+    _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)", @"Wstecz (⌘[)") run:^{ [me back]; }];
+    _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])", @"Dalej (⌘])") run:^{ [me forward]; }];
+    _crumbs = [NSPathControl new];
+    _crumbs.pathStyle = NSPathStyleStandard;
+    _crumbs.target = self;
+    _crumbs.action = @selector(crumbClicked:);
+    _crumbs.doubleAction = @selector(editPath);
+    _crumbs.focusRingType = NSFocusRingTypeNone;
+    _crumbs.refusesFirstResponder = YES;
+    [_crumbs setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_crumbs setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _pathField = NCField(@"", nil, 60);
+    _pathField.target = self;
+    _pathField.action = @selector(pathEntered:);
+    _pathField.delegate = self;
+    _pathField.hidden = YES;
+    _filter = [NSSearchField new];
+    _filter.placeholderString = L(@"Filter", @"Filtr");
+    _filter.toolTip = L(@"Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)", @"Filtr: część nazwy, *.jpg, >10MB, <50KB (⌘F)");
+    _filter.delegate = self;
+    _filter.controlSize = NSControlSizeSmall;
+    [_filter.widthAnchor constraintEqualToConstant:110].active = YES;
+    NSStackView *navigation = NCRow(@[_back, _forward,
+        [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)", @"Folder nadrzędny (⌘↑)") run:^{ [me up]; }],
+        _crumbs, _pathField,
+        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel", @"Pokaż ten folder w drugim panelu") run:^{ [me syncOpposite]; }],
+        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)", @"Odśwież (⌘R)") run:^{ [me reload]; }], _filter]);
+    navigation.spacing = 2;
+
+    _tabBar = [NSSegmentedControl new];
+    _tabBar.segmentStyle = NSSegmentStyleAutomatic;
+    _tabBar.controlSize = NSControlSizeSmall;
+    _tabBar.target = self;
+    _tabBar.action = @selector(tabClicked:);
+    _tabBar.refusesFirstResponder = YES;
+    _tabBar.segmentDistribution = NSSegmentDistributionFillEqually;
+    [_tabBar setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    _table = [NCTable new];
+    _table.panel = self;
+    _table.dataSource = self;
+    _table.delegate = self;
+    _table.target = self;
+    _table.doubleAction = @selector(doubleClicked:);
+    _table.style = NSTableViewStylePlain;
+    _table.rowHeight = NCTheme.rowHeight;
+    _table.intercellSpacing = NSMakeSize(4, 0);
+    _table.allowsMultipleSelection = YES;
+    _table.backgroundColor = theme.background;
+    _table.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
+    _table.accessibilityLabel = _name;
+    [_table registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    [_table setDraggingSourceOperationMask:NSDragOperationCopy | NSDragOperationMove | NSDragOperationGeneric forLocal:NO];
+    [_table setDraggingSourceOperationMask:NSDragOperationCopy | NSDragOperationMove | NSDragOperationGeneric forLocal:YES];
+    NSArray *titles = @[T(@"ColName"), T(@"ColExt"), T(@"ColSize"), T(@"ColMod"), T(@"ColAttr")];
+    const CGFloat widths[] = { 200, 50, 74, 122, 40 };
+    for (int i = 0; i < ColumnCount; i++) {
+        NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@(i).stringValue];
+        c.title = titles[i];
+        c.width = widths[i] * (i ? NCTheme.font.pointSize / 13 : 1);
+        c.minWidth = i ? 34 : 110;
+        if (i == ColSize) c.headerCell.alignment = NSTextAlignmentRight;
+        [_table addTableColumn:c];
+    }
+    _table.autosaveName = _name;
+    _table.autosaveTableColumns = YES;
+    NSScrollView *scroll = [NSScrollView new];
+    scroll.documentView = _table;
+    scroll.hasVerticalScroller = YES;
+    scroll.hasHorizontalScroller = YES;
+    scroll.autohidesScrollers = YES;
+    scroll.borderType = NSNoBorder;
+    scroll.backgroundColor = theme.background;
+
+    _status = NCLabel(@"", theme.dim);
+    _free = NCLabel(@"", theme.dim);
+    _status.font = _free.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
+    [_free setContentCompressionResistancePriority:300 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    NSStackView *footer = NCRow(@[_status, NCSpacer(), _free]);
+
+    _frame = [NSBox new];
+    _frame.boxType = NSBoxCustom;
+    _frame.cornerRadius = 9;
+    _frame.borderWidth = 1;
+    _frame.fillColor = theme.background;
+    NSStackView *all = NCColumn(@[places, navigation, _tabBar, scroll, footer]);
+    all.spacing = 4;
+    all.detachesHiddenViews = YES;
+    all.edgeInsets = NSEdgeInsetsMake(6, 1, 6, 1);
+    for (NSLayoutConstraint *c in all.constraints)
+        if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == all) c.constant = c.firstItem == scroll ? -2 : -16;
+    all.alignment = NSLayoutAttributeCenterX;
+    [_tabBar.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-16].active = YES;
+    [scroll setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
+    [scroll setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
+    all.translatesAutoresizingMaskIntoConstraints = _frame.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:_frame];
+    [self addSubview:all];
+    [NSLayoutConstraint activateConstraints:@[
+        [_frame.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:3], [_frame.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-3],
+        [_frame.topAnchor constraintEqualToAnchor:self.topAnchor], [_frame.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
+        [all.leadingAnchor constraintEqualToAnchor:_frame.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:_frame.trailingAnchor],
+        [all.topAnchor constraintEqualToAnchor:_frame.topAnchor], [all.bottomAnchor constraintEqualToAnchor:_frame.bottomAnchor],
+        [self.widthAnchor constraintGreaterThanOrEqualToConstant:300]]];
+    self.active = NO;
+}
+
+- (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
+- (void)syncOpposite { [_owner panelWantsOppositeFolder:self]; }
+
+- (void)setActive:(BOOL)active {
+    _active = active;
+    _frame.borderColor = active ? NCTheme.current.accent : NCTheme.current.border;
+    _frame.borderWidth = active ? 1.5 : 1;
+}
+
+- (void)redraw {
+    [_table enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *view, NSInteger row) { view.needsDisplay = YES; }];
+    [self showStatus];
+}
+
+#pragma mark Volumes
+
+- (void)refreshVolumes {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSMutableArray<NSArray *> *entries = [NSMutableArray array];   // symbol, title, path
+    for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes])
+        [entries addObject:@[[url.path isEqualToString:@"/"] ? @"internaldrive" : @"externaldrive", [fm displayNameAtPath:url.path], url.path]];
+    NSString *home = NSHomeDirectory();
+    [entries addObject:@[@"house", @"", home]];
+    for (NSArray *e in @[@[@"menubar.dock.rectangle", @"Desktop"], @[@"arrow.down.circle", @"Downloads"], @[@"doc", @"Documents"],
+                         @[@"icloud", @"Library/Mobile Documents/com~apple~CloudDocs"]])
+        [entries addObject:@[e[0], @"", [home stringByAppendingPathComponent:e[1]]]];
+    // Cloud drives (OneDrive, Google Drive, Dropbox) live in one system folder.
+    NSString *cloud = [home stringByAppendingPathComponent:@"Library/CloudStorage"];
+    for (NSString *name in [fm contentsOfDirectoryAtPath:cloud error:nil])
+        if (![name hasPrefix:@"."]) [entries addObject:@[@"cloud", @"", [cloud stringByAppendingPathComponent:name]]];
+
+    __weak NCPanel *me = self;
+    NSMutableArray *views = [NSMutableArray array];
+    for (NSArray *e in entries) {
+        NSString *path = e[2];
+        NSString *name = [path hasSuffix:@"com~apple~CloudDocs"] ? @"iCloud Drive" : [path hasPrefix:cloud] ? path.lastPathComponent : [fm displayNameAtPath:path];
+        NCButton *b = [NCButton symbol:e[0] tip:[NSString stringWithFormat:@"%@\n%@", name, path] run:^{ [me go:path]; [me focusList]; }];
+        if ([e[1] length]) {
+            b.title = [@" " stringByAppendingString:e[1]];
+            b.imagePosition = NSImageLeading;
+            b.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        }
+        [views addObject:b];
+    }
+    [_volumes setViews:views inGravity:NSStackViewGravityLeading];
+    // In a narrow panel the last places give way first.
+    for (NSUInteger i = 0; i < views.count; i++) [_volumes setVisibilityPriority:900 - i forView:views[i]];
+}
+
+#pragma mark Navigation
+
+- (NCPlace *)place { return _tabs[_selectedTab].place; }
+- (NSString *)path { return self.place.path; }
+- (void)go:(NSString *)path { [self goTo:[NCPlace path:path.stringByStandardizingPath] select:nil]; }
+- (void)goTo:(NCPlace *)place select:(NSString *)name { [self load:place record:YES select:name keep:NO]; }
+- (void)reload { [self reloadSelecting:nil]; }
+- (void)reloadSelecting:(NSString *)name { [self load:self.place record:NO select:name keep:YES]; }
+
+- (void)step:(NSMutableArray<NCPlace *> *)from to:(NSMutableArray<NCPlace *> *)to {
+    NCPlace *place = from.lastObject;
+    if (!place) return;
+    [from removeLastObject];
+    [to addObject:self.place];
+    [self load:place record:NO select:self.path.lastPathComponent keep:NO];
+}
+- (void)back { NCTab *t = _tabs[_selectedTab]; [self step:t.back to:t.forward]; }
+- (void)forward { NCTab *t = _tabs[_selectedTab]; [self step:t.forward to:t.back]; }
+
+- (void)up {
+    NCPlace *here = self.place;
+    if (here.found) { [self back]; return; }
+    if (here.path.length <= 1) return;
+    NCPlace *parent = [NCPlace path:here.path.stringByDeletingLastPathComponent];
+    parent.site = here.site;
+    [self goTo:parent select:here.path.lastPathComponent];
+}
+
+/// Reads a folder in the background and shows it when it is ready; until then the old list stays.
+- (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
+    NSUInteger ticket = ++_generation;
+    NCTab *tab = _tabs[_selectedTab];
+    BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
+    if (!keep) [self useDefaultSort];
+    NCSortKey key = _sortKey;
+    BOOL ascending = _ascending;
+    _loading = YES;
+    if (place.site) _status.stringValue = L(@"Connecting…", @"Łączenie…");
+    dispatch_async(_queue, ^{
+        if (self->_generation != ticket) return;
+        NSError *error;
+        NSMutableArray<NCItem *> *items;
+        if (place.site) items = [NCRemote list:place.path on:place.site error:&error];
+        else if (place.found) {
+            items = [NSMutableArray arrayWithObject:[NCItem parentItemForDirectory:place.path remote:NO]];
+            for (NCItem *old in place.found) {
+                NCItem *it = [NCItem itemAtPath:old.path];   // drops files that are gone
+                if (it) { [it prepareSortKey]; [items addObject:it]; }
+            }
+            [NCDirectory updateSizeRatios:items];
+        } else items = [NCDirectory list:place.path showHidden:hidden error:&error];
+        [NCDirectory sort:items by:key ascending:ascending];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (self->_generation != ticket) return;
+            self->_loading = NO;
+            if (error) { [self failed:error place:place reload:keep]; return; }
+            NCPlace *old = tab.place;
+            if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
+            tab.place = place;
+            if (!keep) self->_filter.stringValue = @"";
+            [self show:items select:name keep:keep];
+            [self placeChanged];
+        });
+    });
+}
+
+- (void)failed:(NSError *)error place:(NCPlace *)place reload:(BOOL)reload {
+    // The folder shown here was deleted or its disk was ejected: go to the nearest one that still exists.
+    if (place.isLocalFolder && ![NSFileManager.defaultManager fileExistsAtPath:place.path] && (reload || !_all)) {
+        NSString *p = place.path;
+        while (p.length > 1 && ![NSFileManager.defaultManager fileExistsAtPath:p]) p = p.stringByDeletingLastPathComponent;
+        if ([p isEqualToString:@"/Volumes"]) p = NSHomeDirectory();
+        [self load:[NCPlace path:p] record:NO select:nil keep:NO];
+        return;
+    }
+    if (!_all) [self show:@[[NCItem parentItemForDirectory:place.path remote:place.site != nil]] select:nil keep:NO];
+    [self showStatus];
+    [self placeChanged];
+    [_owner panel:self failed:error];
+}
+
+- (void)placeChanged {
+    NCTab *tab = _tabs[_selectedTab];
+    _back.enabled = tab.back.count > 0;
+    _forward.enabled = tab.forward.count > 0;
+    [self showCrumbs];
+    [self showTabs];
+    [self watch];
+    if ([NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO];
+    [_owner panelChangedFolder:self];
+}
+
+- (void)showCrumbs {
+    NCPlace *place = self.place;
+    NSMutableArray<NSPathControlItem *> *crumbs = [NSMutableArray array];
+    if (place.found) {
+        NSPathControlItem *c = [NSPathControlItem new];
+        c.title = place.title;
+        c.image = NCSymbol(@"magnifyingglass", nil);
+        [crumbs addObject:c];
+    } else {
+        for (NSString *part in place.path.pathComponents) {
+            NSPathControlItem *c = [NSPathControlItem new];
+            BOOL root = [part isEqualToString:@"/"];
+            c.title = !root ? part : place.site ? place.title : [NSFileManager.defaultManager displayNameAtPath:@"/"];
+            if (root && place.site) c.image = NCSymbol(@"network", nil);
+            [crumbs addObject:c];
+        }
+    }
+    _crumbs.pathItems = crumbs;
+    _crumbs.toolTip = place.path;
+    _crumbs.accessibilityLabel = place.path;
+}
+
+- (void)crumbClicked:(id)sender {
+    NCPlace *here = self.place;
+    NSUInteger index = [_crumbs.pathItems indexOfObject:_crumbs.clickedPathItem];
+    if (index == NSNotFound || here.found) return;
+    NSArray *parts = here.path.pathComponents;
+    if (index + 1 >= parts.count) return;
+    NCPlace *place = [NCPlace path:[NSString pathWithComponents:[parts subarrayWithRange:NSMakeRange(0, index + 1)]]];
+    place.site = here.site;
+    [self goTo:place select:parts[index + 1]];
+    [self focusList];
+}
+
+- (void)editPath {
+    _pathField.stringValue = self.path;
+    _crumbs.hidden = YES;
+    _pathField.hidden = NO;
+    [self.window makeFirstResponder:_pathField];
+}
+
+- (void)endPathEditing {
+    _pathField.hidden = YES;
+    _crumbs.hidden = NO;
+}
+
+- (void)pathEntered:(id)sender {
+    if (_pathField.hidden) return;
+    NSString *text = [_pathField.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    [self endPathEditing];
+    [self focusList];
+    if (!text.length) return;
+    NCPlace *place = [NCPlace path:self.place.site ? text : text.stringByExpandingTildeInPath.stringByStandardizingPath];
+    place.site = self.place.site;
+    NCItem *file = place.site ? nil : [NCItem itemAtPath:place.path];
+    if (file && !file->isFolder) [self goTo:[NCPlace path:file->directory] select:file->name];
+    else [self goTo:place select:nil];
+}
+
+#pragma mark Tabs
+
+- (NSInteger)tabCount { return _tabs.count; }
+
+- (NSArray<NSString *> *)tabPaths {
+    NSMutableArray *paths = [NSMutableArray array];
+    for (NCTab *t in _tabs) [paths addObject:t.place.site ? NSHomeDirectory() : t.place.path];
+    return paths;
+}
+
+- (void)showTabs {
+    _tabBar.hidden = _tabs.count < 2;
+    _tabBar.segmentCount = _tabs.count;
+    for (NSUInteger i = 0; i < _tabs.count; i++) {
+        [_tabBar setLabel:_tabs[i].place.title forSegment:i];
+        [_tabBar setToolTip:_tabs[i].place.path forSegment:i];
+    }
+    _tabBar.selectedSegment = _selectedTab;
+}
+
+- (void)selectTab:(NSInteger)index {
+    _selectedTab = index;
+    [self showTabs];
+    [self load:_tabs[index].place record:NO select:nil keep:NO];
+}
+
+- (void)tabClicked:(id)sender { [self selectTab:_tabBar.selectedSegment]; [self focusList]; }
+- (void)nextTab:(NSInteger)step { if (_tabs.count > 1) [self selectTab:(_selectedTab + step + _tabs.count) % _tabs.count]; }
+
+- (void)newTab:(NSString *)path {
+    NCTab *tab = [NCTab new];
+    NCPlace *here = self.place;
+    tab.place = path || !here.isLocalFolder ? [NCPlace path:path ?: NSHomeDirectory()] : here;
+    [_tabs insertObject:tab atIndex:_selectedTab + 1];
+    [self selectTab:_selectedTab + 1];
+    [self focusList];
+}
+
+- (void)closeTab {
+    if (_tabs.count < 2) return;
+    [_tabs removeObjectAtIndex:_selectedTab];
+    [self selectTab:MIN(_selectedTab, (NSInteger)_tabs.count - 1)];
+}
+
+#pragma mark List
+
+/// `keep` preserves the selection, the marks and the scroll position of the same folder.
+- (void)show:(NSArray<NCItem *> *)items select:(NSString *)name keep:(BOOL)keep {
+    NSMutableSet *selected = [NSMutableSet set], *marked = [NSMutableSet set];
+    NSMutableDictionary<NSString *, NSNumber *> *compared = [NSMutableDictionary dictionary];
+    NSInteger oldRow = _table.selectedRow;
+    if (keep) {
+        for (NCItem *it in [self itemsAt:_table.selectedRowIndexes]) [selected addObject:it->name];
+        for (NCItem *it in _all) {
+            if (it->marked) [marked addObject:it->name];
+            if (it->compare) compared[it->name] = @(it->compare);
+        }
+    }
+    if (name) selected = [NSMutableSet setWithObject:name];
+    NSPoint origin = _table.enclosingScrollView.contentView.bounds.origin;
+    _all = items;
+    if (marked.count || compared.count)
+        for (NCItem *it in items) {
+            it->marked = [marked containsObject:it->name];
+            it->compare = compared[it->name].unsignedCharValue;
+        }
+    [self applyFilter];
+    [_table reloadData];
+
+    NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
+    if (selected.count)
+        [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { if ([selected containsObject:it->name]) [rows addIndex:i]; }];
+    // After deleting, stay near the place where the removed file was.
+    if (!rows.count && _items.count) [rows addIndex:keep && oldRow >= 0 ? MIN((NSUInteger)oldRow, _items.count - 1) : 0];
+    [_table selectRowIndexes:rows byExtendingSelection:NO];
+    if (keep && !name) [_table scrollPoint:origin];
+    else [_table scrollRowToVisible:rows.firstIndex == NSNotFound ? 0 : rows.firstIndex];
+    [self showSortArrow];
+    [self showStatus];
+    [_owner panelChangedSelection:self];
+}
+
+- (void)applyFilter {
+    NSString *pattern = [_filter.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    if (!pattern.length) { _items = _all; return; }
+    BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>"]].length > 0;
+    NSMutableArray *shown = [NSMutableArray array];
+    for (NCItem *it in _all)
+        if (it->isParent || (special ? [NCTools item:it matches:pattern] : [it->name localizedStandardContainsString:pattern])) [shown addObject:it];
+    _items = shown;
+}
+
+- (NSArray<NCItem *> *)itemsAt:(NSIndexSet *)rows {
+    return [_items objectsAtIndexes:[rows indexesPassingTest:^BOOL(NSUInteger i, BOOL *stop) { return i < self->_items.count; }]];
+}
+
+- (NCItem *)cursor {
+    NSInteger row = _table.selectedRow;
+    return row >= 0 && row < (NSInteger)_items.count ? _items[row] : nil;
+}
+
+- (NSArray<NCItem *> *)targets {
+    NSMutableArray *result = [NSMutableArray array];
+    BOOL marks = NO;
+    for (NCItem *it in _items) marks |= it->marked;
+    NSIndexSet *rows = _table.selectedRowIndexes;
+    [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) {
+        // With marks, a single selected row is only the cursor.
+        if (!it->isParent && (it->marked || ((!marks || rows.count > 1) && [rows containsIndex:i]))) [result addObject:it];
+    }];
+    return result;
+}
+
+- (NSArray<NSString *> *)targetPaths { return [self.targets valueForKey:@"path"]; }
+
+- (void)showStatus {
+    if (_loading) return;
+    NSUInteger folders = 0, files = 0;
+    int64_t total = 0, chosen = 0;
+    for (NCItem *it in _items) {
+        if (it->isParent) continue;
+        if (it->isFolder) folders++; else files++;
+        total += it->size;
+    }
+    NSArray<NCItem *> *targets = self.targets;
+    for (NCItem *it in targets) chosen += it->size;
+    NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@", @"Foldery: %lu, pliki: %lu · %@"), folders, files, NCFormatBytes(total)];
+    if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@", @"Zaznaczono %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
+    _status.stringValue = text;
+    _free.stringValue = self.place.site ? @"" : [L(@"Free ", @"Wolne ") stringByAppendingString:[NCDirectory freeSpaceText:self.path]];
+}
+
+- (void)sortBy:(NCSortKey)key {
+    if (key == _sortKey) _ascending = !_ascending;
+    else { _sortKey = key; _ascending = key != NCSortModified && key != NCSortSize; }
+    NSMutableArray *sorted = [_all mutableCopy];
+    [NCDirectory sort:sorted by:_sortKey ascending:_ascending];
+    [self show:sorted select:nil keep:YES];
+}
+
+- (void)showSortArrow {
+    for (NSTableColumn *c in _table.tableColumns)
+        [_table setIndicatorImage:columnSort[c.identifier.integerValue] == _sortKey ? [NSImage imageNamed:_ascending ? @"NSAscendingSortIndicator" : @"NSDescendingSortIndicator"] : nil
+                    inTableColumn:c];
+}
+
+- (void)selectMatching:(BOOL (^)(NCItem *))test {
+    [self clearMarks];
+    NSIndexSet *rows = [_items indexesOfObjectsPassingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) { return !it->isParent && test(it); }];
+    [_table selectRowIndexes:rows byExtendingSelection:NO];
+    [self redraw];
+}
+
+- (void)markCursor {
+    NSInteger row = _table.selectedRow;
+    NCItem *it = self.cursor;
+    if (!it) return;
+    if (!it->isParent) it->marked = !it->marked;
+    [_table moveTo:row + 1 extend:NO];
+    [self redraw];
+}
+
+- (void)clearMarks { for (NCItem *it in _all) it->marked = NO; }
+- (void)plainClick { [self clearMarks]; [self redraw]; }
+- (void)focusList { [self.window makeFirstResponder:_table]; }
+- (void)focusFilter { [self.window makeFirstResponder:_filter]; }
+- (void)tableGotFocus { [_owner panelBecameActive:self]; }
+
+- (void)openItem:(NCItem *)it {
+    if (!it) return;
+    if (it->isParent) { [self up]; return; }
+    if (it->isFolder && !it->isPackage) {
+        NCPlace *place = [NCPlace path:it.path];
+        place.site = self.place.site;
+        [self goTo:place select:nil];
+    } else [_owner panel:self open:it];
+}
+
+- (void)openCursor { [self openItem:self.cursor]; }
+- (void)doubleClicked:(id)sender { if (_table.clickedRow >= 0) [self openItem:_items[_table.clickedRow]]; }
+
+- (NSMenu *)menuForRow:(NSInteger)row {
+    if (row >= 0 && ![_table isRowSelected:row] && !_items[row]->marked) {
+        [self clearMarks];
+        [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+    }
+    return [_owner contextMenuForPanel:self];
+}
+
+#pragma mark Watching and measuring
+
+/// Refreshes the list when another program changes the folder.
+- (void)watch {
+    if (_watcher) { dispatch_source_cancel(_watcher); _watcher = nil; }
+    if (!self.place.isLocalFolder) return;
+    int fd = open(self.path.fileSystemRepresentation, O_EVTONLY | O_CLOEXEC);
+    if (fd < 0) return;
+    _watcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_VNODE, fd,
+        DISPATCH_VNODE_WRITE | DISPATCH_VNODE_DELETE | DISPATCH_VNODE_RENAME | DISPATCH_VNODE_REVOKE, dispatch_get_main_queue());
+    __weak NCPanel *me = self;
+    NSUInteger ticket = _generation;
+    dispatch_source_set_event_handler(_watcher, ^{
+        // A short delay turns a burst of changes into one refresh; the reload installs a new watcher.
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+            NCPanel *panel = me;
+            if (panel && panel->_generation == ticket) [panel reload];
+        });
+    });
+    dispatch_source_set_cancel_handler(_watcher, ^{ close(fd); });
+    dispatch_resume(_watcher);
+}
+
+/// Folders that macOS guards with a question. Measuring them unasked would greet the user with a row of dialogs.
+static BOOL IsGuarded(NSString *path) {
+    static NSSet<NSString *> *guarded;
+    static BOOL fullAccess;
+    static dispatch_once_t once;
+    NSString *home = NSHomeDirectory();
+    dispatch_once(&once, ^{
+        NSMutableSet *set = [NSMutableSet set];
+        for (NSString *n in @[@"Library", @"Desktop", @"Documents", @"Downloads", @"Pictures", @"Music", @"Movies"])
+            [set addObject:[home stringByAppendingPathComponent:n]];
+        guarded = set;
+        int fd = open([home stringByAppendingPathComponent:@"Library/Application Support/com.apple.TCC/TCC.db"].fileSystemRepresentation, O_RDONLY);
+        fullAccess = fd >= 0;
+        if (fd >= 0) close(fd);
+    });
+    if (fullAccess) return NO;
+    NSString *slash = [path isEqualToString:@"/"] ? path : [path stringByAppendingString:@"/"];
+    return [guarded containsObject:path] || [home hasPrefix:slash] || [home isEqualToString:path] || [path hasPrefix:@"/Volumes"];
+}
+
+- (void)computeSizes { [self measureFolders:YES]; }
+
+- (void)measureFolders:(BOOL)all {
+    if (self.place.site) return;
+    NSUInteger ticket = _generation;
+    NSMutableArray<NCItem *> *folders = [NSMutableArray array];
+    for (NCItem *it in _all)
+        if (it->isFolder && !it->isParent && !(it->attributes & NCAttrLink) && (all || (!it->sizeKnown && !IsGuarded(it.path)))) [folders addObject:it];
+    if (!folders.count) return;
+    static NSOperationQueue *queue;
+    if (!queue) {
+        queue = [NSOperationQueue new];
+        queue.maxConcurrentOperationCount = 4;
+    }
+    queue.qualityOfService = all ? NSQualityOfServiceUserInitiated : NSQualityOfServiceUtility;
+    for (NCItem *it in folders) {
+        NSString *path = it.path;
+        [queue addOperationWithBlock:^{
+            BOOL (^stale)(void) = ^BOOL { return self->_generation != ticket; };
+            if (stale()) return;
+            int64_t size = [NCDirectory measure:path cancelled:stale];
+            if (size < 0) return;
+            [NCDirectory cacheSize:size of:path];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (stale()) return;
+                it->size = size;
+                it->sizeKnown = YES;
+                [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(sizesChanged) object:nil];
+                [self performSelector:@selector(sizesChanged) withObject:nil afterDelay:0.1];
+            });
+        }];
+    }
+}
+
+- (void)sizesChanged {
+    [NCDirectory updateSizeRatios:_all];
+    if (_sortKey == NCSortSize) { [self show:({ NSMutableArray *a = [_all mutableCopy]; [NCDirectory sort:a by:_sortKey ascending:_ascending]; a; }) select:nil keep:YES]; }
+    else [self redraw];
+}
+
+#pragma mark Table delegate
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _items.count; }
+
+- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row {
+    NCRowView *v = [t makeViewWithIdentifier:@"row" owner:nil];
+    if (!v) {
+        v = [NCRowView new];
+        v.identifier = @"row";
+        v.table = t;
+    }
+    v.item = _items[row];
+    return v;
+}
+
+/// No cell views: the row draws itself. The method must exist all the same, it is what makes a table use row views.
+- (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)row { return nil; }
+
+- (NSString *)tableView:(NSTableView *)t typeSelectStringForTableColumn:(NSTableColumn *)c row:(NSInteger)row {
+    return c.identifier.integerValue == ColName ? _items[row]->name : nil;
+}
+
+- (void)tableViewSelectionDidChange:(NSNotification *)n { [self showStatus]; [_owner panelChangedSelection:self]; }
+- (void)tableView:(NSTableView *)t didClickTableColumn:(NSTableColumn *)c { [self sortBy:columnSort[c.identifier.integerValue]]; [self focusList]; }
+- (void)tableViewColumnDidResize:(NSNotification *)n { if (_items) [self redraw]; }
+- (void)tableViewColumnDidMove:(NSNotification *)n { [self redraw]; }
+
+- (void)controlTextDidChange:(NSNotification *)n {
+    if (n.object != _filter) return;
+    [self applyFilter];
+    [_table reloadData];
+    if (_items.count) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:_items.count > 1 && _items[0]->isParent ? 1 : 0] byExtendingSelection:NO];
+    [self showStatus];
+}
+
+- (BOOL)control:(NSControl *)control textView:(NSTextView *)view doCommandBySelector:(SEL)command {
+    if (control == _pathField) {
+        if (command != @selector(cancelOperation:)) return NO;
+        [self endPathEditing];
+    } else if (command == @selector(cancelOperation:)) {
+        _filter.stringValue = @"";
+        [self show:_all select:nil keep:YES];
+    } else if (command != @selector(insertNewline:) && command != @selector(moveDown:) && command != @selector(insertTab:)) return NO;
+    [self focusList];
+    return YES;
+}
+
+- (void)controlTextDidEndEditing:(NSNotification *)n { if (n.object == _pathField) [self endPathEditing]; }
+
+#pragma mark Drag and drop
+
+- (id<NSPasteboardWriting>)tableView:(NSTableView *)t pasteboardWriterForRow:(NSInteger)row {
+    NCItem *it = _items[row];
+    return it->isParent || it->isRemote ? nil : [NSURL fileURLWithPath:it.path isDirectory:it->isFolder];
+}
+
+/// The folder under the mouse, or the folder of the panel.
+- (NSString *)dropFolder:(NSInteger)row operation:(NSTableViewDropOperation)operation {
+    if (operation == NSTableViewDropOn && row >= 0 && row < (NSInteger)_items.count && _items[row]->isFolder && !_items[row]->isPackage) return _items[row].path;
+    return self.place.found ? nil : self.path;
+}
+
+- (NSDragOperation)tableView:(NSTableView *)t validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
+    NSString *folder = [self dropFolder:row operation:operation];
+    if (!folder) return NSDragOperationNone;
+    if ([folder isEqualToString:self.path]) [t setDropRow:-1 dropOperation:NSTableViewDropOn];
+    for (NSURL *u in [self urlsOf:info])
+        if (!self.place.site && [u.path.stringByDeletingLastPathComponent isEqualToString:folder]) return NSDragOperationNone;
+    // Copy unless Shift or Command is held. The mask alone cannot tell: both sides allow everything.
+    BOOL move = NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand);
+    return move && !self.place.site ? NSDragOperationMove : NSDragOperationCopy;
+}
+
+- (NSArray<NSURL *> *)urlsOf:(id<NSDraggingInfo>)info {
+    return [info.draggingPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }];
+}
+
+- (BOOL)tableView:(NSTableView *)t acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation {
+    NSString *folder = [self dropFolder:row operation:operation];
+    NSArray *paths = [[self urlsOf:info] valueForKey:@"path"];
+    if (!folder || !paths.count) return NO;
+    BOOL move = NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand);
+    [_owner panel:self dropped:paths to:folder move:move && !self.place.site];
+    return YES;
+}
+@end

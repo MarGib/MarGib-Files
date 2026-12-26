@@ -248,7 +248,11 @@ static void TestTools(void) {
     CHECK([NCTools decrypt:P(@"t/blob.ncenc") to:P(@"t/plain") password:@"zażółć" error:nil]);
     EQUAL([NSData dataWithContentsOfFile:P(@"t/plain")], blob);
     CHECK(![NCTools decrypt:P(@"t/blob.ncenc") to:P(@"t/plain") password:@"zażółć" error:nil]);   // would overwrite
-    // Round trip through our own format"secret", text "hello from windows".
+    // Written by OpenSSL and Python from the description of the Windows format: password "secret".
+    [[[NSData alloc] initWithBase64EncodedString:@"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh/tgJOUEMcv2ebNp20p286IAGAqD189M8ev0QYY2Jrctw==" options:0]
+        writeToFile:P(@"t/foreign.ncenc") atomically:NO];
+    CHECK([NCTools decrypt:P(@"t/foreign.ncenc") to:P(@"t/foreign") password:@"secret" error:nil]);
+    EQUAL([NSString stringWithContentsOfFile:P(@"t/foreign") encoding:NSUTF8StringEncoding error:nil], @"hello from windows");
     CHECK(![NCTools decrypt:P(@"t/abc.txt") to:P(@"t/bad") password:@"x" error:nil] && ![NCFileOps exists:P(@"t/bad")]);
 
     EQUAL(@([NCTools split:P(@"t/blob") into:P(@"t") partSize:1 << 20 error:nil]), @4);
