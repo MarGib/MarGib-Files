@@ -1,0 +1,37 @@
+// Reading folders: listing, sorting, comparing and measuring. Everything here is safe to call off the main thread.
+#import "NCItem.h"
+
+typedef NS_ENUM(NSInteger, NCSortKey) { NCSortKind, NCSortName, NCSortExtension, NCSortSize, NCSortModified, NCSortAttributes };
+
+/// What one bulk directory read reports for each entry.
+typedef struct {
+    const char *name;
+    int64_t size;
+    time_t modified;
+    uint32_t type;           // VREG, VDIR, VLNK...
+    uint32_t mode;
+    uint32_t flags;          // UF_HIDDEN, UF_IMMUTABLE, SF_DATALESS...
+    uint16_t finderFlags;
+} NCEntry;
+
+/// Calls `visit` for every entry of an open directory (without "." and ".."). Return NO to stop. Returns 0 or errno.
+int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
+
+@interface NCDirectory : NSObject
+/// Lists a folder, ".." first. `error` is set when the folder could not be read.
++ (NSMutableArray<NCItem *> *)list:(NSString *)path showHidden:(BOOL)hidden error:(NSError **)error;
++ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending;
++ (void)updateSizeRatios:(NSArray<NCItem *> *)items;
+
+/// Total size of a folder tree. Stays on one volume and never downloads iCloud files. Returns -1 when cancelled.
++ (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled;
++ (NSNumber *)cachedSizeOf:(NSString *)path;
++ (void)cacheSize:(int64_t)size of:(NSString *)path;
+/// Forgets the size of `path`, everything under it and every folder above it.
++ (void)invalidateSizeOf:(NSString *)path;
+
+/// Marks differences on the items themselves.
++ (void)compare:(NSArray<NCItem *> *)left with:(NSArray<NCItem *> *)right
+     uniqueLeft:(NSUInteger *)uniqueLeft uniqueRight:(NSUInteger *)uniqueRight different:(NSUInteger *)different;
++ (NSString *)freeSpaceText:(NSString *)path;
+@end
