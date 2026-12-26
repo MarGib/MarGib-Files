@@ -409,6 +409,23 @@ static NSDictionary *Snapshot(NSString *relative) {
     return all;
 }
 
+/// The quick search in names finds what the one of the system finds.
+static void TestSearchKeys(void) {
+    NSArray *names = @[@"Żółw ŁÓDŹ.txt", @"zolw.TXT", @"Straße.pdf", @"Ελλάδα.doc", @"été 2024.jpg", @"日本語.txt", @"a", @"", @"Ångström", @"e\u0301te.png",
+                       [@"" stringByPaddingToLength:255 withString:@"Ab" startingAtIndex:0]];
+    for (NSString *n in names)
+        for (NSString *text in @[@"zol", @"ŻÓŁ", @"żółw", @"łódź", @"LODZ", @"ete", @"été", @"ÉTÉ", @"λλα", @"本", @".txt", @"TXT", @"a", @"angs", @"baba", @"straß", @"q"]) {
+            BOOL found = [[NCItem itemWithName:n directory:@"/" folder:NO] nameContains:[NCItem searchKey:text].bytes length:[NCItem searchKey:text].length];
+            CHECK(found == [n localizedStandardContainsString:text], @"“%@” in “%@”: %d", text, n, found);
+        }
+    NSMutableArray<NCItem *> *many = [NSMutableArray array];
+    for (int i = 0; i < 10000; i++) [many addObject:[NCItem itemWithName:@(i).stringValue directory:@"/" folder:NO]];
+    NSData *key = [NCItem searchKey:@"99"];
+    NSArray *expected = [many filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCItem *it, id _) { return [it->name containsString:@"99"]; }]];
+    EQUAL([NCDirectory filter:many by:^BOOL(NCItem *it) { return [it nameContains:key.bytes length:key.length]; }], expected);
+    EQUAL(@([NCDirectory filter:@[] by:^BOOL(NCItem *it) { return YES; }].count), @0);
+}
+
 static void TestTree(void) {
     for (NSString *n in @[@"tree/a.txt", @"tree/sub/a.txt", @"tree/sub/deeper/b.txt", @"tree/.secret/c.txt", @"tree/My.app/inside.txt"]) Write(n, n);
     symlink("sub", P(@"tree/link").fileSystemRepresentation);
@@ -489,7 +506,8 @@ int main(void) {
         root = @(mkdtemp(template));
         TestListing();
         TestUndo();
-        TestTree(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
+        TestTree();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);

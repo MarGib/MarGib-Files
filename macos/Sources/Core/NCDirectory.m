@@ -68,6 +68,26 @@ static os_unfair_lock sizeLock = OS_UNFAIR_LOCK_INIT;
 static NSMutableDictionary<NSString *, NSNumber *> *sizeCache;
 + (void)initialize { if (self == NCDirectory.class) sizeCache = [NSMutableDictionary dictionary]; }
 
++ (NSArray<NCItem *> *)filter:(NSArray<NCItem *> *)items by:(BOOL (^)(NCItem *))test {
+    // Large portions: handing items over one by one costs more than looking at them.
+    enum { Portion = 4096 };
+    NSUInteger count = items.count, kept = 0;
+    if (!count) return items;
+    __unsafe_unretained NCItem **all = (__unsafe_unretained NCItem **)malloc(count * sizeof *all);
+    BOOL *pass = malloc(count);
+    [items getObjects:all range:NSMakeRange(0, count)];
+    dispatch_apply((count + Portion - 1) / Portion, DISPATCH_APPLY_AUTO, ^(size_t part) {
+        @autoreleasepool {
+            for (NSUInteger i = part * Portion, end = MIN(count, i + Portion); i < end; i++) pass[i] = test(all[i]);
+        }
+    });
+    for (NSUInteger i = 0; i < count; i++) if (pass[i]) all[kept++] = all[i];
+    NSArray *result = [NSArray arrayWithObjects:all count:kept];
+    free(all);
+    free(pass);
+    return result;
+}
+
 /// nil for what stays hidden and for names that are not valid UTF-8.
 static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
     BOOL invisible = e->name[0] == '.' || (e->flags & UF_HIDDEN) || (e->finderFlags & 0x4000);

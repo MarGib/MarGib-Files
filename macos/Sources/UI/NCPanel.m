@@ -796,10 +796,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSString *pattern = [_filter.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
     if (!pattern.length) { _items = _all; return; }
     BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>"]].length > 0;
+    NS_VALID_UNTIL_END_OF_SCOPE NSData *key = [NCItem searchKey:pattern];
+    const void *bytes = key.bytes;
+    NSUInteger length = key.length;
     // On all cores: with 100 000 files the list still follows every letter.
-    _items = [_all objectsAtIndexes:[_all indexesOfObjectsWithOptions:NSEnumerationConcurrent passingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) {
-        return it->isParent || (special ? [NCTools item:it matches:pattern] : [it->name localizedStandardContainsString:pattern]);
-    }]];
+    _items = [NCDirectory filter:_all by:^BOOL(NCItem *it) {
+        return it->isParent || (special ? [NCTools item:it matches:pattern] : [it nameContains:bytes length:length]);
+    }];
 }
 
 - (NSArray<NCItem *> *)itemsAt:(NSIndexSet *)rows {

@@ -20,6 +20,8 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 @interface NCDirectory : NSObject
 /// Lists a folder, ".." first. `error` is set when the folder could not be read.
 + (NSMutableArray<NCItem *> *)list:(NSString *)path showHidden:(BOOL)hidden error:(NSError **)error;
+/// The items that pass, in their order. `test` runs on several threads at once, for different items.
++ (NSArray<NCItem *> *)filter:(NSArray<NCItem *> *)items by:(BOOL (^)(NCItem *item))test;
 /// Every file below `path` in one list, with folders left out. Links are not followed and packages stay whole.
 + (NSMutableArray<NCItem *> *)listTree:(NSString *)path showHidden:(BOOL)hidden cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 + (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending;

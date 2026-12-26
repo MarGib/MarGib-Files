@@ -43,6 +43,11 @@ typedef NS_OPTIONS(uint8_t, NCAttributes) {
 /// Must be called on a freshly created item before sorting by name.
 - (void)prepareSortKey;
 - (NSComparisonResult)compareName:(NCItem *)other;
+/// Whether the name contains a text from +searchKey:, whatever the case and the accents. Safe on many threads,
+/// each with items of its own. The first call prepares the name, the next ones only compare bytes.
+/// Takes plain bytes: threads that all retain one key object would mostly wait for each other.
+- (BOOL)nameContains:(const void *)key length:(NSUInteger)length;
++ (NSData *)searchKey:(NSString *)text;
 @end
 
 NSString *NCFormatBytes(int64_t bytes);
