@@ -133,6 +133,18 @@ static void TestCopy(void) {
     EQUAL(Read(@"c/dst/src/one.txt"), @"newer");
     EQUAL(Read(@"c/dst/src/extra.txt"), @"stays");
 
+    // "Replace older" decides for every file, also inside folders.
+    Write(@"c/age/src/old.txt", @"arrives"); Write(@"c/age/src/new.txt", @"arrives"); Write(@"c/age/src/same.txt", @"arrives");
+    Write(@"c/age/dst/src/old.txt", @"there"); Write(@"c/age/dst/src/new.txt", @"there"); Write(@"c/age/dst/src/same.txt", @"there");
+    for (NSString *f in @[@"src/old.txt", @"dst/src/new.txt", @"src/same.txt", @"dst/src/same.txt"]) SetDate([@"c/age/" stringByAppendingString:f], 1500000000);
+    for (NSString *f in @[@"dst/src/old.txt", @"src/new.txt"]) SetDate([@"c/age/" stringByAppendingString:f], 1400000000);
+    EQUAL(@(Transfer(@[@"c/age/src"], @"c/age/dst", NO, NCConflictReplaceOlder).state), @(NCJobDone));
+    EQUAL(Read(@"c/age/dst/src/old.txt"), @"arrives");
+    EQUAL(Read(@"c/age/dst/src/new.txt"), @"there");
+    EQUAL(Read(@"c/age/dst/src/same.txt"), @"there");
+    EQUAL(@(Transfer(@[@"c/age/src/old.txt", @"c/age/src/new.txt"], @"c/age/dst/src", YES, NCConflictReplaceOlder).state), @(NCJobDone));
+    EQUAL(Read(@"c/age/src/new.txt"), @"arrives");
+
     // Into the same folder makes a copy, into itself is refused.
     Transfer(@[@"c/src/one.txt"], @"c/src", NO, NCConflictReplace);
     EQUAL(Read(@"c/src/one_copy.txt"), @"newer");

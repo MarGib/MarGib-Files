@@ -441,3 +441,22 @@
 "Open in the Other Panel" = "Apri nell’altro pannello";
 "Remove from Bookmarks" = "Rimuovi dai preferiti";
 "Command Line" = "Riga di comando";
+
+/* Dialogs, empty lists, preview */
+"Appearance" = "Aspetto";
+"File list" = "Elenco dei file";
+"Operations" = "Operazioni";
+"Search by a part of the name, by the text inside, or by both." = "Cerca per parte del nome, per testo contenuto o per entrambi.";
+"Nothing found" = "Nessun risultato";
+"No saved sites yet" = "Nessun server salvato";
+"will be merged" = "verranno unite";
+"arriving|newer" = "quello in arrivo";
+"existing|newer" = "quello presente";
+"same date" = "stessa data";
+"Arriving" = "In arrivo";
+"Already there" = "Già presente";
+"Newer" = "Più recente";
+"Replaced files go to the Trash, and ⌘Z brings them back." = "I file sostituiti vanno nel Cestino e ⌘Z li ripristina.";
+"Replace older" = "Sostituisci i vecchi";
+"Nothing matches the filter" = "Nessun elemento corrisponde al filtro";
+"This folder is empty" = "Questa cartella è vuota";

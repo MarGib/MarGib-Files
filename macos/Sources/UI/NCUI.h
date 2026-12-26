@@ -11,6 +11,12 @@ typedef void (^NCBlock)(void);
 @property (copy) NCBlock block;
 @end
 
+/// Calls a block whenever the text of a field changes, or a control with the action `toggled:`.
+@interface NCFieldWatcher : NSObject <NSSearchFieldDelegate>
+@property (copy) NCBlock changed;
+- (void)toggled:(id)sender;
+@end
+
 /// A key and what it does. Flat until the pointer is over it.
 @interface NCKeyButton : NCButton
 /// How much of the title is the key.
@@ -40,8 +46,12 @@ NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
 NSScrollView *NCTextArea(NSString *text, BOOL editable);
 NSImage *NCSymbol(NSString *name, NSString *description);
 
-/// Opens `content` as a sheet of `parent`. The last button closes on Escape; the first one is the default.
-NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
+/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
+NSView *NCCard(NSString *title, NSArray<NSArray *> *rows);
+NSSwitch *NCToggle(NSString *name, BOOL on);
+
+/// Opens `content` as a sheet of `parent`, with a symbol before the title. The last button closes on Escape; the first one is the default.
+NSWindow *NCSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
 void NCEndSheet(NSWindow *sheet);
 
 void NCAlert(NSWindow *parent, NSString *title, NSString *text);
@@ -64,4 +74,8 @@ void NCBackground(NCBlock work, NCBlock done);
 @property (readonly) NSMutableIndexSet *checked;
 @property (copy) void (^opened)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row);
+/// A picture before each row; set it before the rows.
+@property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
+/// What an empty table says.
+- (void)hint:(NSString *)symbol text:(NSString *)text;
 @end

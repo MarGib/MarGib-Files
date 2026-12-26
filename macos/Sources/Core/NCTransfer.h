@@ -3,8 +3,8 @@
 
 @class NCAction;
 
-/// A replaced file goes to the Trash where the disk has one.
-typedef NS_ENUM(NSInteger, NCConflict) { NCConflictReplace, NCConflictKeepBoth, NCConflictSkip };
+/// A replaced file goes to the Trash where the disk has one. "ReplaceOlder" leaves files alone that are as new as the arriving ones, or newer.
+typedef NS_ENUM(NSInteger, NCConflict) { NCConflictReplace, NCConflictKeepBoth, NCConflictSkip, NCConflictReplaceOlder };
 typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, NCJobFailed, NCJobCancelled };
 
 /// A line of the transfer queue. The worker writes, the interface polls: no locks and no notification storm.

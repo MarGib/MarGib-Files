@@ -141,6 +141,17 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     return tinted;
 }
 
+static NSColor *IconColor(NCItem *it) {
+    NCTheme *theme = NCTheme.current;
+    if (it->isFolder) return theme.accent;
+    return it->isParent || it->kind == NCKindOther || it->kind == NCKindDocument || it->kind == NCKindText ? theme.dim : [theme colorForKind:it->kind];
+}
+
+NSImage *NCColoredIconFor(NCItem *it) {
+    NSImage *image = NCIconFor(it);
+    return image.template ? Tinted(image, IconColor(it), it->kind) : image;
+}
+
 - (void)drawRect:(NSRect)dirty {
     NCTheme *theme = NCTheme.current;
     NCItem *it = self.item;
@@ -185,7 +196,7 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
                 NSRect icon = NSMakeRect(cell.origin.x + 2, floor((cell.size.height - 18) / 2), 18, 18);
                 NSImage *image = NCIconFor(it);
                 if (image.template) {
-                    NSColor *color = strong ? over : it->isParent ? dim : it->isFolder ? theme.accent : it->kind == NCKindOther || it->kind == NCKindDocument || it->kind == NCKindText ? dim : [theme colorForKind:it->kind];
+                    NSColor *color = strong ? over : it->isParent ? dim : IconColor(it);
                     image = Tinted(image, color, it->isParent ? -1 : it->kind);
                     NSSize size = image.size;
                     icon = NSMakeRect(NSMidX(icon) - size.width / 2, NSMidY(icon) - size.height / 2, size.width, size.height);
@@ -392,6 +403,7 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     NCPathBar *_crumbs;
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
+    NCHint *_hint;
     NSSearchField *_filter;
     NCButton *_back, *_forward;
     NSBox *_frame;
@@ -509,6 +521,7 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     scroll.backgroundColor = theme.background;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(fitColumns) name:NSViewFrameDidChangeNotification object:scroll.contentView];
 
+    _hint = [NCHint in:_table];
     _status = NCLabel(@"", theme.dim);
     _free = NCLabel(@"", theme.dim);
     _status.lineBreakMode = NSLineBreakByTruncatingTail;
@@ -932,6 +945,9 @@ static struct timespec Changed(NSString *folder) {
     if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
     if (_filter.stringValue.length) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
+    BOOL filtered = _filter.stringValue.length > 0;
+    _hint.hidden = folders + files > 0;
+    if (!_hint.hidden) [_hint symbol:filtered ? @"line.3.horizontal.decrease.circle" : @"folder" text:filtered ? L(@"Nothing matches the filter") : L(@"This folder is empty")];
     NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path used:NULL];
     _free.stringValue = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
     _free.toolTip = free;

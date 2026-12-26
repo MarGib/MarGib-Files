@@ -4,13 +4,22 @@
 #import "NCUI.h"
 #import "NCVisuals.h"
 
+/// The button of macOS in the toolbar asks the split view; it passes the wish on, see -toggleSidebar: of NCMain.
+@interface NCOuterSplit : NSSplitViewController
+@property (copy) NCBlock toggled;
+@end
+@implementation NCOuterSplit
+- (void)toggleSidebar:(id)sender { self.toggled(); }
+@end
+
 @implementation NCMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
     NSStackView *_commandRow;
-    NSSplitViewController *_outer;   // the sidebar and the rest
+    NCOuterSplit *_outer;   // the sidebar and the rest
     NCSidebar *_sidebar;
+    BOOL _sidebarHidden;             // what the user asked for last
     NSImageView *_toastIcon;
     NCProgressBar *_toastBar;
     NSLayoutConstraint *_toastPlace;
@@ -73,7 +82,15 @@
 }
 
 - (BOOL)showsSidebar { return !_outer.splitViewItems.firstObject.collapsed; }
-- (void)toggleSidebar:(id)sender { [_outer toggleSidebar:sender]; }
+/// The end of one animation must not undo a second press that came while it was running: the last wish counts.
+- (void)toggleSidebar:(id)sender {
+    NSSplitViewItem *bar = _outer.splitViewItems.firstObject;
+    BOOL hide = _sidebarHidden = !bar.collapsed;
+    [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+        if (!NCMotion()) context.duration = 0;
+        bar.animator.collapsed = hide;
+    } completionHandler:^{ if (bar.collapsed != self->_sidebarHidden) bar.collapsed = self->_sidebarHidden; }];
+}
 
 - (BOOL)showsCommandLine { return !_commandRow.hidden; }
 - (void)setShowsCommandLine:(BOOL)shows {
@@ -127,7 +144,7 @@
     _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel") key:@"left" tabs:leftTabs selected:leftTab];
     _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [NCPreview new];
-    [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
+    [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:225].active = YES;
     _split = [NSSplitView new];
     _split.vertical = YES;
     _split.dividerStyle = NSSplitViewDividerStyleThin;
@@ -241,6 +258,15 @@
     [first focusList];
 }
 
+/// Puts `view` into `box` in place of what was there.
+static void Fill(NSView *box, NSView *view) {
+    box.subviews = @[view];
+    view.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [view.leadingAnchor constraintEqualToAnchor:box.leadingAnchor], [view.trailingAnchor constraintEqualToAnchor:box.trailingAnchor],
+        [view.topAnchor constraintEqualToAnchor:box.topAnchor], [view.bottomAnchor constraintEqualToAnchor:box.bottomAnchor]]];
+}
+
 /// The sidebar reaches the top of the window, as in the applications of macOS, which also gives it its glass.
 - (void)arrange:(NSView *)content {
     enum { SidebarLeast = 170, SidebarMost = 280, InlineLeast = 860 };
@@ -253,13 +279,22 @@
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
     _sidebar.failed = ^(NSError *error) { NCShowError(me.window, error); };
+    // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
+    if (_outer) {
+        Fill(_outer.splitViewItems[0].viewController.view, _sidebar);
+        Fill(_outer.splitViewItems[1].viewController.view, content);
+        return;
+    }
     NSViewController *side = [NSViewController new], *main = [NSViewController new];
-    side.view = _sidebar;
-    main.view = content;
+    side.view = [NSView new];
+    main.view = [NSView new];
+    Fill(side.view, _sidebar);
+    Fill(main.view, content);
     NSSplitViewItem *bar = [NSSplitViewItem sidebarWithViewController:side];
     bar.minimumThickness = SidebarLeast;
     bar.maximumThickness = SidebarMost;
-    _outer = [NSSplitViewController new];
+    _outer = [NCOuterSplit new];
+    _outer.toggled = ^{ [me toggleSidebar:nil]; };
     _outer.minimumThicknessForInlineSidebars = InlineLeast;
     [_outer addSplitViewItem:bar];
     [_outer addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:main]];

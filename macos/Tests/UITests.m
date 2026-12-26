@@ -44,6 +44,8 @@ static BOOL Shortcut(CGKeyCode code, CGEventFlags flags) {
     return [NSApp.mainMenu performKeyEquivalent:e];
 }
 
+static void CheckFits(NSView *v, NSString *where);
+
 static id Find(NSView *root, BOOL (^test)(NSView *)) {
     if (test(root)) return root;
     for (NSView *v in root.subviews) { id found = Find(v, test); if (found) return found; }
@@ -159,6 +161,9 @@ static void TestFiles(void) {
     Send(@"copyToOther:");
     Press(@"Cancel");
     Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    NCGrid *both = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    CHECK(both.rows.count == 1 && [both.rows[0][3] isEqualToString:@"same date"]);
     Press(@"Keep both");
     UNTIL(Shows(app.right, @"notes_copy.txt"));
 
@@ -273,6 +278,9 @@ static void TestTools(void) {
     }
     Send(@"togglePreview:");
     Select(app.left, @[@"renamed.txt"]);
+    Wait(0.3);
+    CheckFits(app.preview, @"preview");
+    CHECK(app.showsSidebar && app.preview.frame.size.width < app.window.frame.size.width / 3);   // it does not push the sidebar out
     Shot(@"preview-test");
     Send(@"togglePreview:");
     CHECK(app.preview.hidden);
@@ -439,15 +447,90 @@ static void TestSidebar(void) {
     CHECK(![paths() containsObject:left]);
 
     CHECK(app.showsSidebar);
-    Send(@"toggleSidebar:");
+    [(NSSplitViewController *)app.window.contentViewController toggleSidebar:nil];   // what the button in the toolbar does
     UNTIL(!app.showsSidebar);
     Send(@"toggleSidebar:");
     UNTIL(app.showsSidebar);
+    Wait(0.6);
+    CHECK(app.showsSidebar);   // also after the first animation has ended
     CHECK(!app.showsCommandLine);
     Send(@"toggleCommandLine:");
     CHECK(app.showsCommandLine);
     Send(@"toggleCommandLine:");
     CHECK(!app.showsCommandLine);
+}
+
+/// Contrast of two colours as WCAG 2 defines it, 1...21.
+static double Contrast(NSColor *a, NSColor *b) {
+    double light[2];
+    NSColor *under = [b colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *colors[2] = { [a colorUsingColorSpace:NSColorSpace.sRGBColorSpace], under };
+    for (int i = 0; i < 2; i++) {
+        double c[3] = { colors[i].redComponent, colors[i].greenComponent, colors[i].blueComponent }, base[3] = { under.redComponent, under.greenComponent, under.blueComponent }, alpha = colors[i].alphaComponent;
+        for (int k = 0; k < 3; k++) {
+            double v = c[k] * alpha + base[k] * (1 - alpha);
+            c[k] = v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4);
+        }
+        light[i] = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    }
+    return (MAX(light[0], light[1]) + 0.05) / (MIN(light[0], light[1]) + 0.05);
+}
+
+/// Every theme can be read: AA for all text (4.5), AAA for names of files (7), 3 for symbols and lines that mean something.
+static void TestContrast(void) {
+    for (NSString *name in NCTheme.names) {
+        NCTheme *theme = [NCTheme themeNamed:name];
+        for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
+            [theme.appearance ?: [NSAppearance appearanceNamed:look] performAsCurrentDrawingAppearance:^{
+                // The stripes of macOS are a veil over the background.
+                NSColor *stripe = [theme.stripe colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+                stripe = [[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace] blendedColorWithFraction:stripe.alphaComponent ofColor:[stripe colorWithAlphaComponent:1]];
+                double text = MIN(Contrast(theme.text, theme.background), Contrast(theme.text, stripe)),
+                       dim = MIN(Contrast(theme.dim, theme.background), Contrast(theme.dim, stripe)), accent = Contrast(theme.accent, theme.background);
+                printf("contrast %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n", name.UTF8String, look.UTF8String, text, dim, accent);
+                CHECK(text >= 7);
+                CHECK(dim >= 4.5);
+                CHECK(accent >= 3);
+            }];
+    }
+}
+
+/// The chosen theme shows at once and leaves with Cancel; the list of shortcuts can be searched; empty lists explain themselves.
+static void TestDialogs(void) {
+    NSString *before = NCTheme.current.name;
+    Send(@"settings:");
+    UNTIL(Sheet() != nil);
+    NCThemePicker *picker = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCThemePicker.class]; });
+    CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == NCTheme.names.count);
+    [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+    CHECK([NCTheme.current.name isEqualToString:@"Dracula"] && Sheet() != nil);
+    Shot(@"settings-live");
+    Press(@"Cancel");
+    UNTIL(Sheet() == nil);
+    CHECK([NCTheme.current.name isEqualToString:before]);
+
+    Send(@"shortcuts:");
+    UNTIL(Sheet() != nil);
+    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    NSUInteger all = grid.rows.count;
+    Type(0, @"undo");
+    CHECK(grid.rows.count && grid.rows.count < all);
+    Type(0, @"qqqq");
+    CHECK(!grid.rows.count);
+    Press(@"Close");
+    UNTIL(Sheet() == nil);
+
+    NSString *empty = P(left, @"nothing here");
+    [NSFileManager.defaultManager createDirectoryAtPath:empty withIntermediateDirectories:YES attributes:nil error:nil];
+    NSView *(^hint)(void) = ^NSView * { return Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:NCHint.class]; }); };
+    CHECK(hint().hidden);
+    [app.left go:empty];
+    UNTIL([app.left.path isEqualToString:empty] && !hint().hidden);
+    CHECK(app.showsSidebar);
+    Shot(@"empty-folder");
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left] && hint().hidden);
+    [NSFileManager.defaultManager removeItemAtPath:empty error:nil];
+    UNTIL(!Shows(app.left, @"nothing here"));
 }
 
 static void TestArrivals(void) {
@@ -752,6 +835,10 @@ static void TakeScreenshots(void) {
     Wait(1);
     Shot(@"04-light-preview");
     Send(@"togglePreview:");
+    Send(@"settings:");
+    Shot(@"06-settings");
+    Press(@"Cancel");
+    UNTIL(Sheet() == nil);
     [NCTheme use:@"Dark"];
     [app rebuild];
     [app.left go:P(left, @"Trip")];
@@ -810,6 +897,8 @@ static void TakeScreenshots(void) {
     TestPathBar();
     TestArrivals();
     TestSidebar();
+    TestContrast();
+    TestDialogs();
     TestEditor();
     TestPlayer();
     TestServer();

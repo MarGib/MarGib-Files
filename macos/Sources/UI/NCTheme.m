@@ -8,7 +8,7 @@ static const Preset presets[] = {
     { .name = "System" }, { .name = "Light" }, { .name = "Dark", .dark = YES },
     { "Dark Ocean",     YES, 0x0F172A, 0x131D33, 0x0B1222, 0xE2E8F0, 0x8494AD, 0x38BDF8 },
     { "Dracula",        YES, 0x282A36, 0x2D303E, 0x21222C, 0xF8F8F2, 0x8E9AC4, 0xBD93F9 },
-    { "Solarized Dark", YES, 0x002B36, 0x04323E, 0x00232C, 0xB4C2C3, 0x7A9096, 0x2AA198 },
+    { "Solarized Dark", YES, 0x002B36, 0x04323E, 0x00232C, 0xB4C2C3, 0x8AA0A6, 0x2AA198 },
     { "High Contrast",  YES, 0x000000, 0x0C0C0C, 0x000000, 0xFFFFFF, 0xD0D0D0, 0xFFD60A },
 };
 
@@ -35,12 +35,14 @@ static NCTheme *current;
     return current;
 }
 
-+ (void)use:(NSString *)name {
++ (instancetype)themeNamed:(NSString *)name {
     NSUInteger index = [self.names indexOfObject:name ?: @""];
-    if (index == NSNotFound) index = 0;
-    const Preset *p = &presets[index];
-    current = [[self alloc] initWithPreset:p];
-    NSApp.appearance = index ? [NSAppearance appearanceNamed:p->dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] : nil;
+    return [[self alloc] initWithPreset:&presets[index == NSNotFound ? 0 : index]];
+}
+
++ (void)use:(NSString *)name {
+    current = [self themeNamed:name];
+    NSApp.appearance = current.appearance;
     if (name) [NSUserDefaults.standardUserDefaults setObject:current.name forKey:@"theme"];
 }
 
@@ -48,11 +50,12 @@ static NCTheme *current;
     if (!(self = [super init])) return nil;
     BOOL own = p->text != 0;
     _name = @(p->name);
+    _appearance = p == presets ? nil : [NSAppearance appearanceNamed:p->dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
     _background = own ? RGB(p->background) : NSColor.controlBackgroundColor;
     _stripe = own ? RGB(p->stripe) : NSColor.alternatingContentBackgroundColors.lastObject;
     _chrome = own ? RGB(p->chrome) : NSColor.windowBackgroundColor;
     _text = own ? RGB(p->text) : NSColor.labelColor;
-    _dim = own ? RGB(p->dim) : NSColor.secondaryLabelColor;
+    _dim = own ? RGB(p->dim) : NCTheme.quiet;
     _accent = own ? RGB(p->accent) : NSColor.controlAccentColor;
     _border = own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
     for (int i = 0; i < NCKindCount; i++) _kinds[i] = _text;
@@ -79,6 +82,15 @@ static NCTheme *current;
         case NCTagNone: return nil;
     }
     return NSColor.systemGrayColor;   // Finder also has yellow and grey
+}
+
++ (NSColor *)quiet {
+    static NSColor *quiet;
+    if (!quiet) quiet = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+        return [NSColor colorWithWhite:dark ? 1 : 0 alpha:0.63];
+    }];
+    return quiet;
 }
 
 + (CGFloat)size { return MIN(MAX([NSUserDefaults.standardUserDefaults doubleForKey:@"fontSize"], 10), 20); }

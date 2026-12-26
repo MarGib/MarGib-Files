@@ -441,3 +441,22 @@
 "Open in the Other Panel" = "Open in the Other Panel";
 "Remove from Bookmarks" = "Remove from Bookmarks";
 "Command Line" = "Command Line";
+
+/* Dialogs, empty lists, preview */
+"Appearance" = "Appearance";
+"File list" = "File list";
+"Operations" = "Operations";
+"Search by a part of the name, by the text inside, or by both." = "Search by a part of the name, by the text inside, or by both.";
+"Nothing found" = "Nothing found";
+"No saved sites yet" = "No saved sites yet";
+"will be merged" = "will be merged";
+"arriving|newer" = "arriving";
+"existing|newer" = "existing";
+"same date" = "same date";
+"Arriving" = "Arriving";
+"Already there" = "Already there";
+"Newer" = "Newer";
+"Replaced files go to the Trash, and ⌘Z brings them back." = "Replaced files go to the Trash, and ⌘Z brings them back.";
+"Replace older" = "Replace older";
+"Nothing matches the filter" = "Nothing matches the filter";
+"This folder is empty" = "This folder is empty";

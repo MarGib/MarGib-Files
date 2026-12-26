@@ -9,11 +9,18 @@
 @property (class, readonly) NCTheme *current;
 /// Saves the choice and applies the appearance to the whole application.
 + (void)use:(NSString *)name;
+/// Any theme, to show what it looks like without using it.
++ (instancetype)themeNamed:(NSString *)name;
+/// The appearance of macOS that belongs to it; nil follows the system.
+@property (readonly) NSAppearance *appearance;
 
 @property (readonly) NSString *name;
 @property (readonly) NSColor *background, *stripe, *chrome, *text, *dim, *accent, *border;
 - (NSColor *)colorForKind:(NCKind)kind;
 + (NSColor *)colorForTag:(NCTag)tag;
+
+/// For explanations and other text of less weight. Darker than the one of macOS, which is too faint for small letters (3.9 : 1).
+@property (class, readonly) NSColor *quiet;
 
 /// Interface font in the size chosen in Settings; `digits` keeps columns of numbers aligned.
 + (NSFont *)font;

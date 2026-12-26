@@ -109,7 +109,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     NSError *error = nil;
     if (failed) error = NCPosixError(code, src);
     else {
-        BOOL replaced = conflict == NCConflictReplace && [self makeRoomAt:dst];
+        BOOL replaced = (conflict == NCConflictReplace || conflict == NCConflictReplaceOlder) && [self makeRoomAt:dst];
         [NCFileOps rename:temp to:dst error:&error];
         if (error && replaced) [self putBack];
     }
@@ -167,8 +167,9 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     }
     BOOL merge = exists && S_ISDIR(from.st_mode) && S_ISDIR(to.st_mode);
     if (exists && !merge) {
-        if (conflict == NCConflictSkip) { if (S_ISREG(from.st_mode)) done += from.st_size; return NO; }
-        if (S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode)) {   // never replace a whole folder by a file or the reverse
+        BOOL folders = S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode), older = to.st_mtime < from.st_mtime;
+        if (conflict == NCConflictSkip || (conflict == NCConflictReplaceOlder && !folders && !older)) { if (S_ISREG(from.st_mode)) done += from.st_size; return NO; }
+        if (folders) {   // never replace a whole folder by a file or the reverse
             [job report:NCError([NSString stringWithFormat:L(@"%@: a file and a folder have the same name"), src.lastPathComponent])];
             return NO;
         }

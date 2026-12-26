@@ -42,3 +42,21 @@ typedef NS_ENUM(NSInteger, NCProgressLook) { NCProgressActive, NCProgressResting
 @interface NCPathLabel : NSTextField
 + (instancetype)path:(NSString *)path prefix:(NSString *)prefix;
 @end
+
+/// A symbol on a coloured tile, the sign of a dialog.
+@interface NCTile : NSView
++ (instancetype)symbol:(NSString *)symbol;
+@end
+
+/// Says what an empty list means. Lies over the list and lets clicks through.
+@interface NCHint : NSView
+/// Adds one to the middle of `view`.
++ (instancetype)in:(NSView *)view;
+- (void)symbol:(NSString *)symbol text:(NSString *)text;
+@end
+
+/// Every theme as a small picture of the window.
+@interface NCThemePicker : NSStackView
+@property (nonatomic, copy) NSString *selected;
+@property (copy) void (^changed)(NSString *name);
+@end

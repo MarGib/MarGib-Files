@@ -191,13 +191,28 @@ static NSString *ShortcutText(NSMenuItem *item) {
     void (^start)(NCConflict) = ^(NCConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
     NSArray<NSString *> *conflicts = [NCTransfer conflictsOf:paths in:folder];
     if (!conflicts.count) { start(NCConflictKeepBoth); return; }
-    NSString *names = [[conflicts subarrayWithRange:NSMakeRange(0, MIN(conflicts.count, 6u))] componentsJoinedByString:@"\n"];
-    if (conflicts.count > 6) names = [names stringByAppendingString:@"\n…"];
-    NCAsk(self.window, [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent], names,
-          @[L(@"Keep both"), L(@"Replace"), L(@"Skip these"), L(@"Cancel")], NO, ^(NSInteger i) {
-        const NCConflict choice[] = { NCConflictKeepBoth, NCConflictReplace, NCConflictSkip };
-        if (i < 3) start(choice[i]);
-    });
+    // Both files side by side, so that nobody has to guess which one is worth keeping.
+    NSSet *clashing = [NSSet setWithArray:conflicts];
+    NSMutableArray<NCItem *> *items = [NSMutableArray array];
+    NSMutableArray *rows = [NSMutableArray array];
+    for (NSString *path in paths) {
+        if (![clashing containsObject:path.lastPathComponent]) continue;
+        NCItem *new = [NCItem itemAtPath:path], *old = [NCItem itemAtPath:[folder stringByAppendingPathComponent:path.lastPathComponent]];
+        if (!new || !old) continue;
+        NSString *(^facts)(NCItem *) = ^(NCItem *it) { return it->isFolder ? L(@"folder") : [NSString stringWithFormat:@"%@ · %@", it.modifiedText, it.sizeText]; };
+        [items addObject:new];
+        [rows addObject:@[new->name, facts(new), facts(old), new->isFolder && old->isFolder ? L(@"will be merged")
+            : new->modified > old->modified ? L(@"arriving|newer") : new->modified < old->modified ? L(@"existing|newer") : L(@"same date")]];
+    }
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there"), L(@"Newer")] widths:@[@150, @190, @190, @90] checkable:NO];
+    grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
+    grid.rows = rows;
+    __block __weak NSWindow *sheet;
+    NCButton *(^choice)(NSString *, NCConflict) = ^(NSString *title, NCConflict conflict) { return [NCButton title:title run:^{ NCEndSheet(sheet); start(conflict); }]; };
+    sheet = NCSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent],
+        NCColumn(@[grid, NCNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))]), NSMakeSize(680, 330), @[
+        choice(L(@"Keep both"), NCConflictKeepBoth), choice(L(@"Replace"), NCConflictReplace), choice(L(@"Replace older"), NCConflictReplaceOlder),
+        choice(L(@"Skip these"), NCConflictSkip), [NCButton title:L(@"Cancel") run:^{ NCEndSheet(sheet); }]]);
 }
 
 - (void)sendToOther:(BOOL)move {
@@ -716,7 +731,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
 
 - (void)about:(id)sender {
     NSAttributedString *credits = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@: Mariusz Gibki (MarGib)\ngithub.com/MarGib\nmargib.blogspot.com\n\nGPL-3.0", L(@"Author")]
-        attributes:@{ NSForegroundColorAttributeName: NSColor.secondaryLabelColor, NSFontAttributeName: [NSFont systemFontOfSize:11] }];
+        attributes:@{ NSForegroundColorAttributeName: NCTheme.quiet, NSFontAttributeName: [NSFont systemFontOfSize:11] }];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionCredits: credits, NSAboutPanelOptionVersion: @"" }];
 }
 
@@ -743,12 +758,24 @@ static NSString *ShortcutText(NSMenuItem *item) {
     for (NSString *title in titles) [rows addObject:@[title, keys[title]]];
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Command"), L(@"Keys")] widths:@[@330, @170] checkable:NO];
     grid.rows = rows;
+    [grid hint:@"keyboard" text:L(@"Nothing found")];
+    NSSearchField *search = [NSSearchField new];
+    search.placeholderString = L(@"Search");
+    NCFieldWatcher *watcher = [NCFieldWatcher new];
+    watcher.changed = ^{
+        NSString *text = search.stringValue;
+        grid.rows = !text.length ? rows : [rows filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSArray *row, NSDictionary *b) {
+            return [row[0] localizedStandardContainsString:text] || [row[1] localizedStandardContainsString:text];
+        }]];
+    };
+    search.delegate = watcher;
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, L(@"Keyboard shortcuts"), NCColumn(@[grid,
+    sheet = NCSheet(self.window, @"keyboard", L(@"Keyboard shortcuts"), NCColumn(@[search, grid,
         NCNote(L(@"On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise.")),
         NCNote(L(@"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too.")),
         NCNote(L(@"Dragging copies; hold Shift or ⌘ to move."))]), NSMakeSize(560, 520), @[
-        [NCButton title:L(@"Close") run:^{ NCEndSheet(sheet); }]]);
+        [NCButton title:L(@"Close") run:^{ (void)watcher; NCEndSheet(sheet); }]]);
+    [sheet makeFirstResponder:search];
 }
 
 - (void)shortcutsOf:(NSMenu *)menu add:(void (^)(NSString *title, NSString *key))add {

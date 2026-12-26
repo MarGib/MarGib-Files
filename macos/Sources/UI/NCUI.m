@@ -1,4 +1,5 @@
 #import "NCUI.h"
+#import "NCVisuals.h"
 #import "NCLocalization.h"
 
 @implementation NCButton
@@ -29,6 +30,11 @@
 }
 
 - (void)run:(id)sender { NCBlock block = self.block; if (block) block(); }
+@end
+
+@implementation NCFieldWatcher
+- (void)controlTextDidChange:(NSNotification *)n { self.changed(); }
+- (void)toggled:(id)sender { self.changed(); }
 @end
 
 @implementation NCKeyButton { NSTrackingArea *_pointer; BOOL _hover; }
@@ -80,7 +86,7 @@ NSTextField *NCLabel(NSString *text, NSColor *color) {
 
 NSTextField *NCNote(NSString *text) {
     NSTextField *f = [NSTextField wrappingLabelWithString:text];
-    f.textColor = NSColor.secondaryLabelColor;
+    f.textColor = NCTheme.quiet;
     f.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
     f.selectable = NO;
     [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -211,9 +217,56 @@ NSScrollView *NCTextArea(NSString *text, BOOL editable) {
     return scroll;
 }
 
+#pragma mark Cards
+
+NSSwitch *NCToggle(NSString *name, BOOL on) {
+    NSSwitch *s = [NSSwitch new];
+    s.controlSize = NSControlSizeSmall;
+    s.state = on;
+    s.accessibilityLabel = name;
+    return s;
+}
+
+NSView *NCCard(NSString *title, NSArray<NSArray *> *rows) {
+    NSMutableArray *lines = [NSMutableArray array];
+    NSMutableCharacterSet *ends = [NSMutableCharacterSet characterSetWithCharactersInString:@":"];
+    [ends formUnionWithCharacterSet:NSCharacterSet.whitespaceCharacterSet];
+    for (NSArray *row in rows) {
+        if (lines.count) {
+            NSBox *line = [NSBox new];
+            line.boxType = NSBoxSeparator;
+            [lines addObject:line];
+        }
+        NSTextField *name = NCLabel([row[0] stringByTrimmingCharactersInSet:ends], nil);
+        [name setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+        NSStackView *line = NCRow(@[name, NCSpacer(), row[1]]);
+        [line.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+        [lines addObject:line];
+    }
+    NSStackView *inside = NCColumn(lines);
+    inside.spacing = 0;
+    inside.translatesAutoresizingMaskIntoConstraints = NO;
+    NSBox *box = [NSBox new];
+    box.boxType = NSBoxCustom;
+    box.cornerRadius = 10;
+    box.borderColor = NSColor.separatorColor;
+    box.fillColor = [NSColor.labelColor colorWithAlphaComponent:0.04];
+    box.contentViewMargins = NSZeroSize;
+    [box.contentView addSubview:inside];
+    [NSLayoutConstraint activateConstraints:@[
+        [inside.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12], [inside.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
+        [inside.topAnchor constraintEqualToAnchor:box.topAnchor constant:2], [inside.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-2]]];
+    NSTextField *heading = NCLabel(title, NCTheme.quiet);
+    heading.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
+    NSStackView *all = NCColumn(@[heading, box]);
+    all.spacing = 6;
+    [box.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
+    return all;
+}
+
 #pragma mark Sheets
 
-NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons) {
+NSWindow *NCSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons) {
     NSWindow *w = [[NSWindow alloc] initWithContentRect:(NSRect){ .size = size }
                                               styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable
                                                 backing:NSBackingStoreBuffered defer:YES];
@@ -226,7 +279,7 @@ NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize siz
     heading.toolTip = title;
     NSArray *reversed = buttons.reverseObjectEnumerator.allObjects;
     NSStackView *bar = NCRow([@[NCSpacer()] arrayByAddingObjectsFromArray:reversed]);
-    NSStackView *all = NCColumn(@[heading, content, bar]);
+    NSStackView *all = NCColumn(@[NCRow(@[[NCTile symbol:symbol], heading]), content, bar]);
     all.spacing = 14;
     all.edgeInsets = NSEdgeInsetsMake(18, 20, 18, 20);
     // The insets take part in the width of full-width rows.
@@ -300,7 +353,7 @@ void NCCopyText(NSString *text) {
 
 void NCShowText(NSWindow *parent, NSString *title, NSString *text) {
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(parent, title, NCTextArea(text, NO), NSMakeSize(620, 420), @[
+    sheet = NCSheet(parent, @"doc.text", title, NCTextArea(text, NO), NSMakeSize(620, 420), @[
         [NCButton title:L(@"Copy") run:^{ NCCopyText(text); }],
         [NCButton title:L(@"Close") run:^{ NCEndSheet(sheet); }]]);
 }
@@ -314,7 +367,7 @@ void NCBackground(NCBlock work, NCBlock done) {
 
 #pragma mark Grid
 
-@implementation NCGrid { NSLayoutConstraint *_least; }
+@implementation NCGrid { NSLayoutConstraint *_least; NCHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
@@ -333,7 +386,9 @@ void NCBackground(NCBlock work, NCBlock done) {
         c.width = MAX(widths[i].doubleValue, c.minWidth);
         [_table addTableColumn:c];
     }
-    _table.usesAlternatingRowBackgroundColors = YES;
+    _table.style = NSTableViewStyleFullWidth;
+    _table.rowHeight = 17;
+    _table.intercellSpacing = NSMakeSize(12, 9);
     _table.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
     _table.dataSource = self;
     _table.delegate = self;
@@ -343,9 +398,6 @@ void NCBackground(NCBlock work, NCBlock done) {
     self.hasVerticalScroller = YES;
     self.borderType = NSNoBorder;
     self.wantsLayer = YES;
-    self.layer.cornerRadius = 8;
-    self.layer.borderWidth = 1;
-    self.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];
@@ -358,7 +410,8 @@ void NCBackground(NCBlock work, NCBlock done) {
     enum { Sample = 100, LongText = 240, NameWidth = 130, CellPadding = 8 };
     _rows = [rows copy];
     NSDictionary *font = @{ NSFontAttributeName: [NSFont systemFontOfSize:NSFont.systemFontSize] };
-    CGFloat least = 40;   // check marks, scroll bar and borders
+    CGFloat least = _icon ? 74 : 40;   // check marks, icons, scroll bar and borders
+    _hint.hidden = rows.count > 0;
     for (NSTableColumn *c in _table.tableColumns) {
         NSUInteger i = c.identifier.integerValue;
         if (c.maxWidth < NameWidth) continue;   // the check marks
@@ -373,9 +426,41 @@ void NCBackground(NCBlock work, NCBlock done) {
     [_table sizeToFit];
 }
 
+- (void)setIcon:(NSImage *(^)(NSInteger))icon {
+    _icon = [icon copy];
+    if ([_table columnWithIdentifier:@"icon"] >= 0) return;
+    NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@"icon"];
+    c.title = @"";
+    c.width = c.minWidth = c.maxWidth = 18;
+    [_table addTableColumn:c];
+    [_table moveColumn:_table.numberOfColumns - 1 toColumn:MAX(0, [_table columnWithIdentifier:@"check"] + 1)];
+}
+
+- (void)hint:(NSString *)symbol text:(NSString *)text {
+    if (!_hint) _hint = [NCHint in:_table];
+    [_hint symbol:symbol text:text];
+    _hint.hidden = _rows.count > 0;
+}
+
+/// Only rows that exist are striped.
+- (void)tableView:(NSTableView *)t didAddRowView:(NSTableRowView *)view forRow:(NSInteger)row {
+    view.backgroundColor = row & 1 ? [NSColor.labelColor colorWithAlphaComponent:0.04] : NSColor.clearColor;
+}
+
 - (void)setFrameSize:(NSSize)size {
     [super setFrameSize:size];
     [_table sizeToFit];
+}
+
+- (BOOL)wantsUpdateLayer { return YES; }
+
+/// Rounded, with a thin line around. Set here because the scroll view resets its layer.
+- (void)updateLayer {
+    [super updateLayer];
+    self.layer.cornerRadius = 8;
+    self.layer.masksToBounds = YES;
+    self.layer.borderWidth = 1;
+    self.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
@@ -397,6 +482,15 @@ void NCBackground(NCBlock work, NCBlock done) {
         b.accessibilityLabel = _rows[row].firstObject;
         b.state = [_checked containsIndex:row];
         return b;
+    }
+    if ([column.identifier isEqualToString:@"icon"]) {
+        NSImageView *v = [t makeViewWithIdentifier:@"icon" owner:nil];
+        if (!v) {
+            v = [NSImageView new];
+            v.identifier = @"icon";
+        }
+        v.image = self.icon(row);
+        return v;
     }
     NSTextField *f = [t makeViewWithIdentifier:@"text" owner:nil];
     if (!f) {

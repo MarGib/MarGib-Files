@@ -74,3 +74,5 @@
 
 /// Icons by file type, cached: asking the system for every row would be slow.
 NSImage *NCIconFor(NCItem *item);
+/// The same in the colour of the type, for lists in dialogs.
+NSImage *NCColoredIconFor(NCItem *item);

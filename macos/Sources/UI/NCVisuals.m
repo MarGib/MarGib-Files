@@ -345,7 +345,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
     f.stringValue = [f->_prefix stringByAppendingString:f->_path];
     f.toolTip = path;
     f.accessibilityLabel = path;
-    f.textColor = NSColor.secondaryLabelColor;
+    f.textColor = NCTheme.quiet;
     f.lineBreakMode = NSLineBreakByTruncatingMiddle;
     [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [f setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -364,5 +364,123 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
     }
     text = [_prefix stringByAppendingString:text];
     if (![self.stringValue isEqualToString:text]) self.stringValue = text;
+}
+@end
+
+#pragma mark Dialogs
+
+@implementation NCTile { NSImage *_symbol; }
++ (instancetype)symbol:(NSString *)symbol {
+    enum { Side = 30 };
+    NCTile *t = [self new];
+    t->_symbol = [NCSymbol(symbol, nil) imageWithSymbolConfiguration:[[NSImageSymbolConfiguration configurationWithPointSize:15 weight:NSFontWeightMedium]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:NSColor.whiteColor]]];
+    [t.widthAnchor constraintEqualToConstant:Side].active = [t.heightAnchor constraintEqualToConstant:Side].active = YES;
+    return t;
+}
+- (void)drawRect:(NSRect)dirty {
+    // Darkened, so that the white symbol is clear on yellow and cyan too.
+    NSColor *(^deep)(NSColor *) = ^(NSColor *c) { return [[c colorUsingColorSpace:NSColorSpace.sRGBColorSpace] blendedColorWithFraction:0.25 ofColor:NSColor.blackColor]; };
+    NSColor *accent = NCTheme.current.accent;
+    NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8];
+    [[[NSGradient alloc] initWithStartingColor:deep(accent) endingColor:deep(NCCompanion(accent))] drawInBezierPath:shape angle:-45];
+    NSSize size = _symbol.size;
+    [_symbol drawInRect:NSMakeRect((self.bounds.size.width - size.width) / 2, (self.bounds.size.height - size.height) / 2, size.width, size.height)];
+}
+@end
+
+@implementation NCHint { NSImageView *_image; NSTextField *_text; }
++ (instancetype)in:(NSView *)view {
+    NCHint *h = [self new];
+    h->_image = [NSImageView new];
+    h->_image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:30 weight:NSFontWeightLight];
+    h->_text = NCNote(@"");
+    h->_text.alignment = NSTextAlignmentCenter;
+    h->_text.font = [NSFont systemFontOfSize:NSFont.systemFontSize];
+    h->_image.contentTintColor = [NCTheme.current.dim colorWithAlphaComponent:0.6];
+    h->_text.textColor = NCTheme.current.dim;
+    h.hidden = YES;
+    h.translatesAutoresizingMaskIntoConstraints = NO;
+    [view addSubview:h];
+    for (NSView *v in @[h->_image, h->_text]) { v.translatesAutoresizingMaskIntoConstraints = NO; [h addSubview:v]; }
+    NSLayoutConstraint *wide = [h.widthAnchor constraintEqualToConstant:340];
+    wide.priority = 240;   // below what holds the panes of a split view: a hint never makes its list wider
+    [NSLayoutConstraint activateConstraints:@[
+        [h.centerXAnchor constraintEqualToAnchor:view.centerXAnchor], [h.centerYAnchor constraintEqualToAnchor:view.centerYAnchor constant:10],
+        wide, [h.widthAnchor constraintLessThanOrEqualToAnchor:view.widthAnchor constant:-32],
+        [h->_image.topAnchor constraintEqualToAnchor:h.topAnchor], [h->_image.centerXAnchor constraintEqualToAnchor:h.centerXAnchor],
+        [h->_text.topAnchor constraintEqualToAnchor:h->_image.bottomAnchor constant:10], [h->_text.bottomAnchor constraintEqualToAnchor:h.bottomAnchor],
+        [h->_text.leadingAnchor constraintEqualToAnchor:h.leadingAnchor], [h->_text.trailingAnchor constraintEqualToAnchor:h.trailingAnchor]]];
+    return h;
+}
+- (NSView *)hitTest:(NSPoint)point { return nil; }
+- (void)symbol:(NSString *)symbol text:(NSString *)text { _image.image = NCSymbol(symbol, nil); _text.stringValue = text; }
+@end
+
+/// One theme of the picker.
+@interface NCSwatch : NCButton
+@property NCTheme *theme;
+@end
+
+@implementation NCSwatch
+- (NSSize)intrinsicContentSize { return NSMakeSize(60, 44); }
+- (NSEdgeInsets)alignmentRectInsets { return NSEdgeInsetsZero; }
+- (NSRect)focusRingMaskBounds { return self.bounds; }
+- (void)drawFocusRingMask { [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:9 yRadius:9] fill]; }
+
+static void DrawWindow(NCTheme *theme, NSRect r) {
+    [theme.background set];
+    NSRectFill(r);
+    NSRect side = NSMakeRect(NSMinX(r), NSMinY(r), 14, r.size.height);
+    [theme.chrome set];
+    NSRectFill(side);
+    for (int i = 0; i < 4; i++) {
+        [i == 1 ? theme.accent : [theme.text colorWithAlphaComponent:0.55] set];
+        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(NSMaxX(side) + 5, NSMinY(r) + 7 + i * 7, i == 1 ? 28 : 24 - i * 4, 3.5) xRadius:1.75 yRadius:1.75] fill];
+        if (i < 3) [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(NSMinX(r) + 5, NSMinY(r) + 7 + i * 7, 4, 4)] fill];
+    }
+}
+
+- (BOOL)isFlipped { return YES; }
+- (void)drawRect:(NSRect)dirty {
+    NSRect r = NSInsetRect(self.bounds, 4, 4);
+    [NSGraphicsContext saveGraphicsState];
+    [[NSBezierPath bezierPathWithRoundedRect:r xRadius:6 yRadius:6] addClip];
+    if (self.theme.appearance) [self.theme.appearance performAsCurrentDrawingAppearance:^{ DrawWindow(self.theme, r); }];
+    else for (int half = 0; half < 2; half++) {   // what follows the system is half light, half dark
+        [NSGraphicsContext saveGraphicsState];
+        NSRectClip(NSMakeRect(half ? NSMidX(r) : NSMinX(r), NSMinY(r), r.size.width / 2, r.size.height));
+        [[NSAppearance appearanceNamed:half ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{ DrawWindow(self.theme, r); }];
+        [NSGraphicsContext restoreGraphicsState];
+    }
+    [NSGraphicsContext restoreGraphicsState];
+    [self.state ? NCTheme.current.accent : NSColor.separatorColor set];
+    NSBezierPath *ring = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(r, self.state ? -2.5 : 0, self.state ? -2.5 : 0) xRadius:self.state ? 8 : 6 yRadius:self.state ? 8 : 6];
+    ring.lineWidth = self.state ? 2 : 1;
+    [ring stroke];
+}
+@end
+
+@implementation NCThemePicker
+- (instancetype)initWithFrame:(NSRect)frame {
+    if (!(self = [super initWithFrame:frame])) return nil;
+    self.distribution = NSStackViewDistributionEqualSpacing;
+    self.spacing = 2;
+    NSArray *names = NCTheme.names, *titles = NCTheme.titles;
+    __weak NCThemePicker *me = self;
+    for (NSUInteger i = 0; i < names.count; i++) {
+        NSString *name = names[i];
+        NCSwatch *s = [NCSwatch title:@"" run:^{ me.selected = name; if (me.changed) me.changed(name); }];
+        s.theme = [NCTheme themeNamed:name];
+        s.bordered = NO;
+        s.toolTip = s.accessibilityLabel = titles[i];
+        s.accessibilityRole = NSAccessibilityRadioButtonRole;
+        [self addArrangedSubview:s];
+    }
+    return self;
+}
+- (void)setSelected:(NSString *)selected {
+    _selected = [selected copy];
+    for (NCSwatch *s in self.arrangedSubviews) { s.state = [s.theme.name isEqualToString:selected]; s.needsDisplay = YES; }
 }
 @end
