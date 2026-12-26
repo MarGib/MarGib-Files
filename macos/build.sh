@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 
 VERSION=3.1
 MIN_MACOS=13.0
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox CoreMedia Accelerate)
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox CoreMedia Accelerate DiskArbitration)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DNC_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 

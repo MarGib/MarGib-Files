@@ -170,7 +170,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
 }
 
 - (void)showLargeIcon:(NCItem *)item {
-    NSImage *icon = [(item->isRemote ? NCIconFor(item) : [NSWorkspace.sharedWorkspace iconForFile:item.path]) copy];
+    NSImage *icon = [(item->isRemote || (item->isFolder && !item->isPackage) ? NCIconFor(item) : [NSWorkspace.sharedWorkspace iconForFile:item.path]) copy];
     icon.size = NSMakeSize(128, 128);
     [self showImage:icon];
 }

@@ -56,6 +56,9 @@
 - (void)syncQuietly:(BOOL)quietly;
 @end
 
+/// The symbol of a command in menus and in the toolbar.
+NSString *NCSymbolOf(NSString *action);
+
 @interface NCMain (Menus) <NSMenuItemValidation>
 - (void)buildMenus;
 - (NSMenu *)menuForPanel:(NCPanel *)panel;

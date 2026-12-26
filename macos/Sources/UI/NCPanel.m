@@ -1,4 +1,5 @@
 #import "NCPanel.h"
+#import "NCIcons.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
 #import "NCVisuals.h"
@@ -8,36 +9,34 @@
 #import <stdatomic.h>
 #import <sys/stat.h>
 
-/// A symbol in the colour of the type: at this size it says more than a white sheet of paper.
-static NSImage *KindIcon(NCItem *it) {
-    static NSString *const names[NCKindCount] = {
-        [NCKindOther] = @"doc.fill", [NCKindFolder] = @"folder.fill", [NCKindRemoteFolder] = @"folder.fill", [NCKindApp] = @"app.fill",
-        [NCKindImage] = @"photo.fill", [NCKindPDF] = @"doc.richtext.fill", [NCKindDocument] = @"doc.text.fill", [NCKindSheet] = @"tablecells.fill",
-        [NCKindArchive] = @"archivebox.fill", [NCKindAudio] = @"music.note", [NCKindVideo] = @"film.fill",
-        [NCKindCode] = @"chevron.left.forwardslash.chevron.right", [NCKindText] = @"doc.plaintext.fill", [NCKindLink] = @"link",
-    };
-    static NSImage *icons[NCKindCount];
-    NCKind kind = it->kind < NCKindCount ? it->kind : NCKindOther;
-    if (!icons[kind])
-        icons[kind] = [NCSymbol(names[kind] ?: @"doc.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:13 weight:NSFontWeightMedium]];
-    return icons[kind];
+enum { IconSide = 20 };
+
+static NSColor *IconColor(NCItem *it) {
+    NCTheme *theme = NCTheme.current;
+    if (it->isFolder) return [NCTheme colorForTag:it->tag] ?: theme.accent;
+    return it->kind == NCKindOther || it->kind == NCKindText ? [NSColor colorWithSRGBRed:0.5 green:0.54 blue:0.6 alpha:1]
+         : it->kind == NCKindDocument ? NSColor.systemBlueColor : it->kind == NCKindCode ? NSColor.systemIndigoColor : [theme colorForKind:it->kind];
 }
 
-NSImage *NCIconFor(NCItem *it) {
-    static NSCache<NSString *, NSImage *> *cache;
+/// `over` is the colour of the text on a highlighted row, where the icon must stand out from the accent; nil elsewhere.
+static NSImage *IconOver(NCItem *it, NSColor *over) {
+    static NSCache<NSString *, NSImage *> *applications;
     static dispatch_once_t once;
-    dispatch_once(&once, ^{ cache = [NSCache new]; cache.countLimit = 500; });
-    if (it->isParent) return NCSymbol(@"arrow.turn.left.up", @"..");
-    if (!it->isPackage || it->isRemote) return KindIcon(it);   // applications have icons of their own
-    NSString *key = it.path;
-    NSImage *icon = [cache objectForKey:key];
-    if (!icon) {
-        icon = [NSWorkspace.sharedWorkspace iconForFile:key];
-        icon.size = NSMakeSize(18, 18);
-        [cache setObject:icon forKey:key];
+    dispatch_once(&once, ^{ applications = [NSCache new]; applications.countLimit = 500; });
+    if (it->isPackage && !it->isRemote) {   // applications have icons of their own
+        NSString *key = it.path;
+        NSImage *icon = [applications objectForKey:key];
+        if (!icon) {
+            icon = [NSWorkspace.sharedWorkspace iconForFile:key];
+            icon.size = NSMakeSize(IconSide, IconSide);
+            [applications setObject:icon forKey:key];
+        }
+        return icon;
     }
-    return icon;
+    if (it->isFolder) return NCFolderIcon(it->isRemote ? nil : NCFolderSymbol(it->directory, it->name), over ?: IconColor(it), IconSide);
+    return NCFileIcon(it->kind, IconColor(it), over, IconSide);
 }
+NSImage *NCIconFor(NCItem *it) { return IconOver(it, nil); }
 
 @implementation NCPlace
 + (instancetype)path:(NSString *)path {
@@ -127,31 +126,6 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                context:nil];
 }
 
-/// Colouring a symbol is slow, so each colour of each kind is kept until the theme or the appearance changes.
-static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
-    static NSCache<NSString *, NSImage *> *cache;
-    if (!cache) cache = [NSCache new];
-    NSColor *c = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    NSString *key = [NSString stringWithFormat:@"%ld %02x%02x%02x%02x", kind, (int)(c.redComponent * 255), (int)(c.greenComponent * 255), (int)(c.blueComponent * 255), (int)(c.alphaComponent * 255)];
-    NSImage *tinted = [cache objectForKey:key];
-    if (!tinted) {
-        tinted = [image imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:c]];
-        [cache setObject:tinted forKey:key];
-    }
-    return tinted;
-}
-
-static NSColor *IconColor(NCItem *it) {
-    NCTheme *theme = NCTheme.current;
-    if (it->isFolder) return theme.accent;
-    return it->isParent || it->kind == NCKindOther || it->kind == NCKindDocument || it->kind == NCKindText ? theme.dim : [theme colorForKind:it->kind];
-}
-
-NSImage *NCColoredIconFor(NCItem *it) {
-    NSImage *image = NCIconFor(it);
-    return image.template ? Tinted(image, IconColor(it), it->kind) : image;
-}
-
 - (void)drawRect:(NSRect)dirty {
     NCTheme *theme = NCTheme.current;
     NCItem *it = self.item;
@@ -193,16 +167,11 @@ NSImage *NCColoredIconFor(NCItem *it) {
         cell = NSInsetRect(cell, 4, 0);
         switch (column.identifier.integerValue) {
             case ColName: {
-                NSRect icon = NSMakeRect(cell.origin.x + 2, floor((cell.size.height - 18) / 2), 18, 18);
-                NSImage *image = NCIconFor(it);
-                if (image.template) {
-                    NSColor *color = strong ? over : it->isParent ? dim : IconColor(it);
-                    image = Tinted(image, color, it->isParent ? -1 : it->kind);
-                    NSSize size = image.size;
-                    icon = NSMakeRect(NSMidX(icon) - size.width / 2, NSMidY(icon) - size.height / 2, size.width, size.height);
-                }
-                [image drawInRect:icon fromRect:NSZeroRect operation:NSCompositingOperationSourceOver
-                         fraction:it->attributes & NCAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
+                NSImage *image = it->isParent ? [NCSymbol(@"arrow.turn.left.up", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:dim]]
+                                              : IconOver(it, strong ? over : nil);
+                NSSize size = image.size;
+                [image drawInRect:NSMakeRect(cell.origin.x + 1 + floor((IconSide - size.width) / 2), floor((cell.size.height - size.height) / 2), size.width, size.height)
+                         fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & NCAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
                 cell.origin.x += 28;
                 cell.size.width -= 28;
                 NSColor *tag = [NCTheme colorForTag:it->tag];

@@ -264,7 +264,7 @@
     [self arrange:content];
     [_window setFrame:frame display:NO];
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main2-" stringByAppendingString:NCLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main3-" stringByAppendingString:NCLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -332,44 +332,35 @@ static void Fill(NSView *box, NSView *view) {
 
 #pragma mark Toolbar
 
-/// Identifier (also the action), symbol, label. "|" stands for free space.
-static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
+/// Identifier (also the action) and label, in groups of what belongs together.
+static NSArray<NSArray<NSArray<NSString *> *> *> *ToolbarGroups(void) {
     return @[
-        @[@"siteManager:", @"network", L(@"FTP / SFTP")],
-        @[@"search:", @"magnifyingglass", L(@"Search files (⇧⌘F)")],
-        @[@"syncFolders:", @"arrow.triangle.2.circlepath", L(@"Synchronize folders")],
-        @[@"comparePanels:", @"arrow.left.arrow.right.square", L(@"Compare panels")],
-        @[@"multiRename:", @"character.cursor.ibeam", L(@"Rename many files")],
-        @[@"folderSizes:", @"chart.pie", L(@"Folder sizes")],
-        @[@"checksums:", @"number", L(@"Checksums")],
-        @[@"pack:", @"archivebox", L(@"Pack to ZIP")],
-        @[@"unpack:", @"shippingbox", L(@"Unpack")],
-        @[@"terminalHere:", @"terminal", L(@"Terminal here")],
-        @[@"toggleHidden:", @"eye", L(@"Hidden files (⇧⌘.)")],
-        @[@"toggleDark:", @"circle.lefthalf.filled", L(@"Light / dark")],
-        @[@"togglePreview:", @"sidebar.right", L(@"Preview pane")],
+        @[@[@"newFolder:", L(@"New Folder")], @[@"search:", L(@"Search files (⇧⌘F)")], @[@"siteManager:", L(@"FTP / SFTP")]],
+        @[@[@"comparePanels:", L(@"Compare panels")], @[@"syncFolders:", L(@"Synchronize folders")]],
+        @[@[@"multiRename:", L(@"Rename many files")], @[@"pack:", L(@"Pack to ZIP")], @[@"unpack:", L(@"Unpack")], @[@"checksums:", L(@"Checksums")], @[@"folderSizes:", L(@"Folder sizes")]],
+        @[@[@"terminalHere:", L(@"Terminal here")], @[@"toggleHidden:", L(@"Hidden files (⇧⌘.)")], @[@"toggleDark:", L(@"Light / dark")], @[@"togglePreview:", L(@"Preview pane")]],
     ];
 }
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
     NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
-    for (NSArray *i in ToolbarItems()) {
-        if ([@[@"pack:", @"toggleHidden:"] containsObject:i[0]]) [ids addObject:NSToolbarSpaceItemIdentifier];
-        [ids addObject:i[0]];
+    for (NSArray *group in ToolbarGroups()) {
+        if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
+        for (NSArray *i in group) [ids addObject:i[0]];
     }
     return ids;
 }
 
 - (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)t {
-    return [[ToolbarItems() valueForKey:@"firstObject"] arrayByAddingObjectsFromArray:@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier]];
+    return [[[ToolbarGroups() valueForKeyPath:@"@unionOfArrays.self"] valueForKey:@"firstObject"] arrayByAddingObjectsFromArray:@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier]];
 }
 
 - (NSToolbarItem *)toolbar:(NSToolbar *)t itemForItemIdentifier:(NSString *)identifier willBeInsertedIntoToolbar:(BOOL)inserted {
-    for (NSArray *i in ToolbarItems()) {
+    for (NSArray *i in [ToolbarGroups() valueForKeyPath:@"@unionOfArrays.self"]) {
         if (![i[0] isEqualToString:identifier]) continue;
         NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:identifier];
-        item.label = item.paletteLabel = item.toolTip = i[2];
-        item.image = NCSymbol(i[1], i[2]);
+        item.label = item.paletteLabel = item.toolTip = i[1];
+        item.image = NCSymbol(NCSymbolOf(identifier), i[1]);
         item.bordered = YES;
         item.target = self;
         item.action = NSSelectorFromString(identifier);

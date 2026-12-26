@@ -1,4 +1,5 @@
 #import "NCEditor.h"
+#import "NCIcons.h"
 #import "NCLocalization.h"
 #import "NCMain.h"
 #import "NCUI.h"
@@ -28,8 +29,50 @@ static NSMenu *Submenu(NSMenu *menu, NSString *title) {
     return sub;
 }
 
+NSString *NCSymbolOf(NSString *action) {
+    static NSDictionary<NSString *, NSString *> *all;
+    if (!all) all = @{
+        @"about:": @"info.circle", @"settings:": @"gearshape", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
+        @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
+        @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
+        @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
+        @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
+        @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
+        @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"performClose:": @"xmark.square",
+        @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
+        @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
+        @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
+        @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
+        @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
+        @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
+        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"switchPanel:": @"rectangle.split.2x1",
+        @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
+        @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
+        @"search:": @"magnifyingglass", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"arrow.left.arrow.right.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
+        @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
+        @"performMiniaturize:": @"minus.rectangle", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
+    };
+    return all[action];
+}
+
+/// Gives every command its symbol. Themes and colour tags are not in the list, they have pictures of their own.
+static void Decorate(NSMenu *menu) {
+    for (NSMenuItem *item in menu.itemArray) {
+        if (item.submenu) { Decorate(item.submenu); continue; }
+        NSString *symbol = !item.action ? nil : NCSymbolOf(NSStringFromSelector(item.action));
+        if (symbol) NCMenuImage(item, NCSymbol(symbol, nil));
+    }
+}
+
+/// A submenu inside a menu, with a symbol like the commands around it.
+static NSMenu *Group(NSMenu *menu, NSString *title, NSString *symbol) {
+    NSMenu *sub = Submenu(menu, title);
+    NCMenuImage(menu.itemArray.lastObject, NCSymbol(symbol, nil));
+    return sub;
+}
+
 static void AddTags(NSMenu *menu) {
-    NSMenu *tags = Submenu(menu, L(@"Color tag"));
+    NSMenu *tags = Group(menu, L(@"Color tag"), @"tag");
     const struct { NCTag tag; NSString *name; } list[] = {
         { NCTagRed, L(@"Red") }, { NCTagOrange, L(@"Orange") }, { NCTagGreen, L(@"Green") },
         { NCTagBlue, L(@"Blue") }, { NCTagPurple, L(@"Purple") }, { NCTagNone, L(@"None|tag") },
@@ -38,7 +81,8 @@ static void AddTags(NSMenu *menu) {
         NSMenuItem *item = Add(tags, list[i].name, @"setTag:", @"", 0);
         item.tag = list[i].tag;
         NSColor *color = [NCTheme colorForTag:list[i].tag];
-        if (color) item.image = [NCSymbol(@"circle.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]];
+        if (color) NCMenuImage(item, [NCSymbol(@"circle.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]]);
+        else NCMenuImage(item, NCSymbol(@"circle.slash", nil));
     }
 }
 
@@ -54,7 +98,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Settings…"), @"settings:", @",", Cmd);
     Line(m);
-    NSApp.servicesMenu = Submenu(m, L(@"Services"));
+    NSApp.servicesMenu = Group(m, L(@"Services"), @"puzzlepiece.extension");
     Line(m);
     Add(m, L(@"Hide MarGibFiles"), @"hide:", @"h", Cmd);
     Add(m, L(@"Hide Others"), @"hideOtherApplications:", @"h", Cmd | Opt);
@@ -63,20 +107,16 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Quit MarGibFiles"), @"terminate:", @"q", Cmd);
 
     m = top(L(@"File"));
-    Add(m, L(@"New File…"), @"newFile:", F(4), Shift);
+    Add(m, L(@"New Tab"), @"newTab:", @"t", Cmd);
     Add(m, L(@"New Folder…"), @"newFolder:", F(7), 0);
     Alias(m, @"newFolder:", @"n", Cmd | Shift);
-    Add(m, L(@"New Tab"), @"newTab:", @"t", Cmd);
-    Add(m, L(@"Close Tab"), @"closeTab:", @"w", Cmd);
-    Add(m, L(@"Close Window"), @"performClose:", @"w", Cmd | Shift);
+    Add(m, L(@"New File…"), @"newFile:", F(4), Shift);
     Line(m);
     Add(m, L(@"Open"), @"openSelected:", @"o", Cmd);
-    Add(m, L(@"View"), @"view:", F(3), 0);
     Add(m, L(@"Quick Look"), @"quickLook:", @"y", Cmd);
+    Add(m, L(@"View"), @"view:", F(3), 0);
     Add(m, L(@"Edit Text"), @"edit:", F(4), 0);
     Add(m, L(@"Save"), @"saveDocument:", @"s", Cmd);
-    Add(m, L(@"Show in Finder"), @"revealInFinder:", @"r", Cmd | Opt);
-    Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
     Line(m);
     Add(m, L(@"Copy to Other Panel"), @"copyToOther:", F(5), 0);
     Add(m, L(@"Move to Other Panel"), @"moveToOther:", F(6), 0);
@@ -84,24 +124,32 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Duplicate"), @"duplicate:", @"d", Cmd);
     AddTags(m);
     Line(m);
-    Add(m, L(@"Pack to ZIP…"), @"pack:", @"", 0);
-    Add(m, L(@"Unpack"), @"unpack:", @"", 0);
-    Add(m, L(@"Browse Inside ZIP…"), @"browseArchive:", @"", 0);
-    Add(m, L(@"Split File…"), @"splitFile:", @"", 0);
-    Add(m, L(@"Join Parts (.001)"), @"joinFiles:", @"", 0);
-    Add(m, L(@"Encrypt AES-256 (.ncenc)…"), @"encrypt:", @"", 0);
-    Add(m, L(@"Decrypt (.ncenc)…"), @"decrypt:", @"", 0);
-    Line(m);
-    Add(m, L(@"Checksums (SHA-256, MD5)…"), @"checksums:", @"", 0);
-    Add(m, L(@"Create .sha256 Manifest"), @"createManifest:", @"", 0);
-    Add(m, L(@"Verify .sha256 Manifest"), @"verifyManifest:", @"", 0);
+    NSMenu *archive = Group(m, L(@"Archive and Encryption"), @"archivebox");
+    Add(archive, L(@"Pack to ZIP…"), @"pack:", @"", 0);
+    Add(archive, L(@"Unpack"), @"unpack:", @"", 0);
+    Add(archive, L(@"Browse Inside ZIP…"), @"browseArchive:", @"", 0);
+    Line(archive);
+    Add(archive, L(@"Split File…"), @"splitFile:", @"", 0);
+    Add(archive, L(@"Join Parts (.001)"), @"joinFiles:", @"", 0);
+    Line(archive);
+    Add(archive, L(@"Encrypt AES-256 (.ncenc)…"), @"encrypt:", @"", 0);
+    Add(archive, L(@"Decrypt (.ncenc)…"), @"decrypt:", @"", 0);
+    NSMenu *sums = Group(m, L(@"Checksums"), @"number");
+    Add(sums, L(@"Checksums (SHA-256, MD5)…"), @"checksums:", @"", 0);
+    Add(sums, L(@"Create .sha256 Manifest"), @"createManifest:", @"", 0);
+    Add(sums, L(@"Verify .sha256 Manifest"), @"verifyManifest:", @"", 0);
     Add(m, L(@"Metadata and EXIF…"), @"metadata:", @"i", Cmd);
     Add(m, L(@"Export File List…"), @"exportList:", @"", 0);
+    Add(m, L(@"Show in Finder"), @"revealInFinder:", @"r", Cmd | Opt);
+    Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
     Line(m);
     Add(m, L(@"Move to Trash"), @"moveToTrash:", back, Cmd);
     Alias(m, @"moveToTrash:", F(8), 0);
     Add(m, L(@"Delete Permanently…"), @"deleteForever:", back, Cmd | Opt);
     Alias(m, @"deleteForever:", F(8), Shift);
+    Line(m);
+    Add(m, L(@"Close Tab"), @"closeTab:", @"w", Cmd);
+    Add(m, L(@"Close Window"), @"performClose:", @"w", Cmd | Shift);
 
     m = top(L(@"Edit|menu"));
     Add(m, L(@"Undo"), @"undo:", @"z", Cmd);
@@ -128,20 +176,23 @@ static void AddTags(NSMenu *menu) {
     Add(m, @"", @"toggleHidden:", @".", Cmd | Shift);
     Line(m);
     Add(m, L(@"All Files in Subfolders"), @"toggleFlat:", @"b", Cmd);
-    NSMenu *sort = Submenu(m, L(@"Sort by"));
+    NSMenu *sort = Group(m, L(@"Sort by"), @"arrow.up.arrow.down");
     const struct { NCSortKey key; NSString *name; } sorts[] = {
         { NCSortName, L(@"Name") }, { NCSortExtension, L(@"Ext") }, { NCSortSize, L(@"Size") },
         { NCSortModified, L(@"Modified") }, { NCSortKind, L(@"Kind") }, { NCSortAttributes, L(@"Attr") },
     };
     for (size_t i = 0; i < sizeof sorts / sizeof *sorts; i++) Add(sort, sorts[i].name, @"sortBy:", @(i + 1).stringValue, Cmd | Ctrl).tag = sorts[i].key;
     Line(m);
-    NSMenu *themes = Submenu(m, L(@"Theme"));
+    NSMenu *themes = Group(m, L(@"Theme"), @"paintpalette");
     Add(themes, L(@"Light / dark"), @"toggleDark:", @"", 0);
     Line(themes);
     [NCTheme.names enumerateObjectsUsingBlock:^(NSString *name, NSUInteger i, BOOL *stop) {
         Add(themes, NCTheme.titles[i], @"useTheme:", @"", 0).representedObject = name;
+        NCTheme *theme = [NCTheme themeNamed:name];
+        if (!theme.appearance) NCMenuImage(themes.itemArray.lastObject, NCSwatch(NSColor.whiteColor, NSColor.blackColor));   // follows macOS
+        else [theme.appearance performAsCurrentDrawingAppearance:^{ NCMenuImage(themes.itemArray.lastObject, NCSwatch(theme.background, theme.accent)); }];
     }];
-    NSMenu *languages = Submenu(m, L(@"Language"));
+    NSMenu *languages = Group(m, L(@"Language"), @"character.bubble");
     for (NSString *code in NCLanguage.codes) Add(languages, [NCLanguage nameOf:code], @"useLanguage:", @"", 0).representedObject = code;
     Line(m);
     Add(m, L(@"Refresh"), @"refresh:", @"r", Cmd);
@@ -166,6 +217,11 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Next Tab"), @"nextTab:", right, Cmd | Shift);
     Add(m, L(@"Previous Tab"), @"previousTab:", left, Cmd | Shift);
 
+    Line(m);
+    Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
+    Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
+    Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
+
     m = top(L(@"Commands"));
     Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
     Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
@@ -180,11 +236,6 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
 
-    m = top(L(@"Network"));
-    Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
-    Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
-    Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
-
     m = top(L(@"Window"));
     Add(m, L(@"Minimize"), @"performMiniaturize:", @"m", Cmd);
     Add(m, L(@"Zoom"), @"performZoom:", @"", 0);
@@ -197,6 +248,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, @"MarGibFiles — GitHub", @"openGitHub:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
     NSApp.helpMenu = m;
+    Decorate(bar);
     NSApp.mainMenu = bar;
 }
 
@@ -221,6 +273,7 @@ static void AddTags(NSMenu *menu) {
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);
         Line(m);
         Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
+        Decorate(m);
         return m;
     }
     Add(m, L(@"New File…"), @"newFile:", @"", 0);
@@ -229,6 +282,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"Refresh"), @"refresh:", @"", 0);
+    Decorate(m);
     return m;
 }
 
@@ -240,12 +294,13 @@ static void AddTags(NSMenu *menu) {
         NSMenuItem *item = Add(m, path.lastPathComponent, @"goBookmark:", @"", 0);
         item.representedObject = path;
         item.toolTip = path;
-        item.image = NCSymbol(@"folder", nil);
+        NCMenuImage(item, NCFolderIcon(@"star.fill", NCTheme.current.accent, 16));
         item.target = self;
     }
     if (saved.count) Line(m);
     BOOL here = [saved containsObject:panel.path];
     Add(m, here ? L(@"Remove This Folder from Bookmarks") : L(@"Bookmark This Folder"), @"toggleBookmark:", @"", 0).target = self;
+    NCMenuImage(m.itemArray.lastObject, NCSymbol(here ? @"star.slash" : @"star", nil));
     return m;
 }
 

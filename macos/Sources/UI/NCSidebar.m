@@ -1,12 +1,14 @@
 #import "NCSidebar.h"
 #import "NCDirectory.h"
+#import "NCIcons.h"
 #import "NCLocalization.h"
 #import "NCVisuals.h"
 
 @interface NCSpot : NSObject {
 @public
-    NSString *title, *symbol, *path;   // a heading has only a title
+    NSString *title, *symbol, *path;   // a heading has only a title, a disk no symbol
     BOOL disk, ejectable, bookmark;
+    NCDisk kind;
     double used;
 }
 @end
@@ -36,7 +38,7 @@
     NSString *_shown;
 }
 
-enum { HeadingHeight = 26, PlaceHeight = 28, DiskHeight = 40, SideInset = 18 };
+enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 42, SideInset = 18 };
 
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -89,17 +91,17 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         [all addObjectsFromArray:spots];
     };
     NSString *home = NSHomeDirectory();
-    NSMutableArray<NCSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house", home)];
-    for (NSArray *e in @[@[@"menubar.dock.rectangle", @"Desktop"], @[@"arrow.down.circle", @"Downloads"], @[@"doc", @"Documents"], @[@"photo", @"Pictures"]]) {
-        NSString *path = [home stringByAppendingPathComponent:e[1]];
-        if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], e[0], path)];
+    NSMutableArray<NCSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house.fill", home)];
+    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures"]) {
+        NSString *path = [home stringByAppendingPathComponent:e];
+        if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], NCFolderSymbol(home, e), path)];
     }
-    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot([fm displayNameAtPath:@"/Applications"], @"square.grid.2x2", @"/Applications")];
+    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot([fm displayNameAtPath:@"/Applications"], NCFolderSymbol(@"/", @"Applications"), @"/Applications")];
     section(L(@"Places"), spots);
 
     spots = [NSMutableArray array];
     for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
-        NCSpot *s = Spot(path.lastPathComponent, @"star", path);
+        NCSpot *s = Spot(path.lastPathComponent, @"star.fill", path);
         s->bookmark = YES;
         [spots addObject:s];
     }
@@ -107,7 +109,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 
     spots = [NSMutableArray array];
     NSString *icloud = [home stringByAppendingPathComponent:@"Library/Mobile Documents/com~apple~CloudDocs"];
-    if ([fm fileExistsAtPath:icloud]) [spots addObject:Spot(@"iCloud Drive", @"icloud", icloud)];
+    if ([fm fileExistsAtPath:icloud]) [spots addObject:Spot(@"iCloud Drive", @"icloud.fill", icloud)];
     NSString *cloud = [home stringByAppendingPathComponent:@"Library/CloudStorage"];   // OneDrive, Google Drive, Dropbox
     for (NSString *name in [fm contentsOfDirectoryAtPath:cloud error:nil]) {
         if ([name hasPrefix:@"."]) continue;
@@ -116,14 +118,15 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         NSString *title = [service isEqualToString:@"GoogleDrive"] ? @"Google Drive" : service, *path = [cloud stringByAppendingPathComponent:name];
         if ([[spots valueForKey:@"path"] indexOfObjectPassingTest:^BOOL(NSString *other, NSUInteger i, BOOL *stop) { return [other.lastPathComponent hasPrefix:[service stringByAppendingString:@"-"]]; }] != NSNotFound)
             title = [name substringFromIndex:MIN(service.length + 1, name.length)];   // a second account
-        [spots addObject:Spot(title, @"cloud", path)];
+        [spots addObject:Spot(title, @"cloud.fill", path)];
     }
     section(L(@"Cloud"), spots);
 
     NSMutableArray<NCSpot *> *disks = [NSMutableArray array];
     for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
         BOOL root = [url.path isEqualToString:@"/"];
-        NCSpot *s = Spot([fm displayNameAtPath:url.path], root ? @"internaldrive" : @"externaldrive", url.path);
+        NCSpot *s = Spot([fm displayNameAtPath:url.path], nil, url.path);
+        s->kind = NCDiskKind(url.path);
         s->disk = YES;
         s->ejectable = !root;
         [disks addObject:s];
@@ -196,9 +199,9 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         return cell;
     }
     cell.toolTip = s->path;
-    NSImageView *icon = [NSImageView imageViewWithImage:NCSymbol(s->symbol, nil)];
-    icon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:14 + self.step * 2 weight:NSFontWeightRegular];
-    icon.contentTintColor = theme.accent;
+    CGFloat side = 20 + self.step * 3;
+    NSImageView *icon = [NSImageView imageViewWithImage:s->disk ? NCDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? NCGlyphIcon(s->symbol, theme.accent, side)
+                                                                    : NCFolderIcon(s->symbol, theme.accent, side)];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
     NSLayoutXAxisAnchor *end = cell.trailingAnchor;
@@ -214,8 +217,8 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         gap = 4;
     }
     [NSLayoutConstraint activateConstraints:@[
-        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor],
-        [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 26], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
+        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:s->disk ? cell.centerYAnchor : title.centerYAnchor],
+        [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 28], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
         [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor constant:s->disk ? -5 : 0]]];
     if (s->disk) {
         NCGauge *gauge = [NCGauge new];
@@ -252,16 +255,17 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
     if (row < 0 || !_spots[row]->path) return;
-    NSMenuItem *(^add)(NSString *, SEL) = ^(NSString *title, SEL action) {
+    NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
         NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
+        NCMenuImage(item, NCSymbol(symbol, nil));
         item.target = self;
         item.representedObject = self->_spots[row];
         return item;
     };
-    add(L(@"Open"), @selector(openHere:));
-    add(L(@"Open in the Other Panel"), @selector(openThere:));
-    if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @selector(removeBookmark:));
-    if (_spots[row]->ejectable) add(L(@"Eject"), @selector(ejectItem:));
+    add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
+    add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
+    if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
 }
 - (void)openHere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, NO); }
 - (void)openThere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, YES); }

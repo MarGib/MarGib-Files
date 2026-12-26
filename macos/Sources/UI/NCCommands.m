@@ -205,7 +205,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
             : new->modified > old->modified ? L(@"arriving|newer") : new->modified < old->modified ? L(@"existing|newer") : L(@"same date")]];
     }
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there"), L(@"Newer")] widths:@[@150, @190, @190, @90] checkable:NO];
-    grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
+    grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
     grid.rows = rows;
     __block __weak NSWindow *sheet;
     NSButton *older = NCCheckbox(L(@"Replace only files that are older"), NO);

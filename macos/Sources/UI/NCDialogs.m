@@ -31,7 +31,7 @@ static NSString *Close(void) { return L(@"Close"); }
     NSTextField *status = [NCPathLabel path:folder prefix:nil];
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<NCItem *> *found = [NSMutableArray array];
-    grid.icon = ^(NSInteger row) { return NCColoredIconFor(found[row]); };
+    grid.icon = ^(NSInteger row) { return NCIconFor(found[row]); };
     [grid hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
     __block NSUInteger ticket = 0;
@@ -138,7 +138,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSButton *strip = NCCheckbox(L(@"Remove diacritics (ą → a)"), NO);
     NSTextField *status = NCLabel(@"", NCTheme.quiet);
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Now"), L(@"After")] widths:@[@300, @300] checkable:NO];
-    grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
+    grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
     __block NSArray<NSString *> *names;
     __block BOOL valid = NO;
     __block __weak NSWindow *sheet;
@@ -215,7 +215,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     // Same time but different size: nobody can tell which one is right, so it is only reported.
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Direction"), L(@"Reason"), L(@"Size"), L(@"Modified")]
                                             widths:@[@220, @90, @190, @70, @145] checkable:YES];
-    grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
+    grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
     [grid.checked addIndexesInRange:NSMakeRange(0, items.count)];
     grid.rows = rows;
     __block __weak NSWindow *sheet;
@@ -265,7 +265,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
                 [rows addObject:@[@(g + 1).stringValue, it->name, it->directory, it.sizeText]];
             }
         }];
-        grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
+        grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
         grid.rows = rows;
         __block __weak NSWindow *sheet;
         sheet = NCSheet(self.window, @"doc.on.doc", L(@"Files with identical content"), grid, NSMakeSize(740, 420), @[
@@ -295,7 +295,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSMutableArray *rows = [NSMutableArray array];
     for (NCArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : NCFormatBytes(e.size), e.isFolder ? @"" : NCFormatBytes(e.packedSize)]];
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
-    grid.icon = ^(NSInteger row) { return NCColoredIconFor([NCItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
+    grid.icon = ^(NSInteger row) { return NCIconFor([NCItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
     grid.rows = rows;
     __block __weak NSWindow *sheet;
     void (^extract)(NSString *, NSString *) = ^(NSString *entry, NSString *folder) {

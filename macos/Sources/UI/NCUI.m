@@ -75,6 +75,12 @@ NSImage *NCSymbol(NSString *name, NSString *description) {
     return [NSImage imageWithSystemSymbolName:name accessibilityDescription:description];
 }
 
+void NCMenuImage(NSMenuItem *item, NSImage *image) {
+    item.image = image;
+    // By name, so that it also builds with the SDK of macOS 26 and older. 1 is NSMenuItemImageVisibilityVisible.
+    if ([item respondsToSelector:NSSelectorFromString(@"setPreferredImageVisibility:")]) [item setValue:@1 forKey:@"preferredImageVisibility"];
+}
+
 NSTextField *NCLabel(NSString *text, NSColor *color) {
     NSTextField *f = [NSTextField labelWithString:text];
     if (color) f.textColor = color;

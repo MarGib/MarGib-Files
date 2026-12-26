@@ -91,7 +91,6 @@
 "Swap Panels" = "Zamień panele";
 "Next Tab" = "Następna karta";
 "Previous Tab" = "Poprzednia karta";
-"Network" = "Sieć";
 "FTP, FTPS and SFTP Sites…" = "Serwery FTP, FTPS i SFTP…";
 "Connect to a Windows Share (SMB)…" = "Połącz z udziałem Windows (SMB)…";
 "Disconnect" = "Rozłącz";
@@ -483,3 +482,4 @@
 "Enter Full Screen" = "Włącz pełny ekran";
 "Exit Full Screen" = "Wyłącz pełny ekran";
 "MarGibFiles Settings" = "Ustawienia MarGibFilesa";
+"Archive and Encryption" = "Archiwa i szyfrowanie";

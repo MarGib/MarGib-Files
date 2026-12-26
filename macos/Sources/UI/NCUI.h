@@ -45,6 +45,8 @@ NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
 /// Read-only or editable text in a scroll view; `documentView` is the NSTextView.
 NSScrollView *NCTextArea(NSString *text, BOOL editable);
 NSImage *NCSymbol(NSString *name, NSString *description);
+/// Pictures of menu commands stay visible also on macOS 27, which hides them by default.
+void NCMenuImage(NSMenuItem *item, NSImage *image);
 
 /// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
 NSView *NCCard(NSString *title, NSArray<NSArray *> *rows);

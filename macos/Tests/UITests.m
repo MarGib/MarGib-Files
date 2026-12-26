@@ -1,6 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
 #import "NCArchive.h"
+#import "NCIcons.h"
 #import "NCMain.h"
 #import "NCVisuals.h"
 #import "NCLocalization.h"
@@ -511,6 +512,49 @@ static void TestContrast(void) {
     [app displayOptionsChanged:nil];
 }
 
+static NSArray<NSMenuItem *> *Commands(NSMenu *menu) {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSMenuItem *item in menu.itemArray) {
+        if (item.submenu) [all addObjectsFromArray:Commands(item.submenu)]; else if (!item.separatorItem && !item.hidden) [all addObject:item];
+    }
+    return all;
+}
+
+/// Every command has a symbol this macOS knows, every kind of folder, file and disk a picture.
+static void TestIcons(void) {
+    for (NSMenuItem *item in Commands(NSApp.mainMenu)) {
+        NSString *action = NSStringFromSelector(item.action);
+        if ([@[@"sortBy:", @"useLanguage:"] containsObject:action] || (![app respondsToSelector:item.action] && !NCSymbolOf(action))) continue;   // macOS adds commands of its own
+        if (!item.image) printf("no symbol: %s\n", action.UTF8String);
+        CHECK(item.image != nil);
+        if ([item respondsToSelector:NSSelectorFromString(@"preferredImageVisibility")]) CHECK([[item valueForKey:@"preferredImageVisibility"] integerValue] == 1);
+    }
+    for (int kind = 0; kind < NCKindCount; kind++) CHECK(NCFileIcon(kind, NSColor.redColor, nil, 20).size.width == 20);
+    CHECK(NCFileIcon(NCKindPDF, NSColor.redColor, nil, 20) == NCFileIcon(NCKindPDF, NSColor.redColor, nil, 20));   // drawn once
+    for (NSString *name in @[@"Desktop", @"Downloads", @"Documents", @"Pictures", @"Music", @"Movies", @"Public", @"Library", @"Applications"])
+        CHECK(NCSymbol(NCFolderSymbol(NSHomeDirectory(), name), nil) != nil);
+    CHECK(!NCFolderSymbol(left, @"Downloads") && NCSymbol(NCFolderSymbol(@"/", @"System"), nil));
+    CHECK(NCDiskKind(@"/") == NCDiskInternal);
+}
+
+/// Opens a menu for a moment and pictures it.
+static void MenuShot(NSMenu *menu, NSString *name) {
+    NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    NSTimer *timer = [NSTimer timerWithTimeInterval:0.5 repeats:NO block:^(NSTimer *t) {
+        CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+        for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
+            if ([w[@"kCGWindowOwnerPID"] intValue] != getpid() || [w[@"kCGWindowLayer"] intValue] < 100 || !capture) continue;
+            CGImageRef image = capture(CGRectNull, 1 << 3, [w[@"kCGWindowNumber"] unsignedIntValue], 1 << 0);
+            if (!image) continue;
+            [[[[NSBitmapImageRep alloc] initWithCGImage:image] representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, [name stringByAppendingString:@".png"]) atomically:YES];
+            CGImageRelease(image);
+        }
+        [menu cancelTrackingWithoutAnimation];
+    }];
+    [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
+    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(200, app.window.contentView.bounds.size.height - 20) inView:app.window.contentView];
+}
+
 static id Labelled(NSView *root, Class kind, NSString *name) {
     return Find(root, ^BOOL(NSView *v) { return [v isKindOfClass:kind] && [v.accessibilityLabel isEqualToString:name]; });
 }
@@ -547,8 +591,7 @@ static void TestDialogs(void) {
 
     // The View menu says what each command will do now.
     NSString *(^titleOf)(NSString *) = ^NSString *(NSString *action) {
-        for (NSMenuItem *top in NSApp.mainMenu.itemArray) for (NSMenuItem *item in top.submenu.itemArray)
-            if (item.action == NSSelectorFromString(action)) { [app validateMenuItem:item]; return item.title; }
+        for (NSMenuItem *item in Commands(NSApp.mainMenu)) if (item.action == NSSelectorFromString(action)) { [app validateMenuItem:item]; return item.title; }
         return nil;
     };
     CHECK([titleOf(@"toggleSidebar:") isEqualToString:@"Hide Sidebar"] && [titleOf(@"togglePreview:") isEqualToString:@"Show Preview"]);
@@ -562,7 +605,7 @@ static void TestDialogs(void) {
     Send(@"toggleKeyBar:");
     CHECK(app.showsKeyBar);
     // Every button of the toolbar is in the menus as well.
-    for (NSToolbarItem *item in app.window.toolbar.items) if (item.target == app) CHECK(titleOf(NSStringFromSelector(item.action)) || item.action == @selector(toggleDark:));
+    for (NSToolbarItem *item in app.window.toolbar.items) if (item.target == app) CHECK(titleOf(NSStringFromSelector(item.action)));
     CHECK([app.window.title isEqualToString:[NSFileManager.defaultManager displayNameAtPath:app.active.path]]);
 
     Send(@"shortcuts:");
@@ -860,6 +903,14 @@ static void TestLanguage(NSString *code) {
     }
 }
 
+static void MenuShots(void) {
+    for (NSMenuItem *top in NSApp.mainMenu.itemArray) {
+        MenuShot(top.submenu, [@"menu-" stringByAppendingString:top.title]);
+        for (NSMenuItem *item in top.submenu.itemArray) if (item.submenu.numberOfItems) MenuShot(item.submenu, [NSString stringWithFormat:@"menu-%@-%@", top.title, item.title]);
+    }
+    MenuShot([app menuForPanel:app.left], @"menu-context");
+}
+
 /// Pictures for the README, from the demo folders that build.sh prepares.
 static void TakeScreenshots(void) {
     LookActive();
@@ -872,6 +923,7 @@ static void TakeScreenshots(void) {
     [app.right computeSizes];
     Wait(0.5);
     Select(app.left, @[@"Report 2026.pdf"]);
+    if (NSProcessInfo.processInfo.environment[@"NC_MENUS"]) { MenuShots(); return; }
     Shot(@"01-dual-pane");
     Send(@"comparePanels:");
     Shot(@"02-compare");
@@ -960,6 +1012,7 @@ static void TakeScreenshots(void) {
     TestArrivals();
     TestSidebar();
     TestContrast();
+    TestIcons();
     TestDialogs();
     TestEditor();
     TestPlayer();

@@ -281,7 +281,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
         NSMenuItem *item = [menu addItemWithTitle:_titles[i] action:@selector(chosen:) keyEquivalent:@""];
         item.target = self;
         item.tag = i;
-        item.image = NCSymbol(_symbols[@(i)] ?: @"folder", nil);
+        NCMenuImage(item, NCSymbol(_symbols[@(i)] ?: @"folder", nil));
     }
     [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMinX(_more.frame), 0) inView:self];
 }
