@@ -1,0 +1,81 @@
+> 🇬🇧 **English** | [🇵🇱 Polski](README.pl.md)
+
+# MarGibFiles for macOS
+
+**Download:** [Apple Silicon (M1 and newer), ~205 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~235 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+
+Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
+
+![Two panels](screenshots/01-dual-pane.png)
+
+## First launch
+
+The app is free and has no paid Apple Developer signature, so macOS blocks it the first time.
+
+1. Unpack the ZIP and move `MarGibFiles.app` to `Applications`.
+2. Open it. macOS says that it cannot check the app. Close the message.
+3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+
+You can also [build it yourself](#build-from-source), and then nothing is blocked. macOS asks for permission when you first enter folders such as Desktop, Documents or Downloads.
+
+## Features
+
+- **Two panels** with tabs, history, a clickable path, volumes, bookmarks, a filter and size bars.
+- **Transfer queue** in the background with speed, progress, pause and cancel. When a file already exists, it asks: keep both, replace or skip.
+- **Quick Look** (`Space`), a **preview pane**, a **text editor** (`F4`) and an audio and video **player** with a spectrum (`F3`).
+- **Search** by name and by text inside files. The results can go to a panel.
+- **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
+- **Rename many files** with a counter, a preview and removal of diacritics.
+- **Checksums** (SHA-256, MD5) and `.sha256` lists, **AES-256 encryption**, **ZIP**, splitting and joining, metadata and EXIF, folder sizes, a file list export.
+- **FTP and FTPS** in a panel. SFTP opens in Terminal, Windows shares (SMB) open through Finder. Passwords are never saved.
+- **Finder tags**, Trash, drag and drop, your own commands, 7 themes.
+- **Languages:** the whole interface in English and Polish. The main buttons and columns also in German, French, Italian, Spanish, Dutch, Portuguese, Czech and Ukrainian.
+
+![Comparing folders](screenshots/02-compare.png)
+![Light theme with the preview pane](screenshots/03-light-preview.png)
+![Renaming many files](screenshots/04-multi-rename.png)
+
+## Keyboard
+
+On a Mac keyboard the F keys may need `fn`.
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `Tab` | Other panel | `Space` | Quick Look |
+| `F2` | Rename | `F3` / `F4` | View / edit |
+| `F5` / `F6` | Copy / move to the other panel | `F7`, `⇧⌘N` | New folder |
+| `F8`, `⌘⌫` | Move to Trash | `⌥⌘⌫` | Delete permanently |
+| `⌘T` / `⌘W` | New / close tab | `⌘F` / `⇧⌘F` | Filter / search |
+| `⌘K` / `⇧⌘K` | Compare / synchronize | `⇧⌘M` | Rename many files |
+| `⌥⌘P` | Preview pane | `⇧⌘.` | Hidden files |
+
+`F1` shows the complete list.
+
+## Differences from the Windows version
+
+| Windows | macOS |
+|---|---|
+| Drives | Volumes |
+| Attributes R, H, S, A | R (read-only), H (hidden), L (link), X (executable) |
+| Color labels kept by the app | Finder tags |
+| PowerShell | Terminal |
+| Plays what Windows can play | Plays what macOS can play. MKV, AVI and WMV open in another app |
+
+FTP transfers handle files, not whole folders.
+
+## Speed and size
+
+Measured on an Apple M5 with macOS 27: the app takes 455 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s.
+
+## Build from source
+
+Only the free Command Line Tools are needed (`xcode-select --install`), not Xcode.
+
+```bash
+./build.sh
+```
+
+The app appears in `build/`. `./build.sh test` runs the tests on throwaway folders.
+
+---
+**Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGibFiles) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

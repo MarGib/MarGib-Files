@@ -100,8 +100,8 @@
 - (void)buildWithLeft:(NSArray *)leftTabs at:(NSInteger)leftTab right:(NSArray *)rightTabs at:(NSInteger)rightTab rightActive:(BOOL)rightActive {
     NCTheme *theme = NCTheme.current;
     _window.backgroundColor = theme.chrome;
-    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel", @"Lewy panel") tabs:leftTabs selected:leftTab];
-    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel", @"Prawy panel") tabs:rightTabs selected:rightTab];
+    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel", @"Lewy panel") key:@"left" tabs:leftTabs selected:leftTab];
+    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel", @"Prawy panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [NCPreview new];
     [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
     _split = [NSSplitView new];

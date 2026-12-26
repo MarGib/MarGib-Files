@@ -245,7 +245,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 @implementation NCPanel {
     __weak id<NCPanelOwner> _owner;
-    NSString *_name;
+    NSString *_name, *_key;
     NSMutableArray<NCTab *> *_tabs;
     NSArray<NCItem *> *_all;          // before filtering
     NCTable *_table;
@@ -262,10 +262,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _Atomic(NSUInteger) _generation;  // changes with every load; older results are dropped
 }
 
-- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name tabs:(NSArray<NSString *> *)paths selected:(NSInteger)selected {
+- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name key:(NSString *)key tabs:(NSArray<NSString *> *)paths selected:(NSInteger)selected {
     if (!(self = [super initWithFrame:NSMakeRect(0, 0, 500, 500)])) return nil;
     _owner = owner;
     _name = name;
+    _key = key;
     _queue = dispatch_queue_create("panel", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _tabs = [NSMutableArray array];
     for (NSString *p in paths) {
@@ -369,7 +370,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         if (i == ColSize) c.headerCell.alignment = NSTextAlignmentRight;
         [_table addTableColumn:c];
     }
-    _table.autosaveName = _name;
+    _table.autosaveName = _key;   // not the title: that one changes with the language
     _table.autosaveTableColumns = YES;
     NSScrollView *scroll = [NSScrollView new];
     scroll.documentView = _table;
@@ -406,7 +407,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [NSLayoutConstraint activateConstraints:@[
         [_frame.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:3], [_frame.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-3],
         [_frame.topAnchor constraintEqualToAnchor:self.topAnchor], [_frame.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
-        [all.leadingAnchor constraintEqualToAnchor:_frame.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:_frame.trailingAnchor],
+        [all.leadingAnchor constraintEqualToAnchor:_frame.leadingAnchor constant:2], [all.trailingAnchor constraintEqualToAnchor:_frame.trailingAnchor constant:-2],
         [all.topAnchor constraintEqualToAnchor:_frame.topAnchor], [all.bottomAnchor constraintEqualToAnchor:_frame.bottomAnchor],
         [self.widthAnchor constraintGreaterThanOrEqualToConstant:300]]];
     self.active = NO;

@@ -373,6 +373,54 @@ static void TestMenus(NSMenu *menu) {
     }
 }
 
+/// The colours of an active window, without taking the keyboard away from whoever is using the Mac.
+static void LookActive(void) {
+    IMP yes = imp_implementationWithBlock(^BOOL(id self) { return YES; });
+    for (NSString *name in @[@"isKeyWindow", @"isMainWindow", @"hasKeyAppearance", @"hasMainAppearance", @"_hasActiveAppearance", @"_hasActiveControls"]) {
+        Method m = class_getInstanceMethod(NSWindow.class, NSSelectorFromString(name));
+        if (m) method_setImplementation(m, yes);
+    }
+    [NSNotificationCenter.defaultCenter postNotificationName:NSWindowDidBecomeMainNotification object:app.window];
+    [NSNotificationCenter.defaultCenter postNotificationName:NSWindowDidBecomeKeyNotification object:app.window];
+}
+
+/// Pictures for the README, from the demo folders that build.sh prepares.
+static void TakeScreenshots(void) {
+    LookActive();
+    [app.window setFrame:NSMakeRect(80, 80, 1280, 760) display:YES];
+    UNTIL(app.left.items.count > 3 && app.right.items.count > 1);
+    [NCTheme use:@"Dark Ocean"];
+    [app rebuild];
+    UNTIL(app.left.items.count > 3 && app.right.items.count > 1);
+    [app.left computeSizes];
+    [app.right computeSizes];
+    Wait(0.5);
+    Select(app.left, @[@"Report 2026.pdf"]);
+    Shot(@"01-dual-pane");
+    Send(@"comparePanels:");
+    Shot(@"02-compare");
+    Send(@"comparePanels:");
+    [NCTheme use:@"Light"];
+    [app rebuild];
+    UNTIL(app.left.items.count > 3);
+    Send(@"togglePreview:");
+    Select(app.left, @[@"Mountains.jpg"]);
+    Wait(1);
+    Shot(@"03-light-preview");
+    Send(@"togglePreview:");
+    [NCTheme use:@"Dark"];
+    [app rebuild];
+    [app.left go:P(left, @"Trip")];
+    UNTIL([app.left.path hasSuffix:@"Trip"]);
+    [app.left selectMatching:^BOOL(NCItem *it) { return YES; }];
+    Send(@"multiRename:");
+    Type(0, @"DSC_");
+    Type(1, @"");
+    Type(2, @"Tatry_[C]_");
+    Shot(@"04-multi-rename");
+    Press(@"Cancel");
+}
+
 @interface NCUITests : NSObject
 @end
 @implementation NCUITests
@@ -396,6 +444,11 @@ static void TestMenus(NSMenu *menu) {
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
     NCLanguage.current = @"en";
     [app rebuild];
+    if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
+        TakeScreenshots();
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(failures != 0);
+    }
     Shot(@"start");
     TestMenus(NSApp.mainMenu);
     TestNavigation();

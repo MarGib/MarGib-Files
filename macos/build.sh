@@ -4,6 +4,7 @@
 #   ./build.sh           build/MarGibFiles.app for this Mac's processor
 #   ./build.sh release   the same for Apple Silicon and Intel, packed into ../releases/
 #   ./build.sh test      run all tests (test-core, test-ui: one part)
+#   ./build.sh screenshots   take the pictures of the README
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -48,12 +49,18 @@ run_core() {
     ./build/core-tests
 }
 
-# The complete application plus a driver, in a throwaway home folder.
-run_interface() {
+# The complete application plus the driver from Tests/UITests.m.
+build_test_app() {
     mkdir -p build
-    local libraries=() demo
+    local libraries=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
+}
+
+# In a throwaway home folder.
+run_interface() {
+    local demo
+    build_test_app
     demo=$(mktemp -d)
     mkdir -p "$demo"/{home/Library/Preferences,Work/Photos/2024,Backup}
     for i in 1 2 3 4 5 6; do head -c $((i * 70000)) /dev/urandom > "$demo/Work/Photos/IMG_$i.jpg"; done
@@ -70,11 +77,26 @@ run_interface() {
     return $status
 }
 
+# Pictures for the README, from invented files in /Users/Shared/Demo.
+take_screenshots() {
+    local demo=/Users/Shared/Demo
+    [ ! -e "$demo" ] || { echo "$demo already exists"; return 1; }
+    mkdir -p "$demo"/{home/Library/Preferences,Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
+    clang -fobjc-arc -framework Cocoa Tests/DemoFiles.m -o build/demo-files
+    ./build/demo-files "$demo"
+    build_test_app
+    CFFIXED_USER_HOME="$demo/home" NC_DEMO=1 NC_SHOTS="$PWD/screenshots" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
+        ./build/ui-tests -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES
+    rm -rf "$demo"
+    defaults delete ui-tests 2>/dev/null || true
+}
+
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
     test) run_core; run_interface ;;
     test-core) run_core ;;
     test-ui) run_interface ;;
+    screenshots) take_screenshots ;;
     release)
         mkdir -p ../releases
         for pair in arm64:AppleSilicon x86_64:Intel; do
@@ -84,5 +106,5 @@ case "${1:-}" in
             (cd "build/${pair%%:*}" && zip -qr9X "$zip" MarGibFiles.app)
             echo "  $(basename "$zip"): $(($(stat -f %z "$zip") / 1024)) KB"
         done ;;
-    *) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,7s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

@@ -8,7 +8,7 @@
 ![Dependencies: ZERO Paid](https://img.shields.io/badge/Dependencies-100%25%20Open%20Source%20%2F%20Built--in-success.svg)
 
 > **[⬇ Download MarGibFiles.exe (Portable, ~332 KB)](https://github.com/MarGib/Windows_app/raw/main/releases/MarGibFiles.exe)** — **100% Free**, **Open Source (`GPL-3.0`)**, zero installer, zero paid libraries, runs instantaneously on Windows 10/11 built-in **`.NET Framework 4.8`**.  
-> 📘 **[User Guide (EN)](../docs/MarGibFiles-Guide.md)** • **[Pełna instrukcja (PL)](../docs/MarGibFiles-Guide.pl.md)**
+> 🍎 **[macOS version](../macos/README.md)**
 
 ![MarGibFiles Animated Preview](screenshots/preview.gif)
 
@@ -48,4 +48,4 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 ```
 
 ---
-**Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/Windows_app) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
+**Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGibFiles) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

@@ -28,7 +28,8 @@
 @end
 
 @interface NCPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>
-- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
+/// `name` is read aloud by VoiceOver, `key` identifies the saved column layout.
+- (instancetype)initWithOwner:(id<NCPanelOwner>)owner name:(NSString *)name key:(NSString *)key tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
 
 @property (readonly) NCPlace *place;
 @property (readonly) NSString *path;
