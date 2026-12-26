@@ -3,6 +3,7 @@
 #import "NCArchive.h"
 #import "NCDirectory.h"
 #import "NCFileOps.h"
+#import "NCHistory.h"
 #import "NCLocalization.h"
 #import "NCProcess.h"
 #import "NCRemote.h"
@@ -171,6 +172,15 @@ static void TestMove(void) {
     CHECK(![NCFileOps exists:P(@"m/a")]);
 }
 
+static NCAction *Perform(NCAction *action, BOOL undo, BOOL expected) {
+    __block NCAction *rest;
+    __block BOOL finished = NO;
+    NCJob *job = [NCTransfer perform:action undo:undo completion:^(NCJob *j, NCAction *done, NCAction *failed) { rest = expected ? done : failed; finished = YES; }];
+    while (!finished) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    CHECK((job.state == NCJobDone) == expected, @"%@", job.detail);
+    return rest;
+}
+
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
 static void TestOtherVolume(void) {
     NSString *image = P(@"disk.dmg"), *mount = P(@"disk");
@@ -188,9 +198,29 @@ static void TestOtherVolume(void) {
     NCJob *job = Transfer(@[@"v/folder"], @"disk", NO, NCConflictSkip);
     EQUAL(@(job.state), @(NCJobDone));
     EQUAL([NSData dataWithContentsOfFile:P(@"disk/folder/sub/big.bin")], big);
-    Transfer(@[@"disk/folder"], @"v/folder", YES, NCConflictSkip);
+    NCAction *action = Transfer(@[@"disk/folder"], @"v/folder", YES, NCConflictSkip).action;
+    action = Perform(action, YES, YES);   // back to the other disk
+    EQUAL([NSData dataWithContentsOfFile:P(@"disk/folder/sub/big.bin")], big);
+    CHECK(![NCFileOps exists:P(@"v/folder/folder")]);
+    Perform(action, NO, YES);
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CHECK(![NCFileOps exists:P(@"disk/folder")]);
+
+    // Two jobs on one external disk take turns.
+    MakeFolder(@"disk/one"); MakeFolder(@"disk/two");
+    __block int finished = 0;
+    BOOL waited = NO;
+    NSArray<NCJob *> *jobs = @[[NCTransfer transfer:@[P(@"v/folder/sub")] to:P(@"disk/one") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }],
+                               [NCTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/two") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }],
+                               [NCTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/one") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }]];
+    while (finished < 3) {
+        for (NCJob *j in jobs) waited |= j.waiting;
+        [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.0002]];
+    }
+    CHECK(waited);
+    for (NCJob *j in jobs) EQUAL(@(j.state), @(NCJobDone));
+    EQUAL(Read(@"disk/two/small.txt"), @"small");
+    [NSFileManager.defaultManager removeItemAtPath:P(@"disk/one") error:nil];
 
     // Too big for what is left: fails, keeps the source, cleans up.
     [[NSMutableData dataWithLength:70 << 20] writeToFile:P(@"v/huge.bin") atomically:NO];
@@ -221,7 +251,7 @@ static void TestFileOps(void) {
     EQUAL([NCFileOps freePathFor:P(@"o/b.txt")], P(@"o/b_copy.txt"));
     Write(@"o/keep/inside.txt", @"inside");
     symlink("keep", P(@"o/link").fileSystemRepresentation);
-    EQUAL(@([NCFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES error:&error]), @1);
+    EQUAL(@([NCFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES action:nil error:&error]), @1);
     EQUAL(Read(@"o/keep/inside.txt"), @"inside");
 }
 
@@ -369,11 +399,97 @@ static void TestRemote(void) {
     CHECK(error);
 }
 
+/// Every file under `relative` with its content; what undo has to bring back exactly.
+static NSDictionary *Snapshot(NSString *relative) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
+        NSString *path = [relative stringByAppendingPathComponent:f];
+        all[f] = [NCFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
+    }
+    return all;
+}
+
+static void TestTree(void) {
+    for (NSString *n in @[@"tree/a.txt", @"tree/sub/a.txt", @"tree/sub/deeper/b.txt", @"tree/.secret/c.txt", @"tree/My.app/inside.txt"]) Write(n, n);
+    symlink("sub", P(@"tree/link").fileSystemRepresentation);
+    BOOL (^never)(void) = ^BOOL { return NO; };
+    NSArray *shown = [Names([NCDirectory listTree:P(@"tree") showHidden:NO cancelled:never error:nil]) sortedArrayUsingSelector:@selector(compare:)];
+    EQUAL(shown, (@[@"My.app", @"a.txt", @"a.txt", @"b.txt", @"link"]));
+    EQUAL(@(Names([NCDirectory listTree:P(@"tree") showHidden:YES cancelled:never error:nil]).count), @6);
+    EQUAL(@(Names([NCDirectory listTree:P(@"tree") showHidden:NO cancelled:^BOOL { return YES; } error:nil]).count), @0);
+    NSError *error;
+    [NCDirectory listTree:P(@"nowhere") showHidden:NO cancelled:never error:&error];
+    CHECK(error != nil);
+}
+
+/// The tests use the real Trash; they take out exactly what they put in.
+static void EmptyTrashOf(NCAction *action) {
+    for (NCStep *s in action.steps)
+        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
+            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![NCFileOps exists:path], @"%@", path); }
+}
+
+/// Undo restores the exact state before, redo the exact state after, twice in a row.
+static void CheckUndo(NCAction *action, NSDictionary *before) {
+    NSDictionary *after = Snapshot(@"undo");
+    CHECK(![before isEqual:after]);
+    for (int i = 0; i < 2; i++) {
+        action = Perform(action, YES, YES);
+        EQUAL(Snapshot(@"undo"), before);
+        action = Perform(action, NO, YES);
+        EQUAL(Snapshot(@"undo"), after);
+    }
+    EmptyTrashOf(Perform(action, YES, YES));
+    EQUAL(Snapshot(@"undo"), before);
+    CheckNoTemporaryFiles();
+}
+
+static void TestUndo(void) {
+    Write(@"undo/a/one.txt", @"new one"); Write(@"undo/a/two.txt", @"two"); Write(@"undo/a/sub/deep.txt", @"deep"); Write(@"undo/a/sub/more/x.txt", @"x");
+    Write(@"undo/b/one.txt", @"old one"); Write(@"undo/b/sub/deep.txt", @"old deep"); Write(@"undo/b/sub/only.txt", @"only here");
+    MakeFolder(@"undo/c");
+    NSDictionary *before = Snapshot(@"undo");
+    NSArray *all = @[@"undo/a/one.txt", @"undo/a/two.txt", @"undo/a/sub"];
+
+    CheckUndo(Transfer(all, @"undo/c", NO, NCConflictSkip).action, before);
+    CheckUndo(Transfer(all, @"undo/c", YES, NCConflictSkip).action, before);
+    CheckUndo(Transfer(all, @"undo/b", NO, NCConflictReplace).action, before);      // merges folders, replaces files
+    CheckUndo(Transfer(all, @"undo/b", YES, NCConflictReplace).action, before);
+    CheckUndo(Transfer(all, @"undo/b", NO, NCConflictKeepBoth).action, before);
+    CheckUndo(Transfer(all, @"undo/b", YES, NCConflictSkip).action, before);        // some files stay behind
+
+    NCAction *action = [NCAction title:@"delete"];
+    EQUAL(@([NCFileOps remove:@[P(@"undo/a/sub"), P(@"undo/b/one.txt")] permanently:NO action:action error:nil]), @2);
+    CheckUndo(action, before);
+
+    // Undo never replaces what appeared meanwhile, and can be tried again afterwards.
+    action = Transfer(@[@"undo/a/two.txt"], @"undo/c", YES, NCConflictSkip).action;
+    Write(@"undo/a/two.txt", @"written later");
+    action = Perform(action, YES, NO);
+    EQUAL(Read(@"undo/a/two.txt"), @"written later");
+    EQUAL(Read(@"undo/c/two.txt"), @"two");
+    unlink(P(@"undo/a/two.txt").fileSystemRepresentation);
+    Perform(action, YES, YES);
+    EQUAL(Snapshot(@"undo"), before);
+
+    NCHistory *history = [NCHistory new];
+    [history record:[NCAction title:@"nothing"]];
+    CHECK(!history.undoable);
+    [history record:action];
+    CHECK(history.undoable == action && [history takeForUndo:YES] == action && !history.undoable);
+    [history finished:action failed:[NCAction new] undo:YES];
+    CHECK(history.redoable == action);
+    [history record:action];
+    CHECK(!history.redoable);
+}
+
 int main(void) {
     @autoreleasepool {
         char template[] = "/private/tmp/nova-tests.XXXXXX";
         root = @(mkdtemp(template));
-        TestListing(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
+        TestListing();
+        TestUndo();
+        TestTree(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);

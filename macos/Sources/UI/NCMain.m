@@ -12,7 +12,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @YES, @"autoSizes": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @YES, @"autoSizes": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -113,6 +113,7 @@
     _split.autosaveName = @"panels";
     _preview.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"preview"];   // after the autosave, which remembers hidden views too
 
+    _history = _history ?: [NCHistory new];   // outlives a change of theme or language
     _queue = [NCQueue new];
     _prompt = NCLabel(@"", theme.dim);
     _prompt.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];

@@ -104,7 +104,7 @@ static NSArray<NSString *> *NewNames(NSArray<NCItem *> *items, NSString *find, N
 }
 
 /// Two passes through temporary names, so that "1→2, 2→3" works and nothing is overwritten.
-static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, NSUInteger *renamed) {
+static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, NCAction *action) {
     NSError *error;
     NSMutableArray<NSArray<NSString *> *> *moved = [NSMutableArray array];   // original, temporary, target
     for (NSUInteger i = 0; i < items.count && !error; i++) {
@@ -114,12 +114,15 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     }
     NSUInteger done = 0;
     for (; done < moved.count && !error; done++) if (![NCFileOps rename:moved[done][1] to:moved[done][2] error:&error]) break;
-    *renamed = error ? 0 : done;
     if (error) {   // put everything back
         for (NSUInteger i = 0; i < done; i++) [NCFileOps rename:moved[i][2] to:moved[i][1] error:nil];
         for (NSArray *m in moved) [NCFileOps rename:m[1] to:m[0] error:nil];
+        return error;
     }
-    return error;
+    // With the temporary names, so that undoing also works when files exchanged their names.
+    for (NSArray *m in moved) [action moved:m[0] to:m[1]];
+    for (NSArray *m in moved) [action moved:m[1] to:m[2]];
+    return nil;
 }
 
 - (void)multiRename:(id)sender {
@@ -165,11 +168,12 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         [NCButton title:L(@"Rename|many") run:^{
             (void)watcher;   // keeps the delegate alive as long as the sheet
             if (!valid) { NSBeep(); return; }
-            NSUInteger renamed;
-            NSError *error = RenameAll(items, names, &renamed);
+            NCAction *action = [NCAction title:L(@"Rename many files")];
+            NSError *error = RenameAll(items, names, action);
+            [self.history record:action];
             NCEndSheet(sheet);
             [self reloadBoth];
-            if (error) NCShowError(self.window, error); else [self toast:[NSString stringWithFormat:L(@"Renamed: %lu"), renamed]];
+            if (error) NCShowError(self.window, error); else [self toast:[NSString stringWithFormat:L(@"Renamed: %lu"), action.steps.count / 2]];
         }],
         [NCButton title:Cancel() run:^{ NCEndSheet(sheet); }]]);
     [sheet makeFirstResponder:find];
@@ -179,7 +183,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
 
 /// Compares the two folders (one level, as shown) and lets the user choose what to copy where.
 - (void)syncQuietly:(BOOL)quietly {
-    if (!self.left.place.isLocalFolder || !self.right.place.isLocalFolder) {
+    if (!self.left.place.isLocalFolder || !self.right.place.isLocalFolder || self.left.place.flat || self.right.place.flat) {
         if (!quietly) [self toast:L(@"Synchronization needs a local folder in both panels.")];
         return;
     }
@@ -215,9 +219,8 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
             [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
             NCEndSheet(sheet);
-            NSInteger buffer = [NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"];
-            if (toRight.count) [self.queue add:[NCTransfer transfer:toRight to:right move:NO conflict:NCConflictReplace bufferKB:buffer completion:^(NCJob *j) { [self reloadBoth]; }]];
-            if (toLeft.count) [self.queue add:[NCTransfer transfer:toLeft to:left move:NO conflict:NCConflictReplace bufferKB:buffer completion:^(NCJob *j) { [self reloadBoth]; }]];
+            [self startTransfer:toRight to:right move:NO conflict:NCConflictReplace];
+            [self startTransfer:toLeft to:left move:NO conflict:NCConflictReplace];
         }],
         [NCButton title:Cancel() run:^{ NCEndSheet(sheet); }]]);
 }
@@ -449,13 +452,14 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSButton *hidden = NCCheckbox(L(@"Show hidden files"), [d boolForKey:@"showHidden"]);
     NSButton *confirm = NCCheckbox(L(@"Ask before moving to Trash"), [d boolForKey:@"confirmDelete"]);
     NSButton *sizes = NCCheckbox(L(@"Calculate folder sizes automatically"), [d boolForKey:@"autoSizes"]);
+    NSButton *typing = NCCheckbox(L(@"Typing filters the list"), [d boolForKey:@"typeToFilter"]);
     NSView *empty = NSGridCell.emptyContentView;
     NSGridView *form = NCForm(@[@[NCLabel(L(@"Theme:"), nil), theme], @[NCLabel(L(@"Language:"), nil), language],
         @[NCLabel(L(@"Text size:"), nil), NCRow(@[size, stepper])], @[NCLabel(L(@"Sort new folders by:"), nil), sort],
         @[NCLabel(L(@"Copy buffer:"), nil), buffer], @[NCLabel(L(@"Tooltip delay:"), nil), delay],
-        @[empty, hidden], @[empty, confirm], @[empty, sizes]]);
+        @[empty, hidden], @[empty, confirm], @[empty, sizes], @[empty, typing]]);
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, L(@"Settings"), form, NSMakeSize(480, 380), @[
+    sheet = NCSheet(self.window, L(@"Settings"), form, NSMakeSize(480, 404), @[
         [NCButton title:L(@"Save") run:^{
             [d setDouble:stepper.doubleValue forKey:@"fontSize"];
             [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
@@ -464,6 +468,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             [d setBool:hidden.state forKey:@"showHidden"];
             [d setBool:confirm.state forKey:@"confirmDelete"];
             [d setBool:sizes.state forKey:@"autoSizes"];
+            [d setBool:typing.state forKey:@"typeToFilter"];
             [NCTheme use:NCTheme.names[theme.indexOfSelectedItem]];
             NCLanguage.current = codes[language.indexOfSelectedItem];
             NCEndSheet(sheet);

@@ -114,6 +114,7 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Select All"), @"selectAll:", @"a", Cmd);
     Add(m, L(@"Select by Pattern…"), @"selectPattern:", @"a", Cmd | Opt);
+    Add(m, L(@"Deselect by Pattern…"), @"deselectPattern:", @"a", Cmd | Opt | Shift);
     Add(m, L(@"Invert Selection"), @"invertSelection:", @"i", Cmd | Shift);
     Line(m);
     Add(m, L(@"Filter|command"), @"focusFilter:", @"f", Cmd);
@@ -135,6 +136,7 @@ static void AddTags(NSMenu *menu) {
     m = top(L(@"View|menu"));
     Add(m, L(@"Preview Pane"), @"togglePreview:", @"p", Cmd | Opt);
     Add(m, L(@"Hidden Files"), @"toggleHidden:", @".", Cmd | Shift);
+    Add(m, L(@"All Files in Subfolders"), @"toggleFlat:", @"b", Cmd);
     NSMenu *sort = Submenu(m, L(@"Sort by"));
     const struct { NCSortKey key; NSString *name; } sorts[] = {
         { NCSortName, L(@"Name") }, { NCSortExtension, L(@"Ext") }, { NCSortSize, L(@"Size") },
@@ -243,12 +245,12 @@ static void AddTags(NSMenu *menu) {
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
         always = set(@"about: settings: useTheme: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
         // Their keys mean something else while text is being typed.
-        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: invertSelection:");
+        noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
-                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook:");
+                        "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -258,12 +260,20 @@ static void AddTags(NSMenu *menu) {
     else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:NCTheme.current.name];
     else if ([action isEqualToString:@"useLanguage:"]) item.state = [item.representedObject isEqual:NCLanguage.current];
     else if ([action isEqualToString:@"sortBy:"]) item.state = item.tag == self.active.sortKey;
+    else if ([action isEqualToString:@"toggleFlat:"]) item.state = self.active.place.flat;
     if ([always containsObject:action]) return YES;
 
     // File commands belong to the main window: an editor or a dialog in front must not trigger them.
     if (NSApp.keyWindow && NSApp.keyWindow != self.window && ![NSApp.keyWindow isKindOfClass:QLPreviewPanel.class]) return NO;
     if (self.window.attachedSheet) return NO;
     if ([noText containsObject:action] && [self.window.firstResponder isKindOfClass:NSText.class]) return NO;
+    if (item.action == @selector(undo:) || item.action == @selector(redo:)) {
+        BOOL undo = item.action == @selector(undo:);
+        NCAction *next = undo ? self.history.undoable : self.history.redoable;
+        item.title = next ? [NSString stringWithFormat:undo ? L(@"Undo: %@") : L(@"Redo: %@"), next.title] : undo ? L(@"Undo") : L(@"Redo");
+        return next != nil;
+    }
+    if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
     if ([localOnly containsObject:action] && self.active.place.site) return NO;
     if ([action isEqualToString:@"disconnect:"]) return self.active.place.site != nil;

@@ -34,6 +34,15 @@ static void Key(unichar key, NSEventModifierFlags flags) {
     Wait(0.05);
 }
 
+/// A menu shortcut as the keyboard sends it: by the key, with the letters worked out by the system. Not posted anywhere.
+static BOOL Shortcut(CGKeyCode code, CGEventFlags flags) {
+    CGEventRef press = CGEventCreateKeyboardEvent(NULL, code, true);
+    CGEventSetFlags(press, flags);
+    NSEvent *e = [NSEvent eventWithCGEvent:press];
+    CFRelease(press);
+    return [NSApp.mainMenu performKeyEquivalent:e];
+}
+
 static id Find(NSView *root, BOOL (^test)(NSView *)) {
     if (test(root)) return root;
     for (NSView *v in root.subviews) { id found = Find(v, test); if (found) return found; }
@@ -284,6 +293,93 @@ static void TestTools(void) {
     Shot(@"polish-test");
 }
 
+/// The tests use the real Trash; what they put in is listed in the history.
+static void EmptyTrash(void) {
+    for (NCAction *a; (a = [app.history takeForUndo:YES] ?: [app.history takeForUndo:NO]);)
+        for (NCStep *s in a.steps)
+            for (NSString *path in @[s->from ?: @"", s->to ?: @""])
+                if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(!Exists(path)); }
+}
+
+static NSString *UndoTitle(NSString *action) {
+    NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"" action:NSSelectorFromString(action) keyEquivalent:@""];
+    NSTableView *list = (NSTableView *)app.window.firstResponder;
+    return [list validateUserInterfaceItem:item] ? item.title : nil;
+}
+
+/// ⌘Z after copying, replacing, renaming, creating and deleting; typing filters; one list of all files.
+static void TestUndoAndFilter(void) {
+    NSString *work = P(left, @"undo"), *there = P(right, @"undo");
+    for (NSString *f in @[P(work, @"deep/er"), there]) [NSFileManager.defaultManager createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *(^read)(NSString *) = ^(NSString *path) { return [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil]; };
+    for (NSString *f in @[@"alpha.txt", @"beta.txt", @"żabka.md", @"deep/gamma.txt", @"deep/er/alpha.txt"]) [f writeToFile:P(work, f) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [@"old" writeToFile:P(there, @"alpha.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [app.left go:work];
+    [app.right go:there];
+    UNTIL(Shows(app.left, @"beta.txt") && [app.right.path isEqualToString:there]);
+
+    Select(app.left, @[@"alpha.txt", @"beta.txt"]);
+    Send(@"copyToOther:");
+    Press(@"Replace");
+    UNTIL([read(P(there, @"alpha.txt")) isEqualToString:@"alpha.txt"] && Exists(P(there, @"beta.txt")));
+    UNTIL([UndoTitle(@"undo:") hasPrefix:@"Undo: Copy"]);
+    Key('z', NSEventModifierFlagCommand);
+    UNTIL([read(P(there, @"alpha.txt")) isEqualToString:@"old"] && !Exists(P(there, @"beta.txt")));
+    UNTIL([UndoTitle(@"redo:") hasPrefix:@"Redo: Copy"]);
+    CHECK(Shortcut(6, kCGEventFlagMaskCommand | kCGEventFlagMaskShift));   // ⇧⌘Z
+    UNTIL([read(P(there, @"alpha.txt")) isEqualToString:@"alpha.txt"] && Exists(P(there, @"beta.txt")));
+    UNTIL(!UndoTitle(@"redo:"));
+
+    Select(app.left, @[@"beta.txt"]);
+    Send(@"rename:");
+    Type(0, @"renamed.txt");
+    Press(@"OK");
+    UNTIL(Shows(app.left, @"renamed.txt"));
+    Send(@"undo:");
+    UNTIL(Shows(app.left, @"beta.txt") && !Shows(app.left, @"renamed.txt"));
+    Select(app.left, @[@"beta.txt"]);
+    Send(@"moveToTrash:");
+    Press(@"Move to Trash");
+    UNTIL(!Exists(P(work, @"beta.txt")) && [UndoTitle(@"undo:") hasPrefix:@"Undo: Move to Trash"]);
+    Send(@"undo:");
+    UNTIL([read(P(work, @"beta.txt")) isEqualToString:@"beta.txt"] && Shows(app.left, @"beta.txt"));
+
+    [app.left focusList];
+    Key('a', 0); Key('b', 0);   // finds "żabka" in the middle of the name
+    CHECK([app.left.filter isEqualToString:@"ab"] && app.left.items.count == 2 && [app.left.cursor->extension isEqualToString:@"MD"]);
+    CHECK([app.window.firstResponder isKindOfClass:NSTableView.class]);
+    Key(NSDeleteCharacter, 0);
+    CHECK([app.left.filter isEqualToString:@"a"] && [app.left.path isEqualToString:work]);
+    Key(0x1b, 0);
+    CHECK(!app.left.filter.length && app.left.items.count == 5);
+    Key('+', 0);
+    Type(0, @"*.txt");
+    Press(@"OK");
+    CHECK(app.left.targets.count == 2);
+    Key(NSDownArrowFunctionKey, 0);
+    CHECK(app.left.targets.count == 2);   // marks do not depend on the keyboard position
+    Key('-', 0);
+    Type(0, @"alpha*");
+    Press(@"OK");
+    CHECK(app.left.targets.count == 1 && [app.left.targets[0]->name isEqualToString:@"beta.txt"]);
+    Key('*', 0);
+    CHECK(app.left.targets.count == 3);
+
+    Key('b', NSEventModifierFlagCommand);
+    UNTIL(app.left.place.flat && app.left.items.count == 6);
+    [app.left markWhere:^BOOL(NCItem *it) { return [it->directory hasSuffix:@"/er"]; }];
+    [app.left reload];
+    Wait(0.3);
+    CHECK(app.left.targets.count == 1);   // two files of one name are told apart by their folder
+    Shot(@"all-files");
+    Send(@"comparePanels:");
+    Key(NSDeleteCharacter, 0);
+    UNTIL(!app.left.place.flat && app.left.items.count == 5);
+    [app.left go:left];
+    [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+}
+
 static NSWindow *WindowTitled(NSString *title) {
     for (NSWindow *w in NSApp.windows) if (w.visible && [w.title isEqualToString:title]) return w;
     return nil;
@@ -456,7 +552,7 @@ static void TestLanguage(NSString *code) {
         @[@[], @"settings:", @"Cancel"], @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
         @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
-        @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
+        @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
     ];
     NCLanguage.current = code;
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
@@ -580,10 +676,12 @@ static void TakeScreenshots(void) {
     Shot(@"after-navigation");
     TestFiles();
     Shot(@"after-files");
+    TestUndoAndFilter();
     TestEditor();
     TestPlayer();
     TestServer();
     TestTools();
+    EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
     [NSUserDefaults.standardUserDefaults synchronize];

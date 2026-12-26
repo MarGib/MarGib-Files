@@ -30,7 +30,7 @@ NSImage *NCIconFor(NCItem *it) {
     return p;
 }
 - (BOOL)isLocalFolder { return !self.site && !self.found; }
-- (BOOL)isSameAs:(NCPlace *)other { return [self.path isEqualToString:other.path] && self.site == other.site && self.found == other.found; }
+- (BOOL)isSameAs:(NCPlace *)other { return [self.path isEqualToString:other.path] && self.site == other.site && self.found == other.found && self.flat == other.flat; }
 - (NSString *)title {
     if (self.found) return L(@"Search results");
     if (self.site) return self.site.name.length ? self.site.name : self.site.host;
@@ -53,6 +53,10 @@ NSImage *NCIconFor(NCItem *it) {
 
 enum { ColName, ColExtension, ColSize, ColModified, ColAttributes, ColumnCount };
 static const NCSortKey columnSort[ColumnCount] = { NCSortName, NCSortExtension, NCSortSize, NCSortModified, NCSortAttributes };
+
+@interface NCTable : NSTableView
+@property (weak) NCPanel *panel;
+@end
 
 /// Draws a whole row at once. One view per row instead of six keeps scrolling smooth in huge folders.
 @interface NCRowView : NSTableRowView
@@ -133,7 +137,18 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                     [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(NSMaxX(cell) - 9, NSMidY(cell) - 4, 8, 8)] fill];
                     cell.size.width -= 14;
                 }
+                if (it->marked) {   // not by colour alone
+                    DrawText(@"✓", cell, font, text, NSTextAlignmentRight);
+                    cell.size.width -= 16;
+                }
                 DrawText(it->name, cell, font, text, NSTextAlignmentLeft);
+                NSString *folder = self.folder;
+                if (folder.length) {
+                    CGFloat used = ceil([it->name sizeWithAttributes:@{ NSFontAttributeName: font }].width) + 12;
+                    cell.origin.x += used;
+                    cell.size.width -= used;
+                    if (cell.size.width > 30) DrawText(folder, cell, digits, dim, NSTextAlignmentLeft);
+                }
                 break;
             }
             case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
@@ -151,16 +166,23 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     }
 }
 
+/// Where the file is, in lists that hold files of many folders.
+- (NSString *)folder {
+    NCPlace *place = ((NCTable *)self.table).panel.place;
+    if ((!place.flat && !place.found) || self.item->isParent) return nil;
+    NSString *folder = self.item->directory, *top = place.path;
+    if (![folder hasPrefix:top]) return folder;
+    folder = [folder substringFromIndex:top.length];
+    return [folder hasPrefix:@"/"] ? [folder substringFromIndex:1] : folder;
+}
+
 - (NSString *)accessibilityLabel {
     NCItem *it = self.item;
     if (it->isParent) return L(@"Parent folder");
-    return [NSString stringWithFormat:@"%@, %@, %@%@", it->name, it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
+    NSString *folder = self.folder;
+    return [NSString stringWithFormat:@"%@%@, %@, %@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
             it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
 }
-@end
-
-@interface NCTable : NSTableView
-@property (weak) NCPanel *panel;
 @end
 
 @interface NCPanel ()
@@ -186,6 +208,37 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (NSMenu *)menuForEvent:(NSEvent *)event {
     [self.window makeFirstResponder:self];
     return [self.panel menuForRow:[self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]]];
+}
+
+// The window would answer Undo itself, with its list of typed text.
+- (void)undo:(id)sender { [NSApp sendAction:_cmd to:NSApp.delegate from:sender]; }
+- (void)redo:(id)sender { [NSApp sendAction:_cmd to:NSApp.delegate from:sender]; }
+- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item {
+    if ((item.action == @selector(undo:) || item.action == @selector(redo:)) && [(id)item isKindOfClass:NSMenuItem.class])
+        return [(id<NSMenuItemValidation>)NSApp.delegate validateMenuItem:(NSMenuItem *)item];
+    return [super validateUserInterfaceItem:item];
+}
+
+/// Letters go to the filter while the arrow keys, Return and the F keys keep working in the list.
+- (BOOL)typeIntoFilter:(NSEvent *)event {
+    NSString *text = event.characters, *filter = self.panel.filter;
+    if (text.length != 1 || (event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl))) return NO;
+    unichar c = [text characterAtIndex:0];
+    if (filter.length && c == 0x1b) { self.panel.filter = @""; return YES; }
+    if (filter.length && (c == NSDeleteCharacter || c == NSBackspaceCharacter)) {
+        NSRange last = [filter rangeOfComposedCharacterSequenceAtIndex:filter.length - 1];
+        self.panel.filter = [filter substringToIndex:last.location];
+        return YES;
+    }
+    if (c <= ' ' || c == NSDeleteCharacter || (c >= 0xF700 && c <= 0xF8FF)) return NO;
+    // On an empty filter, and always on the number pad, these mark files as in every commander.
+    if (!filter.length || (event.modifierFlags & NSEventModifierFlagNumericPad)) {
+        SEL mark = c == '+' ? @selector(selectPattern:) : c == '-' ? @selector(deselectPattern:) : c == '*' ? @selector(invertSelection:) : NULL;
+        if (mark) return [NSApp sendAction:mark to:nil from:self];
+    }
+    if (![NSUserDefaults.standardUserDefaults boolForKey:@"typeToFilter"]) return NO;
+    self.panel.filter = [filter stringByAppendingString:text];
+    return YES;
 }
 
 - (void)selectAll:(id)sender { [self.panel selectMatching:^BOOL(NCItem *item) { return YES; }]; }
@@ -221,6 +274,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     }
     if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
     if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
+    if ([self typeIntoFilter:event]) return;
     if (!(flags & ~NSEventModifierFlagShift)) {
         NSInteger page = MAX(1, (NSInteger)(self.enclosingScrollView.contentView.bounds.size.height / (self.rowHeight + self.intercellSpacing.height)) - 1);
         NSInteger edge = [self.selectedRowIndexes indexGreaterThanIndex:self.selectedRow] == NSNotFound ? self.selectedRow : (NSInteger)self.selectedRowIndexes.lastIndex;
@@ -494,10 +548,18 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (void)up {
     NCPlace *here = self.place;
     if (here.found) { [self back]; return; }
+    if (here.flat) { [self toggleFlat]; return; }
     if (here.path.length <= 1) return;
     NCPlace *parent = [NCPlace path:here.path.stringByDeletingLastPathComponent];
     parent.site = here.site;
     [self goTo:parent select:here.path.lastPathComponent];
+}
+
+- (void)toggleFlat {
+    if (!self.place.isLocalFolder) return;
+    NCPlace *place = [NCPlace path:self.path];
+    place.flat = !self.place.flat;
+    [self goTo:place select:self.cursor->name];
 }
 
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
@@ -522,7 +584,8 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 if (it) { [it prepareSortKey]; [items addObject:it]; }
             }
             [NCDirectory updateSizeRatios:items];
-        } else items = [NCDirectory list:place.path showHidden:hidden error:&error];
+        } else if (place.flat) items = [NCDirectory listTree:place.path showHidden:hidden cancelled:^BOOL { return self->_generation != ticket; } error:&error];
+        else items = [NCDirectory list:place.path showHidden:hidden error:&error];
         [NCDirectory sort:items by:key ascending:ascending];
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_generation != ticket) return;
@@ -580,6 +643,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             if (root && place.site) c.image = NCSymbol(@"network", nil);
             [crumbs addObject:c];
         }
+        if (place.flat) {
+            NSPathControlItem *c = [NSPathControlItem new];
+            c.title = L(@"All files inside");
+            c.image = NCSymbol(@"list.bullet.indent", nil);
+            [crumbs addObject:c];
+        }
     }
     _crumbs.pathItems = crumbs;
     _crumbs.toolTip = place.path;
@@ -591,6 +660,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSUInteger index = [_crumbs.pathItems indexOfObject:_crumbs.clickedPathItem];
     if (index == NSNotFound || here.found) return;
     NSArray *parts = here.path.pathComponents;
+    if (here.flat && index + 1 == parts.count) { [self toggleFlat]; [self focusList]; return; }
     if (index + 1 >= parts.count) return;
     NCPlace *place = [NCPlace path:[NSString pathWithComponents:[parts subarrayWithRange:NSMakeRange(0, index + 1)]]];
     place.site = here.site;
@@ -675,26 +745,27 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSMutableDictionary<NSString *, NSNumber *> *compared = [NSMutableDictionary dictionary];
     NSInteger oldRow = _table.selectedRow;
     if (keep) {
-        for (NCItem *it in [self itemsAt:_table.selectedRowIndexes]) [selected addObject:it->name];
+        for (NCItem *it in [self itemsAt:_table.selectedRowIndexes]) [selected addObject:it.path];
         for (NCItem *it in _all) {
-            if (it->marked) [marked addObject:it->name];
-            if (it->compare) compared[it->name] = @(it->compare);
+            if (it->marked) [marked addObject:it.path];
+            if (it->compare) compared[it.path] = @(it->compare);
         }
     }
-    if (name) selected = [NSMutableSet setWithObject:name];
     NSPoint origin = _table.enclosingScrollView.contentView.bounds.origin;
     _all = items;
     if (marked.count || compared.count)
         for (NCItem *it in items) {
-            it->marked = [marked containsObject:it->name];
-            it->compare = compared[it->name].unsignedCharValue;
+            it->marked = [marked containsObject:it.path];
+            it->compare = compared[it.path].unsignedCharValue;
         }
     [self applyFilter];
     [_table reloadData];
 
     NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
-    if (selected.count)
-        [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { if ([selected containsObject:it->name]) [rows addIndex:i]; }];
+    if (name || selected.count)
+        [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) {
+            if (name ? [it->name isEqualToString:name] : [selected containsObject:it.path]) [rows addIndex:i];
+        }];
     // After deleting, stay near the place where the removed file was.
     if (!rows.count && _items.count) [rows addIndex:keep && oldRow >= 0 ? MIN((NSUInteger)oldRow, _items.count - 1) : 0];
     [_table selectRowIndexes:rows byExtendingSelection:NO];
@@ -705,14 +776,30 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [_owner panelChangedSelection:self];
 }
 
+- (NSString *)filter { return _filter.stringValue; }
+
+- (void)setFilter:(NSString *)filter {
+    _filter.stringValue = filter;
+    if (filter.length) [self filterChanged];
+    else [self show:_all select:nil keep:YES];
+}
+
+- (void)filterChanged {
+    [self applyFilter];
+    [_table reloadData];
+    if (_items.count) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:_items.count > 1 && _items[0]->isParent ? 1 : 0] byExtendingSelection:NO];
+    [_table scrollRowToVisible:0];
+    [self showStatus];
+}
+
 - (void)applyFilter {
     NSString *pattern = [_filter.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
     if (!pattern.length) { _items = _all; return; }
     BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>"]].length > 0;
-    NSMutableArray *shown = [NSMutableArray array];
-    for (NCItem *it in _all)
-        if (it->isParent || (special ? [NCTools item:it matches:pattern] : [it->name localizedStandardContainsString:pattern])) [shown addObject:it];
-    _items = shown;
+    // On all cores: with 100 000 files the list still follows every letter.
+    _items = [_all objectsAtIndexes:[_all indexesOfObjectsWithOptions:NSEnumerationConcurrent passingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) {
+        return it->isParent || (special ? [NCTools item:it matches:pattern] : [it->name localizedStandardContainsString:pattern]);
+    }]];
 }
 
 - (NSArray<NCItem *> *)itemsAt:(NSIndexSet *)rows {
@@ -751,6 +838,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     for (NCItem *it in targets) chosen += it->size;
     NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, NCFormatBytes(total)];
     if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
+    if (_filter.stringValue.length) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
     _free.stringValue = self.place.site ? @"" : [NSString stringWithFormat:L(@"Free %@"), [NCDirectory freeSpaceText:self.path]];
 }
@@ -774,6 +862,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSIndexSet *rows = [_items indexesOfObjectsPassingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) { return !it->isParent && test(it); }];
     [_table selectRowIndexes:rows byExtendingSelection:NO];
     [self redraw];
+}
+
+- (void)markWhere:(BOOL (^)(NCItem *))test {
+    for (NCItem *it in _items) it->marked = !it->isParent && test(it);
+    if (_table.selectedRowIndexes.count > 1) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:_table.selectedRow] byExtendingSelection:NO];
+    [self redraw];
+    [_owner panelChangedSelection:self];
 }
 
 - (void)markCursor {
@@ -924,10 +1019,7 @@ static BOOL IsGuarded(NSString *path) {
 
 - (void)controlTextDidChange:(NSNotification *)n {
     if (n.object != _filter) return;
-    [self applyFilter];
-    [_table reloadData];
-    if (_items.count) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:_items.count > 1 && _items[0]->isParent ? 1 : 0] byExtendingSelection:NO];
-    [self showStatus];
+    [self filterChanged];
 }
 
 - (BOOL)control:(NSControl *)control textView:(NSTextView *)view doCommandBySelector:(SEL)command {

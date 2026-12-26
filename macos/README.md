@@ -2,7 +2,7 @@
 
 # MarGibFiles for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~270 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~300 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~280 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~310 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -21,7 +21,10 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 ## Features
 
 - **Two panels** with tabs, history, a clickable path, volumes, bookmarks, a filter and size bars.
-- **Transfer queue** in the background with speed, progress, pause and cancel. When a file already exists, it asks: keep both, replace or skip.
+- **Undo and redo** (`⌘Z`, `⇧⌘Z`) of copying, moving, renaming, new files and folders, packing and the Trash. A replaced file goes to the Trash.
+- **Type to filter:** letters shorten the list at once, `Esc` clears the filter. `+`, `−` and `*` select by pattern, deselect and invert.
+- **All files in subfolders** as one list (`⌘B`), with the folder next to each name.
+- **Transfer queue** in the background with speed, progress, pause and cancel. Jobs on one external or network disk take turns. When a file already exists, it asks: keep both, replace or skip.
 - **Quick Look** (`Space`), a **preview pane**, a **text editor** (`F4`) and an audio and video **player** with a spectrum (`F3`).
 - **Search** by name and by text inside files. The results can go to a panel.
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
@@ -46,6 +49,7 @@ On a Mac keyboard the F keys may need `fn`.
 | `F5` / `F6` | Copy / move to the other panel | `F7`, `⇧⌘N` | New folder |
 | `F8`, `⌘⌫` | Move to Trash | `⌥⌘⌫` | Delete permanently |
 | `⌘T` / `⌘W` | New / close tab | `⌘F` / `⇧⌘F` | Filter / search |
+| `⌘Z` / `⇧⌘Z` | Undo / redo | `⌘B` | All files in subfolders |
 | `⌘K` / `⇧⌘K` | Compare / synchronize | `⇧⌘M` | Rename many files |
 | `⌥⌘P` | Preview pane | `⇧⌘.` | Hidden files |
 
@@ -65,7 +69,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 557 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s.
+Measured on an Apple M5 with macOS 27: the app takes 595 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s.
 
 ## Build from source
 

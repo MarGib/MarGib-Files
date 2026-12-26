@@ -414,3 +414,18 @@
 "Dark|theme" = "Dark";
 "Dark Ocean" = "Dark Ocean";
 "High Contrast" = "High Contrast";
+
+/* Undo, all files in one list, filtering while typing */
+"Undo: %@" = "Undo: %@";
+"Redo: %@" = "Redo: %@";
+"Undone: %@" = "Undone: %@";
+"Done again: %@" = "Done again: %@";
+"Waiting for another transfer on this disk" = "Waiting for another transfer on this disk";
+"All files inside" = "All files inside";
+"All Files in Subfolders" = "All Files in Subfolders";
+"Turn off the list of all files first." = "Turn off the list of all files first.";
+"Shown: %lu, Esc clears the filter · %@" = "Shown: %lu, Esc clears the filter · %@";
+"Deselect by pattern" = "Deselect by pattern";
+"Deselect by Pattern…" = "Deselect by Pattern…";
+"Filter the list" = "Filter the list";
+"Typing filters the list" = "Typing filters the list";

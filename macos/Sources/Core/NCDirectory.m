@@ -68,6 +68,61 @@ static os_unfair_lock sizeLock = OS_UNFAIR_LOCK_INIT;
 static NSMutableDictionary<NSString *, NSNumber *> *sizeCache;
 + (void)initialize { if (self == NCDirectory.class) sizeCache = [NSMutableDictionary dictionary]; }
 
+/// nil for what stays hidden and for names that are not valid UTF-8.
+static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
+    BOOL invisible = e->name[0] == '.' || (e->flags & UF_HIDDEN) || (e->finderFlags & 0x4000);
+    if (invisible && !hidden) return nil;
+    NSString *name = [NSString stringWithUTF8String:e->name];
+    if (!name) return nil;
+
+    BOOL folder = e->type == VDIR;
+    struct stat st;
+    if (e->type == VLNK && !fstatat(fd, e->name, &st, 0)) folder = S_ISDIR(st.st_mode);
+
+    NCItem *it = [NCItem itemWithName:name directory:path folder:folder];
+    it->modified = e->modified;
+    it->tag = (e->finderFlags >> 1) & 7;
+    if (!folder) { it->size = e->size; it->sizeKnown = YES; }
+    if (invisible) it->attributes |= NCAttrHidden;
+    if (e->type == VLNK) it->attributes |= NCAttrLink;
+    if (!(e->mode & 0222) || (e->flags & (UF_IMMUTABLE | SF_IMMUTABLE | SF_RESTRICTED))) it->attributes |= NCAttrReadOnly;
+    if (e->type == VREG && (e->mode & 0111)) it->attributes |= NCAttrExecutable;
+    [it prepareSortKey];
+    return it;
+}
+
++ (NSMutableArray<NCItem *> *)listTree:(NSString *)path showHidden:(BOOL)hidden cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    NSMutableArray<NCItem *> *items = [NSMutableArray arrayWithObject:[NCItem parentItemForDirectory:path remote:NO]];
+    NSMutableArray<NSString *> *stack = [NSMutableArray arrayWithObject:path];
+    // Folders that exist only in the cloud must not be downloaded for this.
+    int policy = getiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD);
+    setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF);
+    int code = 0;
+    while (stack.count && !cancelled()) {
+        @autoreleasepool {
+            NSString *folder = stack.lastObject;
+            BOOL top = folder == path;
+            [stack removeLastObject];
+            int fd = open(folder.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC | (top ? 0 : O_NOFOLLOW));
+            if (fd < 0) {
+                if (top) code = errno;
+                continue;   // a folder without permission inside the tree is left out
+            }
+            NCEnumerateDirectory(fd, ^BOOL(const NCEntry *e) {
+                NCItem *it = ItemFor(e, fd, folder, hidden);
+                if (e->type != VDIR || (it && it->isPackage)) { if (it) [items addObject:it]; }
+                else if (it) [stack addObject:it.path];
+                return YES;
+            });
+            close(fd);
+        }
+    }
+    setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, policy);
+    if (code && error) *error = PosixError(code, path);
+    [self updateSizeRatios:items];
+    return items;
+}
+
 + (NSMutableArray<NCItem *> *)list:(NSString *)path showHidden:(BOOL)hidden error:(NSError **)error {
     NSMutableArray<NCItem *> *items = [NSMutableArray array];
     if (![path isEqualToString:@"/"]) [items addObject:[NCItem parentItemForDirectory:path remote:NO]];
@@ -78,25 +133,8 @@ static NSMutableDictionary<NSString *, NSNumber *> *sizeCache;
         return items;
     }
     int code = NCEnumerateDirectory(fd, ^BOOL(const NCEntry *e) {
-        BOOL invisible = e->name[0] == '.' || (e->flags & UF_HIDDEN) || (e->finderFlags & 0x4000);
-        if (invisible && !hidden) return YES;
-        NSString *name = [NSString stringWithUTF8String:e->name];
-        if (!name) return YES;
-
-        BOOL folder = e->type == VDIR;
-        struct stat st;
-        if (e->type == VLNK && !fstatat(fd, e->name, &st, 0)) folder = S_ISDIR(st.st_mode);
-
-        NCItem *it = [NCItem itemWithName:name directory:path folder:folder];
-        it->modified = e->modified;
-        it->tag = (e->finderFlags >> 1) & 7;
-        if (!folder) { it->size = e->size; it->sizeKnown = YES; }
-        if (invisible) it->attributes |= NCAttrHidden;
-        if (e->type == VLNK) it->attributes |= NCAttrLink;
-        if (!(e->mode & 0222) || (e->flags & (UF_IMMUTABLE | SF_IMMUTABLE | SF_RESTRICTED))) it->attributes |= NCAttrReadOnly;
-        if (e->type == VREG && (e->mode & 0111)) it->attributes |= NCAttrExecutable;
-        [it prepareSortKey];
-        [items addObject:it];
+        NCItem *it = ItemFor(e, fd, path, hidden);
+        if (it) [items addObject:it];
         return YES;
     });
     close(fd);

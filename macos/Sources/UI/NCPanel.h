@@ -11,6 +11,8 @@
 @property (copy) NSString *path;
 @property NCSite *site;
 @property (copy) NSArray<NCItem *> *found;
+/// Shows every file below `path` instead of the folder itself.
+@property BOOL flat;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
 @end
@@ -59,6 +61,10 @@
 
 - (void)sortBy:(NCSortKey)key;
 - (void)selectMatching:(BOOL (^)(NCItem *item))test;
+/// Marks, unlike the selection, stay while the keyboard moves through the list.
+- (void)markWhere:(BOOL (^)(NCItem *item))test;
+- (void)toggleFlat;
+@property (nonatomic, copy) NSString *filter;
 - (void)markCursor;
 - (void)computeSizes;
 - (void)focusList;

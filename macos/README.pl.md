@@ -2,7 +2,7 @@
 
 # MarGibFiles na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~270 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~300 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [Apple Silicon (M1 i nowsze), ~280 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~310 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -21,7 +21,10 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 ## Funkcje
 
 - **Dwa panele** z kartami, historią, klikalną ścieżką, woluminami, zakładkami, filtrem i paskami rozmiaru.
-- **Kolejka transferów** w tle z prędkością, postępem, pauzą i anulowaniem. Gdy plik już istnieje, pyta: zachować oba, zastąpić czy pominąć.
+- **Cofanie i ponawianie** (`⌘Z`, `⇧⌘Z`) kopiowania, przenoszenia, zmiany nazw, nowych plików i folderów, pakowania i Kosza. Zastąpiony plik trafia do Kosza.
+- **Filtrowanie przy pisaniu:** litery od razu skracają listę, `Esc` czyści filtr. `+`, `−` i `*` zaznaczają według wzorca, odznaczają i odwracają.
+- **Wszystkie pliki z podfolderów** na jednej liście (`⌘B`), z folderem obok nazwy.
+- **Kolejka transferów** w tle z prędkością, postępem, pauzą i anulowaniem. Zadania na jednym dysku zewnętrznym lub sieciowym czekają na swoją kolej. Gdy plik już istnieje, pyta: zachować oba, zastąpić czy pominąć.
 - **Quick Look** (`Spacja`), **panel podglądu**, **edytor tekstu** (`F4`) oraz **odtwarzacz** audio i wideo z widmem dźwięku (`F3`).
 - **Szukanie** po nazwie i po tekście w plikach. Wyniki można wysłać do panelu.
 - **Porównywanie** i **synchronizacja** folderów, **porównywanie plików tekstowych**, **szukanie duplikatów**.
@@ -46,6 +49,7 @@ Na klawiaturze Maca klawisze F mogą wymagać `fn`.
 | `F5` / `F6` | Kopiuj / przenieś do drugiego panelu | `F7`, `⇧⌘N` | Nowy folder |
 | `F8`, `⌘⌫` | Przenieś do Kosza | `⌥⌘⌫` | Usuń trwale |
 | `⌘T` / `⌘W` | Nowa / zamknij kartę | `⌘F` / `⇧⌘F` | Filtr / szukanie |
+| `⌘Z` / `⇧⌘Z` | Cofnij / ponów | `⌘B` | Wszystkie pliki z podfolderów |
 | `⌘K` / `⇧⌘K` | Porównaj / synchronizuj | `⇧⌘M` | Zmień wiele nazw |
 | `⌥⌘P` | Panel podglądu | `⇧⌘.` | Ukryte pliki |
 
@@ -65,7 +69,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 557 KB na dysku, okno otwiera się w ok. 0,45 s, a folder z 20 000 plików wczytuje w ok. 0,08 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 595 KB na dysku, okno otwiera się w ok. 0,45 s, a folder z 20 000 plików wczytuje w ok. 0,08 s.
 
 ## Budowanie ze źródeł
 

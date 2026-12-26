@@ -1,6 +1,9 @@
 // Background copy and move with progress, pause and cancel.
 #import "NCItem.h"
 
+@class NCAction;
+
+/// A replaced file goes to the Trash where the disk has one.
 typedef NS_ENUM(NSInteger, NCConflict) { NCConflictReplace, NCConflictKeepBoth, NCConflictSkip };
 typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, NCJobFailed, NCJobCancelled };
 
@@ -13,6 +16,10 @@ typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, N
 @property (atomic) double bytesPerSecond;
 @property (atomic, readonly) BOOL finished;
 @property (atomic, readonly) NSUInteger errorCount;
+/// What the job changed; complete when the job has finished.
+@property (readonly) NCAction *action;
+/// Another job is using the same slow disk; this one starts after it.
+@property (atomic, readonly) BOOL waiting;
 @property (readonly) NSString *statusLine;
 - (void)togglePause;
 - (void)cancel;
@@ -21,7 +28,9 @@ typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, N
 @interface NCTransfer : NSObject
 /// Names from `paths` that already exist in `folder`.
 + (NSArray<NSString *> *)conflictsOf:(NSArray<NSString *> *)paths in:(NSString *)folder;
-/// Starts immediately. `completion` runs on the main thread, also after an error or cancel.
+/// Starts immediately, or after other jobs on the same external or network disk. `completion` runs on the main thread, also after an error or cancel.
 + (NCJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(NCConflict)conflict bufferKB:(NSInteger)bufferKB completion:(void (^)(NCJob *job))completion;
+/// Undoes an action, or does it again. `done` holds the steps that worked, `failed` the others.
++ (NCJob *)perform:(NCAction *)action undo:(BOOL)undo completion:(void (^)(NCJob *job, NCAction *done, NCAction *failed))completion;
 @end

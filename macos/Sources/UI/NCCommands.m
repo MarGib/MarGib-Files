@@ -147,19 +147,48 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCBackground(^{ text = [NCTools metadataOf:path]; }, ^{ NCShowText(self.window, path.lastPathComponent, text); });
 }
 
+#pragma mark Undo
+
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(NCConflict)conflict {
+    if (!paths.count) return;
+    [self.queue add:[NCTransfer transfer:paths to:folder move:move conflict:conflict
+                                bufferKB:[NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"] completion:^(NCJob *job) {
+        [self.history record:job.action];   // also what a cancelled job did
+        [self reloadBoth];
+    }]];
+}
+
+- (void)performUndo:(BOOL)undo {
+    static BOOL performing;
+    if (performing) return;
+    NCAction *action = [self.history takeForUndo:undo];
+    if (!action) return;
+    performing = YES;
+    NCJob *job = [NCTransfer perform:action undo:undo completion:^(NCJob *j, NCAction *done, NCAction *failed) {
+        performing = NO;
+        [self.history finished:done failed:failed undo:undo];
+        [self reloadBoth];
+        if (j.state == NCJobFailed) [self refuse:NCError(j.detail)];
+        else if (j.state == NCJobDone) [self toast:[NSString stringWithFormat:undo ? L(@"Undone: %@") : L(@"Done again: %@"), action.title]];
+    }];
+    // Usually over at once. Only work that takes time, on another disk, needs a line in the queue.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{ if (!job.finished) [self.queue add:job]; });
+}
+- (void)undo:(id)sender { [self performUndo:YES]; }
+- (void)redo:(id)sender { [self performUndo:NO]; }
+
+/// Notes a file or folder that a command has just made. From any thread.
+- (void)created:(NSString *)path title:(NSString *)title {
+    NCAction *action = [NCAction title:title];
+    [action created:path];
+    dispatch_async(dispatch_get_main_queue(), ^{ [self.history record:action]; });
+}
+
 #pragma mark Copying and moving
 
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     if (!paths.count) return;
-    void (^start)(NCConflict) = ^(NCConflict conflict) {
-        NSInteger buffer = [NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"];
-        NCJob *job = [NCTransfer transfer:paths to:folder move:move conflict:conflict bufferKB:buffer completion:^(NCJob *done) {
-            [NCDirectory invalidateSizeOf:folder];
-            if (move) for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];
-            [self reloadBoth];
-        }];
-        [self.queue add:job];
-    };
+    void (^start)(NCConflict) = ^(NCConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
     NSArray<NSString *> *conflicts = [NCTransfer conflictsOf:paths in:folder];
     if (!conflicts.count) { start(NCConflictKeepBoth); return; }
     NSString *names = [[conflicts subarrayWithRange:NSMakeRange(0, MIN(conflicts.count, 6u))] componentsJoinedByString:@"\n"];
@@ -183,7 +212,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
         else [self download:from.targets from:from.place.site to:to.path];
         return;
     }
-    if (!from.place.found && [NCFileOps isSameFile:from.path as:to.path]) {
+    if (!from.place.found && !from.place.flat && [NCFileOps isSameFile:from.path as:to.path]) {
         [self toast:L(@"Both panels show the same folder.")];
         return;
     }
@@ -247,8 +276,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NSArray *paths = [self.localTargets valueForKey:@"path"];
     if (!paths.count) return;
     if (self.active.place.found) { [self toast:L(@"Open the folder of the file first.")]; return; }
-    [self.queue add:[NCTransfer transfer:paths to:self.active.path move:NO conflict:NCConflictKeepBoth
-                                bufferKB:[NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"] completion:^(NCJob *job) { [self reloadBoth]; }]];
+    [self startTransfer:paths to:self.active.path move:NO conflict:NCConflictKeepBoth];
 }
 
 #pragma mark Clipboard
@@ -279,7 +307,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NSString *folder = self.active.path;
     BOOL same = [NCFileOps isSameFile:paths[0].stringByDeletingLastPathComponent as:folder];
     if (same && move) return;
-    if (same) [self.queue add:[NCTransfer transfer:paths to:folder move:NO conflict:NCConflictKeepBoth bufferKB:1024 completion:^(NCJob *j) { [self reloadBoth]; }]];
+    if (same) [self startTransfer:paths to:folder move:NO conflict:NCConflictKeepBoth];
     else [self transfer:paths to:folder move:move];
 }
 
@@ -305,8 +333,10 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NSString *folder = panel.path;
     NCPrompt(self.window, title, folder, value, NO, ^(NSString *name) {
         NSError *error = [NCFileOps validateName:name];
-        if (!error) make([folder stringByAppendingPathComponent:name], &error);
+        NSString *path = [folder stringByAppendingPathComponent:name];
+        if (!error) make(path, &error);
         if (error) { [self refuse:error]; return; }
+        [self created:path title:[NSString stringWithFormat:@"%@: %@", title, name]];
         [panel reloadSelecting:name];
         [self.other reload];
     });
@@ -333,8 +363,12 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCPrompt(self.window, L(@"Rename"), it->name, it->name, NO, ^(NSString *name) {
         if ([name isEqualToString:it->name]) return;
         NSError *error = [NCFileOps validateName:name];
-        if (!error) [NCFileOps rename:it.path to:[it->directory stringByAppendingPathComponent:name] error:&error];
+        NSString *path = [it->directory stringByAppendingPathComponent:name];
+        if (!error) [NCFileOps rename:it.path to:path error:&error];
         if (error) { [self refuse:error]; return; }
+        NCAction *action = [NCAction title:[NSString stringWithFormat:@"%@: %@", L(@"Rename"), it->name]];
+        [action moved:it.path to:path];
+        [self.history record:action];
         [panel reloadSelecting:name];
         [self.other reload];
     });
@@ -344,8 +378,10 @@ static NSString *ShortcutText(NSMenuItem *item) {
     if (!paths.count) return;
     void (^start)(void) = ^{
         __block NSError *error;
-        NCBackground(^{ NSError *e; [NCFileOps remove:paths permanently:permanently error:&e]; error = e; }, ^{
+        NCAction *action = [NCAction title:[NSString stringWithFormat:@"%@: %@", L(@"Move to Trash"), Describe(paths)]];
+        NCBackground(^{ NSError *e; [NCFileOps remove:paths permanently:permanently action:action error:&e]; error = e; }, ^{
             for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];
+            [self.history record:action];
             [self reloadBoth];
             if (error) [self refuse:error];
             else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@") : L(@"Moved to Trash: %@"), Describe(paths)]];
@@ -386,7 +422,9 @@ static NSString *ShortcutText(NSMenuItem *item) {
         if (invalid) { [self refuse:invalid]; return; }
         NSString *zip = [folder stringByAppendingPathComponent:value];
         [self run:L(@"Packing…") work:^NSString *(NSError **error) {
-            return [NCArchive pack:paths to:zip error:error] ? [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, [NCItem itemAtPath:zip].sizeText] : nil;
+            if (![NCArchive pack:paths to:zip error:error]) return nil;
+            [self created:zip title:[NSString stringWithFormat:@"%@: %@", L(@"Pack to ZIP"), value]];
+            return [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, [NCItem itemAtPath:zip].sizeText];
         }];
     });
 }
@@ -398,7 +436,11 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NSString *folder = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
     if ([folder isEqualToString:path]) folder = [NCFileOps freePathFor:[path stringByAppendingString:@" folder"]];
     [self run:L(@"Unpacking…") work:^NSString *(NSError **error) {
-        if ([NCArchive unpack:path entry:nil to:folder error:error]) return [NSString stringWithFormat:L(@"Unpacked to: %@"), folder.lastPathComponent];
+        if ([NCArchive unpack:path entry:nil to:folder error:error]) {
+            NSString *text = [NSString stringWithFormat:L(@"Unpacked to: %@"), folder.lastPathComponent];
+            [self created:folder title:text];
+            return text;
+        }
         rmdir(folder.fileSystemRepresentation);   // only when nothing came out
         return nil;
     }];
@@ -525,16 +567,25 @@ static NSString *ShortcutText(NSMenuItem *item) {
 
 - (void)selectPattern:(id)sender {
     NCPrompt(self.window, L(@"Select by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
-        [self.active selectMatching:^BOOL(NCItem *it) { return [NCTools item:it matches:pattern]; }];
+        [self.active markWhere:^BOOL(NCItem *it) { return it->marked || [NCTools item:it matches:pattern]; }];
+    });
+}
+- (void)deselectPattern:(id)sender {
+    NCPrompt(self.window, L(@"Deselect by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
+        NSSet *chosen = [NSSet setWithArray:self.active.targets];
+        [self.active markWhere:^BOOL(NCItem *it) { return [chosen containsObject:it] && ![NCTools item:it matches:pattern]; }];
     });
 }
 
 - (void)invertSelection:(id)sender {
     NSSet *chosen = [NSSet setWithArray:self.active.targets];
-    [self.active selectMatching:^BOOL(NCItem *it) { return ![chosen containsObject:it]; }];
+    [self.active markWhere:^BOOL(NCItem *it) { return ![chosen containsObject:it]; }];
 }
 
+- (void)toggleFlat:(id)sender { [self.active toggleFlat]; }
+
 - (void)comparePanels:(id)sender {
+    if (self.left.place.flat || self.right.place.flat) { [self toast:L(@"Turn off the list of all files first.")]; return; }
     NSArray<NCItem *> *left = self.left.items, *right = self.right.items;
     BOOL shown = NO;
     for (NSArray *list in @[left, right]) for (NCItem *it in list) { shown |= it->compare != NCCompareNone; it->compare = NCCompareNone; }
@@ -670,6 +721,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
 
 /// The table comes from the menus, so it always tells the truth, in every language.
 - (void)shortcuts:(id)sender {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSMutableArray<NSString *> *titles = [NSMutableArray array];
     NSMutableDictionary<NSString *, NSString *> *keys = [NSMutableDictionary dictionary];
     void (^add)(NSString *, NSString *) = ^(NSString *title, NSString *key) {
@@ -681,7 +733,10 @@ static NSString *ShortcutText(NSMenuItem *item) {
     add(L(@"Quick Look"), L(@"Space|key"));
     add(L(@"Mark and go down"), [@"⇧" stringByAppendingString:L(@"Space|key")]);
     add(L(@"Parent Folder"), @"⌫");
-    add(L(@"Jump to a name"), L(@"letters"));
+    add([d boolForKey:@"typeToFilter"] ? L(@"Filter the list") : L(@"Jump to a name"), L(@"letters"));
+    add(L(@"Select by Pattern…"), @"+");
+    add(L(@"Deselect by Pattern…"), @"−");
+    add(L(@"Invert Selection"), @"*");
     for (NSMenuItem *top in NSApp.mainMenu.itemArray) [self shortcutsOf:top.submenu add:add];
     NSMutableArray *rows = [NSMutableArray array];
     for (NSString *title in titles) [rows addObject:@[title, keys[title]]];

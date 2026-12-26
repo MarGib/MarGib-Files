@@ -414,3 +414,18 @@
 "Dark|theme" = "Oscuro";
 "Dark Ocean" = "Océano oscuro";
 "High Contrast" = "Alto contraste";
+
+/* Undo, all files in one list, filtering while typing */
+"Undo: %@" = "Deshacer: %@";
+"Redo: %@" = "Rehacer: %@";
+"Undone: %@" = "Deshecho: %@";
+"Done again: %@" = "Rehecho: %@";
+"Waiting for another transfer on this disk" = "Esperando otra transferencia en este disco";
+"All files inside" = "Todos los archivos de dentro";
+"All Files in Subfolders" = "Todos los archivos de las subcarpetas";
+"Turn off the list of all files first." = "Desactiva primero la lista de todos los archivos.";
+"Shown: %lu, Esc clears the filter · %@" = "Mostrados: %lu, Esc borra el filtro · %@";
+"Deselect by pattern" = "Deseleccionar por patrón";
+"Deselect by Pattern…" = "Deseleccionar por patrón…";
+"Filter the list" = "Filtrar la lista";
+"Typing filters the list" = "Al escribir se filtra la lista";

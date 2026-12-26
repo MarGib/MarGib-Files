@@ -1,4 +1,5 @@
 #import "NCFileOps.h"
+#import "NCHistory.h"
 #import "NCLocalization.h"
 #import <copyfile.h>
 #import <fcntl.h>
@@ -100,15 +101,19 @@ NSError *NCPosixError(int code, NSString *path) {
     FAIL(NCPosixError(code, to));
 }
 
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently error:(NSError **)error {
++ (NSString *)trash:(NSString *)path error:(NSError **)error {
+    NSURL *result;
+    return [NSFileManager.defaultManager trashItemAtURL:[NSURL fileURLWithPath:path] resultingItemURL:&result error:error] ? result.path : nil;
+}
+
++ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(NCAction *)action error:(NSError **)error {
     NSUInteger removed = 0;
     NSError *first = nil;
     for (NSString *path in paths) {
         NSError *e = nil;
-        NSURL *url = [NSURL fileURLWithPath:path];
-        BOOL ok = permanently ? [NSFileManager.defaultManager removeItemAtURL:url error:&e]
-                              : [NSFileManager.defaultManager trashItemAtURL:url resultingItemURL:nil error:&e];
-        if (ok) removed++;
+        NSString *trash = permanently ? nil : [self trash:path error:&e];
+        if (trash) [action trashed:path to:trash];
+        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) removed++;
         else first = first ?: e;
     }
     if (error) *error = first;

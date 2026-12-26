@@ -2,6 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import <Quartz/Quartz.h>
 #import "NCFileOps.h"
+#import "NCHistory.h"
 #import "NCPanel.h"
 #import "NCPreview.h"
 #import "NCQueue.h"
@@ -11,6 +12,7 @@
 @property (readonly) NCPanel *left, *right, *active;
 @property (readonly) NCPanel *other;
 @property (readonly) NCQueue *queue;
+@property (readonly) NCHistory *history;
 @property (readonly) NCPreview *preview;
 /// Runs while "check for differences every 60 s" is on.
 @property NSTimer *autoSync;
@@ -28,7 +30,10 @@
 
 @interface NCMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
 - (void)openItem:(NCItem *)item;
+/// Asks what to do with files that exist already.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
+/// Does not ask. Can be undone.
+- (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(NCConflict)conflict;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
 - (void)upload:(NSArray<NSString *> *)paths to:(NCPlace *)place;
 - (void)runCommand:(NSString *)command;
