@@ -11,6 +11,12 @@ typedef void (^NCBlock)(void);
 @property (copy) NCBlock block;
 @end
 
+/// A key and what it does. Flat until the pointer is over it.
+@interface NCKeyButton : NCButton
+/// How much of the title is the key.
+@property NSUInteger keyLength;
+@end
+
 /// One line that gives way when space is short: it is cut in the middle and shows the whole text as a tooltip.
 NSTextField *NCLabel(NSString *text, NSColor *color);
 /// Explanatory text that wraps instead of being cut.
@@ -25,7 +31,7 @@ NSStackView *NCColumn(NSArray<NSView *> *views);
 NSView *NCSpacer(void);
 /// Label on the left, control on the right, labels aligned.
 NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
-/// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font.
+/// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
 @interface NCButtonBar : NSView
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
 @end

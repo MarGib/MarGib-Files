@@ -388,9 +388,8 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     NSArray<NCItem *> *_all;          // before filtering
     NCTable *_table;
     NSSegmentedControl *_tabBar;
-    NSStackView *_volumes;
+    NCButton *_star, *_filterButton;
     NCPathBar *_crumbs;
-    NCGauge *_gauge;
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
     NSSearchField *_filter;
@@ -417,7 +416,6 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     _selectedTab = MAX(0, MIN(selected, (NSInteger)_tabs.count - 1));
     [self useDefaultSort];
     [self build];
-    [self refreshVolumes];
     [self showTabs];
     [self load:_tabs[_selectedTab].place record:NO select:nil keep:NO];
     return self;
@@ -435,18 +433,9 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     NCTheme *theme = NCTheme.current;
     __weak NCPanel *me = self;
 
-    _volumes = NCRow(@[]);
-    _volumes.spacing = 2;
-    [_volumes setClippingResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    [_volumes setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NCButton *star = [NCButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
-    __weak NCButton *weakStar = star;
-    star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
-    NSStackView *places = NCRow(@[_volumes,
-        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel") run:^{ [me syncOpposite]; }],
-        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)") run:^{ [me reload]; }], star,
-        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
-    places.spacing = 2;
+    _star = [NCButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
+    __weak NCButton *weakStar = _star;
+    _star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
 
     _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
     _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
@@ -463,12 +452,15 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
     _filter.toolTip = L(@"Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)");
     _filter.delegate = self;
     _filter.controlSize = NSControlSizeSmall;
-    [_filter.widthAnchor constraintEqualToConstant:110].active = YES;
+    _filter.hidden = YES;
+    [_filter.widthAnchor constraintEqualToConstant:120].active = YES;
+    _filterButton = [NCButton symbol:@"line.3.horizontal.decrease" tip:_filter.toolTip run:^{ [me focusFilter]; }];
     NSStackView *navigation = NCRow(@[_back, _forward,
         [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
-        _crumbs, _pathField,
-        _filter]);
+        _crumbs, _pathField, _filter, _filterButton, _star,
+        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
     navigation.spacing = 2;
+    navigation.detachesHiddenViews = YES;
 
     _tabBar = [NSSegmentedControl new];
     _tabBar.segmentStyle = NSSegmentStyleAutomatic;
@@ -519,18 +511,17 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
 
     _status = NCLabel(@"", theme.dim);
     _free = NCLabel(@"", theme.dim);
-    _gauge = [NCGauge new];
     _status.lineBreakMode = NSLineBreakByTruncatingTail;
     _status.font = _free.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
     [_free setContentCompressionResistancePriority:300 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NSStackView *footer = NCRow(@[_status, NCSpacer(), _gauge, _free]);
+    NSStackView *footer = NCRow(@[_status, NCSpacer(), _free]);
 
     _frame = [NSBox new];
     _frame.boxType = NSBoxCustom;
     _frame.cornerRadius = 12;
     _frame.borderWidth = 1;
     _frame.fillColor = theme.background;
-    NSStackView *all = NCColumn(@[places, navigation, _tabBar, scroll, footer]);
+    NSStackView *all = NCColumn(@[navigation, _tabBar, scroll, footer]);
     all.spacing = 4;
     all.detachesHiddenViews = YES;
     all.edgeInsets = NSEdgeInsetsMake(6, 1, 6, 1);
@@ -591,40 +582,20 @@ static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
 
 #pragma mark Volumes
 
-- (void)refreshVolumes {
-    NSFileManager *fm = NSFileManager.defaultManager;
-    NSMutableArray<NSArray *> *entries = [NSMutableArray array];   // symbol, title, path
-    for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes])
-        [entries addObject:@[[url.path isEqualToString:@"/"] ? @"internaldrive" : @"externaldrive", [fm displayNameAtPath:url.path], url.path]];
-    NSString *home = NSHomeDirectory();
-    [entries addObject:@[@"house", @"", home]];
-    for (NSArray *e in @[@[@"menubar.dock.rectangle", @"Desktop"], @[@"arrow.down.circle", @"Downloads"], @[@"doc", @"Documents"],
-                         @[@"icloud", @"Library/Mobile Documents/com~apple~CloudDocs"]])
-        [entries addObject:@[e[0], @"", [home stringByAppendingPathComponent:e[1]]]];
-    // Cloud drives (OneDrive, Google Drive, Dropbox) live in one system folder.
-    NSString *cloud = [home stringByAppendingPathComponent:@"Library/CloudStorage"];
-    for (NSString *name in [fm contentsOfDirectoryAtPath:cloud error:nil])
-        if (![name hasPrefix:@"."]) [entries addObject:@[@"cloud", @"", [cloud stringByAppendingPathComponent:name]]];
-
-    __weak NCPanel *me = self;
-    NSMutableArray *views = [NSMutableArray array];
-    for (NSArray *e in entries) {
-        NSString *path = e[2];
-        NSString *name = [path hasSuffix:@"com~apple~CloudDocs"] ? @"iCloud Drive" : [path hasPrefix:cloud] ? path.lastPathComponent : [fm displayNameAtPath:path];
-        NCButton *b = [NCButton symbol:e[0] tip:[NSString stringWithFormat:@"%@\n%@", name, path] run:^{ [me go:path]; [me focusList]; }];
-        if ([e[1] length]) {
-            b.title = [@" " stringByAppendingString:e[1]];
-            b.imagePosition = NSImageLeading;
-            b.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-        }
-        [views addObject:b];
-    }
-    [_volumes setViews:views inGravity:NSStackViewGravityLeading];
-    // In a narrow panel the last places give way first.
-    for (NSUInteger i = 0; i < views.count; i++) [_volumes setVisibilityPriority:900 - i forView:views[i]];
+/// The bookmark of this folder came or went.
+- (void)showBookmark {
+    BOOL on = self.place.isLocalFolder && [[NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"] containsObject:self.path];
+    _star.image = NCSymbol(on ? @"star.fill" : @"star", _star.toolTip);
+    _star.contentTintColor = on ? NCTheme.current.accent : NCTheme.current.dim;
 }
 
-#pragma mark Navigation
+/// The filter is a button until it is used, which leaves the space to the path.
+- (void)showFilterField:(BOOL)editing {
+    BOOL show = editing || _filter.stringValue.length;
+    if (_filter.hidden != show) return;
+    _filter.hidden = !show;
+    _filterButton.hidden = show;
+}
 
 - (NCPlace *)place { return _tabs[_selectedTab].place; }
 - (NSString *)path { return self.place.path; }
@@ -699,7 +670,7 @@ static struct timespec Changed(NSString *folder) {
             NCPlace *old = tab.place;
             if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
             tab.place = place;
-            if (!keep) self->_filter.stringValue = @"";
+            if (!keep) { self->_filter.stringValue = @""; [self showFilterField:NO]; }
             [self show:items select:name keep:keep];
             [self placeChanged];
             // What changed after the list was read and before watching began would otherwise stay unseen.
@@ -729,6 +700,7 @@ static struct timespec Changed(NSString *folder) {
     _back.enabled = tab.back.count > 0;
     _forward.enabled = tab.forward.count > 0;
     [self showCrumbs];
+    [self showBookmark];
     [self showTabs];
     [self watch];
     if ([NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO];
@@ -896,6 +868,7 @@ static struct timespec Changed(NSString *folder) {
 
 - (void)setFilter:(NSString *)filter {
     _filter.stringValue = filter;
+    [self showFilterField:NO];
     if (filter.length) [self filterChanged];
     else [self show:_all select:nil keep:YES];
 }
@@ -959,12 +932,9 @@ static struct timespec Changed(NSString *folder) {
     if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
     if (_filter.stringValue.length) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
-    double used = 0;
-    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path used:&used];
+    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path used:NULL];
     _free.stringValue = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
-    _free.toolTip = _gauge.toolTip = free;
-    _gauge.fraction = used;
-    _gauge.hidden = !free.length;
+    _free.toolTip = free;
 }
 
 - (void)sortBy:(NCSortKey)key {
@@ -1007,7 +977,7 @@ static struct timespec Changed(NSString *folder) {
 - (void)clearMarks { for (NCItem *it in _all) it->marked = NO; }
 - (void)plainClick { [self clearMarks]; [self redraw]; }
 - (void)focusList { [self.window makeFirstResponder:_table]; }
-- (void)focusFilter { [self.window makeFirstResponder:_filter]; }
+- (void)focusFilter { [self showFilterField:YES]; [self.window makeFirstResponder:_filter]; }
 - (void)tableGotFocus { [_owner panelBecameActive:self]; }
 
 - (void)openItem:(NCItem *)it {
@@ -1165,7 +1135,10 @@ static BOOL IsGuarded(NSString *path) {
     return YES;
 }
 
-- (void)controlTextDidEndEditing:(NSNotification *)n { if (n.object == _pathField) [self endPathEditing]; }
+- (void)controlTextDidEndEditing:(NSNotification *)n {
+    if (n.object == _pathField) [self endPathEditing];
+    else if (n.object == _filter) [self showFilterField:NO];
+}
 
 #pragma mark Drag and drop
 

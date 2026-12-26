@@ -1,0 +1,13 @@
+// The places on the left: favourites, bookmarks, cloud drives and disks. One list for both panels.
+#import <Cocoa/Cocoa.h>
+
+@interface NCSidebar : NSView <NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate>
+/// `other` is YES when the user held Option: the folder goes to the panel that is not active.
+@property (copy) void (^opened)(NSString *path, BOOL other);
+@property (copy) void (^dropped)(NSArray<NSString *> *paths, NSString *folder, BOOL move);
+@property (copy) void (^failed)(NSError *error);
+/// After a change of disks or bookmarks.
+- (void)reload;
+/// Highlights the place that contains `path`, or none for nil.
+- (void)showPath:(NSString *)path;
+@end

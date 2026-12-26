@@ -230,7 +230,7 @@ enum { MostValues = 48 };
 
 @implementation NCPathBar { NSArray<NCCrumb *> *_crumbs; NCCrumb *_more; NSMutableArray<NSNumber *> *_arrows; NSUInteger _firstShown; }
 
-enum { CrumbPadding = 10, ArrowWidth = 11, SymbolWidth = 19, CrumbHeight = 20 };
+enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
 
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -293,7 +293,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolWidth = 19, CrumbHeight = 20 };
     [_arrows removeAllObjects];
     if (!n) return;
     CGFloat space = self.bounds.size.width, widths[n], used = 0;
-    for (NSUInteger i = 0; i < n; i++) widths[i] = ceil(_crumbs[i].attributedTitle.size.width) + CrumbPadding + (_symbols[@(i)] ? SymbolWidth : 0);
+    for (NSUInteger i = 0; i < n; i++) widths[i] = ceil(_crumbs[i].attributedTitle.size.width) + CrumbPadding + (_symbols[@(i)] ? ceil(_crumbs[i].image.size.width) + SymbolGap : 0);
     const CGFloat more = 24 + ArrowWidth;
     _firstShown = n;
     while (_firstShown > 0) {

@@ -670,6 +670,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NSString *path = self.active.path;
     if ([saved containsObject:path]) [saved removeObject:path]; else if ([self requireLocal:self.active]) [saved addObject:path];
     [d setObject:saved forKey:@"bookmarks"];
+    [self placesChanged];
 }
 
 - (void)toggleHidden:(id)sender {

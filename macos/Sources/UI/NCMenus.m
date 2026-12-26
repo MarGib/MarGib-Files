@@ -134,7 +134,9 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
 
     m = top(L(@"View|menu"));
+    Add(m, L(@"Sidebar"), @"toggleSidebar:", @"s", Cmd | Ctrl);
     Add(m, L(@"Preview Pane"), @"togglePreview:", @"p", Cmd | Opt);
+    Add(m, L(@"Command Line"), @"toggleCommandLine:", @"l", Cmd | Opt);
     Add(m, L(@"Hidden Files"), @"toggleHidden:", @".", Cmd | Shift);
     Add(m, L(@"All Files in Subfolders"), @"toggleFlat:", @"b", Cmd);
     NSMenu *sort = Submenu(m, L(@"Sort by"));
@@ -255,6 +257,8 @@ static void AddTags(NSMenu *menu) {
     NSString *action = NSStringFromSelector(item.action);
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     if ([action isEqualToString:@"toggleHidden:"]) item.state = [d boolForKey:@"showHidden"];
+    else if ([action isEqualToString:@"toggleSidebar:"]) item.state = self.showsSidebar;
+    else if ([action isEqualToString:@"toggleCommandLine:"]) item.state = self.showsCommandLine;
     else if ([action isEqualToString:@"togglePreview:"]) item.state = !self.preview.hidden;
     else if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
     else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:NCTheme.current.name];

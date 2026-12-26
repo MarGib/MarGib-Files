@@ -69,6 +69,7 @@ run_core() {
 
 # The complete application plus the driver from Tests/UITests.m.
 build_test_app() {
+    [ -z "${NC_BUILT:-}" ] || return 0   # several parts of the tests can share one build
     mkdir -p build
     local libraries=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
@@ -128,7 +129,7 @@ run_interface() {
 take_screenshots() {
     local demo=/Users/Shared/Demo
     [ ! -e "$demo" ] || { echo "$demo already exists"; return 1; }
-    mkdir -p "$demo"/{home/Library/Preferences,Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
+    mkdir -p "$demo"/{home/{Library/Preferences,Desktop,Documents,Downloads,Pictures},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
     clang -fobjc-arc -framework Cocoa Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
     build_test_app

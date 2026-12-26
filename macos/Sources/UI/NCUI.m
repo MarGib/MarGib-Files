@@ -31,6 +31,40 @@
 - (void)run:(id)sender { NCBlock block = self.block; if (block) block(); }
 @end
 
+@implementation NCKeyButton { NSTrackingArea *_pointer; BOOL _hover; }
++ (instancetype)title:(NSString *)title run:(NCBlock)block {
+    NCKeyButton *b = [super title:title run:block];
+    b.bordered = NO;
+    return b;
+}
+- (void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    if (_pointer) return;
+    _pointer = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil];
+    [self addTrackingArea:_pointer];
+}
+- (void)mouseEntered:(NSEvent *)e { _hover = YES; self.needsDisplay = YES; }
+- (void)mouseExited:(NSEvent *)e { _hover = NO; self.needsDisplay = YES; }
+- (NSSize)intrinsicContentSize { return NSMakeSize(super.intrinsicContentSize.width, 26); }
+
+- (void)drawRect:(NSRect)dirty {
+    NCTheme *theme = NCTheme.current;
+    if (_hover || self.highlighted) {
+        [[theme.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
+        [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
+    }
+    NSAttributedString *title = self.attributedTitle;
+    NSSize size = title.size;
+    NSPoint at = NSMakePoint(floor((self.bounds.size.width - size.width) / 2), floor((self.bounds.size.height - size.height) / 2));
+    // The key looks like one on the keyboard.
+    CGFloat key = [title attributedSubstringFromRange:NSMakeRange(0, MIN(self.keyLength, title.length))].size.width;
+    NSRect cap = NSMakeRect(at.x - 5, at.y - 1, key + 10, size.height + 2);
+    [[theme.text colorWithAlphaComponent:0.1] set];
+    [[NSBezierPath bezierPathWithRoundedRect:cap xRadius:4.5 yRadius:4.5] fill];
+    [title drawAtPoint:at];
+}
+@end
+
 NSImage *NCSymbol(NSString *name, NSString *description) {
     return [NSImage imageWithSystemSymbolName:name accessibilityDescription:description];
 }
@@ -109,7 +143,7 @@ NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows) {
     NSArray<NSAttributedString *> *_titles;
 }
 
-enum { BarSpacing = 6, BarPadding = 14, SmallestFont = 9 };
+enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
 
 - (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
@@ -132,8 +166,11 @@ static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
 - (void)layout {
     [super layout];
     NSUInteger n = _buttons.count;
-    CGFloat space = self.bounds.size.width - BarSpacing * (n - 1), widths[n], sum = 0, widest = 0;
-    for (CGFloat less = 0; less <= 3; less += 0.5) {
+    CGFloat space = self.bounds.size.width, widths[n], sum = 0, widest = 0;
+    // When not even small letters help, the last buttons are left out rather than squeezed.
+    for (CGFloat less = 0;; less += 0.5) {
+        if (less > 2) { less = 2; if (n > 1) n--; else break; }
+        space = self.bounds.size.width - BarSpacing * (n - 1);
         sum = widest = 0;
         for (NSUInteger i = 0; i < n; i++) {
             NSAttributedString *title = less ? Smaller(_titles[i], less) : _titles[i];
@@ -145,7 +182,9 @@ static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
         if (sum <= space) break;
     }
     CGFloat x = 0;
-    for (NSUInteger i = 0; i < n; i++) {
+    for (NSUInteger i = 0; i < _buttons.count; i++) {
+        _buttons[i].hidden = i >= n;
+        if (i >= n) continue;
         CGFloat w = widest * n <= space ? space / n : widths[i] + (space - sum) / n;
         _buttons[i].frame = [self backingAlignedRect:NSMakeRect(x, 0, w, self.bounds.size.height) options:NSAlignAllEdgesNearest];
         x += w + BarSpacing;

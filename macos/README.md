@@ -2,7 +2,7 @@
 
 # MarGibFiles for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~300 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~340 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~310 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~350 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -20,7 +20,8 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 
 ## Features
 
-- **Two panels** with tabs, history, a clickable path that never cuts names in half, volumes, bookmarks, a filter and size bars.
+- **Two panels** and a **sidebar** with places, bookmarks, cloud drives and disks. `⌥` click opens a place in the other panel, dropped files are copied there.
+- **Tabs**, history, a clickable path that never cuts names in half, a filter and size bars.
 - **Undo and redo** (`⌘Z`, `⇧⌘Z`) of copying, moving, renaming, new files and folders, packing and the Trash. A replaced file goes to the Trash.
 - **Type to filter:** letters shorten the list at once, `Esc` clears the filter. `+`, `−` and `*` select by pattern, deselect and invert.
 - **All files in subfolders** as one list (`⌘B`), with the folder next to each name.
@@ -30,6 +31,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
 - **Rename many files** with a counter, a preview and removal of diacritics.
 - **Checksums** (SHA-256, MD5) and `.sha256` lists, **AES-256 encryption**, **ZIP**, splitting and joining, metadata and EXIF, folder sizes, a file list export.
+- **Command line** under the panels (`⌥⌘L`): `cd` moves the panel, everything else runs in Terminal.
 - **FTP and FTPS** in a panel. SFTP opens in Terminal, Windows shares (SMB) open through Finder. Passwords are never saved.
 - **Finder tags**, Trash, drag and drop, your own commands, 7 themes.
 - **Languages:** the whole interface in English, Polish, German, French, Italian and Spanish. The main buttons and columns also in Dutch, Portuguese, Czech and Ukrainian. Each translation is a [file of its own](Languages/), easy to correct or extend.
@@ -70,7 +72,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 630 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 648 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

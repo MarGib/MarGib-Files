@@ -6,6 +6,7 @@
 #import "NCPanel.h"
 #import "NCPreview.h"
 #import "NCQueue.h"
+#import "NCSidebar.h"
 
 @interface NCMain : NSObject <NSApplicationDelegate, NSWindowDelegate, NSToolbarDelegate, NCPanelOwner>
 @property (readonly) NSWindow *window;
@@ -24,6 +25,10 @@
 /// Rebuilds the window in the current language and theme; tabs stay.
 - (void)rebuild;
 - (void)reloadBoth;
+/// Disks or bookmarks came or went.
+- (void)placesChanged;
+@property (nonatomic) BOOL showsCommandLine;
+@property (readonly) BOOL showsSidebar;
 - (void)focusOther;
 /// Runs `work` in the background with a note in the corner, then refreshes both panels and shows the outcome.
 /// `work` returns the message for success, or nil and an error.

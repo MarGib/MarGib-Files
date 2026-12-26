@@ -155,8 +155,6 @@
 "Filter" = "Filtro";
 "Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)" = "Filtro: parte del nombre, *.jpg, >10MB, <50KB (⌘F)";
 "Parent folder (⌘↑)" = "Carpeta superior (⌘↑)";
-"Show this folder in the other panel" = "Mostrar esta carpeta en el otro panel";
-"Refresh (⌘R)" = "Actualizar (⌘R)";
 "Connecting…" = "Conectando…";
 "Folders: %lu, files: %lu · %@" = "Carpetas: %lu, archivos: %lu · %@";
 "Selected %lu (%@) · %@" = "Selección: %lu (%@) · %@";
@@ -433,3 +431,13 @@
 /* Path, progress */
 "Folders above" = "Carpetas superiores";
 "%@ left|time" = "quedan %@";
+
+/* Sidebar */
+"Sidebar" = "Barra lateral";
+"Places" = "Ubicaciones";
+"Cloud" = "Nube";
+"Disks" = "Discos";
+"Eject" = "Expulsar";
+"Open in the Other Panel" = "Abrir en el otro panel";
+"Remove from Bookmarks" = "Quitar de marcadores";
+"Command Line" = "Línea de comandos";

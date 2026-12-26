@@ -411,9 +411,48 @@ static void TestPathBar(void) {
     CHECK(clicked == 3);
 }
 
+static NCSidebar *Sidebar(void) { return [app valueForKey:@"sidebar"]; }
+
+/// Presses the row of a place, like a click.
+static void TestSidebar(void) {
+    NSTableView *table = Find(Sidebar(), ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    NSArray *(^paths)(void) = ^{ return [[Sidebar() valueForKey:@"spots"] valueForKey:@"path"]; };
+    CHECK([paths() containsObject:@"/"] && [paths() containsObject:NSHomeDirectory()]);
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    [app.left focusList];
+    Send(@"toggleBookmark:");
+    CHECK([paths() containsObject:left]);
+    UNTIL(table.selectedRow == (NSInteger)[paths() indexOfObject:left]);
+    [app.left up];
+    UNTIL(![app.left.path isEqualToString:left]);
+    CHECK(table.selectedRow != (NSInteger)[paths() indexOfObject:left]);
+    Sidebar().opened(left, NO);
+    UNTIL([app.left.path isEqualToString:left]);
+    NSString *before = app.right.path;
+    Sidebar().opened(NSHomeDirectory(), YES);
+    UNTIL([app.right.path isEqualToString:NSHomeDirectory()]);
+    [app.right go:before];
+    UNTIL([app.right.path isEqualToString:before]);
+    [app.left focusList];
+    Send(@"toggleBookmark:");
+    CHECK(![paths() containsObject:left]);
+
+    CHECK(app.showsSidebar);
+    Send(@"toggleSidebar:");
+    UNTIL(!app.showsSidebar);
+    Send(@"toggleSidebar:");
+    UNTIL(app.showsSidebar);
+    CHECK(!app.showsCommandLine);
+    Send(@"toggleCommandLine:");
+    CHECK(app.showsCommandLine);
+    Send(@"toggleCommandLine:");
+    CHECK(!app.showsCommandLine);
+}
+
 static void TestArrivals(void) {
     [app.left go:left];
-    UNTIL([app.left.path isEqualToString:left] && app.left.items.count > 1);
+    UNTIL([app.left.path isEqualToString:left] && app.left.items.count > 1 && ![[app.left valueForKey:@"loading"] boolValue]);
     [@"new" writeToFile:P(left, @"arrived.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
     UNTIL(Shows(app.left, @"arrived.txt"));
     NSDictionary *arrived = [app.left valueForKey:@"arrived"];
@@ -630,6 +669,7 @@ static void TestLanguage(NSString *code) {
         NSString *where = [NSString stringWithFormat:@"%@, main window %@", code, width];
         [app.window setContentSize:NSMakeSize(width.doubleValue, 640)];
         [app rebuild];
+        app.showsCommandLine = width.intValue != 960;
         UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"tone.wav") && app.right.items.count > 1);
         Wait(0.1);
         CheckFits(app.window.contentView, where);
@@ -769,6 +809,7 @@ static void TakeScreenshots(void) {
     TestUndoAndFilter();
     TestPathBar();
     TestArrivals();
+    TestSidebar();
     TestEditor();
     TestPlayer();
     TestServer();

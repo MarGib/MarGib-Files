@@ -31,7 +31,7 @@ static NSString *TimeText(double seconds) {
     double _speed;
 }
 
-enum { RowHeight = 62 };
+enum { RowHeight = 62, RoomForGraph = 640 };
 
 + (instancetype)rowFor:(NCJob *)job {
     NCQueueRow *row = [self new];
@@ -112,7 +112,7 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
     _bar.look = state == NCJobDone ? NCProgressSuccess : state == NCJobFailed ? NCProgressFailure : state == NCJobRunning && !job.waiting ? NCProgressActive : NCProgressResting;
     Put(_percent, state == NCJobDone ? @"100%" : known ? [NSString stringWithFormat:@"%.0f%%", floor(job.fraction * 100)] : @"");
     if (_pause.hidden != job.finished) _pause.hidden = _cancel.hidden = job.finished;
-    BOOL graph = !job.finished && _speed > 0;
+    BOOL graph = !job.finished && _speed > 0 && self.bounds.size.width > RoomForGraph;
     if (_graph.hidden == graph) _graph.hidden = !graph;
     NSString *pause = state == NCJobPaused ? @"play.fill" : @"pause.fill";
     if (![_pause.identifier isEqualToString:pause]) { _pause.identifier = pause; _pause.image = NCSymbol(pause, _pause.toolTip); }

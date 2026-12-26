@@ -12,8 +12,8 @@ A small, fast, free dual-pane file manager, written natively for each system.
 
 | System | Built with | Download | Source |
 |---|---|---|---|
-| **macOS 13+**, Apple Silicon (M1 and newer) | Objective-C, AppKit | [⬇ ZIP (~300 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/) |
-| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~340 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/) |
+| **macOS 13+**, Apple Silicon (M1 and newer) | Objective-C, AppKit | [⬇ ZIP (~310 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/) |
+| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~350 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/) |
 | **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/Windows_app/raw/main/releases/MarGibFiles.exe) | [windows/](windows/) |
 
 The macOS app is not notarized by Apple, so macOS blocks its first launch. [How to open it](macos/README.md#first-launch).

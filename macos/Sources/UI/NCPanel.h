@@ -49,7 +49,7 @@
 - (void)up;
 - (void)reload;
 - (void)reloadSelecting:(NSString *)name;
-- (void)refreshVolumes;
+- (void)showBookmark;
 - (void)redraw;
 
 - (void)newTab:(NSString *)path;
