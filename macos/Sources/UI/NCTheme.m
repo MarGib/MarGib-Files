@@ -84,5 +84,5 @@ static NCTheme *current;
 + (CGFloat)size { return MIN(MAX([NSUserDefaults.standardUserDefaults doubleForKey:@"fontSize"], 10), 20); }
 + (NSFont *)font { return [NSFont systemFontOfSize:self.size]; }
 + (NSFont *)digits { return [NSFont monospacedDigitSystemFontOfSize:self.size - 1 weight:NSFontWeightRegular]; }
-+ (CGFloat)rowHeight { return ceil(self.size * 1.75); }
++ (CGFloat)rowHeight { return ceil(self.size * 2); }
 @end

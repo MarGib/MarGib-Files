@@ -50,11 +50,6 @@
     _errorCount++;
     _firstError = _firstError ?: error.localizedDescription;
 }
-
-- (NSString *)statusLine {
-    if (self.waiting) return L(@"Waiting for another transfer on this disk");
-    return [NSString stringWithFormat:@"%.0f%%  •  %.1f MB/s  •  %@", self.fraction * 100, self.bytesPerSecond / 1048576, self.detail];
-}
 @end
 
 /// The state of one running job; lives on its worker thread only.
@@ -65,7 +60,7 @@
     NCConflict conflict;
     uint32_t bufferSize;
     int64_t total, done, currentBase;
-    CFAbsoluteTime started, lastUpdate;
+    CFAbsoluteTime lastUpdate;
     NSString *current;
 }
 @end
@@ -88,15 +83,10 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
     if (!force && now - lastUpdate < 0.08) return;
     lastUpdate = now;
-    double speed = done / MAX(0.05, now - started);
-    NSString *eta = @"";
-    if (speed > 1024 && total > done) {
-        long s = (long)((total - done) / speed);
-        eta = s >= 3600 ? [NSString stringWithFormat:@" • ETA %ldh %02ldm", s / 3600, s / 60 % 60] : [NSString stringWithFormat:@" • ETA %02ld:%02ld", s / 60, s % 60];
-    }
     job.fraction = total > 0 ? MIN(1, (double)done / total) : 0;
-    job.bytesPerSecond = speed;
-    job.detail = [NSString stringWithFormat:@"%@ / %@%@ • %@", NCFormatBytes(done), NCFormatBytes(total), eta, current ?: @""];
+    job.doneBytes = done;
+    job.totalBytes = total;
+    job.current = current;
 }
 
 /// The data goes to a temporary name first and is then renamed, so an interrupted copy never leaves a half-written
@@ -315,6 +305,7 @@ static void EndTurn(NCJob *job) {
     job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"),
                  paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count], folder.lastPathComponent];
     job.action.title = job.title;
+    job.moves = move;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NCTransferWorker *w = [NCTransferWorker new];
         w->job = job;
@@ -332,7 +323,7 @@ static void EndTurn(NCJob *job) {
         NSMutableSet<NSString *> *disks = [NSMutableSet set];
         if (w->total) for (NSString *p in [paths arrayByAddingObject:folder]) { NSString *d = SlowDisk(p); if (d) [disks addObject:d]; }
         BOOL turn = TakeTurn(job, disks);
-        w->started = CFAbsoluteTimeGetCurrent();
+        [w update:YES];
 
         for (NSString *p in paths) {
             if (![job proceed]) break;
@@ -390,7 +381,6 @@ static void EndTurn(NCJob *job) {
         w->move = YES;
         w->conflict = NCConflictKeepBoth;
         w->bufferSize = 1 << 20;
-        w->started = CFAbsoluteTimeGetCurrent();
         NCAction *done = [NCAction title:action.title], *failed = [NCAction title:action.title];
         NSUInteger count = action.steps.count, tried = 0;
         for (NCStep *s in undo ? action.steps.reverseObjectEnumerator : action.steps.objectEnumerator) {

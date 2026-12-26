@@ -2,11 +2,15 @@
 #import "NCEditor.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
+#import "NCVisuals.h"
 
 @implementation NCMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
+    NSImageView *_toastIcon;
+    NCProgressBar *_toastBar;
+    NSLayoutConstraint *_toastPlace;
 }
 
 - (instancetype)init {
@@ -115,9 +119,12 @@
 
     _history = _history ?: [NCHistory new];   // outlives a change of theme or language
     _queue = [NCQueue new];
+    __weak NCMain *weakSelf = self;
+    _queue.finishedQuickly = ^(NCJob *job) { [weakSelf toast:job.title symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO]; };
     _prompt = NCLabel(@"", theme.dim);
     _prompt.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];
-    [_prompt.widthAnchor constraintLessThanOrEqualToConstant:260].active = YES;
+    [_prompt setContentCompressionResistancePriority:400 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_prompt.widthAnchor constraintLessThanOrEqualToConstant:300].active = YES;
     _command = NCField(@"", L(@"Command for Terminal, or cd folder"), 200);
     _command.font = _prompt.font;
     _command.target = self;
@@ -161,13 +168,28 @@
     _toast.cell.wraps = YES;
     _toast.lineBreakMode = NSLineBreakByWordWrapping;
     _toast.maximumNumberOfLines = 3;
+    _toastIcon = [NSImageView new];
+    _toastIcon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:16 weight:NSFontWeightSemibold];
+    [_toastIcon setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _toastBar = [NCProgressBar new];
+    [_toastBar.widthAnchor constraintEqualToConstant:90].active = YES;
+    _toastBar.hidden = YES;
     _toastBox = [NSView new];
     _toastBox.wantsLayer = YES;
-    _toastBox.layer.backgroundColor = [NSColor colorWithSRGBRed:0.2 green:0.22 blue:0.27 alpha:0.97].CGColor;
-    _toastBox.layer.cornerRadius = 9;
+    _toastBox.layer.backgroundColor = [NSColor colorWithSRGBRed:0.13 green:0.14 blue:0.18 alpha:0.96].CGColor;
+    _toastBox.layer.borderColor = [NSColor colorWithWhite:1 alpha:0.14].CGColor;
+    _toastBox.layer.borderWidth = 1;
+    _toastBox.layer.cornerRadius = 14;
+    _toastBox.shadow = [NSShadow new];
+    _toastBox.layer.shadowOpacity = 0.35;
+    _toastBox.layer.shadowRadius = 14;
+    _toastBox.layer.shadowOffset = CGSizeMake(0, -4);
     _toastBox.alphaValue = 0;
-    _toastBox.translatesAutoresizingMaskIntoConstraints = _toast.translatesAutoresizingMaskIntoConstraints = NO;
-    [_toastBox addSubview:_toast];
+    NSStackView *message = NCRow(@[_toastIcon, _toast, _toastBar]);
+    message.spacing = 10;
+    message.detachesHiddenViews = YES;
+    _toastBox.translatesAutoresizingMaskIntoConstraints = message.translatesAutoresizingMaskIntoConstraints = NO;
+    [_toastBox addSubview:message];
     NSView *content = [NSView new];
     all.translatesAutoresizingMaskIntoConstraints = NO;
     [content addSubview:all];
@@ -175,9 +197,9 @@
     [NSLayoutConstraint activateConstraints:@[
         [all.leadingAnchor constraintEqualToAnchor:content.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:content.trailingAnchor],
         [all.topAnchor constraintEqualToAnchor:content.topAnchor], [all.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
-        [_toast.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:16], [_toast.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
-        [_toast.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:10], [_toast.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-10],
-        [_toastBox.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20], [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-40],
+        [message.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:14], [message.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
+        [message.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:11], [message.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-11],
+        [_toastBox.centerXAnchor constraintEqualToAnchor:content.centerXAnchor], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
         [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor multiplier:0.8]]];
     NSRect frame = _window.frame;
     _window.contentView = content;
@@ -266,8 +288,11 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 
 - (void)showFolder {
     NSString *path = _active.path ?: @"";
-    _prompt.stringValue = [path.stringByAbbreviatingWithTildeInPath stringByAppendingString:@" ❯"];
-    _window.subtitle = path;
+    // The whole path is in the panel; here the name of the folder is enough and always fits.
+    NSString *name = [path isEqualToString:NSHomeDirectory()] ? @"~" : [NSFileManager.defaultManager displayNameAtPath:path];
+    _prompt.stringValue = [name stringByAppendingString:@" ❯"];
+    _prompt.toolTip = path;
+    _window.subtitle = name;
 }
 
 - (void)panelChangedFolder:(NCPanel *)panel {
@@ -311,24 +336,40 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 
 #pragma mark Messages
 
-- (void)toast:(NSString *)text {
-    _toast.preferredMaxLayoutWidth = _window.frame.size.width * 0.8 - 40;
+- (void)toast:(NSString *)text { [self toast:text symbol:@"info.circle.fill" color:NCTheme.current.accent busy:NO]; }
+
+- (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy {
+    _toast.preferredMaxLayoutWidth = _window.frame.size.width * 0.8 - 160;
     _toast.stringValue = text;
+    _toastIcon.image = NCSymbol(symbol, nil);
+    _toastIcon.contentTintColor = color;
+    _toastBar.hidden = !busy;
+    _toastBar.fraction = busy ? -1 : 0;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideToast) object:nil];
-    _toastBox.animator.alphaValue = 1;
-    [self performSelector:@selector(hideToast) withObject:nil afterDelay:3];
+    if (_toastBox.alphaValue < 0.1 && NCMotion()) {   // rises into place
+        _toastPlace.constant = -18;
+        [_window.contentView layoutSubtreeIfNeeded];
+    }
+    [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
+        c.duration = 0.25;
+        c.timingFunction = [CAMediaTimingFunction functionWithControlPoints:0.2 :1.3 :0.4 :1];
+        self->_toastBox.animator.alphaValue = 1;
+        self->_toastPlace.animator.constant = -38;
+    }];
+    if (!busy) [self performSelector:@selector(hideToast) withObject:nil afterDelay:3];
     NSAccessibilityPostNotificationWithUserInfo(_window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: text });
 }
 
 - (void)hideToast { _toastBox.animator.alphaValue = 0; }
 
 - (void)run:(NSString *)title work:(NSString *(^)(NSError **))work {
-    [self toast:title];
+    [self toast:title symbol:@"gearshape.fill" color:NCTheme.current.accent busy:YES];
     __block NSError *error;
     __block NSString *result;
     NCBackground(^{ NSError *e; result = work(&e); error = e; }, ^{
         [self reloadBoth];
-        if (result) [self toast:result]; else NCShowError(self.window, error);
+        if (result) [self toast:result symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        else { [self hideToast]; NCShowError(self.window, error); }
     });
 }
 @end

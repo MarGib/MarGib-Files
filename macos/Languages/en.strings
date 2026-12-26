@@ -429,3 +429,7 @@
 "Deselect by Pattern…" = "Deselect by Pattern…";
 "Filter the list" = "Filter the list";
 "Typing filters the list" = "Typing filters the list";
+
+/* Path, progress */
+"Folders above" = "Folders above";
+"%@ left|time" = "%@ left";

@@ -19,6 +19,8 @@
 
 /// A short message in the corner of the window.
 - (void)toast:(NSString *)text;
+/// `busy` shows a moving bar and stays until the next message.
+- (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy;
 /// Rebuilds the window in the current language and theme; tabs stay.
 - (void)rebuild;
 - (void)reloadBoth;

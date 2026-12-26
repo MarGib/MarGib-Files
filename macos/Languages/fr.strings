@@ -429,3 +429,7 @@
 "Deselect by Pattern…" = "Désélectionner par motif…";
 "Filter the list" = "Filtrer la liste";
 "Typing filters the list" = "La saisie filtre la liste";
+
+/* Path, progress */
+"Folders above" = "Dossiers parents";
+"%@ left|time" = "reste %@";

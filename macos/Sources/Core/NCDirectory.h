@@ -37,5 +37,5 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 /// Marks differences on the items themselves.
 + (void)compare:(NSArray<NCItem *> *)left with:(NSArray<NCItem *> *)right
      uniqueLeft:(NSUInteger *)uniqueLeft uniqueRight:(NSUInteger *)uniqueRight different:(NSUInteger *)different;
-+ (NSString *)freeSpaceText:(NSString *)path;
++ (NSString *)freeSpaceText:(NSString *)path used:(double *)fraction;
 @end

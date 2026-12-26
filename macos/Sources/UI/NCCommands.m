@@ -232,7 +232,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
         NSError *error;
         for (NSUInteger i = 0; i < count && job.state != NCJobCancelled; i++) {
             while (job.state == NCJobPaused) usleep(100000);
-            job.detail = name(i);
+            job.current = name(i);
             if (!work(i, &error)) break;
             finished++;
             job.fraction = (double)finished / count;

@@ -429,3 +429,7 @@
 "Deselect by Pattern…" = "Deseleziona per modello…";
 "Filter the list" = "Filtra l’elenco";
 "Typing filters the list" = "Digitando si filtra l’elenco";
+
+/* Path, progress */
+"Folders above" = "Cartelle superiori";
+"%@ left|time" = "mancano %@";

@@ -132,7 +132,7 @@ take_screenshots() {
     clang -fobjc-arc -framework Cocoa Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
     build_test_app
-    CFFIXED_USER_HOME="$demo/home" NC_DEMO=1 NC_SHOTS="$PWD/screenshots" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
+    CFFIXED_USER_HOME="$demo/home" NC_DEMO=1 NC_SHOTS="${NC_SHOTS:-$PWD/screenshots}" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
         ./build/ui-tests -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES
     rm -rf "$demo"
     defaults delete ui-tests 2>/dev/null || true

@@ -286,9 +286,10 @@ static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
     *different = changed;
 }
 
-+ (NSString *)freeSpaceText:(NSString *)path {
++ (NSString *)freeSpaceText:(NSString *)path used:(double *)fraction {
     struct statfs fs;
     if (statfs(path.fileSystemRepresentation, &fs)) return @"";
+    if (fraction) *fraction = fs.f_blocks ? 1 - (double)fs.f_bavail / fs.f_blocks : 0;
     return [NSString stringWithFormat:@"%@ / %@", NCFormatBytes((int64_t)fs.f_bavail * fs.f_bsize), NCFormatBytes((int64_t)fs.f_blocks * fs.f_bsize)];
 }
 @end

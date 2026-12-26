@@ -10,17 +10,20 @@ typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, N
 /// A line of the transfer queue. The worker writes, the interface polls: no locks and no notification storm.
 @interface NCJob : NSObject
 @property (copy) NSString *title;
-@property (copy) NSString *detail;
+/// How it ended.
+@property (atomic, copy) NSString *detail;
+/// The file being copied now.
+@property (atomic, copy) NSString *current;
+@property (atomic) int64_t doneBytes, totalBytes;   // 0 when not known
+@property BOOL moves;
 @property (atomic) NCJobState state;
 @property (atomic) double fraction;
-@property (atomic) double bytesPerSecond;
 @property (atomic, readonly) BOOL finished;
 @property (atomic, readonly) NSUInteger errorCount;
 /// What the job changed; complete when the job has finished.
 @property (readonly) NCAction *action;
 /// Another job is using the same slow disk; this one starts after it.
 @property (atomic, readonly) BOOL waiting;
-@property (readonly) NSString *statusLine;
 - (void)togglePause;
 - (void)cancel;
 @end

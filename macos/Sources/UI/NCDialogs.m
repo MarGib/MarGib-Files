@@ -5,6 +5,7 @@
 #import "NCProcess.h"
 #import "NCTools.h"
 #import "NCUI.h"
+#import "NCVisuals.h"
 
 /// Calls a block whenever the text of a field changes.
 @interface NCFieldWatcher : NSObject <NSTextFieldDelegate>
@@ -27,7 +28,7 @@ static NSString *Close(void) { return L(@"Close"); }
     NSString *folder = self.active.path;
     NSTextField *name = NCField(@"", L(@"part of a name or *.jpg"), 180);
     NSTextField *text = NCField(@"", L(@"text inside files (optional)"), 180);
-    NSTextField *status = NCLabel(folder, NSColor.secondaryLabelColor);
+    NSTextField *status = [NCPathLabel path:folder prefix:nil];
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<NCItem *> *found = [NSMutableArray array];
     enum { Limit = 5000 };
@@ -214,7 +215,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     grid.rows = rows;
     __block __weak NSWindow *sheet;
     sheet = NCSheet(self.window, L(@"Synchronize folders"),
-        NCColumn(@[NCLabel([NSString stringWithFormat:@"%@  ↔  %@", left, right], NSColor.secondaryLabelColor), grid]), NSMakeSize(760, 440), @[
+        NCColumn(@[[NCPathLabel path:left prefix:@"◀  "], [NCPathLabel path:right prefix:@"▶  "], grid]), NSMakeSize(760, 440), @[
         [NCButton title:L(@"Copy selected") run:^{
             NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
             [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
@@ -296,7 +297,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             return [NCArchive unpack:path entry:entry to:folder error:e] ? [NSString stringWithFormat:L(@"Unpacked to: %@"), folder] : nil;
         }];
     };
-    sheet = NCSheet(self.window, it->name, NCColumn(@[NCLabel([NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, target], NSColor.secondaryLabelColor), grid]),
+    sheet = NCSheet(self.window, it->name, NCColumn(@[[NCPathLabel path:target prefix:[NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, @""]], grid]),
         NSMakeSize(700, 440), @[
         [NCButton title:L(@"Unpack selected") run:^{
             NSInteger row = grid.table.selectedRow;

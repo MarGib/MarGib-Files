@@ -96,7 +96,7 @@
 }
 
 - (void)showLargeIcon:(NCItem *)item {
-    NSImage *icon = [NCIconFor(item) copy];
+    NSImage *icon = [(item->isRemote ? NCIconFor(item) : [NSWorkspace.sharedWorkspace iconForFile:item.path]) copy];
     icon.size = NSMakeSize(128, 128);
     [self showImage:icon];
 }

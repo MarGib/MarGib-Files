@@ -2,6 +2,7 @@
 // The same program takes the pictures of the README: "./build.sh screenshots".
 #import "NCArchive.h"
 #import "NCMain.h"
+#import "NCVisuals.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
 #import <dlfcn.h>
@@ -385,6 +386,42 @@ static NSWindow *WindowTitled(NSString *title) {
     return nil;
 }
 
+/// Whole names or none, side by side, at every width.
+static void TestPathBar(void) {
+    NCPathBar *bar = [[NCPathBar alloc] initWithFrame:NSMakeRect(0, 0, 600, 22)];
+    bar.titles = @[@"Macintosh HD", @"Users", @"zażółć gęślą jaźń", @"Projects", @"2026", @"Photographs from the mountains"];
+    bar.symbols = @{ @0: @"internaldrive" };
+    __block NSUInteger clicked = NSNotFound;
+    bar.clicked = ^(NSUInteger i) { clicked = i; };
+    [bar update];
+    for (CGFloat width = 60; width <= 800; width += 7) {
+        [bar setFrameSize:NSMakeSize(width, 22)];
+        bar.needsLayout = YES;
+        [bar layoutSubtreeIfNeeded];
+        NSMutableArray<NSButton *> *shown = [NSMutableArray array];
+        for (NSButton *b in bar.subviews) if (!b.hidden) [shown addObject:b];
+        [shown sortUsingComparator:^(NSView *a, NSView *b) { return a.frame.origin.x < b.frame.origin.x ? NSOrderedAscending : NSOrderedDescending; }];
+        CHECK([shown.lastObject.title isEqualToString:bar.titles.lastObject]);   // where one is, always
+        CHECK(NSMaxX(shown.lastObject.frame) <= width + 0.5);
+        for (NSUInteger i = 1; i < shown.count; i++) CHECK(NSMaxX(shown[i - 1].frame) < NSMinX(shown[i].frame));
+        if (shown.count > 2) for (NSButton *b in shown) CHECK(b.attributedTitle.size.width <= b.frame.size.width);
+        if (width > 700) CHECK(shown.count == bar.titles.count);   // and no menu
+    }
+    [bar.subviews[3] performClick:nil];
+    CHECK(clicked == 3);
+}
+
+static void TestArrivals(void) {
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left] && app.left.items.count > 1);
+    [@"new" writeToFile:P(left, @"arrived.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(Shows(app.left, @"arrived.txt"));
+    NSDictionary *arrived = [app.left valueForKey:@"arrived"];
+    CHECK(arrived.count == 1 && arrived[P(left, @"arrived.txt")]);
+    [NSFileManager.defaultManager removeItemAtPath:P(left, @"arrived.txt") error:nil];
+    UNTIL(!Shows(app.left, @"arrived.txt"));
+}
+
 static void TestEditor(void) {
     Select(app.left, @[@"zażółć.txt"]);
     Send(@"edit:");
@@ -520,7 +557,7 @@ static void CheckFits(NSView *v, NSString *where) {
             if ([v isKindOfClass:NSSearchField.class]) needs += 24;
         } else if (f.cell.wraps) {
             if ([f.cell cellSizeForBounds:NSMakeRect(0, 0, width, 1e4)].height > f.bounds.size.height + 1) needs = 1e4;
-        } else if (![text containsString:@"/"]) needs = f.cell.cellSize.width;   // paths may be cut
+        } else needs = f.cell.cellSize.width;
     } else if ([v isKindOfClass:NSButton.class]) {
         text = ((NSButton *)v).title;
         if (text.length) needs = [v.superview isKindOfClass:NCButtonBar.class] ? ((NSButton *)v).attributedTitle.size.width + 6 : v.intrinsicContentSize.width;
@@ -540,6 +577,39 @@ static void CheckFits(NSView *v, NSString *where) {
     for (NSView *child in v.subviews) CheckFits(child, where);
 }
 
+/// Lines of the transfer queue in every state, with invented jobs.
+static NSArray<NCJob *> *ShowTransfers(void) {
+    NSArray<NCJob *> *jobs = @[[NCJob new], [NCJob new], [NCJob new]];
+    NCQueue *queue = [app valueForKey:@"queue"];
+    for (NSUInteger i = 0; i < jobs.count; i++) {
+        NCJob *job = jobs[i];
+        job.title = [NSString stringWithFormat:@"%@ %@ → %@", i ? L(@"Copy:") : L(@"Move:"), @[@"Photos", @"Interview.mov", @"Music"][i], @"Backup"];
+        job.moves = !i;
+        job.current = @"IMG_4.jpg";
+        job.totalBytes = 48LL << 30;
+        job.doneBytes = 0;
+        [queue add:job];
+    }
+    Wait(0.5);
+    jobs[1].fraction = 0.31;
+    [jobs[1] togglePause];
+    jobs[2].state = NCJobDone;
+    for (int i = 1; i <= 24; i++) {
+        jobs[0].doneBytes = (int64_t)(i * 1.3 + sin(i * 0.8)) << 30;
+        jobs[0].fraction = (double)jobs[0].doneBytes / jobs[0].totalBytes;
+        Wait(0.08);
+    }
+    return jobs;
+}
+
+static void EndTransfers(NSArray<NCJob *> *jobs) {
+    for (NCJob *job in jobs) { [job cancel]; job.state = NCJobCancelled; }
+    NSButton *clear = Find([app valueForKey:@"queue"], ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:L(@"Clear finished")]; });
+    Wait(0.3);
+    [clear performClick:nil];
+    UNTIL([[app valueForKey:@"queue"] isHidden]);
+}
+
 /// Opens every window in one language and looks for texts that do not fit.
 static void TestLanguage(NSString *code) {
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -556,7 +626,7 @@ static void TestLanguage(NSString *code) {
     ];
     NCLanguage.current = code;
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
-    for (NSNumber *width in @[@(app.window.contentMinSize.width), @1240]) {
+    for (NSNumber *width in @[@(app.window.contentMinSize.width), @960, @1240]) {
         NSString *where = [NSString stringWithFormat:@"%@, main window %@", code, width];
         [app.window setContentSize:NSMakeSize(width.doubleValue, 640)];
         [app rebuild];
@@ -564,10 +634,16 @@ static void TestLanguage(NSString *code) {
         Wait(0.1);
         CheckFits(app.window.contentView, where);
         Shot([NSString stringWithFormat:@"%@-main-%@", code, width]);
+        NSArray<NCJob *> *jobs = ShowTransfers();
+        [app.window layoutIfNeeded];
+        CheckFits(app.window.contentView, [where stringByAppendingString:@", transfers"]);
+        Shot([NSString stringWithFormat:@"%@-transfers-%@", code, width]);
+        EndTransfers(jobs);
         NSString *longest = L(@"Every 60 s the panels are compared; copying always waits for your decision.");
         [app toast:longest];
         [app.window layoutIfNeeded];
         CheckFits(app.window.contentView, [where stringByAppendingString:@", message"]);
+        if (width.intValue == 960) Shot([code stringByAppendingString:@"-message"]);
         for (NCPanel *panel in @[app.left, app.right]) {   // names, types, sizes and dates are visible even in the smallest window
             NSTableView *table = TableIn(panel);
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
@@ -614,13 +690,27 @@ static void TakeScreenshots(void) {
     Send(@"comparePanels:");
     Shot(@"02-compare");
     Send(@"comparePanels:");
+    Wait(3.5);   // the message about the comparison leaves
+    NSArray<NCJob *> *jobs = ShowTransfers();
+    Shot(@"03-transfers");
+    EndTransfers(jobs);
+    if (NSProcessInfo.processInfo.environment[@"NC_THEMES"])
+        for (NSString *theme in NCTheme.names) {
+            [NCTheme use:theme];
+            [app rebuild];
+            UNTIL(app.left.items.count > 3);
+            Select(app.left, @[@"Mountains.jpg"]);
+            jobs = ShowTransfers();
+            Shot([@"theme-" stringByAppendingString:theme]);
+            EndTransfers(jobs);
+        }
     [NCTheme use:@"Light"];
     [app rebuild];
     UNTIL(app.left.items.count > 3);
     Send(@"togglePreview:");
     Select(app.left, @[@"Mountains.jpg"]);
     Wait(1);
-    Shot(@"03-light-preview");
+    Shot(@"04-light-preview");
     Send(@"togglePreview:");
     [NCTheme use:@"Dark"];
     [app rebuild];
@@ -631,7 +721,7 @@ static void TakeScreenshots(void) {
     Type(0, @"DSC_");
     Type(1, @"");
     Type(2, @"Tatry_[C]_");
-    Shot(@"04-multi-rename");
+    Shot(@"05-multi-rename");
     Press(@"Cancel");
 }
 
@@ -677,6 +767,8 @@ static void TakeScreenshots(void) {
     TestFiles();
     Shot(@"after-files");
     TestUndoAndFilter();
+    TestPathBar();
+    TestArrivals();
     TestEditor();
     TestPlayer();
     TestServer();

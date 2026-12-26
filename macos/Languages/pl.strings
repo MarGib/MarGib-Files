@@ -429,3 +429,7 @@
 "Deselect by Pattern…" = "Odznacz według wzorca…";
 "Filter the list" = "Filtrowanie listy";
 "Typing filters the list" = "Pisanie filtruje listę";
+
+/* Path, progress */
+"Folders above" = "Foldery wyżej";
+"%@ left|time" = "zostało %@";

@@ -81,7 +81,7 @@ NSStackView *NCColumn(NSArray<NSView *> *views) {
     NSStackView *s = Stack(views, NSUserInterfaceLayoutOrientationVertical);
     s.alignment = NSLayoutAttributeLeading;
     for (NSView *v in views)
-        if ([v isKindOfClass:NSStackView.class] || [v isKindOfClass:NSScrollView.class])
+        if ([v isKindOfClass:NSStackView.class] || [v isKindOfClass:NSScrollView.class] || v.intrinsicContentSize.width == NSViewNoIntrinsicMetric)
             [v.widthAnchor constraintEqualToAnchor:s.widthAnchor].active = YES;
     return s;
 }
@@ -302,7 +302,11 @@ void NCBackground(NCBlock work, NCBlock done) {
     _table.doubleAction = @selector(open:);
     self.documentView = _table;
     self.hasVerticalScroller = YES;
-    self.borderType = NSBezelBorder;
+    self.borderType = NSNoBorder;
+    self.wantsLayer = YES;
+    self.layer.cornerRadius = 8;
+    self.layer.borderWidth = 1;
+    self.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];

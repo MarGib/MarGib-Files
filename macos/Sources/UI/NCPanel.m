@@ -1,23 +1,39 @@
 #import "NCPanel.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
+#import "NCVisuals.h"
+#import <QuartzCore/QuartzCore.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <fcntl.h>
 #import <stdatomic.h>
+#import <sys/stat.h>
+
+/// A symbol in the colour of the type: at this size it says more than a white sheet of paper.
+static NSImage *KindIcon(NCItem *it) {
+    static NSString *const names[NCKindCount] = {
+        [NCKindOther] = @"doc.fill", [NCKindFolder] = @"folder.fill", [NCKindRemoteFolder] = @"folder.fill", [NCKindApp] = @"app.fill",
+        [NCKindImage] = @"photo.fill", [NCKindPDF] = @"doc.richtext.fill", [NCKindDocument] = @"doc.text.fill", [NCKindSheet] = @"tablecells.fill",
+        [NCKindArchive] = @"archivebox.fill", [NCKindAudio] = @"music.note", [NCKindVideo] = @"film.fill",
+        [NCKindCode] = @"chevron.left.forwardslash.chevron.right", [NCKindText] = @"doc.plaintext.fill", [NCKindLink] = @"link",
+    };
+    static NSImage *icons[NCKindCount];
+    NCKind kind = it->kind < NCKindCount ? it->kind : NCKindOther;
+    if (!icons[kind])
+        icons[kind] = [NCSymbol(names[kind] ?: @"doc.fill", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:13 weight:NSFontWeightMedium]];
+    return icons[kind];
+}
 
 NSImage *NCIconFor(NCItem *it) {
     static NSCache<NSString *, NSImage *> *cache;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ cache = [NSCache new]; cache.countLimit = 500; });
     if (it->isParent) return NCSymbol(@"arrow.turn.left.up", @"..");
-    BOOL own = it->isPackage && !it->isRemote;   // applications have icons of their own
-    NSString *key = own ? it.path : it->isFolder ? @"/" : it->extension;
+    if (!it->isPackage || it->isRemote) return KindIcon(it);   // applications have icons of their own
+    NSString *key = it.path;
     NSImage *icon = [cache objectForKey:key];
     if (!icon) {
-        NSWorkspace *ws = NSWorkspace.sharedWorkspace;
-        UTType *type = it->isFolder ? UTTypeFolder : [UTType typeWithFilenameExtension:it->extension.lowercaseString];
-        icon = own ? [ws iconForFile:key] : [ws iconForContentType:type ?: UTTypeData];
-        icon.size = NSMakeSize(16, 16);
+        icon = [NSWorkspace.sharedWorkspace iconForFile:key];
+        icon.size = NSMakeSize(18, 18);
         [cache setObject:icon forKey:key];
     }
     return icon;
@@ -62,11 +78,38 @@ static const NCSortKey columnSort[ColumnCount] = { NCSortName, NCSortExtension, 
 @interface NCRowView : NSTableRowView
 @property (nonatomic) NCItem *item;
 @property (weak) NSTableView *table;
+@property (nonatomic) BOOL hovered;
+/// Lights the row up for a file that has just arrived; `age` in seconds.
+- (void)glow:(NSTimeInterval)age;
 @end
 
-@implementation NCRowView
+@implementation NCRowView { CALayer *_light; }
 
-- (void)setItem:(NCItem *)item { _item = item; self.needsDisplay = YES; }
+- (void)setItem:(NCItem *)item { _item = item; _hovered = NO; [_light removeFromSuperlayer]; _light = nil; self.needsDisplay = YES; }
+- (void)setHovered:(BOOL)hovered { if (_hovered != hovered) { _hovered = hovered; self.needsDisplay = YES; } }
+
+- (void)glow:(NSTimeInterval)age {
+    enum { Seconds = 2 };
+    if (age >= Seconds || !NCMotion()) return;
+    self.wantsLayer = YES;
+    CAGradientLayer *light = [CAGradientLayer layer];
+    NSColor *accent = NCTheme.current.accent;
+    light.colors = @[(id)[accent colorWithAlphaComponent:0.55].CGColor, (id)[NCCompanion(accent) colorWithAlphaComponent:0.1].CGColor];
+    light.startPoint = CGPointMake(0, 0.5);
+    light.endPoint = CGPointMake(1, 0.5);
+    light.frame = NSInsetRect(self.bounds, 4, 0.5);
+    light.autoresizingMask = kCALayerWidthSizable;
+    light.cornerRadius = 6;
+    light.opacity = 0;
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = @(1 - age / Seconds);
+    fade.toValue = @0;
+    fade.duration = Seconds - age;
+    fade.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseIn];
+    [light addAnimation:fade forKey:@"fade"];
+    [self.layer addSublayer:light];
+    _light = light;
+}
 
 static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, NSTextAlignment alignment) {
     static NSMutableParagraphStyle *styles[3];
@@ -84,6 +127,20 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                context:nil];
 }
 
+/// Colouring a symbol is slow, so each colour of each kind is kept until the theme or the appearance changes.
+static NSImage *Tinted(NSImage *image, NSColor *color, NSInteger kind) {
+    static NSCache<NSString *, NSImage *> *cache;
+    if (!cache) cache = [NSCache new];
+    NSColor *c = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    NSString *key = [NSString stringWithFormat:@"%ld %02x%02x%02x%02x", kind, (int)(c.redComponent * 255), (int)(c.greenComponent * 255), (int)(c.blueComponent * 255), (int)(c.alphaComponent * 255)];
+    NSImage *tinted = [cache objectForKey:key];
+    if (!tinted) {
+        tinted = [image imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:c]];
+        [cache setObject:tinted forKey:key];
+    }
+    return tinted;
+}
+
 - (void)drawRect:(NSRect)dirty {
     NCTheme *theme = NCTheme.current;
     NCItem *it = self.item;
@@ -98,17 +155,21 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                   : it->compare == NCCompareDifferent ? NSColor.systemOrangeColor : nil;
     if (tint) { [[tint colorWithAlphaComponent:0.2] set]; NSRectFillUsingOperation(bounds, NSCompositingOperationSourceOver); }
 
+    if (self.hovered && !self.selected) {
+        [[theme.text colorWithAlphaComponent:0.06] set];
+        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill];
+    }
     BOOL selected = self.selected, strong = selected && self.emphasized;
     if (selected) {
-        [strong ? theme.accent : [theme.dim colorWithAlphaComponent:0.25] set];
-        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:5 yRadius:5] fill];
+        [strong ? theme.accent : [theme.text colorWithAlphaComponent:0.1] set];
+        [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill];
     }
-    // Light accents (yellow, cyan) need dark letters.
+    // Light accents (yellow, cyan, violet) need dark letters: relative luminance as in WCAG.
     NSColor *accent = [theme.accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    CGFloat luminance = 0.299 * accent.redComponent + 0.587 * accent.greenComponent + 0.114 * accent.blueComponent;
-    NSColor *over = luminance > 0.62 ? NSColor.blackColor : NSColor.whiteColor;
+    CGFloat luminance = 0.2126 * pow(accent.redComponent, 2.2) + 0.7152 * pow(accent.greenComponent, 2.2) + 0.0722 * pow(accent.blueComponent, 2.2);
+    NSColor *over = luminance > 0.35 ? NSColor.blackColor : NSColor.whiteColor;
     NSColor *dim = strong ? [over colorWithAlphaComponent:0.85] : theme.dim;
-    NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : [theme colorForKind:it->kind];
+    NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : it->isParent ? theme.dim : theme.text;
     if (it->attributes & NCAttrHidden) text = [text colorWithAlphaComponent:0.6];
     NSFont *font = NCTheme.font, *digits = NCTheme.digits;
 
@@ -121,16 +182,18 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         cell = NSInsetRect(cell, 4, 0);
         switch (column.identifier.integerValue) {
             case ColName: {
-                NSRect icon = NSMakeRect(cell.origin.x + 2, floor((cell.size.height - 16) / 2), 16, 16);
+                NSRect icon = NSMakeRect(cell.origin.x + 2, floor((cell.size.height - 18) / 2), 18, 18);
                 NSImage *image = NCIconFor(it);
                 if (image.template) {
-                    image = [image imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:dim]];
-                    icon = NSInsetRect(icon, 1, 2);
+                    NSColor *color = strong ? over : it->isParent ? dim : it->isFolder ? theme.accent : it->kind == NCKindOther || it->kind == NCKindDocument || it->kind == NCKindText ? dim : [theme colorForKind:it->kind];
+                    image = Tinted(image, color, it->isParent ? -1 : it->kind);
+                    NSSize size = image.size;
+                    icon = NSMakeRect(NSMidX(icon) - size.width / 2, NSMidY(icon) - size.height / 2, size.width, size.height);
                 }
                 [image drawInRect:icon fromRect:NSZeroRect operation:NSCompositingOperationSourceOver
                          fraction:it->attributes & NCAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
-                cell.origin.x += 24;
-                cell.size.width -= 24;
+                cell.origin.x += 28;
+                cell.size.width -= 28;
                 NSColor *tag = [NCTheme colorForTag:it->tag];
                 if (tag) {
                     [tag set];
@@ -153,15 +216,16 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             }
             case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
             case ColSize:
-                if (it->sizeRatio > 0) {
-                    NSRect bar = NSMakeRect(cell.origin.x, NSMaxY(cell) - 4, cell.size.width * it->sizeRatio, 2);
-                    [[strong ? over : theme.accent colorWithAlphaComponent:0.55] set];
-                    [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:1 yRadius:1] fill];
+                if (it->sizeRatio > 0.02) {
+                    NSRect bar = NSInsetRect(NSMakeRect(cell.origin.x, 0, cell.size.width + 4, cell.size.height), 0, 4);
+                    bar.size.width = bar.size.width * it->sizeRatio;
+                    [[strong ? over : theme.accent colorWithAlphaComponent:strong ? 0.25 : 0.2] set];
+                    [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:MIN(4, bar.size.width / 2) yRadius:4] fill];
                 }
                 DrawText(it.sizeText, cell, digits, dim, NSTextAlignmentRight);
                 break;
             case ColModified: DrawText(it.modifiedText, cell, digits, dim, NSTextAlignmentLeft); break;
-            case ColAttributes: DrawText(it.attributesText, cell, digits, dim, NSTextAlignmentCenter); break;
+            case ColAttributes: if (it->attributes) DrawText(it.attributesText, cell, digits, dim, NSTextAlignmentCenter); break;
         }
     }
 }
@@ -189,16 +253,36 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (void)openCursor;
 - (void)tableGotFocus;
 - (void)plainClick;
+/// The name in full when its column cuts it.
+- (NSString *)longNameAt:(NSInteger)row;
 - (NSMenu *)menuForRow:(NSInteger)row;
 @end
 
-@implementation NCTable
+@implementation NCTable { NSTrackingArea *_pointer; __weak NCRowView *_hovered; }
 
 - (BOOL)becomeFirstResponder {
     BOOL ok = [super becomeFirstResponder];
     if (ok) [self.panel tableGotFocus];
     return ok;
 }
+
+- (void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    if (_pointer) return;
+    _pointer = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseMoved | NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil];
+    [self addTrackingArea:_pointer];
+}
+
+- (void)hover:(NSInteger)row {
+    NCRowView *view = row >= 0 ? [self rowViewAtRow:row makeIfNecessary:NO] : nil;
+    if (view == _hovered) return;
+    _hovered.hovered = NO;
+    view.hovered = YES;
+    _hovered = view;
+    self.toolTip = [self.panel longNameAt:row];
+}
+- (void)mouseMoved:(NSEvent *)event { [super mouseMoved:event]; [self hover:[self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]]]; }
+- (void)mouseExited:(NSEvent *)event { [super mouseExited:event]; [self hover:-1]; }
 
 - (void)mouseDown:(NSEvent *)event {
     if (!(event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagShift))) [self.panel plainClick];
@@ -305,7 +389,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCTable *_table;
     NSSegmentedControl *_tabBar;
     NSStackView *_volumes;
-    NSPathControl *_crumbs;
+    NCPathBar *_crumbs;
+    NCGauge *_gauge;
+    NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
     NSSearchField *_filter;
     NCButton *_back, *_forward;
@@ -356,21 +442,17 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCButton *star = [NCButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
     __weak NCButton *weakStar = star;
     star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
-    NSStackView *places = NCRow(@[_volumes, star,
+    NSStackView *places = NCRow(@[_volumes,
+        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel") run:^{ [me syncOpposite]; }],
+        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)") run:^{ [me reload]; }], star,
         [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
     places.spacing = 2;
 
     _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
     _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
-    _crumbs = [NSPathControl new];
-    _crumbs.pathStyle = NSPathStyleStandard;
-    _crumbs.target = self;
-    _crumbs.action = @selector(crumbClicked:);
-    _crumbs.doubleAction = @selector(editPath);
-    _crumbs.focusRingType = NSFocusRingTypeNone;
-    _crumbs.refusesFirstResponder = YES;
-    [_crumbs setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    [_crumbs setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _crumbs = [NCPathBar new];
+    _crumbs.clicked = ^(NSUInteger index) { [me crumbClicked:index]; };
+    _crumbs.doubleClicked = ^{ [me editPath]; };
     _pathField = NCField(@"", nil, 60);
     _pathField.target = self;
     _pathField.action = @selector(pathEntered:);
@@ -385,8 +467,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSStackView *navigation = NCRow(@[_back, _forward,
         [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
         _crumbs, _pathField,
-        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel") run:^{ [me syncOpposite]; }],
-        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)") run:^{ [me reload]; }], _filter]);
+        _filter]);
     navigation.spacing = 2;
 
     _tabBar = [NSSegmentedControl new];
@@ -438,14 +519,15 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
     _status = NCLabel(@"", theme.dim);
     _free = NCLabel(@"", theme.dim);
+    _gauge = [NCGauge new];
     _status.lineBreakMode = NSLineBreakByTruncatingTail;
     _status.font = _free.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
     [_free setContentCompressionResistancePriority:300 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NSStackView *footer = NCRow(@[_status, NCSpacer(), _free]);
+    NSStackView *footer = NCRow(@[_status, NCSpacer(), _gauge, _free]);
 
     _frame = [NSBox new];
     _frame.boxType = NSBoxCustom;
-    _frame.cornerRadius = 9;
+    _frame.cornerRadius = 12;
     _frame.borderWidth = 1;
     _frame.fillColor = theme.background;
     NSStackView *all = NCColumn(@[places, navigation, _tabBar, scroll, footer]);
@@ -470,11 +552,27 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     self.active = NO;
 }
 
-/// The names get the space that the other columns leave. In a narrow panel the last column is the first to go.
+/// The names get the space that the other columns leave. When a panel is too narrow for whole names, the columns that
+/// matter least are hidden: attributes, then the type, which the name shows anyway, then the date.
 - (void)fitColumns {
-    CGFloat extra = _table.enclosingScrollView.contentView.bounds.size.width - NSMaxX([_table rectOfColumn:ColumnCount - 1]);
-    NSTableColumn *names = [_table tableColumnWithIdentifier:@(ColName).stringValue];
-    names.width = MAX(names.minWidth, names.width + extra);
+    enum { GoodName = 175, LeastName = 130 };
+    NSTableColumn *(^column)(int) = ^(int i) { return [self->_table tableColumnWithIdentifier:@(i).stringValue]; };
+    CGFloat gap = _table.intercellSpacing.width, space = _table.enclosingScrollView.contentView.bounds.size.width - gap;
+    for (int i = ColExtension; i < ColumnCount; i++) space -= column(i).width + gap;
+    for (NSNumber *n in @[@(ColAttributes), @(ColExtension), @(ColModified)]) {
+        NSTableColumn *c = column(n.intValue);
+        BOOL hide = space < (n.intValue == ColModified ? LeastName : GoodName);
+        if (hide) space += c.width + gap;
+        if (c.hidden != hide) c.hidden = hide;
+    }
+    NSTableColumn *names = column(ColName);
+    if (fabs(names.width - space) > 0.5) names.width = MAX(names.minWidth, space);
+}
+
+- (NSString *)longNameAt:(NSInteger)row {
+    if (row < 0 || row >= (NSInteger)_items.count) return nil;
+    CGFloat width = [_items[row]->name sizeWithAttributes:@{ NSFontAttributeName: NCTheme.font }].width;
+    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? _items[row]->name : nil;
 }
 
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
@@ -563,6 +661,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 }
 
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
+/// When something was last added to a folder or removed from it.
+static struct timespec Changed(NSString *folder) {
+    struct stat s;
+    return stat(folder.fileSystemRepresentation, &s) ? (struct timespec){ 0, 0 } : s.st_mtimespec;
+}
+
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
     NSUInteger ticket = ++_generation;
     NCTab *tab = _tabs[_selectedTab];
@@ -576,6 +680,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         if (self->_generation != ticket) return;
         NSError *error;
         NSMutableArray<NCItem *> *items;
+        struct timespec changed = Changed(place.path);
         if (place.site) items = [NCRemote list:place.path on:place.site error:&error];
         else if (place.found) {
             items = [NSMutableArray arrayWithObject:[NCItem parentItemForDirectory:place.path remote:NO]];
@@ -597,6 +702,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             if (!keep) self->_filter.stringValue = @"";
             [self show:items select:name keep:keep];
             [self placeChanged];
+            // What changed after the list was read and before watching began would otherwise stay unseen.
+            struct timespec now = Changed(place.path);
+            if (place.isLocalFolder && (now.tv_sec != changed.tv_sec || now.tv_nsec != changed.tv_nsec)) [self reloadSoon];
         });
     });
 }
@@ -629,36 +737,30 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (void)showCrumbs {
     NCPlace *place = self.place;
-    NSMutableArray<NSPathControlItem *> *crumbs = [NSMutableArray array];
-    if (place.found) {
-        NSPathControlItem *c = [NSPathControlItem new];
-        c.title = place.title;
-        c.image = NCSymbol(@"magnifyingglass", nil);
-        [crumbs addObject:c];
-    } else {
+    NSMutableArray<NSString *> *titles = [NSMutableArray array];
+    NSMutableDictionary<NSNumber *, NSString *> *symbols = [NSMutableDictionary dictionary];
+    if (place.found) { [titles addObject:place.title]; symbols[@0] = @"magnifyingglass"; }
+    else {
+        NSString *path = @"", *home = NSHomeDirectory();
         for (NSString *part in place.path.pathComponents) {
-            NSPathControlItem *c = [NSPathControlItem new];
             BOOL root = [part isEqualToString:@"/"];
-            c.title = !root ? part : place.site ? place.title : [NSFileManager.defaultManager displayNameAtPath:@"/"];
-            if (root && place.site) c.image = NCSymbol(@"network", nil);
-            [crumbs addObject:c];
+            path = [path stringByAppendingPathComponent:part];
+            if (root) symbols[@0] = place.site ? @"network" : @"internaldrive";
+            else if (!place.site && [path isEqualToString:home]) symbols[@(titles.count)] = @"house";
+            [titles addObject:!root ? part : place.site ? place.title : [NSFileManager.defaultManager displayNameAtPath:@"/"]];
         }
-        if (place.flat) {
-            NSPathControlItem *c = [NSPathControlItem new];
-            c.title = L(@"All files inside");
-            c.image = NCSymbol(@"list.bullet.indent", nil);
-            [crumbs addObject:c];
-        }
+        if (place.flat) { symbols[@(titles.count)] = @"list.bullet.indent"; [titles addObject:L(@"All files inside")]; }
     }
-    _crumbs.pathItems = crumbs;
+    _crumbs.titles = titles;
+    _crumbs.symbols = symbols;
+    [_crumbs update];
     _crumbs.toolTip = place.path;
     _crumbs.accessibilityLabel = place.path;
 }
 
-- (void)crumbClicked:(id)sender {
+- (void)crumbClicked:(NSUInteger)index {
     NCPlace *here = self.place;
-    NSUInteger index = [_crumbs.pathItems indexOfObject:_crumbs.clickedPathItem];
-    if (index == NSNotFound || here.found) return;
+    if (here.found) return;
     NSArray *parts = here.path.pathComponents;
     if (here.flat && index + 1 == parts.count) { [self toggleFlat]; [self focusList]; return; }
     if (index + 1 >= parts.count) return;
@@ -752,6 +854,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         }
     }
     NSPoint origin = _table.enclosingScrollView.contentView.bounds.origin;
+    [self noteArrivals:items since:keep ? _all : nil];
     _all = items;
     if (marked.count || compared.count)
         for (NCItem *it in items) {
@@ -774,6 +877,19 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [self showSortArrow];
     [self showStatus];
     [_owner panelChangedSelection:self];
+}
+
+/// Remembers which files are new in the folder on screen; their rows light up. Not when a lot changed at once.
+- (void)noteArrivals:(NSArray<NCItem *> *)items since:(NSArray<NCItem *> *)old {
+    enum { Most = 300, LargestList = 5000 };
+    if (!old || old == items || items.count > LargestList) { if (!old) _arrived = nil; return; }
+    NSMutableSet<NSString *> *known = [NSMutableSet setWithCapacity:old.count];
+    for (NCItem *it in old) [known addObject:it.path];
+    NSMutableArray<NSString *> *fresh = [NSMutableArray array];
+    for (NCItem *it in items) if (![known containsObject:it.path]) [fresh addObject:it.path];
+    if (!fresh.count || fresh.count > Most) return;
+    _arrived = _arrived ?: [NSMutableDictionary dictionary];
+    for (NSString *path in fresh) _arrived[path] = @(CFAbsoluteTimeGetCurrent());
 }
 
 - (NSString *)filter { return _filter.stringValue; }
@@ -843,7 +959,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
     if (_filter.stringValue.length) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
-    _free.stringValue = self.place.site ? @"" : [NSString stringWithFormat:L(@"Free %@"), [NCDirectory freeSpaceText:self.path]];
+    double used = 0;
+    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path used:&used];
+    _free.stringValue = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
+    _free.toolTip = _gauge.toolTip = free;
+    _gauge.fraction = used;
+    _gauge.hidden = !free.length;
 }
 
 - (void)sortBy:(NCSortKey)key {
@@ -913,6 +1034,16 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 #pragma mark Watching and measuring
 
 /// Refreshes the list when another program changes the folder.
+/// A short delay turns a burst of changes into one refresh; the reload installs a new watcher.
+- (void)reloadSoon {
+    __weak NCPanel *me = self;
+    NSUInteger ticket = _generation;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        NCPanel *panel = me;
+        if (panel && panel->_generation == ticket) [panel reload];
+    });
+}
+
 - (void)watch {
     if (_watcher) { dispatch_source_cancel(_watcher); _watcher = nil; }
     if (!self.place.isLocalFolder) return;
@@ -921,14 +1052,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _watcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_VNODE, fd,
         DISPATCH_VNODE_WRITE | DISPATCH_VNODE_DELETE | DISPATCH_VNODE_RENAME | DISPATCH_VNODE_REVOKE, dispatch_get_main_queue());
     __weak NCPanel *me = self;
-    NSUInteger ticket = _generation;
-    dispatch_source_set_event_handler(_watcher, ^{
-        // A short delay turns a burst of changes into one refresh; the reload installs a new watcher.
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-            NCPanel *panel = me;
-            if (panel && panel->_generation == ticket) [panel reload];
-        });
-    });
+    dispatch_source_set_event_handler(_watcher, ^{ [me reloadSoon]; });
     dispatch_source_set_cancel_handler(_watcher, ^{ close(fd); });
     dispatch_resume(_watcher);
 }
@@ -1005,6 +1129,10 @@ static BOOL IsGuarded(NSString *path) {
         v.table = t;
     }
     v.item = _items[row];
+    if (_arrived.count) {
+        NSNumber *when = _arrived[_items[row].path];
+        if (when) [v glow:CFAbsoluteTimeGetCurrent() - when.doubleValue];
+    }
     return v;
 }
 
