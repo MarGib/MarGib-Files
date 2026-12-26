@@ -24,8 +24,8 @@
     [row->_bar.widthAnchor constraintEqualToConstant:180].active = YES;
     row->_status = NCLabel(@"", NCTheme.current.dim);
     row->_status.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
-    row->_pause = [NCButton symbol:@"pause.fill" tip:L(@"Pause / resume", @"Wstrzymaj / wznów") run:^{ [job togglePause]; }];
-    row->_cancel = [NCButton symbol:@"xmark" tip:L(@"Cancel transfer", @"Anuluj transfer") run:^{ [job cancel]; }];
+    row->_pause = [NCButton symbol:@"pause.fill" tip:L(@"Pause / resume") run:^{ [job togglePause]; }];
+    row->_cancel = [NCButton symbol:@"xmark" tip:L(@"Cancel transfer") run:^{ [job cancel]; }];
     NSTextField *title = NCLabel(job.title, NCTheme.current.text);
     [title setContentHuggingPriority:200 forOrientation:NSLayoutConstraintOrientationHorizontal];
     for (NSView *v in @[title, row->_status, row->_bar, row->_pause, row->_cancel]) [row addArrangedSubview:v];
@@ -39,9 +39,9 @@
     _pause.image = NCSymbol(job.state == NCJobPaused ? @"play.fill" : @"pause.fill", _pause.toolTip);
     switch (job.state) {
         case NCJobRunning: _status.stringValue = job.statusLine; break;
-        case NCJobPaused: _status.stringValue = L(@"Paused", @"Wstrzymano"); break;
-        case NCJobDone: _status.stringValue = [@"✓ " stringByAppendingString:job.detail.length ? job.detail : L(@"Done", @"Gotowe")]; break;
-        case NCJobCancelled: _status.stringValue = L(@"Cancelled", @"Anulowano"); break;
+        case NCJobPaused: _status.stringValue = L(@"Paused"); break;
+        case NCJobDone: _status.stringValue = [@"✓ " stringByAppendingString:job.detail.length ? job.detail : L(@"Done")]; break;
+        case NCJobCancelled: _status.stringValue = L(@"Cancelled"); break;
         case NCJobFailed: _status.stringValue = [@"⚠ " stringByAppendingString:job.detail]; _status.textColor = NSColor.systemRedColor; break;
     }
     if (job.finished && !self.finishedAt) self.finishedAt = CFAbsoluteTimeGetCurrent();
@@ -64,13 +64,13 @@ enum { VisibleRows = 5 };
     self.spacing = 4;
     self.edgeInsets = NSEdgeInsetsMake(6, 12, 4, 12);
     __weak NCQueue *me = self;
-    NSTextField *title = NCLabel(L(@"Transfers", @"Transfery"), NCTheme.current.dim);
+    NSTextField *title = NCLabel(L(@"Transfers"), NCTheme.current.dim);
     title.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
     _more = NCLabel(@"", NCTheme.current.dim);
-    NCButton *clear = [NCButton title:L(@"Clear finished", @"Wyczyść ukończone") run:^{ [me clearFinishedBefore:CFAbsoluteTimeGetCurrent() errorsToo:YES]; }];
+    NCButton *clear = [NCButton title:L(@"Clear finished") run:^{ [me clearFinishedBefore:CFAbsoluteTimeGetCurrent() errorsToo:YES]; }];
     clear.controlSize = NSControlSizeSmall;
     clear.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-    NSStackView *header = NCRow(@[title, _more, NCSpacer(), clear, [NCButton symbol:@"chevron.down" tip:L(@"Hide the queue", @"Ukryj kolejkę") run:^{ me.hidden = YES; }]]);
+    NSStackView *header = NCRow(@[title, _more, NCSpacer(), clear, [NCButton symbol:@"chevron.down" tip:L(@"Hide the queue") run:^{ me.hidden = YES; }]]);
     _list = NCColumn(@[]);
     _list.spacing = 2;
     for (NSView *v in @[header, _list]) {
@@ -101,7 +101,7 @@ enum { VisibleRows = 5 };
         if (added) [row.widthAnchor constraintEqualToAnchor:_list.widthAnchor].active = YES;
         [row update];
     }
-    _more.stringValue = _rows.count > VisibleRows ? [NSString stringWithFormat:L(@"+ %lu more", @"+ %lu kolejnych"), _rows.count - VisibleRows] : @"";
+    _more.stringValue = _rows.count > VisibleRows ? [NSString stringWithFormat:L(@"+ %lu more"), _rows.count - VisibleRows] : @"";
 }
 
 - (void)clearFinishedBefore:(CFAbsoluteTime)limit errorsToo:(BOOL)errors {

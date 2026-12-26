@@ -2,7 +2,7 @@
 
 # MarGibFiles na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~205 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~235 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [Apple Silicon (M1 i nowsze), ~270 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~300 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -29,7 +29,7 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 - **Sumy kontrolne** (SHA-256, MD5) i listy `.sha256`, **szyfrowanie AES-256**, **ZIP**, dzielenie i łączenie, metadane i EXIF, rozmiary folderów, eksport listy plików.
 - **FTP i FTPS** w panelu. SFTP otwiera się w Terminalu, udziały Windows (SMB) przez Findera. Hasła nigdy nie są zapisywane.
 - **Tagi Findera**, Kosz, przeciąganie i upuszczanie, własne polecenia, 7 motywów.
-- **Języki:** cały interfejs po polsku i angielsku. Główne przyciski i kolumny także po niemiecku, francusku, włosku, hiszpańsku, niderlandzku, portugalsku, czesku i ukraińsku.
+- **Języki:** cały interfejs po polsku, angielsku, niemiecku, francusku, włosku i hiszpańsku. Główne przyciski i kolumny także po niderlandzku, portugalsku, czesku i ukraińsku. Każde tłumaczenie to [osobny plik](Languages/), który łatwo poprawić lub rozbudować.
 
 ![Porównywanie folderów](screenshots/02-compare.png)
 ![Jasny motyw z panelem podglądu](screenshots/03-light-preview.png)
@@ -65,7 +65,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 455 KB na dysku, okno otwiera się w ok. 0,45 s, a folder z 20 000 plików wczytuje w ok. 0,08 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 557 KB na dysku, okno otwiera się w ok. 0,45 s, a folder z 20 000 plików wczytuje w ok. 0,08 s.
 
 ## Budowanie ze źródeł
 
@@ -75,7 +75,7 @@ Wystarczą darmowe Command Line Tools (`xcode-select --install`), Xcode nie jest
 ./build.sh
 ```
 
-Aplikacja pojawi się w `build/`. `./build.sh test` uruchamia testy na tymczasowych folderach.
+Aplikacja pojawi się w `build/`. `./build.sh test` uruchamia testy na tymczasowych folderach. Otwierają one też każde okno w każdym pełnym języku i zgłaszają teksty, które się nie mieszczą.
 
 ---
 **Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGibFiles) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

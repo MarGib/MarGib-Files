@@ -136,14 +136,14 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     BOOL exists = !lstat(dst.fileSystemRepresentation, &to);
 
     if (exists && from.st_dev == to.st_dev && from.st_ino == to.st_ino) {
-        [job report:NCError([NSString stringWithFormat:L(@"%@: source and destination are the same", @"%@: źródło i cel to ten sam plik"), src.lastPathComponent])];
+        [job report:NCError([NSString stringWithFormat:L(@"%@: source and destination are the same"), src.lastPathComponent])];
         return NO;
     }
     BOOL merge = exists && S_ISDIR(from.st_mode) && S_ISDIR(to.st_mode);
     if (exists && !merge) {
         if (conflict == NCConflictSkip) { if (S_ISREG(from.st_mode)) done += from.st_size; return NO; }
         if (S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode)) {   // never replace a whole folder by a file or the reverse
-            [job report:NCError([NSString stringWithFormat:L(@"%@: a file and a folder have the same name", @"%@: plik i folder mają tę samą nazwę"), src.lastPathComponent])];
+            [job report:NCError([NSString stringWithFormat:L(@"%@: a file and a folder have the same name"), src.lastPathComponent])];
             return NO;
         }
     }
@@ -154,7 +154,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     }
     if (S_ISDIR(from.st_mode)) return [self processFolder:src to:dst merge:merge];
     if (!S_ISREG(from.st_mode) && !S_ISLNK(from.st_mode)) {
-        [job report:NCError([NSString stringWithFormat:L(@"%@: not a regular file", @"%@: to nie jest zwykły plik"), src.lastPathComponent])];
+        [job report:NCError([NSString stringWithFormat:L(@"%@: not a regular file"), src.lastPathComponent])];
         return NO;
     }
     if (![self copyFile:src to:dst size:S_ISREG(from.st_mode) ? from.st_size : 0]) return NO;
@@ -219,8 +219,8 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
 + (NCJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
            conflict:(NCConflict)conflict bufferKB:(NSInteger)bufferKB completion:(void (^)(NCJob *))completion {
     NCJob *job = [NCJob new];
-    job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:", @"Przenoszenie:") : L(@"Copy:", @"Kopiowanie:"),
-                 paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items", @"elementy: %lu"), paths.count], folder.lastPathComponent];
+    job.title = [NSString stringWithFormat:@"%@ %@ → %@", move ? L(@"Move:") : L(@"Copy:"),
+                 paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count], folder.lastPathComponent];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NCTransferWorker *w = [NCTransferWorker new];
         w->job = job;
@@ -241,7 +241,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
             if (![job proceed]) break;
             NSString *target = [folder stringByAppendingPathComponent:p.lastPathComponent];
             if ([NCFileOps isFolder:folder inside:p] && !lstat(p.fileSystemRepresentation, &src) && S_ISDIR(src.st_mode)) {
-                [job report:NCError([NSString stringWithFormat:L(@"%@: cannot copy a folder into itself", @"%@: nie można skopiować folderu do niego samego"), p.lastPathComponent])];
+                [job report:NCError([NSString stringWithFormat:L(@"%@: cannot copy a folder into itself"), p.lastPathComponent])];
                 continue;
             }
             BOOL same = [NCFileOps isSameFile:p as:target];
@@ -253,10 +253,10 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
         if (job.state != NCJobCancelled) {
             if (!job.errorCount) job.fraction = 1;
             job.detail = job.errorCount
-                ? [NSString stringWithFormat:L(@"%lu error(s): %@", @"Błędy: %lu. %@"), job.errorCount, job->_firstError]
-                : !w->done ? L(@"Done", @"Gotowe") : [NSString stringWithFormat:L(@"Done (%@)", @"Gotowe (%@)"), NCFormatBytes(w->done)];
+                ? [NSString stringWithFormat:L(@"Errors: %lu. %@"), job.errorCount, job->_firstError]
+                : !w->done ? L(@"Done") : [NSString stringWithFormat:L(@"Done (%@)"), NCFormatBytes(w->done)];
             job.state = job.errorCount ? NCJobFailed : NCJobDone;
-        } else job.detail = L(@"Cancelled", @"Anulowano");
+        } else job.detail = L(@"Cancelled");
         for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];
         [NCDirectory invalidateSizeOf:folder];
         dispatch_async(dispatch_get_main_queue(), ^{ completion(job); });

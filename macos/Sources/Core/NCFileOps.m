@@ -54,9 +54,9 @@ NSError *NCPosixError(int code, NSString *path) {
 }
 
 + (NSError *)validateName:(NSString *)name {
-    if (!name.length || [name isEqualToString:@"."] || [name isEqualToString:@".."]) return NCError(L(@"Invalid name.", @"Nieprawidłowa nazwa."));
-    if ([name containsString:@"/"]) return NCError(L(@"A name cannot contain “/”.", @"Nazwa nie może zawierać znaku „/”."));
-    if (strlen(name.fileSystemRepresentation) > NAME_MAX) return NCError(L(@"The name is too long.", @"Nazwa jest za długa."));
+    if (!name.length || [name isEqualToString:@"."] || [name isEqualToString:@".."]) return NCError(L(@"Invalid name."));
+    if ([name containsString:@"/"]) return NCError(L(@"A name cannot contain “/”."));
+    if (strlen(name.fileSystemRepresentation) > NAME_MAX) return NCError(L(@"The name is too long."));
     return nil;
 }
 
@@ -85,7 +85,7 @@ NSError *NCPosixError(int code, NSString *path) {
 }
 
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error {
-    if ([self isSameFile:from as:to]) FAIL(NCError(L(@"Source and destination are the same file.", @"Źródło i cel to ten sam plik.")));
+    if ([self isSameFile:from as:to]) FAIL(NCError(L(@"Source and destination are the same file.")));
     if (!replace && [self exists:to]) FAIL(NCPosixError(EEXIST, to));
     NSString *temp = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:
                       [@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];

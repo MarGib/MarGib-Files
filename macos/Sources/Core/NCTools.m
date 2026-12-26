@@ -109,7 +109,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
         if ([digest caseInsensitiveCompare:[line substringToIndex:64]] == NSOrderedSame && digest) good++; else bad++;
     }
     *ok = good; *failed = bad; *missing = gone;
-    if (!(good + bad + gone)) FAIL(NCError(L(@"This is not a SHA-256 list.", @"To nie jest lista SHA-256.")), NO);
+    if (!(good + bad + gone)) FAIL(NCError(L(@"This is not a SHA-256 list.")), NO);
     return YES;
 }
 
@@ -119,7 +119,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
     if ([NCFileOps exists:target]) FAIL(NCPosixError(EEXIST, target), NO);
     int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
     if (in < 0) FAIL(NCPosixError(errno, source), NO);
-    NSError *(^damaged)(void) = ^{ return NCError(L(@"Wrong password or damaged file.", @"Złe hasło lub uszkodzony plik.")); };
+    NSError *(^damaged)(void) = ^{ return NCError(L(@"Wrong password or damaged file.")); };
 
     uint8_t header[HeaderSize], key[kCCKeySizeAES256];
     if (operation == kCCEncrypt) CCRandomGenerateBytes(header, sizeof header);
@@ -170,7 +170,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
     if (in < 0 || fstat(in, &st)) FAIL(NCPosixError(errno, path), 0);
     int64_t parts = MAX(1, (st.st_size + partSize - 1) / partSize);
     NSString *base = [folder stringByAppendingPathComponent:path.lastPathComponent];
-    if (parts > 999) { close(in); FAIL(NCError(L(@"That would make more than 999 parts. Choose a larger size.", @"Powstałoby ponad 999 części. Wybierz większy rozmiar.")), 0); }
+    if (parts > 999) { close(in); FAIL(NCError(L(@"That would make more than 999 parts. Choose a larger size.")), 0); }
 
     NSMutableArray<NSString *> *written = [NSMutableArray array];
     uint8_t *buffer = malloc(ChunkSize);
@@ -200,7 +200,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
 
 + (NSUInteger)join:(NSString *)anyPart to:(NSString *)target error:(NSError **)error {
     NSString *suffix = anyPart.pathExtension, *base = anyPart.stringByDeletingPathExtension;
-    if (suffix.length != 3 || suffix.integerValue < 1) FAIL(NCError(L(@"Select a part such as name.001.", @"Zaznacz część, np. nazwa.001.")), 0);
+    if (suffix.length != 3 || suffix.integerValue < 1) FAIL(NCError(L(@"Select a part such as name.001.")), 0);
     int out = open(target.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0644);
     if (out < 0) FAIL(NCPosixError(errno, target), 0);
     NSUInteger parts = 0;
@@ -363,28 +363,28 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     struct passwd *owner = getpwuid(st.st_uid);
     NSMutableString *s = [NSMutableString string];
     void (^row)(NSString *, NSString *) = ^(NSString *label, id value) { if (value) [s appendFormat:@"%@: %@\n", label, value]; };
-    row(L(@"File", @"Plik"), path.lastPathComponent);
-    row(L(@"Size", @"Rozmiar"), [NSString stringWithFormat:@"%@ (%lld B)", NCFormatBytes(st.st_size), st.st_size]);
-    row(L(@"Created", @"Utworzono"), when(st.st_birthtime));
-    row(L(@"Modified", @"Zmodyfikowano"), when(st.st_mtime));
-    row(L(@"Permissions", @"Uprawnienia"), [NSString stringWithFormat:@"%s %s", mode, owner ? owner->pw_name : ""]);
+    row(L(@"File"), path.lastPathComponent);
+    row(L(@"Size"), [NSString stringWithFormat:@"%@ (%lld B)", NCFormatBytes(st.st_size), st.st_size]);
+    row(L(@"Created"), when(st.st_birthtime));
+    row(L(@"Modified"), when(st.st_mtime));
+    row(L(@"Permissions"), [NSString stringWithFormat:@"%s %s", mode, owner ? owner->pw_name : ""]);
 
     CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], NULL);
     NSDictionary *image = source ? CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL)) : nil;
     if (source) CFRelease(source);
     if (image[@"PixelWidth"]) {
         NSDictionary *exif = image[@"{Exif}"], *tiff = image[@"{TIFF}"], *gps = image[@"{GPS}"];
-        [s appendFormat:@"\n[%@]\n", L(@"IMAGE", @"OBRAZ")];
-        row(L(@"Dimensions", @"Wymiary"), [NSString stringWithFormat:@"%@ × %@ px", image[@"PixelWidth"], image[@"PixelHeight"]]);
+        [s appendFormat:@"\n[%@]\n", L(@"IMAGE")];
+        row(L(@"Dimensions"), [NSString stringWithFormat:@"%@ × %@ px", image[@"PixelWidth"], image[@"PixelHeight"]]);
         row(@"DPI", image[@"DPIWidth"]);
-        row(L(@"Color profile", @"Profil kolorów"), image[@"ProfileName"]);
-        row(L(@"Date taken", @"Data wykonania"), exif[@"DateTimeOriginal"]);
-        row(L(@"Camera make", @"Producent aparatu"), tiff[@"Make"]);
-        row(L(@"Camera model", @"Model aparatu"), tiff[@"Model"]);
-        row(L(@"Lens", @"Obiektyw"), exif[@"LensModel"]);
+        row(L(@"Color profile"), image[@"ProfileName"]);
+        row(L(@"Date taken"), exif[@"DateTimeOriginal"]);
+        row(L(@"Camera make"), tiff[@"Make"]);
+        row(L(@"Camera model"), tiff[@"Model"]);
+        row(L(@"Lens"), exif[@"LensModel"]);
         double exposure = [exif[@"ExposureTime"] doubleValue];
-        if (exposure > 0) row(L(@"Exposure", @"Ekspozycja"), [NSString stringWithFormat:exposure < 1 ? @"1/%.0f s" : @"%.1f s", exposure < 1 ? 1 / exposure : exposure]);
-        if (exif[@"FNumber"]) row(L(@"Aperture", @"Przysłona"), [NSString stringWithFormat:@"f/%@", exif[@"FNumber"]]);
+        if (exposure > 0) row(L(@"Exposure"), [NSString stringWithFormat:exposure < 1 ? @"1/%.0f s" : @"%.1f s", exposure < 1 ? 1 / exposure : exposure]);
+        if (exif[@"FNumber"]) row(L(@"Aperture"), [NSString stringWithFormat:@"f/%@", exif[@"FNumber"]]);
         row(@"ISO", [exif[@"ISOSpeedRatings"] firstObject]);
         if (gps[@"Latitude"]) row(@"GPS", [NSString stringWithFormat:@"%@ %@, %@ %@", gps[@"Latitude"], gps[@"LatitudeRef"] ?: @"", gps[@"Longitude"], gps[@"LongitudeRef"] ?: @""]);
     }

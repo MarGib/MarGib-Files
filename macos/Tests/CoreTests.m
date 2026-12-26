@@ -375,7 +375,8 @@ int main(void) {
         root = @(mkdtemp(template));
         TestListing(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
-        [NCLanguage nameOf:@"pl"];
+        CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
+        CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

@@ -32,7 +32,7 @@ NSImage *NCIconFor(NCItem *it) {
 - (BOOL)isLocalFolder { return !self.site && !self.found; }
 - (BOOL)isSameAs:(NCPlace *)other { return [self.path isEqualToString:other.path] && self.site == other.site && self.found == other.found; }
 - (NSString *)title {
-    if (self.found) return L(@"Search results", @"Wyniki wyszukiwania");
+    if (self.found) return L(@"Search results");
     if (self.site) return self.site.name.length ? self.site.name : self.site.host;
     return [NSFileManager.defaultManager displayNameAtPath:self.path];
 }
@@ -153,9 +153,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (NSString *)accessibilityLabel {
     NCItem *it = self.item;
-    if (it->isParent) return L(@"Parent folder", @"Folder nadrzędny");
-    return [NSString stringWithFormat:@"%@, %@, %@%@", it->name, it->isFolder ? L(@"folder", @"folder") : it.sizeText, it.modifiedText,
-            it->marked ? L(@", marked", @", zaznaczony") : @""];
+    if (it->isParent) return L(@"Parent folder");
+    return [NSString stringWithFormat:@"%@, %@, %@%@", it->name, it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
+            it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
 }
 @end
 
@@ -299,15 +299,15 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _volumes.spacing = 2;
     [_volumes setClippingResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [_volumes setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NCButton *star = [NCButton symbol:@"star" tip:L(@"Bookmarks", @"Zakładki") run:nil];
+    NCButton *star = [NCButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
     __weak NCButton *weakStar = star;
     star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
     NSStackView *places = NCRow(@[_volumes, star,
-        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)", @"Nowa karta (⌘T)") run:^{ [me newTab:nil]; }]]);
+        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
     places.spacing = 2;
 
-    _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)", @"Wstecz (⌘[)") run:^{ [me back]; }];
-    _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])", @"Dalej (⌘])") run:^{ [me forward]; }];
+    _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
+    _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
     _crumbs = [NSPathControl new];
     _crumbs.pathStyle = NSPathStyleStandard;
     _crumbs.target = self;
@@ -323,16 +323,16 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _pathField.delegate = self;
     _pathField.hidden = YES;
     _filter = [NSSearchField new];
-    _filter.placeholderString = L(@"Filter", @"Filtr");
-    _filter.toolTip = L(@"Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)", @"Filtr: część nazwy, *.jpg, >10MB, <50KB (⌘F)");
+    _filter.placeholderString = L(@"Filter");
+    _filter.toolTip = L(@"Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)");
     _filter.delegate = self;
     _filter.controlSize = NSControlSizeSmall;
     [_filter.widthAnchor constraintEqualToConstant:110].active = YES;
     NSStackView *navigation = NCRow(@[_back, _forward,
-        [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)", @"Folder nadrzędny (⌘↑)") run:^{ [me up]; }],
+        [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
         _crumbs, _pathField,
-        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel", @"Pokaż ten folder w drugim panelu") run:^{ [me syncOpposite]; }],
-        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)", @"Odśwież (⌘R)") run:^{ [me reload]; }], _filter]);
+        [NCButton symbol:@"equal" tip:L(@"Show this folder in the other panel") run:^{ [me syncOpposite]; }],
+        [NCButton symbol:@"arrow.clockwise" tip:L(@"Refresh (⌘R)") run:^{ [me reload]; }], _filter]);
     navigation.spacing = 2;
 
     _tabBar = [NSSegmentedControl new];
@@ -355,19 +355,20 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _table.intercellSpacing = NSMakeSize(4, 0);
     _table.allowsMultipleSelection = YES;
     _table.backgroundColor = theme.background;
-    _table.columnAutoresizingStyle = NSTableViewFirstColumnOnlyAutoresizingStyle;
+    _table.columnAutoresizingStyle = NSTableViewNoColumnAutoresizing;   // see fitColumns
     _table.accessibilityLabel = _name;
     [_table registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     [_table setDraggingSourceOperationMask:NSDragOperationCopy | NSDragOperationMove | NSDragOperationGeneric forLocal:NO];
     [_table setDraggingSourceOperationMask:NSDragOperationCopy | NSDragOperationMove | NSDragOperationGeneric forLocal:YES];
-    NSArray *titles = @[T(@"ColName"), T(@"ColExt"), T(@"ColSize"), T(@"ColMod"), T(@"ColAttr")];
+    NSArray *titles = @[L(@"Name"), L(@"Ext"), L(@"Size"), L(@"Modified"), L(@"Attr")];
     const CGFloat widths[] = { 200, 50, 74, 122, 40 };
+    enum { SortArrow = 12 };
     for (int i = 0; i < ColumnCount; i++) {
         NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@(i).stringValue];
         c.title = titles[i];
         c.width = widths[i] * (i ? NCTheme.font.pointSize / 13 : 1);
-        c.minWidth = i ? 34 : 110;
         if (i == ColSize) c.headerCell.alignment = NSTextAlignmentRight;
+        c.minWidth = i ? MAX(34, NCTitleWidth(c) + (i == ColAttributes ? 0 : SortArrow)) : 90;
         [_table addTableColumn:c];
     }
     _table.autosaveName = _key;   // not the title: that one changes with the language
@@ -379,9 +380,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     scroll.autohidesScrollers = YES;
     scroll.borderType = NSNoBorder;
     scroll.backgroundColor = theme.background;
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(fitColumns) name:NSViewFrameDidChangeNotification object:scroll.contentView];
 
     _status = NCLabel(@"", theme.dim);
     _free = NCLabel(@"", theme.dim);
+    _status.lineBreakMode = NSLineBreakByTruncatingTail;
     _status.font = _free.font = [NSFont monospacedDigitSystemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightRegular];
     [_free setContentCompressionResistancePriority:300 forOrientation:NSLayoutConstraintOrientationHorizontal];
     NSStackView *footer = NCRow(@[_status, NCSpacer(), _free]);
@@ -411,6 +414,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         [all.topAnchor constraintEqualToAnchor:_frame.topAnchor], [all.bottomAnchor constraintEqualToAnchor:_frame.bottomAnchor],
         [self.widthAnchor constraintGreaterThanOrEqualToConstant:300]]];
     self.active = NO;
+}
+
+/// The names get the space that the other columns leave. In a narrow panel the last column is the first to go.
+- (void)fitColumns {
+    CGFloat extra = _table.enclosingScrollView.contentView.bounds.size.width - NSMaxX([_table rectOfColumn:ColumnCount - 1]);
+    NSTableColumn *names = [_table tableColumnWithIdentifier:@(ColName).stringValue];
+    names.width = MAX(names.minWidth, names.width + extra);
 }
 
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
@@ -499,7 +509,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCSortKey key = _sortKey;
     BOOL ascending = _ascending;
     _loading = YES;
-    if (place.site) _status.stringValue = L(@"Connecting…", @"Łączenie…");
+    if (place.site) _status.stringValue = L(@"Connecting…");
     dispatch_async(_queue, ^{
         if (self->_generation != ticket) return;
         NSError *error;
@@ -739,10 +749,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     }
     NSArray<NCItem *> *targets = self.targets;
     for (NCItem *it in targets) chosen += it->size;
-    NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@", @"Foldery: %lu, pliki: %lu · %@"), folders, files, NCFormatBytes(total)];
-    if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@", @"Zaznaczono %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
+    NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, NCFormatBytes(total)];
+    if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, NCFormatBytes(chosen), text];
     _status.stringValue = text;
-    _free.stringValue = self.place.site ? @"" : [L(@"Free ", @"Wolne ") stringByAppendingString:[NCDirectory freeSpaceText:self.path]];
+    _free.stringValue = self.place.site ? @"" : [NSString stringWithFormat:L(@"Free %@"), [NCDirectory freeSpaceText:self.path]];
 }
 
 - (void)sortBy:(NCSortKey)key {

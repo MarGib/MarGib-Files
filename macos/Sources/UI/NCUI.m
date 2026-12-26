@@ -39,9 +39,21 @@ NSTextField *NCLabel(NSString *text, NSColor *color) {
     NSTextField *f = [NSTextField labelWithString:text];
     if (color) f.textColor = color;
     f.lineBreakMode = NSLineBreakByTruncatingMiddle;
-    [f setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+    f.allowsExpansionToolTips = YES;
+    [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     return f;
 }
+
+NSTextField *NCNote(NSString *text) {
+    NSTextField *f = [NSTextField wrappingLabelWithString:text];
+    f.textColor = NSColor.secondaryLabelColor;
+    f.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    f.selectable = NO;
+    [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return f;
+}
+
+CGFloat NCTitleWidth(NSTableColumn *column) { return ceil(column.headerCell.cellSize.width) + 6; }
 
 NSTextField *NCField(NSString *value, NSString *placeholder, CGFloat width) {
     NSTextField *f = [NSTextField textFieldWithString:value ?: @""];
@@ -87,8 +99,59 @@ NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows) {
     g.columnSpacing = 10;
     g.rowAlignment = NSGridRowAlignmentFirstBaseline;
     [g columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
+    for (NSArray<NSView *> *row in rows)   // the names of the fields are never cut; the dialog grows instead
+        [row[0] setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     return g;
 }
+
+@implementation NCButtonBar {
+    NSArray<NSButton *> *_buttons;
+    NSArray<NSAttributedString *> *_titles;
+}
+
+enum { BarSpacing = 6, BarPadding = 14, SmallestFont = 9 };
+
+- (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons {
+    if (!(self = [super initWithFrame:NSZeroRect])) return nil;
+    _buttons = buttons;
+    _titles = [buttons valueForKey:@"attributedTitle"];
+    self.subviews = buttons;
+    [self.heightAnchor constraintEqualToConstant:buttons.firstObject.intrinsicContentSize.height].active = YES;
+    return self;
+}
+
+/// The title with every font `less` points smaller.
+static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
+    NSMutableAttributedString *s = [title mutableCopy];
+    [title enumerateAttribute:NSFontAttributeName inRange:NSMakeRange(0, title.length) options:0 usingBlock:^(NSFont *font, NSRange range, BOOL *stop) {
+        [s addAttribute:NSFontAttributeName value:[NSFont fontWithDescriptor:font.fontDescriptor size:MAX(SmallestFont, font.pointSize - less)] range:range];
+    }];
+    return s;
+}
+
+- (void)layout {
+    [super layout];
+    NSUInteger n = _buttons.count;
+    CGFloat space = self.bounds.size.width - BarSpacing * (n - 1), widths[n], sum = 0, widest = 0;
+    for (CGFloat less = 0; less <= 3; less += 0.5) {
+        sum = widest = 0;
+        for (NSUInteger i = 0; i < n; i++) {
+            NSAttributedString *title = less ? Smaller(_titles[i], less) : _titles[i];
+            if (![_buttons[i].attributedTitle isEqualToAttributedString:title]) _buttons[i].attributedTitle = title;
+            widths[i] = ceil(title.size.width) + BarPadding;
+            sum += widths[i];
+            widest = MAX(widest, widths[i]);
+        }
+        if (sum <= space) break;
+    }
+    CGFloat x = 0;
+    for (NSUInteger i = 0; i < n; i++) {
+        CGFloat w = widest * n <= space ? space / n : widths[i] + (space - sum) / n;
+        _buttons[i].frame = [self backingAlignedRect:NSMakeRect(x, 0, w, self.bounds.size.height) options:NSAlignAllEdgesNearest];
+        x += w + BarSpacing;
+    }
+}
+@end
 
 NSScrollView *NCTextArea(NSString *text, BOOL editable) {
     NSScrollView *scroll = [NSTextView scrollableTextView];
@@ -121,6 +184,7 @@ NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize siz
     if (buttons.count > 1) buttons.firstObject.keyEquivalent = @"\r";
     NSTextField *heading = NCLabel(title, nil);
     heading.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
+    heading.toolTip = title;
     NSArray *reversed = buttons.reverseObjectEnumerator.allObjects;
     NSStackView *bar = NCRow([@[NCSpacer()] arrayByAddingObjectsFromArray:reversed]);
     NSStackView *all = NCColumn(@[heading, content, bar]);
@@ -177,7 +241,7 @@ void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value
     a.messageText = title;
     a.informativeText = text ?: @"";
     [a addButtonWithTitle:@"OK"];
-    [a addButtonWithTitle:L(@"Cancel", @"Anuluj")];
+    [a addButtonWithTitle:L(@"Cancel")];
     NSTextField *f = [[(secret ? NSSecureTextField.class : NSTextField.class) alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
     f.stringValue = value ?: @"";
     a.accessoryView = f;
@@ -198,8 +262,8 @@ void NCCopyText(NSString *text) {
 void NCShowText(NSWindow *parent, NSString *title, NSString *text) {
     __block __weak NSWindow *sheet;
     sheet = NCSheet(parent, title, NCTextArea(text, NO), NSMakeSize(620, 420), @[
-        [NCButton title:L(@"Copy", @"Kopiuj") run:^{ NCCopyText(text); }],
-        [NCButton title:L(@"Close", @"Zamknij") run:^{ NCEndSheet(sheet); }]]);
+        [NCButton title:L(@"Copy") run:^{ NCCopyText(text); }],
+        [NCButton title:L(@"Close") run:^{ NCEndSheet(sheet); }]]);
 }
 
 void NCBackground(NCBlock work, NCBlock done) {
@@ -211,7 +275,7 @@ void NCBackground(NCBlock work, NCBlock done) {
 
 #pragma mark Grid
 
-@implementation NCGrid
+@implementation NCGrid { NSLayoutConstraint *_least; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
@@ -226,7 +290,8 @@ void NCBackground(NCBlock work, NCBlock done) {
     for (NSUInteger i = 0; i < titles.count; i++) {
         NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@(i).stringValue];
         c.title = titles[i];
-        c.width = widths[i].doubleValue;
+        c.minWidth = NCTitleWidth(c);
+        c.width = MAX(widths[i].doubleValue, c.minWidth);
         [_table addTableColumn:c];
     }
     _table.usesAlternatingRowBackgroundColors = YES;
@@ -240,10 +305,36 @@ void NCBackground(NCBlock work, NCBlock done) {
     self.borderType = NSBezelBorder;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
+    _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];
+    _least.active = YES;
     return self;
 }
 
-- (void)setRows:(NSArray<NSArray<NSString *> *> *)rows { _rows = [rows copy]; [_table reloadData]; }
+/// Short texts, such as sizes and directions, are never cut, and the window grows for them. Long ones, such as paths, share what is left.
+- (void)setRows:(NSArray<NSArray<NSString *> *> *)rows {
+    enum { Sample = 100, LongText = 240, NameWidth = 130, CellPadding = 8 };
+    _rows = [rows copy];
+    NSDictionary *font = @{ NSFontAttributeName: [NSFont systemFontOfSize:NSFont.systemFontSize] };
+    CGFloat least = 40;   // check marks, scroll bar and borders
+    for (NSTableColumn *c in _table.tableColumns) {
+        NSUInteger i = c.identifier.integerValue;
+        if (c.maxWidth < NameWidth) continue;   // the check marks
+        CGFloat widest = NCTitleWidth(c);
+        for (NSUInteger row = 0; row < MIN(rows.count, Sample); row++)
+            if (i < rows[row].count) widest = MAX(widest, ceil([rows[row][i] sizeWithAttributes:font].width) + CellPadding);
+        c.minWidth = MIN(widest, i ? LongText : NameWidth);
+        least += c.minWidth + _table.intercellSpacing.width;
+    }
+    _least.constant = MIN(least, 760);
+    [_table reloadData];
+    [_table sizeToFit];
+}
+
+- (void)setFrameSize:(NSSize)size {
+    [super setFrameSize:size];
+    [_table sizeToFit];
+}
+
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 

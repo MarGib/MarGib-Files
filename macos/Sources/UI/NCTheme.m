@@ -1,4 +1,5 @@
 #import "NCTheme.h"
+#import "NCLocalization.h"
 
 typedef struct { const char *name; BOOL dark; uint32_t background, stripe, chrome, text, dim, accent; } Preset;
 
@@ -23,6 +24,10 @@ static NCTheme *current;
     NSMutableArray *names = [NSMutableArray array];
     for (size_t i = 0; i < sizeof presets / sizeof *presets; i++) [names addObject:@(presets[i].name)];
     return names;
+}
+
++ (NSArray<NSString *> *)titles {
+    return @[L(@"System|theme"), L(@"Light|theme"), L(@"Dark|theme"), L(@"Dark Ocean"), @"Dracula", @"Solarized Dark", L(@"High Contrast")];
 }
 
 + (NCTheme *)current {

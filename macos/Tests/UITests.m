@@ -1,5 +1,6 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "NCArchive.h"
 #import "NCMain.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
@@ -384,6 +385,123 @@ static void LookActive(void) {
     [NSNotificationCenter.defaultCenter postNotificationName:NSWindowDidBecomeKeyNotification object:app.window];
 }
 
+#pragma mark Languages
+
+static NSTableView *TableIn(NSView *v) {
+    if ([v isKindOfClass:NSTableView.class]) return (NSTableView *)v;
+    for (NSView *child in v.subviews) { NSTableView *t = TableIn(child); if (t) return t; }
+    return nil;
+}
+
+/// Reports every text under `v` that is cut, and every control that leaves its container.
+static void CheckFits(NSView *v, NSString *where) {
+    if (v.hidden || [v isKindOfClass:NSTextView.class]) return;
+    CGFloat width = v.bounds.size.width, needs = 0;
+    NSString *text;
+    if ([v isKindOfClass:NSTableView.class]) {
+        for (NSTableColumn *c in ((NSTableView *)v).tableColumns) {
+            checks++;
+            if (NCTitleWidth(c) - 6 > c.width + 1) { failures++; printf("CUT %s: column “%s”\n", where.UTF8String, c.title.UTF8String); }
+        }
+        NSTableView *t = (NSTableView *)v;
+        if (![t.dataSource isKindOfClass:NCGrid.class]) return;   // a panel, whose file names may be long
+        for (NSInteger row = 0; row < MIN(t.numberOfRows, 40); row++)
+            for (NSInteger column = 0; column < t.numberOfColumns; column++) {
+                NSTextField *f = [t viewAtColumn:column row:row makeIfNecessary:YES];
+                if (![f isKindOfClass:NSTextField.class] || [f.stringValue containsString:@"/"]) continue;
+                [f.superview layoutSubtreeIfNeeded];
+                checks++;
+                if (f.cell.cellSize.width > f.frame.size.width + 1) { failures++; printf("CUT %s: “%s” needs %.0f, has %.0f\n", where.UTF8String, f.stringValue.UTF8String, f.cell.cellSize.width, f.frame.size.width); }
+            }
+        return;
+    }
+    if ([v isKindOfClass:NSTextField.class]) {
+        NSTextField *f = (NSTextField *)v;
+        text = f.stringValue;
+        if (f.editable) {
+            text = f.placeholderString ?: @"";
+            needs = [text sizeWithAttributes:@{ NSFontAttributeName: f.font }].width + 8;
+            if ([v isKindOfClass:NSSearchField.class]) needs += 24;
+        } else if (f.cell.wraps) {
+            if ([f.cell cellSizeForBounds:NSMakeRect(0, 0, width, 1e4)].height > f.bounds.size.height + 1) needs = 1e4;
+        } else if (![text containsString:@"/"]) needs = f.cell.cellSize.width;   // paths may be cut
+    } else if ([v isKindOfClass:NSButton.class]) {
+        text = ((NSButton *)v).title;
+        if (text.length) needs = [v.superview isKindOfClass:NCButtonBar.class] ? ((NSButton *)v).attributedTitle.size.width + 6 : v.intrinsicContentSize.width;
+    } else if ([v isKindOfClass:NSSegmentedControl.class]) {
+        text = @"segments";
+        if (((NSSegmentedControl *)v).segmentCount) needs = v.intrinsicContentSize.width;
+    }
+    if (text.length) {
+        checks++;
+        NSRect inWindow = [v convertRect:v.bounds toView:nil];
+        BOOL outside = NSMinX(inWindow) < -1 || NSMaxX(inWindow) > v.window.contentView.bounds.size.width + 1;
+        if (needs > width + 1 || outside) {
+            failures++;
+            printf("CUT %s: “%s” needs %.0f, has %.0f%s\n", where.UTF8String, text.UTF8String, needs, width, outside ? ", outside the window" : "");
+        }
+    }
+    for (NSView *child in v.subviews) CheckFits(child, where);
+}
+
+/// Opens every window in one language and looks for texts that do not fit.
+static void TestLanguage(NSString *code) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm copyItemAtPath:P(left, @"notes.txt") toPath:P(right, @"notes.txt") error:nil];
+    [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-1e5] } ofItemAtPath:P(right, @"notes.txt") error:nil];
+    [NCArchive pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") error:nil];
+    WriteTone(P(left, @"tone.wav"));
+    // Files selected in the left panel, command, key of the button that closes its window.
+    NSArray<NSArray *> *dialogs = @[
+        @[@[], @"settings:", @"Cancel"], @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
+        @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
+        @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
+        @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
+    ];
+    NCLanguage.current = code;
+    CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
+    for (NSNumber *width in @[@(app.window.contentMinSize.width), @1240]) {
+        NSString *where = [NSString stringWithFormat:@"%@, main window %@", code, width];
+        [app.window setContentSize:NSMakeSize(width.doubleValue, 640)];
+        [app rebuild];
+        UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"tone.wav") && app.right.items.count > 1);
+        Wait(0.1);
+        CheckFits(app.window.contentView, where);
+        Shot([NSString stringWithFormat:@"%@-main-%@", code, width]);
+        NSString *longest = L(@"Every 60 s the panels are compared; copying always waits for your decision.");
+        [app toast:longest];
+        [app.window layoutIfNeeded];
+        CheckFits(app.window.contentView, [where stringByAppendingString:@", message"]);
+        for (NCPanel *panel in @[app.left, app.right]) {   // names, types, sizes and dates are visible even in the smallest window
+            NSTableView *table = TableIn(panel);
+            CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
+        }
+    }
+    for (NSArray *d in dialogs) {
+        [d[0] count] ? Select(app.left, d[0]) : [app.left focusList];
+        Send(d[1]);
+        UNTIL(Sheet() != nil);
+        [Sheet() layoutIfNeeded];
+        NSString *where = [NSString stringWithFormat:@"%@, %@", code, d[1]];
+        CheckFits(Sheet().contentView, where);
+        CHECK(Sheet().frame.size.width <= app.window.frame.size.width);
+        Shot([[where stringByReplacingOccurrencesOfString:@", " withString:@"-"] stringByReplacingOccurrencesOfString:@":" withString:@""]);
+        Press(L(d[2]));
+        UNTIL(Sheet() == nil);
+    }
+    for (NSArray *w in @[@[@"zażółć.txt", @"edit:"], @[@"tone.wav", @"view:"]]) {
+        Select(app.left, @[w[0]]);
+        Send(w[1]);
+        __block NSWindow *window;
+        UNTIL((window = WindowTitled(app.left.cursor->name)) != nil);
+        [window setContentSize:NSMakeSize(MAX(620, window.contentMinSize.width), 420)];
+        [window layoutIfNeeded];
+        CheckFits(window.contentView, [NSString stringWithFormat:@"%@, %@", code, w[1]]);
+        [window performClose:nil];
+        UNTIL(!window.visible);
+    }
+}
+
 /// Pictures for the README, from the demo folders that build.sh prepares.
 static void TakeScreenshots(void) {
     LookActive();
@@ -446,6 +564,13 @@ static void TakeScreenshots(void) {
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
         TakeScreenshots();
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(failures != 0);
+    }
+    NSString *language = NSProcessInfo.processInfo.environment[@"NC_LANGUAGE"];
+    if (language) {
+        TestLanguage(language);
+        printf("%s: %d layout checks, %d failed\n", language.UTF8String, checks, failures);
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }

@@ -85,8 +85,8 @@
     if (![NCEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
     if (!_queue.busy) return NSTerminateNow;
-    NCAsk(_window, L(@"Files are still being copied.", @"Pliki są jeszcze kopiowane."), L(@"Quitting cancels the transfer. Files copied so far stay.", @"Zamknięcie anuluje transfer. Skopiowane już pliki zostaną."),
-          @[L(@"Cancel transfer and quit", @"Anuluj transfer i zamknij"), L(@"Keep copying", @"Kopiuj dalej")], YES, ^(NSInteger i) {
+    NCAsk(_window, L(@"Files are still being copied."), L(@"Quitting cancels the transfer. Files copied so far stay."),
+          @[L(@"Cancel transfer and quit"), L(@"Keep copying")], YES, ^(NSInteger i) {
         if (i) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
         [self->_queue cancelAll];
         // The worker removes its temporary file after noticing the cancel.
@@ -100,8 +100,8 @@
 - (void)buildWithLeft:(NSArray *)leftTabs at:(NSInteger)leftTab right:(NSArray *)rightTabs at:(NSInteger)rightTab rightActive:(BOOL)rightActive {
     NCTheme *theme = NCTheme.current;
     _window.backgroundColor = theme.chrome;
-    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel", @"Lewy panel") key:@"left" tabs:leftTabs selected:leftTab];
-    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel", @"Prawy panel") key:@"right" tabs:rightTabs selected:rightTab];
+    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel") key:@"left" tabs:leftTabs selected:leftTab];
+    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [NCPreview new];
     [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
     _split = [NSSplitView new];
@@ -117,19 +117,19 @@
     _prompt = NCLabel(@"", theme.dim);
     _prompt.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];
     [_prompt.widthAnchor constraintLessThanOrEqualToConstant:260].active = YES;
-    _command = NCField(@"", L(@"Command for Terminal, or cd folder", @"Polecenie dla Terminala albo cd folder"), 200);
+    _command = NCField(@"", L(@"Command for Terminal, or cd folder"), 200);
     _command.font = _prompt.font;
     _command.target = self;
     _command.action = @selector(commandEntered:);
     ((NSTextFieldCell *)_command.cell).sendsActionOnEndEditing = NO;
-    _command.accessibilityLabel = L(@"Command", @"Polecenie");
+    _command.accessibilityLabel = L(@"Command");
     NSStackView *commandRow = NCRow(@[_prompt, _command]);
 
     NSMutableArray *keys = [NSMutableArray array];
     const struct { NSString *key, *text; SEL action; } functions[] = {
-        { @"F2", T(@"F2"), @selector(rename:) }, { @"F3", T(@"F3"), @selector(view:) }, { @"F4", T(@"F4"), @selector(edit:) },
-        { @"F5", T(@"F5"), @selector(copyToOther:) }, { @"F6", T(@"F6"), @selector(moveToOther:) }, { @"F7", T(@"F7"), @selector(newFolder:) },
-        { @"F8", T(@"F8"), @selector(moveToTrash:) }, { L(@"Space", @"Spacja"), T(@"Space"), @selector(quickLook:) },
+        { @"F2", L(@"Rename"), @selector(rename:) }, { @"F3", L(@"View"), @selector(view:) }, { @"F4", L(@"Edit"), @selector(edit:) },
+        { @"F5", L(@"Copy"), @selector(copyToOther:) }, { @"F6", L(@"Move"), @selector(moveToOther:) }, { @"F7", L(@"New Folder"), @selector(newFolder:) },
+        { @"F8", L(@"Delete"), @selector(moveToTrash:) }, { L(@"Space|key"), L(@"Quick Look"), @selector(quickLook:) },
     };
     __weak NCMain *me = self;
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
@@ -142,14 +142,13 @@
         b.attributedTitle = title;
         b.accessibilityLabel = functions[i].text;
         b.refusesFirstResponder = YES;
-        [b setContentCompressionResistancePriority:200 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        b.toolTip = functions[i].text;
         [keys addObject:b];
     }
-    NSStackView *keyRow = NCRow(keys);
-    keyRow.distribution = NSStackViewDistributionFillEqually;
-    keyRow.spacing = 6;
+    NCButtonBar *keyRow = [[NCButtonBar alloc] initWithButtons:keys];
 
     NSStackView *all = NCColumn(@[_split, _queue, commandRow, keyRow]);
+    [keyRow.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
     all.spacing = 6;
     all.edgeInsets = NSEdgeInsetsMake(4, 0, 10, 0);
     all.alignment = NSLayoutAttributeCenterX;
@@ -158,6 +157,9 @@
         if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == all && c.firstItem != _split) c.constant = c.firstItem == _queue ? 0 : -16;
 
     _toast = NCLabel(@"", NSColor.whiteColor);
+    _toast.cell.wraps = YES;
+    _toast.lineBreakMode = NSLineBreakByWordWrapping;
+    _toast.maximumNumberOfLines = 3;
     _toastBox = [NSView new];
     _toastBox.wantsLayer = YES;
     _toastBox.layer.backgroundColor = [NSColor colorWithSRGBRed:0.2 green:0.22 blue:0.27 alpha:0.97].CGColor;
@@ -207,19 +209,19 @@
 /// Identifier (also the action), symbol, label. "|" stands for free space.
 static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
     return @[
-        @[@"siteManager:", @"network", L(@"FTP / SFTP", @"FTP / SFTP")],
-        @[@"search:", @"magnifyingglass", L(@"Search files (⇧⌘F)", @"Szukaj plików (⇧⌘F)")],
-        @[@"syncFolders:", @"arrow.triangle.2.circlepath", L(@"Synchronize folders", @"Synchronizuj foldery")],
-        @[@"comparePanels:", @"arrow.left.arrow.right.square", L(@"Compare panels", @"Porównaj panele")],
-        @[@"multiRename:", @"character.cursor.ibeam", L(@"Rename many files", @"Zmień wiele nazw")],
-        @[@"folderSizes:", @"chart.pie", L(@"Folder sizes", @"Rozmiary folderów")],
-        @[@"checksums:", @"number", L(@"Checksums", @"Sumy kontrolne")],
-        @[@"pack:", @"archivebox", L(@"Pack to ZIP", @"Spakuj do ZIP")],
-        @[@"unpack:", @"shippingbox", L(@"Unpack", @"Rozpakuj")],
-        @[@"terminalHere:", @"terminal", L(@"Terminal here", @"Terminal tutaj")],
-        @[@"toggleHidden:", @"eye", L(@"Hidden files (⇧⌘.)", @"Ukryte pliki (⇧⌘.)")],
-        @[@"toggleDark:", @"circle.lefthalf.filled", L(@"Light / dark", @"Jasny / ciemny")],
-        @[@"togglePreview:", @"sidebar.right", L(@"Preview pane", @"Panel podglądu")],
+        @[@"siteManager:", @"network", L(@"FTP / SFTP")],
+        @[@"search:", @"magnifyingglass", L(@"Search files (⇧⌘F)")],
+        @[@"syncFolders:", @"arrow.triangle.2.circlepath", L(@"Synchronize folders")],
+        @[@"comparePanels:", @"arrow.left.arrow.right.square", L(@"Compare panels")],
+        @[@"multiRename:", @"character.cursor.ibeam", L(@"Rename many files")],
+        @[@"folderSizes:", @"chart.pie", L(@"Folder sizes")],
+        @[@"checksums:", @"number", L(@"Checksums")],
+        @[@"pack:", @"archivebox", L(@"Pack to ZIP")],
+        @[@"unpack:", @"shippingbox", L(@"Unpack")],
+        @[@"terminalHere:", @"terminal", L(@"Terminal here")],
+        @[@"toggleHidden:", @"eye", L(@"Hidden files (⇧⌘.)")],
+        @[@"toggleDark:", @"circle.lefthalf.filled", L(@"Light / dark")],
+        @[@"togglePreview:", @"sidebar.right", L(@"Preview pane")],
     ];
 }
 
@@ -286,10 +288,9 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 - (void)panel:(NCPanel *)panel failed:(NSError *)error {
     BOOL denied = [error.domain isEqualToString:NSPOSIXErrorDomain] && (error.code == EPERM || error.code == EACCES);
     if (!denied) { NCShowError(_window, error); return; }
-    NCAsk(_window, L(@"macOS does not allow reading this folder.", @"macOS nie pozwala czytać tego folderu."),
-          [NSString stringWithFormat:L(@"%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access.",
-                                       @"%@\n\nMożesz na to pozwolić w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery albo Pełny dostęp do dysku."), error.userInfo[NSFilePathErrorKey]],
-          @[L(@"Open Settings", @"Otwórz Ustawienia"), L(@"Close", @"Zamknij")], NO, ^(NSInteger i) {
+    NCAsk(_window, L(@"macOS does not allow reading this folder."),
+          [NSString stringWithFormat:L(@"%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access."), error.userInfo[NSFilePathErrorKey]],
+          @[L(@"Open Settings"), L(@"Close")], NO, ^(NSInteger i) {
         if (!i) [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"]];
     });
 }
@@ -310,6 +311,7 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 #pragma mark Messages
 
 - (void)toast:(NSString *)text {
+    _toast.preferredMaxLayoutWidth = _window.frame.size.width * 0.8 - 40;
     _toast.stringValue = text;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideToast) object:nil];
     _toastBox.animator.alphaValue = 1;

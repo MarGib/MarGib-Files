@@ -48,8 +48,8 @@
     [NSObject cancelPreviousPerformRequestsWithTarget:self];
     _item = item && !item->isParent ? item : nil;
     _title.stringValue = _item ? _item->name : @"";
-    _info.stringValue = !_item ? L(@"Nothing selected", @"Nic nie zaznaczono")
-        : [NSString stringWithFormat:@"%@ · %@", _item->isFolder && !_item->sizeKnown ? L(@"folder", @"folder") : _item.sizeText, _item.modifiedText];
+    _info.stringValue = !_item ? L(@"Nothing selected")
+        : [NSString stringWithFormat:@"%@ · %@", _item->isFolder && !_item->sizeKnown ? L(@"folder") : _item.sizeText, _item.modifiedText];
     // Holding an arrow key must not start hundreds of previews.
     [self performSelector:@selector(load) withObject:nil afterDelay:0.08];
 }
@@ -119,7 +119,7 @@ NSString *NCFolderSummary(NSString *folder) {
         [top removeObjectsInRange:NSMakeRange(Largest, top.count - Largest)];
     }];
     [NCDirectory sort:top by:NCSortSize ascending:NO];
-    NSMutableString *text = [NSMutableString stringWithFormat:L(@"%@\n\n%lu files, %lu folders, %@\n\nLargest files:\n", @"%@\n\nPliki: %lu, foldery: %lu, razem %@\n\nNajwiększe pliki:\n"),
+    NSMutableString *text = [NSMutableString stringWithFormat:L(@"%@\n\nFiles: %lu, folders: %lu, %@\n\nLargest files:\n"),
                              folder, files, folders, NCFormatBytes(total)];
     for (NCItem *it in [top subarrayWithRange:NSMakeRange(0, MIN(top.count, Largest))]) {
         NSString *path = it.path;

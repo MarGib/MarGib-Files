@@ -12,14 +12,24 @@ static NSInteger cutChange = -1;
 
 /// "Name.ext" for one item, "3 items" for more.
 static NSString *Describe(NSArray<NSString *> *paths) {
-    return paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items", @"elementy: %lu"), paths.count];
+    return paths.count == 1 ? paths[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), paths.count];
+}
+
+/// "⇧⌘N", in the order Apple uses.
+static NSString *ShortcutText(NSMenuItem *item) {
+    NSEventModifierFlags f = item.keyEquivalentModifierMask;
+    unichar c = [item.keyEquivalent characterAtIndex:0];
+    NSString *key = c >= NSF1FunctionKey && c <= NSF12FunctionKey ? [NSString stringWithFormat:@"F%d", c - NSF1FunctionKey + 1]
+        : c == NSUpArrowFunctionKey ? @"↑" : c == NSLeftArrowFunctionKey ? @"←" : c == NSRightArrowFunctionKey ? @"→" : c == '\b' ? @"⌫" : item.keyEquivalent.uppercaseString;
+    return [NSString stringWithFormat:@"%@%@%@%@%@", f & NSEventModifierFlagControl ? @"⌃" : @"", f & NSEventModifierFlagOption ? @"⌥" : @"",
+            f & NSEventModifierFlagShift ? @"⇧" : @"", f & NSEventModifierFlagCommand ? @"⌘" : @"", key];
 }
 
 @implementation NCMain (Commands)
 
 - (BOOL)requireLocal:(NCPanel *)panel {
     if (!panel.place.site) return YES;
-    [self toast:L(@"This works on local folders only.", @"To działa tylko na folderach lokalnych.")];
+    [self toast:L(@"This works on local folders only.")];
     return NO;
 }
 
@@ -27,7 +37,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     if (![self requireLocal:self.active]) return nil;
     NSArray *targets = self.active.targets;
     if (targets.count) return targets;
-    [self toast:L(@"Select a file or folder first.", @"Najpierw zaznacz plik lub folder.")];
+    [self toast:L(@"Select a file or folder first.")];
     return nil;
 }
 
@@ -36,7 +46,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSArray<NCItem *> *targets = self.localTargets;
     if (!targets) return nil;
     if (targets.count == 1 && !targets[0]->isFolder) return targets[0];
-    [self toast:L(@"Select one file.", @"Zaznacz jeden plik.")];
+    [self toast:L(@"Select one file.")];
     return nil;
 }
 
@@ -70,7 +80,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     if (it->isFolder && !it->isPackage) {
         NSString *path = it.path;
         __block NSString *text;
-        [self toast:L(@"Reading the folder…", @"Czytam folder…")];
+        [self toast:L(@"Reading the folder…")];
         NCBackground(^{ text = NCFolderSummary(path); }, ^{ NCShowText(self.window, path.lastPathComponent, text); });
     } else if ([NCPlayer canPlay:it.path]) [NCPlayer open:it.path];
     else [self togglePreviewPanel];
@@ -117,7 +127,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)edit:(id)sender {
     NCItem *it = self.localFile;
     if (!it) return;
-    if (it->size > 2 << 20) { [self toast:L(@"Files over 2 MB open in the viewer.", @"Pliki ponad 2 MB otwierają się w podglądzie.")]; [self togglePreviewPanel]; return; }
+    if (it->size > 2 << 20) { [self toast:L(@"Files over 2 MB open in the viewer.")]; [self togglePreviewPanel]; return; }
     NSError *error;
     [NCEditor open:it.path error:&error];
     [self refuse:error];
@@ -154,8 +164,8 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     if (!conflicts.count) { start(NCConflictKeepBoth); return; }
     NSString *names = [[conflicts subarrayWithRange:NSMakeRange(0, MIN(conflicts.count, 6u))] componentsJoinedByString:@"\n"];
     if (conflicts.count > 6) names = [names stringByAppendingString:@"\n…"];
-    NCAsk(self.window, [NSString stringWithFormat:L(@"“%@” already contains:", @"W „%@” już są:"), folder.lastPathComponent], names,
-          @[L(@"Keep both", @"Zachowaj oba"), L(@"Replace", @"Zastąp"), L(@"Skip these", @"Pomiń te"), L(@"Cancel", @"Anuluj")], NO, ^(NSInteger i) {
+    NCAsk(self.window, [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent], names,
+          @[L(@"Keep both"), L(@"Replace"), L(@"Skip these"), L(@"Cancel")], NO, ^(NSInteger i) {
         const NCConflict choice[] = { NCConflictKeepBoth, NCConflictReplace, NCConflictSkip };
         if (i < 3) start(choice[i]);
     });
@@ -164,17 +174,17 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)sendToOther:(BOOL)move {
     NCPanel *from = self.active, *to = self.other;
     NSArray<NSString *> *paths = from.targetPaths;
-    if (!paths.count) { [self toast:L(@"Select a file or folder first.", @"Najpierw zaznacz plik lub folder.")]; return; }
-    if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.", @"Drugi panel pokazuje wyniki wyszukiwania, a nie folder.")]; return; }
+    if (!paths.count) { [self toast:L(@"Select a file or folder first.")]; return; }
+    if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
     if (from.place.site || to.place.site) {
-        if (move) [self toast:L(@"Moving to or from a server is not supported. Copy instead.", @"Przenoszenie z serwera i na serwer nie jest obsługiwane. Użyj kopiowania.")];
-        else if (from.place.site && to.place.site) [self toast:L(@"Copy through a local folder.", @"Kopiuj przez folder lokalny.")];
+        if (move) [self toast:L(@"Moving to or from a server is not supported. Copy instead.")];
+        else if (from.place.site && to.place.site) [self toast:L(@"Copy through a local folder.")];
         else if (to.place.site) [self upload:paths to:to.place];
         else [self download:from.targets from:from.place.site to:to.path];
         return;
     }
     if (!from.place.found && [NCFileOps isSameFile:from.path as:to.path]) {
-        [self toast:L(@"Both panels show the same folder.", @"Oba panele pokazują ten sam folder.")];
+        [self toast:L(@"Both panels show the same folder.")];
         return;
     }
     [self transfer:paths to:to.path move:move];
@@ -206,9 +216,9 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 
 - (void)download:(NSArray<NCItem *> *)items from:(NCSite *)site to:(NSString *)folder {
     NSArray<NCItem *> *files = [items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCItem *it, NSDictionary *b) { return !it->isFolder; }]];
-    if (files.count < items.count) [self toast:L(@"Only files are transferred, folders are skipped.", @"Przesyłane są tylko pliki, foldery są pomijane.")];
+    if (files.count < items.count) [self toast:L(@"Only files are transferred, folders are skipped.")];
     if (!files.count) return;
-    [self network:[NSString stringWithFormat:L(@"Download: %@", @"Pobieranie: %@"), Describe([files valueForKey:@"path"])] count:files.count
+    [self network:[NSString stringWithFormat:L(@"Download: %@"), Describe([files valueForKey:@"path"])] count:files.count
              name:^(NSUInteger i) { return files[i]->name; }
              work:^BOOL(NSUInteger i, NSError **error) {
         return [NCRemote download:files[i].path from:site to:[NCFileOps freePathFor:[folder stringByAppendingPathComponent:files[i]->name]] error:error];
@@ -217,10 +227,10 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 
 - (void)upload:(NSArray<NSString *> *)paths to:(NCPlace *)place {
     NSArray<NSString *> *files = [paths filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *p, NSDictionary *b) { return ![NCFileOps isFolder:p]; }]];
-    if (files.count < paths.count) [self toast:L(@"Only files are transferred, folders are skipped.", @"Przesyłane są tylko pliki, foldery są pomijane.")];
+    if (files.count < paths.count) [self toast:L(@"Only files are transferred, folders are skipped.")];
     if (!files.count) return;
     void (^start)(void) = ^{
-        [self network:[NSString stringWithFormat:L(@"Upload: %@", @"Wysyłanie: %@"), Describe(files)] count:files.count
+        [self network:[NSString stringWithFormat:L(@"Upload: %@"), Describe(files)] count:files.count
                  name:^(NSUInteger i) { return files[i].lastPathComponent; }
                  work:^BOOL(NSUInteger i, NSError **error) { return [NCRemote upload:files[i] to:place.path on:place.site error:error]; }];
     };
@@ -229,14 +239,14 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     for (NCItem *it in (self.active.place == place ? self.active : self.other).items) [existing addObject:it->name];
     [existing intersectSet:[NSSet setWithArray:[files valueForKey:@"lastPathComponent"]]];
     if (!existing.count) { start(); return; }
-    NCAsk(self.window, L(@"Replace files on the server?", @"Zastąpić pliki na serwerze?"), [existing.allObjects componentsJoinedByString:@"\n"],
-          @[L(@"Replace", @"Zastąp"), L(@"Cancel", @"Anuluj")], YES, ^(NSInteger i) { if (!i) start(); });
+    NCAsk(self.window, L(@"Replace files on the server?"), [existing.allObjects componentsJoinedByString:@"\n"],
+          @[L(@"Replace"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) start(); });
 }
 
 - (void)duplicate:(id)sender {
     NSArray *paths = [self.localTargets valueForKey:@"path"];
     if (!paths.count) return;
-    if (self.active.place.found) { [self toast:L(@"Open the folder of the file first.", @"Najpierw otwórz folder pliku.")]; return; }
+    if (self.active.place.found) { [self toast:L(@"Open the folder of the file first.")]; return; }
     [self.queue add:[NCTransfer transfer:paths to:self.active.path move:NO conflict:NCConflictKeepBoth
                                 bufferKB:[NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"] completion:^(NCJob *job) { [self reloadBoth]; }]];
 }
@@ -250,20 +260,20 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     cutChange = -1;
     [NSPasteboard.generalPasteboard clearContents];
     [NSPasteboard.generalPasteboard writeObjects:urls];
-    [self toast:[NSString stringWithFormat:L(@"Copied: %@", @"Skopiowano: %@"), Describe([urls valueForKey:@"path"])]];
+    [self toast:[NSString stringWithFormat:L(@"Copied: %@"), Describe([urls valueForKey:@"path"])]];
 }
 
 - (void)cut:(id)sender {
     if (!self.active.targets.count) return;
     [self copy:sender];
     cutChange = NSPasteboard.generalPasteboard.changeCount;
-    [self toast:L(@"Cut. Paste moves the files.", @"Wycięto. Wklejenie przeniesie pliki.")];
+    [self toast:L(@"Cut. Paste moves the files.")];
 }
 
 - (void)pasteMoving:(BOOL)move {
     NSArray *urls = [NSPasteboard.generalPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }];
     NSArray<NSString *> *paths = [urls valueForKey:@"path"];
-    if (!paths.count) { [self toast:L(@"There are no files on the clipboard.", @"W schowku nie ma plików.")]; return; }
+    if (!paths.count) { [self toast:L(@"There are no files on the clipboard.")]; return; }
     if (self.active.place.site) { [self upload:paths to:self.active.place]; return; }
     if (self.active.place.found) return;
     NSString *folder = self.active.path;
@@ -284,7 +294,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSArray *paths = self.active.targetPaths;
     if (!paths.count) paths = @[self.active.path];
     NCCopyText([paths componentsJoinedByString:@"\n"]);
-    [self toast:L(@"Path copied.", @"Skopiowano ścieżkę.")];
+    [self toast:L(@"Path copied.")];
 }
 
 #pragma mark Creating, renaming, deleting
@@ -303,13 +313,13 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 }
 
 - (void)newFile:(id)sender {
-    [self create:L(@"New file", @"Nowy plik") value:L(@"new.txt", @"nowy.txt") make:^BOOL(NSString *path, NSError **error) {
+    [self create:L(@"New file") value:L(@"new.txt") make:^BOOL(NSString *path, NSError **error) {
         return [NCFileOps createEmptyFile:path error:error] && (([NCEditor open:path error:error]), YES);
     }];
 }
 
 - (void)newFolder:(id)sender {
-    [self create:L(@"New folder", @"Nowy folder") value:L(@"New folder", @"Nowy folder") make:^BOOL(NSString *path, NSError **error) {
+    [self create:L(@"New folder") value:L(@"New folder") make:^BOOL(NSString *path, NSError **error) {
         return [NSFileManager.defaultManager createDirectoryAtPath:path withIntermediateDirectories:NO attributes:nil error:error];
     }];
 }
@@ -320,7 +330,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     if (targets.count > 1) { [NSApp sendAction:@selector(multiRename:) to:self from:nil]; return; }
     NCItem *it = targets[0];
     NCPanel *panel = self.active;
-    NCPrompt(self.window, L(@"Rename", @"Zmień nazwę"), it->name, it->name, NO, ^(NSString *name) {
+    NCPrompt(self.window, L(@"Rename"), it->name, it->name, NO, ^(NSString *name) {
         if ([name isEqualToString:it->name]) return;
         NSError *error = [NCFileOps validateName:name];
         if (!error) [NCFileOps rename:it.path to:[it->directory stringByAppendingPathComponent:name] error:&error];
@@ -338,15 +348,15 @@ static NSString *Describe(NSArray<NSString *> *paths) {
             for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];
             [self reloadBoth];
             if (error) [self refuse:error];
-            else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@", @"Usunięto: %@") : L(@"Moved to Trash: %@", @"W Koszu: %@"), Describe(paths)]];
+            else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@") : L(@"Moved to Trash: %@"), Describe(paths)]];
         });
     };
     if (!permanently && ![NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"]) { start(); return; }
     NSString *names = [[[paths valueForKey:@"lastPathComponent"] subarrayWithRange:NSMakeRange(0, MIN(paths.count, 8u))] componentsJoinedByString:@"\n"];
     if (paths.count > 8) names = [names stringByAppendingString:@"\n…"];
-    if (permanently) names = [names stringByAppendingString:L(@"\n\nThis cannot be undone.", @"\n\nTego nie można cofnąć.")];
-    NCAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?", @"Usunąć trwale: %@?") : L(@"Move to Trash: %@?", @"Przenieść do Kosza: %@?"), Describe(paths)], names,
-          @[permanently ? L(@"Delete", @"Usuń") : L(@"Move to Trash", @"Przenieś do Kosza"), L(@"Cancel", @"Anuluj")], permanently, ^(NSInteger i) { if (!i) start(); });
+    if (permanently) names = [names stringByAppendingFormat:@"\n\n%@", L(@"This cannot be undone.")];
+    NCAsk(self.window, [NSString stringWithFormat:permanently ? L(@"Delete permanently: %@?") : L(@"Move to Trash: %@?"), Describe(paths)], names,
+          @[permanently ? L(@"Delete") : L(@"Move to Trash"), L(@"Cancel")], permanently, ^(NSInteger i) { if (!i) start(); });
 }
 
 - (void)moveToTrash:(id)sender { [self deletePaths:[self.localTargets valueForKey:@"path"] permanently:NO]; }
@@ -368,15 +378,15 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSArray<NSString *> *paths = [targets valueForKey:@"path"];
     NSString *folder = targets[0]->directory;
     for (NCItem *it in targets)
-        if (![it->directory isEqualToString:folder]) { [self toast:L(@"Files from one folder can be packed together.", @"Razem można spakować pliki z jednego folderu.")]; return; }
+        if (![it->directory isEqualToString:folder]) { [self toast:L(@"Files from one folder can be packed together.")]; return; }
     NSString *name = targets.count == 1 ? (targets[0]->isFolder ? targets[0]->name : targets[0]->name.stringByDeletingPathExtension) : folder.lastPathComponent;
-    NCPrompt(self.window, L(@"Pack to ZIP", @"Spakuj do ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], NO, ^(NSString *value) {
+    NCPrompt(self.window, L(@"Pack to ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], NO, ^(NSString *value) {
         if (![value.pathExtension.lowercaseString isEqualToString:@"zip"]) value = [value stringByAppendingString:@".zip"];
         NSError *invalid = [NCFileOps validateName:value];
         if (invalid) { [self refuse:invalid]; return; }
         NSString *zip = [folder stringByAppendingPathComponent:value];
-        [self run:L(@"Packing…", @"Pakuję…") work:^NSString *(NSError **error) {
-            return [NCArchive pack:paths to:zip error:error] ? [NSString stringWithFormat:L(@"Packed: %@ (%@)", @"Spakowano: %@ (%@)"), value, [NCItem itemAtPath:zip].sizeText] : nil;
+        [self run:L(@"Packing…") work:^NSString *(NSError **error) {
+            return [NCArchive pack:paths to:zip error:error] ? [NSString stringWithFormat:L(@"Packed: %@ (%@)"), value, [NCItem itemAtPath:zip].sizeText] : nil;
         }];
     });
 }
@@ -387,8 +397,8 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSString *path = it.path;
     NSString *folder = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
     if ([folder isEqualToString:path]) folder = [NCFileOps freePathFor:[path stringByAppendingString:@" folder"]];
-    [self run:L(@"Unpacking…", @"Rozpakowuję…") work:^NSString *(NSError **error) {
-        if ([NCArchive unpack:path entry:nil to:folder error:error]) return [NSString stringWithFormat:L(@"Unpacked to: %@", @"Rozpakowano do: %@"), folder.lastPathComponent];
+    [self run:L(@"Unpacking…") work:^NSString *(NSError **error) {
+        if ([NCArchive unpack:path entry:nil to:folder error:error]) return [NSString stringWithFormat:L(@"Unpacked to: %@"), folder.lastPathComponent];
         rmdir(folder.fileSystemRepresentation);   // only when nothing came out
         return nil;
     }];
@@ -398,12 +408,12 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NCItem *it = self.localFile;
     if (!it) return;
     NSString *path = it.path, *folder = it->directory;
-    NCPrompt(self.window, L(@"Split file", @"Podziel plik"), L(@"Size of one part in MB:", @"Rozmiar jednej części w MB:"), @"100", NO, ^(NSString *value) {
+    NCPrompt(self.window, L(@"Split file"), L(@"Size of one part in MB:"), @"100", NO, ^(NSString *value) {
         double mb = [value stringByReplacingOccurrencesOfString:@"," withString:@"."].doubleValue;
-        if (mb <= 0 || mb > 1e6) { [self toast:L(@"Enter a number of megabytes.", @"Wpisz liczbę megabajtów.")]; return; }
-        [self run:L(@"Splitting…", @"Dzielę…") work:^NSString *(NSError **error) {
+        if (mb <= 0 || mb > 1e6) { [self toast:L(@"Enter a number of megabytes.")]; return; }
+        [self run:L(@"Splitting…") work:^NSString *(NSError **error) {
             NSUInteger n = [NCTools split:path into:folder partSize:(int64_t)(mb * 1048576) error:error];
-            return n ? [NSString stringWithFormat:L(@"Parts created: %lu", @"Utworzone części: %lu"), n] : nil;
+            return n ? [NSString stringWithFormat:L(@"Parts created: %lu"), n] : nil;
         }];
     });
 }
@@ -412,9 +422,9 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NCItem *it = self.localFile;
     if (!it) return;
     NSString *path = it.path, *target = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
-    [self run:L(@"Joining…", @"Łączę…") work:^NSString *(NSError **error) {
+    [self run:L(@"Joining…") work:^NSString *(NSError **error) {
         NSUInteger n = [NCTools join:path to:target error:error];
-        return n ? [NSString stringWithFormat:L(@"Joined %lu parts: %@", @"Połączono części (%lu): %@"), n, target.lastPathComponent] : nil;
+        return n ? [NSString stringWithFormat:L(@"Joined %lu parts: %@"), n, target.lastPathComponent] : nil;
     }];
 }
 
@@ -422,11 +432,11 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NCItem *it = self.localFile;
     if (!it) return;
     NSString *path = it.path, *target = [NCFileOps freePathFor:[path stringByAppendingString:@".ncenc"]];
-    NCPrompt(self.window, L(@"Encrypt with AES-256", @"Zaszyfruj AES-256"), L(@"Password. There is no way to recover it.", @"Hasło. Nie da się go odzyskać."), nil, YES, ^(NSString *password) {
-        NCPrompt(self.window, L(@"Repeat the password", @"Powtórz hasło"), it->name, nil, YES, ^(NSString *again) {
-            if (![again isEqualToString:password]) { [self toast:L(@"The passwords differ.", @"Hasła są różne.")]; return; }
-            [self run:L(@"Encrypting…", @"Szyfruję…") work:^NSString *(NSError **error) {
-                return [NCTools encrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Encrypted: %@. The original stays.", @"Zaszyfrowano: %@. Oryginał zostaje."), target.lastPathComponent] : nil;
+    NCPrompt(self.window, L(@"Encrypt with AES-256"), L(@"Password. There is no way to recover it."), nil, YES, ^(NSString *password) {
+        NCPrompt(self.window, L(@"Repeat the password"), it->name, nil, YES, ^(NSString *again) {
+            if (![again isEqualToString:password]) { [self toast:L(@"The passwords differ.")]; return; }
+            [self run:L(@"Encrypting…") work:^NSString *(NSError **error) {
+                return [NCTools encrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Encrypted: %@. The original stays."), target.lastPathComponent] : nil;
             }];
         });
     });
@@ -435,11 +445,11 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)decrypt:(id)sender {
     NCItem *it = self.localFile;
     if (!it) return;
-    if (![it->extension isEqualToString:@"NCENC"]) { [self toast:L(@"Select an .ncenc file.", @"Zaznacz plik .ncenc.")]; return; }
+    if (![it->extension isEqualToString:@"NCENC"]) { [self toast:L(@"Select an .ncenc file.")]; return; }
     NSString *path = it.path, *target = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
-    NCPrompt(self.window, L(@"Decrypt", @"Odszyfruj"), it->name, nil, YES, ^(NSString *password) {
-        [self run:L(@"Decrypting…", @"Odszyfrowuję…") work:^NSString *(NSError **error) {
-            return [NCTools decrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Decrypted: %@", @"Odszyfrowano: %@"), target.lastPathComponent] : nil;
+    NCPrompt(self.window, L(@"Decrypt"), it->name, nil, YES, ^(NSString *password) {
+        [self run:L(@"Decrypting…") work:^NSString *(NSError **error) {
+            return [NCTools decrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Decrypted: %@"), target.lastPathComponent] : nil;
         }];
     });
 }
@@ -449,7 +459,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)checksums:(id)sender {
     NSArray<NCItem *> *targets = self.localTargets;
     if (!targets) return;
-    [self toast:L(@"Calculating…", @"Obliczam…")];
+    [self toast:L(@"Calculating…")];
     NSMutableString *text = [NSMutableString string];
     NCBackground(^{
         for (NCItem *it in targets) {
@@ -461,17 +471,17 @@ static NSString *Describe(NSArray<NSString *> *paths) {
             if (sha) [text appendFormat:@"  SHA-256  %@\n  MD5      %@\n\n", sha, md5]; else [text appendFormat:@"  %@\n\n", error.localizedDescription];
         }
     }, ^{
-        if (text.length) NCShowText(self.window, L(@"Checksums", @"Sumy kontrolne"), text);
-        else [self toast:L(@"Select files, not folders.", @"Zaznacz pliki, nie foldery.")];
+        if (text.length) NCShowText(self.window, L(@"Checksums"), text);
+        else [self toast:L(@"Select files, not folders.")];
     });
 }
 
 - (void)createManifest:(id)sender {
     if (![self requireLocal:self.active] || self.active.place.found) return;
     NSString *folder = self.active.path, *target = [NCFileOps freePathFor:[folder stringByAppendingPathComponent:@"checksums.sha256"]];
-    [self run:L(@"Calculating…", @"Obliczam…") work:^NSString *(NSError **error) {
+    [self run:L(@"Calculating…") work:^NSString *(NSError **error) {
         NSInteger n = [NCTools createManifest:target forFolder:folder error:error];
-        return n < 0 ? nil : [NSString stringWithFormat:L(@"%@: %ld files", @"%@, pliki: %ld"), target.lastPathComponent, (long)n];
+        return n < 0 ? nil : [NSString stringWithFormat:L(@"%@, files: %ld"), target.lastPathComponent, (long)n];
     }];
 }
 
@@ -482,11 +492,11 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     __block NSUInteger ok, failed, missing;
     __block NSError *error;
     __block BOOL read;
-    [self toast:L(@"Checking…", @"Sprawdzam…")];
+    [self toast:L(@"Checking…")];
     NCBackground(^{ NSError *e; read = [NCTools verifyManifest:path ok:&ok failed:&failed missing:&missing error:&e]; error = e; }, ^{
         if (!read) { [self refuse:error]; return; }
-        NCAlert(self.window, failed || missing ? L(@"Some files differ.", @"Niektóre pliki się różnią.") : L(@"All files are intact.", @"Wszystkie pliki są nienaruszone."),
-                [NSString stringWithFormat:L(@"Correct: %lu\nChanged: %lu\nMissing: %lu", @"Zgodne: %lu\nZmienione: %lu\nBrakujące: %lu"), ok, failed, missing]);
+        NCAlert(self.window, failed || missing ? L(@"Some files differ.") : L(@"All files are intact."),
+                [NSString stringWithFormat:L(@"Correct: %lu\nChanged: %lu\nMissing: %lu"), ok, failed, missing]);
     });
 }
 
@@ -495,7 +505,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSSavePanel *panel = [NSSavePanel savePanel];
     NSPopUpButton *format = [NSPopUpButton new];
     [format addItemsWithTitles:@[@"csv", @"md", @"txt"]];
-    panel.nameFieldStringValue = [self.active.path.lastPathComponent stringByAppendingString:L(@" - files", @" - pliki")];
+    panel.nameFieldStringValue = [NSString stringWithFormat:L(@"%@ - files"), self.active.path.lastPathComponent];
     format.frame = NSMakeRect(0, 0, 100, 30);
     panel.accessoryView = format;
     panel.directoryURL = self.active.place.site ? nil : [NSURL fileURLWithPath:self.active.path];
@@ -506,7 +516,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
         if (![path.pathExtension.lowercaseString isEqualToString:type]) path = [NCFileOps freePathFor:[path stringByAppendingPathExtension:type]];
         NSError *error;
         [[NCTools export:items format:type] writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:&error];
-        if (error) [self refuse:error]; else [self toast:[NSString stringWithFormat:L(@"Saved: %@", @"Zapisano: %@"), path.lastPathComponent]];
+        if (error) [self refuse:error]; else [self toast:[NSString stringWithFormat:L(@"Saved: %@"), path.lastPathComponent]];
         [self reloadBoth];
     }];
 }
@@ -514,7 +524,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 #pragma mark Selecting and comparing
 
 - (void)selectPattern:(id)sender {
-    NCPrompt(self.window, L(@"Select by pattern", @"Zaznacz według wzorca"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB", @"Przykłady: *.jpg   foto?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
+    NCPrompt(self.window, L(@"Select by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
         [self.active selectMatching:^BOOL(NCItem *it) { return [NCTools item:it matches:pattern]; }];
     });
 }
@@ -528,12 +538,12 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     NSArray<NCItem *> *left = self.left.items, *right = self.right.items;
     BOOL shown = NO;
     for (NSArray *list in @[left, right]) for (NCItem *it in list) { shown |= it->compare != NCCompareNone; it->compare = NCCompareNone; }
-    if (shown) [self toast:L(@"Comparison off.", @"Wyłączono porównanie.")];
+    if (shown) [self toast:L(@"Comparison off.")];
     else {
         NSUInteger onlyLeft, onlyRight, different;
         [NCDirectory compare:left with:right uniqueLeft:&onlyLeft uniqueRight:&onlyRight different:&different];
-        [self toast:!(onlyLeft + onlyRight + different) ? L(@"Both panels hold the same files.", @"W obu panelach są te same pliki.")
-            : [NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different: %lu (blue is newer)", @"Tylko lewy: %lu · tylko prawy: %lu (zielone) · różne: %lu (niebieski nowszy)"), onlyLeft, onlyRight, different]];
+        [self toast:!(onlyLeft + onlyRight + different) ? L(@"Both panels hold the same files.")
+            : [NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different: %lu (blue is newer)"), onlyLeft, onlyRight, different]];
     }
     [self.left redraw];
     [self.right redraw];
@@ -542,20 +552,20 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)diffFiles:(id)sender {
     NCItem *l = self.left.cursor, *r = self.right.cursor;
     if (![self requireLocal:self.left] || ![self requireLocal:self.right]) return;
-    if (!l || !r || l->isFolder || r->isFolder) { [self toast:L(@"Select a file in each panel.", @"Zaznacz po jednym pliku w każdym panelu.")]; return; }
+    if (!l || !r || l->isFolder || r->isFolder) { [self toast:L(@"Select a file in each panel.")]; return; }
     NSString *left = l.path, *right = r.path;
     __block NSError *error;
     __block NSString *text;
     NCBackground(^{ NSError *e; text = [NCTools differenceBetween:left and:right error:&e]; error = e; }, ^{
         if (error) [self refuse:error];
-        else if (!text) [self toast:L(@"The files are identical.", @"Pliki są identyczne.")];
+        else if (!text) [self toast:L(@"The files are identical.")];
         else NCShowText(self.window, [NSString stringWithFormat:@"%@ ↔ %@", left.lastPathComponent, right.lastPathComponent], text);
     });
 }
 
 - (void)folderSizes:(id)sender {
     if (![self requireLocal:self.active]) return;
-    [self toast:L(@"Calculating folder sizes…", @"Obliczam rozmiary folderów…")];
+    [self toast:L(@"Calculating folder sizes…")];
     [NCDirectory invalidateSizeOf:self.active.path];
     [self.active computeSizes];
 }
@@ -616,7 +626,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     BOOL on = ![d boolForKey:@"showHidden"];
     [d setBool:on forKey:@"showHidden"];
     [self reloadBoth];
-    [self toast:on ? L(@"Hidden files are shown.", @"Ukryte pliki są widoczne.") : L(@"Hidden files are not shown.", @"Ukryte pliki nie są widoczne.")];
+    [self toast:on ? L(@"Hidden files are shown.") : L(@"Hidden files are not shown.")];
 }
 
 - (void)togglePreview:(id)sender {
@@ -631,18 +641,18 @@ static NSString *Describe(NSArray<NSString *> *paths) {
     [self rebuild];
 }
 
-- (void)useTheme:(NSMenuItem *)sender { [NCTheme use:sender.title]; [self rebuild]; }
+- (void)useTheme:(NSMenuItem *)sender { [NCTheme use:sender.representedObject]; [self rebuild]; }
 - (void)useLanguage:(NSMenuItem *)sender { NCLanguage.current = sender.representedObject; [self rebuild]; }
 
 #pragma mark Network and help
 
 - (void)connectSMB:(id)sender {
-    NCPrompt(self.window, L(@"Connect to a Windows share", @"Połącz z udziałem Windows"), L(@"\\\\server\\share or smb://server/share", @"\\\\serwer\\udział albo smb://serwer/udział"), @"smb://", NO, ^(NSString *text) {
+    NCPrompt(self.window, L(@"Connect to a Windows share"), L(@"\\\\server\\share or smb://server/share"), @"smb://", NO, ^(NSString *text) {
         text = [text stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
         if ([text hasPrefix:@"//"]) text = [@"smb:" stringByAppendingString:text];
         if (![text hasPrefix:@"smb://"]) text = [@"smb://" stringByAppendingString:text];
         NSURL *url = [NSURL URLWithString:[text stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
-        if (!url.host.length) { [self toast:L(@"Enter the server and the share.", @"Wpisz serwer i udział.")]; return; }
+        if (!url.host.length) { [self toast:L(@"Enter the server and the share.")]; return; }
         // macOS asks for the password itself; the share then appears among the volumes of both panels.
         [NSWorkspace.sharedWorkspace openURL:url];
     });
@@ -653,52 +663,44 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 - (void)openBlog:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://margib.blogspot.com"]]; }
 
 - (void)about:(id)sender {
-    NSAttributedString *credits = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@: Mariusz Gibki (MarGib)\ngithub.com/MarGib\nmargib.blogspot.com\n\nGPL-3.0", T(@"AuthorPrefix")]
+    NSAttributedString *credits = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@: Mariusz Gibki (MarGib)\ngithub.com/MarGib\nmargib.blogspot.com\n\nGPL-3.0", L(@"Author")]
         attributes:@{ NSForegroundColorAttributeName: NSColor.secondaryLabelColor, NSFontAttributeName: [NSFont systemFontOfSize:11] }];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionCredits: credits, NSAboutPanelOptionVersion: @"" }];
 }
 
+/// The table comes from the menus, so it always tells the truth, in every language.
 - (void)shortcuts:(id)sender {
-    NCShowText(self.window, L(@"Keyboard shortcuts", @"Skróty klawiszowe"), L(
-        @"On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise.\n\n"
-        "F2  rename            F3  view               F4  edit (⇧F4 new file)\n"
-        "F5  copy              F6  move               F7  new folder\n"
-        "F8  Trash (⇧F8 delete permanently)           Space  Quick Look\n\n"
-        "Tab          other panel           Return       open\n"
-        "Backspace    parent folder         ⌘↑           parent folder\n"
-        "⇧Space       mark and go down      ⌘A           select all\n"
-        "⌥⌘A          select by pattern     ⇧⌘I          invert selection\n"
-        "letters      jump to a name        ⌘F           filter\n\n"
-        "⌘C ⌘X ⌘V     copy, cut, paste      ⌥⌘V          move here\n"
-        "⌘⌫           Trash                 ⌥⌘⌫          delete permanently\n"
-        "⌘D           duplicate             ⌥⌘C          copy path\n"
-        "⌘T ⌘W        new, close tab        ⌃Tab         next tab\n"
-        "⌘[ ⌘]        back, forward         ⌘L           type a path\n"
-        "⇧⌘F          search files          ⇧⌘M          rename many\n"
-        "⌘K           compare panels        ⇧⌘K          synchronize\n"
-        "⇧⌘.          hidden files          ⌥⌘P          preview pane\n"
-        "⌘R           refresh               ⌘U           swap panels\n\n"
-        "The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too.\n"
-        "Dragging copies; hold Shift or ⌘ to move.",
-        @"Na MacBooku przytrzymaj fn dla F1–F12, chyba że Ustawienia systemowe › Klawiatura mówią inaczej.\n\n"
-        "F2  zmień nazwę       F3  podgląd            F4  edytuj (⇧F4 nowy plik)\n"
-        "F5  kopiuj            F6  przenieś           F7  nowy folder\n"
-        "F8  Kosz (⇧F8 usuń trwale)                   Spacja  szybki przegląd\n\n"
-        "Tab          drugi panel           Return       otwórz\n"
-        "Backspace    folder nadrzędny      ⌘↑           folder nadrzędny\n"
-        "⇧Spacja      zaznacz i w dół       ⌘A           zaznacz wszystko\n"
-        "⌥⌘A          zaznacz wg wzorca     ⇧⌘I          odwróć zaznaczenie\n"
-        "litery       skok do nazwy         ⌘F           filtr\n\n"
-        "⌘C ⌘X ⌘V     kopiuj, wytnij, wklej ⌥⌘V          przenieś tutaj\n"
-        "⌘⌫           Kosz                  ⌥⌘⌫          usuń trwale\n"
-        "⌘D           duplikuj              ⌥⌘C          kopiuj ścieżkę\n"
-        "⌘T ⌘W        nowa, zamknij kartę   ⌃Tab         następna karta\n"
-        "⌘[ ⌘]        wstecz, dalej         ⌘L           wpisz ścieżkę\n"
-        "⇧⌘F          szukaj plików         ⇧⌘M          zmień wiele nazw\n"
-        "⌘K           porównaj panele       ⇧⌘K          synchronizuj\n"
-        "⇧⌘.          ukryte pliki          ⌥⌘P          panel podglądu\n"
-        "⌘R           odśwież               ⌘U           zamień panele\n\n"
-        "Skróty Ctrl z wersji Windows (Ctrl+H, Q, F, R, D, T, W) też działają w panelach.\n"
-        "Przeciąganie kopiuje; z Shift lub ⌘ przenosi."));
+    NSMutableArray<NSString *> *titles = [NSMutableArray array];
+    NSMutableDictionary<NSString *, NSString *> *keys = [NSMutableDictionary dictionary];
+    void (^add)(NSString *, NSString *) = ^(NSString *title, NSString *key) {
+        if (keys[title]) key = [NSString stringWithFormat:@"%@   %@", keys[title], key]; else [titles addObject:title];
+        keys[title] = key;
+    };
+    add(L(@"Other Panel"), @"⇥");
+    add(L(@"Open"), @"↩");
+    add(L(@"Quick Look"), L(@"Space|key"));
+    add(L(@"Mark and go down"), [@"⇧" stringByAppendingString:L(@"Space|key")]);
+    add(L(@"Parent Folder"), @"⌫");
+    add(L(@"Jump to a name"), L(@"letters"));
+    for (NSMenuItem *top in NSApp.mainMenu.itemArray) [self shortcutsOf:top.submenu add:add];
+    NSMutableArray *rows = [NSMutableArray array];
+    for (NSString *title in titles) [rows addObject:@[title, keys[title]]];
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Command"), L(@"Keys")] widths:@[@330, @170] checkable:NO];
+    grid.rows = rows;
+    __block __weak NSWindow *sheet;
+    sheet = NCSheet(self.window, L(@"Keyboard shortcuts"), NCColumn(@[grid,
+        NCNote(L(@"On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise.")),
+        NCNote(L(@"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too.")),
+        NCNote(L(@"Dragging copies; hold Shift or ⌘ to move."))]), NSMakeSize(560, 520), @[
+        [NCButton title:L(@"Close") run:^{ NCEndSheet(sheet); }]]);
+}
+
+- (void)shortcutsOf:(NSMenu *)menu add:(void (^)(NSString *title, NSString *key))add {
+    NSString *title;
+    for (NSMenuItem *item in menu.itemArray) {
+        if (item.submenu) { [self shortcutsOf:item.submenu add:add]; continue; }
+        if (item.title.length) title = item.title;   // an alias has no title and follows its command
+        if (item.keyEquivalent.length && [self respondsToSelector:item.action]) add(title, ShortcutText(item));
+    }
 }
 @end

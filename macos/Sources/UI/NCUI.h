@@ -11,7 +11,12 @@ typedef void (^NCBlock)(void);
 @property (copy) NCBlock block;
 @end
 
+/// One line that gives way when space is short: it is cut in the middle and shows the whole text as a tooltip.
 NSTextField *NCLabel(NSString *text, NSColor *color);
+/// Explanatory text that wraps instead of being cut.
+NSTextField *NCNote(NSString *text);
+/// The least width at which the title of a table column is complete.
+CGFloat NCTitleWidth(NSTableColumn *column);
 NSTextField *NCField(NSString *value, NSString *placeholder, CGFloat width);
 NSButton *NCCheckbox(NSString *title, BOOL on);
 NSStackView *NCRow(NSArray<NSView *> *views);
@@ -20,6 +25,11 @@ NSStackView *NCColumn(NSArray<NSView *> *views);
 NSView *NCSpacer(void);
 /// Label on the left, control on the right, labels aligned.
 NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
+/// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font.
+@interface NCButtonBar : NSView
+- (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
+@end
+
 /// Read-only or editable text in a scroll view; `documentView` is the NSTextView.
 NSScrollView *NCTextArea(NSString *text, BOOL editable);
 NSImage *NCSymbol(NSString *name, NSString *description);

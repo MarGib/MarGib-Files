@@ -3,7 +3,9 @@
 #import "NCItem.h"
 
 @interface NCTheme : NSObject
+/// The names in the settings, and what the user sees, in the same order.
 @property (class, readonly) NSArray<NSString *> *names;
+@property (class, readonly) NSArray<NSString *> *titles;
 @property (class, readonly) NCTheme *current;
 /// Saves the choice and applies the appearance to the whole application.
 + (void)use:(NSString *)name;
