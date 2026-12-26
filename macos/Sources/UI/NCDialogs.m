@@ -10,6 +10,15 @@
 static NSString *Cancel(void) { return L(@"Cancel"); }
 static NSString *Close(void) { return L(@"Close"); }
 
+/// ⌘W and Escape close it.
+@interface NCSettingsWindow : NSWindow
+@property NCFieldWatcher *watcher;
+@end
+@implementation NCSettingsWindow
+- (void)closeTab:(id)sender { [self performClose:sender]; }
+- (void)cancelOperation:(id)sender { [self performClose:sender]; }
+@end
+
 @implementation NCMain (Dialogs)
 
 #pragma mark Search
@@ -429,7 +438,9 @@ static void Redraw(NSView *view) {
     for (NSView *v in view.subviews) Redraw(v);
 }
 
+/// A window of its own that stays open while the work goes on. Every change applies at once.
 - (void)settings:(id)sender {
+    if (self.settingsWindow.visible) { [self.settingsWindow makeKeyAndOrderFront:nil]; return; }
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSPopUpButton *(^popup)(NSArray<NSString *> *, NSInteger) = ^(NSArray<NSString *> *titles, NSInteger selected) {
         NSPopUpButton *p = [NSPopUpButton new];
@@ -451,42 +462,65 @@ static void Redraw(NSView *view) {
     stepper.doubleValue = [d doubleForKey:@"fontSize"];
     NSTextField *size = NCLabel(stepper.stringValue, nil);
     [size takeIntValueFrom:stepper];
-    stepper.target = size;
-    stepper.action = @selector(takeIntValueFrom:);
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return NCToggle(name, [d boolForKey:key]); };
     NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list");
     NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter");
-    __block __weak NSWindow *sheet;
-    // The window behind shows the chosen theme at once; Cancel brings the old one back.
-    NSString *before = NCTheme.current.name;
-    void (^wear)(NSString *) = ^(NSString *name) {
-        if ([name isEqualToString:NCTheme.current.name]) return;
-        [NCTheme use:name];
-        [self rebuild];
-        Redraw(sheet.contentView);
-    };
     NCThemePicker *theme = [NCThemePicker new];
-    theme.selected = before;
-    theme.changed = wear;
-    NSView *cards = NCColumn(@[
+    theme.selected = NCTheme.current.name;
+    NSStackView *cards = NCColumn(@[
         NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
         NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[hiddenName, hidden], @[sizesName, sizes], @[typingName, typing]]),
         NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay]])]);
-    ((NSStackView *)cards).spacing = 14;
-    sheet = NCSheet(self.window, @"gearshape", L(@"Settings"), cards, NSMakeSize(560, 560), @[
-        [NCButton title:L(@"Save") run:^{
-            [d setDouble:stepper.doubleValue forKey:@"fontSize"];
-            [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
-            [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
-            [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
-            [d setBool:hidden.state forKey:@"showHidden"];
-            [d setBool:confirm.state forKey:@"confirmDelete"];
-            [d setBool:sizes.state forKey:@"autoSizes"];
-            [d setBool:typing.state forKey:@"typeToFilter"];
-            NCLanguage.current = codes[language.indexOfSelectedItem];
-            NCEndSheet(sheet);
-            [self rebuild];
-        }],
-        [NCButton title:Cancel() run:^{ wear(before); NCEndSheet(sheet); }]]);
+    enum { Margin = 20, Width = 560 };
+    cards.spacing = 16;
+    cards.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
+    for (NSLayoutConstraint *c in cards.constraints) if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == cards) c.constant = -2 * Margin;
+    [cards.widthAnchor constraintGreaterThanOrEqualToConstant:Width].active = YES;
+
+    NCSettingsWindow *window = [[NCSettingsWindow alloc] initWithContentRect:NSMakeRect(0, 0, Width, 100) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
+                                                                     backing:NSBackingStoreBuffered defer:YES];
+    window.releasedWhenClosed = NO;
+    window.title = L(@"MarGibFiles Settings");
+    window.contentView = cards;
+    [window setContentSize:cards.fittingSize];
+    __weak NCMain *me = self;
+    __weak NSWindow *shown = window;
+    theme.changed = ^(NSString *name) {
+        [NCTheme use:name];
+        [me rebuild];
+        Redraw(shown.contentView);
+    };
+    NCFieldWatcher *watcher = window.watcher = [NCFieldWatcher new];
+    watcher.changed = ^{
+        [size takeIntValueFrom:stepper];
+        NSString *code = codes[language.indexOfSelectedItem];
+        BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:NCLanguage.current];
+        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state;
+        [d setDouble:stepper.doubleValue forKey:@"fontSize"];
+        [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
+        [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
+        [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
+        [d setBool:hidden.state forKey:@"showHidden"];
+        [d setBool:confirm.state forKey:@"confirmDelete"];
+        [d setBool:sizes.state forKey:@"autoSizes"];
+        [d setBool:typing.state forKey:@"typeToFilter"];
+        if (words) NCLanguage.current = code;
+        if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
+        if (words) dispatch_async(dispatch_get_main_queue(), ^{   // the same window in the new language, after this click has ended
+            NSRect place = shown.frame;
+            [shown close];
+            [me settings:nil];
+            [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
+        });
+    };
+    for (NSControl *c in @[language, stepper, sort, buffer, delay, hidden, confirm, sizes, typing]) {
+        c.target = watcher;
+        c.action = @selector(toggled:);
+    }
+    self.settingsWindow = window;
+    NSRect main = self.window.frame, own = window.frame;
+    [window setFrameOrigin:NSMakePoint(NSMidX(main) - own.size.width / 2, NSMidY(main) - own.size.height / 2)];
+    [window constrainFrameRect:window.frame toScreen:self.window.screen];
+    [window makeKeyAndOrderFront:nil];
 }
 @end

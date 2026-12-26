@@ -69,8 +69,6 @@
 "Terminal Here" = "Terminal Here";
 "My Commands…" = "My Commands…";
 "View|menu" = "View";
-"Preview Pane" = "Preview Pane";
-"Hidden Files" = "Hidden Files";
 "Sort by" = "Sort by";
 "Name" = "Name";
 "Ext" = "Ext";
@@ -82,7 +80,6 @@
 "Language" = "Language";
 "Refresh" = "Refresh";
 "Customize Toolbar…" = "Customize Toolbar…";
-"Full Screen" = "Full Screen";
 "Go|menu" = "Go";
 "Back" = "Back";
 "Forward" = "Forward";
@@ -322,7 +319,6 @@
 "Sort new folders by:" = "Sort new folders by:";
 "Copy buffer:" = "Copy buffer:";
 "Tooltip delay:" = "Tooltip delay:";
-"Settings" = "Settings";
 
 /* Text editor */
 "This is not a text file." = "This is not a text file.";
@@ -440,7 +436,6 @@
 "Eject" = "Eject";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Remove from Bookmarks" = "Remove from Bookmarks";
-"Command Line" = "Command Line";
 
 /* Dialogs, empty lists, preview */
 "Appearance" = "Appearance";
@@ -457,6 +452,34 @@
 "Already there" = "Already there";
 "Newer" = "Newer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Replaced files go to the Trash, and ⌘Z brings them back.";
-"Replace older" = "Replace older";
 "Nothing matches the filter" = "Nothing matches the filter";
 "This folder is empty" = "This folder is empty";
+
+/* Buttons, menus and settings after the guidelines of Apple */
+"Create" = "Create";
+"Pack" = "Pack";
+"Split" = "Split";
+"Continue" = "Continue";
+"Encrypt" = "Encrypt";
+"Select" = "Select";
+"Deselect" = "Deselect";
+"Replace only files that are older" = "Replace only files that are older";
+"only here" = "only here";
+"newer|file" = "newer";
+"different|file" = "different";
+"Close Window" = "Close Window";
+"Show Sidebar" = "Show Sidebar";
+"Hide Sidebar" = "Hide Sidebar";
+"Show Preview" = "Show Preview";
+"Hide Preview" = "Hide Preview";
+"Show Command Line" = "Show Command Line";
+"Hide Command Line" = "Hide Command Line";
+"Show Function Keys" = "Show Function Keys";
+"Hide Function Keys" = "Hide Function Keys";
+"Show Hidden Files" = "Show Hidden Files";
+"Hide Hidden Files" = "Hide Hidden Files";
+"Show Toolbar" = "Show Toolbar";
+"Hide Toolbar" = "Hide Toolbar";
+"Enter Full Screen" = "Enter Full Screen";
+"Exit Full Screen" = "Exit Full Screen";
+"MarGibFiles Settings" = "MarGibFiles Settings";

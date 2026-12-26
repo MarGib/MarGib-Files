@@ -11,6 +11,9 @@
 static int checks, failures;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
 
+@interface NCMain (Test)
+- (void)displayOptionsChanged:(NSNotification *)n;
+@end
 static NCMain *app;
 static NSString *home, *left, *right;
 
@@ -53,6 +56,10 @@ static id Find(NSView *root, BOOL (^test)(NSView *)) {
 }
 static NSWindow *Sheet(void) { NSWindow *w = app.window.attachedSheet; while (w.attachedSheet) w = w.attachedSheet; return w; }
 
+/// The window of the settings, when it is open. It is no sheet: the main window stays usable.
+static NSWindow *Settings(void) { return app.settingsWindow.visible ? app.settingsWindow : nil; }
+static void CloseSettings(void) { [app.settingsWindow performClose:nil]; UNTIL(!Settings()); }
+
 static void Press(NSString *title) {
     if (!Until(^BOOL { return Sheet() != nil; })) { printf("nothing to press %s in\n", title.UTF8String); CHECK(!"no sheet"); return; }
     NSButton *b = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; });
@@ -88,7 +95,7 @@ static void Shot(NSString *name) {
     NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
     if (!folder) return;
     Wait(0.6);
-    NSWindow *window = Sheet() ?: app.window;
+    NSWindow *window = Sheet() ?: Settings() ?: app.window;
     CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
     CGImageRef image = capture ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
     NSBitmapImageRep *rep = image ? [[NSBitmapImageRep alloc] initWithCGImage:image] : nil;
@@ -174,17 +181,17 @@ static void TestFiles(void) {
     Select(app.left, @[@"notes.txt"]);
     Send(@"rename:");
     Type(0, @"renamed.txt");
-    Press(@"OK");
+    Press(@"Rename");
     UNTIL(Shows(app.left, @"renamed.txt") && !Shows(app.left, @"notes.txt"));
     CHECK([app.left.cursor->name isEqualToString:@"renamed.txt"]);
 
     Send(@"newFolder:");
     Type(0, @"Fresh");
-    Press(@"OK");
+    Press(@"Create");
     UNTIL(Shows(app.left, @"Fresh"));
     Send(@"newFolder:");
     Type(0, @"a/b");
-    Press(@"OK");
+    Press(@"Create");
     Press(@"OK");   // the error message
     CHECK(!Exists(P(left, @"a")));
 
@@ -193,6 +200,9 @@ static void TestFiles(void) {
     UNTIL(Shows(app.left, @"renamed_copy.txt"));
     Select(app.left, @[@"renamed_copy.txt"]);
     Send(@"deleteForever:");
+    UNTIL(Sheet() != nil);
+    NSButton *destroy = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Delete"]; });
+    CHECK(destroy.hasDestructiveAction && ![destroy.keyEquivalent isEqualToString:@"\r"]);   // Return destroys nothing
     Press(@"Cancel");
     CHECK(Exists(P(left, @"renamed_copy.txt")));
     Send(@"deleteForever:");
@@ -206,7 +216,7 @@ static void TestFiles(void) {
     Select(app.left, @[@"Photos", @"renamed.txt"]);
     Send(@"pack:");
     Type(0, @"packed");
-    Press(@"OK");
+    Press(@"Pack");
     UNTIL(Shows(app.left, @"packed.zip"));
     Select(app.left, @[@"packed.zip"]);
     Send(@"unpack:");
@@ -218,9 +228,9 @@ static void TestFiles(void) {
     Select(app.left, @[@"renamed.txt"]);
     Send(@"encrypt:");
     Type(0, @"secret");
-    Press(@"OK");
+    Press(@"Continue");
     Type(0, @"secret");
-    Press(@"OK");
+    Press(@"Encrypt");
     UNTIL(Shows(app.left, @"renamed.txt.ncenc"));
     Send(@"checksums:");
     Press(@"Close");
@@ -269,11 +279,11 @@ static void TestTools(void) {
     Send(@"goUp:");
     UNTIL(app.left.place.isLocalFolder);
 
-    for (NSString *action in @[@"settings:", @"siteManager:", @"macros:", @"shortcuts:"]) {
+    for (NSString *action in @[@"siteManager:", @"macros:", @"shortcuts:"]) {
         Send(action);
         UNTIL(Sheet() != nil);
         Shot([action stringByAppendingString:@"test"]);
-        Press([action isEqualToString:@"settings:"] ? @"Cancel" : @"Close");
+        Press(@"Close");
         UNTIL(Sheet() == nil);
     }
     Send(@"togglePreview:");
@@ -342,13 +352,15 @@ static void TestUndoAndFilter(void) {
     Select(app.left, @[@"beta.txt"]);
     Send(@"rename:");
     Type(0, @"renamed.txt");
-    Press(@"OK");
+    Press(@"Rename");
     UNTIL(Shows(app.left, @"renamed.txt"));
     Send(@"undo:");
     UNTIL(Shows(app.left, @"beta.txt") && !Shows(app.left, @"renamed.txt"));
     Select(app.left, @[@"beta.txt"]);
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"confirmDelete"];
     Send(@"moveToTrash:");
     Press(@"Move to Trash");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"confirmDelete"];   // without it nothing is asked: it can be undone
     UNTIL(!Exists(P(work, @"beta.txt")) && [UndoTitle(@"undo:") hasPrefix:@"Undo: Move to Trash"]);
     Send(@"undo:");
     UNTIL([read(P(work, @"beta.txt")) isEqualToString:@"beta.txt"] && Shows(app.left, @"beta.txt"));
@@ -363,13 +375,13 @@ static void TestUndoAndFilter(void) {
     CHECK(!app.left.filter.length && app.left.items.count == 5);
     Key('+', 0);
     Type(0, @"*.txt");
-    Press(@"OK");
+    Press(@"Select");
     CHECK(app.left.targets.count == 2);
     Key(NSDownArrowFunctionKey, 0);
     CHECK(app.left.targets.count == 2);   // marks do not depend on the keyboard position
     Key('-', 0);
     Type(0, @"alpha*");
-    Press(@"OK");
+    Press(@"Deselect");
     CHECK(app.left.targets.count == 1 && [app.left.targets[0]->name isEqualToString:@"beta.txt"]);
     Key('*', 0);
     CHECK(app.left.targets.count == 3);
@@ -477,7 +489,8 @@ static double Contrast(NSColor *a, NSColor *b) {
 
 /// Every theme can be read: AA for all text (4.5), AAA for names of files (7), 3 for symbols and lines that mean something.
 static void TestContrast(void) {
-    for (NSString *name in NCTheme.names) {
+    for (int strong = 0; strong < 2; strong++) for (NSString *name in NCTheme.names) {
+        [NSUserDefaults.standardUserDefaults setBool:strong forKey:@"strongContrast"];
         NCTheme *theme = [NCTheme themeNamed:name];
         for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
             [theme.appearance ?: [NSAppearance appearanceNamed:look] performAsCurrentDrawingAppearance:^{
@@ -486,27 +499,71 @@ static void TestContrast(void) {
                 stripe = [[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace] blendedColorWithFraction:stripe.alphaComponent ofColor:[stripe colorWithAlphaComponent:1]];
                 double text = MIN(Contrast(theme.text, theme.background), Contrast(theme.text, stripe)),
                        dim = MIN(Contrast(theme.dim, theme.background), Contrast(theme.dim, stripe)), accent = Contrast(theme.accent, theme.background);
-                printf("contrast %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n", name.UTF8String, look.UTF8String, text, dim, accent);
+                printf(strong ? "strong   %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n" : "contrast %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n", name.UTF8String, look.UTF8String, text, dim, accent);
                 CHECK(text >= 7);
-                CHECK(dim >= 4.5);
+                CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
             }];
     }
+    [app displayOptionsChanged:nil];   // as when the user asks macOS for more contrast
+    Shot(@"strong");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"strongContrast"];
+    [app displayOptionsChanged:nil];
 }
 
-/// The chosen theme shows at once and leaves with Cancel; the list of shortcuts can be searched; empty lists explain themselves.
+static id Labelled(NSView *root, Class kind, NSString *name) {
+    return Find(root, ^BOOL(NSView *v) { return [v isKindOfClass:kind] && [v.accessibilityLabel isEqualToString:name]; });
+}
+
+/// Settings apply at once, in a window that blocks nothing; the list of shortcuts can be searched; empty lists explain themselves.
 static void TestDialogs(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *before = NCTheme.current.name;
     Send(@"settings:");
-    UNTIL(Sheet() != nil);
-    NCThemePicker *picker = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCThemePicker.class]; });
+    UNTIL(Settings() != nil);
+    CHECK(!Sheet() && !(Settings().styleMask & (NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)));
+    NCThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCThemePicker.class]; });
     CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == NCTheme.names.count);
     [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
-    CHECK([NCTheme.current.name isEqualToString:@"Dracula"] && Sheet() != nil);
+    CHECK([NCTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil);
     Shot(@"settings-live");
-    Press(@"Cancel");
-    UNTIL(Sheet() == nil);
+    [(NSButton *)picker.arrangedSubviews[[NCTheme.names indexOfObject:before]] performClick:nil];
     CHECK([NCTheme.current.name isEqualToString:before]);
+    NSSwitch *hidden = Labelled(Settings().contentView, NSSwitch.class, @"Show hidden files");
+    CHECK(hidden && !hidden.state);
+    [hidden performClick:nil];
+    CHECK([d boolForKey:@"showHidden"]);
+    UNTIL(Shows(app.left, @".hidden"));
+    [hidden performClick:nil];
+    UNTIL(![d boolForKey:@"showHidden"] && !Shows(app.left, @".hidden"));
+    NSPopUpButton *language = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class] && [((NSPopUpButton *)v).itemTitles containsObject:@"Polski"]; });
+    [language selectItemWithTitle:@"Polski"];
+    [language sendAction:language.action to:language.target];
+    UNTIL([Settings().title isEqualToString:@"Ustawienia MarGibFilesa"]);
+    NCLanguage.current = @"en";
+    [app rebuild];
+    Send(@"settings:");
+    CloseSettings();
+
+    // The View menu says what each command will do now.
+    NSString *(^titleOf)(NSString *) = ^NSString *(NSString *action) {
+        for (NSMenuItem *top in NSApp.mainMenu.itemArray) for (NSMenuItem *item in top.submenu.itemArray)
+            if (item.action == NSSelectorFromString(action)) { [app validateMenuItem:item]; return item.title; }
+        return nil;
+    };
+    CHECK([titleOf(@"toggleSidebar:") isEqualToString:@"Hide Sidebar"] && [titleOf(@"togglePreview:") isEqualToString:@"Show Preview"]);
+    CHECK([titleOf(@"switchToolbar:") isEqualToString:@"Hide Toolbar"] && [titleOf(@"switchFullScreen:") isEqualToString:@"Enter Full Screen"]);
+    CHECK([titleOf(@"toggleKeyBar:") isEqualToString:@"Hide Function Keys"]);
+    Send(@"toggleKeyBar:");
+    CHECK(!app.showsKeyBar && [titleOf(@"toggleKeyBar:") isEqualToString:@"Show Function Keys"]);
+    [app.window layoutIfNeeded];
+    CheckFits(app.window.contentView, @"without function keys");
+    Shot(@"no-key-bar");
+    Send(@"toggleKeyBar:");
+    CHECK(app.showsKeyBar);
+    // Every button of the toolbar is in the menus as well.
+    for (NSToolbarItem *item in app.window.toolbar.items) if (item.target == app) CHECK(titleOf(NSStringFromSelector(item.action)) || item.action == @selector(toggleDark:));
+    CHECK([app.window.title isEqualToString:[NSFileManager.defaultManager displayNameAtPath:app.active.path]]);
 
     Send(@"shortcuts:");
     UNTIL(Sheet() != nil);
@@ -741,7 +798,7 @@ static void TestLanguage(NSString *code) {
     WriteTone(P(left, @"tone.wav"));
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
-        @[@[], @"settings:", @"Cancel"], @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
+        @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
         @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
@@ -784,6 +841,12 @@ static void TestLanguage(NSString *code) {
         Press(L(d[2]));
         UNTIL(Sheet() == nil);
     }
+    Send(@"settings:");
+    [Settings() layoutIfNeeded];
+    CheckFits(Settings().contentView, [code stringByAppendingString:@", settings"]);
+    CHECK(Settings().contentView.fittingSize.height <= Settings().contentView.frame.size.height + 1);
+    Shot([code stringByAppendingString:@"-settings"]);
+    CloseSettings();
     for (NSArray *w in @[@[@"zażółć.txt", @"edit:"], @[@"tone.wav", @"view:"]]) {
         Select(app.left, @[w[0]]);
         Send(w[1]);
@@ -837,8 +900,7 @@ static void TakeScreenshots(void) {
     Send(@"togglePreview:");
     Send(@"settings:");
     Shot(@"06-settings");
-    Press(@"Cancel");
-    UNTIL(Sheet() == nil);
+    CloseSettings();
     [NCTheme use:@"Dark"];
     [app rebuild];
     [app.left go:P(left, @"Trip")];

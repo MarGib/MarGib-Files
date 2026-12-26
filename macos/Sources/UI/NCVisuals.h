@@ -4,7 +4,7 @@
 
 /// NO when the user asked macOS for less motion.
 BOOL NCMotion(void);
-/// A colour that belongs to the accent but is clearly another one; both make the gradients.
+/// A slightly lighter neighbour of the accent; both make the gradients.
 NSColor *NCCompanion(NSColor *accent);
 
 typedef NS_ENUM(NSInteger, NCProgressLook) { NCProgressActive, NCProgressResting, NCProgressSuccess, NCProgressFailure };

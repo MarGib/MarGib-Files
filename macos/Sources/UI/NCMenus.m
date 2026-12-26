@@ -68,6 +68,7 @@ static void AddTags(NSMenu *menu) {
     Alias(m, @"newFolder:", @"n", Cmd | Shift);
     Add(m, L(@"New Tab"), @"newTab:", @"t", Cmd);
     Add(m, L(@"Close Tab"), @"closeTab:", @"w", Cmd);
+    Add(m, L(@"Close Window"), @"performClose:", @"w", Cmd | Shift);
     Line(m);
     Add(m, L(@"Open"), @"openSelected:", @"o", Cmd);
     Add(m, L(@"View"), @"view:", F(3), 0);
@@ -119,25 +120,13 @@ static void AddTags(NSMenu *menu) {
     Line(m);
     Add(m, L(@"Filter|command"), @"focusFilter:", @"f", Cmd);
 
-    m = top(L(@"Commands"));
-    Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
-    Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
-    Line(m);
-    Add(m, L(@"Compare Panels"), @"comparePanels:", @"k", Cmd);
-    Add(m, L(@"Synchronize Folders…"), @"syncFolders:", @"k", Cmd | Shift);
-    Add(m, L(@"Check for Differences Every 60 s"), @"toggleAutoSync:", @"", 0);
-    Add(m, L(@"Compare Text Files (Left ↔ Right)"), @"diffFiles:", @"", 0);
-    Add(m, L(@"Find Duplicates (Left + Right)"), @"findDuplicates:", @"", 0);
-    Line(m);
-    Add(m, L(@"Calculate Folder Sizes"), @"folderSizes:", @"", 0);
-    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
-    Add(m, L(@"My Commands…"), @"macros:", @"", 0);
-
     m = top(L(@"View|menu"));
-    Add(m, L(@"Sidebar"), @"toggleSidebar:", @"s", Cmd | Ctrl);
-    Add(m, L(@"Preview Pane"), @"togglePreview:", @"p", Cmd | Opt);
-    Add(m, L(@"Command Line"), @"toggleCommandLine:", @"l", Cmd | Opt);
-    Add(m, L(@"Hidden Files"), @"toggleHidden:", @".", Cmd | Shift);
+    Add(m, @"", @"toggleSidebar:", @"s", Cmd | Ctrl);
+    Add(m, @"", @"togglePreview:", @"p", Cmd | Opt);
+    Add(m, @"", @"toggleCommandLine:", @"l", Cmd | Opt);
+    Add(m, @"", @"toggleKeyBar:", @"", 0);
+    Add(m, @"", @"toggleHidden:", @".", Cmd | Shift);
+    Line(m);
     Add(m, L(@"All Files in Subfolders"), @"toggleFlat:", @"b", Cmd);
     NSMenu *sort = Submenu(m, L(@"Sort by"));
     const struct { NCSortKey key; NSString *name; } sorts[] = {
@@ -147,6 +136,8 @@ static void AddTags(NSMenu *menu) {
     for (size_t i = 0; i < sizeof sorts / sizeof *sorts; i++) Add(sort, sorts[i].name, @"sortBy:", @(i + 1).stringValue, Cmd | Ctrl).tag = sorts[i].key;
     Line(m);
     NSMenu *themes = Submenu(m, L(@"Theme"));
+    Add(themes, L(@"Light / dark"), @"toggleDark:", @"", 0);
+    Line(themes);
     [NCTheme.names enumerateObjectsUsingBlock:^(NSString *name, NSUInteger i, BOOL *stop) {
         Add(themes, NCTheme.titles[i], @"useTheme:", @"", 0).representedObject = name;
     }];
@@ -154,8 +145,12 @@ static void AddTags(NSMenu *menu) {
     for (NSString *code in NCLanguage.codes) Add(languages, [NCLanguage nameOf:code], @"useLanguage:", @"", 0).representedObject = code;
     Line(m);
     Add(m, L(@"Refresh"), @"refresh:", @"r", Cmd);
+    Line(m);
+    Add(m, @"", @"switchToolbar:", @"t", Cmd | Opt);
     Add(m, L(@"Customize Toolbar…"), @"runToolbarCustomizationPalette:", @"", 0);
-    Add(m, L(@"Full Screen"), @"toggleFullScreen:", @"f", Cmd | Ctrl);
+    Line(m);
+    Add(m, @"", @"switchFullScreen:", @"f", Cmd | Ctrl);
+    for (NSMenuItem *item in m.itemArray) [self nameByState:item];
 
     m = top(L(@"Go|menu"));
     Add(m, L(@"Back"), @"goBack:", @"[", Cmd);
@@ -171,6 +166,20 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Next Tab"), @"nextTab:", right, Cmd | Shift);
     Add(m, L(@"Previous Tab"), @"previousTab:", left, Cmd | Shift);
 
+    m = top(L(@"Commands"));
+    Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
+    Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
+    Line(m);
+    Add(m, L(@"Compare Panels"), @"comparePanels:", @"k", Cmd);
+    Add(m, L(@"Synchronize Folders…"), @"syncFolders:", @"k", Cmd | Shift);
+    Add(m, L(@"Check for Differences Every 60 s"), @"toggleAutoSync:", @"", 0);
+    Add(m, L(@"Compare Text Files (Left ↔ Right)"), @"diffFiles:", @"", 0);
+    Add(m, L(@"Find Duplicates (Left + Right)"), @"findDuplicates:", @"", 0);
+    Line(m);
+    Add(m, L(@"Calculate Folder Sizes"), @"folderSizes:", @"", 0);
+    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
+    Add(m, L(@"My Commands…"), @"macros:", @"", 0);
+
     m = top(L(@"Network"));
     Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
@@ -183,6 +192,8 @@ static void AddTags(NSMenu *menu) {
 
     m = top(L(@"Help"));
     Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), 0);
+    Alias(m, @"shortcuts:", @"?", Cmd);
+    Line(m);
     Add(m, @"MarGibFiles — GitHub", @"openGitHub:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
     NSApp.helpMenu = m;
@@ -240,6 +251,22 @@ static void AddTags(NSMenu *menu) {
 
 #pragma mark Validation
 
+/// "Show" or "Hide": the title says what the command will do now.
+- (void)nameByState:(NSMenuItem *)item {
+    NSString *action = NSStringFromSelector(item.action), *title = nil;
+    if ([action isEqualToString:@"toggleSidebar:"]) title = self.showsSidebar ? L(@"Hide Sidebar") : L(@"Show Sidebar");
+    else if ([action isEqualToString:@"togglePreview:"]) title = self.preview.hidden ? L(@"Show Preview") : L(@"Hide Preview");
+    else if ([action isEqualToString:@"toggleCommandLine:"]) title = self.showsCommandLine ? L(@"Hide Command Line") : L(@"Show Command Line");
+    else if ([action isEqualToString:@"toggleKeyBar:"]) title = self.showsKeyBar ? L(@"Hide Function Keys") : L(@"Show Function Keys");
+    else if ([action isEqualToString:@"toggleHidden:"]) title = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"] ? L(@"Hide Hidden Files") : L(@"Show Hidden Files");
+    else if ([action isEqualToString:@"switchToolbar:"]) title = !self.window || self.window.toolbar.visible ? L(@"Hide Toolbar") : L(@"Show Toolbar");
+    else if ([action isEqualToString:@"switchFullScreen:"]) title = self.window.styleMask & NSWindowStyleMaskFullScreen ? L(@"Exit Full Screen") : L(@"Enter Full Screen");
+    if (title) item.title = title;
+}
+
+- (void)switchToolbar:(id)sender { [self.window toggleToolbarShown:sender]; }
+- (void)switchFullScreen:(id)sender { [self.window toggleFullScreen:sender]; }
+
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
     static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly;
     static dispatch_once_t once;
@@ -255,12 +282,8 @@ static void AddTags(NSMenu *menu) {
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
     });
     NSString *action = NSStringFromSelector(item.action);
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    if ([action isEqualToString:@"toggleHidden:"]) item.state = [d boolForKey:@"showHidden"];
-    else if ([action isEqualToString:@"toggleSidebar:"]) item.state = self.showsSidebar;
-    else if ([action isEqualToString:@"toggleCommandLine:"]) item.state = self.showsCommandLine;
-    else if ([action isEqualToString:@"togglePreview:"]) item.state = !self.preview.hidden;
-    else if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
+    [self nameByState:item];
+    if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
     else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:NCTheme.current.name];
     else if ([action isEqualToString:@"useLanguage:"]) item.state = [item.representedObject isEqual:NCLanguage.current];
     else if ([action isEqualToString:@"sortBy:"]) item.state = item.tag == self.active.sortKey;

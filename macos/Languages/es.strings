@@ -69,8 +69,6 @@
 "Terminal Here" = "Abrir Terminal aquí";
 "My Commands…" = "Mis comandos…";
 "View|menu" = "Visualización";
-"Preview Pane" = "Panel de previsualización";
-"Hidden Files" = "Archivos ocultos";
 "Sort by" = "Ordenar por";
 "Name" = "Nombre";
 "Ext" = "Ext.";
@@ -82,7 +80,6 @@
 "Language" = "Idioma (Language)";
 "Refresh" = "Actualizar";
 "Customize Toolbar…" = "Personalizar barra de herramientas…";
-"Full Screen" = "Pantalla completa";
 "Go|menu" = "Ir";
 "Back" = "Atrás";
 "Forward" = "Adelante";
@@ -322,7 +319,6 @@
 "Sort new folders by:" = "Ordenar carpetas por:";
 "Copy buffer:" = "Búfer de copia:";
 "Tooltip delay:" = "Retardo de las ayudas:";
-"Settings" = "Ajustes";
 
 /* Text editor */
 "This is not a text file." = "Esto no es un archivo de texto.";
@@ -440,7 +436,6 @@
 "Eject" = "Expulsar";
 "Open in the Other Panel" = "Abrir en el otro panel";
 "Remove from Bookmarks" = "Quitar de marcadores";
-"Command Line" = "Línea de comandos";
 
 /* Dialogs, empty lists, preview */
 "Appearance" = "Apariencia";
@@ -457,6 +452,34 @@
 "Already there" = "Ya existente";
 "Newer" = "Más reciente";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Los archivos sustituidos van a la papelera y ⌘Z los recupera.";
-"Replace older" = "Reemplazar antiguos";
 "Nothing matches the filter" = "Nada coincide con el filtro";
 "This folder is empty" = "Esta carpeta está vacía";
+
+/* Buttons, menus and settings after the guidelines of Apple */
+"Create" = "Crear";
+"Pack" = "Comprimir";
+"Split" = "Dividir";
+"Continue" = "Continuar";
+"Encrypt" = "Cifrar";
+"Select" = "Seleccionar";
+"Deselect" = "Deseleccionar";
+"Replace only files that are older" = "Reemplazar solo los archivos más antiguos";
+"only here" = "solo aquí";
+"newer|file" = "más reciente";
+"different|file" = "diferente";
+"Close Window" = "Cerrar ventana";
+"Show Sidebar" = "Mostrar barra lateral";
+"Hide Sidebar" = "Ocultar barra lateral";
+"Show Preview" = "Mostrar previsualización";
+"Hide Preview" = "Ocultar previsualización";
+"Show Command Line" = "Mostrar línea de comandos";
+"Hide Command Line" = "Ocultar línea de comandos";
+"Show Function Keys" = "Mostrar teclas de función";
+"Hide Function Keys" = "Ocultar teclas de función";
+"Show Hidden Files" = "Mostrar archivos ocultos";
+"Hide Hidden Files" = "Ocultar archivos ocultos";
+"Show Toolbar" = "Mostrar barra de herramientas";
+"Hide Toolbar" = "Ocultar barra de herramientas";
+"Enter Full Screen" = "Usar pantalla completa";
+"Exit Full Screen" = "Salir de pantalla completa";
+"MarGibFiles Settings" = "Ajustes de MarGibFiles";

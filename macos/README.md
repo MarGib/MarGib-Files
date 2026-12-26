@@ -2,7 +2,7 @@
 
 # MarGibFiles for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~320 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~370 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~330 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~370 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -35,6 +35,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Conflicts without guessing:** when files exist already, both are shown side by side with date and size. Keep both, replace, replace only older ones, or skip.
 - **Preview pane** with the picture or text, kind, dimensions and dates.
 - **FTP and FTPS** in a panel. SFTP opens in Terminal, Windows shares (SMB) open through Finder. Passwords are never saved.
+- **At home on the Mac**: built along Apple's Human Interface Guidelines. Settings apply at once in a window of their own, Return never confirms a permanent deletion, nothing is said by colour alone, and Increase Contrast and Reduce Motion are respected.
 - **Finder tags**, Trash, drag and drop, your own commands, 7 themes with measured contrast (at least 4.5 : 1 for every text).
 - **Languages:** the whole interface in English, Polish, German, French, Italian and Spanish. The main buttons and columns also in Dutch, Portuguese, Czech and Ukrainian. Each translation is a [file of its own](Languages/), easy to correct or extend.
 
@@ -75,7 +76,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 671 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 677 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

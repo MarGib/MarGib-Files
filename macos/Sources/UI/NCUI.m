@@ -316,6 +316,7 @@ void NCAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *
     a.informativeText = text ?: @"";
     for (NSString *b in buttons) [a addButtonWithTitle:b];
     a.buttons.firstObject.hasDestructiveAction = destructive;
+    if (destructive) a.buttons.firstObject.keyEquivalent = @"";   // Return must not destroy anything
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });
 }
@@ -328,11 +329,11 @@ void NCShowError(NSWindow *parent, NSError *error) {
     NCAlert(parent, error.localizedDescription, path);
 }
 
-void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, BOOL secret, void (^answer)(NSString *)) {
+void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
-    [a addButtonWithTitle:@"OK"];
+    [a addButtonWithTitle:action];
     [a addButtonWithTitle:L(@"Cancel")];
     NSTextField *f = [[(secret ? NSSecureTextField.class : NSTextField.class) alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
     f.stringValue = value ?: @"";

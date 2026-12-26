@@ -55,9 +55,9 @@ static NCTheme *current;
     _stripe = own ? RGB(p->stripe) : NSColor.alternatingContentBackgroundColors.lastObject;
     _chrome = own ? RGB(p->chrome) : NSColor.windowBackgroundColor;
     _text = own ? RGB(p->text) : NSColor.labelColor;
-    _dim = own ? RGB(p->dim) : NCTheme.quiet;
+    _dim = own ? NCTheme.strong ? [RGB(p->dim) blendedColorWithFraction:0.9 ofColor:RGB(p->text)] : RGB(p->dim) : NCTheme.quiet;
     _accent = own ? RGB(p->accent) : NSColor.controlAccentColor;
-    _border = own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
+    _border = NCTheme.strong ? [_dim colorWithAlphaComponent:0.8] : own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
     for (int i = 0; i < NCKindCount; i++) _kinds[i] = _text;
     _kinds[NCKindParent] = _dim;
     _kinds[NCKindApp] = NSColor.systemGreenColor;
@@ -84,11 +84,15 @@ static NCTheme *current;
     return NSColor.systemGrayColor;   // Finder also has yellow and grey
 }
 
++ (BOOL)strong {
+    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast || [NSUserDefaults.standardUserDefaults boolForKey:@"strongContrast"];
+}
+
 + (NSColor *)quiet {
     static NSColor *quiet;
     if (!quiet) quiet = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
         BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-        return [NSColor colorWithWhite:dark ? 1 : 0 alpha:0.63];
+        return [NSColor colorWithWhite:dark ? 1 : 0 alpha:self.strong ? 0.75 : 0.63];
     }];
     return quiet;
 }

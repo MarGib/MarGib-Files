@@ -6,8 +6,8 @@ BOOL NCMotion(void) { return !NSWorkspace.sharedWorkspace.accessibilityDisplaySh
 
 NSColor *NCCompanion(NSColor *accent) {
     NSColor *c = [accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    CGFloat hue = c.hueComponent + (c.hueComponent > 0.45 && c.hueComponent < 0.62 ? 0.14 : c.hueComponent >= 0.62 ? 0.12 : -0.07);
-    return [NSColor colorWithHue:hue - floor(hue) saturation:MIN(1, c.saturationComponent * 0.75) brightness:MIN(1, c.brightnessComponent * 1.1 + 0.05) alpha:1];
+    CGFloat hue = c.hueComponent + (c.hueComponent > 0.45 ? 0.035 : -0.035);
+    return [NSColor colorWithHue:hue - floor(hue) saturation:c.saturationComponent * 0.85 brightness:MIN(1, c.brightnessComponent * 1.08 + 0.04) alpha:1];
 }
 
 static void WithoutAnimation(NCBlock block) {
@@ -32,7 +32,7 @@ enum { BarHeight = 8, LightWidth = 90 };
     _light = [CAGradientLayer layer];
     for (CALayer *l in @[_track, _glow, _fill]) { l.cornerRadius = BarHeight / 2; [self.layer addSublayer:l]; }
     _glow.shadowOffset = CGSizeZero;
-    _glow.shadowRadius = 5;
+    _glow.shadowRadius = 3;
     _fill.masksToBounds = YES;
     _fill.startPoint = _light.startPoint = CGPointMake(0, 0.5);
     _fill.endPoint = _light.endPoint = CGPointMake(1, 0.5);
@@ -58,7 +58,7 @@ enum { BarHeight = 8, LightWidth = 90 };
         self->_track.backgroundColor = [theme.text colorWithAlphaComponent:0.12].CGColor;
         self->_fill.colors = @[(id)from.CGColor, (id)to.CGColor];
         self->_glow.backgroundColor = self->_glow.shadowColor = to.CGColor;
-        self->_glow.shadowOpacity = self.look == NCProgressActive ? 0.7 : 0.25;
+        self->_glow.shadowOpacity = self.look == NCProgressActive ? 0.4 : 0.15;
     }];
 }
 
@@ -383,7 +383,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
     NSColor *(^deep)(NSColor *) = ^(NSColor *c) { return [[c colorUsingColorSpace:NSColorSpace.sRGBColorSpace] blendedColorWithFraction:0.25 ofColor:NSColor.blackColor]; };
     NSColor *accent = NCTheme.current.accent;
     NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8];
-    [[[NSGradient alloc] initWithStartingColor:deep(accent) endingColor:deep(NCCompanion(accent))] drawInBezierPath:shape angle:-45];
+    [[[NSGradient alloc] initWithStartingColor:deep(accent) endingColor:deep(NCCompanion(accent))] drawInBezierPath:shape angle:-90];
     NSSize size = _symbol.size;
     [_symbol drawInRect:NSMakeRect((self.bounds.size.width - size.width) / 2, (self.bounds.size.height - size.height) / 2, size.width, size.height)];
 }
@@ -393,7 +393,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
 + (instancetype)in:(NSView *)view {
     NCHint *h = [self new];
     h->_image = [NSImageView new];
-    h->_image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:30 weight:NSFontWeightLight];
+    h->_image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:30 weight:NSFontWeightRegular];
     h->_text = NCNote(@"");
     h->_text.alignment = NSTextAlignmentCenter;
     h->_text.font = [NSFont systemFontOfSize:NSFont.systemFontSize];

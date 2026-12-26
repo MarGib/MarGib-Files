@@ -69,8 +69,6 @@
 "Terminal Here" = "Apri Terminale qui";
 "My Commands…" = "I miei comandi…";
 "View|menu" = "Vista";
-"Preview Pane" = "Pannello anteprima";
-"Hidden Files" = "File nascosti";
 "Sort by" = "Ordina per";
 "Name" = "Nome";
 "Ext" = "Est.";
@@ -82,7 +80,6 @@
 "Language" = "Lingua (Language)";
 "Refresh" = "Aggiorna";
 "Customize Toolbar…" = "Personalizza barra strumenti…";
-"Full Screen" = "Schermo intero";
 "Go|menu" = "Vai";
 "Back" = "Indietro";
 "Forward" = "Avanti";
@@ -322,7 +319,6 @@
 "Sort new folders by:" = "Ordina cartelle per:";
 "Copy buffer:" = "Buffer di copia:";
 "Tooltip delay:" = "Ritardo suggerimenti:";
-"Settings" = "Impostazioni";
 
 /* Text editor */
 "This is not a text file." = "Questo non è un file di testo.";
@@ -440,7 +436,6 @@
 "Eject" = "Espelli";
 "Open in the Other Panel" = "Apri nell’altro pannello";
 "Remove from Bookmarks" = "Rimuovi dai preferiti";
-"Command Line" = "Riga di comando";
 
 /* Dialogs, empty lists, preview */
 "Appearance" = "Aspetto";
@@ -457,6 +452,34 @@
 "Already there" = "Già presente";
 "Newer" = "Più recente";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "I file sostituiti vanno nel Cestino e ⌘Z li ripristina.";
-"Replace older" = "Sostituisci i vecchi";
 "Nothing matches the filter" = "Nessun elemento corrisponde al filtro";
 "This folder is empty" = "Questa cartella è vuota";
+
+/* Buttons, menus and settings after the guidelines of Apple */
+"Create" = "Crea";
+"Pack" = "Comprimi";
+"Split" = "Dividi";
+"Continue" = "Continua";
+"Encrypt" = "Cifra";
+"Select" = "Seleziona";
+"Deselect" = "Deseleziona";
+"Replace only files that are older" = "Sostituisci solo i file meno recenti";
+"only here" = "solo qui";
+"newer|file" = "più recente";
+"different|file" = "diverso";
+"Close Window" = "Chiudi finestra";
+"Show Sidebar" = "Mostra barra laterale";
+"Hide Sidebar" = "Nascondi barra laterale";
+"Show Preview" = "Mostra anteprima";
+"Hide Preview" = "Nascondi anteprima";
+"Show Command Line" = "Mostra riga di comando";
+"Hide Command Line" = "Nascondi riga di comando";
+"Show Function Keys" = "Mostra tasti funzione";
+"Hide Function Keys" = "Nascondi tasti funzione";
+"Show Hidden Files" = "Mostra file nascosti";
+"Hide Hidden Files" = "Nascondi file nascosti";
+"Show Toolbar" = "Mostra barra strumenti";
+"Hide Toolbar" = "Nascondi barra strumenti";
+"Enter Full Screen" = "Attiva modalità a tutto schermo";
+"Exit Full Screen" = "Esci da modalità a tutto schermo";
+"MarGibFiles Settings" = "Impostazioni di MarGibFiles";

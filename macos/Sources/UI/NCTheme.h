@@ -21,6 +21,8 @@
 
 /// For explanations and other text of less weight. Darker than the one of macOS, which is too faint for small letters (3.9 : 1).
 @property (class, readonly) NSColor *quiet;
+/// YES when the user asked macOS for more contrast. Lines and quiet texts get stronger.
+@property (class, readonly) BOOL strong;
 
 /// Interface font in the size chosen in Settings; `digits` keeps columns of numbers aligned.
 + (NSFont *)font;

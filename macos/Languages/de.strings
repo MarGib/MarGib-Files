@@ -69,8 +69,6 @@
 "Terminal Here" = "Terminal hier öffnen";
 "My Commands…" = "Meine Befehle …";
 "View|menu" = "Darstellung";
-"Preview Pane" = "Vorschaubereich";
-"Hidden Files" = "Versteckte Dateien";
 "Sort by" = "Sortieren nach";
 "Name" = "Name";
 "Ext" = "Typ";
@@ -82,7 +80,6 @@
 "Language" = "Sprache (Language)";
 "Refresh" = "Aktualisieren";
 "Customize Toolbar…" = "Symbolleiste anpassen …";
-"Full Screen" = "Vollbild";
 "Go|menu" = "Gehe zu";
 "Back" = "Zurück";
 "Forward" = "Vorwärts";
@@ -322,7 +319,6 @@
 "Sort new folders by:" = "Ordner sortieren nach:";
 "Copy buffer:" = "Kopierpuffer:";
 "Tooltip delay:" = "Verzögerung für Tipps:";
-"Settings" = "Einstellungen";
 
 /* Text editor */
 "This is not a text file." = "Das ist keine Textdatei.";
@@ -440,7 +436,6 @@
 "Eject" = "Auswerfen";
 "Open in the Other Panel" = "Im anderen Bereich öffnen";
 "Remove from Bookmarks" = "Aus Lesezeichen entfernen";
-"Command Line" = "Befehlszeile";
 
 /* Dialogs, empty lists, preview */
 "Appearance" = "Darstellung";
@@ -457,6 +452,34 @@
 "Already there" = "Bereits vorhanden";
 "Newer" = "Neuer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Ersetzte Dateien kommen in den Papierkorb, ⌘Z holt sie zurück.";
-"Replace older" = "Ältere ersetzen";
 "Nothing matches the filter" = "Nichts passt zum Filter";
 "This folder is empty" = "Dieser Ordner ist leer";
+
+/* Buttons, menus and settings after the guidelines of Apple */
+"Create" = "Erstellen";
+"Pack" = "Packen";
+"Split" = "Teilen";
+"Continue" = "Weiter";
+"Encrypt" = "Verschlüsseln";
+"Select" = "Auswählen";
+"Deselect" = "Abwählen";
+"Replace only files that are older" = "Nur ältere Dateien ersetzen";
+"only here" = "nur hier";
+"newer|file" = "neuer";
+"different|file" = "anders";
+"Close Window" = "Fenster schließen";
+"Show Sidebar" = "Seitenleiste einblenden";
+"Hide Sidebar" = "Seitenleiste ausblenden";
+"Show Preview" = "Vorschau einblenden";
+"Hide Preview" = "Vorschau ausblenden";
+"Show Command Line" = "Befehlszeile einblenden";
+"Hide Command Line" = "Befehlszeile ausblenden";
+"Show Function Keys" = "Funktionstasten einblenden";
+"Hide Function Keys" = "Funktionstasten ausblenden";
+"Show Hidden Files" = "Versteckte Dateien einblenden";
+"Hide Hidden Files" = "Versteckte Dateien ausblenden";
+"Show Toolbar" = "Symbolleiste einblenden";
+"Hide Toolbar" = "Symbolleiste ausblenden";
+"Enter Full Screen" = "Vollbild einschalten";
+"Exit Full Screen" = "Vollbild beenden";
+"MarGibFiles Settings" = "MarGibFiles-Einstellungen";

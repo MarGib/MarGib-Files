@@ -29,6 +29,9 @@
 - (void)placesChanged;
 @property (nonatomic) BOOL showsCommandLine;
 @property (readonly) BOOL showsSidebar;
+/// The row of function keys.
+@property (nonatomic) BOOL showsKeyBar;
+@property NSWindow *settingsWindow;
 - (void)focusOther;
 /// Runs `work` in the background with a note in the corner, then refreshes both panels and shows the outcome.
 /// `work` returns the message for success, or nil and an error.

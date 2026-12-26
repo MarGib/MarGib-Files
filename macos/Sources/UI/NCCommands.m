@@ -208,10 +208,14 @@ static NSString *ShortcutText(NSMenuItem *item) {
     grid.icon = ^(NSInteger row) { return NCColoredIconFor(items[row]); };
     grid.rows = rows;
     __block __weak NSWindow *sheet;
-    NCButton *(^choice)(NSString *, NCConflict) = ^(NSString *title, NCConflict conflict) { return [NCButton title:title run:^{ NCEndSheet(sheet); start(conflict); }]; };
+    NSButton *older = NCCheckbox(L(@"Replace only files that are older"), NO);
+    NCButton *(^choice)(NSString *, NCConflict) = ^(NSString *title, NCConflict conflict) { return [NCButton title:title run:^{
+        NCEndSheet(sheet);
+        start(conflict == NCConflictReplace && older.state ? NCConflictReplaceOlder : conflict);
+    }]; };
     sheet = NCSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent],
-        NCColumn(@[grid, NCNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))]), NSMakeSize(680, 330), @[
-        choice(L(@"Keep both"), NCConflictKeepBoth), choice(L(@"Replace"), NCConflictReplace), choice(L(@"Replace older"), NCConflictReplaceOlder),
+        NCColumn(@[grid, older, NCNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))]), NSMakeSize(680, 340), @[
+        choice(L(@"Keep both"), NCConflictKeepBoth), choice(L(@"Replace"), NCConflictReplace),
         choice(L(@"Skip these"), NCConflictSkip), [NCButton title:L(@"Cancel") run:^{ NCEndSheet(sheet); }]]);
 }
 
@@ -346,7 +350,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     if (![self requireLocal:self.active] || self.active.place.found) return;
     NCPanel *panel = self.active;
     NSString *folder = panel.path;
-    NCPrompt(self.window, title, folder, value, NO, ^(NSString *name) {
+    NCPrompt(self.window, title, folder, value, L(@"Create"), NO, ^(NSString *name) {
         NSError *error = [NCFileOps validateName:name];
         NSString *path = [folder stringByAppendingPathComponent:name];
         if (!error) make(path, &error);
@@ -375,7 +379,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     if (targets.count > 1) { [NSApp sendAction:@selector(multiRename:) to:self from:nil]; return; }
     NCItem *it = targets[0];
     NCPanel *panel = self.active;
-    NCPrompt(self.window, L(@"Rename"), it->name, it->name, NO, ^(NSString *name) {
+    NCPrompt(self.window, L(@"Rename"), it->name, it->name, L(@"Rename"), NO, ^(NSString *name) {
         if ([name isEqualToString:it->name]) return;
         NSError *error = [NCFileOps validateName:name];
         NSString *path = [it->directory stringByAppendingPathComponent:name];
@@ -431,7 +435,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     for (NCItem *it in targets)
         if (![it->directory isEqualToString:folder]) { [self toast:L(@"Files from one folder can be packed together.")]; return; }
     NSString *name = targets.count == 1 ? (targets[0]->isFolder ? targets[0]->name : targets[0]->name.stringByDeletingPathExtension) : folder.lastPathComponent;
-    NCPrompt(self.window, L(@"Pack to ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], NO, ^(NSString *value) {
+    NCPrompt(self.window, L(@"Pack to ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], L(@"Pack"), NO, ^(NSString *value) {
         if (![value.pathExtension.lowercaseString isEqualToString:@"zip"]) value = [value stringByAppendingString:@".zip"];
         NSError *invalid = [NCFileOps validateName:value];
         if (invalid) { [self refuse:invalid]; return; }
@@ -465,7 +469,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCItem *it = self.localFile;
     if (!it) return;
     NSString *path = it.path, *folder = it->directory;
-    NCPrompt(self.window, L(@"Split file"), L(@"Size of one part in MB:"), @"100", NO, ^(NSString *value) {
+    NCPrompt(self.window, L(@"Split file"), L(@"Size of one part in MB:"), @"100", L(@"Split"), NO, ^(NSString *value) {
         double mb = [value stringByReplacingOccurrencesOfString:@"," withString:@"."].doubleValue;
         if (mb <= 0 || mb > 1e6) { [self toast:L(@"Enter a number of megabytes.")]; return; }
         [self run:L(@"Splitting…") work:^NSString *(NSError **error) {
@@ -489,8 +493,8 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCItem *it = self.localFile;
     if (!it) return;
     NSString *path = it.path, *target = [NCFileOps freePathFor:[path stringByAppendingString:@".ncenc"]];
-    NCPrompt(self.window, L(@"Encrypt with AES-256"), L(@"Password. There is no way to recover it."), nil, YES, ^(NSString *password) {
-        NCPrompt(self.window, L(@"Repeat the password"), it->name, nil, YES, ^(NSString *again) {
+    NCPrompt(self.window, L(@"Encrypt with AES-256"), L(@"Password. There is no way to recover it."), nil, L(@"Continue"), YES, ^(NSString *password) {
+        NCPrompt(self.window, L(@"Repeat the password"), it->name, nil, L(@"Encrypt"), YES, ^(NSString *again) {
             if (![again isEqualToString:password]) { [self toast:L(@"The passwords differ.")]; return; }
             [self run:L(@"Encrypting…") work:^NSString *(NSError **error) {
                 return [NCTools encrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Encrypted: %@. The original stays."), target.lastPathComponent] : nil;
@@ -504,7 +508,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     if (!it) return;
     if (![it->extension isEqualToString:@"NCENC"]) { [self toast:L(@"Select an .ncenc file.")]; return; }
     NSString *path = it.path, *target = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
-    NCPrompt(self.window, L(@"Decrypt"), it->name, nil, YES, ^(NSString *password) {
+    NCPrompt(self.window, L(@"Decrypt"), it->name, nil, L(@"Decrypt"), YES, ^(NSString *password) {
         [self run:L(@"Decrypting…") work:^NSString *(NSError **error) {
             return [NCTools decrypt:path to:target password:password error:error] ? [NSString stringWithFormat:L(@"Decrypted: %@"), target.lastPathComponent] : nil;
         }];
@@ -581,12 +585,12 @@ static NSString *ShortcutText(NSMenuItem *item) {
 #pragma mark Selecting and comparing
 
 - (void)selectPattern:(id)sender {
-    NCPrompt(self.window, L(@"Select by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
+    NCPrompt(self.window, L(@"Select by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", L(@"Select"), NO, ^(NSString *pattern) {
         [self.active markWhere:^BOOL(NCItem *it) { return it->marked || [NCTools item:it matches:pattern]; }];
     });
 }
 - (void)deselectPattern:(id)sender {
-    NCPrompt(self.window, L(@"Deselect by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", NO, ^(NSString *pattern) {
+    NCPrompt(self.window, L(@"Deselect by pattern"), L(@"Examples: *.jpg   photo?.png   >10MB   <50KB"), @"*.*", L(@"Deselect"), NO, ^(NSString *pattern) {
         NSSet *chosen = [NSSet setWithArray:self.active.targets];
         [self.active markWhere:^BOOL(NCItem *it) { return [chosen containsObject:it] && ![NCTools item:it matches:pattern]; }];
     });
@@ -714,7 +718,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
 #pragma mark Network and help
 
 - (void)connectSMB:(id)sender {
-    NCPrompt(self.window, L(@"Connect to a Windows share"), L(@"\\\\server\\share or smb://server/share"), @"smb://", NO, ^(NSString *text) {
+    NCPrompt(self.window, L(@"Connect to a Windows share"), L(@"\\\\server\\share or smb://server/share"), @"smb://", L(@"Connect"), NO, ^(NSString *text) {
         text = [text stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
         if ([text hasPrefix:@"//"]) text = [@"smb:" stringByAppendingString:text];
         if (![text hasPrefix:@"smb://"]) text = [@"smb://" stringByAppendingString:text];

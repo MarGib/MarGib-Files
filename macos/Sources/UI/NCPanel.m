@@ -211,7 +211,13 @@ NSImage *NCColoredIconFor(NCItem *it) {
                     [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(NSMaxX(cell) - 9, NSMidY(cell) - 4, 8, 8)] fill];
                     cell.size.width -= 14;
                 }
-                if (it->marked) {   // not by colour alone
+                // Nothing is said by colour alone.
+                NSString *sign = it->compare == NCCompareUnique ? @"+" : it->compare == NCCompareNewer ? @"↑" : it->compare == NCCompareDifferent ? @"≠" : nil;
+                if (sign) {
+                    DrawText(sign, cell, font, text, NSTextAlignmentRight);
+                    cell.size.width -= 16;
+                }
+                if (it->marked) {
                     DrawText(@"✓", cell, font, text, NSTextAlignmentRight);
                     cell.size.width -= 16;
                 }
@@ -255,8 +261,9 @@ NSImage *NCColoredIconFor(NCItem *it) {
     NCItem *it = self.item;
     if (it->isParent) return L(@"Parent folder");
     NSString *folder = self.folder;
-    return [NSString stringWithFormat:@"%@%@, %@, %@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
-            it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
+    NSString *compared = it->compare == NCCompareUnique ? L(@"only here") : it->compare == NCCompareNewer ? L(@"newer|file") : it->compare == NCCompareDifferent ? L(@"different|file") : nil;
+    return [NSString stringWithFormat:@"%@%@, %@, %@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
+            compared ? [@", " stringByAppendingString:compared] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
 }
 @end
 

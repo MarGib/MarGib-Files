@@ -17,6 +17,7 @@
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
     NSStackView *_commandRow;
+    NCButtonBar *_keyRow;
     NCOuterSplit *_outer;   // the sidebar and the rest
     NCSidebar *_sidebar;
     BOOL _sidebarHidden;             // what the user asked for last
@@ -28,7 +29,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @YES, @"autoSizes": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -69,9 +70,13 @@
     if (!NSClassFromString(@"NCUITests")) [NSApp activateIgnoringOtherApps:YES];
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
+    [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
 }
+
+/// More or less contrast, more or less motion.
+- (void)displayOptionsChanged:(NSNotification *)n { [NCTheme use:NCTheme.current.name]; [self rebuild]; }
 
 - (void)volumesChanged:(NSNotification *)n { [self placesChanged]; }
 
@@ -90,6 +95,13 @@
         if (!NCMotion()) context.duration = 0;
         bar.animator.collapsed = hide;
     } completionHandler:^{ if (bar.collapsed != self->_sidebarHidden) bar.collapsed = self->_sidebarHidden; }];
+}
+
+- (void)toggleKeyBar:(id)sender { self.showsKeyBar = !self.showsKeyBar; }
+- (BOOL)showsKeyBar { return !_keyRow.hidden; }
+- (void)setShowsKeyBar:(BOOL)shows {
+    _keyRow.hidden = !shows;
+    [NSUserDefaults.standardUserDefaults setBool:shows forKey:@"keyBar"];
 }
 
 - (BOOL)showsCommandLine { return !_commandRow.hidden; }
@@ -192,9 +204,10 @@
         b.toolTip = functions[i].text;
         [keys addObject:b];
     }
-    NCButtonBar *keyRow = [[NCButtonBar alloc] initWithButtons:keys];
+    NCButtonBar *keyRow = _keyRow = [[NCButtonBar alloc] initWithButtons:keys];
 
     NSStackView *all = NCColumn(@[_split, _queue, _commandRow, keyRow]);
+    keyRow.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"keyBar"];
     [keyRow.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
     all.spacing = 6;
     all.edgeInsets = NSEdgeInsetsMake(4, 0, 10, 0);
@@ -203,7 +216,7 @@
     for (NSLayoutConstraint *c in all.constraints)
         if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == all && c.firstItem != _split) c.constant = c.firstItem == _queue ? 0 : -16;
 
-    _toast = NCLabel(@"", NSColor.whiteColor);
+    _toast = NCLabel(@"", NSColor.labelColor);
     _toast.cell.wraps = YES;
     _toast.lineBreakMode = NSLineBreakByWordWrapping;
     _toast.maximumNumberOfLines = 3;
@@ -215,10 +228,17 @@
     _toastBar.hidden = YES;
     _toastBox = [NSView new];
     _toastBox.wantsLayer = YES;
-    _toastBox.layer.backgroundColor = [NSColor colorWithSRGBRed:0.13 green:0.14 blue:0.18 alpha:0.96].CGColor;
-    _toastBox.layer.borderColor = [NSColor colorWithWhite:1 alpha:0.14].CGColor;
-    _toastBox.layer.borderWidth = 1;
-    _toastBox.layer.cornerRadius = 14;
+    NSVisualEffectView *glass = [NSVisualEffectView new];   // the material of menus and popovers, light or dark
+    glass.material = NSVisualEffectMaterialPopover;
+    glass.blendingMode = NSVisualEffectBlendingModeWithinWindow;
+    glass.state = NSVisualEffectStateActive;
+    glass.wantsLayer = YES;
+    glass.layer.cornerRadius = 14;
+    glass.layer.masksToBounds = YES;
+    glass.layer.borderWidth = 1;
+    glass.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
+    glass.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [_toastBox addSubview:glass];
     _toastBox.shadow = [NSShadow new];
     _toastBox.layer.shadowOpacity = 0.35;
     _toastBox.layer.shadowRadius = 14;
@@ -371,11 +391,11 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 
 - (void)showFolder {
     NSString *path = _active.path ?: @"";
-    // The whole path is in the panel; here the name of the folder is enough and always fits.
-    NSString *name = [path isEqualToString:NSHomeDirectory()] ? @"~" : [NSFileManager.defaultManager displayNameAtPath:path];
+    // The whole path is in the panel. The title names what the window shows, as in Finder.
+    NSString *name = [NSFileManager.defaultManager displayNameAtPath:path];
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
-    _window.subtitle = name;
+    _window.title = name;
     [_sidebar showPath:_active.place.isLocalFolder ? path : nil];
 }
 

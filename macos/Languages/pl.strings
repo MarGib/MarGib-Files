@@ -69,8 +69,6 @@
 "Terminal Here" = "Terminal tutaj";
 "My Commands…" = "Moje polecenia…";
 "View|menu" = "Widok";
-"Preview Pane" = "Panel podglądu";
-"Hidden Files" = "Ukryte pliki";
 "Sort by" = "Sortuj według";
 "Name" = "Nazwa";
 "Ext" = "Rozsz.";
@@ -82,7 +80,6 @@
 "Language" = "Język (Language)";
 "Refresh" = "Odśwież";
 "Customize Toolbar…" = "Dostosuj pasek narzędzi…";
-"Full Screen" = "Pełny ekran";
 "Go|menu" = "Idź";
 "Back" = "Wstecz";
 "Forward" = "Dalej";
@@ -322,7 +319,6 @@
 "Sort new folders by:" = "Sortuj foldery według:";
 "Copy buffer:" = "Bufor kopiowania:";
 "Tooltip delay:" = "Opóźnienie podpowiedzi:";
-"Settings" = "Ustawienia";
 
 /* Text editor */
 "This is not a text file." = "To nie jest plik tekstowy.";
@@ -440,7 +436,6 @@
 "Eject" = "Wysuń";
 "Open in the Other Panel" = "Otwórz w drugim panelu";
 "Remove from Bookmarks" = "Usuń z zakładek";
-"Command Line" = "Wiersz poleceń";
 
 /* Dialogs, empty lists, preview */
 "Appearance" = "Wygląd";
@@ -457,6 +452,34 @@
 "Already there" = "Już na miejscu";
 "Newer" = "Nowszy";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Zastąpione pliki trafiają do Kosza, a ⌘Z je przywraca.";
-"Replace older" = "Zastąp starsze";
 "Nothing matches the filter" = "Nic nie pasuje do filtra";
 "This folder is empty" = "Ten folder jest pusty";
+
+/* Buttons, menus and settings after the guidelines of Apple */
+"Create" = "Utwórz";
+"Pack" = "Spakuj";
+"Split" = "Podziel";
+"Continue" = "Dalej";
+"Encrypt" = "Zaszyfruj";
+"Select" = "Zaznacz";
+"Deselect" = "Odznacz";
+"Replace only files that are older" = "Zastąp tylko pliki, które są starsze";
+"only here" = "tylko tutaj";
+"newer|file" = "nowszy";
+"different|file" = "różni się";
+"Close Window" = "Zamknij okno";
+"Show Sidebar" = "Pokaż pasek boczny";
+"Hide Sidebar" = "Ukryj pasek boczny";
+"Show Preview" = "Pokaż podgląd";
+"Hide Preview" = "Ukryj podgląd";
+"Show Command Line" = "Pokaż wiersz poleceń";
+"Hide Command Line" = "Ukryj wiersz poleceń";
+"Show Function Keys" = "Pokaż klawisze funkcyjne";
+"Hide Function Keys" = "Ukryj klawisze funkcyjne";
+"Show Hidden Files" = "Pokaż ukryte pliki";
+"Hide Hidden Files" = "Nie pokazuj ukrytych plików";
+"Show Toolbar" = "Pokaż pasek narzędzi";
+"Hide Toolbar" = "Ukryj pasek narzędzi";
+"Enter Full Screen" = "Włącz pełny ekran";
+"Exit Full Screen" = "Wyłącz pełny ekran";
+"MarGibFiles Settings" = "Ustawienia MarGibFilesa";

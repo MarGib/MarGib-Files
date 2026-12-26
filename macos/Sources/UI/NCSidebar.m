@@ -46,6 +46,7 @@ enum { HeadingHeight = 26, PlaceHeight = 28, DiskHeight = 40, SideInset = 18 };
     [_table addTableColumn:column];
     _table.headerView = nil;
     _table.style = NSTableViewStyleFullWidth;
+    _table.rowSizeStyle = NSTableViewRowSizeStyleDefault;   // small, medium or large, as chosen in System Settings
     _table.backgroundColor = NSColor.clearColor;
     _table.intercellSpacing = NSZeroSize;
     _table.refusesFirstResponder = YES;   // the keyboard belongs to the panels
@@ -172,7 +173,11 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 #pragma mark Table
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _spots.count; }
-- (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row { return !_spots[row]->path ? HeadingHeight : _spots[row]->disk ? DiskHeight : PlaceHeight; }
+/// -1 small, 0 medium, 1 large.
+- (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
+- (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
+    return !_spots[row]->path ? HeadingHeight : (_spots[row]->disk ? DiskHeight : PlaceHeight) + self.step * 4;
+}
 - (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return _spots[row]->path != nil; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [NCSpotRow new]; }
 
@@ -181,7 +186,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     NCTheme *theme = NCTheme.current;
     NSView *cell = [NSView new];
     NSTextField *title = NCLabel(s->title, s->path ? theme.text : theme.dim);
-    title.font = [NSFont systemFontOfSize:s->path ? 13 : 11 weight:s->path ? NSFontWeightRegular : NSFontWeightSemibold];
+    title.font = [NSFont systemFontOfSize:s->path ? 13 + self.step * 2 : 11 weight:s->path ? NSFontWeightRegular : NSFontWeightSemibold];
     title.lineBreakMode = NSLineBreakByTruncatingTail;
     title.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:title];
@@ -192,7 +197,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
     cell.toolTip = s->path;
     NSImageView *icon = [NSImageView imageViewWithImage:NCSymbol(s->symbol, nil)];
-    icon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:14 weight:NSFontWeightRegular];
+    icon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:14 + self.step * 2 weight:NSFontWeightRegular];
     icon.contentTintColor = theme.accent;
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
