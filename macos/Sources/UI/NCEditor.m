@@ -64,8 +64,9 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
     wrap.block = ^{ [me wrap:weakWrap.state]; };
     NSStackView *bar = NCRow(@[_status, NCSpacer(), wrap,
         [NCButton title:L(@"Find") run:^{ [me find]; }], [NCButton title:L(@"Save") run:^{ [me saveDocument:nil]; }]]);
-    bar.edgeInsets = NSEdgeInsetsMake(0, 12, 8, 12);
+    bar.edgeInsets = NSEdgeInsetsMake(0, 12, 0, 12);
     NSStackView *all = NCColumn(@[_scroll, bar]);
+    all.edgeInsets = NSEdgeInsetsMake(0, 0, 10, 0);
     w.contentView = all;
     [w center];
     [w makeFirstResponder:_text];

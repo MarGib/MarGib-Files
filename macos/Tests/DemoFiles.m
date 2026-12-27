@@ -1,4 +1,5 @@
 // Invented files for the pictures in the README.
+#import <AVFoundation/AVFoundation.h>
 #import <Cocoa/Cocoa.h>
 
 static NSString *root;
@@ -10,7 +11,13 @@ static void Put(NSString *name, NSData *data) {
     [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceReferenceDate:804000000 - 3600.0 * 7 * age++] } ofItemAtPath:path error:nil];
 }
 static NSData *Text(NSString *s) { return [s dataUsingEncoding:NSUTF8StringEncoding]; }
-static NSData *Zeros(double mb) { return [NSMutableData dataWithLength:(NSUInteger)(mb * 1048576)]; }
+/// Bytes without a meaning, the same ones for the same number.
+static NSData *Noise(double mb, uint32_t seed) {
+    NSMutableData *d = [NSMutableData dataWithLength:(NSUInteger)(mb * 1048576) / 4 * 4];
+    uint32_t *p = d.mutableBytes;
+    for (NSUInteger i = 0; i < d.length / 4; i++) p[i] = seed = seed * 1664525 + 1013904223;
+    return d;
+}
 
 static NSData *Mountains(CGFloat hue) {
     NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:1200 pixelsHigh:900 bitsPerSample:8 samplesPerPixel:4
@@ -32,6 +39,53 @@ static NSData *Mountains(CGFloat hue) {
     return [rep representationUsingType:NSBitmapImageFileTypeJPEG properties:@{ NSImageCompressionFactor: @0.8 }];
 }
 
+/// Mountains that move past each other while the sun comes up.
+static void Film(NSString *path) {
+    enum { Width = 1280, Height = 720, Rate = 12, Seconds = 60 };
+    AVAssetWriter *w = [AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:path] fileType:AVFileTypeMPEG4 error:nil];
+    AVAssetWriterInput *in = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{ AVVideoCodecKey: AVVideoCodecTypeH264, AVVideoWidthKey: @(Width), AVVideoHeightKey: @(Height),
+        AVVideoCompressionPropertiesKey: @{ AVVideoMaxKeyFrameIntervalKey: @24, AVVideoAverageBitRateKey: @4000000 } }];
+    AVAssetWriterInputPixelBufferAdaptor *a = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:in sourcePixelBufferAttributes:
+        @{ (id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @(Width), (id)kCVPixelBufferHeightKey: @(Height) }];
+    [w addInput:in];
+    [w startWriting];
+    [w startSessionAtSourceTime:kCMTimeZero];
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    for (int i = 0; i < Rate * Seconds; i++) @autoreleasepool {
+        while (!in.readyForMoreMediaData) usleep(500);
+        CVPixelBufferRef b = NULL;
+        CVPixelBufferPoolCreatePixelBuffer(NULL, a.pixelBufferPool, &b);
+        CVPixelBufferLockBaseAddress(b, 0);
+        CGContextRef c = CGBitmapContextCreate(CVPixelBufferGetBaseAddress(b), Width, Height, 8, CVPixelBufferGetBytesPerRow(b), space, (CGBitmapInfo)kCGImageAlphaPremultipliedFirst | (CGBitmapInfo)kCGBitmapByteOrder32Little);
+        NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithCGContext:c flipped:NO];
+        double t = (double)i / Rate, dawn = MIN(1, t / 40);
+        [[[NSGradient alloc] initWithStartingColor:[NSColor colorWithHue:0.62 - 0.05 * dawn saturation:0.7 - 0.2 * dawn brightness:0.35 + 0.5 * dawn alpha:1]
+                                       endingColor:[NSColor colorWithHue:0.06 + 0.03 * dawn saturation:0.6 brightness:0.8 + 0.2 * dawn alpha:1]] drawInRect:NSMakeRect(0, 0, Width, Height) angle:-90];
+        [[NSColor colorWithHue:0.12 saturation:0.35 brightness:1 alpha:0.95] set];
+        [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(820, 260 + 260 * dawn, 120, 120)] fill];
+        for (int layer = 0; layer < 5; layer++) {
+            NSBezierPath *p = [NSBezierPath bezierPath];
+            [p moveToPoint:NSMakePoint(0, 0)];
+            for (int x = 0; x <= Width; x += 8) {
+                double at = x + t * (6 + layer * layer * 7) + layer * 700;
+                [p lineToPoint:NSMakePoint(x, 400 - layer * 82 + 70 * sin(at / (190.0 - layer * 18)) + 30 * fabs(sin(at / 53.0)) + 8 * sin(at / 17.0))];
+            }
+            [p lineToPoint:NSMakePoint(Width, 0)];
+            [[NSColor colorWithHue:0.6 - layer * 0.015 saturation:0.35 + layer * 0.1 brightness:(0.62 - layer * 0.12) * (0.6 + 0.4 * dawn) alpha:1] set];
+            [p fill];
+        }
+        CGContextRelease(c);
+        CVPixelBufferUnlockBaseAddress(b, 0);
+        [a appendPixelBuffer:b withPresentationTime:CMTimeMake(i, Rate)];
+        CVPixelBufferRelease(b);
+    }
+    CGColorSpaceRelease(space);
+    [in markAsFinished];
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [w finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(done); }];
+    dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+}
+
 int main(int argc, const char **argv) {
     @autoreleasepool {
         root = @(argv[1]);
@@ -40,24 +94,32 @@ int main(int argc, const char **argv) {
             Put([NSString stringWithFormat:@"Projects/Trip/DSC_%04d.jpg", 1040 + i], picture);
             if (i < 6) Put([NSString stringWithFormat:@"Backup/Trip/DSC_%04d.jpg", 1040 + i], picture);
         }
-        Put(@"Projects/Music/Theme.m4a", Zeros(6.2));
+        Put(@"Projects/Music/Theme.m4a", Noise(6.2, 803));
         Put(@"Projects/Website/index.html", Text(@"<h1>Hello</h1>\n"));
+        Film([root stringByAppendingPathComponent:@"Projects/Mountains at Dawn.mp4"]);
+        age = 5;
+        Put(@"Projects/Mountains at Dawn.mp4", [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"Projects/Mountains at Dawn.mp4"]]);
+        Put(@"Projects/Mountains at Dawn.srt", Text(@"1\n00:00:01,000 --> 00:00:15,000\nThe valley is still asleep.\n\n2\n00:00:16,000 --> 00:00:40,000\nThen the first light touches the peaks.\n\n3\n00:00:41,000 --> 00:00:58,000\nA new day begins.\n"));
         age = 0;
-        Put(@"Projects/Report 2026.pdf", Zeros(2.4));
+        Put(@"Projects/Report 2026.pdf", Noise(2.4, 1230));
         Put(@"Projects/Mountains.jpg", Mountains(0.58));
-        Put(@"Projects/Budget.xlsx", Zeros(0.4));
-        Put(@"Projects/Interview.mov", Zeros(18.5));
-        Put(@"Projects/release.zip", Zeros(9.1));
+        Put(@"Projects/Budget.xlsx", Noise(0.4, 1112));
+        Put(@"Projects/Interview.mov", Noise(18.5, 1341));
+        Put(@"Projects/release.zip", Noise(9.1, 1122));
         Put(@"Projects/backup.sh", Text(@"#!/bin/sh\nrsync -a Projects/ Backup/\n"));
-        Put(@"Projects/main.swift", Text(@"print(\"Hello\")\n"));
-        Put(@"Projects/Notes.md", Text(@"# Notes\n\n- call the printer\n- order new cables\n"));
-        Put(@"Projects/Contract.docx", Zeros(0.2));
-        Put(@"Projects/Podcast.mp3", Zeros(12.7));
+        Put(@"Projects/main.swift", Text(@"import Foundation\n\n/// Walks through a folder and adds up what it holds.\nstruct Folder {\n    let url: URL\n\n    func size() throws -> Int {\n        let files = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.fileSizeKey])\n        return try files.reduce(0) { sum, file in\n            sum + (try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)\n        }\n    }\n}\n\nlet trip = Folder(url: URL(fileURLWithPath: \"Trip\"))\nprint(\"Trip: \\(try trip.size()) bytes\")\n"));
+        Put(@"Projects/Notes.md", Text(@"# Notes\n\n- call the printer\n- order new cables\n- choose photos for the album\n- back up the website\n"));
+        Put(@"Projects/Contract.docx", Noise(0.2, 1306));
+        Put(@"Projects/Podcast.mp3", Noise(12.7, 1036));
         age += 30;
-        Put(@"Backup/Budget.xlsx", Zeros(0.3));
-        Put(@"Backup/Notes.md", Text(@"# Notes\n"));
-        Put(@"Backup/Contract 2025.docx", Zeros(0.2));
-        Put(@"Backup/Interview.mov", Zeros(18.5));
-        Put(@"Backup/Old logo.png", Zeros(1.1));
+        Put(@"Backup/Budget.xlsx", Noise(0.3, 99));
+        Put(@"Backup/Notes.md", Text(@"# Notes\n\n- call the printer\n- renew the domain\n- choose photos for the album\n"));
+        Put(@"Backup/Contract 2025.docx", Noise(0.2, 2025));
+        Put(@"Backup/Interview.mov", Noise(18.5, 1341));
+        Put(@"Backup/Report 2026 copy.pdf", [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"Projects/Report 2026.pdf"]]);
+        Put(@"Backup/Old logo.png", Noise(1.1, 1123));
+        // Folders get dates as well, or they would all be from the moment the pictures were taken.
+        for (NSString *folder in @[@"Projects/Trip", @"Projects/Music", @"Projects/Website", @"Backup/Trip", @"Backup/Music"])
+            [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceReferenceDate:804000000 - 86400.0 * folder.length] } ofItemAtPath:[root stringByAppendingPathComponent:folder] error:nil];
     }
 }

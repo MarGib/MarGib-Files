@@ -164,16 +164,18 @@ run_interface() {
     return $status
 }
 
-# Pictures for the README, from invented files in /Users/Shared/Demo.
+# Pictures for the README, from invented files in /Users/Shared/Demo. NC_THEMES=1 adds one of every theme.
+# NC_FILM=folder records the frames of preview.gif; in that folder:
+# ffmpeg -f concat -i list.txt -filter_complex "fps=10,split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" preview.gif
 take_screenshots() {
     local demo=/Users/Shared/Demo
     [ ! -e "$demo" ] || { echo "$demo already exists"; return 1; }
-    mkdir -p "$demo"/{home/{Library/Preferences,Desktop,Documents,Downloads,Pictures},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
-    clang -fobjc-arc -framework Cocoa Tests/DemoFiles.m -o build/demo-files
+    mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
+    clang -fobjc-arc -framework Cocoa -framework AVFoundation -framework CoreMedia -framework CoreVideo Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
     build_test_app
     cp build/ui-tests build/ui-pictures   # a name of its own has preferences of its own
-    CFFIXED_USER_HOME="$demo/home" NC_DEMO=1 NC_SHOTS="${NC_SHOTS:-$PWD/screenshots}" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
+    CFFIXED_USER_HOME="$demo/Alex" NC_DEMO=1 NC_SHOTS="${NC_SHOTS:-$PWD/screenshots}" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
         ./build/ui-pictures -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES
     rm -rf "$demo" build/ui-pictures
     defaults delete ui-pictures 2>/dev/null || true
