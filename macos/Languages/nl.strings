@@ -1,0 +1,21 @@
+/* Nederlands. Left: the key, never change it. Right: the translation. See README.md in this folder. */
+
+/* Menus */
+"View" = "Bekijken";
+"Quick Look" = "Snelle weergave";
+"Copy" = "Kopiëren";
+"Name" = "Naam";
+"Ext" = "Ext.";
+"Size" = "Grootte";
+"Modified" = "Gewijzigd";
+"Attr" = "Attr.";
+
+/* Main window and toolbar */
+"Rename" = "Hernoemen";
+"Edit" = "Bewerken";
+"Move" = "Verplaatsen";
+"New Folder" = "Nieuwe map";
+"Delete" = "Verwijderen";
+
+/* File commands, questions and messages */
+"Author" = "Auteur";

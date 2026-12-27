@@ -262,38 +262,38 @@ static NSMutableArray<NCPlayer *> *windows;
 - (NSView *)controlsForSound:(BOOL)sound {
     __weak NCPlayer *me = self;
     _seek = [NSSlider sliderWithValue:0 minValue:0 maxValue:1 target:self action:@selector(seek:)];
-    _seek.accessibilityLabel = L(@"Position", @"Pozycja");
+    _seek.accessibilityLabel = L(@"Position|playback");
     _time = NCLabel(@"0:00 / 0:00", nil);
     _time.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
     [_time setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _volume = [NSSlider sliderWithValue:1 minValue:0 maxValue:1 target:self action:@selector(volume:)];
-    _volume.accessibilityLabel = L(@"Volume", @"Głośność");
+    _volume.accessibilityLabel = L(@"Volume|sound");
     [_volume.widthAnchor constraintEqualToConstant:80].active = YES;
-    _play = [NCButton symbol:@"pause.fill" tip:L(@"Play / pause (Space)", @"Odtwórz / pauza (Spacja)") run:^{ [me togglePlay]; }];
+    _play = [NCButton symbol:@"pause.fill" tip:L(@"Play / pause (Space)") run:^{ [me togglePlay]; }];
     _speed = [NSPopUpButton new];
     for (NSString *s in @[@"0.5×", @"0.75×", @"1×", @"1.25×", @"1.5×", @"2×"]) [_speed addItemWithTitle:s];
     [_speed selectItemAtIndex:2];
     _speed.target = self;
     _speed.action = @selector(speed:);
-    _speed.toolTip = L(@"Speed", @"Prędkość");
+    _speed.toolTip = L(@"Speed");
     NSMutableArray *views = [@[
-        [NCButton symbol:@"gobackward.60" tip:L(@"60 s back", @"60 s wstecz") run:^{ [me skip:-60]; }],
-        [NCButton symbol:@"gobackward.10" tip:L(@"10 s back (←)", @"10 s wstecz (←)") run:^{ [me skip:-10]; }], _play,
+        [NCButton symbol:@"gobackward.60" tip:L(@"60 s back") run:^{ [me skip:-60]; }],
+        [NCButton symbol:@"gobackward.10" tip:L(@"10 s back (←)") run:^{ [me skip:-10]; }], _play,
         [NCButton symbol:@"stop.fill" tip:@"Stop" run:^{ [me stop]; }],
-        [NCButton symbol:@"goforward.10" tip:L(@"10 s forward (→)", @"10 s dalej (→)") run:^{ [me skip:10]; }],
-        [NCButton symbol:@"goforward.60" tip:L(@"60 s forward", @"60 s dalej") run:^{ [me skip:60]; }],
+        [NCButton symbol:@"goforward.10" tip:L(@"10 s forward (→)") run:^{ [me skip:10]; }],
+        [NCButton symbol:@"goforward.60" tip:L(@"60 s forward") run:^{ [me skip:60]; }],
         _time, NCSpacer(), _speed] mutableCopy];
     if (sound) {
-        NSSegmentedControl *style = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Bars", @"Słupki"), L(@"Wave", @"Fala"), L(@"Both", @"Oba")]
+        NSSegmentedControl *style = [NSSegmentedControl segmentedControlWithLabels:@[L(@"Bars"), L(@"Wave"), L(@"Both|spectrum")]
             trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(style:)];
         style.selectedSegment = _spectrum.style;
         [views addObject:style];
     } else
         [views addObjectsFromArray:@[
-            [NCButton symbol:@"captions.bubble" tip:L(@"Subtitles from a file…", @"Napisy z pliku…") run:^{ [me chooseSubtitles]; }],
-            [NCButton symbol:@"rotate.right" tip:L(@"Rotate (R, Shift+R)", @"Obróć (R, Shift+R)") run:^{ [me rotate:1]; }],
-            [NCButton symbol:@"arrow.up.left.and.arrow.down.right" tip:L(@"Full screen (F)", @"Pełny ekran (F)") run:^{ [me.window toggleFullScreen:nil]; }]]];
-    [views addObjectsFromArray:@[[NCButton symbol:@"speaker.wave.2" tip:L(@"Mute (M)", @"Wycisz (M)") run:^{ [me mute]; }], _volume]];
+            [NCButton symbol:@"captions.bubble" tip:L(@"Subtitles from a file…") run:^{ [me chooseSubtitles]; }],
+            [NCButton symbol:@"rotate.right" tip:L(@"Rotate (R, Shift+R)") run:^{ [me rotate:1]; }],
+            [NCButton symbol:@"arrow.up.left.and.arrow.down.right" tip:L(@"Full screen (F)") run:^{ [me.window toggleFullScreen:nil]; }]]];
+    [views addObjectsFromArray:@[[NCButton symbol:@"speaker.wave.2" tip:L(@"Mute (M)") run:^{ [me mute]; }], _volume]];
     NSStackView *seekRow = NCRow(@[_seek]);
     NSStackView *column = NCColumn(@[seekRow, NCRow(views)]);
     column.edgeInsets = NSEdgeInsetsMake(8, 14, 10, 14);
@@ -330,7 +330,7 @@ static NSMutableArray<NCPlayer *> *windows;
 
 - (void)chooseSubtitles {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
-    panel.message = L(@"Choose an .srt or .vtt file", @"Wybierz plik .srt lub .vtt");
+    panel.message = L(@"Choose an .srt or .vtt file");
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse r) {
         NSData *data = r == NSModalResponseOK ? [NSData dataWithContentsOfURL:panel.URL] : nil;
         if (data) self->_cues = CuesFrom([NCTools textFromData:data encoding:NULL] ?: @"");

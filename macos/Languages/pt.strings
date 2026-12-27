@@ -1,0 +1,21 @@
+/* Português. Left: the key, never change it. Right: the translation. See README.md in this folder. */
+
+/* Menus */
+"View" = "Ver";
+"Quick Look" = "Visualização";
+"Copy" = "Copiar";
+"Name" = "Nome";
+"Ext" = "Ext.";
+"Size" = "Tamanho";
+"Modified" = "Modificado";
+"Attr" = "Atr.";
+
+/* Main window and toolbar */
+"Rename" = "Renomear";
+"Edit" = "Editar";
+"Move" = "Mover";
+"New Folder" = "Nova pasta";
+"Delete" = "Excluir";
+
+/* File commands, questions and messages */
+"Author" = "Autor";

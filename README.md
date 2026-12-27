@@ -4,7 +4,7 @@
 
 ![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
 ![Platforms: macOS and Windows](https://img.shields.io/badge/Platforms-macOS%2013%2B%20%7C%20Windows%2010%2F11-0078D6.svg)
-[![macOS build](https://github.com/MarGib/MarGibFiles/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGibFiles/actions/workflows/macos.yml)
+[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
 A small, fast, free dual-pane file manager, written natively for each system.
 
@@ -12,9 +12,9 @@ A small, fast, free dual-pane file manager, written natively for each system.
 
 | System | Built with | Download | Source |
 |---|---|---|---|
-| **macOS 13+**, Apple Silicon (M1 and newer) | Objective-C, AppKit | [⬇ ZIP (~205 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/) |
-| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~235 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/) |
-| **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles.exe) | [windows/](windows/) |
+| **macOS 13+**, Apple Silicon (M1 and newer) | Objective-C, AppKit | [⬇ ZIP (~394 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/) |
+| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~451 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/) |
+| **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | [windows/](windows/) |
 
 The macOS app is not notarized by Apple, so macOS blocks its first launch. [How to open it](macos/README.md#first-launch).
 

@@ -4,7 +4,7 @@
 
 ![Licencja: GPL-3.0](https://img.shields.io/badge/Licencja-GPL--3.0-blue.svg)
 ![Systemy: macOS i Windows](https://img.shields.io/badge/Systemy-macOS%2013%2B%20%7C%20Windows%2010%2F11-0078D6.svg)
-[![macOS build](https://github.com/MarGib/MarGibFiles/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGibFiles/actions/workflows/macos.yml)
+[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
 Mały, szybki i darmowy dwupanelowy menedżer plików, napisany natywnie dla każdego systemu.
 
@@ -12,9 +12,9 @@ Mały, szybki i darmowy dwupanelowy menedżer plików, napisany natywnie dla ka�
 
 | System | Technologia | Pobierz | Kod |
 |---|---|---|---|
-| **macOS 13+**, Apple Silicon (M1 i nowsze) | Objective-C, AppKit | [⬇ ZIP (~205 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/README.pl.md) |
-| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~235 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/README.pl.md) |
-| **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles.exe) | [windows/](windows/README.pl.md) |
+| **macOS 13+**, Apple Silicon (M1 i nowsze) | Objective-C, AppKit | [⬇ ZIP (~394 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) | [macos/](macos/README.pl.md) |
+| **macOS 13+**, Intel | Objective-C, AppKit | [⬇ ZIP (~451 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip) | [macos/](macos/README.pl.md) |
+| **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | [windows/](windows/README.pl.md) |
 
 Aplikacja na macOS nie jest notaryzowana przez Apple, dlatego system blokuje jej pierwsze uruchomienie. [Jak ją otworzyć](macos/README.pl.md#pierwsze-uruchomienie).
 

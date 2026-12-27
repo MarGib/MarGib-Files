@@ -1,0 +1,21 @@
+/* Українська. Left: the key, never change it. Right: the translation. See README.md in this folder. */
+
+/* Menus */
+"View" = "Перегляд";
+"Quick Look" = "Швидкий перегляд";
+"Copy" = "Копіювати";
+"Name" = "Назва";
+"Ext" = "Розш.";
+"Size" = "Розмір";
+"Modified" = "Змінено";
+"Attr" = "Атр.";
+
+/* Main window and toolbar */
+"Rename" = "Перейменувати";
+"Edit" = "Редагувати";
+"Move" = "Перемістити";
+"New Folder" = "Нова папка";
+"Delete" = "Видалити";
+
+/* File commands, questions and messages */
+"Author" = "Автор";

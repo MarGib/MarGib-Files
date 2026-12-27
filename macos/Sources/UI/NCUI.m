@@ -1,4 +1,5 @@
 #import "NCUI.h"
+#import "NCVisuals.h"
 #import "NCLocalization.h"
 
 @implementation NCButton
@@ -31,17 +32,96 @@
 - (void)run:(id)sender { NCBlock block = self.block; if (block) block(); }
 @end
 
+@implementation NCFieldWatcher
+- (void)controlTextDidChange:(NSNotification *)n { self.changed(); }
+- (void)toggled:(id)sender { self.changed(); }
+@end
+
+@implementation NCHoverButton { NSTrackingArea *_pointer; BOOL _hover; }
++ (instancetype)title:(NSString *)title run:(NCBlock)block {
+    NCHoverButton *b = [super title:title run:block];
+    b.bordered = NO;
+    return b;
+}
+- (void)updateTrackingAreas {
+    [super updateTrackingAreas];
+    if (_pointer) return;
+    _pointer = [[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect owner:self userInfo:nil];
+    [self addTrackingArea:_pointer];
+}
+- (void)mouseEntered:(NSEvent *)e { _hover = YES; self.needsDisplay = YES; }
+- (void)mouseExited:(NSEvent *)e { _hover = NO; self.needsDisplay = YES; }
+- (void)drawHover {
+    if (!self.enabled || !(_hover || self.highlighted)) return;
+    [[NCTheme.current.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
+    [[NSBezierPath bezierPathWithRoundedRect:self.hoverRect xRadius:8 yRadius:8] fill];
+}
+- (NSRect)hoverRect { return self.bounds; }
+- (BOOL)pointedAt { return _hover; }
+@end
+
+@implementation NCNeonButton
+- (NSRect)hoverRect { return NSInsetRect(self.bounds, 0, 3); }
+- (NSSize)intrinsicContentSize { return NSMakeSize(23, 28); }   // taller than it looks, easier to hit
+- (void)drawRect:(NSRect)dirty {
+    [self drawHover];
+    NSImage *image = NCNeon(self.image, 13, NCTheme.current.accent);
+    NSSize size = image.size;
+    NSRect all = self.bounds;
+    [image drawInRect:[self backingAlignedRect:NSMakeRect(NSMidX(all) - size.width / 2, NSMidY(all) - size.height / 2, size.width, size.height) options:NSAlignAllEdgesNearest]
+             fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:self.enabled ? 1 : 0.35 respectFlipped:YES hints:nil];
+}
+@end
+
+BOOL NCNeedsFn(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:@"com.apple.keyboard.fnState"]; }
+
+@implementation NCKeyButton
+- (NSSize)intrinsicContentSize { return NSMakeSize(super.intrinsicContentSize.width, 26); }
+
+- (void)drawRect:(NSRect)dirty {
+    NCTheme *theme = NCTheme.current;
+    [self drawHover];
+    NSAttributedString *title = self.attributedTitle;
+    NSSize size = title.size;
+    NSPoint at = NSMakePoint(floor((self.bounds.size.width - size.width) / 2), floor((self.bounds.size.height - size.height) / 2));
+    // The key looks like one on the keyboard.
+    CGFloat key = [title attributedSubstringFromRange:NSMakeRange(0, MIN(self.keyLength, title.length))].size.width;
+    NSRect cap = NSMakeRect(at.x - 5, at.y - 1, key + 10, size.height + 2);
+    [[theme.text colorWithAlphaComponent:0.1] set];
+    [[NSBezierPath bezierPathWithRoundedRect:cap xRadius:4.5 yRadius:4.5] fill];
+    [title drawAtPoint:at];
+}
+@end
+
 NSImage *NCSymbol(NSString *name, NSString *description) {
     return [NSImage imageWithSystemSymbolName:name accessibilityDescription:description];
+}
+
+void NCMenuImage(NSMenuItem *item, NSImage *image) {
+    item.image = image;
+    // By name, so that it also builds with the SDK of macOS 26 and older. 1 is NSMenuItemImageVisibilityVisible.
+    if ([item respondsToSelector:NSSelectorFromString(@"setPreferredImageVisibility:")]) [item setValue:@1 forKey:@"preferredImageVisibility"];
 }
 
 NSTextField *NCLabel(NSString *text, NSColor *color) {
     NSTextField *f = [NSTextField labelWithString:text];
     if (color) f.textColor = color;
     f.lineBreakMode = NSLineBreakByTruncatingMiddle;
-    [f setContentCompressionResistancePriority:NSLayoutPriorityDefaultLow forOrientation:NSLayoutConstraintOrientationHorizontal];
+    f.allowsExpansionToolTips = YES;
+    [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     return f;
 }
+
+NSTextField *NCNote(NSString *text) {
+    NSTextField *f = [NSTextField wrappingLabelWithString:text];
+    f.textColor = NCTheme.quiet;
+    f.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    f.selectable = NO;
+    [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return f;
+}
+
+CGFloat NCTitleWidth(NSTableColumn *column) { return ceil(column.headerCell.cellSize.width) + 6; }
 
 NSTextField *NCField(NSString *value, NSString *placeholder, CGFloat width) {
     NSTextField *f = [NSTextField textFieldWithString:value ?: @""];
@@ -69,7 +149,7 @@ NSStackView *NCColumn(NSArray<NSView *> *views) {
     NSStackView *s = Stack(views, NSUserInterfaceLayoutOrientationVertical);
     s.alignment = NSLayoutAttributeLeading;
     for (NSView *v in views)
-        if ([v isKindOfClass:NSStackView.class] || [v isKindOfClass:NSScrollView.class])
+        if ([v isKindOfClass:NSStackView.class] || [v isKindOfClass:NSScrollView.class] || v.intrinsicContentSize.width == NSViewNoIntrinsicMetric)
             [v.widthAnchor constraintEqualToAnchor:s.widthAnchor].active = YES;
     return s;
 }
@@ -87,8 +167,74 @@ NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows) {
     g.columnSpacing = 10;
     g.rowAlignment = NSGridRowAlignmentFirstBaseline;
     [g columnAtIndex:0].xPlacement = NSGridCellPlacementTrailing;
+    for (NSArray<NSView *> *row in rows)   // the names of the fields are never cut; the dialog grows instead
+        [row[0] setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     return g;
 }
+
+@implementation NCButtonBar {
+    NSArray<NSButton *> *_buttons;
+    NSArray<NSAttributedString *> *_titles;
+}
+
+enum { BarSpacing = 2, BarPadding = 14, SmallestFont = 10 };
+
+- (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons {
+    if (!(self = [super initWithFrame:NSZeroRect])) return nil;
+    _buttons = buttons;
+    _titles = [buttons valueForKey:@"attributedTitle"];
+    self.subviews = buttons;
+    [self.heightAnchor constraintEqualToConstant:buttons.firstObject.intrinsicContentSize.height].active = YES;
+    return self;
+}
+
+/// The title with every font `less` points smaller.
+static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
+    NSMutableAttributedString *s = [title mutableCopy];
+    [title enumerateAttribute:NSFontAttributeName inRange:NSMakeRange(0, title.length) options:0 usingBlock:^(NSFont *font, NSRange range, BOOL *stop) {
+        [s addAttribute:NSFontAttributeName value:[NSFont fontWithDescriptor:font.fontDescriptor size:MAX(SmallestFont, font.pointSize - less)] range:range];
+    }];
+    return s;
+}
+
+- (void)layout {
+    [super layout];
+    NSUInteger n = _buttons.count;
+    CGFloat space = self.bounds.size.width, widths[n], sum = 0, widest = 0;
+    NSInteger most = NSIntegerMax;   // buttons with a higher tag are left out
+    // When not even small letters help, the least important buttons are left out rather than squeezed.
+    for (CGFloat less = 0;; less += 0.5) {
+        if (less > 2) {
+            less = 2;
+            NSInteger highest = 0;
+            for (NSButton *b in _buttons) if (b.tag < most) highest = MAX(highest, b.tag);
+            if (!highest) break;
+            most = highest;
+        }
+        n = 0;
+        for (NSButton *b in _buttons) n += b.tag < most;
+        space = self.bounds.size.width - BarSpacing * (n - 1);
+        sum = widest = 0;
+        for (NSUInteger i = 0; i < _buttons.count; i++) {
+            if (_buttons[i].tag >= most) continue;
+            NSAttributedString *title = less ? Smaller(_titles[i], less) : _titles[i];
+            if (![_buttons[i].attributedTitle isEqualToAttributedString:title]) _buttons[i].attributedTitle = title;
+            widths[i] = ceil(title.size.width) + BarPadding;
+            sum += widths[i];
+            widest = MAX(widest, widths[i]);
+        }
+        if (sum <= space) break;
+    }
+    CGFloat x = 0;
+    for (NSUInteger i = 0; i < _buttons.count; i++) {
+        _buttons[i].hidden = _buttons[i].tag >= most;
+        if (_buttons[i].hidden) continue;
+        CGFloat w = widest * n <= space ? space / n : widths[i] + (space - sum) / n;
+        _buttons[i].frame = [self backingAlignedRect:NSMakeRect(x, 0, w, self.bounds.size.height) options:NSAlignAllEdgesNearest];
+        x += w + BarSpacing;
+    }
+}
+@end
 
 NSScrollView *NCTextArea(NSString *text, BOOL editable) {
     NSScrollView *scroll = [NSTextView scrollableTextView];
@@ -109,9 +255,56 @@ NSScrollView *NCTextArea(NSString *text, BOOL editable) {
     return scroll;
 }
 
+#pragma mark Cards
+
+NSSwitch *NCToggle(NSString *name, BOOL on) {
+    NSSwitch *s = [NSSwitch new];
+    s.controlSize = NSControlSizeSmall;
+    s.state = on;
+    s.accessibilityLabel = name;
+    return s;
+}
+
+NSView *NCCard(NSString *title, NSArray<NSArray *> *rows) {
+    NSMutableArray *lines = [NSMutableArray array];
+    NSMutableCharacterSet *ends = [NSMutableCharacterSet characterSetWithCharactersInString:@":"];
+    [ends formUnionWithCharacterSet:NSCharacterSet.whitespaceCharacterSet];
+    for (NSArray *row in rows) {
+        if (lines.count) {
+            NSBox *line = [NSBox new];
+            line.boxType = NSBoxSeparator;
+            [lines addObject:line];
+        }
+        NSTextField *name = NCLabel([row[0] stringByTrimmingCharactersInSet:ends], nil);
+        [name setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+        NSStackView *line = NCRow(@[name, NCSpacer(), row[1]]);
+        [line.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
+        [lines addObject:line];
+    }
+    NSStackView *inside = NCColumn(lines);
+    inside.spacing = 0;
+    inside.translatesAutoresizingMaskIntoConstraints = NO;
+    NSBox *box = [NSBox new];
+    box.boxType = NSBoxCustom;
+    box.cornerRadius = 10;
+    box.borderColor = NSColor.separatorColor;
+    box.fillColor = [NSColor.labelColor colorWithAlphaComponent:0.04];
+    box.contentViewMargins = NSZeroSize;
+    [box.contentView addSubview:inside];
+    [NSLayoutConstraint activateConstraints:@[
+        [inside.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:12], [inside.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-12],
+        [inside.topAnchor constraintEqualToAnchor:box.topAnchor constant:2], [inside.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-2]]];
+    NSTextField *heading = NCLabel(title, NCTheme.quiet);
+    heading.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:NSFontWeightSemibold];
+    NSStackView *all = NCColumn(@[heading, box]);
+    all.spacing = 6;
+    [box.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
+    return all;
+}
+
 #pragma mark Sheets
 
-NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons) {
+NSWindow *NCSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons) {
     NSWindow *w = [[NSWindow alloc] initWithContentRect:(NSRect){ .size = size }
                                               styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable
                                                 backing:NSBackingStoreBuffered defer:YES];
@@ -121,9 +314,10 @@ NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize siz
     if (buttons.count > 1) buttons.firstObject.keyEquivalent = @"\r";
     NSTextField *heading = NCLabel(title, nil);
     heading.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
+    heading.toolTip = title;
     NSArray *reversed = buttons.reverseObjectEnumerator.allObjects;
     NSStackView *bar = NCRow([@[NCSpacer()] arrayByAddingObjectsFromArray:reversed]);
-    NSStackView *all = NCColumn(@[heading, content, bar]);
+    NSStackView *all = NCColumn(@[NCRow(@[[NCTile symbol:symbol], heading]), content, bar]);
     all.spacing = 14;
     all.edgeInsets = NSEdgeInsetsMake(18, 20, 18, 20);
     // The insets take part in the width of full-width rows.
@@ -160,6 +354,7 @@ void NCAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *
     a.informativeText = text ?: @"";
     for (NSString *b in buttons) [a addButtonWithTitle:b];
     a.buttons.firstObject.hasDestructiveAction = destructive;
+    if (destructive) a.buttons.firstObject.keyEquivalent = @"";   // Return must not destroy anything
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });
 }
@@ -172,12 +367,12 @@ void NCShowError(NSWindow *parent, NSError *error) {
     NCAlert(parent, error.localizedDescription, path);
 }
 
-void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, BOOL secret, void (^answer)(NSString *)) {
+void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
-    [a addButtonWithTitle:@"OK"];
-    [a addButtonWithTitle:L(@"Cancel", @"Anuluj")];
+    [a addButtonWithTitle:action];
+    [a addButtonWithTitle:L(@"Cancel")];
     NSTextField *f = [[(secret ? NSSecureTextField.class : NSTextField.class) alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
     f.stringValue = value ?: @"";
     a.accessoryView = f;
@@ -197,9 +392,9 @@ void NCCopyText(NSString *text) {
 
 void NCShowText(NSWindow *parent, NSString *title, NSString *text) {
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(parent, title, NCTextArea(text, NO), NSMakeSize(620, 420), @[
-        [NCButton title:L(@"Copy", @"Kopiuj") run:^{ NCCopyText(text); }],
-        [NCButton title:L(@"Close", @"Zamknij") run:^{ NCEndSheet(sheet); }]]);
+    sheet = NCSheet(parent, @"doc.text", title, NCTextArea(text, NO), NSMakeSize(620, 420), @[
+        [NCButton title:L(@"Copy") run:^{ NCCopyText(text); }],
+        [NCButton title:L(@"Close") run:^{ NCEndSheet(sheet); }]]);
 }
 
 void NCBackground(NCBlock work, NCBlock done) {
@@ -211,7 +406,7 @@ void NCBackground(NCBlock work, NCBlock done) {
 
 #pragma mark Grid
 
-@implementation NCGrid
+@implementation NCGrid { NSLayoutConstraint *_least; NCHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
@@ -226,10 +421,13 @@ void NCBackground(NCBlock work, NCBlock done) {
     for (NSUInteger i = 0; i < titles.count; i++) {
         NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@(i).stringValue];
         c.title = titles[i];
-        c.width = widths[i].doubleValue;
+        c.minWidth = NCTitleWidth(c);
+        c.width = MAX(widths[i].doubleValue, c.minWidth);
         [_table addTableColumn:c];
     }
-    _table.usesAlternatingRowBackgroundColors = YES;
+    _table.style = NSTableViewStyleFullWidth;
+    _table.rowHeight = 17;
+    _table.intercellSpacing = NSMakeSize(12, 9);
     _table.columnAutoresizingStyle = NSTableViewUniformColumnAutoresizingStyle;
     _table.dataSource = self;
     _table.delegate = self;
@@ -237,13 +435,73 @@ void NCBackground(NCBlock work, NCBlock done) {
     _table.doubleAction = @selector(open:);
     self.documentView = _table;
     self.hasVerticalScroller = YES;
-    self.borderType = NSBezelBorder;
+    self.borderType = NSNoBorder;
+    self.wantsLayer = YES;
     [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
+    _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];
+    _least.active = YES;
     return self;
 }
 
-- (void)setRows:(NSArray<NSArray<NSString *> *> *)rows { _rows = [rows copy]; [_table reloadData]; }
+/// Short texts, such as sizes and directions, are never cut, and the window grows for them. Long ones, such as paths, share what is left.
+- (void)setRows:(NSArray<NSArray<NSString *> *> *)rows {
+    enum { Sample = 100, LongText = 240, NameWidth = 130, CellPadding = 8 };
+    _rows = [rows copy];
+    NSDictionary *font = @{ NSFontAttributeName: [NSFont systemFontOfSize:NSFont.systemFontSize] };
+    CGFloat least = _icon ? 74 : 40;   // check marks, icons, scroll bar and borders
+    _hint.hidden = rows.count > 0;
+    for (NSTableColumn *c in _table.tableColumns) {
+        NSUInteger i = c.identifier.integerValue;
+        if (c.maxWidth < NameWidth) continue;   // the check marks
+        CGFloat widest = NCTitleWidth(c);
+        for (NSUInteger row = 0; row < MIN(rows.count, Sample); row++)
+            if (i < rows[row].count) widest = MAX(widest, ceil([rows[row][i] sizeWithAttributes:font].width) + CellPadding);
+        c.minWidth = MIN(widest, i ? LongText : NameWidth);
+        least += c.minWidth + _table.intercellSpacing.width;
+    }
+    _least.constant = MIN(least, 760);
+    [_table reloadData];
+    [_table sizeToFit];
+}
+
+- (void)setIcon:(NSImage *(^)(NSInteger))icon {
+    _icon = [icon copy];
+    if ([_table columnWithIdentifier:@"icon"] >= 0) return;
+    NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@"icon"];
+    c.title = @"";
+    c.width = c.minWidth = c.maxWidth = 18;
+    [_table addTableColumn:c];
+    [_table moveColumn:_table.numberOfColumns - 1 toColumn:MAX(0, [_table columnWithIdentifier:@"check"] + 1)];
+}
+
+- (void)hint:(NSString *)symbol text:(NSString *)text {
+    if (!_hint) _hint = [NCHint in:_table];
+    [_hint symbol:symbol text:text];
+    _hint.hidden = _rows.count > 0;
+}
+
+/// Only rows that exist are striped.
+- (void)tableView:(NSTableView *)t didAddRowView:(NSTableRowView *)view forRow:(NSInteger)row {
+    view.backgroundColor = row & 1 ? [NSColor.labelColor colorWithAlphaComponent:0.04] : NSColor.clearColor;
+}
+
+- (void)setFrameSize:(NSSize)size {
+    [super setFrameSize:size];
+    [_table sizeToFit];
+}
+
+- (BOOL)wantsUpdateLayer { return YES; }
+
+/// Rounded, with a thin line around. Set here because the scroll view resets its layer.
+- (void)updateLayer {
+    [super updateLayer];
+    self.layer.cornerRadius = 8;
+    self.layer.masksToBounds = YES;
+    self.layer.borderWidth = 1;
+    self.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
+}
+
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 
@@ -263,6 +521,15 @@ void NCBackground(NCBlock work, NCBlock done) {
         b.accessibilityLabel = _rows[row].firstObject;
         b.state = [_checked containsIndex:row];
         return b;
+    }
+    if ([column.identifier isEqualToString:@"icon"]) {
+        NSImageView *v = [t makeViewWithIdentifier:@"icon" owner:nil];
+        if (!v) {
+            v = [NSImageView new];
+            v.identifier = @"icon";
+        }
+        v.image = self.icon(row);
+        return v;
     }
     NSTextField *f = [t makeViewWithIdentifier:@"text" owner:nil];
     if (!f) {

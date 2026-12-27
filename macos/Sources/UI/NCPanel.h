@@ -11,6 +11,8 @@
 @property (copy) NSString *path;
 @property NCSite *site;
 @property (copy) NSArray<NCItem *> *found;
+/// Shows every file below `path` instead of the folder itself.
+@property BOOL flat;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
 @end
@@ -47,7 +49,17 @@
 - (void)up;
 - (void)reload;
 - (void)reloadSelecting:(NSString *)name;
-- (void)refreshVolumes;
+/// Reads the folder again after a command. What it made or brought back here is selected, or on the side without the keyboard only scrolled to.
+- (void)reloadShowing:(NSArray<NSString *> *)paths;
+/// Takes over the tabs with their history and order, and the cursor, after a change of theme or language.
+- (void)continueFrom:(NCPanel *)old;
+/// Sorts by the setting again, in all tabs.
+- (void)forgetOrder;
+/// Shares the width out between the columns again.
+- (void)fitColumns;
+/// Takes the marks off files that a command is done with.
+- (void)unmark:(NSArray<NSString *> *)paths;
+- (void)showBookmark;
 - (void)redraw;
 
 - (void)newTab:(NSString *)path;
@@ -59,6 +71,10 @@
 
 - (void)sortBy:(NCSortKey)key;
 - (void)selectMatching:(BOOL (^)(NCItem *item))test;
+/// Marks, unlike the selection, stay while the keyboard moves through the list.
+- (void)markWhere:(BOOL (^)(NCItem *item))test;
+- (void)toggleFlat;
+@property (nonatomic, copy) NSString *filter;
 - (void)markCursor;
 - (void)computeSizes;
 - (void)focusList;

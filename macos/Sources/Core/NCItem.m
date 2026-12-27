@@ -9,6 +9,10 @@ NSString *NCFormatBytes(int64_t b) {
     return [NSString stringWithFormat:@"%lld B", b];
 }
 
+NSString *NCFormatCount(NSUInteger n) {
+    return n < 1000 ? [NSString stringWithFormat:@"%lu", n] : [NSString stringWithFormat:@"%@\u202f%03lu", NCFormatCount(n / 1000), n % 1000];   // a narrow space that does not break
+}
+
 NSString *NCFormatDate(time_t t) {
     if (!t) return @"—";
     struct tm tm;
@@ -55,7 +59,7 @@ static BOOL IsPackageExtension(NSString *lower) {
     return [set containsObject:lower];
 }
 
-@implementation NCItem { NSData *_sortKey; }
+@implementation NCItem { NSData *_sortKey, *_searchKey; }
 
 + (instancetype)itemWithName:(NSString *)name directory:(NSString *)directory folder:(BOOL)isFolder {
     NCItem *it = [self new];
@@ -142,6 +146,23 @@ static BOOL IsPackageExtension(NSString *lower) {
     ItemCount used = 0;
     if (collator && UCGetCollationKey(collator, chars, n, 2048, &used, key) == noErr)
         _sortKey = [NSData dataWithBytes:key length:used * sizeof *key];
+}
+
++ (NSData *)searchKey:(NSString *)text {
+    char bytes[1024];
+    NSUInteger n = 0;
+    if ([text getBytes:bytes maxLength:sizeof bytes usedLength:&n encoding:NSASCIIStringEncoding options:0
+                 range:NSMakeRange(0, text.length) remainingRange:NULL] && n == text.length) {   // most names
+        for (NSUInteger i = 0; i < n; i++) if (bytes[i] >= 'A' && bytes[i] <= 'Z') bytes[i] += 32;
+        return [NSData dataWithBytes:bytes length:n];
+    }
+    NSString *folded = [text stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | NSWidthInsensitiveSearch locale:nil];
+    return [folded.precomposedStringWithCanonicalMapping dataUsingEncoding:NSUTF8StringEncoding];
+}
+
+- (BOOL)nameContains:(const void *)key length:(NSUInteger)length {
+    if (!_searchKey) _searchKey = [NCItem searchKey:name];
+    return !length || memmem(_searchKey.bytes, _searchKey.length, key, length);
 }
 
 - (NSComparisonResult)compareName:(NCItem *)other {

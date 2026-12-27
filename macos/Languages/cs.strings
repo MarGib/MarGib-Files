@@ -1,0 +1,21 @@
+/* Čeština. Left: the key, never change it. Right: the translation. See README.md in this folder. */
+
+/* Menus */
+"View" = "Zobrazit";
+"Quick Look" = "Rychlý náhled";
+"Copy" = "Kopírovat";
+"Name" = "Název";
+"Ext" = "Příp.";
+"Size" = "Velikost";
+"Modified" = "Změněno";
+"Attr" = "Atr.";
+
+/* Main window and toolbar */
+"Rename" = "Přejmenovat";
+"Edit" = "Upravit";
+"Move" = "Přesunout";
+"New Folder" = "Nová složka";
+"Delete" = "Smazat";
+
+/* File commands, questions and messages */
+"Author" = "Autor";
