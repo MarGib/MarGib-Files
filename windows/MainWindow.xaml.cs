@@ -1637,6 +1637,7 @@ public partial class MainWindow : Window
         TopMenuView.Header = UiStrings.MenuView;
         TmPreview.Header = UiStrings.PreviewPane;
         TmSidebar.Header = UiStrings.Sidebar;
+        BtnSidebarToggle.ToolTip = $"{UiStrings.Sidebar} (Ctrl+Shift+L)";
         TmFlatView.Header = UiStrings.FlatView;
         TmHidden.Header = UiStrings.HiddenFiles;
         TmTheme.Header = UiStrings.ToggleTheme;
@@ -1884,6 +1885,7 @@ public partial class MainWindow : Window
         SidebarCol.Width = _sidebarVisible ? new GridLength(188) : new GridLength(0);
         SidebarGap.Width = _sidebarVisible ? new GridLength(7) : new GridLength(0);
         SidebarBorder.Visibility = _sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
+        BtnSidebarToggle.Style = (Style)FindResource(_sidebarVisible ? "ActionButton" : "PrimaryButton");
     }
 
     private void BuildSidebar()
