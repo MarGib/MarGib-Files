@@ -16,7 +16,7 @@ namespace MarGibFiles.Services;
 /// </summary>
 public static class UpdateService
 {
-    public const string CurrentVersion = "3.0.5";
+    public const string CurrentVersion = "3.0.6";
     private const string LatestReleaseApi = "https://api.github.com/repos/MarGib/MarGib-Files/releases/latest";
     private const string DirectExeFallback = "https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe";
 

@@ -997,7 +997,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.5";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.6";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1485,7 +1485,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.5";
+        TxtActiveBadge.Text = "v3.0.6";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";

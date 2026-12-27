@@ -215,18 +215,26 @@ public static class FileSystemService
         catch { return ""; }
     }
 
+    private static readonly ConcurrentDictionary<string, bool> FastDriveCache = new(StringComparer.OrdinalIgnoreCase);
+
     public static bool IsFastLocalDrive(string path)
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(path)) return false;
+            // Skip cloud-synced / system roots for automatic recursive scans (manual Rozmiary still works)
+            if (path.IndexOf("\\OneDrive", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            if (path.Length <= 3 || path.StartsWith("C:\\Windows", StringComparison.OrdinalIgnoreCase) || path.StartsWith("C:\\Program Files", StringComparison.OrdinalIgnoreCase)) return false;
+
             string root = Path.GetPathRoot(path) ?? "";
             if (string.IsNullOrEmpty(root)) return false;
+            if (FastDriveCache.TryGetValue(root, out bool cached)) return cached;
+
             var d = new DriveInfo(root);
-            if (d.DriveType != DriveType.Fixed) return false;
-            // Skip Google Drive virtual volume labels so background scans don't stall on cloud I/O
-            string lbl = d.VolumeLabel ?? "";
-            if (lbl.IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) >= 0) return false;
-            return true;
+            bool isFast = d.DriveType == DriveType.Fixed &&
+                          (d.VolumeLabel ?? "").IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) < 0;
+            FastDriveCache[root] = isFast;
+            return isFast;
         }
         catch { return false; }
     }
@@ -244,6 +252,8 @@ public static class FileSystemService
         {
             long maxBytes = Math.Max(1, entries.Where(x => !x.IsParentEntry).Select(x => x.SizeBytes).DefaultIfEmpty(1).Max());
             bool anyUpdated = false;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            long lastNotifyMs = 0;
 
             foreach (var d in dirs)
             {
@@ -256,18 +266,29 @@ public static class FileSystemService
                 }
 
                 long sum = 0;
+                int visited = 0;
                 var stack = new Stack<string>();
                 stack.Push(d.FullPath);
-                while (stack.Count > 0 && !ct.IsCancellationRequested)
+                while (stack.Count > 0 && !ct.IsCancellationRequested && visited < 8000)
                 {
                     string cur = stack.Pop();
+                    visited++;
                     try
                     {
                         var di = new DirectoryInfo(cur);
                         foreach (var fi in di.EnumerateFiles())
+                        {
+                            if (ct.IsCancellationRequested) break;
                             sum += fi.Length;
+                        }
+                        if (ct.IsCancellationRequested) break;
                         foreach (var sub in di.EnumerateDirectories())
+                        {
+                            if (ct.IsCancellationRequested) break;
+                            string subName = sub.Name;
+                            if (subName == ".git" || subName == "node_modules") continue;
                             stack.Push(sub.FullName);
+                        }
                     }
                     catch { }
                 }
@@ -277,7 +298,13 @@ public static class FileSystemService
                 d.SizeBytes = sum;
                 if (sum > maxBytes) maxBytes = sum;
                 anyUpdated = true;
-                onBatchUpdated?.Invoke();
+
+                // Throttle UI updates to at most once every 450 ms (prevents Dispatcher flood in large folders).
+                if (sw.ElapsedMilliseconds - lastNotifyMs >= 450)
+                {
+                    lastNotifyMs = sw.ElapsedMilliseconds;
+                    onBatchUpdated?.Invoke();
+                }
             }
 
             if (anyUpdated && !ct.IsCancellationRequested)
