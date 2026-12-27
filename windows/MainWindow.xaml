@@ -31,6 +31,7 @@
         <Style x:Key="PanelIconButton" TargetType="Button">
             <Setter Property="Width" Value="28" />
             <Setter Property="Height" Value="26" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -68,6 +69,10 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="KeyBarButton" TargetType="Button" BasedOn="{StaticResource PanelIconButton}">
+            <Setter Property="Width" Value="Auto" />
+            <Setter Property="Height" Value="28" />
+        </Style>
     </Window.Resources>
 
     <Grid x:Name="RootFrame">
@@ -78,7 +83,6 @@
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <!-- INTEGRATED CUSTOM FRAMELESS TITLE + MENU BAR -->
@@ -86,9 +90,9 @@
                 <DockPanel>
                     <!-- Window Caption Buttons (Min / Max / Close) -->
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button x:Name="BtnWinMin" Content="—" Width="42" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinMin_Click" ToolTip="Minimize" />
-                        <Button x:Name="BtnWinMax" Content="☐" Width="42" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinMax_Click" ToolTip="Maximize / Restore" />
-                        <Button x:Name="BtnWinClose" Content="✕" Width="44" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinClose_Click" ToolTip="Close">
+                        <Button x:Name="BtnWinMin" Content="—" Width="42" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinMin_Click" />
+                        <Button x:Name="BtnWinMax" Content="☐" Width="42" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinMax_Click" />
+                        <Button x:Name="BtnWinClose" Content="✕" Width="44" Height="32" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextSecondary}" FontSize="12" Cursor="Hand" Click="BtnWinClose_Click">
                             <Button.Style>
                                 <Style TargetType="Button">
                                     <Setter Property="Background" Value="Transparent" />
@@ -115,99 +119,7 @@
                     <Image Source="Assets/app.ico" Width="18" Height="18" Margin="10,0,8,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
 
                     <!-- CLASSIC + MODERN TOP MENU BAR -->
-                    <Menu x:Name="TopMenu" VerticalAlignment="Center" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True">
-                <MenuItem x:Name="TopMenuFile" Header="_File">
-                    <MenuItem x:Name="TmNewFile" Header="New file" InputGestureText="Shift+F4" Click="BtnNewFile_Click" />
-                    <MenuItem x:Name="TmNewDir" Header="New folder" InputGestureText="F7" Click="BtnF7MkDir_Click" />
-                    <MenuItem x:Name="TmEdit" Header="Edit file" InputGestureText="F4" Click="BtnF4Edit_Click" />
-                    <MenuItem x:Name="TmQuickLook" Header="Quick Look" InputGestureText="Space" Click="BtnQuickLook_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmRename" Header="Rename" InputGestureText="F2" Click="BtnF2Rename_Click" />
-                    <MenuItem x:Name="TmDup" Header="Duplicate here" InputGestureText="Ctrl+D" Click="BtnDuplicateHere_Click" />
-                    <MenuItem x:Name="TmPack" Header="Pack to ZIP" Click="BtnPackZip_Click" />
-                    <MenuItem x:Name="TmUnpack" Header="Unpack ZIP" Click="BtnUnpackZip_Click" />
-                    <MenuItem x:Name="TmZipBrowse" Header="Browse inside ZIP..." Click="BtnBrowseZip_Click" />
-                    <MenuItem x:Name="TmHash" Header="Checksums (SHA-256 / MD5)" Click="BtnHash_Click" />
-                    <MenuItem x:Name="TmShaCreate" Header="Create .sha256 manifest" Click="BtnShaCreate_Click" />
-                    <MenuItem x:Name="TmShaVerify" Header="Verify .sha256 manifest..." Click="BtnShaVerify_Click" />
-                    <MenuItem x:Name="TmMeta" Header="Metadata / EXIF..." Click="BtnMetadata_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmEncrypt" Header="Encrypt AES-256 (.ncenc)" Click="BtnEncrypt_Click" />
-                    <MenuItem x:Name="TmDecrypt" Header="Decrypt (.ncenc)" Click="BtnDecrypt_Click" />
-                    <MenuItem x:Name="TmSplit" Header="Split large file..." Click="BtnSplit_Click" />
-                    <MenuItem x:Name="TmJoin" Header="Join split files (.001)..." Click="BtnJoin_Click" />
-                    <MenuItem x:Name="TmExportList" Header="Export file list (CSV/MD/TXT)..." Click="BtnExportList_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmTag" Header="Set Color Tag">
-                        <MenuItem Header="● Red" Tag="Red" Click="BtnSetTag_Click" />
-                        <MenuItem Header="● Orange" Tag="Orange" Click="BtnSetTag_Click" />
-                        <MenuItem Header="● Green" Tag="Green" Click="BtnSetTag_Click" />
-                        <MenuItem Header="● Blue" Tag="Blue" Click="BtnSetTag_Click" />
-                        <MenuItem Header="● Purple" Tag="Purple" Click="BtnSetTag_Click" />
-                        <Separator />
-                        <MenuItem Header="Clear Tag" Tag="" Click="BtnSetTag_Click" />
-                    </MenuItem>
-                    <Separator />
-                    <MenuItem x:Name="TmDelete" Header="Delete to Recycle Bin" InputGestureText="F8" Click="BtnF8Delete_Click" />
-                    <MenuItem x:Name="TmExit" Header="Exit" InputGestureText="Alt+F4" Click="TmExit_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuEdit" Header="_Edit">
-                    <MenuItem x:Name="TmUndo" Header="Undo" InputGestureText="Ctrl+Z" Click="BtnUndo_Click" />
-                    <MenuItem x:Name="TmRedo" Header="Redo" InputGestureText="Ctrl+Shift+Z" Click="BtnRedo_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmCopy" Header="Copy to opposite" InputGestureText="F5" Click="BtnF5Copy_Click" />
-                    <MenuItem x:Name="TmMove" Header="Move to opposite" InputGestureText="F6" Click="BtnF6Move_Click" />
-                    <MenuItem x:Name="TmCopyPath" Header="Copy full path" Click="MiCopyPath_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmSelAll" Header="Select all" InputGestureText="Ctrl+A" Click="TmSelectAll_Click" />
-                    <MenuItem x:Name="TmSelPattern" Header="Select by pattern (*.jpg, >10MB)..." Click="BtnSelectPattern_Click" />
-                    <MenuItem x:Name="TmInvertSel" Header="Invert selection" Click="BtnInvertSelection_Click" />
-                    <MenuItem x:Name="TmMultiRename" Header="Multi-Rename tool..." Click="BtnMultiRename_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuCmd" Header="_Commands">
-                    <MenuItem x:Name="TmSearch" Header="Search files..." InputGestureText="Ctrl+Shift+F" Click="BtnSearch_Click" />
-                    <MenuItem x:Name="TmImportPhotos" Header="Import photos from phone / SD..." InputGestureText="Ctrl+Shift+I" Click="BtnPhotoImport_Click" />
-                    <MenuItem x:Name="TmSync" Header="Sync directories..." Click="BtnSync_Click" />
-                    <MenuItem x:Name="TmCompare" Header="Compare panels" Click="BtnCompare_Click" />
-                    <MenuItem x:Name="TmDiff" Header="Diff selected text files (L ↔ R)" Click="BtnDiffFiles_Click" />
-                    <MenuItem x:Name="TmDupes" Header="Find duplicates (L + R)" Click="BtnFindDupes_Click" />
-                    <MenuItem x:Name="TmAutoSync" Header="Toggle Auto-Sync (60s)" Click="BtnAutoSync_Click" />
-                    <MenuItem x:Name="TmMacros" Header="Custom Macros / Scripts..." Click="BtnMacros_Click" />
-                    <MenuItem x:Name="TmSizes" Header="Calculate folder sizes" Click="BtnFolderSizes_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmTerm" Header="Open PowerShell here" Click="BtnTerminal_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuView" Header="_View">
-                    <MenuItem x:Name="TmPreview" Header="Live preview pane" InputGestureText="Ctrl+Q" Click="BtnTogglePreviewPane_Click" />
-                    <MenuItem x:Name="TmSidebar" Header="Sidebar" InputGestureText="Ctrl+Shift+L" Click="BtnToggleSidebar_Click" />
-                    <MenuItem x:Name="TmFlatView" Header="Flat view (all files in subfolders)" InputGestureText="Ctrl+B" Click="BtnFlatView_Click" />
-                    <MenuItem x:Name="TmHidden" Header="Show hidden files" InputGestureText="Ctrl+H" Click="BtnToggleHidden_Click" />
-                    <MenuItem x:Name="TmTheme" Header="Toggle Dark / Light theme" Click="BtnToggleTheme_Click" />
-                    <MenuItem x:Name="TmIconStyle" Header="Toolbar icons">
-                        <MenuItem x:Name="TmIconsColor" Header="Color-coded" Tag="color" Click="BtnIconStyle_Click" />
-                        <MenuItem x:Name="TmIconsAccent" Header="Theme accent" Tag="accent" Click="BtnIconStyle_Click" />
-                        <MenuItem x:Name="TmIconsMono" Header="Monochrome" Tag="mono" Click="BtnIconStyle_Click" />
-                    </MenuItem>
-                    <Separator />
-                    <MenuItem x:Name="TmRefresh" Header="Refresh active panel" InputGestureText="Ctrl+R" Click="TmRefresh_Click" />
-                    <MenuItem x:Name="TmSwitch" Header="Switch panel" InputGestureText="Tab" Click="TmSwitch_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuNet" Header="_Network">
-                    <MenuItem x:Name="TmSites" Header="FTP / FTPS / SFTP Site Manager..." Click="BtnSites_Click" />
-                    <MenuItem x:Name="TmSmb" Header="Connect SMB / LAN Share (\\server\share)..." Click="BtnConnectSmb_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuOpt" Header="_Options">
-                    <MenuItem x:Name="TmSetup" Header="Setup / Configuration..." Click="BtnSetup_Click" />
-                    <MenuItem x:Name="TmThemes" Header="Theme Presets (Dark Ocean / Dracula / Solarized)..." Click="BtnThemePresets_Click" />
-                </MenuItem>
-                <MenuItem x:Name="TopMenuHelp" Header="_Help">
-                    <MenuItem x:Name="TmGuide" Header="Full user guide..." InputGestureText="F1" Click="BtnUserGuide_Click" />
-                    <MenuItem x:Name="TmKeys" Header="Keyboard shortcuts..." Click="BtnShortcutsHelp_Click" />
-                    <MenuItem x:Name="TmCheckUpdates" Header="Check for updates..." Click="BtnCheckUpdates_Click" />
-                    <Separator />
-                    <MenuItem x:Name="TmAbout" Header="About MarGib Files..." Click="BtnAbout_Click" />
-                </MenuItem>
-            </Menu>
+                    <Menu x:Name="TopMenu" VerticalAlignment="Center" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True" />
                 </DockPanel>
             </Border>
 
@@ -219,24 +131,15 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                    <Button x:Name="BtnSidebarToggle" Style="{StaticResource ActionButton}" Padding="6,5" Margin="0,0,8,0" Focusable="False" VerticalAlignment="Center" Click="BtnToggleSidebar_Click" ToolTip="Sidebar (Ctrl+Shift+L)">
-                        <Path Width="16" Height="14" Stretch="Uniform" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                    <Button x:Name="BtnSidebarToggle" Style="{StaticResource PanelIconButton}" Width="34" Height="30" Margin="0,0,10,0" Click="BtnToggleSidebar_Click">
+                        <Path Width="18" Height="15" Stretch="Uniform" Stroke="{DynamicResource TextPrimary}" StrokeThickness="1.6" StrokeLineJoin="Round"
                               Data="M2,3 H22 A1,1 0 0,1 23,4 V20 A1,1 0 0,1 22,21 H2 A1,1 0 0,1 1,20 V4 A1,1 0 0,1 2,3 Z M8,3 V21" />
                     </Button>
-                    <Image Source="Assets/app.ico" Width="32" Height="32" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                    <StackPanel VerticalAlignment="Center">
-                        <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="MarGib Files" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,8,0" />
-                            <Border Background="{DynamicResource BgBadge}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1" CornerRadius="6" Padding="7,1" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtActiveBadge" Text="v3.2.0" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" />
-                            </Border>
-                            <Button x:Name="BtnUpdateAvailable" Content="⬆ Update" Visibility="Collapsed" Style="{StaticResource PrimaryButton}" FontSize="10.5" Padding="8,1" Margin="6,0,0,0" VerticalAlignment="Center" Click="BtnUpdateAvailable_Click" ToolTip="New version available — click to update &amp; restart" />
-                        </WrapPanel>
-                        <TextBlock x:Name="TxtSubtitle" Text="Dual-pane • Tabs • Queue • Search • Sync • Editor • FTP/SFTP • Quick Look" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
-                    </StackPanel>
+                    <TextBlock x:Name="TxtTitle" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+                    <Button x:Name="BtnUpdateAvailable" Visibility="Collapsed" Style="{StaticResource PrimaryButton}" FontSize="11.5" Padding="11,3,11,4" Margin="14,0,0,0" VerticalAlignment="Center" Focusable="False" Click="BtnUpdateAvailable_Click" />
                 </StackPanel>
 
-                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <WrapPanel x:Name="ToolbarPanel" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <WrapPanel.Resources>
                         <Style x:Key="MacToolbarBtn" TargetType="Button">
                             <Setter Property="Width" Value="32" />
@@ -267,99 +170,88 @@
                     </WrapPanel.Resources>
 
                     <!-- New Folder (Green) -->
-                    <Button x:Name="BtnNewFolderTop" Style="{StaticResource MacToolbarBtn}" Click="BtnF7MkDir_Click" ToolTip="New Folder (F7)">
+                    <Button x:Name="BtnNewFolderTop" Style="{StaticResource MacToolbarBtn}" Tag="newFolder" Click="ToolbarButton_Click">
                         <Path Width="17" Height="17" Stretch="Uniform" Stroke="#4ADE80" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M2,6 A2,2 0 0,1 4,4 H9 L11,6 H20 A2,2 0 0,1 22,8 V18 A2,2 0 0,1 20,20 H4 A2,2 0 0,1 2,18 Z M12,10 V16 M9,13 H15" />
                     </Button>
                     <!-- Search (Sky Blue) -->
-                    <Button x:Name="BtnSearch" Style="{StaticResource MacToolbarBtn}" Click="BtnSearch_Click" ToolTip="Search (Ctrl+Shift+F)">
+                    <Button x:Name="BtnSearch" Style="{StaticResource MacToolbarBtn}" Tag="search" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#38BDF8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M10.5,3 A7.5,7.5 0 1,0 10.5,18 A7.5,7.5 0 1,0 10.5,3 M16,16 L21,21" />
                     </Button>
                     <!-- FTP/SFTP Globe (Cyan) -->
-                    <Button x:Name="BtnSites" Style="{StaticResource MacToolbarBtn}" Click="BtnSites_Click" ToolTip="FTP / FTPS / SFTP">
+                    <Button x:Name="BtnSites" Style="{StaticResource MacToolbarBtn}" Tag="siteManager" Click="ToolbarButton_Click">
                         <Path Width="17" Height="17" Stretch="Uniform" Stroke="#22D3EE" StrokeThickness="1.6"
                               Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M2,12 H22 M12,2 A14,14 0 0,1 16,12 A14,14 0 0,1 12,22 M12,2 A14,14 0 0,0 8,12 A14,14 0 0,0 12,22" />
                     </Button>
                     <!-- Photos from Phone (Coral Pink) -->
-                    <Button x:Name="BtnPhotosTop" Style="{StaticResource MacToolbarBtn}" Click="BtnPhotoImport_Click" ToolTip="Import Photos (Ctrl+Shift+I)">
+                    <Button x:Name="BtnPhotosTop" Style="{StaticResource MacToolbarBtn}" Tag="photosFromPhone" Click="ToolbarButton_Click">
                         <Path Width="16" Height="17" Stretch="Uniform" Stroke="#FB7185" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14" />
                     </Button>
                     <!-- Compare (Red) -->
-                    <Button x:Name="BtnCompare" Style="{StaticResource MacToolbarBtn}" Click="BtnCompare_Click" ToolTip="Compare Panels">
+                    <Button x:Name="BtnCompare" Style="{StaticResource MacToolbarBtn}" Tag="comparePanels" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#F87171" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M5,4 H19 A2,2 0 0,1 21,6 V18 A2,2 0 0,1 19,20 H5 A2,2 0 0,1 3,18 V6 A2,2 0 0,1 5,4 Z M8,10 H16 M8,14 H16 M14,7 L10,17" />
                     </Button>
                     <!-- Sync (Teal) -->
-                    <Button x:Name="BtnSync" Style="{StaticResource MacToolbarBtn}" Click="BtnSync_Click" ToolTip="Sync Folders">
+                    <Button x:Name="BtnSync" Style="{StaticResource MacToolbarBtn}" Tag="syncFolders" Click="ToolbarButton_Click">
                         <Path Width="17" Height="17" Stretch="Uniform" Stroke="#2DD4BF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M20,12 A8,8 0 0,1 6.3,17.7 M4,12 A8,8 0 0,1 17.7,6.3 M17,3 V7 H21 M7,21 V17 H3" />
                     </Button>
                     <!-- Multi-Rename (Purple) -->
-                    <Button x:Name="BtnMultiRename" Style="{StaticResource MacToolbarBtn}" Click="BtnMultiRename_Click" ToolTip="Multi-Rename">
+                    <Button x:Name="BtnMultiRename" Style="{StaticResource MacToolbarBtn}" Tag="multiRename" Click="ToolbarButton_Click">
                         <Path Width="17" Height="16" Stretch="Uniform" Stroke="#C084FC" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                               Data="M3,19 L7.5,5 L12,19 M4.8,14 H10.2 M16,4 H20 M16,20 H20 M18,4 V20" />
                     </Button>
                     <!-- Pack ZIP (Amber) -->
-                    <Button x:Name="BtnZip" Style="{StaticResource MacToolbarBtn}" Click="BtnPackZip_Click" ToolTip="Pack to ZIP">
+                    <Button x:Name="BtnZip" Style="{StaticResource MacToolbarBtn}" Tag="pack" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FBBF24" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M3,7 L5,4 H19 L21,7 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 Z M3,7 H21 M9,12 H15" />
                     </Button>
                     <!-- Unpack ZIP (Orange) -->
-                    <Button x:Name="BtnUnzip" Style="{StaticResource MacToolbarBtn}" Click="BtnUnpackZip_Click" ToolTip="Unpack ZIP">
+                    <Button x:Name="BtnUnzip" Style="{StaticResource MacToolbarBtn}" Tag="unpack" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FDBA74" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M12,2 L21,6.5 V17.5 L12,22 L3,17.5 V6.5 Z M3,6.5 L12,11 L21,6.5 M12,11 V22" />
                     </Button>
                     <!-- Checksums # (Violet) -->
-                    <Button x:Name="BtnHash" Style="{StaticResource MacToolbarBtn}" Click="BtnHash_Click" ToolTip="Checksums (SHA-256 / MD5)">
+                    <Button x:Name="BtnHash" Style="{StaticResource MacToolbarBtn}" Tag="checksums" Click="ToolbarButton_Click">
                         <Path Width="15" Height="15" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.8" StrokeStartLineCap="Round"
                               Data="M4,9 H20 M4,15 H20 M10,3 L8,21 M16,3 L14,21" />
                     </Button>
                     <!-- Folder Sizes Pie (Pink) -->
-                    <Button x:Name="BtnFolderSizes" Style="{StaticResource MacToolbarBtn}" Click="BtnFolderSizes_Click" ToolTip="Calculate Folder Sizes">
+                    <Button x:Name="BtnFolderSizes" Style="{StaticResource MacToolbarBtn}" Tag="folderSizes" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#F472B6" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
                               Data="M12,2 A10,10 0 1,0 22,12 H12 Z M15,2.5 A9,9 0 0,1 21.5,9 H15 Z" />
                     </Button>
                     <!-- Terminal >_ (Emerald) -->
-                    <Button x:Name="BtnTerminal" Style="{StaticResource MacToolbarBtn}" Click="BtnTerminal_Click" ToolTip="Open PowerShell Here">
+                    <Button x:Name="BtnTerminal" Style="{StaticResource MacToolbarBtn}" Tag="terminalHere" Click="ToolbarButton_Click">
                         <Path Width="17" Height="16" Stretch="Uniform" Stroke="#4ADE80" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               Data="M4,4 H20 A2,2 0 0,1 22,6 V18 A2,2 0 0,1 20,20 H4 A2,2 0 0,1 2,18 V6 A2,2 0 0,1 4,4 Z M7,9 L10.5,12 L7,15 M12.5,15 H17" />
                     </Button>
                     <!-- Hidden Files Eye (Yellow) -->
-                    <Button x:Name="BtnHidden" Style="{StaticResource MacToolbarBtn}" Click="BtnToggleHidden_Click" ToolTip="Show/Hide Hidden Files (Ctrl+H)">
+                    <Button x:Name="BtnHidden" Style="{StaticResource MacToolbarBtn}" Tag="toggleHidden" Click="ToolbarButton_Click">
                         <Path Width="18" Height="16" Stretch="Uniform" Stroke="#FACC15" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
                               Data="M2,12 C5,6 19,6 22,12 C19,18 5,18 2,12 Z M12,9 A3,3 0 1,0 12,15 A3,3 0 1,0 12,9 M4,4 L20,20" />
                     </Button>
                     <!-- Theme Contrast (Gold) -->
-                    <Button x:Name="BtnToggleTheme" Style="{StaticResource MacToolbarBtn}" Click="BtnToggleTheme_Click" ToolTip="Dark / Light Theme">
+                    <Button x:Name="BtnToggleTheme" Style="{StaticResource MacToolbarBtn}" Tag="toggleDark" Click="ToolbarButton_Click">
                         <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FDE047" StrokeThickness="1.7" Fill="#FDE047"
                               Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M12,4 V20 A8,8 0 0,1 12,4 Z" />
                     </Button>
                     <!-- Preview Pane (Indigo) -->
-                    <Button x:Name="BtnPreviewPane" Style="{StaticResource MacToolbarBtn}" Click="BtnTogglePreviewPane_Click" ToolTip="Live Preview Pane (Ctrl+Q)">
+                    <Button x:Name="BtnPreviewPane" Style="{StaticResource MacToolbarBtn}" Tag="togglePreview" Click="ToolbarButton_Click">
                         <Path Width="17" Height="16" Stretch="Uniform" Stroke="#818CF8" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
                               Data="M3,4 H21 A2,2 0 0,1 23,6 V18 A2,2 0 0,1 21,20 H3 A2,2 0 0,1 1,18 V6 A2,2 0 0,1 3,4 Z M15,4 V20" />
                     </Button>
 
-                    <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource BorderSubtle}" VerticalAlignment="Center" />
-                    <ComboBox x:Name="CmbLanguage" Width="66" Height="27" Margin="0,0,2,0" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="CmbLanguage_SelectionChanged">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🌐 " FontSize="10.5" Foreground="{DynamicResource TextPrimary}" />
-                                    <TextBlock Text="{Binding Label}" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
                 </WrapPanel>
             </Grid>
 
             <!-- ROW 2: SIDEBAR + DUAL PANES + OPTIONAL INLINE PREVIEW -->
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="SidebarCol" Width="200" />
+                    <ColumnDefinition x:Name="SidebarCol" Width="204" />
                     <ColumnDefinition x:Name="SidebarGap" Width="7" />
                     <ColumnDefinition x:Name="LeftCol" Width="*" MinWidth="320" />
                     <ColumnDefinition Width="7" />
@@ -406,26 +298,7 @@
                         <c:FileListView x:Name="GridLeft" Grid.Row="2" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
                                         Drop="GridLeft_Drop" DragOver="Grid_DragOver" GotFocus="GridLeft_GotFocus"
                                         SelectionChanged="GridLeft_SelectionChanged" SortRequested="GridLeft_SortRequested"
-                                        ItemActivated="GridLeft_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized">
-                            <c:FileListView.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem x:Name="MiLQuickLook" Header="👁 Quick Look" InputGestureText="Space" Click="BtnQuickLook_Click" />
-                                    <MenuItem x:Name="MiLEdit" Header="✎ Edit file" InputGestureText="F4" Click="BtnF4Edit_Click" />
-                                    <MenuItem x:Name="MiLOpen" Header="↗ Open / Enter" Click="MiOpen_Click" />
-                                    <MenuItem x:Name="MiLReveal" Header="📂 Reveal in Explorer" Click="MiReveal_Click" />
-                                    <Separator />
-                                    <MenuItem x:Name="MiLCopy" Header="➡ Copy to opposite" InputGestureText="F5" Click="BtnF5Copy_Click" />
-                                    <MenuItem x:Name="MiLMove" Header="➜ Move to opposite" InputGestureText="F6" Click="BtnF6Move_Click" />
-                                    <MenuItem x:Name="MiLRename" Header="✎ Rename" InputGestureText="F2" Click="BtnF2Rename_Click" />
-                                    <MenuItem x:Name="MiLDup" Header="⧉ Duplicate here" InputGestureText="Ctrl+D" Click="BtnDuplicateHere_Click" />
-                                    <MenuItem x:Name="MiLPack" Header="📦 Pack to ZIP" Click="BtnPackZip_Click" />
-                                    <MenuItem x:Name="MiLHash" Header="# Checksums (SHA-256 / MD5)" Click="BtnHash_Click" />
-                                    <MenuItem x:Name="MiLCopyPath" Header="📋 Copy full path" Click="MiCopyPath_Click" />
-                                    <Separator />
-                                    <MenuItem x:Name="MiLDelete" Header="🗑 Move to Recycle Bin" InputGestureText="F8" Click="BtnF8Delete_Click" />
-                                </ContextMenu>
-                            </c:FileListView.ContextMenu>
-                        </c:FileListView>
+                                        ItemActivated="GridLeft_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized" />
 
                         <!-- Footer -->
                         <DockPanel Grid.Row="3" Margin="4,5,4,0">
@@ -469,26 +342,7 @@
                         <c:FileListView x:Name="GridRight" Grid.Row="2" AllowDrop="True" KeyboardNavigation.TabNavigation="Once"
                                         Drop="GridRight_Drop" DragOver="Grid_DragOver" GotFocus="GridRight_GotFocus"
                                         SelectionChanged="GridRight_SelectionChanged" SortRequested="GridRight_SortRequested"
-                                        ItemActivated="GridRight_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized">
-                            <c:FileListView.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem x:Name="MiRQuickLook" Header="👁 Quick Look" InputGestureText="Space" Click="BtnQuickLook_Click" />
-                                    <MenuItem x:Name="MiREdit" Header="✎ Edit file" InputGestureText="F4" Click="BtnF4Edit_Click" />
-                                    <MenuItem x:Name="MiROpen" Header="↗ Open / Enter" Click="MiOpen_Click" />
-                                    <MenuItem x:Name="MiRReveal" Header="📂 Reveal in Explorer" Click="MiReveal_Click" />
-                                    <Separator />
-                                    <MenuItem x:Name="MiRCopy" Header="⬅ Copy to opposite" InputGestureText="F5" Click="BtnF5Copy_Click" />
-                                    <MenuItem x:Name="MiRMove" Header="← Move to opposite" InputGestureText="F6" Click="BtnF6Move_Click" />
-                                    <MenuItem x:Name="MiRRename" Header="✎ Rename" InputGestureText="F2" Click="BtnF2Rename_Click" />
-                                    <MenuItem x:Name="MiRDup" Header="⧉ Duplicate here" InputGestureText="Ctrl+D" Click="BtnDuplicateHere_Click" />
-                                    <MenuItem x:Name="MiRPack" Header="📦 Pack to ZIP" Click="BtnPackZip_Click" />
-                                    <MenuItem x:Name="MiRHash" Header="# Checksums (SHA-256 / MD5)" Click="BtnHash_Click" />
-                                    <MenuItem x:Name="MiRCopyPath" Header="📋 Copy full path" Click="MiCopyPath_Click" />
-                                    <Separator />
-                                    <MenuItem x:Name="MiRDelete" Header="🗑 Move to Recycle Bin" InputGestureText="F8" Click="BtnF8Delete_Click" />
-                                </ContextMenu>
-                            </c:FileListView.ContextMenu>
-                        </c:FileListView>
+                                        ItemActivated="GridRight_ItemActivated" ItemMiddleClicked="Grid_ItemMiddleClicked" DragStarted="Grid_DragStarted" ColumnsResized="Grid_ColumnsResized" />
 
                         <!-- Footer -->
                         <DockPanel Grid.Row="3" Margin="4,5,4,0">
@@ -506,7 +360,7 @@
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="TxtPreviewTitle" Text="Live Preview" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
+                        <TextBlock x:Name="TxtPreviewTitle" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
                         <Grid Grid.Row="1">
                             <Image x:Name="ImgLivePreview" Stretch="Uniform" Visibility="Collapsed" />
                             <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="Consolas" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
@@ -521,10 +375,10 @@
                 <StackPanel>
                     <DockPanel Margin="0,0,0,4">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button x:Name="BtnClearQueue" Content="Clear" Style="{StaticResource DriveChipButton}" Click="BtnClearDoneJobs_Click" ToolTip="Clear completed transfers" />
-                            <Button Content="×" Style="{StaticResource DriveChipButton}" Click="BtnHideQueue_Click" ToolTip="Hide transfer queue" />
+                            <Button x:Name="BtnClearQueue" Style="{StaticResource DriveChipButton}" Click="BtnClearDoneJobs_Click" />
+                            <Button x:Name="BtnHideQueue" Content="×" Style="{StaticResource DriveChipButton}" Click="BtnHideQueue_Click" />
                         </StackPanel>
-                        <TextBlock x:Name="TxtQueueTitle" Text="Background Transfer Queue" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" />
+                        <TextBlock x:Name="TxtQueueTitle" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" />
                     </DockPanel>
                     <ScrollViewer MaxHeight="118" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="ListTransfers">
@@ -541,8 +395,8 @@
                                         <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="9" Margin="10,0" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2" Text="{Binding StatusLine}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="6,0,0,0">
-                                            <Button Content="{Binding PauseGlyph}" Style="{StaticResource DriveChipButton}" Margin="0,0,2,0" Tag="{Binding}" Click="BtnPauseJob_Click" ToolTip="Pause / Resume" />
-                                            <Button Content="⏹" Style="{StaticResource DriveChipButton}" Margin="0" Tag="{Binding}" Click="BtnCancelJob_Click" ToolTip="Cancel transfer" />
+                                            <Button Content="{Binding PauseGlyph}" Style="{StaticResource DriveChipButton}" Margin="0,0,2,0" Tag="{Binding}" Click="BtnPauseJob_Click" />
+                                            <Button Content="⏹" Style="{StaticResource DriveChipButton}" Margin="0" Tag="{Binding}" Click="BtnCancelJob_Click" />
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
@@ -552,41 +406,14 @@
                 </StackPanel>
             </Border>
 
-            <!-- ROW 4: ICONIC FUNCTION KEY BAR + COMMAND BAR -->
-            <StackPanel Grid.Row="4" Margin="0,5,0,0">
-                <DockPanel Margin="0,0,0,4">
-                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="Consolas" FontWeight="Bold" FontSize="11.5" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="2,0,6,0" />
-                    <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="11.5" Padding="7,2" KeyDown="TxtCmdBar_KeyDown" ToolTip="Run command in active folder (Enter)" />
+            <!-- Command line and the row of function keys -->
+            <StackPanel Grid.Row="4">
+                <DockPanel x:Name="CommandLine" Margin="0,6,0,0">
+                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="Consolas" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
+                    <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
                 </DockPanel>
-                <UniformGrid Rows="1" Margin="-2,0,-2,0">
-                <Button x:Name="BtnF2" Content="F2 Rename" Style="{StaticResource FKeyButton}" Click="BtnF2Rename_Click" />
-                <Button x:Name="BtnF3" Content="F3 View" Style="{StaticResource FKeyButton}" Click="BtnQuickLook_Click" />
-                <Button x:Name="BtnF4" Content="F4 Edit" Style="{StaticResource FKeyButton}" Click="BtnF4Edit_Click" />
-                <Button x:Name="BtnF5" Content="F5 Copy" Style="{StaticResource FKeyButton}" Click="BtnF5Copy_Click" />
-                <Button x:Name="BtnF6" Content="F6 Move" Style="{StaticResource FKeyButton}" Click="BtnF6Move_Click" />
-                <Button x:Name="BtnF7" Content="F7 MkDir" Style="{StaticResource FKeyButton}" Click="BtnF7MkDir_Click" />
-                <Button x:Name="BtnF8" Content="F8 Delete" Style="{StaticResource FKeyButton}" Click="BtnF8Delete_Click" />
-                <Button x:Name="BtnSpaceQL" Content="Space Quick Look" Style="{StaticResource FKeyButton}" Click="BtnQuickLook_Click" />
-                </UniformGrid>
+                <UniformGrid x:Name="KeyBar" Rows="1" Margin="0,6,0,0" />
             </StackPanel>
-
-            <!-- ROW 5: FOOTER -->
-            <Grid Grid.Row="5" Margin="2,5,2,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="TxtFooterLeft" Grid.Column="0" Text="Portable • Zero-Install • .NET 4.8" FontSize="10.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center">
-                    <Run x:Name="RunAuthorPrefix" Text="Author" />
-                    <Run Text=": Mariusz Gibki (MarGib)  •  " />
-                    <Hyperlink NavigateUri="https://github.com/MarGib/MarGib-Files" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{DynamicResource AccentBlue}" TextDecorations="None">GitHub</Hyperlink>
-                    <Run Text="  •  " />
-                    <Hyperlink NavigateUri="https://margib.blogspot.com" RequestNavigate="Hyperlink_RequestNavigate" Foreground="{DynamicResource AccentBlue}" TextDecorations="None">margib.blogspot.com</Hyperlink>
-                </TextBlock>
-                <TextBlock x:Name="TxtFooterRight" Grid.Column="2" Text="Tab: Switch  •  Space: Quick Look  •  Ctrl+Q: Preview  •  Ctrl+Shift+F: Search" FontSize="10.5" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-            </Grid>
         </Grid>
 
         <!-- TOAST -->

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Media.Imaging;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles;
 
@@ -34,7 +35,7 @@ public partial class MainWindow
         BitmapSource? image = null;
         string? text = null;
         if (item.IsCloudOnly)
-            text = UiStrings.Pick("This file is only in the cloud. Open it to download it.", "Ten plik jest tylko w chmurze. Otwórz go, aby go pobrać.", "Diese Datei liegt nur in der Cloud. Zum Herunterladen öffnen.", "Ce fichier est uniquement dans le cloud. Ouvrez-le pour le télécharger.", "Questo file è solo nel cloud. Aprilo per scaricarlo.", "Este archivo solo está en la nube. Ábrelo para descargarlo.", "Dit bestand staat alleen in de cloud. Open het om het te downloaden.", "Este ficheiro está só na nuvem. Abra-o para o transferir.", "Tento soubor je jen v cloudu. Otevřením ho stáhnete.", "Цей файл лише в хмарі. Відкрийте його, щоб завантажити.");
+            text = T("This file is only in the cloud. Open it to download it.");
         else if (!item.IsDirectory)
             (image, text) = await Task.Run(() => (
                 kind == "img" && ext != "svg" ? ReadImage(path) : null,
@@ -42,8 +43,8 @@ public partial class MainWindow
         if (load != _previewLoad) return;
 
         ShowPreview(image, image != null ? null : text ?? (item.IsDirectory
-            ? UiStrings.Pick("Press Space to see what is inside.", "Naciśnij Spację, aby zobaczyć zawartość.", "Leertaste zeigt den Inhalt.", "Appuyez sur Espace pour voir le contenu.", "Premi Spazio per vedere il contenuto.", "Pulsa Espacio para ver el contenido.", "Druk op Spatie om de inhoud te zien.", "Prima Espaço para ver o conteúdo.", "Mezerníkem zobrazíte obsah.", "Натисніть Пробіл, щоб побачити вміст.")
-            : UiStrings.Pick("Press Space for Quick Look.", "Naciśnij Spację, aby otworzyć podgląd.", "Leertaste öffnet die Schnellansicht.", "Appuyez sur Espace pour l’aperçu.", "Premi Spazio per l’anteprima.", "Pulsa Espacio para la vista previa.", "Druk op Spatie voor de voorvertoning.", "Prima Espaço para a pré-visualização.", "Mezerníkem otevřete náhled.", "Натисніть Пробіл для перегляду.")));
+            ? T("Press Space to see what is inside.")
+            : T("Press Space for Quick Look.")));
     }
 
     private void ShowPreview(BitmapSource? image, string? text)

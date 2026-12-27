@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using MarGibFiles.Controls;
 using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
 using ProgressBar = System.Windows.Controls.ProgressBar;
 
@@ -43,15 +44,6 @@ public partial class MainWindow
     private readonly List<(Button Row, string Path)> _sidebarRows = new();
     private bool _sidebarVisible = true;
 
-    private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e)
-    {
-        _sidebarVisible = !_sidebarVisible;
-        SidebarCol.Width = new GridLength(_sidebarVisible ? 200 : 0);
-        SidebarGap.Width = new GridLength(_sidebarVisible ? 7 : 0);
-        SidebarBorder.Visibility = _sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
-        SavePreferences();
-    }
-
     /// <summary>
     /// Reads the disks in the background. A sleeping network disk can take many seconds to answer,
     /// so each one is asked on its own thread and shows its letter until then.
@@ -68,9 +60,9 @@ public partial class MainWindow
         if (notify)
         {
             foreach (var d in _drives.Where(d => before.All(b => b.Root != d.Root)))
-                ShowToast($"{UiStrings.Pick("Connected", "Podłączono", "Verbunden", "Connecté", "Collegato", "Conectado", "Verbonden", "Ligado", "Připojeno", "Підключено")}: {d.Letter} {d.Label}");
+                ShowToast($"{T("Connected")}: {d.Letter} {d.Label}");
             foreach (var d in before.Where(b => _drives.All(x => x.Root != b.Root)))
-                ShowToast($"{UiStrings.Pick("Disconnected", "Odłączono", "Getrennt", "Déconnecté", "Scollegato", "Desconectado", "Losgekoppeld", "Desligado", "Odpojeno", "Від’єднано")}: {d.Letter} {d.Label}");
+                ShowToast($"{T("Disconnected")}: {d.Letter} {d.Label}");
         }
 
         if (found.Any(x => !x.Task.IsCompleted))
@@ -104,19 +96,19 @@ public partial class MainWindow
         string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         string Special(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
 
-        AddHeading(UiStrings.SbPlaces);
-        AddPlace(IconHome, UiStrings.Home, user);
-        AddPlace(IconDesktop, UiStrings.Desktop, Special(Environment.SpecialFolder.DesktopDirectory));
-        AddPlace(IconDownloads, UiStrings.Downloads, Path.Combine(user, "Downloads"));
-        AddPlace(IconDocuments, UiStrings.Documents, Special(Environment.SpecialFolder.MyDocuments));
-        AddPlace(IconPictures, UiStrings.Pictures, Special(Environment.SpecialFolder.MyPictures));
-        AddPlace(IconMusic, UiStrings.Music, Special(Environment.SpecialFolder.MyMusic));
-        AddPlace(IconVideos, UiStrings.Videos, Special(Environment.SpecialFolder.MyVideos));
+        AddHeading(T("Places"));
+        AddPlace(IconHome, T("Home"), user);
+        AddPlace(IconDesktop, T("Desktop"), Special(Environment.SpecialFolder.DesktopDirectory));
+        AddPlace(IconDownloads, T("Downloads"), Path.Combine(user, "Downloads"));
+        AddPlace(IconDocuments, T("Documents"), Special(Environment.SpecialFolder.MyDocuments));
+        AddPlace(IconPictures, T("Pictures"), Special(Environment.SpecialFolder.MyPictures));
+        AddPlace(IconMusic, T("Music"), Special(Environment.SpecialFolder.MyMusic));
+        AddPlace(IconVideos, T("Videos"), Special(Environment.SpecialFolder.MyVideos));
 
         var bookmarks = PowerFeaturesService.LoadBookmarks();
         if (bookmarks.Count > 0)
         {
-            AddHeading(UiStrings.Pick("Bookmarks", "Zakładki", "Lesezeichen", "Signets", "Segnalibri", "Marcadores", "Bladwijzers", "Marcadores", "Záložky", "Закладки"));
+            AddHeading(T("Bookmarks"));
             foreach (string path in bookmarks) AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path);
         }
 
@@ -124,15 +116,15 @@ public partial class MainWindow
             .Select(c => (Label: c.Item1, Path: Path.Combine(user, c.Item2))).Where(c => Directory.Exists(c.Path)).ToList();
         if (clouds.Count > 0)
         {
-            AddHeading(UiStrings.SbCloud);
+            AddHeading(T("Cloud"));
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
-        AddHeading(UiStrings.SbDrives);
+        AddHeading(T("Disks"));
         foreach (var d in _drives) AddDrive(d);
 
-        AddHeading(UiStrings.SbTools);
-        var import = MakeRow(RowContent(IconPhone, UiStrings.SbPhotoImport), "Ctrl+Shift+I");
+        AddHeading(T("Tools"));
+        var import = MakeRow(RowContent(IconPhone, T("Photo Import")), "Ctrl+Shift+I");
         import.Click += BtnPhotoImport_Click;
         SidebarStack.Children.Add(import);
         MarkSidebar();
@@ -152,7 +144,7 @@ public partial class MainWindow
 
     private void AddRow(string icon, string label, string path)
     {
-        var row = MakeRow(RowContent(icon, label), $"{path}\n{UiStrings.SbTip}");
+        var row = MakeRow(RowContent(icon, label), $"{path}\n{T("Click: active panel • Alt+click: opposite panel")}");
         GoesTo(row, path);
         SidebarStack.Children.Add(row);
     }
@@ -210,7 +202,7 @@ public partial class MainWindow
             use.Children.Add(bar);
             info.Children.Add(use);
             info.Children.Add(Line($"{FileEntryItemText(d.Total - d.Free)} / {FileEntryItemText(d.Total)}", 11, "TextSecondary"));
-            info.Children.Add(Line($"{FileEntryItemText(d.Free)} {UiStrings.Free}", 11, "TextSecondary"));
+            info.Children.Add(Line($"{FileEntryItemText(d.Free)} {T("free")}", 11, "TextSecondary"));
         }
 
         var dock = new DockPanel();
@@ -220,14 +212,14 @@ public partial class MainWindow
         dock.Children.Add(icon);
         if (d.Type is DriveType.Removable or DriveType.CDRom)
         {
-            var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{UiStrings.EjectTip} {d.Letter}" };
+            var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{T("Safely eject")} {d.Letter}" };
             eject.Click += async (_, e) => { e.Handled = true; await EjectDriveAsync(d.Root); };
             DockPanel.SetDock(eject, Dock.Right);
             dock.Children.Add(eject);
         }
         dock.Children.Add(info);
 
-        var row = MakeRow(dock, UiStrings.SbTip);
+        var row = MakeRow(dock, T("Click: active panel • Alt+click: opposite panel"));
         GoesTo(row, d.Root);
         SidebarStack.Children.Add(row);
 

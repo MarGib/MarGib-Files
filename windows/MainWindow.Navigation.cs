@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
 using SortDirection = System.ComponentModel.ListSortDirection;
 
 namespace MarGibFiles;
@@ -23,6 +24,8 @@ public partial class MainWindow
         public string Key = "";              // the place that is on screen
         public PanelTabState? Tab;           // the tab it belongs to
         public string Path = "";
+        public bool IsFlat;                  // all files from subfolders in one list
+        public bool IsResults;               // files found by searching
         public CancellationTokenSource? Sizes;
         public FileSystemWatcher? Watcher;
         public DispatcherTimer? WatchDelay;
@@ -77,11 +80,14 @@ public partial class MainWindow
         view.Sizes?.Cancel();
         int load = ++view.Load;
 
-        string key = KeyOf(tab);
+        // Another folder or tab leaves the list of all files
+        if (view.Tab != null && (view.Tab != tab || view.Path != tab.Path)) view.IsFlat = false;
+        bool flat = view.IsFlat;
+        string key = KeyOf(tab) + (flat ? "|*" : "");
         bool isNew = !key.Equals(view.Key, StringComparison.OrdinalIgnoreCase);
         if (isNew) RememberPlace(isLeft);
         _known.TryGetValue(key, out var known);
-        if (known != null && known.Hidden != _showHidden) known = null;
+        if (known != null && (known.Hidden != _showHidden || flat)) known = null;
         var (member, dir) = !isNew ? Sorting(isLeft) : known != null ? (known.Member, known.Direction) : ParseSortPreset(_defaultSort);
 
         bool shown = !isNew;
@@ -104,6 +110,12 @@ public partial class MainWindow
             try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
             catch (Exception ex) { message = ex.Message; items = new(); }
             items.Sort(Order(member, dir));
+        }
+        else if (flat)
+        {
+            var order = Order(member, dir);
+            string folder = tab.Path;
+            items = await Task.Run(() => { var all = FileSystemService.ListFlat(folder, _showHidden, () => load != view.Load); all.Sort(order); return all; });
         }
         else
         {
@@ -138,11 +150,12 @@ public partial class MainWindow
         if (focusGrid) FocusGridRow(grid);
 
         if (message.Length > 0) { _known.Remove(key); return; }
+        if (flat) { StopWatching(view); return; }
         Remember(key, isLeft);
         if (tab.IsRemote) { StopWatching(view); return; }
         CountFolderSizes(isLeft, tab.Path, isLeft ? _leftItems : _rightItems);
         Watch(isLeft, tab.Path);
-        if (isNew) SavePreferences();
+        if (isNew) { SavePreferences(); UpdateTitle(); }
     }
 
     private void ShowFolder(bool isLeft, PanelTabState tab, string key, List<FileEntryItem> items, string member, SortDirection dir, string message, bool isNew)
@@ -153,14 +166,17 @@ public partial class MainWindow
         view.Key = key;
         view.Tab = tab;
         view.Path = tab.Path;
+        view.IsResults = false;
+        if (_comparing) FileSystemService.ComparePanels(_leftItems, _rightItems);
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
         UpdateNavButtons(isLeft, tab);
         MarkSidebar();
+        UpdateTitle();
         List(isLeft).SetSort(member, dir == SortDirection.Descending);
         if (message.Length == 0 && !items.Any(x => !x.IsParentEntry))
-            message = UiStrings.Pick("This folder is empty.", "Ten folder jest pusty.", "Dieser Ordner ist leer.", "Ce dossier est vide.", "Questa cartella è vuota.", "Esta carpeta está vacía.", "Deze map is leeg.", "Esta pasta está vazia.", "Tato složka je prázdná.", "Ця папка порожня.");
+            message = T("This folder is empty.");
         if (isNew) ClearFilter(isLeft);
         ShowItems(isLeft, isNew, message);
     }
@@ -228,10 +244,7 @@ public partial class MainWindow
         var view = View(isLeft);
         if (load != view.Load || !view.Waiting) return;
         string name = Path.GetFileName(path.TrimEnd('\\', '/')) is { Length: > 0 } n ? n : path;
-        List(isLeft).SetBusy(UiStrings.Pick(
-            $"Opening “{name}”…   Esc cancels", $"Otwieranie „{name}”…   Esc przerywa", $"„{name}“ wird geöffnet…   Esc bricht ab",
-            $"Ouverture de « {name} »…   Échap annule", $"Apertura di “{name}”…   Esc annulla", $"Abriendo «{name}»…   Esc cancela",
-            $"“{name}” wordt geopend…   Esc annuleert", $"A abrir “{name}”…   Esc cancela", $"Otevírá se „{name}“…   Esc zruší", $"Відкриття «{name}»…   Esc скасовує"));
+        List(isLeft).SetBusy(T("Opening “{0}”…   Esc cancels", name));
     }
 
     /// <summary>Esc: stops waiting for a disk or server and stays in the folder that is on screen.</summary>
@@ -317,7 +330,7 @@ public partial class MainWindow
     /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
     private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
     {
-        if (!items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0)) return;
+        if (!_autoSizes || !items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0)) return;
         var cts = new CancellationTokenSource();
         View(isLeft).Sizes = cts;
         var ct = cts.Token;

@@ -10,6 +10,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string FullPath { get; set; } = string.Empty;
+    public string Folder => System.IO.Path.GetDirectoryName(FullPath) ?? "";
     public string Extension { get; set; } = string.Empty;
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }
@@ -21,19 +22,8 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     public string AttributesText { get; set; } = string.Empty;
     public string CompareTag { get; set; } = string.Empty; // "", "unique", "newer", "older", "diff"
     public string TagColor { get; set; } = string.Empty; // "", "Red", "Orange", "Green", "Blue", "Purple"
-    public string TagDot => string.IsNullOrEmpty(TagColor) ? "" : "●";
-    public string TagDotBrushHex => TagColor switch
-    {
-        "Red" => "#EF4444",
-        "Orange" => "#F59E0B",
-        "Green" => "#22C55E",
-        "Blue" => "#38BDF8",
-        "Purple" => "#A855F7",
-        _ => "Transparent"
-    };
 
     private string? _cachedFileKind;
-    private string? _cachedIconGlyph;
     private string? _cachedModifiedDisplay;
     private string? _cachedSizeDisplay;
 
@@ -87,36 +77,9 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         };
     }
 
-    public string IconGlyph => _cachedIconGlyph ??= FileKind switch
-    {
-        "parent" => "↩",
-        "remote" => "FTP",
-        "dir" => "DIR",
-        "exe" => "EXE",
-        "img" => "IMG",
-        "pdf" => "PDF",
-        "doc" => "DOC",
-        "sheet" => "XLS",
-        "zip" => "ZIP",
-        "audio" => "AUD",
-        "video" => "VID",
-        "code" => "COD",
-        "text" => "TXT",
-        "lnk" => "LNK",
-        _ => "•"
-    };
-
     public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : FormatBytes(SizeBytes);
 
     public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
-
-    public string RowBadgeBg => CompareTag switch
-    {
-        "unique" => "#1E3A5F",
-        "newer" => "#14382A",
-        "diff" => "#3E2D12",
-        _ => "Transparent"
-    };
 
     public static string FormatBytes(long bytes)
     {

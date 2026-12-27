@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -143,17 +144,7 @@ public static class UpdateService
         bool installed = false;
         try
         {
-            onProgress?.Invoke(UiStrings.Pick(
-                $"Downloading v{info.LatestVersion}…",
-                $"Pobieranie v{info.LatestVersion}…",
-                $"Lade v{info.LatestVersion} herunter…",
-                $"Téléchargement v{info.LatestVersion}…",
-                $"Download v{info.LatestVersion}…",
-                $"Descargando v{info.LatestVersion}…",
-                $"Downloaden v{info.LatestVersion}…",
-                $"A transferir v{info.LatestVersion}…",
-                $"Stahování v{info.LatestVersion}…",
-                $"Завантаження v{info.LatestVersion}…"));
+            onProgress?.Invoke(T("Downloading v{0}…", info.LatestVersion));
 
             await Task.Run(() =>
             {
@@ -198,29 +189,9 @@ public static class UpdateService
             savePreferences();
 
             // 5. Swap the files and keep the old version until the new one reports that it works
-            onProgress?.Invoke(UiStrings.Pick(
-                $"Starting v{info.LatestVersion}…",
-                $"Uruchamianie v{info.LatestVersion}…",
-                $"Starte v{info.LatestVersion}…",
-                $"Démarrage de v{info.LatestVersion}…",
-                $"Avvio di v{info.LatestVersion}…",
-                $"Iniciando v{info.LatestVersion}…",
-                $"v{info.LatestVersion} starten…",
-                $"A iniciar v{info.LatestVersion}…",
-                $"Spouštění v{info.LatestVersion}…",
-                $"Запуск v{info.LatestVersion}…"));
+            onProgress?.Invoke(T("Starting v{0}…", info.LatestVersion));
             installed = await Task.Run(() => SwapAndStart(exePath, tempNew));
-            return installed ? (true, "") : (false, UiStrings.Pick(
-                "The new version did not start. The previous version has been restored.",
-                "Nowa wersja nie uruchomiła się. Przywrócono poprzednią.",
-                "Die neue Version ist nicht gestartet. Die vorherige wurde wiederhergestellt.",
-                "La nouvelle version n’a pas démarré. La précédente a été rétablie.",
-                "La nuova versione non si è avviata. È stata ripristinata la precedente.",
-                "La nueva versión no se inició. Se ha restaurado la anterior.",
-                "De nieuwe versie is niet gestart. De vorige is hersteld.",
-                "A nova versão não arrancou. A anterior foi reposta.",
-                "Nová verze se nespustila. Byla obnovena předchozí.",
-                "Нова версія не запустилася. Відновлено попередню."));
+            return installed ? (true, "") : (false, T("The new version did not start. The previous version has been restored."));
         }
         catch (Exception ex)
         {

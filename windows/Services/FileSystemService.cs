@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -17,61 +18,51 @@ public static class FileSystemService
     /// <summary>The longest list of files from subfolders.</summary>
     public const int FlatLimit = 200_000;
 
-    /// <summary>
-    /// Flat / Branch View (Ctrl+B): lists every file under rootPath in one list
-    /// with relative subfolder shown in the Extension/Name context.
-    /// </summary>
-    public static Task<List<FileEntryItem>> ListFlatDirectoryAsync(string rootPath, bool showHidden = false, CancellationToken ct = default)
-        => Task.Run(() =>
-        {
-            var list = new List<FileEntryItem>();
-            if (string.IsNullOrWhiteSpace(rootPath) || !Directory.Exists(rootPath)) return list;
-            string root = rootPath.TrimEnd('\\') + "\\";
-            var tags = ProToolsService.LoadTags();
-            var stack = new Stack<string>();
-            stack.Push(root);
-            long biggest = 1;
-
-            while (stack.Count > 0 && !ct.IsCancellationRequested && list.Count < FlatLimit)
-            {
-                string folder = stack.Pop();
-                foreach (var e in DirectoryReader.TryRead(folder))
-                {
-                    if (e.IsHidden && !showHidden) continue;
-                    string full = folder + e.Name;
-                    if (e.IsDirectory)
-                    {
-                        if (!e.IsLink) stack.Push(full + "\\");
-                        continue;
-                    }
-                    var it = MakeItem(e, full, tags);
-                    it.Name = full.Substring(root.Length);
-                    if (it.SizeBytes > biggest) biggest = it.SizeBytes;
-                    list.Add(it);
-                }
-            }
-            SetSizeRatios(list, biggest);
-            return list;
-        }, ct);
-
-    public static string BuildHoverTooltip(FileEntryItem item, bool pl)
+    /// <summary>All files from a folder and its subfolders, named by their path from that folder.</summary>
+    public static List<FileEntryItem> ListFlat(string folder, bool showHidden, Func<bool> cancelled)
     {
-        if (item.IsParentEntry) return pl ? "Wróć do katalogu nadrzędnego (Backspace)" : "Go to parent folder (Backspace)";
-        if (item.IsRemote) return $"{item.Name}\n{item.FullPath}\n{item.SizeDisplay}";
-
-        if (item.IsDirectory)
+        var list = new List<FileEntryItem> { new() { Name = "..", FullPath = folder, IsDirectory = true, IsParentEntry = true } };
+        string root = folder.TrimEnd('\\') + "\\";
+        var tags = ProToolsService.LoadTags();
+        var stack = new Stack<string>();
+        stack.Push(root);
+        long biggest = 1;
+        while (stack.Count > 0 && list.Count < FlatLimit && !cancelled())
         {
-            string counts = "";
-            try
+            string at = stack.Pop();
+            foreach (var e in DirectoryReader.TryRead(at))
             {
-                int dirs = Directory.GetDirectories(item.FullPath).Length;
-                int files = Directory.GetFiles(item.FullPath).Length;
-                counts = pl ? $"\nZawartość: {dirs} folderów, {files} plików" : $"\nContents: {dirs} folders, {files} files";
+                if (e.IsHidden && !showHidden) continue;
+                string full = at + e.Name;
+                if (e.IsDirectory)
+                {
+                    if (!e.IsLink) stack.Push(full + "\\");
+                    continue;
+                }
+                var it = MakeItem(e, full, tags);
+                it.Name = full.Substring(root.Length);
+                if (it.SizeBytes > biggest) biggest = it.SizeBytes;
+                list.Add(it);
             }
-            catch { }
-            return $"[{item.IconGlyph}] {item.Name}{counts}\n{(pl ? "Zmodyfikowano" : "Modified")}: {item.ModifiedDisplay}\n{item.FullPath}\n\n{(pl ? "Enter — otwórz  •  Spacja — podgląd zawartości" : "Enter — open  •  Space — inspect contents")}";
         }
-        return $"[{item.IconGlyph}] {item.Name}\n{(pl ? "Rozmiar" : "Size")}: {item.SizeDisplay} ({item.SizeBytes:N0} B)\n{(pl ? "Zmodyfikowano" : "Modified")}: {item.ModifiedDisplay}\n{(pl ? "Atrybuty" : "Attributes")}: {item.AttributesText}\n{item.FullPath}\n\n{(pl ? "Spacja — Quick Look  •  F4 — edytuj" : "Space — Quick Look  •  F4 — edit")}";
+        SetSizeRatios(list, biggest);
+        return list;
+    }
+
+    public static string BuildHoverTooltip(FileEntryItem item)
+    {
+        if (item.IsParentEntry) return T("Parent folder");
+        var text = new System.Text.StringBuilder(item.Name);
+        if (item.IsDirectory && !item.IsRemote)
+        {
+            var inside = DirectoryReader.TryRead(item.FullPath);
+            int folders = inside.Count(e => e.IsDirectory);
+            text.Append('\n').Append(T("Folders: {0}, files: {1} · {2}", folders, inside.Count - folders, item.SizeBytes > 0 ? item.SizeDisplay : FileEntryItem.FormatBytes(inside.Where(e => !e.IsDirectory).Sum(e => e.Size)) + "+"));
+        }
+        else text.Append('\n').Append(T("Size")).Append(": ").Append(item.SizeDisplay).Append($" ({item.SizeBytes:N0} B)");
+        text.Append('\n').Append(T("Modified")).Append(": ").Append(item.ModifiedDisplay);
+        if (item.IsCloudOnly) text.Append('\n').Append(T("only in the cloud|file"));
+        return text.Append('\n').Append(item.FullPath).ToString();
     }
 
     private static readonly ConcurrentDictionary<string, long> DirSizeCache = new(StringComparer.OrdinalIgnoreCase);
@@ -131,7 +122,7 @@ public static class FileSystemService
             return (list, error);
         });
 
-    private static FileEntryItem MakeItem(in DirectoryEntry e, string fullPath, Dictionary<string, string> tags)
+    internal static FileEntryItem MakeItem(in DirectoryEntry e, string fullPath, Dictionary<string, string> tags)
     {
         bool dir = e.IsDirectory;
         long size = e.Size;
@@ -193,7 +184,7 @@ public static class FileSystemService
                 return cached.Text;
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
-            string txt = $"{FileEntryItem.FormatBytes(d.AvailableFreeSpace)} / {FileEntryItem.FormatBytes(d.TotalSize)}";
+            string txt = FileEntryItem.FormatBytes(d.AvailableFreeSpace);
             DriveFreeCache[root] = (txt, DateTime.UtcNow);
             return txt;
         }
@@ -297,13 +288,20 @@ public static class FileSystemService
         }
     }
 
+    private static Dictionary<string, FileEntryItem> ByName(List<FileEntryItem> items)
+    {
+        var map = new Dictionary<string, FileEntryItem>(StringComparer.OrdinalIgnoreCase);
+        foreach (var it in items) if (!it.IsParentEntry) map[it.Name] = it;
+        return map;
+    }
+
     public static (int UniqueLeft, int UniqueRight, int Different) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
     {
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
 
-        var lMap = left.Where(x => !x.IsParentEntry).ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
-        var rMap = right.Where(x => !x.IsParentEntry).ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+        var lMap = ByName(left);
+        var rMap = ByName(right);
 
         int uL = 0, uR = 0, diff = 0;
         foreach (var kv in lMap)
@@ -379,49 +377,4 @@ public static class FileSystemService
         });
     }
 
-    public static Task PackToZipAsync(IEnumerable<FileEntryItem> items, string destZip)
-    {
-        var list = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
-        return Task.Run(() =>
-        {
-            if (File.Exists(destZip)) File.Delete(destZip);
-            using var zip = ZipFile.Open(destZip, ZipArchiveMode.Create);
-            foreach (var it in list)
-            {
-                if (it.IsDirectory)
-                {
-                    string baseDir = Path.GetDirectoryName(it.FullPath) ?? it.FullPath;
-                    foreach (var f in Directory.GetFiles(it.FullPath, "*", System.IO.SearchOption.AllDirectories))
-                    {
-                        string entry = f.Substring(baseDir.Length).TrimStart('\\').Replace('\\', '/');
-                        zip.CreateEntryFromFile(f, entry, CompressionLevel.Optimal);
-                    }
-                }
-                else
-                {
-                    zip.CreateEntryFromFile(it.FullPath, it.Name, CompressionLevel.Optimal);
-                }
-            }
-        });
-    }
-
-    public static Task UnpackZipAsync(string zipPath, string destDir)
-    {
-        return Task.Run(() =>
-        {
-            Directory.CreateDirectory(destDir);
-            string fullRoot = Path.GetFullPath(destDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                if (string.IsNullOrEmpty(entry.Name)) continue;
-                string outPath = Path.GetFullPath(Path.Combine(destDir, entry.FullName.Replace('/', '\\')));
-                // Prevent Zip-Slip path traversal outside destination folder
-                if (!outPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
-                entry.ExtractToFile(outPath, overwrite: true);
-            }
-        });
-    }
 }

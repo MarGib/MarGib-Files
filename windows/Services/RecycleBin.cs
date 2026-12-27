@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Principal;
 using System.Text;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -17,13 +18,13 @@ public static class RecycleBin
     public static void Restore(string originalPath)
     {
         if (File.Exists(originalPath) || Directory.Exists(originalPath))
-            throw new IOException(UiStrings.Pick("Something with this name is already there.", "W tym miejscu jest już coś o tej nazwie.", "Dort gibt es schon etwas mit diesem Namen.", "Un élément de ce nom existe déjà.", "Esiste già un elemento con questo nome.", "Ya existe algo con ese nombre.", "Er bestaat al iets met deze naam.", "Já existe algo com este nome.", "Něco s tímto názvem už existuje.", "Тут уже є щось із такою назвою."));
+            throw new IOException(T("Something with this name is already there."));
 
         var found = Entries(Path.GetPathRoot(originalPath) ?? "")
             .Where(x => x.Original.Equals(originalPath, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(x => x.Deleted).FirstOrDefault();
         if (found.Info == null)
-            throw new FileNotFoundException(UiStrings.Pick("It is no longer in the Recycle Bin.", "Nie ma tego już w Koszu.", "Es ist nicht mehr im Papierkorb.", "Il n’est plus dans la Corbeille.", "Non è più nel Cestino.", "Ya no está en la Papelera.", "Het staat niet meer in de Prullenbak.", "Já não está na Reciclagem.", "Už to není v koši.", "Цього вже немає в Кошику."));
+            throw new FileNotFoundException(T("It is no longer in the Recycle Bin."));
 
         string content = Path.Combine(Path.GetDirectoryName(found.Info)!, "$R" + Path.GetFileName(found.Info).Substring(2));
         Directory.CreateDirectory(Path.GetDirectoryName(originalPath)!);

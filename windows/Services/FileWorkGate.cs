@@ -1,4 +1,5 @@
 using System;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -27,17 +28,7 @@ public static class FileWorkGate
     public static void Open() { lock (Sync) _closed = false; }
     public static bool IsIdle { get { lock (Sync) return _running == 0; } }
 
-    public static string BlockedMessage => UiStrings.Pick(
-        "An update is being installed. Try again after the restart.",
-        "Trwa instalowanie aktualizacji. Spróbuj po ponownym uruchomieniu.",
-        "Ein Update wird installiert. Bitte nach dem Neustart erneut versuchen.",
-        "Une mise à jour est en cours d’installation. Réessayez après le redémarrage.",
-        "Installazione di un aggiornamento in corso. Riprova dopo il riavvio.",
-        "Se está instalando una actualización. Inténtalo tras el reinicio.",
-        "Er wordt een update geïnstalleerd. Probeer het opnieuw na de herstart.",
-        "Uma atualização está a ser instalada. Tente novamente após o reinício.",
-        "Instaluje se aktualizace. Zkuste to znovu po restartu.",
-        "Встановлюється оновлення. Спробуйте після перезапуску.");
+    public static string BlockedMessage => T("An update is being installed. Try again after the restart.");
 
     private sealed class Pass : IDisposable
     {

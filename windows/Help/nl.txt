@@ -1,0 +1,288 @@
+== Begin
+# start sparkles Eerste stappen
+MarGib Files toont twee mappen naast elkaar. In het ene paneel kies je bestanden, naar het andere kopieer of verplaats je ze. Alles werkt met de muis, en sneller met het toetsenbord.
+1. Open in het ene paneel de bronmap en in het andere de doelmap. Dubbelklikken opent een map, een klik op het pad gaat weer omhoog.
+2. Klik op een bestand, of markeer er meerdere met `⌘` en een klik.
+3. Druk op `F5` om te kopiëren of op `F6` om te verplaatsen.
+4. Ging er iets mis? {undo:} maakt het ongedaan.
+> Op de meeste Macs houd je `fn` ingedrukt voor de toetsen F1 tot en met F12. De rij onder in het venster toont wat jouw Mac nodig heeft, en je kunt erop klikken.
+Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit venster op elk moment.
+
+# window macwindow Het venster
+!window
+| Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `⇥` of een klik wisselt van paneel.
+| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
+| Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
+| Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
+| Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.
+| Onderste rij | De meest gebruikte opdrachten met hun toetsen. Je kunt erop klikken.
+De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een stroomstoring.
+^toggleSidebar: | Toont of verbergt de locaties links.
+^togglePreview: | Toont of verbergt de kolom met het beeld of de tekst van het huidige bestand.
+^toggleKeyBar: | Toont of verbergt de rij toetsen onderaan.
+^switchToolbar: | Toont of verbergt de knoppen bovenaan.
+^switchFullScreen: | Gebruikt het hele scherm.
+^performMiniaturize: | Zet het venster in het Dock.
+^performZoom: | Maakt het venster zo groot als nuttig is, en weer terug.
+^arrangeInFront: | Haalt alle vensters van MarGib Files naar voren, ook spelers en editors.
+^performClose: | Sluit het venster.
+
+# buttons switch.2 Knoppen in de balk
+Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwijzer boven een knop om de naam te zien.
+^newFolder: | Maakt een map in het actieve paneel.
+^search: | Zoekt bestanden op naam of op de tekst erin.
+^siteManager: | Opent een server: FTP, FTPS of SFTP.
+^photosFromPhone: | Kopieert foto’s en films van een iPhone, een Android-telefoon of een camera.
+^comparePanels: | Kleurt wat er verschilt tussen de twee mappen. Nog een keer drukken stopt dat.
+^syncFolders: | Toont wat er aan elke kant ontbreekt of nieuwer is en kopieert wat je bevestigt.
+^multiRename: | Wijzigt de namen van alle gemarkeerde bestanden tegelijk.
+^pack: | Maakt een ZIP-archief van de gemarkeerde bestanden.
+^unpack: | Pakt het archief uit in een nieuwe map.
+^checksums: | Toont SHA-256 en MD5 van een bestand.
+^folderSizes: | Berekent hoeveel elke map inneemt.
+^terminalHere: | Opent Terminal in de huidige map.
+^toggleHidden: | Toont of verbergt bestanden waarvan de naam met een punt begint, en andere verborgen bestanden.
+^toggleDark: | Wisselt tussen een licht en een donker thema.
+^togglePreview: | Opent de voorvertoning naast de lijst.
+^runToolbarCustomizationPalette: | Kies welke knoppen je wilt en in welke volgorde.
+> De kleur van de knoppen bepaal je zelf: zwart of wit, één kleur, of elk een eigen kleur. Zie [View|menu] › [Toolbar Icons].
+
+== Werken met bestanden
+# moving arrow.up.arrow.down.square Navigeren
+| `↩` of dubbelklik | Opent een map. Een bestand opent in zijn programma.
+| `⌫` | Gaat één map omhoog.
+| `⇥` | Wisselt van paneel.
+| `Home` `End` | Eerste en laatste rij.
+^openSelected: | Opent de map of het bestand onder de cursor.
+^goBack: | Gaat terug naar de vorige map.
+^goForward: | Gaat weer vooruit.
+^goUp: | Opent de bovenliggende map.
+^goHome: | Opent je thuismap.
+^editPath: | Typ of plak een pad en druk op `↩`.
+^switchPanel: | Maakt het andere paneel actief.
+^sameFolder: | Opent deze map ook in het andere paneel.
+^swapPanels: | Het linkerpaneel wordt het rechter.
+^newTab: | Nog een map in hetzelfde paneel.
+^nextTab: | Toont het volgende tabblad.
+^previousTab: | Toont het vorige tabblad.
+^closeTab: | Sluit het tabblad.
+^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
+^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
+^openPackage: | Opent een programma of een ander pakket als een map.
+^revealInFinder: | Toont het bestand in Finder.
+> De ster boven een paneel zet de map bij de bladwijzers. Die staan in de navigatiekolom en onder de ster.
+
+# select checkmark.circle Selecteren en filteren
+!filter
+**Begin gewoon te typen.** Met elke letter wordt de lijst korter, en `Esc` brengt hem terug. Het filter begrijpt ook patronen: `*.jpg`, `>10MB`, `<50KB`. In de instellingen kun je kiezen dat typen naar een naam springt.
+| `⌘` met een klik | Voegt één bestand toe of haalt het weg.
+| `⇧` met een klik, `⇧↑` `⇧↓` | Selecteert een reeks.
+| {mark} | Markeert het bestand en gaat een rij omlaag.
+| `+` `−` `*` | Selecteer op patroon, deselecteer op patroon, keer om.
+^focusFilter: | Zet de cursor in het filter.
+^selectAll: | Selecteert alles.
+^selectPattern: | Selecteert met een patroon zoals `*.jpg`, `foto?.png` of `>10MB`.
+^deselectPattern: | Haalt bestanden met een patroon uit de selectie.
+^invertSelection: | Selecteert alles wat niet geselecteerd was.
+> Als er niets is gemarkeerd, werken opdrachten op de rij met de cursor.
+
+# copy doc.on.doc Kopiëren en verplaatsen
+!transfers
+Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht toont voortgang, snelheid, resterende tijd en het aantal bestanden, met knoppen voor pauze en annuleren. In het Dock verschijnt ook een kleine balk.
+^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
+^moveToOther: | Verplaatst ze daarheen.
+^copy: | Onthoudt de bestanden. Je kunt ze hier of in Finder plakken.
+^cut: | Onthoudt de bestanden om ze te verplaatsen.
+^paste: | Kopieert de onthouden bestanden naar deze map.
+^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
+^copyPath: | Kopieert het pad van het bestand als tekst.
+**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Finder. Slepen kopieert; houd `⇧` of `⌘` ingedrukt om te verplaatsen.
+- De Mac gaat niet in de sluimerstand zolang er wordt gekopieerd.
+- Overdrachten op dezelfde externe schijf of netwerkschijf wachten op elkaar, want dat is sneller.
+- Wat voor het annuleren al was gekopieerd, blijft in de doelmap staan.
+
+# conflict questionmark.folder Als een bestand al bestaat
+!conflict
+Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en grootte, en zegt welk nieuwer is.
+| [Keep both] | Het inkomende bestand krijgt een nieuwe naam.
+| [Replace] | Het inkomende bestand komt in de plaats van het oude.
+| [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
+| [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
+| [Cancel] | Er wordt niets gekopieerd.
+> Vervangen bestanden gaan naar de prullenmand en {undo:} haalt ze terug.
+
+# create square.and.pencil Aanmaken, hernoemen, wissen
+^newFolder: | Maakt een map.
+^newFile: | Maakt een leeg tekstbestand.
+^rename: | Wijzigt de naam. De extensie blijft buiten de selectie.
+^duplicate: | Maakt een kopie in dezelfde map.
+^moveToTrash: | Verplaatst bestanden naar de prullenmand. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
+^deleteForever: | Verwijdert zonder prullenmand. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
+^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de prullenmand ongedaan.
+^redo: | Doet opnieuw wat ongedaan was gemaakt.
+
+== Bekijken
+# preview eye Snelle weergave en voorvertoning
+^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
+^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
+^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
+^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
+
+# player play.rectangle Speler
+!player
+{space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
+| {space} | Afspelen of pauze
+| `←` `→` | 10 seconden terug of vooruit, met `⇧` 60 seconden
+| `Home` `End` | Begin, vlak voor het einde
+| `0` … `9` | Springt naar 0 tot 90 %
+| `,` `.` | Eén beeld terug of vooruit
+| `↑` `↓` | Harder, zachter
+| `M` | Geluid uit
+| `R` `⇧R` | Draait het beeld
+| `C` | Ondertitels en geluidssporen
+| `G` `H` | Ondertitels een halve seconde eerder of later
+| `F` | Volledig scherm
+| `Esc` | Sluit de speler
+- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM en sommige AVI. Als macOS een film niet kan decoderen (de meeste DivX en Xvid, DTS-geluid, VP8, WMV), zegt de speler waarom en opent hem met één klik in een ander programma.
+- **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ondertitels in MKV-bestanden werken ook.
+- Houd de aanwijzer boven de tijdbalk om het beeld op die plek te zien.
+
+# editor doc.text Teksteditor
+^edit: | Opent een tekstbestand in de editor. Bestanden boven 2 MB openen in de viewer.
+^saveDocument: | Bewaart de wijzigingen.
+De onderste rij toont regel, kolom en codering en heeft de knoppen [Wrap lines], [Find] en [Save]. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
+
+== Foto’s en cloud
+# phone iphone.gen2 Foto’s van een telefoon
+!phone
+1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
+2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
+3. Kies de map en eventueel [A folder for every month].
+4. Klik op [Copy].
+^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
+- Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
+- Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
+- Aan het eind zie je welke bestanden niet konden worden gekopieerd en waarom.
+> Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
+
+# cloud icloud Bestanden in de cloud
+iCloud Drive, Google Drive, Dropbox en OneDrive staan in de navigatiekolom als ze op je Mac zijn ingesteld.
+Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een wolkje naast hun naam. Er wordt niets gedownload totdat je het bestand opent of kopieert, en dan zie je de voortgang.
+
+== Orde in je bestanden
+# search magnifyingglass Zoeken
+!search
+^search: | Doorzoekt de actieve map en alles daarin.
+- Voer een deel van de naam of een patroon zoals `*.pdf` in, een tekst uit de bestanden, of beide. Tekst wordt gezocht in bestanden tot 2 MB.
+- [Go to file] opent de map van het resultaat.
+- [Feed to panel] zet alle resultaten in het paneel. Daar kun je ze kopiëren, hernoemen of verwijderen als gewone bestanden.
+- De lijst stopt bij 5000 resultaten.
+
+# compare notequal.square Vergelijken en synchroniseren
+!compare
+Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam verschillen, is het nieuwere blauw.
+^comparePanels: | Kleurt de verschillen tussen de twee mappen.
+^syncFolders: | Toont wat er wordt gekopieerd en in welke richting. Vink uit wat je niet wilt en bevestig.
+^toggleAutoSync: | Herhaalt de controle elke 60 seconden en toont de lijst als er iets is veranderd. Er wordt nooit vanzelf gekopieerd.
+^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
+- Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de prullenmand.
+- Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+
+# space chart.pie Duplicaten en mapgroottes
+^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de prullenmand; van elk bestand blijft altijd één exemplaar over.
+^folderSizes: | Vult de grootte van alle mappen in. De balken tonen wat de meeste ruimte inneemt.
+> Wil je een hele mappenboom controleren, zet dan eerst [All Files in Subfolders] {toggleFlat:} aan.
+
+# renaming character.cursor.ibeam Veel bestanden hernoemen
+!rename
+^multiRename: | Markeer eerst de bestanden. De lijst toont elke nieuwe naam voordat er iets verandert.
+| [Find:] / [Replace with:] | `IMG_` en `Rome ` maken `Rome 12.jpg` van `IMG_12.jpg`.
+| [Prefix:] | `Trip_` maakt `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Een teller: `Trip_[C]_` maakt `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Voor servers en apparaten die zulke letters niet verdragen.
+Namen die dubbel zouden worden, worden geweigerd, en {undo:} brengt de oude namen terug.
+
+# tags tag Kleurlabels en lijsten
+Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels van Finder, dus je ziet ze daar ook.
+^exportList: | Bewaart de bestandenlijst als CSV, Markdown of gewone tekst.
+
+== Gereedschap en netwerk
+# zip archivebox ZIP-archieven
+^pack: | Maakt een archief in dezelfde map.
+^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
+^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
+
+# encrypt lock Versleuteling
+^encrypt: | Maakt een versleutelde kopie met de extensie .ncenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
+^decrypt: | Vraagt het wachtwoord en herstelt het bestand.
+> Niemand kan een vergeten wachtwoord herstellen. Ontsleutel de kopie één keer voordat je het origineel verwijdert.
+Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
+
+# checksums checkmark.seal Controlesommen en splitsen
+^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren.
+^createManifest: | Schrijft de controlesommen van de bestanden in een lijst.
+^verifyManifest: | Controleert later of een bestand is veranderd of ontbreekt. Handig voor archieven en reservekopieën.
+^splitFile: | Knipt een groot bestand in delen van de opgegeven grootte: .001, .002 enzovoort.
+^joinFiles: | Voegt de delen weer samen. Selecteer het eerste, .001.
+
+# servers network Servers
+!servers
+^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal.
+^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
+^disconnect: | Verbreekt de verbinding.
+- {copyToOther:} downloadt en uploadt bestanden. Hele mappen worden overgeslagen, dus pak ze eerst in.
+- Wachtwoorden worden nooit bewaard. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
+
+# commands terminal Opdrachtregel
+^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in Terminal uitgevoerd.
+^terminalHere: | Opent Terminal in de huidige map.
+^macros: | Bewaart de opdrachten die je vaak gebruikt. `{dir}` staat voor de huidige map, bijvoorbeeld `du -sh {dir}/*`.
+> Opdrachten worden met jouw rechten uitgevoerd. Voeg alleen toe wat je begrijpt.
+
+== De app
+# settings gearshape Instellingen
+!settings
+^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen. De taal is die van je Mac, tot je een andere kiest.
+| [Theme] | Systeem, licht, donker, Dark Ocean, Dracula, Solarized Dark en Hoog contrast.
+| [Language] | Verandert meteen de hele app, ook deze help.
+| [Typing filters the list] | Uit: typen springt naar een naam.
+| [Calculate folder sizes automatically] | Zet dit uit bij trage netwerkschijven.
+| [Ask before moving to Trash] | Eerst uit, omdat {undo:} bestanden terughaalt.
+| [Copy buffer] | 1 MB past bij de meeste schijven.
+^toggleHidden: | Toont bestanden die macOS verbergt.
+^toggleDark: | Wisselt tussen een licht en een donker thema.
+
+# keys keyboard Alle toetscombinaties
+@keys
+De gewoonten van de Windows-versie werken ook: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` en `⌃W`.
+^shortcuts: | Dezelfde lijst in een klein venster met een zoekveld.
+
+# updates arrow.down.app Nieuwe versies
+!update
+De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uur. Is die er, dan staat er boven de panelen een balk die wacht tot je erop klikt.
+1. Klik op [Update and Restart].
+2. De app downloadt de nieuwe versie, controleert of die van de auteur komt en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
+- Lopend kopieerwerk wordt eerst afgemaakt.
+- Als er iets misgaat, blijft de huidige versie staan.
+^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
+| [Look for new versions by itself] | De schakelaar staat in de instellingen.
+> Na een update vraagt macOS opnieuw om toegang tot mappen. De toestemming hoort bij de handtekening van de app, en die verandert met elke versie.
+
+# problems lifepreserver Vragen en problemen
+**Een map is leeg of kan niet worden gelezen.** macOS beschermt hem.
+^fullAccess: | Vraagt in één keer om alle mappen. Heb je eerder geweigerd, zet de map dan aan in Systeeminstellingen › Privacy en beveiliging › Bestanden en mappen.
+**De F-toetsen veranderen het volume of de helderheid.** Houd `fn` ingedrukt, of zet in Systeeminstellingen › Toetsenbord het gebruik van F1, F2 enzovoort als standaardfunctietoetsen aan.
+**Ik heb per ongeluk een bestand vervangen of verwijderd.** Druk op {undo:} of kijk in de prullenmand.
+**Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Foto’s overzetten (PTP)”. Probeer een andere kabel, want sommige laden alleen op.
+**Een film speelt niet af.** Gebruik de knop in de speler die hem in een ander programma opent.
+**Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
+**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.
+
+# about person.crop.circle Auteur en licentie
+@about
+^openBlog: | Nieuws en artikelen van de auteur.
+^openGitHub: | De broncode, nieuwe versies en een plek om fouten te melden.
+^openLinkedIn: | Het professionele profiel van de auteur.
+^about: | De versie van de app.
+**Licentie:** GNU General Public License, versie 3. Je mag de app voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven. Geef je de app door, ook gewijzigd, dan geldt dezelfde licentie en hoort de broncode erbij. Er is geen garantie.
+^openLicense: | De volledige tekst van de licentie, in het Engels.

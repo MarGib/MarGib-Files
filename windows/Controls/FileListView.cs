@@ -125,6 +125,8 @@ public sealed class FileListView : FrameworkElement
     public event EventHandler? ColumnsResized;
 
     public IReadOnlyList<FileEntryItem> Items => _items;
+    /// <summary>Rows were marked by Insert or by a pattern, so a single selected row is more than the cursor.</summary>
+    public bool IsMarking => _marking || _selected.Count > 1;
     public bool IsSelected(FileEntryItem item) => _selected.Contains(item);
 
     /// <summary>Selected rows in the order in which they are displayed.</summary>

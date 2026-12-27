@@ -29,4 +29,16 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+  <!-- Languages and manuals travel inside the program as one small archive -->
+  <Target Name="PackTexts" BeforeTargets="PrepareResources;PrepareResourceNames;AssignTargetPaths" Inputs="@(TextFile)" Outputs="$(IntermediateOutputPath)texts.zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)texts" />
+    <Copy SourceFiles="@(TextFile)" DestinationFiles="@(TextFile->'$(IntermediateOutputPath)texts\%(Prefix)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)texts" DestinationFile="$(IntermediateOutputPath)texts.zip" Overwrite="true" />
+  </Target>
+  <ItemGroup>
+    <TextFile Include="Languages\*.strings" />
+    <TextFile Include="Help\*.txt" Prefix="help-" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
+  </ItemGroup>
+
 </Project>

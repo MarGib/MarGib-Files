@@ -9,6 +9,7 @@ using System.Windows.Input;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
 using Clipboard = System.Windows.Clipboard;
 using DataFormats = System.Windows.DataFormats;
 using DataObject = System.Windows.DataObject;
@@ -21,9 +22,6 @@ namespace MarGibFiles;
 public partial class MainWindow
 {
     // ── Copy and move ──
-
-    private async void BtnF5Copy_Click(object sender, RoutedEventArgs e) => await StartTransferAsync(false);
-    private async void BtnF6Move_Click(object sender, RoutedEventArgs e) => await StartTransferAsync(true);
 
     private async Task StartTransferAsync(bool isMove)
     {
@@ -42,7 +40,7 @@ public partial class MainWindow
         await Task.WhenAll(RefreshPanelAsync(isLeft, selectIndex: isMove ? index : null), RefreshPanelAsync(!isLeft));
     }
 
-    private static string NothingSelected => UiStrings.Pick("Select files or folders first.", "Najpierw zaznacz pliki lub foldery.", "Zuerst Dateien oder Ordner auswählen.", "Sélectionnez d’abord des fichiers ou dossiers.", "Seleziona prima file o cartelle.", "Selecciona primero archivos o carpetas.", "Selecteer eerst bestanden of mappen.", "Selecione primeiro ficheiros ou pastas.", "Nejprve vyberte soubory nebo složky.", "Спочатку виберіть файли або папки.");
+    private static string NothingSelected => T("Select files or folders first.");
 
     /// <summary>Puts a job into the queue and completes when it ends. Problems with single files are shown together at the end.</summary>
     private async Task RunTransferAsync(List<TransferService.Source> sources, string dest, bool isMove, bool askAboutConflicts = true)
@@ -50,21 +48,14 @@ public partial class MainWindow
         TransferJob? job = null;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunAsync(sources, dest, isMove,
-            j => { job = j; TransferService.Jobs.Insert(0, j); ShowActiveJobs(); },
+            j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
             askAboutConflicts ? (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)) : null);
-        ShowActiveJobs();
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         if (job == null) return;
         if (job.Errors.Count > 0) ShowErrors(job);
         RemoveJobLater(job);
-    }
-
-    private void ShowActiveJobs()
-    {
-        int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
-        TxtActiveBadge.Text = active > 0 ? $"⇄ {active}" : $"v{UpdateService.CurrentVersion}";
     }
 
     private void ShowErrors(TransferJob job)
@@ -84,29 +75,24 @@ public partial class MainWindow
 
     private async Task TransferWithServerAsync(List<FileEntryItem> items, bool isMove)
     {
-        if (isMove || ActiveTab.IsRemote == OppositeTab.IsRemote)
-        {
-            ShowToast(UiStrings.Pick("With a server only copying is possible.", "Z serwerem można tylko kopiować.", "Mit einem Server ist nur Kopieren möglich.", "Avec un serveur, seule la copie est possible.", "Con un server è possibile solo copiare.", "Con un servidor solo se puede copiar.", "Met een server kan alleen worden gekopieerd.", "Com um servidor só é possível copiar.", "Se serverem lze jen kopírovat.", "Із сервером можна лише копіювати."));
-            return;
-        }
+        if (isMove) { ShowToast(T("Moving to or from a server is not supported. Copy instead.")); return; }
+        if (ActiveTab.IsRemote && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         var from = ActiveTab;
         var to = OppositeTab;
-        bool isLeft = _leftActive;
-        int done = 0;
-        foreach (var it in items.Where(i => !i.IsDirectory))
+        bool isLeft = _leftActive, download = from.IsRemote;
+        var server = download ? from : to;
+        string what = items.Count == 1 ? items[0].Name : items.Count.ToString();
+        var job = new TransferJob { Title = T(download ? "Download: {0}" : "Upload: {0}", what), DetailText = T("Connecting…") };
+        TransferService.Jobs.Insert(0, job);
+        QueueBorder.Visibility = Visibility.Visible;
+        await RemoteClientService.CopyAsync(server.RemoteSite!, server.SessionPassword, download, items, to.Path, job, names => Dispatcher.Invoke(() =>
         {
-            try
-            {
-                ShowToast($"{++done}/{items.Count}: {it.Name}");
-                if (from.IsRemote) await RemoteClientService.DownloadFtpFileAsync(from.RemoteSite!, it.FullPath, Path.Combine(to.Path, it.Name), from.SessionPassword);
-                else await RemoteClientService.UploadFtpFileAsync(to.RemoteSite!, it.FullPath, to.Path, to.SessionPassword);
-            }
-            catch (Exception ex)
-            {
-                DialogsService.ShowInfo(this, it.Name, ex.Message, "⚠", "#EF4444");
-                break;
-            }
-        }
+            const int shown = 10;
+            string list = string.Join("\n", names.Take(shown)) + (names.Count > shown ? "\n" + T("+ {0} more", names.Count - shown) : "");
+            return DialogsService.ShowReplaceOnServer(this, list);
+        }));
+        if (job.Errors.Count > 0) ShowErrors(job);
+        RemoveJobLater(job);
         await RefreshPanelAsync(!isLeft);
     }
 
@@ -179,28 +165,28 @@ public partial class MainWindow
         {
             Clipboard.SetDataObject(data, copy: true);
             ShowToast(cut
-                ? UiStrings.Pick($"Cut: {paths.Length}. Paste with Ctrl+V.", $"Wycięto: {paths.Length}. Wklej przez Ctrl+V.", $"Ausgeschnitten: {paths.Length}. Einfügen mit Strg+V.", $"Coupé : {paths.Length}. Collez avec Ctrl+V.", $"Tagliati: {paths.Length}. Incolla con Ctrl+V.", $"Cortados: {paths.Length}. Pega con Ctrl+V.", $"Geknipt: {paths.Length}. Plak met Ctrl+V.", $"Cortados: {paths.Length}. Cole com Ctrl+V.", $"Vyjmuto: {paths.Length}. Vložte pomocí Ctrl+V.", $"Вирізано: {paths.Length}. Вставте через Ctrl+V.")
-                : UiStrings.Pick($"Copied: {paths.Length}. Paste with Ctrl+V.", $"Skopiowano: {paths.Length}. Wklej przez Ctrl+V.", $"Kopiert: {paths.Length}. Einfügen mit Strg+V.", $"Copié : {paths.Length}. Collez avec Ctrl+V.", $"Copiati: {paths.Length}. Incolla con Ctrl+V.", $"Copiados: {paths.Length}. Pega con Ctrl+V.", $"Gekopieerd: {paths.Length}. Plak met Ctrl+V.", $"Copiados: {paths.Length}. Cole com Ctrl+V.", $"Zkopírováno: {paths.Length}. Vložte pomocí Ctrl+V.", $"Скопійовано: {paths.Length}. Вставте через Ctrl+V."));
+                ? T("Cut: {0}. Paste with Ctrl+V.", paths.Length)
+                : T("Copied: {0}. Paste with Ctrl+V.", paths.Length));
         }
         catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); } // held by another program
     }
 
-    private async Task PasteFromClipboardAsync()
+    private async Task PasteFromClipboardAsync(bool move)
     {
         if (ActiveTab.IsRemote) return;
         string[] paths;
-        bool cut = false;
+        bool cut = move;
         try
         {
             var data = Clipboard.GetDataObject();
             if (data?.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } found)
             {
-                ShowToast(UiStrings.Pick("There are no files on the clipboard.", "W schowku nie ma plików.", "Keine Dateien in der Zwischenablage.", "Aucun fichier dans le presse-papiers.", "Nessun file negli appunti.", "No hay archivos en el portapapeles.", "Geen bestanden op het klembord.", "Não há ficheiros na área de transferência.", "Ve schránce nejsou soubory.", "У буфері обміну немає файлів."));
+                ShowToast(T("There are no files on the clipboard."));
                 return;
             }
             paths = found;
             if (data.GetData(DropEffectFormat) is MemoryStream effect && effect.Length >= 4)
-                cut = ((DragDropEffects)BitConverter.ToInt32(effect.ToArray(), 0) & DragDropEffects.Move) != 0;
+                cut |= ((DragDropEffects)BitConverter.ToInt32(effect.ToArray(), 0) & DragDropEffects.Move) != 0;
             if (cut) Clipboard.Clear();
         }
         catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); return; }
@@ -209,7 +195,7 @@ public partial class MainWindow
 
     // ── New, rename, duplicate, delete ──
 
-    private static string AlreadyExists(string name) => UiStrings.Pick($"“{name}” already exists.", $"„{name}” już istnieje.", $"„{name}“ existiert bereits.", $"« {name} » existe déjà.", $"“{name}” esiste già.", $"«{name}» ya existe.", $"“{name}” bestaat al.", $"“{name}” já existe.", $"„{name}“ už existuje.", $"«{name}» уже існує.");
+    private static string AlreadyExists(string name) => T("“{0}” already exists.", name);
 
     /// <summary>Asks for a name until it is one that Windows accepts; null when the user gives up.</summary>
     private string? AskName(string title, string label, string suggestion)
@@ -219,7 +205,7 @@ public partial class MainWindow
             string? name = DialogsService.PromptText(this, title, label, suggestion)?.Trim();
             if (string.IsNullOrEmpty(name)) return null;
             if (name!.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !name.EndsWith(".", StringComparison.Ordinal)) return name;
-            DialogsService.ShowInfo(this, title, UiStrings.Pick("A name cannot contain \\ / : * ? \" < > | or end with a dot.", "Nazwa nie może zawierać \\ / : * ? \" < > | ani kończyć się kropką.", "Ein Name darf kein \\ / : * ? \" < > | enthalten und nicht mit einem Punkt enden.", "Un nom ne peut pas contenir \\ / : * ? \" < > | ni finir par un point.", "Un nome non può contenere \\ / : * ? \" < > | né finire con un punto.", "Un nombre no puede contener \\ / : * ? \" < > | ni terminar en punto.", "Een naam mag geen \\ / : * ? \" < > | bevatten en niet op een punt eindigen.", "Um nome não pode conter \\ / : * ? \" < > | nem terminar com um ponto.", "Název nesmí obsahovat \\ / : * ? \" < > | ani končit tečkou.", "Назва не може містити \\ / : * ? \" < > | або закінчуватися крапкою."), "⚠", "#F59E0B");
+            DialogsService.ShowInfo(this, title, T("A name cannot contain \\ / : * ? \" < > | or end with a dot."), "⚠", "#F59E0B");
             suggestion = name;
         }
     }
@@ -231,12 +217,10 @@ public partial class MainWindow
         HistoryService.Record(action);
     }
 
-    private async void BtnNewFile_Click(object sender, RoutedEventArgs e) => await NewFileAsync();
-
     private async Task NewFileAsync()
     {
         if (ActiveTab.IsRemote) return;
-        string? name = AskName(UiStrings.NewFile, UiStrings.NameLabel, "notes.txt");
+        string? name = AskName(T("New file"), T("Name:"), "notes.txt");
         if (name == null) { FocusGridRow(ActiveGrid); return; }
         string path = Path.Combine(ActiveTab.Path, name);
         try
@@ -244,7 +228,7 @@ public partial class MainWindow
             if (!File.Exists(path))
             {
                 using (new FileStream(path, FileMode.CreateNew)) { }
-                Record($"{UiStrings.NewFile}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path });
+                Record($"{T("New file")}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path });
             }
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
             EditorService.OpenEditor(this, path);
@@ -255,7 +239,6 @@ public partial class MainWindow
 
     private async void BtnF4Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { await NewFileAsync(); return; }
         if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsDirectory: false } item) { ShowToast(NothingSelected); return; }
         if (EditorService.OpenEditor(this, item.FullPath)) await RefreshPanelAsync(_leftActive);
     }
@@ -263,7 +246,7 @@ public partial class MainWindow
     private async void BtnF7MkDir_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveTab.IsRemote) return;
-        string? name = AskName(UiStrings.NewFolder, UiStrings.NameLabel, UiStrings.NewFolder);
+        string? name = AskName(T("New folder"), T("Name:"), T("New folder"));
         if (name == null) { FocusGridRow(ActiveGrid); return; }
         string path = Path.Combine(ActiveTab.Path, name);
         try
@@ -272,7 +255,7 @@ public partial class MainWindow
             else
             {
                 Directory.CreateDirectory(path);
-                Record($"{UiStrings.NewFolder}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path, IsDirectory = true });
+                Record($"{T("New folder")}: {name}", new UndoStep { Kind = UndoStepKind.Created, To = path, IsDirectory = true });
             }
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
         }
@@ -283,7 +266,7 @@ public partial class MainWindow
     {
         if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsParentEntry: false } item) return;
         string old = Path.GetFileName(item.FullPath.TrimEnd('\\'));
-        string? name = AskName(UiStrings.Rename, UiStrings.NameLabel, old);
+        string? name = AskName(T("Rename"), T("Name:"), old);
         if (name == null || name == old) { FocusGridRow(ActiveGrid); return; }
         string target = Path.Combine(Path.GetDirectoryName(item.FullPath)!, name);
         try
@@ -293,7 +276,7 @@ public partial class MainWindow
             else
             {
                 SafeCopy.Rename(item.FullPath, target);
-                Record($"{UiStrings.Rename}: {old} → {name}", new UndoStep { Kind = UndoStepKind.Moved, From = item.FullPath, To = target, IsDirectory = item.IsDirectory });
+                Record($"{T("Rename")}: {old} → {name}", new UndoStep { Kind = UndoStepKind.Moved, From = item.FullPath, To = target, IsDirectory = item.IsDirectory });
             }
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
         }
@@ -313,7 +296,7 @@ public partial class MainWindow
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 
-    private async void BtnF8Delete_Click(object sender, RoutedEventArgs e)
+    private async Task DeleteAsync(bool forever)
     {
         var items = GetSelectedItems(ActiveGrid);
         if (ActiveTab.IsRemote || items.Count == 0) return;
@@ -321,35 +304,37 @@ public partial class MainWindow
         string folder = ActiveTab.Path;
         // USB sticks, memory cards and network disks have no Recycle Bin, and Windows would delete without a word
         bool hasBin = FileSystemService.HasRecycleBin(folder);
-        bool forever = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) || !hasBin;
+        forever |= !hasBin;
         string what = items.Count == 1 ? $"„{items[0].Name}”" : items.Count.ToString();
         string question = forever
-            ? UiStrings.Pick($"Delete permanently: {what}?\nThis cannot be undone.", $"Usunąć trwale: {what}?\nTego nie da się cofnąć.", $"Endgültig löschen: {what}?\nDas kann nicht rückgängig gemacht werden.", $"Supprimer définitivement : {what} ?\nCette action est irréversible.", $"Eliminare definitivamente: {what}?\nNon si può annullare.", $"¿Eliminar definitivamente: {what}?\nNo se puede deshacer.", $"Definitief verwijderen: {what}?\nDit kan niet ongedaan worden gemaakt.", $"Eliminar definitivamente: {what}?\nNão é possível desfazer.", $"Trvale smazat: {what}?\nTuto akci nelze vrátit.", $"Видалити назавжди: {what}?\nЦе не можна скасувати.")
-            : UiStrings.Pick($"Move to the Recycle Bin: {what}?", $"Przenieść do Kosza: {what}?", $"In den Papierkorb verschieben: {what}?", $"Mettre à la Corbeille : {what} ?", $"Spostare nel Cestino: {what}?", $"¿Mover a la Papelera: {what}?", $"Naar de Prullenbak verplaatsen: {what}?", $"Mover para a Reciclagem: {what}?", $"Přesunout do koše: {what}?", $"Перемістити до Кошика: {what}?");
-        if (forever && !hasBin) question += "\n\n" + UiStrings.Pick("This disk has no Recycle Bin.", "Ten dysk nie ma Kosza.", "Dieses Laufwerk hat keinen Papierkorb.", "Ce disque n’a pas de Corbeille.", "Questo disco non ha un Cestino.", "Este disco no tiene Papelera.", "Dit station heeft geen Prullenbak.", "Este disco não tem Reciclagem.", "Tento disk nemá koš.", "Цей диск не має Кошика.");
-        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, UiStrings.Delete, question, isDanger: forever)) { FocusGridRow(ActiveGrid); return; }
+            ? T("Delete permanently: {0}?\nThis cannot be undone.", what)
+            : T("Move to the Recycle Bin: {0}?", what);
+        if (forever && !hasBin) question += "\n\n" + T("This disk has no Recycle Bin.");
+        if ((forever || _confirmDelete) && !DialogsService.ShowConfirm(this, T("Delete"), question, isDanger: forever)) { FocusGridRow(ActiveGrid); return; }
 
         using var work = BeginFileWork();
         if (work == null) return;
         int index = Math.Max(0, ActiveGrid.SelectedIndex);
-        if (items.Count > 1 || items[0].IsDirectory) ShowToast(UiStrings.Pick("Deleting…", "Usuwanie…", "Wird gelöscht…", "Suppression…", "Eliminazione…", "Eliminando…", "Verwijderen…", "A eliminar…", "Mazání…", "Видалення…"));
+        if (items.Count > 1 || items[0].IsDirectory) ShowToast(T("Deleting…"));
         var (deleted, errors) = await Task.Run(() => FileSystemService.DeleteItems(items, forever));
         if (!forever && deleted.Count > 0)
         {
-            var action = new UndoAction { Title = $"{UiStrings.Delete}: {what}" };
-            foreach (var it in deleted) action.Steps.Add(new UndoStep { Kind = UndoStepKind.Trashed, From = it.FullPath, IsDirectory = it.IsDirectory });
-            HistoryService.Record(action);
+            RecordTrashed(deleted, what);
         }
         FileSystemService.InvalidateFolderSize(folder);
         await RefreshPanelAsync(isLeft, focusGrid: _leftActive == isLeft, selectIndex: index);
-        if (errors.Count > 0) DialogsService.ShowInfo(this, UiStrings.Delete, string.Join("\n\n", errors.Take(12)), "⚠", "#F59E0B");
+        if (errors.Count > 0) DialogsService.ShowInfo(this, T("Delete"), string.Join("\n\n", errors.Take(12)), "⚠", "#F59E0B");
         else ShowToast(forever
-            ? $"{UiStrings.Pick("Deleted", "Usunięto", "Gelöscht", "Supprimé", "Eliminati", "Eliminados", "Verwijderd", "Eliminados", "Smazáno", "Видалено")}: {what}"
-            : $"{UiStrings.Pick("In the Recycle Bin", "W Koszu", "Im Papierkorb", "Dans la Corbeille", "Nel Cestino", "En la Papelera", "In de Prullenbak", "Na Reciclagem", "V koši", "У Кошику")}: {what}   (Ctrl+Z)");
+            ? $"{T("Deleted")}: {what}"
+            : $"{T("In the Recycle Bin")}: {what}   (Ctrl+Z)");
     }
 
-    private async void BtnUndo_Click(object sender, RoutedEventArgs e) => await UndoOrRedoAsync(undo: true);
-    private async void BtnRedo_Click(object sender, RoutedEventArgs e) => await UndoOrRedoAsync(undo: false);
+    private static void RecordTrashed(List<FileEntryItem> deleted, string what)
+    {
+        var action = new UndoAction { Title = $"{T("Delete")}: {what}" };
+        foreach (var it in deleted) action.Steps.Add(new UndoStep { Kind = UndoStepKind.Trashed, From = it.FullPath, IsDirectory = it.IsDirectory });
+        HistoryService.Record(action);
+    }
 
     private async Task UndoOrRedoAsync(bool undo)
     {

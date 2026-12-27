@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Microsoft.VisualBasic.FileIO;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -53,14 +54,12 @@ public static class SafeCopy
             if (!ok) throw error == ErrorRequestAborted ? new OperationCanceledException() : new IOException(new Win32Exception(error).Message);
 
             long size = new FileInfo(Long(source)).Length;
-            if (new FileInfo(Long(part)).Length != size) throw new IOException(UiStrings.Pick(
-                "The copy has a different size than the original.", "Kopia ma inny rozmiar niż oryginał.", "Die Kopie hat eine andere Größe als das Original.", "La copie n’a pas la même taille que l’original.", "La copia ha una dimensione diversa dall’originale.", "La copia tiene un tamaño distinto del original.", "De kopie heeft een andere grootte dan het origineel.", "A cópia tem um tamanho diferente do original.", "Kopie má jinou velikost než originál.", "Копія має інший розмір, ніж оригінал."));
+            if (new FileInfo(Long(part)).Length != size) throw new IOException(T("The copy has a different size than the original."));
             if (verify) Verify(source, part, cancel);
 
             if (File.Exists(Long(target)))
             {
-                if (!replace) throw new IOException(UiStrings.Pick(
-                    "A file with this name has appeared in the meantime.", "W międzyczasie pojawił się plik o tej nazwie.", "Inzwischen gibt es eine Datei mit diesem Namen.", "Un fichier de ce nom est apparu entre-temps.", "Nel frattempo è comparso un file con questo nome.", "Mientras tanto ha aparecido un archivo con este nombre.", "Er is intussen een bestand met deze naam verschenen.", "Entretanto apareceu um ficheiro com este nome.", "Mezitím se objevil soubor s tímto názvem.", "Тим часом з’явився файл із цією назвою."));
+                if (!replace) throw new IOException(T("A file with this name has appeared in the meantime."));
                 MoveToRecycleBin(target);
             }
             if (!MoveFileExW(Long(part), Long(target), (replace ? MoveReplaceExisting : 0) | MoveWriteThrough))
@@ -98,8 +97,7 @@ public static class SafeCopy
         {
             cancel.ThrowIfCancellationRequested();
             int n = Fill(a, x), m = Fill(b, y);
-            if (n != m || memcmp(x, y, (UIntPtr)n) != 0) throw new IOException(UiStrings.Pick(
-                "The copy differs from the original. The original was kept.", "Kopia różni się od oryginału. Oryginał został zachowany.", "Die Kopie weicht vom Original ab. Das Original wurde behalten.", "La copie diffère de l’original. L’original a été conservé.", "La copia è diversa dall’originale. L’originale è stato conservato.", "La copia difiere del original. Se ha conservado el original.", "De kopie wijkt af van het origineel. Het origineel is bewaard.", "A cópia difere do original. O original foi mantido.", "Kopie se liší od originálu. Originál zůstal zachován.", "Копія відрізняється від оригіналу. Оригінал збережено."));
+            if (n != m || memcmp(x, y, (UIntPtr)n) != 0) throw new IOException(T("The copy differs from the original. The original was kept."));
             if (n == 0) return;
         }
 

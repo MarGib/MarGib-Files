@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
+using static MarGibFiles.Services.LocalizationService;
 using Color = System.Windows.Media.Color;
 using Point = System.Windows.Point;
 
@@ -65,13 +66,13 @@ public static class ThemeService
 
     public static string Title(string id) => id switch
     {
-        "system" => UiStrings.Pick("Like Windows", "Jak w Windows", "Wie Windows", "Comme Windows", "Come Windows", "Como Windows", "Zoals Windows", "Como no Windows", "Jako Windows", "Як у Windows"),
-        "light" => UiStrings.Pick("Light", "Jasny", "Hell", "Clair", "Chiaro", "Claro", "Licht", "Claro", "Světlý", "Світла"),
-        "dark" => UiStrings.Pick("Dark", "Ciemny", "Dunkel", "Sombre", "Scuro", "Oscuro", "Donker", "Escuro", "Tmavý", "Темна"),
-        "ocean" => UiStrings.Pick("Dark Ocean", "Ciemny ocean", "Dunkler Ozean", "Océan sombre", "Oceano scuro", "Océano oscuro", "Donkere oceaan", "Oceano escuro", "Tmavý oceán", "Темний океан"),
+        "system" => T("Like Windows"),
+        "light" => T("Light"),
+        "dark" => T("Dark"),
+        "ocean" => T("Dark Ocean"),
         "dracula" => "Dracula",
         "solarized" => "Solarized Dark",
-        _ => UiStrings.Pick("High Contrast", "Wysoki kontrast", "Hoher Kontrast", "Contraste élevé", "Alto contrasto", "Alto contraste", "Hoog contrast", "Alto contraste", "Vysoký kontrast", "Висока контрастність")
+        _ => T("High Contrast")
     };
 
     /// <summary>Colors every window's title bar and follows Windows when the "system" theme is chosen.</summary>

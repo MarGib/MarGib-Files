@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -68,8 +69,8 @@ public static class TransferService
     {
         if (sources.Count == 0) return Task.CompletedTask;
         string verb = isMove
-            ? UiStrings.Pick("Move", "Przenoszenie", "Verschieben", "Déplacement", "Spostamento", "Mover", "Verplaatsen", "Mover", "Přesun", "Переміщення")
-            : UiStrings.Pick("Copy", "Kopiowanie", "Kopieren", "Copie", "Copia", "Copiar", "Kopiëren", "Copiar", "Kopírování", "Копіювання");
+            ? T("Move:").TrimEnd(':')
+            : T("Copy:").TrimEnd(':');
         string what = sources.Count == 1 ? Path.GetFileName(sources[0].Path) : sources.Count.ToString();
         string where = Path.GetFileName(destFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : destFolder;
         var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}" };
@@ -82,7 +83,7 @@ public static class TransferService
             try { new Runner(job, sources, destFolder, isMove, onConflict).Run(); }
             catch (OperationCanceledException)
             {
-                job.DetailText = UiStrings.Pick("Cancelled", "Przerwano", "Abgebrochen", "Annulé", "Annullato", "Cancelado", "Geannuleerd", "Cancelado", "Zrušeno", "Скасовано");
+                job.DetailText = T("Cancelled");
                 job.IsFailed = true;
             }
             catch (Exception ex)
@@ -150,8 +151,8 @@ public static class TransferService
             string count = $"{_filesDone}/{_files} • {FileEntryItem.FormatBytes(_done)}";
             _job.SpeedText = "";
             _job.DetailText = _job.Errors.Count == 0
-                ? $"{UiStrings.Pick("Done", "Gotowe", "Fertig", "Terminé", "Fatto", "Listo", "Klaar", "Concluído", "Hotovo", "Готово")} • {count}"
-                : $"{UiStrings.Pick("Errors", "Błędy", "Fehler", "Erreurs", "Errori", "Errores", "Fouten", "Erros", "Chyby", "Помилки")}: {_job.Errors.Count} • {count}";
+                ? $"{T("Done")} • {count}"
+                : $"{T("Errors")}: {_job.Errors.Count} • {count}";
             _job.IsDone = true;
         }
 
@@ -166,7 +167,7 @@ public static class TransferService
 
             string inside = Path.GetFullPath(s.Path).TrimEnd('\\') + "\\";
             if ((Path.GetFullPath(s.Target).TrimEnd('\\') + "\\").StartsWith(inside, StringComparison.OrdinalIgnoreCase) && !Same(s.Path, s.Target))
-                throw new IOException(UiStrings.Pick("A folder cannot be put inside itself.", "Folderu nie można umieścić w nim samym.", "Ein Ordner kann nicht in sich selbst liegen.", "Un dossier ne peut pas être placé dans lui-même.", "Una cartella non può essere inserita in sé stessa.", "Una carpeta no puede ponerse dentro de sí misma.", "Een map kan niet in zichzelf worden geplaatst.", "Uma pasta não pode ser colocada dentro de si própria.", "Složku nelze vložit do ní samotné.", "Папку не можна помістити в саму себе."));
+                throw new IOException(T("A folder cannot be put inside itself."));
 
             string target = s.Target;
             if (Same(s.Path, target))
@@ -197,7 +198,7 @@ public static class TransferService
                     if (e.IsLink && e.IsDirectory)
                     {
                         // What a link points to stays where it is; following it could copy the same files without end
-                        _job.Errors.Add($"{child}\n{UiStrings.Pick("Link to a folder, skipped.", "Dowiązanie do folderu, pominięto.", "Verknüpfung zu einem Ordner, übersprungen.", "Lien vers un dossier, ignoré.", "Collegamento a una cartella, ignorato.", "Enlace a una carpeta, omitido.", "Koppeling naar een map, overgeslagen.", "Ligação para uma pasta, ignorada.", "Odkaz na složku, přeskočeno.", "Посилання на папку, пропущено.")}");
+                        _job.Errors.Add($"{child}\n{T("Link to a folder, skipped.")}");
                     }
                     else if (e.IsDirectory) stack.Push((child, childTarget));
                     else steps.Add(new Step { From = child, To = childTarget, Size = e.Size });
@@ -216,12 +217,7 @@ public static class TransferService
                 long free = new DriveInfo(root).AvailableFreeSpace;
                 if (needed <= free) return;
                 string need = FileEntryItem.FormatBytes(needed), have = FileEntryItem.FormatBytes(free);
-                throw new InvalidOperationException(UiStrings.Pick(
-                    $"Not enough space on {root}: {need} needed, {have} free. Nothing was copied.", $"Za mało miejsca na {root}: potrzeba {need}, wolne {have}. Niczego nie skopiowano.",
-                    $"Zu wenig Platz auf {root}: {need} nötig, {have} frei. Es wurde nichts kopiert.", $"Espace insuffisant sur {root} : {need} nécessaires, {have} libres. Rien n’a été copié.",
-                    $"Spazio insufficiente su {root}: servono {need}, liberi {have}. Non è stato copiato nulla.", $"No hay espacio suficiente en {root}: se necesitan {need} y hay {have} libres. No se ha copiado nada.",
-                    $"Te weinig ruimte op {root}: {need} nodig, {have} vrij. Er is niets gekopieerd.", $"Espaço insuficiente em {root}: são precisos {need}, há {have} livres. Nada foi copiado.",
-                    $"Na {root} není dost místa: potřeba {need}, volných {have}. Nic se nezkopírovalo.", $"Недостатньо місця на {root}: потрібно {need}, вільно {have}. Нічого не скопійовано."));
+                throw new InvalidOperationException(T("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", root, need, have));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
@@ -351,7 +347,7 @@ public static class TransferService
             var gate = DriveLocks.GetOrAdd(root, _ => new SemaphoreSlim(1, 1));
             if (!gate.Wait(0))
             {
-                _job.DetailText = UiStrings.Pick("Waiting for", "Czeka na", "Wartet auf", "En attente de", "In attesa di", "Esperando a", "Wacht op", "À espera de", "Čeká na", "Чекає на") + $" {root}";
+                _job.DetailText = T("Waiting for") + $" {root}";
                 gate.Wait(_job.Cts.Token);
             }
             return new Turn(gate);

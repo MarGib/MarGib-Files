@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -64,8 +65,8 @@ public static class HistoryService
             var stack = isUndo ? UndoStack : RedoStack;
             if (stack.Count == 0)
                 return Task.FromResult((false, 0, 0, isUndo
-                    ? UiStrings.Pick("Nothing to undo.", "Nie ma czego cofnąć.", "Nichts rückgängig zu machen.", "Rien à annuler.", "Niente da annullare.", "Nada que deshacer.", "Niets om ongedaan te maken.", "Nada para desfazer.", "Není co vrátit.", "Немає що скасовувати.")
-                    : UiStrings.Pick("Nothing to redo.", "Nie ma czego ponowić.", "Nichts zu wiederholen.", "Rien à rétablir.", "Niente da ripetere.", "Nada que rehacer.", "Niets om opnieuw te doen.", "Nada para refazer.", "Není co opakovat.", "Немає що повторювати.")));
+                    ? T("Nothing to undo.")
+                    : T("Nothing to redo.")));
             action = stack[stack.Count - 1];
             stack.RemoveAt(stack.Count - 1);
         }
@@ -91,7 +92,7 @@ public static class HistoryService
             if (done.Steps.Count > 0)
                 lock (Sync) (isUndo ? RedoStack : UndoStack).Add(done);
 
-            string verb = isUndo ? UiStrings.Undo : UiStrings.Redo;
+            string verb = isUndo ? T("Undo") : T("Redo");
             return (done.Steps.Count > 0, done.Steps.Count, failed, failed == 0 ? $"{verb}: {action.Title}" : $"{verb}: {action.Title}\n{error}");
         });
     }

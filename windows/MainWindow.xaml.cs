@@ -16,6 +16,7 @@ using UndoAction = MarGibFiles.Services.UndoAction;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
 using Brush = System.Windows.Media.Brush;
 using Button = System.Windows.Controls.Button;
 using Color = System.Windows.Media.Color;
@@ -39,8 +40,6 @@ public partial class MainWindow : Window
     private bool _showHidden;
     private bool _showPreviewPane;
     private bool _confirmDelete = true;
-    private int _tooltipDelayMs = 1800;
-    private double _listFontSize = 12;
     private string _defaultSort = "date_desc";
     private string _leftSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _leftSortDir = System.ComponentModel.ListSortDirection.Descending;
@@ -59,10 +58,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _autoSyncTimer = new() { Interval = TimeSpan.FromSeconds(60) };
     private bool _autoSyncEnabled;
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "MarGibFiles", "settings.ini");
-
     public MainWindow()
     {
         InitializeComponent();
@@ -70,36 +65,36 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
         _autoSyncTimer.Tick += async (_, _) =>
         {
-            if (!_leftTabs[_leftTabIdx].IsRemote && !_rightTabs[_rightTabIdx].IsRemote)
-            {
-                using var work = FileWorkGate.TryEnter();
-                if (work == null) return;
-                await SynchronizeAsync();
-            }
+            // Never on top of a dialog or of copying that is under way
+            if (OwnedWindows.Count > 0 || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
+            using var work = FileWorkGate.TryEnter();
+            if (work == null) return;
+            _autoSyncTimer.Stop();
+            await SynchronizeAsync(automatic: true);
+            if (_autoSyncEnabled) _autoSyncTimer.Start();
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
 
-        CmbLanguage.ItemsSource = LocalizationService.SupportedLanguages;
-        CmbLanguage.SelectedValuePath = "Code";
-        CmbLanguage.SelectedValue = LocalizationService.CurrentCode;
-        LocalizationService.LanguageChanged += () => Dispatcher.Invoke(ApplyLanguage);
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        _leftTabs.Add(new PanelTabState { Path = home });
+        _rightTabs.Add(new PanelTabState { Path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) is { Length: > 0 } desktop ? desktop : home });
 
-        string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        string defLeft = Path.Combine(user, "Downloads");
-        string defRight = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        _leftTabs.Add(new PanelTabState { Path = Directory.Exists(defLeft) ? defLeft : user });
-        _rightTabs.Add(new PanelTabState { Path = Directory.Exists(defRight) ? defRight : user });
-
+        DefineCommands();
         foreach (var g in new[] { GridLeft, GridRight })
         {
-            g.TipProvider = it => FileSystemService.BuildHoverTooltip(it, LocalizationService.CurrentCode == "pl");
+            g.TipProvider = FileSystemService.BuildHoverTooltip;
             g.TextInput += Grid_TextInput;
         }
+        BuildContextMenu(isLeft: true);
+        BuildContextMenu(isLeft: false);
 
         ThemeService.Changed += OnThemeChanged;
         LoadPreferences();
+        (_leftSortMember, _leftSortDir) = (_rightSortMember, _rightSortDir) = ParseSortPreset(_defaultSort);
         ApplyLanguage();
         ApplyToolbarIconStyle(_toolbarIconStyle);
+        ApplyBars();
+        LanguageChanged += ApplyLanguage;
 
         WindowChromeHelper.AttachWorkAreaFix(this);
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
@@ -107,9 +102,8 @@ public partial class MainWindow : Window
         {
             // The old version must stay alive until the new one works, so that it can bring itself back
             if (_updateStage == UpdateStage.Starting) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done && !FileWorkGate.IsIdle && !DialogsService.ShowConfirm(this, "MarGib Files", UiStrings.Pick(
-                "Files are still being copied. Close anyway?\nThe original files are safe.", "Trwa jeszcze kopiowanie plików. Mimo to zamknąć?\nPliki źródłowe są bezpieczne.", "Es werden noch Dateien kopiert. Trotzdem schließen?\nDie Originale sind sicher.", "Des fichiers sont en cours de copie. Fermer quand même ?\nLes originaux sont en sécurité.", "La copia è ancora in corso. Chiudere comunque?\nGli originali sono al sicuro.", "Aún se están copiando archivos. ¿Cerrar de todos modos?\nLos originales están a salvo.", "Er worden nog bestanden gekopieerd. Toch sluiten?\nDe originelen zijn veilig.", "Ainda estão a ser copiados ficheiros. Fechar mesmo assim?\nOs originais estão seguros.", "Soubory se ještě kopírují. Přesto zavřít?\nPůvodní soubory jsou v bezpečí.", "Файли ще копіюються. Усе одно закрити?\nОригінали в безпеці.")))
-                e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done && !FileWorkGate.IsIdle
+                && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
         };
         StateChanged += (_, _) =>
@@ -139,14 +133,17 @@ public partial class MainWindow : Window
 
             _ = RefreshDrivesAsync();
 
-            // Silent non-blocking update check on startup
-            _ = CheckUpdatesSilentlyAsync();
-
-            var args = Environment.GetCommandLineArgs();
-            int capIdx = Array.IndexOf(args, "--capture-screenshots");
-            if (capIdx >= 0 && capIdx + 1 < args.Length)
-                await CaptureScreenshotsAsync(args[capIdx + 1]);
+            if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
         };
+    }
+
+    private void OnThemeChanged()
+    {
+        GridLeft.RefreshTheme();
+        GridRight.RefreshTheme();
+        LeftBreadcrumbs.InvalidateVisual();
+        RightBreadcrumbs.InvalidateVisual();
+        ApplyToolbarIconStyle(_toolbarIconStyle);
     }
 
     private PanelTabState ActiveTab => _leftActive ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
@@ -180,6 +177,7 @@ public partial class MainWindow : Window
         GridLeft.IsActivePanel = _leftActive;
         GridRight.IsActivePanel = !_leftActive;
         MarkSidebar();
+        UpdateTitle();
     }
 
     private void RenderBreadcrumbs(bool isLeft)
@@ -293,7 +291,7 @@ public partial class MainWindow : Window
     };
 
     /// <summary>The order of rows. It is prepared once per sorting, so comparing two rows does no extra work.</summary>
-    private static Comparison<FileEntryItem> Order(string member, System.ComponentModel.ListSortDirection dir)
+    private Comparison<FileEntryItem> Order(string member, System.ComponentModel.ListSortDirection dir)
     {
         int sign = dir == System.ComponentModel.ListSortDirection.Descending ? -1 : 1;
         var names = ProToolsService.NaturalSortComparer.Instance;
@@ -306,7 +304,7 @@ public partial class MainWindow : Window
             "AttributesText" => (a, b) => string.CompareOrdinal(a.AttributesText, b.AttributesText),
             _ => (_, _) => 0
         };
-        bool foldersFirst = member is "Name" or "Extension";
+        bool foldersFirst = _foldersFirst || member is "Name" or "Extension";
         int nameSign = member == "Name" ? sign : 1;
         return (a, b) =>
         {
@@ -363,60 +361,40 @@ public partial class MainWindow : Window
             bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
             shown = src.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
             if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
-                message = UiStrings.Pick("Nothing matches the filter.", "Nic nie pasuje do filtra.", "Nichts entspricht dem Filter.", "Rien ne correspond au filtre.", "Nessun elemento corrisponde al filtro.", "Nada coincide con el filtro.", "Niets komt overeen met het filter.", "Nada corresponde ao filtro.", "Filtru nic neodpovídá.", "Ніщо не відповідає фільтру.");
+                message = T("Nothing matches the filter.");
         }
         (isLeft ? GridLeft : GridRight).SetItems(shown, isNewFolder, message);
     }
 
-    private void UpdatePanelFooter(bool isLeft)
+    private async void UpdatePanelFooter(bool isLeft)
     {
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        var items = isLeft ? _leftItems : _rightItems;
-        var grid = isLeft ? GridLeft : GridRight;
-        var txtStatus = isLeft ? TxtLeftStatus : TxtRightStatus;
-        var txtFree = isLeft ? TxtLeftFree : TxtRightFree;
-        bool pl = LocalizationService.CurrentCode == "pl";
+        var tab = Tab(isLeft);
+        var grid = List(isLeft);
+        int folders = 0, files = 0, selected = 0, all = isLeft ? _leftItems.Count : _rightItems.Count;
+        long total = 0, chosen = 0;
+        foreach (var it in grid.Items)
+        {
+            if (it.IsParentEntry) { all--; continue; }
+            if (it.IsDirectory) folders++; else files++;
+            total += it.SizeBytes;
+            if (!grid.IsSelected(it)) continue;
+            selected++;
+            chosen += it.SizeBytes;
+        }
+        string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
+        if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
+        if (selected > 0) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
+        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
-        int realCount = 0;
-        long totalBytes = 0;
-        for (int i = 0; i < items.Count; i++)
-        {
-            var it = items[i];
-            if (!it.IsParentEntry) { realCount++; totalBytes += it.SizeBytes; }
-        }
-        int selCount = 0;
-        long selBytes = 0;
-        foreach (var obj in grid.SelectedItems)
-        {
-            if (!obj.IsParentEntry) { selCount++; selBytes += obj.SizeBytes; }
-        }
-
-        txtStatus.Text = selCount > 0
-            ? (pl ? $"Zazn.: {selCount}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Razem: {FileEntryItem.FormatBytes(totalBytes)}"
-                  : $"Sel: {selCount}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Total: {FileEntryItem.FormatBytes(totalBytes)}")
-            : (totalBytes > 0
-                ? (pl ? $"{realCount} elem.  •  Razem: {FileEntryItem.FormatBytes(totalBytes)}" : $"{realCount} items  •  Total: {FileEntryItem.FormatBytes(totalBytes)}")
-                : (pl ? $"{realCount} elem." : $"{realCount} items"));
-        if (tab.IsRemote) txtFree.Text = tab.RemoteSite!.Protocol;
-        else
-        {
-            string p = tab.Path;
-            _ = Task.Run(() => FileSystemService.GetDriveFreeText(p)).ContinueWith(t =>
-            {
-                if (t.Status == TaskStatus.RanToCompletion)
-                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => txtFree.Text = t.Result));
-            });
-        }
+        var free = isLeft ? TxtLeftFree : TxtRightFree;
+        if (tab.IsRemote) { free.Text = tab.RemoteSite!.Protocol; return; }
+        string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
+        if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
 
-    // DRAG & DROP (Left <-> Right AND from Windows Explorer)
     private async void Grid_ItemMiddleClicked(object? sender, FileEntryItem item)
     {
-        if (!item.IsDirectory || item.IsRemote) return;
-        bool isLeft = ReferenceEquals(sender, GridLeft);
-        (isLeft ? _leftTabs : _rightTabs).Add(new PanelTabState { Path = item.FullPath });
-        if (isLeft) _leftTabIdx = _leftTabs.Count - 1; else _rightTabIdx = _rightTabs.Count - 1;
-        await RefreshPanelAsync(isLeft, focusGrid: true);
+        if (item.IsDirectory && !item.IsRemote) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
     }
 
     private void Grid_ColumnsResized(object? sender, EventArgs e)
@@ -429,7 +407,6 @@ public partial class MainWindow : Window
     }
 
 
-    // EVENTS
     private void LeftPanel_MouseDown(object sender, MouseButtonEventArgs e) { _leftActive = true; UpdateActiveBorder(); }
     private void RightPanel_MouseDown(object sender, MouseButtonEventArgs e) { _leftActive = false; UpdateActiveBorder(); }
     private void GridLeft_GotFocus(object sender, RoutedEventArgs e) { _leftActive = true; UpdateActiveBorder(); }
@@ -439,12 +416,6 @@ public partial class MainWindow : Window
     private void TxtLeftFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(true);
     private void TxtRightFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(false);
 
-    private async void BtnLeftAddTab_Click(object sender, RoutedEventArgs e) { _leftTabs.Add(new PanelTabState { Path = _leftTabs[_leftTabIdx].Path }); _leftTabIdx = _leftTabs.Count - 1; await RefreshPanelAsync(true); }
-    private async void BtnRightAddTab_Click(object sender, RoutedEventArgs e) { _rightTabs.Add(new PanelTabState { Path = _rightTabs[_rightTabIdx].Path }); _rightTabIdx = _rightTabs.Count - 1; await RefreshPanelAsync(false); }
-    private async void BtnLeftRefresh_Click(object sender, RoutedEventArgs e) => await RefreshPanelAsync(true);
-    private async void BtnRightRefresh_Click(object sender, RoutedEventArgs e) => await RefreshPanelAsync(false);
-    private async void BtnSyncLeftToRight_Click(object sender, RoutedEventArgs e) { if (!_leftTabs[_leftTabIdx].IsRemote) await NavigateAsync(false, _leftTabs[_leftTabIdx].Path); }
-    private async void BtnSyncRightToLeft_Click(object sender, RoutedEventArgs e) { if (!_rightTabs[_rightTabIdx].IsRemote) await NavigateAsync(true, _rightTabs[_rightTabIdx].Path); }
     private async void BtnLeftUp_Click(object sender, RoutedEventArgs e) => await GoUpAsync(true);
     private async void BtnRightUp_Click(object sender, RoutedEventArgs e) => await GoUpAsync(false);
     private async void BtnLeftBack_Click(object sender, RoutedEventArgs e) => await GoBackAsync(true);
@@ -452,27 +423,25 @@ public partial class MainWindow : Window
     private async void BtnLeftForward_Click(object sender, RoutedEventArgs e) => await GoForwardAsync(true);
     private async void BtnRightForward_Click(object sender, RoutedEventArgs e) => await GoForwardAsync(false);
 
-    private void BtnLeftBookmark_Click(object sender, RoutedEventArgs e) => ShowBookmarksMenu(sender as Button, true);
-    private void BtnRightBookmark_Click(object sender, RoutedEventArgs e) => ShowBookmarksMenu(sender as Button, false);
+    private void BtnLeftBookmark_Click(object sender, RoutedEventArgs e) => ShowBookmarksMenu(true);
+    private void BtnRightBookmark_Click(object sender, RoutedEventArgs e) => ShowBookmarksMenu(false);
 
-    private void ShowBookmarksMenu(Button? anchor, bool isLeft)
+    private void ShowBookmarksMenu(bool isLeft)
     {
-        if (anchor == null) return;
-        bool pl = LocalizationService.CurrentCode == "pl";
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        var menu = new ContextMenu();
-        var miToggle = new MenuItem { Header = pl ? "★ Dodaj / usuń bieżący folder" : "★ Toggle current folder" };
-        miToggle.Click += (_, _) => { if (!tab.IsRemote) { PowerFeaturesService.ToggleBookmark(tab.Path); BuildSidebar(); UpdateNavButtons(isLeft, tab); } };
-        menu.Items.Add(miToggle);
-        var bms = PowerFeaturesService.LoadBookmarks();
-        if (bms.Count > 0) menu.Items.Add(new Separator());
-        foreach (var bm in bms)
-        {
-            var mi = new MenuItem { Header = $"📁 {bm}" };
-            mi.Click += async (_, _) => await NavigateAsync(isLeft, bm);
-            menu.Items.Add(mi);
-        }
-        menu.PlacementTarget = anchor;
+        var tab = Tab(isLeft);
+        var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftStar : BtnRightStar, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var bookmarks = PowerFeaturesService.LoadBookmarks();
+        foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
+        if (bookmarks.Count > 0) menu.Items.Add(new Separator());
+        if (!tab.IsRemote)
+            AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
+            {
+                PowerFeaturesService.ToggleBookmark(tab.Path);
+                BuildSidebar();
+                UpdateNavButtons(true, Tab(true));
+                UpdateNavButtons(false, Tab(false));
+                return Task.CompletedTask;
+            });
         menu.IsOpen = true;
     }
 
@@ -503,12 +472,21 @@ public partial class MainWindow : Window
     private async Task GoUpAsync(bool isLeft)
     {
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        string leavingName = Path.GetFileName(tab.Path.TrimEnd('\\', '/'));
+        // From search results and from the list of all files "up" means back to the folder itself
+        if (View(isLeft).IsFlat || View(isLeft).IsResults)
+        {
+            View(isLeft).IsFlat = false;
+            await RefreshPanelAsync(isLeft, focusGrid: true);
+            return;
+        }
+        string leavingName = tab.IsRemote ? tab.Path.TrimEnd('/').Split('/').Last() : Path.GetFileName(tab.Path.TrimEnd('\\'));
         if (tab.IsRemote)
         {
             string trimmed = tab.Path.TrimEnd('/');
             int idx = trimmed.LastIndexOf('/');
-            await NavigateAsync(isLeft, idx <= 0 ? "/" : trimmed.Substring(0, idx), tab.RemoteSite, tab.SessionPassword);
+            tab.BackStack.Push(tab.Path);
+            tab.Path = idx <= 0 ? "/" : trimmed.Substring(0, idx);
+            await RefreshPanelAsync(isLeft, focusGrid: true, selectName: leavingName);
             return;
         }
         var p = Directory.GetParent(tab.Path);
@@ -517,7 +495,6 @@ public partial class MainWindow : Window
             tab.BackStack.Push(tab.Path);
             tab.ForwardStack.Clear();
             tab.Path = p.FullName;
-            SavePreferences();
             await RefreshPanelAsync(isLeft, focusGrid: true, selectName: leavingName);
         }
     }
@@ -603,7 +580,7 @@ public partial class MainWindow : Window
         UpdateActiveBorder();
         var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftDrive : BtnRightDrive, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         foreach (var d in _drives)
-            AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => NavigateAsync(isLeft, d.Root), d.Total > 0 ? $"{FileEntryItem.FormatBytes(d.Free)} {UiStrings.Free}" : "");
+            AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => NavigateAsync(isLeft, d.Root), d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "");
         menu.IsOpen = true;
     }
 
@@ -621,413 +598,48 @@ public partial class MainWindow : Window
         if (item.IsParentEntry) { await GoUpAsync(isLeft); return; }
         if (item.IsDirectory)
         {
-            tab.BackStack.Push(tab.Path);
-            tab.ForwardStack.Clear();
-            tab.Path = item.FullPath;
-            SavePreferences();
-            await RefreshPanelAsync(isLeft, focusGrid: true);
+            await NavigateAsync(isLeft, item.FullPath, tab.RemoteSite, tab.SessionPassword);
+            FocusGridRow(grid);
             return;
         }
         if (!tab.IsRemote && item.Extension.Equals("ZIP", StringComparison.OrdinalIgnoreCase))
         {
-            ProDialogsService.ShowZipBrowser(this, item.FullPath, OppositeTab.Path);
-            await RefreshPanelAsync(!isLeft);
+            BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
-        if (tab.IsRemote) { ShowToast("Use F5 Copy to download remote file."); return; }
-        try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true }); } catch { }
+        if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
+        try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
+        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
     }
 
-    // KEYBOARD SHORTCUTS
-    private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        bool typing = Keyboard.FocusedElement is TextBox;
-
-        if (e.Key == Key.F1) { BtnUserGuide_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F2) { BtnF2Rename_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F3) { BtnQuickLook_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F4) { BtnF4Edit_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F5) { if (Keyboard.Modifiers == ModifierKeys.Control) await RefreshPanelAsync(_leftActive); else BtnF5Copy_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F6) { BtnF6Move_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F7) { BtnF7MkDir_Click(sender, e); e.Handled = true; return; }
-        if (e.Key == Key.F8) { BtnF8Delete_Click(sender, e); e.Handled = true; return; }
-
-        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.F) { BtnSearch_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.I) { BtnPhotoImport_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.L) { BtnToggleSidebar_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Z) { BtnRedo_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z && !typing) { BtnUndo_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { BtnFlatView_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { OpenFilter(_leftActive).SelectAll(); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H) { BtnToggleHidden_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Q) { BtnTogglePreviewPane_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.R) { e.Handled = true; await ReloadAsync(_leftActive); return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D) { BtnDuplicateHere_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.T) { if (_leftActive) BtnLeftAddTab_Click(sender, e); else BtnRightAddTab_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.W) { e.Handled = true; await CloseActiveTabAsync(); return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Tab) { e.Handled = true; await NextTabAsync(); return; }
-        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Left) { e.Handled = true; await GoBackAsync(_leftActive); return; }
-        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Right) { e.Handled = true; await GoForwardAsync(_leftActive); return; }
-        if (e.Key == Key.Escape && CancelOpening(_leftActive)) { e.Handled = true; return; }
-        var filter = _leftActive ? TxtLeftFilter : TxtRightFilter;
-        if (filter.IsKeyboardFocused && e.Key is (Key.Escape or Key.Enter or Key.Down))
-        {
-            if (e.Key == Key.Escape) ClearFilter(_leftActive); else FocusGridRow(ActiveGrid);
-            e.Handled = true;
-            return;
-        }
-        if (typing) return;
-
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is (Key.C or Key.X or Key.V))
-        {
-            e.Handled = true;
-            if (e.Key == Key.V) await PasteFromClipboardAsync(); else CopyToClipboard(cut: e.Key == Key.X);
-            return;
-        }
-        if (e.Key == Key.Tab) { _leftActive = !_leftActive; UpdateActiveBorder(); FocusGridRow(ActiveGrid); e.Handled = true; }
-        else if (e.Key == Key.Space) { BtnQuickLook_Click(sender, e); e.Handled = true; }
-        else if (e.Key == Key.Back) { e.Handled = true; await GoUpAsync(_leftActive); }
-        else if (e.Key == Key.Enter && Keyboard.FocusedElement is not Button) { e.Handled = true; await OpenSelectedAsync(_leftActive); }
-        else if (e.Key == Key.Insert)
-        {
-            ActiveGrid.ToggleAndMoveDown();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Delete) { BtnF8Delete_Click(sender, e); e.Handled = true; }
-        else if (e.Key == Key.Add || (e.Key == Key.OemPlus && Keyboard.Modifiers == ModifierKeys.Shift)) { BtnSelectPattern_Click(sender, e); e.Handled = true; }
-        else if (e.Key == Key.Multiply) { BtnInvertSelection_Click(sender, e); e.Handled = true; }
-        else if (e.Key == Key.Escape)
-        {
-            if ((_leftActive ? TxtLeftFilter : TxtRightFilter).Visibility == Visibility.Visible) { ClearFilter(_leftActive); e.Handled = true; }
-        }
-    }
+    private string _typed = "";
+    private DateTime _typedAt;
 
     /// <summary>Typing letters or digits in the list starts filtering, in every alphabet and keyboard layout.</summary>
     private void Grid_TextInput(object sender, TextCompositionEventArgs e)
     {
         if (e.Text.Length == 0 || !char.IsLetterOrDigit(e.Text[0])) return;
+        if (!_typingFilters)
+        {
+            // Quick typing looks for a longer beginning of a name
+            _typed = DateTime.UtcNow - _typedAt < TimeSpan.FromSeconds(1) ? _typed + e.Text : e.Text;
+            _typedAt = DateTime.UtcNow;
+            var hit = ActiveGrid.Items.FirstOrDefault(x => x.Name.StartsWith(_typed, StringComparison.CurrentCultureIgnoreCase));
+            if (hit != null) ActiveGrid.SelectedItem = hit;
+            e.Handled = true;
+            return;
+        }
         var box = OpenFilter(_leftActive);
         box.Text += e.Text;
         box.CaretIndex = box.Text.Length;
         e.Handled = true;
     }
 
-    // CORE ACTIONS
-    private void BtnQuickLook_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote) { ShowToast("Quick Look works on local files (F5 to download)."); return; }
-        if (ActiveGrid.SelectedItem is FileEntryItem item && !item.IsParentEntry) QuickLookService.Show(this, item.FullPath);
-    }
 
-    private async void MiOpen_Click(object sender, RoutedEventArgs e) => await OpenSelectedAsync(_leftActive);
-    private void MiReveal_Click(object sender, RoutedEventArgs e) { if (!ActiveTab.IsRemote && ActiveGrid.SelectedItem is FileEntryItem item && !item.IsParentEntry) try { Process.Start("explorer.exe", $"/select,\"{item.FullPath}\""); } catch { } }
-    private void MiCopyPath_Click(object sender, RoutedEventArgs e) { if (ActiveGrid.SelectedItem is FileEntryItem item) try { System.Windows.Clipboard.SetText(item.FullPath); ShowToast("Copied path."); } catch { } }
-
-
-    private async void BtnFlatView_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote) return;
-        bool pl = LocalizationService.CurrentCode == "pl";
-        ShowToast(pl ? "Wczytywanie wszystkich plików z podfolderów…" : "Loading all files from subfolders…");
-        var flat = await FileSystemService.ListFlatDirectoryAsync(ActiveTab.Path, _showHidden);
-        if (_leftActive) _leftItems = flat; else _rightItems = flat;
-        ApplyFilter(_leftActive);
-        FocusGridRow(ActiveGrid);
-        ShowToast(pl ? $"Widok płaski: {flat.Count} plików" : $"Flat view: {flat.Count} files");
-    }
-
-    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote) return;
-        using var work = BeginFileWork();
-        if (work == null) return;
-        PhotoImportService.ShowImportDialog(this, ActiveTab.Path);
-        await RefreshPanelAsync(_leftActive, focusGrid: true);
-    }
-
-    // POWER TOOLS
-    private async void BtnSites_Click(object sender, RoutedEventArgs e)
-    {
-        var (site, pw) = DialogsService.ShowSiteManager(this);
-        if (site == null) return;
-        if (site.Protocol.Equals("SFTP", StringComparison.OrdinalIgnoreCase)) { RemoteClientService.LaunchBuiltInSftp(site); ShowToast($"SFTP: {site.Host}"); return; }
-        await NavigateAsync(_leftActive, site.RemotePath, site, pw);
-    }
-
-    private async void BtnSearch_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote) return;
-        var (jump, feed) = PowerFeaturesService.ShowSearchDialog(this, ActiveTab.Path);
-        if (!string.IsNullOrEmpty(jump)) await NavigateAsync(_leftActive, jump!);
-        else if (feed != null)
-        {
-            if (_leftActive) _leftItems = feed; else _rightItems = feed;
-            ApplyFilter(_leftActive);
-            ShowToast($"Fed {feed.Count} result(s) to panel.");
-        }
-    }
-
-    private async void BtnSync_Click(object sender, RoutedEventArgs e)
-    {
-        if (Tab(true).IsRemote || Tab(false).IsRemote) return;
-        using var work = BeginFileWork();
-        if (work != null) await SynchronizeAsync();
-    }
-
-    private async Task SynchronizeAsync()
-    {
-        string left = Tab(true).Path, right = Tab(false).Path;
-        var chosen = PowerFeaturesService.ShowSyncDialog(this, left, right);
-        if (chosen.Count == 0) return;
-        await RunTransferAsync(chosen, chosen[0].Target.StartsWith(right.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) ? right : left, isMove: false, askAboutConflicts: false);
-        await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
-    }
-
-    private void BtnCompare_Click(object sender, RoutedEventArgs e)
-    {
-        var (uL, uR, diff) = FileSystemService.ComparePanels(_leftItems, _rightItems);
-        GridLeft.Refresh(); GridRight.Refresh();
-        ShowToast($"Compare: Left unique {uL} • Right unique {uR} • Different {diff}");
-    }
-
-    private async void BtnMultiRename_Click(object sender, RoutedEventArgs e)
-    {
-        var items = GetSelectedItems(ActiveGrid);
-        if (items.Count == 0) items = ActiveItems.Where(x => !x.IsParentEntry).ToList();
-        int n = DialogsService.ShowMultiRenameDialog(this, items);
-        if (n > 0) { await RefreshPanelAsync(_leftActive); ShowToast($"Renamed {n} item(s)."); }
-    }
-
-    private async void BtnFolderSizes_Click(object sender, RoutedEventArgs e)
-    {
-        ShowToast("Calculating folder sizes...");
-        await FileSystemService.CalculateFolderSizesAsync(ActiveItems);
-        ActiveGrid.Refresh();
-        ShowToast("Folder sizes updated.");
-    }
-
-    private async void BtnHash_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not FileEntryItem item || item.IsDirectory) { ShowToast("Select a local file first."); return; }
-        var (sha, md5) = await FileSystemService.ComputeHashesAsync(item.FullPath);
-        DialogsService.ShowHashesDialog(this, item.Name, sha, md5);
-    }
-
-    private async void BtnPackZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote || OppositeTab.IsRemote) return;
-        var items = GetSelectedItems(ActiveGrid);
-        if (items.Count == 0) return;
-        string? name = DialogsService.PromptText(this, "Pack ZIP", "Archive name:", items[0].Name + ".zip");
-        if (string.IsNullOrWhiteSpace(name)) return;
-        if (!name!.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
-        using var work = BeginFileWork();
-        if (work == null) return;
-        await FileSystemService.PackToZipAsync(items, Path.Combine(OppositeTab.Path, name));
-        await RefreshPanelAsync(!_leftActive);
-        ShowToast($"Created {name}");
-    }
-
-    private async void BtnUnpackZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote || OppositeTab.IsRemote) return;
-        if (ActiveGrid.SelectedItem is not FileEntryItem item || !item.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) { ShowToast("Select a .zip file first."); return; }
-        using var work = BeginFileWork();
-        if (work == null) return;
-        string dest = Path.Combine(OppositeTab.Path, Path.GetFileNameWithoutExtension(item.Name));
-        await FileSystemService.UnpackZipAsync(item.FullPath, dest);
-        await RefreshPanelAsync(!_leftActive);
-        ShowToast($"Unpacked → {Path.GetFileName(dest)}");
-    }
-
-    private async void BtnToggleHidden_Click(object sender, RoutedEventArgs e)
-    {
-        _showHidden = !_showHidden;
-        BtnHidden.Style = (Style)FindResource(_showHidden ? "PrimaryButton" : "ActionButton");
-        await RefreshPanelAsync(true); await RefreshPanelAsync(false);
-        ShowToast(_showHidden ? "Hidden files: ON" : "Hidden files: OFF");
-    }
-
-    private void BtnTogglePreviewPane_Click(object sender, RoutedEventArgs e)
-    {
-        _showPreviewPane = !_showPreviewPane;
-        PreviewCol.Width = _showPreviewPane ? new GridLength(290) : new GridLength(0);
-        PreviewPaneBorder.Visibility = _showPreviewPane ? Visibility.Visible : Visibility.Collapsed;
-        BtnPreviewPane.Style = (Style)FindResource(_showPreviewPane ? "PrimaryButton" : "ActionButton");
-        if (_showPreviewPane) UpdateInlinePreview(ActiveGrid.SelectedItem as FileEntryItem);
-    }
-
-    private void BtnTerminal_Click(object sender, RoutedEventArgs e)
-    {
-        if (!ActiveTab.IsRemote) try { Process.Start(new ProcessStartInfo("powershell.exe", $"-NoExit -Command \"Set-Location -LiteralPath '{ActiveTab.Path}'\"") { UseShellExecute = true }); } catch { }
-    }
 
     private void BtnCancelJob_Click(object sender, RoutedEventArgs e) { if (sender is Button b && b.Tag is TransferJob job) job.Cts.Cancel(); }
     private void BtnPauseJob_Click(object sender, RoutedEventArgs e) { if (sender is Button b && b.Tag is TransferJob job) job.IsPaused = !job.IsPaused; }
 
-    private async void TxtCmdBar_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter) return;
-        string cmd = TxtCmdBar.Text.Trim();
-        if (string.IsNullOrEmpty(cmd)) return;
-        TxtCmdBar.Clear();
-        if (cmd.StartsWith("cd ", StringComparison.OrdinalIgnoreCase))
-        {
-            string target = cmd.Substring(3).Trim().Trim('"');
-            if (!Path.IsPathRooted(target)) target = Path.Combine(ActiveTab.Path, target);
-            if (Directory.Exists(target)) await NavigateAsync(_leftActive, Path.GetFullPath(target));
-            return;
-        }
-        try { Process.Start(new ProcessStartInfo("cmd.exe", $"/k {cmd}") { WorkingDirectory = ActiveTab.Path, UseShellExecute = true }); } catch (Exception ex) { ShowToast(ex.Message); }
-    }
-
-    // PRO MENU HANDLERS (v3.0 — all 25 features)
-    private async void BtnBrowseZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is FileEntryItem it && it.Extension.Equals("ZIP", StringComparison.OrdinalIgnoreCase))
-        {
-            ProDialogsService.ShowZipBrowser(this, it.FullPath, OppositeTab.Path);
-            await RefreshPanelAsync(!_leftActive);
-        }
-        else ShowToast("Select a .zip archive first.");
-    }
-
-    private async void BtnShaCreate_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveTab.IsRemote) return;
-        string outFile = Path.Combine(ActiveTab.Path, "checksums.sha256");
-        int n = await ProToolsService.CreateSha256ManifestAsync(ActiveTab.Path, outFile);
-        await RefreshPanelAsync(_leftActive);
-        ShowToast($"Created checksums.sha256 ({n} files).");
-    }
-
-    private async void BtnShaVerify_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is not FileEntryItem it || !File.Exists(it.FullPath)) return;
-        var (ok, fail, miss) = await ProToolsService.VerifySha256ManifestAsync(it.FullPath);
-        DialogsService.ShowInfo(this, "SHA-256 Verify", $"OK: {ok}\nMISMATCH: {fail}\nMISSING: {miss}", fail == 0 && miss == 0 ? "✓" : "⚠", fail == 0 && miss == 0 ? "#22C55E" : "#F59E0B");
-    }
-
-    private void BtnMetadata_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is FileEntryItem it && !it.IsDirectory && !it.IsRemote)
-            ProDialogsService.ShowMetadataDialog(this, it.FullPath);
-    }
-
-    private async void BtnEncrypt_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
-        string? pw = DialogsService.PromptText(this, "AES-256 Encrypt", "Password:");
-        if (string.IsNullOrWhiteSpace(pw)) return;
-        using var work = BeginFileWork();
-        if (work == null) return;
-        await ProToolsService.EncryptFileAsync(it.FullPath, it.FullPath + ".ncenc", pw!);
-        await RefreshPanelAsync(_leftActive);
-        ShowToast($"Encrypted → {it.Name}.ncenc");
-    }
-
-    private async void BtnDecrypt_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is not FileEntryItem it || !it.Name.EndsWith(".ncenc", StringComparison.OrdinalIgnoreCase)) return;
-        string? pw = DialogsService.PromptText(this, "AES-256 Decrypt", "Password:");
-        if (string.IsNullOrWhiteSpace(pw)) return;
-        using var work = BeginFileWork();
-        if (work == null) return;
-        string outPath = it.FullPath.Substring(0, it.FullPath.Length - 6);
-        try { await ProToolsService.DecryptFileAsync(it.FullPath, outPath, pw!); await RefreshPanelAsync(_leftActive); ShowToast($"Decrypted → {Path.GetFileName(outPath)}"); }
-        catch (Exception ex) { DialogsService.ShowInfo(this, "Decrypt Error", ex.Message, "✕", "#EF4444"); }
-    }
-
-    private async void BtnSplit_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
-        string? mbStr = DialogsService.PromptText(this, "Split File", "Part size (MB):", "10");
-        if (!int.TryParse(mbStr, out int mb) || mb < 1) return;
-        using var work = BeginFileWork();
-        if (work == null) return;
-        int parts = await ProToolsService.SplitFileAsync(it.FullPath, OppositeTab.Path, mb);
-        await RefreshPanelAsync(!_leftActive);
-        ShowToast($"Split into {parts} part(s).");
-    }
-
-    private async void BtnJoin_Click(object sender, RoutedEventArgs e)
-    {
-        if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
-        using var work = BeginFileWork();
-        if (work == null) return;
-        string outFile = Path.Combine(OppositeTab.Path, System.Text.RegularExpressions.Regex.Replace(it.Name, @"\.\d{3}$", ""));
-        int parts = await ProToolsService.JoinFilesAsync(it.FullPath, outFile);
-        await RefreshPanelAsync(!_leftActive);
-        ShowToast($"Joined {parts} part(s) → {Path.GetFileName(outFile)}");
-    }
-
-    private void BtnExportList_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "CSV (*.csv)|*.csv|Markdown (*.md)|*.md|Text (*.txt)|*.txt", FileName = "file_list.csv" };
-        if (dlg.ShowDialog() != true) return;
-        string fmt = dlg.FileName.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ? "md" : dlg.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ? "txt" : "csv";
-        ProToolsService.ExportFileList(dlg.FileName, ActiveItems, fmt);
-        ShowToast($"Exported {Path.GetFileName(dlg.FileName)}");
-    }
-
-    private async void BtnSetTag_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuItem mi || mi.Tag is not string color) return;
-        foreach (var it in GetSelectedItems(ActiveGrid)) ProToolsService.SetTag(it.FullPath, color);
-        await RefreshPanelAsync(_leftActive);
-    }
-
-    private void BtnSelectPattern_Click(object sender, RoutedEventArgs e)
-    {
-        string? pat = DialogsService.PromptText(this, "Select by Pattern", "Pattern (*.jpg, *.pdf, >10MB, <50KB):", "*.jpg");
-        if (string.IsNullOrWhiteSpace(pat)) return;
-        var g = ActiveGrid;
-        g.SetSelection(g.Items.Where(x => !x.IsParentEntry && ProToolsService.MatchesPattern(x, pat!)));
-        ShowToast($"Selected {g.SelectedItems.Count} matching item(s).");
-    }
-
-    private void BtnInvertSelection_Click(object sender, RoutedEventArgs e)
-    {
-        var g = ActiveGrid;
-        g.SetSelection(g.Items.Where(x => !x.IsParentEntry && !g.IsSelected(x)));
-    }
-
-    private void BtnDiffFiles_Click(object sender, RoutedEventArgs e)
-    {
-        if (GridLeft.SelectedItem is FileEntryItem l && GridRight.SelectedItem is FileEntryItem r && !l.IsDirectory && !r.IsDirectory)
-            ProDialogsService.ShowDiffDialog(this, l.FullPath, r.FullPath);
-        else ShowToast("Select one file in Left and one in Right panel.");
-    }
-
-    private async void BtnFindDupes_Click(object sender, RoutedEventArgs e)
-    {
-        var dupes = await ProToolsService.FindDuplicatesInPanelsAsync(_leftItems, _rightItems);
-        DialogsService.ShowInfo(this, "Duplicates (L+R)", dupes.Count == 0 ? "No duplicate files found across visible panels." : $"Found {dupes.Count} duplicate file(s):\n\n" + string.Join("\n", dupes.Take(25).Select(d => $"{d.SizeDisplay} — {d.FullPath}")), "⧉", "#38BDF8");
-    }
-
-    private void BtnAutoSync_Click(object sender, RoutedEventArgs e)
-    {
-        _autoSyncEnabled = !_autoSyncEnabled;
-        if (_autoSyncEnabled) _autoSyncTimer.Start(); else _autoSyncTimer.Stop();
-        ShowToast(_autoSyncEnabled ? "Auto-Sync: ON (every 60s)" : "Auto-Sync: OFF");
-    }
-
-    private void BtnMacros_Click(object sender, RoutedEventArgs e) => ProDialogsService.ShowMacrosDialog(this, ActiveTab.Path);
-
-    private async void BtnConnectSmb_Click(object sender, RoutedEventArgs e)
-    {
-        string? share = DialogsService.PromptText(this, "Connect SMB / LAN Share", @"Network path (\\server\share):", @"\\");
-        if (string.IsNullOrWhiteSpace(share)) return;
-        await NavigateAsync(_leftActive, share!.Trim());
-    }
-
-    private void BtnThemePresets_Click(object sender, RoutedEventArgs e)
-    {
-        string? id = ProDialogsService.ShowThemePicker(this);
-        if (id == null) return;
-        ThemeService.Apply(id);
-        SavePreferences();
-    }
 
     private void BtnClearDoneJobs_Click(object sender, RoutedEventArgs e)
     {
@@ -1036,26 +648,6 @@ public partial class MainWindow : Window
         if (TransferService.Jobs.Count == 0) QueueBorder.Visibility = Visibility.Collapsed;
     }
     private void BtnHideQueue_Click(object sender, RoutedEventArgs e) => QueueBorder.Visibility = Visibility.Collapsed;
-
-    private async Task CloseActiveTabAsync()
-    {
-        var tabs = _leftActive ? _leftTabs : _rightTabs;
-        if (tabs.Count <= 1) return;
-        int idx = _leftActive ? _leftTabIdx : _rightTabIdx;
-        tabs.RemoveAt(idx);
-        if (_leftActive) _leftTabIdx = Math.Max(0, Math.Min(_leftTabIdx, tabs.Count - 1));
-        else _rightTabIdx = Math.Max(0, Math.Min(_rightTabIdx, tabs.Count - 1));
-        await RefreshPanelAsync(_leftActive, focusGrid: true);
-    }
-
-    private async Task NextTabAsync()
-    {
-        var tabs = _leftActive ? _leftTabs : _rightTabs;
-        if (tabs.Count <= 1) return;
-        if (_leftActive) _leftTabIdx = (_leftTabIdx + 1) % tabs.Count;
-        else _rightTabIdx = (_rightTabIdx + 1) % tabs.Count;
-        await RefreshPanelAsync(_leftActive, focusGrid: true);
-    }
 
     private void BtnWinMin_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void BtnWinMax_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -1071,395 +663,8 @@ public partial class MainWindow : Window
     private void BtnWinClose_Click(object sender, RoutedEventArgs e) => Close();
 
     // TOP MENU BAR HANDLERS
-    private void TmExit_Click(object sender, RoutedEventArgs e) => Close();
-    private void TmSelectAll_Click(object sender, RoutedEventArgs e) => ActiveGrid.SelectAll();
-    private async void TmRefresh_Click(object sender, RoutedEventArgs e) => await RefreshPanelAsync(_leftActive, focusGrid: true);
-    private void TmSwitch_Click(object sender, RoutedEventArgs e) { _leftActive = !_leftActive; UpdateActiveBorder(); FocusGridRow(ActiveGrid); }
 
-    private async void BtnSetup_Click(object sender, RoutedEventArgs e)
-    {
-        var cfg = new DialogsService.AppSetup
-        {
-            Theme = ThemeService.Current,
-            ShowHidden = _showHidden,
-            ConfirmDelete = _confirmDelete,
-            TooltipDelayMs = _tooltipDelayMs,
-            SpeedLimit = TransferService.SpeedLimitMbps,
-            FontSize = _listFontSize,
-            DefaultSort = _defaultSort
-        };
-        if (!DialogsService.ShowSetupDialog(this, cfg)) return;
-        _showHidden = cfg.ShowHidden;
-        _confirmDelete = cfg.ConfirmDelete;
-        _tooltipDelayMs = cfg.TooltipDelayMs;
-        TransferService.SpeedLimitMbps = cfg.SpeedLimit;
-        _listFontSize = cfg.FontSize;
-        _defaultSort = cfg.DefaultSort;
-        RestoreDefaultSort();
-        GridLeft.FontSize = _listFontSize;
-        GridRight.FontSize = _listFontSize;
-        ThemeService.Apply(cfg.Theme);
-        SavePreferences();
-        await RefreshPanelAsync(true);
-        await RefreshPanelAsync(false);
-        ShowToast(LocalizationService.CurrentCode == "pl" ? "Zapisano konfigurację." : "Configuration saved.");
-    }
 
-    private void BtnUserGuide_Click(object sender, RoutedEventArgs e) => HelpService.ShowUserGuide(this, () => BtnCheckUpdates_Click(sender, e));
-
-    private void BtnShortcutsHelp_Click(object sender, RoutedEventArgs e)
-    {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        string text = pl
-            ? "F1 — pełna instrukcja obsługi\nEnter — otwórz folder / uruchom plik\nBackspace — katalog wyżej (zaznacza poprzedni folder)\nTab — przełącz lewy/prawy panel\nInsert — zaznacz i przejdź niżej\nSpacja — Quick Look (obrazy, PDF, tekst, audio, wideo)\nF2 — zmień nazwę\nF3 — podgląd Quick Look\nF4 — edytuj plik (Shift+F4: nowy plik)\nF5 — kopiuj w tle\nF6 — przenieś w tle\nF7 — nowy folder\nF8 / Del — do Kosza (Shift+Del: trwale)\nCtrl+Z / Ctrl+Shift+Z — Cofnij / Ponów\nCtrl+B — Widok płaski (wszystkie pliki z podfolderów)\nCtrl+F — filtr na żywo (lub pisz litery od razu)\nCtrl+Shift+F — wyszukiwarka plików\nCtrl+Shift+I — import zdjęć z telefonu / SD\nCtrl+Shift+L — pokaż / ukryj pasek boczny\nCtrl+Q — boczny podgląd na żywo\nCtrl+H — pliki ukryte\nCtrl+D — duplikuj plik\nCtrl+T / Ctrl+W — nowa / zamknij kartę\nAlt+← / Alt+→ — Wstecz / Dalej"
-            : "F1 — full user guide\nEnter — open folder / launch file\nBackspace — parent folder (re-selects previous)\nTab — switch left/right panel\nInsert — toggle selection & move down\nSpace — Quick Look (images, PDF, text, audio, video)\nF2 — rename\nF3 — Quick Look preview\nF4 — edit file (Shift+F4: new file)\nF5 — copy in background\nF6 — move in background\nF7 — new folder\nF8 / Del — Recycle Bin (Shift+Del: permanent)\nCtrl+Z / Ctrl+Shift+Z — Undo / Redo\nCtrl+B — Flat view (all files in subfolders)\nCtrl+F — live filter (or just start typing)\nCtrl+Shift+F — search files\nCtrl+Shift+I — photo & video import\nCtrl+Shift+L — toggle sidebar\nCtrl+Q — live inline preview pane\nCtrl+H — toggle hidden files\nCtrl+D — duplicate file\nCtrl+T / Ctrl+W — new / close tab\nAlt+← / Alt+→ — Back / Forward";
-        DialogsService.ShowInfo(this, pl ? "Skróty klawiaturowe — MarGib Files" : "Keyboard Shortcuts — MarGib Files", text, "⌨", "#38BDF8");
-    }
-
-    private void BtnAbout_Click(object sender, RoutedEventArgs e) => HelpService.ShowAbout(this);
-
-    // LANGUAGE, THEME & SESSION
-    private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (CmbLanguage.SelectedValue is string code)
-        {
-            LocalizationService.SetLanguage(code);
-            if (IsLoaded) SavePreferences();
-        }
-    }
-
-    private void ApplyLanguage()
-    {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.2.0";
-        BtnSites.ToolTip = "FTP / FTPS / SFTP";
-        BtnSearch.ToolTip = pl ? "Szukaj (Ctrl+Shift+F)" : "Search (Ctrl+Shift+F)";
-        BtnSync.ToolTip = pl ? "Synchronizuj foldery" : "Sync Folders";
-        BtnCompare.ToolTip = pl ? "Porównaj panele" : "Compare Panels";
-        BtnMultiRename.ToolTip = pl ? "Masowa zmiana nazw" : "Multi-Rename";
-        BtnFolderSizes.ToolTip = pl ? "Oblicz rozmiary folderów" : "Calculate Folder Sizes";
-        BtnHash.ToolTip = pl ? "Sumy kontrolne (SHA-256 / MD5)" : "Checksums (SHA-256 / MD5)";
-        BtnZip.ToolTip = pl ? "Spakuj do ZIP" : "Pack to ZIP";
-        BtnUnzip.ToolTip = pl ? "Rozpakuj ZIP" : "Unpack ZIP";
-        BtnPreviewPane.ToolTip = UiStrings.PreviewPane + " (Ctrl+Q)";
-        BtnNewFolderTop.ToolTip = pl ? "Nowy folder (F7)" : "New Folder (F7)";
-        BtnPhotosTop.ToolTip = UiStrings.PhotoImport + " (Ctrl+Shift+I)";
-        BtnHidden.ToolTip = UiStrings.HiddenFiles + " (Ctrl+H)";
-        BtnTerminal.ToolTip = pl ? "Otwórz PowerShell tutaj" : "Open PowerShell Here";
-        BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
-        BtnF2.Content = LocalizationService.T("F2");
-        BtnF3.Content = LocalizationService.T("F3");
-        BtnF4.Content = pl ? "F4 Edytuj" : "F4 Edit";
-        BtnF5.Content = LocalizationService.T("F5");
-        BtnF6.Content = LocalizationService.T("F6");
-        BtnF7.Content = LocalizationService.T("F7");
-        BtnF8.Content = LocalizationService.T("F8");
-        BtnSpaceQL.Content = LocalizationService.T("Space");
-        RunAuthorPrefix.Text = LocalizationService.T("AuthorPrefix");
-        TxtQueueTitle.Text = pl ? "Kolejka transferów w tle (auto-znikanie po 15 s)" : "Background Transfer Queue (auto-clears after 15 s)";
-        BtnClearQueue.Content = pl ? "Wyczyść" : "Clear";
-        TxtFooterLeft.Text = LocalizationService.T("FooterTag");
-        TxtFooterRight.Text = pl
-            ? "Tab: Zmień  •  Spacja: Quick Look  •  Ctrl+Q: Podgląd  •  Ctrl+Shift+F: Szukaj"
-            : "Tab: Switch  •  Space: Quick Look  •  Ctrl+Q: Preview  •  Ctrl+Shift+F: Search";
-
-        // Localize ContextMenus in both panels
-        void LocMenu(MenuItem ql, MenuItem ed, MenuItem op, MenuItem rev, MenuItem cp, MenuItem mv, MenuItem rn, MenuItem dup, MenuItem pk, MenuItem hs, MenuItem cpath, MenuItem del, string arrowCopy, string arrowMove)
-        {
-            ql.Header = pl ? "👁 Quick Look" : "👁 Quick Look";
-            ed.Header = pl ? "✎ Edytuj plik" : "✎ Edit file";
-            op.Header = pl ? "↗ Otwórz / Wejdź" : "↗ Open / Enter";
-            rev.Header = pl ? "📂 Pokaż w Eksploratorze" : "📂 Reveal in Explorer";
-            cp.Header = pl ? $"{arrowCopy} Kopiuj do drugiego panelu" : $"{arrowCopy} Copy to opposite";
-            mv.Header = pl ? $"{arrowMove} Przenieś do drugiego panelu" : $"{arrowMove} Move to opposite";
-            rn.Header = pl ? "✎ Zmień nazwę" : "✎ Rename";
-            dup.Header = pl ? "⧉ Duplikuj tutaj" : "⧉ Duplicate here";
-            pk.Header = pl ? "📦 Spakuj do ZIP" : "📦 Pack to ZIP";
-            hs.Header = pl ? "# Sumy kontrolne (SHA-256 / MD5)" : "# Checksums (SHA-256 / MD5)";
-            cpath.Header = pl ? "📋 Kopiuj pełną ścieżkę" : "📋 Copy full path";
-            del.Header = pl ? "🗑 Przenieś do Kosza" : "🗑 Move to Recycle Bin";
-        }
-        LocMenu(MiLQuickLook, MiLEdit, MiLOpen, MiLReveal, MiLCopy, MiLMove, MiLRename, MiLDup, MiLPack, MiLHash, MiLCopyPath, MiLDelete, "➡", "➜");
-        LocMenu(MiRQuickLook, MiREdit, MiROpen, MiRReveal, MiRCopy, MiRMove, MiRRename, MiRDup, MiRPack, MiRHash, MiRCopyPath, MiRDelete, "⬅", "←");
-
-        // Localize Top Menu Bar
-        TopMenuFile.Header = pl ? "_Plik" : "_File";
-        TmNewFile.Header = pl ? "Nowy plik" : "New file";
-        TmNewDir.Header = pl ? "Nowy folder" : "New folder";
-        TmEdit.Header = pl ? "Edytuj plik" : "Edit file";
-        TmQuickLook.Header = "Quick Look";
-        TmRename.Header = pl ? "Zmień nazwę" : "Rename";
-        TmDup.Header = pl ? "Duplikuj tutaj" : "Duplicate here";
-        TmPack.Header = pl ? "Spakuj do ZIP" : "Pack to ZIP";
-        TmUnpack.Header = pl ? "Rozpakuj ZIP" : "Unpack ZIP";
-        TmZipBrowse.Header = pl ? "Przeglądaj wnętrze ZIP..." : "Browse inside ZIP...";
-        TmHash.Header = pl ? "Sumy kontrolne (SHA-256 / MD5)" : "Checksums (SHA-256 / MD5)";
-        TmShaCreate.Header = pl ? "Utwórz plik .sha256" : "Create .sha256 manifest";
-        TmShaVerify.Header = pl ? "Weryfikuj plik .sha256..." : "Verify .sha256 manifest...";
-        TmMeta.Header = pl ? "Metadane / EXIF..." : "Metadata / EXIF...";
-        TmEncrypt.Header = pl ? "Szyfruj AES-256 (.ncenc)" : "Encrypt AES-256 (.ncenc)";
-        TmDecrypt.Header = pl ? "Odszyfruj (.ncenc)" : "Decrypt (.ncenc)";
-        TmSplit.Header = pl ? "Podziel duży plik..." : "Split large file...";
-        TmJoin.Header = pl ? "Połącz części (.001)..." : "Join split files (.001)...";
-        TmExportList.Header = pl ? "Eksport listy (CSV/MD/TXT)..." : "Export file list (CSV/MD/TXT)...";
-        TmTag.Header = pl ? "Ustaw kolorowy tag" : "Set Color Tag";
-        TmDelete.Header = pl ? "Przenieś do Kosza" : "Delete to Recycle Bin";
-        TmExit.Header = pl ? "Zakończ" : "Exit";
-
-        TopMenuEdit.Header = pl ? "_Edycja" : "_Edit";
-        TmCopy.Header = pl ? "Kopiuj do drugiego panelu" : "Copy to opposite";
-        TmMove.Header = pl ? "Przenieś do drugiego panelu" : "Move to opposite";
-        TmCopyPath.Header = pl ? "Kopiuj pełną ścieżkę" : "Copy full path";
-        TmSelAll.Header = pl ? "Zaznacz wszystko" : "Select all";
-        TmSelPattern.Header = pl ? "Zaznacz wzorcem (*.jpg, >10MB)..." : "Select by pattern (*.jpg, >10MB)...";
-        TmInvertSel.Header = pl ? "Odwróć zaznaczenie" : "Invert selection";
-        TmMultiRename.Header = pl ? "Masowa zmiana nazw..." : "Multi-Rename tool...";
-
-        TopMenuCmd.Header = pl ? "_Polecenia" : "_Commands";
-        TmSearch.Header = pl ? "Szukaj plików..." : "Search files...";
-        TmSync.Header = pl ? "Synchronizuj katalogi..." : "Sync directories...";
-        TmCompare.Header = pl ? "Porównaj panele" : "Compare panels";
-        TmDiff.Header = pl ? "Porównaj treść plików (L ↔ R)" : "Diff selected text files (L ↔ R)";
-        TmDupes.Header = pl ? "Znajdź duplikaty (L + R)" : "Find duplicates (L + R)";
-        TmImportPhotos.Header = pl ? "Import zdjęć z telefonu / karty SD..." : "Import photos from phone / SD...";
-        TmAutoSync.Header = pl ? "Auto-Sync (co 60 s)" : "Toggle Auto-Sync (60s)";
-        TmMacros.Header = pl ? "Własne makra / skrypty..." : "Custom Macros / Scripts...";
-        TmSizes.Header = pl ? "Oblicz rozmiary folderów" : "Calculate folder sizes";
-        TmTerm.Header = pl ? "Otwórz PowerShell tutaj" : "Open PowerShell here";
-
-        TopMenuFile.Header = UiStrings.MenuFile;
-        TopMenuEdit.Header = UiStrings.MenuEdit;
-        TopMenuCmd.Header = UiStrings.MenuCmd;
-        TmImportPhotos.Header = UiStrings.PhotoImport;
-        TmUndo.Header = UiStrings.Undo;
-        TmRedo.Header = UiStrings.Redo;
-
-        TopMenuView.Header = UiStrings.MenuView;
-        TmPreview.Header = UiStrings.PreviewPane;
-        TmSidebar.Header = UiStrings.Sidebar;
-        BtnSidebarToggle.ToolTip = $"{UiStrings.Sidebar} (Ctrl+Shift+L)";
-        TmFlatView.Header = UiStrings.FlatView;
-        TmHidden.Header = UiStrings.HiddenFiles;
-        TmTheme.Header = UiStrings.ToggleTheme;
-        TmIconStyle.Header = UiStrings.ToolbarIconsMenu;
-        TmIconsColor.Header = UiStrings.IconsColor;
-        TmIconsAccent.Header = UiStrings.IconsAccent;
-        TmIconsMono.Header = UiStrings.IconsMono;
-        TmRefresh.Header = UiStrings.Refresh;
-        TmSwitch.Header = UiStrings.SwitchPanel;
-
-        TopMenuNet.Header = UiStrings.MenuNet;
-        TmSites.Header = UiStrings.SiteManager;
-        TmSmb.Header = UiStrings.ConnectSmb;
-        TopMenuOpt.Header = UiStrings.MenuOpt;
-        TmSetup.Header = UiStrings.Setup;
-        TmThemes.Header = UiStrings.Themes;
-
-        TopMenuHelp.Header = UiStrings.MenuHelp;
-        TmGuide.Header = UiStrings.FullGuide;
-        TmKeys.Header = UiStrings.Shortcuts;
-        TmCheckUpdates.Header = UiStrings.CheckUpdates;
-        TmAbout.Header = UiStrings.About;
-
-        BuildSidebar();
-
-        foreach (var g in new[] { GridLeft, GridRight })
-        {
-            string[] keys = { "ColName", "ColExt", "ColSize", "ColMod", "ColAttr" };
-            for (int i = 0; i < keys.Length; i++) g.Columns[i].Header = LocalizationService.T(keys[i]);
-            g.Refresh();
-        }
-    }
-
-    private void BtnToggleTheme_Click(object sender, RoutedEventArgs e) { ThemeService.Toggle(); SavePreferences(); }
-
-    private void LoadPreferences()
-    {
-        try
-        {
-            if (!File.Exists(SettingsPath)) return;
-            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var raw in File.ReadAllLines(SettingsPath))
-            {
-                int eq = raw.IndexOf('=');
-                if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
-            }
-            if (map.TryGetValue("lang", out var lg) && !string.IsNullOrWhiteSpace(lg))
-            {
-                LocalizationService.SetLanguage(lg);
-                CmbLanguage.SelectedValue = LocalizationService.CurrentCode;
-            }
-            // Up to now "dark" meant today's Dark Ocean
-            if (map.TryGetValue("theme2", out var theme)) ThemeService.Apply(theme);
-            else if (map.TryGetValue("theme", out var th)) ThemeService.Apply(th == "light" ? "light" : "ocean");
-            if (map.TryGetValue("columns", out var cols))
-            {
-                var widths = cols.Split(',');
-                for (int i = 1; i < GridLeft.Columns.Count && i < widths.Length; i++)
-                    if (double.TryParse(widths[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double w) && w >= 36 && w <= 400)
-                        GridLeft.Columns[i].Width = GridRight.Columns[i].Width = w;
-            }
-            if (map.TryGetValue("hidden", out var hd) && hd == "1") _showHidden = true;
-            if (map.TryGetValue("confirmDelete", out var cd)) _confirmDelete = cd != "0";
-            if (map.TryGetValue("tooltipDelay", out var td) && int.TryParse(td, out int ms) && ms >= 200) _tooltipDelayMs = ms;
-            if (map.TryGetValue("speedLimit", out var sl) && double.TryParse(sl, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double limit) && limit >= 0) TransferService.SpeedLimitMbps = limit;
-            if (map.TryGetValue("fontSize", out var fs) && double.TryParse(fs, out double fsv) && fsv >= 10 && fsv <= 18) { _listFontSize = fsv; GridLeft.FontSize = fsv; GridRight.FontSize = fsv; }
-            if (map.TryGetValue("defaultSort", out var ds) && !string.IsNullOrWhiteSpace(ds)) _defaultSort = ds;
-            if (map.TryGetValue("toolbarIcons", out var ti) && (ti == "color" || ti == "accent" || ti == "mono")) _toolbarIconStyle = ti;
-            if (map.TryGetValue("left", out var lp) && lp.Length > 0) _leftTabs[0].Path = lp;
-            if (map.TryGetValue("right", out var rp) && rp.Length > 0) _rightTabs[0].Path = rp;
-        }
-        catch { }
-    }
-
-    private static readonly object PreferencesLock = new();
-    private static long _preferencesQueued;
-    private static long _preferencesWritten;
-
-    /// <param name="wait">Write before returning, for when the program is about to exit.</param>
-    private void SavePreferences(bool wait = false)
-    {
-        var lines = new List<string>
-        {
-            $"lang={LocalizationService.CurrentCode}",
-            $"theme={(ThemeService.IsDark ? "dark" : "light")}",
-            $"theme2={ThemeService.Current}",
-            "columns=" + string.Join(",", GridLeft.Columns.Select(c => c.Width.ToString("0", System.Globalization.CultureInfo.InvariantCulture))),
-            $"hidden={(_showHidden ? "1" : "0")}",
-            $"confirmDelete={(_confirmDelete ? "1" : "0")}",
-            $"tooltipDelay={_tooltipDelayMs}",
-            "speedLimit=" + TransferService.SpeedLimitMbps.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            $"fontSize={_listFontSize}",
-            $"defaultSort={_defaultSort}",
-            $"toolbarIcons={_toolbarIconStyle}"
-        };
-        if (_leftTabIdx >= 0 && _leftTabIdx < _leftTabs.Count && !_leftTabs[_leftTabIdx].IsRemote) lines.Add($"left={_leftTabs[_leftTabIdx].Path}");
-        if (_rightTabIdx >= 0 && _rightTabIdx < _rightTabs.Count && !_rightTabs[_rightTabIdx].IsRemote) lines.Add($"right={_rightTabs[_rightTabIdx].Path}");
-
-        long number = System.Threading.Interlocked.Increment(ref _preferencesQueued);
-        void Write()
-        {
-            lock (PreferencesLock)
-            {
-                if (number < _preferencesWritten) return; // a newer state is already on disk
-                try
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                    File.WriteAllLines(SettingsPath, lines);
-                    _preferencesWritten = number;
-                }
-                catch { }
-            }
-        }
-        if (wait) Write(); else _ = Task.Run(Write);
-    }
-
-    private void OnThemeChanged()
-    {
-        GridLeft.RefreshTheme();
-        GridRight.RefreshTheme();
-        LeftBreadcrumbs.InvalidateVisual();
-        RightBreadcrumbs.InvalidateVisual();
-        ApplyToolbarIconStyle(_toolbarIconStyle);
-    }
-
-    private string _toolbarIconStyle = "color";
-    private readonly Dictionary<System.Windows.Shapes.Path, Brush> _toolbarOrigBrushes = new();
-
-    private void BtnIconStyle_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem mi && mi.Tag is string style)
-        {
-            _toolbarIconStyle = style;
-            ApplyToolbarIconStyle(style);
-            SavePreferences();
-        }
-    }
-
-    private void ApplyToolbarIconStyle(string style)
-    {
-        TmIconsColor.IsChecked = style == "color";
-        TmIconsAccent.IsChecked = style == "accent";
-        TmIconsMono.IsChecked = style == "mono";
-
-        if (!IsInitialized) return;
-        var accentBrush = (Brush)FindResource("AccentBlue");
-        var monoBrush = (Brush)FindResource("TextPrimary");
-
-        Button[] btns = {
-            BtnNewFolderTop, BtnSearch, BtnSites, BtnPhotosTop, BtnCompare, BtnSync,
-            BtnMultiRename, BtnZip, BtnUnzip, BtnHash, BtnFolderSizes, BtnTerminal,
-            BtnHidden, BtnToggleTheme, BtnPreviewPane
-        };
-
-        foreach (var b in btns)
-        {
-            if (b?.Content is System.Windows.Shapes.Path p)
-            {
-                if (!_toolbarOrigBrushes.ContainsKey(p) && p.Stroke != null)
-                    _toolbarOrigBrushes[p] = p.Stroke;
-                Brush target = style switch
-                {
-                    "accent" => accentBrush,
-                    "mono" => monoBrush,
-                    _ => _toolbarOrigBrushes.TryGetValue(p, out var orig) ? ThemeService.IconBrush(orig) : monoBrush
-                };
-                p.Stroke = target;
-                if (ReferenceEquals(b, BtnToggleTheme)) p.Fill = target;
-            }
-        }
-    }
-
-    private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
-    {
-        try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); } catch { }
-        e.Handled = true;
-    }
-
-    private async Task CaptureScreenshotsAsync(string outDir)
-    {
-        Directory.CreateDirectory(outDir);
-        await Task.Delay(350);
-        SavePng(Path.Combine(outDir, "01-dual-pane.png"));
-
-        BtnCompare_Click(this, new RoutedEventArgs());
-        GridLeft.Refresh(); GridRight.Refresh();
-        await Task.Delay(250);
-        SavePng(Path.Combine(outDir, "02-compare.png"));
-
-        foreach (var it in _leftItems) it.CompareTag = "";
-        foreach (var it in _rightItems) it.CompareTag = "";
-        GridLeft.Refresh(); GridRight.Refresh();
-
-        BtnTogglePreviewPane_Click(this, new RoutedEventArgs());
-        var firstImg = _rightItems.FirstOrDefault(x => x.Extension.Equals("JPG", StringComparison.OrdinalIgnoreCase));
-        if (firstImg != null) { GridRight.SelectedItem = firstImg; UpdateInlinePreview(firstImg); }
-        await Task.Delay(300);
-        SavePng(Path.Combine(outDir, "03-preview-pane.png"));
-
-        BtnTogglePreviewPane_Click(this, new RoutedEventArgs());
-        string theme = ThemeService.Current;
-        ThemeService.Apply(ThemeService.IsDark ? "light" : "ocean");
-        await Task.Delay(250);
-        SavePng(Path.Combine(outDir, "04-light-mode.png"));
-        ThemeService.Apply(theme);
-
-        System.Windows.Application.Current.Shutdown();
-    }
-
-    private void SavePng(string path)
-    {
-        UpdateLayout();
-        Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        Dispatcher.Invoke(() => { }, DispatcherPriority.Render);
-        var rtb = new RenderTargetBitmap(Math.Max(1, (int)ActualWidth), Math.Max(1, (int)ActualHeight), 96, 96, PixelFormats.Pbgra32);
-        rtb.Render(this);
-        var enc = new PngBitmapEncoder();
-        enc.Frames.Add(BitmapFrame.Create(rtb));
-        using var fs = File.Create(path);
-        enc.Save(fs);
-    }
 
     private enum UpdateStage { None, Preparing, Starting, Done }
 
@@ -1469,73 +674,40 @@ public partial class MainWindow : Window
     private async Task CheckUpdatesSilentlyAsync()
     {
         var info = await UpdateService.CheckForUpdateAsync();
-        if (!info.Available) return;
+        if (info.Available) ShowUpdateButton(info);
+    }
+
+    private void ShowUpdateButton(UpdateService.UpdateInfo info)
+    {
         _pendingUpdate = info;
-        Dispatcher.Invoke(() =>
-        {
-            BtnUpdateAvailable.Content = $"⬆ v{info.LatestVersion}";
-            BtnUpdateAvailable.Visibility = Visibility.Visible;
-            ShowToast(UiStrings.Pick(
-                $"New version v{info.LatestVersion} available — click the badge to update",
-                $"Dostępna nowa wersja v{info.LatestVersion} — kliknij przycisk na górze, aby zaktualizować",
-                $"Neue Version v{info.LatestVersion} verfügbar — oben klicken zum Aktualisieren",
-                $"Nouvelle version v{info.LatestVersion} disponible — cliquez en haut pour mettre à jour",
-                $"Nuova versione v{info.LatestVersion} disponibile — clicca in alto per aggiornare",
-                $"Nueva versión v{info.LatestVersion} disponible — haz clic arriba para actualizar"));
-        });
+        BtnUpdateAvailable.Content = "⬆ " + T("Update and Restart");
+        BtnUpdateAvailable.ToolTip = T("MarGib Files {0} is available.", info.LatestVersion);
+        BtnUpdateAvailable.Visibility = Visibility.Visible;
     }
 
     private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
     {
-        ShowToast(UiStrings.Pick("Checking for updates…", "Sprawdzanie aktualizacji…", "Suche nach Updates…", "Vérification des mises à jour…", "Ricerca aggiornamenti…", "Buscando actualizaciones…"));
+        ShowToast(T("Looking for a new version…"));
         var info = await UpdateService.CheckForUpdateAsync();
+        ToastBorder.Visibility = Visibility.Collapsed;
         if (info.Available)
         {
-            _pendingUpdate = info;
-            BtnUpdateAvailable.Content = $"⬆ v{info.LatestVersion}";
-            BtnUpdateAvailable.Visibility = Visibility.Visible;
+            ShowUpdateButton(info);
             await PromptAndApplyUpdateAsync(info);
         }
-        else if (!string.IsNullOrEmpty(info.Error))
-        {
-            DialogsService.ShowInfo(this,
-                UiStrings.Pick("Update check failed", "Nie udało się sprawdzić aktualizacji", "Update-Prüfung fehlgeschlagen", "Échec de la vérification", "Controllo non riuscito", "Error al comprobar"),
-                info.Error!, "⚠", "#F59E0B");
-        }
-        else
-        {
-            DialogsService.ShowInfo(this,
-                "MarGib Files",
-                UiStrings.Pick(
-                    $"You are running the latest version (v{UpdateService.CurrentVersion}).",
-                    $"Używasz najnowszej wersji (v{UpdateService.CurrentVersion}).",
-                    $"Du verwendest die neueste Version (v{UpdateService.CurrentVersion}).",
-                    $"Vous utilisez la dernière version (v{UpdateService.CurrentVersion}).",
-                    $"Stai utilizzando l’ultima versione (v{UpdateService.CurrentVersion}).",
-                    $"Estás usando la última versión (v{UpdateService.CurrentVersion})."),
-                "✓", "#22C55E");
-        }
+        else if (!string.IsNullOrEmpty(info.Error)) ShowProblem(T("Check for Updates…"), T("GitHub cannot be reached. Try again later.") + "\n\n" + info.Error);
+        else DialogsService.ShowInfo(this, T("Check for Updates…"), T("You have the newest version, {0}.", UpdateService.CurrentVersion), "✓", "#22C55E");
     }
 
     private async void BtnUpdateAvailable_Click(object sender, RoutedEventArgs e)
     {
-        if (_pendingUpdate != null)
-            await PromptAndApplyUpdateAsync(_pendingUpdate);
+        if (_pendingUpdate != null) await PromptAndApplyUpdateAsync(_pendingUpdate);
     }
 
     private async Task PromptAndApplyUpdateAsync(UpdateService.UpdateInfo info)
     {
         if (_updateStage != UpdateStage.None) { ShowToast(FileWorkGate.BlockedMessage); return; }
-        string title = UiStrings.Pick("Update available", "Dostępna aktualizacja", "Update verfügbar", "Mise à jour disponible", "Aggiornamento disponibile", "Actualización disponible");
-        string msg = UiStrings.Pick(
-            $"New version v{info.LatestVersion} is available (current: v{UpdateService.CurrentVersion}).\n\nDownload, replace this .exe, and restart automatically?\nAll your settings and open folders will be preserved.",
-            $"Dostępna jest nowa wersja v{info.LatestVersion} (obecna: v{UpdateService.CurrentVersion}).\n\nPobrać, podmienić plik .exe i uruchomić ponownie automatycznie?\nWszystkie ustawienia i otwarte katalogi zostaną zachowane.",
-            $"Neue Version v{info.LatestVersion} verfügbar (aktuell: v{UpdateService.CurrentVersion}).\n\nHerunterladen, .exe ersetzen und automatisch neu starten?\nAlle Einstellungen bleiben erhalten.",
-            $"Nouvelle version v{info.LatestVersion} disponible (actuelle : v{UpdateService.CurrentVersion}).\n\nTélécharger, remplacer le fichier .exe et redémarrer automatiquement ?\nTous vos paramètres seront conservés.",
-            $"Nuova versione v{info.LatestVersion} disponibile (attuale: v{UpdateService.CurrentVersion}).\n\nScaricare, sostituire il file .exe e riavviare automaticamente?\nTutte le impostazioni verranno mantenute.",
-            $"Nueva versión v{info.LatestVersion} disponible (actual: v{UpdateService.CurrentVersion}).\n\n¿Descargar, reemplazar el archivo .exe y reiniciar automáticamente?\nSe conservarán todos tus ajustes.");
-
-        if (!DialogsService.ShowConfirm(this, title, msg)) return;
+        if (!DialogsService.ShowConfirm(this, T("MarGib Files {0} is available.", info.LatestVersion), T("You have version {0}. Folders, tabs, theme and settings stay.", UpdateService.CurrentVersion), yes: T("Update and Restart"))) return;
 
         _updateStage = UpdateStage.Preparing;
         var (ok, err) = await UpdateService.DownloadAndApplyAsync(
@@ -1557,12 +729,7 @@ public partial class MainWindow : Window
 
         _updateStage = UpdateStage.None;
         IsEnabled = true;
-        if (!ok)
-        {
-            DialogsService.ShowInfo(this,
-                UiStrings.Pick("Update failed", "Aktualizacja nie powiodła się", "Update fehlgeschlagen", "Échec de la mise à jour", "Aggiornamento non riuscito", "Error al actualizar"),
-                err, "⚠", "#EF4444");
-        }
+        DialogsService.ShowInfo(this, T("MarGib Files was not updated."), err, "✕", "#EF4444");
     }
 
     /// <summary>Waits until no file operation runs and no dialog, such as the text editor, is open.</summary>
@@ -1571,43 +738,31 @@ public partial class MainWindow : Window
         bool Busy() => !FileWorkGate.IsIdle || OwnedWindows.Count > 0;
         if (Busy())
         {
-            ShowToast(UiStrings.Pick(
-                "Update downloaded. It will be installed when copying ends and open windows are closed.",
-                "Pobrano aktualizację. Zainstaluje się po zakończeniu kopiowania i zamknięciu otwartych okien.",
-                "Update geladen. Es wird installiert, sobald das Kopieren endet und offene Fenster geschlossen sind.",
-                "Mise à jour téléchargée. Elle sera installée après la fin des copies et la fermeture des fenêtres.",
-                "Aggiornamento scaricato. Verrà installato al termine delle copie e alla chiusura delle finestre.",
-                "Actualización descargada. Se instalará al terminar las copias y cerrar las ventanas abiertas.",
-                "Update gedownload. Het wordt geïnstalleerd zodra het kopiëren klaar is en vensters gesloten zijn.",
-                "Atualização transferida. Será instalada quando as cópias terminarem e as janelas forem fechadas.",
-                "Aktualizace stažena. Nainstaluje se po dokončení kopírování a zavření otevřených oken.",
-                "Оновлення завантажено. Воно встановиться після завершення копіювання та закриття вікон."));
+            ShowToast(T("Update downloaded. It will be installed when copying ends and open windows are closed."));
         }
         while (Busy()) await Task.Delay(300);
     }
 
     private async Task EjectDriveAsync(string root)
     {
-        bool pl = LocalizationService.CurrentCode == "pl";
+        // An open list of the disk would keep it in use
+        foreach (bool isLeft in new[] { true, false })
+            if (!Tab(isLeft).IsRemote && Tab(isLeft).Path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                await NavigateAsync(isLeft, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         try
         {
             await Task.Run(() =>
             {
-                var shellType = Type.GetTypeFromProgID("Shell.Application");
-                if (shellType == null) return;
-                object shell = Activator.CreateInstance(shellType)!;
-                object? ns = shellType.InvokeMember("NameSpace", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { 17 });
-                if (ns == null) return;
-                object? driveItem = ns.GetType().InvokeMember("ParseName", System.Reflection.BindingFlags.InvokeMethod, null, ns, new object[] { root });
-                driveItem?.GetType().InvokeMember("InvokeVerb", System.Reflection.BindingFlags.InvokeMethod, null, driveItem, new object[] { "Eject" });
+                var type = Type.GetTypeFromProgID("Shell.Application")!;
+                object shell = Activator.CreateInstance(type)!;
+                const System.Reflection.BindingFlags call = System.Reflection.BindingFlags.InvokeMethod;
+                object? computer = type.InvokeMember("NameSpace", call, null, shell, new object[] { 17 });
+                object? disk = computer?.GetType().InvokeMember("ParseName", call, null, computer, new object[] { root });
+                disk?.GetType().InvokeMember("InvokeVerb", call, null, disk, new object[] { "Eject" });
             });
             await Task.Delay(700);
-            await RefreshDrivesAsync(notify: false);
-            ShowToast(pl ? $"⏏ Wysłano polecenie wysunięcia: {root.TrimEnd('\\')}" : $"⏏ Ejected: {root.TrimEnd('\\')}");
+            await RefreshDrivesAsync();
         }
-        catch (Exception ex)
-        {
-            ShowToast(ex.Message);
-        }
+        catch (System.Reflection.TargetInvocationException ex) { ShowToast(ex.InnerException?.Message ?? ex.Message); }
     }
 }
