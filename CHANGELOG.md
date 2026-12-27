@@ -10,6 +10,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 
 - A native app for Apple Silicon and Intel in one disk image. It offers to move itself to Applications.
 - Two panels with tabs, sidebar, bookmarks and a clickable path. The next start opens the same folders, tabs and file.
+- Under every disk in the sidebar: a bar with the percentage, used, total and free space.
 - Filtering while you type, patterns such as `*.jpg` and `>10MB`, all files from subfolders in one list.
 - Transfer queue with speed graph, file counts, time left and pause. Conflicts are shown side by side.
 - Undo and redo for copying, moving, renaming, new files, packing and the Trash.
@@ -22,7 +23,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 - FTP and FTPS in a panel, SFTP in Terminal, Windows shares.
 - A manual inside the app (`F1`): every function, button and shortcut, with pictures and a search field, and a page about the author and license.
 - New versions are found by themselves and installed with one click. The app checks the author's signature, returns to the same folders and tabs, and brings the old version back if the new one does not start.
-- Seven themes and ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian.
+- Seven themes and ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian. The first start uses the language of the Mac.
 
 ### Windows
 

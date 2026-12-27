@@ -42,7 +42,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja otwiera okno w 0,45–0,5 s. Folder ze 100 000 plików otwiera się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 1,9 MB, z czego około połowy zajmują zdjęcia instrukcji.
+Zmierzone na Apple M5 z macOS 27: aplikacja otwiera okno w 0,45–0,5 s. Folder ze 100 000 plików otwiera się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2 MB, z czego około połowy zajmują zdjęcia instrukcji.
 
 ## Budowanie ze źródeł
 

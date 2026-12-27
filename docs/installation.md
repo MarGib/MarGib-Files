@@ -46,8 +46,9 @@ macOS protects Desktop, Documents, Downloads, external disks and some other plac
 The app looks for a new version when it starts and then every few hours. When there is one, a bar appears above the panels and waits for you. Click **Update and Restart**: the app downloads the new version, checks that it is signed by the author, and opens again with the same folders, tabs, theme and settings.
 
 - Copying that is under way is finished first.
+- The app is updated where it lies, in Applications or in another folder where you may write. If you opened it straight from the disk image, drag it to a folder first.
 - If the new version does not start, the previous one comes back.
-- To look right away, choose **MarGib Files → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
+- To look right away, choose **Check for Updates…** in the **MarGib Files** or **Help** menu. To switch the checking off, clear **Look for new versions by itself** in the settings.
 
 **After every update macOS asks for access to your folders again.** It connects the permission with the signature of the app, and without a paid Apple signature that changes with each version. Click **Allow** once more.
 

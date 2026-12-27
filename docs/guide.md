@@ -47,7 +47,7 @@ This guide describes every function. **macOS** and **Windows** labels mark what 
 ![The window of MarGib Files](../macos/screenshots/01-dual-pane.png)
 
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
-- **Sidebar** on the left: places, bookmarks, cloud folders and disks. A click opens a place in the active panel, `⌥` click (**Windows:** `Alt` click) in the other one. Next to an external disk is a button that ejects it.
+- **Sidebar** on the left: places, bookmarks, cloud folders and disks. A click opens a place in the active panel, `⌥` click (**Windows:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see its free space; **macOS** also shows a bar with the percentage and how much is used, for example 536 / 926 GB, and keeps it up to date.
 - **Above each panel:** back, forward, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
@@ -320,7 +320,7 @@ Commands run with your own rights, so add only those that you understand.
 
 ![Themes](../macos/screenshots/23-themes.png)
 
-**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
+**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
 
 ## 24. Help and new versions
 
@@ -330,6 +330,7 @@ Commands run with your own rights, so add only those that you understand.
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
+- **Check for Updates…**
 - **GPL-3.0 License**: the full text
 
 **Windows:** `F1` opens a shorter guide in English and Polish. **Help → Keyboard shortcuts…** shows the list alone, and **Help → About MarGib Files…** the author, license and links.

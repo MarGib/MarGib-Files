@@ -46,8 +46,9 @@ macOS chroni Biurko, Dokumenty, Pobrane, dyski zewnętrzne i kilka innych miejsc
 Aplikacja szuka nowej wersji przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, nad panelami pojawia się pasek, który czeka na Ciebie. Kliknij **Zaktualizuj i uruchom**: aplikacja pobierze nową wersję, sprawdzi podpis autora i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
 
 - Trwające kopiowanie najpierw się kończy.
+- Aplikacja aktualizuje się tam, gdzie leży: w Aplikacjach albo w innym folderze, w którym możesz zapisywać. Jeśli otworzyłeś ją prosto z obrazu dysku, najpierw przeciągnij ją do folderu.
 - Gdy nowa wersja się nie uruchomi, wraca poprzednia.
-- Żeby sprawdzić od razu, wybierz **MarGib Files → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
+- Żeby sprawdzić od razu, wybierz **Sprawdź aktualizacje…** w menu **MarGib Files** albo **Pomoc**. Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 
 **Po każdej aktualizacji macOS znów pyta o dostęp do folderów.** Łączy zgodę z podpisem aplikacji, a bez płatnego podpisu Apple zmienia się on z każdą wersją. Kliknij jeszcze raz **Pozwól**.
 

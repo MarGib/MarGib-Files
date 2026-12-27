@@ -47,7 +47,7 @@ Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskaz
 ![Okno MarGib Files](../macos/screenshots/01-dual-pane.png)
 
 - **Dwa panele.** Jeden jest aktywny i ma kolorową ramkę. Polecenia działają w aktywnym panelu, a kopiowanie odbywa się do drugiego. Aktywny panel zmienia `Tab` albo kliknięcie.
-- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa.
+- **Pasek boczny** po lewej: miejsca, zakładki, foldery chmur i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a kliknięcie z `⌥` (**Windows:** z `Alt`) w drugim. Przy dysku zewnętrznym jest przycisk, który go wysuwa. Pod dyskiem widać wolne miejsce; **macOS** pokazuje też pasek z procentem i zajęte miejsce, na przykład 536 / 926 GB, i sam je odświeża.
 - **Nad każdym panelem:** wstecz, dalej, klikalna ścieżka, filtr, gwiazdka zakładek i `+` dla nowej karty.
 - **Pod każdym panelem:** liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 - **Klawisze funkcyjne** na dole pokazują najczęstsze polecenia i można je klikać.
@@ -320,7 +320,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 ![Motywy](../macos/screenshots/23-themes.png)
 
-**Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. [Które są kompletne](../README.pl.md#języki), [jak dodać nowy](../CONTRIBUTING.md#translations).
+**Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. [Które są kompletne](../README.pl.md#języki), [jak dodać nowy](../CONTRIBUTING.md#translations).
 
 ## 24. Pomoc i nowe wersje
 
@@ -330,6 +330,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
 - **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
+- **Sprawdź aktualizacje…**
 - pełny tekst licencji GPL-3.0
 
 **Windows:** `F1` otwiera krótszą instrukcję po polsku i angielsku. **Pomoc → Skróty klawiaturowe…** pokazuje samą listę, a **Pomoc → O programie MarGib Files…** autora, licencję i odnośniki.
