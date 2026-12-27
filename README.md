@@ -17,7 +17,7 @@ Written natively for each system, with no bundled libraries.
 
 [**Download**](#download) · [**User guide**](docs/guide.md) · [**Shortcuts**](docs/shortcuts.md) · [**Questions**](docs/faq.md) · [**Changes**](CHANGELOG.md)
 
-<img src="macos/screenshots/01-dual-pane.png" width="900" alt="MarGib Files on macOS: two panels, filtering, preview and transfers">
+<img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files on macOS: two panels, filtering, preview and transfers">
 
 </div>
 
@@ -68,15 +68,19 @@ Speed, current file, files done and left, remaining time. Pause and continue whe
 
 Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip.
 
+<img src="macos/screenshots/12-conflict.png" width="620" alt="Conflict window">
+
 ### Photos from a phone, down to the last file
 
 A loose cable or a locked phone only pauses the copy. It continues from the same place, checks the size of every file and lists what could not be copied, with the reason.
 
-<img src="macos/screenshots/07-phone.png" width="600" alt="Photos from a phone">
+<img src="macos/screenshots/07-phone.png" width="620" alt="Photos from a phone">
 
 ### A player that finds the subtitles
 
 On a Mac it plays MP4, MOV, MKV, WebM and some AVI files, resumes where you stopped and finds subtitles in the folder.
+
+![Player](macos/screenshots/09-player.png)
 
 <details>
 <summary><b>More pictures: comparing, renaming, searching, themes</b></summary>
@@ -84,7 +88,8 @@ On a Mac it plays MP4, MOV, MKV, WebM and some AVI files, resumes where you stop
 | | |
 |---|---|
 | ![Comparing folders](macos/screenshots/02-compare.png)<br>Comparing two folders | ![Renaming many files](macos/screenshots/05-multi-rename.png)<br>Renaming many files |
-| ![Light theme](macos/screenshots/04-light-preview.png)<br>Light theme with the preview pane ||
+| ![Searching](macos/screenshots/10-search.png)<br>Searching by name and text | ![Synchronizing](macos/screenshots/11-sync.png)<br>Synchronizing folders |
+| ![Light theme](macos/screenshots/04-light-preview.png)<br>Light theme with the preview pane | ![Themes](macos/screenshots/23-themes.png)<br>Themes |
 
 </details>
 

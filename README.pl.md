@@ -17,7 +17,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 [**Pobierz**](#pobieranie) · [**Instrukcja**](docs/guide.pl.md) · [**Skróty**](docs/shortcuts.pl.md) · [**Pytania**](docs/faq.pl.md) · [**Zmiany**](CHANGELOG.md)
 
-<img src="macos/screenshots/01-dual-pane.png" width="900" alt="MarGib Files na macOS: dwa panele, filtrowanie, podgląd i transfery">
+<img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files na macOS: dwa panele, filtrowanie, podgląd i transfery">
 
 </div>
 
@@ -68,15 +68,19 @@ Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do ko�
 
 Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
 
+<img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu">
+
 ### Zdjęcia z telefonu, do ostatniego pliku
 
 Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem.
 
-<img src="macos/screenshots/07-phone.png" width="600" alt="Zdjęcia z telefonu">
+<img src="macos/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu">
 
 ### Odtwarzacz, który sam znajduje napisy
 
 Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, gdzie go przerwano, i znajduje napisy w folderze.
+
+![Odtwarzacz](macos/screenshots/09-player.png)
 
 <details>
 <summary><b>Więcej obrazów: porównywanie, zmiana nazw, szukanie, motywy</b></summary>
@@ -84,7 +88,8 @@ Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, g
 | | |
 |---|---|
 | ![Porównywanie folderów](macos/screenshots/02-compare.png)<br>Porównywanie dwóch folderów | ![Zmiana wielu nazw](macos/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw |
-| ![Jasny motyw](macos/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu ||
+| ![Szukanie](macos/screenshots/10-search.png)<br>Szukanie po nazwie i tekście | ![Synchronizacja](macos/screenshots/11-sync.png)<br>Synchronizacja folderów |
+| ![Jasny motyw](macos/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu | ![Motywy](macos/screenshots/23-themes.png)<br>Motywy |
 
 </details>
 

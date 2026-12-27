@@ -17,6 +17,8 @@ Needs macOS 13 or newer. One file works on Apple Silicon and Intel.
 
 If you open the app straight from the disk image, it offers to move itself to Applications.
 
+<img src="../macos/screenshots/19-install.png" width="560" alt="Disk image with an arrow to the Applications folder">
+
 ### First launch
 
 The app is free and has no paid Apple Developer signature, so Apple has not checked it and macOS blocks the first launch. You allow it once:
@@ -32,6 +34,8 @@ If you prefer, [build the app yourself](../macos/README.md#build-from-source): a
 ### Access to folders
 
 macOS protects Desktop, Documents, Downloads, external disks and some other places. The first start shows one window for all of them: click **Allow Folders**, then **Allow** in each question of macOS. Every folder gets its check mark.
+
+<img src="../macos/screenshots/13-folder-access.png" width="460" alt="Folder access">
 
 - You can return to this window: menu **MarGib Files → Access to All Folders…**
 - macOS asks about each folder only once. If you refused, open **System Settings → Privacy & Security → Files and Folders** and switch the folder on there.

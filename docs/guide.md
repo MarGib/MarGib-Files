@@ -68,11 +68,15 @@ The next start opens the folders you left. **macOS** also restores all tabs, the
 
 **All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. On **macOS** the same key, on **Windows** `Ctrl+R`, returns to the normal view.
 
+![All files from subfolders in one list](../macos/screenshots/22-subfolders.png)
+
 Click a column header to sort. Folders come before files; on **macOS** you can switch that off in Settings.
 
 ## 3. Selecting and filtering
 
 **Filter: just start typing.** The list shrinks with every letter and `Esc` brings it back. On **macOS** the filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In Settings you can choose that typing jumps to a name instead.
+
+![Filtering by typing](../macos/screenshots/21-filter.png)
 
 **Select several files:**
 
@@ -100,6 +104,8 @@ Transfers run in the background, so you can go on working. For each one you see 
 - Files copied before you cancel stay in the target folder.
 
 ## 5. When a file already exists
+
+<img src="../macos/screenshots/12-conflict.png" width="640" alt="Conflict window">
 
 The app shows the date and size of both files and marks the newer one. You choose:
 
@@ -133,6 +139,8 @@ The window on **macOS** covers all conflicts at once. On **Windows** you decide 
 
 Press `Space` or `F3` on a sound or video file.
 
+![Player with subtitles](../macos/screenshots/09-player.png)
+
 | | macOS | Windows |
 |---|---|---|
 | Video | MP4, MOV, M4V, 3GP; MKV, WebM and some AVI through the app's own reader | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, if Windows has the codec |
@@ -150,6 +158,8 @@ Press `Space` or `F3` on a sound or video file.
 
 `F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line and column. The editor asks before it closes unsaved changes; on **macOS** it also warns when another program has changed the file. Files over 2 MB open in the viewer.
 
+<img src="../macos/screenshots/14-editor.png" width="760" alt="Text editor">
+
 ---
 
 ## 10. Photos from a phone or card
@@ -158,7 +168,7 @@ Menu **Commands → Photos from a Phone…**, on **Windows** **Commands → Impo
 
 ### macOS: iPhone, Android phone, camera
 
-![Photos from a phone](../macos/screenshots/07-phone.png)
+<img src="../macos/screenshots/07-phone.png" width="560" alt="Photos from a phone">
 
 1. Connect the phone with a cable.
    - **iPhone:** unlock it and tap **Trust**.
@@ -180,9 +190,13 @@ The importer finds removable disks and `DCIM` folders by itself, or you enter th
 
 **macOS.** To save space, iCloud Drive keeps some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The tooltip and the preview pane explain why the file is not on the Mac.
 
+![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
+
 ## 12. Searching
 
 `⇧⌘F` or `Ctrl+Shift+F` searches the active folder and all its subfolders.
+
+<img src="../macos/screenshots/10-search.png" width="720" alt="Search window">
 
 - Enter a part of the name, a text from inside the files, or both.
 - On **macOS** the name can also be a pattern such as `*.pdf`.
@@ -199,6 +213,8 @@ The list ends at 5,000 results on **macOS** and 1,500 on **Windows**.
 
 **Synchronize folders** (`⇧⌘K`, **Windows:** **Commands → Sync directories…**) lists what is missing or newer on each side and in which direction it will be copied. Untick what you do not want, then confirm.
 
+<img src="../macos/screenshots/11-sync.png" width="720" alt="Synchronization">
+
 > [!WARNING]
 > Synchronizing replaces older files with newer ones. On **macOS** the replaced files go to the Trash. On **Windows** they are overwritten and cannot be restored, so check the list first.
 
@@ -208,9 +224,13 @@ The list ends at 5,000 results on **macOS** and 1,500 on **Windows**.
 
 **Compare text files:** select one file in each panel and choose **Commands → Compare Text Files**, on **Windows** **Diff selected text files**.
 
+<img src="../macos/screenshots/17-text-compare.png" width="600" alt="Comparing two text files">
+
 ## 14. Duplicates and folder sizes
 
 **Find duplicates** (menu **Commands**) compares the contents of the files shown in both panels, not only their names. To check a whole tree, first show all files in subfolders with `⌘B` / `Ctrl+B`.
+
+<img src="../macos/screenshots/16-duplicates.png" width="700" alt="Duplicates">
 
 On **macOS** you can move the extra copies to the Trash; the app makes sure that one copy of each file stays. On **Windows** you get a list.
 
@@ -220,7 +240,7 @@ On **macOS** you can move the extra copies to the Trash; the app makes sure that
 
 Select files and choose **Commands → Rename Many Files…** (`⇧⌘M`), on **Windows** **Edit → Multi-Rename tool…**
 
-![Renaming many files](../macos/screenshots/05-multi-rename.png)
+<img src="../macos/screenshots/05-multi-rename.png" width="640" alt="Renaming many files">
 
 | Field | Example | `IMG_12.jpg` becomes |
 |---|---|---|
@@ -266,6 +286,8 @@ The key comes from the password through PBKDF2-SHA256 with 100,000 rounds. The f
 
 ## 21. FTP, SFTP and Windows shares
 
+<img src="../macos/screenshots/15-ftp-sites.png" width="580" alt="FTP sites">
+
 - **FTP and FTPS** open in the active panel. Menu **Go → FTP, FTPS and SFTP Sites…**, on **Windows** **Network → FTP / FTPS / SFTP Site Manager…** `F5` downloads or uploads files; whole folders are not transferred.
 - **SFTP** opens in a terminal window with the `sftp` program of the system.
 - **Windows shares (SMB):** enter `\\server\share`; on **macOS** also `smb://server/share`.
@@ -284,7 +306,7 @@ Commands run with your own rights, so add only those that you understand.
 
 **macOS:** `⌘,`. **Windows:** **Options → Setup / Configuration…**
 
-![Settings](../macos/screenshots/06-settings.png)
+<img src="../macos/screenshots/06-settings.png" width="520" alt="Settings">
 
 | Setting | macOS | Windows |
 |---|---|---|
@@ -293,6 +315,8 @@ Commands run with your own rights, so add only those that you understand.
 | Text size | 10 to 20 | 11 to 14 |
 | Default sorting, hidden files, asking before the Trash, copy buffer, tooltip delay | Yes | Yes |
 | Automatic folder sizes, typing filters or jumps, folders before files | Yes | – |
+
+![Themes](../macos/screenshots/23-themes.png)
 
 **Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese, Czech and Ukrainian. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
 

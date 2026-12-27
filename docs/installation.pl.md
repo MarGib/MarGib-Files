@@ -17,6 +17,8 @@ Wymaga macOS 13 lub nowszego. Jeden plik działa na Apple Silicon i na Intelu.
 
 Jeśli otworzysz aplikację prosto z obrazu dysku, sama zaproponuje przeniesienie do Aplikacji.
 
+<img src="../macos/screenshots/19-install.png" width="560" alt="Obraz dysku ze strzałką do folderu Applications">
+
 ### Pierwsze uruchomienie
 
 Aplikacja jest darmowa i nie ma płatnego podpisu Apple Developer. Apple jej nie sprawdziło, dlatego macOS blokuje pierwsze uruchomienie. Zezwalasz na nie raz:
@@ -32,6 +34,8 @@ Możesz też [zbudować aplikację samodzielnie](../macos/README.pl.md#budowanie
 ### Dostęp do folderów
 
 macOS chroni Biurko, Dokumenty, Pobrane, dyski zewnętrzne i kilka innych miejsc. Pierwsze uruchomienie pokazuje dla nich jedno wspólne okno: kliknij **Pozwól na foldery**, a potem **Pozwól** w każdym pytaniu macOS. Przy każdym folderze pojawi się ptaszek.
+
+<img src="../macos/screenshots/13-folder-access.png" width="460" alt="Dostęp do folderów">
 
 - Do tego okna można wrócić: menu **MarGib Files → Dostęp do wszystkich folderów…**
 - macOS pyta o każdy folder tylko raz. Jeśli odmówisz, włącz go w **Ustawienia systemowe → Prywatność i ochrona → Pliki i foldery**.

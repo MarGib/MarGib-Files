@@ -68,11 +68,15 @@ Następne uruchomienie otwiera foldery, które zostawiłeś. **macOS** przywraca
 
 **Wszystkie pliki z podfolderów** (`⌘B` / `Ctrl+B`) zamieniają drzewo folderów w jedną listę. Razem z filtrem lub sortowaniem pozwala to na przykład znaleźć największy film w całym folderze. Na **macOS** ten sam skrót, a na **Windows** `Ctrl+R`, przywraca zwykły widok.
 
+![Wszystkie pliki z podfolderów na jednej liście](../macos/screenshots/22-subfolders.png)
+
 Kliknięcie nagłówka kolumny sortuje listę. Foldery są przed plikami; na **macOS** można to wyłączyć w Ustawieniach.
 
 ## 3. Zaznaczanie i filtrowanie
 
 **Filtr: po prostu zacznij pisać.** Lista skraca się z każdą literą, a `Esc` ją przywraca. Na **macOS** filtr rozumie też wzorce: `*.jpg`, `>10MB`, `<50KB`. W Ustawieniach możesz wybrać, żeby pisanie przeskakiwało do nazwy.
+
+![Filtrowanie przy pisaniu](../macos/screenshots/21-filter.png)
 
 **Zaznaczanie kilku plików:**
 
@@ -100,6 +104,8 @@ Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać p
 - Pliki skopiowane przed anulowaniem zostają w folderze docelowym.
 
 ## 5. Gdy plik już istnieje
+
+<img src="../macos/screenshots/12-conflict.png" width="640" alt="Okno konfliktu">
 
 Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 
@@ -133,6 +139,8 @@ Na **macOS** jedno okno obejmuje wszystkie konflikty naraz. Na **Windows** decyd
 
 Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
+![Odtwarzacz z napisami](../macos/screenshots/09-player.png)
+
 | | macOS | Windows |
 |---|---|---|
 | Wideo | MP4, MOV, M4V, 3GP oraz MKV, WebM i część AVI przez własny czytnik aplikacji | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, jeśli Windows ma kodek |
@@ -150,6 +158,8 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
 `F4` otwiera plik tekstowy. Zapis: `⌘S` / `Ctrl+S`, szukanie: `⌘F` / `Ctrl+F`, zawijanie wierszy można włączyć i wyłączyć. Dolny wiersz pokazuje numer wiersza i kolumny. Edytor pyta, zanim zamknie niezapisane zmiany, a na **macOS** ostrzega też, gdy plik zmienił inny program. Pliki większe niż 2 MB otwierają się w podglądzie.
 
+<img src="../macos/screenshots/14-editor.png" width="760" alt="Edytor tekstu">
+
 ---
 
 ## 10. Zdjęcia z telefonu lub karty
@@ -158,7 +168,7 @@ Menu **Polecenia → Zdjęcia z telefonu…**, na **Windows** **Polecenia → Im
 
 ### macOS: iPhone, telefon z Androidem, aparat
 
-![Zdjęcia z telefonu](../macos/screenshots/07-phone.png)
+<img src="../macos/screenshots/07-phone.png" width="560" alt="Zdjęcia z telefonu">
 
 1. Podłącz telefon kablem.
    - **iPhone:** odblokuj go i stuknij **Zaufaj**.
@@ -180,9 +190,13 @@ Importer sam znajduje dyski wymienne i foldery `DCIM`, można też wpisać folde
 
 **macOS.** Żeby oszczędzać miejsce, iCloud Drive trzyma część plików tylko na serwerze. MarGib Files oznacza je małą chmurką. Pobieranie zaczyna się dopiero, gdy plik otworzysz lub skopiujesz, i wtedy widać postęp. Dymek i panel podglądu wyjaśniają, dlaczego pliku nie ma na Macu.
 
+![Pliki oznaczone chmurką](../macos/screenshots/18-cloud-files.png)
+
 ## 12. Szukanie
 
 `⇧⌘F` albo `Ctrl+Shift+F` przeszukuje aktywny folder i wszystkie jego podfoldery.
+
+<img src="../macos/screenshots/10-search.png" width="720" alt="Okno szukania">
 
 - Wpisz część nazwy, tekst z wnętrza plików albo jedno i drugie.
 - Na **macOS** nazwa może być też wzorcem, na przykład `*.pdf`.
@@ -199,6 +213,8 @@ Lista kończy się na 5000 wyników na **macOS** i na 1500 na **Windows**.
 
 **Synchronizuj foldery** (`⇧⌘K`, **Windows:** **Polecenia → Synchronizuj katalogi…**) pokazuje, czego brakuje lub co jest nowsze po każdej stronie i w którą stronę zostanie skopiowane. Odznacz to, czego nie chcesz, i zatwierdź.
 
+<img src="../macos/screenshots/11-sync.png" width="720" alt="Synchronizacja">
+
 > [!WARNING]
 > Synchronizacja zastępuje starsze pliki nowszymi. Na **macOS** zastąpione pliki trafiają do Kosza. Na **Windows** są nadpisywane i nie da się ich przywrócić, dlatego najpierw sprawdź listę.
 
@@ -208,9 +224,13 @@ Lista kończy się na 5000 wyników na **macOS** i na 1500 na **Windows**.
 
 **Porównywanie plików tekstowych:** zaznacz po jednym pliku w każdym panelu i wybierz **Polecenia → Porównaj pliki tekstowe**, na **Windows** **Porównaj treść plików**.
 
+<img src="../macos/screenshots/17-text-compare.png" width="600" alt="Porównanie dwóch plików tekstowych">
+
 ## 14. Duplikaty i rozmiary folderów
 
 **Znajdź duplikaty** (menu **Polecenia**) porównuje zawartość plików widocznych w obu panelach, a nie tylko ich nazwy. Żeby sprawdzić całe drzewo, najpierw pokaż wszystkie pliki z podfolderów przez `⌘B` / `Ctrl+B`.
+
+<img src="../macos/screenshots/16-duplicates.png" width="700" alt="Duplikaty">
 
 Na **macOS** możesz przenieść zbędne kopie do Kosza, a aplikacja pilnuje, żeby została jedna kopia każdego pliku. Na **Windows** dostajesz listę.
 
@@ -220,7 +240,7 @@ Na **macOS** możesz przenieść zbędne kopie do Kosza, a aplikacja pilnuje, ż
 
 Zaznacz pliki i wybierz **Polecenia → Zmień wiele nazw…** (`⇧⌘M`), na **Windows** **Edycja → Masowa zmiana nazw…**
 
-![Zmiana wielu nazw](../macos/screenshots/05-multi-rename.png)
+<img src="../macos/screenshots/05-multi-rename.png" width="640" alt="Zmiana wielu nazw">
 
 | Pole | Przykład | `IMG_12.jpg` zmienia się w |
 |---|---|---|
@@ -266,6 +286,8 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 100 000 rund. Format chroni treś�
 
 ## 21. FTP, SFTP i udziały Windows
 
+<img src="../macos/screenshots/15-ftp-sites.png" width="580" alt="Serwery FTP">
+
 - **FTP i FTPS** otwierają się w aktywnym panelu. Menu **Idź → Serwery FTP, FTPS i SFTP…**, na **Windows** **Sieć → Menedżer serwerów FTP / FTPS / SFTP…** `F5` pobiera lub wysyła pliki; całe foldery nie są przesyłane.
 - **SFTP** otwiera się w oknie terminala, w systemowym programie `sftp`.
 - **Udziały Windows (SMB):** wpisz `\\serwer\udział`, na **macOS** także `smb://serwer/udział`.
@@ -284,7 +306,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 **macOS:** `⌘,`. **Windows:** **Konfiguracja → Ustawienia / Konfiguracja…**
 
-![Ustawienia](../macos/screenshots/06-settings.png)
+<img src="../macos/screenshots/06-settings.png" width="520" alt="Ustawienia">
 
 | Ustawienie | macOS | Windows |
 |---|---|---|
@@ -293,6 +315,8 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Wielkość tekstu | od 10 do 20 | od 11 do 14 |
 | Domyślne sortowanie, ukryte pliki, pytanie przed Koszem, bufor kopiowania, opóźnienie podpowiedzi | Tak | Tak |
 | Automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje, foldery przed plikami | Tak | – |
+
+![Motywy](../macos/screenshots/23-themes.png)
 
 **Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski, czeski i ukraiński. [Które są kompletne](../README.pl.md#języki), [jak dodać nowy](../CONTRIBUTING.md#translations).
 
