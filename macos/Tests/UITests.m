@@ -916,6 +916,7 @@ static void TestAccess(void) {
     UNTIL(Sheet() != nil);
     NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
     CHECK(start && asked.count == 0);   // nothing is asked before the click
+    CHECK(ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") && !Sheet().preventsApplicationTerminationWhenModal && !app.accessAnswered);
     [start performClick:nil];
     for (NSUInteger i = 1; i <= DemoFolders().count; i++) {
         UNTIL(asked.count == i);        // one at a time

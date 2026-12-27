@@ -225,11 +225,12 @@ static NSString *FolderName(NSString *path) {
         [lines addObject:@[FolderName(path), row]];
     }
     __block __weak NSWindow *sheet;
+    __block BOOL asking = NO;
     __weak NCMain *me = self;
     NSMutableArray<NSView *> *parts = [NSMutableArray arrayWithObject:text];
     if (rows.count) {
         [parts addObject:NCCard(L(@"Folders"), lines)];
-        NCButton *disk = [NCButton title:L(@"Full Disk Access instead…") run:^{ NCEndSheet(sheet); [me saveAccess]; [me openDiskSettings]; }];
+        NCButton *disk = [NCButton title:L(@"Full Disk Access, the longer way…") run:^{ if (!asking) [me openDiskSettings]; }];   // this window stays, for whoever comes back without it
         disk.bezelStyle = NSBezelStyleAccessoryBarAction;
         disk.toolTip = L(@"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on.");
         [parts addObject:disk];
@@ -238,7 +239,6 @@ static NSString *FolderName(NSString *path) {
     content.spacing = 12;
     for (NSView *part in parts) if (![part isKindOfClass:NSButton.class]) [part.widthAnchor constraintEqualToAnchor:content.widthAnchor].active = YES;
 
-    __block BOOL asking = NO;
     __block __weak NCButton *start, *close;
     NCButton *closing = [NCButton title:rows.count ? L(@"Not Now") : L(@"Close") run:^{
         if (asking) return;   // macOS still waits for an answer
@@ -286,6 +286,7 @@ static NSString *FolderName(NSString *path) {
     start = starting;
     close = closing;
     sheet = NCSheet(self.window, @"lock.open", rows.count ? L(@"Access to your folders") : L(@"One permission for all folders"), content, NSMakeSize(Width, 100), rows.count ? @[starting, closing] : @[closing]);
+    sheet.preventsApplicationTerminationWhenModal = NO;   // System Settings offers to quit and reopen the program
 }
 
 - (void)openFolderSettings { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_FilesAndFolders"]]; }

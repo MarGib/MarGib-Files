@@ -544,7 +544,7 @@
 "Not allowed" = "No permitido";
 "macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS." = "macOS protege estas carpetas y pregunta por cada una. Hazlo ahora de una vez: haz clic en el botón de abajo y luego en “Permitir” en cada pregunta de macOS.";
 "Folders" = "Carpetas";
-"Full Disk Access instead…" = "Mejor acceso total al disco…";
+"Full Disk Access, the longer way…" = "Acceso total al disco, más largo…";
 "For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on." = "Para todo a la vez, también los datos de Mail y Safari. Apple lo destina a programas de copia de seguridad y protección, y activarlo lleva más tiempo.";
 "Allow Folders" = "Permitir las carpetas";
 "All folders are open to MarGib Files." = "MarGib Files puede abrir todas las carpetas.";
