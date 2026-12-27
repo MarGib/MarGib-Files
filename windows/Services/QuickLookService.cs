@@ -537,7 +537,7 @@ public static class QuickLookService
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         timer.Tick += (_, _) =>
         {
-            if (!mf.IsInitialized || isDraggingSeek) return;
+            if (!mf.IsPlayerReady || isDraggingSeek) return;
             var dur = mf.Duration;
             var pos = mf.Position;
             if (dur.TotalSeconds > 0.1)
@@ -585,7 +585,7 @@ public static class QuickLookService
             else if (e.Key == Key.Right) { SeekTo(mf.Position.TotalSeconds + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
         };
 
-        win.Closed += (_, _) => { timer.Stop(); mf.Dispose(); };
+        win.Closed += (_, _) => { timer.Stop(); mf.ShutdownPlayer(); mf.Dispose(); };
         timer.Start();
         return outer;
     }

@@ -7,20 +7,21 @@ namespace MarGibFiles.Services;
 /// <summary>
 /// Lightweight, zero-dependency native Windows Media Foundation (MFPlay) video player
 /// hosted in a WPF HwndHost. Uses installed Media Foundation codecs such as
-/// Microsoft.HEVCVideoExtension to play iPhone .mov (HEVC / hvc1) files directly,
+/// Microsoft.HEVCVideoExtension to play iPhone .mov (HEVC / hvc1) and large .mp4 files
 /// with full Unicode path support (including macOS PUA characters like U+F028 on exFAT).
 /// </summary>
-public sealed class MediaFoundationPlayer : HwndHost, IDisposable
+public sealed class MediaFoundationPlayer : HwndHost
 {
     private IntPtr _hwndChild = IntPtr.Zero;
     private IMFPMediaPlayer? _player;
-    private string _pendingPath = "";
+    private readonly string _pendingPath;
     private bool _isPlaying;
     private bool _isMuted;
+    private volatile bool _disposed;
     private float _volume = 0.85f;
     private float _rate = 1.0f;
 
-    public bool IsInitialized => _player != null;
+    public bool IsPlayerReady => _player != null && !_disposed;
     public bool IsPlaying => _isPlaying;
     public string? LastError { get; private set; }
 
@@ -68,70 +69,87 @@ public sealed class MediaFoundationPlayer : HwndHost, IDisposable
     protected override void OnWindowPositionChanged(System.Windows.Rect rcBoundingBox)
     {
         base.OnWindowPositionChanged(rcBoundingBox);
-        try { _player?.UpdateVideo(); } catch { }
+        UpdateVideo();
     }
 
     public void Play()
     {
-        if (_player == null) return;
-        try { _player.Play(); _isPlaying = true; } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.Play(); _isPlaying = true; } catch { }
     }
 
     public void Pause()
     {
-        if (_player == null) return;
-        try { _player.Pause(); _isPlaying = false; } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.Pause(); _isPlaying = false; } catch { }
     }
 
     public void Stop()
     {
-        if (_player == null) return;
-        try { _player.Stop(); _isPlaying = false; } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.Stop(); _isPlaying = false; } catch { }
     }
 
     public void SetVolume(double vol)
     {
         _volume = (float)Math.Max(0.0, Math.Min(1.0, vol));
-        try { _player?.SetVolume(_volume); } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.SetVolume(_volume); } catch { }
     }
 
     public void SetMute(bool mute)
     {
         _isMuted = mute;
-        try { _player?.SetMute(_isMuted); } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.SetMute(_isMuted); } catch { }
     }
 
     public void SetRate(double rate)
     {
         _rate = (float)Math.Max(0.25, Math.Min(4.0, rate));
-        try { _player?.SetRate(_rate); } catch { }
+        if (!IsPlayerReady) return;
+        try { _player!.SetRate(_rate); } catch { }
     }
 
     public TimeSpan Position
     {
         get
         {
-            if (_player == null) return TimeSpan.Zero;
+            if (!IsPlayerReady) return TimeSpan.Zero;
+            IntPtr pvPtr = Marshal.AllocCoTaskMem(24);
             try
             {
+                ZeroMemory24(pvPtr);
                 var posType = MFP_POSITIONTYPE_100NS;
-                var pv = new PropVariant();
-                if (_player.GetPosition(ref posType, ref pv) == 0 && pv.vt == 20) // VT_I8
-                    return TimeSpan.FromTicks(pv.hVal);
+                int hr = _player!.GetPosition(ref posType, pvPtr);
+                if (hr == 0)
+                {
+                    ushort vt = (ushort)Marshal.ReadInt16(pvPtr, 0);
+                    if (vt == 20 || vt == 21) // VT_I8 or VT_UI8
+                    {
+                        long ticks = Marshal.ReadInt64(pvPtr, 8);
+                        if (ticks >= 0) return TimeSpan.FromTicks(ticks);
+                    }
+                }
             }
             catch { }
+            finally { Marshal.FreeCoTaskMem(pvPtr); }
             return TimeSpan.Zero;
         }
         set
         {
-            if (_player == null) return;
+            if (!IsPlayerReady) return;
+            IntPtr pvPtr = Marshal.AllocCoTaskMem(24);
             try
             {
+                ZeroMemory24(pvPtr);
+                Marshal.WriteInt16(pvPtr, 0, 20); // VT_I8
+                Marshal.WriteInt64(pvPtr, 8, Math.Max(0L, value.Ticks));
                 var posType = MFP_POSITIONTYPE_100NS;
-                var pv = new PropVariant { vt = 20, hVal = Math.Max(0, value.Ticks) };
-                _player.SetPosition(ref posType, ref pv);
+                _player!.SetPosition(ref posType, pvPtr);
             }
             catch { }
+            finally { Marshal.FreeCoTaskMem(pvPtr); }
         }
     }
 
@@ -139,22 +157,40 @@ public sealed class MediaFoundationPlayer : HwndHost, IDisposable
     {
         get
         {
-            if (_player == null) return TimeSpan.Zero;
+            if (!IsPlayerReady) return TimeSpan.Zero;
+            IntPtr pvPtr = Marshal.AllocCoTaskMem(24);
             try
             {
+                ZeroMemory24(pvPtr);
                 var posType = MFP_POSITIONTYPE_100NS;
-                var pv = new PropVariant();
-                if (_player.GetDuration(ref posType, ref pv) == 0 && pv.vt == 20) // VT_I8
-                    return TimeSpan.FromTicks(pv.hVal);
+                int hr = _player!.GetDuration(ref posType, pvPtr);
+                if (hr == 0)
+                {
+                    ushort vt = (ushort)Marshal.ReadInt16(pvPtr, 0);
+                    if (vt == 20 || vt == 21) // VT_I8 or VT_UI8
+                    {
+                        long ticks = Marshal.ReadInt64(pvPtr, 8);
+                        if (ticks > 0) return TimeSpan.FromTicks(ticks);
+                    }
+                }
             }
             catch { }
+            finally { Marshal.FreeCoTaskMem(pvPtr); }
             return TimeSpan.Zero;
         }
     }
 
+    private static void ZeroMemory24(IntPtr ptr)
+    {
+        Marshal.WriteInt64(ptr, 0, 0);
+        Marshal.WriteInt64(ptr, 8, 0);
+        Marshal.WriteInt64(ptr, 16, 0);
+    }
+
     public void UpdateVideo()
     {
-        try { _player?.UpdateVideo(); } catch { }
+        if (!IsPlayerReady || _hwndChild == IntPtr.Zero) return;
+        try { _player!.UpdateVideo(); } catch { }
     }
 
     protected override void DestroyWindowCore(HandleRef hwnd)
@@ -162,21 +198,25 @@ public sealed class MediaFoundationPlayer : HwndHost, IDisposable
         ShutdownPlayer();
         if (_hwndChild != IntPtr.Zero)
         {
-            DestroyWindow(_hwndChild);
+            try { DestroyWindow(_hwndChild); } catch { }
             _hwndChild = IntPtr.Zero;
         }
     }
 
     public void ShutdownPlayer()
     {
-        if (_player != null)
-        {
-            try { _player.Stop(); } catch { }
-            try { _player.Shutdown(); } catch { }
-            try { Marshal.ReleaseComObject(_player); } catch { }
-            _player = null;
-        }
+        if (_disposed) return;
+        _disposed = true;
+        var p = _player;
+        _player = null;
         _isPlaying = false;
+        if (p != null)
+        {
+            try { p.Pause(); } catch { }
+            try { p.Stop(); } catch { }
+            try { p.Shutdown(); } catch { }
+            try { Marshal.ReleaseComObject(p); } catch { }
+        }
     }
 
     // ────────────────────────── Native MFPlay / Win32 Interop ──────────────────────────
@@ -191,13 +231,6 @@ public sealed class MediaFoundationPlayer : HwndHost, IDisposable
     private enum MFP_CREATION_OPTIONS : uint
     {
         None = 0
-    }
-
-    [StructLayout(LayoutKind.Explicit, Size = 24)]
-    private struct PropVariant
-    {
-        [FieldOffset(0)] public ushort vt;
-        [FieldOffset(8)] public long hVal;
     }
 
     [DllImport("mfplay.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
@@ -231,9 +264,9 @@ public sealed class MediaFoundationPlayer : HwndHost, IDisposable
         [PreserveSig] int Pause();
         [PreserveSig] int Stop();
         [PreserveSig] int FrameStep();
-        [PreserveSig] int SetPosition(ref Guid guidPositionType, ref PropVariant pvPositionValue);
-        [PreserveSig] int GetPosition(ref Guid guidPositionType, ref PropVariant pvPositionValue);
-        [PreserveSig] int GetDuration(ref Guid guidPositionType, ref PropVariant pvDurationValue);
+        [PreserveSig] int SetPosition(ref Guid guidPositionType, IntPtr pvPositionValue);
+        [PreserveSig] int GetPosition(ref Guid guidPositionType, IntPtr pvPositionValue);
+        [PreserveSig] int GetDuration(ref Guid guidPositionType, IntPtr pvDurationValue);
         [PreserveSig] int SetRate(float flRate);
         [PreserveSig] int GetRate(out float pflRate);
         [PreserveSig] int GetSupportedRates([MarshalAs(UnmanagedType.Bool)] bool fForwardDirection, out float pflSlowestRate, out float pflFastestRate);
