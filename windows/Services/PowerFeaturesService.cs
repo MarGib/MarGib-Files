@@ -258,8 +258,14 @@ public static class PowerFeaturesService
             {
                 try
                 {
-                    if (r.Action.StartsWith("→")) File.Copy(r.LeftPath, r.RightPath, overwrite: true);
-                    else File.Copy(r.RightPath, r.LeftPath, overwrite: true);
+                    string src = r.Action.StartsWith("→") ? r.LeftPath : r.RightPath;
+                    string dst = r.Action.StartsWith("→") ? r.RightPath : r.LeftPath;
+                    if (File.Exists(dst))
+                    {
+                        try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(dst, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); } catch { }
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                    File.Copy(src, dst, overwrite: true);
                     copied++;
                 }
                 catch { }

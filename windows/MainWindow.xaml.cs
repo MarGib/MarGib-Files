@@ -1038,7 +1038,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.8";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.2.0";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1526,7 +1526,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.8";
+        TxtActiveBadge.Text = "v3.2.0";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";
@@ -1634,7 +1634,11 @@ public partial class MainWindow : Window
         TmSwitch.Header = UiStrings.SwitchPanel;
 
         TopMenuNet.Header = UiStrings.MenuNet;
+        TmSites.Header = UiStrings.SiteManager;
+        TmSmb.Header = UiStrings.ConnectSmb;
         TopMenuOpt.Header = UiStrings.MenuOpt;
+        TmSetup.Header = UiStrings.Setup;
+        TmThemes.Header = UiStrings.Themes;
 
         TopMenuHelp.Header = UiStrings.MenuHelp;
         TmGuide.Header = UiStrings.FullGuide;
@@ -2127,7 +2131,11 @@ public partial class MainWindow : Window
 
         if (!DialogsService.ShowConfirm(this, title, msg)) return;
 
-        var (ok, err) = await UpdateService.DownloadAndApplyAsync(info, SavePreferences, m => Dispatcher.Invoke(() => ShowToast(m)));
+        var (ok, err) = await UpdateService.DownloadAndApplyAsync(
+            info,
+            SavePreferences,
+            () => TransferService.Jobs.Any(j => !j.IsDone && !j.IsFailed),
+            m => Dispatcher.Invoke(() => ShowToast(m)));
         if (!ok)
         {
             DialogsService.ShowInfo(this,

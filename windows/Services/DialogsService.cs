@@ -184,8 +184,15 @@ public static class DialogsService
         var tbRepl = new TextBox { Width = 120, Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 10, 0) };
         inputs.Children.Add(tbRepl);
         inputs.Children.Add(new TextBlock { Text = pl ? "Prefiks: " : "Prefix: ", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center });
-        var tbPref = new TextBox { Width = 100, Style = (Style)owner.FindResource("SearchFieldStyle") };
+        var tbPref = new TextBox { Width = 100, Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 12, 0) };
         inputs.Children.Add(tbPref);
+        var chkStrip = new System.Windows.Controls.CheckBox
+        {
+            Content = UiStrings.StripDiacritics,
+            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        inputs.Children.Add(chkStrip);
         Grid.SetRow(inputs, 0);
         root.Children.Add(inputs);
 
@@ -210,7 +217,9 @@ public static class DialogsService
                 if (!string.IsNullOrEmpty(tbFind.Text))
                     stem = stem.Replace(tbFind.Text, tbRepl.Text);
                 string pref = tbPref.Text.Replace("[C]", idx.ToString("000"));
-                plan.Add((it, pref + stem + ext));
+                string outStem = pref + stem;
+                if (chkStrip.IsChecked == true) outStem = ProToolsService.StripDiacritics(outStem);
+                plan.Add((it, outStem + ext));
                 idx++;
             }
             return plan;
@@ -225,6 +234,8 @@ public static class DialogsService
         tbFind.TextChanged += (_, _) => RefreshPreview();
         tbRepl.TextChanged += (_, _) => RefreshPreview();
         tbPref.TextChanged += (_, _) => RefreshPreview();
+        chkStrip.Checked += (_, _) => RefreshPreview();
+        chkStrip.Unchecked += (_, _) => RefreshPreview();
         RefreshPreview();
 
         var bApply = new Button { Content = pl ? "✓ Zmień nazwy" : "✓ Apply Rename", Style = (Style)owner.FindResource("PrimaryButton"), HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
