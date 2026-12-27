@@ -607,3 +607,6 @@
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "The downloaded file is damaged or does not come from the author. Nothing was changed.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ needs macOS %@ or newer.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac.";
+"Used: %@ of %@ (%@)" = "Used: %@ of %@ (%@)";
+"Check the internet connection." = "Check the internet connection.";
+"You have version %@. Folders, tabs, theme and settings stay." = "You have version %@. Folders, tabs, theme and settings stay.";

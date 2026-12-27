@@ -268,6 +268,8 @@ static void AddTags(NSMenu *menu) {
     Alias(m, @"help:", @"?", Cmd);
     Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), Shift);
     Line(m);
+    Add(m, L(@"Check for Updates…"), @"checkForUpdates:", @"", 0);
+    Line(m);
     Add(m, L(@"Author and License"), @"aboutAuthor:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
     Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);

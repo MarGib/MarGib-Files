@@ -50,5 +50,8 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 /// Marks differences on the items themselves.
 + (void)compare:(NSArray<NCItem *> *)left with:(NSArray<NCItem *> *)right
      uniqueLeft:(NSUInteger *)uniqueLeft uniqueRight:(NSUInteger *)uniqueRight different:(NSUInteger *)different;
-+ (NSString *)freeSpaceText:(NSString *)path used:(double *)fraction;
+/// The size of the disk that holds `path`, and what is free on it, in bytes. 0 when it does not say.
++ (int64_t)spaceAt:(NSString *)path free:(int64_t *)free;
+/// "Free / size", or nothing.
++ (NSString *)freeSpaceText:(NSString *)path;
 @end

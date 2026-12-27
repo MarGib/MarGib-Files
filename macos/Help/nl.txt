@@ -11,7 +11,7 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 # window macwindow Het venster
 !window
 | Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `⇥` of een klik wisselt van paneel.
-| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit.
+| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is.
 | Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
 | Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
 | Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.
@@ -264,7 +264,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 2. De app downloadt de nieuwe versie, controleert of die van de auteur komt en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
 - Lopend kopieerwerk wordt eerst afgemaakt.
 - Als er iets misgaat, blijft de huidige versie staan.
-^checkForUpdates: | Zoekt meteen.
+^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.
 > Na een update vraagt macOS opnieuw om toegang tot mappen. De toestemming hoort bij de handtekening van de app, en die verandert met elke versie.
 

@@ -355,10 +355,15 @@ static NSSet<NSString *> *allowed;
     *different = changed;
 }
 
-+ (NSString *)freeSpaceText:(NSString *)path used:(double *)fraction {
++ (int64_t)spaceAt:(NSString *)path free:(int64_t *)free {
     struct statfs fs;
-    if (statfs(path.fileSystemRepresentation, &fs)) return @"";
-    if (fraction) *fraction = fs.f_blocks ? 1 - (double)fs.f_bavail / fs.f_blocks : 0;
-    return [NSString stringWithFormat:@"%@ / %@", NCFormatBytes((int64_t)fs.f_bavail * fs.f_bsize), NCFormatBytes((int64_t)fs.f_blocks * fs.f_bsize)];
+    if (statfs(path.fileSystemRepresentation, &fs)) return *free = 0;
+    *free = (int64_t)fs.f_bavail * fs.f_bsize;
+    return (int64_t)fs.f_blocks * fs.f_bsize;
+}
+
++ (NSString *)freeSpaceText:(NSString *)path {
+    int64_t free, size = [self spaceAt:path free:&free];
+    return size ? [NSString stringWithFormat:@"%@ / %@", NCFormatBytes(free), NCFormatBytes(size)] : @"";
 }
 @end

@@ -8,15 +8,23 @@
 @interface NCSpot : NSObject {
 @public
     NSString *title, *symbol, *path;   // a heading has only a title, a disk no symbol
-    BOOL disk, ejectable, bookmark;
+    BOOL disk, ejectable, bookmark, asked;
     NCDisk kind;
-    double used;
+    int64_t size, free;
     id<NCPhotoSource> phone;
 }
 @property (readonly) BOOL isHeading;
+@property (readonly) double used;
+@property (readonly) NSUInteger percent;
+@property (readonly) NSString *usedText, *freeText;
 @end
 @implementation NCSpot
 - (BOOL)isHeading { return !path && !phone; }
+- (double)used { return size > 0 ? 1 - (double)free / size : 0; }
+/// Full only when nothing is free, empty only when nothing is used.
+- (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
+- (NSString *)usedText { return [NSString stringWithFormat:L(@"Used: %@ of %@ (%@)"), NCFormatSpace(size - free, 0), NCFormatSpace(size, 0), [NSString stringWithFormat:@"%lu%%", self.percent]]; }
+- (NSString *)freeText { return [NSString stringWithFormat:L(@"Free %@"), NCFormatSpace(free, 0)]; }
 @end
 
 @implementation NCSpotRow
@@ -37,9 +45,10 @@
     NSTableView *_table;
     NSArray<NCSpot *> *_spots;
     NSString *_shown;
+    NSTimer *_clock;
 }
 
-enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 42, SideInset = 18 };
+enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
 
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -72,8 +81,12 @@ enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 42, SideInset = 18 };
         [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
         [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
     [self reload];
+    __weak NCSidebar *me = self;
+    _clock = [NSTimer scheduledTimerWithTimeInterval:8 repeats:YES block:^(NSTimer *t) { if (me.window.occlusionState & NSWindowOcclusionStateVisible) [me measure]; }];
+    _clock.tolerance = 3;
     return self;
 }
+- (void)dealloc { [_clock invalidate]; }
 
 static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     NCSpot *s = [NCSpot new];
@@ -140,6 +153,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         s->kind = NCDiskKind(url.path);
         s->disk = YES;
         s->ejectable = !root;
+        for (NCSpot *old in _spots) if (old->disk && [old->path isEqualToString:s->path]) { s->size = old->size; s->free = old->free; }   // until the disk answers
         [disks addObject:s];
     }
     section(L(@"Disks"), disks);
@@ -147,15 +161,26 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     [_table reloadData];
     [self showPath:_shown];
 
-    // A sleeping or distant disk may take its time to answer.
+    [self measure];
+}
+
+- (void)measure {
     __weak NCSidebar *me = self;
-    NCBackground(^{ for (NCSpot *s in disks) { double used = 0; [NCDirectory freeSpaceText:s->path used:&used]; s->used = used; } }, ^{
-        NCSidebar *bar = me;
-        for (NCSpot *s in disks) {
+    for (NCSpot *s in _spots) {
+        if (!s->disk || s->asked) continue;
+        s->asked = YES;   // a sleeping or distant disk may take its time to answer, and holds up no other
+        __block int64_t size = 0, free = 0;
+        NCBackground(^{ size = [NCDirectory spaceAt:s->path free:&free]; }, ^{
+            NSString *before = s->size ? [s.usedText stringByAppendingString:s.freeText] : @"";
+            s->asked = NO;
+            s->size = size;
+            s->free = free;
+            NCSidebar *bar = me;
             NSUInteger row = bar ? [bar->_spots indexOfObjectIdenticalTo:s] : NSNotFound;
-            if (row != NSNotFound) [bar->_table reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndex:0]];
-        }
-    });
+            if (row != NSNotFound && ![before isEqualToString:size ? [s.usedText stringByAppendingString:s.freeText] : @""])
+                [bar->_table reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndex:0]];
+        });
+    }
 }
 
 - (void)showPath:(NSString *)path {
@@ -191,7 +216,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 /// -1 small, 0 medium, 1 large.
 - (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
 - (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
-    return _spots[row].isHeading ? HeadingHeight : (_spots[row]->disk ? DiskHeight : PlaceHeight) + self.step * 4;
+    return _spots[row].isHeading ? HeadingHeight : _spots[row]->disk ? DiskHeight + self.step * 7 : PlaceHeight + self.step * 4;
 }
 - (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return !_spots[row].isHeading; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [NCSpotRow new]; }
@@ -210,7 +235,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->path;
+    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
     NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? NCPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((NCPhone *)s->phone).isCamera, side + 2) : s->disk ? NCDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? NCGlyphIcon(s->symbol, theme.accent, side)
                                                                     : NCFolderIcon(s->symbol, theme.accent, side)];
@@ -229,16 +254,35 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         gap = 4;
     }
     [NSLayoutConstraint activateConstraints:@[
-        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:s->disk ? cell.centerYAnchor : title.centerYAnchor],
+        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:title.centerYAnchor constant:s->disk ? 5 : 0],
         [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 28], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
-        [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor constant:s->disk ? -5 : 0]]];
+        s->disk ? [title.topAnchor constraintEqualToAnchor:cell.topAnchor constant:6] : [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor]]];
     if (s->disk) {
         NCGauge *gauge = [NCGauge new];
-        gauge.fraction = s->used;
+        gauge.fraction = s.used;
         gauge.translatesAutoresizingMaskIntoConstraints = NO;
         [cell addSubview:gauge];
-        [NSLayoutConstraint activateConstraints:@[[gauge.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [gauge.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset],
-            [gauge.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:4], [gauge.heightAnchor constraintEqualToConstant:4]]];
+        [NSLayoutConstraint activateConstraints:@[[gauge.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [gauge.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset - (s->size ? 34 + self.step * 3 : 0)],
+            [gauge.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:5], [gauge.heightAnchor constraintEqualToConstant:4]]];
+        if (!s->size) return cell;
+        NSTextField *(^line)(NSString *) = ^(NSString *text) {
+            NSTextField *f = NCLabel(text, theme.dim);
+            f.font = [NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightRegular];
+            f.allowsDefaultTighteningForTruncation = YES;
+            f.translatesAutoresizingMaskIntoConstraints = NO;
+            [cell addSubview:f];
+            return f;
+        };
+        NSTextField *used = line([NSString stringWithFormat:@"%@ / %@", NCFormatSpace(s->size - s->free, s->size), NCFormatSpace(s->size, 0)]);
+        NSTextField *percent = line([NSString stringWithFormat:@"%lu%%", s.percent]), *free = line(s.freeText);
+        used.accessibilityLabel = s.usedText;
+        percent.accessibilityElement = NO;   // the line below says it
+        [NSLayoutConstraint activateConstraints:@[
+            [used.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [used.topAnchor constraintEqualToAnchor:gauge.bottomAnchor constant:5],
+            [used.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-SideInset],
+            [percent.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset], [percent.centerYAnchor constraintEqualToAnchor:gauge.centerYAnchor],
+            [free.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [free.topAnchor constraintEqualToAnchor:used.bottomAnchor constant:1],
+            [free.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-SideInset]]];
     }
     return cell;
 }

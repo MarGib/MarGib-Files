@@ -774,6 +774,15 @@ static void TestFileCount(void) {
 }
 
 static void TestUpdate(void) {
+    EQUAL(NCFormatSpace(1536LL << 20, 0), @"1.5 GB");
+    EQUAL(NCFormatSpace(908LL << 30, 926LL << 30), @"908");
+    EQUAL(NCFormatSpace(1000LL << 30, 0), @"1.0 TB");
+    EQUAL(NCFormatSpace(512LL << 30, 4LL << 40), @"0.5");
+    EQUAL(NCFormatSpace(12LL << 40, 0), @"12.0 TB");
+    EQUAL(NCFormatSpace(0, 15LL << 30), @"0.0");
+    EQUAL(NCFormatSpace(15LL << 30, 0), @"15.0 GB");
+    int64_t free = -1;
+    CHECK([NCDirectory spaceAt:NSTemporaryDirectory() free:&free] > free && free > 0 && ![NCDirectory spaceAt:@"/no/such/place" free:&free] && !free);
     CHECK(NCCompareVersions(@"3.1", @"3.1.0") == NSOrderedSame && NCCompareVersions(@"3.2", @"3.10") == NSOrderedAscending && NCCompareVersions(@"4", @"3.9.9") == NSOrderedDescending);
     NSString *base = @"https://github.com/MarGib/MarGib-Files/releases/";
     NSDictionary *(^release)(NSString *, NSArray *, NSDictionary *) = ^(NSString *tag, NSArray *names, NSDictionary *more) {

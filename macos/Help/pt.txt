@@ -11,7 +11,7 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 # window macwindow A janela
 !window
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `⇥` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `⌥` com um clique abre no outro. O botão ao lado de um disco externo o ejeta.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `⌥` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
 | Títulos das colunas | Um clique ordena, outro inverte a ordem.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
@@ -264,7 +264,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 2. O aplicativo baixa a nova versão, verifica se ela vem do autor e abre de novo. Pastas, abas, tema e ajustes permanecem.
 - As cópias em andamento terminam antes.
 - Se algo der errado, a versão atual permanece.
-^checkForUpdates: | Procura na hora.
+^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.
 > Depois de uma atualização, o macOS pergunta de novo sobre as pastas. A permissão está ligada à assinatura do aplicativo, que muda a cada versão.
 

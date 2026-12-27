@@ -607,3 +607,6 @@
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Het gedownloade bestand is beschadigd of komt niet van de auteur. Er is niets gewijzigd.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ heeft macOS %@ of nieuwer nodig.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files kan op deze plek niet worden vervangen. Verplaats het eerst naar de map Programma’s of vraag het aan de beheerder van deze Mac.";
+"Used: %@ of %@ (%@)" = "Gebruikt: %@ van %@ (%@)";
+"Check the internet connection." = "Controleer de internetverbinding.";
+"You have version %@. Folders, tabs, theme and settings stay." = "Je hebt versie %@. Mappen, tabbladen, thema en instellingen blijven.";

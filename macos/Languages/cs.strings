@@ -607,3 +607,6 @@
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Stažený soubor je poškozený nebo nepochází od autora. Nic se nezměnilo.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ vyžaduje macOS %@ nebo novější.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files nelze na tomto místě nahradit. Nejprve ho přesuňte do složky Aplikace nebo se obraťte na správce tohoto Macu.";
+"Used: %@ of %@ (%@)" = "Obsazeno: %@ z %@ (%@)";
+"Check the internet connection." = "Zkontrolujte připojení k internetu.";
+"You have version %@. Folders, tabs, theme and settings stay." = "Máte verzi %@. Složky, karty, motiv i nastavení zůstanou.";
