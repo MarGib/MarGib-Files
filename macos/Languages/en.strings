@@ -428,7 +428,7 @@
 "One permission for all folders" = "One permission for all folders";
 "MarGib Files can open all your folders without asking." = "MarGib Files can open all your folders without asking.";
 "Not Now" = "Not Now";
-"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. If it is not in the list, add it with +.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. If it is not in the list, add it with +.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder.";
+"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. A small window beside the list shows how.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. A small window beside the list shows how.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder.";
 
 /* Path, progress */
 "Folders above" = "Folders above";
@@ -534,3 +534,7 @@
 "Everything else has arrived. These files have not:" = "Everything else has arrived. These files have not:";
 "Try Again" = "Try Again";
 "Not copied: %@" = "Not copied: %@";
+"Turn on the switch next to MarGib Files in the list." = "Turn on the switch next to MarGib Files in the list.";
+"Not in the list? Drag this icon into it." = "Not in the list? Drag this icon into it.";
+"macOS then offers to open MarGib Files again. That is all." = "macOS then offers to open MarGib Files again. That is all.";
+"Toolbar Icons" = "Toolbar Icons";

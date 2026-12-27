@@ -93,11 +93,10 @@ static BOOL Shows(NCPanel *panel, NSString *name) {
 }
 
 /// The application may always picture its own windows, so no Screen Recording permission is needed.
-static void Shot(NSString *name) {
+static void ShotOf(NSWindow *window, NSString *name) {
     NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
     if (!folder) return;
     Wait(0.6);
-    NSWindow *window = Sheet() ?: Settings() ?: app.window;
     CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
     CGImageRef image = capture ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
     NSBitmapImageRep *rep = image ? [[NSBitmapImageRep alloc] initWithCGImage:image] : nil;
@@ -109,6 +108,7 @@ static void Shot(NSString *name) {
     if (image) CGImageRelease(image);
     [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, [name stringByAppendingString:@".png"]) atomically:YES];
 }
+static void Shot(NSString *name) { ShotOf(Sheet() ?: Settings() ?: app.window, name); }
 
 static void TestNavigation(void) {
     UNTIL(app.left.items.count && app.right.items.count);
@@ -893,6 +893,23 @@ static void TestSticks(void) {
     CHECK(NCDiskKindOf(disk(@"Disk Image", YES, NO)) == NCDiskImage && NCDiskKindOf(disk(@"Apple Fabric", NO, YES)) == NCDiskInternal);
 }
 
+@interface NCAccessGuide : NSPanel
++ (instancetype)guide;
++ (NSPoint)placeFor:(NSSize)size beside:(NSRect)other on:(NSRect)screen;
+@end
+
+/// The small window that helps in System Settings never covers the list there while there is room elsewhere.
+static void TestAccessGuide(void) {
+    NSSize size = [NCAccessGuide guide].frame.size;
+    CHECK(size.width > 300 && size.height > 90 && size.height < 200);
+    NSRect screen = NSMakeRect(0, 60, 1512, 860);
+    for (NSValue *v in @[@(NSMakeRect(400, 300, 720, 600)), @(NSMakeRect(20, 70, 720, 850)), @(NSMakeRect(780, 70, 720, 850)), @(NSMakeRect(1300, 400, 720, 500)), @(NSMakeRect(300, 60, 900, 860))]) {
+        NSRect r = { [NCAccessGuide placeFor:size beside:v.rectValue on:screen], size };
+        CHECK(NSContainsRect(screen, r));
+        CHECK(!NSIntersectsRect(r, v.rectValue) || v.rectValue.size.width == 900);
+    }
+}
+
 /// Icons are seen on every theme in every colour, and a command that is switched on shows it.
 static void TestToolbar(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -903,6 +920,9 @@ static void TestToolbar(void) {
         if ([item.view isKindOfClass:NCToolButton.class]) [buttons addObject:(NCToolButton *)item.view];
     }
     CHECK(buttons.count == 15);
+    NSUInteger shown = 0;   // all of them are there without customizing
+    for (NSString *identifier in [app toolbarDefaultItemIdentifiers:app.window.toolbar]) if ([identifier hasSuffix:@":"]) shown++;
+    CHECK(shown == 15);
     __block double least = 99;
     for (NSString *name in NCTheme.names) {
         [NCTheme use:name];
@@ -924,6 +944,12 @@ static void TestToolbar(void) {
     printf("least contrast of a toolbar icon %.1f\n", least);
     [d removeObjectForKey:@"toolbarColor"];
     [NCTheme use:before];
+    [app rebuild];
+    NSMenuItem *choice = [NSMenuItem new];
+    choice.representedObject = @"each";
+    [NSApp sendAction:@selector(useToolbarColor:) to:app from:choice];
+    CHECK([[d stringForKey:@"toolbarColor"] isEqualToString:@"each"]);
+    [d removeObjectForKey:@"toolbarColor"];
     [app rebuild];
     NCToolButton *hidden = nil;
     for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"toggleHidden:"]) hidden = (NCToolButton *)i.view;
@@ -1271,6 +1297,14 @@ static void TestLanguage(NSString *code) {
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
         }
     }
+    NSPanel *guide = [NCAccessGuide guide];
+    [guide.contentView layoutSubtreeIfNeeded];
+    CheckFits(guide.contentView, [code stringByAppendingString:@", access guide"]);
+    if (NSProcessInfo.processInfo.environment[@"NC_SHOTS"]) {
+        [guide orderFrontRegardless];
+        ShotOf(guide, [code stringByAppendingString:@"-guide"]);
+    }
+    [guide close];
     NCDemoPhone *phone = [NCDemoPhone new];
     phone->cloud = YES;
     for (NSNumber *state in @[@(NCPhoneAway), @(NCPhoneLocked), @(NCPhoneSilent), @(NCPhoneListing), @(NCPhoneReady)]) {
@@ -1435,6 +1469,7 @@ static void RunTests(NSString *domain) {
     TestDialogs();
     TestSticks();
     TestToolbar();
+    TestAccessGuide();
     TestPhotos();
     TestEditor();
     TestPlayer();

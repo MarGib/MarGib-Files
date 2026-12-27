@@ -204,6 +204,11 @@ static void AddTags(NSMenu *menu) {
         if (!theme.appearance) NCMenuImage(themes.itemArray.lastObject, NCSwatch(NSColor.whiteColor, NSColor.blackColor));   // follows macOS
         else [theme.appearance performAsCurrentDrawingAppearance:^{ NCMenuImage(themes.itemArray.lastObject, NCSwatch(theme.background, theme.accent)); }];
     }];
+    NSMenu *icons = Group(m, L(@"Toolbar Icons"), @"swatchpalette");
+    for (NCToolColor *c in NCToolColors()) {
+        Add(icons, c.title, @"useToolbarColor:", @"", 0).representedObject = c.name;
+        NCMenuImage(icons.itemArray.lastObject, c.swatch);
+    }
     NSMenu *languages = Group(m, L(@"Language"), @"character.bubble");
     for (NSString *code in NCLanguage.codes) Add(languages, [NCLanguage nameOf:code], @"useLanguage:", @"", 0).representedObject = code;
     Line(m);
@@ -340,7 +345,7 @@ static void AddTags(NSMenu *menu) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: settings: fullAccess: useTheme: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
+        always = set(@"about: settings: fullAccess: useTheme: useToolbarColor: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
@@ -354,6 +359,7 @@ static void AddTags(NSMenu *menu) {
     if ([action isEqualToString:@"toggleAutoSync:"]) item.state = self.autoSync != nil;
     else if ([action isEqualToString:@"useTheme:"]) item.state = [item.representedObject isEqual:NCTheme.current.name];
     else if ([action isEqualToString:@"useLanguage:"]) item.state = [item.representedObject isEqual:NCLanguage.current];
+    else if ([action isEqualToString:@"useToolbarColor:"]) item.state = [item.representedObject isEqual:[NSUserDefaults.standardUserDefaults stringForKey:@"toolbarColor"]];
     else if ([action isEqualToString:@"sortBy:"]) item.state = item.tag == self.active.sortKey;
     else if ([action isEqualToString:@"toggleFlat:"]) item.state = self.active.place.flat;
     if ([always containsObject:action]) return YES;

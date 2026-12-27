@@ -428,7 +428,7 @@
 "One permission for all folders" = "Une seule autorisation pour tous les dossiers";
 "MarGib Files can open all your folders without asking." = "MarGib Files peut ouvrir tous vos dossiers sans demander.";
 "Not Now" = "Plus tard";
-"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. If it is not in the list, add it with +.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS poserait la question séparément pour le Bureau, les Documents, les Téléchargements, les clouds et les disques. Un seul bouton répond pour tous.\n\n1. Ouvrez les réglages et activez MarGib Files. S’il n’est pas dans la liste, ajoutez-le avec +.\n2. macOS propose de rouvrir MarGib Files. C’est tout.\n\nMarGib Files pourra lire tous vos fichiers, y compris ceux de Mail et de Safari. Sans cela, tout fonctionne aussi : macOS demandera à l’ouverture d’un tel dossier.";
+"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. A small window beside the list shows how.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS poserait la question séparément pour le Bureau, les Documents, les Téléchargements, les clouds et les disques. Un seul bouton répond pour tous.\n\n1. Ouvrez les réglages et activez MarGib Files. Une petite fenêtre à côté de la liste montre comment faire.\n2. macOS propose de rouvrir MarGib Files. C’est tout.\n\nMarGib Files pourra lire tous vos fichiers, y compris ceux de Mail et de Safari. Sans cela, tout fonctionne aussi : macOS demandera à l’ouverture d’un tel dossier.";
 
 /* Path, progress */
 "Folders above" = "Dossiers parents";
@@ -534,3 +534,7 @@
 "Everything else has arrived. These files have not:" = "Tout le reste est arrivé, sauf ces fichiers :";
 "Try Again" = "Réessayer";
 "Not copied: %@" = "Non copiés : %@";
+"Turn on the switch next to MarGib Files in the list." = "Activez MarGib Files dans la liste.";
+"Not in the list? Drag this icon into it." = "Absent de la liste ? Faites-y glisser cette icône.";
+"macOS then offers to open MarGib Files again. That is all." = "macOS propose ensuite de rouvrir MarGib Files. C’est tout.";
+"Toolbar Icons" = "Icônes de la barre d’outils";

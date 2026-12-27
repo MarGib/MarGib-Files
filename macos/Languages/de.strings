@@ -428,7 +428,7 @@
 "One permission for all folders" = "Eine Erlaubnis für alle Ordner";
 "MarGib Files can open all your folders without asking." = "MarGib Files kann alle deine Ordner ohne Nachfrage öffnen.";
 "Not Now" = "Jetzt nicht";
-"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. If it is not in the list, add it with +.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS würde einzeln nach Schreibtisch, Dokumenten, Downloads, Clouds und Laufwerken fragen. Ein einziger Schalter gilt für alle.\n\n1. Öffne die Einstellungen und schalte MarGib Files ein. Fehlt es in der Liste, füge es mit + hinzu.\n2. macOS bietet an, MarGib Files neu zu öffnen. Das war alles.\n\nMarGib Files kann dann alle deine Dateien lesen, auch die von Mail und Safari. Ohne diese Erlaubnis funktioniert auch alles, macOS fragt dann beim Öffnen eines solchen Ordners.";
+"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. A small window beside the list shows how.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS würde einzeln nach Schreibtisch, Dokumenten, Downloads, Clouds und Laufwerken fragen. Ein einziger Schalter gilt für alle.\n\n1. Öffne die Einstellungen und schalte MarGib Files ein. Ein kleines Fenster neben der Liste zeigt, wie es geht.\n2. macOS bietet an, MarGib Files neu zu öffnen. Das war alles.\n\nMarGib Files kann dann alle deine Dateien lesen, auch die von Mail und Safari. Ohne diese Erlaubnis funktioniert auch alles, macOS fragt dann beim Öffnen eines solchen Ordners.";
 
 /* Path, progress */
 "Folders above" = "Übergeordnete Ordner";
@@ -534,3 +534,7 @@
 "Everything else has arrived. These files have not:" = "Alles andere ist angekommen. Diese Dateien nicht:";
 "Try Again" = "Erneut versuchen";
 "Not copied: %@" = "Nicht kopiert: %@";
+"Turn on the switch next to MarGib Files in the list." = "Schalte MarGib Files in der Liste ein.";
+"Not in the list? Drag this icon into it." = "Nicht in der Liste? Zieh dieses Symbol hinein.";
+"macOS then offers to open MarGib Files again. That is all." = "macOS bietet dann an, MarGib Files neu zu öffnen. Das war alles.";
+"Toolbar Icons" = "Symbole der Symbolleiste";

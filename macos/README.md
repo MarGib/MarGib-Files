@@ -2,7 +2,7 @@
 
 # MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~383 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~437 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~388 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~442 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -37,9 +37,9 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Preview pane** with the picture or text, kind, dimensions and dates.
 - **FTP and FTPS** in a panel. SFTP opens in Terminal, Windows shares (SMB) open through Finder. Passwords are never saved.
 - **Icons drawn for it:** folders in the colour of the theme or of their tag, a sheet for each type of file, internal, external and network disks, USB sticks, phones, memory cards and disk images told apart, and a symbol for every command in the menus.
-- **Toolbar icons in your colours:** black or white, one colour, or each its own. A setting separate from the theme, with at least 3 : 1 contrast on every theme.
+- **Toolbar icons in your colours:** black or white, one colour, or each its own. A setting separate from the theme (View › Toolbar Icons), with at least 3 : 1 contrast on every theme.
 - **At home on the Mac**: built along Apple's Human Interface Guidelines. Settings apply at once in a window of their own, Return never confirms a permanent deletion, nothing is said by colour alone, and Increase Contrast and Reduce Motion are respected.
-- **One permission instead of many:** at the first start it shows where to turn on Full Disk Access, so macOS does not ask about every folder. Optional, later in the menu MarGib Files › Access to All Folders.
+- **One permission instead of many:** at the first start it opens the right page of System Settings and a small window beside it shows how to turn on Full Disk Access, so macOS does not ask about every folder. Optional, later in the menu MarGib Files › Access to All Folders.
 - **Finder tags**, Trash, drag and drop, your own commands, 7 themes with measured contrast (at least 4.5 : 1 for every text).
 - **Languages:** the whole interface in English, Polish, German, French, Italian and Spanish. The main buttons and columns also in Dutch, Portuguese, Czech and Ukrainian. Each translation is a [file of its own](Languages/), easy to correct or extend.
 
@@ -82,7 +82,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 826 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 830 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

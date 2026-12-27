@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~383 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~437 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [Apple Silicon (M1 i nowsze), ~388 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~442 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -36,8 +36,8 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 - **Wiersz poleceń** pod panelami (`⌥⌘L`): `cd` zmienia folder w panelu, reszta działa w Terminalu.
 - **FTP i FTPS** w panelu. SFTP otwiera się w Terminalu, udziały Windows (SMB) przez Findera. Hasła nigdy nie są zapisywane.
 - **Własne ikony:** foldery w kolorze motywu lub tagu, osobny arkusz dla każdego rodzaju pliku, rozróżnione dyski wewnętrzne, zewnętrzne i sieciowe, pendrive'y, telefony, karty pamięci i obrazy dysków.
-- **Ikony paska w Twoich kolorach:** czarne lub białe, w jednym kolorze albo każda w swoim. To ustawienie jest niezależne od motywu.
-- **Jedna zgoda zamiast wielu:** przy pierwszym uruchomieniu aplikacja pokazuje, gdzie włączyć Pełny dostęp do dysku, żeby macOS nie pytał o każdy folder. To opcja, później w menu MarGib Files.
+- **Ikony paska w Twoich kolorach:** czarne lub białe, w jednym kolorze albo każda w swoim. To ustawienie (Widok › Ikony paska narzędzi) jest niezależne od motywu.
+- **Jedna zgoda zamiast wielu:** przy pierwszym uruchomieniu aplikacja otwiera właściwą stronę Ustawień, a małe okno obok pokazuje, jak włączyć Pełny dostęp do dysku, żeby macOS nie pytał o każdy folder. To opcja, później w menu MarGib Files.
 - **Tagi Findera**, Kosz, przeciąganie i upuszczanie, własne polecenia, 7 motywów ze zmierzonym kontrastem.
 - **Języki:** cały interfejs po polsku, angielsku, niemiecku, francusku, włosku i hiszpańsku. Główne przyciski i kolumny także po niderlandzku, portugalsku, czesku i ukraińsku. Każde tłumaczenie to [osobny plik](Languages/), który łatwo poprawić lub rozbudować.
 
@@ -80,7 +80,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 826 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 830 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 

@@ -112,8 +112,8 @@ NSArray<NCToolColor *> *NCToolColors(void) {
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
     NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
-    // What is used most. The rest is in the menus and in Customize Toolbar.
-    for (NSArray *group in @[@[@"newFolder:", @"search:"], @[@"comparePanels:", @"syncFolders:"], @[@"multiRename:", @"pack:"], @[@"toggleHidden:", @"togglePreview:"]]) {
+    for (NSArray *group in @[@[@"newFolder:", @"search:", @"siteManager:", @"photosFromPhone:"], @[@"comparePanels:", @"syncFolders:", @"multiRename:"],
+                             @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"]]) {
         if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
         [ids addObjectsFromArray:group];
     }
@@ -143,10 +143,18 @@ NSArray<NCToolColor *> *NCToolColors(void) {
         menu.target = self;
         NCMenuImage(menu, b.image);
         item.menuFormRepresentation = menu;
+        // In a narrow window the others move behind the arrow first.
+        if ([@[@"newFolder:", @"search:", @"comparePanels:", @"syncFolders:", @"multiRename:", @"pack:", @"toggleHidden:", @"togglePreview:"] containsObject:identifier])
+            item.visibilityPriority = NSToolbarItemVisibilityPriorityHigh;
         [item validate];
         return item;
     }
     return nil;
+}
+
+- (void)useToolbarColor:(NSMenuItem *)sender {
+    [NSUserDefaults.standardUserDefaults setObject:sender.representedObject forKey:@"toolbarColor"];
+    [self recolorToolbar];
 }
 
 - (void)recolorToolbar { for (NSToolbarItem *i in self.window.toolbar.items) { [i validate]; i.view.needsDisplay = YES; } }

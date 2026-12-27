@@ -81,6 +81,12 @@ NSArray<NCToolColor *> *NCToolColors(void);
 @property (readonly) NSColor *color;
 @end
 
+/// The permission of macOS for all folders at once.
+@interface NCMain (Access)
+- (void)fullAccess:(id)sender;
+- (void)openAccessSettings;
+@end
+
 @interface NCMain (Toolbar) <NSToolbarDelegate>
 - (void)recolorToolbar;
 @end
