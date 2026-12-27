@@ -25,6 +25,8 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 /// Every file below `path` in one list, with folders left out. Links are not followed and packages stay whole.
 + (NSMutableArray<NCItem *> *)listTree:(NSString *)path showHidden:(BOOL)hidden cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 + (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending;
+/// By name and type folders always come first.
++ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending foldersFirst:(BOOL)foldersFirst;
 + (void)updateSizeRatios:(NSArray<NCItem *> *)items;
 
 /// Total size of a folder tree. Stays on one volume and never downloads iCloud files. Returns -1 when cancelled.

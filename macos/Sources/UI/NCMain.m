@@ -36,7 +36,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -204,6 +204,7 @@
             attributes:@{ NSForegroundColorAttributeName: theme.dim, NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold] }];
         [title appendAttributedString:[[NSAttributedString alloc] initWithString:functions[i].text
             attributes:@{ NSForegroundColorAttributeName: theme.text, NSFontAttributeName: [NSFont systemFontOfSize:12] }]];
+        b.tag = (NSInteger[]){ 2, 4, 3, 0, 0, 1, 0, 5 }[i];   // in a narrow window the highest go first; copy, move and delete stay
         b.keyLength = functions[i].key.length;
         b.attributedTitle = title;
         b.accessibilityLabel = functions[i].text;
@@ -271,7 +272,7 @@
     [self arrange:content];
     [_window setFrame:frame display:NO];
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main3-" stringByAppendingString:NCLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main4-" stringByAppendingString:NCLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -354,9 +355,10 @@ static NSArray<NSArray<NSArray<NSString *> *> *> *ToolbarGroups(void) {
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
     NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
-    for (NSArray *group in ToolbarGroups()) {
+    // What is used most. The rest is in the menus and in Customize Toolbar.
+    for (NSArray *group in @[@[@"newFolder:", @"search:"], @[@"comparePanels:", @"syncFolders:"], @[@"multiRename:", @"pack:"], @[@"toggleHidden:", @"togglePreview:"]]) {
         if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
-        for (NSArray *i in group) [ids addObject:i[0]];
+        [ids addObjectsFromArray:group];
     }
     return ids;
 }

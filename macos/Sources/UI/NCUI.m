@@ -54,12 +54,14 @@
 - (void)drawHover {
     if (!self.enabled || !(_hover || self.highlighted)) return;
     [[NCTheme.current.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
-    [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
+    [[NSBezierPath bezierPathWithRoundedRect:self.hoverRect xRadius:8 yRadius:8] fill];
 }
+- (NSRect)hoverRect { return self.bounds; }
 @end
 
 @implementation NCNeonButton
-- (NSSize)intrinsicContentSize { return NSMakeSize(23, 22); }
+- (NSRect)hoverRect { return NSInsetRect(self.bounds, 0, 3); }
+- (NSSize)intrinsicContentSize { return NSMakeSize(23, 28); }   // taller than it looks, easier to hit
 - (void)drawRect:(NSRect)dirty {
     [self drawHover];
     NSImage *image = NCNeon(self.image, 13);
@@ -196,12 +198,22 @@ static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
     [super layout];
     NSUInteger n = _buttons.count;
     CGFloat space = self.bounds.size.width, widths[n], sum = 0, widest = 0;
-    // When not even small letters help, the last buttons are left out rather than squeezed.
+    NSInteger most = NSIntegerMax;   // buttons with a higher tag are left out
+    // When not even small letters help, the least important buttons are left out rather than squeezed.
     for (CGFloat less = 0;; less += 0.5) {
-        if (less > 2) { less = 2; if (n > 1) n--; else break; }
+        if (less > 2) {
+            less = 2;
+            NSInteger highest = 0;
+            for (NSButton *b in _buttons) if (b.tag < most) highest = MAX(highest, b.tag);
+            if (!highest) break;
+            most = highest;
+        }
+        n = 0;
+        for (NSButton *b in _buttons) n += b.tag < most;
         space = self.bounds.size.width - BarSpacing * (n - 1);
         sum = widest = 0;
-        for (NSUInteger i = 0; i < n; i++) {
+        for (NSUInteger i = 0; i < _buttons.count; i++) {
+            if (_buttons[i].tag >= most) continue;
             NSAttributedString *title = less ? Smaller(_titles[i], less) : _titles[i];
             if (![_buttons[i].attributedTitle isEqualToAttributedString:title]) _buttons[i].attributedTitle = title;
             widths[i] = ceil(title.size.width) + BarPadding;
@@ -212,8 +224,8 @@ static NSAttributedString *Smaller(NSAttributedString *title, CGFloat less) {
     }
     CGFloat x = 0;
     for (NSUInteger i = 0; i < _buttons.count; i++) {
-        _buttons[i].hidden = i >= n;
-        if (i >= n) continue;
+        _buttons[i].hidden = _buttons[i].tag >= most;
+        if (_buttons[i].hidden) continue;
         CGFloat w = widest * n <= space ? space / n : widths[i] + (space - sum) / n;
         _buttons[i].frame = [self backingAlignedRect:NSMakeRect(x, 0, w, self.bounds.size.height) options:NSAlignAllEdgesNearest];
         x += w + BarSpacing;

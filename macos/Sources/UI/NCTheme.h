@@ -16,6 +16,10 @@
 
 @property (readonly) NSString *name;
 @property (readonly) NSColor *background, *stripe, *chrome, *text, *dim, *accent, *border;
+/// The highlight of a selected row: the accent, darker where white letters need it. `letters` gets their colour.
+- (NSColor *)selection:(NSColor **)letters;
+/// Quiet text on the coloured rows of a comparison.
+@property (readonly) NSColor *dimOnColor;
 - (NSColor *)colorForKind:(NCKind)kind;
 + (NSColor *)colorForTag:(NCTag)tag;
 

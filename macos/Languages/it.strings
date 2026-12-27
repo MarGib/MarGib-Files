@@ -422,6 +422,8 @@
 "Deselect by Pattern…" = "Deseleziona per modello…";
 "Filter the list" = "Filtra l’elenco";
 "Typing filters the list" = "Digitando si filtra l’elenco";
+"Folders before files" = "Cartelle prima dei file";
+"Column with attributes" = "Colonna degli attributi";
 
 /* Path, progress */
 "Folders above" = "Cartelle superiori";

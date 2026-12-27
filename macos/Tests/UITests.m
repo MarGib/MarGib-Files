@@ -726,6 +726,13 @@ static void TestContrast(void) {
                        dim = MIN(Contrast(theme.dim, theme.background), Contrast(theme.dim, stripe)), accent = Contrast(theme.accent, theme.background);
                 printf(strong ? "strong   %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n" : "contrast %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n", name.UTF8String, look.UTF8String, text, dim, accent);
                 CHECK(text >= 7);
+                // Letters and dates on the selected row and on the three colours of a comparison.
+                NSColor *over, *highlight = [theme selection:&over];
+                double letters = Contrast(over, highlight), date = Contrast([over colorWithAlphaComponent:0.9], highlight), colored = 99;
+                for (NSColor *tint in @[NSColor.systemGreenColor, NSColor.systemBlueColor, NSColor.systemOrangeColor]) for (NSColor *under in @[[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], stripe])
+                    colored = MIN(colored, Contrast(theme.dimOnColor, [under blendedColorWithFraction:0.2 ofColor:[tint colorUsingColorSpace:NSColorSpace.sRGBColorSpace]]));
+                printf("         selected %4.1f  date %4.1f  comparison %4.1f\n", letters, date, colored);
+                CHECK(letters >= 4.5 && date >= 4.5 && colored >= 4.5);
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -986,6 +993,11 @@ static NSTableView *TableIn(NSView *v) {
 }
 
 /// Reports every text under `v` that is cut, and every control that leaves its container.
+static void CollectBarEnds(NSView *v, NSMutableSet *ends) {
+    if (v.hiddenOrHasHiddenAncestor) return;
+    if ([v isKindOfClass:NCProgressBar.class] && v.bounds.size.width > 100) [ends addObject:@(round(NSMaxX([v convertRect:v.bounds toView:nil])))];
+    for (NSView *child in v.subviews) CollectBarEnds(child, ends);
+}
 static void CheckFits(NSView *v, NSString *where) {
     if (v.hidden || [v isKindOfClass:NSTextView.class]) return;
     CGFloat width = v.bounds.size.width, needs = 0;
@@ -1097,6 +1109,9 @@ static void TestLanguage(NSString *code) {
         NSArray<NCJob *> *jobs = ShowTransfers();
         [app.window layoutIfNeeded];
         CheckFits(app.window.contentView, [where stringByAppendingString:@", transfers"]);
+        NSMutableSet *ends = [NSMutableSet set];   // the bars of running, paused and finished jobs end at one line
+        CollectBarEnds(app.window.contentView, ends);
+        CHECK(ends.count == 1);
         Shot([NSString stringWithFormat:@"%@-transfers-%@", code, width]);
         EndTransfers(jobs);
         NSString *longest = L(@"Every 60 s the panels are compared; copying always waits for your decision.");
@@ -1104,6 +1119,10 @@ static void TestLanguage(NSString *code) {
         [app.window layoutIfNeeded];
         CheckFits(app.window.contentView, [where stringByAppendingString:@", message"]);
         if (width.intValue == 960) Shot([code stringByAppendingString:@"-message"]);
+        for (NSString *key in @[@"Copy", @"Move", @"Delete"]) {
+            NSButton *button = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCKeyButton.class] && [v.accessibilityLabel isEqualToString:L(key)]; });
+            CHECK(button && !button.hidden);
+        }
         for (NCPanel *panel in @[app.left, app.right]) {   // names, types, sizes and dates are visible even in the smallest window
             NSTableView *table = TableIn(panel);
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);

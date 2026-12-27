@@ -77,6 +77,10 @@ static void TestListing(void) {
     EQUAL(@(Find(items, @"zebra.jpg")->kind), @(NCKindImage));
     CHECK(Find([NCDirectory list:P(@"list") showHidden:YES error:nil], @".hidden")->attributes & NCAttrHidden);
 
+    [NCDirectory sort:items by:NCSortSize ascending:NO foldersFirst:YES];
+    BOOL files = NO, mixed = NO;
+    for (NCItem *it in items) { if (!it->isFolder) files = YES; else if (files) mixed = YES; }
+    CHECK(files && !mixed);
     [NCDirectory sort:items by:NCSortSize ascending:NO];
     CHECK(items[0]->isParent);
     EQUAL(Names(items)[0], @"żółw.jpg");

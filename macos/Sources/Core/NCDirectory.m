@@ -204,10 +204,13 @@ static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
     for (NCItem *it in items) it->sizeRatio = it->size > 0 ? MAX(0.02, (double)it->size / largest) : 0;
 }
 
-+ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending {
++ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending { [self sort:items by:key ascending:ascending foldersFirst:NO]; }
+
++ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending foldersFirst:(BOOL)foldersFirst {
     int direction = ascending ? 1 : -1;
     [items sortWithOptions:NSSortConcurrent usingComparator:^NSComparisonResult(NCItem *a, NCItem *b) {
         if (a->isParent != b->isParent) return a->isParent ? NSOrderedAscending : NSOrderedDescending;
+        if (foldersFirst && a->isFolder != b->isFolder) return a->isFolder ? NSOrderedAscending : NSOrderedDescending;
         int64_t x = 0, y = 0;
         switch (key) {
             case NCSortName:

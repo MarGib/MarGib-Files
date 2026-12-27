@@ -10,7 +10,7 @@ NSColor *NCCompanion(NSColor *accent) {
     return [NSColor colorWithHue:hue - floor(hue) saturation:c.saturationComponent * 0.85 brightness:MIN(1, c.brightnessComponent * 1.08 + 0.04) alpha:1];
 }
 
-static double Luminance(NSColor *c) {
+double NCLuminance(NSColor *c) {
     double (^line)(double) = ^(double v) { return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4); };
     return 0.2126 * line(c.redComponent) + 0.7152 * line(c.greenComponent) + 0.0722 * line(c.blueComponent);
 }
@@ -19,7 +19,7 @@ NSColor *NCVivid(NSColor *accent, BOOL dark) {
     NSColor *c = [accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     if (dark) c = [[NSColor colorWithHue:c.hueComponent saturation:c.saturationComponent brightness:MIN(1, c.brightnessComponent * 1.3) alpha:1] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     // 3 : 1 against white, and 6 : 1 against black, which leaves enough on dark backgrounds that are not black.
-    for (int i = 0; i < 12 && (dark ? Luminance(c) < 0.25 : Luminance(c) > 0.29); i++)
+    for (int i = 0; i < 12 && (dark ? NCLuminance(c) < 0.25 : NCLuminance(c) > 0.29); i++)
         c = [[c blendedColorWithFraction:0.1 ofColor:dark ? NSColor.whiteColor : NSColor.blackColor] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     return c;
 }
@@ -203,14 +203,14 @@ enum { MostValues = 48 };
 - (void)layout { [super layout]; [self draw]; }
 
 - (void)draw {
-    if (_values.count < 2) return;
+    NSArray<NSNumber *> *values = _values;
+    if (values.count < 2) return;
     double top = 1;
-    for (NSNumber *n in _values) top = MAX(top, n.doubleValue);
-    CGFloat step = self.bounds.size.width / (MostValues - 1), height = self.bounds.size.height - 3;
-    CGFloat x = self.bounds.size.width - step * (_values.count - 1), first = x;
+    for (NSNumber *n in values) top = MAX(top, n.doubleValue);
+    CGFloat step = self.bounds.size.width / (values.count - 1), height = self.bounds.size.height - 3, x = 0, first = 0;   // always the whole width
     CGMutablePathRef line = CGPathCreateMutable();
-    for (NSUInteger i = 0; i < _values.count; i++, x += step) {
-        CGFloat y = 1 + height * _values[i].doubleValue / top;
+    for (NSUInteger i = 0; i < values.count; i++, x += step) {
+        CGFloat y = 1 + height * values[i].doubleValue / top;
         if (i) CGPathAddLineToPoint(line, NULL, x, y); else CGPathMoveToPoint(line, NULL, x, y);
     }
     CGMutablePathRef area = CGPathCreateMutableCopy(line);

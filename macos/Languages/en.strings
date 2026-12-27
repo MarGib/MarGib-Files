@@ -422,6 +422,8 @@
 "Deselect by Pattern…" = "Deselect by Pattern…";
 "Filter the list" = "Filter the list";
 "Typing filters the list" = "Typing filters the list";
+"Folders before files" = "Folders before files";
+"Column with attributes" = "Column with attributes";
 
 /* Path, progress */
 "Folders above" = "Folders above";

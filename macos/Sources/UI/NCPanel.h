@@ -55,6 +55,8 @@
 - (void)continueFrom:(NCPanel *)old;
 /// Sorts by the setting again, in all tabs.
 - (void)forgetOrder;
+/// Shares the width out between the columns again.
+- (void)fitColumns;
 /// Takes the marks off files that a command is done with.
 - (void)unmark:(NSArray<NSString *> *)paths;
 - (void)showBookmark;

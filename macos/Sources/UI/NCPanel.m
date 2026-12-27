@@ -148,15 +148,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill];
     }
     BOOL selected = self.selected, strong = selected && self.emphasized;
+    NSColor *over, *highlight = [theme selection:&over];
     if (selected) {
-        [strong ? theme.accent : [theme.text colorWithAlphaComponent:0.1] set];
+        [strong ? highlight : [theme.text colorWithAlphaComponent:0.1] set];
         [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill];
     }
-    // Light accents (yellow, cyan, violet) need dark letters: relative luminance as in WCAG.
-    NSColor *accent = [theme.accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    CGFloat luminance = 0.2126 * pow(accent.redComponent, 2.2) + 0.7152 * pow(accent.greenComponent, 2.2) + 0.0722 * pow(accent.blueComponent, 2.2);
-    NSColor *over = luminance > 0.35 ? NSColor.blackColor : NSColor.whiteColor;
-    NSColor *dim = strong ? [over colorWithAlphaComponent:0.85] : theme.dim;
+    NSColor *dim = strong ? [over colorWithAlphaComponent:0.9] : tint ? theme.dimOnColor : theme.dim;
     NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : it->isParent ? theme.dim : theme.text;
     if (it->attributes & NCAttrHidden) text = [text colorWithAlphaComponent:0.6];
     NSFont *font = NCTheme.font, *digits = NCTheme.digits;
@@ -205,9 +202,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             }
             case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
             case ColSize:
-                if (it->sizeRatio > 0.02) {
+                if (it->sizeRatio > 0.06) {   // less would look like a speck
                     // A line under the number, never behind it. The longest belongs to the largest file.
-                    CGFloat length = MAX(3, cell.size.width * it->sizeRatio);
+                    CGFloat length = cell.size.width * it->sizeRatio;
                     NSRect bar = NSMakeRect(NSMaxX(cell) - length, bounds.size.height - 4.5, length, 2.5);
                     [[strong ? over : theme.accent colorWithAlphaComponent:strong ? 0.5 : 0.6] set];
                     [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:1.25 yRadius:1.25] fill];
@@ -548,7 +545,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     for (int i = ColExtension; i < ColumnCount; i++) space -= column(i).width + gap;
     for (NSNumber *n in @[@(ColAttributes), @(ColExtension), @(ColModified)]) {
         NSTableColumn *c = column(n.intValue);
-        BOOL hide = space < (n.intValue == ColModified ? LeastName : GoodName);
+        BOOL hide = space < (n.intValue == ColModified ? LeastName : GoodName) || (n.intValue == ColAttributes && ![NSUserDefaults.standardUserDefaults boolForKey:@"attributes"]);
         if (hide) space += c.width + gap;
         if (c.hidden != hide) c.hidden = hide;
     }
@@ -661,7 +658,7 @@ static struct timespec Changed(NSString *folder) {
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
     NSUInteger ticket = ++_generation;
     NCTab *tab = _tabs[_selectedTab];
-    BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
+    BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"], folders = [NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"];
     if (!keep) [self useDefaultSort];
     NCSortKey key = _sortKey;
     BOOL ascending = _ascending;
@@ -682,7 +679,7 @@ static struct timespec Changed(NSString *folder) {
             [NCDirectory updateSizeRatios:items];
         } else if (place.flat) items = [NCDirectory listTree:place.path showHidden:hidden cancelled:^BOOL { return self->_generation != ticket; } error:&error];
         else items = [NCDirectory list:place.path showHidden:hidden error:&error];
-        [NCDirectory sort:items by:key ascending:ascending];
+        [NCDirectory sort:items by:key ascending:ascending foldersFirst:folders];
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_generation != ticket) return;
             self->_loading = NO;
@@ -1006,7 +1003,7 @@ static struct timespec Changed(NSString *folder) {
     tab.sortKey = _sortKey;
     tab.ascending = _ascending;
     NSMutableArray *sorted = [_all mutableCopy];
-    [NCDirectory sort:sorted by:_sortKey ascending:_ascending];
+    [NCDirectory sort:sorted by:_sortKey ascending:_ascending foldersFirst:[NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"]];
     [self show:sorted select:nil keep:YES];
     [self showCursor];
 }
@@ -1149,7 +1146,7 @@ static BOOL IsGuarded(NSString *path) {
 
 - (void)sizesChanged {
     [NCDirectory updateSizeRatios:_all];
-    if (_sortKey == NCSortSize) { [self show:({ NSMutableArray *a = [_all mutableCopy]; [NCDirectory sort:a by:_sortKey ascending:_ascending]; a; }) select:nil keep:YES]; }
+    if (_sortKey == NCSortSize) { [self show:({ NSMutableArray *a = [_all mutableCopy]; [NCDirectory sort:a by:_sortKey ascending:_ascending foldersFirst:[NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"]]; a; }) select:nil keep:YES]; }
     else [self redraw];
 }
 

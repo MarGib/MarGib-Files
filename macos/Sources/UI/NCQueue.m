@@ -66,8 +66,7 @@ enum { RowHeight = 62, RoomForGraph = 640 };
     }
     _end = NCRow(@[_graph, _pause, _cancel]);
     _end.spacing = 6;
-    _end.detachesHiddenViews = YES;
-    _graph.hidden = YES;
+    _end.detachesHiddenViews = YES;   // the graph in narrow windows
     [_end setHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     for (NSView *v in @[_icon, _title, _percent, _file, _numbers, _bar, _end]) {
         v.translatesAutoresizingMaskIntoConstraints = NO;
@@ -111,8 +110,9 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
     _bar.fraction = state == NCJobDone ? 1 : known ? job.fraction : -1;
     _bar.look = state == NCJobDone ? NCProgressSuccess : state == NCJobFailed ? NCProgressFailure : state == NCJobRunning && !job.waiting ? NCProgressActive : NCProgressResting;
     Put(_percent, state == NCJobDone ? @"100%" : known ? [NSString stringWithFormat:@"%.0f%%", floor(job.fraction * 100)] : @"");
-    if (_pause.hidden != job.finished) _pause.hidden = _cancel.hidden = job.finished;
-    BOOL graph = !job.finished && _speed > 0 && self.bounds.size.width > RoomForGraph;
+    // Everything keeps its place when a job ends, so the bars of all jobs end at one line.
+    if (_pause.enabled == job.finished) for (NCButton *b in @[_pause, _cancel]) { b.enabled = !job.finished; b.alphaValue = job.finished ? 0 : 1; b.accessibilityElement = !job.finished; }
+    BOOL graph = self.bounds.size.width > RoomForGraph;
     if (_graph.hidden == graph) _graph.hidden = !graph;
     NSString *pause = state == NCJobPaused ? @"play.fill" : @"pause.fill";
     if (![_pause.identifier isEqualToString:pause]) { _pause.identifier = pause; _pause.image = NCSymbol(pause, _pause.toolTip); }

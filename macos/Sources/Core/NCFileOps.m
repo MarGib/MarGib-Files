@@ -1,9 +1,11 @@
 #import "NCFileOps.h"
 #import "NCHistory.h"
 #import "NCLocalization.h"
+#import <CoreServices/CoreServices.h>
 #import <copyfile.h>
 #import <fcntl.h>
 #import <sys/stat.h>
+#import <sys/xattr.h>
 
 NSError *NCError(NSString *message) {
     return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:@{ NSLocalizedDescriptionKey: message }];
@@ -101,9 +103,53 @@ NSError *NCPosixError(int code, NSString *path) {
     FAIL(NCPosixError(code, to));
 }
 
+/// macOS marks the top of every folder that a cloud keeps, also the Desktop and Documents when iCloud synchronizes them.
+static BOOL IsInICloud(NSString *path) {
+    for (NSString *p = path.stringByDeletingLastPathComponent; p.length > 1; p = p.stringByDeletingLastPathComponent) {
+        char owner[256] = "";
+        if (getxattr(p.fileSystemRepresentation, "com.apple.file-provider-domain-id", owner, sizeof owner - 1, 0, 0) > 0) return !strncmp(owner, "com.apple.CloudDocs", 19);
+    }
+    return NO;
+}
+
++ (NSString *)trashInICloud:(NSString *)path {
+    NSString *trash = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Mobile Documents/.Trash"];
+    if (!IsInICloud(path) || getxattr(trash.fileSystemRepresentation, "com.apple.fileprovider.trash", NULL, 0, 0, 0) < 0) return nil;
+    NSString *name = path.lastPathComponent, *stem = name.stringByDeletingPathExtension, *ext = name.pathExtension;
+    for (int i = 2; i < 1000; i++) {
+        NSString *target = [trash stringByAppendingPathComponent:name];
+        if (!renamex_np(path.fileSystemRepresentation, target.fileSystemRepresentation, RENAME_EXCL)) return target;
+        if (errno != EEXIST) return nil;
+        name = [NSString stringWithFormat:ext.length ? @"%@ %d.%@" : @"%@ %d", stem, i, ext];
+    }
+    return nil;
+}
+
+static BOOL IsRefusal(NSError *e) {
+    if ([e.domain isEqualToString:NSCocoaErrorDomain]) return e.code == NSFileWriteNoPermissionError || e.code == NSFileReadNoPermissionError;
+    return [e.domain isEqualToString:NSPOSIXErrorDomain] && (e.code == EPERM || e.code == EACCES);
+}
+
+/// macOS refuses the Trash for files in a cloud that another program made, although the user may delete them. iCloud
+/// has a Trash of its own, where Finder puts them as well; for other clouds the older call still works.
 + (NSString *)trash:(NSString *)path error:(NSError **)error {
     NSURL *result;
-    return [NSFileManager.defaultManager trashItemAtURL:[NSURL fileURLWithPath:path] resultingItemURL:&result error:error] ? result.path : nil;
+    NSError *refusal;
+    if ([NSFileManager.defaultManager trashItemAtURL:[NSURL fileURLWithPath:path] resultingItemURL:&result error:&refusal]) return result.path;
+    if (IsRefusal(refusal)) {
+        NSString *moved = [self trashInICloud:path];
+        if (moved) return moved;
+        char *target = NULL;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        OSStatus status = FSPathMoveObjectToTrashSync(path.fileSystemRepresentation, &target, kFSFileOperationDefaultOptions);
+#pragma clang diagnostic pop
+        if (status == noErr && target) moved = [NSFileManager.defaultManager stringWithFileSystemRepresentation:target length:strlen(target)];
+        free(target);
+        if (moved) return moved;
+    }
+    if (error) *error = refusal;
+    return nil;
 }
 
 + (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(NCAction *)action error:(NSError **)error {

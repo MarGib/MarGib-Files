@@ -1,4 +1,5 @@
 #import "NCTheme.h"
+#import "NCVisuals.h"
 #import "NCLocalization.h"
 
 typedef struct { const char *name; BOOL dark; uint32_t background, stripe, chrome, text, dim, accent; } Preset;
@@ -60,14 +61,34 @@ static NCTheme *current;
     _border = NCTheme.strong ? [_dim colorWithAlphaComponent:0.8] : own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
     for (int i = 0; i < NCKindCount; i++) _kinds[i] = _text;
     _kinds[NCKindParent] = _dim;
-    _kinds[NCKindApp] = NSColor.systemGreenColor;
+    _kinds[NCKindApp] = NSColor.systemBrownColor;
     _kinds[NCKindImage] = NSColor.systemPurpleColor;
     _kinds[NCKindPDF] = NSColor.systemRedColor;
-    _kinds[NCKindSheet] = NSColor.systemTealColor;
+    _kinds[NCKindSheet] = NSColor.systemGreenColor;
     _kinds[NCKindArchive] = NSColor.systemOrangeColor;
-    _kinds[NCKindAudio] = _kinds[NCKindVideo] = NSColor.systemPinkColor;
+    _kinds[NCKindAudio] = NSColor.systemPinkColor;
+    _kinds[NCKindVideo] = NSColor.systemTealColor;
     _kinds[NCKindCode] = NSColor.systemBlueColor;
     return self;
+}
+
+- (NSColor *)selection:(NSColor **)letters {
+    static NSColor *last, *result, *over;   // the same for every row
+    NSColor *accent = [_accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    if (![accent isEqual:last]) {
+        last = result = accent;
+        // Yellow, cyan and violet carry dark letters. The others get dark enough for white ones, also for dates in a lighter tone.
+        over = NCLuminance(accent) > 0.35 ? NSColor.blackColor : NSColor.whiteColor;
+        if (over == NSColor.whiteColor) for (int i = 0; i < 30 && NCLuminance(result) > 0.145; i++)
+            result = [[result blendedColorWithFraction:0.03 ofColor:NSColor.blackColor] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    }
+    if (letters) *letters = over;
+    return result;
+}
+
+- (NSColor *)dimOnColor {
+    // The themes with colours of their own are dark; Solarized has a text too soft for a coloured row.
+    return _text.type == NSColorTypeCatalog ? [_text colorWithAlphaComponent:0.8] : [_text blendedColorWithFraction:0.35 ofColor:NSColor.whiteColor];
 }
 
 - (NSColor *)colorForKind:(NCKind)kind { return _kinds[kind < NCKindCount ? kind : 0]; }

@@ -21,6 +21,8 @@ typedef void (^NCBlock)(void);
 @interface NCHoverButton : NCButton
 /// Draws the light behind it; call it first in drawRect:.
 - (void)drawHover;
+/// Where that light is; the whole button unless a subclass is larger than it looks.
+@property (readonly) NSRect hoverRect;
 @end
 
 /// A symbol in the vivid colour of the theme, with a soft light around it on dark themes.

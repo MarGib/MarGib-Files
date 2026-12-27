@@ -27,4 +27,6 @@ NSError *NCPosixError(int code, NSString *path);
 + (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(NCAction *)action error:(NSError **)error;
 /// Returns the new path in the Trash, or nil.
 + (NSString *)trash:(NSString *)path error:(NSError **)error;
+/// Straight into the Trash of iCloud Drive; nil when the file is not there or the move fails.
++ (NSString *)trashInICloud:(NSString *)path;
 @end

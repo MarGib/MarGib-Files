@@ -48,7 +48,7 @@ NSString *NCSymbolOf(NSString *action) {
         @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
-        @"search:": @"magnifyingglass", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"arrow.left.arrow.right.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
+        @"search:": @"magnifyingglass", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
     };

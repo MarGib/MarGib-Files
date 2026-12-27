@@ -463,13 +463,13 @@ static void Redraw(NSView *view) {
     NSTextField *size = NCLabel(stepper.stringValue, nil);
     [size takeIntValueFrom:stepper];
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return NCToggle(name, [d boolForKey:key]); };
-    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list");
-    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter");
+    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes");
+    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes");
     NCThemePicker *theme = [NCThemePicker new];
     theme.selected = NCTheme.current.name;
     NSStackView *cards = NCColumn(@[
         NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
-        NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[hiddenName, hidden], @[sizesName, sizes], @[typingName, typing]]),
+        NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
         NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay]])]);
     enum { Margin = 20, Width = 560 };
     cards.spacing = 16;
@@ -495,7 +495,8 @@ static void Redraw(NSView *view) {
         [size takeIntValueFrom:stepper];
         NSString *code = codes[language.indexOfSelectedItem];
         BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:NCLanguage.current];
-        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state;
+        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state || [d boolForKey:@"foldersFirst"] != folders.state;
+        BOOL columns = [d boolForKey:@"attributes"] != attributes.state;
         [d setDouble:stepper.doubleValue forKey:@"fontSize"];
         BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
         [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
@@ -506,6 +507,9 @@ static void Redraw(NSView *view) {
         [d setBool:confirm.state forKey:@"confirmDelete"];
         [d setBool:sizes.state forKey:@"autoSizes"];
         [d setBool:typing.state forKey:@"typeToFilter"];
+        [d setBool:folders.state forKey:@"foldersFirst"];
+        [d setBool:attributes.state forKey:@"attributes"];
+        if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
         if (words) NCLanguage.current = code;
         if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
         if (words) dispatch_async(dispatch_get_main_queue(), ^{   // the same window in the new language, after this click has ended
@@ -515,7 +519,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, stepper, sort, buffer, delay, hidden, confirm, sizes, typing]) {
+    for (NSControl *c in @[language, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

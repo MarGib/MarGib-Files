@@ -8,6 +8,8 @@ BOOL NCMotion(void);
 NSColor *NCCompanion(NSColor *accent);
 /// The accent made vivid for thin symbols: lighter on a dark background, darker on a light one, never below 3 : 1.
 NSColor *NCVivid(NSColor *accent, BOOL dark);
+/// Relative luminance as in WCAG, 0 to 1, of a colour in sRGB.
+double NCLuminance(NSColor *c);
 /// A symbol in the vivid colour of the theme, with room for the light around it.
 NSImage *NCNeon(NSImage *symbol, CGFloat points);
 
