@@ -27,7 +27,13 @@ public static class HelpService
 
         var win = new Window
         {
-            Title = pl ? "Pełna instrukcja obsługi — MarGib Files" : "Full User Guide — MarGib Files",
+            Title = UiStrings.Pick(
+                "Full User Guide — MarGib Files",
+                "Pełna instrukcja obsługi — MarGib Files",
+                "Vollständige Anleitung — MarGib Files",
+                "Guide d’utilisation complet — MarGib Files",
+                "Guida completa — MarGib Files",
+                "Guía completa — MarGib Files"),
             Width = 860, Height = 680,
             MinWidth = 620, MinHeight = 460,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -45,14 +51,24 @@ public static class HelpService
         var hdr = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
         hdr.Children.Add(new TextBlock
         {
-            Text = pl ? "📘 MarGib Files v3.0 — Pełna instrukcja obsługi" : "📘 MarGib Files v3.0 — Full User Guide",
+            Text = UiStrings.Pick(
+                "📘 MarGib Files v3.0 — Full User Guide",
+                "📘 MarGib Files v3.0 — Pełna instrukcja obsługi",
+                "📘 MarGib Files v3.0 — Vollständige Anleitung",
+                "📘 MarGib Files v3.0 — Guide complet",
+                "📘 MarGib Files v3.0 — Guida completa",
+                "📘 MarGib Files v3.0 — Guía completa"),
             FontSize = 18, FontWeight = FontWeights.Bold, Foreground = textPri
         });
         hdr.Children.Add(new TextBlock
         {
-            Text = pl
-                ? "Kompletny przewodnik po interfejsie, wszystkich funkcjach i skrótach klawiaturowych."
-                : "Complete guide to the interface, every feature, and keyboard shortcuts.",
+            Text = UiStrings.Pick(
+                "Complete guide to the interface, every feature, and keyboard shortcuts.",
+                "Kompletny przewodnik po interfejsie, wszystkich funkcjach i skrótach klawiaturowych.",
+                "Vollständige Anleitung zur Oberfläche, allen Funktionen und Tastenkürzeln.",
+                "Guide complet de l’interface, des fonctions et des raccourcis clavier.",
+                "Guida completa all’interfaccia, alle funzioni e alle scorciatoie da tastiera.",
+                "Guía completa de la interfaz, todas las funciones y atajos de teclado."),
             FontSize = 12, Foreground = textSec, Margin = new Thickness(0, 2, 0, 0)
         });
         Grid.SetRow(hdr, 0);
@@ -212,12 +228,12 @@ public static class HelpService
         string onlineUrl = pl
             ? "https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.pl.md"
             : "https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.md";
-        var bOnline = new Button { Content = pl ? "🌐 Pełna dokumentacja online" : "🌐 Full Docs on GitHub", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(12, 6, 12, 6) };
+        var bOnline = new Button { Content = UiStrings.DocsOnline, Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(12, 6, 12, 6) };
         bOnline.Click += (_, _) => OpenUrl(onlineUrl);
         DockPanel.SetDock(bOnline, Dock.Left);
         footer.Children.Add(bOnline);
 
-        var bClose = new Button { Content = pl ? "Zamknij" : "Close", IsCancel = true, Style = (Style)owner.FindResource("PrimaryButton"), Padding = new Thickness(18, 6, 18, 6), HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
+        var bClose = new Button { Content = UiStrings.Close, IsCancel = true, Style = (Style)owner.FindResource("PrimaryButton"), Padding = new Thickness(18, 6, 18, 6), HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
         bClose.Click += (_, _) => win.Close();
         footer.Children.Add(bClose);
         Grid.SetRow(footer, 2);
@@ -239,7 +255,7 @@ public static class HelpService
 
         var win = new Window
         {
-            Title = pl ? "O programie — MarGib Files" : "About — MarGib Files",
+            Title = UiStrings.About.TrimEnd('.'),
             Width = 500, SizeToContent = SizeToContent.Height,
             ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -257,9 +273,13 @@ public static class HelpService
         });
         root.Children.Add(new TextBlock
         {
-            Text = pl
-                ? "Mały, szybki, darmowy dwupanelowy menedżer plików\nWersja portable dla Windows 10/11 (.NET Framework 4.8)"
-                : "Small, fast, free dual-pane file manager\nPortable edition for Windows 10/11 (.NET Framework 4.8)",
+            Text = UiStrings.Pick(
+                "Small, fast, free dual-pane file manager\nPortable edition for Windows 10/11 (.NET Framework 4.8)",
+                "Mały, szybki, darmowy dwupanelowy menedżer plików\nWersja portable dla Windows 10/11 (.NET Framework 4.8)",
+                "Kleiner, schneller, kostenloser Dateimanager\nPortable Version für Windows 10/11 (.NET Framework 4.8)",
+                "Gestionnaire de fichiers léger, rapide et gratuit\nÉdition portable pour Windows 10/11 (.NET Framework 4.8)",
+                "File manager leggero, veloce e gratuito\nEdizione portatile per Windows 10/11 (.NET Framework 4.8)",
+                "Gestor de archivos ligero, rápido y gratuito\nEdición portátil para Windows 10/11 (.NET Framework 4.8)"),
             FontSize = 12, Foreground = textSec, Margin = new Thickness(0, 4, 0, 14)
         });
 
@@ -272,7 +292,13 @@ public static class HelpService
         var info = new StackPanel();
         info.Children.Add(new TextBlock
         {
-            Text = pl ? "Autor: Mariusz Gibki (MarGib)" : "Author: Mariusz Gibki (MarGib)",
+            Text = UiStrings.Pick(
+                "Author: Mariusz Gibki (MarGib)",
+                "Autor: Mariusz Gibki (MarGib)",
+                "Autor: Mariusz Gibki (MarGib)",
+                "Auteur : Mariusz Gibki (MarGib)",
+                "Autore: Mariusz Gibki (MarGib)",
+                "Autor: Mariusz Gibki (MarGib)"),
             FontSize = 13.5, FontWeight = FontWeights.SemiBold, Foreground = textPri,
             Margin = new Thickness(0, 0, 0, 10)
         });
@@ -297,15 +323,19 @@ public static class HelpService
 
         root.Children.Add(new TextBlock
         {
-            Text = pl
-                ? "Licencja: GPL-3.0 • 100% za darmo i open source • Zero płatnych bibliotek"
-                : "License: GPL-3.0 • 100% free & open source • Zero paid libraries",
+            Text = UiStrings.Pick(
+                "License: GPL-3.0 • 100% free & open source • Zero paid libraries",
+                "Licencja: GPL-3.0 • 100% za darmo i open source • Zero płatnych bibliotek",
+                "Lizenz: GPL-3.0 • 100% kostenlos & Open Source • Keine bezahlten Bibliotheken",
+                "Licence : GPL-3.0 • 100% gratuit & open source • Zéro bibliothèque payante",
+                "Licenza: GPL-3.0 • 100% gratuito e open source • Zero librerie a pagamento",
+                "Licencia: GPL-3.0 • 100% gratis y código abierto • Sin librerías de pago"),
             FontSize = 11, Foreground = textSec, Margin = new Thickness(0, 0, 0, 14)
         });
 
         var bClose = new Button
         {
-            Content = pl ? "Zamknij" : "Close",
+            Content = UiStrings.Close,
             IsCancel = true, IsDefault = true,
             Style = (Style)owner.FindResource("PrimaryButton"),
             Padding = new Thickness(20, 6, 20, 6),

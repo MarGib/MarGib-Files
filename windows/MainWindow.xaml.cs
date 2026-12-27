@@ -1548,30 +1548,29 @@ public partial class MainWindow : Window
         TmSizes.Header = pl ? "Oblicz rozmiary folderów" : "Calculate folder sizes";
         TmTerm.Header = pl ? "Otwórz PowerShell tutaj" : "Open PowerShell here";
 
-        TmUndo.Header = pl ? "Cofnij" : "Undo";
-        TmRedo.Header = pl ? "Ponów" : "Redo";
+        TopMenuFile.Header = UiStrings.MenuFile;
+        TopMenuEdit.Header = UiStrings.MenuEdit;
+        TopMenuCmd.Header = UiStrings.MenuCmd;
+        TmImportPhotos.Header = UiStrings.PhotoImport;
+        TmUndo.Header = UiStrings.Undo;
+        TmRedo.Header = UiStrings.Redo;
 
-        TopMenuView.Header = pl ? "_Widok" : "_View";
-        TmPreview.Header = pl ? "Boczny podgląd na żywo" : "Live preview pane";
-        TmSidebar.Header = pl ? "Pasek boczny (Miejsca / Dyski)" : "Sidebar (Places / Drives)";
-        TmFlatView.Header = pl ? "Wszystkie pliki z podfolderów (Widok płaski)" : "Flat view (all files in subfolders)";
-        TmHidden.Header = pl ? "Pokaż pliki ukryte" : "Show hidden files";
-        TmTheme.Header = pl ? "Przełącz motyw Dark / Light" : "Toggle Dark / Light theme";
-        TmRefresh.Header = pl ? "Odśwież aktywny panel" : "Refresh active panel";
-        TmSwitch.Header = pl ? "Przełącz panel" : "Switch panel";
+        TopMenuView.Header = UiStrings.MenuView;
+        TmPreview.Header = UiStrings.PreviewPane;
+        TmSidebar.Header = UiStrings.Sidebar;
+        TmFlatView.Header = UiStrings.FlatView;
+        TmHidden.Header = UiStrings.HiddenFiles;
+        TmTheme.Header = UiStrings.ToggleTheme;
+        TmRefresh.Header = UiStrings.Refresh;
+        TmSwitch.Header = UiStrings.SwitchPanel;
 
-        TopMenuNet.Header = pl ? "_Sieć" : "_Network";
-        TmSites.Header = pl ? "Menedżer serwerów FTP / FTPS / SFTP..." : "FTP / FTPS / SFTP Site Manager...";
-        TmSmb.Header = pl ? "Połącz z udziałem SMB / NAS (\\\\server\\share)..." : "Connect SMB / LAN Share (\\\\server\\share)...";
+        TopMenuNet.Header = UiStrings.MenuNet;
+        TopMenuOpt.Header = UiStrings.MenuOpt;
 
-        TopMenuOpt.Header = pl ? "_Konfiguracja" : "_Options";
-        TmSetup.Header = pl ? "Ustawienia / Konfiguracja..." : "Setup / Configuration...";
-        TmThemes.Header = pl ? "Motywy (Dark Ocean / Dracula / Solarized)..." : "Theme Presets (Dark Ocean / Dracula / Solarized)...";
-
-        TopMenuHelp.Header = pl ? "P_omoc" : "_Help";
-        TmGuide.Header = pl ? "Pełna instrukcja obsługi..." : "Full user guide...";
-        TmKeys.Header = pl ? "Skróty klawiaturowe..." : "Keyboard shortcuts...";
-        TmAbout.Header = pl ? "O programie MarGib Files..." : "About MarGib Files...";
+        TopMenuHelp.Header = UiStrings.MenuHelp;
+        TmGuide.Header = UiStrings.FullGuide;
+        TmKeys.Header = UiStrings.Shortcuts;
+        TmAbout.Header = UiStrings.About;
 
         BuildDriveBar(LeftDrivesBar, true);
         BuildDriveBar(RightDrivesBar, false);
@@ -1838,14 +1837,14 @@ public partial class MainWindow : Window
             SidebarStack.Children.Add(btn);
         }
 
-        AddHeading(pl ? "Miejsca" : "Places");
-        AddPlace("🖥", pl ? "Pulpit" : "Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
-        AddPlace("⬇", pl ? "Pobrane" : "Downloads", Path.Combine(user, "Downloads"));
-        AddPlace("📄", pl ? "Dokumenty" : "Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        AddPlace("🖼", pl ? "Obrazy" : "Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        AddPlace("🎵", pl ? "Muzyka" : "Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
-        AddPlace("🎬", pl ? "Wideo" : "Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
-        AddPlace("🏠", pl ? "Dom" : "Home", user);
+        AddHeading(UiStrings.SbPlaces);
+        AddPlace("🖥", UiStrings.Desktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        AddPlace("⬇", UiStrings.Downloads, Path.Combine(user, "Downloads"));
+        AddPlace("📄", UiStrings.Documents, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        AddPlace("🖼", UiStrings.Pictures, Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        AddPlace("🎵", UiStrings.Music, Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
+        AddPlace("🎬", UiStrings.Videos, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
+        AddPlace("🏠", UiStrings.Home, user);
 
         // Cloud drives (if present)
         var clouds = new (string Icon, string Label, string Path)[]
@@ -1858,12 +1857,12 @@ public partial class MainWindow : Window
 
         if (clouds.Count > 0)
         {
-            AddHeading(pl ? "Chmura" : "Cloud");
+            AddHeading(UiStrings.SbCloud);
             foreach (var c in clouds) AddPlace(c.Icon, c.Label, c.Path);
         }
 
         // Drives / Volumes
-        AddHeading(pl ? "Dyski" : "Drives");
+        AddHeading(UiStrings.SbDrives);
         foreach (var root in _cachedDrives.Count > 0 ? _cachedDrives : new List<string> { "C:\\" })
         {
             string label = root.TrimEnd('\\');
@@ -1876,7 +1875,7 @@ public partial class MainWindow : Window
                 {
                     isRemovable = di.DriveType == DriveType.Removable;
                     if (!string.IsNullOrWhiteSpace(di.VolumeLabel)) label = $"{label}  {di.VolumeLabel}";
-                    freeTxt = $"{FileEntryItem.FormatBytes(di.AvailableFreeSpace)} {(pl ? "wolne" : "free")}";
+                    freeTxt = $"{FileEntryItem.FormatBytes(di.AvailableFreeSpace)} {UiStrings.Free}";
                 }
             }
             catch { }
@@ -1894,7 +1893,7 @@ public partial class MainWindow : Window
                     FontSize = 11,
                     Focusable = false,
                     VerticalAlignment = VerticalAlignment.Center,
-                    ToolTip = pl ? $"Bezpiecznie wysuń {rEject}" : $"Safely eject {rEject}"
+                    ToolTip = $"{UiStrings.EjectTip} {rEject}"
                 };
                 bEject.Click += async (_, _) => await EjectDriveAsync(rEject);
                 DockPanel.SetDock(bEject, Dock.Right);
@@ -1925,10 +1924,10 @@ public partial class MainWindow : Window
         }
 
         // Cross-platform Quick Tools
-        AddHeading(pl ? "Narzędzia" : "Tools");
+        AddHeading(UiStrings.SbTools);
         var bImport = new Button
         {
-            Content = $"📷  {(pl ? "Import zdjęć" : "Photo Import")}",
+            Content = $"📷  {UiStrings.SbPhotoImport}",
             Style = (Style)FindResource("DriveChipButton"),
             HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
             Padding = new Thickness(8, 5, 8, 5),
