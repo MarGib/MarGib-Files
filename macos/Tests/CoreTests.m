@@ -731,7 +731,7 @@ static void TestFileCount(void) {
 
 int main(void) {
     @autoreleasepool {
-        char template[] = "/private/tmp/nova-tests.XXXXXX";
+        char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
         TestListing();
         TestLargeListing();

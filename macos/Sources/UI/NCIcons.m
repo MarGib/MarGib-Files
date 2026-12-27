@@ -103,6 +103,7 @@ NSImage *NCDiskIcon(NCDisk disk, CGFloat side) {
             NSAffineTransform *lean = [NSAffineTransform transform];
             [lean translateXBy:16 yBy:16];
             [lean rotateByDegrees:-32];
+            [lean scaleBy:0.93];
             [lean translateXBy:-16 yBy:-16];
             [lean concat];
             Fill([NSBezierPath bezierPathWithRoundedRect:NSMakeRect(11, 21, 10, 11) xRadius:1.2 yRadius:1.2], Light(silver, 0.55), silver);

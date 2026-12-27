@@ -828,7 +828,7 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
     }
     return self;
 }
-- (NSString *)name { return @"iPhone (Mariusz)"; }
+- (NSString *)name { return @"iPhone"; }
 - (NCPhoneState)state { return now; }
 - (NSArray *)photos { return list; }
 - (BOOL)usesCloud { return cloud; }
@@ -1368,6 +1368,22 @@ static void TakeScreenshots(void) {
     Send(@"settings:");
     Shot(@"06-settings");
     CloseSettings();
+    // Photos coming from a phone, each icon of the toolbar in its own colour.
+    NCDemoPhone *phone = [NCDemoPhone new];
+    [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
+    [app rebuild];
+    UNTIL(app.left.items.count > 3);
+    ((NCSidebar *)[app valueForKey:@"sidebar"]).phones = @[phone];
+    NSArray<NCJob *> *copies = ShowTransfers();
+    for (NCJob *job in copies) { job.symbol = @"iphone"; job.moves = NO; }
+    copies[0].problem = NCPhoneMessage(NCPhoneAway);
+    Wait(0.4);
+    Shot(@"08-phone-away");
+    EndTransfers(copies);
+    [app photosFrom:phone];
+    Shot(@"07-phone");
+    Press(@"Close");
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"toolbarColor"];
     [NCTheme use:@"Dark"];
     [app rebuild];
     [app.left go:P(left, @"Trip")];

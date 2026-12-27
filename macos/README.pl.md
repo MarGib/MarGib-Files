@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~280 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~310 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [Apple Silicon (M1 i nowsze), ~383 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~437 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -42,6 +42,8 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 - **Języki:** cały interfejs po polsku, angielsku, niemiecku, francusku, włosku i hiszpańsku. Główne przyciski i kolumny także po niderlandzku, portugalsku, czesku i ukraińsku. Każde tłumaczenie to [osobny plik](Languages/), który łatwo poprawić lub rozbudować.
 
 ![Transfery](screenshots/03-transfers.png)
+![Zdjęcia z telefonu](screenshots/07-phone.png)
+![Odłączony kabel tylko wstrzymuje kopiowanie](screenshots/08-phone-away.png)
 ![Porównywanie folderów](screenshots/02-compare.png)
 ![Jasny motyw z panelem podglądu](screenshots/04-light-preview.png)
 ![Ustawienia](screenshots/06-settings.png)
@@ -78,7 +80,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 595 KB na dysku, okno otwiera się w ok. 0,45 s, a folder z 20 000 plików wczytuje w ok. 0,08 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 826 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 
