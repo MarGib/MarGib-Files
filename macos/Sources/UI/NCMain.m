@@ -325,7 +325,10 @@ static void Fill(NSView *box, NSView *view) {
 - (void)rebuild {
     [self saveSession];
     [self buildMenus];
-    [self buildWithLeft:_left.tabPaths at:_left.selectedTab right:_right.tabPaths at:_right.selectedTab rightActive:_active == _right];
+    NCPanel *left = _left, *right = _right;
+    [self buildWithLeft:left.tabPaths at:left.selectedTab right:right.tabPaths at:right.selectedTab rightActive:_active == right];
+    [_left continueFrom:left];
+    [_right continueFrom:right];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }

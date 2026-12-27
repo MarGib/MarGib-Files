@@ -402,6 +402,163 @@ static void TestUndoAndFilter(void) {
     UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
 }
 
+/// Where the cursor, the view and the keyboard are after sorting, filtering, copying, moving, deleting and undoing.
+static void TestCursor(void) {
+    enum { Files = 60 };
+    NSString *work = P(left, @"focus"), *there = P(right, @"focus");
+    for (NSString *f in @[P(work, @"sub"), there]) [NSFileManager.defaultManager createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *(^file)(int) = ^(int i) { return [NSString stringWithFormat:@"f%02d.%@", i, i % 2 ? @"txt" : @"md"]; };
+    for (int i = 0; i < Files; i++) {
+        [[@"" stringByPaddingToLength:1 + (i * 37) % Files withString:@"x" startingAtIndex:0] writeToFile:P(work, file(i)) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1700000000 + i * 60] } ofItemAtPath:P(work, file(i)) error:nil];
+        [@"y" writeToFile:P(there, [NSString stringWithFormat:@"a%02d.txt", i]) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    }
+    [app.left go:work];
+    [app.right go:there];
+    UNTIL(Shows(app.left, file(5)) && Shows(app.right, @"a05.txt"));
+    [app.left focusList];
+    __block NSTableView *table = Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; }), *other = Find(app.right, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    BOOL (^sees)(NSTableView *, NSInteger) = ^BOOL(NSTableView *t, NSInteger row) { return row >= 0 && NSContainsRect(NSInsetRect(t.visibleRect, 0, -1), [t rectOfRow:row]); };
+    BOOL (^at)(NSString *) = ^BOOL(NSString *name) { return app.left.cursor && [app.left.cursor->name isEqualToString:name] && sees(table, table.selectedRow); };
+    BOOL (^typing)(void) = ^BOOL { return app.window.firstResponder == table; };
+    NSTableColumn *(^column)(NSInteger) = ^(NSInteger id) { return table.tableColumns[[table columnWithIdentifier:@(id).stringValue]]; };
+    void (^click)(NSInteger) = ^(NSInteger id) { [table.delegate tableView:table didClickTableColumn:column(id)]; };
+
+    void (^pick)(NSArray<NSString *> *) = ^(NSArray<NSString *> *names) { Select(app.left, names); [table scrollRowToVisible:table.selectedRow]; };   // as a click would
+
+    // Sorting: every column both ways, the cursor stays on its file and in sight, folders of a name sort stay on top.
+    pick( @[file(3)]);
+    const NCSortKey keys[] = { NCSortName, NCSortExtension, NCSortSize, NCSortModified };
+    for (NSInteger c = 0; c < 4; c++) {
+        BOOL ascending = NO;
+        for (int turn = 0; turn < 2; turn++) {
+            click(c);
+            CHECK(app.left.sortKey == keys[c] && at(file(3)) && typing() && [table indicatorImageInTableColumn:column(c)]);
+            CHECK(app.left.items[0]->isParent && app.left.items.count == Files + 2);
+            NSMutableArray<NCItem *> *files = [NSMutableArray array];
+            for (NCItem *it in app.left.items) if (!it->isFolder && !it->isParent) [files addObject:it];
+            NCItem *first = files.firstObject, *last = files.lastObject;
+            NSComparisonResult order = keys[c] == NCSortName ? [first->name compare:last->name] : keys[c] == NCSortExtension ? [first->extension compare:last->extension]
+                : keys[c] == NCSortSize ? (first->size < last->size ? NSOrderedAscending : NSOrderedDescending) : (first->modified < last->modified ? NSOrderedAscending : NSOrderedDescending);
+            CHECK(order != NSOrderedSame);
+            if (!turn) ascending = order == NSOrderedAscending;
+            else CHECK(ascending != (order == NSOrderedAscending));   // the second click turns the order round
+        }
+    }
+    // The chosen order stays while walking through folders, and for each tab on its own.
+    if (app.left.sortKey != NCSortName) click(0);
+    CHECK([app.left.items[2]->name isEqualToString:file(0)]);
+    [app.left go:P(work, @"sub")];
+    UNTIL([app.left.path hasSuffix:@"/sub"] && app.left.items.count == 1);
+    CHECK(app.left.sortKey == NCSortName);
+    [app.left up];
+    UNTIL([app.left.path isEqualToString:work] && at(@"sub"));
+    CHECK(app.left.sortKey == NCSortName && [app.left.items[2]->name isEqualToString:file(0)]);
+    if (app.left.sortKey != NCSortName) click(0);
+
+    // A change of theme keeps the order and the cursor.
+    pick(@[file(33)]);
+    [app rebuild];
+    table = Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    other = Find(app.right, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    UNTIL(app.left.items.count == Files + 2 && at(file(33)));
+    CHECK(app.left.sortKey == NCSortName && typing());
+
+    // Filter: clearing it leaves the cursor on the file that was found, in sight.
+    [app.left focusList];
+    Key('5', 0); Key('1', 0);
+    CHECK(app.left.items.count == 2 && [app.left.cursor->name isEqualToString:file(51)]);
+    Key(0x1b, 0);
+    CHECK(app.left.items.count == Files + 2 && at(file(51)) && typing());
+    Key('q', 0); Key('q', 0);
+    CHECK(app.left.items.count == 1 && !app.left.cursor);
+    Key('\r', 0);
+    Wait(0.2);
+    CHECK([app.left.path isEqualToString:work]);   // nothing was found: Return does not leave the folder
+    Key(0x1b, 0);
+    CHECK(app.left.items.count == Files + 2 && app.left.cursor);
+
+    // Deleting one, several and scattered files: the cursor goes to the next one that is left.
+    pick( @[file(30)]);
+    Send(@"moveToTrash:");
+    UNTIL(!Shows(app.left, file(30)));
+    CHECK(at(file(31)) && typing());
+    Send(@"undo:");
+    UNTIL(Shows(app.left, file(30)));
+    UNTIL(at(file(30)) && typing());   // what came back is selected
+    pick( @[file(40), file(41), file(42), file(43)]);
+    Send(@"moveToTrash:");
+    UNTIL(!Shows(app.left, file(40)) && !Shows(app.left, file(43)));
+    CHECK(at(file(44)) && table.numberOfSelectedRows == 1);
+    Send(@"undo:");
+    UNTIL(Shows(app.left, file(40)) && Shows(app.left, file(43)));
+    UNTIL(app.left.targets.count == 4);
+    pick( @[file(58), file(59)]);
+    Send(@"moveToTrash:");
+    UNTIL(!Shows(app.left, file(58)) && !Shows(app.left, file(59)));
+    CHECK(at(file(57)));   // at the end of the list: the one before
+    Send(@"undo:");
+    UNTIL(Shows(app.left, file(59)));
+
+    // Deleting in a filtered list keeps the filter.
+    [app.left focusList];
+    app.left.filter = @"f1";
+    pick( @[file(12)]);
+    Send(@"moveToTrash:");
+    UNTIL(!Shows(app.left, file(12)));
+    CHECK([app.left.filter isEqualToString:@"f1"] && at(file(13)) && app.left.items.count == 10 && typing());
+    app.left.filter = @"";
+    CHECK(at(file(13)));
+    Send(@"undo:");
+    UNTIL(Shows(app.left, file(12)));
+
+    // Moving: this side goes to the next file, the other side shows what arrived and keeps its own cursor.
+    if (app.right.sortKey != NCSortName) [app.right sortBy:NCSortName];
+    [app.right selectMatching:^BOOL(NCItem *it) { return [it->name isEqualToString:@"a00.txt"]; }];
+    [other scrollRowToVisible:0];
+    pick( @[file(20), file(21)]);
+    Send(@"moveToOther:");
+    UNTIL(Shows(app.right, file(20)) && Shows(app.right, file(21)) && !Shows(app.left, file(21)));
+    CHECK(at(file(22)) && typing() && app.active == app.left);
+    CHECK([app.right.cursor->name isEqualToString:@"a00.txt"]);
+    UNTIL(sees(other, [[app.right.items valueForKey:@"path"] indexOfObject:P(there, file(20))]));
+    Send(@"undo:");
+    UNTIL(Shows(app.left, file(20)) && Shows(app.left, file(21)) && !Shows(app.right, file(20)));
+
+    // Copying: this side changes nothing, marks go when their files are done.
+    pick( @[file(25)]);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.right, file(25)));
+    CHECK(at(file(25)) && typing());
+    [app.left markWhere:^BOOL(NCItem *it) { return [it->name hasPrefix:@"f0"]; }];
+    CHECK(app.left.targets.count == 10);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.right, file(9)));
+    UNTIL(app.left.targets.count == 1);
+    // A copy in the same folder is selected.
+    pick( @[file(10)]);
+    Send(@"duplicate:");
+    UNTIL(Shows(app.left, @"f10_copy.md"));
+    UNTIL(at(@"f10_copy.md") && typing());
+
+    // Another program adds a file above: the cursor stays on its file.
+    pick( @[file(35)]);
+    [@"x" writeToFile:P(work, @"a new.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(Shows(app.left, @"a new.txt"));
+    CHECK(at(file(35)));
+
+    // The folder shown on the other side is deleted here.
+    [app.right go:P(work, @"sub")];
+    UNTIL([app.right.path hasSuffix:@"/sub"]);
+    pick( @[@"sub"]);
+    Send(@"moveToTrash:");
+    UNTIL([app.right.path isEqualToString:work] && !Shows(app.right, @"sub"));
+    CHECK(app.active == app.left && typing());
+    [app.left go:left];
+    [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+}
+
 static NSWindow *WindowTitled(NSString *title) {
     for (NSWindow *w in NSApp.windows) if (w.visible && [w.title isEqualToString:title]) return w;
     return nil;
@@ -1016,6 +1173,7 @@ static void TakeScreenshots(void) {
     TestFiles();
     Shot(@"after-files");
     TestUndoAndFilter();
+    TestCursor();
     TestPathBar();
     TestArrivals();
     TestSidebar();

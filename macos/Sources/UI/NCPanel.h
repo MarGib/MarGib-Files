@@ -49,6 +49,14 @@
 - (void)up;
 - (void)reload;
 - (void)reloadSelecting:(NSString *)name;
+/// Reads the folder again after a command. What it made or brought back here is selected, or on the side without the keyboard only scrolled to.
+- (void)reloadShowing:(NSArray<NSString *> *)paths;
+/// Takes over the tabs with their history and order, and the cursor, after a change of theme or language.
+- (void)continueFrom:(NCPanel *)old;
+/// Sorts by the setting again, in all tabs.
+- (void)forgetOrder;
+/// Takes the marks off files that a command is done with.
+- (void)unmark:(NSArray<NSString *> *)paths;
 - (void)showBookmark;
 - (void)redraw;
 

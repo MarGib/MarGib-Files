@@ -149,12 +149,25 @@ static NSString *ShortcutText(NSMenuItem *item) {
 
 #pragma mark Undo
 
+/// The files that an action made, or that undoing it brought back.
+static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
+    NSMutableArray *paths = [NSMutableArray array];
+    for (NCStep *s in action.steps) {
+        NSString *path = !undone ? (s->kind == NCStepMoved || s->kind == NCStepCreated ? s->to : nil) : s->kind == NCStepCreated ? nil : s->from;
+        if (path) [paths addObject:path];
+    }
+    return paths;
+}
+
+- (void)reloadShowing:(NSArray<NSString *> *)paths { [self.left reloadShowing:paths]; [self.right reloadShowing:paths]; }
+
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(NCConflict)conflict {
     if (!paths.count) return;
     [self.queue add:[NCTransfer transfer:paths to:folder move:move conflict:conflict
                                 bufferKB:[NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"] completion:^(NCJob *job) {
         [self.history record:job.action];   // also what a cancelled job did
-        [self reloadBoth];
+        if (job.state == NCJobDone) { [self.left unmark:paths]; [self.right unmark:paths]; }
+        [self reloadShowing:Results(job.action, NO)];
     }]];
 }
 
@@ -167,7 +180,7 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCJob *job = [NCTransfer perform:action undo:undo completion:^(NCJob *j, NCAction *done, NCAction *failed) {
         performing = NO;
         [self.history finished:done failed:failed undo:undo];
-        [self reloadBoth];
+        [self reloadShowing:Results(done, undo)];
         if (j.state == NCJobFailed) [self refuse:NCError(j.detail)];
         else if (j.state == NCJobDone) [self toast:[NSString stringWithFormat:undo ? L(@"Undone: %@") : L(@"Done again: %@"), action.title]];
     }];

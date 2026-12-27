@@ -497,7 +497,9 @@ static void Redraw(NSView *view) {
         BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:NCLanguage.current];
         BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state;
         [d setDouble:stepper.doubleValue forKey:@"fontSize"];
+        BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
         [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
+        if (order) { [me.left forgetOrder]; [me.right forgetOrder]; }
         [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
         [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
         [d setBool:hidden.state forKey:@"showHidden"];

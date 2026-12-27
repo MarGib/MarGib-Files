@@ -257,7 +257,7 @@ static void AddTags(NSMenu *menu) {
     if (panel.targets.count) {
         BOOL right = panel == self.left;
         Add(m, L(@"Open"), @"openSelected:", @"", 0);
-        if (panel.cursor->isPackage) Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
+        if (panel.cursor && panel.cursor->isPackage) Add(m, L(@"Show Package Contents"), @"openPackage:", @"", 0);
         Add(m, L(@"Quick Look"), @"quickLook:", @"", 0);
         Add(m, L(@"Edit Text"), @"edit:", @"", 0);
         Line(m);
