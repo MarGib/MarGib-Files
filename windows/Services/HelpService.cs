@@ -287,16 +287,36 @@ public static class HelpService
             if (!isSearchResult) readingScroll.ScrollToTop();
         }
 
+        var bgBadge = (System.Windows.Media.Brush)owner.FindResource("BgBadge");
+
         void HighlightToc(string activeId)
         {
             foreach (var kv in tocButtons)
             {
                 bool active = kv.Key == activeId;
-                kv.Value.Background = active ? bgInput : System.Windows.Media.Brushes.Transparent;
+                kv.Value.Background = active ? bgBadge : System.Windows.Media.Brushes.Transparent;
                 kv.Value.Foreground = active ? accent : textPri;
                 kv.Value.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
+                kv.Value.BorderBrush = active ? accent : System.Windows.Media.Brushes.Transparent;
             }
         }
+
+        // Custom flat ControlTemplate so WPF's default bright Aero hover brush never washes out text in Dark Mode.
+        var tocTemplate = new ControlTemplate(typeof(Button));
+        var bdFactory = new FrameworkElementFactory(typeof(Border), "bd");
+        bdFactory.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+        bdFactory.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+        bdFactory.SetValue(Border.BorderThicknessProperty, new Thickness(3, 0, 0, 0));
+        bdFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+        bdFactory.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+        var cpFactory = new FrameworkElementFactory(typeof(ContentPresenter));
+        cpFactory.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Left);
+        cpFactory.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+        bdFactory.AppendChild(cpFactory);
+        tocTemplate.VisualTree = bdFactory;
+        var hoverTrigger = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+        hoverTrigger.Setters.Add(new Setter(Border.BackgroundProperty, bgInput, "bd"));
+        tocTemplate.Triggers.Add(hoverTrigger);
 
         foreach (var t in topics)
         {
@@ -304,8 +324,9 @@ public static class HelpService
             var btn = new Button
             {
                 Content = $"{t.Icon}  {t.Title}",
+                Template = tocTemplate,
                 Background = System.Windows.Media.Brushes.Transparent,
-                BorderThickness = new Thickness(0),
+                BorderBrush = System.Windows.Media.Brushes.Transparent,
                 Foreground = textPri,
                 HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
                 Padding = new Thickness(10, 7, 10, 7),
