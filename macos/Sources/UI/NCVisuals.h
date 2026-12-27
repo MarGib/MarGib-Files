@@ -11,7 +11,7 @@ NSColor *NCVivid(NSColor *accent, BOOL dark);
 /// Relative luminance as in WCAG, 0 to 1, of a colour in sRGB.
 double NCLuminance(NSColor *c);
 /// A symbol in the vivid colour of the theme, with room for the light around it.
-NSImage *NCNeon(NSImage *symbol, CGFloat points);
+NSImage *NCNeon(NSImage *symbol, CGFloat points, NSColor *color);
 
 typedef NS_ENUM(NSInteger, NCProgressLook) { NCProgressActive, NCProgressResting, NCProgressSuccess, NCProgressFailure };
 

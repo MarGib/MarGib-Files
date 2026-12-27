@@ -17,7 +17,7 @@ NSString *L(NSString *key) {
 /// The languages in the application, then the user's own ones, whose texts win.
 static NSArray<NSString *> *Folders(void) {
     NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
-    return @[[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"Languages"], [support stringByAppendingPathComponent:@"MarGibFiles/Languages"]];
+    return @[[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"Languages"], [support stringByAppendingPathComponent:@"MarGib Files/Languages"]];
 }
 
 static NSDictionary<NSString *, NSString *> *Load(NSString *code) {

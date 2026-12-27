@@ -7,8 +7,9 @@
 #import "NCPreview.h"
 #import "NCQueue.h"
 #import "NCSidebar.h"
+#import "NCUI.h"
 
-@interface NCMain : NSObject <NSApplicationDelegate, NSWindowDelegate, NSToolbarDelegate, NCPanelOwner>
+@interface NCMain : NSObject <NSApplicationDelegate, NSWindowDelegate, NCPanelOwner>
 @property (readonly) NSWindow *window;
 @property (readonly) NCPanel *left, *right, *active;
 @property (readonly) NCPanel *other;
@@ -58,6 +59,31 @@
 
 /// The symbol of a command in menus and in the toolbar.
 NSString *NCSymbolOf(NSString *action);
+
+@interface NCMain (Phone)
+/// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
+- (void)photosFrom:(id<NCPhotoSource>)phone;
+- (void)importPhotos:(NSArray<NCPhoto *> *)photos from:(id<NCPhotoSource>)phone to:(NSString *)folder byMonth:(BOOL)byMonth;
+@end
+
+/// A choice for the icons of the toolbar. Their colour is a setting of its own and does not depend on the theme.
+@interface NCToolColor : NSObject
+@property NSString *name, *title;
+@property NSColor *color;   // nil for black or white, and when each icon has its own
+@property (readonly) NSImage *swatch;
+@end
+NSArray<NCToolColor *> *NCToolColors(void);
+
+/// An icon of the toolbar.
+@interface NCToolButton : NCHoverButton
+@property NSColor *own;
+@property BOOL on;
+@property (readonly) NSColor *color;
+@end
+
+@interface NCMain (Toolbar) <NSToolbarDelegate>
+- (void)recolorToolbar;
+@end
 
 @interface NCMain (Menus) <NSMenuItemValidation>
 - (void)buildMenus;

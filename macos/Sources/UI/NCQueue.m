@@ -21,7 +21,7 @@ static NSString *TimeText(double seconds) {
 
 @implementation NCQueueRow {
     NSImageView *_icon;
-    NSTextField *_title, *_percent, *_file, *_numbers;
+    NSTextField *_title, *_count, *_percent, *_file, *_numbers;
     NCProgressBar *_bar;
     NCSpeedGraph *_graph;
     NSStackView *_end;   // the graph and the buttons; the bar takes the place of what is hidden
@@ -31,7 +31,7 @@ static NSString *TimeText(double seconds) {
     double _speed;
 }
 
-enum { RowHeight = 62, RoomForGraph = 640 };
+enum { RowHeight = 62, RoomForGraph = 640, RoomForRest = 620 };
 
 + (instancetype)rowFor:(NCJob *)job {
     NCQueueRow *row = [self new];
@@ -52,6 +52,7 @@ enum { RowHeight = 62, RoomForGraph = 640 };
     _percent = Text(16, NSFontWeightBold, theme.text);
     _percent.font = [NSFont fontWithDescriptor:[round fontDescriptorByAddingAttributes:@{ NSFontFeatureSettingsAttribute:
         @[@{ NSFontFeatureTypeIdentifierKey: @(kNumberSpacingType), NSFontFeatureSelectorIdentifierKey: @(kMonospacedNumbersSelector) }] }] size:16];
+    _count = Text(11, NSFontWeightMedium, theme.dim);
     _file = Text(11, NSFontWeightRegular, theme.dim);
     _numbers = Text(11, NSFontWeightMedium, theme.dim);
     _bar = [NCProgressBar new];
@@ -60,7 +61,7 @@ enum { RowHeight = 62, RoomForGraph = 640 };
     _graph.toolTip = L(@"Speed");
     _pause = [NCButton symbol:@"pause.fill" tip:L(@"Pause / resume") run:^{ [job togglePause]; }];
     _cancel = [NCButton symbol:@"xmark" tip:L(@"Cancel transfer") run:^{ [job cancel]; }];
-    for (NSTextField *f in @[_percent, _numbers]) {   // numbers are never cut, names give way
+    for (NSTextField *f in @[_percent, _count, _numbers]) {   // numbers are never cut, names give way
         [f setContentCompressionResistancePriority:NSLayoutPriorityRequired - 1 forOrientation:NSLayoutConstraintOrientationHorizontal];
         [f setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     }
@@ -68,7 +69,7 @@ enum { RowHeight = 62, RoomForGraph = 640 };
     _end.spacing = 6;
     _end.detachesHiddenViews = YES;   // the graph in narrow windows
     [_end setHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    for (NSView *v in @[_icon, _title, _percent, _file, _numbers, _bar, _end]) {
+    for (NSView *v in @[_icon, _title, _count, _percent, _file, _numbers, _bar, _end]) {
         v.translatesAutoresizingMaskIntoConstraints = NO;
         [self addSubview:v];
     }
@@ -76,7 +77,8 @@ enum { RowHeight = 62, RoomForGraph = 640 };
     [NSLayoutConstraint activateConstraints:@[height, graph,
         [_icon.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:12], [_icon.centerYAnchor constraintEqualToAnchor:self.centerYAnchor], [_icon.widthAnchor constraintEqualToConstant:30],
         [_title.leadingAnchor constraintEqualToAnchor:_icon.trailingAnchor constant:10], [_title.topAnchor constraintEqualToAnchor:self.topAnchor constant:8],
-        [_percent.leadingAnchor constraintGreaterThanOrEqualToAnchor:_title.trailingAnchor constant:10], [_percent.trailingAnchor constraintEqualToAnchor:_bar.trailingAnchor],
+        [_count.leadingAnchor constraintGreaterThanOrEqualToAnchor:_title.trailingAnchor constant:10], [_count.lastBaselineAnchor constraintEqualToAnchor:_title.lastBaselineAnchor],
+        [_percent.leadingAnchor constraintEqualToAnchor:_count.trailingAnchor constant:10], [_percent.trailingAnchor constraintEqualToAnchor:_bar.trailingAnchor],
         [_percent.lastBaselineAnchor constraintEqualToAnchor:_title.lastBaselineAnchor],
         [_bar.leadingAnchor constraintEqualToAnchor:_title.leadingAnchor], [_bar.topAnchor constraintEqualToAnchor:self.topAnchor constant:29],
         [_file.leadingAnchor constraintEqualToAnchor:_title.leadingAnchor], [_file.topAnchor constraintEqualToAnchor:_bar.bottomAnchor constant:4],
@@ -105,10 +107,12 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
 - (void)update {
     NCJob *job = self.job;
     NCJobState state = job.state;
+    NSString *problem = job.problem;
+    BOOL resting = job.waiting || problem;
     NCTheme *theme = NCTheme.current;
     BOOL known = job.fraction > 0 || job.totalBytes > 0 || state != NCJobRunning;
     _bar.fraction = state == NCJobDone ? 1 : known ? job.fraction : -1;
-    _bar.look = state == NCJobDone ? NCProgressSuccess : state == NCJobFailed ? NCProgressFailure : state == NCJobRunning && !job.waiting ? NCProgressActive : NCProgressResting;
+    _bar.look = state == NCJobDone ? NCProgressSuccess : state == NCJobFailed ? NCProgressFailure : state == NCJobRunning && !resting ? NCProgressActive : NCProgressResting;
     Put(_percent, state == NCJobDone ? @"100%" : known ? [NSString stringWithFormat:@"%.0f%%", floor(job.fraction * 100)] : @"");
     // Everything keeps its place when a job ends, so the bars of all jobs end at one line.
     if (_pause.enabled == job.finished) for (NCButton *b in @[_pause, _cancel]) { b.enabled = !job.finished; b.alphaValue = job.finished ? 0 : 1; b.accessibilityElement = !job.finished; }
@@ -119,7 +123,7 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
 
     int64_t bytes = job.doneBytes, total = job.totalBytes;
     CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
-    if (state == NCJobRunning && !job.waiting && _lastTime && now > _lastTime && total) {
+    if (state == NCJobRunning && !resting && _lastTime && now > _lastTime && total) {
         double speed = MAX(0, bytes - _lastBytes) / (now - _lastTime);
         _speed = _speed ? _speed + (speed - _speed) * 0.15 : speed;
         [_graph add:speed];
@@ -127,12 +131,19 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
     _lastBytes = bytes;
     _lastTime = now;
 
+    // How many files there are, how many are done and how many are left.
+    BOOL roomy = self.bounds.size.width > RoomForRest;
+    NSUInteger files = job.totalFiles, done = MIN(job.doneFiles, files);
+    NSString *count = files > 1 && state != NCJobDone ? [NSString stringWithFormat:roomy ? L(@"files: %@ of %@") : @"%@ / %@", NCFormatCount(done), NCFormatCount(files)] : @"";
+    if (count.length && !job.finished && roomy) count = [count stringByAppendingFormat:@"  ·  %@", [NSString stringWithFormat:L(@"%@ left|files"), NCFormatCount(files - done)]];
+    Put(_count, count);
+
     NSString *amount = total ? [NSString stringWithFormat:@"%@ / %@", NCFormatBytes(bytes), NCFormatBytes(total)] : @"";
     switch (state) {
         case NCJobRunning:
-            [self symbol:job.waiting ? @"hourglass" : job.moves ? @"arrow.right.circle.fill" : @"doc.on.doc.fill" color:theme.accent];
-            Put(_file, job.waiting ? L(@"Waiting for another transfer on this disk") : job.current ?: @"");
-            if (!job.waiting && _speed > 1024) {
+            [self symbol:problem ? @"exclamationmark.circle.fill" : job.waiting ? @"hourglass" : job.symbol ?: job.moves ? @"arrow.right.circle.fill" : @"doc.on.doc.fill" color:problem ? NSColor.systemOrangeColor : theme.accent];
+            Put(_file, problem ?: job.waiting ? L(@"Waiting for another transfer on this disk") : job.current ?: @"");
+            if (!resting && _speed > 1024) {
                 amount = [amount stringByAppendingFormat:@"  ·  %@/s", NCFormatBytes((int64_t)_speed)];
                 if (total > bytes) amount = [amount stringByAppendingFormat:@"  ·  %@", [NSString stringWithFormat:L(@"%@ left|time"), TimeText((total - bytes) / _speed)]];
             }
@@ -174,6 +185,7 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
     NSTextField *_more;
     NSTimer *_timer;
     NCDockProgress *_dock;
+    id<NSObject> _awake;   // while something is copied the Mac does not fall asleep by itself
 }
 
 enum { VisibleRows = 3 };
@@ -218,10 +230,11 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
 
 - (void)add:(NCJob *)job {
     [_quick addObject:job];
+    if (!_awake) _awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiated reason:@"Copying files"];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(QuickJob * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [self->_quick removeObject:job];
-        if (job.state == NCJobDone) { if (self.finishedQuickly) self.finishedQuickly(job); return; }
-        if (job.state == NCJobCancelled) return;
+        if (job.state == NCJobDone && self.finishedQuickly) self.finishedQuickly(job);
+        if (job.state == NCJobDone || job.state == NCJobCancelled) { [self rest]; return; }
         [self->_rows insertObject:[NCQueueRow rowFor:job] atIndex:0];
         [self layoutRows];
         [self show:YES];
@@ -265,6 +278,7 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
         if (!r.job.finished) { sum += r.job.fraction; running++; }
     }
     [self dock:running ? sum / running : -1];
+    [self rest];
     [self clearFinishedBefore:CFAbsoluteTimeGetCurrent() - KeepFinished errorsToo:NO];
     if (!waiting) { [_timer invalidate]; _timer = nil; }
 }
@@ -286,6 +300,12 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
     if (fabs(_dock.fraction - fraction) < 0.01) return;
     _dock.fraction = fraction;
     [tile display];
+}
+
+- (void)rest {
+    if (!_awake || self.busy) return;
+    [NSProcessInfo.processInfo endActivity:_awake];
+    _awake = nil;
 }
 
 - (BOOL)busy {

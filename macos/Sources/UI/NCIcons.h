@@ -2,7 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import "NCItem.h"
 
-typedef NS_ENUM(NSInteger, NCDisk) { NCDiskInternal, NCDiskExternal, NCDiskCard, NCDiskNetwork, NCDiskImage };
+typedef NS_ENUM(NSInteger, NCDisk) { NCDiskInternal, NCDiskExternal, NCDiskStick, NCDiskCard, NCDiskNetwork, NCDiskImage };
 
 /// `symbol` is pressed into the front of the folder; may be nil.
 NSImage *NCFolderIcon(NSString *symbol, NSColor *color, CGFloat side);
@@ -18,3 +18,6 @@ NSImage *NCSwatch(NSColor *background, NSColor *accent);
 NSString *NCFolderSymbol(NSString *directory, NSString *name);
 /// Never waits for a network disk.
 NCDisk NCDiskKind(NSString *path);
+/// The same from what DiskArbitration says about the disk.
+NCDisk NCDiskKindOf(NSDictionary *facts);
+NSImage *NCPhoneIcon(BOOL camera, CGFloat side);

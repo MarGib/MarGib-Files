@@ -263,10 +263,13 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 
 + (BOOL)holdsGuarded:(NSString *)path { return [self isGuarded:path] || (IsInside(NSHomeDirectory(), path) && !self.hasFullAccess); }
 
-+ (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled {
++ (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled { return [self measure:path files:NULL cancelled:cancelled]; }
+
++ (int64_t)measure:(NSString *)path files:(NSUInteger *)files cancelled:(BOOL (^)(void))cancelled {
     // Reading a folder that lives only in iCloud would otherwise download it.
     setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF);
     __block int64_t total = 0;
+    __block NSUInteger count = 0;
     dev_t volume = 0;
     NSMutableArray<NSString *> *stack = [NSMutableArray arrayWithObject:path];
     BOOL root = YES;
@@ -285,12 +288,13 @@ static BOOL IsInside(NSString *path, NSString *folder) {
                     if (e->type == VDIR) {
                         NSString *name = [NSString stringWithUTF8String:e->name];
                         if (name) [stack addObject:[folder stringByAppendingPathComponent:name]];
-                    } else total += e->size;
+                    } else { total += e->size; count++; }
                     return YES;
                 });
             close(fd);
         }
     }
+    if (files) *files += count;
     return total;
 }
 

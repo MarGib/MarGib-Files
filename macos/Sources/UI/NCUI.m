@@ -57,6 +57,7 @@
     [[NSBezierPath bezierPathWithRoundedRect:self.hoverRect xRadius:8 yRadius:8] fill];
 }
 - (NSRect)hoverRect { return self.bounds; }
+- (BOOL)pointedAt { return _hover; }
 @end
 
 @implementation NCNeonButton
@@ -64,7 +65,7 @@
 - (NSSize)intrinsicContentSize { return NSMakeSize(23, 28); }   // taller than it looks, easier to hit
 - (void)drawRect:(NSRect)dirty {
     [self drawHover];
-    NSImage *image = NCNeon(self.image, 13);
+    NSImage *image = NCNeon(self.image, 13, NCTheme.current.accent);
     NSSize size = image.size;
     NSRect all = self.bounds;
     [image drawInRect:[self backingAlignedRect:NSMakeRect(NSMidX(all) - size.width / 2, NSMidY(all) - size.height / 2, size.width, size.height) options:NSAlignAllEdgesNearest]

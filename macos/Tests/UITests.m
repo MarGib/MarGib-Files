@@ -6,6 +6,7 @@
 #import "NCVisuals.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
+#import <DiskArbitration/DiskArbitration.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
 
@@ -804,6 +805,135 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 }
 
 /// Settings apply at once, in a window that blocks nothing; the list of shortcuts can be searched; empty lists explain themselves.
+/// Stands in for a phone; the difficult ones are in CoreTests.m.
+@interface NCDemoPhone : NSObject <NCPhotoSource> {
+@public
+    NCPhoneState now;
+    BOOL cloud, broken;
+    int opened;
+    NSMutableArray<NCPhoto *> *list;
+}
+@end
+@implementation NCDemoPhone
+- (instancetype)init {
+    if (!(self = [super init])) return nil;
+    now = NCPhoneReady;
+    list = [NSMutableArray array];
+    for (int i = 1; i <= 30; i++) {
+        NCPhoto *p = [NCPhoto new];
+        p->name = p->key = [NSString stringWithFormat:@"IMG_%04d.HEIC", i];
+        p->size = 100000 + i;
+        p->date = 1780000000 + i * 86400;
+        [list addObject:p];
+    }
+    return self;
+}
+- (NSString *)name { return @"iPhone (Mariusz)"; }
+- (NCPhoneState)state { return now; }
+- (NSArray *)photos { return list; }
+- (BOOL)usesCloud { return cloud; }
+- (void)open { opened++; }
+- (void)close { opened--; }
+- (void)reconnect {}
+- (NSData *)read:(NCPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
+    usleep(8000);
+    return broken && [p->name hasSuffix:@"7.HEIC"] ? nil : [NSMutableData dataWithLength:length];
+}
+- (BOOL)fetch:(NCPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error { return NO; }
+@end
+
+static NSButton *ButtonNamed(NSView *view, NSString *title) { return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
+
+static void TestPhotos(void) {
+    NCDemoPhone *phone = [NCDemoPhone new];
+    NCSidebar *bar = [app valueForKey:@"sidebar"];
+    bar.phones = @[phone];
+    NSTableView *table = Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    NSInteger row = -1;
+    for (NSInteger i = 0; i < table.numberOfRows; i++) if (Find([table viewAtColumn:0 row:i makeIfNecessary:YES], ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue isEqualToString:phone.name]; })) row = i;
+    CHECK(row > 0 && [bar tableView:table shouldSelectRow:row] && ![bar tableView:table shouldSelectRow:row - 1]);
+    // The window follows the phone: locked, reading, ready.
+    phone->now = NCPhoneLocked;
+    NCImport.patience = 0.01;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"photosByMonth"];
+    bar.phoneChosen(phone);
+    UNTIL(Sheet() != nil);
+    NSButton *copy = ButtonNamed(Sheet().contentView, @"Copy");
+    CHECK(copy && !copy.enabled && phone->opened == 1);
+    phone->now = NCPhoneReady;
+    UNTIL(copy.enabled);
+    NSString *to = P(app.active.path, phone.name);
+    [copy performClick:nil];
+    UNTIL(Sheet() == nil && [NSFileManager.defaultManager contentsOfDirectoryAtPath:to error:nil].count == 30);
+    UNTIL(phone->opened == 0);   // nobody holds the phone any more
+    UNTIL([app.history.undoable.title containsString:phone.name]);
+    Send(@"undo:");
+    UNTIL([NSFileManager.defaultManager contentsOfDirectoryAtPath:to error:nil].count == 0);
+    // What did not come is listed, and can be tried again.
+    phone->broken = YES;
+    [app importPhotos:phone->list from:phone to:to byMonth:YES];
+    UNTIL(Sheet() != nil);
+    NSTextView *list = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    CHECK([list.string componentsSeparatedByString:@"IMG_"].count == 4 && [list.string containsString:@"IMG_0017.HEIC"]);
+    Shot(@"missed");
+    phone->broken = NO;
+    [ButtonNamed(Sheet().contentView, @"Try Again") performClick:nil];
+    NSUInteger (^count)(void) = ^NSUInteger { NSUInteger n = 0; for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:to]) n += [f hasSuffix:@".HEIC"]; return n; };
+    UNTIL(Sheet() == nil && count() == 30);
+    bar.phones = @[];
+    [NSFileManager.defaultManager removeItemAtPath:to error:nil];
+    [app reloadBoth];
+}
+
+static void TestSticks(void) {
+    NSDictionary *(^disk)(NSString *, BOOL, BOOL) = ^(NSString *protocol, BOOL removable, BOOL internal) {
+        return @{ (__bridge NSString *)kDADiskDescriptionDeviceProtocolKey: protocol, (__bridge NSString *)kDADiskDescriptionMediaRemovableKey: @(removable), (__bridge NSString *)kDADiskDescriptionDeviceInternalKey: @(internal) };
+    };
+    CHECK(NCDiskKindOf(disk(@"USB", YES, NO)) == NCDiskStick && NCDiskKindOf(disk(@"USB", NO, NO)) == NCDiskExternal && NCDiskKindOf(disk(@"Secure Digital", YES, YES)) == NCDiskCard);
+    CHECK(NCDiskKindOf(disk(@"Disk Image", YES, NO)) == NCDiskImage && NCDiskKindOf(disk(@"Apple Fabric", NO, YES)) == NCDiskInternal);
+}
+
+/// Icons are seen on every theme in every colour, and a command that is switched on shows it.
+static void TestToolbar(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSString *before = NCTheme.current.name;
+    NSMutableArray<NCToolButton *> *buttons = [NSMutableArray array];
+    for (NSString *identifier in [app toolbarAllowedItemIdentifiers:app.window.toolbar]) {
+        NSToolbarItem *item = [app toolbar:app.window.toolbar itemForItemIdentifier:identifier willBeInsertedIntoToolbar:NO];
+        if ([item.view isKindOfClass:NCToolButton.class]) [buttons addObject:(NCToolButton *)item.view];
+    }
+    CHECK(buttons.count == 15);
+    __block double least = 99;
+    for (NSString *name in NCTheme.names) {
+        [NCTheme use:name];
+        NCTheme *theme = NCTheme.current;
+        for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
+            [theme.appearance ?: [NSAppearance appearanceNamed:look] performAsCurrentDrawingAppearance:^{
+                BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+                for (NCToolColor *choice in NCToolColors()) {
+                    [d setObject:choice.name forKey:@"toolbarColor"];
+                    for (NCToolButton *b in buttons) {
+                        double contrast = Contrast(b.color ? NCVivid(b.color, dark) : theme.text, theme.background);
+                        least = MIN(least, contrast);
+                        if (contrast < 3) printf("%s, %s, %s: %.2f\n", name.UTF8String, choice.name.UTF8String, b.toolTip.UTF8String, contrast);
+                        CHECK(contrast >= 3 && b.image && b.toolTip.length && b.accessibilityLabel.length);
+                    }
+                }
+            }];
+    }
+    printf("least contrast of a toolbar icon %.1f\n", least);
+    [d removeObjectForKey:@"toolbarColor"];
+    [NCTheme use:before];
+    [app rebuild];
+    NCToolButton *hidden = nil;
+    for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"toggleHidden:"]) hidden = (NCToolButton *)i.view;
+    CHECK(hidden && !hidden.on);
+    [hidden performClick:nil];
+    CHECK(hidden.on && [d boolForKey:@"showHidden"]);
+    [hidden performClick:nil];
+    CHECK(!hidden.on);
+}
+
 static void TestDialogs(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *before = NCTheme.current.name;
@@ -836,7 +966,7 @@ static void TestDialogs(void) {
     NSPopUpButton *language = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class] && [((NSPopUpButton *)v).itemTitles containsObject:@"Polski"]; });
     [language selectItemWithTitle:@"Polski"];
     [language sendAction:language.action to:language.target];
-    UNTIL([Settings().title isEqualToString:@"Ustawienia MarGibFilesa"]);
+    UNTIL([Settings().title isEqualToString:@"Ustawienia MarGib Files"]);
     NCLanguage.current = @"en";
     [app rebuild];
     Send(@"settings:");
@@ -1068,6 +1198,8 @@ static NSArray<NCJob *> *ShowTransfers(void) {
         job.current = @"IMG_4.jpg";
         job.totalBytes = 48LL << 30;
         job.doneBytes = 0;
+        job.totalFiles = 4312;
+        job.doneFiles = i ? 1337 : 0;
         [queue add:job];
     }
     Wait(0.5);
@@ -1076,6 +1208,7 @@ static NSArray<NCJob *> *ShowTransfers(void) {
     jobs[2].state = NCJobDone;
     for (int i = 1; i <= 24; i++) {
         jobs[0].doneBytes = (int64_t)(i * 1.3 + sin(i * 0.8)) << 30;
+        jobs[0].doneFiles = 4312 * jobs[0].doneBytes / jobs[0].totalBytes;
         jobs[0].fraction = (double)jobs[0].doneBytes / jobs[0].totalBytes;
         Wait(0.08);
     }
@@ -1137,6 +1270,19 @@ static void TestLanguage(NSString *code) {
             NSTableView *table = TableIn(panel);
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
         }
+    }
+    NCDemoPhone *phone = [NCDemoPhone new];
+    phone->cloud = YES;
+    for (NSNumber *state in @[@(NCPhoneAway), @(NCPhoneLocked), @(NCPhoneSilent), @(NCPhoneListing), @(NCPhoneReady)]) {
+        phone->now = state.integerValue;
+        [app photosFrom:phone];
+        UNTIL(Sheet() != nil);
+        Wait(0.1);
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [NSString stringWithFormat:@"%@, phone %@", code, state]);
+        Shot([NSString stringWithFormat:@"%@-phone-%@", code, state]);
+        [ButtonNamed(Sheet().contentView, L(@"Close")) performClick:nil];
+        UNTIL(Sheet() == nil);
     }
     for (NSArray *d in dialogs) {
         [d[0] count] ? Select(app.left, d[0]) : [app.left focusList];
@@ -1200,14 +1346,17 @@ static void TakeScreenshots(void) {
     EndTransfers(jobs);
     if (NSProcessInfo.processInfo.environment[@"NC_THEMES"])
         for (NSString *theme in NCTheme.names) {
+            [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
             [NCTheme use:theme];
             [app rebuild];
             UNTIL(app.left.items.count > 3);
             Select(app.left, @[@"Mountains.jpg"]);
+            for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"search:"]) [i.view mouseEntered:(id)NSNull.null];
             jobs = ShowTransfers();
             Shot([@"theme-" stringByAppendingString:theme]);
             EndTransfers(jobs);
         }
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"toolbarColor"];
     [NCTheme use:@"Light"];
     [app rebuild];
     UNTIL(app.left.items.count > 3);
@@ -1234,26 +1383,8 @@ static void TakeScreenshots(void) {
 
 @interface NCUITests : NSObject
 @end
-@implementation NCUITests
-+ (void)load {
-    [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
-            // A timer, not the main queue: nested event loops could not serve the queue from inside one of its blocks.
-            [NSTimer scheduledTimerWithTimeInterval:0.01 repeats:NO block:^(NSTimer *t) { [self run]; }];
-        });
-    }];
-}
-
-+ (void)run {
-    app = (NCMain *)NSApp.delegate;
-    home = NSHomeDirectory();
-    left = NSProcessInfo.processInfo.environment[@"NC_LEFT"];
-    right = NSProcessInfo.processInfo.environment[@"NC_RIGHT"];
-    if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
-    // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
-    NSString *domain = NSProcessInfo.processInfo.processName;
-    [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
-    NCLanguage.current = @"en";
+static void RunTests(NSString *domain) {
+    setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) {
         MeasureSpeed();
@@ -1286,6 +1417,9 @@ static void TakeScreenshots(void) {
     TestContrast();
     TestIcons();
     TestDialogs();
+    TestSticks();
+    TestToolbar();
+    TestPhotos();
     TestEditor();
     TestPlayer();
     TestServer();
@@ -1295,5 +1429,30 @@ static void TakeScreenshots(void) {
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
     [NSUserDefaults.standardUserDefaults synchronize];
     exit(failures != 0);
+}
+
+@implementation NCUITests
++ (void)load {
+    [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
+            // A timer, not the main queue: nested event loops could not serve the queue from inside one of its blocks.
+            [NSTimer scheduledTimerWithTimeInterval:0.01 repeats:NO block:^(NSTimer *t) { [self run]; }];
+        });
+    }];
+}
+
++ (void)run {
+    app = (NCMain *)NSApp.delegate;
+    home = NSHomeDirectory();
+    left = NSProcessInfo.processInfo.environment[@"NC_LEFT"];
+    right = NSProcessInfo.processInfo.environment[@"NC_RIGHT"];
+    if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
+    // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
+    NSString *domain = NSProcessInfo.processInfo.processName;
+    [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+    NCLanguage.current = @"en";
+    // Without this an exception would only end the test silently, and the program would go on waiting for the user.
+    @try { RunTests(domain); }
+    @catch (NSException *e) { printf("FAILED, exception: %s\n%s\n", e.description.UTF8String, [e.callStackSymbols componentsJoinedByString:@"\n"].UTF8String); exit(1); }
 }
 @end

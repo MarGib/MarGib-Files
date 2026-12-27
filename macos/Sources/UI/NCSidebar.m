@@ -2,6 +2,7 @@
 #import "NCDirectory.h"
 #import "NCIcons.h"
 #import "NCLocalization.h"
+#import "NCPhone.h"
 #import "NCVisuals.h"
 
 @interface NCSpot : NSObject {
@@ -10,9 +11,12 @@
     BOOL disk, ejectable, bookmark;
     NCDisk kind;
     double used;
+    id<NCPhotoSource> phone;
 }
+@property (readonly) BOOL isHeading;
 @end
 @implementation NCSpot
+- (BOOL)isHeading { return !path && !phone; }
 @end
 
 /// Marks the current place softly in the colour of the theme.
@@ -82,6 +86,8 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     return s;
 }
 
+- (void)setPhones:(NSArray *)phones { _phones = phones.copy; [self reload]; }
+
 - (void)reload {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSMutableArray<NCSpot *> *all = [NSMutableArray array];
@@ -121,6 +127,14 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
         [spots addObject:Spot(title, @"cloud.fill", path)];
     }
     section(L(@"Cloud"), spots);
+
+    spots = [NSMutableArray array];
+    for (id<NCPhotoSource> phone in _phones) {
+        NCSpot *s = Spot(phone.name, nil, nil);
+        s->phone = phone;
+        [spots addObject:s];
+    }
+    section(L(@"Phones"), spots);
 
     NSMutableArray<NCSpot *> *disks = [NSMutableArray array];
     for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
@@ -162,7 +176,8 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 
 - (void)clicked:(id)sender {
     NSInteger row = _table.clickedRow;
-    if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
+    if (row >= 0 && _spots[row]->phone) self.phoneChosen(_spots[row]->phone);
+    else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
 }
 
@@ -179,28 +194,28 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 /// -1 small, 0 medium, 1 large.
 - (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
 - (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
-    return !_spots[row]->path ? HeadingHeight : (_spots[row]->disk ? DiskHeight : PlaceHeight) + self.step * 4;
+    return _spots[row].isHeading ? HeadingHeight : (_spots[row]->disk ? DiskHeight : PlaceHeight) + self.step * 4;
 }
-- (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return _spots[row]->path != nil; }
+- (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return !_spots[row].isHeading; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [NCSpotRow new]; }
 
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
     NCSpot *s = _spots[row];
     NCTheme *theme = NCTheme.current;
     NSView *cell = [NSView new];
-    NSTextField *title = NCLabel(s->title, s->path ? theme.text : theme.dim);
-    title.font = [NSFont systemFontOfSize:s->path ? 13 + self.step * 2 : 11 weight:s->path ? NSFontWeightRegular : NSFontWeightSemibold];
+    NSTextField *title = NCLabel(s->title, s.isHeading ? theme.dim : theme.text);
+    title.font = [NSFont systemFontOfSize:s.isHeading ? 11 : 13 + self.step * 2 weight:s.isHeading ? NSFontWeightSemibold : NSFontWeightRegular];
     title.lineBreakMode = NSLineBreakByTruncatingTail;
     title.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:title];
-    if (!s->path) {
+    if (s.isHeading) {
         [NSLayoutConstraint activateConstraints:@[[title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset],
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->path;
+    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->path;
     CGFloat side = 20 + self.step * 3;
-    NSImageView *icon = [NSImageView imageViewWithImage:s->disk ? NCDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? NCGlyphIcon(s->symbol, theme.accent, side)
+    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? NCPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((NCPhone *)s->phone).isCamera, side + 2) : s->disk ? NCDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? NCGlyphIcon(s->symbol, theme.accent, side)
                                                                     : NCFolderIcon(s->symbol, theme.accent, side)];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
@@ -254,7 +269,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
 - (void)menuNeedsUpdate:(NSMenu *)menu {
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
-    if (row < 0 || !_spots[row]->path) return;
+    if (row < 0 || _spots[row].isHeading) return;
     NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
         NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
         NCMenuImage(item, NCSymbol(symbol, nil));
@@ -262,11 +277,13 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         item.representedObject = self->_spots[row];
         return item;
     };
+    if (_spots[row]->phone) { add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:)); return; }
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
     if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
 }
+- (void)copyPhotos:(NSMenuItem *)item { self.phoneChosen(((NCSpot *)item.representedObject)->phone); }
 - (void)openHere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, NO); }
 - (void)openThere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, YES); }
 - (void)ejectItem:(NSMenuItem *)item { [self eject:item.representedObject]; }

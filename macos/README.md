@@ -1,8 +1,8 @@
 > 🇬🇧 **English** | [🇵🇱 Polski](README.pl.md)
 
-# MarGibFiles for macOS
+# MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~348 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~393 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~348 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~393 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -12,7 +12,7 @@ Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS 
 
 The app is free and has no paid Apple Developer signature, so macOS blocks it the first time.
 
-1. Unpack the ZIP and move `MarGibFiles.app` to `Applications`.
+1. Unpack the ZIP and move `MarGib Files.app` to `Applications`.
 2. Open it. macOS says that it cannot check the app. Close the message.
 3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
@@ -25,7 +25,8 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Undo and redo** (`⌘Z`, `⇧⌘Z`) of copying, moving, renaming, new files and folders, packing and the Trash, also for files that iCloud keeps. A replaced file goes to the Trash.
 - **Type to filter:** letters shorten the list at once, `Esc` clears the filter. `+`, `−` and `*` select by pattern, deselect and invert.
 - **All files in subfolders** as one list (`⌘B`), with the folder next to each name.
-- **Transfers you can watch:** a bar for each job with a speed graph, the current file, time left, pause and cancel, and a small bar in the Dock. Jobs on one external or network disk take turns. When a file already exists, it asks: keep both, replace or skip.
+- **Transfers you can watch:** a bar for each job with a speed graph, the current file, time left, pause and cancel, and a small bar in the Dock. Each job says how many files are done and left. The Mac stays awake until everything is copied. Jobs on one external or network disk take turns. When a file already exists, it asks: keep both, replace or skip.
+- **Photos from a phone** (`⇧⌘I`): copies the originals from an iPhone, an Android phone in PTP mode or a camera. A pulled cable or a locked phone only makes it wait, and it goes on in the middle of the file. What is in the folder already is skipped, every file is checked for its full size, and what could not be copied is listed with the reason.
 - **Quick Look** (`Space`), a **preview pane**, a **text editor** (`F4`) and an audio and video **player** with a spectrum (`F3`).
 - **Search** by name and by text inside files. The results can go to a panel.
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
@@ -35,9 +36,10 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Conflicts without guessing:** when files exist already, both are shown side by side with date and size. Keep both, replace, replace only older ones, or skip.
 - **Preview pane** with the picture or text, kind, dimensions and dates.
 - **FTP and FTPS** in a panel. SFTP opens in Terminal, Windows shares (SMB) open through Finder. Passwords are never saved.
-- **Icons drawn for it:** folders in the colour of the theme or of their tag, a sheet for each type of file, internal, external and network disks, memory cards and disk images told apart, and a symbol for every command in the menus.
+- **Icons drawn for it:** folders in the colour of the theme or of their tag, a sheet for each type of file, internal, external and network disks, USB sticks, phones, memory cards and disk images told apart, and a symbol for every command in the menus.
+- **Toolbar icons in your colours:** black or white, one colour, or each its own. A setting separate from the theme, with at least 3 : 1 contrast on every theme.
 - **At home on the Mac**: built along Apple's Human Interface Guidelines. Settings apply at once in a window of their own, Return never confirms a permanent deletion, nothing is said by colour alone, and Increase Contrast and Reduce Motion are respected.
-- **One permission instead of many:** at the first start it shows where to turn on Full Disk Access, so macOS does not ask about every folder. Optional, later in the menu MarGibFiles › Access to All Folders.
+- **One permission instead of many:** at the first start it shows where to turn on Full Disk Access, so macOS does not ask about every folder. Optional, later in the menu MarGib Files › Access to All Folders.
 - **Finder tags**, Trash, drag and drop, your own commands, 7 themes with measured contrast (at least 4.5 : 1 for every text).
 - **Languages:** the whole interface in English, Polish, German, French, Italian and Spanish. The main buttons and columns also in Dutch, Portuguese, Czech and Ukrainian. Each translation is a [file of its own](Languages/), easy to correct or extend.
 
@@ -91,4 +93,4 @@ Only the free Command Line Tools are needed (`xcode-select --install`), not Xcod
 The app appears in `build/`. `./build.sh test` runs the tests on throwaway folders. They also open every window in each complete language and report texts that do not fit.
 
 ---
-**Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGibFiles) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
+**Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

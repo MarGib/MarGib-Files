@@ -710,12 +710,14 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     BOOL on = ![d boolForKey:@"showHidden"];
     [d setBool:on forKey:@"showHidden"];
     [self reloadBoth];
+    [self recolorToolbar];
     [self toast:on ? L(@"Hidden files are shown.") : L(@"Hidden files are not shown.")];
 }
 
 - (void)togglePreview:(id)sender {
     self.preview.hidden = !self.preview.hidden;
     [NSUserDefaults.standardUserDefaults setBool:!self.preview.hidden forKey:@"preview"];
+    [self recolorToolbar];
     if (!self.preview.hidden) [self.preview show:self.active.cursor];
 }
 
@@ -743,7 +745,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
 }
 
 - (void)disconnect:(id)sender { [self.active go:NSHomeDirectory()]; }
-- (void)openGitHub:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/MarGib/MarGibFiles"]]; }
+- (void)openGitHub:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files"]]; }
 - (void)openBlog:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://margib.blogspot.com"]]; }
 
 - (void)about:(id)sender {

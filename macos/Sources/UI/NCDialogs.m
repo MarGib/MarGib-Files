@@ -453,6 +453,9 @@ static void Redraw(NSView *view) {
     NSMutableArray *languageNames = [NSMutableArray array];
     for (NSString *c in codes) [languageNames addObject:[NCLanguage nameOf:c]];
     NSPopUpButton *language = popup(languageNames, [codes indexOfObject:NCLanguage.current]);
+    NSArray<NCToolColor *> *toolColors = NCToolColors();
+    NSPopUpButton *icons = popup([toolColors valueForKey:@"title"], [[toolColors valueForKey:@"name"] indexOfObject:[d stringForKey:@"toolbarColor"] ?: @""]);
+    for (NSUInteger i = 0; i < toolColors.count; i++) [icons itemAtIndex:i].image = toolColors[i].swatch;
     NSPopUpButton *sort = popup(@[L(@"Date, newest first"), L(@"Name"), L(@"Ext"), L(@"Size"), L(@"Kind")], [sorts indexOfObject:@([d integerForKey:@"sortKey"])]);
     NSPopUpButton *buffer = popup(@[@"64 KB", @"256 KB", @"1 MB", @"4 MB"], [buffers indexOfObject:@([d integerForKey:@"bufferKB"])]);
     NSPopUpButton *delay = popup(@[@"0.2 s", @"0.4 s", @"0.8 s", @"1.5 s"], [delays indexOfObject:@([d integerForKey:@"NSInitialToolTipDelay"])]);
@@ -468,7 +471,7 @@ static void Redraw(NSView *view) {
     NCThemePicker *theme = [NCThemePicker new];
     theme.selected = NCTheme.current.name;
     NSStackView *cards = NCColumn(@[
-        NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
+        NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
         NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
         NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay]])]);
     enum { Margin = 20, Width = 560 };
@@ -480,7 +483,7 @@ static void Redraw(NSView *view) {
     NCSettingsWindow *window = [[NCSettingsWindow alloc] initWithContentRect:NSMakeRect(0, 0, Width, 100) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
                                                                      backing:NSBackingStoreBuffered defer:YES];
     window.releasedWhenClosed = NO;
-    window.title = L(@"MarGibFiles Settings");
+    window.title = L(@"MarGib Files Settings");
     window.contentView = cards;
     [window setContentSize:cards.fittingSize];
     __weak NCMain *me = self;
@@ -501,6 +504,8 @@ static void Redraw(NSView *view) {
         BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
         [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
         if (order) { [me.left forgetOrder]; [me.right forgetOrder]; }
+        [d setObject:toolColors[icons.indexOfSelectedItem].name forKey:@"toolbarColor"];
+        [me recolorToolbar];
         [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
         [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
         [d setBool:hidden.state forKey:@"showHidden"];
@@ -519,7 +524,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes]) {
+    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

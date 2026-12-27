@@ -38,6 +38,8 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 
 /// Total size of a folder tree. Stays on one volume and never downloads iCloud files. Returns -1 when cancelled.
 + (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled;
+/// Adds the number of files to `files`.
++ (int64_t)measure:(NSString *)path files:(NSUInteger *)files cancelled:(BOOL (^)(void))cancelled;
 + (NSNumber *)cachedSizeOf:(NSString *)path;
 + (void)cacheSize:(int64_t)size of:(NSString *)path;
 /// Forgets the size of `path`, everything under it and every folder above it.

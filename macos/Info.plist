@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key><string>com.margib.MarGibFiles</string>
-	<key>CFBundleName</key><string>MarGibFiles</string>
+	<key>CFBundleName</key><string>MarGib Files</string>
 	<key>CFBundleExecutable</key><string>MarGibFiles</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>

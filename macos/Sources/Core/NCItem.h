@@ -51,4 +51,6 @@ typedef NS_OPTIONS(uint8_t, NCAttributes) {
 @end
 
 NSString *NCFormatBytes(int64_t bytes);
+/// 12 345
+NSString *NCFormatCount(NSUInteger count);
 NSString *NCFormatDate(time_t t);

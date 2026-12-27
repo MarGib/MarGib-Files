@@ -24,13 +24,13 @@ NSColor *NCVivid(NSColor *accent, BOOL dark) {
     return c;
 }
 
-NSImage *NCNeon(NSImage *symbol, CGFloat points) {
+NSImage *NCNeon(NSImage *symbol, CGFloat points, NSColor *base) {
     const CGFloat Room = points > 12 ? 6 : 3;
     NSImage *shape = [symbol imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:points weight:NSFontWeightSemibold]] ?: symbol;
     NSSize size = shape.size;
     NSImage *image = [NSImage imageWithSize:NSMakeSize(ceil(size.width) + 2 * Room, ceil(size.height) + 2 * Room) flipped:NO drawingHandler:^BOOL(NSRect all) {
         BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-        NSColor *color = NCVivid(NCTheme.current.accent, dark), *end = NCVivid(NCCompanion(color), dark);
+        NSColor *color = NCVivid(base, dark), *end = NCVivid(NCCompanion(color), dark);
         CGContextRef c = NSGraphicsContext.currentContext.CGContext;
         CGContextSaveGState(c);
         if (dark && !NCTheme.strong) CGContextSetShadowWithColor(c, CGSizeZero, 4 * fabs(CGContextGetUserSpaceToDeviceSpaceTransform(c).a), [color colorWithAlphaComponent:0.85].CGColor);
@@ -290,7 +290,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     NSColor *color = last ? NCTheme.current.text : NCTheme.current.dim;
     b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSFontAttributeName: b.font, NSForegroundColorAttributeName: color }];
     if (symbol) {
-        b.image = NCNeon(NCSymbol(symbol, nil), 11);
+        b.image = NCNeon(NCSymbol(symbol, nil), 11, NCTheme.current.accent);
         b.imagePosition = title.length ? NSImageLeading : NSImageOnly;
     }
     __weak NCPathBar *me = self;

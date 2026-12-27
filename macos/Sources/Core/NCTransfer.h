@@ -15,7 +15,12 @@ typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, N
 /// The file being copied now.
 @property (atomic, copy) NSString *current;
 @property (atomic) int64_t doneBytes, totalBytes;   // 0 when not known
+@property (atomic) NSUInteger doneFiles, totalFiles;
 @property BOOL moves;
+/// The picture of a job that is neither a copy nor a move.
+@property (copy) NSString *symbol;
+/// What the user has to do before the job can go on.
+@property (atomic, copy) NSString *problem;
 @property (atomic) NCJobState state;
 @property (atomic) double fraction;
 @property (atomic, readonly) BOOL finished;
@@ -26,6 +31,11 @@ typedef NS_ENUM(NSInteger, NCJobState) { NCJobRunning, NCJobPaused, NCJobDone, N
 @property (atomic, readonly) BOOL waiting;
 - (void)togglePause;
 - (void)cancel;
+/// For the thread that does the work. Blocks while paused; NO once the job has been cancelled.
+- (BOOL)proceed;
+- (void)report:(NSError *)error;
+/// `detail` is for a job without errors.
+- (void)endWithDetail:(NSString *)detail;
 @end
 
 @interface NCTransfer : NSObject

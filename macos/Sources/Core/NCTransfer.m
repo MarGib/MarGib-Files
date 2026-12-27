@@ -38,7 +38,6 @@
     [_gate unlock];
 }
 
-/// Blocks while paused. NO once the job has been cancelled.
 - (BOOL)proceed {
     if (self.state == NCJobRunning) return YES;
     [_gate lock];
@@ -51,6 +50,17 @@
     _errorCount++;
     _firstError = _firstError ?: error.localizedDescription;
 }
+
+- (void)endWithDetail:(NSString *)detail {
+    [_gate lock];
+    if (self.state == NCJobCancelled) self.detail = L(@"Cancelled");
+    else {
+        if (!_errorCount) self.fraction = 1;
+        self.detail = _errorCount ? [NSString stringWithFormat:L(@"Errors: %lu. %@"), _errorCount, _firstError] : detail;
+        self.state = _errorCount ? NCJobFailed : NCJobDone;
+    }
+    [_gate unlock];
+}
 @end
 
 /// The state of one running job; lives on its worker thread only.
@@ -61,6 +71,7 @@
     NCConflict conflict;
     uint32_t bufferSize;
     int64_t total, done, currentBase;
+    NSUInteger files, totalFiles;
     CFAbsoluteTime lastUpdate;
     NSString *current;
 }
@@ -88,6 +99,8 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     job.doneBytes = done;
     job.totalBytes = total;
     job.current = current;
+    job.doneFiles = files;
+    job.totalFiles = totalFiles;
 }
 
 /// The data goes to a temporary name first and is then renamed, so an interrupted copy never leaves a half-written
@@ -132,11 +145,9 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
 }
 
 - (void)finish {
-    if (job.state == NCJobCancelled) { job.detail = L(@"Cancelled"); return; }
-    if (!job.errorCount) job.fraction = 1;
-    job.detail = job.errorCount ? [NSString stringWithFormat:L(@"Errors: %lu. %@"), job.errorCount, job->_firstError]
-        : !done ? L(@"Done") : [NSString stringWithFormat:L(@"Done (%@)"), NCFormatBytes(done)];
-    job.state = job.errorCount ? NCJobFailed : NCJobDone;
+    if (total) [self update:YES];
+    NSString *size = NCFormatBytes(done);
+    [job endWithDetail:!done ? L(@"Done") : [NSString stringWithFormat:L(@"Done (%@)"), files > 1 ? [NSString stringWithFormat:L(@"files: %@, %@"), NCFormatCount(files), size] : size]];
 }
 
 /// Puts the file that is about to be replaced into the Trash. On a disk without one it is deleted, as the user chose.
@@ -175,7 +186,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     BOOL merge = exists && S_ISDIR(from.st_mode) && S_ISDIR(to.st_mode);
     if (exists && !merge) {
         BOOL folders = S_ISDIR(from.st_mode) || S_ISDIR(to.st_mode), older = to.st_mtime < from.st_mtime;
-        if (conflict == NCConflictSkip || (conflict == NCConflictReplaceOlder && !folders && !older)) { if (S_ISREG(from.st_mode)) done += from.st_size; return NO; }
+        if (conflict == NCConflictSkip || (conflict == NCConflictReplaceOlder && !folders && !older)) { if (S_ISREG(from.st_mode)) done += from.st_size; files++; return NO; }
         if (folders) {   // never replace a whole folder by a file or the reverse
             [job report:NCError([NSString stringWithFormat:L(@"%@: a file and a folder have the same name"), src.lastPathComponent])];
             return NO;
@@ -192,7 +203,9 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
         [job report:NCError([NSString stringWithFormat:L(@"%@: not a regular file"), src.lastPathComponent])];
         return NO;
     }
-    if (![self copyFile:src to:dst size:S_ISREG(from.st_mode) ? from.st_size : 0]) return NO;
+    BOOL copied = [self copyFile:src to:dst size:S_ISREG(from.st_mode) ? from.st_size : 0];
+    files++;
+    if (!copied) return NO;
     if (move && unlink(src.fileSystemRepresentation)) {
         [job.action created:dst];
         [job report:NCPosixError(errno, src)];
@@ -300,11 +313,11 @@ static void EndTurn(NCJob *job) {
     return names;
 }
 
-+ (int64_t)sizeOf:(NSString *)path job:(NCJob *)job {
++ (int64_t)sizeOf:(NSString *)path files:(NSUInteger *)files job:(NCJob *)job {
     struct stat st;
     if (lstat(path.fileSystemRepresentation, &st)) return 0;
-    if (!S_ISDIR(st.st_mode)) return st.st_size;
-    return MAX(0, [NCDirectory measure:path cancelled:^BOOL { return job.state == NCJobCancelled; }]);
+    if (!S_ISDIR(st.st_mode)) { ++*files; return st.st_size; }
+    return MAX(0, [NCDirectory measure:path files:files cancelled:^BOOL { return job.state == NCJobCancelled; }]);
 }
 
 + (NCJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
@@ -326,7 +339,7 @@ static void EndTurn(NCJob *job) {
         for (NSString *p in paths) {
             // A move within one volume is only a rename, there is nothing to measure.
             if (move && haveDst && !lstat(p.fileSystemRepresentation, &src) && src.st_dev == dst.st_dev) continue;
-            w->total += [self sizeOf:p job:job];
+            w->total += [self sizeOf:p files:&w->totalFiles job:job];
         }
         NSMutableSet<NSString *> *disks = [NSMutableSet set];
         if (w->total) for (NSString *p in [paths arrayByAddingObject:folder]) { NSString *d = SlowDisk(p); if (d) [disks addObject:d]; }

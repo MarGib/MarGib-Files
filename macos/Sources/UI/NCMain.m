@@ -1,4 +1,5 @@
 #import "NCMain.h"
+#import "NCPhone.h"
 #import "NCEditor.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
@@ -37,7 +38,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -56,7 +57,7 @@
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
-    _window.title = @"MarGibFiles";
+    _window.title = @"MarGib Files";
     _window.delegate = self;
     _window.releasedWhenClosed = NO;
     _window.tabbingMode = NSWindowTabbingModeDisallowed;
@@ -92,6 +93,8 @@
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
+    // Not needed for the first picture, so it does not delay it.
+    if (!NSClassFromString(@"NCUITests")) [self performSelector:@selector(watchPhones) withObject:nil afterDelay:1];
 }
 
 /// The user may have been in System Settings and changed what the function keys do.
@@ -100,7 +103,23 @@
 /// More or less contrast, more or less motion.
 - (void)displayOptionsChanged:(NSNotification *)n { [NCTheme use:NCTheme.current.name]; [self rebuild]; }
 
-- (void)volumesChanged:(NSNotification *)n { [self placesChanged]; }
+- (void)volumesChanged:(NSNotification *)n {
+    [self placesChanged];
+    NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
+    if (path && [n.name isEqualToString:NSWorkspaceDidMountNotification])
+        [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:NSColor.systemGreenColor busy:NO];
+}
+
+- (void)watchPhones {
+    __weak NCMain *me = self;
+    NCPhones.shared.changed = ^(NCPhone *arrived) {
+        NCMain *app = me;
+        if (!app) return;
+        app->_sidebar.phones = NCPhones.shared.phones;
+        if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:NSColor.systemGreenColor busy:NO];
+    };
+    [NCPhones.shared start];
+}
 
 - (void)placesChanged {
     [_sidebar reload];
@@ -323,6 +342,8 @@ static void Fill(NSView *box, NSView *view) {
         [panel focusList];
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
+    _sidebar.phones = NCPhones.shared.phones;
+    _sidebar.phoneChosen = ^(id<NCPhotoSource> phone) { [me photosFrom:phone]; };
     _sidebar.failed = ^(NSError *error) { NCShowError(me.window, error); };
     // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
     if (_outer) {
@@ -357,46 +378,6 @@ static void Fill(NSView *box, NSView *view) {
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
-
-#pragma mark Toolbar
-
-/// Identifier (also the action) and label, in groups of what belongs together.
-static NSArray<NSArray<NSArray<NSString *> *> *> *ToolbarGroups(void) {
-    return @[
-        @[@[@"newFolder:", L(@"New Folder")], @[@"search:", L(@"Search files (⇧⌘F)")], @[@"siteManager:", L(@"FTP / SFTP")]],
-        @[@[@"comparePanels:", L(@"Compare panels")], @[@"syncFolders:", L(@"Synchronize folders")]],
-        @[@[@"multiRename:", L(@"Rename many files")], @[@"pack:", L(@"Pack to ZIP")], @[@"unpack:", L(@"Unpack")], @[@"checksums:", L(@"Checksums")], @[@"folderSizes:", L(@"Folder sizes")]],
-        @[@[@"terminalHere:", L(@"Terminal here")], @[@"toggleHidden:", L(@"Hidden files (⇧⌘.)")], @[@"toggleDark:", L(@"Light / dark")], @[@"togglePreview:", L(@"Preview pane")]],
-    ];
-}
-
-- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
-    NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
-    // What is used most. The rest is in the menus and in Customize Toolbar.
-    for (NSArray *group in @[@[@"newFolder:", @"search:"], @[@"comparePanels:", @"syncFolders:"], @[@"multiRename:", @"pack:"], @[@"toggleHidden:", @"togglePreview:"]]) {
-        if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
-        [ids addObjectsFromArray:group];
-    }
-    return ids;
-}
-
-- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)t {
-    return [[[ToolbarGroups() valueForKeyPath:@"@unionOfArrays.self"] valueForKey:@"firstObject"] arrayByAddingObjectsFromArray:@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier]];
-}
-
-- (NSToolbarItem *)toolbar:(NSToolbar *)t itemForItemIdentifier:(NSString *)identifier willBeInsertedIntoToolbar:(BOOL)inserted {
-    for (NSArray *i in [ToolbarGroups() valueForKeyPath:@"@unionOfArrays.self"]) {
-        if (![i[0] isEqualToString:identifier]) continue;
-        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:identifier];
-        item.label = item.paletteLabel = item.toolTip = i[1];
-        item.image = NCSymbol(NCSymbolOf(identifier), i[1]);
-        item.bordered = YES;
-        item.target = self;
-        item.action = NSSelectorFromString(identifier);
-        return item;
-    }
-    return nil;
-}
 
 #pragma mark Panels
 
@@ -438,8 +419,8 @@ static NSArray<NSArray<NSArray<NSString *> *> *> *ToolbarGroups(void) {
 /// Only the user can turn this on, in System Settings; no program may ask for it with a dialog of macOS.
 - (void)fullAccess:(id)sender {
     BOOL done = NCDirectory.hasFullAccess;
-    NSTextField *text = NCNote(done ? L(@"MarGibFiles can open all your folders without asking.") :
-        L(@"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGibFiles. If it is not in the list, add it with +.\n2. macOS offers to open MarGibFiles again. Then it is done.\n\nThis lets MarGibFiles read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder."));
+    NSTextField *text = NCNote(done ? L(@"MarGib Files can open all your folders without asking.") :
+        L(@"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. If it is not in the list, add it with +.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder."));
     enum { Width = 480, Margins = 40 };
     text.preferredMaxLayoutWidth = Width - Margins;   // the height of the window follows from it
     __block __weak NSWindow *sheet;

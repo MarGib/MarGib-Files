@@ -87,7 +87,7 @@ NSImage *NCFileIcon(NCKind kind, NSColor *color, NSColor *paper, CGFloat side) {
 
 NSImage *NCDiskIcon(NCDisk disk, CGFloat side) {
     NSColor *silver = [NSColor colorWithSRGBRed:0.66 green:0.69 blue:0.74 alpha:1];
-    NSColor *body = RGBOf(disk == NCDiskExternal ? NSColor.systemOrangeColor : disk == NCDiskNetwork ? NSColor.systemTealColor : disk == NCDiskCard ? NSColor.systemIndigoColor : silver);
+    NSColor *body = RGBOf(disk == NCDiskExternal ? NSColor.systemOrangeColor : disk == NCDiskNetwork ? NSColor.systemTealColor : disk == NCDiskCard ? NSColor.systemIndigoColor : disk == NCDiskStick ? NSColor.systemGreenColor : silver);
     NSString *badge = disk == NCDiskExternal ? @"eject.fill" : disk == NCDiskNetwork ? @"globe" : disk == NCDiskImage ? @"arrow.down" : nil;
     return Icon([NSString stringWithFormat:@"disk %ld", disk], @[body], side, ^{
         if (disk == NCDiskCard) {
@@ -97,6 +97,23 @@ NSImage *NCDiskIcon(NCDisk disk, CGFloat side) {
             for (int i = 0; i < 4; i++) [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(8.5 + i * 3.4, 22, 2.1, 5.5) xRadius:0.8 yRadius:0.8] fill];
             [[NSColor colorWithWhite:1 alpha:0.3] set];
             [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(8.8, 5, 14.4, 11.5) xRadius:1.6 yRadius:1.6] fill];
+            return;
+        }
+        if (disk == NCDiskStick) {   // leans to the right, the plug up
+            NSAffineTransform *lean = [NSAffineTransform transform];
+            [lean translateXBy:16 yBy:16];
+            [lean rotateByDegrees:-32];
+            [lean translateXBy:-16 yBy:-16];
+            [lean concat];
+            Fill([NSBezierPath bezierPathWithRoundedRect:NSMakeRect(11, 21, 10, 11) xRadius:1.2 yRadius:1.2], Light(silver, 0.55), silver);
+            [Deep(silver, 0.55) set];
+            for (int i = 0; i < 2; i++) [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(12.8 + i * 3.9, 26, 2.5, 3) xRadius:0.5 yRadius:0.5] fill];
+            NSBezierPath *stick = [NSBezierPath bezierPathWithRoundedRect:NSMakeRect(8, 0, 16, 22.5) xRadius:4 yRadius:4];
+            Fill(stick, Light(body, 0.25), Deep(body, 0.18));
+            [[NSColor colorWithWhite:1 alpha:0.9] set];
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(11.5, 15.5, 9, 2.4) xRadius:1.2 yRadius:1.2] fill];
+            [[NSColor colorWithWhite:1 alpha:0.35] set];
+            [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(13.2, 3, 5.6, 5.6)] fill];
             return;
         }
         const NSPoint top[] = { {7, 26}, {25, 26}, {30, 13}, {2, 13} };
@@ -172,20 +189,48 @@ NSString *NCFolderSymbol(NSString *directory, NSString *name) {
     return [name isEqualToString:home.lastPathComponent] && [directory isEqualToString:home.stringByDeletingLastPathComponent] ? @"house.fill" : nil;
 }
 
+NSImage *NCPhoneIcon(BOOL camera, CGFloat side) {
+    NSColor *body = RGBOf(NSColor.systemPinkColor);
+    if (camera) return NCGlyphIcon(@"camera.fill", body, side);
+    return Icon(@"phone", @[body], side, ^{
+        Fill([NSBezierPath bezierPathWithRoundedRect:NSMakeRect(7, 0.5, 18, 31) xRadius:4.6 yRadius:4.6], [NSColor colorWithWhite:0.42 alpha:1], [NSColor colorWithWhite:0.2 alpha:1]);
+        NSBezierPath *screen = [NSBezierPath bezierPathWithRoundedRect:NSMakeRect(8.8, 2.3, 14.4, 27.4) xRadius:3 yRadius:3];
+        [NSGraphicsContext saveGraphicsState];
+        [screen addClip];
+        Fill([NSBezierPath bezierPathWithRect:screen.bounds], RGBOf(NSColor.systemOrangeColor), body);
+        // A photo: the sun and two hills.
+        [[NSColor colorWithWhite:1 alpha:0.95] set];
+        [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(17, 18, 4, 4)] fill];
+        const NSPoint back[] = { {13, 2}, {26, 2}, {26, 10}, {19.5, 14.5} }, front[] = { {6, 2}, {21, 2}, {12.5, 12.5} };
+        [[NSColor colorWithWhite:1 alpha:0.55] set];
+        [Round(back, 4, 0.6) fill];
+        [[NSColor colorWithWhite:1 alpha:0.9] set];
+        [Round(front, 3, 0.6) fill];
+        [NSGraphicsContext restoreGraphicsState];
+        [[NSColor colorWithWhite:0.1 alpha:1] set];
+        [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(13, 26.6, 6, 1.8) xRadius:0.9 yRadius:0.9] fill];
+    });
+}
+
 NCDisk NCDiskKind(NSString *path) {
     struct statfs *all, *found = NULL;
     for (int i = getmntinfo(&all, MNT_NOWAIT) - 1; i >= 0; i--) if (!strcmp(all[i].f_mntonname, path.fileSystemRepresentation)) found = all + i;
     if (!found || [path isEqualToString:@"/"]) return NCDiskInternal;
     if (!(found->f_flags & MNT_LOCAL)) return NCDiskNetwork;
-    NCDisk kind = NCDiskExternal;
     DASessionRef session = DASessionCreate(NULL);
     DADiskRef disk = session ? DADiskCreateFromBSDName(NULL, session, found->f_mntfromname) : NULL;
     NSDictionary *facts = disk ? CFBridgingRelease(DADiskCopyDescription(disk)) : nil;
     if (disk) CFRelease(disk);
     if (session) CFRelease(session);
+    return NCDiskKindOf(facts);
+}
+
+NCDisk NCDiskKindOf(NSDictionary *facts) {
     NSString *protocol = facts[(__bridge NSString *)kDADiskDescriptionDeviceProtocolKey];
-    if ([protocol isEqualToString:@"Disk Image"] || [protocol isEqualToString:@"Virtual Interface"]) kind = NCDiskImage;
-    else if ([protocol isEqualToString:@"Secure Digital"]) kind = NCDiskCard;
-    else if ([facts[(__bridge NSString *)kDADiskDescriptionDeviceInternalKey] boolValue]) kind = NCDiskInternal;
-    return kind;
+    if ([protocol isEqualToString:@"Disk Image"] || [protocol isEqualToString:@"Virtual Interface"]) return NCDiskImage;
+    if ([protocol isEqualToString:@"Secure Digital"]) return NCDiskCard;
+    if ([facts[(__bridge NSString *)kDADiskDescriptionDeviceInternalKey] boolValue]) return NCDiskInternal;
+    // Drives in a case say that their medium is fixed, sticks that it can be taken out.
+    BOOL removable = [facts[(__bridge NSString *)kDADiskDescriptionMediaRemovableKey] boolValue];
+    return removable && [protocol isEqualToString:@"USB"] ? NCDiskStick : NCDiskExternal;
 }

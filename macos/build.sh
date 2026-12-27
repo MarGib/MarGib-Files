@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds MarGibFiles.app with nothing but Apple's Command Line Tools (xcode-select --install).
+# Builds MarGib Files.app with nothing but Apple's Command Line Tools (xcode-select --install).
 #
-#   ./build.sh           build/MarGibFiles.app for this Mac's processor
+#   ./build.sh           build/MarGib Files.app for this Mac's processor
 #   ./build.sh release   the same for Apple Silicon and Intel, packed into ../releases/
 #   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 
 VERSION=3.1
 MIN_MACOS=13.0
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox CoreMedia Accelerate DiskArbitration)
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DNC_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
@@ -23,7 +23,7 @@ copy_languages() {
 }
 
 build_app() {   # architecture, output folder
-    local app="$2/MarGibFiles.app"
+    local app="$2/MarGib Files.app"
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     local libraries=()
@@ -63,7 +63,7 @@ run_core() {
     check_languages
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
-        -framework Cocoa -framework ImageIO -o build/core-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -o build/core-tests
     start_ftp
     ./build/core-tests
 }
@@ -158,7 +158,7 @@ case "${1:-}" in
             build_app "${pair%%:*}" "build/${pair%%:*}"
             zip="$PWD/../releases/MarGibFiles-macOS-${pair##*:}.zip"
             rm -f "$zip"
-            (cd "build/${pair%%:*}" && zip -qr9X "$zip" MarGibFiles.app)
+            (cd "build/${pair%%:*}" && zip -qr9X "$zip" "MarGib Files.app")
             echo "  $(basename "$zip"): $(($(stat -f %z "$zip") / 1024)) KB"
         done ;;
     *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 2 ;;

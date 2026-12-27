@@ -23,6 +23,7 @@ typedef void (^NCBlock)(void);
 - (void)drawHover;
 /// Where that light is; the whole button unless a subclass is larger than it looks.
 @property (readonly) NSRect hoverRect;
+@property (readonly) BOOL pointedAt;
 @end
 
 /// A symbol in the vivid colour of the theme, with a soft light around it on dark themes.

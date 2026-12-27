@@ -9,6 +9,10 @@ NSString *NCFormatBytes(int64_t b) {
     return [NSString stringWithFormat:@"%lld B", b];
 }
 
+NSString *NCFormatCount(NSUInteger n) {
+    return n < 1000 ? [NSString stringWithFormat:@"%lu", n] : [NSString stringWithFormat:@"%@\u202f%03lu", NCFormatCount(n / 1000), n % 1000];   // a narrow space that does not break
+}
+
 NSString *NCFormatDate(time_t t) {
     if (!t) return @"—";
     struct tm tm;

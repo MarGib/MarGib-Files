@@ -48,7 +48,7 @@ NSString *NCSymbolOf(NSString *action) {
         @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
-        @"search:": @"magnifyingglass", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
+        @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
     };
@@ -104,19 +104,19 @@ static void AddTags(NSMenu *menu) {
     NSMenu *(^top)(NSString *) = ^(NSString *title) { return Submenu(bar, title); };
     NSString *up = @"\uF700", *back = @"\b", *left = @"\uF702", *right = @"\uF703";
 
-    NSMenu *m = top(@"MarGibFiles");
-    Add(m, L(@"About MarGibFiles"), @"about:", @"", 0);
+    NSMenu *m = top(@"MarGib Files");
+    Add(m, L(@"About MarGib Files"), @"about:", @"", 0);
     Line(m);
     Add(m, L(@"Settings…"), @"settings:", @",", Cmd);
     Add(m, L(@"Access to All Folders…"), @"fullAccess:", @"", 0);
     Line(m);
     NSApp.servicesMenu = Group(m, L(@"Services"), @"puzzlepiece.extension");
     Line(m);
-    Add(m, L(@"Hide MarGibFiles"), @"hide:", @"h", Cmd);
+    Add(m, L(@"Hide MarGib Files"), @"hide:", @"h", Cmd);
     Add(m, L(@"Hide Others"), @"hideOtherApplications:", @"h", Cmd | Opt);
     Add(m, L(@"Show All"), @"unhideAllApplications:", @"", 0);
     Line(m);
-    Add(m, L(@"Quit MarGibFiles"), @"terminate:", @"q", Cmd);
+    Add(m, L(@"Quit MarGib Files"), @"terminate:", @"q", Cmd);
 
     m = top(L(@"File"));
     Add(m, L(@"New Tab"), @"newTab:", @"t", Cmd);
@@ -236,6 +236,7 @@ static void AddTags(NSMenu *menu) {
 
     m = top(L(@"Commands"));
     Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
+    Add(m, L(@"Photos from a Phone…"), @"photosFromPhone:", @"i", Cmd | Shift);
     Add(m, L(@"Rename Many Files…"), @"multiRename:", @"m", Cmd | Shift);
     Line(m);
     Add(m, L(@"Compare Panels"), @"comparePanels:", @"k", Cmd);
@@ -257,7 +258,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), 0);
     Alias(m, @"shortcuts:", @"?", Cmd);
     Line(m);
-    Add(m, @"MarGibFiles — GitHub", @"openGitHub:", @"", 0);
+    Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
