@@ -451,4 +451,91 @@ public static class DialogsService
         win.Content = sp;
         return win.ShowDialog() == true;
     }
+
+    public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel }
+
+    public static (ConflictResolution Action, bool ApplyAll) ShowConflictDialog(
+        Window owner, string srcPath, string dstPath)
+    {
+        bool pl = LocalizationService.CurrentCode == "pl";
+        var srcInfo = new FileInfo(srcPath);
+        var dstInfo = new FileInfo(dstPath);
+        bool srcNewer = srcInfo.LastWriteTime > dstInfo.LastWriteTime;
+        bool dstNewer = dstInfo.LastWriteTime > srcInfo.LastWriteTime;
+
+        var win = new Window
+        {
+            Title = pl ? "Konflikt plików — MarGib Files" : "File Conflict — MarGib Files",
+            Width = 560, SizeToContent = SizeToContent.Height,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = owner,
+            Background = (System.Windows.Media.Brush)owner.FindResource("BgPanel"),
+            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
+            FontFamily = new System.Windows.Media.FontFamily("Segoe UI")
+        };
+
+        var root = new StackPanel { Margin = new Thickness(18) };
+        root.Children.Add(new TextBlock
+        {
+            Text = pl ? $"Plik „{srcInfo.Name}” już istnieje w folderze docelowym" : $"“{srcInfo.Name}” already exists in the destination folder",
+            FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 12)
+        });
+
+        var grid = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        Border MakeCard(string label, FileInfo fi, bool isNewer)
+        {
+            var card = new Border
+            {
+                Background = (System.Windows.Media.Brush)owner.FindResource("BgCard"),
+                BorderBrush = isNewer ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)) : (System.Windows.Media.Brush)owner.FindResource("BorderSubtle"),
+                BorderThickness = new Thickness(isNewer ? 2 : 1),
+                CornerRadius = new CornerRadius(8), Padding = new Thickness(12)
+            };
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = label + (isNewer ? (pl ? "  • NOWSZY" : "  • NEWER") : ""), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = isNewer ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)) : (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = FileEntryItem.FormatBytes(fi.Length), FontSize = 14, FontWeight = FontWeights.SemiBold });
+            sp.Children.Add(new TextBlock { Text = fi.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss"), FontSize = 11.5, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 2, 0, 0) });
+            sp.Children.Add(new TextBlock { Text = fi.DirectoryName ?? "", FontSize = 10, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 6, 0, 0) });
+            card.Child = sp;
+            return card;
+        }
+
+        var cSrc = MakeCard(pl ? "ŹRÓDŁO" : "SOURCE", srcInfo, srcNewer);
+        var cDst = MakeCard(pl ? "CEL (ISTNIEJĄCY)" : "DESTINATION", dstInfo, dstNewer);
+        Grid.SetColumn(cSrc, 0); Grid.SetColumn(cDst, 2);
+        grid.Children.Add(cSrc); grid.Children.Add(cDst);
+        root.Children.Add(grid);
+
+        var chkAll = new System.Windows.Controls.CheckBox
+        {
+            Content = pl ? "Zastosuj wybór do wszystkich kolejnych konfliktów" : "Apply to all remaining conflicts",
+            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
+            Margin = new Thickness(0, 0, 0, 12)
+        };
+        root.Children.Add(chkAll);
+
+        ConflictResolution chosen = ConflictResolution.Cancel;
+        var btns = new WrapPanel { HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
+        Button MakeBtn(string text, ConflictResolution res, bool primary = false)
+        {
+            var b = new Button { Content = text, Style = (Style)owner.FindResource(primary ? "PrimaryButton" : "ActionButton"), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(6, 0, 0, 0) };
+            b.Click += (_, _) => { chosen = res; win.DialogResult = true; };
+            return b;
+        }
+        btns.Children.Add(MakeBtn(pl ? "Pomiń" : "Skip", ConflictResolution.Skip));
+        btns.Children.Add(MakeBtn(pl ? "Zastąp starsze" : "Replace older", ConflictResolution.ReplaceOlder));
+        btns.Children.Add(MakeBtn(pl ? "Zachowaj oba" : "Keep both", ConflictResolution.KeepBoth));
+        btns.Children.Add(MakeBtn(pl ? "Zastąp (do Kosza)" : "Replace (Trash)", ConflictResolution.Replace, primary: true));
+        root.Children.Add(btns);
+
+        win.Content = root;
+        win.ShowDialog();
+        return (chosen, chkAll.IsChecked == true);
+    }
 }

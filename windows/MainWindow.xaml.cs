@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+using UndoAction = MarGibFiles.Services.UndoAction;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
 using Brush = System.Windows.Media.Brush;
@@ -185,7 +186,12 @@ public partial class MainWindow : Window
                 Foreground = (Brush)FindResource("AccentBlue"),
                 Padding = new Thickness(7, 2, 7, 2)
             };
-            btn.Click += async (_, _) => await NavigateAsync(isLeft, root);
+            btn.ToolTip = LocalizationService.CurrentCode == "pl" ? "Kliknij: ten panel • Alt+klik: drugi panel" : "Click: this panel • Alt+click: opposite panel";
+            btn.Click += async (_, _) =>
+            {
+                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !isLeft : isLeft;
+                await NavigateAsync(targetLeft, root);
+            };
             bar.Children.Add(btn);
         }
         // Subtle separator between drives and quick locations
@@ -206,7 +212,12 @@ public partial class MainWindow : Window
                 Padding = new Thickness(7, 2, 7, 2),
                 Margin = new Thickness(0, 0, 3, 0)
             };
-            b.Click += async (_, _) => await NavigateAsync(isLeft, path);
+            b.ToolTip = LocalizationService.CurrentCode == "pl" ? "Kliknij: ten panel • Alt+klik: drugi panel" : "Click: this panel • Alt+click: opposite panel";
+            b.Click += async (_, _) =>
+            {
+                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !isLeft : isLeft;
+                await NavigateAsync(targetLeft, path);
+            };
             bar.Children.Add(b);
         }
         bool pl = LocalizationService.CurrentCode == "pl";
@@ -768,6 +779,10 @@ public partial class MainWindow : Window
         if (e.Key == Key.F8) { BtnF8Delete_Click(sender, e); e.Handled = true; return; }
 
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.F) { BtnSearch_Click(sender, e); e.Handled = true; return; }
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.I) { BtnPhotoImport_Click(sender, e); e.Handled = true; return; }
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Z) { BtnRedo_Click(sender, e); e.Handled = true; return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z && !typing) { BtnUndo_Click(sender, e); e.Handled = true; return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { BtnFlatView_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { var box = _leftActive ? TxtLeftFilter : TxtRightFilter; box.Focus(); box.SelectAll(); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H) { BtnToggleHidden_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Q) { BtnTogglePreviewPane_Click(sender, e); e.Handled = true; return; }
@@ -799,6 +814,22 @@ public partial class MainWindow : Window
             e.Handled = true;
         }
         else if (e.Key == Key.Delete) { BtnF8Delete_Click(sender, e); e.Handled = true; }
+        else if (e.Key == Key.Add || (e.Key == Key.OemPlus && Keyboard.Modifiers == ModifierKeys.Shift)) { BtnSelectPattern_Click(sender, e); e.Handled = true; }
+        else if (e.Key == Key.Multiply) { BtnInvertSelection_Click(sender, e); e.Handled = true; }
+        else if (e.Key == Key.Escape)
+        {
+            var box = _leftActive ? TxtLeftFilter : TxtRightFilter;
+            if (!string.IsNullOrEmpty(box.Text)) { box.Text = ""; e.Handled = true; }
+        }
+        else if (Keyboard.Modifiers == ModifierKeys.None && e.Key >= Key.A && e.Key <= Key.Z)
+        {
+            var box = _leftActive ? TxtLeftFilter : TxtRightFilter;
+            char ch = (char)('a' + (e.Key - Key.A));
+            box.Focus();
+            box.Text += ch;
+            box.CaretIndex = box.Text.Length;
+            e.Handled = true;
+        }
     }
 
     // CORE ACTIONS
@@ -816,7 +847,13 @@ public partial class MainWindow : Window
             string? name = DialogsService.PromptText(this, "New File", "File name:", "notes.txt");
             if (string.IsNullOrWhiteSpace(name)) return;
             string p = Path.Combine(ActiveTab.Path, name!.Trim());
-            if (!File.Exists(p)) File.WriteAllText(p, "");
+            if (!File.Exists(p))
+        {
+            File.WriteAllText(p, "");
+            var ua = new UndoAction { Title = $"New file {name!.Trim()}" };
+            ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Created, To = p, IsDirectory = false });
+            HistoryService.Record(ua);
+        }
             EditorService.OpenEditor(this, p);
             await RefreshPanelAsync(_leftActive);
             return;
@@ -833,6 +870,9 @@ public partial class MainWindow : Window
             string dir = Path.GetDirectoryName(item.FullPath)!;
             string dst = Path.Combine(dir, Path.GetFileNameWithoutExtension(item.Name) + "_copy" + Path.GetExtension(item.Name));
             File.Copy(item.FullPath, dst, overwrite: false);
+            var ua = new UndoAction { Title = $"Duplicate {item.Name}" };
+            ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Created, To = dst, IsDirectory = false });
+            HistoryService.Record(ua);
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: Path.GetFileName(dst));
             ShowToast($"Duplicated → {Path.GetFileName(dst)}");
         }
@@ -853,6 +893,9 @@ public partial class MainWindow : Window
             string cleanName = newName!.Trim();
             string dest = Path.Combine(Path.GetDirectoryName(item.FullPath)!, cleanName);
             if (item.IsDirectory) Directory.Move(item.FullPath, dest); else File.Move(item.FullPath, dest);
+            var ua = new UndoAction { Title = $"Rename {item.Name} → {cleanName}" };
+            ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = item.FullPath, To = dest, IsDirectory = item.IsDirectory });
+            HistoryService.Record(ua);
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: cleanName);
             ShowToast($"Renamed → {cleanName}");
         }
@@ -867,7 +910,11 @@ public partial class MainWindow : Window
         try
         {
             string cleanName = name!.Trim();
-            Directory.CreateDirectory(Path.Combine(ActiveTab.Path, cleanName));
+            string newDir = Path.Combine(ActiveTab.Path, cleanName);
+            Directory.CreateDirectory(newDir);
+            var ua = new UndoAction { Title = $"New folder {cleanName}" };
+            ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Created, To = newDir, IsDirectory = true });
+            HistoryService.Record(ua);
             await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: cleanName);
             ShowToast($"Created: {cleanName}");
         }
@@ -947,7 +994,8 @@ public partial class MainWindow : Window
                             QueueBorder.Visibility = Visibility.Collapsed;
                     }));
                 }
-            }));
+            }),
+            (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)));
     }
 
     private async void BtnF8Delete_Click(object sender, RoutedEventArgs e)
@@ -966,9 +1014,50 @@ public partial class MainWindow : Window
         if ((permanent || _confirmDelete) && !DialogsService.ShowConfirm(this, title, msg, isDanger: permanent)) return;
         int prevIdx = Math.Max(0, ActiveGrid.SelectedIndex);
         var res = FileSystemService.DeleteItems(items, permanent);
+        if (!permanent && res.Deleted > 0)
+        {
+            var ua = new UndoAction { Title = $"Trash {res.Deleted} item(s)" };
+            foreach (var it in items) ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Trashed, From = it.FullPath, IsDirectory = it.IsDirectory });
+            HistoryService.Record(ua);
+        }
         FileSystemService.InvalidateFolderSize(ActiveTab.Path);
         await RefreshPanelAsync(_leftActive, focusGrid: true, selectIndex: prevIdx);
         ShowToast($"Deleted {res.Deleted} item(s).");
+    }
+
+    private async void BtnUndo_Click(object sender, RoutedEventArgs e)
+    {
+        bool pl = LocalizationService.CurrentCode == "pl";
+        var (_, done, _, msg) = await HistoryService.UndoAsync(pl);
+        if (done > 0) await Task.WhenAll(RefreshPanelAsync(true, focusGrid: _leftActive), RefreshPanelAsync(false, focusGrid: !_leftActive));
+        ShowToast(msg);
+    }
+
+    private async void BtnRedo_Click(object sender, RoutedEventArgs e)
+    {
+        bool pl = LocalizationService.CurrentCode == "pl";
+        var (_, done, _, msg) = await HistoryService.RedoAsync(pl);
+        if (done > 0) await Task.WhenAll(RefreshPanelAsync(true, focusGrid: _leftActive), RefreshPanelAsync(false, focusGrid: !_leftActive));
+        ShowToast(msg);
+    }
+
+    private async void BtnFlatView_Click(object sender, RoutedEventArgs e)
+    {
+        if (ActiveTab.IsRemote) return;
+        bool pl = LocalizationService.CurrentCode == "pl";
+        ShowToast(pl ? "Wczytywanie wszystkich plików z podfolderów…" : "Loading all files from subfolders…");
+        var flat = await FileSystemService.ListFlatDirectoryAsync(ActiveTab.Path, _showHidden);
+        if (_leftActive) _leftItems = flat; else _rightItems = flat;
+        ApplyFilter(_leftActive);
+        FocusGridRow(ActiveGrid);
+        ShowToast(pl ? $"Widok płaski: {flat.Count} plików" : $"Flat view: {flat.Count} files");
+    }
+
+    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e)
+    {
+        if (ActiveTab.IsRemote) return;
+        PhotoImportService.ShowImportDialog(this, ActiveTab.Path);
+        await RefreshPanelAsync(_leftActive, focusGrid: true);
     }
 
     // POWER TOOLS
@@ -1305,7 +1394,13 @@ public partial class MainWindow : Window
         if (string.IsNullOrWhiteSpace(name)) { FocusGridRow(ActiveGrid); return; }
         string cleanName = name!.Trim();
         string p = Path.Combine(ActiveTab.Path, cleanName);
-        if (!File.Exists(p)) File.WriteAllText(p, "");
+        if (!File.Exists(p))
+        {
+            File.WriteAllText(p, "");
+            var ua = new UndoAction { Title = $"New file {name!.Trim()}" };
+            ua.Steps.Add(new UndoStep { Kind = UndoStepKind.Created, To = p, IsDirectory = false });
+            HistoryService.Record(ua);
+        }
         EditorService.OpenEditor(this, p);
         await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: cleanName);
     }
@@ -1447,13 +1542,18 @@ public partial class MainWindow : Window
         TmCompare.Header = pl ? "Porównaj panele" : "Compare panels";
         TmDiff.Header = pl ? "Porównaj treść plików (L ↔ R)" : "Diff selected text files (L ↔ R)";
         TmDupes.Header = pl ? "Znajdź duplikaty (L + R)" : "Find duplicates (L + R)";
+        TmImportPhotos.Header = pl ? "Import zdjęć z telefonu / karty SD..." : "Import photos from phone / SD...";
         TmAutoSync.Header = pl ? "Auto-Sync (co 60 s)" : "Toggle Auto-Sync (60s)";
         TmMacros.Header = pl ? "Własne makra / skrypty..." : "Custom Macros / Scripts...";
         TmSizes.Header = pl ? "Oblicz rozmiary folderów" : "Calculate folder sizes";
         TmTerm.Header = pl ? "Otwórz PowerShell tutaj" : "Open PowerShell here";
 
+        TmUndo.Header = pl ? "Cofnij" : "Undo";
+        TmRedo.Header = pl ? "Ponów" : "Redo";
+
         TopMenuView.Header = pl ? "_Widok" : "_View";
         TmPreview.Header = pl ? "Boczny podgląd na żywo" : "Live preview pane";
+        TmFlatView.Header = pl ? "Wszystkie pliki z podfolderów (Widok płaski)" : "Flat view (all files in subfolders)";
         TmHidden.Header = pl ? "Pokaż pliki ukryte" : "Show hidden files";
         TmTheme.Header = pl ? "Przełącz motyw Dark / Light" : "Toggle Dark / Light theme";
         TmRefresh.Header = pl ? "Odśwież aktywny panel" : "Refresh active panel";
