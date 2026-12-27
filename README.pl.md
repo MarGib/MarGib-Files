@@ -72,7 +72,7 @@ Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastą
 
 Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem.
 
-![Zdjęcia z telefonu](macos/screenshots/07-phone.png)
+<img src="macos/screenshots/07-phone.png" width="600" alt="Zdjęcia z telefonu">
 
 ### Odtwarzacz, który sam znajduje napisy
 

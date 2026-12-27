@@ -72,7 +72,7 @@ Both files are shown side by side with date and size. Keep both, replace, replac
 
 A loose cable or a locked phone only pauses the copy. It continues from the same place, checks the size of every file and lists what could not be copied, with the reason.
 
-![Photos from a phone](macos/screenshots/07-phone.png)
+<img src="macos/screenshots/07-phone.png" width="600" alt="Photos from a phone">
 
 ### A player that finds the subtitles
 
