@@ -310,12 +310,16 @@ public partial class MainWindow : Window
         tab.Path = path;
         tab.RemoteSite = remote;
         tab.SessionPassword = password;
-        if (remote == null && Directory.Exists(path)) SavePreferences();
+        if (remote == null) _ = Task.Run(() => { try { if (Directory.Exists(path)) SavePreferences(); } catch { } });
         await RefreshPanelAsync(isLeft);
     }
 
     private async Task RefreshPanelAsync(bool isLeft, bool focusGrid = false, string? selectName = null, int? selectIndex = null)
     {
+        // Immediately cancel any previous recursive folder-size scan on this panel!
+        if (isLeft) { _leftSizeCts?.Cancel(); }
+        else { _rightSizeCts?.Cancel(); }
+
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
         var tbPath = isLeft ? TxtLeftPath : TxtRightPath;
         var grid = isLeft ? GridLeft : GridRight;
@@ -381,23 +385,28 @@ public partial class MainWindow : Window
         if (focusGrid)
             FocusGridRow(grid);
 
-        // Automatically compute folder sizes in background (cached & instantly cancelled on navigation)
+        // Automatically compute folder sizes ONLY on fast fixed local drives (USB/cloud stay snappy; manual Rozmiary button still works anywhere).
         if (!tab.IsRemote && items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0))
         {
-            if (isLeft) { _leftSizeCts?.Cancel(); _leftSizeCts = new System.Threading.CancellationTokenSource(); }
-            else { _rightSizeCts?.Cancel(); _rightSizeCts = new System.Threading.CancellationTokenSource(); }
+            string scanPath = tab.Path;
+            if (isLeft) { _leftSizeCts = new System.Threading.CancellationTokenSource(); }
+            else { _rightSizeCts = new System.Threading.CancellationTokenSource(); }
             var ct = (isLeft ? _leftSizeCts : _rightSizeCts)!.Token;
             var snapshot = items;
-            _ = FileSystemService.CalculateFolderSizesAsync(snapshot, ct, () =>
+            _ = Task.Run(async () =>
             {
-                Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                if (!FileSystemService.IsFastLocalDrive(scanPath) || ct.IsCancellationRequested) return;
+                await FileSystemService.CalculateFolderSizesAsync(snapshot, ct, () =>
                 {
-                    if (ct.IsCancellationRequested) return;
-                    if (isLeft && _leftSortMember == "SizeBytes") { SortPanelList(ref _leftItems, _leftSortMember, _leftSortDir); ApplyFilter(true); }
-                    else if (!isLeft && _rightSortMember == "SizeBytes") { SortPanelList(ref _rightItems, _rightSortMember, _rightSortDir); ApplyFilter(false); }
-                    UpdatePanelFooter(isLeft);
-                }));
-            });
+                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    {
+                        if (ct.IsCancellationRequested) return;
+                        if (isLeft && _leftSortMember == "SizeBytes") { SortPanelList(ref _leftItems, _leftSortMember, _leftSortDir); ApplyFilter(true); }
+                        else if (!isLeft && _rightSortMember == "SizeBytes") { SortPanelList(ref _rightItems, _rightSortMember, _rightSortDir); ApplyFilter(false); }
+                        UpdatePanelFooter(isLeft);
+                    }));
+                });
+            }, ct);
         }
     }
 
@@ -988,7 +997,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.2";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.3";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1440,7 +1449,7 @@ public partial class MainWindow : Window
         ShowToast(LocalizationService.CurrentCode == "pl" ? "Zapisano konfigurację." : "Configuration saved.");
     }
 
-    private void BtnUserGuide_Click(object sender, RoutedEventArgs e) => HelpService.ShowUserGuide(this);
+    private void BtnUserGuide_Click(object sender, RoutedEventArgs e) => HelpService.ShowUserGuide(this, () => BtnCheckUpdates_Click(sender, e));
 
     private void BtnShortcutsHelp_Click(object sender, RoutedEventArgs e)
     {
@@ -1460,7 +1469,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.2";
+        TxtActiveBadge.Text = "v3.0.3";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";

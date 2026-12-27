@@ -137,7 +137,7 @@ public static class FileSystemService
         {
             var tags = ProToolsService.LoadTags();
             var di = new DirectoryInfo(path);
-            foreach (var d in di.GetDirectories().OrderBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance))
+            foreach (var d in di.EnumerateDirectories())
             {
                 if (!showHidden && (d.Attributes & FileAttributes.Hidden) != 0) continue;
                 tags.TryGetValue(d.FullName, out string? tag);
@@ -156,7 +156,7 @@ public static class FileSystemService
 
             long maxFile = 1;
             var files = new List<FileEntryItem>();
-            foreach (var f in di.GetFiles().OrderBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance))
+            foreach (var f in di.EnumerateFiles())
             {
                 if (!showHidden && (f.Attributes & FileAttributes.Hidden) != 0) continue;
                 if (f.Length > maxFile) maxFile = f.Length;
@@ -196,17 +196,39 @@ public static class FileSystemService
         return string.IsNullOrEmpty(s) ? "—" : s;
     }
 
+    private static readonly ConcurrentDictionary<string, (string Text, DateTime At)> DriveFreeCache = new(StringComparer.OrdinalIgnoreCase);
+
     public static string GetDriveFreeText(string path)
     {
         try
         {
             string root = Path.GetPathRoot(path) ?? "";
             if (string.IsNullOrEmpty(root)) return "";
+            if (DriveFreeCache.TryGetValue(root, out var cached) && (DateTime.UtcNow - cached.At).TotalSeconds < 30)
+                return cached.Text;
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
-            return $"{FileEntryItem.FormatBytes(d.AvailableFreeSpace)} / {FileEntryItem.FormatBytes(d.TotalSize)}";
+            string txt = $"{FileEntryItem.FormatBytes(d.AvailableFreeSpace)} / {FileEntryItem.FormatBytes(d.TotalSize)}";
+            DriveFreeCache[root] = (txt, DateTime.UtcNow);
+            return txt;
         }
         catch { return ""; }
+    }
+
+    public static bool IsFastLocalDrive(string path)
+    {
+        try
+        {
+            string root = Path.GetPathRoot(path) ?? "";
+            if (string.IsNullOrEmpty(root)) return false;
+            var d = new DriveInfo(root);
+            if (d.DriveType != DriveType.Fixed) return false;
+            // Skip Google Drive virtual volume labels so background scans don't stall on cloud I/O
+            string lbl = d.VolumeLabel ?? "";
+            if (lbl.IndexOf("Google Drive", StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            return true;
+        }
+        catch { return false; }
     }
 
     public static Task CalculateFolderSizesAsync(

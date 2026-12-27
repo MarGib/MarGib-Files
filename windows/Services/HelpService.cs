@@ -31,7 +31,7 @@ public static class HelpService
         public bool ShowLinks { get; set; }
     }
 
-    public static void ShowUserGuide(Window owner)
+    public static void ShowUserGuide(Window owner, Action? onCheckUpdates = null)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         var bgPopup = (System.Windows.Media.Brush)owner.FindResource("BgPopup");
@@ -137,10 +137,23 @@ public static class HelpService
         string onlineUrl = pl
             ? "https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.pl.md"
             : "https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.md";
-        var bOnline = new Button { Content = UiStrings.DocsOnline, Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(12, 5, 12, 5) };
+        var bOnline = new Button { Content = UiStrings.DocsOnline, Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) };
         bOnline.Click += (_, _) => OpenUrl(onlineUrl);
         DockPanel.SetDock(bOnline, Dock.Left);
         footerDock.Children.Add(bOnline);
+
+        if (onCheckUpdates != null)
+        {
+            var bCheckUpd = new Button
+            {
+                Content = UiStrings.Pick("⬆ Check for Updates", "⬆ Sprawdź aktualizacje", "⬆ Nach Updates suchen", "⬆ Vérifier les mises à jour", "⬆ Controlla aggiornamenti", "⬆ Buscar actualizaciones"),
+                Style = (Style)owner.FindResource("ActionButton"),
+                Padding = new Thickness(12, 5, 12, 5)
+            };
+            bCheckUpd.Click += (_, _) => { win.Close(); onCheckUpdates(); };
+            DockPanel.SetDock(bCheckUpd, Dock.Left);
+            footerDock.Children.Add(bCheckUpd);
+        }
 
         var bClose = new Button { Content = UiStrings.Close, IsCancel = true, Style = (Style)owner.FindResource("PrimaryButton"), Padding = new Thickness(18, 5, 18, 5), HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
         bClose.Click += (_, _) => win.Close();
@@ -500,7 +513,7 @@ public static class HelpService
                 new()
                 {
                     Id = "author", Icon = "👤", Title = "Autor, linki i aktualizacje",
-                    Intro = "MarGib Files v3.0.1 • Licencja GPL-3.0 • 100% za darmo i open source • Zero płatnych bibliotek.",
+                    Intro = $"MarGib Files v{UpdateService.CurrentVersion} • Licencja GPL-3.0 • 100% za darmo i open source • Zero płatnych bibliotek.",
                     Bullets = new[]
                     {
                         "Aplikacja automatycznie sprawdza przy starcie dostępność nowej wersji na GitHubie (Pomoc → Sprawdź aktualizacje...).",
@@ -616,7 +629,7 @@ public static class HelpService
             new()
             {
                 Id = "author", Icon = "👤", Title = "Author, Links & Updates",
-                Intro = "MarGib Files v3.0.1 • GPL-3.0 License • 100% free & open source • Zero paid libraries.",
+                Intro = $"MarGib Files v{UpdateService.CurrentVersion} • GPL-3.0 License • 100% free & open source • Zero paid libraries.",
                 Bullets = new[]
                 {
                     "Checks GitHub Releases silently at startup (Help → Check for updates...).",
