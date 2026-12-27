@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~394 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~451 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [MarGibFiles-macOS.dmg, ~770 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), jeden plik dla Apple Silicon i Intela
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -12,7 +12,7 @@ Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: kor
 
 Aplikacja jest darmowa i nie ma płatnego podpisu Apple Developer, dlatego macOS za pierwszym razem ją blokuje.
 
-1. Rozpakuj ZIP i przenieś `MarGib Files.app` do folderu `Aplikacje`.
+1. Otwórz plik DMG i przeciągnij **MarGib Files** na **Applications**. Możesz też kliknąć ją dwukrotnie: sama zaproponuje przeniesienie.
 2. Otwórz ją. macOS napisze, że nie może sprawdzić aplikacji. Zamknij komunikat.
 3. Wejdź w **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**.
 
@@ -22,13 +22,16 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 
 - **Dwa panele** i **pasek boczny** z miejscami, zakładkami, chmurami, dyskami i telefonami. Kliknięcie z `⌥` otwiera miejsce w drugim panelu, upuszczone pliki są tam kopiowane.
 - **Karty**, historia, klikalna ścieżka, która nie przecina nazw w połowie, filtr i paski rozmiaru. Foldery są zawsze przed plikami, w Ustawieniach można je wymieszać.
+- **Wszystko tam, gdzie było:** następne uruchomienie otwiera te same foldery, karty, sortowanie i plik, także po nagłym wyłączeniu.
 - **Cofanie i ponawianie** (`⌘Z`, `⇧⌘Z`) kopiowania, przenoszenia, zmiany nazw, nowych plików i folderów, pakowania i Kosza, także dla plików z iCloud. Zastąpiony plik trafia do Kosza.
 - **Filtrowanie przy pisaniu:** litery od razu skracają listę, `Esc` czyści filtr. `+`, `−` i `*` zaznaczają według wzorca, odznaczają i odwracają.
 - **Wszystkie pliki z podfolderów** na jednej liście (`⌘B`), z folderem obok nazwy.
 - **Transfery, na które miło patrzeć:** pasek z wykresem prędkości, bieżący plik, liczba plików gotowych i pozostałych, czas do końca, pauza i anulowanie oraz mały pasek w Docku. Mac nie zasypia, dopóki wszystko się nie skopiuje. Zadania na jednym dysku zewnętrznym lub sieciowym czekają na swoją kolej.
 - **Zdjęcia z telefonu** (`⇧⌘I`): kopiuje oryginały z iPhone'a, telefonu z Androidem w trybie PTP albo aparatu. Odłączony kabel lub zablokowany telefon tylko wstrzymuje kopiowanie, które potem rusza od środka tego samego pliku. To, co już jest w folderze, zostaje pominięte, każdy plik ma sprawdzany pełny rozmiar, a to, czego nie udało się skopiować, jest na liście z powodem.
 - **Konflikty bez zgadywania:** gdy pliki już istnieją, oba widać obok siebie z datą i rozmiarem. Można zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
-- **Quick Look** (`Spacja`), **panel podglądu**, **edytor tekstu** (`F4`) oraz **odtwarzacz** audio i wideo z widmem dźwięku (`F3`).
+- **Quick Look** (`Spacja`), **panel podglądu** i **edytor tekstu** (`F4`).
+- **Odtwarzacz** audio i wideo (`Spacja` lub `F3`): skacze w dowolne miejsce pliku każdej wielkości i pokazuje klatkę z miejsca pod wskaźnikiem, wznawia film tam, gdzie go przerwano, sam znajduje napisy w folderze (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) i rysuje widmo dźwięku. Pliki, które są tylko w iCloud, najpierw pobiera i pokazuje postęp. Odtwarza MP4, MOV, M4V i 3GP, a własnym czytnikiem także MKV, WebM i AVI, razem z napisami i ścieżkami dźwięku z pliku, bez żadnej konwersji. To, czego macOS nie dekoduje (większość filmów DivX i Xvid, DTS, VP8, WMV), otwiera jednym kliknięciem w innej aplikacji.
+- **Pliki, które są tylko w iCloud,** mają na liście małą chmurkę. Dymek i panel podglądu wyjaśniają dlaczego, a pobieranie zaczyna się dopiero po otwarciu.
 - **Szukanie** po nazwie i po tekście w plikach. Wyniki można wysłać do panelu.
 - **Porównywanie** i **synchronizacja** folderów, **porównywanie plików tekstowych**, **szukanie duplikatów**.
 - **Zmiana wielu nazw** z licznikiem, podglądem i usuwaniem polskich znaków.
@@ -55,7 +58,7 @@ Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, j
 
 | Klawisz | Działanie | Klawisz | Działanie |
 |---|---|---|---|
-| `Tab` | Drugi panel | `Spacja` | Quick Look |
+| `Tab` | Drugi panel | `Spacja` | Quick Look, odtwarzacz |
 | `F2` | Zmień nazwę | `F3` / `F4` | Podgląd / edycja |
 | `F5` / `F6` | Kopiuj / przenieś do drugiego panelu | `F7`, `⇧⌘N` | Nowy folder |
 | `F8`, `⌘⌫` | Przenieś do Kosza | `⌥⌘⌫` | Usuń trwale |
@@ -74,13 +77,13 @@ Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, j
 | Atrybuty R, H, S, A | R (tylko do odczytu), H (ukryty), L (dowiązanie), X (wykonywalny) |
 | Etykiety kolorów zapisane w aplikacji | Tagi Findera |
 | PowerShell | Terminal |
-| Odtwarza to, co Windows | Odtwarza to, co macOS. MKV, AVI i WMV otwierają się w innej aplikacji |
+| Odtwarza to, co Windows | Odtwarza to, co macOS, a także MKV, WebM i proste AVI. DivX, Xvid i WMV otwierają się w innej aplikacji |
 
 Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 836 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 1,9 MB na dysku (po połowie na każdy rodzaj procesora), okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 

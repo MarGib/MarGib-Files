@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key><string>com.margib.MarGibFiles</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleDisplayName</key><string>MarGib Files</string>
 	<key>CFBundleName</key><string>MarGib Files</string>
 	<key>CFBundleExecutable</key><string>MarGibFiles</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
@@ -18,6 +20,12 @@
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key><false/>
 	<key>NSHumanReadableCopyright</key><string>© Mariusz Gibki (MarGib), GPL-3.0</string>
+	<key>NSDesktopFolderUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
+	<key>NSFileProviderDomainUsageDescription</key><string>MarGib Files shows the files in this folder and lets you work with them.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array><dict>
 		<key>CFBundleTypeName</key><string>Folder</string>

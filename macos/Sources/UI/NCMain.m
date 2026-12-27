@@ -1,6 +1,7 @@
 #import "NCMain.h"
 #import "NCPhone.h"
 #import "NCEditor.h"
+#import "NCInstall.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
 #import "NCVisuals.h"
@@ -11,6 +12,18 @@
 @end
 @implementation NCOuterSplit
 - (void)toggleSidebar:(id)sender { self.toggled(); }
+@end
+
+/// A click anywhere in a panel makes it the active one, before the click does its own work: on the path, a button, a tab or free space.
+@interface NCMainWindow : NSWindow
+@property (copy) void (^pressed)(NSView *view);
+@end
+@implementation NCMainWindow
+- (void)sendEvent:(NSEvent *)e {
+    if ((e.type == NSEventTypeLeftMouseDown || e.type == NSEventTypeRightMouseDown) && !self.attachedSheet)
+        self.pressed([self.contentView.superview hitTest:e.locationInWindow]);
+    [super sendEvent:e];
+}
 @end
 
 /// The panels have frames of their own, so the gap between them needs no line.
@@ -28,6 +41,7 @@
     NCButtonBar *_keyRow;
     NCOuterSplit *_outer;   // the sidebar and the rest
     NCSidebar *_sidebar;
+    BOOL _welcoming;        // the window about the folders is open since the start
     BOOL _sidebarHidden;             // what the user asked for last
     NSImageView *_toastIcon;
     NCProgressBar *_toastBar;
@@ -54,9 +68,13 @@
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
-    _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
+    if (!NSClassFromString(@"NCUITests") && [NCInstall offer]) { [NSApp terminate:nil]; return; }
+    NCMainWindow *window = [[NCMainWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
+    __weak NCMain *me = self;
+    window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
+    _window = window;
     _window.title = @"MarGib Files";
     _window.delegate = self;
     _window.releasedWhenClosed = NO;
@@ -71,7 +89,9 @@
     NSString *home = NSHomeDirectory();
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
-    BOOL welcome = !NSClassFromString(@"NCUITests") && !self.accessAnswered && !NCDirectory.hasFullAccess;
+    BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
+    [d removeObjectForKey:@"accessAway"];
+    BOOL answered = self.accessAnswered, welcome = !NSClassFromString(@"NCUITests") && (away || !answered) && !NCDirectory.hasFullAccess;
     NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
         NSMutableArray *result = [NSMutableArray array];
         for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
@@ -91,12 +111,16 @@
             return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
-        [self askForFolders:self.guardedFolders read:nil then:^{   // back to where the user was
+        _welcoming = YES;
+        [self askForFolders:self.guardedFolders now:away read:nil then:^{   // back to where the user was
+            self->_welcoming = NO;
             for (NSString *p in NCDirectory.allowedFolders) {
-                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left go:wantedLeft];
-                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right go:wantedRight];
+                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left goTo:[NCPlace path:wantedLeft] select:[NCPanel savedFileFor:wantedLeft key:@"left"]];
+                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right goTo:[NCPlace path:wantedRight] select:[NCPanel savedFileFor:wantedRight key:@"right"]];
             }
         }];
+    } else if (away) {
+        [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
     }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
@@ -164,6 +188,7 @@
 - (void)toggleCommandLine:(id)sender { self.showsCommandLine = !self.showsCommandLine; }
 
 - (void)saveSession {
+    if (_welcoming) return;   // the folders of the last time are not open yet
     if (!_left) return;
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     [d setObject:_left.tabPaths forKey:@"leftTabs"];
@@ -171,6 +196,8 @@
     [d setInteger:_left.selectedTab forKey:@"leftTab"];
     [d setInteger:_right.selectedTab forKey:@"rightTab"];
     [d setBool:_active == _right forKey:@"rightActive"];
+    [_left saveState];
+    [_right saveState];
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible {
@@ -412,6 +439,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panelChangedFolder:(NCPanel *)panel {
     if (panel == _active) [self showFolder];
+    if (panel == _left || panel == _right) [self saveSession];   // also after a crash or a power cut everything is where it was
 }
 
 - (void)panelChangedSelection:(NCPanel *)panel {

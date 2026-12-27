@@ -12,7 +12,7 @@
 enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount };
 
 @implementation NCPreview {
-    NSTextField *_title, *_facts[FactCount];
+    NSTextField *_title, *_cloud, *_facts[FactCount];
     NSGridView *_table;
     NSImageView *_image;
     NSLayoutConstraint *_shape;
@@ -56,15 +56,17 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _table = NCForm(rows);
     _table.rowSpacing = 5;
     [_table columnAtIndex:0].xPlacement = NSGridCellPlacementLeading;
+    _cloud = NCNote(L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it."));
+    _cloud.hidden = YES;
     _text = NCTextArea(@"", NO);
     _text.wantsLayer = YES;
     _text.layer.cornerRadius = 8;
     _rest = NCSpacer();
-    NSStackView *all = NCColumn(@[_image, _title, _table, _text, _rest]);
+    NSStackView *all = NCColumn(@[_image, _title, _cloud, _table, _text, _rest]);
     all.spacing = 10;
     all.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
     for (NSLayoutConstraint *c in [all.constraints copy]) if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == all) c.active = NO;
-    for (NSView *v in @[_image, _title, _text]) [v.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-2 * Margin].active = YES;
+    for (NSView *v in @[_image, _title, _cloud, _text]) [v.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-2 * Margin].active = YES;
     [_table.widthAnchor constraintLessThanOrEqualToAnchor:all.widthAnchor constant:-2 * Margin].active = YES;
     all.frame = self.bounds;
     all.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
@@ -90,6 +92,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _title.stringValue = _title.toolTip = _item ? _item->name : @"";
     _hint.hidden = _item != nil;
     _table.hidden = !_item;
+    _cloud.hidden = !_item || !_item->inCloud;
     if (_item) {
         [self fact:FactKind is:_item->isFolder ? L(@"folder") : _item->extension];
         [self fact:FactSize is:_item->isFolder && !_item->sizeKnown ? nil : _item.sizeText];

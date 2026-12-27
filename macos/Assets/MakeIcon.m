@@ -47,7 +47,7 @@ int main(int argc, const char **argv) {
     @autoreleasepool {
         NSString *folder = [NSTemporaryDirectory() stringByAppendingPathComponent:@"MarGibFiles.iconset"];
         [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
-        const struct { int pixels; const char *name; } sizes[] = { { 16, "16x16" }, { 32, "16x16@2x" }, { 64, "32x32@2x" }, { 128, "128x128" }, { 256, "128x128@2x" }, { 512, "256x256@2x" } };
+        const struct { int pixels; const char *name; } sizes[] = { { 16, "16x16" }, { 32, "16x16@2x" }, { 64, "32x32@2x" }, { 128, "128x128" }, { 256, "128x128@2x" }, { 512, "256x256@2x" }, { 1024, "512x512@2x" } };
         for (size_t i = 0; i < sizeof sizes / sizeof *sizes; i++) {
             NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:sizes[i].pixels pixelsHigh:sizes[i].pixels
                 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];

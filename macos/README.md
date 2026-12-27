@@ -2,9 +2,9 @@
 
 # MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~394 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~451 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [MarGibFiles-macOS.dmg, ~770 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), one file for Apple Silicon and Intel
 
-Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
+Requires macOS 13 or newer. No bundled libraries: only what macOS already contains.
 
 ![Two panels](screenshots/01-dual-pane.png)
 
@@ -12,7 +12,7 @@ Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS 
 
 The app is free and has no paid Apple Developer signature, so macOS blocks it the first time.
 
-1. Unpack the ZIP and move `MarGib Files.app` to `Applications`.
+1. Open the DMG and drag **MarGib Files** onto **Applications**. Or double-click it: it offers to move itself there.
 2. Open it. macOS says that it cannot check the app. Close the message.
 3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
@@ -22,12 +22,15 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 
 - **Two panels** and a **sidebar** with places, bookmarks, cloud drives and disks. `⌥` click opens a place in the other panel, dropped files are copied there.
 - **Tabs**, history, a clickable path that never cuts names in half, a filter and size bars. Folders come before files in every order; Settings can mix them.
+- **Everything where you left it:** the next start opens the same folders, tabs, order and file, also after a power cut.
 - **Undo and redo** (`⌘Z`, `⇧⌘Z`) of copying, moving, renaming, new files and folders, packing and the Trash, also for files that iCloud keeps. A replaced file goes to the Trash.
 - **Type to filter:** letters shorten the list at once, `Esc` clears the filter. `+`, `−` and `*` select by pattern, deselect and invert.
 - **All files in subfolders** as one list (`⌘B`), with the folder next to each name.
 - **Transfers you can watch:** a bar for each job with a speed graph, the current file, time left, pause and cancel, and a small bar in the Dock. Each job says how many files are done and left. The Mac stays awake until everything is copied. Jobs on one external or network disk take turns. When a file already exists, it asks: keep both, replace or skip.
 - **Photos from a phone** (`⇧⌘I`): copies the originals from an iPhone, an Android phone in PTP mode or a camera. A pulled cable or a locked phone only makes it wait, and it goes on in the middle of the file. What is in the folder already is skipped, every file is checked for its full size, and what could not be copied is listed with the reason.
-- **Quick Look** (`Space`), a **preview pane**, a **text editor** (`F4`) and an audio and video **player** with a spectrum (`F3`).
+- **Quick Look** (`Space`), a **preview pane** and a **text editor** (`F4`).
+- An audio and video **player** (`Space` or `F3`): jumps anywhere in files of any size with a picture of the place under the pointer, continues films where you left them, finds subtitles in the folder (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) and shows a spectrum for sound. Files that are only in iCloud are downloaded first, with a progress bar. It plays MP4, MOV, M4V and 3GP, and with a reader of its own MKV, WebM and AVI, with the subtitles and sounds inside, without converting anything. What macOS cannot decode (most DivX and Xvid films, DTS, VP8, WMV) opens in another app with one click.
+- **Files that are only in iCloud** carry a small cloud in the list. The tooltip and the preview pane say why, and nothing is downloaded until you open them.
 - **Search** by name and by text inside files. The results can go to a panel.
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
 - **Rename many files** with a counter, a preview and removal of diacritics.
@@ -57,7 +60,7 @@ On most Macs the F keys need `fn`; the row at the bottom of the window shows wha
 
 | Key | Action | Key | Action |
 |---|---|---|---|
-| `Tab` | Other panel | `Space` | Quick Look |
+| `Tab` | Other panel | `Space` | Quick Look, player |
 | `F2` | Rename | `F3` / `F4` | View / edit |
 | `F5` / `F6` | Copy / move to the other panel | `F7`, `⇧⌘N` | New folder |
 | `F8`, `⌘⌫` | Move to Trash | `⌥⌘⌫` | Delete permanently |
@@ -76,13 +79,13 @@ On most Macs the F keys need `fn`; the row at the bottom of the window shows wha
 | Attributes R, H, S, A | R (read-only), H (hidden), L (link), X (executable) |
 | Color labels kept by the app | Finder tags |
 | PowerShell | Terminal |
-| Plays what Windows can play | Plays what macOS can play. MKV, AVI and WMV open in another app |
+| Plays what Windows can play | Plays what macOS can play, and MKV, WebM and simple AVI. DivX, Xvid and WMV open in another app |
 
 FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 836 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 1.9 MB on disk, half of it for each kind of processor, and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

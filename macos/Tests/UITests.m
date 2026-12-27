@@ -1,7 +1,12 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "NCPanel.h"
+#import "NCPlayer.h"
+#import <AVFoundation/AVFoundation.h>
 #import "NCArchive.h"
 #import "NCIcons.h"
+#import "NCInstall.h"
+#import "NCMovie.h"
 #import "NCMain.h"
 #import "NCVisuals.h"
 #import "NCLocalization.h"
@@ -9,12 +14,25 @@
 #import <DiskArbitration/DiskArbitration.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
+#import <sys/xattr.h>
 
 static int checks, failures;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
 
 @interface NCMain (Test)
 - (void)displayOptionsChanged:(NSNotification *)n;
+@end
+@interface NCPanel (Test)
+- (NSString *)longNameAt:(NSInteger)row;
+- (void)followCloud;
+@end
+@interface NCPlayer (Test)
+- (void)seekTo:(double)t exact:(BOOL)exact;
+- (void)peek:(double)fraction;
+- (void)waitForCloud;
+- (void)showDownload;
+- (void)stopDownload;
+- (void)showCaptionsMenu;
 @end
 static NCMain *app;
 static NSString *home, *left, *right;
@@ -294,6 +312,21 @@ static void TestTools(void) {
     CheckFits(app.preview, @"preview");
     CHECK(app.showsSidebar && app.preview.frame.size.width < app.window.frame.size.width / 3);   // it does not push the sidebar out
     Shot(@"preview-test");
+    // A file that is only in the cloud: said in the list, its tooltip and the preview. The sign goes when the file is here.
+    NCItem *item = app.left.cursor;
+    item->inCloud = YES;
+    CHECK([[app.left longNameAt:[app.left.items indexOfObjectIdenticalTo:item]] containsString:@"Only in the cloud"]);
+    [app.left redraw];
+    [app.preview show:item];
+    Wait(0.3);
+    NSTextField *cloud = [app.preview valueForKey:@"cloud"];
+    CHECK(!cloud.hidden);
+    CheckFits(app.preview, @"preview, cloud");
+    Shot(@"preview-cloud");
+    if (app.window.occlusionState & NSWindowOcclusionStateVisible) { [app.left followCloud]; CHECK(!item->inCloud); }
+    item->inCloud = NO;
+    [app.preview show:item];
+    CHECK(cloud.hidden);
     Send(@"togglePreview:");
     CHECK(app.preview.hidden);
     Send(@"quickLook:");
@@ -633,6 +666,44 @@ static NSWindow *WindowTitled(NSString *title) {
 }
 
 /// Whole names or none, side by side, at every width.
+/// Every place of a panel makes it active, not only the list.
+static void TestClicksActivate(void) {
+    NCPanel *panels[2] = { app.left, app.right };
+    for (int i = 0; i < 2; i++) {
+        NCPanel *panel = panels[i], *other = panels[!i];
+        [other focusList];
+        CHECK(app.active == other);
+        NSUInteger tried = 0;
+        // From edge to edge: the bar with the path and its buttons, column titles, list, free space, status line.
+        for (CGFloat y = 3; y < NSHeight(panel.bounds); y += 9) for (CGFloat x = 3; x < NSWidth(panel.bounds); x += 23) {
+            NSPoint p = [panel convertPoint:NSMakePoint(x, y) toView:nil];
+            NSView *hit = [panel.window.contentView.superview hitTest:p];
+            if (![hit isDescendantOf:panel]) continue;
+            [other focusList];
+            ((void (^)(NSView *))[panel.window valueForKey:@"pressed"])(hit);
+            CHECK(app.active == panel && [panel.window.contentView.superview hitTest:p] == hit);   // nothing moved away under the pointer
+            tried++;
+        }
+        CHECK(tried > 200);
+        [other focusList];
+        [panel.window sendEvent:[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:[panel convertPoint:NSMakePoint(NSMidX(panel.bounds), NSHeight(panel.bounds) - 3) toView:nil] modifierFlags:0
+                                                  timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:panel.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
+        CHECK(app.active == panel);
+        // A button still does its work, in the panel that was clicked.
+        [other focusList];
+        NSString *before = other.path, *was = panel.path;
+        NSButton *up = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [v.toolTip isEqualToString:L(@"Parent folder (⌘↑)")]; });
+        CHECK(up != nil);
+        ((void (^)(NSView *))[panel.window valueForKey:@"pressed"])(up);
+        [up performClick:nil];   // the mouse itself needs a window in front, which the tests never have
+        UNTIL([panel.path isEqualToString:was.stringByDeletingLastPathComponent]);
+        CHECK(app.active == panel && [other.path isEqualToString:before]);
+        [panel go:was];
+        UNTIL([panel.path isEqualToString:was]);
+    }
+    [app.left focusList];
+}
+
 static void TestPathBar(void) {
     NCPathBar *bar = [[NCPathBar alloc] initWithFrame:NSMakeRect(0, 0, 600, 22)];
     bar.titles = @[@"Macintosh HD", @"Users", @"zażółć gęślą jaźń", @"Projects", @"2026", @"Photographs from the mountains"];
@@ -912,7 +983,7 @@ static void TestAccess(void) {
     dispatch_semaphore_t answer = dispatch_semaphore_create(0);
     __block BOOL ended = NO;
     BOOL (^yes)(NSString *) = ^BOOL(NSString *path) { @synchronized (asked) { [asked addObject:path]; } dispatch_semaphore_wait(answer, DISPATCH_TIME_FOREVER); return YES; };
-    [app askForFolders:DemoFolders() read:yes then:^{ ended = YES; }];
+    [app askForFolders:DemoFolders() now:NO read:yes then:^{ ended = YES; }];
     UNTIL(Sheet() != nil);
     NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
     CHECK(start && asked.count == 0);   // nothing is asked before the click
@@ -928,13 +999,37 @@ static void TestAccess(void) {
     CHECK(![NCDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
 
     NCDirectory.allowedFolders = NSSet.set;
-    [app askForFolders:DemoFolders() read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
+    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
     UNTIL(Sheet() != nil);
     [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
     UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
     CHECK(NCDirectory.allowedFolders.count == DemoFolders().count - 1 && [NCDirectory isGuarded:DemoFolders()[1]]);
     Press(@"Close");
     UNTIL(Sheet() == nil);
+    // To System Settings and back: open again, or go on one by one. A start after that needs no click.
+    NCDirectory.allowedFolders = NSSet.set;
+    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(Sheet() != nil);
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") performClick:nil];
+    CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && !ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
+    [ButtonNamed(Sheet().contentView, @"Allow Folders One by One") performClick:nil];
+    CHECK(ButtonNamed(Sheet().contentView, @"Allow Folders") && ![d boolForKey:@"accessAway"]);
+    Press(@"Not Now");
+    UNTIL(Sheet() == nil);
+    [app askForFolders:DemoFolders() now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(NCDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
+
+    // Closing works while macOS asks, and is the end of the questions.
+    [asked removeAllObjects];
+    [app askForFolders:DemoFolders() now:YES read:yes then:nil];
+    UNTIL(asked.count == 1);
+    Press(@"Close");
+    UNTIL(Sheet() == nil);
+    dispatch_semaphore_signal(answer);
+    Wait(0.3);
+    CHECK(asked.count == 1);
+
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
     CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
     NCDirectory.allowedFolders = before;
@@ -943,7 +1038,7 @@ static void TestAccess(void) {
 /// The small window that helps in System Settings never covers the list there while there is room elsewhere.
 static void TestAccessGuide(void) {
     NSSize size = [NCAccessGuide guide].frame.size;
-    CHECK(size.width > 300 && size.height > 90 && size.height < 200);
+    CHECK(size.width > 300 && size.height > 90 && size.height < 240);
     NSRect screen = NSMakeRect(0, 60, 1512, 860);
     for (NSValue *v in @[@(NSMakeRect(400, 300, 720, 600)), @(NSMakeRect(20, 70, 720, 850)), @(NSMakeRect(780, 70, 720, 850)), @(NSMakeRect(1300, 400, 720, 500)), @(NSMakeRect(300, 60, 900, 860))]) {
         NSRect r = { [NCAccessGuide placeFor:size beside:v.rectValue on:screen], size };
@@ -1118,6 +1213,309 @@ static void WriteTone(NSString *path) {
     NSMutableData *d = [NSMutableData dataWithBytes:&header length:44];
     for (int i = 0; i < Count; i++) { int16_t v = (int16_t)(60 * sin(i * 2 * M_PI * 440 / Rate)); [d appendBytes:&v length:2]; }
     [d writeToFile:path atomically:NO];
+}
+
+/// A film of plain pictures whose brightness grows with time, one per second, with few complete ones, like films from the net.
+static void MakeFilm(NSString *path, int seconds) {
+    AVAssetWriter *w = [AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:path] fileType:AVFileTypeMPEG4 error:nil];
+    AVAssetWriterInput *in = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{ AVVideoCodecKey: AVVideoCodecTypeH264, AVVideoWidthKey: @320, AVVideoHeightKey: @180,
+        AVVideoCompressionPropertiesKey: @{ AVVideoMaxKeyFrameIntervalKey: @60, AVVideoAverageBitRateKey: @100000 } }];
+    in.expectsMediaDataInRealTime = NO;
+    AVAssetWriterInputPixelBufferAdaptor *a = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:in sourcePixelBufferAttributes:
+        @{ (id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @320, (id)kCVPixelBufferHeightKey: @180 }];
+    [w addInput:in];
+    [w startWriting];
+    [w startSessionAtSourceTime:kCMTimeZero];
+    for (int i = 0; i < seconds; i++) {
+        while (!in.readyForMoreMediaData) usleep(500);
+        CVPixelBufferRef b = NULL;
+        CVPixelBufferPoolCreatePixelBuffer(NULL, a.pixelBufferPool, &b);
+        CVPixelBufferLockBaseAddress(b, 0);
+        memset(CVPixelBufferGetBaseAddress(b), 20 + i * 200 / seconds, CVPixelBufferGetBytesPerRow(b) * 180);
+        CVPixelBufferUnlockBaseAddress(b, 0);
+        [a appendPixelBuffer:b withPresentationTime:CMTimeMake(i, 1)];
+        CVPixelBufferRelease(b);
+    }
+    [in markAsFinished];
+    __block BOOL done = NO;
+    [w endSessionAtSourceTime:CMTimeMake(seconds, 1)];
+    [w finishWritingWithCompletionHandler:^{ done = YES; }];
+    UNTIL(done);
+}
+
+static void PlayerKey(NCPlayer *p, unichar c, NSEventModifierFlags flags) {
+    NSString *s = [NSString stringWithCharacters:&c length:1];
+    [p performSelector:@selector(handleKey:) withObject:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:0 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+}
+
+/// An element of Matroska. Its number has its length in its first byte already.
+static NSData *Ebml(uint32_t ident, NSData *body) {
+    NSMutableData *d = [NSMutableData data];
+    for (int s = 24; s >= 0; s -= 8) if (ident >> s) { uint8_t b = (uint8_t)(ident >> s); [d appendBytes:&b length:1]; }
+    uint64_t size = CFSwapInt64HostToBig(body.length | 1ULL << 56);
+    [d appendBytes:&size length:8];
+    [d appendData:body];
+    return d;
+}
+static NSData *EbmlInt(uint32_t ident, uint64_t v) { v = CFSwapInt64HostToBig(v); return Ebml(ident, [NSData dataWithBytes:&v length:8]); }
+static NSData *EbmlText(uint32_t ident, NSString *s) { return Ebml(ident, [s dataUsingEncoding:NSUTF8StringEncoding]); }
+static NSData *Joined(NSArray<NSData *> *parts) { NSMutableData *d = [NSMutableData data]; for (NSData *p in parts) [d appendData:p]; return d; }
+static NSData *Block(int track, int time, BOOL key, NSData *body) {
+    const uint8_t head[] = { 0x80 | track, (uint8_t)(time >> 8), (uint8_t)time, key ? 0x80 : 0 };
+    return Joined(@[[NSData dataWithBytes:head length:4], body]);
+}
+
+/// The pictures of an MP4 as MKV, with subtitles and a sound that nobody can play when `sound` says so.
+static void MakeMatroska(NSString *mp4, NSString *mkv, NSString *sound) {
+    AVURLAsset *asset = [AVURLAsset assetWithURL:[NSURL fileURLWithPath:mp4]];
+    __block AVAssetTrack *track;
+    [asset loadTracksWithMediaType:AVMediaTypeVideo completionHandler:^(NSArray<AVAssetTrack *> *t, NSError *e) { dispatch_async(dispatch_get_main_queue(), ^{ track = t.firstObject; }); }];
+    UNTIL(track != nil);
+    NSDictionary *atoms = CMFormatDescriptionGetExtension((__bridge CMFormatDescriptionRef)track.formatDescriptions.firstObject, kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms);
+    NSMutableArray *tracks = [NSMutableArray arrayWithObjects:
+        Ebml(0xAE, Joined(@[EbmlInt(0xD7, 1), EbmlInt(0x83, 1), EbmlText(0x86, @"V_MPEG4/ISO/AVC"), Ebml(0x63A2, atoms[@"avcC"]), Ebml(0xE0, Joined(@[EbmlInt(0xB0, 320), EbmlInt(0xBA, 180)]))])),
+        Ebml(0xAE, Joined(@[EbmlInt(0xD7, 2), EbmlInt(0x83, 17), EbmlText(0x86, @"S_TEXT/UTF8"), EbmlText(0x22B59C, @"ger"), EbmlText(0x536E, @"Voll")])), nil];
+    if (sound) [tracks addObject:Ebml(0xAE, Joined(@[EbmlInt(0xD7, 3), EbmlInt(0x83, 2), EbmlText(0x86, sound)]))];
+    NSMutableData *segment = [Joined(@[Ebml(0x1549A966, EbmlInt(0x2AD7B1, 1000000)), Ebml(0x1654AE6B, Joined(tracks))]) mutableCopy];
+    AVAssetReader *reader = [AVAssetReader assetReaderWithAsset:asset error:nil];
+    AVAssetReaderTrackOutput *out = [AVAssetReaderTrackOutput assetReaderTrackOutputWithTrack:track outputSettings:nil];
+    [reader addOutput:out];
+    [reader startReading];
+    NSMutableData *cluster = nil;
+    int start = 0, n = 0, early = 0;
+    CMSampleBufferRef s;
+    while ((s = [out copyNextSampleBuffer])) {
+        CMBlockBufferRef b = CMSampleBufferGetDataBuffer(s);
+        if (b) {
+            NSMutableData *d = [NSMutableData dataWithLength:CMBlockBufferGetDataLength(b)];
+            CMBlockBufferCopyDataBytes(b, 0, d.length, d.mutableBytes);
+            int time = (int)(CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(s)) * 1000) - early;
+            if (!n) { early = time; time = 0; }   // the times of an MP4 may begin later than the film
+            CFArrayRef notes = CMSampleBufferGetSampleAttachmentsArray(s, NO);
+            BOOL key = !notes || !CFDictionaryContainsKey(CFArrayGetValueAtIndex(notes, 0), kCMSampleAttachmentKey_NotSync);
+            if (n++ % 5 == 0) {
+                if (cluster) [segment appendData:Ebml(0x1F43B675, cluster)];
+                start = time;
+                cluster = [EbmlInt(0xE7, (uint64_t)time) mutableCopy];
+                if (n == 11) [cluster appendData:Ebml(0xA0, Joined(@[Ebml(0xA1, Block(2, 0, YES, [@"Schöne <i>Grüße</i>" dataUsingEncoding:NSUTF8StringEncoding])), EbmlInt(0x9B, 3000)]))];
+                if (sound) [cluster appendData:Ebml(0xA3, Block(3, 0, YES, [@"sound" dataUsingEncoding:NSUTF8StringEncoding]))];
+            }
+            [cluster appendData:Ebml(0xA3, Block(1, time - start, key, d))];
+        }
+        CFRelease(s);
+    }
+    [segment appendData:Ebml(0x1F43B675, cluster)];
+    [Joined(@[Ebml(0x1A45DFA3, EbmlText(0x4282, @"matroska")), Ebml(0x18538067, segment)]) writeToFile:mkv atomically:YES];
+}
+
+/// How bright the film is at a time, 0 to 255; MakeFilm makes it brighter from second to second.
+static double Brightness(NSURL *film, double at) {
+    AVAssetImageGenerator *g = [AVAssetImageGenerator assetImageGeneratorWithAsset:[AVURLAsset assetWithURL:film]];
+    g.requestedTimeToleranceBefore = g.requestedTimeToleranceAfter = kCMTimeZero;
+    __block double value = -1;
+    __block BOOL done = NO;
+    [g generateCGImageAsynchronouslyForTime:CMTimeMakeWithSeconds(at, 600) completionHandler:^(CGImageRef image, CMTime actual, NSError *e) {
+        if (image) value = [[[NSBitmapImageRep alloc] initWithCGImage:image] colorAtX:100 y:90].greenComponent * 255;
+        dispatch_async(dispatch_get_main_queue(), ^{ done = YES; });
+    }];
+    UNTIL(done);
+    return value;
+}
+
+static void TestMatroska(void) {
+    NSString *folder = P(left, @"film"), *mp4 = P(folder, @"Short.mp4"), *mkv = P(folder, @"Short.mkv"), *deaf = P(folder, @"Deaf.mkv");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    MakeFilm(mp4, 60);
+    MakeMatroska(mp4, mkv, nil);
+    MakeMatroska(mp4, deaf, @"A_DTS");
+    NSError *error = nil;
+    NSURL *small;
+    @autoreleasepool {
+        NCMovie *film = [NCMovie open:mkv progress:nil cancelled:nil error:&error];
+        CHECK(film && !error && film.texts.count == 1);
+        small = film.url;
+        CHECK([[NSFileManager.defaultManager attributesOfItemAtPath:small.path error:nil] fileSize] < 8000);   // where things are, not what they are
+        for (NSNumber *at in @[@0.5, @7.5, @31.5, @58.5]) CHECK(fabs(Brightness(film.url, at.doubleValue) - Brightness([NSURL fileURLWithPath:mp4], at.doubleValue)) < 2);
+        CHECK(Brightness(film.url, 58.5) > Brightness(film.url, 7.5) + 100);
+        film = nil;
+    }
+    UNTIL(!Exists(small.path));
+    CHECK(![NCMovie open:deaf progress:nil cancelled:nil error:&error] && [error.localizedDescription containsString:@"DTS"]);
+    CHECK(![NCMovie open:mkv progress:nil cancelled:^BOOL { return YES; } error:&error] && error.code == NSUserCancelledError);
+    CHECK(![NCMovie open:mp4 progress:nil cancelled:nil error:&error]);
+    // Broken files are refused or played in part, but never do harm.
+    NSData *whole = [NSData dataWithContentsOfFile:mkv];
+    NSString *broken = P(folder, @"Broken.mkv");
+    srandom(7);
+    for (int i = 0; i < 60; i++) @autoreleasepool {
+        NSMutableData *d = [whole mutableCopy];
+        if (i % 2) d.length = (NSUInteger)random() % d.length;
+        else for (int k = 0; k < 20; k++) ((uint8_t *)d.mutableBytes)[(NSUInteger)random() % (i % 4 ? 700 : d.length)] = (uint8_t)random();
+        [d writeToFile:broken atomically:NO];
+        NCMovie *some = [NCMovie open:broken progress:nil cancelled:nil error:&error];
+        CHECK(some || error);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:broken error:nil];
+
+    // In the window: its own subtitles are in the menu, and those in the language of the user are shown at once.
+    NSString *language = NCLanguage.current;
+    NCLanguage.current = @"de";
+    [NCPlayer open:mkv];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"Short.mkv")) != nil);
+    NCPlayer *p = w.windowController;
+    UNTIL([[p valueForKey:@"ready"] boolValue] && [p valueForKey:@"inside"]);
+    [p seekTo:11 exact:YES];
+    UNTIL([[[p valueForKey:@"subtitle"] stringValue] isEqualToString:@"Schöne Grüße"]);
+    Wait(0.3);
+    ShotOf(w, @"film inside mkv");
+    CHECK([[[p performSelector:@selector(captionsMenu)] itemAtIndex:1].title containsString:@"Voll"] && [[p performSelector:@selector(captionsMenu)] itemAtIndex:1].state == NSControlStateValueOn);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    NCLanguage.current = language;
+    [NCPlayer open:deaf];
+    UNTIL((w = WindowTitled(@"Deaf.mkv")) != nil && [w.windowController valueForKey:@"message"]);
+    Wait(0.3);
+    [w makeKeyAndOrderFront:nil];
+    ShotOf(w, @"film cannot play");
+    CheckFits(w.contentView, @"film that cannot be played");
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
+static void TestFilm(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [d removeObjectForKey:@"played"];
+    NSString *folder = P(left, @"film"), *film = P(folder, @"Film.mp4");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    MakeFilm(film, 600);
+    [@"1\n00:01:40,000 --> 00:01:50,000\nZażółć gęślą jaźń\n" writeToFile:P(folder, @"Film.pl.srt") atomically:YES encoding:NSWindowsCP1250StringEncoding error:nil];
+    [NCPlayer open:film];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"Film.mp4")) != nil);
+    __block NCPlayer *p = w.windowController;
+    double (^at)(void) = ^{ return [[p valueForKey:@"position"] doubleValue]; };
+    AVPlayer *player;
+    UNTIL([[p valueForKey:@"ready"] boolValue]);
+    player = [p valueForKey:@"player"];
+    CHECK(player.rate > 0);
+    [NCPlayer open:film];                                   // no second window
+    NSUInteger open = 0;
+    for (NSWindow *x in NSApp.windows) open += x.visible && [x.title isEqualToString:@"Film.mp4"];
+    CHECK(open == 1);
+    PlayerKey(p, ' ', 0);
+    CHECK(player.rate == 0);
+
+    // The knob, the keys and many jumps at once all end in the exact place.
+    NSSlider *seek = [p valueForKey:@"seek"];
+    seek.doubleValue = 0.5;
+    [seek sendAction:seek.action to:seek.target];
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 300) < 0.1 && ![[p valueForKey:@"seeking"] boolValue]);
+    PlayerKey(p, NSRightArrowFunctionKey, 0); PlayerKey(p, NSRightArrowFunctionKey, NSEventModifierFlagShift); PlayerKey(p, NSLeftArrowFunctionKey, 0);
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 360) < 0.1);
+    for (int i = 0; i < 200; i++) { seek.doubleValue = i / 200.0; [seek sendAction:seek.action to:seek.target]; }
+    PlayerKey(p, '7', 0);
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 420) < 0.1 && ![[p valueForKey:@"seeking"] boolValue]);
+    PlayerKey(p, NSEndFunctionKey, 0);
+    CHECK(fabs(at() - 595) < 0.1);
+    PlayerKey(p, NSRightArrowFunctionKey, 0);                     // never past the end
+    CHECK(at() < 600);
+    PlayerKey(p, NSHomeFunctionKey, 0);
+    CHECK(at() == 0);
+
+    // Subtitles come from the folder, in the encoding of old Windows files, and can be moved.
+    UNTIL([[p valueForKey:@"cues"] count] == 1);
+    NSTextField *text = [p valueForKey:@"subtitle"];
+    [p seekTo:105 exact:YES];
+    CHECK([text.stringValue isEqualToString:@"Zażółć gęślą jaźń"]);
+    [p seekTo:111 exact:YES];
+    CHECK(!text.stringValue.length);
+    PlayerKey(p, 'h', 0); PlayerKey(p, 'h', 0); PlayerKey(p, 'h', 0);         // 1.5 s later
+    [p seekTo:111 exact:YES];
+    CHECK(text.stringValue.length > 0);
+    NSMenu *menu = [p valueForKey:@"captionsMenu"];
+    CHECK([menu itemWithTitle:@"Film.pl.srt"].state == NSControlStateValueOn && [menu itemWithTitle:@"No Subtitles"].state == NSControlStateValueOff);
+    [p performSelector:@selector(noSubtitles)];
+    [p seekTo:105 exact:YES];
+    CHECK(!text.stringValue.length);
+
+    // The picture above the position bar.
+    NSView *peek = [p valueForKey:@"peek"];
+    [p peek:0.25];
+    UNTIL(((NSImage *)[p valueForKeyPath:@"peek.picture.image"]).size.width > 10);
+    CHECK(!peek.hidden && [[p valueForKeyPath:@"peek.time.stringValue"] isEqualToString:@"2:30"]);
+    CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:1]; CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:0]; CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:-1]; CHECK(peek.hidden);
+
+    // Left in the middle, continued there. Seen to the end, started again.
+    [p seekTo:200 exact:YES];
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    CHECK(fabs([[d dictionaryForKey:@"played"][film] doubleValue] - 200) < 0.1);
+    Wait(0.1);
+    [NCPlayer open:film];
+    UNTIL((w = WindowTitled(@"Film.mp4")) != nil && [[w.windowController valueForKey:@"ready"] boolValue]);
+    p = w.windowController;
+    UNTIL(at() >= 200 && at() < 210);
+    CHECK(ButtonNamed(w.contentView, @"From the Beginning") != nil);
+    [p seekTo:590 exact:YES];
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    CHECK(![d dictionaryForKey:@"played"][film]);
+
+    // A file macOS cannot play says so instead of showing nothing.
+    [@"not a film" writeToFile:P(folder, @"Bad.mkv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [NCPlayer open:P(folder, @"Bad.mkv")];
+    UNTIL((w = WindowTitled(@"Bad.mkv")) != nil && [w.windowController valueForKey:@"message"] != nil);
+    CHECK([[w.windowController valueForKey:@"controls"] isHidden]);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
+}
+
+/// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
+static void TestSession(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [app.left go:P(left, @"Photos")];
+    [app.left reload];   // a refresh right after going does not call back
+    UNTIL([[d stringArrayForKey:@"leftTabs"] isEqualToArray:@[P(left, @"Photos")]]);   // at once, not only when quitting
+    [app.left sortBy:NCSortSize];
+    Select(app.left, @[@"IMG_4.jpg"]);
+    [app performSelector:@selector(saveSession)];
+    NCPanel *next = [[NCPanel alloc] initWithOwner:nil name:@"x" key:@"left" tabs:[d stringArrayForKey:@"leftTabs"] selected:[d integerForKey:@"leftTab"]];
+    UNTIL(next.cursor && [next.cursor->name isEqualToString:@"IMG_4.jpg"]);
+    CHECK(next.sortKey == NCSortSize && [next.path isEqualToString:P(left, @"Photos")]);
+    CHECK([[next.items valueForKey:@"path"] isEqualToArray:[app.left.items valueForKey:@"path"]]);
+    [app.left sortBy:NCSortName];
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+}
+
+static void TestInstall(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *from = P(home, @"Downloads/Test.app"), *into = P(home, @"Programs"), *inside = @"Contents/Info.plist";
+    CHECK(![NCInstall isTemporary:@"/Applications/Test.app"] && ![NCInstall isTemporary:P(home, @"Test.app")]);
+    [fm createDirectoryAtPath:P(from, @"Contents") withIntermediateDirectories:YES attributes:nil error:nil];
+    CHECK([NCInstall isTemporary:from] && ![NCInstall isTemporary:P(home, @"Downloads")]);
+    for (NSString *version in @[@"one", @"two"]) {
+        [version writeToFile:P(from, inside) atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        setxattr(P(from, inside).fileSystemRepresentation, "com.apple.quarantine", "x", 1, 0, 0);
+        NSURL *old = nil;
+        NSError *error = nil;
+        NSString *target = [NCInstall install:from into:into old:&old error:&error];
+        CHECK([target isEqualToString:P(into, @"Test.app")] && !error && Exists(from));
+        CHECK([[NSString stringWithContentsOfFile:P(target, inside) encoding:NSUTF8StringEncoding error:nil] isEqualToString:version]);
+        CHECK(getxattr(P(target, inside).fileSystemRepresentation, "com.apple.quarantine", NULL, 0, 0, 0) < 0);
+        CHECK(!old == [version isEqualToString:@"one"]);
+        if (old) CHECK([[NSString stringWithContentsOfFile:P(old.path, inside) encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"one"] && [fm removeItemAtURL:old error:nil]);
+        CHECK([fm contentsOfDirectoryAtPath:into error:nil].count == 1);   // nothing half done stays
+    }
+    NSError *error = nil;
+    CHECK(![NCInstall install:P(home, @"none.app") into:into old:nil error:&error] && error && [fm contentsOfDirectoryAtPath:into error:nil].count == 1);
+    [fm removeItemAtPath:from error:nil];
+    [fm removeItemAtPath:into error:nil];
 }
 
 static void TestPlayer(void) {
@@ -1341,13 +1739,18 @@ static void TestLanguage(NSString *code) {
     if (!NCDirectory.hasFullAccess) {
         [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Desktop") withIntermediateDirectories:YES attributes:nil error:nil];
         dispatch_semaphore_t stop = dispatch_semaphore_create(0);
-        [app askForFolders:DemoFolders() read:^BOOL(NSString *path) {
+        [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) {   // `read` also keeps System Settings closed
             if ([path hasSuffix:@"Downloads"]) dispatch_semaphore_wait(stop, DISPATCH_TIME_FOREVER);
             return ![path hasSuffix:@"Documents"];
         } then:nil];
         UNTIL(Sheet() != nil);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access"]);
+        [ButtonNamed(Sheet().contentView, L(@"Full Disk Access, the longer way…")) performClick:nil];
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [code stringByAppendingString:@", access away"]);
+        Shot([code stringByAppendingString:@"-access-away"]);
+        [ButtonNamed(Sheet().contentView, L(@"Allow Folders One by One")) performClick:nil];
         [ButtonNamed(Sheet().contentView, L(@"Allow Folders")) performClick:nil];
         Wait(0.3);
         [Sheet() layoutIfNeeded];
@@ -1402,6 +1805,39 @@ static void TestLanguage(NSString *code) {
     CHECK(Settings().contentView.fittingSize.height <= Settings().contentView.frame.size.height + 1);
     Shot([code stringByAppendingString:@"-settings"]);
     CloseSettings();
+    NSString *film = P(home, @"Film.mp4");
+    if (!Exists(film)) {
+        MakeFilm(film, 400);
+        [[NSString stringWithFormat:@"{0}{99999}%@", @"Pierwsza linijka napisów|i druga, trochę dłuższa od pierwszej"] writeToFile:P(home, @"Film.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"played"];
+    for (NSString *state in @[@"playing", @"cloud", @"refused"]) {
+        NSString *path = [state isEqualToString:@"refused"] ? P(home, @"Bad.mkv") : film;
+        if (!Exists(path)) [@"-" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [NCPlayer open:path];
+        __block NSWindow *window;
+        UNTIL((window = WindowTitled(path.lastPathComponent)) != nil);
+        NCPlayer *p = window.windowController;
+        if (path != film) UNTIL([p valueForKey:@"message"] != nil);
+        else UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
+        if ([state isEqualToString:@"playing"]) { [p seekTo:150 exact:YES]; [p peek:0.3]; }
+        if ([state isEqualToString:@"cloud"]) {
+            [p setValue:@(CFAbsoluteTimeGetCurrent() + 1000) forKey:@"lastTime"];   // no look at the file, which is here
+            [p waitForCloud];
+            NSProgress *fake = [NSProgress progressWithTotalUnitCount:10134013883];
+            fake.completedUnitCount = 5930000000;
+            [p setValue:fake forKey:@"download"];
+            [p setValue:@31457280 forKey:@"speedNow"];
+            [p showDownload];
+        }
+        [window setContentSize:NSMakeSize(700, 394)];
+        [window layoutIfNeeded];
+        Wait(0.2);
+        CheckFits(window.contentView, [NSString stringWithFormat:@"%@, film %@", code, state]);
+        ShotOf(window, [NSString stringWithFormat:@"%@-film-%@", code, state]);
+        [window performClose:nil];
+        UNTIL(!window.visible);
+    }
     for (NSArray *w in @[@[@"zażółć.txt", @"edit:"], @[@"tone.wav", @"view:"]]) {
         Select(app.left, @[w[0]]);
         Send(w[1]);
@@ -1537,9 +1973,14 @@ static void RunTests(NSString *domain) {
     TestToolbar();
     TestAccessGuide();
     TestAccess();
+    TestClicksActivate();
     TestPhotos();
     TestEditor();
+    TestSession();
+    TestInstall();
     TestPlayer();
+    TestFilm();
+    TestMatroska();
     TestServer();
     TestTools();
     EmptyTrash();

@@ -90,6 +90,8 @@ static NSString *ShortcutText(NSMenuItem *item) {
     NCItem *it = self.active.cursor;
     BOOL open = QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible;
     if (!open && it && !it->isParent && !it->isRemote && it->isFolder && !it->isPackage) { [self view:sender]; return; }
+    // The panel of macOS cannot jump well, knows no subtitles and waits for the cloud without a word.
+    if (!open && it && !it->isParent && !it->isRemote && !it->isFolder && self.active.targets.count < 2 && [NCPlayer canPlay:it.path]) { [NCPlayer open:it.path]; return; }
     if ([self requireLocal:self.active]) [self togglePreviewPanel];
 }
 

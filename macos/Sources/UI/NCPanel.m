@@ -113,6 +113,20 @@ static const NCSortKey columnSort[ColumnCount] = { NCSortName, NCSortExtension, 
     _light = light;
 }
 
+/// Kept for the last two colours, a plain row and a selected one.
+static NSImage *CloudSign(NSColor *color) {
+    static NSColor *colors[2];
+    static NSImage *images[2];
+    static int next;
+    for (int i = 0; i < 2; i++) if ([colors[i] isEqual:color]) return images[i];
+    int i = next;
+    next ^= 1;
+    colors[i] = color;
+    NSImageSymbolConfiguration *look = [[NSImageSymbolConfiguration configurationWithPointSize:11 weight:NSFontWeightMedium]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]];
+    return images[i] = [NCSymbol(@"icloud.and.arrow.down", nil) imageWithSymbolConfiguration:look];
+}
+
 static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, NSTextAlignment alignment) {
     static NSMutableParagraphStyle *styles[3];
     int i = alignment == NSTextAlignmentRight ? 1 : alignment == NSTextAlignmentCenter ? 2 : 0;
@@ -190,6 +204,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                     DrawText(@"✓", cell, font, text, NSTextAlignmentRight);
                     cell.size.width -= 16;
                 }
+                if (it->inCloud) {
+                    NSImage *cloud = CloudSign(dim);
+                    NSSize s = cloud.size;
+                    [cloud drawInRect:NSMakeRect(NSMaxX(cell) - s.width, floor((cell.size.height - s.height) / 2), s.width, s.height)
+                             fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:nil];
+                    cell.size.width -= s.width + 6;
+                }
                 DrawText(it->name, cell, font, text, NSTextAlignmentLeft);
                 NSString *folder = self.folder;
                 if (folder.length) {
@@ -233,7 +254,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSString *folder = self.folder;
     NSString *compared = it->compare == NCCompareUnique ? L(@"only here") : it->compare == NCCompareNewer ? L(@"newer|file") : it->compare == NCCompareDifferent ? L(@"different|file") : nil;
     return [NSString stringWithFormat:@"%@%@, %@, %@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
-            compared ? [@", " stringByAppendingString:compared] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
+            compared ? [@", " stringByAppendingString:compared] : it->inCloud ? [@", " stringByAppendingString:L(@"only in the cloud|file")] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
 }
 @end
 
@@ -385,6 +406,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCButton *_back, *_forward;
     NSBox *_frame;
     BOOL _ascending, _loading;
+    NCPlace *_going;                  // on the way there, nil when arrived
+    NSString *_goingTo;               // the file to select there
+    BOOL _goingBack;                  // through the history, which must not record it
     NSSet<NSString *> *_wanted;       // to be shown by the next list
     dispatch_queue_t _queue;
     dispatch_source_t _watcher;
@@ -398,16 +422,24 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _key = key;
     _queue = dispatch_queue_create("panel", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _tabs = [NSMutableArray array];
+    NSArray<NSDictionary *> *states = [NSUserDefaults.standardUserDefaults arrayForKey:[key stringByAppendingString:@"State"]];
     for (NSString *p in paths) {
         NCTab *tab = [NCTab new];
         tab.place = [NCPlace path:p];
+        NSDictionary *state = _tabs.count < states.count ? states[_tabs.count] : nil;
+        NSInteger sort = [state[@"sort"] integerValue];
+        if ([p isEqual:state[@"path"]] && sort >= NCSortKind && sort <= NCSortAttributes && state[@"sort"]) {
+            tab.sorted = YES;
+            tab.sortKey = sort;
+            tab.ascending = [state[@"ascending"] boolValue];
+        }
         [_tabs addObject:tab];
     }
     _selectedTab = MAX(0, MIN(selected, (NSInteger)_tabs.count - 1));
     [self useDefaultSort];
     [self build];
     [self showTabs];
-    [self load:_tabs[_selectedTab].place record:NO select:nil keep:NO];
+    [self load:_tabs[_selectedTab].place record:NO select:[NCPanel savedFileFor:self.path key:key] keep:NO];
     return self;
 }
 
@@ -555,8 +587,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (NSString *)longNameAt:(NSInteger)row {
     if (row < 0 || row >= (NSInteger)_items.count) return nil;
-    CGFloat width = [_items[row]->name sizeWithAttributes:@{ NSFontAttributeName: NCTheme.font }].width;
-    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? _items[row]->name : nil;
+    NCItem *it = _items[row];
+    if (it->inCloud) return [NSString stringWithFormat:@"%@\n%@", it->name, L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it.")];
+    CGFloat width = [it->name sizeWithAttributes:@{ NSFontAttributeName: NCTheme.font }].width;
+    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? it->name : nil;
 }
 
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
@@ -656,6 +690,11 @@ static struct timespec Changed(NSString *folder) {
 
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
+    // A refresh must not call the user back who has just gone to another folder: the new one is read again instead.
+    if (keep && _going) { place = _going; name = _goingTo; record = !_goingBack; keep = NO; }
+    _going = keep ? nil : place;
+    _goingTo = name;
+    _goingBack = !record;
     NSUInteger ticket = ++_generation;
     NCTab *tab = _tabs[_selectedTab];
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"], folders = [NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"];
@@ -683,6 +722,7 @@ static struct timespec Changed(NSString *folder) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_generation != ticket) return;
             self->_loading = NO;
+            self->_going = nil;
             if (error) { [self failed:error place:place reload:keep]; return; }
             NCPlace *old = tab.place;
             if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
@@ -788,6 +828,26 @@ static struct timespec Changed(NSString *folder) {
 
 - (NSInteger)tabCount { return _tabs.count; }
 
+- (void)saveState {
+    NSMutableArray *states = [NSMutableArray array];
+    NSArray<NSString *> *paths = self.tabPaths;
+    for (NSUInteger i = 0; i < _tabs.count; i++) {
+        NCTab *t = _tabs[i];
+        NSMutableDictionary *state = [@{ @"path": paths[i] } mutableCopy];
+        if (t.sorted) { state[@"sort"] = @(t.sortKey); state[@"ascending"] = @(t.ascending); }
+        NCItem *here = (NSInteger)i == _selectedTab && self.place.isLocalFolder ? self.cursor : nil;
+        if (here && !here->isParent) state[@"file"] = here->name;
+        [states addObject:state];
+    }
+    [NSUserDefaults.standardUserDefaults setObject:states forKey:[_key stringByAppendingString:@"State"]];
+}
+
++ (NSString *)savedFileFor:(NSString *)path key:(NSString *)key {
+    for (NSDictionary *state in [NSUserDefaults.standardUserDefaults arrayForKey:[key stringByAppendingString:@"State"]])
+        if ([path isEqual:state[@"path"]] && state[@"file"]) return state[@"file"];
+    return nil;
+}
+
 - (NSArray<NSString *> *)tabPaths {
     NSMutableArray *paths = [NSMutableArray array];
     for (NCTab *t in _tabs) [paths addObject:t.place.site ? NSHomeDirectory() : t.place.path];
@@ -870,6 +930,7 @@ static struct timespec Changed(NSString *folder) {
         }
     [self applyFilter];
     [_table reloadData];
+    [self followCloudIn:3];
 
     NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
     if (wanted) [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { if (!it->isParent && [wanted containsObject:it.path]) [rows addIndex:i]; }];
@@ -1088,6 +1149,27 @@ static struct timespec Changed(NSString *folder) {
     dispatch_source_set_event_handler(_watcher, ^{ [me reloadSoon]; });
     dispatch_source_set_cancel_handler(_watcher, ^{ close(fd); });
     dispatch_resume(_watcher);
+}
+
+/// A download changes nothing in the folder that macOS would report, so the rows on screen are looked at while files are in the cloud.
+- (void)followCloudIn:(NSTimeInterval)delay {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(followCloud) object:nil];
+    for (NCItem *it in _all) if (it->inCloud) { [self performSelector:@selector(followCloud) withObject:nil afterDelay:delay]; return; }
+}
+- (void)followCloud {
+    if (_table.window.occlusionState & NSWindowOcclusionStateVisible) {
+        NSRange rows = [_table rowsInRect:_table.visibleRect];
+        BOOL changed = NO;
+        for (NSUInteger i = rows.location; i < MIN(NSMaxRange(rows), _items.count); i++) {
+            NCItem *it = _items[i];
+            struct stat st;
+            if (!it->inCloud || lstat(it.path.fileSystemRepresentation, &st) || (st.st_flags & SF_DATALESS)) continue;
+            it->inCloud = NO;
+            changed = YES;
+        }
+        if (changed) { [self redraw]; [_owner panelChangedSelection:self]; }
+    }
+    [self followCloudIn:3];
 }
 
 - (void)computeSizes { [self measureFolders:YES]; }
