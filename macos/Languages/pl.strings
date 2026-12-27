@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Przeglądaj ZIP…";
 "Split File…" = "Podziel plik…";
 "Join Parts (.001)" = "Połącz części (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Zaszyfruj AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Odszyfruj (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Zaszyfruj AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Odszyfruj (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Sumy kontrolne (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Utwórz listę .sha256";
 "Verify .sha256 Manifest" = "Sprawdź listę .sha256";
@@ -206,7 +206,7 @@
 "The passwords differ." = "Hasła są różne.";
 "Encrypting…" = "Szyfruję…";
 "Encrypted: %@. The original stays." = "Zaszyfrowano: %@. Oryginał zostaje.";
-"Select an .ncenc file." = "Zaznacz plik .ncenc.";
+"Select an .mgenc file." = "Zaznacz plik .mgenc.";
 "Decrypt" = "Odszyfruj";
 "Decrypting…" = "Odszyfrowuję…";
 "Decrypted: %@" = "Odszyfrowano: %@";

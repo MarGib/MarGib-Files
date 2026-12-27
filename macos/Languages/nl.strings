@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "Split File…" = "Splits bestand…";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Versleutel met AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Ontsleutel (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Versleutel met AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Ontsleutel (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Controlesommen (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Verify .sha256 Manifest" = "Controleer lijst .sha256";
@@ -206,7 +206,7 @@
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "Encrypting…" = "Versleutelen…";
 "Encrypted: %@. The original stays." = "Versleuteld: %@. Het origineel blijft staan.";
-"Select an .ncenc file." = "Selecteer een .ncenc-bestand.";
+"Select an .mgenc file." = "Selecteer een .mgenc-bestand.";
 "Decrypt" = "Ontsleutel";
 "Decrypting…" = "Ontsleutelen…";
 "Decrypted: %@" = "Ontsleuteld: %@";

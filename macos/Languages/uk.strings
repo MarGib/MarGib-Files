@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "Split File…" = "Розділити файл…";
 "Join Parts (.001)" = "З’єднати частини (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Зашифрувати AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Розшифрувати (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Зашифрувати AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Розшифрувати (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Контрольні суми (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
@@ -206,7 +206,7 @@
 "The passwords differ." = "Паролі відрізняються.";
 "Encrypting…" = "Шифрування…";
 "Encrypted: %@. The original stays." = "Зашифровано: %@. Оригінал залишається.";
-"Select an .ncenc file." = "Виберіть файл .ncenc.";
+"Select an .mgenc file." = "Виберіть файл .mgenc.";
 "Decrypt" = "Розшифрувати";
 "Decrypting…" = "Розшифрування…";
 "Decrypted: %@" = "Розшифровано: %@";

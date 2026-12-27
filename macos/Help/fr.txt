@@ -215,7 +215,7 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 ^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut.
 
 # encrypt lock Chiffrement
-^encrypt: | Crée une copie chiffrée avec l’extension .ncenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.
+^encrypt: | Crée une copie chiffrée avec l’extension .mgenc. L’original reste : supprimez-le vous-même si vous n’en voulez plus.
 ^decrypt: | Demande le mot de passe et restaure le fichier.
 > Personne ne peut récupérer un mot de passe oublié. Avant de supprimer l’original, déchiffrez la copie une fois.
 Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.

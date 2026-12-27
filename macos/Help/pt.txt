@@ -215,7 +215,7 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 ^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
 
 # encrypt lock Criptografia
-^encrypt: | Faz uma cópia criptografada com a extensão .ncenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
+^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
 ^decrypt: | Pede a senha e restaura o arquivo.
 > Ninguém consegue recuperar uma senha esquecida. Antes de excluir o original, descriptografe a cópia uma vez.
 Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.

@@ -215,7 +215,7 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 ^browseArchive: | Shows what is inside. Take out only what you need.
 
 # encrypt lock Encryption
-^encrypt: | Makes an encrypted copy with the extension .ncenc. The original stays, so delete it yourself if you do not want it any more.
+^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
 ^decrypt: | Asks for the password and restores the file.
 > Nobody can recover a forgotten password. Before you delete the original, decrypt the copy once.
 Files encrypted here open in the Windows version, and the other way round.

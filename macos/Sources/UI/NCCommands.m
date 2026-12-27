@@ -495,7 +495,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
 - (void)encrypt:(id)sender {
     NCItem *it = self.localFile;
     if (!it) return;
-    NSString *path = it.path, *target = [NCFileOps freePathFor:[path stringByAppendingString:@".ncenc"]];
+    NSString *path = it.path, *target = [NCFileOps freePathFor:[path stringByAppendingString:@".mgenc"]];
     NCPrompt(self.window, L(@"Encrypt with AES-256"), L(@"Password. There is no way to recover it."), nil, L(@"Continue"), YES, ^(NSString *password) {
         NCPrompt(self.window, L(@"Repeat the password"), it->name, nil, L(@"Encrypt"), YES, ^(NSString *again) {
             if (![again isEqualToString:password]) { [self toast:L(@"The passwords differ.")]; return; }
@@ -509,7 +509,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
 - (void)decrypt:(id)sender {
     NCItem *it = self.localFile;
     if (!it) return;
-    if (![it->extension isEqualToString:@"NCENC"]) { [self toast:L(@"Select an .ncenc file.")]; return; }
+    if (![@[@"MGENC", @"NCENC"] containsObject:it->extension]) { [self toast:L(@"Select an .mgenc file.")]; return; }
     NSString *path = it.path, *target = [NCFileOps freePathFor:path.stringByDeletingPathExtension];
     NCPrompt(self.window, L(@"Decrypt"), it->name, nil, L(@"Decrypt"), YES, ^(NSString *password) {
         [self run:L(@"Decrypting…") work:^NSString *(NSError **error) {

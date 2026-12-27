@@ -215,7 +215,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels
 ^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
 
 # encrypt lock Versleuteling
-^encrypt: | Maakt een versleutelde kopie met de extensie .ncenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
+^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
 ^decrypt: | Vraagt het wachtwoord en herstelt het bestand.
 > Niemand kan een vergeten wachtwoord herstellen. Ontsleutel de kopie één keer voordat je het origineel verwijdert.
 Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.

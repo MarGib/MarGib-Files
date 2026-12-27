@@ -215,7 +215,7 @@ Kliknij plik prawym przyciskiem i wybierz kolor. To tagi Findera, więc widać j
 ^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
 
 # encrypt lock Szyfrowanie
-^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .ncenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
+^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
 ^decrypt: | Pyta o hasło i odtwarza plik.
 > Zapomnianego hasła nikt nie odzyska. Zanim usuniesz oryginał, odszyfruj raz kopię.
 Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.

@@ -215,7 +215,7 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Jsou to štítky Finder
 ^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete.
 
 # encrypt lock Šifrování
-^encrypt: | Vytvoří zašifrovanou kopii s příponou .ncenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.
+^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.
 ^decrypt: | Zeptá se na heslo a soubor obnoví.
 > Zapomenuté heslo nikdo neobnoví. Než smažete originál, kopii jednou dešifrujte.
 Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.

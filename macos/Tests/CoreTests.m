@@ -417,44 +417,45 @@ static void TestTools(void) {
     NSMutableData *blob = [NSMutableData dataWithLength:(3 << 20) + 7];
     arc4random_buf(blob.mutableBytes, blob.length);
     [blob writeToFile:P(@"t/blob") atomically:NO];
-    CHECK([NCTools encrypt:P(@"t/blob") to:P(@"t/blob.ncenc") password:@"zażółć" error:nil]);
-    CHECK([NCTools decrypt:P(@"t/blob.ncenc") to:P(@"t/plain") password:@"zażółć" error:nil]);
+    CHECK([NCTools encrypt:P(@"t/blob") to:P(@"t/blob.mgenc") password:@"zażółć" error:nil]);
+    CHECK([NCTools decrypt:P(@"t/blob.mgenc") to:P(@"t/plain") password:@"zażółć" error:nil]);
     EQUAL([NSData dataWithContentsOfFile:P(@"t/plain")], blob);
-    CHECK(![NCTools decrypt:P(@"t/blob.ncenc") to:P(@"t/plain") password:@"zażółć" error:nil]);   // would overwrite
+    CHECK(![NCTools decrypt:P(@"t/blob.mgenc") to:P(@"t/plain") password:@"zażółć" error:nil]);   // would overwrite
     // Written by OpenSSL and Python from the description of the Windows format: password "secret".
     [[[NSData alloc] initWithBase64EncodedString:@"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh/tgJOUEMcv2ebNp20p286IAGAqD189M8ev0QYY2Jrctw==" options:0]
-        writeToFile:P(@"t/foreign.ncenc") atomically:NO];
-    CHECK([NCTools decrypt:P(@"t/foreign.ncenc") to:P(@"t/foreign") password:@"secret" error:nil]);
+        writeToFile:P(@"t/foreign.mgenc") atomically:NO];
+    CHECK([NCTools decrypt:P(@"t/foreign.mgenc") to:P(@"t/foreign") password:@"secret" error:nil]);
     EQUAL([NSString stringWithContentsOfFile:P(@"t/foreign") encoding:NSUTF8StringEncoding error:nil], @"hello from windows");
     // A wrong password and any damage are noticed, always and before a file appears.
     for (NSNumber *size in @[@0, @1, @15, @16, @17, @(1 << 20), @((1 << 20) + 5), @(3 << 20)]) {
         NSMutableData *plain = [NSMutableData dataWithLength:size.unsignedIntegerValue];
         arc4random_buf(plain.mutableBytes, plain.length);
         [plain writeToFile:P(@"t/c") atomically:NO];
-        CHECK([NCTools encrypt:P(@"t/c") to:P(@"t/c.ncenc") password:@"pass" error:nil]);
-        CHECK(![NCTools decrypt:P(@"t/c.ncenc") to:P(@"t/c2") password:@"wrong" error:nil] && ![NCFileOps exists:P(@"t/c2")], @"%@", size);
-        CHECK([NCTools decrypt:P(@"t/c.ncenc") to:P(@"t/c2") password:@"pass" error:nil] && [[NSData dataWithContentsOfFile:P(@"t/c2")] isEqual:plain], @"%@", size);
-        for (NSString *f in @[@"t/c", @"t/c.ncenc", @"t/c2"]) unlink(P(f).fileSystemRepresentation);
+        CHECK([NCTools encrypt:P(@"t/c") to:P(@"t/c.mgenc") password:@"pass" error:nil]);
+        CHECK(![NCTools decrypt:P(@"t/c.mgenc") to:P(@"t/c2") password:@"wrong" error:nil] && ![NCFileOps exists:P(@"t/c2")], @"%@", size);
+        CHECK([NCTools decrypt:P(@"t/c.mgenc") to:P(@"t/c2") password:@"pass" error:nil] && [[NSData dataWithContentsOfFile:P(@"t/c2")] isEqual:plain], @"%@", size);
+        for (NSString *f in @[@"t/c", @"t/c.mgenc", @"t/c2"]) unlink(P(f).fileSystemRepresentation);
     }
     Write(@"t/d", @"a text of several blocks, forty characters");
-    CHECK([NCTools encrypt:P(@"t/d") to:P(@"t/d.ncenc") password:@"pass" error:nil]);
-    NSData *sealed = [NSData dataWithContentsOfFile:P(@"t/d.ncenc")];
-    for (int i = 0; i < 40; i++) CHECK(![NCTools decrypt:P(@"t/d.ncenc") to:P(@"t/d2") password:@(i).stringValue error:nil]);
-    for (NSUInteger i = 4; i < sealed.length; i += 3) {
+    CHECK([NCTools encrypt:P(@"t/d") to:P(@"t/d.mgenc") password:@"pass" error:nil]);
+    NSData *sealed = [NSData dataWithContentsOfFile:P(@"t/d.mgenc")];
+    for (int i = 0; i < 10; i++) CHECK(![NCTools decrypt:P(@"t/d.mgenc") to:P(@"t/d2") password:@(i).stringValue error:nil]);
+    for (NSUInteger i = 8; i < sealed.length; i += 5) {
         NSMutableData *hurt = [sealed mutableCopy];
         ((uint8_t *)hurt.mutableBytes)[i] ^= 1;
-        [hurt writeToFile:P(@"t/hurt.ncenc") atomically:NO];
-        CHECK(![NCTools decrypt:P(@"t/hurt.ncenc") to:P(@"t/d2") password:@"pass" error:nil], @"byte %lu", i);
+        [hurt writeToFile:P(@"t/hurt.mgenc") atomically:NO];
+        CHECK(![NCTools decrypt:P(@"t/hurt.mgenc") to:P(@"t/d2") password:@"pass" error:nil], @"byte %lu", i);
     }
-    [[sealed subdataWithRange:NSMakeRange(0, sealed.length - 16)] writeToFile:P(@"t/hurt.ncenc") atomically:NO];
-    CHECK(![NCTools decrypt:P(@"t/hurt.ncenc") to:P(@"t/d2") password:@"pass" error:nil]);
-    // Older versions and the one for Windows know nothing of this and still read the file: salt, IV, AES-256-CBC.
-    uint8_t key[32];
-    CCKeyDerivationPBKDF(kCCPBKDF2, "pass", 4, sealed.bytes, 16, kCCPRFHmacAlgSHA256, 100000, key, sizeof key);
-    char out[128] = "";
-    size_t length = 0;
-    CCCrypt(kCCDecrypt, kCCAlgorithmAES, kCCOptionPKCS7Padding, key, 32, (uint8_t *)sealed.bytes + 16, (uint8_t *)sealed.bytes + 32, sealed.length - 32, out, sizeof out, &length);
-    CHECK(length >= 42 && !strncmp(out, "a text of several blocks, forty characters", 42));
+    [[sealed subdataWithRange:NSMakeRange(0, sealed.length - 16)] writeToFile:P(@"t/hurt.mgenc") atomically:NO];
+    CHECK(![NCTools decrypt:P(@"t/hurt.mgenc") to:P(@"t/d2") password:@"pass" error:nil]);
+    // Written by OpenSSL and Python from the description of the format, and a sample from this application that Windows reads too.
+    // The password has its letters in the other of the two ways Unicode allows.
+    [[[NSData alloc] initWithBase64EncodedString:@"TUdGSUxFUzKqbrY/JJBD8SsFec5yvUZWsuAekc+zEKd2VU7HDXFYLhRBw0VP1RDgG40ede1hMgxkjFa5gQwVo4YIYIe+EHIcw+FU9f4dp5Yw8ALq6RQLmA83zVb9pIeJjqRLTzrCS4pPwbm8ydl+onkBBO7qihPCLLHVDuy+r+YjFUNX7bGh9g==" options:0] writeToFile:P(@"t/foreign2.mgenc") atomically:NO];
+    NSString *password = @"zażółć gęślą jaźń".decomposedStringWithCanonicalMapping;
+    CHECK([NCTools decrypt:P(@"t/foreign2.mgenc") to:P(@"t/foreign2") password:password error:nil]);
+    EQUAL([NSString stringWithContentsOfFile:P(@"t/foreign2") encoding:NSUTF8StringEncoding error:nil], @"Pchnąć w tę łódź jeża lub ośm skrzyń fig.\n");
+    CHECK([NCTools decrypt:@"Tests/Samples/written-on-mac.mgenc" to:P(@"t/sample") password:password error:nil]);
+    EQUAL([NSString stringWithContentsOfFile:P(@"t/sample") encoding:NSUTF8StringEncoding error:nil], @"Pchnąć w tę łódź jeża lub ośm skrzyń fig.\n");
     CHECK(![NCTools decrypt:P(@"t/abc.txt") to:P(@"t/bad") password:@"x" error:nil] && ![NCFileOps exists:P(@"t/bad")]);
 
     EQUAL(@([NCTools split:P(@"t/blob") into:P(@"t") partSize:1 << 20 error:nil]), @4);

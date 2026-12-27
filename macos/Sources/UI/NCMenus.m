@@ -146,8 +146,8 @@ static void AddTags(NSMenu *menu) {
     Add(archive, L(@"Split File…"), @"splitFile:", @"", 0);
     Add(archive, L(@"Join Parts (.001)"), @"joinFiles:", @"", 0);
     Line(archive);
-    Add(archive, L(@"Encrypt AES-256 (.ncenc)…"), @"encrypt:", @"", 0);
-    Add(archive, L(@"Decrypt (.ncenc)…"), @"decrypt:", @"", 0);
+    Add(archive, L(@"Encrypt AES-256 (.mgenc)…"), @"encrypt:", @"", 0);
+    Add(archive, L(@"Decrypt (.mgenc)…"), @"decrypt:", @"", 0);
     NSMenu *sums = Group(m, L(@"Checksums"), @"number");
     Add(sums, L(@"Checksums (SHA-256, MD5)…"), @"checksums:", @"", 0);
     Add(sums, L(@"Create .sha256 Manifest"), @"createManifest:", @"", 0);

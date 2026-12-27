@@ -275,7 +275,7 @@ static void TestFiles(void) {
     Press(@"Continue");
     Type(0, @"secret");
     Press(@"Encrypt");
-    UNTIL(Shows(app.left, @"renamed.txt.ncenc"));
+    UNTIL(Shows(app.left, @"renamed.txt.mgenc"));
     Send(@"checksums:");
     Press(@"Close");
     Send(@"metadata:");
@@ -1899,16 +1899,16 @@ static void TestOtherCommands(void) {
     Send(@"encrypt:");
     Type(0, @"pass"); Press(@"Continue");
     Type(0, @"pass"); Press(@"Encrypt");
-    UNTIL(Shows(app.left, @"two.txt.ncenc"));
+    UNTIL(Shows(app.left, @"two.txt.mgenc"));
     [fm removeItemAtPath:P(a, @"two.txt") error:nil];
     UNTIL(!Shows(app.left, @"two.txt"));
-    Select(app.left, @[@"two.txt.ncenc"]);
+    Select(app.left, @[@"two.txt.mgenc"]);
     Send(@"decrypt:");
     Type(0, @"wrong"); Press(@"Decrypt");
     UNTIL([said containsString:@"Wrong password"] || Sheet() != nil);
     if (Sheet()) Press(@"OK");
     CHECK(!Exists(P(a, @"two.txt")));
-    Select(app.left, @[@"two.txt.ncenc"]);
+    Select(app.left, @[@"two.txt.mgenc"]);
     Send(@"decrypt:");
     Type(0, @"pass"); Press(@"Decrypt");
     UNTIL([read(P(a, @"two.txt")) isEqualToString:@"second"]);

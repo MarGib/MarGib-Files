@@ -215,7 +215,7 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 ^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
 
 # encrypt lock Crittografia
-^encrypt: | Crea una copia crittografata con estensione .ncenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
+^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
 ^decrypt: | Chiede la password e ripristina il file.
 > Nessuno può recuperare una password dimenticata. Prima di eliminare l’originale, decifra una volta la copia.
 I file crittografati qui si aprono nella versione per Windows e viceversa.

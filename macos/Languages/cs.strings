@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
 "Split File…" = "Rozdělit soubor…";
 "Join Parts (.001)" = "Spojit části (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Zašifrovat AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Dešifrovat (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Zašifrovat AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Dešifrovat (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Kontrolní součty (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "Verify .sha256 Manifest" = "Ověřit seznam .sha256";
@@ -206,7 +206,7 @@
 "The passwords differ." = "Hesla se liší.";
 "Encrypting…" = "Šifrování…";
 "Encrypted: %@. The original stays." = "Zašifrováno: %@. Originál zůstává.";
-"Select an .ncenc file." = "Vyberte soubor .ncenc.";
+"Select an .mgenc file." = "Vyberte soubor .mgenc.";
 "Decrypt" = "Dešifrovat";
 "Decrypting…" = "Dešifrování…";
 "Decrypted: %@" = "Dešifrováno: %@";

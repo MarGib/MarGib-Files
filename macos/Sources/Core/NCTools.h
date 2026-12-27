@@ -9,8 +9,9 @@
 + (NSInteger)createManifest:(NSString *)manifest forFolder:(NSString *)folder error:(NSError **)error;
 + (BOOL)verifyManifest:(NSString *)manifest ok:(NSUInteger *)ok failed:(NSUInteger *)failed missing:(NSUInteger *)missing error:(NSError **)error;
 
-/// The .ncenc format is shared with the Windows version:
-/// 16 bytes of salt, 16 bytes of IV, then AES-256-CBC with a PBKDF2-SHA256 key (100 000 rounds).
+/// The .mgenc format is shared with the Windows version: "MGFILES2", 16 bytes of salt, 16 bytes of IV, AES-256-CBC with
+/// PKCS #7, and HMAC-SHA256 of all that. The password in UTF-8 (NFC) gives 64 bytes by PBKDF2-SHA256 with 600 000 rounds:
+/// 32 for AES, 32 for the HMAC. Files without the mark are older: 100 000 rounds, 32 bytes, no HMAC. They can only be read.
 + (BOOL)encrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error;
 + (BOOL)decrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error;
 

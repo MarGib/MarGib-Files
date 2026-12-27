@@ -215,7 +215,7 @@ Haz clic derecho en un archivo y elige un color. Son las etiquetas del Finder, a
 ^browseArchive: | Muestra el contenido. Saca solo lo que necesites.
 
 # encrypt lock Cifrado
-^encrypt: | Crea una copia cifrada con la extensión .ncenc. El original se queda; elimínalo tú si ya no lo quieres.
+^encrypt: | Crea una copia cifrada con la extensión .mgenc. El original se queda; elimínalo tú si ya no lo quieres.
 ^decrypt: | Pide la contraseña y recupera el archivo.
 > Nadie puede recuperar una contraseña olvidada. Antes de eliminar el original, descifra la copia una vez.
 Los archivos cifrados aquí se abren en la versión para Windows y al revés.

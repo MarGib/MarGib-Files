@@ -215,7 +215,7 @@ Klicke mit der rechten Taste auf eine Datei und wähle eine Farbe. Es sind die T
 ^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
 
 # encrypt lock Verschlüsseln
-^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .ncenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.
+^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.
 ^decrypt: | Fragt nach dem Passwort und stellt die Datei wieder her.
 > Ein vergessenes Passwort kann niemand wiederherstellen. Entschlüssele die Kopie einmal, bevor du das Original löschst.
 Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
