@@ -202,17 +202,34 @@ public sealed class MediaFoundationPlayer : HwndHost
         _isPlaying = false;
         if (p != null)
         {
-            // Release off-UI-thread? No: IMFPMediaPlayer is STA-bound to the creator HWND thread,
-            // so we call Shutdown() directly (WITHOUT blocking Pause/Stop first) and release COM cleanly.
-            try { p.ClearMediaItem(); } catch { }
+            // Never call ClearMediaItem() before Shutdown() inside WM_CLOSE: mfplay.dll
+            // can throw 0xC0000005 / 0xC000041D if Shutdown runs re-entrantly during OnClosing.
             try { p.Shutdown(); } catch { }
-            try { Marshal.FinalReleaseComObject(p); } catch { }
+            try { Marshal.ReleaseComObject(p); } catch { }
         }
     }
 
     protected override void DestroyWindowCore(HandleRef hwnd)
     {
-        ShutdownPlayer();
+        var p = _player;
+        _player = null;
+        _disposed = true;
+        _isPlaying = false;
+        if (p != null)
+        {
+            var hwndToKill = _hwndChild;
+            _hwndChild = IntPtr.Zero;
+            // Defer Shutdown() out of the Win32 WM_CLOSE/WM_DESTROY callback frame.
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.Background,
+                new Action(() =>
+                {
+                    try { p.Shutdown(); } catch { }
+                    try { Marshal.ReleaseComObject(p); } catch { }
+                    if (hwndToKill != IntPtr.Zero) { try { DestroyWindow(hwndToKill); } catch { } }
+                }));
+            return;
+        }
         if (_hwndChild != IntPtr.Zero)
         {
             try { DestroyWindow(_hwndChild); } catch { }

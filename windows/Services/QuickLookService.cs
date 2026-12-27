@@ -588,7 +588,7 @@ public static class QuickLookService
         win.Closing += (_, _) =>
         {
             timer.Stop();
-            mf.ShutdownPlayer();
+            mf.Stop();
         };
         win.Closed += (_, _) =>
         {
