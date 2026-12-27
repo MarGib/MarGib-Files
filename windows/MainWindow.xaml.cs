@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         ApplyLanguage();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
         Closing += (_, _) => SavePreferences();
         StateChanged += (_, _) =>
         {
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
                     _cachedDrives = found;
                     BuildDriveBar(LeftDrivesBar, true);
                     BuildDriveBar(RightDrivesBar, false);
+                    BuildSidebar();
                 });
             });
 
@@ -780,6 +782,7 @@ public partial class MainWindow : Window
 
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.F) { BtnSearch_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.I) { BtnPhotoImport_Click(sender, e); e.Handled = true; return; }
+        if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.L) { BtnToggleSidebar_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Z) { BtnRedo_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z && !typing) { BtnUndo_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { BtnFlatView_Click(sender, e); e.Handled = true; return; }
@@ -981,7 +984,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : (pl ? "v3.0 • Gotowy" : "v3.0 • Ready");
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1457,7 +1460,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = pl ? "v3.0 • Gotowy" : "v3.0 • Ready";
+        TxtActiveBadge.Text = "v3.0";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";
@@ -1553,6 +1556,7 @@ public partial class MainWindow : Window
 
         TopMenuView.Header = pl ? "_Widok" : "_View";
         TmPreview.Header = pl ? "Boczny podgląd na żywo" : "Live preview pane";
+        TmSidebar.Header = pl ? "Pasek boczny (Miejsca / Dyski)" : "Sidebar (Places / Drives)";
         TmFlatView.Header = pl ? "Wszystkie pliki z podfolderów (Widok płaski)" : "Flat view (all files in subfolders)";
         TmHidden.Header = pl ? "Pokaż pliki ukryte" : "Show hidden files";
         TmTheme.Header = pl ? "Przełącz motyw Dark / Light" : "Toggle Dark / Light theme";
@@ -1573,6 +1577,7 @@ public partial class MainWindow : Window
 
         BuildDriveBar(LeftDrivesBar, true);
         BuildDriveBar(RightDrivesBar, false);
+        BuildSidebar();
 
         void SetCols(DataGrid g)
         {
@@ -1782,5 +1787,223 @@ public partial class MainWindow : Window
         enc.Frames.Add(BitmapFrame.Create(rtb));
         using var fs = File.Create(path);
         enc.Save(fs);
+    }
+
+    private bool _sidebarVisible = true;
+
+    private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e)
+    {
+        _sidebarVisible = !_sidebarVisible;
+        SidebarCol.Width = _sidebarVisible ? new GridLength(188) : new GridLength(0);
+        SidebarGap.Width = _sidebarVisible ? new GridLength(7) : new GridLength(0);
+        SidebarBorder.Visibility = _sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void BuildSidebar()
+    {
+        if (SidebarStack == null) return;
+        SidebarStack.Children.Clear();
+        bool pl = LocalizationService.CurrentCode == "pl";
+        string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+        void AddHeading(string text)
+        {
+            SidebarStack.Children.Add(new TextBlock
+            {
+                Text = text.ToUpperInvariant(),
+                FontSize = 9.5, FontWeight = FontWeights.Bold,
+                Foreground = (Brush)FindResource("TextSecondary"),
+                Margin = new Thickness(8, 10, 4, 3),
+                Opacity = 0.85
+            });
+        }
+
+        void AddPlace(string icon, string label, string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
+            var btn = new Button
+            {
+                Content = $"{icon}  {label}",
+                Style = (Style)FindResource("DriveChipButton"),
+                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
+                Padding = new Thickness(8, 5, 8, 5),
+                Margin = new Thickness(0, 1, 0, 1),
+                FontSize = 11.5,
+                Focusable = false,
+                ToolTip = pl ? "Kliknij: aktywny panel • Alt+klik: drugi panel" : "Click: active panel • Alt+click: opposite panel"
+            };
+            btn.Click += async (_, _) =>
+            {
+                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive;
+                await NavigateAsync(targetLeft, path);
+            };
+            SidebarStack.Children.Add(btn);
+        }
+
+        AddHeading(pl ? "Miejsca" : "Places");
+        AddPlace("🖥", pl ? "Pulpit" : "Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        AddPlace("⬇", pl ? "Pobrane" : "Downloads", Path.Combine(user, "Downloads"));
+        AddPlace("📄", pl ? "Dokumenty" : "Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        AddPlace("🖼", pl ? "Obrazy" : "Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        AddPlace("🎵", pl ? "Muzyka" : "Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
+        AddPlace("🎬", pl ? "Wideo" : "Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
+        AddPlace("🏠", pl ? "Dom" : "Home", user);
+
+        // Cloud drives (if present)
+        var clouds = new (string Icon, string Label, string Path)[]
+        {
+            ("☁", "OneDrive", Path.Combine(user, "OneDrive")),
+            ("☁", "Google Drive", Path.Combine(user, "Google Drive")),
+            ("☁", "Dropbox", Path.Combine(user, "Dropbox")),
+            ("☁", "iCloud Drive", Path.Combine(user, "iCloudDrive"))
+        }.Where(c => Directory.Exists(c.Path)).ToList();
+
+        if (clouds.Count > 0)
+        {
+            AddHeading(pl ? "Chmura" : "Cloud");
+            foreach (var c in clouds) AddPlace(c.Icon, c.Label, c.Path);
+        }
+
+        // Drives / Volumes
+        AddHeading(pl ? "Dyski" : "Drives");
+        foreach (var root in _cachedDrives.Count > 0 ? _cachedDrives : new List<string> { "C:\\" })
+        {
+            string label = root.TrimEnd('\\');
+            string freeTxt = "";
+            bool isRemovable = false;
+            try
+            {
+                var di = new DriveInfo(root);
+                if (di.IsReady)
+                {
+                    isRemovable = di.DriveType == DriveType.Removable;
+                    if (!string.IsNullOrWhiteSpace(di.VolumeLabel)) label = $"{label}  {di.VolumeLabel}";
+                    freeTxt = $"{FileEntryItem.FormatBytes(di.AvailableFreeSpace)} {(pl ? "wolne" : "free")}";
+                }
+            }
+            catch { }
+
+            var rowDock = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
+            if (isRemovable)
+            {
+                string rEject = root;
+                var bEject = new Button
+                {
+                    Content = "⏏",
+                    Style = (Style)FindResource("DriveChipButton"),
+                    Padding = new Thickness(5, 2, 5, 2),
+                    Margin = new Thickness(2, 0, 0, 0),
+                    FontSize = 11,
+                    Focusable = false,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = pl ? $"Bezpiecznie wysuń {rEject}" : $"Safely eject {rEject}"
+                };
+                bEject.Click += async (_, _) => await EjectDriveAsync(rEject);
+                DockPanel.SetDock(bEject, Dock.Right);
+                rowDock.Children.Add(bEject);
+            }
+
+            var sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = $"{(isRemovable ? "💾" : "🖴")}  {label}", FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (!string.IsNullOrEmpty(freeTxt))
+                sp.Children.Add(new TextBlock { Text = $"     {freeTxt}", FontSize = 9.5, Foreground = (Brush)FindResource("TextSecondary") });
+            var btn = new Button
+            {
+                Content = sp,
+                Style = (Style)FindResource("DriveChipButton"),
+                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
+                Padding = new Thickness(8, 4, 6, 4),
+                Focusable = false,
+                ToolTip = pl ? "Kliknij: aktywny panel • Alt+klik: drugi panel" : "Click: active panel • Alt+click: opposite panel"
+            };
+            string rCopy = root;
+            btn.Click += async (_, _) =>
+            {
+                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive;
+                await NavigateAsync(targetLeft, rCopy);
+            };
+            rowDock.Children.Add(btn);
+            SidebarStack.Children.Add(rowDock);
+        }
+
+        // Cross-platform Quick Tools
+        AddHeading(pl ? "Narzędzia" : "Tools");
+        var bImport = new Button
+        {
+            Content = $"📷  {(pl ? "Import zdjęć" : "Photo Import")}",
+            Style = (Style)FindResource("DriveChipButton"),
+            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
+            Padding = new Thickness(8, 5, 8, 5),
+            Margin = new Thickness(0, 1, 0, 1),
+            FontSize = 11.5, Focusable = false,
+            ToolTip = "Ctrl+Shift+I"
+        };
+        bImport.Click += BtnPhotoImport_Click;
+        SidebarStack.Children.Add(bImport);
+    }
+
+    private Task RefreshDrivesAsync(bool notify = false)
+    {
+        return Task.Run(() =>
+        {
+            var prev = new HashSet<string>(_cachedDrives, StringComparer.OrdinalIgnoreCase);
+            var found = new List<string>();
+            try
+            {
+                found = DriveInfo.GetDrives()
+                    .Where(x => { try { return x.IsReady; } catch { return false; } })
+                    .Select(d => d.RootDirectory.FullName)
+                    .ToList();
+            }
+            catch { }
+
+            var added = found.Where(f => !prev.Contains(f)).ToList();
+            var removed = prev.Where(p => !found.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
+
+            Dispatcher.Invoke(() =>
+            {
+                _cachedDrives = found;
+                BuildDriveBar(LeftDrivesBar, true);
+                BuildDriveBar(RightDrivesBar, false);
+                BuildSidebar();
+                if (notify)
+                {
+                    bool pl = LocalizationService.CurrentCode == "pl";
+                    foreach (var d in added)
+                    {
+                        string lbl = "";
+                        try { var vl = new DriveInfo(d).VolumeLabel; if (!string.IsNullOrWhiteSpace(vl)) lbl = $" ({vl})"; } catch { }
+                        ShowToast(pl ? $"💾 Podłączono dysk: {d.TrimEnd('\\')}{lbl}" : $"💾 Drive connected: {d.TrimEnd('\\')}{lbl}");
+                    }
+                    foreach (var d in removed)
+                        ShowToast(pl ? $"⏏ Odłączono dysk: {d.TrimEnd('\\')}" : $"⏏ Drive disconnected: {d.TrimEnd('\\')}");
+                }
+            });
+        });
+    }
+
+    private async Task EjectDriveAsync(string root)
+    {
+        bool pl = LocalizationService.CurrentCode == "pl";
+        try
+        {
+            await Task.Run(() =>
+            {
+                var shellType = Type.GetTypeFromProgID("Shell.Application");
+                if (shellType == null) return;
+                object shell = Activator.CreateInstance(shellType)!;
+                object? ns = shellType.InvokeMember("NameSpace", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { 17 });
+                if (ns == null) return;
+                object? driveItem = ns.GetType().InvokeMember("ParseName", System.Reflection.BindingFlags.InvokeMethod, null, ns, new object[] { root });
+                driveItem?.GetType().InvokeMember("InvokeVerb", System.Reflection.BindingFlags.InvokeMethod, null, driveItem, new object[] { "Eject" });
+            });
+            await Task.Delay(700);
+            await RefreshDrivesAsync(notify: false);
+            ShowToast(pl ? $"⏏ Wysłano polecenie wysunięcia: {root.TrimEnd('\\')}" : $"⏏ Ejected: {root.TrimEnd('\\')}");
+        }
+        catch (Exception ex)
+        {
+            ShowToast(ex.Message);
+        }
     }
 }

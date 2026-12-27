@@ -418,6 +418,30 @@ public static class QuickLookService
         return false;
     }
 
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern int GetShortPathName(string lpszLongPath, StringBuilder lpszShortPath, int cchBuffer);
+
+    /// <summary>
+    /// Builds a safe file:// URI for WPF MediaElement. Uses the Windows 8.3 short path when
+    /// a folder/file contains special characters such as macOS SMB/exFAT trailing-space PUA codes (U+F028).
+    /// </summary>
+    private static Uri GetSafeMediaUri(string path)
+    {
+        try
+        {
+            bool hasSpecial = path.Any(c => (c >= '\uF000' && c <= '\uF8FF') || c == '#' || c == '%' || c == '?' || c == ';');
+            if (hasSpecial)
+            {
+                var sb = new StringBuilder(512);
+                int len = GetShortPathName(path, sb, sb.Capacity);
+                if (len > 0 && len < sb.Capacity)
+                    return new Uri(sb.ToString(), UriKind.Absolute);
+            }
+        }
+        catch { }
+        return new Uri(path, UriKind.Absolute);
+    }
+
     private static UIElement BuildMediaPlayer(Window owner, Window win, string path, FileInfo fi, bool isAudio, bool pl, Action toggleFullscreen)
     {
         bool isPlaying = true;
@@ -431,7 +455,7 @@ public static class QuickLookService
 
         var media = new MediaElement
         {
-            Source = new Uri(path),
+            Source = GetSafeMediaUri(path),
             LoadedBehavior = MediaState.Manual,
             UnloadedBehavior = MediaState.Stop,
             Stretch = Stretch.Uniform,
@@ -541,6 +565,49 @@ public static class QuickLookService
                 Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 2, Opacity = 1 }
             };
             videoStage.Children.Add(txtSub);
+
+            var failPanel = new StackPanel
+            {
+                Visibility = Visibility.Collapsed,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                MaxWidth = 520,
+                Margin = new Thickness(24)
+            };
+            var failTitle = new TextBlock
+            {
+                Text = pl ? "⚠ Nie udało się odtworzyć tego pliku w podglądzie" : "⚠ Could not play this file in Quick Look",
+                FontSize = 15, FontWeight = FontWeights.SemiBold,
+                Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)),
+                TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 8)
+            };
+            var failMsg = new TextBlock
+            {
+                Text = "", FontSize = 12,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)),
+                TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            var bSysOpen = new Button
+            {
+                Content = pl ? "↗ Otwórz w odtwarzaczu systemowym" : "↗ Open in System Player",
+                Style = (Style)owner.FindResource("PrimaryButton"),
+                Padding = new Thickness(16, 7, 16, 7),
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
+            };
+            bSysOpen.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { } };
+            failPanel.Children.Add(failTitle); failPanel.Children.Add(failMsg); failPanel.Children.Add(bSysOpen);
+            videoStage.Children.Add(failPanel);
+
+            media.MediaFailed += (_, e) =>
+            {
+                string err = e.ErrorException?.Message ?? "Unsupported codec or path";
+                failMsg.Text = pl
+                    ? $"Silnik wideo Windows nie mógł otworzyć tego pliku (np. kodek HEVC z iPhone'a lub nietypowy znak w nazwie folderu utworzonego na macOS).\n\nSzczegóły: {err}"
+                    : $"The built-in Windows media engine could not open this file (e.g. iPhone HEVC codec or special macOS folder character).\n\nDetails: {err}";
+                failPanel.Visibility = Visibility.Visible;
+            };
+
             videoStage.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) toggleFullscreen(); };
             Grid.SetRow(videoStage, 0); outer.Children.Add(videoStage);
         }
