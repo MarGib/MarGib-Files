@@ -134,7 +134,7 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 
 Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński.
 
-Wersja na macOS jest kompletna we wszystkich dziesięciu, razem z instrukcją. Wersja na Windows jest kompletna po angielsku, a w większości także po polsku. Po niemiecku, francusku, włosku i hiszpańsku ma menu, pasek boczny, główne przyciski i kolumny, a w pozostałych czterech główne przyciski i kolumny. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+Wersja na macOS jest kompletna we wszystkich dziesięciu, razem z instrukcją. Wersja na Windows ma we wszystkich dziesięciu główne menu, pasek boczny, główne przyciski i kolumny, a pozostałe okna, komunikaty i instrukcję po polsku i angielsku. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
 
 ## Zgłoś problem lub pomysł
 

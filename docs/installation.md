@@ -78,7 +78,7 @@ The program has no paid certificate, so SmartScreen may show **Windows protected
 
 ### Update
 
-The program looks for a new version each time it starts. When there is one, a button with its number appears at the top of the window. Click it and confirm: the program downloads the new file, replaces itself and starts again with your settings. To look right away, choose **Help → Check for updates…**
+The program looks for a new version each time it starts. When there is one, a button with its number appears at the top of the window. Click it and confirm: the program waits until copying is finished, downloads the new file, compares its SHA-256 checksum with the one on GitHub, replaces itself and starts again with your settings. When the checksum differs, nothing changes. To look right away, choose **Help → Check for updates…**
 
 If the program is in a folder where you may not write, close it and replace the file by hand.
 

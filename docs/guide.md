@@ -217,7 +217,7 @@ The list ends at 5,000 results on **macOS** and 1,500 on **Windows**.
 <img src="../macos/screenshots/11-sync.png" width="720" alt="Synchronization">
 
 > [!WARNING]
-> Synchronizing replaces older files with newer ones. On **macOS** the replaced files go to the Trash. On **Windows** they are overwritten and cannot be restored, so check the list first.
+> Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin. On **Windows** network and some USB disks have no Recycle Bin, and there the old files are gone, so check the list first.
 
 - The comparison covers the opened folders. Files inside a subfolder that exists on both sides are not compared; open that subfolder in both panels. On **Windows** synchronization handles files only, not subfolders.
 - Synchronizing never deletes a file that is missing on the other side.
@@ -249,7 +249,7 @@ Select files and choose **Commands → Rename Many Files…** (`⇧⌘M`), on **
 | Prefix | `Trip_` | `Trip_IMG_12.jpg` |
 | Prefix with counter `[C]` | `Trip_[C]_` | `Trip_01_IMG_12.jpg` |
 
-The list shows every new name before you confirm. **macOS** can also remove diacritics (`ą` → `a`) and refuses names that would collide.
+The list shows every new name before you confirm. It can also remove diacritics (`ą` → `a`). **macOS** refuses names that would collide; on **Windows** such files keep their old names.
 
 ## 16. Color tags
 
@@ -333,7 +333,7 @@ Commands run with your own rights, so add only those that you understand.
 - **Check for Updates…**
 - **GPL-3.0 License**: the full text
 
-**Windows:** `F1` opens a shorter guide in English and Polish. **Help → Keyboard shortcuts…** shows the list alone, and **Help → About MarGib Files…** the author, license and links.
+**Windows:** `F1` opens a shorter guide in English and Polish, with topics and a search field. **Help → Keyboard shortcuts…** shows the list alone, and **Help → About MarGib Files…** the author, license and links.
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button with the number of the version appears at the top. Folders and settings stay. [Details](installation.md#update)
 

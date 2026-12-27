@@ -78,7 +78,7 @@ Program nie ma płatnego certyfikatu, dlatego SmartScreen może pokazać okno **
 
 ### Aktualizacja
 
-Program szuka nowej wersji przy każdym uruchomieniu. Gdy ją znajdzie, na górze okna pojawia się przycisk z jej numerem. Kliknij go i potwierdź: program pobierze nowy plik, podmieni się i uruchomi ponownie z Twoimi ustawieniami. Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…**
+Program szuka nowej wersji przy każdym uruchomieniu. Gdy ją znajdzie, na górze okna pojawia się przycisk z jej numerem. Kliknij go i potwierdź: program poczeka na koniec kopiowania, pobierze nowy plik, porówna jego sumę SHA-256 z podaną na GitHubie, podmieni się i uruchomi ponownie z Twoimi ustawieniami. Gdy suma się nie zgadza, nic się nie zmienia. Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…**
 
 Jeśli program leży w folderze, w którym nie możesz zapisywać, zamknij go i podmień plik ręcznie.
 

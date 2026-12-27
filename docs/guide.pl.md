@@ -217,7 +217,7 @@ Lista kończy się na 5000 wyników na **macOS** i na 1500 na **Windows**.
 <img src="../macos/screenshots/11-sync.png" width="720" alt="Synchronizacja">
 
 > [!WARNING]
-> Synchronizacja zastępuje starsze pliki nowszymi. Na **macOS** zastąpione pliki trafiają do Kosza. Na **Windows** są nadpisywane i nie da się ich przywrócić, dlatego najpierw sprawdź listę.
+> Synchronizacja zastępuje starsze pliki nowszymi. Zastąpione pliki trafiają do Kosza. Na **Windows** dyski sieciowe i niektóre dyski USB nie mają Kosza i tam stare pliki przepadają, dlatego najpierw sprawdź listę.
 
 - Porównywane są otwarte foldery. Pliki wewnątrz podfolderu, który istnieje po obu stronach, nie są porównywane; otwórz ten podfolder w obu panelach. Na **Windows** synchronizacja obejmuje tylko pliki, bez podfolderów.
 - Synchronizacja nigdy nie usuwa pliku, którego nie ma po drugiej stronie.
@@ -249,7 +249,7 @@ Zaznacz pliki i wybierz **Polecenia → Zmień wiele nazw…** (`⇧⌘M`), na *
 | Przedrostek | `Wakacje_` | `Wakacje_IMG_12.jpg` |
 | Przedrostek z licznikiem `[C]` | `Wakacje_[C]_` | `Wakacje_01_IMG_12.jpg` |
 
-Lista pokazuje każdą nową nazwę, zanim zatwierdzisz. **macOS** potrafi też usunąć polskie znaki (`ą` → `a`) i nie dopuszcza dwóch takich samych nazw.
+Lista pokazuje każdą nową nazwę, zanim zatwierdzisz. Możesz też usunąć polskie znaki (`ą` → `a`). **macOS** nie dopuszcza dwóch takich samych nazw, a na **Windows** takie pliki zachowują stare nazwy.
 
 ## 16. Kolorowe etykiety
 
@@ -333,7 +333,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 - **Sprawdź aktualizacje…**
 - pełny tekst licencji GPL-3.0
 
-**Windows:** `F1` otwiera krótszą instrukcję po polsku i angielsku. **Pomoc → Skróty klawiaturowe…** pokazuje samą listę, a **Pomoc → O programie MarGib Files…** autora, licencję i odnośniki.
+**Windows:** `F1` otwiera krótszą instrukcję po polsku i angielsku, z listą tematów i wyszukiwarką. **Pomoc → Skróty klawiaturowe…** pokazuje samą listę, a **Pomoc → O programie MarGib Files…** autora, licencję i odnośniki.
 
 **Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk z numerem wersji na górze okna. Foldery i ustawienia zostają. [Szczegóły](installation.pl.md#aktualizacja)
 

@@ -134,7 +134,7 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 
 English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian.
 
-The macOS version is complete in all ten, including its manual. The Windows version is complete in English; most of it is also in Polish. In German, French, Italian and Spanish it has the menus, sidebar, main buttons and columns, and in the other four the main buttons and columns. [How to add or correct a translation](CONTRIBUTING.md#translations)
+The macOS version is complete in all ten, including its manual. The Windows version has its main menus, sidebar, main buttons and columns in all ten; its other windows, messages and manual are in English and Polish. [How to add or correct a translation](CONTRIBUTING.md#translations)
 
 ## Report a problem or an idea
 

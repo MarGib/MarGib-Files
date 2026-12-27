@@ -28,7 +28,7 @@ macOS łączy zgodę z podpisem aplikacji, a bez płatnego certyfikatu podpis zm
 Plik jest tylko w iCloud, żeby oszczędzać miejsce na Macu. Pobierze się, gdy go otworzysz.
 
 **Zastąpiłem plik przez pomyłkę.**
-Naciśnij `⌘Z` albo `Ctrl+Z`. Stary plik jest też w Koszu. Wyjątkiem jest **Synchronizacja** na Windows, która nadpisuje pliki.
+Naciśnij `⌘Z` albo `Ctrl+Z`. Stary plik jest też w Koszu. **Synchronizacji** na Windows nie da się cofnąć, więc starego pliku szukaj w Koszu. Dyski sieciowe i niektóre dyski USB nie mają Kosza.
 
 **Klawisze F zmieniają na Macu głośność lub jasność.**
 Przytrzymaj `fn` albo włącz **Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Klawisze funkcyjne → Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych**.

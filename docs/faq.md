@@ -28,7 +28,7 @@ macOS connects the permission with the signature of the app, and without a paid 
 The file is only in iCloud, to save space on the Mac. It is downloaded when you open it.
 
 **I replaced a file by mistake.**
-Press `⌘Z` or `Ctrl+Z`. The old file is also in the Trash or Recycle Bin. The exception is **Sync** on Windows, which overwrites files.
+Press `⌘Z` or `Ctrl+Z`. The old file is also in the Trash or Recycle Bin. **Sync** on Windows cannot be undone, so look for the old file in the Recycle Bin. Network and some USB disks have none.
 
 **The F keys change the volume or brightness on my Mac.**
 Hold `fn`, or switch on **System Settings → Keyboard → Keyboard Shortcuts → Function Keys → Use F1, F2, etc. keys as standard function keys**.
