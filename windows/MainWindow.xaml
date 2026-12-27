@@ -176,19 +176,113 @@
                 </StackPanel>
 
                 <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <Button x:Name="BtnSites" Content="🌐 FTP/SFTP" Style="{StaticResource PrimaryButton}" Margin="0,0,4,0" Click="BtnSites_Click" />
-                    <Button x:Name="BtnSearch" Content="🔍 Search" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnSearch_Click" ToolTip="Ctrl+Shift+F" />
-                    <Button x:Name="BtnSync" Content="⇄ Sync" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnSync_Click" />
-                    <Button x:Name="BtnCompare" Content="≠ Compare" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnCompare_Click" />
-                    <Button x:Name="BtnMultiRename" Content="⇄ Rename" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnMultiRename_Click" />
-                    <Button x:Name="BtnFolderSizes" Content="◔ Sizes" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnFolderSizes_Click" />
-                    <Button x:Name="BtnHash" Content="# Hash" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnHash_Click" />
-                    <Button x:Name="BtnZip" Content="📦 ZIP" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnPackZip_Click" />
-                    <Button x:Name="BtnUnzip" Content="📂 Unzip" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnUnpackZip_Click" />
-                    <Button x:Name="BtnHidden" Content=".*" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnToggleHidden_Click" ToolTip="Show/Hide hidden files (Ctrl+H)" />
-                    <Button x:Name="BtnPreviewPane" Content="◫ Preview" Style="{StaticResource ActionButton}" Margin="0,0,4,0" Click="BtnTogglePreviewPane_Click" ToolTip="Toggle live inline preview pane (Ctrl+Q)" />
-                    <Button x:Name="BtnTerminal" Content=">_" Style="{StaticResource ActionButton}" Margin="0,0,5,0" Click="BtnTerminal_Click" ToolTip="Open PowerShell here" />
-                    <ComboBox x:Name="CmbLanguage" Width="70" Height="27" Margin="0,0,4,0" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="CmbLanguage_SelectionChanged">
+                    <WrapPanel.Resources>
+                        <Style x:Key="MacToolbarBtn" TargetType="Button">
+                            <Setter Property="Width" Value="32" />
+                            <Setter Property="Height" Value="30" />
+                            <Setter Property="Margin" Value="2,0" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgBadge}" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </WrapPanel.Resources>
+
+                    <!-- New Folder (Green) -->
+                    <Button x:Name="BtnNewFolderTop" Style="{StaticResource MacToolbarBtn}" Click="BtnF7MkDir_Click" ToolTip="New Folder (F7)">
+                        <Path Width="17" Height="17" Stretch="Uniform" Stroke="#4ADE80" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M2,6 A2,2 0 0,1 4,4 H9 L11,6 H20 A2,2 0 0,1 22,8 V18 A2,2 0 0,1 20,20 H4 A2,2 0 0,1 2,18 Z M12,10 V16 M9,13 H15" />
+                    </Button>
+                    <!-- Search (Sky Blue) -->
+                    <Button x:Name="BtnSearch" Style="{StaticResource MacToolbarBtn}" Click="BtnSearch_Click" ToolTip="Search (Ctrl+Shift+F)">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#38BDF8" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M10.5,3 A7.5,7.5 0 1,0 10.5,18 A7.5,7.5 0 1,0 10.5,3 M16,16 L21,21" />
+                    </Button>
+                    <!-- FTP/SFTP Globe (Cyan) -->
+                    <Button x:Name="BtnSites" Style="{StaticResource MacToolbarBtn}" Click="BtnSites_Click" ToolTip="FTP / FTPS / SFTP">
+                        <Path Width="17" Height="17" Stretch="Uniform" Stroke="#22D3EE" StrokeThickness="1.6"
+                              Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M2,12 H22 M12,2 A14,14 0 0,1 16,12 A14,14 0 0,1 12,22 M12,2 A14,14 0 0,0 8,12 A14,14 0 0,0 12,22" />
+                    </Button>
+                    <!-- Photos from Phone (Coral Pink) -->
+                    <Button x:Name="BtnPhotosTop" Style="{StaticResource MacToolbarBtn}" Click="BtnPhotoImport_Click" ToolTip="Import Photos (Ctrl+Shift+I)">
+                        <Path Width="16" Height="17" Stretch="Uniform" Stroke="#FB7185" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14" />
+                    </Button>
+                    <!-- Compare (Red) -->
+                    <Button x:Name="BtnCompare" Style="{StaticResource MacToolbarBtn}" Click="BtnCompare_Click" ToolTip="Compare Panels">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#F87171" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M5,4 H19 A2,2 0 0,1 21,6 V18 A2,2 0 0,1 19,20 H5 A2,2 0 0,1 3,18 V6 A2,2 0 0,1 5,4 Z M8,10 H16 M8,14 H16 M14,7 L10,17" />
+                    </Button>
+                    <!-- Sync (Teal) -->
+                    <Button x:Name="BtnSync" Style="{StaticResource MacToolbarBtn}" Click="BtnSync_Click" ToolTip="Sync Folders">
+                        <Path Width="17" Height="17" Stretch="Uniform" Stroke="#2DD4BF" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M20,12 A8,8 0 0,1 6.3,17.7 M4,12 A8,8 0 0,1 17.7,6.3 M17,3 V7 H21 M7,21 V17 H3" />
+                    </Button>
+                    <!-- Multi-Rename (Purple) -->
+                    <Button x:Name="BtnMultiRename" Style="{StaticResource MacToolbarBtn}" Click="BtnMultiRename_Click" ToolTip="Multi-Rename">
+                        <Path Width="17" Height="16" Stretch="Uniform" Stroke="#C084FC" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Data="M3,19 L7.5,5 L12,19 M4.8,14 H10.2 M16,4 H20 M16,20 H20 M18,4 V20" />
+                    </Button>
+                    <!-- Pack ZIP (Amber) -->
+                    <Button x:Name="BtnZip" Style="{StaticResource MacToolbarBtn}" Click="BtnPackZip_Click" ToolTip="Pack to ZIP">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FBBF24" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M3,7 L5,4 H19 L21,7 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 Z M3,7 H21 M9,12 H15" />
+                    </Button>
+                    <!-- Unpack ZIP (Orange) -->
+                    <Button x:Name="BtnUnzip" Style="{StaticResource MacToolbarBtn}" Click="BtnUnpackZip_Click" ToolTip="Unpack ZIP">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FDBA74" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M12,2 L21,6.5 V17.5 L12,22 L3,17.5 V6.5 Z M3,6.5 L12,11 L21,6.5 M12,11 V22" />
+                    </Button>
+                    <!-- Checksums # (Violet) -->
+                    <Button x:Name="BtnHash" Style="{StaticResource MacToolbarBtn}" Click="BtnHash_Click" ToolTip="Checksums (SHA-256 / MD5)">
+                        <Path Width="15" Height="15" Stretch="Uniform" Stroke="#A78BFA" StrokeThickness="1.8" StrokeStartLineCap="Round"
+                              Data="M4,9 H20 M4,15 H20 M10,3 L8,21 M16,3 L14,21" />
+                    </Button>
+                    <!-- Folder Sizes Pie (Pink) -->
+                    <Button x:Name="BtnFolderSizes" Style="{StaticResource MacToolbarBtn}" Click="BtnFolderSizes_Click" ToolTip="Calculate Folder Sizes">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#F472B6" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                              Data="M12,2 A10,10 0 1,0 22,12 H12 Z M15,2.5 A9,9 0 0,1 21.5,9 H15 Z" />
+                    </Button>
+                    <!-- Terminal >_ (Emerald) -->
+                    <Button x:Name="BtnTerminal" Style="{StaticResource MacToolbarBtn}" Click="BtnTerminal_Click" ToolTip="Open PowerShell Here">
+                        <Path Width="17" Height="16" Stretch="Uniform" Stroke="#4ADE80" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M4,4 H20 A2,2 0 0,1 22,6 V18 A2,2 0 0,1 20,20 H4 A2,2 0 0,1 2,18 V6 A2,2 0 0,1 4,4 Z M7,9 L10.5,12 L7,15 M12.5,15 H17" />
+                    </Button>
+                    <!-- Hidden Files Eye (Yellow) -->
+                    <Button x:Name="BtnHidden" Style="{StaticResource MacToolbarBtn}" Click="BtnToggleHidden_Click" ToolTip="Show/Hide Hidden Files (Ctrl+H)">
+                        <Path Width="18" Height="16" Stretch="Uniform" Stroke="#FACC15" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                              Data="M2,12 C5,6 19,6 22,12 C19,18 5,18 2,12 Z M12,9 A3,3 0 1,0 12,15 A3,3 0 1,0 12,9 M4,4 L20,20" />
+                    </Button>
+                    <!-- Theme Contrast (Gold) -->
+                    <Button x:Name="BtnToggleTheme" Style="{StaticResource MacToolbarBtn}" Click="BtnToggleTheme_Click" ToolTip="Dark / Light Theme">
+                        <Path Width="16" Height="16" Stretch="Uniform" Stroke="#FDE047" StrokeThickness="1.7" Fill="#FDE047"
+                              Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M12,4 V20 A8,8 0 0,1 12,4 Z" />
+                    </Button>
+                    <!-- Preview Pane (Indigo) -->
+                    <Button x:Name="BtnPreviewPane" Style="{StaticResource MacToolbarBtn}" Click="BtnTogglePreviewPane_Click" ToolTip="Live Preview Pane (Ctrl+Q)">
+                        <Path Width="17" Height="16" Stretch="Uniform" Stroke="#818CF8" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                              Data="M3,4 H21 A2,2 0 0,1 23,6 V18 A2,2 0 0,1 21,20 H3 A2,2 0 0,1 1,18 V6 A2,2 0 0,1 3,4 Z M15,4 V20" />
+                    </Button>
+
+                    <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource BorderSubtle}" VerticalAlignment="Center" />
+                    <ComboBox x:Name="CmbLanguage" Width="66" Height="27" Margin="0,0,2,0" Style="{StaticResource DarkComboBoxStyle}" SelectionChanged="CmbLanguage_SelectionChanged">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
@@ -198,7 +292,6 @@
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <Button x:Name="BtnToggleTheme" Content="◐" Style="{StaticResource ActionButton}" Padding="7,4" Click="BtnToggleTheme_Click" ToolTip="Dark / Light theme" />
                 </WrapPanel>
             </Grid>
 

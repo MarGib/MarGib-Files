@@ -1537,16 +1537,21 @@ public partial class MainWindow : Window
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
         TxtActiveBadge.Text = "v3.2.0";
-        BtnSites.Content = "🌐 FTP/SFTP";
-        BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
-        BtnSync.Content = "⇄ Sync";
-        BtnCompare.Content = pl ? "≠ Porównaj" : "≠ Compare";
-        BtnMultiRename.Content = pl ? "⇄ Nazwy" : "⇄ Rename";
-        BtnFolderSizes.Content = pl ? "◔ Rozmiary" : "◔ Sizes";
-        BtnHash.Content = "# Hash";
-        BtnZip.Content = "📦 ZIP";
-        BtnUnzip.Content = pl ? "📂 Rozpakuj" : "📂 Unzip";
-        BtnPreviewPane.Content = pl ? "◫ Podgląd" : "◫ Preview";
+        BtnSites.ToolTip = "FTP / FTPS / SFTP";
+        BtnSearch.ToolTip = pl ? "Szukaj (Ctrl+Shift+F)" : "Search (Ctrl+Shift+F)";
+        BtnSync.ToolTip = pl ? "Synchronizuj foldery" : "Sync Folders";
+        BtnCompare.ToolTip = pl ? "Porównaj panele" : "Compare Panels";
+        BtnMultiRename.ToolTip = pl ? "Masowa zmiana nazw" : "Multi-Rename";
+        BtnFolderSizes.ToolTip = pl ? "Oblicz rozmiary folderów" : "Calculate Folder Sizes";
+        BtnHash.ToolTip = pl ? "Sumy kontrolne (SHA-256 / MD5)" : "Checksums (SHA-256 / MD5)";
+        BtnZip.ToolTip = pl ? "Spakuj do ZIP" : "Pack to ZIP";
+        BtnUnzip.ToolTip = pl ? "Rozpakuj ZIP" : "Unpack ZIP";
+        BtnPreviewPane.ToolTip = UiStrings.PreviewPane + " (Ctrl+Q)";
+        BtnNewFolderTop.ToolTip = pl ? "Nowy folder (F7)" : "New Folder (F7)";
+        BtnPhotosTop.ToolTip = UiStrings.PhotoImport + " (Ctrl+Shift+I)";
+        BtnHidden.ToolTip = UiStrings.HiddenFiles + " (Ctrl+H)";
+        BtnTerminal.ToolTip = pl ? "Otwórz PowerShell tutaj" : "Open PowerShell Here";
+        BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
         BtnF2.Content = LocalizationService.T("F2");
         BtnF3.Content = LocalizationService.T("F3");
         BtnF4.Content = pl ? "F4 Edytuj" : "F4 Edit";
@@ -1776,7 +1781,7 @@ public partial class MainWindow : Window
             res["TypeCodeBg"] = new SolidColorBrush(Color.FromRgb(0xCC, 0xFB, 0xF1));
             res["TypeLnkFg"] = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
             res["TypeLnkBg"] = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
-            BtnToggleTheme.Content = "☾";
+            BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
         }
         else
         {
@@ -1821,7 +1826,7 @@ public partial class MainWindow : Window
             res["TypeCodeBg"] = new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x34));
             res["TypeLnkFg"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
             res["TypeLnkBg"] = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B));
-            BtnToggleTheme.Content = "◐";
+            BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
         }
         UpdateActiveBorder();
         if (save) SavePreferences();
