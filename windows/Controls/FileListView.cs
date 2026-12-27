@@ -90,7 +90,7 @@ public sealed class FileListView : FrameworkElement
         };
         AddVisualChild(_bar);
         AddLogicalChild(_bar);
-        _bar.ValueChanged += (_, _) => { _offset = _bar.Value; HideTip(); InvalidateVisual(); };
+        _bar.ValueChanged += (_, _) => { _offset = _bar.Value; HideTip(); InvalidateVisual(); Peer?.RowsChanged(); };
         _hoverTimer.Tick += async (_, _) => await ShowTipAsync();
         Unloaded += (_, _) => HideTip();
     }
@@ -184,8 +184,21 @@ public sealed class FileListView : FrameworkElement
         _anchor = _focus;
         UpdateScrollBar(ActualHeight);
         InvalidateVisual();
+        Peer?.RowsChanged();
         if (_selected.Count != before) SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>The scroll position in pixels.</summary>
+    public double ScrollOffset { get => _offset; set => SetOffset(value); }
+
+    /// <summary>A note over the list while a slow disk is being read; empty hides it.</summary>
+    public void SetBusy(string text)
+    {
+        if (text == _busy) return;
+        _busy = text;
+        InvalidateVisual();
+    }
+    private string _busy = "";
 
     /// <summary>Redraws after properties of the entries changed.</summary>
     public void Refresh() => InvalidateVisual();
@@ -364,6 +377,12 @@ public sealed class FileListView : FrameworkElement
         for (int i = first; i <= last; i++) DrawRow(dc, i, Math.Round((HeaderHeight + i * rh - _offset) * _dip) / _dip, rh);
         if (Message.Length > 0)
             _regular.Draw(dc, Message, Inset + TextGap, HeaderHeight + rh * (_items.Count + 1), width - 24, FontSize, Theme("TextSecondary"), _dip);
+        if (_busy.Length > 0)
+        {
+            double w = Math.Min(width - 24, _regular.Measure(_busy, FontSize, _dip) + 32), y = HeaderHeight + rh * 1.5;
+            dc.DrawRoundedRectangle(Theme("BgPopup"), Line("AccentBlue"), new Rect((width - w) / 2, y, w, rh + 8), 8, 8);
+            _regular.Draw(dc, _busy, (width - w) / 2 + 16, y + rh / 2 + 4, w - 32, FontSize, Theme("TextPrimary"), _dip);
+        }
         dc.Pop();
     }
 
@@ -500,7 +519,7 @@ public sealed class FileListView : FrameworkElement
     {
         InvalidateVisual();
         SelectionChanged?.Invoke(this, EventArgs.Empty);
-        (UIElementAutomationPeer.FromElement(this) as FileListPeer)?.ReportFocus();
+        Peer?.ReportFocus();
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -528,7 +547,7 @@ public sealed class FileListView : FrameworkElement
         {
             _focus = _anchor = target;
             InvalidateVisual();
-            (UIElementAutomationPeer.FromElement(this) as FileListPeer)?.ReportFocus();
+            Peer?.ReportFocus();
         }
         else SelectOnly(target);
         ScrollToRow(target);
@@ -697,6 +716,7 @@ public sealed class FileListView : FrameworkElement
     // ── Accessibility ──
 
     protected override AutomationPeer OnCreateAutomationPeer() => new FileListPeer(this);
+    private FileListPeer? Peer => UIElementAutomationPeer.FromElement(this) as FileListPeer;
 
     internal (int First, int Last) VisibleRows =>
         _items.Count == 0 ? (0, -1) : ((int)(_offset / RowHeight), Math.Min(_items.Count - 1, (int)((_offset + ViewHeight) / RowHeight)));

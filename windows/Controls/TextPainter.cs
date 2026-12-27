@@ -27,6 +27,15 @@ internal sealed class TextPainter
         if (!_typeface.TryGetGlyphTypeface(out _glyphs)) _glyphs = null;
     }
 
+    public double Measure(string text, double size, double dip)
+    {
+        if (_glyphs == null || !TryMap(text, out _, out var advances))
+            return new FormattedText(text, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, _typeface, size, Brushes.Black, dip).WidthIncludingTrailingWhitespace;
+        double width = 0;
+        foreach (double a in advances) width += a * size;
+        return width;
+    }
+
     /// <summary>Draws the text on the vertical middle line and shortens it with an ellipsis when it is too long.</summary>
     public void Draw(DrawingContext dc, string text, double x, double middle, double maxWidth, double size, Brush brush, double dip, bool alignRight = false)
     {

@@ -25,7 +25,13 @@ internal sealed class FileListPeer : FrameworkElementAutomationPeer, ISelectionP
     protected override bool IsControlElementCore() => true;
     public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Selection ? this : base.GetPattern(pattern);
 
-    protected override List<AutomationPeer> GetChildrenCore()
+    private List<AutomationPeer>? _children;
+    private DispatcherTimer? _later;
+    private bool _focusPending;
+
+    protected override List<AutomationPeer> GetChildrenCore() => _children ??= DescribeRows();
+
+    private List<AutomationPeer> DescribeRows()
     {
         var next = new Dictionary<FileEntryItem, FileRowPeer>();
         var result = new List<AutomationPeer>();
@@ -42,18 +48,35 @@ internal sealed class FileListPeer : FrameworkElementAutomationPeer, ISelectionP
         return result;
     }
 
+    /// <summary>
+    /// Other rows are on screen. Many programs, not only screen readers, listen to these descriptions, and
+    /// making them during every scroll step costs five times more than drawing, so they wait for a pause.
+    /// </summary>
+    internal void RowsChanged()
+    {
+        if (_later == null)
+        {
+            _later = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(250) };
+            _later.Tick += (_, _) =>
+            {
+                _later.Stop();
+                _children = DescribeRows();
+                InvalidatePeer();
+                if (_focusPending) ReportFocus();
+            };
+        }
+        _later.Stop();
+        _later.Start();
+    }
+
     internal void ReportFocus()
     {
+        _focusPending = false;
         if (!ListenerExists(AutomationEvents.AutomationFocusChanged) || !List.IsKeyboardFocusWithin) return;
-        // Later, so that holding an arrow key is not slowed down by the reader
-        List.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-        {
-            int i = List.SelectedIndex;
-            if (i < 0 || i >= List.Items.Count) return;
-            ResetChildrenCache();
-            GetChildren();
-            if (_rows.TryGetValue(List.Items[i], out var peer)) peer.RaiseAutomationEvent(AutomationEvents.AutomationFocusChanged);
-        }));
+        int i = List.SelectedIndex;
+        if (i < 0 || i >= List.Items.Count) return;
+        if (_rows.TryGetValue(List.Items[i], out var peer)) peer.RaiseAutomationEvent(AutomationEvents.AutomationFocusChanged);
+        else _focusPending = true;
     }
 
     internal IRawElementProviderSimple Provider(AutomationPeer peer) => ProviderFromPeer(peer);

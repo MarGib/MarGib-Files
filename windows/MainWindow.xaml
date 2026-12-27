@@ -48,7 +48,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="CrumbButton" TargetType="Button" BasedOn="{StaticResource PanelIconButton}">
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource PanelIconButton}">
             <Setter Property="Width" Value="Auto" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
@@ -56,7 +56,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="4,0">
-                            <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center" />
+                            <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -397,8 +397,8 @@
                             <Button x:Name="BtnLeftStar" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftBookmark_Click"><Path x:Name="LeftStarIcon" Style="{StaticResource PanelIcon}" Data="M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z" /></Button>
                             <Button x:Name="BtnLeftFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
                             <TextBox x:Name="TxtLeftFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtLeftFilter_TextChanged" LostKeyboardFocus="TxtLeftFilter_LostFocus" />
-                            <Grid Background="Transparent" MouseLeftButtonDown="LeftPath_MouseDown">
-                                <c:CrumbPanel x:Name="LeftBreadcrumbs" VerticalAlignment="Center" Margin="3,0,4,0" />
+                            <Grid>
+                                <c:PathBar x:Name="LeftBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
                                 <TextBox x:Name="TxtLeftPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtLeftPath_KeyDown" LostKeyboardFocus="TxtLeftPath_LostFocus" />
                             </Grid>
                         </DockPanel>
@@ -460,8 +460,8 @@
                             <Button x:Name="BtnRightStar" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightBookmark_Click"><Path x:Name="RightStarIcon" Style="{StaticResource PanelIcon}" Data="M12,4.5 L14.3,9.4 L19.6,10 L15.6,13.6 L16.8,18.9 L12,16.2 L7.2,18.9 L8.4,13.6 L4.4,10 L9.7,9.4 Z" /></Button>
                             <Button x:Name="BtnRightFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
                             <TextBox x:Name="TxtRightFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtRightFilter_TextChanged" LostKeyboardFocus="TxtRightFilter_LostFocus" />
-                            <Grid Background="Transparent" MouseLeftButtonDown="RightPath_MouseDown">
-                                <c:CrumbPanel x:Name="RightBreadcrumbs" VerticalAlignment="Center" Margin="3,0,4,0" />
+                            <Grid>
+                                <c:PathBar x:Name="RightBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
                                 <TextBox x:Name="TxtRightPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtRightPath_KeyDown" LostKeyboardFocus="TxtRightPath_LostFocus" />
                             </Grid>
                         </DockPanel>

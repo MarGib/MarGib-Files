@@ -23,20 +23,29 @@ public static class PowerFeaturesService
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MarGibFiles", "bookmarks.ini");
 
-    public static List<string> LoadBookmarks()
+    private static List<string>? _bookmarks;
+
+    /// <summary>Bookmarks are kept in memory, and a folder on a disk that is away now stays among them.</summary>
+    public static IReadOnlyList<string> LoadBookmarks()
     {
-        try { if (File.Exists(BookmarksPath)) return File.ReadAllLines(BookmarksPath, Encoding.UTF8).Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); } catch { }
-        return new List<string>();
+        if (_bookmarks != null) return _bookmarks;
+        var list = new List<string>();
+        try { if (File.Exists(BookmarksPath)) list = File.ReadAllLines(BookmarksPath, Encoding.UTF8).Where(x => x.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); }
+        catch (IOException) { }
+        return _bookmarks = list;
     }
 
     public static void ToggleBookmark(string path)
     {
-        if (!Directory.Exists(path)) return;
-        var list = LoadBookmarks();
-        if (list.Any(x => x.Equals(path, StringComparison.OrdinalIgnoreCase)))
-            list.RemoveAll(x => x.Equals(path, StringComparison.OrdinalIgnoreCase));
-        else list.Add(path);
-        try { Directory.CreateDirectory(Path.GetDirectoryName(BookmarksPath)!); File.WriteAllLines(BookmarksPath, list, Encoding.UTF8); } catch { }
+        var list = LoadBookmarks().ToList();
+        if (list.RemoveAll(x => x.Equals(path, StringComparison.OrdinalIgnoreCase)) == 0) list.Add(path);
+        _bookmarks = list;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(BookmarksPath)!);
+            File.WriteAllLines(BookmarksPath, list, Encoding.UTF8);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     // Live Recursive Search Dialog (supports name + optional text content + Feed to Panel!)

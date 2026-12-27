@@ -44,10 +44,8 @@ public partial class MainWindow : Window
     private string _defaultSort = "date_desc";
     private string _leftSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _leftSortDir = System.ComponentModel.ListSortDirection.Descending;
-    private string _leftSortedPath = "";
     private string _rightSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _rightSortDir = System.ComponentModel.ListSortDirection.Descending;
-    private string _rightSortedPath = "";
 
     private readonly List<PanelTabState> _leftTabs = new();
     private int _leftTabIdx;
@@ -56,8 +54,6 @@ public partial class MainWindow : Window
 
     private List<FileEntryItem> _leftItems = new();
     private List<FileEntryItem> _rightItems = new();
-    private System.Threading.CancellationTokenSource? _leftSizeCts;
-    private System.Threading.CancellationTokenSource? _rightSizeCts;
 
     private readonly DispatcherTimer _toastTimer = new() { Interval = TimeSpan.FromSeconds(3.0) };
     private readonly DispatcherTimer _autoSyncTimer = new() { Interval = TimeSpan.FromSeconds(60) };
@@ -186,58 +182,45 @@ public partial class MainWindow : Window
 
     private void RenderBreadcrumbs(bool isLeft)
     {
-        var panel = isLeft ? LeftBreadcrumbs : RightBreadcrumbs;
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        string shown = tab.IsRemote ? $"{tab.RemoteSite!.Protocol.ToLowerInvariant()}://{tab.RemoteSite.Host}{tab.Path}" : tab.Path;
-        if (panel.Tag as string == shown) return;
-        panel.Tag = shown;
-        panel.Children.Clear();
-
-        var parts = PathParts(tab);
-        var style = (Style)FindResource("CrumbButton");
-        var more = new Button { Content = "…", Style = style, ToolTip = tab.Path };
-        more.Click += (_, _) =>
-        {
-            // Every part takes two places, itself and the arrow after it
-            var menu = new ContextMenu { PlacementTarget = more, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-            foreach (var (label, target) in parts.Take((panel.HiddenCount + 1) / 2)) AddMenuItem(menu, label, () => NavigateAsync(isLeft, target, tab.RemoteSite, tab.SessionPassword));
-            menu.IsOpen = true;
-        };
-        panel.Children.Add(more);
-        for (int i = 0; i < parts.Count; i++)
-        {
-            var (label, target) = parts[i];
-            var b = new Button { Content = label, Style = style };
-            if (i == parts.Count - 1)
-            {
-                b.FontWeight = FontWeights.SemiBold;
-                b.SetResourceReference(ForegroundProperty, "TextPrimary");
-            }
-            b.Click += async (_, _) => await NavigateAsync(isLeft, target, tab.RemoteSite, tab.SessionPassword);
-            panel.Children.Add(b);
-            if (i == parts.Count - 1) break;
-            var arrow = new TextBlock { Text = "›", FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(1, 0, 1, 2) };
-            arrow.SetResourceReference(TextBlock.ForegroundProperty, "TextMuted");
-            panel.Children.Add(arrow);
-        }
+        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), tab.Path);
     }
 
-    private static List<(string Label, string Target)> PathParts(PanelTabState tab)
+    private async void PathBar_PartClicked(object? sender, PathPart part) => await OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part);
+
+    private void PathBar_MoreClicked(object? sender, IReadOnlyList<PathPart> parts)
     {
-        var result = new List<(string, string)>();
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender!, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var part in parts) AddMenuItem(menu, part.Label, () => OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part));
+        menu.IsOpen = true;
+    }
+
+    private void PathBar_EmptyClicked(object? sender, EventArgs e) => EditPath(ReferenceEquals(sender, LeftBreadcrumbs));
+
+    private async Task OpenPartAsync(bool isLeft, PathPart part)
+    {
+        _leftActive = isLeft;
+        UpdateActiveBorder();
+        await NavigateAsync(isLeft, part.Target, ActiveTab.RemoteSite, ActiveTab.SessionPassword);
+        FocusGridRow(ActiveGrid);
+    }
+
+    private static List<PathPart> PathParts(PanelTabState tab)
+    {
+        var result = new List<PathPart>();
         if (tab.IsRemote)
         {
-            result.Add((tab.RemoteSite!.Host, "/"));
+            result.Add(new PathPart(tab.RemoteSite!.Host, "/"));
             string at = "";
-            foreach (string part in tab.Path.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)) result.Add((part, at += "/" + part));
+            foreach (string part in tab.Path.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)) result.Add(new PathPart(part, at += "/" + part));
             return result;
         }
         string root = Path.GetPathRoot(tab.Path) ?? "";
         if (root.Length == 0) return result;
-        result.Add((root.TrimEnd('\\'), root));
+        result.Add(new PathPart(root.TrimEnd('\\'), root));
         string running = root;
         foreach (string part in tab.Path.Substring(root.Length).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries))
-            result.Add((part, running = Path.Combine(running, part)));
+            result.Add(new PathPart(part, running = Path.Combine(running, part)));
         return result;
     }
 
@@ -298,123 +281,6 @@ public partial class MainWindow : Window
         await RefreshPanelAsync(isLeft);
     }
 
-    private async Task NavigateAsync(bool isLeft, string path, RemoteSite? remote = null, string? password = null, bool recordHistory = true)
-    {
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        if (recordHistory && !tab.IsRemote && remote == null && !string.Equals(tab.Path, path, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(tab.Path))
-        {
-            tab.BackStack.Push(tab.Path);
-            tab.ForwardStack.Clear();
-        }
-        tab.Path = path;
-        tab.RemoteSite = remote;
-        tab.SessionPassword = password;
-        if (remote == null) _ = Task.Run(() => { try { if (Directory.Exists(path)) SavePreferences(); } catch { } });
-        await RefreshPanelAsync(isLeft);
-    }
-
-    private int _leftLoad, _rightLoad;
-
-    private async Task RefreshPanelAsync(bool isLeft, bool focusGrid = false, string? selectName = null, int? selectIndex = null)
-    {
-        (isLeft ? _leftSizeCts : _rightSizeCts)?.Cancel();
-        int load = isLeft ? ++_leftLoad : ++_rightLoad;
-
-        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        var grid = isLeft ? GridLeft : GridRight;
-        string place = tab.IsRemote ? $"{tab.RemoteSite!.Host}:{tab.Path}" : tab.Path;
-        bool isNewFolder = !place.Equals(isLeft ? _leftSortedPath : _rightSortedPath, StringComparison.OrdinalIgnoreCase);
-        var (member, dir) = isNewFolder ? ParseSortPreset(_defaultSort) : isLeft ? (_leftSortMember, _leftSortDir) : (_rightSortMember, _rightSortDir);
-        var kept = isNewFolder ? null : new HashSet<string>(grid.SelectedItems.Select(x => x.Name), StringComparer.OrdinalIgnoreCase);
-
-        List<FileEntryItem> items;
-        string message = "";
-        if (tab.IsRemote)
-        {
-            try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
-            catch (Exception ex) { message = ex.Message; items = new(); }
-            items.Sort(Order(member, dir));
-        }
-        else
-        {
-            var (list, error) = await FileSystemService.ListDirectoryAsync(tab.Path, _showHidden, Order(member, dir));
-            items = list;
-            message = error ?? "";
-        }
-
-        // Something newer was opened in this panel while the folder was being read
-        if (load != (isLeft ? _leftLoad : _rightLoad)) return;
-
-        if (isLeft) { _leftItems = items; _leftSortMember = member; _leftSortDir = dir; _leftSortedPath = place; }
-        else { _rightItems = items; _rightSortMember = member; _rightSortDir = dir; _rightSortedPath = place; }
-        RenderTabs(isLeft);
-        RenderBreadcrumbs(isLeft);
-        UpdateNavButtons(isLeft, tab);
-        MarkSidebar();
-        grid.SetSort(member, dir == System.ComponentModel.ListSortDirection.Descending);
-
-        if (message.Length == 0 && !items.Any(x => !x.IsParentEntry))
-            message = UiStrings.Pick("This folder is empty.", "Ten folder jest pusty.", "Dieser Ordner ist leer.", "Ce dossier est vide.", "Questa cartella è vuota.", "Esta carpeta está vacía.", "Deze map is leeg.", "Esta pasta está vazia.", "Tato složka je prázdná.", "Ця папка порожня.");
-        if (isNewFolder) ClearFilter(isLeft);
-        ShowItems(isLeft, isNewFolder, message);
-
-        if (grid.Items.Count > 0)
-        {
-            int target = -1;
-            if (!string.IsNullOrEmpty(selectName))
-                for (int i = 0; i < grid.Items.Count && target < 0; i++)
-                    if (grid.Items[i].Name.Equals(selectName, StringComparison.OrdinalIgnoreCase)) target = i;
-            if (target < 0 && kept is { Count: > 1 } && selectName == null && selectIndex == null)
-                grid.SetSelection(grid.Items.Where(x => kept.Contains(x.Name)));
-            else if (target < 0 && kept is { Count: 1 } && selectIndex == null)
-                for (int i = 0; i < grid.Items.Count && target < 0; i++)
-                    if (kept.Contains(grid.Items[i].Name)) target = i;
-            if (target >= 0) grid.SelectedIndex = target;
-            else if (grid.SelectedItems.Count == 0) grid.SelectedIndex = selectIndex ?? 0;
-        }
-        UpdatePanelFooter(isLeft);
-        if (focusGrid) FocusGridRow(grid);
-        if (!tab.IsRemote) CountFolderSizes(isLeft, tab.Path, items);
-    }
-
-    /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
-    private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
-    {
-        if (!items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0)) return;
-        var cts = new System.Threading.CancellationTokenSource();
-        if (isLeft) _leftSizeCts = cts; else _rightSizeCts = cts;
-        var ct = cts.Token;
-        _ = Task.Run(async () =>
-        {
-            await Task.Delay(250); // passing quickly through folders starts no counting
-            if (ct.IsCancellationRequested || !FileSystemService.IsFastLocalDrive(path)) return;
-            await FileSystemService.CalculateFolderSizesAsync(items, ct, () => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-            {
-                if (ct.IsCancellationRequested) return;
-                if ((isLeft ? _leftSortMember : _rightSortMember) == "SizeBytes") SortPanel(isLeft);
-                else (isLeft ? GridLeft : GridRight).Refresh();
-                UpdatePanelFooter(isLeft);
-            })));
-        });
-    }
-
-    private void UpdateNavButtons(bool isLeft, PanelTabState tab)
-    {
-        (isLeft ? BtnLeftBack : BtnRightBack).IsEnabled = tab.BackStack.Count > 0;
-        (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
-        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
-        var star = isLeft ? LeftStarIcon : RightStarIcon;
-        bool marked = !tab.IsRemote && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
-        if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue"); else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
-    }
-
-    private void FocusGridRow(FileListView grid)
-    {
-        if (grid.SelectedItems.Count == 0) grid.SelectedIndex = Math.Max(0, grid.SelectedIndex);
-        grid.ScrollToRow(grid.SelectedIndex);
-        grid.Focus();
-    }
-
     private static (string Member, System.ComponentModel.ListSortDirection Dir) ParseSortPreset(string preset) => preset switch
     {
         "date_asc" => ("Modified", System.ComponentModel.ListSortDirection.Ascending),
@@ -447,6 +313,15 @@ public partial class MainWindow : Window
             int c = by(a, b);
             return c != 0 ? c * sign : names.Compare(a.Name, b.Name) * nameSign;
         };
+    }
+
+    /// <summary>After the default order was changed in the settings, all folders take it.</summary>
+    private void RestoreDefaultSort()
+    {
+        _known.Clear();
+        (_leftSortMember, _leftSortDir) = (_rightSortMember, _rightSortDir) = ParseSortPreset(_defaultSort);
+        SortPanel(true);
+        SortPanel(false);
     }
 
     private void SortPanel(bool isLeft)
@@ -530,52 +405,6 @@ public partial class MainWindow : Window
                     Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => txtFree.Text = t.Result));
             });
         }
-    }
-
-    private void UpdateInlinePreview(FileEntryItem? item)
-    {
-        if (!_showPreviewPane || item == null || item.IsParentEntry || item.IsRemote)
-        {
-            ImgLivePreview.Visibility = Visibility.Collapsed;
-            TxtLivePreview.Visibility = Visibility.Collapsed;
-            return;
-        }
-        TxtPreviewTitle.Text = item.Name;
-        TxtPreviewMeta.Text = $"{item.SizeDisplay} • {item.ModifiedDisplay}\n{item.FullPath}";
-
-        string ext = item.Extension.ToLowerInvariant();
-        if (!item.IsDirectory && (ext is "jpg" or "jpeg" or "png" or "bmp" or "gif" or "ico" or "tif" or "tiff"))
-        {
-            try
-            {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = new Uri(item.FullPath);
-                bmp.DecodePixelWidth = 360;
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.EndInit();
-                ImgLivePreview.Source = bmp;
-                ImgLivePreview.Visibility = Visibility.Visible;
-                TxtLivePreview.Visibility = Visibility.Collapsed;
-                return;
-            }
-            catch { }
-        }
-        if (!item.IsDirectory && (ext is "txt" or "md" or "csv" or "json" or "xml" or "log" or "ini" or "cs" or "py" or "js" or "ts" or "html" or "css" or "bat" or "ps1" or "yml"))
-        {
-            try
-            {
-                string s = File.ReadAllText(item.FullPath, Encoding.UTF8);
-                TxtLivePreview.Text = s.Length > 4000 ? s.Substring(0, 4000) + "\n..." : s;
-                TxtLivePreview.Visibility = Visibility.Visible;
-                ImgLivePreview.Visibility = Visibility.Collapsed;
-                return;
-            }
-            catch { }
-        }
-        ImgLivePreview.Visibility = Visibility.Collapsed;
-        TxtLivePreview.Text = item.IsDirectory ? (LocalizationService.CurrentCode == "pl" ? "Folder — naciśnij Spację, aby podejrzeć zawartość." : "Folder — press Space to inspect contents.") : (LocalizationService.CurrentCode == "pl" ? "Naciśnij Spację, aby otworzyć Quick Look." : "Press Space for Quick Look.");
-        TxtLivePreview.Visibility = Visibility.Visible;
     }
 
     // DRAG & DROP (Left <-> Right AND from Windows Explorer)
@@ -671,7 +500,7 @@ public partial class MainWindow : Window
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
         var menu = new ContextMenu();
         var miToggle = new MenuItem { Header = pl ? "★ Dodaj / usuń bieżący folder" : "★ Toggle current folder" };
-        miToggle.Click += (_, _) => { if (!tab.IsRemote) { PowerFeaturesService.ToggleBookmark(tab.Path); ShowToast(pl ? "Zaktualizowano zakładki." : "Bookmarks updated."); } };
+        miToggle.Click += (_, _) => { if (!tab.IsRemote) { PowerFeaturesService.ToggleBookmark(tab.Path); BuildSidebar(); UpdateNavButtons(isLeft, tab); } };
         menu.Items.Add(miToggle);
         var bms = PowerFeaturesService.LoadBookmarks();
         if (bms.Count > 0) menu.Items.Add(new Separator());
@@ -683,6 +512,14 @@ public partial class MainWindow : Window
         }
         menu.PlacementTarget = anchor;
         menu.IsOpen = true;
+    }
+
+    /// <summary>Refresh asked for by the user: also counts folder sizes again.</summary>
+    private async Task ReloadAsync(bool isLeft)
+    {
+        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
+        if (!tab.IsRemote) FileSystemService.ForgetSizesIn(tab.Path);
+        await RefreshPanelAsync(isLeft);
     }
 
     private async Task GoBackAsync(bool isLeft)
@@ -725,8 +562,6 @@ public partial class MainWindow : Window
 
     // ── Path, filter and disk of a panel ──
 
-    private void LeftPath_MouseDown(object sender, MouseButtonEventArgs e) => EditPath(true);
-    private void RightPath_MouseDown(object sender, MouseButtonEventArgs e) => EditPath(false);
     private void TxtLeftPath_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => ClosePathBox(true);
     private void TxtRightPath_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => ClosePathBox(false);
     private async void TxtLeftPath_KeyDown(object sender, KeyEventArgs e) => await PathKeyAsync(true, e);
@@ -764,7 +599,7 @@ public partial class MainWindow : Window
         if (tab.IsRemote) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
         string? select = null;
-        if (File.Exists(path)) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
+        if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
         await NavigateAsync(isLeft, path);
         if (select != null) await RefreshPanelAsync(isLeft, focusGrid: true, selectName: select);
     }
@@ -864,19 +699,27 @@ public partial class MainWindow : Window
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { OpenFilter(_leftActive).SelectAll(); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H) { BtnToggleHidden_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Q) { BtnTogglePreviewPane_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.R) { await RefreshPanelAsync(_leftActive); e.Handled = true; return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.R) { e.Handled = true; await ReloadAsync(_leftActive); return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.D) { BtnDuplicateHere_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.T) { if (_leftActive) BtnLeftAddTab_Click(sender, e); else BtnRightAddTab_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.W) { await CloseActiveTabAsync(); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Tab) { await NextTabAsync(); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Left) { await GoBackAsync(_leftActive); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Right) { await GoForwardAsync(_leftActive); e.Handled = true; return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.W) { e.Handled = true; await CloseActiveTabAsync(); return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Tab) { e.Handled = true; await NextTabAsync(); return; }
+        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Left) { e.Handled = true; await GoBackAsync(_leftActive); return; }
+        if (Keyboard.Modifiers == ModifierKeys.Alt && e.SystemKey == Key.Right) { e.Handled = true; await GoForwardAsync(_leftActive); return; }
+        if (e.Key == Key.Escape && CancelOpening(_leftActive)) { e.Handled = true; return; }
+        var filter = _leftActive ? TxtLeftFilter : TxtRightFilter;
+        if (filter.IsKeyboardFocused && e.Key is (Key.Escape or Key.Enter or Key.Down))
+        {
+            if (e.Key == Key.Escape) ClearFilter(_leftActive); else FocusGridRow(ActiveGrid);
+            e.Handled = true;
+            return;
+        }
         if (typing) return;
 
         if (e.Key == Key.Tab) { _leftActive = !_leftActive; UpdateActiveBorder(); FocusGridRow(ActiveGrid); e.Handled = true; }
         else if (e.Key == Key.Space) { BtnQuickLook_Click(sender, e); e.Handled = true; }
-        else if (e.Key == Key.Back) { await GoUpAsync(_leftActive); e.Handled = true; }
-        else if (e.Key == Key.Enter) { await OpenSelectedAsync(_leftActive); e.Handled = true; }
+        else if (e.Key == Key.Back) { e.Handled = true; await GoUpAsync(_leftActive); }
+        else if (e.Key == Key.Enter && Keyboard.FocusedElement is not Button) { e.Handled = true; await OpenSelectedAsync(_leftActive); }
         else if (e.Key == Key.Insert)
         {
             ActiveGrid.ToggleAndMoveDown();
@@ -1500,7 +1343,7 @@ public partial class MainWindow : Window
         TransferService.BufferSizeKb = cfg.BufferSizeKb;
         _listFontSize = cfg.FontSize;
         _defaultSort = cfg.DefaultSort;
-        _leftSortedPath = ""; _rightSortedPath = "";
+        RestoreDefaultSort();
         GridLeft.FontSize = _listFontSize;
         GridRight.FontSize = _listFontSize;
         ThemeService.Apply(cfg.Theme);
@@ -1712,8 +1555,8 @@ public partial class MainWindow : Window
             if (map.TryGetValue("fontSize", out var fs) && double.TryParse(fs, out double fsv) && fsv >= 10 && fsv <= 18) { _listFontSize = fsv; GridLeft.FontSize = fsv; GridRight.FontSize = fsv; }
             if (map.TryGetValue("defaultSort", out var ds) && !string.IsNullOrWhiteSpace(ds)) _defaultSort = ds;
             if (map.TryGetValue("toolbarIcons", out var ti) && (ti == "color" || ti == "accent" || ti == "mono")) _toolbarIconStyle = ti;
-            if (map.TryGetValue("left", out var lp) && Directory.Exists(lp)) _leftTabs[0].Path = lp;
-            if (map.TryGetValue("right", out var rp) && Directory.Exists(rp)) _rightTabs[0].Path = rp;
+            if (map.TryGetValue("left", out var lp) && lp.Length > 0) _leftTabs[0].Path = lp;
+            if (map.TryGetValue("right", out var rp) && rp.Length > 0) _rightTabs[0].Path = rp;
         }
         catch { }
     }
@@ -1764,6 +1607,8 @@ public partial class MainWindow : Window
     {
         GridLeft.RefreshTheme();
         GridRight.RefreshTheme();
+        LeftBreadcrumbs.InvalidateVisual();
+        RightBreadcrumbs.InvalidateVisual();
         ApplyToolbarIconStyle(_toolbarIconStyle);
     }
 

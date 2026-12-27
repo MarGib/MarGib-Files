@@ -220,7 +220,7 @@ public partial class MainWindow
         dock.Children.Add(icon);
         if (d.Type is DriveType.Removable or DriveType.CDRom)
         {
-            var eject = new Button { Content = "⏏", Style = (Style)FindResource("CrumbButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{UiStrings.EjectTip} {d.Letter}" };
+            var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{UiStrings.EjectTip} {d.Letter}" };
             eject.Click += async (_, e) => { e.Handled = true; await EjectDriveAsync(d.Root); };
             DockPanel.SetDock(eject, Dock.Right);
             dock.Children.Add(eject);
