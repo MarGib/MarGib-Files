@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~420 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~483 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [MarGibFiles-macOS.dmg, ~650 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), jeden plik dla Apple Silicon i Intela
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -12,7 +12,7 @@ Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: kor
 
 Aplikacja jest darmowa i nie ma płatnego podpisu Apple Developer, dlatego macOS za pierwszym razem ją blokuje.
 
-1. Rozpakuj ZIP i przenieś `MarGib Files.app` do folderu `Aplikacje`.
+1. Otwórz plik DMG i przeciągnij **MarGib Files** na **Applications**. Możesz też kliknąć ją dwukrotnie: sama zaproponuje przeniesienie.
 2. Otwórz ją. macOS napisze, że nie może sprawdzić aplikacji. Zamknij komunikat.
 3. Wejdź w **Ustawienia systemowe → Prywatność i ochrona**, przewiń w dół i kliknij **Otwórz mimo to**.
 
@@ -22,6 +22,7 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 
 - **Dwa panele** i **pasek boczny** z miejscami, zakładkami, chmurami, dyskami i telefonami. Kliknięcie z `⌥` otwiera miejsce w drugim panelu, upuszczone pliki są tam kopiowane.
 - **Karty**, historia, klikalna ścieżka, która nie przecina nazw w połowie, filtr i paski rozmiaru. Foldery są zawsze przed plikami, w Ustawieniach można je wymieszać.
+- **Wszystko tam, gdzie było:** następne uruchomienie otwiera te same foldery, karty, sortowanie i plik, także po nagłym wyłączeniu.
 - **Cofanie i ponawianie** (`⌘Z`, `⇧⌘Z`) kopiowania, przenoszenia, zmiany nazw, nowych plików i folderów, pakowania i Kosza, także dla plików z iCloud. Zastąpiony plik trafia do Kosza.
 - **Filtrowanie przy pisaniu:** litery od razu skracają listę, `Esc` czyści filtr. `+`, `−` i `*` zaznaczają według wzorca, odznaczają i odwracają.
 - **Wszystkie pliki z podfolderów** na jednej liście (`⌘B`), z folderem obok nazwy.
@@ -82,7 +83,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 886 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 1,8 MB na dysku (po połowie na każdy rodzaj procesora), okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 

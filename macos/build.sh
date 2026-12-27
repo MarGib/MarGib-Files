@@ -2,7 +2,7 @@
 # Builds MarGib Files.app with nothing but Apple's Command Line Tools (xcode-select --install).
 #
 #   ./build.sh           build/MarGib Files.app for this Mac's processor
-#   ./build.sh release   the same for Apple Silicon and Intel, packed into ../releases/
+#   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
 #   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying
@@ -22,21 +22,57 @@ copy_languages() {
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
 }
 
-build_app() {   # architecture, output folder
+# What macOS says when it asks about a folder, in the language of the user.
+copy_descriptions() {
+    local text file code key
+    text=$(sed -n 's/.*<key>NSDesktopFolderUsageDescription<\/key><string>\(.*\)<\/string>.*/\1/p' Info.plist)
+    for file in Languages/*.strings; do
+        code=$(basename "$file" .strings)
+        local said=$(sed -n "s/^\"$text\" = \"\(.*\)\";\$/\1/p" "$file")
+        [ -n "$said" ] || continue
+        mkdir -p "$1/$code.lproj"
+        for key in DesktopFolder DocumentsFolder DownloadsFolder RemovableVolumes NetworkVolumes FileProviderDomain; do
+            echo "\"NS${key}UsageDescription\" = \"$said\";"
+        done | plutil -convert binary1 -o "$1/$code.lproj/InfoPlist.strings" -
+    done
+}
+
+build_app() {   # architectures, output folder
     local app="$2/MarGib Files.app"
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-    local libraries=()
+    local libraries=() archs=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
-    clang -arch "$1" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
+    for a in $1; do archs+=(-arch "$a"); done
+    clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
         Sources/Core/*.m Sources/UI/*.m "${libraries[@]}" -o "$app/Contents/MacOS/MarGibFiles"
     strip -rSTx "$app/Contents/MacOS/MarGibFiles"
     sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/" Info.plist > "$app/Contents/Info.plist"
     cp Assets/AppIcon.icns "$app/Contents/Resources/"
     copy_languages "$app/Contents/Resources"
+    copy_descriptions "$app/Contents/Resources"
     # Ad-hoc signature: Apple Silicon does not run unsigned code.
     codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
+}
+
+# A disk image with the application, a link to the Applications folder and an arrow between them.
+make_disk() {   # application, image
+    local work disk="/Volumes/MarGib Files"
+    [ ! -e "$disk" ] || { echo "$disk is in use, eject it first"; return 1; }
+    work=$(mktemp -d)
+    clang -fobjc-arc -framework Cocoa Assets/MakeDisk.m -o "$work/make-disk"
+    hdiutil create -quiet -size 12m -fs HFS+ -volname "MarGib Files" "$work/disk.dmg"
+    hdiutil attach -quiet -nobrowse -noautoopen "$work/disk.dmg"
+    local status=0
+    { ditto "$1" "$disk/MarGib Files.app" && ln -s /Applications "$disk/Applications" && "$work/make-disk" "$disk" Assets/AppIcon.icns; } || status=1
+    rm -rf "$disk/.fseventsd" "$disk/.Trashes"
+    hdiutil detach -quiet "$disk" || { sleep 2; hdiutil detach -quiet -force "$disk"; }
+    [ $status = 0 ] && mkdir -p "$(dirname "$2")" && hdiutil convert -quiet -ov -format ULMO -o "$2" "$work/disk.dmg" || status=1
+    rm -rf "$work"
+    [ $status = 0 ] || return 1
+    [ -z "${SIGN_IDENTITY:-}" ] || codesign --sign "$SIGN_IDENTITY" "$2"
+    echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }
 
 # A local FTP server for both test programs; sets NC_FTP_PORT. Without Python those tests are skipped.
@@ -153,13 +189,7 @@ case "${1:-}" in
     languages) check_languages ;;
     screenshots) take_screenshots ;;
     release)
-        mkdir -p ../releases
-        for pair in arm64:AppleSilicon x86_64:Intel; do
-            build_app "${pair%%:*}" "build/${pair%%:*}"
-            zip="$PWD/../releases/MarGibFiles-macOS-${pair##*:}.zip"
-            rm -f "$zip"
-            (cd "build/${pair%%:*}" && zip -qr9X "$zip" "MarGib Files.app")
-            echo "  $(basename "$zip"): $(($(stat -f %z "$zip") / 1024)) KB"
-        done ;;
+        build_app "arm64 x86_64" build/release
+        make_disk "build/release/MarGib Files.app" ../releases/MarGibFiles-macOS.dmg ;;
     *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

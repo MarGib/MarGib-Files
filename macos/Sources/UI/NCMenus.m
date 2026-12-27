@@ -50,7 +50,7 @@ NSString *NCSymbolOf(NSString *action) {
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
-        @"performMiniaturize:": @"minus.rectangle", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
+        @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
     };
     return all[action];
 }
@@ -257,6 +257,8 @@ static void AddTags(NSMenu *menu) {
     m = top(L(@"Window"));
     Add(m, L(@"Minimize"), @"performMiniaturize:", @"m", Cmd);
     Add(m, L(@"Zoom"), @"performZoom:", @"", 0);
+    Line(m);
+    Add(m, L(@"Bring All to Front"), @"arrangeInFront:", @"", 0);
     NSApp.windowsMenu = m;
 
     m = top(L(@"Help"));

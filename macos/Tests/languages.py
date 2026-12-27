@@ -26,6 +26,7 @@ def edges(text):
 used = set()
 for source in (ROOT / "Sources").rglob("*.m"):
     used.update(re.findall(r"\bL\(@" + TEXT, source.read_text("utf-8")))
+used.update(re.findall(r"UsageDescription</key><string>([^<]*)<", (ROOT / "Info.plist").read_text("utf-8")))
 
 broken = False
 for file in sorted((ROOT / "Languages").glob("*.strings")):

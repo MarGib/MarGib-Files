@@ -68,6 +68,10 @@
 @property (readonly) NSInteger tabCount, selectedTab;
 /// Folders of all tabs, for restoring the session.
 @property (readonly) NSArray<NSString *> *tabPaths;
+/// Writes down the order of every tab and the file under the cursor; a new panel with the same `key` takes them over.
+- (void)saveState;
+/// The file that saveState noted for a folder, nil for none.
++ (NSString *)savedFileFor:(NSString *)path key:(NSString *)key;
 
 - (void)sortBy:(NCSortKey)key;
 - (void)selectMatching:(BOOL (^)(NCItem *item))test;

@@ -5,6 +5,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import "NCArchive.h"
 #import "NCIcons.h"
+#import "NCInstall.h"
 #import "NCMain.h"
 #import "NCVisuals.h"
 #import "NCLocalization.h"
@@ -12,6 +13,7 @@
 #import <DiskArbitration/DiskArbitration.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
+#import <sys/xattr.h>
 
 static int checks, failures;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
@@ -1337,6 +1339,49 @@ static void TestFilm(void) {
     [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
 
+/// Everything is where it was after the next start: folders, tabs, order and the file under the cursor.
+static void TestSession(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [app.left go:P(left, @"Photos")];
+    [app.left reload];   // a refresh right after going does not call back
+    UNTIL([[d stringArrayForKey:@"leftTabs"] isEqualToArray:@[P(left, @"Photos")]]);   // at once, not only when quitting
+    [app.left sortBy:NCSortSize];
+    Select(app.left, @[@"IMG_4.jpg"]);
+    [app performSelector:@selector(saveSession)];
+    NCPanel *next = [[NCPanel alloc] initWithOwner:nil name:@"x" key:@"left" tabs:[d stringArrayForKey:@"leftTabs"] selected:[d integerForKey:@"leftTab"]];
+    UNTIL(next.cursor && [next.cursor->name isEqualToString:@"IMG_4.jpg"]);
+    CHECK(next.sortKey == NCSortSize && [next.path isEqualToString:P(left, @"Photos")]);
+    CHECK([[next.items valueForKey:@"path"] isEqualToArray:[app.left.items valueForKey:@"path"]]);
+    [app.left sortBy:NCSortName];
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+}
+
+static void TestInstall(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *from = P(home, @"Downloads/Test.app"), *into = P(home, @"Programs"), *inside = @"Contents/Info.plist";
+    CHECK(![NCInstall isTemporary:@"/Applications/Test.app"] && ![NCInstall isTemporary:P(home, @"Test.app")]);
+    [fm createDirectoryAtPath:P(from, @"Contents") withIntermediateDirectories:YES attributes:nil error:nil];
+    CHECK([NCInstall isTemporary:from] && ![NCInstall isTemporary:P(home, @"Downloads")]);
+    for (NSString *version in @[@"one", @"two"]) {
+        [version writeToFile:P(from, inside) atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        setxattr(P(from, inside).fileSystemRepresentation, "com.apple.quarantine", "x", 1, 0, 0);
+        NSURL *old = nil;
+        NSError *error = nil;
+        NSString *target = [NCInstall install:from into:into old:&old error:&error];
+        CHECK([target isEqualToString:P(into, @"Test.app")] && !error && Exists(from));
+        CHECK([[NSString stringWithContentsOfFile:P(target, inside) encoding:NSUTF8StringEncoding error:nil] isEqualToString:version]);
+        CHECK(getxattr(P(target, inside).fileSystemRepresentation, "com.apple.quarantine", NULL, 0, 0, 0) < 0);
+        CHECK(!old == [version isEqualToString:@"one"]);
+        if (old) CHECK([[NSString stringWithContentsOfFile:P(old.path, inside) encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"one"] && [fm removeItemAtURL:old error:nil]);
+        CHECK([fm contentsOfDirectoryAtPath:into error:nil].count == 1);   // nothing half done stays
+    }
+    NSError *error = nil;
+    CHECK(![NCInstall install:P(home, @"none.app") into:into old:nil error:&error] && error && [fm contentsOfDirectoryAtPath:into error:nil].count == 1);
+    [fm removeItemAtPath:from error:nil];
+    [fm removeItemAtPath:into error:nil];
+}
+
 static void TestPlayer(void) {
     WriteTone(P(left, @"tone.wav"));
     UNTIL(Shows(app.left, @"tone.wav"));
@@ -1795,6 +1840,8 @@ static void RunTests(NSString *domain) {
     TestClicksActivate();
     TestPhotos();
     TestEditor();
+    TestSession();
+    TestInstall();
     TestPlayer();
     TestFilm();
     TestServer();

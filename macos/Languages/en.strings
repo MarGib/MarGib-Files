@@ -573,3 +573,10 @@
 "This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile." = "This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile.";
 "Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it." = "Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it.";
 "only in the cloud|file" = "only in the cloud";
+"MarGib Files shows the files in this folder and lets you work with them." = "MarGib Files shows the files in this folder and lets you work with them.";
+"Bring All to Front" = "Bring All to Front";
+"Move MarGib Files to the Applications folder?" = "Move MarGib Files to the Applications folder?";
+"There it is at home like every other application, and you find it in Spotlight and in the Dock. Your settings stay." = "There it is at home like every other application, and you find it in Spotlight and in the Dock. Your settings stay.";
+"Move to Applications" = "Move to Applications";
+"Another MarGib Files is still open. Quit it and try again." = "Another MarGib Files is still open. Quit it and try again.";
+"MarGib Files could not be moved." = "MarGib Files could not be moved.";

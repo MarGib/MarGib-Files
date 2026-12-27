@@ -406,6 +406,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCButton *_back, *_forward;
     NSBox *_frame;
     BOOL _ascending, _loading;
+    NCPlace *_going;                  // on the way there, nil when arrived
+    NSString *_goingTo;               // the file to select there
+    BOOL _goingBack;                  // through the history, which must not record it
     NSSet<NSString *> *_wanted;       // to be shown by the next list
     dispatch_queue_t _queue;
     dispatch_source_t _watcher;
@@ -419,16 +422,24 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _key = key;
     _queue = dispatch_queue_create("panel", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _tabs = [NSMutableArray array];
+    NSArray<NSDictionary *> *states = [NSUserDefaults.standardUserDefaults arrayForKey:[key stringByAppendingString:@"State"]];
     for (NSString *p in paths) {
         NCTab *tab = [NCTab new];
         tab.place = [NCPlace path:p];
+        NSDictionary *state = _tabs.count < states.count ? states[_tabs.count] : nil;
+        NSInteger sort = [state[@"sort"] integerValue];
+        if ([p isEqual:state[@"path"]] && sort >= NCSortKind && sort <= NCSortAttributes && state[@"sort"]) {
+            tab.sorted = YES;
+            tab.sortKey = sort;
+            tab.ascending = [state[@"ascending"] boolValue];
+        }
         [_tabs addObject:tab];
     }
     _selectedTab = MAX(0, MIN(selected, (NSInteger)_tabs.count - 1));
     [self useDefaultSort];
     [self build];
     [self showTabs];
-    [self load:_tabs[_selectedTab].place record:NO select:nil keep:NO];
+    [self load:_tabs[_selectedTab].place record:NO select:[NCPanel savedFileFor:self.path key:key] keep:NO];
     return self;
 }
 
@@ -679,6 +690,11 @@ static struct timespec Changed(NSString *folder) {
 
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
+    // A refresh must not call the user back who has just gone to another folder: the new one is read again instead.
+    if (keep && _going) { place = _going; name = _goingTo; record = !_goingBack; keep = NO; }
+    _going = keep ? nil : place;
+    _goingTo = name;
+    _goingBack = !record;
     NSUInteger ticket = ++_generation;
     NCTab *tab = _tabs[_selectedTab];
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"], folders = [NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"];
@@ -706,6 +722,7 @@ static struct timespec Changed(NSString *folder) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_generation != ticket) return;
             self->_loading = NO;
+            self->_going = nil;
             if (error) { [self failed:error place:place reload:keep]; return; }
             NCPlace *old = tab.place;
             if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
@@ -810,6 +827,26 @@ static struct timespec Changed(NSString *folder) {
 #pragma mark Tabs
 
 - (NSInteger)tabCount { return _tabs.count; }
+
+- (void)saveState {
+    NSMutableArray *states = [NSMutableArray array];
+    NSArray<NSString *> *paths = self.tabPaths;
+    for (NSUInteger i = 0; i < _tabs.count; i++) {
+        NCTab *t = _tabs[i];
+        NSMutableDictionary *state = [@{ @"path": paths[i] } mutableCopy];
+        if (t.sorted) { state[@"sort"] = @(t.sortKey); state[@"ascending"] = @(t.ascending); }
+        NCItem *here = (NSInteger)i == _selectedTab && self.place.isLocalFolder ? self.cursor : nil;
+        if (here && !here->isParent) state[@"file"] = here->name;
+        [states addObject:state];
+    }
+    [NSUserDefaults.standardUserDefaults setObject:states forKey:[_key stringByAppendingString:@"State"]];
+}
+
++ (NSString *)savedFileFor:(NSString *)path key:(NSString *)key {
+    for (NSDictionary *state in [NSUserDefaults.standardUserDefaults arrayForKey:[key stringByAppendingString:@"State"]])
+        if ([path isEqual:state[@"path"]] && state[@"file"]) return state[@"file"];
+    return nil;
+}
 
 - (NSArray<NSString *> *)tabPaths {
     NSMutableArray *paths = [NSMutableArray array];

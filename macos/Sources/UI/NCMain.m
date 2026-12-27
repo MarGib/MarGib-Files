@@ -1,6 +1,7 @@
 #import "NCMain.h"
 #import "NCPhone.h"
 #import "NCEditor.h"
+#import "NCInstall.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
 #import "NCVisuals.h"
@@ -67,6 +68,7 @@
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
+    if (!NSClassFromString(@"NCUITests") && [NCInstall offer]) { [NSApp terminate:nil]; return; }
     NCMainWindow *window = [[NCMainWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
@@ -113,8 +115,8 @@
         [self askForFolders:self.guardedFolders now:away read:nil then:^{   // back to where the user was
             self->_welcoming = NO;
             for (NSString *p in NCDirectory.allowedFolders) {
-                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left go:wantedLeft];
-                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right go:wantedRight];
+                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left goTo:[NCPlace path:wantedLeft] select:[NCPanel savedFileFor:wantedLeft key:@"left"]];
+                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right goTo:[NCPlace path:wantedRight] select:[NCPanel savedFileFor:wantedRight key:@"right"]];
             }
         }];
     } else if (away) {
@@ -194,6 +196,8 @@
     [d setInteger:_left.selectedTab forKey:@"leftTab"];
     [d setInteger:_right.selectedTab forKey:@"rightTab"];
     [d setBool:_active == _right forKey:@"rightActive"];
+    [_left saveState];
+    [_right saveState];
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)app hasVisibleWindows:(BOOL)visible {
@@ -435,6 +439,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panelChangedFolder:(NCPanel *)panel {
     if (panel == _active) [self showFolder];
+    if (panel == _left || panel == _right) [self saveSession];   // also after a crash or a power cut everything is where it was
 }
 
 - (void)panelChangedSelection:(NCPanel *)panel {

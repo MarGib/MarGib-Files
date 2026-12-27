@@ -573,3 +573,10 @@
 "This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile." = "Questo file è solo nel cloud, per risparmiare spazio su questo Mac. macOS deve scaricarlo tutto prima di poterlo riprodurre. Nel frattempo puoi continuare a lavorare.";
 "Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it." = "Solo nel cloud, per risparmiare spazio su questo Mac. macOS scarica tutto il file quando lo apri.";
 "only in the cloud|file" = "solo nel cloud";
+"MarGib Files shows the files in this folder and lets you work with them." = "MarGib Files mostra i file di questa cartella e ti permette di gestirli.";
+"Bring All to Front" = "Porta tutto in primo piano";
+"Move MarGib Files to the Applications folder?" = "Spostare MarGib Files nella cartella Applicazioni?";
+"There it is at home like every other application, and you find it in Spotlight and in the Dock. Your settings stay." = "È il posto di ogni applicazione, e la troverai in Spotlight e nel Dock. Le tue impostazioni restano.";
+"Move to Applications" = "Sposta in Applicazioni";
+"Another MarGib Files is still open. Quit it and try again." = "Un altro MarGib Files è ancora aperto. Chiudilo e riprova.";
+"MarGib Files could not be moved." = "Impossibile spostare MarGib Files.";

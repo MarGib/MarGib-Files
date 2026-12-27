@@ -2,9 +2,9 @@
 
 # MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~420 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~483 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [MarGibFiles-macOS.dmg, ~650 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), one file for Apple Silicon and Intel
 
-Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
+Requires macOS 13 or newer. No bundled libraries: only what macOS already contains.
 
 ![Two panels](screenshots/01-dual-pane.png)
 
@@ -12,7 +12,7 @@ Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS 
 
 The app is free and has no paid Apple Developer signature, so macOS blocks it the first time.
 
-1. Unpack the ZIP and move `MarGib Files.app` to `Applications`.
+1. Open the DMG and drag **MarGib Files** onto **Applications**. Or double-click it: it offers to move itself there.
 2. Open it. macOS says that it cannot check the app. Close the message.
 3. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
@@ -22,6 +22,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 
 - **Two panels** and a **sidebar** with places, bookmarks, cloud drives and disks. `⌥` click opens a place in the other panel, dropped files are copied there.
 - **Tabs**, history, a clickable path that never cuts names in half, a filter and size bars. Folders come before files in every order; Settings can mix them.
+- **Everything where you left it:** the next start opens the same folders, tabs, order and file, also after a power cut.
 - **Undo and redo** (`⌘Z`, `⇧⌘Z`) of copying, moving, renaming, new files and folders, packing and the Trash, also for files that iCloud keeps. A replaced file goes to the Trash.
 - **Type to filter:** letters shorten the list at once, `Esc` clears the filter. `+`, `−` and `*` select by pattern, deselect and invert.
 - **All files in subfolders** as one list (`⌘B`), with the folder next to each name.
@@ -84,7 +85,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 886 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 1.8 MB on disk, half of it for each kind of processor, and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 
