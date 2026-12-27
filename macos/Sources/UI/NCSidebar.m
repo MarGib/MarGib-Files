@@ -19,9 +19,6 @@
 - (BOOL)isHeading { return !path && !phone; }
 @end
 
-/// Marks the current place softly in the colour of the theme.
-@interface NCSpotRow : NSTableRowView
-@end
 @implementation NCSpotRow
 - (void)drawSelectionInRect:(NSRect)dirty {
     [[NCTheme.current.accent colorWithAlphaComponent:0.2] set];

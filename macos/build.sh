@@ -7,12 +7,15 @@
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying
 #   ./build.sh screenshots   take the pictures of the README
+#   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
+#   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=3.1
 MIN_MACOS=13.0
-FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore)
+ID=com.margib.MarGibFiles
+FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
 FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DNC_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
@@ -20,6 +23,13 @@ SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unw
 copy_languages() {
     mkdir -p "$1/Languages"
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
+}
+
+# The manual: a text per language, the pictures, the license.
+copy_help() {
+    mkdir -p "$1/Help"
+    cp Help/*.txt Help/*.mp4 "$1/Help/"
+    cp ../LICENSE "$1/Help/LICENSE.txt"
 }
 
 # What macOS says when it asks about a folder, in the language of the user.
@@ -47,13 +57,23 @@ build_app() {   # architectures, output folder
     clang "${archs[@]}" -mmacosx-version-min=$MIN_MACOS "${FLAGS[@]}" "${SIZE_FLAGS[@]}" \
         Sources/Core/*.m Sources/UI/*.m "${libraries[@]}" -o "$app/Contents/MacOS/MarGibFiles"
     strip -rSTx "$app/Contents/MacOS/MarGibFiles"
-    sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/" Info.plist > "$app/Contents/Info.plist"
+    sed "s/@VERSION@/$VERSION/;s/@MIN@/$MIN_MACOS/;s/@ID@/$ID/" Info.plist > "$app/Contents/Info.plist"
     cp Assets/AppIcon.icns "$app/Contents/Resources/"
     copy_languages "$app/Contents/Resources"
+    copy_help "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
     # Ad-hoc signature: Apple Silicon does not run unsigned code.
     codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
+}
+
+# The application replaces itself only with a file that carries this signature. The private key stays outside the repository;
+# without it no copy that is already in use accepts another version.
+UPDATE_KEY="${UPDATE_KEY:-$HOME/.margib-files/update-key.pem}"
+sign_update() {   # file
+    rm -f "$1.sig"
+    if [ -f "$UPDATE_KEY" ]; then /usr/bin/openssl dgst -sha256 -sign "$UPDATE_KEY" -out "$1.sig" "$1"
+    else echo "  no key at $UPDATE_KEY: $(basename "$1") is not signed for updates"; fi
 }
 
 # A disk image with the application, a link to the Applications folder and an arrow between them.
@@ -72,6 +92,7 @@ make_disk() {   # application, image
     rm -rf "$work"
     [ $status = 0 ] || return 1
     [ -z "${SIGN_IDENTITY:-}" ] || codesign --sign "$SIGN_IDENTITY" "$2"
+    sign_update "$2"
     echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }
 
@@ -86,7 +107,7 @@ start_ftp() {
     export NC_FTP_PORT=$(cat "$port_file")
 }
 
-languages=(en pl de fr it es)
+languages=(en pl de fr it es nl pt cs uk)
 
 # Every text of the program must exist in every complete language.
 check_languages() {
@@ -99,7 +120,7 @@ run_core() {
     check_languages
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
-        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -o build/core-tests
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
     start_ftp
     ./build/core-tests
 }
@@ -114,6 +135,7 @@ build_test_app() {
     [ -z "${NC_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}")   # as it is released
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
     copy_languages build
+    copy_help build
 }
 
 # In a throwaway home folder.
@@ -181,17 +203,96 @@ take_screenshots() {
     defaults delete ui-pictures 2>/dev/null || true
 }
 
+# One small film per picture, a second for every language; nothing takes less space.
+take_help_pictures() {
+    local folder width=1360
+    folder=$(mktemp -d)
+    NC_HELP="$folder" take_screenshots
+    for series in "$folder"/*; do
+        ffmpeg -v error -y -framerate 1 -start_number 0 -i "$series/%d.png" \
+            -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p" \
+            -c:v libx265 -preset veryslow -tune ssim -crf 33 -x265-params "log-level=none:keyint=12:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0" \
+            -tag:v hvc1 -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -movflags +faststart -map_metadata -1 "Help/$(basename "$series").mp4" &
+    done
+    wait
+    rm -rf "$folder"
+    du -ch Help/*.mp4
+}
+
+# A list of releases as GitHub sends it, with one version whose files are in `folder`.
+write_feed() {   # folder, version
+    echo "[{\"tag_name\":\"v$2\",\"draft\":false,\"prerelease\":false,\"html_url\":\"file://$1/\",\"assets\":[{\"name\":\"MarGibFiles-macOS.dmg\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg\"},{\"name\":\"MarGibFiles-macOS.dmg.sig\",\"browser_download_url\":\"file://$1/MarGibFiles-macOS.dmg.sig\"}]}]" > "$1/releases.json"
+}
+
+# The whole way with nothing public: a trial application with a name, settings and a key of its own finds a version in a folder.
+# UPDATE_PLACE is where it lives, for example /Applications.
+test_update() {
+    local work place app status=0 key kind i seen
+    work=$(mktemp -d /private/tmp/margib-update.XXXXXX)
+    place="${UPDATE_PLACE:-$work}" app="${UPDATE_PLACE:-$work}/MarGib Update Trial.app"
+    [ ! -e "$app" ] || { echo "$app already exists"; return 1; }
+    ID=com.margib.UpdateTrial
+    UPDATE_KEY="$work/key.pem"
+    /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$UPDATE_KEY"
+    key=$(/usr/bin/openssl ec -in "$UPDATE_KEY" -pubout -outform DER 2>/dev/null | tail -c 65 | base64)
+    mkdir -p "$work"/{old,new,bad,feed}
+    FLAGS+=(-DNC_UPDATE_TRIAL "-DNC_UPDATE_FEED=\"file://$work/feed/releases.json\"" "-DNC_UPDATE_KEY=\"$key\"")
+    local plain=("${FLAGS[@]}")
+    build() { VERSION=$1; FLAGS=("${plain[@]}" "-DNC_VERSION=\"$1\"" -Wno-macro-redefined ${3:-}); build_app "$(uname -m)" "$work/$2" >/dev/null; }
+    build 3.1 old; build 9.0 new; build 9.0 bad -DNC_UPDATE_BROKEN
+    defaults delete $ID 2>/dev/null || true
+    defaults write $ID leftTabs -array /usr/share /usr/lib; defaults write $ID leftTab 1; defaults write $ID theme Dracula
+    version() { defaults read "$app/Contents/Info" CFBundleShortVersionString; }
+    running() { pgrep -f "^$app/Contents/MacOS/" >/dev/null; }
+    end() { osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1 || true; for _ in $(seq 40); do running || return 0; sleep 0.25; done; pkill -f "^$app/Contents/MacOS/"; }
+    for kind in ${UPDATE_KINDS:-good damaged foreign relabelled broken}; do
+        rm -rf "$app" "$work/feed"/*
+        seen=no
+        ditto "$work/old/MarGib Files.app" "$app"
+        case $kind in
+            broken) make_disk "$work/bad/MarGib Files.app" "$work/feed/MarGibFiles-macOS.dmg" >/dev/null ;;
+            relabelled) make_disk "$work/old/MarGib Files.app" "$work/feed/MarGibFiles-macOS.dmg" >/dev/null ;;
+            *) make_disk "$work/new/MarGib Files.app" "$work/feed/MarGibFiles-macOS.dmg" >/dev/null ;;
+        esac
+        [ $kind != damaged ] || printf x >> "$work/feed/MarGibFiles-macOS.dmg"
+        [ $kind != foreign ] || { /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$work/other.pem"; UPDATE_KEY="$work/other.pem" sign_update "$work/feed/MarGibFiles-macOS.dmg"; }
+        write_feed "$work/feed" 9.0
+        open "$app"
+        for i in $(seq 80); do   # the good one must arrive, the others must not
+            sleep 0.25
+            [ "$(version)" != 9.0 ] || seen=yes
+            [ $kind = good ] && [ "$(version)" = 9.0 ] && break
+            [ $kind = broken ] && [ "$(version)" = 9.0 ] && break
+            [ $kind != good ] && [ $kind != broken ] && [ $i -ge 28 ] && break
+        done
+        [ $kind != broken ] || sleep 14   # the new one cannot start, the old one has to return
+        sleep 3
+        local now=$(version) wanted=3.1 alive=no
+        [ $kind != good ] || wanted=9.0
+        running && alive=yes
+        end
+        echo "$kind: 9.0 was in place: $seen, version now $now, running: $alive, tabs $(defaults read $ID leftTabs | tr -d '\n '), tab $(defaults read $ID leftTab), theme $(defaults read $ID theme)"
+        [ "$now" = $wanted ] && [ $alive = yes ] && { [ $kind = good ] || [ $kind = broken ] || [ $seen = no ]; } && { [ $kind != broken ] || [ $seen = yes ]; } || { echo "FAIL $kind"; status=1; }
+        codesign --verify --strict "$app" || status=1
+    done
+    rm -rf "$app" "$work"
+    defaults delete $ID 2>/dev/null || true
+    return $status
+}
+
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
     test) run_core; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
     test-ui) run_interface ;;
+    test-update) test_update ;;
     speed) NC_SPEED=1 run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
+    help-pictures) take_help_pictures ;;
     release)
         build_app "arm64 x86_64" build/release
         make_disk "build/release/MarGib Files.app" ../releases/MarGibFiles-macOS.dmg ;;
-    *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

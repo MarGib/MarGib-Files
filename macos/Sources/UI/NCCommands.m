@@ -16,7 +16,7 @@ static NSString *Describe(NSArray<NSString *> *paths) {
 }
 
 /// "⇧⌘N", in the order Apple uses.
-static NSString *ShortcutText(NSMenuItem *item) {
+NSString *NCShortcutText(NSMenuItem *item) {
     NSEventModifierFlags f = item.keyEquivalentModifierMask;
     unichar c = [item.keyEquivalent characterAtIndex:0];
     NSString *key = c >= NSF1FunctionKey && c <= NSF12FunctionKey ? [NSString stringWithFormat:@"F%d", c - NSF1FunctionKey + 1]
@@ -749,32 +749,58 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
 - (void)disconnect:(id)sender { [self.active go:NSHomeDirectory()]; }
 - (void)openGitHub:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files"]]; }
 - (void)openBlog:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://margib.blogspot.com"]]; }
+- (void)openLinkedIn:(id)sender { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"https://www.linkedin.com/in/mariuszgibki"]]; }
 
 - (void)about:(id)sender {
-    NSAttributedString *credits = [[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@: Mariusz Gibki (MarGib)\ngithub.com/MarGib\nmargib.blogspot.com\n\nGPL-3.0", L(@"Author")]
-        attributes:@{ NSForegroundColorAttributeName: NCTheme.quiet, NSFontAttributeName: [NSFont systemFontOfSize:11] }];
+    NSMutableParagraphStyle *middle = [NSMutableParagraphStyle new];
+    middle.alignment = NSTextAlignmentCenter;
+    NSDictionary *look = @{ NSForegroundColorAttributeName: NCTheme.quiet, NSFontAttributeName: [NSFont systemFontOfSize:11], NSParagraphStyleAttributeName: middle };
+    NSMutableAttributedString *credits = [[NSMutableAttributedString alloc] initWithString:[L(@"Author") stringByAppendingString:@": Mariusz Gibki (MarGib)\n"] attributes:look];
+    for (NSString *page in @[@"margib.blogspot.com", @"github.com/MarGib/MarGib-Files", @"linkedin.com/in/mariuszgibki"]) {
+        NSMutableDictionary *link = [look mutableCopy];
+        link[NSLinkAttributeName] = [NSURL URLWithString:[@"https://" stringByAppendingString:page]];
+        [credits appendAttributedString:[[NSAttributedString alloc] initWithString:page attributes:link]];
+        [credits appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n" attributes:look]];
+    }
+    [credits appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\n" stringByAppendingString:L(@"GPL-3.0 License")] attributes:look]];
     [NSApp orderFrontStandardAboutPanelWithOptions:@{ NSAboutPanelOptionCredits: credits, NSAboutPanelOptionVersion: @"" }];
 }
 
-/// The table comes from the menus, so it always tells the truth, in every language.
-- (void)shortcuts:(id)sender {
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSMutableArray<NSString *> *titles = [NSMutableArray array];
-    NSMutableDictionary<NSString *, NSString *> *keys = [NSMutableDictionary dictionary];
+/// They come from the menus, so they always tell the truth, in every language.
+- (NSArray<NSArray *> *)shortcutGroups {
+    NSMutableArray *groups = [NSMutableArray array];
+    __block NSMutableArray<NSArray *> *rows;
     void (^add)(NSString *, NSString *) = ^(NSString *title, NSString *key) {
-        if (keys[title]) key = [NSString stringWithFormat:@"%@   %@", keys[title], key]; else [titles addObject:title];
-        keys[title] = key;
+        for (NSArray *row in rows) if ([row[0] isEqualToString:title]) { [row[1] addObject:key]; return; }
+        [rows addObject:@[title, [NSMutableArray arrayWithObject:key]]];
     };
+    void (^group)(NSString *) = ^(NSString *title) { [groups addObject:@[title, rows = [NSMutableArray array]]]; };
+    group(L(@"In the list of files"));
     add(L(@"Other Panel"), @"⇥");
     add(L(@"Open"), @"↩");
     add(L(@"Quick Look"), L(@"Space|key"));
     add(L(@"Mark and go down"), [@"⇧" stringByAppendingString:L(@"Space|key")]);
     add(L(@"Parent Folder"), @"⌫");
-    add([d boolForKey:@"typeToFilter"] ? L(@"Filter the list") : L(@"Jump to a name"), L(@"letters"));
+    add([NSUserDefaults.standardUserDefaults boolForKey:@"typeToFilter"] ? L(@"Filter the list") : L(@"Jump to a name"), L(@"letters"));
     add(L(@"Select by Pattern…"), @"+");
     add(L(@"Deselect by Pattern…"), @"−");
     add(L(@"Invert Selection"), @"*");
-    for (NSMenuItem *top in NSApp.mainMenu.itemArray) [self shortcutsOf:top.submenu add:add];
+    for (NSMenuItem *top in NSApp.mainMenu.itemArray) {
+        group(top.submenu.title);
+        [self shortcutsOf:top.submenu add:add];
+        if (!rows.count) [groups removeLastObject];
+    }
+    return groups;
+}
+
+- (void)shortcuts:(id)sender {
+    NSMutableArray<NSString *> *titles = [NSMutableArray array];
+    NSMutableDictionary<NSString *, NSString *> *keys = [NSMutableDictionary dictionary];
+    for (NSArray *group in self.shortcutGroups) for (NSArray *row in group[1]) {
+        NSString *title = row[0], *text = [row[1] componentsJoinedByString:@"   "];
+        if (keys[title]) text = [NSString stringWithFormat:@"%@   %@", keys[title], text]; else [titles addObject:title];
+        keys[title] = text;
+    }
     NSMutableArray *rows = [NSMutableArray array];
     for (NSString *title in titles) [rows addObject:@[title, keys[title]]];
     NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Command"), L(@"Keys")] widths:@[@330, @170] checkable:NO];
@@ -804,7 +830,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     for (NSMenuItem *item in menu.itemArray) {
         if (item.submenu) { [self shortcutsOf:item.submenu add:add]; continue; }
         if (item.title.length) title = item.title;   // an alias has no title and follows its command
-        if (item.keyEquivalent.length && [self respondsToSelector:item.action]) add(title, ShortcutText(item));
+        if (item.keyEquivalent.length && [self respondsToSelector:item.action]) add(title, NCShortcutText(item));
     }
 }
 @end

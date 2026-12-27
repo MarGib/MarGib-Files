@@ -7,6 +7,9 @@
 #import "NCIcons.h"
 #import "NCInstall.h"
 #import "NCMovie.h"
+#import "NCHelp.h"
+#import "NCUpdate.h"
+#import "NCUpdateBar.h"
 #import "NCMain.h"
 #import "NCVisuals.h"
 #import "NCLocalization.h"
@@ -112,7 +115,7 @@ static BOOL Shows(NCPanel *panel, NSString *name) {
 
 /// The application may always picture its own windows, so no Screen Recording permission is needed.
 static void ShotOf(NSWindow *window, NSString *name) {
-    NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    NSString *folder = [name hasPrefix:@"/"] ? @"/" : NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
     if (!folder) return;
     Wait(0.6);
     CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
@@ -1654,6 +1657,65 @@ static void CheckFits(NSView *v, NSString *where) {
 }
 
 /// Lines of the transfer queue in every state, with invented jobs.
+static NSArray<NCJob *> *ShowTransfers(void);
+static void EndTransfers(NSArray<NCJob *> *jobs);
+
+/// The bar about a new version, without GitHub.
+static void PretendUpdate(NCUpdateState state) {
+    NCRelease *r = [NCRelease new];
+    [r setValue:@"3.2" forKey:@"version"];
+    [r setValue:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files/releases"] forKey:@"page"];
+    [NCUpdate.shared setValue:r forKey:@"found"];
+    [NCUpdate.shared setValue:@(state) forKey:@"state"];
+    [NCUpdate.shared setValue:@0.42 forKey:@"fraction"];
+    [(NCUpdateBar *)[app valueForKey:@"updateBar"] update];
+    [app.window layoutIfNeeded];
+}
+
+/// The bar stays until it is used, and a restart waits for copying, tasks and open questions.
+static void TestUpdate(void) {
+    NCUpdate *update = NCUpdate.shared;
+    NCUpdateBar *bar = [app valueForKey:@"updateBar"];
+    [app performSelector:@selector(followUpdates)];
+    CHECK(bar.hidden);
+    PretendUpdate(NCUpdateAvailable);
+    CHECK(!bar.hidden && !ButtonNamed(bar, @"Update and Restart").hidden);
+    [app rebuild];   // another theme or language
+    bar = [app valueForKey:@"updateBar"];
+    CHECK(!bar.hidden && !ButtonNamed(bar, @"Update and Restart").hidden && ButtonNamed(bar, @"Cancel").hidden);
+    __block int ended = 0;
+    void (^quit)(void) = update.quit;
+    update.quit = ^{ ended++; };
+    // Here the program is no .app, so replacing it is refused with an explanation.
+    [ButtonNamed(bar, @"Update and Restart") performClick:nil];
+    UNTIL(Sheet() != nil);
+    CHECK(update.state == NCUpdateAvailable && !ended && ![[app valueForKey:@"idle"] boolValue]);
+    [update performSelector:@selector(restartWhenIdle)];
+    CHECK(update.state == NCUpdateWaiting && !ButtonNamed(bar, @"Cancel").hidden);
+    Wait(0.8);
+    CHECK(!ended);
+    NCEndSheet(Sheet());
+    UNTIL(Sheet() == nil);
+    NSArray<NCJob *> *jobs = ShowTransfers();
+    ended = 0;
+    [update performSelector:@selector(restartWhenIdle)];
+    Wait(1.2);
+    CHECK(!ended && update.state == NCUpdateWaiting);
+    EndTransfers(jobs);
+    UNTIL(ended == 1);
+    CHECK(update.state == NCUpdateReady);
+    ended = 0;
+    [app run:@"Task" work:^NSString *(NSError **e) { [NSThread sleepForTimeInterval:1]; return @"Done"; }];
+    [update performSelector:@selector(restartWhenIdle)];
+    CHECK(!ended && update.state == NCUpdateWaiting);
+    [ButtonNamed(bar, @"Cancel") performClick:nil];
+    Wait(1.5);
+    CHECK(!ended && update.state == NCUpdateAvailable);
+    update.quit = quit;
+    PretendUpdate(NCUpdateNone);
+    CHECK(bar.hidden);
+}
+
 static NSArray<NCJob *> *ShowTransfers(void) {
     NSArray<NCJob *> *jobs = @[[NCJob new], [NCJob new], [NCJob new]];
     NCQueue *queue = [app valueForKey:@"queue"];
@@ -1690,6 +1752,50 @@ static void EndTransfers(NSArray<NCJob *> *jobs) {
 }
 
 /// Opens every window in one language and looks for texts that do not fit.
+/// Every page of the manual: all commands and pictures exist, no title is cut, nothing is wider than the page.
+static void TestHelp(NSString *code) {
+    Send(@"help:");
+    NSWindow *w = WindowTitled(L(@"MarGib Files Help"));
+    NCHelp *help = w.windowController;
+    CHECK(w.visible && help.found.count > 20 && help.found.count == NCHelp.topics.count);
+    NSClipView *clip = help.text.enclosingScrollView.contentView;
+    CHECK(clip.contentInsets.top > 20 && clip.bounds.origin.y == -clip.contentInsets.top);   // the title is not under the title bar
+    [w setContentSize:NSMakeSize(1040, 720)];
+    NSTableView *table = TableIn(w.contentView);
+    for (NCTopic *t in help.found) {
+        help.shown = t;
+        for (NSString *name in t.unknown) printf("%s, help %s: unknown %s\n", code.UTF8String, t.ident.UTF8String, name.UTF8String);
+        CHECK(!t.unknown.count && t.lines.count > 1 && NCSymbol(t.symbol, nil));
+        CHECK(![help.text.string containsString:@"**"] && ![help.text.string containsString:@"`"]);
+        NSLayoutManager *layout = help.text.layoutManager;
+        [layout ensureLayoutForTextContainer:help.text.textContainer];
+        CHECK([layout usedRectForTextContainer:help.text.textContainer].size.width <= help.text.textContainer.size.width + 1);
+        CHECK(help.text.frame.size.height > 300 && clip.bounds.origin.y == -clip.contentInsets.top);
+        if (NSProcessInfo.processInfo.environment[@"NC_SHOTS"]) for (int part = 0; part < 6; part++) {
+            [help.text scrollPoint:NSMakePoint(0, part * 660)];
+            ShotOf(w, [NSString stringWithFormat:@"%@-help-%@-%d", code, t.ident, part]);
+            if ((part + 1) * 660 > help.text.frame.size.height) break;
+        }
+    }
+    for (NSInteger row = 0; row < table.numberOfRows; row++) {
+        NSView *cell = [table viewAtColumn:0 row:row makeIfNecessary:YES];
+        [cell layoutSubtreeIfNeeded];
+        NSTextField *f = Find(cell, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class]; });
+        checks++;
+        if (f.cell.cellSize.width > f.frame.size.width + 1) { failures++; printf("CUT %s, help: “%s” needs %.0f, has %.0f\n", code.UTF8String, f.stringValue.UTF8String, f.cell.cellSize.width, f.frame.size.width); }
+    }
+    help.search.stringValue = @"zip";
+    [(id<NSControlTextEditingDelegate>)help controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:help.search]];
+    CHECK(help.found.count > 1 && help.found.count < 15 && [help.shown.ident isEqualToString:@"zip"]);
+    help.search.stringValue = @"qqqq";
+    [(id<NSControlTextEditingDelegate>)help controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:help.search]];
+    CHECK(help.found.count == 0);
+    [NCHelp open:@"about"];
+    CHECK(help.search.stringValue.length == 0 && [help.shown.ident isEqualToString:@"about"] && [help.text.string containsString:@"Mariusz Gibki"]);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
 static void TestLanguage(NSString *code) {
     NSFileManager *fm = NSFileManager.defaultManager;
     [fm copyItemAtPath:P(left, @"notes.txt") toPath:P(right, @"notes.txt") error:nil];
@@ -1704,6 +1810,7 @@ static void TestLanguage(NSString *code) {
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
     ];
     NCLanguage.current = code;
+    if (NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]) { [NCTheme use:NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]]; [app rebuild]; LookActive(); TestHelp(code); return; }   // only the manual, in this theme
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
     for (NSNumber *width in @[@(app.window.contentMinSize.width), @960, @1240]) {
         NSString *where = [NSString stringWithFormat:@"%@, main window %@", code, width];
@@ -1712,6 +1819,7 @@ static void TestLanguage(NSString *code) {
         app.showsCommandLine = width.intValue != 960;
         UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"tone.wav") && app.right.items.count > 1);
         Wait(0.1);
+        [app.window layoutIfNeeded];   // a path that has just been replaced gets its sizes before it is drawn
         CheckFits(app.window.contentView, where);
         Shot([NSString stringWithFormat:@"%@-main-%@", code, width]);
         NSArray<NCJob *> *jobs = ShowTransfers();
@@ -1722,6 +1830,14 @@ static void TestLanguage(NSString *code) {
         CHECK(ends.count == 1);
         Shot([NSString stringWithFormat:@"%@-transfers-%@", code, width]);
         EndTransfers(jobs);
+        for (NCUpdateState state = NCUpdateReady; state > NCUpdateNone; state--) {
+            PretendUpdate(state);
+            CheckFits(app.window.contentView, [where stringByAppendingFormat:@", update %ld", state]);
+            NSButton *press = ButtonNamed([app valueForKey:@"updateBar"], state == NCUpdateAvailable || state == NCUpdateReady ? L(@"Update and Restart") : L(@"Cancel"));
+            CHECK(press && !press.hiddenOrHasHiddenAncestor);
+        }
+        Shot([NSString stringWithFormat:@"%@-update-%@", code, width]);
+        PretendUpdate(NCUpdateNone);
         NSString *longest = L(@"Every 60 s the panels are compared; copying always waits for your decision.");
         [app toast:longest];
         [app.window layoutIfNeeded];
@@ -1799,6 +1915,7 @@ static void TestLanguage(NSString *code) {
         Press(L(d[2]));
         UNTIL(Sheet() == nil);
     }
+    TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];
     CheckFits(Settings().contentView, [code stringByAppendingString:@", settings"]);
@@ -1872,8 +1989,7 @@ static void RunTests(NSString *domain) {
         exit(0);
     }
     if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
-        TakeScreenshots();
-        RecordPreview();
+        if (NSProcessInfo.processInfo.environment[@"NC_HELP"]) TakeAllHelpPictures(); else { TakeScreenshots(); RecordPreview(); }
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }
@@ -1915,6 +2031,7 @@ static void RunTests(NSString *domain) {
     TestEditor();
     TestSession();
     TestInstall();
+    TestUpdate();
     TestPlayer();
     TestFilm();
     TestMatroska();

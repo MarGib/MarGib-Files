@@ -16,6 +16,11 @@ static NSArray<NSArray *> *Tools(void) {
     ];
 }
 
+NSColor *NCColorOf(NSString *action) {
+    for (NSArray *t in Tools()) if ([t[0] isEqualToString:action]) return t[2];
+    return nil;
+}
+
 NSArray<NCToolColor *> *NCToolColors(void) {
     NSMutableArray *all = [NSMutableArray array];
     NSArray *list = @[@[@"neutral", L(@"Black or white"), NSNull.null], @[@"theme", L(@"Color of the theme"), NCTheme.current.accent], @[@"each", L(@"Each its own color"), NSNull.null],

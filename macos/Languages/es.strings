@@ -583,3 +583,27 @@
 "This film contains %@, which macOS cannot play." = "Esta película contiene %@, que macOS no puede reproducir.";
 "This film is damaged or not complete." = "Esta película está dañada o incompleta.";
 "Finding every picture of the film…" = "Buscando todas las imágenes de la película…";
+"MarGib Files Help" = "Ayuda de MarGib Files";
+"Author and License" = "Autor y licencia";
+"GPL-3.0 License" = "Licencia GPL-3.0";
+"In the list of files" = "En la lista de archivos";
+"Topics" = "Temas";
+
+/* New versions */
+"Check for Updates…" = "Buscar actualizaciones…";
+"Look for new versions by itself" = "Buscar nuevas versiones por sí solo";
+"Looking for a new version…" = "Buscando una versión nueva…";
+"MarGib Files %@ is available." = "MarGib Files %@ está disponible.";
+"You have the newest version, %@." = "Tienes la última versión, %@.";
+"What’s New" = "Novedades";
+"Update and Restart" = "Actualizar y reiniciar";
+"Downloading MarGib Files %@…" = "Descargando MarGib Files %@…";
+"Checking MarGib Files %@…" = "Comprobando MarGib Files %@…";
+"MarGib Files %@ starts as soon as the current work is finished." = "MarGib Files %@ se abrirá en cuanto termine el trabajo actual.";
+"MarGib Files is now version %@." = "MarGib Files ya tiene la versión %@.";
+"MarGib Files was not updated." = "MarGib Files no se ha actualizado.";
+"The new version did not start, so version %@ is back." = "La versión nueva no se abrió, así que ha vuelto la versión %@.";
+"GitHub cannot be reached. Try again later." = "No se puede conectar con GitHub. Inténtalo más tarde.";
+"The downloaded file is damaged or does not come from the author. Nothing was changed." = "El archivo descargado está dañado o no procede del autor. No se ha cambiado nada.";
+"MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ necesita macOS %@ o posterior.";
+"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files no se puede reemplazar donde está ahora. Muévelo primero a la carpeta Aplicaciones o pregunta a quien administra este Mac.";

@@ -11,6 +11,7 @@
 #import "NCSubtitles.h"
 #import "NCTools.h"
 #import "NCTransfer.h"
+#import "NCUpdate.h"
 #import <sys/stat.h>
 #import <sys/time.h>
 #import <sys/xattr.h>
@@ -772,6 +773,50 @@ static void TestFileCount(void) {
     EQUAL(NCFormatCount(1204005), @"1\u202f204\u202f005");
 }
 
+static void TestUpdate(void) {
+    CHECK(NCCompareVersions(@"3.1", @"3.1.0") == NSOrderedSame && NCCompareVersions(@"3.2", @"3.10") == NSOrderedAscending && NCCompareVersions(@"4", @"3.9.9") == NSOrderedDescending);
+    NSString *base = @"https://github.com/MarGib/MarGib-Files/releases/";
+    NSDictionary *(^release)(NSString *, NSArray *, NSDictionary *) = ^(NSString *tag, NSArray *names, NSDictionary *more) {
+        NSMutableArray *files = [NSMutableArray array];
+        for (NSString *n in names) [files addObject:@{ @"name": n, @"browser_download_url": [NSString stringWithFormat:@"%@download/%@/%@", base, tag, n] }];
+        NSMutableDictionary *d = [@{ @"tag_name": tag, @"draft": @NO, @"prerelease": @NO, @"html_url": [base stringByAppendingFormat:@"tag/%@", tag], @"assets": files } mutableCopy];
+        [d addEntriesFromDictionary:more];
+        return d;
+    };
+    NSArray *mac = @[@"MarGibFiles-macOS.dmg", @"MarGibFiles-macOS.dmg.sig", @"MarGibFiles.exe"], *windows = @[@"MarGibFiles.exe"];
+    NSString *(^newest)(NSArray *, NSString *) = ^(NSArray *all, NSString *own) { return [NCRelease newestIn:[NSJSONSerialization dataWithJSONObject:all options:0 error:nil] after:own].version ?: @"-"; };
+    NSArray *all = @[release(@"v3.5.0", windows, @{}), release(@"v3.4.0", mac, @{ @"draft": @YES }), release(@"v3.3.1", mac, @{ @"prerelease": @YES }), release(@"v3.3.0", @[@"MarGibFiles-macOS.dmg"], @{}),
+                     release(@"v3.1.0", mac, @{}), release(@"v3.2.0", mac, @{}), release(@"nightly", mac, @{})];
+    EQUAL(newest(all, @"3.1"), @"3.2");   // not the ones for Windows only, drafts, trials and those without a signature
+    EQUAL(newest(all, @"3.2"), @"-");
+    EQUAL(newest(all, @"4.0"), @"-");
+    EQUAL(newest(@[], @"3.1"), @"-");
+    EQUAL(newest(@[@1, @{}, @{ @"tag_name": @5 }, @{ @"tag_name": @"v9.0", @"assets": @"x" }, @{ @"tag_name": @"v9.0", @"assets": @[@3, @{ @"name": @"MarGibFiles-macOS.dmg", @"browser_download_url": @7 }] }], @"3.1"), @"-");
+    CHECK(![NCRelease newestIn:nil after:@"3.1"] && ![NCRelease newestIn:[@"{\"message\":\"no\"}" dataUsingEncoding:NSUTF8StringEncoding] after:@"3.1"]);
+    NSMutableDictionary *elsewhere = [release(@"v9.0.0", @[], @{}) mutableCopy];   // files from another place are not taken
+    elsewhere[@"assets"] = @[@{ @"name": mac[0], @"browser_download_url": @"https://example.com/a.dmg" }, @{ @"name": mac[1], @"browser_download_url": @"https://example.com/a.sig" }];
+    EQUAL(newest(@[elsewhere], @"3.1"), @"-");
+
+    SecKeyRef private = SecKeyCreateRandomKey((__bridge CFDictionaryRef)@{ (id)kSecAttrKeyType: (id)kSecAttrKeyTypeECSECPrimeRandom, (id)kSecAttrKeySizeInBits: @256 }, NULL);
+    SecKeyRef public = SecKeyCopyPublicKey(private);
+    NSString *key = [(NSData *)CFBridgingRelease(SecKeyCopyExternalRepresentation(public, NULL)) base64EncodedStringWithOptions:0];
+    NSData *file = [@"the new version" dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *signature = CFBridgingRelease(SecKeyCreateSignature(private, kSecKeyAlgorithmECDSASignatureMessageX962SHA256, (__bridge CFDataRef)file, NULL));
+    CHECK([NCUpdate file:file hasSignature:signature key:key]);
+    CHECK(![NCUpdate file:[@"the new versiom" dataUsingEncoding:NSUTF8StringEncoding] hasSignature:signature key:key]);
+    CHECK(![NCUpdate file:file hasSignature:[@"x" dataUsingEncoding:NSUTF8StringEncoding] key:key] && ![NCUpdate file:file hasSignature:nil key:key] && ![NCUpdate file:nil hasSignature:signature key:key] && ![NCUpdate file:file hasSignature:signature key:@"AAAA"]);
+    CFRelease(private);
+    CFRelease(public);
+
+    Write(@"update/old.app/version", @"1");
+    Write(@"update/new.app/version", @"2");
+    CHECK([NCUpdate swap:P(@"update/old.app") with:P(@"update/new.app") error:nil]);
+    EQUAL(Read(@"update/old.app/version"), @"2");
+    EQUAL(Read(@"update/new.app/version"), @"1");
+    NSError *error;
+    CHECK(![NCUpdate swap:P(@"update/old.app") with:P(@"update/none.app") error:&error] && error && [Read(@"update/old.app/version") isEqualToString:@"2"]);
+}
+
 int main(void) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
@@ -782,7 +827,7 @@ int main(void) {
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestSubtitles(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
-        TestFileCount(); TestPhone();
+        TestFileCount(); TestPhone(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];

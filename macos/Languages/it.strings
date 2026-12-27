@@ -583,3 +583,27 @@
 "This film contains %@, which macOS cannot play." = "Questo film contiene %@, che macOS non può riprodurre.";
 "This film is damaged or not complete." = "Questo film è danneggiato o incompleto.";
 "Finding every picture of the film…" = "Ricerca di tutte le immagini del film…";
+"MarGib Files Help" = "Aiuto MarGib Files";
+"Author and License" = "Autore e licenza";
+"GPL-3.0 License" = "Licenza GPL-3.0";
+"In the list of files" = "Nell’elenco dei file";
+"Topics" = "Argomenti";
+
+/* New versions */
+"Check for Updates…" = "Verifica aggiornamenti…";
+"Look for new versions by itself" = "Cerca da solo nuove versioni";
+"Looking for a new version…" = "Ricerca di una nuova versione…";
+"MarGib Files %@ is available." = "MarGib Files %@ è disponibile.";
+"You have the newest version, %@." = "Hai la versione più recente, %@.";
+"What’s New" = "Novità";
+"Update and Restart" = "Aggiorna e riavvia";
+"Downloading MarGib Files %@…" = "Download di MarGib Files %@…";
+"Checking MarGib Files %@…" = "Verifica di MarGib Files %@…";
+"MarGib Files %@ starts as soon as the current work is finished." = "MarGib Files %@ si avvia appena il lavoro in corso è finito.";
+"MarGib Files is now version %@." = "MarGib Files è ora alla versione %@.";
+"MarGib Files was not updated." = "MarGib Files non è stato aggiornato.";
+"The new version did not start, so version %@ is back." = "La nuova versione non si è avviata, quindi è tornata la versione %@.";
+"GitHub cannot be reached. Try again later." = "GitHub non è raggiungibile. Riprova più tardi.";
+"The downloaded file is damaged or does not come from the author. Nothing was changed." = "Il file scaricato è danneggiato o non proviene dall’autore. Nulla è stato modificato.";
+"MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ richiede macOS %@ o successivo.";
+"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files non può essere sostituito dove si trova ora. Spostalo prima nella cartella Applicazioni o chiedi a chi gestisce questo Mac.";
