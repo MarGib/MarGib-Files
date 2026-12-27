@@ -13,6 +13,9 @@ namespace MarGibFiles.Services;
 public static class WindowChromeHelper
 {
     private const int WM_GETMINMAXINFO = 0x0024;
+    private const int WM_DEVICECHANGE = 0x0219;
+    private const int DBT_DEVICEARRIVAL = 0x8000;
+    private const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
     private const int MONITOR_DEFAULTTONEAREST = 0x00000002;
 
     public static void AttachWorkAreaFix(Window window)
@@ -23,6 +26,26 @@ public static class WindowChromeHelper
             var handle = new WindowInteropHelper(window).Handle;
             var source = HwndSource.FromHwnd(handle);
             source?.AddHook(WndProc);
+        };
+    }
+
+    public static void AttachDeviceChangeHook(Window window, Action onDriveChanged)
+    {
+        if (window == null || onDriveChanged == null) return;
+        window.SourceInitialized += (_, _) =>
+        {
+            var handle = new WindowInteropHelper(window).Handle;
+            var source = HwndSource.FromHwnd(handle);
+            source?.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+            {
+                if (msg == WM_DEVICECHANGE)
+                {
+                    int evt = wParam.ToInt32();
+                    if (evt == DBT_DEVICEARRIVAL || evt == DBT_DEVICEREMOVECOMPLETE)
+                        onDriveChanged();
+                }
+                return IntPtr.Zero;
+            });
         };
     }
 

@@ -100,6 +100,7 @@ public partial class MainWindow : Window
         ApplyLanguage();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
         Closing += (_, _) => SavePreferences();
         StateChanged += (_, _) =>
         {
@@ -1869,18 +1870,41 @@ public partial class MainWindow : Window
         {
             string label = root.TrimEnd('\\');
             string freeTxt = "";
+            bool isRemovable = false;
             try
             {
                 var di = new DriveInfo(root);
                 if (di.IsReady)
                 {
+                    isRemovable = di.DriveType == DriveType.Removable;
                     if (!string.IsNullOrWhiteSpace(di.VolumeLabel)) label = $"{label}  {di.VolumeLabel}";
                     freeTxt = $"{FileEntryItem.FormatBytes(di.AvailableFreeSpace)} {(pl ? "wolne" : "free")}";
                 }
             }
             catch { }
+
+            var rowDock = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
+            if (isRemovable)
+            {
+                string rEject = root;
+                var bEject = new Button
+                {
+                    Content = "⏏",
+                    Style = (Style)FindResource("DriveChipButton"),
+                    Padding = new Thickness(5, 2, 5, 2),
+                    Margin = new Thickness(2, 0, 0, 0),
+                    FontSize = 11,
+                    Focusable = false,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = pl ? $"Bezpiecznie wysuń {rEject}" : $"Safely eject {rEject}"
+                };
+                bEject.Click += async (_, _) => await EjectDriveAsync(rEject);
+                DockPanel.SetDock(bEject, Dock.Right);
+                rowDock.Children.Add(bEject);
+            }
+
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = $"🖴  {label}", FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            sp.Children.Add(new TextBlock { Text = $"{(isRemovable ? "💾" : "🖴")}  {label}", FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             if (!string.IsNullOrEmpty(freeTxt))
                 sp.Children.Add(new TextBlock { Text = $"     {freeTxt}", FontSize = 9.5, Foreground = (Brush)FindResource("TextSecondary") });
             var btn = new Button
@@ -1888,8 +1912,7 @@ public partial class MainWindow : Window
                 Content = sp,
                 Style = (Style)FindResource("DriveChipButton"),
                 HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
-                Padding = new Thickness(8, 4, 8, 4),
-                Margin = new Thickness(0, 1, 0, 1),
+                Padding = new Thickness(8, 4, 6, 4),
                 Focusable = false,
                 ToolTip = pl ? "Kliknij: aktywny panel • Alt+klik: drugi panel" : "Click: active panel • Alt+click: opposite panel"
             };
@@ -1899,7 +1922,8 @@ public partial class MainWindow : Window
                 bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive;
                 await NavigateAsync(targetLeft, rCopy);
             };
-            SidebarStack.Children.Add(btn);
+            rowDock.Children.Add(btn);
+            SidebarStack.Children.Add(rowDock);
         }
 
         // Cross-platform Quick Tools
@@ -1916,5 +1940,70 @@ public partial class MainWindow : Window
         };
         bImport.Click += BtnPhotoImport_Click;
         SidebarStack.Children.Add(bImport);
+    }
+
+    private Task RefreshDrivesAsync(bool notify = false)
+    {
+        return Task.Run(() =>
+        {
+            var prev = new HashSet<string>(_cachedDrives, StringComparer.OrdinalIgnoreCase);
+            var found = new List<string>();
+            try
+            {
+                found = DriveInfo.GetDrives()
+                    .Where(x => { try { return x.IsReady; } catch { return false; } })
+                    .Select(d => d.RootDirectory.FullName)
+                    .ToList();
+            }
+            catch { }
+
+            var added = found.Where(f => !prev.Contains(f)).ToList();
+            var removed = prev.Where(p => !found.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
+
+            Dispatcher.Invoke(() =>
+            {
+                _cachedDrives = found;
+                BuildDriveBar(LeftDrivesBar, true);
+                BuildDriveBar(RightDrivesBar, false);
+                BuildSidebar();
+                if (notify)
+                {
+                    bool pl = LocalizationService.CurrentCode == "pl";
+                    foreach (var d in added)
+                    {
+                        string lbl = "";
+                        try { var vl = new DriveInfo(d).VolumeLabel; if (!string.IsNullOrWhiteSpace(vl)) lbl = $" ({vl})"; } catch { }
+                        ShowToast(pl ? $"💾 Podłączono dysk: {d.TrimEnd('\\')}{lbl}" : $"💾 Drive connected: {d.TrimEnd('\\')}{lbl}");
+                    }
+                    foreach (var d in removed)
+                        ShowToast(pl ? $"⏏ Odłączono dysk: {d.TrimEnd('\\')}" : $"⏏ Drive disconnected: {d.TrimEnd('\\')}");
+                }
+            });
+        });
+    }
+
+    private async Task EjectDriveAsync(string root)
+    {
+        bool pl = LocalizationService.CurrentCode == "pl";
+        try
+        {
+            await Task.Run(() =>
+            {
+                var shellType = Type.GetTypeFromProgID("Shell.Application");
+                if (shellType == null) return;
+                object shell = Activator.CreateInstance(shellType)!;
+                object? ns = shellType.InvokeMember("NameSpace", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { 17 });
+                if (ns == null) return;
+                object? driveItem = ns.GetType().InvokeMember("ParseName", System.Reflection.BindingFlags.InvokeMethod, null, ns, new object[] { root });
+                driveItem?.GetType().InvokeMember("InvokeVerb", System.Reflection.BindingFlags.InvokeMethod, null, driveItem, new object[] { "Eject" });
+            });
+            await Task.Delay(700);
+            await RefreshDrivesAsync(notify: false);
+            ShowToast(pl ? $"⏏ Wysłano polecenie wysunięcia: {root.TrimEnd('\\')}" : $"⏏ Ejected: {root.TrimEnd('\\')}");
+        }
+        catch (Exception ex)
+        {
+            ShowToast(ex.Message);
+        }
     }
 }
