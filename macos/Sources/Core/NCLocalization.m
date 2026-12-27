@@ -47,7 +47,7 @@ static void Use(NSString *code) {
     for (NSString *folder in Folders())
         for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil])
             if ([file.pathExtension isEqualToString:@"strings"]) [found addObject:file.stringByDeletingPathExtension];
-    NSMutableOrderedSet *ordered = [NSMutableOrderedSet orderedSetWithArray:@[@"en", @"pl", @"de", @"fr", @"it", @"es"]];
+    NSMutableOrderedSet *ordered = [NSMutableOrderedSet orderedSetWithArray:@[@"en", @"pl", @"de", @"fr", @"it", @"es", @"nl", @"pt", @"cs", @"uk"]];
     [ordered addObjectsFromArray:[found.array sortedArrayUsingSelector:@selector(compare:)]];
     codes = ordered.array;
     NSString *saved = [NSUserDefaults.standardUserDefaults stringForKey:@"language"];

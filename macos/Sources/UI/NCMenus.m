@@ -32,7 +32,7 @@ static NSMenu *Submenu(NSMenu *menu, NSString *title) {
 NSString *NCSymbolOf(NSString *action) {
     static NSDictionary<NSString *, NSString *> *all;
     if (!all) all = @{
-        @"about:": @"info.circle", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
+        @"about:": @"info.circle", @"checkForUpdates:": @"arrow.down.app", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
         @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
         @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
@@ -51,6 +51,7 @@ NSString *NCSymbolOf(NSString *action) {
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
+        @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
     };
     return all[action];
 }
@@ -106,6 +107,7 @@ static void AddTags(NSMenu *menu) {
 
     NSMenu *m = top(@"MarGib Files");
     Add(m, L(@"About MarGib Files"), @"about:", @"", 0);
+    Add(m, L(@"Check for Updates…"), @"checkForUpdates:", @"", 0);
     Line(m);
     Add(m, L(@"Settings…"), @"settings:", @",", Cmd);
     Add(m, L(@"Access to All Folders…"), @"fullAccess:", @"", 0);
@@ -262,11 +264,15 @@ static void AddTags(NSMenu *menu) {
     NSApp.windowsMenu = m;
 
     m = top(L(@"Help"));
-    Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), 0);
-    Alias(m, @"shortcuts:", @"?", Cmd);
+    Add(m, L(@"MarGib Files Help"), @"help:", F(1), 0);
+    Alias(m, @"help:", @"?", Cmd);
+    Add(m, L(@"Keyboard Shortcuts"), @"shortcuts:", F(1), Shift);
     Line(m);
-    Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
+    Add(m, L(@"Author and License"), @"aboutAuthor:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
+    Add(m, @"MarGib Files — GitHub", @"openGitHub:", @"", 0);
+    Add(m, @"LinkedIn: Mariusz Gibki", @"openLinkedIn:", @"", 0);
+    Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
     NSApp.mainMenu = bar;
@@ -347,7 +353,7 @@ static void AddTags(NSMenu *menu) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: settings: fullAccess: useTheme: useToolbarColor: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
+        always = set(@"about: checkForUpdates: settings: fullAccess: useTheme: useToolbarColor: useLanguage: help: aboutAuthor: shortcuts: openGitHub: openBlog: openLinkedIn: openLicense: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "

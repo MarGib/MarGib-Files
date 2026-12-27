@@ -583,3 +583,27 @@
 "This film contains %@, which macOS cannot play." = "This film contains %@, which macOS cannot play.";
 "This film is damaged or not complete." = "This film is damaged or not complete.";
 "Finding every picture of the film…" = "Finding every picture of the film…";
+"MarGib Files Help" = "MarGib Files Help";
+"Author and License" = "Author and License";
+"GPL-3.0 License" = "GPL-3.0 License";
+"In the list of files" = "In the list of files";
+"Topics" = "Topics";
+
+/* New versions */
+"Check for Updates…" = "Check for Updates…";
+"Look for new versions by itself" = "Look for new versions by itself";
+"Looking for a new version…" = "Looking for a new version…";
+"MarGib Files %@ is available." = "MarGib Files %@ is available.";
+"You have the newest version, %@." = "You have the newest version, %@.";
+"What’s New" = "What’s New";
+"Update and Restart" = "Update and Restart";
+"Downloading MarGib Files %@…" = "Downloading MarGib Files %@…";
+"Checking MarGib Files %@…" = "Checking MarGib Files %@…";
+"MarGib Files %@ starts as soon as the current work is finished." = "MarGib Files %@ starts as soon as the current work is finished.";
+"MarGib Files is now version %@." = "MarGib Files is now version %@.";
+"MarGib Files was not updated." = "MarGib Files was not updated.";
+"The new version did not start, so version %@ is back." = "The new version did not start, so version %@ is back.";
+"GitHub cannot be reached. Try again later." = "GitHub cannot be reached. Try again later.";
+"The downloaded file is damaged or does not come from the author. Nothing was changed." = "The downloaded file is damaged or does not come from the author. Nothing was changed.";
+"MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ needs macOS %@ or newer.";
+"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac.";

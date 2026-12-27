@@ -466,14 +466,14 @@ static void Redraw(NSView *view) {
     NSTextField *size = NCLabel(stepper.stringValue, nil);
     [size takeIntValueFrom:stepper];
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return NCToggle(name, [d boolForKey:key]); };
-    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes");
-    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes");
+    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes"), *updatesName = L(@"Look for new versions by itself");
+    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates");
     NCThemePicker *theme = [NCThemePicker new];
     theme.selected = NCTheme.current.name;
     NSStackView *cards = NCColumn(@[
         NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
         NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
-        NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay]])]);
+        NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]])]);
     enum { Margin = 20, Width = 560 };
     cards.spacing = 16;
     cards.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
@@ -510,6 +510,7 @@ static void Redraw(NSView *view) {
         [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
         [d setBool:hidden.state forKey:@"showHidden"];
         [d setBool:confirm.state forKey:@"confirmDelete"];
+        [d setBool:updates.state forKey:@"updates"];
         [d setBool:sizes.state forKey:@"autoSizes"];
         [d setBool:typing.state forKey:@"typeToFilter"];
         [d setBool:folders.state forKey:@"foldersFirst"];
@@ -524,7 +525,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes]) {
+    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes, updates]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

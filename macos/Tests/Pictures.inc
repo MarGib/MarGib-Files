@@ -22,7 +22,7 @@ static void Look(NSString *theme) {
 static void CloseSheet(void) {
     NSWindow *sheet = Sheet();
     NSButton *b = nil;
-    for (NSString *title in @[@"Cancel", @"Close", @"Not Now"]) b = b ?: ButtonNamed(sheet.contentView, title);
+    for (NSString *title in @[@"Cancel", @"Close", @"Not Now"]) b = b ?: ButtonNamed(sheet.contentView, L(title));
     [b performClick:nil];
     UNTIL(!Sheet());
 }
@@ -36,6 +36,16 @@ static NSWindow *DemoFilm(double at) {
     [[p valueForKey:@"note"] removeFromSuperview];
     [p seekTo:at exact:YES];
     return w;
+}
+
+static void DemoSites(void) {
+    NSMutableArray *sites = [NSMutableArray array];
+    for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Build server", @"SFTP", @"build.example.org", @"deploy", @22]]) {
+        NCSite *s = [NCSite new];
+        s.name = row[0]; s.protocol = row[1]; s.host = row[2]; s.user = row[3]; s.port = [row[4] integerValue]; s.path = @"/";
+        [sites addObject:s];
+    }
+    NCSite.saved = sites;
 }
 
 static void TakeScreenshots(void) {
@@ -76,13 +86,7 @@ static void TakeScreenshots(void) {
     UNTIL(Sheet() != nil);
     Shot(@"12-conflict");
     CloseSheet();
-    NSMutableArray *sites = [NSMutableArray array];
-    for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Build server", @"SFTP", @"build.example.org", @"deploy", @22]]) {
-        NCSite *s = [NCSite new];
-        s.name = row[0]; s.protocol = row[1]; s.host = row[2]; s.user = row[3]; s.port = [row[4] integerValue]; s.path = @"/";
-        [sites addObject:s];
-    }
-    NCSite.saved = sites;
+    DemoSites();
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
     Shot(@"15-ftp-sites");
@@ -182,12 +186,123 @@ static void TakeScreenshots(void) {
     Press(@"Cancel");
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
+    Send(@"help:");
+    [NCHelp open:@"buttons"];
+    Wait(0.5);   // a new window is empty until it has been drawn
+    ShotOf(WindowTitled(@"MarGib Files Help"), @"24-help");
+    [WindowTitled(@"MarGib Files Help") performClose:nil];
     if (NSProcessInfo.processInfo.environment[@"NC_THEMES"]) for (NSString *theme in NCTheme.names) {
         Look(theme);
         Select(app.left, @[@"Mountains.jpg"]);
         Shot([@"theme-" stringByAppendingString:theme]);
     }
     Look(@"Dark Ocean");
+}
+
+#pragma mark Pictures of the manual
+
+/// The next picture of the series `name`: the upper part of `view`, or the whole window. All pictures of a
+/// series are `size` large; what is round or missing at the edges gets the colour of the window.
+static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name) {
+    NSString *folder = P(NSProcessInfo.processInfo.environment[@"NC_HELP"], name);
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *file = [NSString stringWithFormat:@"%@/%lu", folder, (unsigned long)[NCLanguage.codes indexOfObject:NCLanguage.current]];
+    ShotOf(window, file);
+    file = [file stringByAppendingString:@".png"];
+    NSBitmapImageRep *all = (NSBitmapImageRep *)[NSBitmapImageRep imageRepWithContentsOfFile:file];
+    CGFloat scale = all.pixelsWide / window.frame.size.width;
+    NSRect from = view ? [view convertRect:view.bounds toView:nil] : (NSRect){ NSZeroPoint, window.frame.size };
+    CHECK(from.size.width <= size.width);
+    CGFloat height = MIN(from.size.height, size.height);
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:size.width * scale pixelsHigh:size.height * scale bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    rep = [rep bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
+    [NSGraphicsContext saveGraphicsState];
+    NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
+    [[all colorAtX:all.pixelsWide / 2 y:6 * scale] set];
+    NSRectFill(NSMakeRect(0, 0, rep.pixelsWide, rep.pixelsHigh));
+    CGImageRef part = CGImageCreateWithImageInRect(all.CGImage, CGRectMake(from.origin.x * scale, all.pixelsHigh - NSMaxY(from) * scale, from.size.width * scale, height * scale));
+    CGContextDrawImage(NSGraphicsContext.currentContext.CGContext, CGRectMake(floor((size.width - from.size.width) / 2) * scale, (size.height - height) * scale, from.size.width * scale, height * scale), part);
+    CGImageRelease(part);
+    [NSGraphicsContext restoreGraphicsState];
+    [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:file atomically:YES];
+}
+
+/// Every picture in one language.
+static void TakeHelpPictures(NSString *code) {
+    NCLanguage.current = code;
+    Look(@"Dark");
+    Select(app.left, @[@"Report 2026.pdf"]);
+    HelpShot(app.window, nil, NSMakeSize(1120, 640), @"window");
+    PretendUpdate(NCUpdateAvailable);
+    HelpShot(app.window, app.left.superview.superview, NSMakeSize(950, 150), @"update");
+    PretendUpdate(NCUpdateNone);
+    Send(@"comparePanels:");
+    Wait(3.5);
+    HelpShot(app.window, app.left.superview, NSMakeSize(942, 542), @"compare");
+    Send(@"comparePanels:");
+    Wait(3.5);
+    NSArray<NCJob *> *jobs = ShowTransfers();
+    HelpShot(app.window, app.queue, NSMakeSize(950, 232), @"transfers");
+    EndTransfers(jobs);
+    [app.left focusList];
+    Key('m', 0); Key('o', 0);
+    Wait(0.4);
+    HelpShot(app.window, app.left, NSMakeSize(470, 210), @"filter");
+    Key(27, 0);
+    Send(@"search:");
+    Type(0, @"*.jpg");
+    [ButtonNamed(Sheet().contentView, L(@"Search")) performClick:nil];
+    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    UNTIL(grid.rows.count >= 8);
+    HelpShot(Sheet(), nil, NSMakeSize(780, 480), @"search");
+    CloseSheet();
+    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    HelpShot(Sheet(), nil, NSMakeSize(714, 340), @"conflict");
+    CloseSheet();
+    Send(@"siteManager:");
+    UNTIL(Sheet() != nil);
+    HelpShot(Sheet(), nil, NSMakeSize(620, 530), @"servers");
+    CloseSheet();
+    NCDemoPhone *phone = [NCDemoPhone new];
+    for (NCPhoto *p in phone->list) p->size = 2600000 + p->size * 37 % 900000;
+    [app photosFrom:phone];
+    UNTIL(Sheet() != nil);
+    HelpShot(Sheet(), nil, NSMakeSize(540, 337), @"phone");
+    CloseSheet();
+    [app.left go:P(left, @"Trip")];
+    UNTIL([app.left.path hasSuffix:@"Trip"]);
+    [app.left selectMatching:^BOOL(NCItem *it) { return YES; }];
+    Send(@"multiRename:");
+    Type(0, @"DSC_");
+    Type(1, @"");
+    Type(2, @"Alps_[C]_");
+    HelpShot(Sheet(), nil, NSMakeSize(680, 480), @"rename");
+    CloseSheet();
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left]);
+    Send(@"settings:");
+    HelpShot(Settings(), nil, NSMakeSize(586, 614), @"settings");
+    CloseSettings();
+    NSWindow *w = DemoFilm(21);
+    [w setContentSize:NSMakeSize(860, 484)];
+    [w.windowController performSelector:@selector(togglePlay)];
+    [(NCPlayer *)w.windowController seekTo:21 exact:YES];
+    [(NCPlayer *)w.windowController peek:0.7];
+    Wait(0.8);
+    HelpShot(w, nil, NSMakeSize(860, 516), @"player");
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
+static void TakeAllHelpPictures(void) {
+    LookLikeDemo();
+    LookActive();
+    [app.window setFrame:NSMakeRect(80, 80, 1120, 640) display:YES];
+    [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
+    DemoSites();
+    for (NSString *code in NCLanguage.codes) TakeHelpPictures(code);
 }
 
 #pragma mark Animation

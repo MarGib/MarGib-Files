@@ -1,0 +1,288 @@
+== Początek
+# start sparkles Pierwsze kroki
+MarGib Files pokazuje dwa foldery obok siebie. W jednym panelu wybierasz pliki, do drugiego je kopiujesz lub przenosisz. Wszystko działa myszą, a szybciej z klawiatury.
+1. W jednym panelu otwórz folder źródłowy, w drugim docelowy. Dwuklik otwiera folder, kliknięcie w ścieżkę wraca wyżej.
+2. Kliknij plik albo zaznacz kilka z klawiszem `⌘`.
+3. Naciśnij `F5`, aby skopiować, albo `F6`, aby przenieść.
+4. Coś poszło nie tak? {undo:} to cofa.
+> Na większości Maców klawisze F1 do F12 działają z `fn`. Pasek na dole okna pokazuje, czego potrzebuje Twój Mac, i można go klikać.
+Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwiera to okno w każdej chwili.
+
+# window macwindow Okno
+!window
+| Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `⇥` lub kliknięcie zmienia aktywny panel.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `⌥` w drugim. Przycisk przy dysku zewnętrznym wysuwa go.
+| Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
+| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
+| Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
+| Dolny pasek | Najczęstsze polecenia z ich klawiszami. Można je klikać.
+Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
+^toggleSidebar: | Pokazuje lub ukrywa miejsca po lewej.
+^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
+^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
+^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
+^switchFullScreen: | Zajmuje cały ekran.
+^performMiniaturize: | Chowa okno do Docka.
+^performZoom: | Powiększa okno do użytecznego rozmiaru i z powrotem.
+^arrangeInFront: | Wysuwa na wierzch wszystkie okna MarGib Files, także odtwarzacz i edytor.
+^performClose: | Zamyka okno.
+
+# buttons switch.2 Przyciski na pasku narzędzi
+Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim wskaźnik, aby zobaczyć nazwę.
+^newFolder: | Tworzy folder w aktywnym panelu.
+^search: | Szuka plików po nazwie lub po tekście w środku.
+^siteManager: | Otwiera serwer: FTP, FTPS lub SFTP.
+^photosFromPhone: | Kopiuje zdjęcia i filmy z iPhone'a, telefonu z Androidem lub aparatu.
+^comparePanels: | Oznacza kolorami różnice między dwoma folderami. Drugie naciśnięcie kończy.
+^syncFolders: | Wypisuje, czego brakuje lub co jest nowsze po każdej stronie, i kopiuje to, co potwierdzisz.
+^multiRename: | Zmienia nazwy wszystkich zaznaczonych plików naraz.
+^pack: | Tworzy archiwum ZIP z zaznaczonych plików.
+^unpack: | Rozpakowuje archiwum do nowego folderu.
+^checksums: | Pokazuje SHA-256 i MD5 pliku.
+^folderSizes: | Liczy, ile zajmuje każdy folder.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
+^toggleHidden: | Pokazuje lub ukrywa pliki, których nazwa zaczyna się od kropki, i inne ukryte.
+^toggleDark: | Przełącza motyw jasny i ciemny.
+^togglePreview: | Otwiera podgląd obok listy.
+^runToolbarCustomizationPalette: | Wybierz, które przyciski chcesz mieć i w jakiej kolejności.
+> Kolor ikon zależy od Ciebie: czarne lub białe, jeden kolor albo każda swój. Zobacz [View|menu] › [Toolbar Icons].
+
+== Praca z plikami
+# moving arrow.up.arrow.down.square Poruszanie się
+| `↩` lub dwuklik | Otwiera folder. Plik otwiera się w swoim programie.
+| `⌫` | Przechodzi folder wyżej.
+| `⇥` | Zmienia panel.
+| `Home` `End` | Pierwszy i ostatni wiersz.
+^openSelected: | Otwiera folder lub plik pod kursorem.
+^goBack: | Wraca do poprzedniego folderu.
+^goForward: | Idzie znów dalej.
+^goUp: | Otwiera folder wyżej.
+^goHome: | Otwiera Twój folder domowy.
+^editPath: | Wpisz lub wklej ścieżkę i naciśnij `↩`.
+^switchPanel: | Uaktywnia drugi panel.
+^sameFolder: | Otwiera ten folder także w drugim panelu.
+^swapPanels: | Lewy panel staje się prawym.
+^newTab: | Kolejny folder w tym samym panelu.
+^nextTab: | Pokazuje następną kartę.
+^previousTab: | Pokazuje poprzednią kartę.
+^closeTab: | Zamyka kartę.
+^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
+^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
+^openPackage: | Otwiera aplikację lub inny pakiet jak folder.
+^revealInFinder: | Pokazuje plik w Finderze.
+> Gwiazdka nad panelem dodaje folder do zakładek. Są w pasku bocznym i pod gwiazdką.
+
+# select checkmark.circle Zaznaczanie i filtrowanie
+!filter
+**Po prostu zacznij pisać.** Lista skraca się z każdą literą, a `Esc` przywraca ją w całości. Filtr rozumie też wzorce: `*.jpg`, `>10MB`, `<50KB`. W ustawieniach możesz wybrać, że pisanie przeskakuje do nazwy.
+| `⌘` i kliknięcie | Dodaje lub odejmuje jeden plik.
+| `⇧` i kliknięcie, `⇧↑` `⇧↓` | Zaznacza zakres.
+| {mark} | Zaznacza plik i schodzi wiersz niżej.
+| `+` `−` `*` | Zaznacz według wzorca, odznacz według wzorca, odwróć.
+^focusFilter: | Stawia kursor w filtrze.
+^selectAll: | Zaznacza wszystko.
+^selectPattern: | Zaznacza według wzorca, na przykład `*.jpg`, `photo?.png` lub `>10MB`.
+^deselectPattern: | Odznacza pliki pasujące do wzorca.
+^invertSelection: | Zaznacza wszystko, co nie było zaznaczone.
+> Gdy nic nie jest zaznaczone, polecenia działają na wiersz z kursorem.
+
+# copy doc.on.doc Kopiowanie i przenoszenie
+!transfers
+Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje postęp, prędkość, pozostały czas i liczbę plików, ma też przyciski pauzy i anulowania. Mały pasek postępu pojawia się również w Docku.
+^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
+^moveToOther: | Przenosi je tam.
+^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Finderze.
+^cut: | Zapamiętuje pliki do przeniesienia.
+^paste: | Kopiuje zapamiętane pliki do tego folderu.
+^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
+^copyPath: | Kopiuje ścieżkę pliku jako tekst.
+**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Findera i do niego. Przeciąganie kopiuje; przytrzymaj `⇧` lub `⌘`, aby przenieść.
+- Mac nie zasypia podczas kopiowania plików.
+- Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
+- To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.
+
+# conflict questionmark.folder Gdy plik już istnieje
+!conflict
+Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem, i mówi, który jest nowszy.
+| [Keep both] | Przybywający plik dostaje nową nazwę.
+| [Replace] | Przybywający plik zajmuje miejsce starego.
+| [Replace only files that are older] | Nowsze pliki zostają bez zmian.
+| [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
+| [Cancel] | Nic nie jest kopiowane.
+> Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
+
+# create square.and.pencil Tworzenie, nazwy, usuwanie
+^newFolder: | Tworzy folder.
+^newFile: | Tworzy pusty plik tekstowy.
+^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem.
+^duplicate: | Robi kopię w tym samym folderze.
+^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
+^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
+^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
+^redo: | Robi ponownie to, co cofnięto.
+
+== Zaglądanie do środka
+# preview eye Szybki podgląd i panel podglądu
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
+^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
+^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
+^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+
+# player play.rectangle Odtwarzacz
+!player
+{space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
+| {space} | Odtwarzanie lub pauza
+| `←` `→` | 10 sekund wstecz lub dalej, z `⇧` 60 sekund
+| `Home` `End` | Początek, blisko końca
+| `0` … `9` | Skok do 0 do 90 %
+| `,` `.` | Jedna klatka wstecz lub dalej
+| `↑` `↓` | Głośniej, ciszej
+| `M` | Wyciszenie
+| `R` `⇧R` | Obrót obrazu
+| `C` | Napisy i ścieżki dźwiękowe
+| `G` `H` | Napisy o pół sekundy wcześniej lub później
+| `F` | Pełny ekran
+| `Esc` | Zamyka odtwarzacz
+- **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM i część AVI. Gdy macOS nie potrafi zdekodować filmu (większość DivX i Xvid, dźwięk DTS, VP8, WMV), odtwarzacz mówi dlaczego i jednym kliknięciem otwiera go w innym programie.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Działają też napisy wewnątrz plików MKV.
+- Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
+
+# editor doc.text Edytor tekstu
+^edit: | Otwiera plik tekstowy w edytorze. Pliki powyżej 2 MB otwierają się w podglądzie.
+^saveDocument: | Zapisuje zmiany.
+Dolny pasek pokazuje wiersz, kolumnę i kodowanie oraz ma przyciski [Wrap lines], [Find] i [Save]. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+
+== Zdjęcia i chmura
+# phone iphone.gen2 Zdjęcia z telefonu
+!phone
+1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
+2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
+3. Wybierz folder i, jeśli chcesz, [A folder for every month].
+4. Kliknij [Copy].
+^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
+- Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
+- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
+> Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
+
+# cloud icloud Pliki w chmurze
+iCloud Drive, Google Drive, Dropbox i OneDrive są w pasku bocznym, jeśli działają na Twoim Macu.
+Aby oszczędzać miejsce, część plików jest tylko na serwerze. Mają małą chmurkę przy nazwie. Nic się nie pobiera, dopóki nie otworzysz lub nie skopiujesz pliku, a wtedy widzisz postęp.
+
+== Porządek w plikach
+# search magnifyingglass Wyszukiwanie
+!search
+^search: | Przeszukuje aktywny folder i wszystko, co jest w środku.
+- Wpisz część nazwy lub wzorzec, na przykład `*.pdf`, tekst z wnętrza plików albo jedno i drugie. Tekst jest szukany w plikach do 2 MB.
+- [Go to file] otwiera folder znalezionego pliku.
+- [Feed to panel] pokazuje wszystkie wyniki w panelu. Tam możesz je kopiować, zmieniać im nazwy i usuwać jak zwykłe pliki.
+- Lista kończy się na 5000 wyników.
+
+# compare notequal.square Porównywanie i synchronizacja
+!compare
+Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się różnią, nowszy jest niebieski.
+^comparePanels: | Oznacza kolorami różnice między dwoma folderami.
+^syncFolders: | Wypisuje, co zostanie skopiowane i w którą stronę. Odznacz, czego nie chcesz, i potwierdź.
+^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
+^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
+- Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
+- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+
+# space chart.pie Duplikaty i rozmiary folderów
+^findDuplicates: | Porównuje zawartość plików w obu panelach, a nie tylko nazwy. Zbędne kopie mogą trafić do Kosza; jedna kopia każdego pliku zawsze zostaje.
+^folderSizes: | Uzupełnia rozmiary wszystkich folderów. Paski pokazują, co zajmuje najwięcej.
+> Aby sprawdzić całe drzewo folderów, włącz najpierw [All Files in Subfolders] {toggleFlat:}.
+
+# renaming character.cursor.ibeam Zmiana nazw wielu plików
+!rename
+^multiRename: | Najpierw zaznacz pliki. Lista pokazuje każdą nową nazwę, zanim cokolwiek się zmieni.
+| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`.
+| [Prefix:] | `Trip_` daje `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Licznik: `Trip_[C]_` daje `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Dla serwerów i urządzeń, które nie lubią takich liter.
+Nazwy, które by się powtórzyły, są odrzucane, a {undo:} przywraca stare.
+
+# tags tag Kolorowe etykiety i listy
+Kliknij plik prawym przyciskiem i wybierz kolor. To tagi Findera, więc widać je także tam.
+^exportList: | Zapisuje listę plików jako CSV, Markdown lub zwykły tekst.
+
+== Narzędzia i sieć
+# zip archivebox Archiwa ZIP
+^pack: | Tworzy archiwum w tym samym folderze.
+^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
+^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+
+# encrypt lock Szyfrowanie
+^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .ncenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
+^decrypt: | Pyta o hasło i odtwarza plik.
+> Zapomnianego hasła nikt nie odzyska. Zanim usuniesz oryginał, odszyfruj raz kopię.
+Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
+
+# checksums checkmark.seal Sumy kontrolne i dzielenie
+^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku.
+^createManifest: | Zapisuje sumy kontrolne plików na liście.
+^verifyManifest: | Sprawdza później, czy plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopią zapasową.
+^splitFile: | Dzieli duży plik na części o podanym rozmiarze: .001, .002 i tak dalej.
+^joinFiles: | Składa części z powrotem. Zaznacz pierwszą, .001.
+
+# servers network Serwery
+!servers
+^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
+^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
+^disconnect: | Kończy połączenie.
+- {copyToOther:} pobiera i wysyła pliki. Całe foldery są pomijane, więc najpierw je spakuj.
+- Hasła nigdy nie są zapisywane. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
+
+# commands terminal Wiersz poleceń
+^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
+^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `du -sh {dir}/*`.
+> Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
+
+== Aplikacja
+# settings gearshape Ustawienia
+!settings
+^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu.
+| [Theme] | Systemowy, jasny, ciemny, Dark Ocean, Dracula, Solarized Dark i wysoki kontrast.
+| [Language] | Zmienia od razu całą aplikację, razem z tą pomocą.
+| [Typing filters the list] | Wyłączone: pisanie przeskakuje do nazwy.
+| [Calculate folder sizes automatically] | Wyłącz przy wolnych dyskach sieciowych.
+| [Ask before moving to Trash] | Na początku wyłączone, bo {undo:} przywraca pliki.
+| [Copy buffer] | 1 MB pasuje do większości dysków.
+^toggleHidden: | Pokazuje pliki, które macOS ukrywa.
+^toggleDark: | Przełącza motyw jasny i ciemny.
+
+# keys keyboard Wszystkie skróty klawiszowe
+@keys
+Działają też przyzwyczajenia z wersji dla Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
+^shortcuts: | Ta sama lista w małym oknie z wyszukiwarką.
+
+# updates arrow.down.app Nowe wersje
+!update
+Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, nad panelami pojawia się pasek, który czeka, aż go klikniesz.
+1. Kliknij [Update and Restart].
+2. Aplikacja pobiera nową wersję, sprawdza, czy pochodzi od autora, i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
+- Trwające kopiowanie najpierw się kończy.
+- Gdy coś pójdzie nie tak, zostaje obecna wersja.
+^checkForUpdates: | Sprawdza od razu.
+| [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+> Po aktualizacji macOS znowu pyta o foldery. Zgoda jest przypisana do podpisu aplikacji, a on zmienia się z każdą wersją.
+
+# problems lifepreserver Pytania i problemy
+**Folder jest pusty lub nie da się go odczytać.** macOS go chroni.
+^fullAccess: | Pyta o wszystkie foldery za jednym razem. Po wcześniejszej odmowie włącz folder w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery.
+**Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `fn` albo włącz standardowe działanie klawiszy F1, F2 itd. w Ustawieniach systemowych › Klawiatura.
+**Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
+**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
+**Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
+**Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+
+# about person.crop.circle Autor i licencja
+@about
+^openBlog: | Nowości i artykuły autora.
+^openGitHub: | Kod źródłowy, nowe wersje i miejsce na zgłaszanie błędów.
+^openLinkedIn: | Profil zawodowy autora.
+^about: | Wersja aplikacji.
+**Licencja:** GNU General Public License, wersja 3. Możesz używać aplikacji w dowolnym celu, zaglądać do jej kodu, zmieniać go i przekazywać dalej. Przy przekazywaniu, także po zmianach, obowiązuje ta sama licencja i trzeba udostępnić kod źródłowy. Nie ma gwarancji.
+^openLicense: | Pełny tekst licencji po angielsku.

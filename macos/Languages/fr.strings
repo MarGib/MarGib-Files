@@ -583,3 +583,27 @@
 "This film contains %@, which macOS cannot play." = "Ce film contient %@, que macOS ne peut pas lire.";
 "This film is damaged or not complete." = "Ce film est endommagé ou incomplet.";
 "Finding every picture of the film…" = "Recherche de toutes les images du film…";
+"MarGib Files Help" = "Aide MarGib Files";
+"Author and License" = "Auteur et licence";
+"GPL-3.0 License" = "Licence GPL-3.0";
+"In the list of files" = "Dans la liste des fichiers";
+"Topics" = "Sujets";
+
+/* New versions */
+"Check for Updates…" = "Rechercher les mises à jour…";
+"Look for new versions by itself" = "Rechercher seul les nouvelles versions";
+"Looking for a new version…" = "Recherche d’une nouvelle version…";
+"MarGib Files %@ is available." = "MarGib Files %@ est disponible.";
+"You have the newest version, %@." = "Vous avez la dernière version, %@.";
+"What’s New" = "Nouveautés";
+"Update and Restart" = "Mettre à jour et relancer";
+"Downloading MarGib Files %@…" = "Téléchargement de MarGib Files %@…";
+"Checking MarGib Files %@…" = "Vérification de MarGib Files %@…";
+"MarGib Files %@ starts as soon as the current work is finished." = "MarGib Files %@ démarrera dès que le travail en cours sera terminé.";
+"MarGib Files is now version %@." = "MarGib Files est maintenant en version %@.";
+"MarGib Files was not updated." = "MarGib Files n’a pas été mis à jour.";
+"The new version did not start, so version %@ is back." = "La nouvelle version n’a pas démarré, la version %@ est donc de retour.";
+"GitHub cannot be reached. Try again later." = "GitHub est injoignable. Réessayez plus tard.";
+"The downloaded file is damaged or does not come from the author. Nothing was changed." = "Le fichier téléchargé est endommagé ou ne vient pas de l’auteur. Rien n’a été modifié.";
+"MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ nécessite macOS %@ ou plus récent.";
+"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files ne peut pas être remplacé à cet endroit. Déplacez-le d’abord dans le dossier Applications ou demandez à la personne qui gère ce Mac.";

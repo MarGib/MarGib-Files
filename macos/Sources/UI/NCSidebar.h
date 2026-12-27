@@ -2,6 +2,10 @@
 #import <Cocoa/Cocoa.h>
 #import "NCImport.h"
 
+/// A row that marks the current place softly in the colour of the theme.
+@interface NCSpotRow : NSTableRowView
+@end
+
 @interface NCSidebar : NSView <NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate>
 /// `other` is YES when the user held Option: the folder goes to the panel that is not active.
 @property (copy) void (^opened)(NSString *path, BOOL other);

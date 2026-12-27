@@ -583,3 +583,27 @@
 "This film contains %@, which macOS cannot play." = "Ten film zawiera %@, czego macOS nie odtwarza.";
 "This film is damaged or not complete." = "Ten film jest uszkodzony lub niekompletny.";
 "Finding every picture of the film…" = "Odnajduję wszystkie klatki filmu…";
+"MarGib Files Help" = "Pomoc MarGib Files";
+"Author and License" = "Autor i licencja";
+"GPL-3.0 License" = "Licencja GPL-3.0";
+"In the list of files" = "Na liście plików";
+"Topics" = "Tematy";
+
+/* New versions */
+"Check for Updates…" = "Sprawdź aktualizacje…";
+"Look for new versions by itself" = "Sam szuka nowych wersji";
+"Looking for a new version…" = "Szukam nowej wersji…";
+"MarGib Files %@ is available." = "MarGib Files %@ czeka na instalację.";
+"You have the newest version, %@." = "Masz najnowszą wersję, %@.";
+"What’s New" = "Co nowego";
+"Update and Restart" = "Zaktualizuj i uruchom";
+"Downloading MarGib Files %@…" = "Pobieranie MarGib Files %@…";
+"Checking MarGib Files %@…" = "Sprawdzanie MarGib Files %@…";
+"MarGib Files %@ starts as soon as the current work is finished." = "MarGib Files %@ uruchomi się, gdy skończy się bieżąca praca.";
+"MarGib Files is now version %@." = "MarGib Files ma już wersję %@.";
+"MarGib Files was not updated." = "MarGib Files nie został zaktualizowany.";
+"The new version did not start, so version %@ is back." = "Nowa wersja się nie uruchomiła, więc wróciła wersja %@.";
+"GitHub cannot be reached. Try again later." = "Nie można połączyć się z GitHubem. Spróbuj później.";
+"The downloaded file is damaged or does not come from the author. Nothing was changed." = "Pobrany plik jest uszkodzony albo nie pochodzi od autora. Nic nie zostało zmienione.";
+"MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ wymaga systemu macOS %@ lub nowszego.";
+"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "W tym miejscu nie można podmienić MarGib Files. Najpierw przenieś go do folderu Aplikacje albo poproś osobę, która zarządza tym Makiem.";

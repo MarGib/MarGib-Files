@@ -51,14 +51,24 @@
 /// Selected files of a local panel; tells the user why when there are none.
 - (NSArray<NCItem *> *)localTargets;
 - (BOOL)requireLocal:(NCPanel *)panel;
+/// Every shortcut, from the menus: [heading, [[title, [keys]]]].
+@property (readonly) NSArray<NSArray *> *shortcutGroups;
 @end
 
 @interface NCMain (Dialogs)
 - (void)syncQuietly:(BOOL)quietly;
 @end
 
+@interface NCMain (Help)
+- (void)help:(id)sender;
+@end
+
 /// The symbol of a command in menus and in the toolbar.
 NSString *NCSymbolOf(NSString *action);
+/// Its colour when every icon of the toolbar has its own; nil when it is not in the toolbar.
+NSColor *NCColorOf(NSString *action);
+/// The shortcut of a menu command as it is written: "⇧⌘F".
+NSString *NCShortcutText(NSMenuItem *item);
 
 @interface NCMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.

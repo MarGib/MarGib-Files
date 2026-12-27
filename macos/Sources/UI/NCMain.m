@@ -1,10 +1,13 @@
 #import "NCMain.h"
+#import "NCHelp.h"
 #import "NCPhone.h"
 #import "NCEditor.h"
 #import "NCInstall.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
 #import "NCVisuals.h"
+#import "NCUpdate.h"
+#import "NCUpdateBar.h"
 
 /// The button of macOS in the toolbar asks the split view; it passes the wish on, see -toggleSidebar: of NCMain.
 @interface NCOuterSplit : NSSplitViewController
@@ -47,12 +50,14 @@
     NCProgressBar *_toastBar;
     NSLayoutConstraint *_toastPlace;
     BOOL _showsFn;
+    NCUpdateBar *_updateBar;
+    NSUInteger _working;    // how many tasks of run:work: are not finished
 }
 
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -92,6 +97,9 @@
     BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
     [d removeObjectForKey:@"accessAway"];
     BOOL answered = self.accessAnswered, welcome = !NSClassFromString(@"NCUITests") && (away || !answered) && !NCDirectory.hasFullAccess;
+#ifdef NC_UPDATE_TRIAL
+    welcome = NO;   // nobody would answer it
+#endif
     NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
         NSMutableArray *result = [NSMutableArray array];
         for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
@@ -128,7 +136,7 @@
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
     // Not needed for the first picture, so it does not delay it.
-    if (!NSClassFromString(@"NCUITests")) [self performSelector:@selector(watchPhones) withObject:nil afterDelay:1];
+    if (!NSClassFromString(@"NCUITests")) for (NSString *later in @[@"watchPhones", @"watchUpdates"]) [self performSelector:NSSelectorFromString(later) withObject:nil afterDelay:1];
 }
 
 /// The user may have been in System Settings and changed what the function keys do.
@@ -140,7 +148,7 @@
 - (void)volumesChanged:(NSNotification *)n {
     [self placesChanged];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
-    if (path && [n.name isEqualToString:NSWorkspaceDidMountNotification])
+    if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
         [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:NSColor.systemGreenColor busy:NO];
 }
 
@@ -154,6 +162,39 @@
     };
     [NCPhones.shared start];
 }
+
+/// Nothing is running that a restart would interrupt, and no question is open.
+- (BOOL)idle { return !_queue.busy && !_working && !_window.attachedSheet && !NSApp.modalWindow; }
+
+- (void)watchUpdates {
+    __weak NCMain *me = self;
+    [NCUpdate welcome:^(NSString *text, BOOL worked) {
+        if (worked) [me toast:text symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        else NCAlert(me.window, L(@"MarGib Files was not updated."), text);
+    }];
+    [self followUpdates];
+    [NCUpdate.shared startWhile:^BOOL{ return [NSUserDefaults.standardUserDefaults boolForKey:@"updates"]; }];
+}
+
+- (void)followUpdates {
+    __weak NCMain *me = self;
+    NCUpdate *update = NCUpdate.shared;
+    update.changed = ^{ NCMain *app = me; if (app) [app->_updateBar update]; };
+    update.idle = ^BOOL{ return me.idle; };
+    update.quit = ^{ [NSApp terminate:nil]; };
+    update.failed = ^(NSError *error) { NCAlert(me.window, L(@"MarGib Files was not updated."), error.localizedDescription); };
+}
+
+- (void)checkForUpdates:(id)sender {
+    [self toast:L(@"Looking for a new version…") symbol:@"arrow.triangle.2.circlepath" color:NCTheme.current.accent busy:YES];
+    [NCUpdate.shared check:^(NSError *error) {
+        if (error) [self toast:error.localizedDescription symbol:@"wifi.exclamationmark" color:NSColor.systemOrangeColor busy:NO];
+        else if (NCUpdate.shared.found) [self toast:[NSString stringWithFormat:L(@"MarGib Files %@ is available."), NCUpdate.shared.found.version] symbol:@"arrow.down.app.fill" color:NCTheme.current.accent busy:NO];
+        else [self toast:[NSString stringWithFormat:L(@"You have the newest version, %@."), @NC_VERSION] symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+    }];
+}
+
+- (void)applicationWillTerminate:(NSNotification *)n { [NCUpdate.shared finish]; }
 
 - (void)placesChanged {
     [_sidebar reload];
@@ -287,7 +328,8 @@
     }
     NCButtonBar *keyRow = _keyRow = [[NCButtonBar alloc] initWithButtons:keys];
 
-    NSStackView *all = NCColumn(@[_split, _queue, _commandRow, keyRow]);
+    NSStackView *all = NCColumn(@[_updateBar = [NCUpdateBar new], _split, _queue, _commandRow, keyRow]);
+    all.detachesHiddenViews = YES;
     keyRow.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"keyBar"];
     [keyRow.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
     all.spacing = 6;
@@ -412,6 +454,7 @@ static void Fill(NSView *box, NSView *view) {
     [self buildWithLeft:left.tabPaths at:left.selectedTab right:right.tabPaths at:right.selectedTab rightActive:_active == right];
     [_left continueFrom:left];
     [_right continueFrom:right];
+    [NCHelp refresh];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
@@ -509,7 +552,9 @@ static void Fill(NSView *box, NSView *view) {
     [self toast:title symbol:@"gearshape.fill" color:NCTheme.current.accent busy:YES];
     __block NSError *error;
     __block NSString *result;
+    _working++;
     NCBackground(^{ NSError *e; result = work(&e); error = e; }, ^{
+        self->_working--;
         [self reloadBoth];
         if (result) [self toast:result symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
         else { [self hideToast]; NCShowError(self.window, error); }
