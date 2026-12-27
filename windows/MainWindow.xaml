@@ -130,6 +130,11 @@
                     <MenuItem x:Name="TmFlatView" Header="Flat view (all files in subfolders)" InputGestureText="Ctrl+B" Click="BtnFlatView_Click" />
                     <MenuItem x:Name="TmHidden" Header="Show hidden files" InputGestureText="Ctrl+H" Click="BtnToggleHidden_Click" />
                     <MenuItem x:Name="TmTheme" Header="Toggle Dark / Light theme" Click="BtnToggleTheme_Click" />
+                    <MenuItem x:Name="TmIconStyle" Header="Toolbar icons">
+                        <MenuItem x:Name="TmIconsColor" Header="Color-coded" Tag="color" Click="BtnIconStyle_Click" />
+                        <MenuItem x:Name="TmIconsAccent" Header="Theme accent" Tag="accent" Click="BtnIconStyle_Click" />
+                        <MenuItem x:Name="TmIconsMono" Header="Monochrome" Tag="mono" Click="BtnIconStyle_Click" />
+                    </MenuItem>
                     <Separator />
                     <MenuItem x:Name="TmRefresh" Header="Refresh active panel" InputGestureText="Ctrl+R" Click="TmRefresh_Click" />
                     <MenuItem x:Name="TmSwitch" Header="Switch panel" InputGestureText="Tab" Click="TmSwitch_Click" />

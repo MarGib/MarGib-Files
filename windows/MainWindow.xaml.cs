@@ -98,6 +98,7 @@ public partial class MainWindow : Window
 
         LoadPreferences();
         ApplyLanguage();
+        ApplyToolbarIconStyle(_toolbarIconStyle);
 
         WindowChromeHelper.AttachWorkAreaFix(this);
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
@@ -1646,6 +1647,10 @@ public partial class MainWindow : Window
         TmFlatView.Header = UiStrings.FlatView;
         TmHidden.Header = UiStrings.HiddenFiles;
         TmTheme.Header = UiStrings.ToggleTheme;
+        TmIconStyle.Header = UiStrings.ToolbarIconsMenu;
+        TmIconsColor.Header = UiStrings.IconsColor;
+        TmIconsAccent.Header = UiStrings.IconsAccent;
+        TmIconsMono.Header = UiStrings.IconsMono;
         TmRefresh.Header = UiStrings.Refresh;
         TmSwitch.Header = UiStrings.SwitchPanel;
 
@@ -1702,6 +1707,7 @@ public partial class MainWindow : Window
             if (map.TryGetValue("bufferKb", out var bk) && int.TryParse(bk, out int kb) && kb >= 64) TransferService.BufferSizeKb = kb;
             if (map.TryGetValue("fontSize", out var fs) && double.TryParse(fs, out double fsv) && fsv >= 10 && fsv <= 18) { _listFontSize = fsv; GridLeft.FontSize = fsv; GridRight.FontSize = fsv; }
             if (map.TryGetValue("defaultSort", out var ds) && !string.IsNullOrWhiteSpace(ds)) _defaultSort = ds;
+            if (map.TryGetValue("toolbarIcons", out var ti) && (ti == "color" || ti == "accent" || ti == "mono")) _toolbarIconStyle = ti;
             if (map.TryGetValue("left", out var lp) && Directory.Exists(lp)) _leftTabs[0].Path = lp;
             if (map.TryGetValue("right", out var rp) && Directory.Exists(rp)) _rightTabs[0].Path = rp;
         }
@@ -1719,7 +1725,8 @@ public partial class MainWindow : Window
             $"tooltipDelay={_tooltipDelayMs}",
             $"bufferKb={TransferService.BufferSizeKb}",
             $"fontSize={_listFontSize}",
-            $"defaultSort={_defaultSort}"
+            $"defaultSort={_defaultSort}",
+            $"toolbarIcons={_toolbarIconStyle}"
         };
         if (_leftTabIdx >= 0 && _leftTabIdx < _leftTabs.Count && !_leftTabs[_leftTabIdx].IsRemote) lines.Add($"left={_leftTabs[_leftTabIdx].Path}");
         if (_rightTabIdx >= 0 && _rightTabIdx < _rightTabs.Count && !_rightTabs[_rightTabIdx].IsRemote) lines.Add($"right={_rightTabs[_rightTabIdx].Path}");
@@ -1830,6 +1837,53 @@ public partial class MainWindow : Window
         }
         UpdateActiveBorder();
         if (save) SavePreferences();
+        ApplyToolbarIconStyle(_toolbarIconStyle);
+    }
+
+    private string _toolbarIconStyle = "color";
+    private readonly Dictionary<System.Windows.Shapes.Path, Brush> _toolbarOrigBrushes = new();
+
+    private void BtnIconStyle_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem mi && mi.Tag is string style)
+        {
+            _toolbarIconStyle = style;
+            ApplyToolbarIconStyle(style);
+            SavePreferences();
+        }
+    }
+
+    private void ApplyToolbarIconStyle(string style)
+    {
+        TmIconsColor.IsChecked = style == "color";
+        TmIconsAccent.IsChecked = style == "accent";
+        TmIconsMono.IsChecked = style == "mono";
+
+        var accentBrush = (Brush)FindResource("AccentBlue");
+        var monoBrush = (Brush)FindResource("TextPrimary");
+
+        Button[] btns = {
+            BtnNewFolderTop, BtnSearch, BtnSites, BtnPhotosTop, BtnCompare, BtnSync,
+            BtnMultiRename, BtnZip, BtnUnzip, BtnHash, BtnFolderSizes, BtnTerminal,
+            BtnHidden, BtnToggleTheme, BtnPreviewPane
+        };
+
+        foreach (var b in btns)
+        {
+            if (b?.Content is System.Windows.Shapes.Path p)
+            {
+                if (!_toolbarOrigBrushes.ContainsKey(p) && p.Stroke != null)
+                    _toolbarOrigBrushes[p] = p.Stroke;
+                Brush target = style switch
+                {
+                    "accent" => accentBrush,
+                    "mono" => monoBrush,
+                    _ => _toolbarOrigBrushes.TryGetValue(p, out var orig) ? orig : monoBrush
+                };
+                p.Stroke = target;
+                if (ReferenceEquals(b, BtnToggleTheme)) p.Fill = target;
+            }
+        }
     }
 
     private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
