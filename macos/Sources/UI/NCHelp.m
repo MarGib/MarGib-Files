@@ -641,6 +641,7 @@ static BOOL HasAll(NSString *text, NSArray<NSString *> *words) {
     [_text.layoutManager ensureLayoutForTextContainer:_text.textContainer];   // a short page after a long one
     [_text sizeToFit];
     [self.window layoutIfNeeded];
+    [_text setFrameOrigin:NSZeroPoint];   // the first layout of the window may have moved it up, behind the title bar
     NSClipView *clip = _text.enclosingScrollView.contentView;
     [clip scrollToPoint:NSMakePoint(0, -clip.contentInsets.top)];
     [_text.enclosingScrollView reflectScrolledClipView:clip];
