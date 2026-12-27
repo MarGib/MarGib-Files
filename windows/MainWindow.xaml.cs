@@ -489,6 +489,10 @@ public partial class MainWindow : Window
                     cmp = StringComparer.Ordinal.Compare(a.FileKind, b.FileKind);
                     if (desc) cmp = -cmp;
                     return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
+                case "AttributesText":
+                    cmp = StringComparer.OrdinalIgnoreCase.Compare(a.AttributesText, b.AttributesText);
+                    if (desc) cmp = -cmp;
+                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
                 default:
                     if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
                     cmp = nat.Compare(a.Name, b.Name);
@@ -539,9 +543,15 @@ public partial class MainWindow : Window
         var src = isLeft ? _leftItems : _rightItems;
         var q = (isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim();
         var grid = isLeft ? GridLeft : GridRight;
-        grid.ItemsSource = string.IsNullOrEmpty(q)
+        var view = string.IsNullOrEmpty(q)
             ? src
             : src.Where(x => x.IsParentEntry || x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+
+        // Force WPF DataGrid to visually refresh even when in-place SortPanelList reordered the same List instance.
+        if (ReferenceEquals(grid.ItemsSource, view))
+            System.Windows.Data.CollectionViewSource.GetDefaultView(view)?.Refresh();
+        else
+            grid.ItemsSource = view;
     }
 
     private void UpdatePanelFooter(bool isLeft)
