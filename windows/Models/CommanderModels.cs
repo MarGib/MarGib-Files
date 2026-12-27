@@ -13,6 +13,9 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }
     public bool IsRemote { get; set; }
+    public bool IsHidden { get; set; }
+    /// <summary>The content is only in the cloud; reading it would download the file.</summary>
+    public bool IsCloudOnly { get; set; }
     public DateTime Modified { get; set; }
     public string AttributesText { get; set; } = string.Empty;
     public string CompareTag { get; set; } = string.Empty; // "", "unique", "newer", "older", "diff"
@@ -182,6 +185,7 @@ public sealed class PanelTabState
         : System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is string n && n.Length > 0
             ? n
             : Path;
+    public string Title => RemoteSite != null ? "🌐 " + RemoteSite.Host : Label;
     public RemoteSite? RemoteSite { get; set; }
     public string? SessionPassword { get; set; }
     public bool IsRemote => RemoteSite != null;

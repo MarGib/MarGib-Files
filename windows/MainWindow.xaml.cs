@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Threading;
 using UndoAction = MarGibFiles.Services.UndoAction;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
 using Brush = System.Windows.Media.Brush;
@@ -20,7 +21,6 @@ using Button = System.Windows.Controls.Button;
 using Color = System.Windows.Media.Color;
 using ContextMenu = System.Windows.Controls.ContextMenu;
 using DataFormats = System.Windows.DataFormats;
-using DataGrid = System.Windows.Controls.DataGrid;
 using DataObject = System.Windows.DataObject;
 using DragDropEffects = System.Windows.DragDropEffects;
 using DragEventArgs = System.Windows.DragEventArgs;
@@ -36,7 +36,6 @@ namespace MarGibFiles;
 public partial class MainWindow : Window
 {
     private bool _leftActive = true;
-    private bool _isLightTheme;
     private bool _showHidden;
     private bool _showPreviewPane;
     private bool _confirmDelete = true;
@@ -49,8 +48,6 @@ public partial class MainWindow : Window
     private string _rightSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _rightSortDir = System.ComponentModel.ListSortDirection.Descending;
     private string _rightSortedPath = "";
-    private Point _dragStartPoint;
-    private List<string> _cachedDrives = new() { @"C:\" };
 
     private readonly List<PanelTabState> _leftTabs = new();
     private int _leftTabIdx;
@@ -98,6 +95,13 @@ public partial class MainWindow : Window
         _leftTabs.Add(new PanelTabState { Path = Directory.Exists(defLeft) ? defLeft : user });
         _rightTabs.Add(new PanelTabState { Path = Directory.Exists(defRight) ? defRight : user });
 
+        foreach (var g in new[] { GridLeft, GridRight })
+        {
+            g.TipProvider = it => FileSystemService.BuildHoverTooltip(it, LocalizationService.CurrentCode == "pl");
+            g.TextInput += Grid_TextInput;
+        }
+
+        ThemeService.Changed += OnThemeChanged;
         LoadPreferences();
         ApplyLanguage();
         ApplyToolbarIconStyle(_toolbarIconStyle);
@@ -132,26 +136,10 @@ public partial class MainWindow : Window
                 RefreshPanelAsync(isLeft: false, focusGrid: false));
             _leftActive = true;
             UpdateActiveBorder();
-            if (GridLeft.Items.Count > 0)
-            {
-                GridLeft.SelectedIndex = 0;
-                GridLeft.CurrentCell = new DataGridCellInfo(GridLeft.Items[0], GridLeft.Columns[1]);
-                GridLeft.ScrollIntoView(GridLeft.Items[0]);
-            }
+            GridLeft.SelectedIndex = 0;
             FocusGridRow(GridLeft);
 
-            // Discover extra drives asynchronously so startup never waits on cloud/network drives
-            _ = Task.Run(() =>
-            {
-                var found = DriveInfo.GetDrives().Where(x => { try { return x.IsReady; } catch { return false; } }).Select(d => d.RootDirectory.FullName).ToList();
-                if (found.Count > 0) Dispatcher.Invoke(() =>
-                {
-                    _cachedDrives = found;
-                    BuildDriveBar(LeftDrivesBar, true);
-                    BuildDriveBar(RightDrivesBar, false);
-                    BuildSidebar();
-                });
-            });
+            _ = RefreshDrivesAsync();
 
             // Silent non-blocking update check on startup
             _ = CheckUpdatesSilentlyAsync();
@@ -165,11 +153,11 @@ public partial class MainWindow : Window
 
     private PanelTabState ActiveTab => _leftActive ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
     private PanelTabState OppositeTab => _leftActive ? _rightTabs[_rightTabIdx] : _leftTabs[_leftTabIdx];
-    private DataGrid ActiveGrid => _leftActive ? GridLeft : GridRight;
+    private FileListView ActiveGrid => _leftActive ? GridLeft : GridRight;
     private List<FileEntryItem> ActiveItems => _leftActive ? _leftItems : _rightItems;
 
-    private List<FileEntryItem> GetSelectedItems(DataGrid grid) =>
-        grid.SelectedItems.OfType<FileEntryItem>().Where(x => !x.IsParentEntry).ToList();
+    private static List<FileEntryItem> GetSelectedItems(FileListView grid) =>
+        grid.SelectedItems.Where(x => !x.IsParentEntry).ToList();
 
     private void ShowToast(string msg)
     {
@@ -189,94 +177,76 @@ public partial class MainWindow : Window
 
     private void UpdateActiveBorder()
     {
-        var activeBrush = (Brush)FindResource("AccentBlue");
-        var idleBrush = (Brush)FindResource("BorderSubtle");
-        LeftPanelBorder.BorderBrush = _leftActive ? activeBrush : idleBrush;
-        LeftPanelBorder.BorderThickness = _leftActive ? new Thickness(1.8) : new Thickness(1.1);
-        RightPanelBorder.BorderBrush = !_leftActive ? activeBrush : idleBrush;
-        RightPanelBorder.BorderThickness = !_leftActive ? new Thickness(1.8) : new Thickness(1.1);
-    }
-
-    private void BuildDriveBar(WrapPanel bar, bool isLeft)
-    {
-        bar.Children.Clear();
-        foreach (var root in _cachedDrives)
-        {
-            var btn = new Button
-            {
-                Content = $"🖴 {root.TrimEnd('\\')}",
-                Style = (Style)FindResource("DriveChipButton"),
-                Foreground = (Brush)FindResource("AccentBlue"),
-                Padding = new Thickness(7, 2, 7, 2)
-            };
-            btn.ToolTip = LocalizationService.CurrentCode == "pl" ? "Kliknij: ten panel • Alt+klik: drugi panel" : "Click: this panel • Alt+click: opposite panel";
-            btn.Click += async (_, _) =>
-            {
-                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !isLeft : isLeft;
-                await NavigateAsync(targetLeft, root);
-            };
-            bar.Children.Add(btn);
-        }
-        // Subtle separator between drives and quick locations
-        bar.Children.Add(new Border
-        {
-            Width = 1, Height = 14, Margin = new Thickness(5, 0, 6, 0),
-            Background = (Brush)FindResource("BorderControl"),
-            VerticalAlignment = VerticalAlignment.Center
-        });
-        string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        void AddQuick(string icon, string label, string path)
-        {
-            if (!Directory.Exists(path)) return;
-            var b = new Button
-            {
-                Content = $"{icon} {label}",
-                Style = (Style)FindResource("DriveChipButton"),
-                Padding = new Thickness(7, 2, 7, 2),
-                Margin = new Thickness(0, 0, 3, 0)
-            };
-            b.ToolTip = LocalizationService.CurrentCode == "pl" ? "Kliknij: ten panel • Alt+klik: drugi panel" : "Click: this panel • Alt+click: opposite panel";
-            b.Click += async (_, _) =>
-            {
-                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !isLeft : isLeft;
-                await NavigateAsync(targetLeft, path);
-            };
-            bar.Children.Add(b);
-        }
-        bool pl = LocalizationService.CurrentCode == "pl";
-        AddQuick("🖥", pl ? "Pulpit" : "Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
-        AddQuick("⬇", pl ? "Pobrane" : "Downloads", Path.Combine(user, "Downloads"));
-        AddQuick("📄", pl ? "Dokumenty" : "Docs", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        string oneDrive = Path.Combine(user, "OneDrive");
-        if (Directory.Exists(oneDrive)) AddQuick("☁", "OneDrive", oneDrive);
+        LeftPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "AccentBlue" : "BorderSubtle");
+        RightPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "BorderSubtle" : "AccentBlue");
+        GridLeft.IsActivePanel = _leftActive;
+        GridRight.IsActivePanel = !_leftActive;
+        MarkSidebar();
     }
 
     private void RenderBreadcrumbs(bool isLeft)
     {
         var panel = isLeft ? LeftBreadcrumbs : RightBreadcrumbs;
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
+        string shown = tab.IsRemote ? $"{tab.RemoteSite!.Protocol.ToLowerInvariant()}://{tab.RemoteSite.Host}{tab.Path}" : tab.Path;
+        if (panel.Tag as string == shown) return;
+        panel.Tag = shown;
         panel.Children.Clear();
-        if (tab.IsRemote || string.IsNullOrWhiteSpace(tab.Path)) return;
 
-        var parts = tab.Path.Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries);
-        string running = "";
-        for (int i = 0; i < parts.Length; i++)
+        var parts = PathParts(tab);
+        var style = (Style)FindResource("CrumbButton");
+        var more = new Button { Content = "…", Style = style, ToolTip = tab.Path };
+        more.Click += (_, _) =>
         {
-            running = i == 0 ? parts[i] + "\\" : Path.Combine(running, parts[i]);
-            string cap = running;
-            var b = new Button
+            // Every part takes two places, itself and the arrow after it
+            var menu = new ContextMenu { PlacementTarget = more, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            foreach (var (label, target) in parts.Take((panel.HiddenCount + 1) / 2)) AddMenuItem(menu, label, () => NavigateAsync(isLeft, target, tab.RemoteSite, tab.SessionPassword));
+            menu.IsOpen = true;
+        };
+        panel.Children.Add(more);
+        for (int i = 0; i < parts.Count; i++)
+        {
+            var (label, target) = parts[i];
+            var b = new Button { Content = label, Style = style };
+            if (i == parts.Count - 1)
             {
-                Content = parts[i],
-                Style = (Style)FindResource("DriveChipButton"),
-                Padding = new Thickness(5, 1, 5, 1),
-                FontSize = 10.5,
-                Margin = new Thickness(0)
-            };
-            b.Click += async (_, _) => await NavigateAsync(isLeft, cap);
+                b.FontWeight = FontWeights.SemiBold;
+                b.SetResourceReference(ForegroundProperty, "TextPrimary");
+            }
+            b.Click += async (_, _) => await NavigateAsync(isLeft, target, tab.RemoteSite, tab.SessionPassword);
             panel.Children.Add(b);
-            if (i < parts.Length - 1)
-                panel.Children.Add(new TextBlock { Text = " › ", Foreground = (Brush)FindResource("TextMuted"), VerticalAlignment = VerticalAlignment.Center, FontSize = 11 });
+            if (i == parts.Count - 1) break;
+            var arrow = new TextBlock { Text = "›", FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(1, 0, 1, 2) };
+            arrow.SetResourceReference(TextBlock.ForegroundProperty, "TextMuted");
+            panel.Children.Add(arrow);
         }
+    }
+
+    private static List<(string Label, string Target)> PathParts(PanelTabState tab)
+    {
+        var result = new List<(string, string)>();
+        if (tab.IsRemote)
+        {
+            result.Add((tab.RemoteSite!.Host, "/"));
+            string at = "";
+            foreach (string part in tab.Path.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)) result.Add((part, at += "/" + part));
+            return result;
+        }
+        string root = Path.GetPathRoot(tab.Path) ?? "";
+        if (root.Length == 0) return result;
+        result.Add((root.TrimEnd('\\'), root));
+        string running = root;
+        foreach (string part in tab.Path.Substring(root.Length).Split(new[] { '\\' }, StringSplitOptions.RemoveEmptyEntries))
+            result.Add((part, running = Path.Combine(running, part)));
+        return result;
+    }
+
+    private static void AddMenuItem(ItemsControl menu, string text, Func<Task> action, string gesture = "")
+    {
+        // A single underscore in a name would become an access key
+        var mi = new MenuItem { Header = text.Replace("_", "__"), InputGestureText = gesture };
+        mi.Click += async (_, _) => await action();
+        menu.Items.Add(mi);
     }
 
     private void RenderTabs(bool isLeft)
@@ -284,37 +254,48 @@ public partial class MainWindow : Window
         var bar = isLeft ? LeftTabsBar : RightTabsBar;
         var tabs = isLeft ? _leftTabs : _rightTabs;
         int idx = isLeft ? _leftTabIdx : _rightTabIdx;
+        bar.Visibility = tabs.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        string shown = string.Join("|", tabs.Select(x => x.Title)) + "|" + idx;
+        if (bar.Tag as string == shown) return;
+        bar.Tag = shown;
         bar.Children.Clear();
+        if (tabs.Count < 2) return;
 
         for (int i = 0; i < tabs.Count; i++)
         {
             int cap = i;
-            var t = tabs[i];
             var btn = new Button
             {
-                Content = t.IsRemote ? $"🌐 {t.RemoteSite!.Host}" : t.Label,
+                Content = new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis },
                 Style = (Style)FindResource(i == idx ? "PrimaryButton" : "DriveChipButton"),
-                Padding = new Thickness(8, 2, 8, 2),
-                FontSize = 11,
-                Margin = new Thickness(0, 0, 3, 0)
+                Padding = new Thickness(10, 3, 10, 3),
+                FontSize = 11.5,
+                Margin = new Thickness(0, 0, 4, 2),
+                Focusable = false,
+                ToolTip = tabs[i].Path
             };
             btn.Click += async (_, _) =>
             {
                 if (isLeft) _leftTabIdx = cap; else _rightTabIdx = cap;
-                await RefreshPanelAsync(isLeft);
+                await RefreshPanelAsync(isLeft, focusGrid: true);
             };
-            if (tabs.Count > 1)
+            btn.MouseUp += async (_, e) =>
             {
-                btn.MouseRightButtonUp += async (_, _) =>
-                {
-                    tabs.RemoveAt(cap);
-                    if (isLeft) _leftTabIdx = Math.Max(0, Math.Min(_leftTabIdx, tabs.Count - 1));
-                    else _rightTabIdx = Math.Max(0, Math.Min(_rightTabIdx, tabs.Count - 1));
-                    await RefreshPanelAsync(isLeft);
-                };
-            }
+                if (e.ChangedButton is MouseButton.Middle or MouseButton.Right) await CloseTabAsync(isLeft, cap);
+            };
             bar.Children.Add(btn);
         }
+    }
+
+    private async Task CloseTabAsync(bool isLeft, int index)
+    {
+        var tabs = isLeft ? _leftTabs : _rightTabs;
+        if (tabs.Count < 2 || index >= tabs.Count) return;
+        tabs.RemoveAt(index);
+        int current = isLeft ? _leftTabIdx : _rightTabIdx;
+        if (index < current || current >= tabs.Count) current--;
+        if (isLeft) _leftTabIdx = current; else _rightTabIdx = current;
+        await RefreshPanelAsync(isLeft);
     }
 
     private async Task NavigateAsync(bool isLeft, string path, RemoteSite? remote = null, string? password = null, bool recordHistory = true)
@@ -332,143 +313,106 @@ public partial class MainWindow : Window
         await RefreshPanelAsync(isLeft);
     }
 
+    private int _leftLoad, _rightLoad;
+
     private async Task RefreshPanelAsync(bool isLeft, bool focusGrid = false, string? selectName = null, int? selectIndex = null)
     {
-        // Immediately cancel any previous recursive folder-size scan on this panel!
-        if (isLeft) { _leftSizeCts?.Cancel(); }
-        else { _rightSizeCts?.Cancel(); }
+        (isLeft ? _leftSizeCts : _rightSizeCts)?.Cancel();
+        int load = isLeft ? ++_leftLoad : ++_rightLoad;
 
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        var tbPath = isLeft ? TxtLeftPath : TxtRightPath;
         var grid = isLeft ? GridLeft : GridRight;
-        tbPath.Text = tab.IsRemote ? $"{tab.RemoteSite!.Protocol.ToLowerInvariant()}://{tab.RemoteSite.Host}:{tab.RemoteSite.Port}{tab.Path}" : tab.Path;
-        RenderTabs(isLeft);
-        RenderBreadcrumbs(isLeft);
+        string place = tab.IsRemote ? $"{tab.RemoteSite!.Host}:{tab.Path}" : tab.Path;
+        bool isNewFolder = !place.Equals(isLeft ? _leftSortedPath : _rightSortedPath, StringComparison.OrdinalIgnoreCase);
+        var (member, dir) = isNewFolder ? ParseSortPreset(_defaultSort) : isLeft ? (_leftSortMember, _leftSortDir) : (_rightSortMember, _rightSortDir);
+        var kept = isNewFolder ? null : new HashSet<string>(grid.SelectedItems.Select(x => x.Name), StringComparer.OrdinalIgnoreCase);
 
         List<FileEntryItem> items;
-        if (tab.IsRemote && tab.RemoteSite != null)
+        string message = "";
+        if (tab.IsRemote)
         {
-            try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite, tab.Path, tab.SessionPassword); }
-            catch (Exception ex) { ShowToast($"Remote error: {ex.Message}"); items = new(); }
-        }
-        else items = await FileSystemService.ListDirectoryAsync(tab.Path, _showHidden);
-
-        if (isLeft) _leftItems = items; else _rightItems = items;
-
-        // If navigated to a DIFFERENT folder -> apply configured default sort; otherwise PRESERVE user's active sort!
-        string curPath = tab.IsRemote ? $"{tab.RemoteSite!.Host}:{tab.Path}" : tab.Path;
-        if (isLeft)
-        {
-            if (!curPath.Equals(_leftSortedPath, StringComparison.OrdinalIgnoreCase))
-            {
-                (_leftSortMember, _leftSortDir) = ParseSortPreset(_defaultSort);
-                _leftSortedPath = curPath;
-            }
-            SortPanelList(ref _leftItems, _leftSortMember, _leftSortDir);
-            UpdateSortHeaderArrows(GridLeft, _leftSortMember, _leftSortDir);
+            try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
+            catch (Exception ex) { message = ex.Message; items = new(); }
+            items.Sort(Order(member, dir));
         }
         else
         {
-            if (!curPath.Equals(_rightSortedPath, StringComparison.OrdinalIgnoreCase))
-            {
-                (_rightSortMember, _rightSortDir) = ParseSortPreset(_defaultSort);
-                _rightSortedPath = curPath;
-            }
-            SortPanelList(ref _rightItems, _rightSortMember, _rightSortDir);
-            UpdateSortHeaderArrows(GridRight, _rightSortMember, _rightSortDir);
+            var (list, error) = await FileSystemService.ListDirectoryAsync(tab.Path, _showHidden, Order(member, dir));
+            items = list;
+            message = error ?? "";
         }
 
-        ApplyFilter(isLeft);
-        UpdatePanelFooter(isLeft);
+        // Something newer was opened in this panel while the folder was being read
+        if (load != (isLeft ? _leftLoad : _rightLoad)) return;
+
+        if (isLeft) { _leftItems = items; _leftSortMember = member; _leftSortDir = dir; _leftSortedPath = place; }
+        else { _rightItems = items; _rightSortMember = member; _rightSortDir = dir; _rightSortedPath = place; }
+        RenderTabs(isLeft);
+        RenderBreadcrumbs(isLeft);
+        UpdateNavButtons(isLeft, tab);
+        MarkSidebar();
+        grid.SetSort(member, dir == System.ComponentModel.ListSortDirection.Descending);
+
+        if (message.Length == 0 && !items.Any(x => !x.IsParentEntry))
+            message = UiStrings.Pick("This folder is empty.", "Ten folder jest pusty.", "Dieser Ordner ist leer.", "Ce dossier est vide.", "Questa cartella è vuota.", "Esta carpeta está vacía.", "Deze map is leeg.", "Esta pasta está vazia.", "Tato složka je prázdná.", "Ця папка порожня.");
+        if (isNewFolder) ClearFilter(isLeft);
+        ShowItems(isLeft, isNewFolder, message);
 
         if (grid.Items.Count > 0)
         {
-            int targetIdx = 0;
+            int target = -1;
             if (!string.IsNullOrEmpty(selectName))
-            {
-                for (int i = 0; i < grid.Items.Count; i++)
-                {
-                    if (grid.Items[i] is FileEntryItem fe && fe.Name.Equals(selectName, StringComparison.OrdinalIgnoreCase))
-                    { targetIdx = i; break; }
-                }
-            }
-            else if (selectIndex.HasValue)
-            {
-                targetIdx = Math.Max(0, Math.Min(selectIndex.Value, grid.Items.Count - 1));
-            }
-            grid.SelectedIndex = targetIdx;
-            grid.CurrentCell = new DataGridCellInfo(grid.Items[targetIdx], grid.Columns[1]);
-            grid.ScrollIntoView(grid.Items[targetIdx]);
+                for (int i = 0; i < grid.Items.Count && target < 0; i++)
+                    if (grid.Items[i].Name.Equals(selectName, StringComparison.OrdinalIgnoreCase)) target = i;
+            if (target < 0 && kept is { Count: > 1 } && selectName == null && selectIndex == null)
+                grid.SetSelection(grid.Items.Where(x => kept.Contains(x.Name)));
+            else if (target < 0 && kept is { Count: 1 } && selectIndex == null)
+                for (int i = 0; i < grid.Items.Count && target < 0; i++)
+                    if (kept.Contains(grid.Items[i].Name)) target = i;
+            if (target >= 0) grid.SelectedIndex = target;
+            else if (grid.SelectedItems.Count == 0) grid.SelectedIndex = selectIndex ?? 0;
         }
-        if (focusGrid)
-            FocusGridRow(grid);
-
-        // Automatically compute folder sizes ONLY on fast fixed local drives (USB/cloud stay snappy; manual Rozmiary button still works anywhere).
-        if (!tab.IsRemote && items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0))
-        {
-            string scanPath = tab.Path;
-            if (isLeft) { _leftSizeCts = new System.Threading.CancellationTokenSource(); }
-            else { _rightSizeCts = new System.Threading.CancellationTokenSource(); }
-            var ct = (isLeft ? _leftSizeCts : _rightSizeCts)!.Token;
-            var snapshot = items;
-            _ = Task.Run(async () =>
-            {
-                if (!FileSystemService.IsFastLocalDrive(scanPath) || ct.IsCancellationRequested) return;
-                await FileSystemService.CalculateFolderSizesAsync(snapshot, ct, () =>
-                {
-                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-                    {
-                        if (ct.IsCancellationRequested) return;
-                        if (isLeft && _leftSortMember == "SizeBytes") { SortPanelList(ref _leftItems, _leftSortMember, _leftSortDir); ApplyFilter(true); }
-                        else if (!isLeft && _rightSortMember == "SizeBytes") { SortPanelList(ref _rightItems, _rightSortMember, _rightSortDir); ApplyFilter(false); }
-                        UpdatePanelFooter(isLeft);
-                    }));
-                });
-            }, ct);
-        }
+        UpdatePanelFooter(isLeft);
+        if (focusGrid) FocusGridRow(grid);
+        if (!tab.IsRemote) CountFolderSizes(isLeft, tab.Path, items);
     }
 
-    private void FocusGridRow(DataGrid grid)
+    /// <summary>Counts folder sizes in the background, only on fast disks in this computer.</summary>
+    private void CountFolderSizes(bool isLeft, string path, List<FileEntryItem> items)
     {
-        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+        if (!items.Any(x => x.IsDirectory && !x.IsParentEntry && x.SizeBytes == 0)) return;
+        var cts = new System.Threading.CancellationTokenSource();
+        if (isLeft) _leftSizeCts = cts; else _rightSizeCts = cts;
+        var ct = cts.Token;
+        _ = Task.Run(async () =>
         {
-            if (grid.Items.Count == 0)
+            await Task.Delay(250); // passing quickly through folders starts no counting
+            if (ct.IsCancellationRequested || !FileSystemService.IsFastLocalDrive(path)) return;
+            await FileSystemService.CalculateFolderSizesAsync(items, ct, () => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
             {
-                grid.Focus();
-                FocusManager.SetFocusedElement(this, grid);
-                Keyboard.Focus(grid);
-                return;
-            }
-            if (grid.SelectedIndex < 0) grid.SelectedIndex = 0;
-            var item = grid.SelectedItem;
-            if (item != null) grid.ScrollIntoView(item);
-            grid.CurrentCell = new DataGridCellInfo(grid.Items[grid.SelectedIndex], grid.Columns[1]);
-            grid.Focus();
-            FocusManager.SetFocusedElement(this, grid);
-            if (grid.ItemContainerGenerator.ContainerFromIndex(grid.SelectedIndex) is DataGridRow row)
-            {
-                row.IsSelected = true;
-                row.Focus();
-                Keyboard.Focus(row);
-                // Force cell-level focus so Arrow Up/Down and Enter work on first keypress
-                var req = new TraversalRequest(FocusNavigationDirection.First);
-                row.MoveFocus(req);
-            }
-            else
-            {
-                Keyboard.Focus(grid);
-            }
-        }));
+                if (ct.IsCancellationRequested) return;
+                if ((isLeft ? _leftSortMember : _rightSortMember) == "SizeBytes") SortPanel(isLeft);
+                else (isLeft ? GridLeft : GridRight).Refresh();
+                UpdatePanelFooter(isLeft);
+            })));
+        });
     }
 
-    private void Row_ToolTipOpening(object sender, ToolTipEventArgs e)
+    private void UpdateNavButtons(bool isLeft, PanelTabState tab)
     {
-        if (sender is DataGridRow row && row.Item is FileEntryItem item)
-        {
-            ToolTipService.SetInitialShowDelay(row, _tooltipDelayMs);
-            bool pl = LocalizationService.CurrentCode == "pl";
-            row.ToolTip = FileSystemService.BuildHoverTooltip(item, pl);
-        }
+        (isLeft ? BtnLeftBack : BtnRightBack).IsEnabled = tab.BackStack.Count > 0;
+        (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
+        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
+        var star = isLeft ? LeftStarIcon : RightStarIcon;
+        bool marked = !tab.IsRemote && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
+        if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue"); else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
+    }
+
+    private void FocusGridRow(FileListView grid)
+    {
+        if (grid.SelectedItems.Count == 0) grid.SelectedIndex = Math.Max(0, grid.SelectedIndex);
+        grid.ScrollToRow(grid.SelectedIndex);
+        grid.Focus();
     }
 
     private static (string Member, System.ComponentModel.ListSortDirection Dir) ParseSortPreset(string preset) => preset switch
@@ -480,96 +424,71 @@ public partial class MainWindow : Window
         _ => ("Modified", System.ComponentModel.ListSortDirection.Descending)
     };
 
-    private static void SortPanelList(ref List<FileEntryItem> items, string member, System.ComponentModel.ListSortDirection dir)
+    /// <summary>The order of rows. It is prepared once per sorting, so comparing two rows does no extra work.</summary>
+    private static Comparison<FileEntryItem> Order(string member, System.ComponentModel.ListSortDirection dir)
     {
-        if (items.Count <= 1) return;
-        bool desc = dir == System.ComponentModel.ListSortDirection.Descending;
-        var nat = ProToolsService.NaturalSortComparer.Instance;
-
-        items.Sort((a, b) =>
+        int sign = dir == System.ComponentModel.ListSortDirection.Descending ? -1 : 1;
+        var names = ProToolsService.NaturalSortComparer.Instance;
+        Comparison<FileEntryItem> by = member switch
+        {
+            "SizeBytes" => (a, b) => a.SizeBytes.CompareTo(b.SizeBytes),
+            "Modified" => (a, b) => a.Modified.CompareTo(b.Modified),
+            "Extension" => (a, b) => string.CompareOrdinal(a.Extension, b.Extension),
+            "FileKind" => (a, b) => string.CompareOrdinal(a.FileKind, b.FileKind),
+            "AttributesText" => (a, b) => string.CompareOrdinal(a.AttributesText, b.AttributesText),
+            _ => (_, _) => 0
+        };
+        bool foldersFirst = member is "Name" or "Extension";
+        int nameSign = member == "Name" ? sign : 1;
+        return (a, b) =>
         {
             if (a.IsParentEntry != b.IsParentEntry) return a.IsParentEntry ? -1 : 1;
-            int cmp;
-            switch (member)
-            {
-                case "SizeBytes":
-                    cmp = desc ? b.SizeBytes.CompareTo(a.SizeBytes) : a.SizeBytes.CompareTo(b.SizeBytes);
-                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
-                case "Modified":
-                    cmp = desc ? b.Modified.CompareTo(a.Modified) : a.Modified.CompareTo(b.Modified);
-                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
-                case "Extension":
-                    if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
-                    cmp = StringComparer.OrdinalIgnoreCase.Compare(a.Extension, b.Extension);
-                    if (desc) cmp = -cmp;
-                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
-                case "FileKind":
-                    cmp = StringComparer.Ordinal.Compare(a.FileKind, b.FileKind);
-                    if (desc) cmp = -cmp;
-                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
-                case "AttributesText":
-                    cmp = StringComparer.OrdinalIgnoreCase.Compare(a.AttributesText, b.AttributesText);
-                    if (desc) cmp = -cmp;
-                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
-                default:
-                    if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
-                    cmp = nat.Compare(a.Name, b.Name);
-                    return desc ? -cmp : cmp;
-            }
-        });
+            if (foldersFirst && a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
+            int c = by(a, b);
+            return c != 0 ? c * sign : names.Compare(a.Name, b.Name) * nameSign;
+        };
     }
 
-    private static void UpdateSortHeaderArrows(DataGrid grid, string member, System.ComponentModel.ListSortDirection dir)
+    private void SortPanel(bool isLeft)
     {
-        foreach (var col in grid.Columns)
-        {
-            string m = col.SortMemberPath ?? "";
-            if (string.IsNullOrEmpty(m) && col is DataGridBoundColumn bc && bc.Binding is System.Windows.Data.Binding b)
-                m = b.Path?.Path ?? "";
-            col.SortDirection = m.Equals(member, StringComparison.OrdinalIgnoreCase) ? dir : null;
-        }
+        var sorted = new List<FileEntryItem>(isLeft ? _leftItems : _rightItems);
+        sorted.Sort(isLeft ? Order(_leftSortMember, _leftSortDir) : Order(_rightSortMember, _rightSortDir));
+        if (isLeft) _leftItems = sorted; else _rightItems = sorted;
+        (isLeft ? GridLeft : GridRight).SetSort(isLeft ? _leftSortMember : _rightSortMember, (isLeft ? _leftSortDir : _rightSortDir) == System.ComponentModel.ListSortDirection.Descending);
+        ApplyFilter(isLeft);
     }
 
-    private void GridLeft_Sorting(object sender, DataGridSortingEventArgs e)
+    private void GridLeft_SortRequested(object? sender, string member) => SortBy(true, member);
+    private void GridRight_SortRequested(object? sender, string member) => SortBy(false, member);
+
+    private void SortBy(bool isLeft, string member)
     {
-        e.Handled = true;
-        string m = e.Column.SortMemberPath ?? "Name";
-        var dir = (_leftSortMember == m && _leftSortDir == System.ComponentModel.ListSortDirection.Ascending)
-            ? System.ComponentModel.ListSortDirection.Descending
-            : System.ComponentModel.ListSortDirection.Ascending;
-        _leftSortMember = m; _leftSortDir = dir;
-        SortPanelList(ref _leftItems, m, dir);
-        UpdateSortHeaderArrows(GridLeft, m, dir);
-        ApplyFilter(true);
+        const System.ComponentModel.ListSortDirection up = System.ComponentModel.ListSortDirection.Ascending, down = System.ComponentModel.ListSortDirection.Descending;
+        // The first click shows what people usually look for: the newest and the biggest
+        var first = member is "Modified" or "SizeBytes" ? down : up;
+        var (old, oldDir) = isLeft ? (_leftSortMember, _leftSortDir) : (_rightSortMember, _rightSortDir);
+        var dir = old == member ? (oldDir == up ? down : up) : first;
+        if (isLeft) { _leftSortMember = member; _leftSortDir = dir; } else { _rightSortMember = member; _rightSortDir = dir; }
+        SortPanel(isLeft);
+        var grid = isLeft ? GridLeft : GridRight;
+        grid.ScrollToRow(grid.SelectedIndex);
     }
 
-    private void GridRight_Sorting(object sender, DataGridSortingEventArgs e)
-    {
-        e.Handled = true;
-        string m = e.Column.SortMemberPath ?? "Name";
-        var dir = (_rightSortMember == m && _rightSortDir == System.ComponentModel.ListSortDirection.Ascending)
-            ? System.ComponentModel.ListSortDirection.Descending
-            : System.ComponentModel.ListSortDirection.Ascending;
-        _rightSortMember = m; _rightSortDir = dir;
-        SortPanelList(ref _rightItems, m, dir);
-        UpdateSortHeaderArrows(GridRight, m, dir);
-        ApplyFilter(false);
-    }
+    private void ApplyFilter(bool isLeft) => ShowItems(isLeft, isNewFolder: false, "");
 
-    private void ApplyFilter(bool isLeft)
+    private void ShowItems(bool isLeft, bool isNewFolder, string message)
     {
         var src = isLeft ? _leftItems : _rightItems;
-        var q = (isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim();
-        var grid = isLeft ? GridLeft : GridRight;
-        var view = string.IsNullOrEmpty(q)
-            ? src
-            : src.Where(x => x.IsParentEntry || x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-
-        // Force WPF DataGrid to visually refresh even when in-place SortPanelList reordered the same List instance.
-        if (ReferenceEquals(grid.ItemsSource, view))
-            System.Windows.Data.CollectionViewSource.GetDefaultView(view)?.Refresh();
-        else
-            grid.ItemsSource = view;
+        string q = (isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim();
+        var shown = src;
+        if (q.Length > 0)
+        {
+            bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
+            shown = src.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
+            if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
+                message = UiStrings.Pick("Nothing matches the filter.", "Nic nie pasuje do filtra.", "Nichts entspricht dem Filter.", "Rien ne correspond au filtre.", "Nessun elemento corrisponde al filtro.", "Nada coincide con el filtro.", "Niets komt overeen met het filter.", "Nada corresponde ao filtro.", "Filtru nic neodpovídá.", "Ніщо не відповідає фільтру.");
+        }
+        (isLeft ? GridLeft : GridRight).SetItems(shown, isNewFolder, message);
     }
 
     private void UpdatePanelFooter(bool isLeft)
@@ -592,7 +511,7 @@ public partial class MainWindow : Window
         long selBytes = 0;
         foreach (var obj in grid.SelectedItems)
         {
-            if (obj is FileEntryItem fe && !fe.IsParentEntry) { selCount++; selBytes += fe.SizeBytes; }
+            if (!obj.IsParentEntry) { selCount++; selBytes += obj.SizeBytes; }
         }
 
         txtStatus.Text = selCount > 0
@@ -660,24 +579,29 @@ public partial class MainWindow : Window
     }
 
     // DRAG & DROP (Left <-> Right AND from Windows Explorer)
-    private void Grid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void Grid_DragStarted(object? sender, EventArgs e)
     {
-        _dragStartPoint = e.GetPosition(null);
+        if (sender is not FileListView grid) return;
+        var paths = GetSelectedItems(grid).Where(i => !i.IsRemote).Select(i => i.FullPath).ToArray();
+        if (paths.Length > 0) DragDrop.DoDragDrop(grid, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
     }
 
-    private void Grid_PreviewMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    private async void Grid_ItemMiddleClicked(object? sender, FileEntryItem item)
     {
-        if (e.LeftButton != MouseButtonState.Pressed) return;
-        Point pos = e.GetPosition(null);
-        Vector diff = _dragStartPoint - pos;
-        if (Math.Abs(diff.X) < 10 && Math.Abs(diff.Y) < 10) return;
+        if (!item.IsDirectory || item.IsRemote) return;
+        bool isLeft = ReferenceEquals(sender, GridLeft);
+        (isLeft ? _leftTabs : _rightTabs).Add(new PanelTabState { Path = item.FullPath });
+        if (isLeft) _leftTabIdx = _leftTabs.Count - 1; else _rightTabIdx = _rightTabs.Count - 1;
+        await RefreshPanelAsync(isLeft, focusGrid: true);
+    }
 
-        if (sender is not DataGrid grid) return;
-        var sel = GetSelectedItems(grid).Where(i => !i.IsRemote).Select(i => i.FullPath).ToArray();
-        if (sel.Length == 0) return;
-
-        var data = new DataObject(DataFormats.FileDrop, sel);
-        DragDrop.DoDragDrop(grid, data, DragDropEffects.Copy | DragDropEffects.Move);
+    private void Grid_ColumnsResized(object? sender, EventArgs e)
+    {
+        if (sender is not FileListView from) return;
+        var to = ReferenceEquals(from, GridLeft) ? GridRight : GridLeft;
+        for (int i = 1; i < from.Columns.Count; i++) to.Columns[i].Width = from.Columns[i].Width;
+        to.Refresh();
+        SavePreferences();
     }
 
     private void Grid_DragOver(object sender, DragEventArgs e)
@@ -719,8 +643,8 @@ public partial class MainWindow : Window
     private void RightPanel_MouseDown(object sender, MouseButtonEventArgs e) { _leftActive = false; UpdateActiveBorder(); }
     private void GridLeft_GotFocus(object sender, RoutedEventArgs e) { _leftActive = true; UpdateActiveBorder(); }
     private void GridRight_GotFocus(object sender, RoutedEventArgs e) { _leftActive = false; UpdateActiveBorder(); }
-    private void GridLeft_SelectionChanged(object sender, SelectionChangedEventArgs e) { UpdatePanelFooter(true); if (_leftActive) UpdateInlinePreview(GridLeft.SelectedItem as FileEntryItem); }
-    private void GridRight_SelectionChanged(object sender, SelectionChangedEventArgs e) { UpdatePanelFooter(false); if (!_leftActive) UpdateInlinePreview(GridRight.SelectedItem as FileEntryItem); }
+    private void GridLeft_SelectionChanged(object? sender, EventArgs e) { UpdatePanelFooter(true); if (_leftActive) UpdateInlinePreview(GridLeft.SelectedItem); }
+    private void GridRight_SelectionChanged(object? sender, EventArgs e) { UpdatePanelFooter(false); if (!_leftActive) UpdateInlinePreview(GridRight.SelectedItem); }
     private void TxtLeftFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(true);
     private void TxtRightFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(false);
 
@@ -799,31 +723,98 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void TxtLeftPath_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) await NavigateAsync(true, TxtLeftPath.Text.Trim()); }
-    private async void TxtRightPath_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) await NavigateAsync(false, TxtRightPath.Text.Trim()); }
-    private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
+    // ── Path, filter and disk of a panel ──
+
+    private void LeftPath_MouseDown(object sender, MouseButtonEventArgs e) => EditPath(true);
+    private void RightPath_MouseDown(object sender, MouseButtonEventArgs e) => EditPath(false);
+    private void TxtLeftPath_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => ClosePathBox(true);
+    private void TxtRightPath_LostFocus(object sender, KeyboardFocusChangedEventArgs e) => ClosePathBox(false);
+    private async void TxtLeftPath_KeyDown(object sender, KeyEventArgs e) => await PathKeyAsync(true, e);
+    private async void TxtRightPath_KeyDown(object sender, KeyEventArgs e) => await PathKeyAsync(false, e);
+
+    private void EditPath(bool isLeft)
     {
-        while (child != null)
-        {
-            if (child is T found) return found;
-            child = child is Visual || child is System.Windows.Media.Media3D.Visual3D
-                ? VisualTreeHelper.GetParent(child)
-                : LogicalTreeHelper.GetParent(child);
-        }
-        return null;
+        _leftActive = isLeft;
+        UpdateActiveBorder();
+        var tab = ActiveTab;
+        var box = isLeft ? TxtLeftPath : TxtRightPath;
+        box.Text = tab.Path;
+        box.Visibility = Visibility.Visible;
+        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Hidden;
+        box.Focus();
+        box.SelectAll();
     }
 
-    private async void GridLeft_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private void ClosePathBox(bool isLeft)
     {
-        if (FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject) == null) return;
-        await OpenSelectedAsync(true);
+        (isLeft ? TxtLeftPath : TxtRightPath).Visibility = Visibility.Collapsed;
+        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Visible;
     }
 
-    private async void GridRight_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    private async Task PathKeyAsync(bool isLeft, KeyEventArgs e)
     {
-        if (FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject) == null) return;
-        await OpenSelectedAsync(false);
+        var grid = isLeft ? GridLeft : GridRight;
+        if (e.Key == Key.Escape) { e.Handled = true; grid.Focus(); return; }
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
+        string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
+        grid.Focus();
+        if (path.Length == 0) return;
+        if (tab.IsRemote) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
+        if (path.Length == 2 && path[1] == ':') path += "\\";
+        string? select = null;
+        if (File.Exists(path)) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
+        await NavigateAsync(isLeft, path);
+        if (select != null) await RefreshPanelAsync(isLeft, focusGrid: true, selectName: select);
     }
+
+    private void BtnLeftFilter_Click(object sender, RoutedEventArgs e) => ToggleFilter(true);
+    private void BtnRightFilter_Click(object sender, RoutedEventArgs e) => ToggleFilter(false);
+    private void TxtLeftFilter_LostFocus(object sender, KeyboardFocusChangedEventArgs e) { if (TxtLeftFilter.Text.Length == 0) ClearFilter(true); }
+    private void TxtRightFilter_LostFocus(object sender, KeyboardFocusChangedEventArgs e) { if (TxtRightFilter.Text.Length == 0) ClearFilter(false); }
+
+    private void ToggleFilter(bool isLeft)
+    {
+        if ((isLeft ? TxtLeftFilter : TxtRightFilter).Visibility == Visibility.Visible) ClearFilter(isLeft); else OpenFilter(isLeft);
+    }
+
+    private TextBox OpenFilter(bool isLeft)
+    {
+        var box = isLeft ? TxtLeftFilter : TxtRightFilter;
+        box.Visibility = Visibility.Visible;
+        box.Focus();
+        return box;
+    }
+
+    private void ClearFilter(bool isLeft)
+    {
+        var box = isLeft ? TxtLeftFilter : TxtRightFilter;
+        bool focused = box.IsKeyboardFocusWithin;
+        box.Text = "";
+        box.Visibility = Visibility.Collapsed;
+        if (focused) (isLeft ? GridLeft : GridRight).Focus();
+    }
+
+    private void BtnLeftDrive_Click(object sender, RoutedEventArgs e) => ShowDriveMenu(true);
+    private void BtnRightDrive_Click(object sender, RoutedEventArgs e) => ShowDriveMenu(false);
+
+    /// <summary>Disks of the computer in one small menu, also when the sidebar is hidden (Alt+F1, Alt+F2).</summary>
+    private void ShowDriveMenu(bool isLeft)
+    {
+        _leftActive = isLeft;
+        UpdateActiveBorder();
+        var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftDrive : BtnRightDrive, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var d in _drives)
+            AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => NavigateAsync(isLeft, d.Root), d.Total > 0 ? $"{FileEntryItem.FormatBytes(d.Free)} {UiStrings.Free}" : "");
+        menu.IsOpen = true;
+    }
+
+    private void PanelSplitter_DoubleClick(object sender, MouseButtonEventArgs e) => LeftCol.Width = RightCol.Width = new GridLength(1, GridUnitType.Star);
+
+    private async void GridLeft_ItemActivated(object? sender, EventArgs e) => await OpenSelectedAsync(true);
+
+    private async void GridRight_ItemActivated(object? sender, EventArgs e) => await OpenSelectedAsync(false);
 
     private async Task OpenSelectedAsync(bool isLeft)
     {
@@ -870,7 +861,7 @@ public partial class MainWindow : Window
         if (Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) && e.Key == Key.Z) { BtnRedo_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Z && !typing) { BtnUndo_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.B) { BtnFlatView_Click(sender, e); e.Handled = true; return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { var box = _leftActive ? TxtLeftFilter : TxtRightFilter; box.Focus(); box.SelectAll(); e.Handled = true; return; }
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { OpenFilter(_leftActive).SelectAll(); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.H) { BtnToggleHidden_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.Q) { BtnTogglePreviewPane_Click(sender, e); e.Handled = true; return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.R) { await RefreshPanelAsync(_leftActive); e.Handled = true; return; }
@@ -888,16 +879,7 @@ public partial class MainWindow : Window
         else if (e.Key == Key.Enter) { await OpenSelectedAsync(_leftActive); e.Handled = true; }
         else if (e.Key == Key.Insert)
         {
-            var g = ActiveGrid;
-            if (g.SelectedItem is FileEntryItem cur && !cur.IsParentEntry)
-            {
-                if (g.SelectedItems.Contains(cur)) g.SelectedItems.Remove(cur);
-                else g.SelectedItems.Add(cur);
-                int next = Math.Min(g.Items.Count - 1, g.SelectedIndex + 1);
-                g.SelectedIndex = next;
-                if (g.Items[next] != null) g.ScrollIntoView(g.Items[next]);
-                FocusGridRow(g);
-            }
+            ActiveGrid.ToggleAndMoveDown();
             e.Handled = true;
         }
         else if (e.Key == Key.Delete) { BtnF8Delete_Click(sender, e); e.Handled = true; }
@@ -905,18 +887,18 @@ public partial class MainWindow : Window
         else if (e.Key == Key.Multiply) { BtnInvertSelection_Click(sender, e); e.Handled = true; }
         else if (e.Key == Key.Escape)
         {
-            var box = _leftActive ? TxtLeftFilter : TxtRightFilter;
-            if (!string.IsNullOrEmpty(box.Text)) { box.Text = ""; e.Handled = true; }
+            if ((_leftActive ? TxtLeftFilter : TxtRightFilter).Visibility == Visibility.Visible) { ClearFilter(_leftActive); e.Handled = true; }
         }
-        else if (Keyboard.Modifiers == ModifierKeys.None && e.Key >= Key.A && e.Key <= Key.Z)
-        {
-            var box = _leftActive ? TxtLeftFilter : TxtRightFilter;
-            char ch = (char)('a' + (e.Key - Key.A));
-            box.Focus();
-            box.Text += ch;
-            box.CaretIndex = box.Text.Length;
-            e.Handled = true;
-        }
+    }
+
+    /// <summary>Typing letters or digits in the list starts filtering, in every alphabet and keyboard layout.</summary>
+    private void Grid_TextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (e.Text.Length == 0 || !char.IsLetterOrDigit(e.Text[0])) return;
+        var box = OpenFilter(_leftActive);
+        box.Text += e.Text;
+        box.CaretIndex = box.Text.Length;
+        e.Handled = true;
     }
 
     // CORE ACTIONS
@@ -1191,7 +1173,7 @@ public partial class MainWindow : Window
     private void BtnCompare_Click(object sender, RoutedEventArgs e)
     {
         var (uL, uR, diff) = FileSystemService.ComparePanels(_leftItems, _rightItems);
-        GridLeft.Items.Refresh(); GridRight.Items.Refresh();
+        GridLeft.Refresh(); GridRight.Refresh();
         ShowToast($"Compare: Left unique {uL} • Right unique {uR} • Different {diff}");
     }
 
@@ -1207,7 +1189,7 @@ public partial class MainWindow : Window
     {
         ShowToast("Calculating folder sizes...");
         await FileSystemService.CalculateFolderSizesAsync(ActiveItems);
-        ActiveGrid.Items.Refresh();
+        ActiveGrid.Refresh();
         ShowToast("Folder sizes updated.");
     }
 
@@ -1387,19 +1369,14 @@ public partial class MainWindow : Window
         string? pat = DialogsService.PromptText(this, "Select by Pattern", "Pattern (*.jpg, *.pdf, >10MB, <50KB):", "*.jpg");
         if (string.IsNullOrWhiteSpace(pat)) return;
         var g = ActiveGrid;
-        g.SelectedItems.Clear();
-        foreach (var it in g.Items.OfType<FileEntryItem>())
-            if (ProToolsService.MatchesPattern(it, pat!)) g.SelectedItems.Add(it);
+        g.SetSelection(g.Items.Where(x => !x.IsParentEntry && ProToolsService.MatchesPattern(x, pat!)));
         ShowToast($"Selected {g.SelectedItems.Count} matching item(s).");
     }
 
     private void BtnInvertSelection_Click(object sender, RoutedEventArgs e)
     {
         var g = ActiveGrid;
-        var cur = g.SelectedItems.OfType<FileEntryItem>().ToHashSet();
-        g.SelectedItems.Clear();
-        foreach (var it in g.Items.OfType<FileEntryItem>())
-            if (!it.IsParentEntry && !cur.Contains(it)) g.SelectedItems.Add(it);
+        g.SetSelection(g.Items.Where(x => !x.IsParentEntry && !g.IsSelected(x)));
     }
 
     private void BtnDiffFiles_Click(object sender, RoutedEventArgs e)
@@ -1433,33 +1410,12 @@ public partial class MainWindow : Window
 
     private void BtnThemePresets_Click(object sender, RoutedEventArgs e)
     {
-        string? preset = ProDialogsService.ShowThemePicker(this);
-        if (preset == null) return;
-        if (preset == "light") { ApplyTheme(true, true); return; }
-        ApplyTheme(false, false);
-        var res = System.Windows.Application.Current.Resources;
-        if (preset == "dracula")
-        {
-            res["WindowBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x28, 0x2A, 0x36), Color.FromRgb(0x21, 0x22, 0x2C), 45);
-            res["CardBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x30, 0x33, 0x41), Color.FromRgb(0x28, 0x2A, 0x36), 45);
-            res["AccentBlue"] = new SolidColorBrush(Color.FromRgb(0xBD, 0x93, 0xF9));
-        }
-        else if (preset == "solarized")
-        {
-            res["WindowBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x00, 0x2B, 0x36), Color.FromRgb(0x00, 0x21, 0x2B), 45);
-            res["CardBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x07, 0x36, 0x42), Color.FromRgb(0x04, 0x2B, 0x35), 45);
-            res["AccentBlue"] = new SolidColorBrush(Color.FromRgb(0x2A, 0xA1, 0x98));
-        }
-        else if (preset == "contrast")
-        {
-            res["WindowBgGradient"] = new SolidColorBrush(Color.FromRgb(0x00, 0x00, 0x00));
-            res["CardBgGradient"] = new SolidColorBrush(Color.FromRgb(0x0A, 0x0A, 0x0A));
-            res["BorderSubtle"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0x00));
-            res["AccentBlue"] = new SolidColorBrush(Color.FromRgb(0x00, 0xFF, 0xFF));
-        }
-        UpdateActiveBorder();
-        ShowToast($"Theme: {preset}");
+        string? id = ProDialogsService.ShowThemePicker(this);
+        if (id == null) return;
+        ThemeService.Apply(id);
+        SavePreferences();
     }
+
     private void BtnClearDoneJobs_Click(object sender, RoutedEventArgs e)
     {
         foreach (var done in TransferService.Jobs.Where(j => j.IsDone || j.IsFailed).ToList())
@@ -1529,7 +1485,7 @@ public partial class MainWindow : Window
     {
         var cfg = new DialogsService.AppSetup
         {
-            IsLightTheme = _isLightTheme,
+            Theme = ThemeService.Current,
             ShowHidden = _showHidden,
             ConfirmDelete = _confirmDelete,
             TooltipDelayMs = _tooltipDelayMs,
@@ -1547,7 +1503,8 @@ public partial class MainWindow : Window
         _leftSortedPath = ""; _rightSortedPath = "";
         GridLeft.FontSize = _listFontSize;
         GridRight.FontSize = _listFontSize;
-        ApplyTheme(cfg.IsLightTheme, save: true);
+        ThemeService.Apply(cfg.Theme);
+        SavePreferences();
         await RefreshPanelAsync(true);
         await RefreshPanelAsync(false);
         ShowToast(LocalizationService.CurrentCode == "pl" ? "Zapisano konfigurację." : "Configuration saved.");
@@ -1710,22 +1667,17 @@ public partial class MainWindow : Window
         TmCheckUpdates.Header = UiStrings.CheckUpdates;
         TmAbout.Header = UiStrings.About;
 
-        BuildDriveBar(LeftDrivesBar, true);
-        BuildDriveBar(RightDrivesBar, false);
         BuildSidebar();
 
-        void SetCols(DataGrid g)
+        foreach (var g in new[] { GridLeft, GridRight })
         {
-            g.Columns[1].Header = LocalizationService.T("ColName");
-            g.Columns[2].Header = LocalizationService.T("ColExt");
-            g.Columns[3].Header = LocalizationService.T("ColSize");
-            g.Columns[4].Header = LocalizationService.T("ColMod");
-            g.Columns[5].Header = LocalizationService.T("ColAttr");
+            string[] keys = { "ColName", "ColExt", "ColSize", "ColMod", "ColAttr" };
+            for (int i = 0; i < keys.Length; i++) g.Columns[i].Header = LocalizationService.T(keys[i]);
+            g.Refresh();
         }
-        SetCols(GridLeft); SetCols(GridRight);
     }
 
-    private void BtnToggleTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme(!_isLightTheme, true);
+    private void BtnToggleTheme_Click(object sender, RoutedEventArgs e) { ThemeService.Toggle(); SavePreferences(); }
 
     private void LoadPreferences()
     {
@@ -1743,7 +1695,16 @@ public partial class MainWindow : Window
                 LocalizationService.SetLanguage(lg);
                 CmbLanguage.SelectedValue = LocalizationService.CurrentCode;
             }
-            if (map.TryGetValue("theme", out var th) && th == "light") ApplyTheme(true, false);
+            // Up to now "dark" meant today's Dark Ocean
+            if (map.TryGetValue("theme2", out var theme)) ThemeService.Apply(theme);
+            else if (map.TryGetValue("theme", out var th)) ThemeService.Apply(th == "light" ? "light" : "ocean");
+            if (map.TryGetValue("columns", out var cols))
+            {
+                var widths = cols.Split(',');
+                for (int i = 1; i < GridLeft.Columns.Count && i < widths.Length; i++)
+                    if (double.TryParse(widths[i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double w) && w >= 36 && w <= 400)
+                        GridLeft.Columns[i].Width = GridRight.Columns[i].Width = w;
+            }
             if (map.TryGetValue("hidden", out var hd) && hd == "1") _showHidden = true;
             if (map.TryGetValue("confirmDelete", out var cd)) _confirmDelete = cd != "0";
             if (map.TryGetValue("tooltipDelay", out var td) && int.TryParse(td, out int ms) && ms >= 200) _tooltipDelayMs = ms;
@@ -1767,7 +1728,9 @@ public partial class MainWindow : Window
         var lines = new List<string>
         {
             $"lang={LocalizationService.CurrentCode}",
-            $"theme={(_isLightTheme ? "light" : "dark")}",
+            $"theme={(ThemeService.IsDark ? "dark" : "light")}",
+            $"theme2={ThemeService.Current}",
+            "columns=" + string.Join(",", GridLeft.Columns.Select(c => c.Width.ToString("0", System.Globalization.CultureInfo.InvariantCulture))),
             $"hidden={(_showHidden ? "1" : "0")}",
             $"confirmDelete={(_confirmDelete ? "1" : "0")}",
             $"tooltipDelay={_tooltipDelayMs}",
@@ -1797,102 +1760,10 @@ public partial class MainWindow : Window
         if (wait) Write(); else _ = Task.Run(Write);
     }
 
-    private void ApplyTheme(bool isLight, bool save)
+    private void OnThemeChanged()
     {
-        _isLightTheme = isLight;
-        var res = System.Windows.Application.Current.Resources;
-        if (isLight)
-        {
-            res["WindowBgGradient"] = new LinearGradientBrush(Color.FromRgb(0xF1, 0xF5, 0xF9), Color.FromRgb(0xE2, 0xE8, 0xF0), 45);
-            res["CardBgGradient"] = new LinearGradientBrush(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xF8, 0xFA, 0xFC), 45);
-            res["BgPrimary"] = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9));
-            res["BgCard"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
-            res["BgSurface"] = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
-            res["BgSurfaceHover"] = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
-            res["BgInput"] = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
-            res["BgAltRow"] = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xF9));
-            res["BgTabHover"] = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
-            res["BgBadge"] = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE));
-            res["BgPopup"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xFF, 0xFF));
-            res["BorderSubtle"] = new SolidColorBrush(Color.FromRgb(0xCB, 0xD5, 0xE1));
-            res["BorderControl"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-            res["GridLineBrush"] = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
-            res["TextPrimary"] = new SolidColorBrush(Color.FromRgb(0x0F, 0x17, 0x2A));
-            res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55));
-            res["TextMuted"] = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
-            res["AccentBlue"] = new SolidColorBrush(Color.FromRgb(0x02, 0x84, 0xC7));
-            res["CmpUniqueBg"] = new SolidColorBrush(Color.FromRgb(0xDB, 0xEA, 0xFE));
-            res["CmpNewerBg"] = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
-            res["CmpDiffBg"] = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7));
-            res["TypeDirFg"] = new SolidColorBrush(Color.FromRgb(0xB4, 0x53, 0x09));
-            res["TypeDirBg"] = new SolidColorBrush(Color.FromRgb(0xFE, 0xF3, 0xC7));
-            res["TypeExeFg"] = new SolidColorBrush(Color.FromRgb(0x15, 0x80, 0x3D));
-            res["TypeExeBg"] = new SolidColorBrush(Color.FromRgb(0xDC, 0xFC, 0xE7));
-            res["TypePdfFg"] = new SolidColorBrush(Color.FromRgb(0xB9, 0x1C, 0x1C));
-            res["TypePdfBg"] = new SolidColorBrush(Color.FromRgb(0xFE, 0xE2, 0xE2));
-            res["TypeImgFg"] = new SolidColorBrush(Color.FromRgb(0x03, 0x69, 0xA1));
-            res["TypeImgBg"] = new SolidColorBrush(Color.FromRgb(0xE0, 0xF2, 0xFE));
-            res["TypeDocFg"] = new SolidColorBrush(Color.FromRgb(0x1D, 0x4E, 0xD8));
-            res["TypeDocBg"] = new SolidColorBrush(Color.FromRgb(0xDB, 0xEA, 0xFE));
-            res["TypeZipFg"] = new SolidColorBrush(Color.FromRgb(0x7E, 0x22, 0xCE));
-            res["TypeZipBg"] = new SolidColorBrush(Color.FromRgb(0xF3, 0xE8, 0xFF));
-            res["TypeAudioFg"] = new SolidColorBrush(Color.FromRgb(0xBE, 0x18, 0x5D));
-            res["TypeAudioBg"] = new SolidColorBrush(Color.FromRgb(0xFC, 0xE7, 0xF3));
-            res["TypeVideoFg"] = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
-            res["TypeVideoBg"] = new SolidColorBrush(Color.FromRgb(0xFF, 0xED, 0xD5));
-            res["TypeCodeFg"] = new SolidColorBrush(Color.FromRgb(0x0F, 0x76, 0x6E));
-            res["TypeCodeBg"] = new SolidColorBrush(Color.FromRgb(0xCC, 0xFB, 0xF1));
-            res["TypeLnkFg"] = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
-            res["TypeLnkBg"] = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
-            BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
-        }
-        else
-        {
-            res["WindowBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x07, 0x0D, 0x1A), Color.FromRgb(0x07, 0x0B, 0x16), 45);
-            res["CardBgGradient"] = new LinearGradientBrush(Color.FromRgb(0x14, 0x1F, 0x34), Color.FromRgb(0x0E, 0x17, 0x28), 45);
-            res["BgPrimary"] = new SolidColorBrush(Color.FromRgb(0x09, 0x0F, 0x1D));
-            res["BgCard"] = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E));
-            res["BgSurface"] = new SolidColorBrush(Color.FromRgb(0x1B, 0x26, 0x3B));
-            res["BgSurfaceHover"] = new SolidColorBrush(Color.FromRgb(0x28, 0x37, 0x50));
-            res["BgInput"] = new SolidColorBrush(Color.FromRgb(0x0D, 0x15, 0x26));
-            res["BgAltRow"] = new SolidColorBrush(Color.FromRgb(0x14, 0x1F, 0x33));
-            res["BgTabHover"] = new SolidColorBrush(Color.FromRgb(0x15, 0x20, 0x36));
-            res["BgBadge"] = new SolidColorBrush(Color.FromRgb(0x16, 0x23, 0x3A));
-            res["BgPopup"] = new SolidColorBrush(Color.FromRgb(0x12, 0x1C, 0x2E));
-            res["BorderSubtle"] = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D));
-            res["BorderControl"] = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55));
-            res["GridLineBrush"] = new SolidColorBrush(Color.FromRgb(0x1B, 0x28, 0x40));
-            res["TextPrimary"] = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC));
-            res["TextSecondary"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-            res["TextMuted"] = new SolidColorBrush(Color.FromRgb(0x64, 0x74, 0x8B));
-            res["AccentBlue"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
-            res["CmpUniqueBg"] = new SolidColorBrush(Color.FromRgb(0x1A, 0x32, 0x52));
-            res["CmpNewerBg"] = new SolidColorBrush(Color.FromRgb(0x14, 0x38, 0x2A));
-            res["CmpDiffBg"] = new SolidColorBrush(Color.FromRgb(0x3E, 0x2D, 0x12));
-            res["TypeDirFg"] = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
-            res["TypeDirBg"] = new SolidColorBrush(Color.FromRgb(0x3A, 0x2D, 0x12));
-            res["TypeExeFg"] = new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80));
-            res["TypeExeBg"] = new SolidColorBrush(Color.FromRgb(0x14, 0x38, 0x2A));
-            res["TypePdfFg"] = new SolidColorBrush(Color.FromRgb(0xF8, 0x71, 0x71));
-            res["TypePdfBg"] = new SolidColorBrush(Color.FromRgb(0x3E, 0x1B, 0x1F));
-            res["TypeImgFg"] = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8));
-            res["TypeImgBg"] = new SolidColorBrush(Color.FromRgb(0x12, 0x32, 0x4A));
-            res["TypeDocFg"] = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));
-            res["TypeDocBg"] = new SolidColorBrush(Color.FromRgb(0x17, 0x2C, 0x4D));
-            res["TypeZipFg"] = new SolidColorBrush(Color.FromRgb(0xC0, 0x84, 0xFC));
-            res["TypeZipBg"] = new SolidColorBrush(Color.FromRgb(0x2F, 0x1B, 0x4A));
-            res["TypeAudioFg"] = new SolidColorBrush(Color.FromRgb(0xF4, 0x72, 0xB6));
-            res["TypeAudioBg"] = new SolidColorBrush(Color.FromRgb(0x3D, 0x1A, 0x32));
-            res["TypeVideoFg"] = new SolidColorBrush(Color.FromRgb(0xFB, 0x92, 0x3C));
-            res["TypeVideoBg"] = new SolidColorBrush(Color.FromRgb(0x3F, 0x24, 0x14));
-            res["TypeCodeFg"] = new SolidColorBrush(Color.FromRgb(0x2D, 0xD4, 0xBF));
-            res["TypeCodeBg"] = new SolidColorBrush(Color.FromRgb(0x12, 0x36, 0x34));
-            res["TypeLnkFg"] = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
-            res["TypeLnkBg"] = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B));
-            BtnToggleTheme.ToolTip = UiStrings.ToggleTheme;
-        }
-        UpdateActiveBorder();
-        if (save) SavePreferences();
+        GridLeft.RefreshTheme();
+        GridRight.RefreshTheme();
         ApplyToolbarIconStyle(_toolbarIconStyle);
     }
 
@@ -1915,6 +1786,7 @@ public partial class MainWindow : Window
         TmIconsAccent.IsChecked = style == "accent";
         TmIconsMono.IsChecked = style == "mono";
 
+        if (!IsInitialized) return;
         var accentBrush = (Brush)FindResource("AccentBlue");
         var monoBrush = (Brush)FindResource("TextPrimary");
 
@@ -1955,13 +1827,13 @@ public partial class MainWindow : Window
         SavePng(Path.Combine(outDir, "01-dual-pane.png"));
 
         BtnCompare_Click(this, new RoutedEventArgs());
-        GridLeft.Items.Refresh(); GridRight.Items.Refresh();
+        GridLeft.Refresh(); GridRight.Refresh();
         await Task.Delay(250);
         SavePng(Path.Combine(outDir, "02-compare.png"));
 
         foreach (var it in _leftItems) it.CompareTag = "";
         foreach (var it in _rightItems) it.CompareTag = "";
-        GridLeft.Items.Refresh(); GridRight.Items.Refresh();
+        GridLeft.Refresh(); GridRight.Refresh();
 
         BtnTogglePreviewPane_Click(this, new RoutedEventArgs());
         var firstImg = _rightItems.FirstOrDefault(x => x.Extension.Equals("JPG", StringComparison.OrdinalIgnoreCase));
@@ -1970,11 +1842,11 @@ public partial class MainWindow : Window
         SavePng(Path.Combine(outDir, "03-preview-pane.png"));
 
         BtnTogglePreviewPane_Click(this, new RoutedEventArgs());
-        bool origLight = _isLightTheme;
-        ApplyTheme(!origLight, false);
+        string theme = ThemeService.Current;
+        ThemeService.Apply(ThemeService.IsDark ? "light" : "ocean");
         await Task.Delay(250);
         SavePng(Path.Combine(outDir, "04-light-mode.png"));
-        ApplyTheme(origLight, false);
+        ThemeService.Apply(theme);
 
         System.Windows.Application.Current.Shutdown();
     }
@@ -1990,256 +1862,6 @@ public partial class MainWindow : Window
         enc.Frames.Add(BitmapFrame.Create(rtb));
         using var fs = File.Create(path);
         enc.Save(fs);
-    }
-
-    private bool _sidebarVisible = true;
-
-    private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e)
-    {
-        _sidebarVisible = !_sidebarVisible;
-        SidebarCol.Width = _sidebarVisible ? new GridLength(188) : new GridLength(0);
-        SidebarGap.Width = _sidebarVisible ? new GridLength(7) : new GridLength(0);
-        SidebarBorder.Visibility = _sidebarVisible ? Visibility.Visible : Visibility.Collapsed;
-        BtnSidebarToggle.Style = (Style)FindResource(_sidebarVisible ? "ActionButton" : "PrimaryButton");
-    }
-
-    private void BuildSidebar()
-    {
-        if (SidebarStack == null) return;
-        SidebarStack.Children.Clear();
-        bool pl = LocalizationService.CurrentCode == "pl";
-        string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-
-        void AddHeading(string text)
-        {
-            SidebarStack.Children.Add(new TextBlock
-            {
-                Text = text.ToUpperInvariant(),
-                FontSize = 9.5, FontWeight = FontWeights.Bold,
-                Foreground = (Brush)FindResource("TextSecondary"),
-                Margin = new Thickness(8, 10, 4, 3),
-                Opacity = 0.85
-            });
-        }
-
-        static UIElement MakeSbIcon(string pathData, string hex, double size = 14) => new System.Windows.Shapes.Path
-        {
-            Width = size, Height = size,
-            Stretch = Stretch.Uniform,
-            Stroke = new SolidColorBrush((Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)),
-            StrokeThickness = 1.7,
-            StrokeStartLineCap = PenLineCap.Round,
-            StrokeEndLineCap = PenLineCap.Round,
-            StrokeLineJoin = PenLineJoin.Round,
-            Data = Geometry.Parse(pathData),
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0)
-        };
-
-        // Custom full-width left-aligned ControlTemplate so icons & labels align in a crisp vertical column
-        // (DriveChipButton's default template centers ContentPresenter).
-        var sbItemTemplate = new ControlTemplate(typeof(Button));
-        var sbBd = new FrameworkElementFactory(typeof(Border), "bd");
-        sbBd.SetValue(Border.BackgroundProperty, System.Windows.Media.Brushes.Transparent);
-        sbBd.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
-        sbBd.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
-        var sbCp = new FrameworkElementFactory(typeof(ContentPresenter));
-        sbCp.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Left);
-        sbCp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-        sbBd.AppendChild(sbCp);
-        sbItemTemplate.VisualTree = sbBd;
-        var sbHover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        sbHover.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)FindResource("BgSurfaceHover"), "bd"));
-        sbItemTemplate.Triggers.Add(sbHover);
-        var sbPressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
-        sbPressed.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)FindResource("BgBadge"), "bd"));
-        sbItemTemplate.Triggers.Add(sbPressed);
-
-        void AddPlace(string pathData, string colorHex, string label, string path)
-        {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
-            var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-            row.Children.Add(MakeSbIcon(pathData, colorHex));
-            row.Children.Add(new TextBlock { Text = label, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("TextPrimary") });
-            var btn = new Button
-            {
-                Content = row,
-                Template = sbItemTemplate,
-                Padding = new Thickness(10, 5, 10, 5),
-                Margin = new Thickness(0, 1, 0, 1),
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Focusable = false,
-                ToolTip = UiStrings.SbTip
-            };
-            btn.Click += async (_, _) =>
-            {
-                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive;
-                await NavigateAsync(targetLeft, path);
-            };
-            SidebarStack.Children.Add(btn);
-        }
-
-        const string icoDesktop = "M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20";
-        const string icoDownloads = "M12,3 V15 M7,10 L12,15 L17,10 M4,20 H20";
-        const string icoDocs = "M6,2 H14 L19,7 V22 H6 Z M14,2 V7 H19 M9,13 H16 M9,17 H14";
-        const string icoPics = "M3,5 H21 V19 H3 Z M8,10 A1.5,1.5 0 1,0 8.01,10 M3,16 L8,11 L13,16 L16,13 L21,18";
-        const string icoMusic = "M9,18 V6 L20,4 V16 M9,18 A2.5,2.5 0 1,1 4,18 A2.5,2.5 0 1,1 9,18 M20,16 A2.5,2.5 0 1,1 15,16 A2.5,2.5 0 1,1 20,16";
-        const string icoVideos = "M3,6 H15 V18 H3 Z M15,10 L21,7 V17 L15,14 Z";
-        const string icoHome = "M3,11 L12,3 L21,11 M5,10 V20 H19 V10";
-        const string icoCloud = "M7,18 H18 A4,4 0 0,0 18,10 A5.5,5.5 0 0,0 7.2,8.5 A4,4 0 0,0 7,18 Z";
-        const string icoDrive = "M3,6 H21 V18 H3 Z M3,13 H21 M7,15.5 H7.01";
-        const string icoUsb = "M12,3 V19 M12,3 L9,6 M12,3 L15,6 M8,12 L12,15 L16,12 M10,19 H14";
-        const string icoPhone = "M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14";
-
-        AddHeading(UiStrings.SbPlaces);
-        AddPlace(icoDesktop, "#38BDF8", UiStrings.Desktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
-        AddPlace(icoDownloads, "#38BDF8", UiStrings.Downloads, Path.Combine(user, "Downloads"));
-        AddPlace(icoDocs, "#38BDF8", UiStrings.Documents, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        AddPlace(icoPics, "#38BDF8", UiStrings.Pictures, Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        AddPlace(icoMusic, "#38BDF8", UiStrings.Music, Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
-        AddPlace(icoVideos, "#38BDF8", UiStrings.Videos, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
-        AddPlace(icoHome, "#38BDF8", UiStrings.Home, user);
-
-        // Cloud drives (if present)
-        var clouds = new (string Label, string Path)[]
-        {
-            ("OneDrive", Path.Combine(user, "OneDrive")),
-            ("Google Drive", Path.Combine(user, "Google Drive")),
-            ("Dropbox", Path.Combine(user, "Dropbox")),
-            ("iCloud Drive", Path.Combine(user, "iCloudDrive"))
-        }.Where(c => Directory.Exists(c.Path)).ToList();
-
-        if (clouds.Count > 0)
-        {
-            AddHeading(UiStrings.SbCloud);
-            foreach (var c in clouds) AddPlace(icoCloud, "#38BDF8", c.Label, c.Path);
-        }
-
-        // Drives / Volumes
-        AddHeading(UiStrings.SbDrives);
-        foreach (var root in _cachedDrives.Count > 0 ? _cachedDrives : new List<string> { "C:\\" })
-        {
-            string label = root.TrimEnd('\\');
-            string freeTxt = "";
-            bool isRemovable = false;
-            try
-            {
-                var di = new DriveInfo(root);
-                if (di.IsReady)
-                {
-                    isRemovable = di.DriveType == DriveType.Removable;
-                    if (!string.IsNullOrWhiteSpace(di.VolumeLabel)) label = $"{label}  {di.VolumeLabel}";
-                    freeTxt = $"{FileEntryItem.FormatBytes(di.AvailableFreeSpace)} {UiStrings.Free}";
-                }
-            }
-            catch { }
-
-            var rowDock = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
-            if (isRemovable)
-            {
-                string rEject = root;
-                var bEject = new Button
-                {
-                    Content = "⏏",
-                    Style = (Style)FindResource("DriveChipButton"),
-                    Padding = new Thickness(5, 2, 5, 2),
-                    Margin = new Thickness(2, 0, 0, 0),
-                    FontSize = 11,
-                    Focusable = false,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    ToolTip = $"{UiStrings.EjectTip} {rEject}"
-                };
-                bEject.Click += async (_, _) => await EjectDriveAsync(rEject);
-                DockPanel.SetDock(bEject, Dock.Right);
-                rowDock.Children.Add(bEject);
-            }
-
-            var sp = new StackPanel();
-            var drvTop = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-            drvTop.Children.Add(MakeSbIcon(isRemovable ? icoUsb : icoDrive, isRemovable ? "#FB923C" : "#94A3B8", 13));
-            drvTop.Children.Add(new TextBlock { Text = label, FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
-            sp.Children.Add(drvTop);
-            if (!string.IsNullOrEmpty(freeTxt))
-                sp.Children.Add(new TextBlock { Text = freeTxt, FontSize = 9.5, Foreground = (Brush)FindResource("TextSecondary"), Margin = new Thickness(21, 0, 0, 0) });
-            var btn = new Button
-            {
-                Content = sp,
-                Template = sbItemTemplate,
-                Padding = new Thickness(10, 4, 6, 4),
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
-                Cursor = System.Windows.Input.Cursors.Hand,
-                Focusable = false,
-                ToolTip = UiStrings.SbTip
-            };
-            string rCopy = root;
-            btn.Click += async (_, _) =>
-            {
-                bool targetLeft = Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive;
-                await NavigateAsync(targetLeft, rCopy);
-            };
-            rowDock.Children.Add(btn);
-            SidebarStack.Children.Add(rowDock);
-        }
-
-        // Cross-platform Quick Tools
-        AddHeading(UiStrings.SbTools);
-        var impRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        impRow.Children.Add(MakeSbIcon(icoPhone, "#FB7185"));
-        impRow.Children.Add(new TextBlock { Text = UiStrings.SbPhotoImport, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center });
-        var bImport = new Button
-        {
-            Content = impRow,
-            Template = sbItemTemplate,
-            Padding = new Thickness(10, 5, 10, 5),
-            Margin = new Thickness(0, 1, 0, 1),
-            HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
-            Cursor = System.Windows.Input.Cursors.Hand,
-            Focusable = false,
-            ToolTip = "Ctrl+Shift+I"
-        };
-        bImport.Click += BtnPhotoImport_Click;
-        SidebarStack.Children.Add(bImport);
-    }
-
-    private Task RefreshDrivesAsync(bool notify = false)
-    {
-        return Task.Run(() =>
-        {
-            var prev = new HashSet<string>(_cachedDrives, StringComparer.OrdinalIgnoreCase);
-            var found = new List<string>();
-            try
-            {
-                found = DriveInfo.GetDrives()
-                    .Where(x => { try { return x.IsReady; } catch { return false; } })
-                    .Select(d => d.RootDirectory.FullName)
-                    .ToList();
-            }
-            catch { }
-
-            var added = found.Where(f => !prev.Contains(f)).ToList();
-            var removed = prev.Where(p => !found.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
-
-            Dispatcher.Invoke(() =>
-            {
-                _cachedDrives = found;
-                BuildDriveBar(LeftDrivesBar, true);
-                BuildDriveBar(RightDrivesBar, false);
-                BuildSidebar();
-                if (notify)
-                {
-                    bool pl = LocalizationService.CurrentCode == "pl";
-                    foreach (var d in added)
-                    {
-                        string lbl = "";
-                        try { var vl = new DriveInfo(d).VolumeLabel; if (!string.IsNullOrWhiteSpace(vl)) lbl = $" ({vl})"; } catch { }
-                        ShowToast(pl ? $"💾 Podłączono dysk: {d.TrimEnd('\\')}{lbl}" : $"💾 Drive connected: {d.TrimEnd('\\')}{lbl}");
-                    }
-                    foreach (var d in removed)
-                        ShowToast(pl ? $"⏏ Odłączono dysk: {d.TrimEnd('\\')}" : $"⏏ Drive disconnected: {d.TrimEnd('\\')}");
-                }
-            });
-        });
     }
 
     private enum UpdateStage { None, Preparing, Starting, Done }

@@ -391,7 +391,7 @@ public static class DialogsService
 
     public sealed class AppSetup
     {
-        public bool IsLightTheme { get; set; }
+        public string Theme { get; set; } = "ocean";
         public bool ShowHidden { get; set; }
         public bool ConfirmDelete { get; set; } = true;
         public int TooltipDelayMs { get; set; } = 1800;
@@ -406,16 +406,17 @@ public static class DialogsService
         var win = new Window
         {
             Title = pl ? "Konfiguracja — MarGib Files" : "Setup / Options — MarGib Files",
-            Width = 440, Height = 425, ResizeMode = ResizeMode.NoResize,
+            Width = 440, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = owner,
             Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
         };
         var sp = new StackPanel { Margin = new Thickness(18) };
-        var chkLight = new CheckBox { Content = pl ? "Jasny motyw (Light Mode)" : "Light Theme", IsChecked = cfg.IsLightTheme, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"), Margin = new Thickness(0, 0, 0, 8) };
+        sp.Children.Add(new TextBlock { Text = UiStrings.Pick("Theme:", "Motyw:", "Design:", "Thème :", "Tema:", "Tema:", "Thema:", "Tema:", "Motiv:", "Тема:"), Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
+        var cmbTheme = new ComboBox { ItemsSource = ThemeService.Ids.Select(x => new { Id = x, Label = ThemeService.Title(x) }).ToList(), DisplayMemberPath = "Label", SelectedValuePath = "Id", SelectedValue = cfg.Theme, Height = 28, Margin = new Thickness(0, 0, 0, 12) };
+        sp.Children.Add(cmbTheme);
         var chkHidden = new CheckBox { Content = pl ? "Pokazuj pliki ukryte domyślnie (Ctrl+H)" : "Show hidden files by default (Ctrl+H)", IsChecked = cfg.ShowHidden, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"), Margin = new Thickness(0, 0, 0, 8) };
         var chkConfirm = new CheckBox { Content = pl ? "Pytaj przed przeniesieniem do Kosza" : "Confirm before moving to Recycle Bin", IsChecked = cfg.ConfirmDelete, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"), Margin = new Thickness(0, 0, 0, 12) };
 
-        sp.Children.Add(chkLight);
         sp.Children.Add(chkHidden);
         sp.Children.Add(chkConfirm);
 
@@ -448,7 +449,7 @@ public static class DialogsService
         var cancel = new Button { Content = pl ? "Anuluj" : "Cancel", IsCancel = true, Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(12, 5, 12, 5) };
         ok.Click += (_, _) =>
         {
-            cfg.IsLightTheme = chkLight.IsChecked == true;
+            if (cmbTheme.SelectedValue is string theme) cfg.Theme = theme;
             cfg.ShowHidden = chkHidden.IsChecked == true;
             cfg.ConfirmDelete = chkConfirm.IsChecked == true;
             if (cmbBuf.SelectedItem is int kb) cfg.BufferSizeKb = kb;

@@ -149,14 +149,14 @@ public static class ProDialogsService
         string? chosen = null;
         var win = new Window
         {
-            Title = "Theme Creator / Presets", Width = 360, Height = 290, ResizeMode = ResizeMode.NoResize,
+            Title = UiStrings.Themes.TrimEnd('.'), Width = 360, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = owner,
             Background = (Brush)owner.FindResource("BgPopup")
         };
         var sp = new StackPanel { Margin = new Thickness(16) };
-        foreach (var (id, label) in new[] { ("dark", "🌊 Dark Ocean"), ("dracula", "🧛 Dracula"), ("solarized", "🌅 Solarized Dark"), ("contrast", "⚡ High Contrast"), ("light", "☀ Light Clean") })
+        foreach (string id in ThemeService.Ids)
         {
-            var b = new Button { Content = label, Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(12, 8, 12, 8) };
+            var b = new Button { Content = (id == ThemeService.Current ? "✓ " : "") + ThemeService.Title(id), Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 0, 6), Padding = new Thickness(12, 8, 12, 8) };
             b.Click += (_, _) => { chosen = id; win.DialogResult = true; };
             sp.Children.Add(b);
         }
