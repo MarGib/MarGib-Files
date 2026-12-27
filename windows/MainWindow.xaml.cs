@@ -771,8 +771,29 @@ public partial class MainWindow : Window
 
     private async void TxtLeftPath_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) await NavigateAsync(true, TxtLeftPath.Text.Trim()); }
     private async void TxtRightPath_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) await NavigateAsync(false, TxtRightPath.Text.Trim()); }
-    private async void GridLeft_MouseDoubleClick(object sender, MouseButtonEventArgs e) => await OpenSelectedAsync(true);
-    private async void GridRight_MouseDoubleClick(object sender, MouseButtonEventArgs e) => await OpenSelectedAsync(false);
+    private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject
+    {
+        while (child != null)
+        {
+            if (child is T found) return found;
+            child = child is Visual || child is System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(child)
+                : LogicalTreeHelper.GetParent(child);
+        }
+        return null;
+    }
+
+    private async void GridLeft_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject) == null) return;
+        await OpenSelectedAsync(true);
+    }
+
+    private async void GridRight_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject) == null) return;
+        await OpenSelectedAsync(false);
+    }
 
     private async Task OpenSelectedAsync(bool isLeft)
     {
@@ -1017,7 +1038,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.7";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.8";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1505,7 +1526,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.7";
+        TxtActiveBadge.Text = "v3.0.8";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";
