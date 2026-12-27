@@ -61,19 +61,70 @@ static uint64_t LE(const uint8_t *p, int bytes) {
     return nil;
 }
 
+/// The names in the archive, below the folder that each group starts from.
++ (NSDictionary<NSString *, NSArray<NSString *> *> *)groupsOf:(NSArray<NSString *> *)paths {
+    NSMutableArray<NSString *> *outer = [NSMutableArray array];
+    // A file inside a folder that is packed anyway is in the archive already.
+    NSSet *chosen = [NSSet setWithArray:paths];
+    for (NSString *p in paths) {
+        BOOL inside = NO;
+        for (NSString *up = p.stringByDeletingLastPathComponent; up.length > 1 && !inside; up = up.stringByDeletingLastPathComponent) inside = [chosen containsObject:up];
+        if (!inside) [outer addObject:p];
+    }
+    NSMutableSet *names = [NSMutableSet set];
+    for (NSString *p in outer) [names addObject:p.lastPathComponent.precomposedStringWithCanonicalMapping.lowercaseString];
+    if (names.count < outer.count) {
+        NSString *common = [self commonFolderOf:outer];
+        NSUInteger skip = [common isEqualToString:@"/"] ? 1 : common.length + 1;
+        NSMutableArray *below = [NSMutableArray array];
+        for (NSString *p in outer) [below addObject:[p substringFromIndex:skip]];
+        return @{ common: below };
+    }
+    NSMutableDictionary<NSString *, NSMutableArray *> *groups = [NSMutableDictionary dictionary];
+    for (NSString *p in outer) {
+        NSString *folder = p.stringByDeletingLastPathComponent;
+        if (!groups[folder]) groups[folder] = [NSMutableArray array];
+        [groups[folder] addObject:p.lastPathComponent];
+    }
+    return groups;
+}
+
++ (NSString *)commonFolderOf:(NSArray<NSString *> *)paths {
+    NSArray<NSString *> *common = paths.firstObject.stringByDeletingLastPathComponent.pathComponents;
+    for (NSString *p in paths) {
+        NSArray<NSString *> *parts = p.stringByDeletingLastPathComponent.pathComponents;
+        NSUInteger n = 0;
+        while (n < MIN(common.count, parts.count) && [common[n] isEqualToString:parts[n]]) n++;
+        common = [common subarrayWithRange:NSMakeRange(0, n)];
+    }
+    return common.count ? [NSString pathWithComponents:common] : @"/";
+}
+
 + (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip error:(NSError **)error {
+    enum { MostBytes = 200000 };   // of names in one call; macOS takes 1 MB together with the environment
     if ([NCFileOps exists:zip]) { if (error) *error = NCPosixError(EEXIST, zip); return NO; }
-    NSString *folder = paths.firstObject.stringByDeletingLastPathComponent;
-    NSMutableArray *arguments = [@[@"-r", @"-q", @"-y", @"-X", zip] mutableCopy];
-    // "./" keeps a name that starts with a dash from being taken for an option.
-    for (NSString *p in paths) [arguments addObject:[@"./" stringByAppendingString:p.lastPathComponent]];
-    [arguments addObjectsFromArray:@[@"-x", @"*.DS_Store"]];
-    NCProcess *p = [NCProcess run:@"/usr/bin/zip" arguments:arguments folder:folder input:nil];
-    if (!p.status) return YES;
-    unlink(zip.fileSystemRepresentation);
-    NSString *reason = p.errorText.length ? p.errorText : [[NSString alloc] initWithData:p.output encoding:NSUTF8StringEncoding];
-    if (error) *error = NCError(reason.length ? reason : L(@"Packing failed."));
-    return NO;
+    NSString *temp = [zip.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".nc-%@.zip", NSUUID.UUID.UUIDString]];
+    __block NSError *failure;
+    [[self groupsOf:paths] enumerateKeysAndObjectsUsingBlock:^(NSString *folder, NSArray<NSString *> *names, BOOL *stop) {
+        for (NSUInteger i = 0; i < names.count && !failure;) {
+            NSMutableArray *arguments = [@[@"-r", @"-q", @"-y", @"-X", temp] mutableCopy];
+            // "./" keeps a name that starts with a dash from being taken for an option.
+            for (NSUInteger bytes = 0; i < names.count && bytes < MostBytes; i++) {
+                bytes += strlen(names[i].fileSystemRepresentation) + 16;
+                [arguments addObject:[@"./" stringByAppendingString:names[i]]];
+            }
+            [arguments addObjectsFromArray:@[@"-x", @"*.DS_Store"]];
+            NCProcess *p = [NCProcess run:@"/usr/bin/zip" arguments:arguments folder:folder input:nil];
+            if (!p.status) continue;
+            NSString *reason = p.errorText.length ? p.errorText : [[NSString alloc] initWithData:p.output encoding:NSUTF8StringEncoding];
+            failure = NCError(reason.length ? reason : L(@"Packing failed."));
+        }
+        *stop = failure != nil;
+    }];
+    if (!failure) [NCFileOps rename:temp to:zip error:&failure];
+    if (failure) unlink(temp.fileSystemRepresentation);
+    if (error) *error = failure;
+    return !failure;
 }
 
 + (BOOL)unpack:(NSString *)zip entry:(NSString *)entry to:(NSString *)folder error:(NSError **)error {

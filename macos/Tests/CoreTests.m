@@ -492,6 +492,17 @@ static void TestArchive(void) {
     EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"z/one") error:nil].count), @1);
     CHECK(![NCArchive entriesOf:P(@"z/in/-dash") error:&error]);
 
+    // From many folders: side by side, and with their folders once two have the same name.
+    Write(@"zm/a/one.txt", @"1"); Write(@"zm/b/-two.txt", @"2"); Write(@"zm/b/c/one.TXT", @"3");
+    CHECK([NCArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt")]) to:P(@"zm/flat.zip") error:nil]);
+    EQUAL([[[NCArchive entriesOf:P(@"zm/flat.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"one.txt"]));
+    CHECK([NCArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/-two.txt"), P(@"zm/b/c"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/inner.zip") error:nil]);
+    EQUAL([[[NCArchive entriesOf:P(@"zm/inner.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)], (@[@"-two.txt", @"c/", @"c/one.TXT", @"one.txt"]));
+    CHECK([NCArchive pack:(@[P(@"zm/a/one.txt"), P(@"zm/b/c/one.TXT")]) to:P(@"zm/paths.zip") error:nil]);
+    CHECK([NCArchive unpack:P(@"zm/paths.zip") entry:nil to:P(@"zm/out") error:nil]);
+    EQUAL(Read(@"zm/out/a/one.txt"), @"1");
+    EQUAL(Read(@"zm/out/b/c/one.TXT"), @"3");
+    CHECK(![NCArchive pack:(@[P(@"zm/missing")]) to:P(@"zm/none.zip") error:nil] && ![NCFileOps exists:P(@"zm/none.zip")]);
     // An archive that tries to climb out of the folder.
     [NCProcess run:@"/usr/bin/python3" arguments:@[@"-c", @"import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w'); z.writestr('../escaped.txt','x'); z.close()", P(@"z/evil.zip")] folder:nil input:nil];
     if ([NCFileOps exists:P(@"z/evil.zip")]) {
@@ -512,6 +523,16 @@ static void TestShell(void) {
     CHECK(![NCFileOps exists:P(@"sh/run")]);   // the script removes itself
 }
 
+/// Every file under `relative` with its content; what undo has to bring back exactly.
+static NSDictionary *Snapshot(NSString *relative) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
+        NSString *path = [relative stringByAppendingPathComponent:f];
+        all[f] = [NCFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
+    }
+    return all;
+}
+
 static void TestRemote(void) {
     NCItem *it = [NCRemote itemFromLine:@"-rw-r--r--   1 user group  4096 Dec 12  2024 my  file.txt" folder:@"/pub"];
     EQUAL(it.path, @"/pub/my  file.txt");
@@ -529,25 +550,81 @@ static void TestRemote(void) {
     site.host = @"127.0.0.1"; site.protocol = @"FTP"; site.port = atoi(port); site.user = @"user"; site.password = @"p\"a\\ss";
     NSError *error = nil;
     Write(@"f/up #1 ż.txt", @"payload");
-    CHECK([NCRemote upload:P(@"f/up #1 ż.txt") to:@"/" on:site error:&error], @"%@", error);
+    // A job as the interface runs it, on another thread.
+    NCJob *(^run)(void (^)(NCJob *), BOOL (^)(NCJob *)) = ^(void (^work)(NCJob *), BOOL (^stop)(NCJob *)) {
+        NCJob *job = [NCJob new];
+        dispatch_group_t group = dispatch_group_create();
+        dispatch_group_async(group, dispatch_get_global_queue(0, 0), ^{ work(job); [job endWithDetail:@"Done"]; });
+        while (dispatch_group_wait(group, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC * 5))) if (stop && stop(job)) [job cancel];
+        return job;
+    };
+    NCJob *(^upload)(NSArray *, NSString *) = ^(NSArray *paths, NSString *folder) { return run(^(NCJob *job) { [NCRemote upload:paths to:folder on:site job:job]; }, nil); };
+    NCJob *(^download)(NSArray *, NSString *) = ^(NSArray *items, NSString *folder) { return run(^(NCJob *job) { [NCRemote download:items from:site to:folder job:job]; }, nil); };
+    NCItem *(^remote)(NSString *, BOOL) = ^(NSString *path, BOOL folder) { return [NCItem itemWithName:path.lastPathComponent directory:path.stringByDeletingLastPathComponent folder:folder]; };
+    NCJob *job = upload(@[P(@"f/up #1 ż.txt")], @"/");
+    EQUAL(job.detail, @"Done");
     NSArray<NCItem *> *items = [NCRemote list:@"/" on:site error:&error];
     CHECK(Names(items).count == 1 && items[0]->size == 7, @"%@ %@", Names(items), error);
-    CHECK([NCRemote download:@"/up #1 ż.txt" from:site to:P(@"f/down.txt") error:&error], @"%@", error);
-    EQUAL(Read(@"f/down.txt"), @"payload");
-    CHECK(![NCRemote download:@"/missing" from:site to:P(@"f/none") error:&error] && error && ![NCFileOps exists:P(@"f/none")]);
+    MakeFolder(@"f/in");
+    download(items, P(@"f/in"));
+    EQUAL(Read(@"f/in/up #1 ż.txt"), @"payload");
+    CHECK(download((@[remote(@"/missing", NO), items[0]]), P(@"f/in")).errorCount == 1);   // the other file still arrives, beside the first one
+    EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil].count), @2);
+
+    // A whole folder goes there and comes back the same, with many files over few connections.
+    for (int i = 0; i < 150; i++) Write([NSString stringWithFormat:@"f/tree/many/%d [a]{b}.txt", i], [NSString stringWithFormat:@"%d", i]);
+    Write(@"f/tree/deep/er/'q' \\ \"x\" %20.txt", @"odd");
+    Write(@"f/tree/empty.txt", @"");
+    Write(@"f/tree/-o.txt", @"dash");
+    MakeFolder(@"f/tree/nothing inside");
+    MakeFolder(@"f/elsewhere");
+    symlink("../elsewhere", P(@"f/tree/way out").fileSystemRepresentation);
+    job = upload(@[P(@"f/tree")], @"/");
+    CHECK(job.errorCount == 1 && [job.detail containsString:@"way out"], @"%@", job.detail);   // a link to a folder could lead anywhere
+    unlink(P(@"f/tree/way out").fileSystemRepresentation);
+    EQUAL(@(job.doneFiles), @154);
+    EQUAL(upload(@[P(@"f/tree")], @"/").detail, @"Done");
+    job = download(@[remote(@"/tree", YES)], P(@"f/in"));
+    EQUAL(job.detail, @"Done");
+    EQUAL(Snapshot(@"f/in/tree"), Snapshot(@"f/tree"));
+    download(@[remote(@"/logins", NO)], P(@"f/in"));
+    CHECK(Read(@"f/in/logins").intValue < 50, @"%@ connections", Read(@"f/in/logins"));
+    // The same folder again lands beside the first one.
+    download(@[remote(@"/tree/deep", YES), remote(@"/tree/deep", YES)], P(@"f/in"));
+    EQUAL(@([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'deep'"]].count), @2);
+    // Cancelled in the middle: nothing remains under the name of the whole file.
+    [[NSMutableData dataWithLength:20 << 20] writeToFile:P(@"f/slow.bin") atomically:NO];
+    job = run(^(NCJob *j) { [NCRemote upload:@[P(@"f/slow.bin")] to:@"/" on:site job:j]; }, ^BOOL(NCJob *j) { return [Names([NCRemote list:@"/" on:site error:nil]) containsObject:@"slow.bin"]; });
+    EQUAL(@(job.state), @(NCJobCancelled));
+    usleep(200000);
+    CHECK(![Names([NCRemote list:@"/" on:site error:nil]) containsObject:@"slow.bin"]);
+    // A server that refuses one file gets the others.
+    Write(@"f/two/refused.txt", @"x"); Write(@"f/two/z.txt", @"x");
+    job = upload(@[P(@"f/two")], @"/");
+    CHECK(job.errorCount == 1 && [job.detail containsString:@"refused.txt"], @"%@", job.detail);
+    EQUAL(Names([NCRemote list:@"/two" on:site error:nil]), @[@"z.txt"]);
+    CheckNoTemporaryFiles();
     site.password = @"wrong";
     [NCRemote list:@"/" on:site error:&error];
     CHECK(error);
+    CHECK(upload((@[P(@"f/two"), P(@"f/tree")]), @"/").errorCount == 1);   // a wrong password is tried once, not for every file
 }
 
-/// Every file under `relative` with its content; what undo has to bring back exactly.
-static NSDictionary *Snapshot(NSString *relative) {
-    NSMutableDictionary *all = [NSMutableDictionary dictionary];
-    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
-        NSString *path = [relative stringByAppendingPathComponent:f];
-        all[f] = [NCFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
-    }
-    return all;
+/// The Keychain gives back what it was given, for exactly this server and user.
+static void TestKeychain(void) {
+    NCSite *site = [NCSite new], *other = [NCSite new];
+    site.host = other.host = [NSUUID.UUID.UUIDString stringByAppendingString:@".invalid"];
+    site.protocol = other.protocol = @"FTPS"; site.port = other.port = 21; site.user = @"user"; other.user = @"somebody else";
+    site.password = @"p\"a\\ss ż";
+    NSError *error;
+    if (![site keepPassword:&error]) { printf("skipped: no Keychain here (%s)\n", error.localizedDescription.UTF8String); return; }
+    EQUAL(site.keptPassword, site.password);
+    CHECK(!other.keptPassword);
+    site.password = @"new";
+    CHECK([site keepPassword:&error]);
+    EQUAL(site.keptPassword, @"new");
+    [site forgetPassword];
+    CHECK(!site.keptPassword);
 }
 
 /// The quick search in names finds what the one of the system finds.
@@ -928,7 +1005,7 @@ int main(void) {
         TestUndo();
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools();
-        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
+        TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestPhone(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);

@@ -237,11 +237,6 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Next Tab"), @"nextTab:", right, Cmd | Shift);
     Add(m, L(@"Previous Tab"), @"previousTab:", left, Cmd | Shift);
 
-    Line(m);
-    Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
-    Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
-    Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
-
     m = top(L(@"Commands"));
     Add(m, L(@"Search Files…"), @"search:", @"f", Cmd | Shift);
     Add(m, L(@"Photos from a Phone…"), @"photosFromPhone:", @"i", Cmd | Shift);
@@ -256,6 +251,12 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Calculate Folder Sizes"), @"folderSizes:", @"", 0);
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
+
+    m = top(L(@"Network|menu"));
+    Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
+    Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
+    Line(m);
+    Add(m, L(@"Disconnect"), @"disconnect:", @"", 0);
 
     m = top(L(@"Window"));
     Add(m, L(@"Minimize"), @"performMiniaturize:", @"m", Cmd);

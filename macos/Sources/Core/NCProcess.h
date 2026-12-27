@@ -8,6 +8,9 @@
 /// Runs a tool to completion; arguments are passed as they are, with no shell in between. Call off the main thread.
 + (NCProcess *)run:(NSString *)tool arguments:(NSArray<NSString *> *)arguments folder:(NSString *)folder input:(NSData *)input;
 
+/// The same, with `watch` called ten times a second while the tool runs, to stop or suspend it.
++ (NCProcess *)run:(NSString *)tool arguments:(NSArray<NSString *> *)arguments folder:(NSString *)folder input:(NSData *)input watch:(void (^)(NSTask *task))watch;
+
 /// Quotes a string for sh/zsh.
 + (NSString *)quote:(NSString *)text;
 /// The script that runs `command` in `folder`; `{dir}` in the command stands for the folder.

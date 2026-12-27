@@ -81,6 +81,7 @@
 "Refresh" = "Refresh";
 "Customize Toolbar…" = "Customize Toolbar…";
 "Go|menu" = "Go";
+"Network|menu" = "Network";
 "Back" = "Back";
 "Forward" = "Forward";
 "Parent Folder" = "Parent Folder";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Moving to or from a server is not supported. Copy instead.";
 "Copy through a local folder." = "Copy through a local folder.";
 "Both panels show the same folder." = "Both panels show the same folder.";
-"Only files are transferred, folders are skipped." = "Only files are transferred, folders are skipped.";
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Replace files on the server?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "This cannot be undone.";
 "Delete permanently: %@?" = "Delete permanently: %@?";
 "Move to Trash: %@?" = "Move to Trash: %@?";
-"Files from one folder can be packed together." = "Files from one folder can be packed together.";
 "Packing…" = "Packing…";
 "Packed: %@ (%@)" = "Packed: %@ (%@)";
 "Unpacking…" = "Unpacking…";
@@ -290,7 +289,6 @@
 "Server" = "Server";
 "User" = "User";
 "any name" = "any name";
-"never saved" = "never saved";
 "Name:" = "Name:";
 "Protocol:" = "Protocol:";
 "Server:" = "Server:";
@@ -299,6 +297,8 @@
 "Password:" = "Password:";
 "Folder:" = "Folder:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted.";
+"Remember in the Keychain" = "Remember in the Keychain";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission.";
 "FTP, FTPS and SFTP sites" = "FTP, FTPS and SFTP sites";
 "Connect" = "Connect";
 "Remove" = "Remove";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Reading the list of photos…";
 "Not enough space: %@ needed, %@ free." = "Not enough space: %@ needed, %@ free.";
 "%@ changed while it was being moved. The original stays." = "%@ changed while it was being moved. The original stays.";
+"%@ is a link to a folder and was skipped." = "%@ is a link to a folder and was skipped.";
 "The phone did not send the file." = "The phone did not send the file.";
 "The phone did not send the whole file." = "The phone did not send the whole file.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";

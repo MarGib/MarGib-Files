@@ -53,6 +53,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 | `⌫` | Geht einen Ordner nach oben.
 | `⇥` | Wechselt den Bereich.
 | `Home` `End` | Erste und letzte Zeile.
+| `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet.
 ^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
 ^goBack: | Kehrt zum vorigen Ordner zurück.
 ^goForward: | Geht wieder vor.
@@ -100,6 +101,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 - Der Mac schläft nicht ein, solange Dateien kopiert werden.
 - Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
 - Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.
+- Beim Bewegen auf ein anderes Volume verschwinden die Originale erst, wenn die Kopien dort sicher gespeichert sind. Fehlender Platz wird vor dem Kopieren gemeldet.
 
 # conflict questionmark.folder Wenn eine Datei schon existiert
 !conflict
@@ -208,7 +210,7 @@ Klicke mit der rechten Taste auf eine Datei und wähle eine Farbe. Es sind die T
 
 == Werkzeuge und Netzwerk
 # zip archivebox ZIP-Archive
-^pack: | Erstellt ein Archiv im selben Ordner.
+^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
 ^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
 ^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
 
@@ -230,8 +232,8 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 ^siteManager: | Sichert Server und öffnet sie. FTP und FTPS öffnen sich im Bereich, SFTP im Terminal.
 ^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
 ^disconnect: | Beendet die Verbindung.
-- {copyToOther:} lädt Dateien herunter und hoch. Ganze Ordner werden übersprungen, packe sie also vorher.
-- Passwörter werden nie gesichert. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
+- {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
+- Passwörter werden nur gesichert, wenn du [Remember in the Keychain] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
 
 # commands terminal Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd folder` wechselt den Ordner, alles andere läuft im Terminal.

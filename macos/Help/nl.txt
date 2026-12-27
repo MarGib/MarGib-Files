@@ -53,6 +53,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 | `⌫` | Gaat één map omhoog.
 | `⇥` | Wisselt van paneel.
 | `Home` `End` | Eerste en laatste rij.
+| `Esc` | Stopt met wachten op een schijf of server die niet antwoordt.
 ^openSelected: | Opent de map of het bestand onder de cursor.
 ^goBack: | Gaat terug naar de vorige map.
 ^goForward: | Gaat weer vooruit.
@@ -100,6 +101,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 - De Mac gaat niet in de sluimerstand zolang er wordt gekopieerd.
 - Overdrachten op dezelfde externe schijf of netwerkschijf wachten op elkaar, want dat is sneller.
 - Wat voor het annuleren al was gekopieerd, blijft in de doelmap staan.
+- Bij verplaatsen naar een andere schijf verdwijnen de originelen pas als de kopieën daar veilig zijn opgeslagen. Te weinig ruimte wordt vóór het kopiëren gemeld.
 
 # conflict questionmark.folder Als een bestand al bestaat
 !conflict
@@ -208,7 +210,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels
 
 == Gereedschap en netwerk
 # zip archivebox ZIP-archieven
-^pack: | Maakt een archief in dezelfde map.
+^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
 ^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
 ^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
 
@@ -230,8 +232,8 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 ^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal.
 ^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
 ^disconnect: | Verbreekt de verbinding.
-- {copyToOther:} downloadt en uploadt bestanden. Hele mappen worden overgeslagen, dus pak ze eerst in.
-- Wachtwoorden worden nooit bewaard. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
+- {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
+- Wachtwoorden worden alleen bewaard als je [Remember in the Keychain] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
 
 # commands terminal Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in Terminal uitgevoerd.

@@ -242,7 +242,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     if (from.place.site || to.place.site) {
         if (move) [self toast:L(@"Moving to or from a server is not supported. Copy instead.")];
         else if (from.place.site && to.place.site) [self toast:L(@"Copy through a local folder.")];
-        else if (to.place.site) [self upload:paths to:to.place];
+        else if (to.place.site) [self upload:paths to:to.path on:to.place.site];
         else [self download:from.targets from:from.place.site to:to.path];
         return;
     }
@@ -256,54 +256,44 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
 - (void)copyToOther:(id)sender { [self sendToOther:NO]; }
 - (void)moveToOther:(id)sender { [self sendToOther:YES]; }
 
-/// Runs network transfers one after another as one line of the queue.
-- (void)network:(NSString *)title count:(NSUInteger)count name:(NSString *(^)(NSUInteger i))name work:(BOOL (^)(NSUInteger i, NSError **error))work {
+/// A transfer with a server is one line of the queue.
+- (void)network:(NSString *)title work:(void (^)(NCJob *job))work {
     NCJob *job = [NCJob new];
     job.title = title;
     [self.queue add:job];
-    __block NSUInteger finished = 0;
     NCBackground(^{
-        NSError *error;
-        for (NSUInteger i = 0; i < count && job.state != NCJobCancelled; i++) {
-            while (job.state == NCJobPaused) usleep(100000);
-            job.current = name(i);
-            if (!work(i, &error)) break;
-            finished++;
-            job.fraction = (double)finished / count;
-        }
-        if (job.state == NCJobCancelled) return;
-        job.detail = error ? error.localizedDescription : @"";
-        job.state = error ? NCJobFailed : NCJobDone;
+        work(job);
+        [job endWithDetail:L(@"Done")];
     }, ^{ [self reloadBoth]; });
 }
 
 - (void)download:(NSArray<NCItem *> *)items from:(NCSite *)site to:(NSString *)folder {
-    NSArray<NCItem *> *files = [items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCItem *it, NSDictionary *b) { return !it->isFolder; }]];
-    if (files.count < items.count) [self toast:L(@"Only files are transferred, folders are skipped.")];
-    if (!files.count) return;
-    [self network:[NSString stringWithFormat:L(@"Download: %@"), Describe([files valueForKey:@"path"])] count:files.count
-             name:^(NSUInteger i) { return files[i]->name; }
-             work:^BOOL(NSUInteger i, NSError **error) {
-        return [NCRemote download:files[i].path from:site to:[NCFileOps freePathFor:[folder stringByAppendingPathComponent:files[i]->name]] error:error];
-    }];
+    [self network:[NSString stringWithFormat:L(@"Download: %@"), Describe([items valueForKey:@"path"])] work:^(NCJob *job) { [NCRemote download:items from:site to:folder job:job]; }];
 }
 
-- (void)upload:(NSArray<NSString *> *)paths to:(NCPlace *)place {
-    NSArray<NSString *> *files = [paths filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSString *p, NSDictionary *b) { return ![NCFileOps isFolder:p]; }]];
-    if (files.count < paths.count) [self toast:L(@"Only files are transferred, folders are skipped.")];
-    if (!files.count) return;
+- (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(NCSite *)site {
+    if (!paths.count) return;
     void (^start)(void) = ^{
-        [self network:[NSString stringWithFormat:L(@"Upload: %@"), Describe(files)] count:files.count
-                 name:^(NSUInteger i) { return files[i].lastPathComponent; }
-                 work:^BOOL(NSUInteger i, NSError **error) { return [NCRemote upload:files[i] to:place.path on:place.site error:error]; }];
+        [self network:[NSString stringWithFormat:L(@"Upload: %@"), Describe(paths)] work:^(NCJob *job) { [NCRemote upload:paths to:folder on:site job:job]; }];
     };
     // A server replaces files without asking.
-    NSMutableSet *existing = [NSMutableSet set];
-    for (NCItem *it in (self.active.place == place ? self.active : self.other).allItems) [existing addObject:it->name];
-    [existing intersectSet:[NSSet setWithArray:[files valueForKey:@"lastPathComponent"]]];
-    if (!existing.count) { start(); return; }
-    NCAsk(self.window, L(@"Replace files on the server?"), [existing.allObjects componentsJoinedByString:@"\n"],
-          @[L(@"Replace"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) start(); });
+    __block NSMutableSet *existing;
+    __block NSError *failure;
+    NCBackground(^{
+        NSError *error;
+        existing = [NSMutableSet setWithArray:[[NCRemote list:folder on:site error:&error] valueForKey:@"name"]];
+        failure = error;
+        NSMutableSet *names = [NSMutableSet set];
+        for (NSString *p in paths) [names addObject:p.lastPathComponent.precomposedStringWithCanonicalMapping];
+        [existing intersectSet:names];
+    }, ^{
+        if (failure) { [self refuse:failure]; return; }
+        if (!existing.count) { start(); return; }
+        NSArray<NSString *> *names = [existing.allObjects sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
+        NSString *shown = [[names subarrayWithRange:NSMakeRange(0, MIN(names.count, 8u))] componentsJoinedByString:@"\n"];
+        NCAsk(self.window, L(@"Replace files on the server?"), names.count > 8 ? [shown stringByAppendingString:@"\n…"] : shown,
+              @[L(@"Replace"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) start(); });
+    });
 }
 
 - (void)duplicate:(id)sender {
@@ -336,7 +326,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     NSArray *urls = [NSPasteboard.generalPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }];
     NSArray<NSString *> *paths = [urls valueForKey:@"path"];
     if (!paths.count) { [self toast:L(@"There are no files on the clipboard.")]; return; }
-    if (self.active.place.site) { [self upload:paths to:self.active.place]; return; }
+    if (self.active.place.site) { [self upload:paths to:self.active.path on:self.active.place.site]; return; }
     if (self.active.place.found) return;
     NSString *folder = self.active.path;
     BOOL same = [NCFileOps isSameFile:paths[0].stringByDeletingLastPathComponent as:folder];
@@ -446,9 +436,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     NSArray<NCItem *> *targets = self.localTargets;
     if (!targets) return;
     NSArray<NSString *> *paths = [targets valueForKey:@"path"];
-    NSString *folder = targets[0]->directory;
-    for (NCItem *it in targets)
-        if (![it->directory isEqualToString:folder]) { [self toast:L(@"Files from one folder can be packed together.")]; return; }
+    NSString *folder = [NCArchive commonFolderOf:paths];   // files of a search come from many
     NSString *name = targets.count == 1 ? (targets[0]->isFolder ? targets[0]->name : targets[0]->name.stringByDeletingPathExtension) : folder.lastPathComponent;
     NCPrompt(self.window, L(@"Pack to ZIP"), Describe(paths), [name stringByAppendingString:@".zip"], L(@"Pack"), NO, ^(NSString *value) {
         if (![value.pathExtension.lowercaseString isEqualToString:@"zip"]) value = [value stringByAppendingString:@".zip"];

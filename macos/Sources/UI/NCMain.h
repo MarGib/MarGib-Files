@@ -46,7 +46,7 @@
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(NCConflict)conflict;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
-- (void)upload:(NSArray<NSString *> *)paths to:(NCPlace *)place;
+- (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(NCSite *)site;
 - (void)runCommand:(NSString *)command;
 /// Selected files of a local panel; tells the user why when there are none.
 - (NSArray<NCItem *> *)localTargets;

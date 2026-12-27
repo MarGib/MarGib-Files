@@ -4,6 +4,10 @@
 @implementation NCProcess
 
 + (NCProcess *)run:(NSString *)tool arguments:(NSArray<NSString *> *)arguments folder:(NSString *)folder input:(NSData *)input {
+    return [self run:tool arguments:arguments folder:folder input:input watch:nil];
+}
+
++ (NCProcess *)run:(NSString *)tool arguments:(NSArray<NSString *> *)arguments folder:(NSString *)folder input:(NSData *)input watch:(void (^)(NSTask *task))watch {
     NCProcess *result = [self new];
     NSTask *task = [NSTask new];
     task.executableURL = [NSURL fileURLWithPath:tool];
@@ -19,6 +23,13 @@
         result->_errorText = error.localizedDescription;
         return result;
     }
+    dispatch_source_t clock;
+    if (watch) {
+        clock = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_global_queue(QOS_CLASS_UTILITY, 0));
+        dispatch_source_set_timer(clock, DISPATCH_TIME_NOW, NSEC_PER_SEC / 10, NSEC_PER_SEC / 50);
+        dispatch_source_set_event_handler(clock, ^{ if (task.running) watch(task); });
+        dispatch_resume(clock);
+    }
     if (in) {
         [in.fileHandleForWriting writeData:input error:nil];
         [in.fileHandleForWriting closeAndReturnError:nil];
@@ -32,6 +43,7 @@
     result->_output = [out.fileHandleForReading readDataToEndOfFileAndReturnError:nil] ?: NSData.data;
     dispatch_group_wait(group, DISPATCH_TIME_FOREVER);
     [task waitUntilExit];
+    if (clock) dispatch_source_cancel(clock);
     result->_status = task.terminationStatus;
     NSString *text = [[NSString alloc] initWithData:errors ?: NSData.data encoding:NSUTF8StringEncoding];
     result->_errorText = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];

@@ -53,6 +53,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 | `⌫` | O složku výš.
 | `⇥` | Přepne panel.
 | `Home` `End` | První a poslední řádek.
+| `Esc` | Přestane čekat na disk nebo server, který neodpovídá.
 ^openSelected: | Otevře složku nebo soubor pod kurzorem.
 ^goBack: | Vrátí se do předchozí složky.
 ^goForward: | Jde zase vpřed.
@@ -100,6 +101,7 @@ Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje prů
 - Mac během kopírování neusne.
 - Přenosy na stejném externím nebo síťovém disku na sebe čekají, protože je to rychlejší.
 - Co se zkopírovalo před zrušením, zůstane v cílové složce.
+- Při přesunu na jiný disk originály zmizí, až když jsou tam kopie bezpečně zapsané. Nedostatek místa se ohlásí před kopírováním.
 
 # conflict questionmark.folder Když soubor už existuje
 !conflict
@@ -208,7 +210,7 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Jsou to štítky Finder
 
 == Nástroje a síť
 # zip archivebox Archivy ZIP
-^pack: | Vytvoří archiv ve stejné složce.
+^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
 ^unpack: | Rozbalí do nové složky s názvem archivu.
 ^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete.
 
@@ -230,8 +232,8 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 ^siteManager: | Ukládá servery a otevírá je. FTP a FTPS se otevřou v panelu, SFTP v Terminálu.
 ^connectSMB: | Otevře sdílenou složku Windows: `\\server\složka` nebo `smb://server/složka`.
 ^disconnect: | Ukončí připojení.
-- {copyToOther:} soubory stahuje i odesílá. Celé složky se přeskočí, proto je nejdřív zabalte.
-- Hesla se nikdy neukládají. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
+- {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.
+- Hesla se ukládají, jen když zvolíte [Remember in the Keychain]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
 
 # commands terminal Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Terminálu.

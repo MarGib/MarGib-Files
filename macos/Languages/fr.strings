@@ -81,6 +81,7 @@
 "Refresh" = "Actualiser";
 "Customize Toolbar…" = "Personnaliser la barre d’outils…";
 "Go|menu" = "Aller";
+"Network|menu" = "Réseau";
 "Back" = "Précédent";
 "Forward" = "Suivant";
 "Parent Folder" = "Dossier parent";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Le déplacement depuis ou vers un serveur n’est pas possible. Utilisez la copie.";
 "Copy through a local folder." = "Copiez en passant par un dossier local.";
 "Both panels show the same folder." = "Les deux panneaux affichent le même dossier.";
-"Only files are transferred, folders are skipped." = "Seuls les fichiers sont transférés, les dossiers sont ignorés.";
 "Download: %@" = "Téléchargement : %@";
 "Upload: %@" = "Envoi : %@";
 "Replace files on the server?" = "Remplacer les fichiers sur le serveur ?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "Cette opération est irréversible.";
 "Delete permanently: %@?" = "Supprimer définitivement : %@ ?";
 "Move to Trash: %@?" = "Placer dans la corbeille : %@ ?";
-"Files from one folder can be packed together." = "Seuls les fichiers d’un même dossier peuvent être compressés ensemble.";
 "Packing…" = "Compression…";
 "Packed: %@ (%@)" = "Compressé : %@ (%@)";
 "Unpacking…" = "Extraction…";
@@ -290,7 +289,6 @@
 "Server" = "Serveur";
 "User" = "Utilisateur";
 "any name" = "nom au choix";
-"never saved" = "jamais enregistré";
 "Name:" = "Nom :";
 "Protocol:" = "Protocole :";
 "Server:" = "Serveur :";
@@ -299,6 +297,8 @@
 "Password:" = "Mot de passe :";
 "Folder:" = "Dossier :";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Un double clic sur un serveur enregistré remplit le formulaire. SFTP s’ouvre dans Terminal. Le FTP simple envoie les mots de passe en clair.";
+"Remember in the Keychain" = "Mémoriser dans le trousseau";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS conserve le mot de passe chiffré. Après une mise à jour de MarGib Files, il peut demander l’autorisation.";
 "FTP, FTPS and SFTP sites" = "Serveurs FTP, FTPS et SFTP";
 "Connect" = "Se connecter";
 "Remove" = "Supprimer";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Lecture de la liste des photos…";
 "Not enough space: %@ needed, %@ free." = "Espace insuffisant : %@ nécessaires, %@ libres.";
 "%@ changed while it was being moved. The original stays." = "%@ a été modifié pendant le déplacement. L’original est conservé.";
+"%@ is a link to a folder and was skipped." = "%@ est un lien vers un dossier et a été ignoré.";
 "The phone did not send the file." = "Le téléphone n’a pas envoyé le fichier.";
 "The phone did not send the whole file." = "Le téléphone n’a pas envoyé le fichier entier.";
 "The photo is no longer on the phone." = "La photo n’est plus sur le téléphone.";

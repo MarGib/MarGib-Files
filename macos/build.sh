@@ -170,13 +170,14 @@ run_language() {
 run_themes() {
     local status=0 jobs=() i=0 look theme name demo
     build_test_app
+    # The Mac itself may be light or dark: NSRequiresAquaSystemAppearance makes it light for the application alone.
     for look in Light Dark; do for theme in System Light Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast"; do
         name="ui-tests-theme-$((++i))"
         (
             demo=$(make_demo)
             cp build/ui-tests "build/$name"
             CFFIXED_USER_HOME="$demo/home" NC_LANGUAGE=en NC_READ="$theme" NC_LEFT="$demo/Work" NC_RIGHT="$demo/Backup" \
-                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -AppleInterfaceStyle "$look" -ApplePersistenceIgnoreState YES 2>&1 | sed "s/^/$look Mac, $theme: /"
+                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -AppleInterfaceStyle "$look" -NSRequiresAquaSystemAppearance "$([ $look = Light ] && echo YES || echo NO)" -ApplePersistenceIgnoreState YES 2>&1 | sed "s/^/$look Mac, $theme: /"
             rm -rf "$demo" "build/$name"
             defaults delete "$name" 2>/dev/null || true
         ) & jobs+=($!)

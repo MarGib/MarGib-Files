@@ -53,6 +53,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 | `⌫` | Sube una carpeta.
 | `⇥` | Cambia de panel.
 | `Home` `End` | Primera y última fila.
+| `Esc` | Deja de esperar a un disco o servidor que no responde.
 ^openSelected: | Abre la carpeta o el archivo bajo el cursor.
 ^goBack: | Vuelve a la carpeta anterior.
 ^goForward: | Avanza de nuevo.
@@ -100,6 +101,7 @@ Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada un
 - El Mac no entra en reposo mientras se copian archivos.
 - Las transferencias en el mismo disco externo o de red se esperan entre sí, porque así es más rápido.
 - Lo que se copió antes de cancelar se queda en la carpeta de destino.
+- Al mover archivos a otro disco, los originales desaparecen solo cuando las copias están bien guardadas allí. La falta de espacio se avisa antes de copiar.
 
 # conflict questionmark.folder Cuando un archivo ya existe
 !conflict
@@ -208,7 +210,7 @@ Haz clic derecho en un archivo y elige un color. Son las etiquetas del Finder, a
 
 == Herramientas y red
 # zip archivebox Archivos ZIP
-^pack: | Crea un ZIP en la misma carpeta.
+^pack: | Crea un ZIP en la misma carpeta. Los archivos de varias carpetas, por ejemplo de los resultados de una búsqueda, van a un solo ZIP.
 ^unpack: | Descomprime en una carpeta nueva con el nombre del ZIP.
 ^browseArchive: | Muestra el contenido. Saca solo lo que necesites.
 
@@ -230,8 +232,8 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 ^siteManager: | Guarda servidores y los abre. FTP y FTPS se abren en el panel, SFTP en Terminal.
 ^connectSMB: | Abre una carpeta compartida de Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Termina la conexión.
-- {copyToOther:} descarga y sube archivos. Las carpetas enteras se omiten, así que comprímelas antes.
-- Las contraseñas nunca se guardan. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
+- {copyToOther:} descarga y sube archivos y carpetas enteras. Los archivos del servidor con el mismo nombre solo se reemplazan tras una pregunta.
+- Las contraseñas solo se guardan si eliges [Remember in the Keychain]. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
 
 # commands terminal Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd folder` cambia de carpeta, todo lo demás se ejecuta en Terminal.

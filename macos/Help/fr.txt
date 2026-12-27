@@ -53,6 +53,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 | `⌫` | Remonte d’un dossier.
 | `⇥` | Change de panneau.
 | `Home` `End` | Première et dernière ligne.
+| `Esc` | Arrête l’attente d’un disque ou d’un serveur qui ne répond pas.
 ^openSelected: | Ouvre le dossier ou le fichier sous le curseur.
 ^goBack: | Revient au dossier précédent.
 ^goForward: | Avance de nouveau.
@@ -100,6 +101,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 - Le Mac ne s’endort pas pendant la copie.
 - Les transferts sur le même disque externe ou réseau s’attendent, car c’est plus rapide.
 - Ce qui a été copié avant l’annulation reste dans le dossier cible.
+- Lors d’un déplacement vers un autre disque, les originaux ne disparaissent qu’une fois les copies bien écrites. Le manque d’espace est signalé avant la copie.
 
 # conflict questionmark.folder Quand un fichier existe déjà
 !conflict
@@ -208,7 +210,7 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 
 == Outils et réseau
 # zip archivebox Archives ZIP
-^pack: | Crée une archive dans le même dossier.
+^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
 ^unpack: | Décompresse dans un nouveau dossier portant le nom de l’archive.
 ^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut.
 
@@ -230,8 +232,8 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 ^siteManager: | Enregistre des serveurs et les ouvre. FTP et FTPS s’ouvrent dans le panneau, SFTP dans Terminal.
 ^connectSMB: | Ouvre un dossier partagé Windows : `\\server\share` ou `smb://server/share`.
 ^disconnect: | Met fin à la connexion.
-- {copyToOther:} télécharge et envoie des fichiers. Les dossiers entiers sont ignorés : compressez-les d’abord.
-- Les mots de passe ne sont jamais enregistrés. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
+- {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
+- Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the Keychain]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
 
 # commands terminal Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd folder` change de dossier, tout le reste s’exécute dans Terminal.

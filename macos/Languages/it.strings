@@ -81,6 +81,7 @@
 "Refresh" = "Aggiorna";
 "Customize Toolbar…" = "Personalizza barra strumenti…";
 "Go|menu" = "Vai";
+"Network|menu" = "Rete";
 "Back" = "Indietro";
 "Forward" = "Avanti";
 "Parent Folder" = "Cartella superiore";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Lo spostamento da o verso un server non è supportato. Usa la copia.";
 "Copy through a local folder." = "Copia passando da una cartella locale.";
 "Both panels show the same folder." = "I due pannelli mostrano la stessa cartella.";
-"Only files are transferred, folders are skipped." = "Vengono trasferiti solo i file, le cartelle vengono saltate.";
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Caricamento: %@";
 "Replace files on the server?" = "Sostituire i file sul server?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "L’operazione non può essere annullata.";
 "Delete permanently: %@?" = "Eliminare definitivamente: %@?";
 "Move to Trash: %@?" = "Spostare nel Cestino: %@?";
-"Files from one folder can be packed together." = "Si possono comprimere insieme solo file della stessa cartella.";
 "Packing…" = "Compressione…";
 "Packed: %@ (%@)" = "Compresso: %@ (%@)";
 "Unpacking…" = "Estrazione…";
@@ -290,7 +289,6 @@
 "Server" = "Server";
 "User" = "Utente";
 "any name" = "nome a scelta";
-"never saved" = "mai salvata";
 "Name:" = "Nome:";
 "Protocol:" = "Protocollo:";
 "Server:" = "Server:";
@@ -299,6 +297,8 @@
 "Password:" = "Password:";
 "Folder:" = "Cartella:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Un doppio clic su un server salvato compila il modulo. SFTP si apre in Terminale. L’FTP semplice invia le password in chiaro.";
+"Remember in the Keychain" = "Ricorda nel Portachiavi";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS conserva la password cifrata. Dopo un aggiornamento di MarGib Files può chiedere il permesso.";
 "FTP, FTPS and SFTP sites" = "Server FTP, FTPS e SFTP";
 "Connect" = "Connetti";
 "Remove" = "Rimuovi";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Lettura dell’elenco delle foto…";
 "Not enough space: %@ needed, %@ free." = "Spazio insufficiente: servono %@, liberi %@.";
 "%@ changed while it was being moved. The original stays." = "%@ è cambiato durante lo spostamento. L’originale resta.";
+"%@ is a link to a folder and was skipped." = "%@ è un collegamento a una cartella ed è stato saltato.";
 "The phone did not send the file." = "Il telefono non ha inviato il file.";
 "The phone did not send the whole file." = "Il telefono non ha inviato il file completo.";
 "The photo is no longer on the phone." = "La foto non è più sul telefono.";

@@ -81,6 +81,7 @@
 "Refresh" = "Obnovit";
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
 "Go|menu" = "Otevřít";
+"Network|menu" = "Síť";
 "Back" = "Zpět";
 "Forward" = "Vpřed";
 "Parent Folder" = "Nadřazená složka";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Přesun ze serveru nebo na server není možný. Použijte kopírování.";
 "Copy through a local folder." = "Kopírujte přes místní složku.";
 "Both panels show the same folder." = "Oba panely zobrazují stejnou složku.";
-"Only files are transferred, folders are skipped." = "Přenášejí se jen soubory, složky se přeskočí.";
 "Download: %@" = "Stahování: %@";
 "Upload: %@" = "Odesílání: %@";
 "Replace files on the server?" = "Nahradit soubory na serveru?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "Tuto akci nelze vrátit.";
 "Delete permanently: %@?" = "Trvale smazat: %@?";
 "Move to Trash: %@?" = "Přesunout do koše: %@?";
-"Files from one folder can be packed together." = "Společně lze zabalit jen soubory z jedné složky.";
 "Packing…" = "Balení…";
 "Packed: %@ (%@)" = "Zabaleno: %@ (%@)";
 "Unpacking…" = "Rozbalování…";
@@ -290,7 +289,6 @@
 "Server" = "Server";
 "User" = "Uživatel";
 "any name" = "libovolný název";
-"never saved" = "nikdy se neukládá";
 "Name:" = "Název:";
 "Protocol:" = "Protokol:";
 "Server:" = "Server:";
@@ -299,6 +297,8 @@
 "Password:" = "Heslo:";
 "Folder:" = "Složka:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dvojitým kliknutím na uložený server se vyplní formulář. SFTP se otevře v Terminálu. Prosté FTP posílá hesla nešifrovaně.";
+"Remember in the Keychain" = "Zapamatovat v Klíčence";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS uchovává heslo zašifrované. Po aktualizaci MarGib Files se může zeptat na povolení.";
 "FTP, FTPS and SFTP sites" = "Servery FTP, FTPS a SFTP";
 "Connect" = "Připojit";
 "Remove" = "Odebrat";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Načítání seznamu fotek…";
 "Not enough space: %@ needed, %@ free." = "Málo místa: potřeba %@, volno %@.";
 "%@ changed while it was being moved. The original stays." = "%@ se během přesouvání změnil. Originál zůstává.";
+"%@ is a link to a folder and was skipped." = "%@ je odkaz na složku a byl přeskočen.";
 "The phone did not send the file." = "Telefon soubor neposlal.";
 "The phone did not send the whole file." = "Telefon neposlal celý soubor.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
