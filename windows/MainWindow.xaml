@@ -143,7 +143,9 @@
                     <MenuItem x:Name="TmThemes" Header="Theme Presets (Dark Ocean / Dracula / Solarized)..." Click="BtnThemePresets_Click" />
                 </MenuItem>
                 <MenuItem x:Name="TopMenuHelp" Header="_Help">
+                    <MenuItem x:Name="TmGuide" Header="Full user guide..." InputGestureText="F1" Click="BtnUserGuide_Click" />
                     <MenuItem x:Name="TmKeys" Header="Keyboard shortcuts..." Click="BtnShortcutsHelp_Click" />
+                    <Separator />
                     <MenuItem x:Name="TmAbout" Header="About MarGib Files..." Click="BtnAbout_Click" />
                 </MenuItem>
             </Menu>
