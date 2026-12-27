@@ -143,6 +143,9 @@ public partial class MainWindow : Window
                 });
             });
 
+            // Silent non-blocking update check on startup
+            _ = CheckUpdatesSilentlyAsync();
+
             var args = Environment.GetCommandLineArgs();
             int capIdx = Array.IndexOf(args, "--capture-screenshots");
             if (capIdx >= 0 && capIdx + 1 < args.Length)
@@ -1570,6 +1573,7 @@ public partial class MainWindow : Window
         TopMenuHelp.Header = UiStrings.MenuHelp;
         TmGuide.Header = UiStrings.FullGuide;
         TmKeys.Header = UiStrings.Shortcuts;
+        TmCheckUpdates.Header = UiStrings.Pick("Check for updates...", "Sprawdź aktualizacje...", "Nach Updates suchen...", "Vérifier les mises à jour...", "Controlla aggiornamenti...", "Buscar actualizaciones...");
         TmAbout.Header = UiStrings.About;
 
         BuildDriveBar(LeftDrivesBar, true);
@@ -1977,6 +1981,87 @@ public partial class MainWindow : Window
                 }
             });
         });
+    }
+
+    private UpdateService.UpdateInfo? _pendingUpdate;
+
+    private async Task CheckUpdatesSilentlyAsync()
+    {
+        var info = await UpdateService.CheckForUpdateAsync();
+        if (!info.Available) return;
+        _pendingUpdate = info;
+        Dispatcher.Invoke(() =>
+        {
+            BtnUpdateAvailable.Content = $"⬆ v{info.LatestVersion}";
+            BtnUpdateAvailable.Visibility = Visibility.Visible;
+            ShowToast(UiStrings.Pick(
+                $"New version v{info.LatestVersion} available — click the badge to update",
+                $"Dostępna nowa wersja v{info.LatestVersion} — kliknij przycisk na górze, aby zaktualizować",
+                $"Neue Version v{info.LatestVersion} verfügbar — oben klicken zum Aktualisieren",
+                $"Nouvelle version v{info.LatestVersion} disponible — cliquez en haut pour mettre à jour",
+                $"Nuova versione v{info.LatestVersion} disponibile — clicca in alto per aggiornare",
+                $"Nueva versión v{info.LatestVersion} disponible — haz clic arriba para actualizar"));
+        });
+    }
+
+    private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        ShowToast(UiStrings.Pick("Checking for updates…", "Sprawdzanie aktualizacji…", "Suche nach Updates…", "Vérification des mises à jour…", "Ricerca aggiornamenti…", "Buscando actualizaciones…"));
+        var info = await UpdateService.CheckForUpdateAsync();
+        if (info.Available)
+        {
+            _pendingUpdate = info;
+            BtnUpdateAvailable.Content = $"⬆ v{info.LatestVersion}";
+            BtnUpdateAvailable.Visibility = Visibility.Visible;
+            await PromptAndApplyUpdateAsync(info);
+        }
+        else if (!string.IsNullOrEmpty(info.Error))
+        {
+            DialogsService.ShowInfo(this,
+                UiStrings.Pick("Update check failed", "Nie udało się sprawdzić aktualizacji", "Update-Prüfung fehlgeschlagen", "Échec de la vérification", "Controllo non riuscito", "Error al comprobar"),
+                info.Error!, "⚠", "#F59E0B");
+        }
+        else
+        {
+            DialogsService.ShowInfo(this,
+                "MarGib Files",
+                UiStrings.Pick(
+                    $"You are running the latest version (v{UpdateService.CurrentVersion}).",
+                    $"Używasz najnowszej wersji (v{UpdateService.CurrentVersion}).",
+                    $"Du verwendest die neueste Version (v{UpdateService.CurrentVersion}).",
+                    $"Vous utilisez la dernière version (v{UpdateService.CurrentVersion}).",
+                    $"Stai utilizzando l’ultima versione (v{UpdateService.CurrentVersion}).",
+                    $"Estás usando la última versión (v{UpdateService.CurrentVersion})."),
+                "✓", "#22C55E");
+        }
+    }
+
+    private async void BtnUpdateAvailable_Click(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate != null)
+            await PromptAndApplyUpdateAsync(_pendingUpdate);
+    }
+
+    private async Task PromptAndApplyUpdateAsync(UpdateService.UpdateInfo info)
+    {
+        string title = UiStrings.Pick("Update available", "Dostępna aktualizacja", "Update verfügbar", "Mise à jour disponible", "Aggiornamento disponibile", "Actualización disponible");
+        string msg = UiStrings.Pick(
+            $"New version v{info.LatestVersion} is available (current: v{UpdateService.CurrentVersion}).\n\nDownload, replace this .exe, and restart automatically?\nAll your settings and open folders will be preserved.",
+            $"Dostępna jest nowa wersja v{info.LatestVersion} (obecna: v{UpdateService.CurrentVersion}).\n\nPobrać, podmienić plik .exe i uruchomić ponownie automatycznie?\nWszystkie ustawienia i otwarte katalogi zostaną zachowane.",
+            $"Neue Version v{info.LatestVersion} verfügbar (aktuell: v{UpdateService.CurrentVersion}).\n\nHerunterladen, .exe ersetzen und automatisch neu starten?\nAlle Einstellungen bleiben erhalten.",
+            $"Nouvelle version v{info.LatestVersion} disponible (actuelle : v{UpdateService.CurrentVersion}).\n\nTélécharger, remplacer le fichier .exe et redémarrer automatiquement ?\nTous vos paramètres seront conservés.",
+            $"Nuova versione v{info.LatestVersion} disponibile (attuale: v{UpdateService.CurrentVersion}).\n\nScaricare, sostituire il file .exe e riavviare automaticamente?\nTutte le impostazioni verranno mantenute.",
+            $"Nueva versión v{info.LatestVersion} disponible (actual: v{UpdateService.CurrentVersion}).\n\n¿Descargar, reemplazar el archivo .exe y reiniciar automáticamente?\nSe conservarán todos tus ajustes.");
+
+        if (!DialogsService.ShowConfirm(this, title, msg)) return;
+
+        var (ok, err) = await UpdateService.DownloadAndApplyAsync(info, SavePreferences, m => Dispatcher.Invoke(() => ShowToast(m)));
+        if (!ok)
+        {
+            DialogsService.ShowInfo(this,
+                UiStrings.Pick("Update failed", "Aktualizacja nie powiodła się", "Update fehlgeschlagen", "Échec de la mise à jour", "Aggiornamento non riuscito", "Error al actualizar"),
+                err, "⚠", "#EF4444");
+        }
     }
 
     private async Task EjectDriveAsync(string root)
