@@ -448,7 +448,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSSearchField *_filter;
     NCButton *_back, *_forward;
     NSBox *_frame;
-    BOOL _ascending, _loading;
+    BOOL _ascending, _loading, _retired;
     NCPlace *_going;                  // on the way there, nil when arrived
     NSString *_goingTo;               // the file to select there
     NCPlace *_listed;                 // the place whose files are in _all
@@ -694,6 +694,18 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [self reload];
 }
 
+/// The tabs belong to another panel now. A change in the folder must not bring them back to where this one was.
+- (void)retire {
+    ++_generation;
+    _going = nil;
+    _loading = NO;
+    if (_watcher) dispatch_source_cancel(_watcher);
+    _watcher = nil;
+    [NSObject cancelPreviousPerformRequestsWithTarget:self];
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+    _retired = YES;
+}
+
 - (void)continueFrom:(NCPanel *)old {
     _tabs = old->_tabs;
     _selectedTab = old->_selectedTab;
@@ -702,7 +714,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [old rememberListing];
     _left = old->_left;
     _leftOrder = old->_leftOrder;
-    [self load:self.place record:NO select:name keep:NO];
+    NCPlace *going = old->_going;
+    NSString *to = old->_goingTo;
+    BOOL back = old->_goingBack;
+    [old retire];
+    if (going) [self load:going record:!back select:to keep:NO]; else [self load:self.place record:NO select:name keep:NO];
 }
 
 - (void)forgetOrder {
@@ -747,6 +763,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
+    if (_retired) return;
     // A refresh must not call the user back who has just gone to another folder: the new one is read again instead.
     if (keep && _going) { place = _going; name = _goingTo; record = !_goingBack; keep = NO; }
     _going = keep ? nil : place;
