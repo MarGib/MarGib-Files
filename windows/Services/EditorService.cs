@@ -33,7 +33,7 @@ public static class EditorService
                 QuickLookService.Show(owner, path);
                 return false;
             }
-            content = enc.GetString(bytes);
+            (content, enc) = TextFiles.Decode(bytes, bytes.Length);
         }
         catch (Exception ex)
         {
@@ -115,11 +115,12 @@ public static class EditorService
 
         void UpdateStatus()
         {
+            if (!tb.IsLoaded) return; // line numbers are known only after the layout
             int lines = tb.LineCount;
             int idx = tb.CaretIndex;
             int line = tb.GetLineIndexFromCharacterIndex(idx) + 1;
             int col = idx - tb.GetCharacterIndexFromLineIndex(Math.Max(0, line - 1)) + 1;
-            txtStatus.Text = $"{(dirty ? "● " : "")}Ln {line}, Col {col}  •  {lines} {(pl ? "wierszy" : "lines")}  •  {tb.Text.Length:N0} {(pl ? "znaków" : "chars")}  •  UTF-8";
+            txtStatus.Text = $"{(dirty ? "● " : "")}Ln {line}, Col {col}  •  {lines} {(pl ? "wierszy" : "lines")}  •  {tb.Text.Length:N0} {(pl ? "znaków" : "chars")}  •  {TextFiles.NameOf(enc)}";
             win.Title = $"{(dirty ? "● " : "")}{Path.GetFileName(path)} — MarGib Files Editor";
         }
 
@@ -127,7 +128,7 @@ public static class EditorService
         {
             try
             {
-                File.WriteAllText(path, tb.Text, enc);
+                enc = TextFiles.Save(path, tb.Text, enc);
                 dirty = false; savedAny = true;
                 UpdateStatus();
             }
@@ -163,8 +164,8 @@ public static class EditorService
             if (DialogsService.ShowConfirm(win, "Editor", pl ? "Zapisać niezapisane zmiany?" : "Save unsaved changes?")) Save();
         };
 
-        UpdateStatus();
         win.Content = root;
+        win.Loaded += (_, _) => { tb.Focus(); UpdateStatus(); };
         win.ShowDialog();
         return savedAny;
     }

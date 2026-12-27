@@ -51,7 +51,7 @@ public static class DialogsService
         var win = new Window
         {
             Title = pl ? "Menedżer serwerów — FTP / FTPS / SFTP" : "Site Manager — FTP / FTPS / SFTP",
-            Width = 680, Height = 440,
+            Width = 700, SizeToContent = SizeToContent.Height, MinHeight = 440,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = owner,
             Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
         };
@@ -268,7 +268,7 @@ public static class DialogsService
     {
         var win = new Window
         {
-            Title = $"Checksums — {fileName}", Width = 580, Height = 210, ResizeMode = ResizeMode.NoResize,
+            Title = $"Checksums — {fileName}", Width = 620, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = owner,
             Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
         };
@@ -331,7 +331,8 @@ public static class DialogsService
 
     private static Window BuildStyledDialogWindow(Window owner, string title, string accentHex, string glyph, string message, out StackPanel btnRow)
     {
-        var accent = (SolidColorBrush)new BrushConverter().ConvertFromString(accentHex)!;
+        // Callers name the meaning by its usual color; the theme decides the exact, readable shade
+        var accent = (SolidColorBrush)owner.FindResource(accentHex switch { "#EF4444" => "AccentRed", "#F59E0B" => "AccentAmber", "#22C55E" => "AccentGreen", _ => "AccentBlue" });
         var win = new Window
         {
             Width = 440, SizeToContent = SizeToContent.Height,
@@ -505,12 +506,12 @@ public static class DialogsService
             var card = new Border
             {
                 Background = (System.Windows.Media.Brush)owner.FindResource("BgCard"),
-                BorderBrush = isNewer ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)) : (System.Windows.Media.Brush)owner.FindResource("BorderSubtle"),
+                BorderBrush = isNewer ? (SolidColorBrush)owner.FindResource("AccentGreen") : (System.Windows.Media.Brush)owner.FindResource("BorderSubtle"),
                 BorderThickness = new Thickness(isNewer ? 2 : 1),
                 CornerRadius = new CornerRadius(8), Padding = new Thickness(12)
             };
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = label + (isNewer ? (pl ? "  • NOWSZY" : "  • NEWER") : ""), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = isNewer ? new SolidColorBrush(Color.FromRgb(0x22, 0xC5, 0x5E)) : (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 6) });
+            sp.Children.Add(new TextBlock { Text = label + (isNewer ? (pl ? "  • NOWSZY" : "  • NEWER") : ""), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = isNewer ? (SolidColorBrush)owner.FindResource("AccentGreen") : (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 6) });
             sp.Children.Add(new TextBlock { Text = FileEntryItem.FormatBytes(fi.Length), FontSize = 14, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(new TextBlock { Text = fi.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss"), FontSize = 11.5, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 2, 0, 0) });
             sp.Children.Add(new TextBlock { Text = fi.DirectoryName ?? "", FontSize = 10, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 6, 0, 0) });

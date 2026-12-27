@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -80,23 +79,9 @@ public partial class MainWindow
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var bytes = new byte[Math.Min(PreviewTextBytes, file.Length)];
             int read = file.Read(bytes, 0, bytes.Length);
-            string text = Decode(bytes, read);
+            string text = TextFiles.Decode(bytes, read, isCut: file.Length > read).Text;
             return file.Length > read ? text + "\n…" : text;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ex.Message; }
-    }
-
-    /// <summary>UTF-8 or UTF-16 when the bytes say so, otherwise the code page of this Windows.</summary>
-    private static string Decode(byte[] bytes, int count)
-    {
-        if (count >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE) return Encoding.Unicode.GetString(bytes, 2, count - 2);
-        if (count >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF) return Encoding.BigEndianUnicode.GetString(bytes, 2, count - 2);
-        int start = count >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF ? 3 : 0;
-        int end = count;
-        // The cut may fall in the middle of a character
-        for (int back = 1; back <= 3 && end - back >= start; back++)
-            if ((bytes[end - back] & 0xC0) == 0xC0) { if (count == PreviewTextBytes) end -= back; break; }
-        try { return new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes, start, end - start); }
-        catch (DecoderFallbackException) { return Encoding.Default.GetString(bytes, start, count - start); }
     }
 }

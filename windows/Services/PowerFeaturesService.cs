@@ -253,7 +253,10 @@ public static class PowerFeaturesService
         });
 
         var grid = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = false };
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "✓", Binding = new System.Windows.Data.Binding("IsSelected") { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged }, Width = 38 });
+        var tick = new Style(typeof(CheckBox), (Style)owner.FindResource(typeof(CheckBox)));
+        tick.Setters.Add(new Setter(UIElement.IsHitTestVisibleProperty, false));
+        tick.Setters.Add(new Setter(UIElement.FocusableProperty, false));
+        grid.Columns.Add(new DataGridCheckBoxColumn { ElementStyle = tick, Header = "✓", Binding = new System.Windows.Data.Binding("IsSelected") { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged }, Width = 38 });
         grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Plik" : "File", Binding = new System.Windows.Data.Binding("Name"), Width = 260, IsReadOnly = true });
         grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Akcja" : "Action", Binding = new System.Windows.Data.Binding("Action"), Width = 90, IsReadOnly = true });
         grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Powód" : "Reason", Binding = new System.Windows.Data.Binding("Note"), Width = new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true });

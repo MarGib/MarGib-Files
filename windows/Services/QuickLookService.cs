@@ -48,6 +48,7 @@ public static class QuickLookService
             Owner = owner,
             Background = new SolidColorBrush(Color.FromRgb(0x09, 0x0F, 0x1D))
         };
+        ThemeService.UseDarkColors(win);
         WindowChromeHelper.AttachWorkAreaFix(win);
         System.Windows.Shell.WindowChrome.SetWindowChrome(win, new System.Windows.Shell.WindowChrome
         {
@@ -1005,6 +1006,7 @@ public static class QuickLookService
             Owner = owner,
             Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x11, 0x20))
         };
+        ThemeService.UseDarkColors(win);
         win.PreviewKeyDown += (_, e) => { if (e.Key == Key.Space || e.Key == Key.Escape) { e.Handled = true; win.Close(); } };
         win.Content = new System.Windows.Controls.TextBox
         {

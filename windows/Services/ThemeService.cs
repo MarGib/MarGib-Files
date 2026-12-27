@@ -190,6 +190,16 @@ public static class ThemeService
         return c;
     }
 
+    /// <summary>Quick Look stays dark in every theme, as pictures and films look best that way.</summary>
+    public static void UseDarkColors(Window window)
+    {
+        foreach (var pair in Build(Find(IsDark ? Current : "ocean"))) window.Resources[pair.Key] = Frozen(new SolidColorBrush(pair.Value));
+    }
+
+    /// <summary>The same color, deepened or lightened until an icon of it is clearly visible on the window background.</summary>
+    public static System.Windows.Media.Brush IconBrush(System.Windows.Media.Brush brush) =>
+        brush is SolidColorBrush b ? Frozen(new SolidColorBrush(Readable(b.Color, Find(Current).Chrome, 3.2))) : brush;
+
     // ── Color math ──
 
     /// <summary>Moves a color toward white or black until it is readable on the given background.</summary>

@@ -1651,7 +1651,7 @@ public partial class MainWindow : Window
                 {
                     "accent" => accentBrush,
                     "mono" => monoBrush,
-                    _ => _toolbarOrigBrushes.TryGetValue(p, out var orig) ? orig : monoBrush
+                    _ => _toolbarOrigBrushes.TryGetValue(p, out var orig) ? ThemeService.IconBrush(orig) : monoBrush
                 };
                 p.Stroke = target;
                 if (ReferenceEquals(b, BtnToggleTheme)) p.Fill = target;
