@@ -110,7 +110,7 @@ static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
     NCItem *it = [NCItem itemWithName:name directory:path folder:folder];
     it->modified = e->modified;
     it->tag = (e->finderFlags >> 1) & 7;
-    if (!folder) { it->size = e->size; it->sizeKnown = YES; }
+    if (!folder) { it->size = e->size; it->sizeKnown = YES; it->inCloud = (e->flags & SF_DATALESS) != 0; }
     if (invisible) it->attributes |= NCAttrHidden;
     if (e->type == VLNK) it->attributes |= NCAttrLink;
     if (!(e->mode & 0222) || (e->flags & (UF_IMMUTABLE | SF_IMMUTABLE | SF_RESTRICTED))) it->attributes |= NCAttrReadOnly;

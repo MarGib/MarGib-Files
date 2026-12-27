@@ -569,5 +569,7 @@
 "Subtitles: %@" = "Sottotitoli: %@";
 "There are no subtitles in this file." = "In questo file non ci sono sottotitoli.";
 "This file is only in the cloud and needs %@ on this Mac. Only %@ are free." = "Questo file è solo nel cloud e richiede %@ su questo Mac. Sono liberi solo %@.";
-"This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile." = "Questo file è solo nel cloud. macOS deve scaricarlo tutto prima di poterlo riprodurre. Nel frattempo puoi continuare a lavorare.";
 "macOS cannot play this %@ file by itself. Another program is needed for it." = "macOS non può riprodurre da solo questo file %@. Serve un altro programma.";
+"This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile." = "Questo file è solo nel cloud, per risparmiare spazio su questo Mac. macOS deve scaricarlo tutto prima di poterlo riprodurre. Nel frattempo puoi continuare a lavorare.";
+"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it." = "Solo nel cloud, per risparmiare spazio su questo Mac. macOS scarica tutto il file quando lo apri.";
+"only in the cloud|file" = "solo nel cloud";

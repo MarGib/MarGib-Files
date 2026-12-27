@@ -113,6 +113,20 @@ static const NCSortKey columnSort[ColumnCount] = { NCSortName, NCSortExtension, 
     _light = light;
 }
 
+/// Kept for the last two colours, a plain row and a selected one.
+static NSImage *CloudSign(NSColor *color) {
+    static NSColor *colors[2];
+    static NSImage *images[2];
+    static int next;
+    for (int i = 0; i < 2; i++) if ([colors[i] isEqual:color]) return images[i];
+    int i = next;
+    next ^= 1;
+    colors[i] = color;
+    NSImageSymbolConfiguration *look = [[NSImageSymbolConfiguration configurationWithPointSize:11 weight:NSFontWeightMedium]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:color]];
+    return images[i] = [NCSymbol(@"icloud.and.arrow.down", nil) imageWithSymbolConfiguration:look];
+}
+
 static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, NSTextAlignment alignment) {
     static NSMutableParagraphStyle *styles[3];
     int i = alignment == NSTextAlignmentRight ? 1 : alignment == NSTextAlignmentCenter ? 2 : 0;
@@ -190,6 +204,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                     DrawText(@"✓", cell, font, text, NSTextAlignmentRight);
                     cell.size.width -= 16;
                 }
+                if (it->inCloud) {
+                    NSImage *cloud = CloudSign(dim);
+                    NSSize s = cloud.size;
+                    [cloud drawInRect:NSMakeRect(NSMaxX(cell) - s.width, floor((cell.size.height - s.height) / 2), s.width, s.height)
+                             fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:nil];
+                    cell.size.width -= s.width + 6;
+                }
                 DrawText(it->name, cell, font, text, NSTextAlignmentLeft);
                 NSString *folder = self.folder;
                 if (folder.length) {
@@ -233,7 +254,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSString *folder = self.folder;
     NSString *compared = it->compare == NCCompareUnique ? L(@"only here") : it->compare == NCCompareNewer ? L(@"newer|file") : it->compare == NCCompareDifferent ? L(@"different|file") : nil;
     return [NSString stringWithFormat:@"%@%@, %@, %@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
-            compared ? [@", " stringByAppendingString:compared] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
+            compared ? [@", " stringByAppendingString:compared] : it->inCloud ? [@", " stringByAppendingString:L(@"only in the cloud|file")] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
 }
 @end
 
@@ -555,8 +576,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (NSString *)longNameAt:(NSInteger)row {
     if (row < 0 || row >= (NSInteger)_items.count) return nil;
-    CGFloat width = [_items[row]->name sizeWithAttributes:@{ NSFontAttributeName: NCTheme.font }].width;
-    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? _items[row]->name : nil;
+    NCItem *it = _items[row];
+    if (it->inCloud) return [NSString stringWithFormat:@"%@\n%@", it->name, L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it.")];
+    CGFloat width = [it->name sizeWithAttributes:@{ NSFontAttributeName: NCTheme.font }].width;
+    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? it->name : nil;
 }
 
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
@@ -870,6 +893,7 @@ static struct timespec Changed(NSString *folder) {
         }
     [self applyFilter];
     [_table reloadData];
+    [self followCloudIn:3];
 
     NSMutableIndexSet *rows = [NSMutableIndexSet indexSet];
     if (wanted) [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { if (!it->isParent && [wanted containsObject:it.path]) [rows addIndex:i]; }];
@@ -1088,6 +1112,27 @@ static struct timespec Changed(NSString *folder) {
     dispatch_source_set_event_handler(_watcher, ^{ [me reloadSoon]; });
     dispatch_source_set_cancel_handler(_watcher, ^{ close(fd); });
     dispatch_resume(_watcher);
+}
+
+/// A download changes nothing in the folder that macOS would report, so the rows on screen are looked at while files are in the cloud.
+- (void)followCloudIn:(NSTimeInterval)delay {
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(followCloud) object:nil];
+    for (NCItem *it in _all) if (it->inCloud) { [self performSelector:@selector(followCloud) withObject:nil afterDelay:delay]; return; }
+}
+- (void)followCloud {
+    if (_table.window.occlusionState & NSWindowOcclusionStateVisible) {
+        NSRange rows = [_table rowsInRect:_table.visibleRect];
+        BOOL changed = NO;
+        for (NSUInteger i = rows.location; i < MIN(NSMaxRange(rows), _items.count); i++) {
+            NCItem *it = _items[i];
+            struct stat st;
+            if (!it->inCloud || lstat(it.path.fileSystemRepresentation, &st) || (st.st_flags & SF_DATALESS)) continue;
+            it->inCloud = NO;
+            changed = YES;
+        }
+        if (changed) { [self redraw]; [_owner panelChangedSelection:self]; }
+    }
+    [self followCloudIn:3];
 }
 
 - (void)computeSizes { [self measureFolders:YES]; }

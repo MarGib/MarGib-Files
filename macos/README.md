@@ -2,7 +2,7 @@
 
 # MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~418 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~479 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~420 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~483 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -29,6 +29,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Photos from a phone** (`⇧⌘I`): copies the originals from an iPhone, an Android phone in PTP mode or a camera. A pulled cable or a locked phone only makes it wait, and it goes on in the middle of the file. What is in the folder already is skipped, every file is checked for its full size, and what could not be copied is listed with the reason.
 - **Quick Look** (`Space`), a **preview pane** and a **text editor** (`F4`).
 - An audio and video **player** (`Space` or `F3`): jumps anywhere in files of any size with a picture of the place under the pointer, continues films where you left them, finds subtitles in the folder (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) and shows a spectrum for sound. Files that are only in iCloud are downloaded first, with a progress bar. It plays what macOS decodes (MP4, MOV, M4V, 3GP); MKV, AVI, WebM and WMV are handed to your other player.
+- **Files that are only in iCloud** carry a small cloud in the list. The tooltip and the preview pane say why, and nothing is downloaded until you open them.
 - **Search** by name and by text inside files. The results can go to a panel.
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
 - **Rename many files** with a counter, a preview and removal of diacritics.
@@ -83,7 +84,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 883 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 886 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

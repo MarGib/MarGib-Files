@@ -482,7 +482,7 @@ static NSMutableArray<NCPlayer *> *windows;
     _amount.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
     _amount.textColor = NSColor.secondaryLabelColor;
     __weak NCPlayer *me = self;
-    [self message:@"icloud.and.arrow.down" text:L(@"This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile.")
+    [self message:@"icloud.and.arrow.down" text:L(@"This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile.")
             views:@[_bar, _amount, [NCButton title:L(@"Stop Download") run:^{ [me stopDownload]; }]]];
     _subscriber = [NSProgress addSubscriberForFileURL:url withPublishingHandler:^NSProgressUnpublishingHandler(NSProgress *p) {
         dispatch_async(dispatch_get_main_queue(), ^{ NCPlayer *s = me; if (s) s->_download = p; });

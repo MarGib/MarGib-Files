@@ -30,6 +30,7 @@ typedef NS_OPTIONS(uint8_t, NCAttributes) {
     NCTag tag;
     NCAttributes attributes;
     BOOL isFolder, isParent, isRemote, isPackage, sizeKnown, marked;
+    BOOL inCloud;            // a file whose content is not on this Mac
 }
 + (instancetype)itemWithName:(NSString *)name directory:(NSString *)directory folder:(BOOL)isFolder;
 /// Reads one file from disk; nil when it does not exist.

@@ -273,6 +273,7 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
                 NCItem *it = [NCItem itemWithName:file directory:current folder:NO];
                 it->size = e->size;
                 it->sizeKnown = YES;
+                it->inCloud = (e->flags & SF_DATALESS) != 0;
                 it->modified = e->modified;
                 [it prepareSortKey];
                 [batch addObject:it];

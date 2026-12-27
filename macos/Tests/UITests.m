@@ -1,5 +1,6 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "NCPanel.h"
 #import "NCPlayer.h"
 #import <AVFoundation/AVFoundation.h>
 #import "NCArchive.h"
@@ -17,6 +18,10 @@ static int checks, failures;
 
 @interface NCMain (Test)
 - (void)displayOptionsChanged:(NSNotification *)n;
+@end
+@interface NCPanel (Test)
+- (NSString *)longNameAt:(NSInteger)row;
+- (void)followCloud;
 @end
 @interface NCPlayer (Test)
 - (void)seekTo:(double)t exact:(BOOL)exact;
@@ -304,6 +309,21 @@ static void TestTools(void) {
     CheckFits(app.preview, @"preview");
     CHECK(app.showsSidebar && app.preview.frame.size.width < app.window.frame.size.width / 3);   // it does not push the sidebar out
     Shot(@"preview-test");
+    // A file that is only in the cloud: said in the list, its tooltip and the preview. The sign goes when the file is here.
+    NCItem *item = app.left.cursor;
+    item->inCloud = YES;
+    CHECK([[app.left longNameAt:[app.left.items indexOfObjectIdenticalTo:item]] containsString:@"Only in the cloud"]);
+    [app.left redraw];
+    [app.preview show:item];
+    Wait(0.3);
+    NSTextField *cloud = [app.preview valueForKey:@"cloud"];
+    CHECK(!cloud.hidden);
+    CheckFits(app.preview, @"preview, cloud");
+    Shot(@"preview-cloud");
+    if (app.window.occlusionState & NSWindowOcclusionStateVisible) { [app.left followCloud]; CHECK(!item->inCloud); }
+    item->inCloud = NO;
+    [app.preview show:item];
+    CHECK(cloud.hidden);
     Send(@"togglePreview:");
     CHECK(app.preview.hidden);
     Send(@"quickLook:");
