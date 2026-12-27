@@ -950,7 +950,7 @@ static void TestAccess(void) {
     dispatch_semaphore_t answer = dispatch_semaphore_create(0);
     __block BOOL ended = NO;
     BOOL (^yes)(NSString *) = ^BOOL(NSString *path) { @synchronized (asked) { [asked addObject:path]; } dispatch_semaphore_wait(answer, DISPATCH_TIME_FOREVER); return YES; };
-    [app askForFolders:DemoFolders() read:yes then:^{ ended = YES; }];
+    [app askForFolders:DemoFolders() now:NO read:yes then:^{ ended = YES; }];
     UNTIL(Sheet() != nil);
     NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
     CHECK(start && asked.count == 0);   // nothing is asked before the click
@@ -966,13 +966,37 @@ static void TestAccess(void) {
     CHECK(![NCDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
 
     NCDirectory.allowedFolders = NSSet.set;
-    [app askForFolders:DemoFolders() read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
+    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
     UNTIL(Sheet() != nil);
     [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
     UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
     CHECK(NCDirectory.allowedFolders.count == DemoFolders().count - 1 && [NCDirectory isGuarded:DemoFolders()[1]]);
     Press(@"Close");
     UNTIL(Sheet() == nil);
+    // To System Settings and back: open again, or go on one by one. A start after that needs no click.
+    NCDirectory.allowedFolders = NSSet.set;
+    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(Sheet() != nil);
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") performClick:nil];
+    CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && !ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
+    [ButtonNamed(Sheet().contentView, @"Allow Folders One by One") performClick:nil];
+    CHECK(ButtonNamed(Sheet().contentView, @"Allow Folders") && ![d boolForKey:@"accessAway"]);
+    Press(@"Not Now");
+    UNTIL(Sheet() == nil);
+    [app askForFolders:DemoFolders() now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(NCDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
+
+    // Closing works while macOS asks, and is the end of the questions.
+    [asked removeAllObjects];
+    [app askForFolders:DemoFolders() now:YES read:yes then:nil];
+    UNTIL(asked.count == 1);
+    Press(@"Close");
+    UNTIL(Sheet() == nil);
+    dispatch_semaphore_signal(answer);
+    Wait(0.3);
+    CHECK(asked.count == 1);
+
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
     CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
     NCDirectory.allowedFolders = before;
@@ -981,7 +1005,7 @@ static void TestAccess(void) {
 /// The small window that helps in System Settings never covers the list there while there is room elsewhere.
 static void TestAccessGuide(void) {
     NSSize size = [NCAccessGuide guide].frame.size;
-    CHECK(size.width > 300 && size.height > 90 && size.height < 200);
+    CHECK(size.width > 300 && size.height > 90 && size.height < 240);
     NSRect screen = NSMakeRect(0, 60, 1512, 860);
     for (NSValue *v in @[@(NSMakeRect(400, 300, 720, 600)), @(NSMakeRect(20, 70, 720, 850)), @(NSMakeRect(780, 70, 720, 850)), @(NSMakeRect(1300, 400, 720, 500)), @(NSMakeRect(300, 60, 900, 860))]) {
         NSRect r = { [NCAccessGuide placeFor:size beside:v.rectValue on:screen], size };
@@ -1379,13 +1403,18 @@ static void TestLanguage(NSString *code) {
     if (!NCDirectory.hasFullAccess) {
         [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Desktop") withIntermediateDirectories:YES attributes:nil error:nil];
         dispatch_semaphore_t stop = dispatch_semaphore_create(0);
-        [app askForFolders:DemoFolders() read:^BOOL(NSString *path) {
+        [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) {   // `read` also keeps System Settings closed
             if ([path hasSuffix:@"Downloads"]) dispatch_semaphore_wait(stop, DISPATCH_TIME_FOREVER);
             return ![path hasSuffix:@"Documents"];
         } then:nil];
         UNTIL(Sheet() != nil);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access"]);
+        [ButtonNamed(Sheet().contentView, L(@"Full Disk Access, the longer way…")) performClick:nil];
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [code stringByAppendingString:@", access away"]);
+        Shot([code stringByAppendingString:@"-access-away"]);
+        [ButtonNamed(Sheet().contentView, L(@"Allow Folders One by One")) performClick:nil];
         [ButtonNamed(Sheet().contentView, L(@"Allow Folders")) performClick:nil];
         Wait(0.3);
         [Sheet() layoutIfNeeded];

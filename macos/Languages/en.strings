@@ -534,9 +534,6 @@
 "Try Again" = "Try Again";
 "Not copied: %@" = "Not copied: %@";
 "Toolbar Icons" = "Toolbar Icons";
-"1. Open “Full Disk Access” and click +." = "1. Open “Full Disk Access” and click +.";
-"2. Drag this icon into the window that opens and click Open." = "2. Drag this icon into the window that opens and click Open.";
-"macOS warns and asks for your password. Then quit MarGib Files and open it again." = "macOS warns and asks for your password. Then quit MarGib Files and open it again.";
 "Drag this icon into the window that opens." = "Drag this icon into the window that opens.";
 "Full Disk Access" = "Full Disk Access";
 "Click Allow" = "Click Allow";
@@ -550,3 +547,10 @@
 "All folders are open to MarGib Files." = "All folders are open to MarGib Files.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there.";
 "Access to your folders" = "Access to your folders";
+"1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Click the line “Full Disk Access” in the list, the one with the grey disk.";
+"2. Click the small + below the next list." = "2. Click the small + below the next list.";
+"3. Drag this icon into the window that opens and click Open." = "3. Drag this icon into the window that opens and click Open.";
+"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS warns and may ask for your password. Then click Open Again in MarGib Files.";
+"Open Again" = "Open Again";
+"Allow Folders One by One" = "Allow Folders One by One";
+"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves.";

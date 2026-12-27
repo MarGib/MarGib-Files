@@ -534,9 +534,6 @@
 "Try Again" = "Reintentar";
 "Not copied: %@" = "Sin copiar: %@";
 "Toolbar Icons" = "Iconos de la barra de herramientas";
-"1. Open “Full Disk Access” and click +." = "1. Abre “Acceso total al disco” y haz clic en +.";
-"2. Drag this icon into the window that opens and click Open." = "2. Arrastra este icono a la ventana que se abre y haz clic en Abrir.";
-"macOS warns and asks for your password. Then quit MarGib Files and open it again." = "macOS avisa y pide tu contraseña. Después cierra MarGib Files y vuelve a abrirlo.";
 "Drag this icon into the window that opens." = "Arrastra este icono a la ventana que se abre.";
 "Full Disk Access" = "Acceso total al disco";
 "Click Allow" = "Haz clic en “Permitir”";
@@ -550,3 +547,10 @@
 "All folders are open to MarGib Files." = "MarGib Files puede abrir todas las carpetas.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS pregunta por cada carpeta solo una vez. Aún puedes permitir las demás: abre Ajustes, elige MarGib Files y añade allí la carpeta.";
 "Access to your folders" = "Acceso a tus carpetas";
+"1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. En la lista, haz clic en la línea “Acceso total al disco”, la del disco gris.";
+"2. Click the small + below the next list." = "2. Haz clic en el pequeño + bajo la lista siguiente.";
+"3. Drag this icon into the window that opens and click Open." = "3. Arrastra este icono a la ventana que se abre y haz clic en Abrir.";
+"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS avisa y puede pedir tu contraseña. Después haz clic en “Reiniciar” en MarGib Files.";
+"Open Again" = "Reiniciar";
+"Allow Folders One by One" = "Permitir las carpetas una a una";
+"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "¿Está MarGib Files en la lista de Ajustes? Haz clic en “Reiniciar”, porque macOS aplica el permiso solo al arrancar. Las carpetas se comprueban después solas.";

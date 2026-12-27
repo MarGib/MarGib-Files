@@ -46,12 +46,13 @@ static NSString *const SettingsApp = @"com.apple.systempreferences";
     NCProgramIcon *icon = [NCProgramIcon imageViewWithImage:NSApp.applicationIconImage];
     icon.imageScaling = NSImageScaleProportionallyUpOrDown;
     icon.toolTip = icon.accessibilityLabel = L(@"Drag this icon into the window that opens.");
-    NSTextField *first = [NSTextField wrappingLabelWithString:L(@"1. Open “Full Disk Access” and click +.")];
-    NSTextField *second = [NSTextField wrappingLabelWithString:L(@"2. Drag this icon into the window that opens and click Open.")];
-    first.font = second.font = [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold];
-    NSTextField *third = NCNote(L(@"macOS warns and asks for your password. Then quit MarGib Files and open it again."));
-    for (NSTextField *t in @[first, second, third]) { t.selectable = NO; t.preferredMaxLayoutWidth = 320; }
-    NSStackView *texts = NCColumn(@[first, second, third]);
+    NSTextField *first = [NSTextField wrappingLabelWithString:L(@"1. Click the line “Full Disk Access” in the list, the one with the grey disk.")];
+    NSTextField *second = [NSTextField wrappingLabelWithString:L(@"2. Click the small + below the next list.")];
+    NSTextField *last = [NSTextField wrappingLabelWithString:L(@"3. Drag this icon into the window that opens and click Open.")];
+    first.font = second.font = last.font = [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold];
+    NSTextField *third = NCNote(L(@"macOS warns and may ask for your password. Then click Open Again in MarGib Files."));
+    for (NSTextField *t in @[first, second, last, third]) { t.selectable = NO; t.preferredMaxLayoutWidth = 320; }
+    NSStackView *texts = NCColumn(@[first, second, last, third]);
     texts.spacing = 6;
     NSStackView *all = NCRow(@[icon, texts]);
     all.spacing = 16;
@@ -208,12 +209,12 @@ static NSString *FolderName(NSString *path) {
 
 - (void)saveAccess { [NSUserDefaults.standardUserDefaults setObject:@{ @"identity": Identity(), @"folders": NCDirectory.allowedFolders.allObjects } forKey:@"access"]; }
 
-- (void)fullAccess:(id)sender { [self askForFolders:self.guardedFolders read:nil then:nil]; }
+- (void)fullAccess:(id)sender { [self askForFolders:self.guardedFolders now:NO read:nil then:nil]; }
 
-- (void)askForFolders:(NSArray<NSString *> *)folders read:(BOOL (^)(NSString *))read then:(void (^)(void))then {
+- (void)askForFolders:(NSArray<NSString *> *)folders now:(BOOL)now read:(BOOL (^)(NSString *))read then:(void (^)(void))then {
     BOOL full = NCDirectory.hasFullAccess;
-    NSTextField *text = NCNote(full ? L(@"MarGib Files can open all your folders without asking.")
-        : L(@"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS."));
+    NSString *explanation = L(@"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS.");
+    NSTextField *text = NCNote(full ? L(@"MarGib Files can open all your folders without asking.") : explanation);
     enum { Width = 460, Margins = 40 };
     text.preferredMaxLayoutWidth = Width - Margins;   // the height of the window follows from it
     NSMutableArray<NCAccessRow *> *rows = [NSMutableArray array];
@@ -225,12 +226,23 @@ static NSString *FolderName(NSString *path) {
         [lines addObject:@[FolderName(path), row]];
     }
     __block __weak NSWindow *sheet;
-    __block BOOL asking = NO;
+    __block BOOL asking = NO, stopped = NO, away = NO;   // away: to System Settings, for Full Disk Access
+    __block __weak NCButton *start, *close, *other;
     __weak NCMain *me = self;
     NSMutableArray<NSView *> *parts = [NSMutableArray arrayWithObject:text];
     if (rows.count) {
         [parts addObject:NCCard(L(@"Folders"), lines)];
-        NCButton *disk = [NCButton title:L(@"Full Disk Access, the longer way…") run:^{ if (!asking) [me openDiskSettings]; }];   // this window stays, for whoever comes back without it
+        // macOS applies Full Disk Access only when the program starts, so this window stays and offers that. The way back is the same button.
+        NCButton *disk = [NCButton title:L(@"Full Disk Access, the longer way…") run:^{
+            if (asking) return;
+            away = !away;
+            [NSUserDefaults.standardUserDefaults setBool:away forKey:@"accessAway"];
+            start.title = away ? L(@"Open Again") : L(@"Allow Folders");
+            other.title = away ? L(@"Allow Folders One by One") : L(@"Full Disk Access, the longer way…");
+            text.stringValue = away ? L(@"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves.") : explanation;
+            if (away && !read) [me openDiskSettings];
+        }];
+        other = disk;
         disk.bezelStyle = NSBezelStyleAccessoryBarAction;
         disk.toolTip = L(@"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on.");
         [parts addObject:disk];
@@ -239,20 +251,24 @@ static NSString *FolderName(NSString *path) {
     content.spacing = 12;
     for (NSView *part in parts) if (![part isKindOfClass:NSButton.class]) [part.widthAnchor constraintEqualToAnchor:content.widthAnchor].active = YES;
 
-    __block __weak NCButton *start, *close;
     NCButton *closing = [NCButton title:rows.count ? L(@"Not Now") : L(@"Close") run:^{
-        if (asking) return;   // macOS still waits for an answer
+        stopped = YES;        // a question of macOS that is still open is the last one
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"accessAway"];
         [me saveAccess];      // not asked at every start
         NCEndSheet(sheet);
         if (then) then();
     }];
     NCButton *starting = [NCButton title:L(@"Allow Folders") run:^{
         if (asking) return;
+        if (away) { [me openAgain]; return; }
         asking = YES;
-        start.enabled = close.enabled = NO;
+        start.enabled = other.enabled = NO;
+        close.title = L(@"Close");
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             for (NCAccessRow *row in rows) {
-                dispatch_sync(dispatch_get_main_queue(), ^{ row.answer = 1; });
+                __block BOOL enough;
+                dispatch_sync(dispatch_get_main_queue(), ^{ if (!(enough = stopped)) row.answer = 1; });
+                if (enough) break;
                 NSString *path = row.path;
                 BOOL ok = read ? read(path) : ReadFolder(path);
                 dispatch_sync(dispatch_get_main_queue(), ^{
@@ -264,9 +280,10 @@ static NSString *FolderName(NSString *path) {
             }
             dispatch_async(dispatch_get_main_queue(), ^{
                 asking = NO;
-                close.enabled = YES;
                 [me saveAccess];
                 [me reloadBoth];
+                if (stopped) return;
+                other.enabled = YES;
                 if ([[rows valueForKeyPath:@"@max.answer"] integerValue] == 2) {
                     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{   // the last check mark is seen
                         [close performClick:nil];
@@ -275,7 +292,6 @@ static NSString *FolderName(NSString *path) {
                     return;
                 }
                 // macOS asks only once. After a refusal the switch is in System Settings.
-                close.title = L(@"Close");
                 text.stringValue = L(@"macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there.");
                 start.enabled = YES;
                 start.title = L(@"Open Settings");
@@ -287,6 +303,19 @@ static NSString *FolderName(NSString *path) {
     close = closing;
     sheet = NCSheet(self.window, @"lock.open", rows.count ? L(@"Access to your folders") : L(@"One permission for all folders"), content, NSMakeSize(Width, 100), rows.count ? @[starting, closing] : @[closing]);
     sheet.preventsApplicationTerminationWhenModal = NO;   // System Settings offers to quit and reopen the program
+    if (now && rows.count) [starting performClick:nil];
+}
+
+/// Quits and starts again. Unsaved texts and transfers can still stop it.
+- (void)openAgain {
+    id ending = [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        NSTask *task = [NSTask new];
+        task.executableURL = [NSURL fileURLWithPath:@"/bin/sh"];
+        task.arguments = @[@"-c", @"while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; open \"$1\"", @(getpid()).stringValue, NSBundle.mainBundle.bundlePath];
+        [task launchAndReturnError:nil];
+    }];
+    [NSApp terminate:nil];
+    [NSNotificationCenter.defaultCenter removeObserver:ending];   // still here, so somebody said no
 }
 
 - (void)openFolderSettings { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_FilesAndFolders"]]; }

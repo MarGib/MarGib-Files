@@ -534,9 +534,6 @@
 "Try Again" = "Réessayer";
 "Not copied: %@" = "Non copiés : %@";
 "Toolbar Icons" = "Icônes de la barre d’outils";
-"1. Open “Full Disk Access” and click +." = "1. Ouvrez « Accès complet au disque » et cliquez sur +.";
-"2. Drag this icon into the window that opens and click Open." = "2. Faites glisser cette icône dans la fenêtre qui s’ouvre et cliquez sur Ouvrir.";
-"macOS warns and asks for your password. Then quit MarGib Files and open it again." = "macOS affiche un avertissement et demande votre mot de passe. Quittez ensuite MarGib Files et rouvrez-le.";
 "Drag this icon into the window that opens." = "Faites glisser cette icône dans la fenêtre qui s’ouvre.";
 "Full Disk Access" = "Accès complet au disque";
 "Click Allow" = "Cliquez sur « Autoriser »";
@@ -550,3 +547,10 @@
 "All folders are open to MarGib Files." = "MarGib Files a accès à tous les dossiers.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS ne pose la question qu’une fois par dossier. Vous pouvez encore autoriser les autres : ouvrez les réglages, choisissez MarGib Files et ajoutez-y le dossier.";
 "Access to your folders" = "Accès à vos dossiers";
+"1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Dans la liste, cliquez sur la ligne « Accès complet au disque », celle au disque gris.";
+"2. Click the small + below the next list." = "2. Cliquez sur le petit + sous la liste suivante.";
+"3. Drag this icon into the window that opens and click Open." = "3. Faites glisser cette icône dans la fenêtre qui s’ouvre et cliquez sur Ouvrir.";
+"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS affiche un avertissement et peut demander votre mot de passe. Cliquez ensuite sur « Relancer » dans MarGib Files.";
+"Open Again" = "Relancer";
+"Allow Folders One by One" = "Autoriser les dossiers un par un";
+"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "MarGib Files est dans la liste des réglages ? Cliquez sur « Relancer », car macOS n’applique l’autorisation qu’au démarrage. Les dossiers sont ensuite vérifiés automatiquement.";

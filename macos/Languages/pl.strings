@@ -534,9 +534,6 @@
 "Try Again" = "Spróbuj ponownie";
 "Not copied: %@" = "Nie skopiowano: %@";
 "Toolbar Icons" = "Ikony paska narzędzi";
-"1. Open “Full Disk Access” and click +." = "1. Otwórz „Pełny dostęp do dysku” i kliknij +.";
-"2. Drag this icon into the window that opens and click Open." = "2. Przeciągnij tę ikonę do okna, które się otworzy, i kliknij Otwórz.";
-"macOS warns and asks for your password. Then quit MarGib Files and open it again." = "macOS ostrzeże i poprosi o hasło. Potem zakończ MarGib Files i otwórz ponownie.";
 "Drag this icon into the window that opens." = "Przeciągnij tę ikonę do okna, które się otworzy.";
 "Full Disk Access" = "Pełny dostęp do dysku";
 "Click Allow" = "Kliknij „Pozwól”";
@@ -550,3 +547,10 @@
 "All folders are open to MarGib Files." = "MarGib Files ma dostęp do wszystkich folderów.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS pyta o folder tylko raz. Pozostałe nadal możesz odblokować: otwórz Ustawienia, wybierz MarGib Files i dodaj tam folder.";
 "Access to your folders" = "Dostęp do Twoich folderów";
+"1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Na liście kliknij wiersz „Pełny dostęp do dysku”, ten z szarym dyskiem.";
+"2. Click the small + below the next list." = "2. Na następnej stronie kliknij mały + pod listą.";
+"3. Drag this icon into the window that opens and click Open." = "3. Przeciągnij tę ikonę do okna, które się otworzy, i kliknij Otwórz.";
+"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS ostrzeże i może poprosić o hasło. Potem kliknij „Uruchom ponownie” w MarGib Files.";
+"Open Again" = "Uruchom ponownie";
+"Allow Folders One by One" = "Pozwól na foldery po kolei";
+"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "MarGib Files jest już na liście w Ustawieniach? Kliknij „Uruchom ponownie”, bo macOS uwzględnia zgodę dopiero przy starcie. Foldery sprawdzą się potem same.";

@@ -40,6 +40,7 @@
     NCButtonBar *_keyRow;
     NCOuterSplit *_outer;   // the sidebar and the rest
     NCSidebar *_sidebar;
+    BOOL _welcoming;        // the window about the folders is open since the start
     BOOL _sidebarHidden;             // what the user asked for last
     NSImageView *_toastIcon;
     NCProgressBar *_toastBar;
@@ -86,7 +87,9 @@
     NSString *home = NSHomeDirectory();
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
-    BOOL welcome = !NSClassFromString(@"NCUITests") && !self.accessAnswered && !NCDirectory.hasFullAccess;
+    BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
+    [d removeObjectForKey:@"accessAway"];
+    BOOL answered = self.accessAnswered, welcome = !NSClassFromString(@"NCUITests") && (away || !answered) && !NCDirectory.hasFullAccess;
     NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
         NSMutableArray *result = [NSMutableArray array];
         for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
@@ -106,12 +109,16 @@
             return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
-        [self askForFolders:self.guardedFolders read:nil then:^{   // back to where the user was
+        _welcoming = YES;
+        [self askForFolders:self.guardedFolders now:away read:nil then:^{   // back to where the user was
+            self->_welcoming = NO;
             for (NSString *p in NCDirectory.allowedFolders) {
                 if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left go:wantedLeft];
                 if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right go:wantedRight];
             }
         }];
+    } else if (away) {
+        [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
     }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
@@ -179,6 +186,7 @@
 - (void)toggleCommandLine:(id)sender { self.showsCommandLine = !self.showsCommandLine; }
 
 - (void)saveSession {
+    if (_welcoming) return;   // the folders of the last time are not open yet
     if (!_left) return;
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     [d setObject:_left.tabPaths forKey:@"leftTabs"];
