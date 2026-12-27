@@ -394,7 +394,7 @@ public static class DialogsService
         bool pl = LocalizationService.CurrentCode == "pl";
         var win = new Window
         {
-            Title = pl ? "Konfiguracja — MarGibFiles" : "Setup / Options — MarGibFiles",
+            Title = pl ? "Konfiguracja — MarGib Files" : "Setup / Options — MarGib Files",
             Width = 440, Height = 425, ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = owner,
             Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
