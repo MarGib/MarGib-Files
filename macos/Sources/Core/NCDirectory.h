@@ -29,6 +29,13 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 + (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending foldersFirst:(BOOL)foldersFirst;
 + (void)updateSizeRatios:(NSArray<NCItem *> *)items;
 
+/// YES when the user turned on Full Disk Access, which answers all questions of macOS about folders at once. Never asks anything.
+@property (class, readonly) BOOL hasFullAccess;
+/// YES when macOS asks the user before `path` is read: Desktop, Documents, Downloads, clouds, other disks.
++ (BOOL)isGuarded:(NSString *)path;
+/// The same for a folder that has such folders somewhere inside, like the home folder.
++ (BOOL)holdsGuarded:(NSString *)path;
+
 /// Total size of a folder tree. Stays on one volume and never downloads iCloud files. Returns -1 when cancelled.
 + (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled;
 + (NSNumber *)cachedSizeOf:(NSString *)path;

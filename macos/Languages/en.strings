@@ -424,6 +424,11 @@
 "Typing filters the list" = "Typing filters the list";
 "Folders before files" = "Folders before files";
 "Column with attributes" = "Column with attributes";
+"Access to All Folders…" = "Access to All Folders…";
+"One permission for all folders" = "One permission for all folders";
+"MarGibFiles can open all your folders without asking." = "MarGibFiles can open all your folders without asking.";
+"Not Now" = "Not Now";
+"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGibFiles. If it is not in the list, add it with +.\n2. macOS offers to open MarGibFiles again. Then it is done.\n\nThis lets MarGibFiles read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGibFiles. If it is not in the list, add it with +.\n2. macOS offers to open MarGibFiles again. Then it is done.\n\nThis lets MarGibFiles read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder.";
 
 /* Path, progress */
 "Folders above" = "Folders above";

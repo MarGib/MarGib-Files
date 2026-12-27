@@ -275,6 +275,12 @@ static void TestOtherVolume(void) {
 }
 
 static void TestFileOps(void) {
+    // Without full access macOS asks about these; with it nothing is guarded.
+    BOOL asks = !NCDirectory.hasFullAccess;
+    NSString *home = NSHomeDirectory();
+    CHECK([NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop/a/b"]] == asks && [NCDirectory isGuarded:@"/Volumes/Disk"] == asks);
+    CHECK(![NCDirectory isGuarded:home] && ![NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop2"]] && ![NCDirectory isGuarded:@"/Applications"]);
+    CHECK([NCDirectory holdsGuarded:home] == asks && [NCDirectory holdsGuarded:@"/"] == asks && ![NCDirectory holdsGuarded:@"/Applications"]);
     Write(@"o/a.txt", @"a"); Write(@"o/b.txt", @"b");
     NSError *error = nil;
     CHECK(![NCFileOps rename:P(@"o/a.txt") to:P(@"o/b.txt") error:&error] && error);

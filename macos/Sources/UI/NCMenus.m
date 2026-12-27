@@ -32,7 +32,7 @@ static NSMenu *Submenu(NSMenu *menu, NSString *title) {
 NSString *NCSymbolOf(NSString *action) {
     static NSDictionary<NSString *, NSString *> *all;
     if (!all) all = @{
-        @"about:": @"info.circle", @"settings:": @"gearshape", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
+        @"about:": @"info.circle", @"settings:": @"gearshape", @"fullAccess:": @"lock.open", @"hide:": @"eye.slash", @"hideOtherApplications:": @"rectangle.on.rectangle.slash", @"unhideAllApplications:": @"eye", @"terminate:": @"power",
         @"newTab:": @"plus.rectangle.on.rectangle", @"newFolder:": @"folder.badge.plus", @"newFile:": @"doc.badge.plus",
         @"openSelected:": @"arrow.up.forward.square", @"quickLook:": @"eye", @"view:": @"doc.text.magnifyingglass", @"edit:": @"square.and.pencil", @"saveDocument:": @"square.and.arrow.down",
         @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
@@ -108,6 +108,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"About MarGibFiles"), @"about:", @"", 0);
     Line(m);
     Add(m, L(@"Settings…"), @"settings:", @",", Cmd);
+    Add(m, L(@"Access to All Folders…"), @"fullAccess:", @"", 0);
     Line(m);
     NSApp.servicesMenu = Group(m, L(@"Services"), @"puzzlepiece.extension");
     Line(m);
@@ -338,7 +339,7 @@ static void AddTags(NSMenu *menu) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
-        always = set(@"about: settings: useTheme: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
+        always = set(@"about: settings: fullAccess: useTheme: useLanguage: shortcuts: openGitHub: openBlog: toggleDark:");
         // Their keys mean something else while text is being typed.
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "

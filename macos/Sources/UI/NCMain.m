@@ -68,13 +68,24 @@
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *home = NSHomeDirectory();
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
-    [self buildWithLeft:left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home] at:left ? 0 : [d integerForKey:@"leftTab"]
-                  right:right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]]
+    // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
+    BOOL welcome = !NSClassFromString(@"NCUITests") && ![d boolForKey:@"askedForAccess"] && !NCDirectory.hasFullAccess;
+    NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
+        NSMutableArray *result = [NSMutableArray array];
+        for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
+        return result;
+    };
+    [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
+                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
             rightActive:[d boolForKey:@"rightActive"]];
     [_window makeKeyAndOrderFront:nil];
     // The tests leave the focus with whatever the user is doing.
     if (!NSClassFromString(@"NCUITests")) [NSApp activateIgnoringOtherApps:YES];
+    if (welcome) {
+        [d setBool:YES forKey:@"askedForAccess"];
+        [self fullAccess:nil];
+    }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
@@ -416,6 +427,22 @@ static NSArray<NSArray<NSArray<NSString *> *> *> *ToolbarGroups(void) {
     [self panelBecameActive:panel];
     if (panel.place.site) [self upload:paths to:panel.place];
     else [self transfer:paths to:folder move:move];
+}
+
+/// Only the user can turn this on, in System Settings; no program may ask for it with a dialog of macOS.
+- (void)fullAccess:(id)sender {
+    BOOL done = NCDirectory.hasFullAccess;
+    NSTextField *text = NCNote(done ? L(@"MarGibFiles can open all your folders without asking.") :
+        L(@"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGibFiles. If it is not in the list, add it with +.\n2. macOS offers to open MarGibFiles again. Then it is done.\n\nThis lets MarGibFiles read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder."));
+    enum { Width = 480, Margins = 40 };
+    text.preferredMaxLayoutWidth = Width - Margins;   // the height of the window follows from it
+    __block __weak NSWindow *sheet;
+    NCButton *close = [NCButton title:done ? L(@"Close") : L(@"Not Now") run:^{ NCEndSheet(sheet); }];
+    NCButton *settings = [NCButton title:L(@"Open Settings") run:^{
+        NCEndSheet(sheet);
+        [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"]];
+    }];
+    sheet = NCSheet(_window, @"lock.open", L(@"One permission for all folders"), text, NSMakeSize(Width, 100), done ? @[close] : @[settings, close]);
 }
 
 - (void)panel:(NCPanel *)panel failed:(NSError *)error {

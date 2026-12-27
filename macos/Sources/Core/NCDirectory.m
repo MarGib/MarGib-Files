@@ -232,6 +232,37 @@ static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
 #pragma mark Folder sizes
 
 /// Iterative walk that holds at most one descriptor at a time, so deep trees cannot exhaust them.
+#pragma mark Folders that macOS guards with a question
+
++ (BOOL)hasFullAccess {
+    static BOOL access;
+    static dispatch_once_t once;   // macOS starts the program again when the switch is changed
+    dispatch_once(&once, ^{
+        // There is no call that tells. These folders open only with full access, and trying puts the program on the list in System Settings.
+        for (NSString *name in @[@"Library/Safari", @"Library/Mail", @"Library/Messages"]) {
+            int fd = open([NSHomeDirectory() stringByAppendingPathComponent:name].fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+            if (fd < 0) continue;
+            close(fd);
+            access = YES;
+            break;
+        }
+    });
+    return access;
+}
+
+static BOOL IsInside(NSString *path, NSString *folder) {
+    return [path isEqualToString:folder] || [path hasPrefix:[folder isEqualToString:@"/"] ? folder : [folder stringByAppendingString:@"/"]];
+}
+
++ (BOOL)isGuarded:(NSString *)path {
+    if (IsInside(path, @"/Volumes")) return !self.hasFullAccess;
+    for (NSString *name in @[@"Library", @"Desktop", @"Documents", @"Downloads", @"Pictures", @"Music", @"Movies"])
+        if (IsInside(path, [NSHomeDirectory() stringByAppendingPathComponent:name])) return !self.hasFullAccess;
+    return NO;
+}
+
++ (BOOL)holdsGuarded:(NSString *)path { return [self isGuarded:path] || (IsInside(NSHomeDirectory(), path) && !self.hasFullAccess); }
+
 + (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled {
     // Reading a folder that lives only in iCloud would otherwise download it.
     setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF);

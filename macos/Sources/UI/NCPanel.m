@@ -1090,26 +1090,6 @@ static struct timespec Changed(NSString *folder) {
     dispatch_resume(_watcher);
 }
 
-/// Folders that macOS guards with a question. Measuring them unasked would greet the user with a row of dialogs.
-static BOOL IsGuarded(NSString *path) {
-    static NSSet<NSString *> *guarded;
-    static BOOL fullAccess;
-    static dispatch_once_t once;
-    NSString *home = NSHomeDirectory();
-    dispatch_once(&once, ^{
-        NSMutableSet *set = [NSMutableSet set];
-        for (NSString *n in @[@"Library", @"Desktop", @"Documents", @"Downloads", @"Pictures", @"Music", @"Movies"])
-            [set addObject:[home stringByAppendingPathComponent:n]];
-        guarded = set;
-        int fd = open([home stringByAppendingPathComponent:@"Library/Application Support/com.apple.TCC/TCC.db"].fileSystemRepresentation, O_RDONLY);
-        fullAccess = fd >= 0;
-        if (fd >= 0) close(fd);
-    });
-    if (fullAccess) return NO;
-    NSString *slash = [path isEqualToString:@"/"] ? path : [path stringByAppendingString:@"/"];
-    return [guarded containsObject:path] || [home hasPrefix:slash] || [home isEqualToString:path] || [path hasPrefix:@"/Volumes"];
-}
-
 - (void)computeSizes { [self measureFolders:YES]; }
 
 - (void)measureFolders:(BOOL)all {
@@ -1117,7 +1097,7 @@ static BOOL IsGuarded(NSString *path) {
     NSUInteger ticket = _generation;
     NSMutableArray<NCItem *> *folders = [NSMutableArray array];
     for (NCItem *it in _all)
-        if (it->isFolder && !it->isParent && !(it->attributes & NCAttrLink) && (all || (!it->sizeKnown && !IsGuarded(it.path)))) [folders addObject:it];
+        if (it->isFolder && !it->isParent && !(it->attributes & NCAttrLink) && (all || (!it->sizeKnown && ![NCDirectory holdsGuarded:it.path]))) [folders addObject:it];
     if (!folders.count) return;
     static NSOperationQueue *queue;
     if (!queue) {

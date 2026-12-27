@@ -424,6 +424,11 @@
 "Typing filters the list" = "La saisie filtre la liste";
 "Folders before files" = "Dossiers avant les fichiers";
 "Column with attributes" = "Colonne des attributs";
+"Access to All Folders…" = "Accès à tous les dossiers…";
+"One permission for all folders" = "Une seule autorisation pour tous les dossiers";
+"MarGibFiles can open all your folders without asking." = "MarGibFiles peut ouvrir tous vos dossiers sans demander.";
+"Not Now" = "Plus tard";
+"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGibFiles. If it is not in the list, add it with +.\n2. macOS offers to open MarGibFiles again. Then it is done.\n\nThis lets MarGibFiles read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder." = "macOS poserait la question séparément pour le Bureau, les Documents, les Téléchargements, les clouds et les disques. Un seul bouton répond pour tous.\n\n1. Ouvrez les réglages et activez MarGibFiles. S’il n’est pas dans la liste, ajoutez-le avec +.\n2. macOS propose de rouvrir MarGibFiles. C’est tout.\n\nMarGibFiles pourra lire tous vos fichiers, y compris ceux de Mail et de Safari. Sans cela, tout fonctionne aussi : macOS demandera à l’ouverture d’un tel dossier.";
 
 /* Path, progress */
 "Folders above" = "Dossiers parents";
