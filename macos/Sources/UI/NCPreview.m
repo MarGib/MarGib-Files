@@ -120,46 +120,67 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
 }
 
 /// What only a look into the file tells. Reads the header of a picture, never the picture.
-- (void)readFacts:(NCItem *)item {
+static void ReadFacts(NCItem *item, struct stat st, NSString *__strong *facts) {
     NSURL *url = [NSURL fileURLWithPath:item.path];
     NSString *kind;
     [url getResourceValue:&kind forKey:NSURLLocalizedTypeDescriptionKey error:nil];
-    if (kind.length) [self fact:FactKind is:kind];
-    struct stat st;
-    if (!lstat(item.path.fileSystemRepresentation, &st)) [self fact:FactCreated is:NCFormatDate(st.st_birthtimespec.tv_sec)];
+    facts[FactKind] = kind;
+    facts[FactCreated] = NCFormatDate(st.st_birthtimespec.tv_sec);
     if (item->kind != NCKindImage) return;
     CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
     if (!source) return;
     NSDictionary *about = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
     CFRelease(source);
     NSNumber *width = about[(id)kCGImagePropertyPixelWidth], *height = about[(id)kCGImagePropertyPixelHeight];
-    if (width && height) [self fact:FactDimensions is:[NSString stringWithFormat:@"%@ × %@", width, height]];
+    if (width && height) facts[FactDimensions] = [NSString stringWithFormat:@"%@ × %@", width, height];
 }
 
 - (void)load {
     NCItem *item = _item;
     if (!item) { [self showImage:nil]; return; }
-    NSString *path = item.path;
-    struct stat st;
-    // Previewing must never download a file that is only in iCloud.
-    BOOL local = !item->isRemote && !lstat(path.fileSystemRepresentation, &st) && !(st.st_flags & SF_DATALESS);
-    if (!local) { [self showLargeIcon:item]; return; }
-    [self readFacts:item];
-    BOOL text = item->kind == NCKindCode || item->kind == NCKindText || item->kind == NCKindOther;
-    if (text && !item->isFolder) {
+    if (item->isRemote) { [self showLargeIcon:item]; return; }
+    NSUInteger ticket = _ticket;
+    __block BOOL local = NO;
+    __block NSString *content, *kind, *created, *dimensions;
+    // All reading happens away from the window: a slow disk must not hold up the arrow keys.
+    NCBackground(^{
+        NSString *path = item.path;
+        struct stat st;
+        // Previewing must never download a file that is only in iCloud.
+        local = !lstat(path.fileSystemRepresentation, &st) && !(st.st_flags & SF_DATALESS);
+        if (!local) return;
+        NSString *facts[FactCount] = { nil };
+        ReadFacts(item, st, facts);
+        kind = facts[FactKind];
+        created = facts[FactCreated];
+        dimensions = facts[FactDimensions];
+        if (item->isFolder || (item->kind != NCKindCode && item->kind != NCKindText && item->kind != NCKindOther)) return;
         NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:path];
         NSData *data = [file readDataUpToLength:16000 error:nil];
         [file closeFile];
-        NSString *content = data.length ? [NCTools textFromData:data encoding:NULL] : nil;
-        if (content && [content rangeOfString:@"\0"].location == NSNotFound) {
-            ((NSTextView *)_text.documentView).string = content.length > 4000 ? [[content substringToIndex:4000] stringByAppendingString:@"\n…"] : content;
-            [(NSTextView *)_text.documentView scrollRangeToVisible:NSMakeRange(0, 0)];
-            _text.hidden = NO;
-            _image.hidden = _rest.hidden = YES;
-            return;
-        }
-    }
-    if (item->isFolder && !item->isPackage) { [self showLargeIcon:item]; return; }
+        content = data.length ? [NCTools textFromData:data encoding:NULL] : nil;
+        if ([content rangeOfString:@"\0"].location != NSNotFound) content = nil;
+    }, ^{
+        if (self->_ticket != ticket) return;
+        if (!local) { [self showLargeIcon:item]; return; }
+        if (kind.length) [self fact:FactKind is:kind];
+        [self fact:FactCreated is:created];
+        [self fact:FactDimensions is:dimensions];
+        if (content) [self showText:content];
+        else if (item->isFolder && !item->isPackage) [self showLargeIcon:item];
+        else [self showPicture:item];
+    });
+}
+
+- (void)showText:(NSString *)content {
+    ((NSTextView *)_text.documentView).string = content.length > 4000 ? [[content substringToIndex:4000] stringByAppendingString:@"\n…"] : content;
+    [(NSTextView *)_text.documentView scrollRangeToVisible:NSMakeRange(0, 0)];
+    _text.hidden = NO;
+    _image.hidden = _rest.hidden = YES;
+}
+
+- (void)showPicture:(NCItem *)item {
+    NSString *path = item.path;
     NSUInteger ticket = _ticket;
     CGFloat side = MIN(MAX(NSWidth(self.bounds), 200), 900);
     _request = [[QLThumbnailGenerationRequest alloc] initWithFileAtURL:[NSURL fileURLWithPath:path] size:NSMakeSize(side, side)

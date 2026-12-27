@@ -288,7 +288,7 @@ NSView *NCCard(NSString *title, NSArray<NSArray *> *rows) {
     box.boxType = NSBoxCustom;
     box.cornerRadius = 10;
     box.borderColor = NSColor.separatorColor;
-    box.fillColor = [NSColor.labelColor colorWithAlphaComponent:0.04];
+    box.fillColor = NCFade(NSColor.labelColor, 0.04);
     box.contentViewMargins = NSZeroSize;
     [box.contentView addSubview:inside];
     [NSLayoutConstraint activateConstraints:@[
@@ -353,8 +353,18 @@ void NCAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *
     a.messageText = title;
     a.informativeText = text ?: @"";
     for (NSString *b in buttons) [a addButtonWithTitle:b];
-    a.buttons.firstObject.hasDestructiveAction = destructive;
-    if (destructive) a.buttons.firstObject.keyEquivalent = @"";   // Return must not destroy anything
+    if (destructive) {
+        NSButton *b = a.buttons.firstObject;
+        b.keyEquivalent = @"";   // Return must not destroy anything
+        // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 6 : 1.
+        NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+            BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+            return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.64 green:0.05 blue:0.03 alpha:1];
+        }];
+        NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
+        [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
+        b.attributedTitle = title;
+    }
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });
 }
@@ -483,7 +493,7 @@ void NCBackground(NCBlock work, NCBlock done) {
 
 /// Only rows that exist are striped.
 - (void)tableView:(NSTableView *)t didAddRowView:(NSTableRowView *)view forRow:(NSInteger)row {
-    view.backgroundColor = row & 1 ? [NSColor.labelColor colorWithAlphaComponent:0.04] : NSColor.clearColor;
+    view.backgroundColor = row & 1 ? NCFade(NSColor.labelColor, 0.04) : NSColor.clearColor;
 }
 
 - (void)setFrameSize:(NSSize)size {

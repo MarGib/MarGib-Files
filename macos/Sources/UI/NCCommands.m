@@ -299,7 +299,7 @@ static NSArray<NSString *> *Results(NCAction *action, BOOL undone) {
     };
     // A server replaces files without asking.
     NSMutableSet *existing = [NSMutableSet set];
-    for (NCItem *it in (self.active.place == place ? self.active : self.other).items) [existing addObject:it->name];
+    for (NCItem *it in (self.active.place == place ? self.active : self.other).allItems) [existing addObject:it->name];
     [existing intersectSet:[NSSet setWithArray:[files valueForKey:@"lastPathComponent"]]];
     if (!existing.count) { start(); return; }
     NCAsk(self.window, L(@"Replace files on the server?"), [existing.allObjects componentsJoinedByString:@"\n"],

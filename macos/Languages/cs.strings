@@ -507,6 +507,7 @@
 "Checking what is there already…" = "Zjišťování, co už tu je…";
 "Reading the list of photos…" = "Načítání seznamu fotek…";
 "Not enough space: %@ needed, %@ free." = "Málo místa: potřeba %@, volno %@.";
+"%@ changed while it was being moved. The original stays." = "%@ se během přesouvání změnil. Originál zůstává.";
 "The phone did not send the file." = "Telefon soubor neposlal.";
 "The phone did not send the whole file." = "Telefon neposlal celý soubor.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";

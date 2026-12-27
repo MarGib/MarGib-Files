@@ -195,12 +195,26 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSString *left = self.left.path, *right = self.right.path;
     if ([NCFileOps isSameFile:left as:right]) { if (!quietly) [self toast:L(@"Both panels show the same folder.")]; return; }
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
-    NSError *error;
-    NSArray<NCItem *> *l = [NCDirectory list:left showHidden:hidden error:&error], *r = error ? nil : [NCDirectory list:right showHidden:hidden error:&error];
-    if (error) { if (!quietly) NCShowError(self.window, error); return; }
-    NSUInteger a, b, c;
-    [NCDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c];
-    if (!(a + b + c)) { if (!quietly) [self toast:L(@"Both folders hold the same files.")]; return; }
+    __block NSError *error;
+    __block NSArray<NCItem *> *l, *r;
+    __block NSUInteger different = 0;
+    // A server or a sleeping disk may take its time, above all in the comparison every minute.
+    NCBackground(^{
+        NSError *e;
+        l = [NCDirectory list:left showHidden:hidden error:&e];
+        if (!e) r = [NCDirectory list:right showHidden:hidden error:&e];
+        error = e;
+        NSUInteger a, b, c;
+        if (!e) { [NCDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c]; different = a + b + c; }
+    }, ^{
+        if (error) { if (!quietly) NCShowError(self.window, error); return; }
+        if (quietly && self.window.attachedSheet) return;
+        [self showSync:l with:r from:left to:right different:different quietly:quietly];
+    });
+}
+
+- (void)showSync:(NSArray<NCItem *> *)l with:(NSArray<NCItem *> *)r from:(NSString *)left to:(NSString *)right different:(NSUInteger)different quietly:(BOOL)quietly {
+    if (!different) { if (!quietly) [self toast:L(@"Both folders hold the same files.")]; return; }
 
     NSMutableArray<NCItem *> *items = [NSMutableArray array];
     NSMutableArray *rows = [NSMutableArray array];

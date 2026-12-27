@@ -11,7 +11,7 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 # window macwindow La finestra
 !window
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `⇥` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `⌥` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero.
+| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `⌥` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
 | Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
 | Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.

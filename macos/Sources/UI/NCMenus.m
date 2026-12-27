@@ -184,6 +184,7 @@ static void AddTags(NSMenu *menu) {
 
     m = top(L(@"View|menu"));
     Add(m, @"", @"toggleSidebar:", @"s", Cmd | Ctrl);
+    Alias(m, @"toggleSidebar:", F(9), 0);
     Add(m, @"", @"togglePreview:", @"p", Cmd | Opt);
     Add(m, @"", @"toggleCommandLine:", @"l", Cmd | Opt);
     Add(m, @"", @"toggleKeyBar:", @"", 0);

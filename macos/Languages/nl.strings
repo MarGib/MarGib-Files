@@ -507,6 +507,7 @@
 "Checking what is there already…" = "Controleren wat er al is…";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
 "Not enough space: %@ needed, %@ free." = "Te weinig ruimte: %@ nodig, %@ vrij.";
+"%@ changed while it was being moved. The original stays." = "%@ is tijdens het verplaatsen gewijzigd. Het origineel blijft.";
 "The phone did not send the file." = "De telefoon heeft het bestand niet gestuurd.";
 "The phone did not send the whole file." = "De telefoon heeft niet het hele bestand gestuurd.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";

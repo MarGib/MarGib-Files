@@ -11,7 +11,7 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 # window macwindow A janela
 !window
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `⇥` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `⌥` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `⌥` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
 | Títulos das colunas | Um clique ordena, outro inverte a ordem.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.

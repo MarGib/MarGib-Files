@@ -17,6 +17,15 @@ static NSColor *RGB(uint32_t v) {
     return [NSColor colorWithSRGBRed:(v >> 16 & 255) / 255.0 green:(v >> 8 & 255) / 255.0 blue:(v & 255) / 255.0 alpha:1];
 }
 
+NSColor *NCFade(NSColor *color, CGFloat alpha) {
+    if (color.type != NSColorTypeCatalog) return [color colorWithAlphaComponent:alpha];
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        __block NSColor *result;
+        [look performAsCurrentDrawingAppearance:^{ result = [color colorWithAlphaComponent:alpha]; }];
+        return result;
+    }];
+}
+
 @implementation NCTheme { NSColor *_kinds[NCKindCount]; }
 
 static NCTheme *current;
@@ -58,7 +67,7 @@ static NCTheme *current;
     _text = own ? RGB(p->text) : NSColor.labelColor;
     _dim = own ? NCTheme.strong ? [RGB(p->dim) blendedColorWithFraction:0.9 ofColor:RGB(p->text)] : RGB(p->dim) : NCTheme.quiet;
     _accent = own ? RGB(p->accent) : NSColor.controlAccentColor;
-    _border = NCTheme.strong ? [_dim colorWithAlphaComponent:0.8] : own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
+    _border = NCTheme.strong ? NCFade(_dim, 0.8) : own ? [_dim colorWithAlphaComponent:0.3] : NSColor.separatorColor;
     for (int i = 0; i < NCKindCount; i++) _kinds[i] = _text;
     _kinds[NCKindParent] = _dim;
     _kinds[NCKindApp] = NSColor.systemBrownColor;
