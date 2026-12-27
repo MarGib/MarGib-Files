@@ -585,7 +585,16 @@ public static class QuickLookService
             else if (e.Key == Key.Right) { SeekTo(mf.Position.TotalSeconds + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
         };
 
-        win.Closed += (_, _) => { timer.Stop(); mf.ShutdownPlayer(); mf.Dispose(); };
+        win.Closing += (_, _) =>
+        {
+            timer.Stop();
+            mf.ShutdownPlayer();
+        };
+        win.Closed += (_, _) =>
+        {
+            timer.Stop();
+            try { mf.Dispose(); } catch { }
+        };
         timer.Start();
         return outer;
     }
