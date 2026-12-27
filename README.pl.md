@@ -1,35 +1,136 @@
-> [🇬🇧 English](README.md) | 🇵🇱 **Polski**
+<div align="center">
+
+<img src="docs/images/icon.png" width="112" alt="Ikona MarGib Files">
 
 # MarGib Files
 
-![Licencja: GPL-3.0](https://img.shields.io/badge/Licencja-GPL--3.0-blue.svg)
-![Systemy: macOS i Windows](https://img.shields.io/badge/Systemy-macOS%2013%2B%20%7C%20Windows%2010%2F11-0078D6.svg)
-[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
+**Mały, szybki i darmowy dwupanelowy menedżer plików na macOS i Windows.**<br>
+Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
-Mały, szybki i darmowy dwupanelowy menedżer plików, napisany natywnie dla każdego systemu.
+[English](README.md) · **Polski**
 
-![MarGib Files na macOS](macos/screenshots/01-dual-pane.png)
+[![Najnowsza wersja](https://img.shields.io/github/v/release/MarGib/MarGib-Files?label=wersja&color=2563EB)](https://github.com/MarGib/MarGib-Files/releases/latest)
+![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111827?logo=apple)
+![Windows 10 i 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+[![Licencja: GPL-3.0](https://img.shields.io/badge/licencja-GPL--3.0-16A34A)](LICENSE)
+[![Budowanie macOS](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
-| System | Technologia | Pobierz | Kod |
+[**Pobierz**](#pobieranie) · [**Instrukcja**](docs/guide.pl.md) · [**Skróty**](docs/shortcuts.pl.md) · [**Pytania**](docs/faq.pl.md) · [**Zmiany**](CHANGELOG.md)
+
+<img src="macos/screenshots/01-dual-pane.png" width="900" alt="MarGib Files na macOS: dwa panele, filtrowanie, podgląd i transfery">
+
+</div>
+
+## Pobieranie
+
+| System | Plik | Rozmiar | Instalacja |
 |---|---|---|---|
-| **macOS 13+**, Apple Silicon i Intel | Objective-C, AppKit | [⬇ .dmg (~770 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | [macos/](macos/README.pl.md) |
-| **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | [windows/](windows/README.pl.md) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | poniżej 1 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**⬇ MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | około 0,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 
-Aplikacja na macOS nie jest notaryzowana przez Apple, dlatego system blokuje jej pierwsze uruchomienie. [Jak ją otworzyć](macos/README.pl.md#pierwsze-uruchomienie).
+> [!IMPORTANT]
+> Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego oba systemy raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
+
+## Dlaczego MarGib Files
+
+- **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
+- **Szybki.** Na procesorze Apple M5 folder ze 100 000 plików otwiera się w około 0,13 s, a filtrowanie go trwa od 0,01 do 0,04 s. [Jak to zmierzono](macos/README.pl.md#szybkość-i-rozmiar)
+- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 1,5 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Ostrożny z plikami.** Cofanie, konflikty pokazane obok siebie, zastąpione pliki w Koszu.
+- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz.
+- **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
 ## Co potrafi
 
-Dwa panele z kartami, kolejka transferów w tle, wyszukiwanie, synchronizacja i porównywanie folderów, zmiana wielu nazw, sumy kontrolne, ZIP, szyfrowanie AES-256, edytor tekstu, podglądy i FTP. Pełne listy: [macOS](macos/README.pl.md), [Windows](windows/README.pl.md).
+| | |
+|---|---|
+| **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z dyskami i miejscami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
+| **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
+| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu na Macu, z kart pamięci i dysków USB na Windows. Przerwane kopiowanie rusza dalej |
+| **Zaglądanie do środka** | Szybki przegląd, panel podglądu, edytor tekstu, odtwarzacz audio i wideo z napisami |
+| **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
+| **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
+| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
+| **Sieć** | FTP i FTPS w panelu, SFTP, udziały Windows (SMB) |
+| **Po Twojemu** | Motywy, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 
-Pliki zaszyfrowane w MarGib Files (`.ncenc`) mają ten sam format na obu systemach.
+Obie wersje to osobne, natywne programy, więc różnią się szczegółami. [Instrukcja](docs/guide.pl.md) opisuje każdą funkcję i zaznacza, co działa tylko na jednym systemie.
 
-## Inne moje aplikacje
+## Z bliska
 
-[Windows_app](https://github.com/MarGib/Windows_app) • [MacOS_app](https://github.com/MarGib/MacOS_app)
+### Transfery, które mówią, co się dzieje
 
-## Licencja
+Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do końca. Możesz wstrzymać kopiowanie i wznowić je, kiedy chcesz.
 
-[GPL-3.0](LICENSE)
+![Kolejka transferów](macos/screenshots/03-transfers.png)
 
----
-**Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
+### Bez zgadywania, gdy plik już istnieje
+
+Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
+
+### Zdjęcia z telefonu, do ostatniego pliku
+
+Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem.
+
+![Zdjęcia z telefonu](macos/screenshots/07-phone.png)
+
+### Odtwarzacz, który sam znajduje napisy
+
+Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, gdzie go przerwano, i znajduje napisy w folderze.
+
+<details>
+<summary><b>Więcej obrazów: porównywanie, zmiana nazw, szukanie, motywy</b></summary>
+
+| | |
+|---|---|
+| ![Porównywanie folderów](macos/screenshots/02-compare.png)<br>Porównywanie dwóch folderów | ![Zmiana wielu nazw](macos/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw |
+| ![Jasny motyw](macos/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu ||
+
+</details>
+
+### Na Windows
+
+![MarGib Files na Windows](windows/screenshots/preview.gif)
+
+## Pierwsze kroki
+
+| | macOS | Windows |
+|---|---|---|
+| Zmiana panelu | `Tab` | `Tab` |
+| Podgląd lub odtwarzanie | `Spacja` | `Spacja` |
+| Kopiuj / przenieś do drugiego panelu | `F5` / `F6` | `F5` / `F6` |
+| Filtr listy | po prostu pisz | po prostu pisz |
+| Szukanie | `⇧⌘F` | `Ctrl+Shift+F` |
+| Nowa karta | `⌘T` | `Ctrl+T` |
+| Cofnij | `⌘Z` | `Ctrl+Z` |
+
+Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/shortcuts.pl.md)
+
+## Dokumentacja
+
+| Dokument | Zawartość |
+|---|---|
+| [Instalacja](docs/installation.pl.md) | Pierwsze uruchomienie, dostęp do folderów, aktualizacja, usuwanie |
+| [Instrukcja](docs/guide.pl.md) | Każda funkcja, krok po kroku |
+| [Skróty klawiszowe](docs/shortcuts.pl.md) | Oba systemy obok siebie |
+| [Pytania i problemy](docs/faq.pl.md) | Co zrobić, gdy coś nie działa |
+| [Zmiany](CHANGELOG.md) | Co nowego w każdej wersji (po angielsku) |
+| Informacje techniczne | [macOS](macos/README.pl.md), [Windows](windows/README.pl.md): budowanie, kod, ograniczenia |
+
+## Języki
+
+Wersja na macOS jest kompletna po polsku, angielsku, niemiecku, francusku, włosku i hiszpańsku, a jej główne przyciski i kolumny są też po niderlandzku, portugalsku, czesku i ukraińsku. Wersja na Windows jest kompletna po polsku i angielsku, a w pozostałych ośmiu językach ma główne przyciski i kolumny. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+
+## Zgłoś problem lub pomysł
+
+[Otwórz zgłoszenie](https://github.com/MarGib/MarGib-Files/issues/new/choose) po polsku lub angielsku. Na początek wystarczy krótki opis i wersja systemu.
+
+## Inne aplikacje
+
+[MacOS_app](https://github.com/MarGib/MacOS_app) i [Windows_app](https://github.com/MarGib/Windows_app) zbierają moje pozostałe darmowe narzędzia.
+
+## Autor i licencja
+
+**Mariusz Gibki (MarGib)** · [GitHub](https://github.com/MarGib) · [Blog](https://margib.blogspot.com) · [LinkedIn](https://www.linkedin.com/in/mariuszgibki)
+
+MarGib Files to wolne oprogramowanie na licencji [GNU GPL v3.0](LICENSE). Możesz go używać, poznawać jego kod, udostępniać go i zmieniać. Zmienione wersje, które opublikujesz, muszą pozostać otwarte na tej samej licencji.

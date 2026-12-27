@@ -1,0 +1,22 @@
+name: Idea / Pomysł
+description: Something that would make the app better. Coś, co ulepszyłoby aplikację.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to do? / Co chcesz zrobić?
+      description: Describe the task, not only the button. Opisz zadanie, nie tylko przycisk.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work? / Jak mogłoby to działać?
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Both / Oba, macOS, Windows]
+    validations:
+      required: true

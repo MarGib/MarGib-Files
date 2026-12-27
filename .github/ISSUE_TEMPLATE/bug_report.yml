@@ -1,0 +1,45 @@
+name: Problem / Błąd
+description: Something does not work. Coś nie działa.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or Polish, both are fine. Możesz pisać po polsku.
+        Please do not show private files, names or passwords in pictures. Nie pokazuj na zrzutach prywatnych plików, nazw ani haseł.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [macOS (Apple Silicon), macOS (Intel), Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions / Wersje
+      description: Version of MarGib Files and of the system. Wersja MarGib Files i systemu.
+      placeholder: MarGib Files 3.1, macOS 15.2
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens? / Co się dzieje?
+      description: What did you expect instead? Czego się spodziewałeś?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it / Jak to powtórzyć
+      placeholder: |
+        1. Open a folder…
+        2. Press F5…
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Pictures or messages / Zrzuty lub komunikaty
+      description: Drag a picture here. Przeciągnij tu obraz.

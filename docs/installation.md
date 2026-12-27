@@ -1,0 +1,86 @@
+**English** · [Polski](installation.pl.md) · [Back to the main page](../README.md)
+
+# Installation
+
+- [macOS](#macos): [install](#install), [first launch](#first-launch), [folder access](#access-to-folders), [update](#update), [remove](#remove)
+- [Windows](#windows): [first launch](#first-launch-1), [update](#update-1), [remove](#remove-1)
+- [Checking the download](#checking-the-download)
+
+## macOS
+
+Needs macOS 13 or newer. One file works on Apple Silicon and Intel.
+
+### Install
+
+1. Download [MarGibFiles-macOS.dmg](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) and open it.
+2. Drag **MarGib Files** onto **Applications**.
+
+If you open the app straight from the disk image, it offers to move itself to Applications.
+
+### First launch
+
+The app is free and has no paid Apple Developer signature, so Apple has not checked it and macOS blocks the first launch. You allow it once:
+
+1. Open **MarGib Files** in Applications. macOS says that it cannot check the app. Close the message, and **do not** move the app to the Trash.
+2. Open **System Settings → Privacy & Security** and scroll down to the message about MarGib Files.
+3. Click **Open Anyway** and confirm with your password or Touch ID.
+
+From now on the app opens normally. After an update macOS may ask again.
+
+If you prefer, [build the app yourself](../macos/README.md#build-from-source): an app built on your own Mac is not blocked.
+
+### Access to folders
+
+macOS protects Desktop, Documents, Downloads, external disks and some other places. The first start shows one window for all of them: click **Allow Folders**, then **Allow** in each question of macOS. Every folder gets its check mark.
+
+- You can return to this window: menu **MarGib Files → Access to All Folders…**
+- macOS asks about each folder only once. If you refused, open **System Settings → Privacy & Security → Files and Folders** and switch the folder on there.
+- **Full Disk Access** opens everything at once, including data of Mail and Safari. Most people do not need it.
+
+### Update
+
+Quit the app, download the new disk image and drag the app to Applications again. Choose **Replace**. Your settings, tabs and bookmarks stay.
+
+### Remove
+
+Move the app from Applications to the Trash. To remove the settings as well, run this in Terminal:
+
+```bash
+defaults delete com.margib.MarGibFiles
+```
+
+Your own translation files, if you added any, are in `~/Library/Application Support/MarGib Files`.
+
+## Windows
+
+Needs Windows 10 or 11 with .NET Framework 4.8, which both systems normally already contain. There is no installer: the program is one file.
+
+1. Download [MarGibFiles.exe](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe).
+2. Put it in any folder, for example `C:\Tools`, or on a USB stick.
+3. Double-click it. Right-click its taskbar icon to pin it.
+
+### First launch
+
+The program has no paid certificate, so SmartScreen may show **Windows protected your PC**. Click **More info**, then **Run anyway**.
+
+### Update
+
+Close the program and replace the old file with the new one. The settings stay.
+
+### Remove
+
+Delete `MarGibFiles.exe`. The settings are in `%LocalAppData%\MarGibFiles`; delete that folder to remove them too.
+
+## Checking the download
+
+Each [release](https://github.com/MarGib/MarGib-Files/releases) lists SHA-256 checksums. Compare them with your file:
+
+```bash
+shasum -a 256 ~/Downloads/MarGibFiles-macOS.dmg
+```
+
+```powershell
+Get-FileHash .\MarGibFiles.exe -Algorithm SHA256
+```
+
+Next: [User guide](guide.md)

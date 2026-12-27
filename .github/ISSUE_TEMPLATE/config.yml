@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and problems / Pytania i problemy
+    url: https://github.com/MarGib/MarGib-Files/blob/main/docs/faq.md
+    about: First launch, folder access, phone, player. Po polsku - docs/faq.pl.md
+  - name: User guide / Instrukcja
+    url: https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.md
+    about: Every function, step by step. Po polsku - docs/guide.pl.md

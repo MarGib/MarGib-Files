@@ -1,51 +1,62 @@
 > [🇬🇧 English](README.md) | 🇵🇱 **Polski**
 
-# MarGib Files
+# MarGib Files na Windows
 
-![Licencja: GPL-3.0](https://img.shields.io/badge/Licencja-GPL--3.0-blue.svg)
-![System: Windows 10/11](https://img.shields.io/badge/System-Windows%2010%2F11-0078D6.svg)
-![Rozmiar: ~332 KB](https://img.shields.io/badge/Rozmiar%20portable-~332%20KB-brightgreen.svg)
-![Biblioteki: 100% Open Source](https://img.shields.io/badge/Biblioteki-100%25%20Open%20Source%20%2F%20Wbudowane-success.svg)
+Strona dla programistów i ciekawych szczegółów. Do używania aplikacji służą: [pobieranie](../README.pl.md#pobieranie), [instalacja i pierwsze uruchomienie](../docs/installation.pl.md#windows), [instrukcja](../docs/guide.pl.md) i [skróty](../docs/shortcuts.pl.md).
 
-> **[⬇ Pobierz MarGibFiles.exe (Portable, ~332 KB)](https://github.com/MarGib/Windows_app/raw/main/releases/MarGibFiles.exe)** — **100% za darmo**, **Open Source (`GPL-3.0`)**, zero instalatora, zero płatnych bibliotek, działa błyskawicznie na wbudowanym w Windows 10/11 **`.NET Framework 4.8`**.  
-> 🍎 **[Wersja na macOS](../macos/README.pl.md)**
+![MarGib Files na Windows](screenshots/preview.gif)
 
-![MarGib Files — animowany podgląd](screenshots/preview.gif)
+## W skrócie
 
-## Najważniejsze funkcje (v2.0)
+| | |
+|---|---|
+| **System** | Windows 10 lub 11 |
+| **Wersja** | 3.0, jeden przenośny plik `.exe`, około 0,4 MB |
+| **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
+| **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
+| **Ustawienia** | `%LocalAppData%\MarGibFiles`: ustawienia, zakładki, etykiety, makra i serwery FTP, bez haseł |
 
-- **Nowoczesne dwa panele** z przeciąganym separatorem (`GridSplitter`), świecącą ramką aktywnego panelu, mini-paskami rozmiaru, **kartami w obu panelach (`+`)**, **historią Wstecz/Dalej (`←` `→`)**, **klikalną ścieżką breadcrumbs**, **paskiem dysków**, **ulubionymi (`★`)** i przyciskiem **`=`** (synchronizacja ścieżki).
-- **Boczne okno podglądu na żywo (`Ctrl+Q` / `◫ Podgląd`)** — błyskawiczny podgląd zdjęć i plików tekstowych obok paneli podczas chodzenia strzałkami.
-- **Quick Look jak w macOS (`Spacja`)** — pełny podgląd zdjęć (`px`), plików PDF, tekstu/kodu i zawartości folderów (`Spacja` / `Esc` zamyka).
-- **Wbudowany edytor tekstu/kodu (`F4`)** — `Consolas`, zapis `Ctrl+S`, szukanie `Ctrl+F`, zawijanie wierszy, licznik linii/kolumn i ostrzeżenie o niezapisanych zmianach (`Shift+F4` tworzy nowy plik).
-- **Kolejka transferów w tle (`F5` Kopiuj / `F6` Przenieś)** — nieblokujące kopiowanie/przenoszenie z animowanym paskiem postępu, prędkością `MB/s`, anulowaniem (`⏹`) i **Drag & Drop** (Lewo ↔ Prawo oraz z Eksploratora Windows; przytrzymaj `Shift`, aby przenieść).
-- **Menedżer serwerów `FTP / FTPS / SFTP` (`🌐 FTP/SFTP`)** — natywne FTP/FTPS (przeglądanie, pobieranie i wysyłanie między panelami bez zewnętrznych DLL) + mostek SFTP na wbudowanym w Windows **OpenSSH `sftp.exe`** (licencja BSD). Hasła tylko na sesję (niezapisywane na dysku).
-- **Narzędzia dla wymagających:**
-  - **`🔍 Szukaj` (`Ctrl+Shift+F`)** — rekurencyjne wyszukiwanie po nazwie i treści + **`Wyślij do panelu`**!
-  - **`⇄ Sync`** — wizualna synchronizacja katalogów Lewo ↔ Prawo.
-  - **`≠ Porównaj`** — podświetlanie unikalnych, nowszych i różnych plików (dopasowane do motywu ciemnego i jasnego).
-  - **`⇄ Nazwy`** — masowa zmiana nazw (szukaj/zamień, prefiks z licznikiem `[C]`, podgląd na żywo).
-  - **`◔ Rozmiary`** — obliczanie rozmiarów folderów w tle.
-  - **`# Hash`** — kalkulator SHA-256 i MD5.
-  - **`📦 ZIP` / `📂 Rozpakuj`** — szybkie pakowanie i rozpakowywanie archiwów ZIP.
-  - **Pliki ukryte (`Ctrl+H` / `.*`)**, **duplikuj tutaj (`Ctrl+D`)**, **PowerShell tutaj (`>_`)**, **10 języków**, **motyw ciemny / jasny** i **pamięć sesji**.
-
-## Audyt licencji — 100% darmowe i otwarte komponenty
-
-| Funkcja | Implementacja | Licencja |
+| Panel podglądu | Porównane foldery | Jasny motyw |
 |---|---|---|
-| Środowisko / UI | Wbudowany w Windows `.NET Framework 4.8` / WPF | Składnik systemu (zero dołączanych bibliotek) |
-| ZIP | `System.IO.Compression` / `FileSystem` | Wbudowane w .NET (referencje MIT) |
-| FTP / FTPS | `System.Net.FtpWebRequest` | Wbudowane w .NET |
-| SFTP | Wbudowany w Windows `OpenSSH\sftp.exe` | **BSD License** (OpenSSH) |
-| Hashe (SHA-256/MD5) | `System.Security.Cryptography` | Wbudowane w .NET |
-| Kosz | `Microsoft.VisualBasic.FileIO` | Wbudowane w .NET |
-| Kod MarGib Files | To repozytorium | **GPL-3.0** |
+| ![Panel podglądu](screenshots/03-preview-pane.png) | ![Porównane foldery](screenshots/02-compare.png) | ![Jasny motyw](screenshots/04-light-mode.png) |
 
-## Budowanie ze źródeł (Portable)
+## Z czego korzysta
+
+Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET.
+
+| Funkcja | Rozwiązanie |
+|---|---|
+| Interfejs | WPF |
+| ZIP | `System.IO.Compression` |
+| FTP i FTPS | `System.Net.FtpWebRequest` |
+| SFTP | OpenSSH `sftp.exe` z Windows |
+| Sumy kontrolne i AES-256 | `System.Security.Cryptography` |
+| Kosz | `Microsoft.VisualBasic.FileIO` |
+| Dźwięk i wideo | WPF `MediaElement` i Media Foundation; formaty zależą od kodeków w Windows |
+
+## Układ kodu
+
+| Ścieżka | Zawartość |
+|---|---|
+| [`MainWindow.xaml`](MainWindow.xaml), [`MainWindow.xaml.cs`](MainWindow.xaml.cs) | Okno, panele, menu, skróty |
+| [`Services`](Services) | Pliki, transfery, historia, szukanie, odtwarzacz, edytor, archiwa, FTP, import zdjęć |
+| [`Models`](Models) | Dane plików, kart i transferów |
+
+## Budowanie ze źródeł
+
+Wymaga [.NET SDK](https://dotnet.microsoft.com/download).
+
 ```powershell
+cd windows
 dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 ```
 
+## Ograniczenia
+
+- FTP przesyła pliki, a nie całe foldery. SFTP otwiera się w oknie konsoli.
+- Import zdjęć czyta dyski, które mają literę, a nie telefony podłączone przez MTP.
+- **Synchronizacja** nadpisuje starsze pliki z pominięciem Kosza.
+- Cały interfejs jest po polsku i angielsku. Pozostałe osiem języków obejmuje główne przyciski i kolumny.
+
 ---
-**Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
+**Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
