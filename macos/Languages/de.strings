@@ -607,3 +607,7 @@
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Die geladene Datei ist beschädigt oder stammt nicht vom Autor. Es wurde nichts geändert.";
 "MarGib Files %@ needs macOS %@ or newer." = "MarGib Files %@ braucht macOS %@ oder neuer.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "An diesem Ort kann MarGib Files nicht ersetzt werden. Bewege es zuerst in den Ordner „Programme“ oder frage, wer diesen Mac verwaltet.";
+"Used: %@ of %@ (%@)" = "Belegt: %@ von %@ (%@)";
+"Check the internet connection." = "Prüfe die Internetverbindung.";
+"You have version %@. Folders, tabs, theme and settings stay." = "Du hast Version %@. Ordner, Tabs, Design und Einstellungen bleiben.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files wurde direkt vom Image geöffnet, das sich nicht ändern lässt. Ziehe die App in einen Ordner, zum Beispiel Programme, und öffne sie dort.";

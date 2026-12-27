@@ -11,7 +11,7 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 # window macwindow La finestra
 !window
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `⇥` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `⌥` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle.
+| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `⌥` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero.
 | Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
 | Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
@@ -242,7 +242,7 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 == L’app
 # settings gearshape Impostazioni
 !settings
-^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito.
+^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito. La lingua è quella del Mac finché non ne scegli un’altra.
 | [Theme] | Sistema, chiaro, scuro, Dark Ocean, Dracula, Solarized Dark e contrasto elevato.
 | [Language] | Cambia subito tutta l’app, compreso questo aiuto.
 | [Typing filters the list] | Disattivato: la scrittura salta a un nome.
@@ -264,7 +264,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 2. L’app scarica la nuova versione, verifica che provenga dall’autore e si riavvia. Cartelle, schede, tema e impostazioni restano.
 - Le copie in corso vengono prima completate.
 - Se qualcosa va storto, resta la versione attuale.
-^checkForUpdates: | Cerca subito.
+^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
 | [Look for new versions by itself] | L’interruttore è nelle impostazioni.
 > Dopo un aggiornamento macOS chiede di nuovo l’accesso alle cartelle. Il permesso è legato alla firma dell’app, che cambia a ogni versione.
 

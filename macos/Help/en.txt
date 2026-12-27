@@ -11,7 +11,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 # window macwindow The window
 !window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `⇥` or a click changes the active panel.
-| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click in the other one. The button next to an external disk ejects it.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free.
 | Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
 | Column headers | A click sorts, a second click turns the order around.
 | Below a panel | The number and size of the files, the size of the selection and the free space.
@@ -242,7 +242,7 @@ Files encrypted here open in the Windows version, and the other way round.
 == The app
 # settings gearshape Settings
 !settings
-^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once.
+^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of your Mac until you choose another.
 | [Theme] | System, light, dark, Dark Ocean, Dracula, Solarized Dark and High Contrast.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
@@ -264,7 +264,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 2. The app downloads the new version, checks that it comes from the author and opens again. Folders, tabs, theme and settings stay.
 - Copying that is under way is finished first.
 - If anything goes wrong, the present version stays.
-^checkForUpdates: | Looks right away.
+^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.
 > After an update macOS asks about folders again. The permission belongs to the signature of the app, which changes with each version.
 

@@ -11,7 +11,7 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 # window macwindow La fenêtre
 !window
 | Deux panneaux | Le panneau actif a un bord coloré. Les commandes agissent sur lui et la copie va vers l’autre. `⇥` ou un clic change de panneau.
-| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `⌥` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte.
+| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `⌥` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre.
 | Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable.
 | Titres des colonnes | Un clic trie, un deuxième inverse l’ordre.
 | Sous un panneau | Nombre et taille des fichiers, taille de la sélection et espace libre.
@@ -242,7 +242,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 == L’application
 # settings gearshape Réglages
 !settings
-^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt.
+^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de votre Mac tant que vous n’en choisissez pas une autre.
 | [Theme] | Système, clair, sombre, Dark Ocean, Dracula, Solarized Dark et contraste élevé.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.
@@ -264,7 +264,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 2. L’app télécharge la nouvelle version, vérifie qu’elle vient de l’auteur et se relance. Dossiers, onglets, thème et réglages sont conservés.
 - Les copies en cours se terminent d’abord.
 - En cas de problème, la version actuelle reste en place.
-^checkForUpdates: | Cherche tout de suite.
+^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
 > Après une mise à jour, macOS redemande l’accès aux dossiers. L’autorisation est liée à la signature de l’app, qui change à chaque version.
 

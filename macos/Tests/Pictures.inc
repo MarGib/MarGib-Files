@@ -1,12 +1,12 @@
 // The pictures and the animation of the README, from the demo folders that build.sh prepares. Part of UITests.m.
 
-static NSString *DemoSpace(id self, SEL _cmd, NSString *path, double *used) { if (used) *used = 0.58; return @"417.6 GB / 994.7 GB"; }
+static int64_t DemoSpace(id self, SEL _cmd, NSString *path, int64_t *free) { *free = 390LL << 30; return 926LL << 30; }
 static NSArray *DemoDisks(id self, SEL _cmd, NSArray *keys, NSVolumeEnumerationOptions o) { return @[[NSURL fileURLWithPath:@"/"]]; }
 static void DemoNothing(id self, SEL _cmd) {}
 
 /// Nothing of the Mac that takes the pictures is to be seen: no other disks, no real free space.
 static void LookLikeDemo(void) {
-    method_setImplementation(class_getClassMethod(NCDirectory.class, @selector(freeSpaceText:used:)), (IMP)DemoSpace);
+    method_setImplementation(class_getClassMethod(NCDirectory.class, @selector(spaceAt:free:)), (IMP)DemoSpace);
     method_setImplementation(class_getInstanceMethod(NSFileManager.class, @selector(mountedVolumeURLsIncludingResourceValuesForKeys:options:)), (IMP)DemoDisks);
     method_setImplementation(class_getInstanceMethod(NCPanel.class, NSSelectorFromString(@"followCloud")), (IMP)DemoNothing);
 }

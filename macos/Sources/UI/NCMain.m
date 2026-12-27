@@ -51,6 +51,7 @@
     NSLayoutConstraint *_toastPlace;
     BOOL _showsFn;
     NCUpdateBar *_updateBar;
+    BOOL _checking;         // for a new version, asked from the menu
     NSUInteger _working;    // how many tasks of run:work: are not finished
 }
 
@@ -140,7 +141,10 @@
 }
 
 /// The user may have been in System Settings and changed what the function keys do.
-- (void)applicationDidBecomeActive:(NSNotification *)n { if (_window && _showsFn != NCNeedsFn()) [self rebuild]; }
+- (void)applicationDidBecomeActive:(NSNotification *)n {
+    if (_window && _showsFn != NCNeedsFn()) [self rebuild];
+    [_sidebar measure];
+}
 
 /// More or less contrast, more or less motion.
 - (void)displayOptionsChanged:(NSNotification *)n { [NCTheme use:NCTheme.current.name]; [self rebuild]; }
@@ -185,12 +189,21 @@
     update.failed = ^(NSError *error) { NCAlert(me.window, L(@"MarGib Files was not updated."), error.localizedDescription); };
 }
 
+/// Asked by hand, so there is always an answer: a window that stays until it is read. The bar goes on by itself.
 - (void)checkForUpdates:(id)sender {
+    NCUpdate *update = NCUpdate.shared;
+    if (_checking) return;
+    if (update.state > NCUpdateAvailable) { [self toast:_updateBar.accessibilityLabel]; return; }   // it is already on its way
+    _checking = YES;
     [self toast:L(@"Looking for a new version…") symbol:@"arrow.triangle.2.circlepath" color:NCTheme.current.accent busy:YES];
-    [NCUpdate.shared check:^(NSError *error) {
-        if (error) [self toast:error.localizedDescription symbol:@"wifi.exclamationmark" color:NSColor.systemOrangeColor busy:NO];
-        else if (NCUpdate.shared.found) [self toast:[NSString stringWithFormat:L(@"MarGib Files %@ is available."), NCUpdate.shared.found.version] symbol:@"arrow.down.app.fill" color:NCTheme.current.accent busy:NO];
-        else [self toast:[NSString stringWithFormat:L(@"You have the newest version, %@."), @NC_VERSION] symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+    [update check:^(NSError *error) {
+        self->_checking = NO;
+        [self hideToast];
+        if (error) NCAlert(self.window, error.localizedDescription, L(@"Check the internet connection."));
+        else if (!update.found) NCAlert(self.window, [NSString stringWithFormat:L(@"You have the newest version, %@."), @NC_VERSION], nil);
+        else NCAsk(self.window, [NSString stringWithFormat:L(@"MarGib Files %@ is available."), update.found.version],
+            [NSString stringWithFormat:L(@"You have version %@. Folders, tabs, theme and settings stay."), @NC_VERSION],
+            @[L(@"Update and Restart"), L(@"Not Now")], NO, ^(NSInteger button) { if (!button) [update install]; });
     }];
 }
 

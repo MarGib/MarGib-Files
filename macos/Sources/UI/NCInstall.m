@@ -1,6 +1,7 @@
 #import "NCInstall.h"
 #import "NCFileOps.h"
 #import "NCLocalization.h"
+#import "NCUpdate.h"
 #import <sys/mount.h>
 #import <sys/xattr.h>
 
@@ -54,13 +55,21 @@ static BOOL CloseOthers(void) {
 + (BOOL)offer {
     NSString *app = NSBundle.mainBundle.bundlePath;
     if (![self isTemporary:app]) return NO;
+    // "Not Now" is an answer for good, for the place where the application is: it works and updates itself there as well. Only a disk image is no place to stay.
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSString *home = NCUpdate.home;
+    if ([[d stringForKey:@"stays"] isEqualToString:home]) return NO;
     NSAlert *ask = [NSAlert new];
     ask.messageText = L(@"Move MarGib Files to the Applications folder?");
     ask.informativeText = L(@"There it is at home like every other application, and you find it in Spotlight and in the Dock. Your settings stay.");
     [ask addButtonWithTitle:L(@"Move to Applications")];
     [ask addButtonWithTitle:L(@"Not Now")].keyEquivalent = @"\033";
     [NSApp activateIgnoringOtherApps:YES];
-    if ([ask runModal] != NSAlertFirstButtonReturn) return NO;
+    if ([ask runModal] != NSAlertFirstButtonReturn) {
+        struct statfs disk;
+        if (!statfs(home.fileSystemRepresentation, &disk) && !(disk.f_flags & MNT_RDONLY)) [d setObject:home forKey:@"stays"];
+        return NO;
+    }
 
     NSError *error;
     NSString *all = @"/Applications", *own = [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"];

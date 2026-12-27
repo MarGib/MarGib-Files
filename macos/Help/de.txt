@@ -11,7 +11,7 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 # window macwindow Das Fenster
 !window
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `⇥` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `⌥` im anderen. Die Taste neben einer externen Festplatte wirft sie aus.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `⌥` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
 | Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
@@ -242,7 +242,7 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 == Die App
 # settings gearshape Einstellungen
 !settings
-^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort.
+^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die deines Mac, bis du eine andere wählst.
 | [Theme] | System, hell, dunkel, Dark Ocean, Dracula, Solarized Dark und hoher Kontrast.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
@@ -264,7 +264,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 2. Die App lädt die neue Version, prüft, ob sie vom Autor stammt, und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
 - Laufendes Kopieren wird zuerst beendet.
 - Geht etwas schief, bleibt die jetzige Version.
-^checkForUpdates: | Sucht sofort.
+^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
 > Nach einem Update fragt macOS wieder nach den Ordnern. Die Erlaubnis gehört zur Signatur der App, und die ändert sich mit jeder Version.
 

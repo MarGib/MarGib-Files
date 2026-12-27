@@ -607,3 +607,7 @@
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Завантажений файл пошкоджений або не від автора. Нічого не змінено.";
 "MarGib Files %@ needs macOS %@ or newer." = "Для MarGib Files %@ потрібна macOS %@ або новіша.";
 "MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac." = "MarGib Files не можна замінити там, де він зараз. Спершу перемістіть його в папку «Програми» або зверніться до того, хто керує цим Mac.";
+"Used: %@ of %@ (%@)" = "Зайнято: %@ з %@ (%@)";
+"Check the internet connection." = "Перевірте з’єднання з інтернетом.";
+"You have version %@. Folders, tabs, theme and settings stay." = "У вас версія %@. Папки, вкладки, тема й параметри залишаться.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files відкрито з образу диска, який не можна змінити. Перетягніть програму до папки, наприклад «Програми», і відкрийте її там.";

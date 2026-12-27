@@ -1051,7 +1051,7 @@ static struct timespec Changed(NSString *folder) {
     BOOL filtered = _filter.stringValue.length > 0;
     _hint.hidden = folders + files > 0;
     if (!_hint.hidden) [_hint symbol:filtered ? @"line.3.horizontal.decrease.circle" : @"folder" text:filtered ? L(@"Nothing matches the filter") : L(@"This folder is empty")];
-    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path used:NULL];
+    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path];
     _free.stringValue = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
     _free.toolTip = free;
 }

@@ -11,7 +11,7 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 # window macwindow Okno
 !window
 | Dva panely | Aktivní má barevný okraj. Příkazy pracují v něm a kopíruje se do druhého. `⇥` nebo kliknutí aktivní panel změní.
-| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `⌥` s kliknutím ve druhém. Tlačítko u externího disku ho vysune.
+| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `⌥` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno.
 | Nad panelem | Zpět, vpřed, nahoru, cesta, filtr, hvězdička pro záložky a + pro novou kartu. Na každou část cesty lze kliknout.
 | Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí.
 | Pod panelem | Počet a velikost souborů, velikost výběru a volné místo.
@@ -242,7 +242,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 == Aplikace
 # settings gearshape Nastavení
 !settings
-^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned.
+^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako v Macu, dokud nevyberete jiný.
 | [Theme] | Systém, světlý, tmavý, Dark Ocean, Dracula, Solarized Dark a Vysoký kontrast.
 | [Language] | Změní najednou celou aplikaci včetně této nápovědy.
 | [Typing filters the list] | Vypnuto: psaní skočí na název.
@@ -264,7 +264,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 2. Aplikace stáhne novou verzi, ověří, že pochází od autora, a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
 - Probíhající kopírování se nejdřív dokončí.
 - Když se cokoli nepovede, zůstane současná verze.
-^checkForUpdates: | Podívá se hned.
+^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
 | [Look for new versions by itself] | Přepínač je v nastavení.
 > Po aktualizaci se macOS znovu zeptá na složky. Povolení je vázané na podpis aplikace a ten se s každou verzí mění.
 

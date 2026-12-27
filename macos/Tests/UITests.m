@@ -738,6 +738,24 @@ static void TestSidebar(void) {
     NSTableView *table = Find(Sidebar(), ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
     NSArray *(^paths)(void) = ^{ return [[Sidebar() valueForKey:@"spots"] valueForKey:@"path"]; };
     CHECK([paths() containsObject:@"/"] && [paths() containsObject:NSHomeDirectory()]);
+    // Under a disk: used, size, percent and what is free. The numbers follow the disk without a new row.
+    NSInteger disk = [paths() indexOfObject:@"/"];
+    NSArray *(^texts)(void) = ^{
+        NSMutableArray *all = [NSMutableArray array];
+        for (NSView *v in [table viewAtColumn:0 row:disk makeIfNecessary:YES].subviews) if ([v isKindOfClass:NSTextField.class]) [all addObject:((NSTextField *)v).stringValue];
+        return all;
+    };
+    UNTIL(texts().count == 4);
+    Method space = class_getClassMethod(NCDirectory.class, @selector(spaceAt:free:));
+    IMP real = method_setImplementation(space, imp_implementationWithBlock(^int64_t(id me, NSString *path, int64_t *free) { *free = 1536LL << 20; return 15LL << 30; }));
+    UNTIL([[Sidebar() valueForKeyPath:@"spots.asked"] indexOfObject:@YES] == NSNotFound);
+    [Sidebar() measure];
+    UNTIL([texts()[1] isEqualToString:@"13.5 / 15.0 GB"]);
+    CheckFits([table viewAtColumn:0 row:disk makeIfNecessary:YES], @"sidebar, a small stick");
+    CHECK([texts()[2] isEqualToString:@"90%"] && [texts()[3] isEqualToString:@"Free 1.5 GB"]);
+    method_setImplementation(space, real);
+    [Sidebar() measure];
+    UNTIL(![texts()[3] isEqualToString:@"Free 1.5 GB"]);
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     [app.left focusList];
@@ -1616,6 +1634,12 @@ static void CheckFits(NSView *v, NSString *where) {
             if (NCTitleWidth(c) - 6 > c.width + 1) { failures++; printf("CUT %s: column “%s”\n", where.UTF8String, c.title.UTF8String); }
         }
         NSTableView *t = (NSTableView *)v;
+        if ([t.delegate isKindOfClass:NCSidebar.class])
+            for (NSInteger row = 0; row < t.numberOfRows; row++) {
+                NSView *cell = [t viewAtColumn:0 row:row makeIfNecessary:YES];
+                [cell.superview layoutSubtreeIfNeeded];
+                CheckFits(cell, [where stringByAppendingString:@", sidebar"]);
+            }
         if (![t.dataSource isKindOfClass:NCGrid.class]) return;   // a panel, whose file names may be long
         for (NSInteger row = 0; row < MIN(t.numberOfRows, 40); row++)
             for (NSInteger column = 0; column < t.numberOfColumns; column++) {
@@ -1683,6 +1707,41 @@ static void TestUpdate(void) {
     [app rebuild];   // another theme or language
     bar = [app valueForKey:@"updateBar"];
     CHECK(!bar.hidden && !ButtonNamed(bar, @"Update and Restart").hidden && ButtonNamed(bar, @"Cancel").hidden);
+    // Asked from the Help menu: newest, a newer one, no network. Each has a clear answer, and only one at a time.
+    CHECK([NSApp.helpMenu indexOfItemWithTarget:nil andAction:@selector(checkForUpdates:)] >= 0);
+    __block NSError *trouble;
+    __block NCUpdateState answer = NCUpdateNone;
+    __block int asked = 0, installed = 0;
+    Method look = class_getInstanceMethod(NCUpdate.class, @selector(check:)), take = class_getInstanceMethod(NCUpdate.class, @selector(install));
+    IMP looks = method_setImplementation(look, imp_implementationWithBlock(^(id me, void (^done)(NSError *)) {
+        asked++;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_main_queue(), ^{
+            PretendUpdate(answer);
+            if (answer == NCUpdateNone) [me setValue:nil forKey:@"found"];
+            done(trouble);
+        });
+    }));
+    IMP takes = method_setImplementation(take, imp_implementationWithBlock(^(id me) { installed++; }));
+    NSString *(^says)(void) = ^{ UNTIL(Sheet() != nil); NSMutableString *all = [NSMutableString string]; Find(Sheet().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class]) [all appendFormat:@"%@|", ((NSTextField *)v).stringValue]; return NO; }); return (NSString *)all; };
+    Send(@"checkForUpdates:"); Send(@"checkForUpdates:");
+    CHECK([says() containsString:@"You have the newest version, "] && asked == 1);
+    Press(@"OK"); UNTIL(!Sheet());
+    answer = NCUpdateAvailable;
+    Send(@"checkForUpdates:");
+    CHECK([says() containsString:@"MarGib Files 3.2 is available."]);
+    Press(@"Not Now"); UNTIL(!Sheet());
+    CHECK(!installed && ![[app valueForKey:@"updateBar"] isHidden]);
+    Send(@"checkForUpdates:");
+    says();
+    Press(@"Update and Restart");
+    UNTIL(installed == 1);
+    trouble = [NSError errorWithDomain:@"test" code:1 userInfo:@{ NSLocalizedDescriptionKey: L(@"GitHub cannot be reached. Try again later.") }];
+    Send(@"checkForUpdates:");
+    CHECK([says() containsString:@"GitHub cannot be reached"] && [says() containsString:@"Check the internet connection."]);
+    Press(@"OK"); UNTIL(!Sheet());
+    method_setImplementation(look, looks);
+    method_setImplementation(take, takes);
+    PretendUpdate(NCUpdateAvailable);
     __block int ended = 0;
     void (^quit)(void) = update.quit;
     update.quit = ^{ ended++; };

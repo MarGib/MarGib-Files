@@ -52,6 +52,8 @@ typedef NS_OPTIONS(uint8_t, NCAttributes) {
 @end
 
 NSString *NCFormatBytes(int64_t bytes);
+/// Short, for disks: "908 GB", "1.6 GB", "3.6 TB". With `whole`, in the unit of that size and without its name.
+NSString *NCFormatSpace(int64_t bytes, int64_t whole);
 /// 12 345
 NSString *NCFormatCount(NSUInteger count);
 NSString *NCFormatDate(time_t t);

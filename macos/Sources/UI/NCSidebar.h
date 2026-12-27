@@ -16,6 +16,8 @@
 @property (copy) void (^phoneChosen)(id<NCPhotoSource> phone);
 /// After a change of disks or bookmarks.
 - (void)reload;
+/// Asks the disks how full they are. It also happens by itself every few seconds while the window can be seen.
+- (void)measure;
 /// Highlights the place that contains `path`, or none for nil.
 - (void)showPath:(NSString *)path;
 @end

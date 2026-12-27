@@ -9,6 +9,15 @@ NSString *NCFormatBytes(int64_t b) {
     return [NSString stringWithFormat:@"%lld B", b];
 }
 
+NSString *NCFormatSpace(int64_t bytes, int64_t whole) {
+    static NSString *units[] = { @"KB", @"MB", @"GB", @"TB", @"PB" };
+    int unit = 0;
+    double size = (whole ?: bytes) / 1024.0, n = bytes / 1024.0;
+    while (size >= 1000 && unit < 4) { size /= 1024; n /= 1024; unit++; }   // never four digits
+    NSString *text = [NSString stringWithFormat:size < 99.5 ? @"%.1f" : @"%.0f", n];
+    return whole ? text : [NSString stringWithFormat:@"%@ %@", text, units[unit]];
+}
+
 NSString *NCFormatCount(NSUInteger n) {
     return n < 1000 ? [NSString stringWithFormat:@"%lu", n] : [NSString stringWithFormat:@"%@\u202f%03lu", NCFormatCount(n / 1000), n % 1000];   // a narrow space that does not break
 }

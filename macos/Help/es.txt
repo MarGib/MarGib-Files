@@ -11,7 +11,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 # window macwindow La ventana
 !window
 | Dos paneles | El activo tiene un borde de color. Los comandos actúan sobre él y las copias van al otro. `⇥` o un clic cambia el panel activo.
-| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `⌥` clic en el otro. El botón junto a un disco externo lo expulsa.
+| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `⌥` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre.
 | Encima de un panel | Atrás, adelante, arriba, la ruta, el filtro, una estrella para los marcadores y + para una pestaña nueva. Se puede hacer clic en cada parte de la ruta.
 | Títulos de las columnas | Un clic ordena, otro invierte el orden.
 | Debajo de un panel | Número y tamaño de los archivos, tamaño de la selección y espacio libre.
@@ -242,7 +242,7 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 == La app
 # settings gearshape Ajustes
 !settings
-^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. Los cambios se aplican al momento.
+^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. Los cambios se aplican al momento. El idioma es el de tu Mac hasta que elijas otro.
 | [Theme] | Sistema, claro, oscuro, Dark Ocean, Dracula, Solarized Dark y alto contraste.
 | [Language] | Cambia al momento toda la app, también esta ayuda.
 | [Typing filters the list] | Desactivado: al escribir se salta a un nombre.
@@ -264,7 +264,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 2. La app descarga la versión nueva, comprueba que procede del autor y se vuelve a abrir. Carpetas, pestañas, tema y ajustes se conservan.
 - Las copias en curso terminan antes.
 - Si algo sale mal, se queda la versión actual.
-^checkForUpdates: | Busca al momento.
+^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
 | [Look for new versions by itself] | El interruptor está en los ajustes.
 > Después de una actualización, macOS vuelve a preguntar por las carpetas. El permiso va unido a la firma de la app, que cambia con cada versión.
 

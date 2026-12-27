@@ -3,6 +3,8 @@
 #import "NCLocalization.h"
 #import "NCProcess.h"
 #import <Security/Security.h>
+#import <dlfcn.h>
+#import <sys/mount.h>
 #import <sys/stdio.h>
 
 /// Where versions are published. The address never changes.
@@ -146,16 +148,42 @@ static NSURL *Address(id text) {
 - (void)install {
     if (self.state == NCUpdateReady) { [self restartWhenIdle]; return; }
     if (self.state != NCUpdateAvailable) return;
-    NSString *app = NSBundle.mainBundle.bundlePath, *place = app.stringByDeletingLastPathComponent;
-    if (![app.pathExtension isEqualToString:@"app"] || access(place.fileSystemRepresentation, W_OK) || access(app.fileSystemRepresentation, W_OK)) {
-        self.failed(NCError(L(@"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac.")));
-        return;
-    }
-    _attempt++;
+    NSUInteger attempt = ++_attempt;
     _fraction = 0;
     [self become:NCUpdateLoading];
-    _task = [_session downloadTaskWithURL:self.found.file];
-    [_task resume];
+    // macOS may ask about the folder that the application is in (Desktop, Downloads), and waits here for the answer.
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSError *obstacle = [NCUpdate obstacleAt:[NCUpdate home]];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (attempt != self->_attempt) return;
+            if (obstacle) { [self fail:obstacle]; return; }
+            self->_task = [self->_session downloadTaskWithURL:self.found.file];
+            [self->_task resume];
+        });
+    });
+}
+
++ (NSString *)home {
+    static NSString *home;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        home = NSBundle.mainBundle.bundlePath;
+        CFURLRef (*original)(CFURLRef, CFErrorRef *) = dlsym(RTLD_DEFAULT, "SecTranslocateCreateOriginalPathForURL");
+        if (![home containsString:@"/AppTranslocation/"] || !original) return;
+        NSURL *url = CFBridgingRelease(original((__bridge CFURLRef)NSBundle.mainBundle.bundleURL, NULL));
+        if (url.path.length) home = url.path;
+    });
+    return home;
+}
+
++ (NSError *)obstacleAt:(NSString *)app {
+    NSString *place = app.stringByDeletingLastPathComponent;
+    struct statfs disk;
+    if (!statfs(app.fileSystemRepresentation, &disk) && disk.f_flags & MNT_RDONLY)
+        return NCError(L(@"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there."));
+    BOOL open = [app.pathExtension isEqualToString:@"app"] && [NSFileManager.defaultManager contentsOfDirectoryAtPath:place error:nil]
+        && !access(place.fileSystemRepresentation, W_OK) && !access(app.fileSystemRepresentation, W_OK);
+    return open ? nil : NCError(L(@"MarGib Files cannot be replaced where it is now. Move it to the Applications folder first, or ask whoever manages this Mac."));
 }
 
 - (void)cancel {
@@ -242,7 +270,7 @@ static BOOL IsWhole(NSString *app) {
 /// Takes the application out of the disk image into a folder on the disk of the present one.
 + (NSString *)unpack:(NSData *)image version:(NSString *)version folder:(NSString **)folder error:(NSError **)error {
     NSFileManager *fm = NSFileManager.defaultManager;
-    NSString *here = NSBundle.mainBundle.bundlePath;
+    NSString *here = [self home];
     NSURL *place = [fm URLForDirectory:NSItemReplacementDirectory inDomain:NSUserDomainMask appropriateForURL:[NSURL fileURLWithPath:here] create:YES error:error];
     if (!place) return nil;
     *folder = place.path;
@@ -302,7 +330,7 @@ static BOOL IsWhole(NSString *app) {
 
 - (void)finish {
     if (!_ending || !_fresh) { [self tidy]; return; }
-    NSString *app = NSBundle.mainBundle.bundlePath;
+    NSString *app = [NCUpdate home];
     NSError *error;
     BOOL done = [NCUpdate swap:app with:_fresh error:&error];
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
