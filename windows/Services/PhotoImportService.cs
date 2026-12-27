@@ -63,7 +63,7 @@ public static class PhotoImportService
             ResizeMode = ResizeMode.NoResize,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Owner = owner,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgPanel"),
+            Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup"),
             Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
             FontFamily = new System.Windows.Media.FontFamily("Segoe UI")
         };

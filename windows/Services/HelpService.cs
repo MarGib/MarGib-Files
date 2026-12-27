@@ -18,7 +18,7 @@ public static class HelpService
     public static void ShowUserGuide(Window owner)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
-        var bgPanel = (System.Windows.Media.Brush)owner.FindResource("BgPanel");
+        var bgPanel = (System.Windows.Media.Brush)owner.FindResource("BgPopup");
         var bgCard = (System.Windows.Media.Brush)owner.FindResource("BgCard");
         var border = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle");
         var textPri = (System.Windows.Media.Brush)owner.FindResource("TextPrimary");
@@ -230,7 +230,7 @@ public static class HelpService
     public static void ShowAbout(Window owner)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
-        var bgPanel = (System.Windows.Media.Brush)owner.FindResource("BgPanel");
+        var bgPanel = (System.Windows.Media.Brush)owner.FindResource("BgPopup");
         var bgCard = (System.Windows.Media.Brush)owner.FindResource("BgCard");
         var border = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle");
         var textPri = (System.Windows.Media.Brush)owner.FindResource("TextPrimary");
