@@ -114,9 +114,8 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
         _encoding = NSUTF8StringEncoding;
         data = [_text.string dataUsingEncoding:_encoding];
     }
-    // Written in place, so that permissions, tags and hard links of the file survive.
     NSError *error;
-    if (![data writeToFile:_path options:0 error:&error]) { NCShowError(self.window, error); return NO; }
+    if (![NCFileOps write:data to:_path error:&error]) { NCShowError(self.window, error); return NO; }
     _diskDate = DiskDate(_path);
     self.window.documentEdited = NO;
     [self showPosition];

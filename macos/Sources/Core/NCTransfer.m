@@ -63,6 +63,17 @@
 }
 @end
 
+/// An original that goes away once its copy is safely on the other disk.
+@interface NCLeftover : NSObject {
+@public
+    NSString *from, *to;
+    struct stat was;
+    BOOL merged;
+}
+@end
+@implementation NCLeftover
+@end
+
 /// The state of one running job; lives on its worker thread only.
 @interface NCTransferWorker : NSObject {
 @public
@@ -74,6 +85,10 @@
     NSUInteger files, totalFiles;
     CFAbsoluteTime lastUpdate;
     NSString *current;
+    NSString *asideName;
+    NSString *aside;                          // the file being replaced, on a disk without a Trash
+    NSMutableArray<NCLeftover *> *leftovers;  // originals of a move to another disk, in the order of their deletion
+    int64_t unsaved;                          // bytes of their copies that the disk may still hold in its memory
 }
 @end
 
@@ -131,7 +146,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     else {
         BOOL replaced = (conflict == NCConflictReplace || conflict == NCConflictReplaceOlder) && [self makeRoomAt:dst];
         [NCFileOps rename:temp to:dst error:&error];
-        if (error && replaced) [self putBack];
+        if (replaced) { if (error) [self putBack]; else [self forgetOld]; }
     }
 
     if (error) {
@@ -150,17 +165,29 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     [job endWithDetail:!done ? L(@"Done") : [NSString stringWithFormat:L(@"Done (%@)"), files > 1 ? [NSString stringWithFormat:L(@"files: %@, %@"), NCFormatCount(files), size] : size]];
 }
 
-/// Puts the file that is about to be replaced into the Trash. On a disk without one it is deleted, as the user chose.
+/// Puts the file that is about to be replaced into the Trash. On a disk without one it only steps aside, until the new one is there.
 - (BOOL)makeRoomAt:(NSString *)path {
+    aside = nil;
     if (![NCFileOps exists:path]) return NO;
     NSString *trash = [NCFileOps trash:path error:nil];
-    if (trash) [job.action trashed:path to:trash];
-    else unlink(path.fileSystemRepresentation);
-    return trash != nil;
+    if (trash) { [job.action trashed:path to:trash]; return YES; }
+    NSString *name = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+    if (![NCFileOps rename:path to:name error:nil]) return NO;
+    aside = name;
+    asideName = path.lastPathComponent;
+    return YES;
 }
+
+/// The new file is there, and the user chose to replace the old one.
+- (void)forgetOld { if (aside) unlink(aside.fileSystemRepresentation); aside = nil; }
 
 /// The new file did not arrive after all: the old one returns.
 - (void)putBack {
+    if (aside) {
+        [NCFileOps rename:aside to:[aside.stringByDeletingLastPathComponent stringByAppendingPathComponent:asideName] error:nil];
+        aside = nil;
+        return;
+    }
     NCStep *last = job.action.steps.lastObject;
     if ([NCFileOps rename:last->to to:last->from error:nil]) [job.action.steps removeLastObject];
 }
@@ -194,7 +221,7 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     }
     if (move && !merge) {
         BOOL oneVolume = !exists || from.st_dev == to.st_dev, replaced = exists && oneVolume && [self makeRoomAt:dst];
-        if (oneVolume && [NCFileOps rename:src to:dst error:nil]) { [job.action moved:src to:dst]; return YES; }
+        if (oneVolume && [NCFileOps rename:src to:dst error:nil]) { if (replaced) [self forgetOld]; [job.action moved:src to:dst]; return YES; }
         if (replaced) [self putBack];
         // Anything else, usually another volume: copy, then delete the original.
     }
@@ -206,13 +233,53 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     BOOL copied = [self copyFile:src to:dst size:S_ISREG(from.st_mode) ? from.st_size : 0];
     files++;
     if (!copied) return NO;
-    if (move && unlink(src.fileSystemRepresentation)) {
-        [job.action created:dst];
-        [job report:NCPosixError(errno, src)];
-        return NO;
-    }
+    if (move) [self dropLater:src to:dst was:from merged:NO];
     if (move) [job.action moved:src to:dst]; else [job.action created:dst];
     return YES;
+}
+
+/// A copy on a stick is at first only in the memory of the Mac. Pulled out in that moment, the stick would have
+/// nothing and the original would be gone. So originals wait until macOS has written everything, in portions.
+- (void)dropLater:(NSString *)src to:(NSString *)dst was:(struct stat)was merged:(BOOL)merged {
+    enum { MostWaiting = 2000 };
+    const int64_t mostBytes = 1LL << 30;
+    NCLeftover *l = [NCLeftover new];
+    l->from = src;
+    l->to = dst;
+    l->was = was;
+    l->merged = merged;
+    leftovers = leftovers ?: [NSMutableArray array];
+    [leftovers addObject:l];
+    if (S_ISREG(was.st_mode)) unsaved += was.st_size;
+    if (leftovers.count >= MostWaiting || unsaved >= mostBytes) [self dropOriginals];
+}
+
+/// NO when something had to stay.
+- (BOOL)dropOriginals {
+    NSArray<NCLeftover *> *all = leftovers;
+    leftovers = nil;
+    unsaved = 0;
+    if (!all.count) return YES;
+    NSString *folder = all.lastObject->to.stringByDeletingLastPathComponent;
+    // Servers and some file systems do not know this call; they have the file when it is closed.
+    int failed = sync_volume_np(folder.fileSystemRepresentation, SYNC_VOLUME_WAIT) ? errno : 0;
+    if (failed && failed != ENOTSUP && failed != EINVAL && failed != ENOSYS) { [job report:NCPosixError(failed, folder)]; return NO; }
+    BOOL ok = YES;
+    for (NCLeftover *l in all) {
+        const char *from = l->from.fileSystemRepresentation;
+        struct stat now, copy;
+        if (S_ISDIR(l->was.st_mode)) {
+            if (!rmdir(from)) { if (l->merged) [job.action removedFolder:l->from]; }
+            else { if (ok) [job report:NCPosixError(errno, l->from)]; ok = NO; }   // after a file that stayed this is no news
+            continue;
+        }
+        if (lstat(from, &now)) continue;
+        BOOL there = !lstat(l->to.fileSystemRepresentation, &copy) && (!S_ISREG(l->was.st_mode) || copy.st_size == l->was.st_size);
+        BOOL changed = now.st_size != l->was.st_size || now.st_mtimespec.tv_sec != l->was.st_mtimespec.tv_sec || now.st_mtimespec.tv_nsec != l->was.st_mtimespec.tv_nsec;
+        if (!there || changed) { [job report:NCError([NSString stringWithFormat:L(@"%@ changed while it was being moved. The original stays."), l->from.lastPathComponent])]; ok = NO; }
+        else if (unlink(from)) { [job report:NCPosixError(errno, l->from)]; ok = NO; }
+    }
+    return ok;
 }
 
 - (BOOL)processFolder:(NSString *)src to:(NSString *)dst merge:(BOOL)merge {
@@ -250,8 +317,9 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     // Permissions and dates last: a read-only folder could not be filled otherwise.
     if (!merge) copyfile(src.fileSystemRepresentation, dst.fileSystemRepresentation, NULL, COPYFILE_METADATA);
     if (move && ok) {
-        if (rmdir(src.fileSystemRepresentation)) { [job report:NCPosixError(errno, src)]; return NO; }
-        if (merge) [job.action removedFolder:src];
+        struct stat was = { 0 };
+        lstat(src.fileSystemRepresentation, &was);
+        [self dropLater:src to:dst was:was merged:merge];
     }
     if (!merge && (ok || !move)) [self noteWhole:src to:dst since:first];
     return ok;
@@ -346,7 +414,15 @@ static void EndTurn(NCJob *job) {
         BOOL turn = TakeTurn(job, disks);
         [w update:YES];
 
-        for (NSString *p in paths) {
+        // Said before the first file rather than after half an hour.
+        NSNumber *room;
+        [[NSURL fileURLWithPath:folder] getResourceValue:&room forKey:NSURLVolumeAvailableCapacityForImportantUsageKey error:nil];
+        if (!room.longLongValue) [[NSURL fileURLWithPath:folder] getResourceValue:&room forKey:NSURLVolumeAvailableCapacityKey error:nil];
+        BOOL other = haveDst && paths.count && !lstat(paths[0].fileSystemRepresentation, &src) && src.st_dev != dst.st_dev;   // on one disk copies take no space
+        BOOL tight = other && room && w->total > room.longLongValue && ![self conflictsOf:paths in:folder].count;
+        if (tight) [job report:NCError([NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), NCFormatBytes(w->total), NCFormatBytes(room.longLongValue)])];
+
+        if (!tight) for (NSString *p in paths) {
             if (![job proceed]) break;
             NSString *target = [folder stringByAppendingPathComponent:p.lastPathComponent];
             if ([NCFileOps isFolder:folder inside:p] && !lstat(p.fileSystemRepresentation, &src) && S_ISDIR(src.st_mode)) {
@@ -358,6 +434,7 @@ static void EndTurn(NCJob *job) {
             if (same || conflict == NCConflictKeepBoth) target = [NCFileOps freePathFor:target];
             [w process:p to:target];
         }
+        [w dropOriginals];
         if (turn) EndTurn(job);
         [w finish];
         for (NSString *p in paths) [NCDirectory invalidateSizeOf:p];
@@ -390,7 +467,7 @@ static void EndTurn(NCJob *job) {
         [job report:error];
         return NO;
     }
-    return [w process:now to:back];   // another disk: copy, then delete
+    return [w process:now to:back] && [w dropOriginals];   // another disk: copy, then delete
 }
 
 + (NCJob *)perform:(NCAction *)action undo:(BOOL)undo completion:(void (^)(NCJob *, NCAction *, NCAction *))completion {

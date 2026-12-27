@@ -11,7 +11,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 # window macwindow La ventana
 !window
 | Dos paneles | El activo tiene un borde de color. Los comandos actúan sobre él y las copias van al otro. `⇥` o un clic cambia el panel activo.
-| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `⌥` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre.
+| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `⌥` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre. `F9` la oculta y la muestra.
 | Encima de un panel | Atrás, adelante, arriba, la ruta, el filtro, una estrella para los marcadores y + para una pestaña nueva. Se puede hacer clic en cada parte de la ruta.
 | Títulos de las columnas | Un clic ordena, otro invierte el orden.
 | Debajo de un panel | Número y tamaño de los archivos, tamaño de la selección y espacio libre.

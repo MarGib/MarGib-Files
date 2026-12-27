@@ -5,7 +5,8 @@
 #   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
 #   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
-#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying
+#   ./build.sh test-themes   can every text of every window be read, in all themes
+#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
@@ -132,7 +133,7 @@ build_test_app() {
     local libraries=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     local kind=(-g -O1 -fsanitize=address,undefined)
-    [ -z "${NC_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}")   # as it is released
+    [ -z "${NC_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions)   # as it is released; only the test itself needs exceptions
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
     copy_languages build
     copy_help build
@@ -162,6 +163,26 @@ run_language() {
         "./build/$name" -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || status=$?
     rm -rf "$demo" "build/$name"
     defaults delete "$name" 2>/dev/null || true
+    return $status
+}
+
+# Every window in every theme, light and dark, also when macOS itself is set the other way round: can all texts be read?
+run_themes() {
+    local status=0 jobs=() i=0 look theme name demo
+    build_test_app
+    for look in Light Dark; do for theme in System Light Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast"; do
+        name="ui-tests-theme-$((++i))"
+        (
+            demo=$(make_demo)
+            cp build/ui-tests "build/$name"
+            CFFIXED_USER_HOME="$demo/home" NC_LANGUAGE=en NC_READ="$theme" NC_LEFT="$demo/Work" NC_RIGHT="$demo/Backup" \
+                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -AppleInterfaceStyle "$look" -ApplePersistenceIgnoreState YES 2>&1 | sed "s/^/$look Mac, $theme: /"
+            rm -rf "$demo" "build/$name"
+            defaults delete "$name" 2>/dev/null || true
+        ) & jobs+=($!)
+        [ $((i % 4)) != 0 ] || { for job in "${jobs[@]}"; do wait "$job" || status=1; done; jobs=(); }
+    done; done
+    for job in "${jobs[@]}"; do wait "$job" || status=1; done
     return $status
 }
 
@@ -290,13 +311,14 @@ case "${1:-}" in
     test-core) run_core ;;
     test-ui) run_interface ;;
     test-update) test_update ;;
-    speed) NC_SPEED=1 run_interface ;;
+    speed) NC_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
+    test-themes) run_themes ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
     help-pictures) take_help_pictures ;;
     release)
         build_app "arm64 x86_64" build/release
         make_disk "build/release/MarGib Files.app" ../releases/MarGibFiles-macOS.dmg ;;
-    *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

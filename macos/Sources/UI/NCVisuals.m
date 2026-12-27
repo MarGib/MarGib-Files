@@ -244,6 +244,7 @@ enum { MostValues = 48 };
 
 @interface NCCrumb : NCButton
 @property BOOL last;
+@property (copy) NSString *symbol;
 @property (copy) NCBlock doubleBlock;
 @end
 
@@ -302,14 +303,20 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     __weak NCPathBar *me = self;
     NSMutableArray *crumbs = [NSMutableArray array];
     for (NSUInteger i = 0; i < _titles.count; i++) {
+        // The way there is mostly the same as before, and only its end is new.
+        NCCrumb *old = i < _crumbs.count ? _crumbs[i] : nil;
+        NSString *symbol = _symbols[@(i)];
+        if (old && old.last == (i + 1 == _titles.count) && [old.accessibilityLabel isEqualToString:_titles[i]] && (old.symbol == symbol || [old.symbol isEqualToString:symbol])) { [crumbs addObject:old]; continue; }
         NCCrumb *b = [self crumb:_titles[i] symbol:_symbols[@(i)] last:i + 1 == _titles.count run:^{ if (me.clicked) me.clicked(i); }];
         b.accessibilityLabel = _titles[i];
+        b.symbol = symbol;
         [crumbs addObject:b];
     }
-    _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
+    if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
     _more.toolTip = _more.accessibilityLabel = L(@"Folders above");
     _crumbs = crumbs;
-    self.subviews = [crumbs arrayByAddingObject:_more];
+    NSArray *views = [crumbs arrayByAddingObject:_more];
+    if (![views isEqualToArray:self.subviews]) self.subviews = views;
     self.needsLayout = YES;
 }
 
@@ -435,7 +442,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     h->_text = NCNote(@"");
     h->_text.alignment = NSTextAlignmentCenter;
     h->_text.font = [NSFont systemFontOfSize:NSFont.systemFontSize];
-    h->_image.contentTintColor = [NCTheme.current.dim colorWithAlphaComponent:0.6];
+    h->_image.contentTintColor = NCFade(NCTheme.current.dim, 0.6);
     h->_text.textColor = NCTheme.current.dim;
     h.hidden = YES;
     h.translatesAutoresizingMaskIntoConstraints = NO;

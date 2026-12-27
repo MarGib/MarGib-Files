@@ -256,7 +256,7 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
     __block NSUInteger total = 0;
     CFAbsoluteTime sent = CFAbsoluteTimeGetCurrent();
     BOOL root = YES;
-    while (stack.count && total < limit && !cancelled()) {
+    while (stack.count && total < limit && !(cancelled && cancelled())) {
         @autoreleasepool {
             NSString *current = stack.lastObject;
             [stack removeLastObject];
@@ -269,7 +269,7 @@ static BOOL ContainsASCII(const uint8_t *hay, size_t n, const char *needle, size
                 if (e->type == VDIR) { [stack addObject:[current stringByAppendingPathComponent:file]]; return YES; }
                 if (glob ? fnmatch(glob, file.precomposedStringWithCanonicalMapping.UTF8String, FNM_CASEFOLD) != 0
                          : name.length && [file rangeOfString:name options:NSCaseInsensitiveSearch].location == NSNotFound) return YES;
-                if (text.length && (e->type != VREG || ![self file:[current stringByAppendingPathComponent:file] size:e->size containsText:text])) return !cancelled();
+                if (text.length && (e->type != VREG || ![self file:[current stringByAppendingPathComponent:file] size:e->size containsText:text])) return !(cancelled && cancelled());
                 NCItem *it = [NCItem itemWithName:file directory:current folder:NO];
                 it->size = e->size;
                 it->sizeKnown = YES;

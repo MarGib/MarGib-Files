@@ -6,6 +6,9 @@
 
 @class NCPanel;
 
+/// The name of a file or folder as the Finder shows it.
+NSString *NCDisplayName(NSString *path);
+
 /// Where a panel can be: a local folder, a folder on a server, or a list of found files.
 @interface NCPlace : NSObject
 @property (copy) NSString *path;
@@ -13,6 +16,8 @@
 @property (copy) NSArray<NCItem *> *found;
 /// Shows every file below `path` instead of the folder itself.
 @property BOOL flat;
+/// The file the keyboard was on when the panel left.
+@property (copy) NSString *cursor;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
 @end
@@ -36,6 +41,7 @@
 @property (readonly) NCPlace *place;
 @property (readonly) NSString *path;
 @property (readonly) NSArray<NCItem *> *items;         // as shown, with the filter applied
+@property (readonly) NSArray<NCItem *> *allItems;      // of the folder, whatever the filter
 @property (readonly) NCItem *cursor;                   // nil or the row the keyboard is on
 @property (readonly) NSArray<NCItem *> *targets;       // marked and selected items, never ".."
 @property (readonly) NSArray<NSString *> *targetPaths;

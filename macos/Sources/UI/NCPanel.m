@@ -18,6 +18,24 @@ static NSColor *IconColor(NCItem *it) {
          : it->kind == NCKindDocument ? NSColor.systemBlueColor : it->kind == NCKindCode ? NSColor.systemIndigoColor : [theme colorForKind:it->kind];
 }
 
+static NSNotificationName const IconReady = @"NCIconReady";
+
+/// The icon of a file, already drawn in the size of the list.
+static NSImage *SmallIcon(NSString *path) {
+    enum { Sharp = 2 };
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:IconSide * Sharp pixelsHigh:IconSide * Sharp bitsPerSample:8 samplesPerPixel:4
+                                                                      hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    rep.size = NSMakeSize(IconSide, IconSide);
+    [NSGraphicsContext saveGraphicsState];
+    NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
+    NSGraphicsContext.currentContext.imageInterpolation = NSImageInterpolationHigh;
+    [[NSWorkspace.sharedWorkspace iconForFile:path] drawInRect:NSMakeRect(0, 0, IconSide, IconSide)];
+    [NSGraphicsContext restoreGraphicsState];
+    NSImage *image = [[NSImage alloc] initWithSize:rep.size];
+    [image addRepresentation:rep];
+    return image;
+}
+
 /// `over` is the colour of the paper on a highlighted row, where the icon must stand out from the accent; nil elsewhere.
 static NSImage *IconOver(NCItem *it, NSColor *over) {
     static NSCache<NSString *, NSImage *> *applications;
@@ -26,17 +44,30 @@ static NSImage *IconOver(NCItem *it, NSColor *over) {
     if (it->isPackage && !it->isRemote) {   // applications have icons of their own
         NSString *key = it.path;
         NSImage *icon = [applications objectForKey:key];
-        if (!icon) {
-            icon = [NSWorkspace.sharedWorkspace iconForFile:key];
-            icon.size = NSMakeSize(IconSide, IconSide);
-            [applications setObject:icon forKey:key];
+        if (icon) return icon;
+        static NSMutableSet<NSString *> *asked;
+        asked = asked ?: [NSMutableSet set];
+        // Reading one takes a moment, and a folder of applications shows forty. The list does not wait for them.
+        if (![asked containsObject:key]) {
+            [asked addObject:key];
+            __block NSImage *ready;
+            NCBackground(^{ ready = SmallIcon(key); }, ^{
+                [asked removeObject:key];
+                [applications setObject:ready forKey:key];
+                [NSNotificationCenter.defaultCenter postNotificationName:IconReady object:it];
+            });
         }
-        return icon;
+        return NCFileIcon(NCKindApp, IconColor(it), over, IconSide);
     }
     if (it->isFolder) return NCFolderIcon(it->isRemote ? nil : NCFolderSymbol(it->directory, it->name), over ?: IconColor(it), IconSide);
     return NCFileIcon(it->kind, IconColor(it), over, IconSide);
 }
 NSImage *NCIconFor(NCItem *it) { return IconOver(it, nil); }
+
+/// The name as the Finder shows it. Disks are not asked: a server that does not answer would hold up the whole window.
+NSString *NCDisplayName(NSString *path) {
+    return [path hasPrefix:@"/Volumes/"] ? path.lastPathComponent : [NSFileManager.defaultManager displayNameAtPath:path];
+}
 
 @implementation NCPlace
 + (instancetype)path:(NSString *)path {
@@ -49,8 +80,18 @@ NSImage *NCIconFor(NCItem *it) { return IconOver(it, nil); }
 - (NSString *)title {
     if (self.found) return L(@"Search results");
     if (self.site) return self.site.name.length ? self.site.name : self.site.host;
-    return [NSFileManager.defaultManager displayNameAtPath:self.path];
+    return NCDisplayName(self.path);
 }
+@end
+
+/// A folder as it was when the panel left it. It is shown again at once, while the disk is read for what changed meanwhile.
+@interface NCListing : NSObject {
+@public
+    NSArray<NCItem *> *items;
+    BOOL hidden;
+}
+@end
+@implementation NCListing
 @end
 
 @interface NCTab : NSObject
@@ -169,7 +210,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     }
     NSColor *dim = strong ? [over colorWithAlphaComponent:0.9] : tint ? theme.dimOnColor : theme.dim;
     NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : it->isParent ? theme.dim : theme.text;
-    if (it->attributes & NCAttrHidden) text = [text colorWithAlphaComponent:0.6];
+    if (it->attributes & NCAttrHidden) text = [text colorWithAlphaComponent:0.75];
     NSFont *font = NCTheme.font, *digits = NCTheme.digits;
 
     for (NSInteger c = 0; c < table.numberOfColumns; c++) {
@@ -260,6 +301,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 @interface NCPanel ()
 - (void)openCursor;
+- (BOOL)stopGoing;
 - (void)tableGotFocus;
 - (void)plainClick;
 /// The name in full when its column cuts it.
@@ -365,6 +407,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         for (size_t i = 0; i < sizeof control / sizeof *control; i++)
             if (control[i].key == key && [NSApp sendAction:sel_registerName(control[i].action) to:nil from:self]) return;
     }
+    if (!flags && key == 0x1b && [self.panel stopGoing]) return;
     if (flags == NSEventModifierFlagOption && key == NSLeftArrowFunctionKey) { [self.panel back]; return; }
     if (flags == NSEventModifierFlagOption && key == NSRightArrowFunctionKey) { [self.panel forward]; return; }
     if ([self typeIntoFilter:event]) return;
@@ -408,6 +451,16 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     BOOL _ascending, _loading;
     NCPlace *_going;                  // on the way there, nil when arrived
     NSString *_goingTo;               // the file to select there
+    NCPlace *_listed;                 // the place whose files are in _all
+    NSMutableDictionary<NSString *, NCListing *> *_left;   // folders left before
+    NSMutableArray<NSString *> *_leftOrder;                // the oldest first
+    NSUInteger _folders, _files;      // of _items
+    int64_t _total;
+    BOOL _showing;                    // the list is being exchanged; one report at the end is enough
+    BOOL _listedHidden;
+    CFAbsoluteTime _reloaded;
+    NSInteger _drag;                  // the last drag looked into, and the folder it comes from
+    NSSet<NSString *> *_dragFolders;
     BOOL _goingBack;                  // through the history, which must not record it
     NSSet<NSString *> *_wanted;       // to be shown by the next list
     dispatch_queue_t _queue;
@@ -531,6 +584,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     scroll.autohidesScrollers = YES;
     scroll.borderType = NSNoBorder;
     scroll.backgroundColor = theme.background;
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(iconReady:) name:IconReady object:nil];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(fitColumns) name:NSViewFrameDidChangeNotification object:scroll.contentView];
 
     _hint = [NCHint in:_table];
@@ -602,6 +656,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _frame.borderWidth = active ? 1.5 : 1;
 }
 
+- (void)iconReady:(NSNotification *)n {
+    NCItem *ready = n.object;
+    [_table enumerateAvailableRowViewsUsingBlock:^(NCRowView *view, NSInteger row) { if (view.item == ready || [view.item.path isEqualToString:ready.path]) view.needsDisplay = YES; }];
+}
+
 - (void)redraw {
     [_table enumerateAvailableRowViewsUsingBlock:^(NSTableRowView *view, NSInteger row) { view.needsDisplay = YES; }];
     [self showStatus];
@@ -639,7 +698,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _tabs = old->_tabs;
     _selectedTab = old->_selectedTab;
     NCItem *here = old.cursor;
-    [self load:self.place record:NO select:here ? here->name : nil keep:NO];
+    NSString *name = here ? here->name : nil;
+    [old rememberListing];
+    _left = old->_left;
+    _leftOrder = old->_leftOrder;
+    [self load:self.place record:NO select:name keep:NO];
 }
 
 - (void)forgetOrder {
@@ -659,7 +722,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (!place) return;
     [from removeLastObject];
     [to addObject:self.place];
-    [self load:place record:NO select:self.path.lastPathComponent keep:NO];
+    [self load:place record:NO select:place.cursor ?: self.path.lastPathComponent keep:NO];
 }
 - (void)back { NCTab *t = _tabs[_selectedTab]; [self step:t.back to:t.forward]; }
 - (void)forward { NCTab *t = _tabs[_selectedTab]; [self step:t.forward to:t.back]; }
@@ -682,12 +745,6 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     [self goTo:place select:here ? here->name : nil];
 }
 
-/// When something was last added to a folder or removed from it.
-static struct timespec Changed(NSString *folder) {
-    struct stat s;
-    return stat(folder.fileSystemRepresentation, &s) ? (struct timespec){ 0, 0 } : s.st_mtimespec;
-}
-
 /// Reads a folder in the background and shows it when it is ready; until then the old list stays.
 - (void)load:(NCPlace *)place record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
     // A refresh must not call the user back who has just gone to another folder: the new one is read again instead.
@@ -695,19 +752,32 @@ static struct timespec Changed(NSString *folder) {
     _going = keep ? nil : place;
     _goingTo = name;
     _goingBack = !record;
-    NSUInteger ticket = ++_generation;
-    NCTab *tab = _tabs[_selectedTab];
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"], folders = [NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"];
     if (!keep) [self useDefaultSort];
+    NCListing *known = keep || ![self remembers:place] || [place isSameAs:_listed] ? nil : _left[place.path];
+    if (known && known->hidden == hidden) {
+        NSMutableArray<NCItem *> *items = [known->items mutableCopy];
+        [NCDirectory sort:items by:_sortKey ascending:_ascending foldersFirst:folders];
+        ++_generation;
+        BOOL there = !name || [items indexOfObjectPassingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }] != NSNotFound;
+        [self arrive:place with:items hidden:hidden record:record select:name keep:NO];
+        [self placeChanged];
+        keep = YES;
+        if (there) name = nil;
+    }
+    NSUInteger ticket = ++_generation;
     NCSortKey key = _sortKey;
     BOOL ascending = _ascending;
     _loading = YES;
     if (place.site) _status.stringValue = L(@"Connecting…");
-    dispatch_async(_queue, ^{
+    else if (!keep) [self performSelector:@selector(showReading:) withObject:@(ticket) afterDelay:0.4];
+    // One server is asked one thing at a time. A disk that sleeps must not hold up the way to another one.
+    dispatch_async(place.site ? _queue : dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         if (self->_generation != ticket) return;
         NSError *error;
         NSMutableArray<NCItem *> *items;
-        struct timespec changed = Changed(place.path);
+        // Before the list is read, so that no change can fall between the two.
+        dispatch_source_t watcher = place.isLocalFolder ? [self watcherFor:place.path] : nil;
         if (place.site) items = [NCRemote list:place.path on:place.site error:&error];
         else if (place.found) {
             items = [NSMutableArray arrayWithObject:[NCItem parentItemForDirectory:place.path remote:NO]];
@@ -720,21 +790,89 @@ static struct timespec Changed(NSString *folder) {
         else items = [NCDirectory list:place.path showHidden:hidden error:&error];
         [NCDirectory sort:items by:key ascending:ascending foldersFirst:folders];
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (self->_generation != ticket) return;
+            if (self->_generation != ticket) { if (watcher) dispatch_source_cancel(watcher); return; }
             self->_loading = NO;
             self->_going = nil;
+            if (error && !keep) { if (watcher) dispatch_source_cancel(watcher); }   // still in the old folder
+            else {
+                if (self->_watcher) dispatch_source_cancel(self->_watcher);
+                self->_watcher = watcher;
+            }
             if (error) { [self failed:error place:place reload:keep]; return; }
-            NCPlace *old = tab.place;
-            if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
-            tab.place = place;
-            if (!keep) { self->_filter.stringValue = @""; [self showFilterField:NO]; }
-            [self show:items select:name keep:keep];
+            if (keep && !name && !self->_wanted && Same(items, self->_all)) {   // nothing to draw again
+                [self showStatus];
+                [self showFreeSpace];
+                [self measureNewFolders];
+                return;
+            }
+            [self arrive:place with:items hidden:hidden record:record select:name keep:keep];
             [self placeChanged];
-            // What changed after the list was read and before watching began would otherwise stay unseen.
-            struct timespec now = Changed(place.path);
-            if (place.isLocalFolder && (now.tv_sec != changed.tv_sec || now.tv_nsec != changed.tv_nsec)) [self reloadSoon];
         });
     });
+}
+
+/// Whether a list read again tells nothing new.
+static BOOL Same(NSArray<NCItem *> *a, NSArray<NCItem *> *b) {
+    NSUInteger n = a.count;
+    if (n != b.count) return NO;
+    for (NSUInteger i = 0; i < n; i++) {
+        NCItem *x = a[i], *y = b[i];
+        if (x->size != y->size || x->modified != y->modified || x->attributes != y->attributes || x->tag != y->tag || x->inCloud != y->inCloud || x->isFolder != y->isFolder
+            || x->sizeKnown != y->sizeKnown || ![x->name isEqualToString:y->name] || ![x->directory isEqualToString:y->directory]) return NO;
+    }
+    return YES;
+}
+
+- (BOOL)remembers:(NCPlace *)place { return place.isLocalFolder && !place.flat; }
+
+/// Keeps the list on screen for the way back. A few dozen folders, and never a mountain of files.
+- (void)rememberListing {
+    enum { MostFolders = 40, MostFiles = 100000 };
+    if (!_all || !_listed || ![self remembers:_listed]) return;
+    NCItem *here = self.cursor;
+    _listed.cursor = here && !here->isParent ? here->name : nil;
+    for (NCItem *it in _all) { it->marked = NO; it->compare = NCCompareNone; }
+    NCListing *l = [NCListing new];
+    l->items = _all;
+    l->hidden = _listedHidden;
+    _left = _left ?: [NSMutableDictionary dictionary];
+    _leftOrder = _leftOrder ?: [NSMutableArray array];
+    [_leftOrder removeObject:_listed.path];
+    [_leftOrder addObject:_listed.path];
+    _left[_listed.path] = l;
+    NSUInteger files = 0;
+    for (NCListing *each in _left.allValues) files += each->items.count;
+    while (_leftOrder.count > MostFolders || (files > MostFiles && _leftOrder.count > 1)) {
+        files -= _left[_leftOrder[0]]->items.count;
+        [_left removeObjectForKey:_leftOrder[0]];
+        [_leftOrder removeObjectAtIndex:0];
+    }
+}
+
+- (void)arrive:(NCPlace *)place with:(NSArray<NCItem *> *)items hidden:(BOOL)hidden record:(BOOL)record select:(NSString *)name keep:(BOOL)keep {
+    NCTab *tab = _tabs[_selectedTab];
+    NCPlace *old = tab.place;
+    if (!keep) [self rememberListing];
+    if (record && ![old isSameAs:place]) { [tab.back addObject:old]; [tab.forward removeAllObjects]; }
+    tab.place = place;
+    _going = nil;
+    _listed = place;
+    _listedHidden = hidden;
+    if (!keep) { _filter.stringValue = @""; [self showFilterField:NO]; }
+    [self show:items select:name keep:keep];
+}
+
+/// Only when a disk takes its time.
+- (void)showReading:(NSNumber *)ticket { if (_going && _generation == ticket.unsignedIntegerValue) _status.stringValue = L(@"Reading the folder…"); }
+
+/// The user does not want to wait for a slow disk any longer.
+- (BOOL)stopGoing {
+    if (!_going || !_all) return NO;
+    ++_generation;
+    _going = nil;
+    _loading = NO;
+    [self showStatus];
+    return YES;
 }
 
 - (void)failed:(NSError *)error place:(NCPlace *)place reload:(BOOL)reload {
@@ -759,9 +897,27 @@ static struct timespec Changed(NSString *folder) {
     [self showCrumbs];
     [self showBookmark];
     [self showTabs];
-    [self watch];
-    if ([NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO];
+    [self showFreeSpace];
+    [self measureNewFolders];
     [_owner panelChangedFolder:self];
+}
+
+- (void)measureNewFolders { if ([NSUserDefaults.standardUserDefaults boolForKey:@"autoSizes"]) [self measureFolders:NO]; }
+
+/// Asked in the background: a sleeping or distant disk may take its time to answer.
+- (void)showFreeSpace {
+    NCPlace *place = self.place;
+    if (place.site) { _free.stringValue = @""; _free.toolTip = nil; return; }
+    NSString *path = place.path;
+    __block NSString *free;
+    __weak NCPanel *me = self;
+    NCBackground(^{ free = [NCDirectory freeSpaceText:path]; }, ^{
+        NCPanel *panel = me;
+        if (!panel || panel.place.site || ![panel.path isEqualToString:path]) return;
+        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
+        if (![panel->_free.stringValue isEqualToString:text]) panel->_free.stringValue = text;
+        panel->_free.toolTip = free;
+    });
 }
 
 - (void)showCrumbs {
@@ -776,7 +932,7 @@ static struct timespec Changed(NSString *folder) {
             path = [path stringByAppendingPathComponent:part];
             if (root) symbols[@0] = place.site ? @"network" : @"internaldrive";
             else if (!place.site && [path isEqualToString:home]) symbols[@(titles.count)] = @"house";
-            [titles addObject:!root ? part : place.site ? place.title : [NSFileManager.defaultManager displayNameAtPath:@"/"]];
+            [titles addObject:!root ? part : place.site ? place.title : NCDisplayName(@"/")];
         }
         if (place.flat) { symbols[@(titles.count)] = @"list.bullet.indent"; [titles addObject:L(@"All files inside")]; }
     }
@@ -857,6 +1013,7 @@ static struct timespec Changed(NSString *folder) {
 - (void)showTabs {
     _tabBar.hidden = _tabs.count < 2;
     _tabBar.segmentCount = _tabs.count;
+    if (_tabBar.hidden) return;
     for (NSUInteger i = 0; i < _tabs.count; i++) {
         [_tabBar setLabel:_tabs[i].place.title forSegment:i];
         [_tabBar setToolTip:_tabs[i].place.path forSegment:i];
@@ -867,7 +1024,7 @@ static struct timespec Changed(NSString *folder) {
 - (void)selectTab:(NSInteger)index {
     _selectedTab = index;
     [self showTabs];
-    [self load:_tabs[index].place record:NO select:nil keep:NO];
+    [self load:_tabs[index].place record:NO select:_tabs[index].place.cursor keep:NO];
 }
 
 - (void)tabClicked:(id)sender { [self selectTab:_tabBar.selectedSegment]; [self focusList]; }
@@ -898,11 +1055,14 @@ static struct timespec Changed(NSString *folder) {
 - (NSUInteger)neighbourOf:(NSInteger)row among:(NSArray<NCItem *> *)old {
     if (row < 0 || row >= (NSInteger)old.count) return 0;
     NSMutableDictionary<NSString *, NSNumber *> *left = [NSMutableDictionary dictionaryWithCapacity:_items.count];
-    [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { left[it.path] = @(i); }];
-    for (NSInteger i = row; i < (NSInteger)old.count; i++) { NSNumber *found = left[old[i].path]; if (found) return found.unsignedIntegerValue; }
-    for (NSInteger i = row - 1; i >= 0; i--) { NSNumber *found = left[old[i].path]; if (found) return found.unsignedIntegerValue; }
+    [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) { left[[self key:it]] = @(i); }];
+    for (NSInteger i = row; i < (NSInteger)old.count; i++) { NSNumber *found = left[[self key:old[i]]]; if (found) return found.unsignedIntegerValue; }
+    for (NSInteger i = row - 1; i >= 0; i--) { NSNumber *found = left[[self key:old[i]]]; if (found) return found.unsignedIntegerValue; }
     return 0;
 }
+
+/// What tells the files of this list apart. In one folder the name does, and it need not be put together first.
+- (NSString *)key:(NCItem *)it { return self.place.found || self.place.flat ? it.path : it->name; }
 
 /// `keep` preserves the selection, the marks and the scroll position of the same folder.
 - (void)show:(NSArray<NCItem *> *)items select:(NSString *)name keep:(BOOL)keep {
@@ -910,14 +1070,17 @@ static struct timespec Changed(NSString *folder) {
     NSMutableDictionary<NSString *, NSNumber *> *compared = [NSMutableDictionary dictionary];
     NSInteger oldRow = _table.selectedRow;
     NSArray<NCItem *> *before = _items;
+    NCPlace *place = self.place;
+    BOOL paths = place.found || place.flat;
+    NSString *(^key)(NCItem *) = ^(NCItem *it) { return paths ? it.path : it->name; };
     BOOL seen = [self seesRow:oldRow];
     NSSet<NSString *> *wanted = keep ? _wanted : nil;
     _wanted = nil;
     if (keep) {
-        for (NCItem *it in [self itemsAt:_table.selectedRowIndexes]) [selected addObject:it.path];
-        for (NCItem *it in _all) {
-            if (it->marked) [marked addObject:it.path];
-            if (it->compare) compared[it.path] = @(it->compare);
+        for (NCItem *it in [self itemsAt:_table.selectedRowIndexes]) [selected addObject:key(it)];
+        if (items != _all) for (NCItem *it in _all) {
+            if (it->marked) [marked addObject:key(it)];
+            if (it->compare) compared[key(it)] = @(it->compare);
         }
     }
     NSPoint origin = _table.enclosingScrollView.contentView.bounds.origin;
@@ -925,9 +1088,10 @@ static struct timespec Changed(NSString *folder) {
     _all = items;
     if (marked.count || compared.count)
         for (NCItem *it in items) {
-            it->marked = [marked containsObject:it.path];
-            it->compare = compared[it.path].unsignedCharValue;
+            it->marked = [marked containsObject:key(it)];
+            it->compare = compared[key(it)].unsignedCharValue;
         }
+    _showing = YES;
     [self applyFilter];
     [_table reloadData];
     [self followCloudIn:3];
@@ -938,7 +1102,7 @@ static struct timespec Changed(NSString *folder) {
     if (arrival != NSNotFound && !self.active) [rows removeAllIndexes];
     if (!rows.count && (name || selected.count))
         [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) {
-            if (name ? [it->name isEqualToString:name] : [selected containsObject:it.path]) [rows addIndex:i];
+            if (name ? [it->name isEqualToString:name] : [selected containsObject:key(it)]) [rows addIndex:i];
         }];
     // After deleting or moving, the next file that is left.
     if (!rows.count && _items.count && !(keep && oldRow < 0)) [rows addIndex:keep ? [self neighbourOf:oldRow among:before] : 0];
@@ -949,6 +1113,7 @@ static struct timespec Changed(NSString *folder) {
         if (arrival != NSNotFound) [_table scrollRowToVisible:arrival];
         else if (seen && rows.count) [self showCursor];
     } else [_table scrollRowToVisible:rows.firstIndex == NSNotFound ? 0 : rows.firstIndex];
+    _showing = NO;
     [self showSortArrow];
     [self showStatus];
     [_owner panelChangedSelection:self];
@@ -961,9 +1126,9 @@ static struct timespec Changed(NSString *folder) {
     enum { Most = 300, LargestList = 5000 };
     if (!old || old == items || items.count > LargestList) { if (!old) _arrived = nil; return; }
     NSMutableSet<NSString *> *known = [NSMutableSet setWithCapacity:old.count];
-    for (NCItem *it in old) [known addObject:it.path];
+    for (NCItem *it in old) [known addObject:[self key:it]];
     NSMutableArray<NSString *> *fresh = [NSMutableArray array];
-    for (NCItem *it in items) if (![known containsObject:it.path]) [fresh addObject:it.path];
+    for (NCItem *it in items) if (![known containsObject:[self key:it]]) [fresh addObject:it.path];
     if (!fresh.count || fresh.count > Most) return;
     _arrived = _arrived ?: [NSMutableDictionary dictionary];
     for (NSString *path in fresh) _arrived[path] = @(CFAbsoluteTimeGetCurrent());
@@ -987,6 +1152,7 @@ static struct timespec Changed(NSString *folder) {
 }
 
 - (void)filterChanged {
+    _showing = YES;
     [self applyFilter];
     [_table reloadData];
     // The first match. Without one nothing is selected, so that Return does not leave the folder.
@@ -994,10 +1160,27 @@ static struct timespec Changed(NSString *folder) {
     if (first < _items.count) [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:first] byExtendingSelection:NO];
     else [_table deselectAll:nil];
     [_table scrollRowToVisible:0];
+    _showing = NO;
     [self showStatus];
+    [_owner panelChangedSelection:self];
 }
 
 - (void)applyFilter {
+    [self filterItems];
+    [self countItems];
+}
+
+- (void)countItems {
+    _folders = _files = 0;
+    _total = 0;
+    for (NCItem *it in _items) {
+        if (it->isParent) continue;
+        if (it->isFolder) _folders++; else _files++;
+        _total += it->size;
+    }
+}
+
+- (void)filterItems {
     NSString *pattern = [_filter.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
     if (!pattern.length) { _items = _all; return; }
     BOOL special = [pattern rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"*?<>"]].length > 0;
@@ -1014,6 +1197,8 @@ static struct timespec Changed(NSString *folder) {
     return [_items objectsAtIndexes:[rows indexesPassingTest:^BOOL(NSUInteger i, BOOL *stop) { return i < self->_items.count; }]];
 }
 
+- (NSArray<NCItem *> *)allItems { return _all; }
+
 - (NCItem *)cursor {
     NSInteger row = _table.selectedRow;
     return row >= 0 && row < (NSInteger)_items.count ? _items[row] : nil;
@@ -1024,9 +1209,13 @@ static struct timespec Changed(NSString *folder) {
     BOOL marks = NO;
     for (NCItem *it in _items) marks |= it->marked;
     NSIndexSet *rows = _table.selectedRowIndexes;
+    if (!marks) {
+        for (NCItem *it in [self itemsAt:rows]) if (!it->isParent) [result addObject:it];
+        return result;
+    }
     [_items enumerateObjectsUsingBlock:^(NCItem *it, NSUInteger i, BOOL *stop) {
         // With marks, a single selected row is only the cursor.
-        if (!it->isParent && (it->marked || ((!marks || rows.count > 1) && [rows containsIndex:i]))) [result addObject:it];
+        if (!it->isParent && (it->marked || (rows.count > 1 && [rows containsIndex:i]))) [result addObject:it];
     }];
     return result;
 }
@@ -1034,14 +1223,9 @@ static struct timespec Changed(NSString *folder) {
 - (NSArray<NSString *> *)targetPaths { return [self.targets valueForKey:@"path"]; }
 
 - (void)showStatus {
-    if (_loading) return;
-    NSUInteger folders = 0, files = 0;
-    int64_t total = 0, chosen = 0;
-    for (NCItem *it in _items) {
-        if (it->isParent) continue;
-        if (it->isFolder) folders++; else files++;
-        total += it->size;
-    }
+    if (_going && _going.site) return;   // it says that the server is being asked
+    NSUInteger folders = _folders, files = _files;
+    int64_t total = _total, chosen = 0;
     NSArray<NCItem *> *targets = self.targets;
     for (NCItem *it in targets) chosen += it->size;
     NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, NCFormatBytes(total)];
@@ -1051,9 +1235,6 @@ static struct timespec Changed(NSString *folder) {
     BOOL filtered = _filter.stringValue.length > 0;
     _hint.hidden = folders + files > 0;
     if (!_hint.hidden) [_hint symbol:filtered ? @"line.3.horizontal.decrease.circle" : @"folder" text:filtered ? L(@"Nothing matches the filter") : L(@"This folder is empty")];
-    NSString *free = self.place.site ? @"" : [NCDirectory freeSpaceText:self.path];
-    _free.stringValue = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
-    _free.toolTip = free;
 }
 
 - (void)sortBy:(NCSortKey)key {
@@ -1063,10 +1244,17 @@ static struct timespec Changed(NSString *folder) {
     tab.sorted = YES;
     tab.sortKey = _sortKey;
     tab.ascending = _ascending;
+    // A list that is still being read comes in the old order: it is asked for again in the new one.
+    if (_going) { [self showSortArrow]; [self load:_going record:!_goingBack select:_goingTo keep:NO]; return; }
+    if (_loading) [self reload];
+    enum { AtOnce = 20000 };
     NSMutableArray *sorted = [_all mutableCopy];
-    [NCDirectory sort:sorted by:_sortKey ascending:_ascending foldersFirst:[NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"]];
-    [self show:sorted select:nil keep:YES];
-    [self showCursor];
+    BOOL folders = [NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"], up = _ascending;
+    void (^show)(void) = ^{ [self show:sorted select:nil keep:YES]; [self showCursor]; };
+    if (sorted.count <= AtOnce) { [NCDirectory sort:sorted by:key ascending:up foldersFirst:folders]; show(); return; }
+    [self showSortArrow];
+    NSArray *all = _all;
+    NCBackground(^{ [NCDirectory sort:sorted by:key ascending:up foldersFirst:folders]; }, ^{ if (self->_all == all && self->_sortKey == key && self->_ascending == up) show(); });
 }
 
 - (void)showSortArrow {
@@ -1132,23 +1320,25 @@ static struct timespec Changed(NSString *folder) {
 - (void)reloadSoon {
     __weak NCPanel *me = self;
     NSUInteger ticket = _generation;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+    BOOL calm = CFAbsoluteTimeGetCurrent() - _reloaded > 1;   // the first change after a while shows at once
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (calm ? 20 : 250) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
         NCPanel *panel = me;
-        if (panel && panel->_generation == ticket) [panel reload];
+        if (!panel || panel->_generation != ticket) return;
+        panel->_reloaded = CFAbsoluteTimeGetCurrent();
+        [panel reload];
     });
 }
 
-- (void)watch {
-    if (_watcher) { dispatch_source_cancel(_watcher); _watcher = nil; }
-    if (!self.place.isLocalFolder) return;
-    int fd = open(self.path.fileSystemRepresentation, O_EVTONLY | O_CLOEXEC);
-    if (fd < 0) return;
-    _watcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_VNODE, fd,
+- (dispatch_source_t)watcherFor:(NSString *)path {
+    int fd = open(path.fileSystemRepresentation, O_EVTONLY | O_CLOEXEC);
+    if (fd < 0) return nil;
+    dispatch_source_t watcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_VNODE, fd,
         DISPATCH_VNODE_WRITE | DISPATCH_VNODE_DELETE | DISPATCH_VNODE_RENAME | DISPATCH_VNODE_REVOKE, dispatch_get_main_queue());
     __weak NCPanel *me = self;
-    dispatch_source_set_event_handler(_watcher, ^{ [me reloadSoon]; });
-    dispatch_source_set_cancel_handler(_watcher, ^{ close(fd); });
-    dispatch_resume(_watcher);
+    dispatch_source_set_event_handler(watcher, ^{ [me reloadSoon]; });
+    dispatch_source_set_cancel_handler(watcher, ^{ close(fd); });
+    dispatch_resume(watcher);
+    return watcher;
 }
 
 /// A download changes nothing in the folder that macOS would report, so the rows on screen are looked at while files are in the cloud.
@@ -1207,6 +1397,7 @@ static struct timespec Changed(NSString *folder) {
 }
 
 - (void)sizesChanged {
+    [self countItems];
     [NCDirectory updateSizeRatios:_all];
     if (_sortKey == NCSortSize) { [self show:({ NSMutableArray *a = [_all mutableCopy]; [NCDirectory sort:a by:_sortKey ascending:_ascending foldersFirst:[NSUserDefaults.standardUserDefaults boolForKey:@"foldersFirst"]]; a; }) select:nil keep:YES]; }
     else [self redraw];
@@ -1238,7 +1429,7 @@ static struct timespec Changed(NSString *folder) {
     return c.identifier.integerValue == ColName ? _items[row]->name : nil;
 }
 
-- (void)tableViewSelectionDidChange:(NSNotification *)n { [self showStatus]; [_owner panelChangedSelection:self]; }
+- (void)tableViewSelectionDidChange:(NSNotification *)n { if (_showing) return; [self showStatus]; [_owner panelChangedSelection:self]; }
 - (void)tableView:(NSTableView *)t didClickTableColumn:(NSTableColumn *)c { [self sortBy:columnSort[c.identifier.integerValue]]; [self focusList]; }
 - (void)tableViewColumnDidResize:(NSNotification *)n { if (_items) [self redraw]; }
 - (void)tableViewColumnDidMove:(NSNotification *)n { [self redraw]; }
@@ -1281,8 +1472,13 @@ static struct timespec Changed(NSString *folder) {
     NSString *folder = [self dropFolder:row operation:operation];
     if (!folder) return NSDragOperationNone;
     if ([folder isEqualToString:self.path]) [t setDropRow:-1 dropOperation:NSTableViewDropOn];
-    for (NSURL *u in [self urlsOf:info])
-        if (!self.place.site && [u.path.stringByDeletingLastPathComponent isEqualToString:folder]) return NSDragOperationNone;
+    if (!_dragFolders || _drag != info.draggingSequenceNumber) {   // once for each drag, not for every step of the mouse
+        _drag = info.draggingSequenceNumber;
+        NSMutableSet *folders = [NSMutableSet set];
+        for (NSURL *u in [self urlsOf:info]) [folders addObject:u.path.stringByDeletingLastPathComponent];
+        _dragFolders = folders;
+    }
+    if (!self.place.site && [_dragFolders containsObject:folder]) return NSDragOperationNone;
     // Copy unless Shift or Command is held. The mask alone cannot tell: both sides allow everything.
     BOOL move = NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand);
     return move && !self.place.site ? NSDragOperationMove : NSDragOperationCopy;

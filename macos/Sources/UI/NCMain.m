@@ -320,7 +320,7 @@
     const struct { NSString *key, *text; SEL action; } functions[] = {
         { @"F2", L(@"Rename"), @selector(rename:) }, { @"F3", L(@"View"), @selector(view:) }, { @"F4", L(@"Edit"), @selector(edit:) },
         { @"F5", L(@"Copy"), @selector(copyToOther:) }, { @"F6", L(@"Move"), @selector(moveToOther:) }, { @"F7", L(@"New Folder"), @selector(newFolder:) },
-        { @"F8", L(@"Delete"), @selector(moveToTrash:) }, { L(@"Space|key"), L(@"Quick Look"), @selector(quickLook:) },
+        { @"F8", L(@"Delete"), @selector(moveToTrash:) }, { @"F9", L(@"Sidebar"), @selector(toggleSidebar:) }, { L(@"Space|key"), L(@"Quick Look"), @selector(quickLook:) },
     };
     __weak NCMain *me = self;
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
@@ -331,7 +331,7 @@
             attributes:@{ NSForegroundColorAttributeName: theme.dim, NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold] }];
         [title appendAttributedString:[[NSAttributedString alloc] initWithString:functions[i].text
             attributes:@{ NSForegroundColorAttributeName: theme.text, NSFontAttributeName: [NSFont systemFontOfSize:12] }]];
-        b.tag = (NSInteger[]){ 2, 4, 3, 0, 0, 1, 0, 5 }[i];   // in a narrow window the highest go first; copy, move and delete stay
+        b.tag = (NSInteger[]){ 2, 4, 3, 0, 0, 1, 0, 6, 5 }[i];   // in a narrow window the highest go first; copy, move and delete stay
         b.keyLength = key.length;
         b.attributedTitle = title;
         b.accessibilityLabel = functions[i].text;
@@ -486,7 +486,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)showFolder {
     NSString *path = _active.path ?: @"";
     // The whole path is in the panel. The title names what the window shows, as in Finder.
-    NSString *name = [NSFileManager.defaultManager displayNameAtPath:path];
+    NSString *name = NCDisplayName(path);
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
@@ -495,7 +495,10 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panelChangedFolder:(NCPanel *)panel {
     if (panel == _active) [self showFolder];
-    if (panel == _left || panel == _right) [self saveSession];   // also after a crash or a power cut everything is where it was
+    if (panel != _left && panel != _right) return;
+    // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(saveSession) object:nil];
+    [self performSelector:@selector(saveSession) withObject:nil afterDelay:0.3];
 }
 
 - (void)panelChangedSelection:(NCPanel *)panel {

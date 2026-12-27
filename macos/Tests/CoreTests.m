@@ -244,6 +244,29 @@ static void TestOtherVolume(void) {
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CHECK(![NCFileOps exists:P(@"disk/folder")]);
 
+    // Replacing on another disk: the new one arrives, and nothing is left beside it.
+    Write(@"v/r/same.txt", @"new"); Write(@"disk/same.txt", @"old");
+    EQUAL(@(Transfer(@[@"v/r/same.txt"], @"disk", YES, NCConflictReplace).state), @(NCJobDone));
+    EQUAL(Read(@"disk/same.txt"), @"new");
+    CHECK(![NCFileOps exists:P(@"v/r/same.txt")]);
+    CheckNoTemporaryFiles();
+    // A file that somebody still writes to while it is being moved keeps its original.
+    [big writeToFile:P(@"v/log.bin") atomically:NO];
+    dispatch_semaphore_t stop = dispatch_semaphore_create(0), stopped = dispatch_semaphore_create(0);
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        int fd = open(P(@"v/log.bin").fileSystemRepresentation, O_WRONLY | O_APPEND);
+        while (dispatch_semaphore_wait(stop, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC))) write(fd, "x", 1);
+        close(fd);
+        dispatch_semaphore_signal(stopped);
+    });
+    EQUAL(@(Transfer(@[@"v/log.bin"], @"disk", YES, NCConflictSkip).state), @(NCJobFailed));
+    dispatch_semaphore_signal(stop);
+    dispatch_semaphore_wait(stopped, DISPATCH_TIME_FOREVER);
+    CHECK([NCFileOps exists:P(@"v/log.bin")]);
+    [NSFileManager.defaultManager removeItemAtPath:P(@"disk/log.bin") error:nil];
+    // The disk is pulled out in the middle: every file is still on one of the two.
+    for (int i = 0; i < 300; i++) Write([NSString stringWithFormat:@"v/many/%d.txt", i], @"kept");
+
     // Two jobs on one external disk take turns.
     MakeFolder(@"disk/one"); MakeFolder(@"disk/two");
     __block int finished = 0;
@@ -274,7 +297,15 @@ static void TestOtherVolume(void) {
     EQUAL(@(job.state), @(NCJobCancelled));
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CheckNoTemporaryFiles();
+    done = NO;
+    job = [NCTransfer transfer:@[P(@"v/many")] to:P(@"disk") move:YES conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { done = YES; }];
+    while (!done && job.fraction < 0.3) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.0005]];
     [NCProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", mount, @"-force"] folder:nil input:nil];
+    while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    NSUInteger here = 0;
+    for (int i = 0; i < 300; i++) here += [Read([NSString stringWithFormat:@"v/many/%d.txt", i]) isEqual:@"kept"];
+    printf("pulled out: %s, %lu of 300 originals kept, %s\n", job.state == NCJobFailed ? "reported" : "finished before", here, job.detail.UTF8String);
+    CHECK(here == 300 || job.state == NCJobDone);
 }
 
 static void TestSubtitles(void) {
@@ -314,6 +345,30 @@ static void TestSubtitles(void) {
     for (NSString *f in @[@"s/Show.S01E02.1080p.mp4", @"s/Show.S01E03.mp4", @"s/show 1x02 pl.srt", @"s/show 1x03 pl.srt"]) Write(f, @"x");
     files = [NCSubtitles filesFor:P(@"s/Show.S01E02.1080p.mp4") sure:&sure];
     CHECK(sure == 1); EQUAL(files[0], P(@"s/show 1x02 pl.srt"));
+}
+
+/// Saving a text replaces all of it or nothing, and the file stays the same one to everybody else.
+static void TestWrite(void) {
+    Write(@"w/a.txt", @"old");
+    const char *path = P(@"w/a.txt").fileSystemRepresentation;
+    chmod(path, 0640);
+    setxattr(path, "test", "mark", 4, 0, 0);
+    NSData *text = [@"new" dataUsingEncoding:NSUTF8StringEncoding];
+    CHECK([NCFileOps write:text to:P(@"w/a.txt") error:nil]);
+    EQUAL(Read(@"w/a.txt"), @"new");
+    struct stat st;
+    char mark[8] = "";
+    CHECK(!stat(path, &st));
+    EQUAL(@(st.st_mode & 0777), @0640);
+    CHECK(getxattr(path, "test", mark, 7, 0, 0) == 4 && !strcmp(mark, "mark"));
+    CHECK(time(NULL) - st.st_mtime < 5);
+    link(path, P(@"w/b.txt").fileSystemRepresentation);
+    symlink("a.txt", P(@"w/c.txt").fileSystemRepresentation);
+    CHECK([NCFileOps write:[@"link" dataUsingEncoding:NSUTF8StringEncoding] to:P(@"w/c.txt") error:nil]);
+    EQUAL(Read(@"w/b.txt"), @"link");
+    CHECK(!lstat(P(@"w/c.txt").fileSystemRepresentation, &st) && S_ISLNK(st.st_mode));
+    CHECK(![NCFileOps write:text to:P(@"w/none/a.txt") error:nil]);
+    EQUAL(@([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"w") error:nil].count), @3);
 }
 
 static void TestFileOps(void) {
@@ -872,7 +927,7 @@ int main(void) {
         TestLargeListing();
         TestUndo();
         TestTree();
-        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestSubtitles(); TestTools();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
         TestFileCount(); TestPhone(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);

@@ -11,7 +11,7 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 # window macwindow Het venster
 !window
 | Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `⇥` of een klik wisselt van paneel.
-| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is.
+| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
 | Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
 | Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
 | Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.

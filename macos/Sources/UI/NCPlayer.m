@@ -487,10 +487,14 @@ static NSMutableArray<NCPlayer *> *windows;
     _message = [NSStackView stackViewWithViews:[@[image, label] arrayByAddingObjectsFromArray:views]];
     _message.orientation = NSUserInterfaceLayoutOrientationVertical;
     _message.spacing = 14;
+    _message.edgeInsets = NSEdgeInsetsMake(18, 18, 18, 18);
+    _message.wantsLayer = YES;   // dark, because a bright picture of the film may be behind it
+    _message.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:0.85].CGColor;
+    _message.layer.cornerRadius = 14;
     _message.translatesAutoresizingMaskIntoConstraints = NO;
     [_stage addSubview:_message];
     [NSLayoutConstraint activateConstraints:@[[_message.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor],
-        [_message.centerYAnchor constraintEqualToAnchor:_stage.centerYAnchor constant:-30], [_message.widthAnchor constraintEqualToConstant:460]]];
+        [_message.centerYAnchor constraintEqualToAnchor:_stage.centerYAnchor constant:-30], [_message.widthAnchor constraintEqualToConstant:496]]];
     _controls.hidden = YES;
 }
 
@@ -525,7 +529,7 @@ static NSMutableArray<NCPlayer *> *windows;
     [_bar.heightAnchor constraintEqualToConstant:8].active = YES;
     _amount = [NSTextField labelWithString:NCFormatBytes(size)];
     _amount.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
-    _amount.textColor = NSColor.secondaryLabelColor;
+    _amount.textColor = [NSColor colorWithWhite:1 alpha:0.85];
     __weak NCPlayer *me = self;
     [self message:@"icloud.and.arrow.down" text:L(@"This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile.")
             views:@[_bar, _amount, [NCButton title:L(@"Stop Download") run:^{ [me stopDownload]; }]]];

@@ -2,6 +2,10 @@
 #import <Cocoa/Cocoa.h>
 #import "NCItem.h"
 
+/// A paler tone that still follows light and dark. -colorWithAlphaComponent: outside of drawing takes the colour of macOS,
+/// not that of the chosen theme: white on white when the two differ.
+NSColor *NCFade(NSColor *color, CGFloat alpha);
+
 @interface NCTheme : NSObject
 /// The names in the settings, and what the user sees, in the same order.
 @property (class, readonly) NSArray<NSString *> *names;

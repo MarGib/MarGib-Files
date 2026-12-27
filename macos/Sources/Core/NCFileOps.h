@@ -20,6 +20,8 @@ NSError *NCPosixError(int code, NSString *path);
 + (NSError *)validateName:(NSString *)name;
 + (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error;
 + (BOOL)createEmptyFile:(NSString *)path error:(NSError **)error;
+/// Replaces the content of a file, all or nothing.
++ (BOOL)write:(NSData *)data to:(NSString *)path error:(NSError **)error;
 /// Copies one file with its metadata, through a temporary file, so a failed copy never damages `to`.
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error;
 /// Moves to Trash, or deletes for good when `permanently`. Returns the number of removed items and the first error.
