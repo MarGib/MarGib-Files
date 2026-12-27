@@ -2,7 +2,7 @@
 
 # Keyboard shortcuts
 
-On most Macs the F keys need `fn`; the row at the bottom of the window shows what yours needs. A dash means that the function has no shortcut there and is in the menu, or does not exist on that system. In the app the list is under `F1` on a Mac. On Windows `F1` opens the built-in guide, which includes the shortcuts, and **Help → Keyboard shortcuts…** opens the list alone.
+On most Macs the F keys need `fn`; the row at the bottom of the window shows what yours needs. A dash means that the function has no shortcut there and is in the menu, or does not exist on that system. In the app the list is under **Help → Keyboard Shortcuts**.
 
 Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Backspace.
 
@@ -79,7 +79,8 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | Refresh | `⌘R` | `Ctrl+R`, `Ctrl+F5` |
 | Full screen | `⌃⌘F` | – |
 | Settings | `⌘,` | – |
-| List of shortcuts | `F1`, `⌘?` | `F1` (in the guide) |
+| Help | `F1`, `⌘?` | `F1` |
+| List of shortcuts | `⇧F1` | – |
 
 On a Mac the Windows habits `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` and `⌃W` work in the panels too.
 

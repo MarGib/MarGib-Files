@@ -11,9 +11,10 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Wersja** | 3.0, jeden przenośny plik `.exe`, około 0,4 MB |
+| **Wersja** | 3.0.1, jeden przenośny plik `.exe`, około 0,4 MB |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
+| **Aktualizacje** | z wydań na GitHubie, sprawdzane przy każdym uruchomieniu; bez kontroli podpisu, program sprawdza tylko, czy plik jest programem |
 | **Ustawienia** | `%LocalAppData%\MarGibFiles`: ustawienia, zakładki, etykiety, makra i serwery FTP, bez haseł |
 
 | Panel podglądu | Porównane foldery | Jasny motyw |
@@ -56,7 +57,7 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 - FTP przesyła pliki, a nie całe foldery. SFTP otwiera się w oknie konsoli.
 - Import zdjęć czyta dyski, które mają literę, a nie telefony podłączone przez MTP.
 - **Synchronizacja** nadpisuje starsze pliki z pominięciem Kosza.
-- Cały interfejs jest po polsku i angielsku. Pozostałe osiem języków obejmuje główne przyciski i kolumny.
+- Kompletny jest tylko angielski, a większość interfejsu jest po polsku. Niemiecki, francuski, włoski i hiszpański mają menu, pasek boczny, główne przyciski i kolumny, a niderlandzki, portugalski, czeski i ukraiński główne przyciski i kolumny.
 
 ---
 **Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

@@ -22,7 +22,7 @@ The complete source code is in this repository, and you can [build the app yours
 macOS protects it. Open **MarGib Files → Access to All Folders…** If you once refused, switch the folder on in **System Settings → Privacy & Security → Files and Folders**.
 
 **After an update macOS asks for folder access again.**
-macOS connects the permission with the signature of the app, and without a paid certificate the signature changes with each version.
+macOS connects the permission with the signature of the app, and without a paid certificate the signature changes with each version. Click **Allow** once more; if the question does not appear, open **MarGib Files → Access to All Folders…**
 
 **What does the small cloud next to a file mean?**
 The file is only in iCloud, to save space on the Mac. It is downloaded when you open it.
@@ -64,13 +64,16 @@ Nowhere. You enter the password each time you connect.
 ## The rest
 
 **Does the app send any data?**
-No. There is no telemetry, no account and no automatic update check. It connects only to servers that you enter.
+No. There is no telemetry and no account. It asks GitHub whether there is a new version, and otherwise connects only to servers that you enter. On a Mac you can switch the question off in the settings: **Look for new versions by itself**.
 
 **Does it work on Linux?**
 No. There are versions for macOS and Windows.
 
 **How do I learn about new versions?**
-On GitHub choose **Watch → Custom → Releases**.
+The app tells you and updates itself when you click. [How it works](installation.md#update). To get an e-mail as well, choose **Watch → Custom → Releases** on GitHub.
+
+**An update did not work.**
+The present version stays, so you can go on working. On a Mac the app must be in a folder where you may write, normally Applications. If it fails again, [download the new version](installation.md) and replace the app by hand.
 
 **I found an error.**
 [Report it](https://github.com/MarGib/MarGib-Files/issues/new/choose), in English or Polish.

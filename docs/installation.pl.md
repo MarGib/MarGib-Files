@@ -27,7 +27,7 @@ Aplikacja jest darmowa i nie ma płatnego podpisu Apple Developer. Apple jej nie
 2. Otwórz **Ustawienia systemowe → Prywatność i ochrona** i przewiń w dół do informacji o MarGib Files.
 3. Kliknij **Otwórz mimo to** i potwierdź hasłem lub Touch ID.
 
-Od tej pory aplikacja otwiera się normalnie. Po aktualizacji macOS może zapytać ponownie.
+Od tej pory aplikacja otwiera się normalnie. Jeśli zainstalujesz nowszą wersję ręcznie, macOS może zapytać ponownie.
 
 Możesz też [zbudować aplikację samodzielnie](../macos/README.pl.md#budowanie-ze-źródeł): zbudowana na Twoim Macu nie jest blokowana.
 
@@ -43,7 +43,15 @@ macOS chroni Biurko, Dokumenty, Pobrane, dyski zewnętrzne i kilka innych miejsc
 
 ### Aktualizacja
 
-Zamknij aplikację, pobierz nowy obraz dysku i jeszcze raz przeciągnij ją do Aplikacji. Wybierz **Zastąp**. Ustawienia, karty i zakładki zostają.
+Aplikacja szuka nowej wersji przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, nad panelami pojawia się pasek, który czeka na Ciebie. Kliknij **Zaktualizuj i uruchom**: aplikacja pobierze nową wersję, sprawdzi podpis autora i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
+
+- Trwające kopiowanie najpierw się kończy.
+- Gdy nowa wersja się nie uruchomi, wraca poprzednia.
+- Żeby sprawdzić od razu, wybierz **MarGib Files → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
+
+**Po każdej aktualizacji macOS znów pyta o dostęp do folderów.** Łączy zgodę z podpisem aplikacji, a bez płatnego podpisu Apple zmienia się on z każdą wersją. Kliknij jeszcze raz **Pozwól**.
+
+Możesz też zaktualizować ręcznie: zamknij aplikację, pobierz nowy obraz dysku, przeciągnij ją do Aplikacji i wybierz **Zastąp**.
 
 ### Usuwanie
 
@@ -69,7 +77,9 @@ Program nie ma płatnego certyfikatu, dlatego SmartScreen może pokazać okno **
 
 ### Aktualizacja
 
-Zamknij program i zastąp stary plik nowym. Ustawienia zostają.
+Program szuka nowej wersji przy każdym uruchomieniu. Gdy ją znajdzie, na górze okna pojawia się przycisk z jej numerem. Kliknij go i potwierdź: program pobierze nowy plik, podmieni się i uruchomi ponownie z Twoimi ustawieniami. Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…**
+
+Jeśli program leży w folderze, w którym nie możesz zapisywać, zamknij go i podmień plik ręcznie.
 
 ### Usuwanie
 

@@ -18,7 +18,7 @@ F5=F5 Kopiera
 ColName=Namn
 ```
 
-This covers the main buttons and columns. The other texts of the Windows version are in Polish and English only.
+This covers the main buttons and columns. The menus and sidebar are in [`UiStrings.cs`](windows/Services/UiStrings.cs); the other texts are in Polish and English only.
 
 ## Code
 
@@ -30,7 +30,7 @@ This covers the main buttons and columns. The other texts of the Windows version
 - Keep to what the system already contains. The app has no bundled libraries, and that is on purpose.
 - One change per pull request, with a sentence on what the user will notice.
 - For macOS run the tests first. They work on throwaway folders and also check that texts fit in every complete language.
-- New texts need at least English and Polish.
+- New texts need at least English and Polish; on macOS all ten languages, also in the manual (`macos/Help`).
 - Pictures in this repository show sample files only.
 
 By contributing you agree that your work is published under [GPL-3.0](LICENSE).

@@ -2,7 +2,7 @@
 
 # Instrukcja
 
-Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskazują, co się różni albo działa tylko na jednym systemie. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md). Na **Windows** krótsza instrukcja, po polsku i angielsku, jest też w aplikacji: naciśnij `F1`.
+Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskazują, co się różni albo działa tylko na jednym systemie. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md). Aplikacja ma też własną instrukcję: naciśnij `F1`. [Więcej o niej](#24-pomoc-i-nowe-wersje)
 
 **Codzienna praca**
 
@@ -38,6 +38,7 @@ Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskaz
 21. [FTP, SFTP i udziały Windows](#21-ftp-sftp-i-udziały-windows)
 22. [Wiersz poleceń i własne polecenia](#22-wiersz-poleceń-i-własne-polecenia)
 23. [Ustawienia, motywy, języki](#23-ustawienia-motywy-języki)
+24. [Pomoc i nowe wersje](#24-pomoc-i-nowe-wersje)
 
 ---
 
@@ -315,10 +316,25 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Wielkość tekstu | od 10 do 20 | od 11 do 14 |
 | Domyślne sortowanie, ukryte pliki, pytanie przed Koszem, bufor kopiowania, opóźnienie podpowiedzi | Tak | Tak |
 | Automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje, foldery przed plikami | Tak | – |
+| Wyłączenie szukania nowych wersji | Tak | – |
 
 ![Motywy](../macos/screenshots/23-themes.png)
 
-**Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski, czeski i ukraiński. [Które są kompletne](../README.pl.md#języki), [jak dodać nowy](../CONTRIBUTING.md#translations).
+**Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. [Które są kompletne](../README.pl.md#języki), [jak dodać nowy](../CONTRIBUTING.md#translations).
+
+## 24. Pomoc i nowe wersje
+
+**macOS:** `F1` lub `⌘?` otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, ze zdjęciami, wyszukiwarką i listą tematów, we wszystkich dziesięciu językach. W menu **Pomoc** są też:
+
+- **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
+- **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
+- pełny tekst licencji GPL-3.0
+
+**Windows:** `F1` otwiera krótszą instrukcję po polsku i angielsku. **Pomoc → Skróty klawiaturowe…** pokazuje samą listę, a **Pomoc → O programie MarGib Files…** autora, licencję i odnośniki.
+
+**Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk z numerem wersji na górze okna. Foldery i ustawienia zostają. [Szczegóły](installation.pl.md#aktualizacja)
+
+> Po każdej aktualizacji macOS znów pyta o dostęp do folderów, bo aplikacja nie ma płatnego podpisu Apple.
 
 ---
 

@@ -25,7 +25,7 @@ Written natively for each system, with no bundled libraries.
 
 | System | File | Size | Installation |
 |---|---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | under 1 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | about 2 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
 | **Windows 10 or 11** | [**⬇ MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | about 0.4 MB | None, [one portable file](docs/installation.md#windows) |
 
 > [!IMPORTANT]
@@ -35,9 +35,9 @@ Written natively for each system, with no bundled libraries.
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** On an Apple M5 a folder with 100,000 files opens in about 0.13 s, and filtering it takes 0.01 to 0.04 s. [How it was measured](macos/README.md#speed-and-size)
-- **Small.** Both downloads together take less than 1.5 MB, because each version uses what its system already contains.
+- **Small.** Both downloads together take less than 2.5 MB, because each version uses what its system already contains.
 - **Careful with your files.** Undo, a side-by-side view of conflicts, replaced files in the Trash or Recycle Bin.
-- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself.
+- **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
 ## What it can do
@@ -52,6 +52,7 @@ Written natively for each system, with no bundled libraries.
 | **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | FTP and FTPS in a panel, SFTP, Windows shares (SMB) |
+| **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
 | **Your way** | Themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 
 The two versions are separate native programs, so some details differ. The [user guide](docs/guide.md) describes every function and marks what works only on one system.
@@ -108,6 +109,7 @@ On a Mac it plays MP4, MOV, MKV, WebM and some AVI files, resumes where you stop
 | Search | `⇧⌘F` | `Ctrl+Shift+F` |
 | New tab | `⌘T` | `Ctrl+T` |
 | Undo | `⌘Z` | `Ctrl+Z` |
+| Help | `F1` or `⌘?` | `F1` |
 
 On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 
@@ -124,7 +126,9 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 
 ## Languages
 
-The macOS version is complete in English, Polish, German, French, Italian and Spanish; its main buttons and columns are also in Dutch, Portuguese, Czech and Ukrainian. The Windows version is complete in English and Polish, with the main buttons and columns in the other eight. [How to add or correct a translation](CONTRIBUTING.md#translations)
+English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian.
+
+The macOS version is complete in all ten, including its manual. The Windows version is complete in English; most of it is also in Polish. In German, French, Italian and Spanish it has the menus, sidebar, main buttons and columns, and in the other four the main buttons and columns. [How to add or correct a translation](CONTRIBUTING.md#translations)
 
 ## Report a problem or an idea
 

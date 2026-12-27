@@ -20,9 +20,11 @@ The first release under the name MarGib Files, for macOS and Windows.
 - Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files.
 - ZIP, AES-256 encryption, checksums, splitting and joining, metadata and EXIF.
 - FTP and FTPS in a panel, SFTP in Terminal, Windows shares.
-- Seven themes and six complete languages: English, Polish, German, French, Italian, Spanish.
+- A manual inside the app (`F1`): every function, button and shortcut, with pictures and a search field, and a page about the author and license.
+- New versions are found by themselves and installed with one click. The app checks the author's signature, returns to the same folders and tabs, and brings the old version back if the new one does not start.
+- Seven themes and ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian.
 
-### Windows (version 3.0)
+### Windows (version 3.0.1)
 
 - Sidebar with places, cloud folders and disks. USB disks appear at once and can be ejected with one click.
 - Undo and redo, side-by-side conflict window, filtering while you type.
@@ -30,11 +32,14 @@ The first release under the name MarGib Files, for macOS and Windows.
 - Import of photos and films from memory cards and USB disks, with continuation of interrupted files.
 - The computer stays awake during transfers, and jobs on one slow disk wait for each other.
 - Player: iPhone films (`.mov`), rotation, subtitles, full screen and a sound spectrum.
+- New versions are found at each start and installed after you confirm.
+- Menus and the sidebar also in German, French, Italian and Spanish.
 - User guide inside the app (`F1`), in English and Polish. **Help → About** links to this page, the blog and LinkedIn.
 - The app no longer crashes when you close a playing film.
 
 ### Known limits
 
 - The app carries no paid Apple or Microsoft signature, so both systems warn at the first launch. [What to do](docs/installation.md)
+- For the same reason macOS asks for access to folders again after every update.
 - FTP transfers files, not whole folders. Moving to and from a server is not supported.
 - On Windows photos are read from drives with a letter, not from phones connected over MTP.

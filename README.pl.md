@@ -25,7 +25,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 | System | Plik | Rozmiar | Instalacja |
 |---|---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | poniżej 1 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | około 2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
 | **Windows 10 lub 11** | [**⬇ MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | około 0,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 
 > [!IMPORTANT]
@@ -35,9 +35,9 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Na procesorze Apple M5 folder ze 100 000 plików otwiera się w około 0,13 s, a filtrowanie go trwa od 0,01 do 0,04 s. [Jak to zmierzono](macos/README.pl.md#szybkość-i-rozmiar)
-- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 1,5 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 2,5 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Cofanie, konflikty pokazane obok siebie, zastąpione pliki w Koszu.
-- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz.
+- **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
 ## Co potrafi
@@ -52,6 +52,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 | **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | FTP i FTPS w panelu, SFTP, udziały Windows (SMB) |
+| **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
 | **Po Twojemu** | Motywy, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 
 Obie wersje to osobne, natywne programy, więc różnią się szczegółami. [Instrukcja](docs/guide.pl.md) opisuje każdą funkcję i zaznacza, co działa tylko na jednym systemie.
@@ -108,6 +109,7 @@ Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, g
 | Szukanie | `⇧⌘F` | `Ctrl+Shift+F` |
 | Nowa karta | `⌘T` | `Ctrl+T` |
 | Cofnij | `⌘Z` | `Ctrl+Z` |
+| Pomoc | `F1` lub `⌘?` | `F1` |
 
 Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/shortcuts.pl.md)
 
@@ -124,7 +126,9 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 
 ## Języki
 
-Wersja na macOS jest kompletna po polsku, angielsku, niemiecku, francusku, włosku i hiszpańsku, a jej główne przyciski i kolumny są też po niderlandzku, portugalsku, czesku i ukraińsku. Wersja na Windows jest kompletna po polsku i angielsku, a w pozostałych ośmiu językach ma główne przyciski i kolumny. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński.
+
+Wersja na macOS jest kompletna we wszystkich dziesięciu, razem z instrukcją. Wersja na Windows jest kompletna po angielsku, a w większości także po polsku. Po niemiecku, francusku, włosku i hiszpańsku ma menu, pasek boczny, główne przyciski i kolumny, a w pozostałych czterech główne przyciski i kolumny. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
 
 ## Zgłoś problem lub pomysł
 

@@ -27,7 +27,7 @@ The app is free and has no paid Apple Developer signature, so Apple has not chec
 2. Open **System Settings → Privacy & Security** and scroll down to the message about MarGib Files.
 3. Click **Open Anyway** and confirm with your password or Touch ID.
 
-From now on the app opens normally. After an update macOS may ask again.
+From now on the app opens normally. If you install a newer version by hand, macOS may ask again.
 
 If you prefer, [build the app yourself](../macos/README.md#build-from-source): an app built on your own Mac is not blocked.
 
@@ -43,7 +43,15 @@ macOS protects Desktop, Documents, Downloads, external disks and some other plac
 
 ### Update
 
-Quit the app, download the new disk image and drag the app to Applications again. Choose **Replace**. Your settings, tabs and bookmarks stay.
+The app looks for a new version when it starts and then every few hours. When there is one, a bar appears above the panels and waits for you. Click **Update and Restart**: the app downloads the new version, checks that it is signed by the author, and opens again with the same folders, tabs, theme and settings.
+
+- Copying that is under way is finished first.
+- If the new version does not start, the previous one comes back.
+- To look right away, choose **MarGib Files → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
+
+**After every update macOS asks for access to your folders again.** It connects the permission with the signature of the app, and without a paid Apple signature that changes with each version. Click **Allow** once more.
+
+You can also update by hand: quit the app, download the new disk image, drag the app to Applications and choose **Replace**.
 
 ### Remove
 
@@ -69,7 +77,9 @@ The program has no paid certificate, so SmartScreen may show **Windows protected
 
 ### Update
 
-Close the program and replace the old file with the new one. The settings stay.
+The program looks for a new version each time it starts. When there is one, a button with its number appears at the top of the window. Click it and confirm: the program downloads the new file, replaces itself and starts again with your settings. To look right away, choose **Help → Check for updates…**
+
+If the program is in a folder where you may not write, close it and replace the file by hand.
 
 ### Remove
 

@@ -22,7 +22,7 @@ Cały kod źródłowy jest w tym repozytorium, a aplikację możesz [zbudować s
 Chroni go macOS. Otwórz **MarGib Files → Dostęp do wszystkich folderów…** Jeśli kiedyś odmówiłeś, włącz folder w **Ustawienia systemowe → Prywatność i ochrona → Pliki i foldery**.
 
 **Po aktualizacji macOS znów pyta o dostęp do folderów.**
-macOS łączy zgodę z podpisem aplikacji, a bez płatnego certyfikatu podpis zmienia się z każdą wersją.
+macOS łączy zgodę z podpisem aplikacji, a bez płatnego certyfikatu podpis zmienia się z każdą wersją. Kliknij jeszcze raz **Pozwól**, a gdy pytanie się nie pojawi, otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 
 **Co oznacza mała chmurka przy pliku?**
 Plik jest tylko w iCloud, żeby oszczędzać miejsce na Macu. Pobierze się, gdy go otworzysz.
@@ -64,13 +64,16 @@ Nigdzie. Wpisujesz hasło przy każdym połączeniu.
 ## Pozostałe
 
 **Czy aplikacja wysyła jakieś dane?**
-Nie. Nie ma telemetrii, konta ani automatycznego sprawdzania aktualizacji. Łączy się tylko z serwerami, które wpiszesz.
+Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz. Na Macu to pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
 
 **Czy działa na Linuksie?**
 Nie. Są wersje na macOS i Windows.
 
 **Jak dowiedzieć się o nowej wersji?**
-Na GitHubie wybierz **Watch → Custom → Releases**.
+Aplikacja sama o niej powie i zaktualizuje się po Twoim kliknięciu. [Jak to działa](installation.pl.md#aktualizacja). Żeby dostać też e-mail, wybierz na GitHubie **Watch → Custom → Releases**.
+
+**Aktualizacja się nie udała.**
+Obecna wersja zostaje, więc możesz pracować dalej. Na Macu aplikacja musi być w folderze, w którym możesz zapisywać, zwykle w Aplikacjach. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
 
 **Znalazłem błąd.**
 [Zgłoś go](https://github.com/MarGib/MarGib-Files/issues/new/choose), po polsku lub angielsku.

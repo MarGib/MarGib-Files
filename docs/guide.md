@@ -2,7 +2,7 @@
 
 # User guide
 
-This guide describes every function. **macOS** and **Windows** labels mark what differs or works on one system only. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). On **Windows** a shorter guide, in English and Polish, is also in the app: press `F1`.
+This guide describes every function. **macOS** and **Windows** labels mark what differs or works on one system only. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). The app has its own manual as well: press `F1`. [More about it](#24-help-and-new-versions)
 
 **Everyday work**
 
@@ -38,6 +38,7 @@ This guide describes every function. **macOS** and **Windows** labels mark what 
 21. [FTP, SFTP and Windows shares](#21-ftp-sftp-and-windows-shares)
 22. [Command line and your own commands](#22-command-line-and-your-own-commands)
 23. [Settings, themes, languages](#23-settings-themes-languages)
+24. [Help and new versions](#24-help-and-new-versions)
 
 ---
 
@@ -315,10 +316,25 @@ Commands run with your own rights, so add only those that you understand.
 | Text size | 10 to 20 | 11 to 14 |
 | Default sorting, hidden files, asking before the Trash, copy buffer, tooltip delay | Yes | Yes |
 | Automatic folder sizes, typing filters or jumps, folders before files | Yes | – |
+| Switching off the search for new versions | Yes | – |
 
 ![Themes](../macos/screenshots/23-themes.png)
 
-**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese, Czech and Ukrainian. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
+**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
+
+## 24. Help and new versions
+
+**macOS:** `F1` or `⌘?` opens **MarGib Files Help**: every function, button and shortcut, with pictures, a search field and a list of topics, in all ten languages. The **Help** menu also has:
+
+- **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
+- **Author and License**, and links to the blog, this page and LinkedIn
+- **GPL-3.0 License**: the full text
+
+**Windows:** `F1` opens a shorter guide in English and Polish. **Help → Keyboard shortcuts…** shows the list alone, and **Help → About MarGib Files…** the author, license and links.
+
+**New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button with the number of the version appears at the top. Folders and settings stay. [Details](installation.md#update)
+
+> After every update macOS asks for access to your folders again, because the app has no paid Apple signature.
 
 ---
 
