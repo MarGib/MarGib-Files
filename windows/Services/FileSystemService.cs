@@ -17,6 +17,71 @@ public static class FileSystemService
     public static Task<List<FileEntryItem>> ListDirectoryAsync(string path, bool showHidden = false)
         => Task.Run(() => ListDirectory(path, showHidden));
 
+    /// <summary>
+    /// Flat / Branch View (Ctrl+B): lists every file under rootPath in one list
+    /// with relative subfolder shown in the Extension/Name context.
+    /// </summary>
+    public static Task<List<FileEntryItem>> ListFlatDirectoryAsync(string rootPath, bool showHidden = false, CancellationToken ct = default)
+        => Task.Run(() =>
+        {
+            var list = new List<FileEntryItem>();
+            if (string.IsNullOrWhiteSpace(rootPath) || !Directory.Exists(rootPath)) return list;
+            string rootNorm = Path.GetFullPath(rootPath).TrimEnd('\\') + "\\";
+            var tags = ProToolsService.LoadTags();
+            var stack = new Stack<string>();
+            stack.Push(rootPath);
+
+            while (stack.Count > 0 && !ct.IsCancellationRequested && list.Count < 25000)
+            {
+                string cur = stack.Pop();
+                try
+                {
+                    foreach (var d in Directory.EnumerateDirectories(cur))
+                    {
+                        if (ct.IsCancellationRequested) break;
+                        try
+                        {
+                            var attrs = File.GetAttributes(d);
+                            if (!showHidden && (attrs & FileAttributes.Hidden) != 0) continue;
+                            stack.Push(d);
+                        }
+                        catch { }
+                    }
+                    foreach (var f in Directory.EnumerateFiles(cur))
+                    {
+                        if (ct.IsCancellationRequested) break;
+                        try
+                        {
+                            var fi = new FileInfo(f);
+                            if (!showHidden && (fi.Attributes & FileAttributes.Hidden) != 0) continue;
+                            string rel = fi.FullName.StartsWith(rootNorm, StringComparison.OrdinalIgnoreCase)
+                                ? fi.FullName.Substring(rootNorm.Length)
+                                : fi.Name;
+                            tags.TryGetValue(fi.FullName, out string? tag);
+                            list.Add(new FileEntryItem
+                            {
+                                Name = rel,
+                                FullPath = fi.FullName,
+                                Extension = fi.Extension.TrimStart('.').ToUpperInvariant(),
+                                IsDirectory = false,
+                                SizeBytes = fi.Length,
+                                Modified = fi.LastWriteTime,
+                                AttributesText = FormatAttrs(fi.Attributes),
+                                TagColor = tag ?? ""
+                            });
+                        }
+                        catch { }
+                    }
+                }
+                catch { }
+            }
+
+            long maxAll = Math.Max(1, list.Select(x => x.SizeBytes).DefaultIfEmpty(1).Max());
+            foreach (var it in list)
+                if (it.SizeBytes > 0) it.SizeRatio = Math.Max(2, (it.SizeBytes * 100.0) / maxAll);
+            return list;
+        }, ct);
+
     public static string BuildHoverTooltip(FileEntryItem item, bool pl)
     {
         if (item.IsParentEntry) return pl ? "Wróć do katalogu nadrzędnego (Backspace)" : "Go to parent folder (Backspace)";

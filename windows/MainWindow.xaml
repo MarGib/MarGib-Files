@@ -99,6 +99,9 @@
                     <MenuItem x:Name="TmExit" Header="Exit" InputGestureText="Alt+F4" Click="TmExit_Click" />
                 </MenuItem>
                 <MenuItem x:Name="TopMenuEdit" Header="_Edit">
+                    <MenuItem x:Name="TmUndo" Header="Undo" InputGestureText="Ctrl+Z" Click="BtnUndo_Click" />
+                    <MenuItem x:Name="TmRedo" Header="Redo" InputGestureText="Ctrl+Shift+Z" Click="BtnRedo_Click" />
+                    <Separator />
                     <MenuItem x:Name="TmCopy" Header="Copy to opposite" InputGestureText="F5" Click="BtnF5Copy_Click" />
                     <MenuItem x:Name="TmMove" Header="Move to opposite" InputGestureText="F6" Click="BtnF6Move_Click" />
                     <MenuItem x:Name="TmCopyPath" Header="Copy full path" Click="MiCopyPath_Click" />
@@ -110,6 +113,7 @@
                 </MenuItem>
                 <MenuItem x:Name="TopMenuCmd" Header="_Commands">
                     <MenuItem x:Name="TmSearch" Header="Search files..." InputGestureText="Ctrl+Shift+F" Click="BtnSearch_Click" />
+                    <MenuItem x:Name="TmImportPhotos" Header="Import photos from phone / SD..." InputGestureText="Ctrl+Shift+I" Click="BtnPhotoImport_Click" />
                     <MenuItem x:Name="TmSync" Header="Sync directories..." Click="BtnSync_Click" />
                     <MenuItem x:Name="TmCompare" Header="Compare panels" Click="BtnCompare_Click" />
                     <MenuItem x:Name="TmDiff" Header="Diff selected text files (L ↔ R)" Click="BtnDiffFiles_Click" />
@@ -122,6 +126,7 @@
                 </MenuItem>
                 <MenuItem x:Name="TopMenuView" Header="_View">
                     <MenuItem x:Name="TmPreview" Header="Live preview pane" InputGestureText="Ctrl+Q" Click="BtnTogglePreviewPane_Click" />
+                    <MenuItem x:Name="TmFlatView" Header="Flat view (all files in subfolders)" InputGestureText="Ctrl+B" Click="BtnFlatView_Click" />
                     <MenuItem x:Name="TmHidden" Header="Show hidden files" InputGestureText="Ctrl+H" Click="BtnToggleHidden_Click" />
                     <MenuItem x:Name="TmTheme" Header="Toggle Dark / Light theme" Click="BtnToggleTheme_Click" />
                     <Separator />
