@@ -3,6 +3,8 @@
 #import "NCArchive.h"
 #import "NCDirectory.h"
 #import "NCFileOps.h"
+#import "NCHistory.h"
+#import "NCImport.h"
 #import "NCLocalization.h"
 #import "NCProcess.h"
 #import "NCRemote.h"
@@ -76,11 +78,34 @@ static void TestListing(void) {
     EQUAL(@(Find(items, @"zebra.jpg")->kind), @(NCKindImage));
     CHECK(Find([NCDirectory list:P(@"list") showHidden:YES error:nil], @".hidden")->attributes & NCAttrHidden);
 
+    [NCDirectory sort:items by:NCSortSize ascending:NO foldersFirst:YES];
+    BOOL files = NO, mixed = NO;
+    for (NCItem *it in items) { if (!it->isFolder) files = YES; else if (files) mixed = YES; }
+    CHECK(files && !mixed);
     [NCDirectory sort:items by:NCSortSize ascending:NO];
     CHECK(items[0]->isParent);
     EQUAL(Names(items)[0], @"żółw.jpg");
     [NCDirectory list:P(@"missing") showHidden:NO error:&error];
     CHECK(error);
+}
+
+/// A folder that several cores read at once: nothing lost, nothing twice, every value with its own name.
+static void TestLargeListing(void) {
+    NSString *folder = P(@"large");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    enum { Count = 6000 };
+    for (int i = 0; i < Count; i++) [[NSMutableData dataWithLength:i % 97] writeToFile:[folder stringByAppendingFormat:@"/%d", i] atomically:NO];
+    for (int turn = 0; turn < 5; turn++) {
+        NSMutableArray<NCItem *> *items = [NCDirectory list:folder showHidden:NO error:nil];
+        CHECK(items.count == Count + 1 && items[0]->isParent);
+        BOOL right = YES;
+        for (NCItem *it in items) if (!it->isParent && it->size != it->name.intValue % 97) right = NO;
+        CHECK(right && [NSSet setWithArray:[items valueForKey:@"path"]].count == Count + 1);
+        [NCDirectory sort:items by:NCSortName ascending:YES];
+        for (int i = 0; i < Count && right; i++) right = items[i + 1]->name.intValue == i;
+        CHECK(right);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
 
 static void TestSizes(void) {
@@ -132,6 +157,18 @@ static void TestCopy(void) {
     EQUAL(Read(@"c/dst/src/one.txt"), @"newer");
     EQUAL(Read(@"c/dst/src/extra.txt"), @"stays");
 
+    // "Replace older" decides for every file, also inside folders.
+    Write(@"c/age/src/old.txt", @"arrives"); Write(@"c/age/src/new.txt", @"arrives"); Write(@"c/age/src/same.txt", @"arrives");
+    Write(@"c/age/dst/src/old.txt", @"there"); Write(@"c/age/dst/src/new.txt", @"there"); Write(@"c/age/dst/src/same.txt", @"there");
+    for (NSString *f in @[@"src/old.txt", @"dst/src/new.txt", @"src/same.txt", @"dst/src/same.txt"]) SetDate([@"c/age/" stringByAppendingString:f], 1500000000);
+    for (NSString *f in @[@"dst/src/old.txt", @"src/new.txt"]) SetDate([@"c/age/" stringByAppendingString:f], 1400000000);
+    EQUAL(@(Transfer(@[@"c/age/src"], @"c/age/dst", NO, NCConflictReplaceOlder).state), @(NCJobDone));
+    EQUAL(Read(@"c/age/dst/src/old.txt"), @"arrives");
+    EQUAL(Read(@"c/age/dst/src/new.txt"), @"there");
+    EQUAL(Read(@"c/age/dst/src/same.txt"), @"there");
+    EQUAL(@(Transfer(@[@"c/age/src/old.txt", @"c/age/src/new.txt"], @"c/age/dst/src", YES, NCConflictReplaceOlder).state), @(NCJobDone));
+    EQUAL(Read(@"c/age/src/new.txt"), @"arrives");
+
     // Into the same folder makes a copy, into itself is refused.
     Transfer(@[@"c/src/one.txt"], @"c/src", NO, NCConflictReplace);
     EQUAL(Read(@"c/src/one_copy.txt"), @"newer");
@@ -171,6 +208,15 @@ static void TestMove(void) {
     CHECK(![NCFileOps exists:P(@"m/a")]);
 }
 
+static NCAction *Perform(NCAction *action, BOOL undo, BOOL expected) {
+    __block NCAction *rest;
+    __block BOOL finished = NO;
+    NCJob *job = [NCTransfer perform:action undo:undo completion:^(NCJob *j, NCAction *done, NCAction *failed) { rest = expected ? done : failed; finished = YES; }];
+    while (!finished) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    CHECK((job.state == NCJobDone) == expected, @"%@", job.detail);
+    return rest;
+}
+
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
 static void TestOtherVolume(void) {
     NSString *image = P(@"disk.dmg"), *mount = P(@"disk");
@@ -188,9 +234,29 @@ static void TestOtherVolume(void) {
     NCJob *job = Transfer(@[@"v/folder"], @"disk", NO, NCConflictSkip);
     EQUAL(@(job.state), @(NCJobDone));
     EQUAL([NSData dataWithContentsOfFile:P(@"disk/folder/sub/big.bin")], big);
-    Transfer(@[@"disk/folder"], @"v/folder", YES, NCConflictSkip);
+    NCAction *action = Transfer(@[@"disk/folder"], @"v/folder", YES, NCConflictSkip).action;
+    action = Perform(action, YES, YES);   // back to the other disk
+    EQUAL([NSData dataWithContentsOfFile:P(@"disk/folder/sub/big.bin")], big);
+    CHECK(![NCFileOps exists:P(@"v/folder/folder")]);
+    Perform(action, NO, YES);
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CHECK(![NCFileOps exists:P(@"disk/folder")]);
+
+    // Two jobs on one external disk take turns.
+    MakeFolder(@"disk/one"); MakeFolder(@"disk/two");
+    __block int finished = 0;
+    BOOL waited = NO;
+    NSArray<NCJob *> *jobs = @[[NCTransfer transfer:@[P(@"v/folder/sub")] to:P(@"disk/one") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }],
+                               [NCTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/two") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }],
+                               [NCTransfer transfer:@[P(@"v/folder/small.txt")] to:P(@"disk/one") move:NO conflict:NCConflictSkip bufferKB:64 completion:^(NCJob *j) { finished++; }]];
+    while (finished < 3) {
+        for (NCJob *j in jobs) waited |= j.waiting;
+        [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.0002]];
+    }
+    CHECK(waited);
+    for (NCJob *j in jobs) EQUAL(@(j.state), @(NCJobDone));
+    EQUAL(Read(@"disk/two/small.txt"), @"small");
+    [NSFileManager.defaultManager removeItemAtPath:P(@"disk/one") error:nil];
 
     // Too big for what is left: fails, keeps the source, cleans up.
     [[NSMutableData dataWithLength:70 << 20] writeToFile:P(@"v/huge.bin") atomically:NO];
@@ -210,6 +276,15 @@ static void TestOtherVolume(void) {
 }
 
 static void TestFileOps(void) {
+    // Without full access macOS asks about these; with it nothing is guarded.
+    BOOL asks = !NCDirectory.hasFullAccess;
+    NSString *home = NSHomeDirectory();
+    CHECK([NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop/a/b"]] == asks && [NCDirectory isGuarded:@"/Volumes/Disk"] == asks);
+    CHECK(![NCDirectory isGuarded:home] && ![NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop2"]] && ![NCDirectory isGuarded:@"/Applications"]);
+    CHECK([NCDirectory holdsGuarded:home] == asks && [NCDirectory holdsGuarded:@"/"] == asks && ![NCDirectory holdsGuarded:@"/Applications"]);
+    NCDirectory.allowedFolders = [NSSet setWithObject:[home stringByAppendingPathComponent:@"Desktop"]];
+    CHECK(![NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop/a"]] && [NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Documents"]] == asks);
+    NCDirectory.allowedFolders = NSSet.set;
     Write(@"o/a.txt", @"a"); Write(@"o/b.txt", @"b");
     NSError *error = nil;
     CHECK(![NCFileOps rename:P(@"o/a.txt") to:P(@"o/b.txt") error:&error] && error);
@@ -221,7 +296,7 @@ static void TestFileOps(void) {
     EQUAL([NCFileOps freePathFor:P(@"o/b.txt")], P(@"o/b_copy.txt"));
     Write(@"o/keep/inside.txt", @"inside");
     symlink("keep", P(@"o/link").fileSystemRepresentation);
-    EQUAL(@([NCFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES error:&error]), @1);
+    EQUAL(@([NCFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES action:nil error:&error]), @1);
     EQUAL(Read(@"o/keep/inside.txt"), @"inside");
 }
 
@@ -369,13 +444,307 @@ static void TestRemote(void) {
     CHECK(error);
 }
 
+/// Every file under `relative` with its content; what undo has to bring back exactly.
+static NSDictionary *Snapshot(NSString *relative) {
+    NSMutableDictionary *all = [NSMutableDictionary dictionary];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(relative)]) {
+        NSString *path = [relative stringByAppendingPathComponent:f];
+        all[f] = [NCFileOps isFolder:P(path)] ? @"/" : Read(path) ?: @"?";
+    }
+    return all;
+}
+
+/// The quick search in names finds what the one of the system finds.
+static void TestSearchKeys(void) {
+    NSArray *names = @[@"Żółw ŁÓDŹ.txt", @"zolw.TXT", @"Straße.pdf", @"Ελλάδα.doc", @"été 2024.jpg", @"日本語.txt", @"a", @"", @"Ångström", @"e\u0301te.png",
+                       [@"" stringByPaddingToLength:255 withString:@"Ab" startingAtIndex:0]];
+    for (NSString *n in names)
+        for (NSString *text in @[@"zol", @"ŻÓŁ", @"żółw", @"łódź", @"LODZ", @"ete", @"été", @"ÉTÉ", @"λλα", @"本", @".txt", @"TXT", @"a", @"angs", @"baba", @"straß", @"q"]) {
+            BOOL found = [[NCItem itemWithName:n directory:@"/" folder:NO] nameContains:[NCItem searchKey:text].bytes length:[NCItem searchKey:text].length];
+            CHECK(found == [n localizedStandardContainsString:text], @"“%@” in “%@”: %d", text, n, found);
+        }
+    NSMutableArray<NCItem *> *many = [NSMutableArray array];
+    for (int i = 0; i < 10000; i++) [many addObject:[NCItem itemWithName:@(i).stringValue directory:@"/" folder:NO]];
+    NSData *key = [NCItem searchKey:@"99"];
+    NSArray *expected = [many filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCItem *it, id _) { return [it->name containsString:@"99"]; }]];
+    EQUAL([NCDirectory filter:many by:^BOOL(NCItem *it) { return [it nameContains:key.bytes length:key.length]; }], expected);
+    EQUAL(@([NCDirectory filter:@[] by:^BOOL(NCItem *it) { return YES; }].count), @0);
+}
+
+static void TestTree(void) {
+    for (NSString *n in @[@"tree/a.txt", @"tree/sub/a.txt", @"tree/sub/deeper/b.txt", @"tree/.secret/c.txt", @"tree/My.app/inside.txt"]) Write(n, n);
+    symlink("sub", P(@"tree/link").fileSystemRepresentation);
+    BOOL (^never)(void) = ^BOOL { return NO; };
+    NSArray *shown = [Names([NCDirectory listTree:P(@"tree") showHidden:NO cancelled:never error:nil]) sortedArrayUsingSelector:@selector(compare:)];
+    EQUAL(shown, (@[@"My.app", @"a.txt", @"a.txt", @"b.txt", @"link"]));
+    EQUAL(@(Names([NCDirectory listTree:P(@"tree") showHidden:YES cancelled:never error:nil]).count), @6);
+    EQUAL(@(Names([NCDirectory listTree:P(@"tree") showHidden:NO cancelled:^BOOL { return YES; } error:nil]).count), @0);
+    NSError *error;
+    [NCDirectory listTree:P(@"nowhere") showHidden:NO cancelled:never error:&error];
+    CHECK(error != nil);
+}
+
+/// The tests use the real Trash; they take out exactly what they put in.
+static void EmptyTrashOf(NCAction *action) {
+    for (NCStep *s in action.steps)
+        for (NSString *path in @[s->from ?: @"", s->to ?: @""])
+            if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(![NCFileOps exists:path], @"%@", path); }
+}
+
+/// Undo restores the exact state before, redo the exact state after, twice in a row.
+static void CheckUndo(NCAction *action, NSDictionary *before) {
+    NSDictionary *after = Snapshot(@"undo");
+    CHECK(![before isEqual:after]);
+    for (int i = 0; i < 2; i++) {
+        action = Perform(action, YES, YES);
+        EQUAL(Snapshot(@"undo"), before);
+        action = Perform(action, NO, YES);
+        EQUAL(Snapshot(@"undo"), after);
+    }
+    EmptyTrashOf(Perform(action, YES, YES));
+    EQUAL(Snapshot(@"undo"), before);
+    CheckNoTemporaryFiles();
+}
+
+static void TestUndo(void) {
+    Write(@"undo/a/one.txt", @"new one"); Write(@"undo/a/two.txt", @"two"); Write(@"undo/a/sub/deep.txt", @"deep"); Write(@"undo/a/sub/more/x.txt", @"x");
+    Write(@"undo/b/one.txt", @"old one"); Write(@"undo/b/sub/deep.txt", @"old deep"); Write(@"undo/b/sub/only.txt", @"only here");
+    MakeFolder(@"undo/c");
+    NSDictionary *before = Snapshot(@"undo");
+    NSArray *all = @[@"undo/a/one.txt", @"undo/a/two.txt", @"undo/a/sub"];
+
+    CheckUndo(Transfer(all, @"undo/c", NO, NCConflictSkip).action, before);
+    CheckUndo(Transfer(all, @"undo/c", YES, NCConflictSkip).action, before);
+    CheckUndo(Transfer(all, @"undo/b", NO, NCConflictReplace).action, before);      // merges folders, replaces files
+    CheckUndo(Transfer(all, @"undo/b", YES, NCConflictReplace).action, before);
+    CheckUndo(Transfer(all, @"undo/b", NO, NCConflictKeepBoth).action, before);
+    CheckUndo(Transfer(all, @"undo/b", YES, NCConflictSkip).action, before);        // some files stay behind
+
+    NCAction *action = [NCAction title:@"delete"];
+    EQUAL(@([NCFileOps remove:@[P(@"undo/a/sub"), P(@"undo/b/one.txt")] permanently:NO action:action error:nil]), @2);
+    CheckUndo(action, before);
+
+    // Undo never replaces what appeared meanwhile, and can be tried again afterwards.
+    action = Transfer(@[@"undo/a/two.txt"], @"undo/c", YES, NCConflictSkip).action;
+    Write(@"undo/a/two.txt", @"written later");
+    action = Perform(action, YES, NO);
+    EQUAL(Read(@"undo/a/two.txt"), @"written later");
+    EQUAL(Read(@"undo/c/two.txt"), @"two");
+    unlink(P(@"undo/a/two.txt").fileSystemRepresentation);
+    Perform(action, YES, YES);
+    EQUAL(Snapshot(@"undo"), before);
+
+    NCHistory *history = [NCHistory new];
+    [history record:[NCAction title:@"nothing"]];
+    CHECK(!history.undoable);
+    [history record:action];
+    CHECK(history.undoable == action && [history takeForUndo:YES] == action && !history.undoable);
+    [history finished:action failed:[NCAction new] undo:YES];
+    CHECK(history.redoable == action);
+    [history record:action];
+    CHECK(!history.redoable);
+}
+
+#pragma mark Photos from a phone
+
+/// A phone with everything that goes wrong with phones: the cable falls out every few readings, it locks itself, falls
+/// silent, sends less than asked for, and some files cannot be read at all.
+@interface NCFakePhone : NSObject <NCPhotoSource> {
+@public
+    NSMutableDictionary<NSString *, NSData *> *files;
+    NSMutableArray<NCPhoto *> *list;
+    int reads, unplugEvery, unplugged, reconnects, fetches, opened;
+    int64_t sent;
+    NSString *unreadable, *onlyWhole, *shortened;
+    NCPhoneState now;
+    void (^onRead)(int n);
+}
+@end
+@implementation NCFakePhone
+- (instancetype)init { if ((self = [super init])) { files = [NSMutableDictionary dictionary]; list = [NSMutableArray array]; now = NCPhoneReady; } return self; }
+- (NSString *)name { return @"Test phone"; }
+- (NCPhoneState)state { @synchronized (self) { return now; } }
+- (NSArray *)photos { return list; }
+- (BOOL)usesCloud { return NO; }
+- (void)open { opened++; }
+- (void)close { opened--; }
+- (void)reconnect { reconnects++; }
+- (NCPhoto *)add:(NSString *)name folder:(NSString *)folder size:(NSUInteger)size date:(time_t)date {
+    NCPhoto *p = [NCPhoto new];
+    p->name = name;
+    p->key = [NSString stringWithFormat:@"%@/%@", folder, name];
+    p->size = size;
+    p->date = date;
+    NSMutableData *data = [NSMutableData dataWithLength:size];
+    arc4random_buf(data.mutableBytes, size);
+    files[p->key] = data;
+    [list addObject:p];
+    return p;
+}
+- (void)become:(NCPhoneState)state for:(double)seconds {
+    @synchronized (self) { now = state; }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_global_queue(0, 0), ^{ @synchronized (self) { self->now = NCPhoneReady; } });
+}
+- (NSData *)read:(NCPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
+    reads++;
+    if (onRead) onRead(reads);
+    if (self.state != NCPhoneReady) return nil;
+    if (unplugEvery && reads % unplugEvery == 0) {
+        unplugged++;
+        [self become:(NCPhoneState[]){ NCPhoneAway, NCPhoneLocked, NCPhoneSilent }[unplugged % 3] for:0.03];
+        return nil;
+    }
+    if ([p->name isEqualToString:unreadable] || [p->name isEqualToString:onlyWhole]) return nil;
+    NSData *data = files[p->key];
+    if (offset >= (int64_t)data.length) return nil;
+    length = MIN(length, (int64_t)data.length - offset);
+    if (reads % 3 == 0) length = MAX(1, length / 2);   // less than asked for
+    sent += length;
+    return [data subdataWithRange:NSMakeRange(offset, length)];
+}
+- (BOOL)fetch:(NCPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error {
+    fetches++;
+    if ([p->name isEqualToString:unreadable]) { if (error) *error = NCError(@"broken"); return NO; }
+    NSData *data = files[p->key];
+    if ([p->name isEqualToString:shortened]) data = [data subdataWithRange:NSMakeRange(0, data.length / 2)];
+    return [data writeToFile:path atomically:NO];
+}
+@end
+
+static NSArray<NCMissed *> *lastMissed;
+static NCJob *Import(NCFakePhone *phone, NSString *to, BOOL byMonth) {
+    __block BOOL done = NO;
+    NCJob *job = [NCImport photos:phone->list from:phone to:P(to) byMonth:byMonth completion:^(NCJob *j, NSArray<NCMissed *> *missed) { done = YES; lastMissed = missed; }];
+    while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    return job;
+}
+static NSArray<NSString *> *FilesIn(NSString *folder) {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(folder)]) if (![NCFileOps isFolder:[P(folder) stringByAppendingPathComponent:f]]) [all addObject:f];
+    return [all sortedArrayUsingSelector:@selector(compare:)];
+}
+static BOOL Has(NCFakePhone *phone, NSString *key, NSString *path) { return [phone->files[key] isEqual:[NSData dataWithContentsOfFile:P(path)]]; }
+
+static void TestPhone(void) {
+    NCImport.patience = 0.004;
+    const time_t day = 1750000000;
+    NCFakePhone *phone = [NCFakePhone new];
+    for (int i = 0; i < 40; i++) [phone add:[NSString stringWithFormat:@"IMG_%04d.HEIC", i] folder:@"100APPLE" size:200000 + i * 1000 date:day + i * 86400];
+    [phone add:@"IMG_0001.HEIC" folder:@"101APPLE" size:150000 date:day + 90 * 86400];   // another photo with the same name
+    [phone add:@"Film.MOV" folder:@"101APPLE" size:30 << 20 date:day + 91 * 86400];
+    phone->unplugEvery = 6;
+    NCJob *job = Import(phone, @"phone/a", NO);
+    CHECK(job.state == NCJobDone && !lastMissed.count && !job.problem && phone->unplugged >= 10, @"%@, %d interruptions", job.detail, phone->unplugged);
+    CHECK(job.doneFiles == 42 && job.totalFiles == 42 && job.doneBytes == job.totalBytes && job.fraction == 1 && !phone->opened);
+    CHECK(FilesIn(@"phone/a").count == 42, @"%@", FilesIn(@"phone/a"));
+    for (int i = 0; i < 40; i++) { NSString *n = [NSString stringWithFormat:@"IMG_%04d.HEIC", i]; CHECK(Has(phone, [@"100APPLE/" stringByAppendingString:n], [@"phone/a/" stringByAppendingString:n])); }
+    CHECK(Has(phone, @"101APPLE/IMG_0001.HEIC", @"phone/a/IMG_0001 2.HEIC") && Has(phone, @"101APPLE/Film.MOV", @"phone/a/Film.MOV"));
+    // It goes on in the middle of a file: nearly nothing is sent twice.
+    CHECK(phone->sent == job.totalBytes, @"sent %lld of %lld", phone->sent, job.totalBytes);
+    struct stat st;
+    CHECK(!stat(P(@"phone/a/IMG_0003.HEIC").fileSystemRepresentation, &st) && st.st_mtime == day + 3 * 86400);
+    CHECK(job.action.steps.count == 42);
+
+    // Again: nothing to do, and nothing is read. With one new photo only that one comes.
+    phone->sent = 0;
+    job = Import(phone, @"phone/a", NO);
+    CHECK(job.state == NCJobDone && !job.doneFiles && !phone->sent && FilesIn(@"phone/a").count == 42, @"%@", job.detail);
+    [phone add:@"IMG_0500.HEIC" folder:@"101APPLE" size:5000 date:day];
+    job = Import(phone, @"phone/a", NO);
+    CHECK(job.doneFiles == 1 && FilesIn(@"phone/a").count == 43 && phone->sent == 5000);
+    // Copied by another program that did not keep the date: known by its content. A different file of the same size is not.
+    phone->unplugEvery = 0;
+    SetDate(@"phone/a/IMG_0005.HEIC", 1000000000);
+    Write(@"phone/a/IMG_0500.HEIC", [@"" stringByPaddingToLength:5000 withString:@"x" startingAtIndex:0]);
+    job = Import(phone, @"phone/a", NO);
+    CHECK(job.doneFiles == 1 && Has(phone, @"101APPLE/IMG_0500.HEIC", @"phone/a/IMG_0500 2.HEIC") && [Read(@"phone/a/IMG_0500.HEIC") hasPrefix:@"xxx"]);
+
+    // The program was killed: the unfinished file is continued, but only when it is really the beginning of this one.
+    NSData *film = phone->files[@"101APPLE/Film.MOV"];
+    NSString *part = [NSString stringWithFormat:@"phone/b/.nc-Film.MOV-%lu.part", film.length];
+    NCFakePhone *second = [NCFakePhone new];
+    [second->list addObject:[phone->list filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCPhoto *p, id _) { return [p->name isEqualToString:@"Film.MOV"]; }]].firstObject];
+    second->files = phone->files;
+    MakeFolder(@"phone/b");
+    [[film subdataWithRange:NSMakeRange(0, 20 << 20)] writeToFile:P(part) atomically:NO];
+    job = Import(second, @"phone/b", NO);
+    CHECK(job.state == NCJobDone && Has(phone, @"101APPLE/Film.MOV", @"phone/b/Film.MOV") && second->sent < 11 << 20, @"sent %lld", second->sent);
+    [NSFileManager.defaultManager removeItemAtPath:P(@"phone/b") error:nil];
+    MakeFolder(@"phone/b");
+    [[NSMutableData dataWithLength:20 << 20] writeToFile:P(part) atomically:NO];
+    job = Import(second, @"phone/b", NO);
+    CHECK(job.state == NCJobDone && Has(phone, @"101APPLE/Film.MOV", @"phone/b/Film.MOV") && FilesIn(@"phone/b").count == 1);
+
+    // Folders by month, files that cannot be had, and those that come only as a whole.
+    NCFakePhone *third = [NCFakePhone new];
+    for (NSString *n in @[@"good.jpg", @"bad.jpg", @"whole.jpg", @"short.jpg", @"cloud.jpg", @"last.jpg"]) [third add:n folder:@"DCIM" size:[n isEqualToString:@"cloud.jpg"] ? 0 : 300000 date:day];
+    third->unreadable = @"bad.jpg";
+    third->onlyWhole = @"whole.jpg";
+    job = Import(third, @"phone/c", YES);
+    CHECK(job.state == NCJobFailed && job.errorCount == 2 && lastMissed.count == 2 && job.doneFiles == 4, @"%@ %lu", job.detail, job.doneFiles);
+    EQUAL([NSSet setWithArray:[lastMissed valueForKey:@"reason"]].allObjects.count == 2 ? @1 : @0, @1);
+    EQUAL(FilesIn(@"phone/c"), (@[@"2025-06/good.jpg", @"2025-06/last.jpg", @"2025-06/short.jpg", @"2025-06/whole.jpg"]));
+    CHECK(third->reconnects > 0 && Has(third, @"DCIM/whole.jpg", @"phone/c/2025-06/whole.jpg"));
+    third->onlyWhole = third->shortened = @"short.jpg";
+    third->unreadable = nil;
+    job = Import(third, @"phone/d", NO);
+    CHECK(lastMissed.count == 2 && ![NCFileOps exists:P(@"phone/d/short.jpg")], @"half a file must not get the real name");
+
+    // Cancelled, also while the phone is away: at once, and without leaving anything unfinished.
+    for (int away = 0; away < 2; away++) {
+        NCFakePhone *p = [NCFakePhone new];
+        [p add:@"a.jpg" folder:@"D" size:100000 date:day];
+        [p add:@"b.mov" folder:@"D" size:20 << 20 date:day + 1];
+        __block NCJob *running;
+        __block BOOL done = NO;
+        __weak NCFakePhone *weak = p;
+        p->onRead = ^(int n) { if (n != 4) return; if (away) [weak become:NCPhoneAway for:60]; else [running cancel]; };
+        NSString *to = P(@"phone/e");
+        running = [NCImport photos:p->list from:p to:to byMonth:NO completion:^(NCJob *j, NSArray *m) { done = YES; }];
+        CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+        while (!done && CFAbsoluteTimeGetCurrent() - start < 5) {
+            [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+            if (away && running.problem) { CHECK([running.problem isEqualToString:NCPhoneMessage(NCPhoneAway)]); [running cancel]; }
+        }
+        CHECK(done && running.state == NCJobCancelled && [FilesIn(@"phone/e") isEqual:@[@"a.jpg"]], @"%@", FilesIn(@"phone/e"));
+    }
+    // The folder cannot be written to: one clear error instead of one for every photo.
+    MakeFolder(@"phone/locked");
+    chmod(P(@"phone/locked").fileSystemRepresentation, 0500);
+    phone->unplugEvery = 0;
+    job = Import(phone, @"phone/locked", NO);
+    CHECK(job.state == NCJobFailed && job.errorCount == 1 && lastMissed.count == phone->list.count, @"%lu errors", job.errorCount);
+    chmod(P(@"phone/locked").fileSystemRepresentation, 0700);
+    phone->list.firstObject->size = INT64_MAX / 4;
+    job = Import(phone, @"phone/full", NO);
+    CHECK(job.state == NCJobFailed && job.errorCount == 1 && ![NCFileOps exists:P(@"phone/full")], @"%@", job.detail);
+}
+
+static void TestFileCount(void) {
+    for (int i = 0; i < 1200; i++) Write([NSString stringWithFormat:@"count/a/%d/%d.txt", i % 7, i], @"x");
+    NSUInteger files = 0;
+    CHECK([NCDirectory measure:P(@"count/a") files:&files cancelled:nil] == 1200 && files == 1200);
+    MakeFolder(@"count/b/a/0");
+    Write(@"count/b/a/0/0.txt", @"old");   // merges, so every file is on its own
+    NCJob *job = Transfer(@[@"count/a"], @"count/b", NO, NCConflictSkip);
+    CHECK(job.state == NCJobDone && job.doneFiles == 1200 && job.totalFiles == 1200, @"%lu / %lu", job.doneFiles, job.totalFiles);
+    EQUAL(NCFormatCount(7), @"7");
+    EQUAL(NCFormatCount(1204005), @"1\u202f204\u202f005");
+}
+
 int main(void) {
     @autoreleasepool {
-        char template[] = "/private/tmp/nova-tests.XXXXXX";
+        char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
-        TestListing(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
+        TestListing();
+        TestLargeListing();
+        TestUndo();
+        TestTree();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
-        [NCLanguage nameOf:@"pl"];
+        TestFileCount(); TestPhone();
+        CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
+        CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

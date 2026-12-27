@@ -1,8 +1,11 @@
 #import "NCFileOps.h"
+#import "NCHistory.h"
 #import "NCLocalization.h"
+#import <CoreServices/CoreServices.h>
 #import <copyfile.h>
 #import <fcntl.h>
 #import <sys/stat.h>
+#import <sys/xattr.h>
 
 NSError *NCError(NSString *message) {
     return [NSError errorWithDomain:@"MarGibFiles" code:1 userInfo:@{ NSLocalizedDescriptionKey: message }];
@@ -54,9 +57,9 @@ NSError *NCPosixError(int code, NSString *path) {
 }
 
 + (NSError *)validateName:(NSString *)name {
-    if (!name.length || [name isEqualToString:@"."] || [name isEqualToString:@".."]) return NCError(L(@"Invalid name.", @"Nieprawidłowa nazwa."));
-    if ([name containsString:@"/"]) return NCError(L(@"A name cannot contain “/”.", @"Nazwa nie może zawierać znaku „/”."));
-    if (strlen(name.fileSystemRepresentation) > NAME_MAX) return NCError(L(@"The name is too long.", @"Nazwa jest za długa."));
+    if (!name.length || [name isEqualToString:@"."] || [name isEqualToString:@".."]) return NCError(L(@"Invalid name."));
+    if ([name containsString:@"/"]) return NCError(L(@"A name cannot contain “/”."));
+    if (strlen(name.fileSystemRepresentation) > NAME_MAX) return NCError(L(@"The name is too long."));
     return nil;
 }
 
@@ -85,7 +88,7 @@ NSError *NCPosixError(int code, NSString *path) {
 }
 
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error {
-    if ([self isSameFile:from as:to]) FAIL(NCError(L(@"Source and destination are the same file.", @"Źródło i cel to ten sam plik.")));
+    if ([self isSameFile:from as:to]) FAIL(NCError(L(@"Source and destination are the same file.")));
     if (!replace && [self exists:to]) FAIL(NCPosixError(EEXIST, to));
     NSString *temp = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:
                       [@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];
@@ -100,15 +103,63 @@ NSError *NCPosixError(int code, NSString *path) {
     FAIL(NCPosixError(code, to));
 }
 
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently error:(NSError **)error {
+/// macOS marks the top of every folder that a cloud keeps, also the Desktop and Documents when iCloud synchronizes them.
+static BOOL IsInICloud(NSString *path) {
+    for (NSString *p = path.stringByDeletingLastPathComponent; p.length > 1; p = p.stringByDeletingLastPathComponent) {
+        char owner[256] = "";
+        if (getxattr(p.fileSystemRepresentation, "com.apple.file-provider-domain-id", owner, sizeof owner - 1, 0, 0) > 0) return !strncmp(owner, "com.apple.CloudDocs", 19);
+    }
+    return NO;
+}
+
++ (NSString *)trashInICloud:(NSString *)path {
+    NSString *trash = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Mobile Documents/.Trash"];
+    if (!IsInICloud(path) || getxattr(trash.fileSystemRepresentation, "com.apple.fileprovider.trash", NULL, 0, 0, 0) < 0) return nil;
+    NSString *name = path.lastPathComponent, *stem = name.stringByDeletingPathExtension, *ext = name.pathExtension;
+    for (int i = 2; i < 1000; i++) {
+        NSString *target = [trash stringByAppendingPathComponent:name];
+        if (!renamex_np(path.fileSystemRepresentation, target.fileSystemRepresentation, RENAME_EXCL)) return target;
+        if (errno != EEXIST) return nil;
+        name = [NSString stringWithFormat:ext.length ? @"%@ %d.%@" : @"%@ %d", stem, i, ext];
+    }
+    return nil;
+}
+
+static BOOL IsRefusal(NSError *e) {
+    if ([e.domain isEqualToString:NSCocoaErrorDomain]) return e.code == NSFileWriteNoPermissionError || e.code == NSFileReadNoPermissionError;
+    return [e.domain isEqualToString:NSPOSIXErrorDomain] && (e.code == EPERM || e.code == EACCES);
+}
+
+/// macOS refuses the Trash for files in a cloud that another program made, although the user may delete them. iCloud
+/// has a Trash of its own, where Finder puts them as well; for other clouds the older call still works.
++ (NSString *)trash:(NSString *)path error:(NSError **)error {
+    NSURL *result;
+    NSError *refusal;
+    if ([NSFileManager.defaultManager trashItemAtURL:[NSURL fileURLWithPath:path] resultingItemURL:&result error:&refusal]) return result.path;
+    if (IsRefusal(refusal)) {
+        NSString *moved = [self trashInICloud:path];
+        if (moved) return moved;
+        char *target = NULL;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        OSStatus status = FSPathMoveObjectToTrashSync(path.fileSystemRepresentation, &target, kFSFileOperationDefaultOptions);
+#pragma clang diagnostic pop
+        if (status == noErr && target) moved = [NSFileManager.defaultManager stringWithFileSystemRepresentation:target length:strlen(target)];
+        free(target);
+        if (moved) return moved;
+    }
+    if (error) *error = refusal;
+    return nil;
+}
+
++ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(NCAction *)action error:(NSError **)error {
     NSUInteger removed = 0;
     NSError *first = nil;
     for (NSString *path in paths) {
         NSError *e = nil;
-        NSURL *url = [NSURL fileURLWithPath:path];
-        BOOL ok = permanently ? [NSFileManager.defaultManager removeItemAtURL:url error:&e]
-                              : [NSFileManager.defaultManager trashItemAtURL:url resultingItemURL:nil error:&e];
-        if (ok) removed++;
+        NSString *trash = permanently ? nil : [self trash:path error:&e];
+        if (trash) [action trashed:path to:trash];
+        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) removed++;
         else first = first ?: e;
     }
     if (error) *error = first;

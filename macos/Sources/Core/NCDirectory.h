@@ -20,11 +20,28 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 @interface NCDirectory : NSObject
 /// Lists a folder, ".." first. `error` is set when the folder could not be read.
 + (NSMutableArray<NCItem *> *)list:(NSString *)path showHidden:(BOOL)hidden error:(NSError **)error;
+/// The items that pass, in their order. `test` runs on several threads at once, for different items.
++ (NSArray<NCItem *> *)filter:(NSArray<NCItem *> *)items by:(BOOL (^)(NCItem *item))test;
+/// Every file below `path` in one list, with folders left out. Links are not followed and packages stay whole.
++ (NSMutableArray<NCItem *> *)listTree:(NSString *)path showHidden:(BOOL)hidden cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 + (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending;
+/// By name and type folders always come first.
++ (void)sort:(NSMutableArray<NCItem *> *)items by:(NCSortKey)key ascending:(BOOL)ascending foldersFirst:(BOOL)foldersFirst;
 + (void)updateSizeRatios:(NSArray<NCItem *> *)items;
+
+/// YES when the user turned on Full Disk Access, which answers all questions of macOS about folders at once. Never asks anything.
+@property (class, readonly) BOOL hasFullAccess;
+/// Folders that the user has allowed one by one. They are not guarded any more.
+@property (class, copy) NSSet<NSString *> *allowedFolders;
+/// YES when macOS asks the user before `path` is read: Desktop, Documents, Downloads, clouds, other disks.
++ (BOOL)isGuarded:(NSString *)path;
+/// The same for a folder that has such folders somewhere inside, like the home folder.
++ (BOOL)holdsGuarded:(NSString *)path;
 
 /// Total size of a folder tree. Stays on one volume and never downloads iCloud files. Returns -1 when cancelled.
 + (int64_t)measure:(NSString *)path cancelled:(BOOL (^)(void))cancelled;
+/// Adds the number of files to `files`.
++ (int64_t)measure:(NSString *)path files:(NSUInteger *)files cancelled:(BOOL (^)(void))cancelled;
 + (NSNumber *)cachedSizeOf:(NSString *)path;
 + (void)cacheSize:(int64_t)size of:(NSString *)path;
 /// Forgets the size of `path`, everything under it and every folder above it.
@@ -33,5 +50,5 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 /// Marks differences on the items themselves.
 + (void)compare:(NSArray<NCItem *> *)left with:(NSArray<NCItem *> *)right
      uniqueLeft:(NSUInteger *)uniqueLeft uniqueRight:(NSUInteger *)uniqueRight different:(NSUInteger *)different;
-+ (NSString *)freeSpaceText:(NSString *)path;
++ (NSString *)freeSpaceText:(NSString *)path used:(double *)fraction;
 @end

@@ -1,0 +1,297 @@
+#import "NCSidebar.h"
+#import "NCDirectory.h"
+#import "NCIcons.h"
+#import "NCLocalization.h"
+#import "NCPhone.h"
+#import "NCVisuals.h"
+
+@interface NCSpot : NSObject {
+@public
+    NSString *title, *symbol, *path;   // a heading has only a title, a disk no symbol
+    BOOL disk, ejectable, bookmark;
+    NCDisk kind;
+    double used;
+    id<NCPhotoSource> phone;
+}
+@property (readonly) BOOL isHeading;
+@end
+@implementation NCSpot
+- (BOOL)isHeading { return !path && !phone; }
+@end
+
+/// Marks the current place softly in the colour of the theme.
+@interface NCSpotRow : NSTableRowView
+@end
+@implementation NCSpotRow
+- (void)drawSelectionInRect:(NSRect)dirty {
+    [[NCTheme.current.accent colorWithAlphaComponent:0.2] set];
+    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 10, 1) xRadius:8 yRadius:8] fill];
+}
+- (void)drawDraggingDestinationFeedbackInRect:(NSRect)dirty {
+    [NCTheme.current.accent set];
+    NSBezierPath *p = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 11, 2) xRadius:7 yRadius:7];
+    p.lineWidth = 2;
+    [p stroke];
+}
+- (NSBackgroundStyle)interiorBackgroundStyle { return NSBackgroundStyleNormal; }
+@end
+
+@implementation NCSidebar {
+    NSTableView *_table;
+    NSArray<NCSpot *> *_spots;
+    NSString *_shown;
+}
+
+enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 42, SideInset = 18 };
+
+- (instancetype)initWithFrame:(NSRect)frame {
+    if (!(self = [super initWithFrame:frame])) return nil;
+    _table = [NSTableView new];
+    NSTableColumn *column = [[NSTableColumn alloc] initWithIdentifier:@"place"];
+    column.resizingMask = NSTableColumnAutoresizingMask;
+    [_table addTableColumn:column];
+    _table.headerView = nil;
+    _table.style = NSTableViewStyleFullWidth;
+    _table.rowSizeStyle = NSTableViewRowSizeStyleDefault;   // small, medium or large, as chosen in System Settings
+    _table.backgroundColor = NSColor.clearColor;
+    _table.intercellSpacing = NSZeroSize;
+    _table.refusesFirstResponder = YES;   // the keyboard belongs to the panels
+    _table.dataSource = self;
+    _table.delegate = self;
+    _table.target = self;
+    _table.action = @selector(clicked:);
+    _table.menu = [NSMenu new];
+    _table.menu.delegate = self;
+    _table.accessibilityLabel = L(@"Sidebar");
+    [_table registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    NSScrollView *scroll = [NSScrollView new];
+    scroll.documentView = _table;
+    scroll.drawsBackground = NO;
+    scroll.hasVerticalScroller = YES;
+    scroll.autohidesScrollers = YES;
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:scroll];
+    [NSLayoutConstraint activateConstraints:@[
+        [scroll.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        [scroll.topAnchor constraintEqualToAnchor:self.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:self.bottomAnchor]]];
+    [self reload];
+    return self;
+}
+
+static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
+    NCSpot *s = [NCSpot new];
+    s->title = title;
+    s->symbol = symbol;
+    s->path = path;
+    return s;
+}
+
+- (void)setPhones:(NSArray *)phones { _phones = phones.copy; [self reload]; }
+
+- (void)reload {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSMutableArray<NCSpot *> *all = [NSMutableArray array];
+    void (^section)(NSString *, NSArray<NCSpot *> *) = ^(NSString *title, NSArray<NCSpot *> *spots) {
+        if (!spots.count) return;
+        [all addObject:Spot(title, nil, nil)];
+        [all addObjectsFromArray:spots];
+    };
+    NSString *home = NSHomeDirectory();
+    NSMutableArray<NCSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house.fill", home)];
+    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures"]) {
+        NSString *path = [home stringByAppendingPathComponent:e];
+        if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], NCFolderSymbol(home, e), path)];
+    }
+    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot([fm displayNameAtPath:@"/Applications"], NCFolderSymbol(@"/", @"Applications"), @"/Applications")];
+    section(L(@"Places"), spots);
+
+    spots = [NSMutableArray array];
+    for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
+        NCSpot *s = Spot(path.lastPathComponent, @"star.fill", path);
+        s->bookmark = YES;
+        [spots addObject:s];
+    }
+    section(L(@"Bookmarks"), spots);
+
+    spots = [NSMutableArray array];
+    NSString *icloud = [home stringByAppendingPathComponent:@"Library/Mobile Documents/com~apple~CloudDocs"];
+    if ([fm fileExistsAtPath:icloud]) [spots addObject:Spot(@"iCloud Drive", @"icloud.fill", icloud)];
+    NSString *cloud = [home stringByAppendingPathComponent:@"Library/CloudStorage"];   // OneDrive, Google Drive, Dropbox
+    for (NSString *name in [fm contentsOfDirectoryAtPath:cloud error:nil]) {
+        if ([name hasPrefix:@"."]) continue;
+        // "GoogleDrive-somebody@example.com": the service is enough, the tooltip has the rest.
+        NSString *service = [name componentsSeparatedByString:@"-"].firstObject;
+        NSString *title = [service isEqualToString:@"GoogleDrive"] ? @"Google Drive" : service, *path = [cloud stringByAppendingPathComponent:name];
+        if ([[spots valueForKey:@"path"] indexOfObjectPassingTest:^BOOL(NSString *other, NSUInteger i, BOOL *stop) { return [other.lastPathComponent hasPrefix:[service stringByAppendingString:@"-"]]; }] != NSNotFound)
+            title = [name substringFromIndex:MIN(service.length + 1, name.length)];   // a second account
+        [spots addObject:Spot(title, @"cloud.fill", path)];
+    }
+    section(L(@"Cloud"), spots);
+
+    spots = [NSMutableArray array];
+    for (id<NCPhotoSource> phone in _phones) {
+        NCSpot *s = Spot(phone.name, nil, nil);
+        s->phone = phone;
+        [spots addObject:s];
+    }
+    section(L(@"Phones"), spots);
+
+    NSMutableArray<NCSpot *> *disks = [NSMutableArray array];
+    for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
+        BOOL root = [url.path isEqualToString:@"/"];
+        NCSpot *s = Spot([fm displayNameAtPath:url.path], nil, url.path);
+        s->kind = NCDiskKind(url.path);
+        s->disk = YES;
+        s->ejectable = !root;
+        [disks addObject:s];
+    }
+    section(L(@"Disks"), disks);
+    _spots = all;
+    [_table reloadData];
+    [self showPath:_shown];
+
+    // A sleeping or distant disk may take its time to answer.
+    __weak NCSidebar *me = self;
+    NCBackground(^{ for (NCSpot *s in disks) { double used = 0; [NCDirectory freeSpaceText:s->path used:&used]; s->used = used; } }, ^{
+        NCSidebar *bar = me;
+        for (NCSpot *s in disks) {
+            NSUInteger row = bar ? [bar->_spots indexOfObjectIdenticalTo:s] : NSNotFound;
+            if (row != NSNotFound) [bar->_table reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndex:0]];
+        }
+    });
+}
+
+- (void)showPath:(NSString *)path {
+    _shown = path;
+    NSInteger best = -1;
+    for (NSUInteger i = 0; i < _spots.count; i++) {
+        NSString *p = _spots[i]->path;
+        if (!p || !path) continue;
+        BOOL inside = [path isEqualToString:p] || [p isEqualToString:@"/"] || [path hasPrefix:[p stringByAppendingString:@"/"]];
+        if (inside && (best < 0 || p.length > _spots[best]->path.length)) best = i;
+    }
+    if (best < 0) [_table deselectAll:nil];
+    else [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:best] byExtendingSelection:NO];
+}
+
+- (void)clicked:(id)sender {
+    NSInteger row = _table.clickedRow;
+    if (row >= 0 && _spots[row]->phone) self.phoneChosen(_spots[row]->phone);
+    else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
+    [self showPath:_shown];   // the panel says when it is there
+}
+
+- (void)eject:(NCSpot *)spot {
+    __weak NCSidebar *me = self;
+    [NSFileManager.defaultManager unmountVolumeAtURL:[NSURL fileURLWithPath:spot->path] options:NSFileManagerUnmountAllPartitionsAndEjectDisk completionHandler:^(NSError *error) {
+        if (error) dispatch_async(dispatch_get_main_queue(), ^{ if (me.failed) me.failed(error); });
+    }];
+}
+
+#pragma mark Table
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _spots.count; }
+/// -1 small, 0 medium, 1 large.
+- (int)step { return _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleSmall ? -1 : _table.effectiveRowSizeStyle == NSTableViewRowSizeStyleLarge ? 1 : 0; }
+- (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row {
+    return _spots[row].isHeading ? HeadingHeight : (_spots[row]->disk ? DiskHeight : PlaceHeight) + self.step * 4;
+}
+- (BOOL)tableView:(NSTableView *)t shouldSelectRow:(NSInteger)row { return !_spots[row].isHeading; }
+- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [NCSpotRow new]; }
+
+- (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
+    NCSpot *s = _spots[row];
+    NCTheme *theme = NCTheme.current;
+    NSView *cell = [NSView new];
+    NSTextField *title = NCLabel(s->title, s.isHeading ? theme.dim : theme.text);
+    title.font = [NSFont systemFontOfSize:s.isHeading ? 11 : 13 + self.step * 2 weight:s.isHeading ? NSFontWeightSemibold : NSFontWeightRegular];
+    title.lineBreakMode = NSLineBreakByTruncatingTail;
+    title.translatesAutoresizingMaskIntoConstraints = NO;
+    [cell addSubview:title];
+    if (s.isHeading) {
+        [NSLayoutConstraint activateConstraints:@[[title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset],
+            [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
+        return cell;
+    }
+    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->path;
+    CGFloat side = 20 + self.step * 3;
+    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? NCPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((NCPhone *)s->phone).isCamera, side + 2) : s->disk ? NCDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? NCGlyphIcon(s->symbol, theme.accent, side)
+                                                                    : NCFolderIcon(s->symbol, theme.accent, side)];
+    icon.translatesAutoresizingMaskIntoConstraints = NO;
+    [cell addSubview:icon];
+    NSLayoutXAxisAnchor *end = cell.trailingAnchor;
+    CGFloat gap = SideInset;
+    if (s->ejectable) {
+        __weak NCSidebar *me = self;
+        NCButton *eject = [NCButton symbol:@"eject.fill" tip:L(@"Eject") run:^{ [me eject:s]; }];
+        eject.translatesAutoresizingMaskIntoConstraints = NO;
+        [cell addSubview:eject];
+        [eject.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-14].active = YES;
+        [eject.centerYAnchor constraintEqualToAnchor:title.centerYAnchor].active = YES;
+        end = eject.leadingAnchor;
+        gap = 4;
+    }
+    [NSLayoutConstraint activateConstraints:@[
+        [icon.centerXAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 10], [icon.centerYAnchor constraintEqualToAnchor:s->disk ? cell.centerYAnchor : title.centerYAnchor],
+        [title.leadingAnchor constraintEqualToAnchor:cell.leadingAnchor constant:SideInset + 28], [title.trailingAnchor constraintLessThanOrEqualToAnchor:end constant:-gap],
+        [title.centerYAnchor constraintEqualToAnchor:cell.centerYAnchor constant:s->disk ? -5 : 0]]];
+    if (s->disk) {
+        NCGauge *gauge = [NCGauge new];
+        gauge.fraction = s->used;
+        gauge.translatesAutoresizingMaskIntoConstraints = NO;
+        [cell addSubview:gauge];
+        [NSLayoutConstraint activateConstraints:@[[gauge.leadingAnchor constraintEqualToAnchor:title.leadingAnchor], [gauge.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-SideInset],
+            [gauge.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:4], [gauge.heightAnchor constraintEqualToConstant:4]]];
+    }
+    return cell;
+}
+
+#pragma mark Drop and menu
+
+static NSArray<NSString *> *DroppedPaths(id<NSDraggingInfo> info) {
+    return [[info.draggingPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }] valueForKey:@"path"];
+}
+static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand)) != 0; }
+
+- (NSDragOperation)tableView:(NSTableView *)t validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
+    if (operation != NSTableViewDropOn || row < 0 || row >= (NSInteger)_spots.count || !_spots[row]->path) return NSDragOperationNone;
+    for (NSString *path in DroppedPaths(info)) if ([path.stringByDeletingLastPathComponent isEqualToString:_spots[row]->path]) return NSDragOperationNone;
+    return WantsMove() ? NSDragOperationMove : NSDragOperationCopy;
+}
+
+- (BOOL)tableView:(NSTableView *)t acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation {
+    NSArray<NSString *> *paths = DroppedPaths(info);
+    if (!paths.count) return NO;
+    self.dropped(paths, _spots[row]->path, WantsMove());
+    return YES;
+}
+
+- (void)menuNeedsUpdate:(NSMenu *)menu {
+    [menu removeAllItems];
+    NSInteger row = _table.clickedRow;
+    if (row < 0 || _spots[row].isHeading) return;
+    NSMenuItem *(^add)(NSString *, NSString *, SEL) = ^(NSString *title, NSString *symbol, SEL action) {
+        NSMenuItem *item = [menu addItemWithTitle:title action:action keyEquivalent:@""];
+        NCMenuImage(item, NCSymbol(symbol, nil));
+        item.target = self;
+        item.representedObject = self->_spots[row];
+        return item;
+    };
+    if (_spots[row]->phone) { add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:)); return; }
+    add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
+    add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
+    if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
+}
+- (void)copyPhotos:(NSMenuItem *)item { self.phoneChosen(((NCSpot *)item.representedObject)->phone); }
+- (void)openHere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, NO); }
+- (void)openThere:(NSMenuItem *)item { self.opened(((NCSpot *)item.representedObject)->path, YES); }
+- (void)ejectItem:(NSMenuItem *)item { [self eject:item.representedObject]; }
+- (void)removeBookmark:(NSMenuItem *)item {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSMutableArray *saved = [[d stringArrayForKey:@"bookmarks"] mutableCopy];
+    [saved removeObject:((NCSpot *)item.representedObject)->path];
+    [d setObject:saved forKey:@"bookmarks"];
+    [self reload];
+}
+@end

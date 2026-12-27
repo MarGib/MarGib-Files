@@ -1,18 +1,44 @@
 #import "NCMain.h"
+#import "NCPhone.h"
 #import "NCEditor.h"
 #import "NCLocalization.h"
 #import "NCUI.h"
+#import "NCVisuals.h"
+
+/// The button of macOS in the toolbar asks the split view; it passes the wish on, see -toggleSidebar: of NCMain.
+@interface NCOuterSplit : NSSplitViewController
+@property (copy) NCBlock toggled;
+@end
+@implementation NCOuterSplit
+- (void)toggleSidebar:(id)sender { self.toggled(); }
+@end
+
+/// The panels have frames of their own, so the gap between them needs no line.
+@interface NCSplit : NSSplitView
+@end
+@implementation NCSplit
+- (NSColor *)dividerColor { return NSColor.clearColor; }
+@end
 
 @implementation NCMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
     NSView *_toastBox;
+    NSStackView *_commandRow;
+    NCButtonBar *_keyRow;
+    NCOuterSplit *_outer;   // the sidebar and the rest
+    NCSidebar *_sidebar;
+    BOOL _sidebarHidden;             // what the user asked for last
+    NSImageView *_toastIcon;
+    NCProgressBar *_toastBar;
+    NSLayoutConstraint *_toastPlace;
+    BOOL _showsFn;
 }
 
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @YES, @"autoSizes": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(NCSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -29,9 +55,9 @@
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
     _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
-        styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable
+        styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
-    _window.title = @"MarGibFiles";
+    _window.title = @"MarGib Files";
     _window.delegate = self;
     _window.releasedWhenClosed = NO;
     _window.tabbingMode = NSWindowTabbingModeDisallowed;
@@ -44,20 +70,98 @@
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *home = NSHomeDirectory();
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
-    [self buildWithLeft:left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home] at:left ? 0 : [d integerForKey:@"leftTab"]
-                  right:right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]]
+    // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
+    BOOL welcome = !NSClassFromString(@"NCUITests") && !self.accessAnswered && !NCDirectory.hasFullAccess;
+    NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
+        NSMutableArray *result = [NSMutableArray array];
+        for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
+        return result;
+    };
+    [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
+                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
             rightActive:[d boolForKey:@"rightActive"]];
     [_window makeKeyAndOrderFront:nil];
     // The tests leave the focus with whatever the user is doing.
     if (!NSClassFromString(@"NCUITests")) [NSApp activateIgnoringOtherApps:YES];
+    if (welcome) {
+        NSString *(^saved)(NSString *) = ^NSString *(NSString *side) {
+            NSArray<NSString *> *tabs = [d stringArrayForKey:[side stringByAppendingString:@"Tabs"]];
+            NSUInteger i = (NSUInteger)[d integerForKey:[side stringByAppendingString:@"Tab"]];
+            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
+        };
+        NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
+        [self askForFolders:self.guardedFolders read:nil then:^{   // back to where the user was
+            for (NSString *p in NCDirectory.allowedFolders) {
+                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left go:wantedLeft];
+                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right go:wantedRight];
+            }
+        }];
+    }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
+    [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
+    // Not needed for the first picture, so it does not delay it.
+    if (!NSClassFromString(@"NCUITests")) [self performSelector:@selector(watchPhones) withObject:nil afterDelay:1];
 }
 
-- (void)volumesChanged:(NSNotification *)n { [_left refreshVolumes]; [_right refreshVolumes]; }
+/// The user may have been in System Settings and changed what the function keys do.
+- (void)applicationDidBecomeActive:(NSNotification *)n { if (_window && _showsFn != NCNeedsFn()) [self rebuild]; }
+
+/// More or less contrast, more or less motion.
+- (void)displayOptionsChanged:(NSNotification *)n { [NCTheme use:NCTheme.current.name]; [self rebuild]; }
+
+- (void)volumesChanged:(NSNotification *)n {
+    [self placesChanged];
+    NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
+    if (path && [n.name isEqualToString:NSWorkspaceDidMountNotification])
+        [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:NSColor.systemGreenColor busy:NO];
+}
+
+- (void)watchPhones {
+    __weak NCMain *me = self;
+    NCPhones.shared.changed = ^(NCPhone *arrived) {
+        NCMain *app = me;
+        if (!app) return;
+        app->_sidebar.phones = NCPhones.shared.phones;
+        if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:NSColor.systemGreenColor busy:NO];
+    };
+    [NCPhones.shared start];
+}
+
+- (void)placesChanged {
+    [_sidebar reload];
+    [_left showBookmark];
+    [_right showBookmark];
+}
+
+- (BOOL)showsSidebar { return !_outer.splitViewItems.firstObject.collapsed; }
+/// The end of one animation must not undo a second press that came while it was running: the last wish counts.
+- (void)toggleSidebar:(id)sender {
+    NSSplitViewItem *bar = _outer.splitViewItems.firstObject;
+    BOOL hide = _sidebarHidden = !bar.collapsed;
+    [NSAnimationContext runAnimationGroup:^(NSAnimationContext *context) {
+        if (!NCMotion()) context.duration = 0;
+        bar.animator.collapsed = hide;
+    } completionHandler:^{ if (bar.collapsed != self->_sidebarHidden) bar.collapsed = self->_sidebarHidden; }];
+}
+
+- (void)toggleKeyBar:(id)sender { self.showsKeyBar = !self.showsKeyBar; }
+- (BOOL)showsKeyBar { return !_keyRow.hidden; }
+- (void)setShowsKeyBar:(BOOL)shows {
+    _keyRow.hidden = !shows;
+    [NSUserDefaults.standardUserDefaults setBool:shows forKey:@"keyBar"];
+}
+
+- (BOOL)showsCommandLine { return !_commandRow.hidden; }
+- (void)setShowsCommandLine:(BOOL)shows {
+    _commandRow.hidden = !shows;
+    [NSUserDefaults.standardUserDefaults setBool:shows forKey:@"commandLine"];
+    if (shows) [_window makeFirstResponder:_command]; else [_active focusList];
+}
+- (void)toggleCommandLine:(id)sender { self.showsCommandLine = !self.showsCommandLine; }
 
 - (void)saveSession {
     if (!_left) return;
@@ -85,8 +189,8 @@
     if (![NCEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
     if (!_queue.busy) return NSTerminateNow;
-    NCAsk(_window, L(@"Files are still being copied.", @"Pliki są jeszcze kopiowane."), L(@"Quitting cancels the transfer. Files copied so far stay.", @"Zamknięcie anuluje transfer. Skopiowane już pliki zostaną."),
-          @[L(@"Cancel transfer and quit", @"Anuluj transfer i zamknij"), L(@"Keep copying", @"Kopiuj dalej")], YES, ^(NSInteger i) {
+    NCAsk(_window, L(@"Files are still being copied."), L(@"Quitting cancels the transfer. Files copied so far stay."),
+          @[L(@"Cancel transfer and quit"), L(@"Keep copying")], YES, ^(NSInteger i) {
         if (i) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
         [self->_queue cancelAll];
         // The worker removes its temporary file after noticing the cancel.
@@ -100,11 +204,11 @@
 - (void)buildWithLeft:(NSArray *)leftTabs at:(NSInteger)leftTab right:(NSArray *)rightTabs at:(NSInteger)rightTab rightActive:(BOOL)rightActive {
     NCTheme *theme = NCTheme.current;
     _window.backgroundColor = theme.chrome;
-    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel", @"Lewy panel") key:@"left" tabs:leftTabs selected:leftTab];
-    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel", @"Prawy panel") key:@"right" tabs:rightTabs selected:rightTab];
+    _left = [[NCPanel alloc] initWithOwner:self name:L(@"Left panel") key:@"left" tabs:leftTabs selected:leftTab];
+    _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [NCPreview new];
-    [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:180].active = YES;
-    _split = [NSSplitView new];
+    [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:225].active = YES;
+    _split = [NCSplit new];
     _split.vertical = YES;
     _split.dividerStyle = NSSplitViewDividerStyleThin;
     for (NSView *v in @[_left, _right, _preview]) [_split addArrangedSubview:v];
@@ -113,43 +217,52 @@
     _split.autosaveName = @"panels";
     _preview.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"preview"];   // after the autosave, which remembers hidden views too
 
+    _history = _history ?: [NCHistory new];   // outlives a change of theme or language
     _queue = [NCQueue new];
+    __weak NCMain *weakSelf = self;
+    _queue.finishedQuickly = ^(NCJob *job) { [weakSelf toast:job.title symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO]; };
     _prompt = NCLabel(@"", theme.dim);
     _prompt.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];
-    [_prompt.widthAnchor constraintLessThanOrEqualToConstant:260].active = YES;
-    _command = NCField(@"", L(@"Command for Terminal, or cd folder", @"Polecenie dla Terminala albo cd folder"), 200);
+    [_prompt setContentCompressionResistancePriority:400 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    [_prompt.widthAnchor constraintLessThanOrEqualToConstant:300].active = YES;
+    _command = NCField(@"", L(@"Command for Terminal, or cd folder"), 200);
     _command.font = _prompt.font;
     _command.target = self;
     _command.action = @selector(commandEntered:);
     ((NSTextFieldCell *)_command.cell).sendsActionOnEndEditing = NO;
-    _command.accessibilityLabel = L(@"Command", @"Polecenie");
-    NSStackView *commandRow = NCRow(@[_prompt, _command]);
+    _command.accessibilityLabel = L(@"Command");
+    _commandRow = NCRow(@[_prompt, _command]);
+    _commandRow.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"commandLine"];
 
+    _showsFn = NCNeedsFn();
     NSMutableArray *keys = [NSMutableArray array];
     const struct { NSString *key, *text; SEL action; } functions[] = {
-        { @"F2", T(@"F2"), @selector(rename:) }, { @"F3", T(@"F3"), @selector(view:) }, { @"F4", T(@"F4"), @selector(edit:) },
-        { @"F5", T(@"F5"), @selector(copyToOther:) }, { @"F6", T(@"F6"), @selector(moveToOther:) }, { @"F7", T(@"F7"), @selector(newFolder:) },
-        { @"F8", T(@"F8"), @selector(moveToTrash:) }, { L(@"Space", @"Spacja"), T(@"Space"), @selector(quickLook:) },
+        { @"F2", L(@"Rename"), @selector(rename:) }, { @"F3", L(@"View"), @selector(view:) }, { @"F4", L(@"Edit"), @selector(edit:) },
+        { @"F5", L(@"Copy"), @selector(copyToOther:) }, { @"F6", L(@"Move"), @selector(moveToOther:) }, { @"F7", L(@"New Folder"), @selector(newFolder:) },
+        { @"F8", L(@"Delete"), @selector(moveToTrash:) }, { L(@"Space|key"), L(@"Quick Look"), @selector(quickLook:) },
     };
     __weak NCMain *me = self;
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         SEL action = functions[i].action;
-        NCButton *b = [NCButton title:@"" run:^{ [NSApp sendAction:action to:me from:nil]; }];
-        NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[functions[i].key stringByAppendingString:@"  "]
-            attributes:@{ NSForegroundColorAttributeName: theme.accent, NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold] }];
+        NCKeyButton *b = [NCKeyButton title:@"" run:^{ [NSApp sendAction:action to:me from:nil]; }];
+        NSString *key = _showsFn && action != @selector(quickLook:) ? [@"fn " stringByAppendingString:functions[i].key] : functions[i].key;
+        NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[key stringByAppendingString:@"   "]
+            attributes:@{ NSForegroundColorAttributeName: theme.dim, NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold] }];
         [title appendAttributedString:[[NSAttributedString alloc] initWithString:functions[i].text
             attributes:@{ NSForegroundColorAttributeName: theme.text, NSFontAttributeName: [NSFont systemFontOfSize:12] }]];
+        b.tag = (NSInteger[]){ 2, 4, 3, 0, 0, 1, 0, 5 }[i];   // in a narrow window the highest go first; copy, move and delete stay
+        b.keyLength = key.length;
         b.attributedTitle = title;
         b.accessibilityLabel = functions[i].text;
         b.refusesFirstResponder = YES;
-        [b setContentCompressionResistancePriority:200 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        b.toolTip = [NSString stringWithFormat:@"%@ (%@)", functions[i].text, key];
         [keys addObject:b];
     }
-    NSStackView *keyRow = NCRow(keys);
-    keyRow.distribution = NSStackViewDistributionFillEqually;
-    keyRow.spacing = 6;
+    NCButtonBar *keyRow = _keyRow = [[NCButtonBar alloc] initWithButtons:keys];
 
-    NSStackView *all = NCColumn(@[_split, _queue, commandRow, keyRow]);
+    NSStackView *all = NCColumn(@[_split, _queue, _commandRow, keyRow]);
+    keyRow.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"keyBar"];
+    [keyRow.widthAnchor constraintEqualToAnchor:all.widthAnchor].active = YES;
     all.spacing = 6;
     all.edgeInsets = NSEdgeInsetsMake(4, 0, 10, 0);
     all.alignment = NSLayoutAttributeCenterX;
@@ -157,30 +270,55 @@
     for (NSLayoutConstraint *c in all.constraints)
         if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == all && c.firstItem != _split) c.constant = c.firstItem == _queue ? 0 : -16;
 
-    _toast = NCLabel(@"", NSColor.whiteColor);
+    _toast = NCLabel(@"", NSColor.labelColor);
+    _toast.cell.wraps = YES;
+    _toast.lineBreakMode = NSLineBreakByWordWrapping;
+    _toast.maximumNumberOfLines = 3;
+    _toastIcon = [NSImageView new];
+    _toastIcon.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:16 weight:NSFontWeightSemibold];
+    [_toastIcon setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _toastBar = [NCProgressBar new];
+    [_toastBar.widthAnchor constraintEqualToConstant:90].active = YES;
+    _toastBar.hidden = YES;
     _toastBox = [NSView new];
     _toastBox.wantsLayer = YES;
-    _toastBox.layer.backgroundColor = [NSColor colorWithSRGBRed:0.2 green:0.22 blue:0.27 alpha:0.97].CGColor;
-    _toastBox.layer.cornerRadius = 9;
+    NSVisualEffectView *glass = [NSVisualEffectView new];   // the material of menus and popovers, light or dark
+    glass.material = NSVisualEffectMaterialPopover;
+    glass.blendingMode = NSVisualEffectBlendingModeWithinWindow;
+    glass.state = NSVisualEffectStateActive;
+    glass.wantsLayer = YES;
+    glass.layer.cornerRadius = 14;
+    glass.layer.masksToBounds = YES;
+    glass.layer.borderWidth = 1;
+    glass.layer.borderColor = [NSColor colorWithWhite:0.5 alpha:0.3].CGColor;
+    glass.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [_toastBox addSubview:glass];
+    _toastBox.shadow = [NSShadow new];
+    _toastBox.layer.shadowOpacity = 0.35;
+    _toastBox.layer.shadowRadius = 14;
+    _toastBox.layer.shadowOffset = CGSizeMake(0, -4);
     _toastBox.alphaValue = 0;
-    _toastBox.translatesAutoresizingMaskIntoConstraints = _toast.translatesAutoresizingMaskIntoConstraints = NO;
-    [_toastBox addSubview:_toast];
+    NSStackView *message = NCRow(@[_toastIcon, _toast, _toastBar]);
+    message.spacing = 10;
+    message.detachesHiddenViews = YES;
+    _toastBox.translatesAutoresizingMaskIntoConstraints = message.translatesAutoresizingMaskIntoConstraints = NO;
+    [_toastBox addSubview:message];
     NSView *content = [NSView new];
     all.translatesAutoresizingMaskIntoConstraints = NO;
     [content addSubview:all];
     [content addSubview:_toastBox];
     [NSLayoutConstraint activateConstraints:@[
-        [all.leadingAnchor constraintEqualToAnchor:content.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:content.trailingAnchor],
-        [all.topAnchor constraintEqualToAnchor:content.topAnchor], [all.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
-        [_toast.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:16], [_toast.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
-        [_toast.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:10], [_toast.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-10],
-        [_toastBox.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20], [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-40],
+        [all.leadingAnchor constraintEqualToAnchor:content.safeAreaLayoutGuide.leadingAnchor], [all.trailingAnchor constraintEqualToAnchor:content.trailingAnchor],
+        [all.topAnchor constraintEqualToAnchor:content.safeAreaLayoutGuide.topAnchor], [all.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
+        [message.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:14], [message.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
+        [message.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:11], [message.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-11],
+        [_toastBox.centerXAnchor constraintEqualToAnchor:content.centerXAnchor], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
         [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor multiplier:0.8]]];
     NSRect frame = _window.frame;
-    _window.contentView = content;
+    [self arrange:content];
     [_window setFrame:frame display:NO];
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main-" stringByAppendingString:NCLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main5-" stringByAppendingString:NCLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -194,61 +332,62 @@
     [first focusList];
 }
 
+/// Puts `view` into `box` in place of what was there.
+static void Fill(NSView *box, NSView *view) {
+    box.subviews = @[view];
+    view.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [view.leadingAnchor constraintEqualToAnchor:box.leadingAnchor], [view.trailingAnchor constraintEqualToAnchor:box.trailingAnchor],
+        [view.topAnchor constraintEqualToAnchor:box.topAnchor], [view.bottomAnchor constraintEqualToAnchor:box.bottomAnchor]]];
+}
+
+/// The sidebar reaches the top of the window, as in the applications of macOS, which also gives it its glass.
+- (void)arrange:(NSView *)content {
+    enum { SidebarLeast = 170, SidebarMost = 280, InlineLeast = 860 };
+    __weak NCMain *me = self;
+    _sidebar = [NCSidebar new];
+    _sidebar.opened = ^(NSString *path, BOOL other) {
+        NCPanel *panel = other ? me.other : me.active;
+        [panel go:path];
+        [panel focusList];
+    };
+    _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
+    _sidebar.phones = NCPhones.shared.phones;
+    _sidebar.phoneChosen = ^(id<NCPhotoSource> phone) { [me photosFrom:phone]; };
+    _sidebar.failed = ^(NSError *error) { NCShowError(me.window, error); };
+    // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
+    if (_outer) {
+        Fill(_outer.splitViewItems[0].viewController.view, _sidebar);
+        Fill(_outer.splitViewItems[1].viewController.view, content);
+        return;
+    }
+    NSViewController *side = [NSViewController new], *main = [NSViewController new];
+    side.view = [NSView new];
+    main.view = [NSView new];
+    Fill(side.view, _sidebar);
+    Fill(main.view, content);
+    NSSplitViewItem *bar = [NSSplitViewItem sidebarWithViewController:side];
+    bar.minimumThickness = SidebarLeast;
+    bar.maximumThickness = SidebarMost;
+    _outer = [NCOuterSplit new];
+    _outer.toggled = ^{ [me toggleSidebar:nil]; };
+    _outer.minimumThicknessForInlineSidebars = InlineLeast;
+    [_outer addSplitViewItem:bar];
+    [_outer addSplitViewItem:[NSSplitViewItem splitViewItemWithViewController:main]];
+    _outer.splitView.autosaveName = @"sidebar";
+    _window.contentViewController = _outer;
+}
+
 - (void)rebuild {
     [self saveSession];
     [self buildMenus];
-    [self buildWithLeft:_left.tabPaths at:_left.selectedTab right:_right.tabPaths at:_right.selectedTab rightActive:_active == _right];
+    NCPanel *left = _left, *right = _right;
+    [self buildWithLeft:left.tabPaths at:left.selectedTab right:right.tabPaths at:right.selectedTab rightActive:_active == right];
+    [_left continueFrom:left];
+    [_right continueFrom:right];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
-
-#pragma mark Toolbar
-
-/// Identifier (also the action), symbol, label. "|" stands for free space.
-static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
-    return @[
-        @[@"siteManager:", @"network", L(@"FTP / SFTP", @"FTP / SFTP")],
-        @[@"search:", @"magnifyingglass", L(@"Search files (⇧⌘F)", @"Szukaj plików (⇧⌘F)")],
-        @[@"syncFolders:", @"arrow.triangle.2.circlepath", L(@"Synchronize folders", @"Synchronizuj foldery")],
-        @[@"comparePanels:", @"arrow.left.arrow.right.square", L(@"Compare panels", @"Porównaj panele")],
-        @[@"multiRename:", @"character.cursor.ibeam", L(@"Rename many files", @"Zmień wiele nazw")],
-        @[@"folderSizes:", @"chart.pie", L(@"Folder sizes", @"Rozmiary folderów")],
-        @[@"checksums:", @"number", L(@"Checksums", @"Sumy kontrolne")],
-        @[@"pack:", @"archivebox", L(@"Pack to ZIP", @"Spakuj do ZIP")],
-        @[@"unpack:", @"shippingbox", L(@"Unpack", @"Rozpakuj")],
-        @[@"terminalHere:", @"terminal", L(@"Terminal here", @"Terminal tutaj")],
-        @[@"toggleHidden:", @"eye", L(@"Hidden files (⇧⌘.)", @"Ukryte pliki (⇧⌘.)")],
-        @[@"toggleDark:", @"circle.lefthalf.filled", L(@"Light / dark", @"Jasny / ciemny")],
-        @[@"togglePreview:", @"sidebar.right", L(@"Preview pane", @"Panel podglądu")],
-    ];
-}
-
-- (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
-    NSMutableArray *ids = [@[NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
-    for (NSArray *i in ToolbarItems()) {
-        if ([@[@"pack:", @"toggleHidden:"] containsObject:i[0]]) [ids addObject:NSToolbarSpaceItemIdentifier];
-        [ids addObject:i[0]];
-    }
-    return ids;
-}
-
-- (NSArray *)toolbarAllowedItemIdentifiers:(NSToolbar *)t {
-    return [[ToolbarItems() valueForKey:@"firstObject"] arrayByAddingObjectsFromArray:@[NSToolbarFlexibleSpaceItemIdentifier, NSToolbarSpaceItemIdentifier]];
-}
-
-- (NSToolbarItem *)toolbar:(NSToolbar *)t itemForItemIdentifier:(NSString *)identifier willBeInsertedIntoToolbar:(BOOL)inserted {
-    for (NSArray *i in ToolbarItems()) {
-        if (![i[0] isEqualToString:identifier]) continue;
-        NSToolbarItem *item = [[NSToolbarItem alloc] initWithItemIdentifier:identifier];
-        item.label = item.paletteLabel = item.toolTip = i[2];
-        item.image = NCSymbol(i[1], i[2]);
-        item.bordered = YES;
-        item.target = self;
-        item.action = NSSelectorFromString(identifier);
-        return item;
-    }
-    return nil;
-}
 
 #pragma mark Panels
 
@@ -263,8 +402,12 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 
 - (void)showFolder {
     NSString *path = _active.path ?: @"";
-    _prompt.stringValue = [path.stringByAbbreviatingWithTildeInPath stringByAppendingString:@" ❯"];
-    _window.subtitle = path;
+    // The whole path is in the panel. The title names what the window shows, as in Finder.
+    NSString *name = [NSFileManager.defaultManager displayNameAtPath:path];
+    _prompt.stringValue = [name stringByAppendingString:@" ❯"];
+    _prompt.toolTip = path;
+    _window.title = name;
+    [_sidebar showPath:_active.place.isLocalFolder ? path : nil];
 }
 
 - (void)panelChangedFolder:(NCPanel *)panel {
@@ -286,11 +429,10 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 - (void)panel:(NCPanel *)panel failed:(NSError *)error {
     BOOL denied = [error.domain isEqualToString:NSPOSIXErrorDomain] && (error.code == EPERM || error.code == EACCES);
     if (!denied) { NCShowError(_window, error); return; }
-    NCAsk(_window, L(@"macOS does not allow reading this folder.", @"macOS nie pozwala czytać tego folderu."),
-          [NSString stringWithFormat:L(@"%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access.",
-                                       @"%@\n\nMożesz na to pozwolić w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery albo Pełny dostęp do dysku."), error.userInfo[NSFilePathErrorKey]],
-          @[L(@"Open Settings", @"Otwórz Ustawienia"), L(@"Close", @"Zamknij")], NO, ^(NSInteger i) {
-        if (!i) [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"]];
+    NCAsk(_window, L(@"macOS does not allow reading this folder."),
+          [NSString stringWithFormat:L(@"%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access."), error.userInfo[NSFilePathErrorKey]],
+          @[L(@"Open Settings"), L(@"Close")], NO, ^(NSInteger i) {
+        if (!i) [self openFolderSettings];
     });
 }
 
@@ -309,23 +451,40 @@ static NSArray<NSArray<NSString *> *> *ToolbarItems(void) {
 
 #pragma mark Messages
 
-- (void)toast:(NSString *)text {
+- (void)toast:(NSString *)text { [self toast:text symbol:@"info.circle.fill" color:NCTheme.current.accent busy:NO]; }
+
+- (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy {
+    _toast.preferredMaxLayoutWidth = _toastBox.superview.bounds.size.width * 0.8 - 160;
     _toast.stringValue = text;
+    _toastIcon.image = NCSymbol(symbol, nil);
+    _toastIcon.contentTintColor = color;
+    _toastBar.hidden = !busy;
+    _toastBar.fraction = busy ? -1 : 0;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(hideToast) object:nil];
-    _toastBox.animator.alphaValue = 1;
-    [self performSelector:@selector(hideToast) withObject:nil afterDelay:3];
+    if (_toastBox.alphaValue < 0.1 && NCMotion()) {   // rises into place
+        _toastPlace.constant = -18;
+        [_window.contentView layoutSubtreeIfNeeded];
+    }
+    [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
+        c.duration = 0.25;
+        c.timingFunction = [CAMediaTimingFunction functionWithControlPoints:0.2 :1.3 :0.4 :1];
+        self->_toastBox.animator.alphaValue = 1;
+        self->_toastPlace.animator.constant = -38;
+    }];
+    if (!busy) [self performSelector:@selector(hideToast) withObject:nil afterDelay:3];
     NSAccessibilityPostNotificationWithUserInfo(_window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: text });
 }
 
 - (void)hideToast { _toastBox.animator.alphaValue = 0; }
 
 - (void)run:(NSString *)title work:(NSString *(^)(NSError **))work {
-    [self toast:title];
+    [self toast:title symbol:@"gearshape.fill" color:NCTheme.current.accent busy:YES];
     __block NSError *error;
     __block NSString *result;
     NCBackground(^{ NSError *e; result = work(&e); error = e; }, ^{
         [self reloadBoth];
-        if (result) [self toast:result]; else NCShowError(self.window, error);
+        if (result) [self toast:result symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        else { [self hideToast]; NCShowError(self.window, error); }
     });
 }
 @end

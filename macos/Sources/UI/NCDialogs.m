@@ -5,18 +5,19 @@
 #import "NCProcess.h"
 #import "NCTools.h"
 #import "NCUI.h"
+#import "NCVisuals.h"
 
-/// Calls a block whenever the text of a field changes.
-@interface NCFieldWatcher : NSObject <NSTextFieldDelegate>
-@property (copy) NCBlock changed;
-@end
-@implementation NCFieldWatcher
-- (void)controlTextDidChange:(NSNotification *)n { self.changed(); }
-- (void)toggled:(id)sender { self.changed(); }
-@end
+static NSString *Cancel(void) { return L(@"Cancel"); }
+static NSString *Close(void) { return L(@"Close"); }
 
-static NSString *Cancel(void) { return L(@"Cancel", @"Anuluj"); }
-static NSString *Close(void) { return L(@"Close", @"Zamknij"); }
+/// ⌘W and Escape close it.
+@interface NCSettingsWindow : NSWindow
+@property NCFieldWatcher *watcher;
+@end
+@implementation NCSettingsWindow
+- (void)closeTab:(id)sender { [self performClose:sender]; }
+- (void)cancelOperation:(id)sender { [self performClose:sender]; }
+@end
 
 @implementation NCMain (Dialogs)
 
@@ -25,11 +26,13 @@ static NSString *Close(void) { return L(@"Close", @"Zamknij"); }
 - (void)search:(id)sender {
     if (![self requireLocal:self.active]) return;
     NSString *folder = self.active.path;
-    NSTextField *name = NCField(@"", L(@"part of a name or *.jpg", @"część nazwy albo *.jpg"), 180);
-    NSTextField *text = NCField(@"", L(@"text inside files (optional)", @"tekst w plikach (opcjonalnie)"), 180);
-    NSTextField *status = NCLabel(folder, NSColor.secondaryLabelColor);
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[T(@"ColName"), L(@"Folder", @"Folder"), T(@"ColSize"), T(@"ColMod")] widths:@[@200, @300, @70, @145] checkable:NO];
+    NSTextField *name = NCField(@"", L(@"part of a name or *.jpg"), 180);
+    NSTextField *text = NCField(@"", L(@"text inside files (optional)"), 180);
+    NSTextField *status = [NCPathLabel path:folder prefix:nil];
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<NCItem *> *found = [NSMutableArray array];
+    grid.icon = ^(NSInteger row) { return NCIconFor(found[row]); };
+    [grid hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
     __block NSUInteger ticket = 0;
     __block __weak NSWindow *sheet;
@@ -40,7 +43,7 @@ static NSString *Close(void) { return L(@"Close", @"Zamknij"); }
         grid.rows = @[];
         NSString *n = name.stringValue, *t = text.stringValue;
         if (!n.length && !t.length) return;
-        status.stringValue = L(@"Searching…", @"Szukam…");
+        status.stringValue = L(@"Searching…");
         NSMutableArray *rows = [NSMutableArray array];
         NCBackground(^{
             [NCTools search:folder name:n text:t limit:Limit cancelled:^BOOL { return ticket != mine; } found:^(NSArray<NCItem *> *batch) {
@@ -51,12 +54,13 @@ static NSString *Close(void) { return L(@"Close", @"Zamknij"); }
                         [rows addObject:@[it->name, it->directory, it.sizeText, it.modifiedText]];
                     }
                     grid.rows = rows;
-                    status.stringValue = [NSString stringWithFormat:L(@"Found: %lu", @"Znaleziono: %lu"), rows.count];
+                    status.stringValue = [NSString stringWithFormat:L(@"Found: %lu"), rows.count];
                 });
             }];
         }, ^{
             if (ticket != mine) return;
-            status.stringValue = [NSString stringWithFormat:rows.count >= Limit ? L(@"First %lu results", @"Pierwsze wyniki: %lu") : L(@"Found: %lu", @"Znaleziono: %lu"), rows.count];
+            [grid hint:@"magnifyingglass" text:L(@"Nothing found")];
+            status.stringValue = [NSString stringWithFormat:rows.count >= Limit ? L(@"First %lu results") : L(@"Found: %lu"), rows.count];
         });
     };
     NCBlock close = ^{ ticket++; NCEndSheet(sheet); };
@@ -70,10 +74,10 @@ static NSString *Close(void) { return L(@"Close", @"Zamknij"); }
     grid.opened = go;
     NSStackView *fields = NCRow(@[name, text]);
     fields.distribution = NSStackViewDistributionFillEqually;
-    sheet = NCSheet(self.window, L(@"Search files", @"Szukaj plików"), NCColumn(@[fields, status, grid]), NSMakeSize(780, 480), @[
-        [NCButton title:L(@"Search", @"Szukaj") run:start],
-        [NCButton title:L(@"Go to file", @"Przejdź do pliku") run:^{ go(grid.table.selectedRow); }],
-        [NCButton title:L(@"Feed to panel", @"Pokaż w panelu") run:^{
+    sheet = NCSheet(self.window, @"magnifyingglass", L(@"Search files"), NCColumn(@[fields, status, grid]), NSMakeSize(780, 480), @[
+        [NCButton title:L(@"Search") run:start],
+        [NCButton title:L(@"Go to file") run:^{ go(grid.table.selectedRow); }],
+        [NCButton title:L(@"Feed to panel") run:^{
             if (!found.count) return;
             NCPlace *place = [NCPlace path:folder];
             place.found = found;
@@ -104,7 +108,7 @@ static NSArray<NSString *> *NewNames(NSArray<NCItem *> *items, NSString *find, N
 }
 
 /// Two passes through temporary names, so that "1→2, 2→3" works and nothing is overwritten.
-static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, NSUInteger *renamed) {
+static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, NCAction *action) {
     NSError *error;
     NSMutableArray<NSArray<NSString *> *> *moved = [NSMutableArray array];   // original, temporary, target
     for (NSUInteger i = 0; i < items.count && !error; i++) {
@@ -114,12 +118,15 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     }
     NSUInteger done = 0;
     for (; done < moved.count && !error; done++) if (![NCFileOps rename:moved[done][1] to:moved[done][2] error:&error]) break;
-    *renamed = error ? 0 : done;
     if (error) {   // put everything back
         for (NSUInteger i = 0; i < done; i++) [NCFileOps rename:moved[i][2] to:moved[i][1] error:nil];
         for (NSArray *m in moved) [NCFileOps rename:m[1] to:m[0] error:nil];
+        return error;
     }
-    return error;
+    // With the temporary names, so that undoing also works when files exchanged their names.
+    for (NSArray *m in moved) [action moved:m[0] to:m[1]];
+    for (NSArray *m in moved) [action moved:m[1] to:m[2]];
+    return nil;
 }
 
 - (void)multiRename:(id)sender {
@@ -127,10 +134,11 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSArray<NCItem *> *items = self.active.targets;
     if (items.count < 2) items = [self.active.items filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCItem *it, NSDictionary *b) { return !it->isFolder; }]];
     if (!items.count) return;
-    NSTextField *find = NCField(@"", nil, 220), *replace = NCField(@"", nil, 220), *prefix = NCField(@"", L(@"for example: Trip_[C]_", @"na przykład: Wakacje_[C]_"), 220);
-    NSButton *strip = NCCheckbox(L(@"Remove diacritics (ą → a)", @"Usuń polskie znaki (ą → a)"), NO);
-    NSTextField *status = NCLabel(@"", NSColor.secondaryLabelColor);
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Now", @"Teraz"), L(@"After", @"Po zmianie")] widths:@[@300, @300] checkable:NO];
+    NSTextField *find = NCField(@"", nil, 220), *replace = NCField(@"", nil, 220), *prefix = NCField(@"", L(@"for example: Trip_[C]_"), 220);
+    NSButton *strip = NCCheckbox(L(@"Remove diacritics (ą → a)"), NO);
+    NSTextField *status = NCLabel(@"", NCTheme.quiet);
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Now"), L(@"After")] widths:@[@300, @300] checkable:NO];
+    grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
     __block NSArray<NSString *> *names;
     __block BOOL valid = NO;
     __block __weak NSWindow *sheet;
@@ -146,30 +154,31 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             changed += ![items[i]->name isEqualToString:names[i]];
             problem = problem ?: [NCFileOps validateName:names[i]];
             NSString *key = [items[i]->directory stringByAppendingPathComponent:names[i]].lowercaseString;
-            if ([seen containsObject:key]) problem = problem ?: NCError([NSString stringWithFormat:L(@"Two files would be named %@.", @"Dwa pliki miałyby nazwę %@."), names[i]]);
+            if ([seen containsObject:key]) problem = problem ?: NCError([NSString stringWithFormat:L(@"Two files would be named %@."), names[i]]);
             [seen addObject:key];
         }
         grid.rows = rows;
         valid = !problem && changed;
-        status.stringValue = problem ? problem.localizedDescription : [NSString stringWithFormat:L(@"%lu of %lu names change", @"Zmieni się nazw: %lu z %lu"), changed, items.count];
-        status.textColor = problem ? NSColor.systemRedColor : NSColor.secondaryLabelColor;
+        status.stringValue = problem ? problem.localizedDescription : [NSString stringWithFormat:L(@"%lu of %lu names change"), changed, items.count];
+        status.textColor = problem ? NSColor.systemRedColor : NCTheme.quiet;
     };
-    grid.color = ^NSColor *(NSInteger row) { return [items[row]->name isEqualToString:names[row]] ? NSColor.secondaryLabelColor : nil; };
+    grid.color = ^NSColor *(NSInteger row) { return [items[row]->name isEqualToString:names[row]] ? NCTheme.quiet : nil; };
     for (NSTextField *f in @[find, replace, prefix]) f.delegate = watcher;
     strip.target = watcher;
     strip.action = @selector(toggled:);
-    NSGridView *form = NCForm(@[@[NCLabel(L(@"Find:", @"Znajdź:"), nil), find], @[NCLabel(L(@"Replace with:", @"Zamień na:"), nil), replace],
-                                @[NCLabel(L(@"Prefix:", @"Przedrostek:"), nil), prefix], @[NSGridCell.emptyContentView, strip]]);
+    NSGridView *form = NCForm(@[@[NCLabel(L(@"Find:"), nil), find], @[NCLabel(L(@"Replace with:"), nil), replace],
+                                @[NCLabel(L(@"Prefix:"), nil), prefix], @[NSGridCell.emptyContentView, strip]]);
     watcher.changed();
-    sheet = NCSheet(self.window, L(@"Rename many files", @"Zmień wiele nazw"), NCColumn(@[form, grid, status]), NSMakeSize(680, 480), @[
-        [NCButton title:L(@"Rename", @"Zmień nazwy") run:^{
+    sheet = NCSheet(self.window, @"character.cursor.ibeam", L(@"Rename many files"), NCColumn(@[form, grid, status]), NSMakeSize(680, 480), @[
+        [NCButton title:L(@"Rename|many") run:^{
             (void)watcher;   // keeps the delegate alive as long as the sheet
             if (!valid) { NSBeep(); return; }
-            NSUInteger renamed;
-            NSError *error = RenameAll(items, names, &renamed);
+            NCAction *action = [NCAction title:L(@"Rename many files")];
+            NSError *error = RenameAll(items, names, action);
+            [self.history record:action];
             NCEndSheet(sheet);
             [self reloadBoth];
-            if (error) NCShowError(self.window, error); else [self toast:[NSString stringWithFormat:L(@"Renamed: %lu", @"Zmieniono nazw: %lu"), renamed]];
+            if (error) NCShowError(self.window, error); else [self toast:[NSString stringWithFormat:L(@"Renamed: %lu"), action.steps.count / 2]];
         }],
         [NCButton title:Cancel() run:^{ NCEndSheet(sheet); }]]);
     [sheet makeFirstResponder:find];
@@ -179,19 +188,19 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
 
 /// Compares the two folders (one level, as shown) and lets the user choose what to copy where.
 - (void)syncQuietly:(BOOL)quietly {
-    if (!self.left.place.isLocalFolder || !self.right.place.isLocalFolder) {
-        if (!quietly) [self toast:L(@"Synchronization needs a local folder in both panels.", @"Synchronizacja wymaga lokalnego folderu w obu panelach.")];
+    if (!self.left.place.isLocalFolder || !self.right.place.isLocalFolder || self.left.place.flat || self.right.place.flat) {
+        if (!quietly) [self toast:L(@"Synchronization needs a local folder in both panels.")];
         return;
     }
     NSString *left = self.left.path, *right = self.right.path;
-    if ([NCFileOps isSameFile:left as:right]) { if (!quietly) [self toast:L(@"Both panels show the same folder.", @"Oba panele pokazują ten sam folder.")]; return; }
+    if ([NCFileOps isSameFile:left as:right]) { if (!quietly) [self toast:L(@"Both panels show the same folder.")]; return; }
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
     NSError *error;
     NSArray<NCItem *> *l = [NCDirectory list:left showHidden:hidden error:&error], *r = error ? nil : [NCDirectory list:right showHidden:hidden error:&error];
     if (error) { if (!quietly) NCShowError(self.window, error); return; }
     NSUInteger a, b, c;
     [NCDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c];
-    if (!(a + b + c)) { if (!quietly) [self toast:L(@"Both folders hold the same files.", @"W obu folderach są te same pliki.")]; return; }
+    if (!(a + b + c)) { if (!quietly) [self toast:L(@"Both folders hold the same files.")]; return; }
 
     NSMutableArray<NCItem *> *items = [NSMutableArray array];
     NSMutableArray *rows = [NSMutableArray array];
@@ -199,25 +208,25 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         for (NCItem *it in side) {
             if (it->compare != NCCompareUnique && it->compare != NCCompareNewer) continue;
             [items addObject:it];
-            [rows addObject:@[it->name, side == l ? L(@"→ to right", @"→ do prawego") : L(@"← to left", @"← do lewego"),
-                              it->compare == NCCompareUnique ? L(@"missing on the other side", @"brak po drugiej stronie") : L(@"newer, replaces the older", @"nowszy, zastąpi starszy"),
+            [rows addObject:@[it->name, side == l ? L(@"→ to right") : L(@"← to left"),
+                              it->compare == NCCompareUnique ? L(@"missing on the other side") : L(@"newer, replaces the older"),
                               it.sizeText, it.modifiedText]];
         }
     // Same time but different size: nobody can tell which one is right, so it is only reported.
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[T(@"ColName"), L(@"Direction", @"Kierunek"), L(@"Reason", @"Powód"), T(@"ColSize"), T(@"ColMod")]
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Direction"), L(@"Reason"), L(@"Size"), L(@"Modified")]
                                             widths:@[@220, @90, @190, @70, @145] checkable:YES];
+    grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
     [grid.checked addIndexesInRange:NSMakeRange(0, items.count)];
     grid.rows = rows;
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, L(@"Synchronize folders", @"Synchronizuj foldery"),
-        NCColumn(@[NCLabel([NSString stringWithFormat:@"%@  ↔  %@", left, right], NSColor.secondaryLabelColor), grid]), NSMakeSize(760, 440), @[
-        [NCButton title:L(@"Copy selected", @"Kopiuj zaznaczone") run:^{
+    sheet = NCSheet(self.window, @"arrow.triangle.2.circlepath", L(@"Synchronize folders"),
+        NCColumn(@[[NCPathLabel path:left prefix:@"◀  "], [NCPathLabel path:right prefix:@"▶  "], grid]), NSMakeSize(760, 440), @[
+        [NCButton title:L(@"Copy selected") run:^{
             NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
             [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
             NCEndSheet(sheet);
-            NSInteger buffer = [NSUserDefaults.standardUserDefaults integerForKey:@"bufferKB"];
-            if (toRight.count) [self.queue add:[NCTransfer transfer:toRight to:right move:NO conflict:NCConflictReplace bufferKB:buffer completion:^(NCJob *j) { [self reloadBoth]; }]];
-            if (toLeft.count) [self.queue add:[NCTransfer transfer:toLeft to:left move:NO conflict:NCConflictReplace bufferKB:buffer completion:^(NCJob *j) { [self reloadBoth]; }]];
+            [self startTransfer:toRight to:right move:NO conflict:NCConflictReplace];
+            [self startTransfer:toLeft to:left move:NO conflict:NCConflictReplace];
         }],
         [NCButton title:Cancel() run:^{ NCEndSheet(sheet); }]]);
 }
@@ -228,7 +237,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     if (self.autoSync) {
         [self.autoSync invalidate];
         self.autoSync = nil;
-        [self toast:L(@"Automatic checking is off.", @"Wyłączono automatyczne sprawdzanie.")];
+        [self toast:L(@"Automatic checking is off.")];
         return;
     }
     __weak NCMain *me = self;
@@ -236,19 +245,19 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         if (!me.window.attachedSheet && !me.queue.busy) [me syncQuietly:YES];
     }];
     self.autoSync.tolerance = 5;
-    [self toast:L(@"Every 60 s the panels are compared; copying always waits for your decision.", @"Co 60 s panele są porównywane; kopiowanie zawsze czeka na Twoją decyzję.")];
+    [self toast:L(@"Every 60 s the panels are compared; copying always waits for your decision.")];
 }
 
 - (void)findDuplicates:(id)sender {
     if (![self requireLocal:self.left] || ![self requireLocal:self.right]) return;
     NSArray *all = [self.left.items arrayByAddingObjectsFromArray:[NCFileOps isSameFile:self.left.path as:self.right.path] ? @[] : self.right.items];
     __block NSArray<NSArray<NCItem *> *> *groups;
-    [self toast:L(@"Comparing contents…", @"Porównuję zawartość…")];
+    [self toast:L(@"Comparing contents…")];
     NCBackground(^{ groups = [NCTools duplicatesIn:all]; }, ^{
-        if (!groups.count) { [self toast:L(@"No duplicates.", @"Brak duplikatów.")]; return; }
+        if (!groups.count) { [self toast:L(@"No duplicates.")]; return; }
         NSMutableArray<NCItem *> *items = [NSMutableArray array];
         NSMutableArray *rows = [NSMutableArray array];
-        NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Group", @"Grupa"), T(@"ColName"), L(@"Folder", @"Folder"), T(@"ColSize")] widths:@[@50, @220, @300, @70] checkable:YES];
+        NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Group"), L(@"Name"), L(@"Folder"), L(@"Size")] widths:@[@50, @220, @300, @70] checkable:YES];
         [groups enumerateObjectsUsingBlock:^(NSArray<NCItem *> *group, NSUInteger g, BOOL *stop) {
             for (NCItem *it in group) {
                 if (it != group[0]) [grid.checked addIndex:items.count];   // the first copy stays
@@ -256,15 +265,16 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
                 [rows addObject:@[@(g + 1).stringValue, it->name, it->directory, it.sizeText]];
             }
         }];
+        grid.icon = ^(NSInteger row) { return NCIconFor(items[row]); };
         grid.rows = rows;
         __block __weak NSWindow *sheet;
-        sheet = NCSheet(self.window, L(@"Files with identical content", @"Pliki o identycznej zawartości"), grid, NSMakeSize(740, 420), @[
-            [NCButton title:L(@"Move checked to Trash", @"Zaznaczone do Kosza") run:^{
+        sheet = NCSheet(self.window, @"doc.on.doc", L(@"Files with identical content"), grid, NSMakeSize(740, 420), @[
+            [NCButton title:L(@"Move checked to Trash") run:^{
                 NSArray *chosen = [[items objectsAtIndexes:grid.checked] valueForKey:@"path"];
                 for (NSArray *group in groups) {   // never all copies of a file
                     BOOL keeps = NO;
                     for (NCItem *it in group) keeps |= ![chosen containsObject:it.path];
-                    if (!keeps) { NCAlert(sheet, L(@"Leave one copy in every group.", @"Zostaw jedną kopię w każdej grupie."), nil); return; }
+                    if (!keeps) { NCAlert(sheet, L(@"Leave one copy in every group."), nil); return; }
                 }
                 NCEndSheet(sheet);
                 dispatch_async(dispatch_get_main_queue(), ^{ [self deletePaths:chosen permanently:NO]; });
@@ -284,22 +294,23 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     if (!entries) { NCShowError(self.window, error); return; }
     NSMutableArray *rows = [NSMutableArray array];
     for (NCArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : NCFormatBytes(e.size), e.isFolder ? @"" : NCFormatBytes(e.packedSize)]];
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[T(@"ColName"), T(@"ColSize"), L(@"Packed", @"Po spakowaniu")] widths:@[@440, @90, @90] checkable:NO];
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
+    grid.icon = ^(NSInteger row) { return NCIconFor([NCItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
     grid.rows = rows;
     __block __weak NSWindow *sheet;
     void (^extract)(NSString *, NSString *) = ^(NSString *entry, NSString *folder) {
         NCEndSheet(sheet);
-        [self run:L(@"Unpacking…", @"Rozpakowuję…") work:^NSString *(NSError **e) {
-            return [NCArchive unpack:path entry:entry to:folder error:e] ? [NSString stringWithFormat:L(@"Unpacked to: %@", @"Rozpakowano do: %@"), folder] : nil;
+        [self run:L(@"Unpacking…") work:^NSString *(NSError **e) {
+            return [NCArchive unpack:path entry:entry to:folder error:e] ? [NSString stringWithFormat:L(@"Unpacked to: %@"), folder] : nil;
         }];
     };
-    sheet = NCSheet(self.window, it->name, NCColumn(@[NCLabel([NSString stringWithFormat:L(@"%lu entries. Target: %@", @"Pozycje: %lu. Cel: %@"), entries.count, target], NSColor.secondaryLabelColor), grid]),
+    sheet = NCSheet(self.window, @"archivebox", it->name, NCColumn(@[[NCPathLabel path:target prefix:[NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, @""]], grid]),
         NSMakeSize(700, 440), @[
-        [NCButton title:L(@"Unpack selected", @"Rozpakuj zaznaczone") run:^{
+        [NCButton title:L(@"Unpack selected") run:^{
             NSInteger row = grid.table.selectedRow;
             if (row >= 0) extract(entries[row].name, target); else NSBeep();
         }],
-        [NCButton title:L(@"Unpack all", @"Rozpakuj wszystko") run:^{ extract(nil, [NCFileOps freePathFor:[target stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]]); }],
+        [NCButton title:L(@"Unpack all") run:^{ extract(nil, [NCFileOps freePathFor:[target stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]]); }],
         [NCButton title:Close() run:^{ NCEndSheet(sheet); }]]);
 }
 
@@ -307,17 +318,18 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
 
 - (void)siteManager:(id)sender {
     NSMutableArray<NCSite *> *sites = [NCSite.saved mutableCopy];
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name", @"Nazwa"), L(@"Protocol", @"Protokół"), L(@"Server", @"Serwer"), L(@"User", @"Użytkownik")] widths:@[@140, @70, @180, @110] checkable:NO];
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Protocol"), L(@"Server"), L(@"User")] widths:@[@140, @70, @180, @110] checkable:NO];
+    [grid hint:@"network" text:L(@"No saved sites yet")];
     NCBlock show = ^{
         NSMutableArray *rows = [NSMutableArray array];
         for (NCSite *s in sites) [rows addObject:@[s.name ?: @"", s.protocol ?: @"", s.host ?: @"", s.user ?: @""]];
         grid.rows = rows;
     };
     show();
-    NSTextField *name = NCField(@"", L(@"any name", @"dowolna nazwa"), 220), *host = NCField(@"", @"ftp.example.com", 220), *port = NCField(@"21", nil, 60),
+    NSTextField *name = NCField(@"", L(@"any name"), 220), *host = NCField(@"", @"ftp.example.com", 220), *port = NCField(@"21", nil, 60),
                 *user = NCField(@"", @"anonymous", 220), *path = NCField(@"/", nil, 220);
     NSSecureTextField *password = [NSSecureTextField new];
-    password.placeholderString = L(@"never saved", @"nigdy nie zapisywane");
+    password.placeholderString = L(@"never saved");
     NSPopUpButton *protocol = [NSPopUpButton new];
     [protocol addItemsWithTitles:@[@"FTP", @"FTPS", @"SFTP"]];
     NCFieldWatcher *watcher = [NCFieldWatcher new];
@@ -347,15 +359,13 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         path.stringValue = s.path ?: @"/";
         [password.window makeFirstResponder:password];
     };
-    NSGridView *form = NCForm(@[@[NCLabel(L(@"Name:", @"Nazwa:"), nil), name], @[NCLabel(L(@"Protocol:", @"Protokół:"), nil), protocol],
-        @[NCLabel(L(@"Server:", @"Serwer:"), nil), host], @[NCLabel(L(@"Port:", @"Port:"), nil), port], @[NCLabel(L(@"User:", @"Użytkownik:"), nil), user],
-        @[NCLabel(L(@"Password:", @"Hasło:"), nil), password], @[NCLabel(L(@"Folder:", @"Folder:"), nil), path]]);
-    NSTextField *note = NCLabel(L(@"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted.",
-                                  @"Dwuklik na zapisanym serwerze wypełnia formularz. SFTP otwiera się w Terminalu. Zwykły FTP wysyła hasła bez szyfrowania."), NSColor.secondaryLabelColor);
-    note.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    NSGridView *form = NCForm(@[@[NCLabel(L(@"Name:"), nil), name], @[NCLabel(L(@"Protocol:"), nil), protocol],
+        @[NCLabel(L(@"Server:"), nil), host], @[NCLabel(L(@"Port:"), nil), port], @[NCLabel(L(@"User:"), nil), user],
+        @[NCLabel(L(@"Password:"), nil), password], @[NCLabel(L(@"Folder:"), nil), path]]);
+    NSTextField *note = NCNote(L(@"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted."));
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, L(@"FTP, FTPS and SFTP sites", @"Serwery FTP, FTPS i SFTP"), NCColumn(@[grid, form, note]), NSMakeSize(620, 520), @[
-        [NCButton title:L(@"Connect", @"Połącz") run:^{
+    sheet = NCSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), NCColumn(@[grid, form, note]), NSMakeSize(620, 520), @[
+        [NCButton title:L(@"Connect") run:^{
             (void)watcher;
             NCSite *s = entered();
             if (!s) return;
@@ -366,7 +376,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             [self.active goTo:place select:nil];
             [self.active focusList];
         }],
-        [NCButton title:L(@"Save", @"Zapisz") run:^{
+        [NCButton title:L(@"Save") run:^{
             NCSite *s = entered();
             if (!s) return;
             [sites filterUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCSite *old, NSDictionary *b) { return ![old.name isEqualToString:s.name]; }]];
@@ -374,7 +384,7 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
             NCSite.saved = sites;
             show();
         }],
-        [NCButton title:L(@"Remove", @"Usuń") run:^{
+        [NCButton title:L(@"Remove") run:^{
             NSInteger row = grid.table.selectedRow;
             if (row < 0) { NSBeep(); return; }
             [sites removeObjectAtIndex:row];
@@ -390,11 +400,11 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     if (![self requireLocal:self.active]) return;
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSMutableArray<NSArray<NSString *> *> *macros = [[d arrayForKey:@"macros"] mutableCopy] ?: [@[
-        @[L(@"Disk usage by folder", @"Zajętość folderów"), @"du -sh {dir}/* | sort -h"],
-        @[L(@"Git status", @"Stan repozytorium Git"), @"git status"]] mutableCopy];
-    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name", @"Nazwa"), L(@"Command", @"Polecenie")] widths:@[@170, @380] checkable:NO];
+        @[L(@"Disk usage by folder"), @"du -sh {dir}/* | sort -h"],
+        @[L(@"Git status"), @"git status"]] mutableCopy];
+    NCGrid *grid = [[NCGrid alloc] initWithColumns:@[L(@"Name"), L(@"Command")] widths:@[@170, @380] checkable:NO];
     grid.rows = macros;
-    NSTextField *name = NCField(@"", L(@"Name", @"Nazwa"), 150), *command = NCField(@"", L(@"Command; {dir} is the current folder", @"Polecenie; {dir} to bieżący folder"), 320);
+    NSTextField *name = NCField(@"", L(@"Name"), 150), *command = NCField(@"", L(@"Command; {dir} is the current folder"), 320);
     __block __weak NSWindow *sheet;
     void (^start)(NSInteger) = ^(NSInteger row) {
         if (row < 0) { NSBeep(); return; }
@@ -402,16 +412,16 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         [NCProcess runInTerminal:macros[row][1] folder:self.active.path];
     };
     grid.opened = start;
-    NCButton *add = [NCButton title:L(@"Add", @"Dodaj") run:^{
+    NCButton *add = [NCButton title:L(@"Add") run:^{
         if (!name.stringValue.length || !command.stringValue.length) { NSBeep(); return; }
         [macros addObject:@[name.stringValue, command.stringValue]];
         grid.rows = macros;
         [d setObject:macros forKey:@"macros"];
         name.stringValue = command.stringValue = @"";
     }];
-    sheet = NCSheet(self.window, L(@"My commands", @"Moje polecenia"), NCColumn(@[grid, NCRow(@[name, command, add])]), NSMakeSize(640, 380), @[
-        [NCButton title:L(@"Run in Terminal", @"Uruchom w Terminalu") run:^{ start(grid.table.selectedRow); }],
-        [NCButton title:L(@"Remove", @"Usuń") run:^{
+    sheet = NCSheet(self.window, @"terminal", L(@"My commands"), NCColumn(@[grid, NCRow(@[name, command, add])]), NSMakeSize(640, 380), @[
+        [NCButton title:L(@"Run in Terminal") run:^{ start(grid.table.selectedRow); }],
+        [NCButton title:L(@"Remove") run:^{
             NSInteger row = grid.table.selectedRow;
             if (row < 0) { NSBeep(); return; }
             [macros removeObjectAtIndex:row];
@@ -423,7 +433,14 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
 
 #pragma mark Settings
 
+static void Redraw(NSView *view) {
+    view.needsDisplay = YES;
+    for (NSView *v in view.subviews) Redraw(v);
+}
+
+/// A window of its own that stays open while the work goes on. Every change applies at once.
 - (void)settings:(id)sender {
+    if (self.settingsWindow.visible) { [self.settingsWindow makeKeyAndOrderFront:nil]; return; }
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSPopUpButton *(^popup)(NSArray<NSString *> *, NSInteger) = ^(NSArray<NSString *> *titles, NSInteger selected) {
         NSPopUpButton *p = [NSPopUpButton new];
@@ -435,9 +452,11 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSArray *codes = NCLanguage.codes;
     NSMutableArray *languageNames = [NSMutableArray array];
     for (NSString *c in codes) [languageNames addObject:[NCLanguage nameOf:c]];
-    NSPopUpButton *theme = popup(NCTheme.names, [NCTheme.names indexOfObject:NCTheme.current.name]);
     NSPopUpButton *language = popup(languageNames, [codes indexOfObject:NCLanguage.current]);
-    NSPopUpButton *sort = popup(@[L(@"Date, newest first", @"Data, najnowsze najpierw"), T(@"ColName"), T(@"ColExt"), T(@"ColSize"), L(@"Kind", @"Rodzaj")], [sorts indexOfObject:@([d integerForKey:@"sortKey"])]);
+    NSArray<NCToolColor *> *toolColors = NCToolColors();
+    NSPopUpButton *icons = popup([toolColors valueForKey:@"title"], [[toolColors valueForKey:@"name"] indexOfObject:[d stringForKey:@"toolbarColor"] ?: @""]);
+    for (NSUInteger i = 0; i < toolColors.count; i++) [icons itemAtIndex:i].image = toolColors[i].swatch;
+    NSPopUpButton *sort = popup(@[L(@"Date, newest first"), L(@"Name"), L(@"Ext"), L(@"Size"), L(@"Kind")], [sorts indexOfObject:@([d integerForKey:@"sortKey"])]);
     NSPopUpButton *buffer = popup(@[@"64 KB", @"256 KB", @"1 MB", @"4 MB"], [buffers indexOfObject:@([d integerForKey:@"bufferKB"])]);
     NSPopUpButton *delay = popup(@[@"0.2 s", @"0.4 s", @"0.8 s", @"1.5 s"], [delays indexOfObject:@([d integerForKey:@"NSInitialToolTipDelay"])]);
     NSStepper *stepper = [NSStepper new];
@@ -446,31 +465,73 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     stepper.doubleValue = [d doubleForKey:@"fontSize"];
     NSTextField *size = NCLabel(stepper.stringValue, nil);
     [size takeIntValueFrom:stepper];
-    stepper.target = size;
-    stepper.action = @selector(takeIntValueFrom:);
-    NSButton *hidden = NCCheckbox(L(@"Show hidden files", @"Pokazuj ukryte pliki"), [d boolForKey:@"showHidden"]);
-    NSButton *confirm = NCCheckbox(L(@"Ask before moving to Trash", @"Pytaj przed przeniesieniem do Kosza"), [d boolForKey:@"confirmDelete"]);
-    NSButton *sizes = NCCheckbox(L(@"Calculate folder sizes automatically", @"Automatycznie obliczaj rozmiary folderów"), [d boolForKey:@"autoSizes"]);
-    NSView *empty = NSGridCell.emptyContentView;
-    NSGridView *form = NCForm(@[@[NCLabel(L(@"Theme:", @"Motyw:"), nil), theme], @[NCLabel(L(@"Language:", @"Język:"), nil), language],
-        @[NCLabel(L(@"Text size:", @"Wielkość tekstu:"), nil), NCRow(@[size, stepper])], @[NCLabel(L(@"Sort new folders by:", @"Sortuj foldery według:"), nil), sort],
-        @[NCLabel(L(@"Copy buffer:", @"Bufor kopiowania:"), nil), buffer], @[NCLabel(L(@"Tooltip delay:", @"Opóźnienie podpowiedzi:"), nil), delay],
-        @[empty, hidden], @[empty, confirm], @[empty, sizes]]);
-    __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, L(@"Settings", @"Ustawienia"), form, NSMakeSize(480, 380), @[
-        [NCButton title:L(@"Save", @"Zapisz") run:^{
-            [d setDouble:stepper.doubleValue forKey:@"fontSize"];
-            [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
-            [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
-            [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
-            [d setBool:hidden.state forKey:@"showHidden"];
-            [d setBool:confirm.state forKey:@"confirmDelete"];
-            [d setBool:sizes.state forKey:@"autoSizes"];
-            [NCTheme use:theme.titleOfSelectedItem];
-            NCLanguage.current = codes[language.indexOfSelectedItem];
-            NCEndSheet(sheet);
-            [self rebuild];
-        }],
-        [NCButton title:Cancel() run:^{ NCEndSheet(sheet); }]]);
+    NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return NCToggle(name, [d boolForKey:key]); };
+    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes");
+    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes");
+    NCThemePicker *theme = [NCThemePicker new];
+    theme.selected = NCTheme.current.name;
+    NSStackView *cards = NCColumn(@[
+        NCCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), NCRow(@[size, stepper])]]),
+        NCCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
+        NCCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay]])]);
+    enum { Margin = 20, Width = 560 };
+    cards.spacing = 16;
+    cards.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
+    for (NSLayoutConstraint *c in cards.constraints) if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == cards) c.constant = -2 * Margin;
+    [cards.widthAnchor constraintGreaterThanOrEqualToConstant:Width].active = YES;
+
+    NCSettingsWindow *window = [[NCSettingsWindow alloc] initWithContentRect:NSMakeRect(0, 0, Width, 100) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable
+                                                                     backing:NSBackingStoreBuffered defer:YES];
+    window.releasedWhenClosed = NO;
+    window.title = L(@"MarGib Files Settings");
+    window.contentView = cards;
+    [window setContentSize:cards.fittingSize];
+    __weak NCMain *me = self;
+    __weak NSWindow *shown = window;
+    theme.changed = ^(NSString *name) {
+        [NCTheme use:name];
+        [me rebuild];
+        Redraw(shown.contentView);
+    };
+    NCFieldWatcher *watcher = window.watcher = [NCFieldWatcher new];
+    watcher.changed = ^{
+        [size takeIntValueFrom:stepper];
+        NSString *code = codes[language.indexOfSelectedItem];
+        BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:NCLanguage.current];
+        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state || [d boolForKey:@"foldersFirst"] != folders.state;
+        BOOL columns = [d boolForKey:@"attributes"] != attributes.state;
+        [d setDouble:stepper.doubleValue forKey:@"fontSize"];
+        BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
+        [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
+        if (order) { [me.left forgetOrder]; [me.right forgetOrder]; }
+        [d setObject:toolColors[icons.indexOfSelectedItem].name forKey:@"toolbarColor"];
+        [me recolorToolbar];
+        [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
+        [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
+        [d setBool:hidden.state forKey:@"showHidden"];
+        [d setBool:confirm.state forKey:@"confirmDelete"];
+        [d setBool:sizes.state forKey:@"autoSizes"];
+        [d setBool:typing.state forKey:@"typeToFilter"];
+        [d setBool:folders.state forKey:@"foldersFirst"];
+        [d setBool:attributes.state forKey:@"attributes"];
+        if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
+        if (words) NCLanguage.current = code;
+        if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
+        if (words) dispatch_async(dispatch_get_main_queue(), ^{   // the same window in the new language, after this click has ended
+            NSRect place = shown.frame;
+            [shown close];
+            [me settings:nil];
+            [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
+        });
+    };
+    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes]) {
+        c.target = watcher;
+        c.action = @selector(toggled:);
+    }
+    self.settingsWindow = window;
+    NSRect main = self.window.frame, own = window.frame;
+    [window setFrameOrigin:NSMakePoint(NSMidX(main) - own.size.width / 2, NSMidY(main) - own.size.height / 2)];
+    [window constrainFrameRect:window.frame toScreen:self.window.screen];
+    [window makeKeyAndOrderFront:nil];
 }
 @end

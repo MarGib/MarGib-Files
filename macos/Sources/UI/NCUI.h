@@ -11,7 +11,40 @@ typedef void (^NCBlock)(void);
 @property (copy) NCBlock block;
 @end
 
+/// Calls a block whenever the text of a field changes, or a control with the action `toggled:`.
+@interface NCFieldWatcher : NSObject <NSSearchFieldDelegate>
+@property (copy) NCBlock changed;
+- (void)toggled:(id)sender;
+@end
+
+/// Flat until the pointer is over it.
+@interface NCHoverButton : NCButton
+/// Draws the light behind it; call it first in drawRect:.
+- (void)drawHover;
+/// Where that light is; the whole button unless a subclass is larger than it looks.
+@property (readonly) NSRect hoverRect;
+@property (readonly) BOOL pointedAt;
+@end
+
+/// A symbol in the vivid colour of the theme, with a soft light around it on dark themes.
+@interface NCNeonButton : NCHoverButton
+@end
+
+/// YES when F1 to F12 change brightness and sound on their own, so that F8 means fn and F8. That is how every Mac comes.
+BOOL NCNeedsFn(void);
+
+/// A key and what it does.
+@interface NCKeyButton : NCHoverButton
+/// How much of the title is the key.
+@property NSUInteger keyLength;
+@end
+
+/// One line that gives way when space is short: it is cut in the middle and shows the whole text as a tooltip.
 NSTextField *NCLabel(NSString *text, NSColor *color);
+/// Explanatory text that wraps instead of being cut.
+NSTextField *NCNote(NSString *text);
+/// The least width at which the title of a table column is complete.
+CGFloat NCTitleWidth(NSTableColumn *column);
 NSTextField *NCField(NSString *value, NSString *placeholder, CGFloat width);
 NSButton *NCCheckbox(NSString *title, BOOL on);
 NSStackView *NCRow(NSArray<NSView *> *views);
@@ -20,20 +53,31 @@ NSStackView *NCColumn(NSArray<NSView *> *views);
 NSView *NCSpacer(void);
 /// Label on the left, control on the right, labels aligned.
 NSGridView *NCForm(NSArray<NSArray<NSView *> *> *rows);
+/// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
+@interface NCButtonBar : NSView
+- (instancetype)initWithButtons:(NSArray<NSButton *> *)buttons;
+@end
+
 /// Read-only or editable text in a scroll view; `documentView` is the NSTextView.
 NSScrollView *NCTextArea(NSString *text, BOOL editable);
 NSImage *NCSymbol(NSString *name, NSString *description);
+/// Pictures of menu commands stay visible also on macOS 27, which hides them by default.
+void NCMenuImage(NSMenuItem *item, NSImage *image);
 
-/// Opens `content` as a sheet of `parent`. The last button closes on Escape; the first one is the default.
-NSWindow *NCSheet(NSWindow *parent, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
+/// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
+NSView *NCCard(NSString *title, NSArray<NSArray *> *rows);
+NSSwitch *NCToggle(NSString *name, BOOL on);
+
+/// Opens `content` as a sheet of `parent`, with a symbol before the title. The last button closes on Escape; the first one is the default.
+NSWindow *NCSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
 void NCEndSheet(NSWindow *sheet);
 
 void NCAlert(NSWindow *parent, NSString *title, NSString *text);
 void NCShowError(NSWindow *parent, NSError *error);
-/// `answer` receives the index of the pressed button. The last button is the one Escape presses.
+/// `answer` receives the index of the pressed button. The last button is the one Escape presses. Return presses the first one, unless it destroys something.
 void NCAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger index));
-/// Asks for one line of text. Selects the name without its extension. Not called when cancelled.
-void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, BOOL secret, void (^answer)(NSString *value));
+/// Asks for one line of text; `action` is the title of the button that goes on. Selects the name without its extension. Not called when cancelled.
+void NCPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *value));
 void NCShowText(NSWindow *parent, NSString *title, NSString *text);
 void NCCopyText(NSString *text);
 
@@ -48,4 +92,8 @@ void NCBackground(NCBlock work, NCBlock done);
 @property (readonly) NSMutableIndexSet *checked;
 @property (copy) void (^opened)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row);
+/// A picture before each row; set it before the rows.
+@property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
+/// What an empty table says.
+- (void)hint:(NSString *)symbol text:(NSString *)text;
 @end

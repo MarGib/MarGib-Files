@@ -1,6 +1,8 @@
 // Single-step file operations. None of them ever overwrites an existing file.
 #import <Foundation/Foundation.h>
 
+@class NCAction;
+
 NSError *NCError(NSString *message);
 NSError *NCPosixError(int code, NSString *path);
 
@@ -21,5 +23,10 @@ NSError *NCPosixError(int code, NSString *path);
 /// Copies one file with its metadata, through a temporary file, so a failed copy never damages `to`.
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error;
 /// Moves to Trash, or deletes for good when `permanently`. Returns the number of removed items and the first error.
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently error:(NSError **)error;
+/// What went to the Trash is noted in `action`, which may be nil.
++ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(NCAction *)action error:(NSError **)error;
+/// Returns the new path in the Trash, or nil.
++ (NSString *)trash:(NSString *)path error:(NSError **)error;
+/// Straight into the Trash of iCloud Drive; nil when the file is not there or the move fails.
++ (NSString *)trashInICloud:(NSString *)path;
 @end

@@ -24,7 +24,7 @@ static NSMutableArray<NCEditor *> *windows;
     NSStringEncoding encoding = NSUTF8StringEncoding;
     NSString *text = data.length ? [NCTools textFromData:data encoding:&encoding] : @"";
     if (!text || [text rangeOfString:@"\0"].location != NSNotFound) {
-        if (error) *error = NCError(L(@"This is not a text file.", @"To nie jest plik tekstowy."));
+        if (error) *error = NCError(L(@"This is not a text file."));
         return;
     }
     NCEditor *e = [[self alloc] initWithPath:path text:text encoding:encoding];
@@ -57,13 +57,13 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
     _text.delegate = self;
     _status = NCLabel(@"", NCTheme.current.dim);
     __weak NCEditor *me = self;
-    NCButton *wrap = [NCButton title:L(@"Wrap lines", @"Zawijaj wiersze") run:nil];
+    NCButton *wrap = [NCButton title:L(@"Wrap lines") run:nil];
     [wrap setButtonType:NSButtonTypeSwitch];
     wrap.state = NSControlStateValueOn;
     __weak NCButton *weakWrap = wrap;
     wrap.block = ^{ [me wrap:weakWrap.state]; };
     NSStackView *bar = NCRow(@[_status, NCSpacer(), wrap,
-        [NCButton title:L(@"Find", @"Szukaj") run:^{ [me find]; }], [NCButton title:L(@"Save", @"Zapisz") run:^{ [me saveDocument:nil]; }]]);
+        [NCButton title:L(@"Find") run:^{ [me find]; }], [NCButton title:L(@"Save") run:^{ [me saveDocument:nil]; }]]);
     bar.edgeInsets = NSEdgeInsetsMake(0, 12, 8, 12);
     NSStackView *all = NCColumn(@[_scroll, bar]);
     w.contentView = all;
@@ -99,7 +99,7 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
         line++;
         start = i = NSMaxRange(r);
     }
-    _status.stringValue = [NSString stringWithFormat:L(@"Ln %lu, Col %lu · %@", @"Wiersz %lu, kol. %lu · %@"), line, at - start + 1,
+    _status.stringValue = [NSString stringWithFormat:L(@"Ln %lu, Col %lu · %@"), line, at - start + 1,
                            [NSString localizedNameOfStringEncoding:_encoding]];
 }
 
@@ -125,16 +125,16 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
 - (void)saveDocument:(id)sender {
     NSDate *now = DiskDate(_path);
     if (!now || !_diskDate || [now isEqualToDate:_diskDate]) { [self write]; return; }
-    NCAsk(self.window, L(@"The file was changed by another program.", @"Plik zmienił inny program."), L(@"Saving replaces those changes.", @"Zapis zastąpi tamte zmiany."),
-          @[L(@"Save anyway", @"Zapisz mimo to"), L(@"Cancel", @"Anuluj")], YES, ^(NSInteger i) { if (!i) [self write]; });
+    NCAsk(self.window, L(@"The file was changed by another program."), L(@"Saving replaces those changes."),
+          @[L(@"Save anyway"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [self write]; });
 }
 
 - (void)closeTab:(id)sender { [self.window performClose:sender]; }
 
 - (BOOL)windowShouldClose:(NSWindow *)w {
     if (!w.documentEdited) return YES;
-    NCAsk(w, [NSString stringWithFormat:L(@"Save changes to “%@”?", @"Zapisać zmiany w „%@”?"), _path.lastPathComponent], nil,
-          @[L(@"Save", @"Zapisz"), L(@"Don’t save", @"Nie zapisuj"), L(@"Cancel", @"Anuluj")], NO, ^(NSInteger i) {
+    NCAsk(w, [NSString stringWithFormat:L(@"Save changes to “%@”?"), _path.lastPathComponent], nil,
+          @[L(@"Save"), L(@"Don’t save"), L(@"Cancel")], NO, ^(NSInteger i) {
         if (i == 2 || (i == 0 && ![self write])) return;
         w.documentEdited = NO;
         [w close];

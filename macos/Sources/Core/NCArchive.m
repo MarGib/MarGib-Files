@@ -57,7 +57,7 @@ static uint64_t LE(const uint8_t *p, int bytes) {
         }
         return entries;
     }
-    if (error) *error = NCError(L(@"This is not a ZIP archive.", @"To nie jest archiwum ZIP."));
+    if (error) *error = NCError(L(@"This is not a ZIP archive."));
     return nil;
 }
 
@@ -72,7 +72,7 @@ static uint64_t LE(const uint8_t *p, int bytes) {
     if (!p.status) return YES;
     unlink(zip.fileSystemRepresentation);
     NSString *reason = p.errorText.length ? p.errorText : [[NSString alloc] initWithData:p.output encoding:NSUTF8StringEncoding];
-    if (error) *error = NCError(reason.length ? reason : L(@"Packing failed.", @"Pakowanie nie powiodło się."));
+    if (error) *error = NCError(reason.length ? reason : L(@"Packing failed."));
     return NO;
 }
 
@@ -91,7 +91,7 @@ static uint64_t LE(const uint8_t *p, int bytes) {
     }
     NCProcess *p = [NCProcess run:@"/usr/bin/tar" arguments:arguments folder:nil input:nil];
     if (!p.status) return YES;
-    if (error) *error = NCError(p.errorText.length ? p.errorText : L(@"Unpacking failed.", @"Rozpakowanie nie powiodło się."));
+    if (error) *error = NCError(p.errorText.length ? p.errorText : L(@"Unpacking failed."));
     return NO;
 }
 @end
