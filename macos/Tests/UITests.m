@@ -1,5 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "NCPlayer.h"
+#import <AVFoundation/AVFoundation.h>
 #import "NCArchive.h"
 #import "NCIcons.h"
 #import "NCMain.h"
@@ -15,6 +17,14 @@ static int checks, failures;
 
 @interface NCMain (Test)
 - (void)displayOptionsChanged:(NSNotification *)n;
+@end
+@interface NCPlayer (Test)
+- (void)seekTo:(double)t exact:(BOOL)exact;
+- (void)peek:(double)fraction;
+- (void)waitForCloud;
+- (void)showDownload;
+- (void)stopDownload;
+- (void)showCaptionsMenu;
 @end
 static NCMain *app;
 static NSString *home, *left, *right;
@@ -1182,6 +1192,131 @@ static void WriteTone(NSString *path) {
     [d writeToFile:path atomically:NO];
 }
 
+/// A film of plain pictures whose brightness grows with time, one per second, with few complete ones, like films from the net.
+static void MakeFilm(NSString *path, int seconds) {
+    AVAssetWriter *w = [AVAssetWriter assetWriterWithURL:[NSURL fileURLWithPath:path] fileType:AVFileTypeMPEG4 error:nil];
+    AVAssetWriterInput *in = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{ AVVideoCodecKey: AVVideoCodecTypeH264, AVVideoWidthKey: @320, AVVideoHeightKey: @180,
+        AVVideoCompressionPropertiesKey: @{ AVVideoMaxKeyFrameIntervalKey: @60, AVVideoAverageBitRateKey: @100000 } }];
+    in.expectsMediaDataInRealTime = NO;
+    AVAssetWriterInputPixelBufferAdaptor *a = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:in sourcePixelBufferAttributes:
+        @{ (id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @320, (id)kCVPixelBufferHeightKey: @180 }];
+    [w addInput:in];
+    [w startWriting];
+    [w startSessionAtSourceTime:kCMTimeZero];
+    for (int i = 0; i < seconds; i++) {
+        while (!in.readyForMoreMediaData) usleep(500);
+        CVPixelBufferRef b = NULL;
+        CVPixelBufferPoolCreatePixelBuffer(NULL, a.pixelBufferPool, &b);
+        CVPixelBufferLockBaseAddress(b, 0);
+        memset(CVPixelBufferGetBaseAddress(b), 20 + i * 200 / seconds, CVPixelBufferGetBytesPerRow(b) * 180);
+        CVPixelBufferUnlockBaseAddress(b, 0);
+        [a appendPixelBuffer:b withPresentationTime:CMTimeMake(i, 1)];
+        CVPixelBufferRelease(b);
+    }
+    [in markAsFinished];
+    __block BOOL done = NO;
+    [w endSessionAtSourceTime:CMTimeMake(seconds, 1)];
+    [w finishWritingWithCompletionHandler:^{ done = YES; }];
+    UNTIL(done);
+}
+
+static void PlayerKey(NCPlayer *p, unichar c, NSEventModifierFlags flags) {
+    NSString *s = [NSString stringWithCharacters:&c length:1];
+    [p performSelector:@selector(handleKey:) withObject:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:0 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+}
+
+static void TestFilm(void) {
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    [d removeObjectForKey:@"played"];
+    NSString *folder = P(left, @"film"), *film = P(folder, @"Film.mp4");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    MakeFilm(film, 600);
+    [@"1\n00:01:40,000 --> 00:01:50,000\nZażółć gęślą jaźń\n" writeToFile:P(folder, @"Film.pl.srt") atomically:YES encoding:NSWindowsCP1250StringEncoding error:nil];
+    [NCPlayer open:film];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"Film.mp4")) != nil);
+    __block NCPlayer *p = w.windowController;
+    double (^at)(void) = ^{ return [[p valueForKey:@"position"] doubleValue]; };
+    AVPlayer *player;
+    UNTIL([[p valueForKey:@"ready"] boolValue]);
+    player = [p valueForKey:@"player"];
+    CHECK(player.rate > 0);
+    [NCPlayer open:film];                                   // no second window
+    NSUInteger open = 0;
+    for (NSWindow *x in NSApp.windows) open += x.visible && [x.title isEqualToString:@"Film.mp4"];
+    CHECK(open == 1);
+    PlayerKey(p, ' ', 0);
+    CHECK(player.rate == 0);
+
+    // The knob, the keys and many jumps at once all end in the exact place.
+    NSSlider *seek = [p valueForKey:@"seek"];
+    seek.doubleValue = 0.5;
+    [seek sendAction:seek.action to:seek.target];
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 300) < 0.1 && ![[p valueForKey:@"seeking"] boolValue]);
+    PlayerKey(p, NSRightArrowFunctionKey, 0); PlayerKey(p, NSRightArrowFunctionKey, NSEventModifierFlagShift); PlayerKey(p, NSLeftArrowFunctionKey, 0);
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 360) < 0.1);
+    for (int i = 0; i < 200; i++) { seek.doubleValue = i / 200.0; [seek sendAction:seek.action to:seek.target]; }
+    PlayerKey(p, '7', 0);
+    UNTIL(fabs(CMTimeGetSeconds(player.currentTime) - 420) < 0.1 && ![[p valueForKey:@"seeking"] boolValue]);
+    PlayerKey(p, NSEndFunctionKey, 0);
+    CHECK(fabs(at() - 595) < 0.1);
+    PlayerKey(p, NSRightArrowFunctionKey, 0);                     // never past the end
+    CHECK(at() < 600);
+    PlayerKey(p, NSHomeFunctionKey, 0);
+    CHECK(at() == 0);
+
+    // Subtitles come from the folder, in the encoding of old Windows files, and can be moved.
+    UNTIL([[p valueForKey:@"cues"] count] == 1);
+    NSTextField *text = [p valueForKey:@"subtitle"];
+    [p seekTo:105 exact:YES];
+    CHECK([text.stringValue isEqualToString:@"Zażółć gęślą jaźń"]);
+    [p seekTo:111 exact:YES];
+    CHECK(!text.stringValue.length);
+    PlayerKey(p, 'h', 0); PlayerKey(p, 'h', 0); PlayerKey(p, 'h', 0);         // 1.5 s later
+    [p seekTo:111 exact:YES];
+    CHECK(text.stringValue.length > 0);
+    NSMenu *menu = [p valueForKey:@"captionsMenu"];
+    CHECK([menu itemWithTitle:@"Film.pl.srt"].state == NSControlStateValueOn && [menu itemWithTitle:@"No Subtitles"].state == NSControlStateValueOff);
+    [p performSelector:@selector(noSubtitles)];
+    [p seekTo:105 exact:YES];
+    CHECK(!text.stringValue.length);
+
+    // The picture above the position bar.
+    NSView *peek = [p valueForKey:@"peek"];
+    [p peek:0.25];
+    UNTIL(((NSImage *)[p valueForKeyPath:@"peek.picture.image"]).size.width > 10);
+    CHECK(!peek.hidden && [[p valueForKeyPath:@"peek.time.stringValue"] isEqualToString:@"2:30"]);
+    CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:1]; CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:0]; CHECK(NSContainsRect(w.contentView.bounds, peek.frame));
+    [p peek:-1]; CHECK(peek.hidden);
+
+    // Left in the middle, continued there. Seen to the end, started again.
+    [p seekTo:200 exact:YES];
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    CHECK(fabs([[d dictionaryForKey:@"played"][film] doubleValue] - 200) < 0.1);
+    Wait(0.1);
+    [NCPlayer open:film];
+    UNTIL((w = WindowTitled(@"Film.mp4")) != nil && [[w.windowController valueForKey:@"ready"] boolValue]);
+    p = w.windowController;
+    UNTIL(at() >= 200 && at() < 210);
+    CHECK(ButtonNamed(w.contentView, @"From the Beginning") != nil);
+    [p seekTo:590 exact:YES];
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    CHECK(![d dictionaryForKey:@"played"][film]);
+
+    // A file macOS cannot play says so instead of showing nothing.
+    [@"not a film" writeToFile:P(folder, @"Bad.mkv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [NCPlayer open:P(folder, @"Bad.mkv")];
+    UNTIL((w = WindowTitled(@"Bad.mkv")) != nil && [w.windowController valueForKey:@"message"] != nil);
+    CHECK([[w.windowController valueForKey:@"controls"] isHidden]);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
+}
+
 static void TestPlayer(void) {
     WriteTone(P(left, @"tone.wav"));
     UNTIL(Shows(app.left, @"tone.wav"));
@@ -1469,6 +1604,39 @@ static void TestLanguage(NSString *code) {
     CHECK(Settings().contentView.fittingSize.height <= Settings().contentView.frame.size.height + 1);
     Shot([code stringByAppendingString:@"-settings"]);
     CloseSettings();
+    NSString *film = P(home, @"Film.mp4");
+    if (!Exists(film)) {
+        MakeFilm(film, 400);
+        [[NSString stringWithFormat:@"{0}{99999}%@", @"Pierwsza linijka napisów|i druga, trochę dłuższa od pierwszej"] writeToFile:P(home, @"Film.txt") atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"played"];
+    for (NSString *state in @[@"playing", @"cloud", @"refused"]) {
+        NSString *path = [state isEqualToString:@"refused"] ? P(home, @"Bad.mkv") : film;
+        if (!Exists(path)) [@"-" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [NCPlayer open:path];
+        __block NSWindow *window;
+        UNTIL((window = WindowTitled(path.lastPathComponent)) != nil);
+        NCPlayer *p = window.windowController;
+        if (path != film) UNTIL([p valueForKey:@"message"] != nil);
+        else UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
+        if ([state isEqualToString:@"playing"]) { [p seekTo:150 exact:YES]; [p peek:0.3]; }
+        if ([state isEqualToString:@"cloud"]) {
+            [p setValue:@(CFAbsoluteTimeGetCurrent() + 1000) forKey:@"lastTime"];   // no look at the file, which is here
+            [p waitForCloud];
+            NSProgress *fake = [NSProgress progressWithTotalUnitCount:10134013883];
+            fake.completedUnitCount = 5930000000;
+            [p setValue:fake forKey:@"download"];
+            [p setValue:@31457280 forKey:@"speedNow"];
+            [p showDownload];
+        }
+        [window setContentSize:NSMakeSize(700, 394)];
+        [window layoutIfNeeded];
+        Wait(0.2);
+        CheckFits(window.contentView, [NSString stringWithFormat:@"%@, film %@", code, state]);
+        ShotOf(window, [NSString stringWithFormat:@"%@-film-%@", code, state]);
+        [window performClose:nil];
+        UNTIL(!window.visible);
+    }
     for (NSArray *w in @[@[@"zażółć.txt", @"edit:"], @[@"tone.wav", @"view:"]]) {
         Select(app.left, @[w[0]]);
         Send(w[1]);
@@ -1608,6 +1776,7 @@ static void RunTests(NSString *domain) {
     TestPhotos();
     TestEditor();
     TestPlayer();
+    TestFilm();
     TestServer();
     TestTools();
     EmptyTrash();

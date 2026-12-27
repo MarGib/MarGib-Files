@@ -8,6 +8,7 @@
 #import "NCLocalization.h"
 #import "NCProcess.h"
 #import "NCRemote.h"
+#import "NCSubtitles.h"
 #import "NCTools.h"
 #import "NCTransfer.h"
 #import <sys/stat.h>
@@ -273,6 +274,45 @@ static void TestOtherVolume(void) {
     EQUAL([NSData dataWithContentsOfFile:P(@"v/folder/folder/sub/big.bin")], big);
     CheckNoTemporaryFiles();
     [NCProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", mount, @"-force"] folder:nil input:nil];
+}
+
+static void TestSubtitles(void) {
+    NSArray<NCCue *> *c = [NCSubtitles read:@"\uFEFF1\r\n00:00:01,500 --> 00:00:03,000\r\n<i>Zażółć</i>\r\ngęślą\r\n\r\n2\r\n01:00:05,000 --> 01:00:06,000\r\n{\\an8}Koniec\r\n" fps:0];
+    CHECK(c.count == 2 && c[0]->from == 1.5 && c[0]->to == 3 && c[1]->from == 3605);
+    EQUAL(c[0]->text, @"Zażółć\ngęślą"); EQUAL(c[1]->text, @"Koniec");
+    c = [NCSubtitles read:@"1\n00:00:01,000 --> 00:00:02,000\nA\n2\n00:00:03,000 --> 00:00:04,000\nB" fps:0];   // no empty line between them
+    CHECK(c.count == 2); EQUAL(c[0]->text, @"A"); EQUAL(c[1]->text, @"B");
+    c = [NCSubtitles read:@"WEBVTT\n\n00:01.000 --> 00:02.000 align:start\nHi" fps:0];
+    CHECK(c.count == 1 && c[0]->from == 1 && c[0]->to == 2); EQUAL(c[0]->text, @"Hi");
+    c = [NCSubtitles read:@"{1}{1}25\n{25}{50}/Raz|{y:i}dwa\n{100}{125}Trzy" fps:30];
+    CHECK(c.count == 2 && c[0]->from == 1 && c[0]->to == 2 && c[1]->from == 4); EQUAL(c[0]->text, @"Raz\ndwa");
+    CHECK([NCSubtitles read:@"{60}{120}x" fps:30][0]->from == 2);
+    c = [NCSubtitles read:@"[10][25]/Raz|dwa" fps:0];
+    CHECK(c.count == 1 && c[0]->from == 1 && c[0]->to == 2.5); EQUAL(c[0]->text, @"Raz\ndwa");
+    c = [NCSubtitles read:@"00:00:01:Raz\n00:00:03:Dwa" fps:0];
+    CHECK(c.count == 2 && c[0]->to == 3 && c[1]->to == 8); EQUAL(c[0]->text, @"Raz");
+    c = [NCSubtitles read:@"[Events]\nDialogue: 0,0:00:05.00,0:00:06.50,Default,,0,0,0,,{\\b1}Tak, no\\Nnie\nDialogue: 0,0:00:01.00,0:00:07.00,Default,,0,0,0,,Tło" fps:0];
+    CHECK(c.count == 2 && c[0]->from == 1);   // sorted
+    EQUAL([NCSubtitles textIn:c at:5.5], @"Tło\nTak, no\nnie"); EQUAL([NCSubtitles textIn:c at:6.8], @"Tło");
+    CHECK(![NCSubtitles textIn:c at:0.5] && ![NCSubtitles textIn:c at:7] && ![NCSubtitles textIn:@[] at:1]);
+    CHECK([NCSubtitles read:@"" fps:0].count == 0 && [NCSubtitles read:@"{}{}[\n::\n-->\nDialogue:" fps:0].count <= 1);
+
+    for (NSString *f in @[@"v/Film.mkv", @"v/Film.en.srt", @"v/Film.srt", @"v/Film 2.mp4", @"v/Other.srt", @"v/notes.txt", @"v/Napisy/Film.pl.sub"]) Write(f, @"x");
+    NSUInteger sure = 0;
+    NSArray *files = [NCSubtitles filesFor:P(@"v/Film.mkv") sure:&sure];
+    CHECK(files.count == 4 && sure == 3 && ![files containsObject:P(@"v/notes.txt")]);
+    EQUAL(files[0], P(@"v/Film.srt")); EQUAL(files.lastObject, P(@"v/Other.srt"));
+    [NCSubtitles filesFor:P(@"v/Film 2.mp4") sure:&sure];
+    CHECK(sure == 0);                         // offered, not taken
+    Write(@"v/Film 2.srt", @"x");
+    [NCSubtitles filesFor:P(@"v/Film.mkv") sure:&sure];
+    CHECK(sure == 3);                         // those of the second part are not for the first
+    Write(@"w/Movie.2026.mp4", @"x"); Write(@"w/napisy-pl.srt", @"x");
+    files = [NCSubtitles filesFor:P(@"w/Movie.2026.mp4") sure:&sure];
+    CHECK(files.count == 1 && sure == 1);     // the only film of the folder
+    for (NSString *f in @[@"s/Show.S01E02.1080p.mp4", @"s/Show.S01E03.mp4", @"s/show 1x02 pl.srt", @"s/show 1x03 pl.srt"]) Write(f, @"x");
+    files = [NCSubtitles filesFor:P(@"s/Show.S01E02.1080p.mp4") sure:&sure];
+    CHECK(sure == 1); EQUAL(files[0], P(@"s/show 1x02 pl.srt"));
 }
 
 static void TestFileOps(void) {
@@ -740,7 +780,7 @@ int main(void) {
         TestLargeListing();
         TestUndo();
         TestTree();
-        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestSubtitles(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote();
         TestFileCount(); TestPhone();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);

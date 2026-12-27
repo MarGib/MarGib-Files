@@ -335,10 +335,8 @@
 "Volume|sound" = "Lautstärke";
 "Play / pause (Space)" = "Wiedergabe / Pause (Leertaste)";
 "Speed" = "Geschwindigkeit";
-"60 s back" = "60 s zurück";
 "10 s back (←)" = "10 s zurück (←)";
 "10 s forward (→)" = "10 s vor (→)";
-"60 s forward" = "60 s vor";
 "Bars" = "Balken";
 "Wave" = "Welle";
 "Both|spectrum" = "Beide";
@@ -346,7 +344,6 @@
 "Rotate (R, Shift+R)" = "Drehen (R, Umschalt+R)";
 "Full screen (F)" = "Vollbild (F)";
 "Mute (M)" = "Stumm (M)";
-"Choose an .srt or .vtt file" = "Eine .srt- oder .vtt-Datei wählen";
 
 /* Preview */
 "Nothing selected" = "Nichts ausgewählt";
@@ -554,3 +551,23 @@
 "Open Again" = "Neu starten";
 "Allow Folders One by One" = "Ordner einzeln erlauben";
 "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "Steht MarGib Files in den Einstellungen in der Liste? Dann klicke auf „Neu starten“, denn macOS beachtet die Erlaubnis erst beim Start. Die Ordner werden danach von selbst geprüft.";
+"60 s back (⇧←)" = "60 s zurück (⇧←)";
+"60 s forward (⇧→)" = "60 s vor (⇧→)";
+"Choose a file with subtitles" = "Wähle eine Untertiteldatei";
+"Continued at %@" = "Fortgesetzt bei %@";
+"From the Beginning" = "Von vorn";
+"Larger subtitles" = "Größere Untertitel";
+"No Subtitles" = "Keine Untertitel";
+"Open in %@" = "Öffnen mit %@";
+"Smaller subtitles" = "Kleinere Untertitel";
+"Sound: %@" = "Ton: %@";
+"Stop Download" = "Laden stoppen";
+"Subtitles 0.5 s earlier (G)" = "Untertitel 0,5 s früher (G)";
+"Subtitles 0.5 s later (H)" = "Untertitel 0,5 s später (H)";
+"Subtitles and languages (C)" = "Untertitel und Sprachen (C)";
+"Subtitles shifted by %+.1f s" = "Untertitel um %+.1f s verschoben";
+"Subtitles: %@" = "Untertitel: %@";
+"There are no subtitles in this file." = "In dieser Datei sind keine Untertitel.";
+"This file is only in the cloud and needs %@ on this Mac. Only %@ are free." = "Diese Datei ist nur in der Cloud und braucht %@ auf diesem Mac. Nur %@ sind frei.";
+"This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile." = "Diese Datei ist nur in der Cloud. macOS lädt sie ganz, bevor sie abgespielt werden kann. Du kannst inzwischen weiterarbeiten.";
+"macOS cannot play this %@ file by itself. Another program is needed for it." = "macOS kann diese %@-Datei nicht selbst abspielen. Dafür ist ein anderes Programm nötig.";

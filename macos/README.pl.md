@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [Apple Silicon (M1 i nowsze), ~398 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~454 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Pobierz:** [Apple Silicon (M1 i nowsze), ~418 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~479 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -28,7 +28,8 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 - **Transfery, na które miło patrzeć:** pasek z wykresem prędkości, bieżący plik, liczba plików gotowych i pozostałych, czas do końca, pauza i anulowanie oraz mały pasek w Docku. Mac nie zasypia, dopóki wszystko się nie skopiuje. Zadania na jednym dysku zewnętrznym lub sieciowym czekają na swoją kolej.
 - **Zdjęcia z telefonu** (`⇧⌘I`): kopiuje oryginały z iPhone'a, telefonu z Androidem w trybie PTP albo aparatu. Odłączony kabel lub zablokowany telefon tylko wstrzymuje kopiowanie, które potem rusza od środka tego samego pliku. To, co już jest w folderze, zostaje pominięte, każdy plik ma sprawdzany pełny rozmiar, a to, czego nie udało się skopiować, jest na liście z powodem.
 - **Konflikty bez zgadywania:** gdy pliki już istnieją, oba widać obok siebie z datą i rozmiarem. Można zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
-- **Quick Look** (`Spacja`), **panel podglądu**, **edytor tekstu** (`F4`) oraz **odtwarzacz** audio i wideo z widmem dźwięku (`F3`).
+- **Quick Look** (`Spacja`), **panel podglądu** i **edytor tekstu** (`F4`).
+- **Odtwarzacz** audio i wideo (`Spacja` lub `F3`): skacze w dowolne miejsce pliku każdej wielkości i pokazuje klatkę z miejsca pod wskaźnikiem, wznawia film tam, gdzie go przerwano, sam znajduje napisy w folderze (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) i rysuje widmo dźwięku. Pliki, które są tylko w iCloud, najpierw pobiera i pokazuje postęp. Odtwarza to, co dekoduje macOS (MP4, MOV, M4V, 3GP); MKV, AVI, WebM i WMV przekazuje innemu odtwarzaczowi.
 - **Szukanie** po nazwie i po tekście w plikach. Wyniki można wysłać do panelu.
 - **Porównywanie** i **synchronizacja** folderów, **porównywanie plików tekstowych**, **szukanie duplikatów**.
 - **Zmiana wielu nazw** z licznikiem, podglądem i usuwaniem polskich znaków.
@@ -55,7 +56,7 @@ Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, j
 
 | Klawisz | Działanie | Klawisz | Działanie |
 |---|---|---|---|
-| `Tab` | Drugi panel | `Spacja` | Quick Look |
+| `Tab` | Drugi panel | `Spacja` | Quick Look, odtwarzacz |
 | `F2` | Zmień nazwę | `F3` / `F4` | Podgląd / edycja |
 | `F5` / `F6` | Kopiuj / przenieś do drugiego panelu | `F7`, `⇧⌘N` | Nowy folder |
 | `F8`, `⌘⌫` | Przenieś do Kosza | `⌥⌘⌫` | Usuń trwale |
@@ -80,7 +81,7 @@ Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 857 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 883 KB na dysku, okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 

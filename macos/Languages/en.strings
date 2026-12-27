@@ -335,10 +335,8 @@
 "Volume|sound" = "Volume";
 "Play / pause (Space)" = "Play / pause (Space)";
 "Speed" = "Speed";
-"60 s back" = "60 s back";
 "10 s back (←)" = "10 s back (←)";
 "10 s forward (→)" = "10 s forward (→)";
-"60 s forward" = "60 s forward";
 "Bars" = "Bars";
 "Wave" = "Wave";
 "Both|spectrum" = "Both";
@@ -346,7 +344,6 @@
 "Rotate (R, Shift+R)" = "Rotate (R, Shift+R)";
 "Full screen (F)" = "Full screen (F)";
 "Mute (M)" = "Mute (M)";
-"Choose an .srt or .vtt file" = "Choose an .srt or .vtt file";
 
 /* Preview */
 "Nothing selected" = "Nothing selected";
@@ -554,3 +551,23 @@
 "Open Again" = "Open Again";
 "Allow Folders One by One" = "Allow Folders One by One";
 "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves.";
+"60 s back (⇧←)" = "60 s back (⇧←)";
+"60 s forward (⇧→)" = "60 s forward (⇧→)";
+"Choose a file with subtitles" = "Choose a file with subtitles";
+"Continued at %@" = "Continued at %@";
+"From the Beginning" = "From the Beginning";
+"Larger subtitles" = "Larger subtitles";
+"No Subtitles" = "No Subtitles";
+"Open in %@" = "Open in %@";
+"Smaller subtitles" = "Smaller subtitles";
+"Sound: %@" = "Sound: %@";
+"Stop Download" = "Stop Download";
+"Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
+"Subtitles 0.5 s later (H)" = "Subtitles 0.5 s later (H)";
+"Subtitles and languages (C)" = "Subtitles and languages (C)";
+"Subtitles shifted by %+.1f s" = "Subtitles shifted by %+.1f s";
+"Subtitles: %@" = "Subtitles: %@";
+"There are no subtitles in this file." = "There are no subtitles in this file.";
+"This file is only in the cloud and needs %@ on this Mac. Only %@ are free." = "This file is only in the cloud and needs %@ on this Mac. Only %@ are free.";
+"This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile." = "This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile.";
+"macOS cannot play this %@ file by itself. Another program is needed for it." = "macOS cannot play this %@ file by itself. Another program is needed for it.";

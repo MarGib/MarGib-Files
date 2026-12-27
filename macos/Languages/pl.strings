@@ -335,10 +335,8 @@
 "Volume|sound" = "Głośność";
 "Play / pause (Space)" = "Odtwórz / pauza (Spacja)";
 "Speed" = "Prędkość";
-"60 s back" = "60 s wstecz";
 "10 s back (←)" = "10 s wstecz (←)";
 "10 s forward (→)" = "10 s dalej (→)";
-"60 s forward" = "60 s dalej";
 "Bars" = "Słupki";
 "Wave" = "Fala";
 "Both|spectrum" = "Oba";
@@ -346,7 +344,6 @@
 "Rotate (R, Shift+R)" = "Obróć (R, Shift+R)";
 "Full screen (F)" = "Pełny ekran (F)";
 "Mute (M)" = "Wycisz (M)";
-"Choose an .srt or .vtt file" = "Wybierz plik .srt lub .vtt";
 
 /* Preview */
 "Nothing selected" = "Nic nie zaznaczono";
@@ -554,3 +551,23 @@
 "Open Again" = "Uruchom ponownie";
 "Allow Folders One by One" = "Pozwól na foldery po kolei";
 "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "MarGib Files jest już na liście w Ustawieniach? Kliknij „Uruchom ponownie”, bo macOS uwzględnia zgodę dopiero przy starcie. Foldery sprawdzą się potem same.";
+"60 s back (⇧←)" = "60 s wstecz (⇧←)";
+"60 s forward (⇧→)" = "60 s do przodu (⇧→)";
+"Choose a file with subtitles" = "Wybierz plik z napisami";
+"Continued at %@" = "Wznowiono od %@";
+"From the Beginning" = "Od początku";
+"Larger subtitles" = "Większe napisy";
+"No Subtitles" = "Bez napisów";
+"Open in %@" = "Otwórz w: %@";
+"Smaller subtitles" = "Mniejsze napisy";
+"Sound: %@" = "Dźwięk: %@";
+"Stop Download" = "Zatrzymaj pobieranie";
+"Subtitles 0.5 s earlier (G)" = "Napisy 0,5 s wcześniej (G)";
+"Subtitles 0.5 s later (H)" = "Napisy 0,5 s później (H)";
+"Subtitles and languages (C)" = "Napisy i języki (C)";
+"Subtitles shifted by %+.1f s" = "Napisy przesunięte o %+.1f s";
+"Subtitles: %@" = "Napisy: %@";
+"There are no subtitles in this file." = "W tym pliku nie ma napisów.";
+"This file is only in the cloud and needs %@ on this Mac. Only %@ are free." = "Ten plik jest tylko w chmurze i potrzebuje %@ na tym Macu. Wolne jest tylko %@.";
+"This file is only in the cloud. macOS downloads all of it before it can be played. You can go on working meanwhile." = "Ten plik jest tylko w chmurze. macOS musi go pobrać w całości, zanim da się go odtworzyć. W tym czasie możesz dalej pracować.";
+"macOS cannot play this %@ file by itself. Another program is needed for it." = "macOS sam nie odtwarza tego pliku %@. Potrzebny jest do niego inny program.";
