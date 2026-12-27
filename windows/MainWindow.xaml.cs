@@ -1980,19 +1980,39 @@ public partial class MainWindow : Window
             Margin = new Thickness(0, 0, 8, 0)
         };
 
+        // Custom full-width left-aligned ControlTemplate so icons & labels align in a crisp vertical column
+        // (DriveChipButton's default template centers ContentPresenter).
+        var sbItemTemplate = new ControlTemplate(typeof(Button));
+        var sbBd = new FrameworkElementFactory(typeof(Border), "bd");
+        sbBd.SetValue(Border.BackgroundProperty, System.Windows.Media.Brushes.Transparent);
+        sbBd.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+        sbBd.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+        var sbCp = new FrameworkElementFactory(typeof(ContentPresenter));
+        sbCp.SetValue(ContentPresenter.HorizontalAlignmentProperty, System.Windows.HorizontalAlignment.Left);
+        sbCp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+        sbBd.AppendChild(sbCp);
+        sbItemTemplate.VisualTree = sbBd;
+        var sbHover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
+        sbHover.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)FindResource("BgSurfaceHover"), "bd"));
+        sbItemTemplate.Triggers.Add(sbHover);
+        var sbPressed = new Trigger { Property = Button.IsPressedProperty, Value = true };
+        sbPressed.Setters.Add(new Setter(Border.BackgroundProperty, (Brush)FindResource("BgBadge"), "bd"));
+        sbItemTemplate.Triggers.Add(sbPressed);
+
         void AddPlace(string pathData, string colorHex, string label, string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
             row.Children.Add(MakeSbIcon(pathData, colorHex));
-            row.Children.Add(new TextBlock { Text = label, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = label, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("TextPrimary") });
             var btn = new Button
             {
                 Content = row,
-                Style = (Style)FindResource("DriveChipButton"),
-                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
-                Padding = new Thickness(8, 5, 8, 5),
+                Template = sbItemTemplate,
+                Padding = new Thickness(10, 5, 10, 5),
                 Margin = new Thickness(0, 1, 0, 1),
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+                Cursor = System.Windows.Input.Cursors.Hand,
                 Focusable = false,
                 ToolTip = UiStrings.SbTip
             };
@@ -2089,11 +2109,12 @@ public partial class MainWindow : Window
             var btn = new Button
             {
                 Content = sp,
-                Style = (Style)FindResource("DriveChipButton"),
-                HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
-                Padding = new Thickness(8, 4, 6, 4),
+                Template = sbItemTemplate,
+                Padding = new Thickness(10, 4, 6, 4),
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+                Cursor = System.Windows.Input.Cursors.Hand,
                 Focusable = false,
-                ToolTip = pl ? "Kliknij: aktywny panel • Alt+klik: drugi panel" : "Click: active panel • Alt+click: opposite panel"
+                ToolTip = UiStrings.SbTip
             };
             string rCopy = root;
             btn.Click += async (_, _) =>
@@ -2113,10 +2134,11 @@ public partial class MainWindow : Window
         var bImport = new Button
         {
             Content = impRow,
-            Style = (Style)FindResource("DriveChipButton"),
-            HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
-            Padding = new Thickness(8, 5, 8, 5),
+            Template = sbItemTemplate,
+            Padding = new Thickness(10, 5, 10, 5),
             Margin = new Thickness(0, 1, 0, 1),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Stretch,
+            Cursor = System.Windows.Input.Cursors.Hand,
             Focusable = false,
             ToolTip = "Ctrl+Shift+I"
         };
