@@ -2,7 +2,7 @@
 
 # MarGib Files for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~394 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~451 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~395 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~452 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 

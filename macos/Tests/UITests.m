@@ -633,6 +633,44 @@ static NSWindow *WindowTitled(NSString *title) {
 }
 
 /// Whole names or none, side by side, at every width.
+/// Every place of a panel makes it active, not only the list.
+static void TestClicksActivate(void) {
+    NCPanel *panels[2] = { app.left, app.right };
+    for (int i = 0; i < 2; i++) {
+        NCPanel *panel = panels[i], *other = panels[!i];
+        [other focusList];
+        CHECK(app.active == other);
+        NSUInteger tried = 0;
+        // From edge to edge: the bar with the path and its buttons, column titles, list, free space, status line.
+        for (CGFloat y = 3; y < NSHeight(panel.bounds); y += 9) for (CGFloat x = 3; x < NSWidth(panel.bounds); x += 23) {
+            NSPoint p = [panel convertPoint:NSMakePoint(x, y) toView:nil];
+            NSView *hit = [panel.window.contentView.superview hitTest:p];
+            if (![hit isDescendantOf:panel]) continue;
+            [other focusList];
+            ((void (^)(NSView *))[panel.window valueForKey:@"pressed"])(hit);
+            CHECK(app.active == panel && [panel.window.contentView.superview hitTest:p] == hit);   // nothing moved away under the pointer
+            tried++;
+        }
+        CHECK(tried > 200);
+        [other focusList];
+        [panel.window sendEvent:[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:[panel convertPoint:NSMakePoint(NSMidX(panel.bounds), NSHeight(panel.bounds) - 3) toView:nil] modifierFlags:0
+                                                  timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:panel.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
+        CHECK(app.active == panel);
+        // A button still does its work, in the panel that was clicked.
+        [other focusList];
+        NSString *before = other.path, *was = panel.path;
+        NSButton *up = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [v.toolTip isEqualToString:L(@"Parent folder (⌘↑)")]; });
+        CHECK(up != nil);
+        ((void (^)(NSView *))[panel.window valueForKey:@"pressed"])(up);
+        [up performClick:nil];   // the mouse itself needs a window in front, which the tests never have
+        UNTIL([panel.path isEqualToString:was.stringByDeletingLastPathComponent]);
+        CHECK(app.active == panel && [other.path isEqualToString:before]);
+        [panel go:was];
+        UNTIL([panel.path isEqualToString:was]);
+    }
+    [app.left focusList];
+}
+
 static void TestPathBar(void) {
     NCPathBar *bar = [[NCPathBar alloc] initWithFrame:NSMakeRect(0, 0, 600, 22)];
     bar.titles = @[@"Macintosh HD", @"Users", @"zażółć gęślą jaźń", @"Projects", @"2026", @"Photographs from the mountains"];
@@ -1537,6 +1575,7 @@ static void RunTests(NSString *domain) {
     TestToolbar();
     TestAccessGuide();
     TestAccess();
+    TestClicksActivate();
     TestPhotos();
     TestEditor();
     TestPlayer();

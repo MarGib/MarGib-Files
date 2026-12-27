@@ -13,6 +13,18 @@
 - (void)toggleSidebar:(id)sender { self.toggled(); }
 @end
 
+/// A click anywhere in a panel makes it the active one, before the click does its own work: on the path, a button, a tab or free space.
+@interface NCMainWindow : NSWindow
+@property (copy) void (^pressed)(NSView *view);
+@end
+@implementation NCMainWindow
+- (void)sendEvent:(NSEvent *)e {
+    if ((e.type == NSEventTypeLeftMouseDown || e.type == NSEventTypeRightMouseDown) && !self.attachedSheet)
+        self.pressed([self.contentView.superview hitTest:e.locationInWindow]);
+    [super sendEvent:e];
+}
+@end
+
 /// The panels have frames of their own, so the gap between them needs no line.
 @interface NCSplit : NSSplitView
 @end
@@ -54,9 +66,12 @@
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
-    _window = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
+    NCMainWindow *window = [[NCMainWindow alloc] initWithContentRect:NSMakeRect(0, 0, 1240, 780)
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
+    __weak NCMain *me = self;
+    window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
+    _window = window;
     _window.title = @"MarGib Files";
     _window.delegate = self;
     _window.releasedWhenClosed = NO;
