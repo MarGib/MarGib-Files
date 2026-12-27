@@ -1344,14 +1344,14 @@ public partial class MainWindow : Window
         string text = pl
             ? "Enter — otwórz folder / uruchom plik\nBackspace — katalog wyżej (zaznacza poprzedni folder)\nTab — przełącz lewy/prawy panel\nInsert — zaznacz i przejdź niżej\nSpacja — Quick Look (zdjęcia, PDF, tekst, foldery)\nF2 — zmień nazwę\nF3 — podgląd Quick Look\nF4 — edytuj plik (Shift+F4: nowy plik)\nF5 — kopiuj w tle\nF6 — przenieś w tle\nF7 — nowy folder\nF8 / Del — do Kosza (Shift+Del: trwale)\nCtrl+F — filtr na żywo\nCtrl+Shift+F — wyszukiwarka plików\nCtrl+Q — boczny podgląd na żywo\nCtrl+H — pliki ukryte\nCtrl+D — duplikuj plik\nCtrl+T — nowa karta\nAlt+← / Alt+→ — Wstecz / Dalej"
             : "Enter — open folder / launch file\nBackspace — parent folder (re-selects previous)\nTab — switch left/right panel\nInsert — toggle selection & move down\nSpace — Quick Look (images, PDF, text, folders)\nF2 — rename\nF3 — Quick Look preview\nF4 — edit file (Shift+F4: new file)\nF5 — copy in background\nF6 — move in background\nF7 — new folder\nF8 / Del — Recycle Bin (Shift+Del: permanent)\nCtrl+F — live filter\nCtrl+Shift+F — search files\nCtrl+Q — live inline preview pane\nCtrl+H — toggle hidden files\nCtrl+D — duplicate file\nCtrl+T — new tab\nAlt+← / Alt+→ — Back / Forward";
-        DialogsService.ShowInfo(this, pl ? "Skróty klawiaturowe — MarGibFiles" : "Keyboard Shortcuts — MarGibFiles", text, "⌨", "#38BDF8");
+        DialogsService.ShowInfo(this, pl ? "Skróty klawiaturowe — MarGib Files" : "Keyboard Shortcuts — MarGib Files", text, "⌨", "#38BDF8");
     }
 
     private void BtnAbout_Click(object sender, RoutedEventArgs e)
     {
         DialogsService.ShowInfo(this,
-            "About MarGibFiles",
-            "MarGibFiles v3.0\nPortable Dual-Pane File Manager (.NET Framework 4.8)\n\nAuthor: Mariusz Gibki (MarGib)\nGitHub: https://github.com/MarGib/Windows_app\nBlog: https://margib.blogspot.com\n\nLicense: GPL-3.0 • 100% Free & Open Source",
+            "About MarGib Files",
+            "MarGib Files v3.0\nPortable Dual-Pane File Manager (.NET Framework 4.8)\n\nAuthor: Mariusz Gibki (MarGib)\nGitHub: https://github.com/MarGib/Windows_app\nBlog: https://margib.blogspot.com\n\nLicense: GPL-3.0 • 100% Free & Open Source",
             "★", "#38BDF8");
     }
 
@@ -1469,7 +1469,7 @@ public partial class MainWindow : Window
 
         TopMenuHelp.Header = pl ? "P_omoc" : "_Help";
         TmKeys.Header = pl ? "Skróty klawiaturowe..." : "Keyboard shortcuts...";
-        TmAbout.Header = pl ? "O programie MarGibFiles..." : "About MarGibFiles...";
+        TmAbout.Header = pl ? "O programie MarGib Files..." : "About MarGib Files...";
 
         BuildDriveBar(LeftDrivesBar, true);
         BuildDriveBar(RightDrivesBar, false);

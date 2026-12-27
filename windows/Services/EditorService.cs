@@ -43,7 +43,7 @@ public static class EditorService
 
         var win = new Window
         {
-            Title = $"{Path.GetFileName(path)} — MarGibFiles Editor",
+            Title = $"{Path.GetFileName(path)} — MarGib Files Editor",
             Width = 920, Height = 640,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Owner = owner,
@@ -120,7 +120,7 @@ public static class EditorService
             int line = tb.GetLineIndexFromCharacterIndex(idx) + 1;
             int col = idx - tb.GetCharacterIndexFromLineIndex(Math.Max(0, line - 1)) + 1;
             txtStatus.Text = $"{(dirty ? "● " : "")}Ln {line}, Col {col}  •  {lines} {(pl ? "wierszy" : "lines")}  •  {tb.Text.Length:N0} {(pl ? "znaków" : "chars")}  •  UTF-8";
-            win.Title = $"{(dirty ? "● " : "")}{Path.GetFileName(path)} — MarGibFiles Editor";
+            win.Title = $"{(dirty ? "● " : "")}{Path.GetFileName(path)} — MarGib Files Editor";
         }
 
         void Save()

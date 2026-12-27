@@ -1,6 +1,6 @@
 > [🇬🇧 English](README.md) | 🇵🇱 **Polski**
 
-# MarGibFiles
+# MarGib Files
 
 ![Licencja: GPL-3.0](https://img.shields.io/badge/Licencja-GPL--3.0-blue.svg)
 ![System: Windows 10/11](https://img.shields.io/badge/System-Windows%2010%2F11-0078D6.svg)
@@ -10,7 +10,7 @@
 > **[⬇ Pobierz MarGibFiles.exe (Portable, ~332 KB)](https://github.com/MarGib/Windows_app/raw/main/releases/MarGibFiles.exe)** — **100% za darmo**, **Open Source (`GPL-3.0`)**, zero instalatora, zero płatnych bibliotek, działa błyskawicznie na wbudowanym w Windows 10/11 **`.NET Framework 4.8`**.  
 > 🍎 **[Wersja na macOS](../macos/README.pl.md)**
 
-![MarGibFiles — animowany podgląd](screenshots/preview.gif)
+![MarGib Files — animowany podgląd](screenshots/preview.gif)
 
 ## Najważniejsze funkcje (v2.0)
 
@@ -40,7 +40,7 @@
 | SFTP | Wbudowany w Windows `OpenSSH\sftp.exe` | **BSD License** (OpenSSH) |
 | Hashe (SHA-256/MD5) | `System.Security.Cryptography` | Wbudowane w .NET |
 | Kosz | `Microsoft.VisualBasic.FileIO` | Wbudowane w .NET |
-| Kod MarGibFiles | To repozytorium | **GPL-3.0** |
+| Kod MarGib Files | To repozytorium | **GPL-3.0** |
 
 ## Budowanie ze źródeł (Portable)
 ```powershell
@@ -48,4 +48,4 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 ```
 
 ---
-**Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGibFiles) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
+**Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

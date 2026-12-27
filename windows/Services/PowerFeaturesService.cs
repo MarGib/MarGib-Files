@@ -49,7 +49,7 @@ public static class PowerFeaturesService
 
         var win = new Window
         {
-            Title = pl ? "Wyszukiwanie plików — MarGibFiles" : "Find Files — MarGibFiles",
+            Title = pl ? "Wyszukiwanie plików — MarGib Files" : "Find Files — MarGib Files",
             Width = 860, Height = 560,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Owner = owner,
