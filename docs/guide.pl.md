@@ -324,6 +324,8 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 ## 24. Pomoc i nowe wersje
 
+![Pomoc MarGib Files](../macos/screenshots/24-help.png)
+
 **macOS:** `F1` lub `⌘?` otwiera okno **Pomoc MarGib Files**: każda funkcja, przycisk i skrót, ze zdjęciami, wyszukiwarką i listą tematów, we wszystkich dziesięciu językach. W menu **Pomoc** są też:
 
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką

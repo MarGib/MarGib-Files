@@ -324,6 +324,8 @@ Commands run with your own rights, so add only those that you understand.
 
 ## 24. Help and new versions
 
+![MarGib Files Help](../macos/screenshots/24-help.png)
+
 **macOS:** `F1` or `⌘?` opens **MarGib Files Help**: every function, button and shortcut, with pictures, a search field and a list of topics, in all ten languages. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field

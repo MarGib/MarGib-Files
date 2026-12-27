@@ -83,6 +83,12 @@ On a Mac it plays MP4, MOV, MKV, WebM and some AVI files, resumes where you stop
 
 ![Player](macos/screenshots/09-player.png)
 
+### A manual that is always at hand
+
+`F1` opens every function, button and shortcut, with pictures and a search field.
+
+<img src="macos/screenshots/24-help.png" width="720" alt="MarGib Files Help">
+
 <details>
 <summary><b>More pictures: comparing, renaming, searching, themes</b></summary>
 

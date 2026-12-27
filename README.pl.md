@@ -83,6 +83,12 @@ Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, g
 
 ![Odtwarzacz](macos/screenshots/09-player.png)
 
+### Instrukcja zawsze pod ręką
+
+`F1` otwiera opis każdej funkcji, przycisku i skrótu, ze zdjęciami i wyszukiwarką.
+
+<img src="macos/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files">
+
 <details>
 <summary><b>Więcej obrazów: porównywanie, zmiana nazw, szukanie, motywy</b></summary>
 
