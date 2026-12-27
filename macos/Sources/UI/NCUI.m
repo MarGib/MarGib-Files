@@ -37,9 +37,9 @@
 - (void)toggled:(id)sender { self.changed(); }
 @end
 
-@implementation NCKeyButton { NSTrackingArea *_pointer; BOOL _hover; }
+@implementation NCHoverButton { NSTrackingArea *_pointer; BOOL _hover; }
 + (instancetype)title:(NSString *)title run:(NCBlock)block {
-    NCKeyButton *b = [super title:title run:block];
+    NCHoverButton *b = [super title:title run:block];
     b.bordered = NO;
     return b;
 }
@@ -51,14 +51,31 @@
 }
 - (void)mouseEntered:(NSEvent *)e { _hover = YES; self.needsDisplay = YES; }
 - (void)mouseExited:(NSEvent *)e { _hover = NO; self.needsDisplay = YES; }
+- (void)drawHover {
+    if (!self.enabled || !(_hover || self.highlighted)) return;
+    [[NCTheme.current.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
+    [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
+}
+@end
+
+@implementation NCNeonButton
+- (NSSize)intrinsicContentSize { return NSMakeSize(23, 22); }
+- (void)drawRect:(NSRect)dirty {
+    [self drawHover];
+    NSImage *image = NCNeon(self.image, 13);
+    NSSize size = image.size;
+    NSRect all = self.bounds;
+    [image drawInRect:[self backingAlignedRect:NSMakeRect(NSMidX(all) - size.width / 2, NSMidY(all) - size.height / 2, size.width, size.height) options:NSAlignAllEdgesNearest]
+             fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:self.enabled ? 1 : 0.35 respectFlipped:YES hints:nil];
+}
+@end
+
+@implementation NCKeyButton
 - (NSSize)intrinsicContentSize { return NSMakeSize(super.intrinsicContentSize.width, 26); }
 
 - (void)drawRect:(NSRect)dirty {
     NCTheme *theme = NCTheme.current;
-    if (_hover || self.highlighted) {
-        [[theme.accent colorWithAlphaComponent:self.highlighted ? 0.35 : 0.16] set];
-        [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:8 yRadius:8] fill];
-    }
+    [self drawHover];
     NSAttributedString *title = self.attributedTitle;
     NSSize size = title.size;
     NSPoint at = NSMakePoint(floor((self.bounds.size.width - size.width) / 2), floor((self.bounds.size.height - size.height) / 2));

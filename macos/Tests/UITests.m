@@ -504,6 +504,14 @@ static void TestContrast(void) {
                 CHECK(text >= 7);
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
+                // The symbols of the panels, whatever accent colour the user chose in System Settings.
+                BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+                for (NSColor *c in @[theme.accent, NSColor.systemBlueColor, NSColor.systemPurpleColor, NSColor.systemPinkColor, NSColor.systemRedColor, NSColor.systemOrangeColor, NSColor.systemYellowColor, NSColor.systemGreenColor, NSColor.systemGrayColor])
+                    for (NSColor *vivid in @[NCVivid(c, dark), NCVivid(NCCompanion(NCVivid(c, dark)), dark)]) {
+                        double symbol = Contrast(vivid, theme.background);
+                        if (symbol < 3) printf("symbol %s %s: %.2f\n", name.UTF8String, c.description.UTF8String, symbol);
+                        CHECK(symbol >= 3);
+                    }
             }];
     }
     [app displayOptionsChanged:nil];   // as when the user asks macOS for more contrast

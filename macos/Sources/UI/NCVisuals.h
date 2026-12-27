@@ -6,6 +6,10 @@
 BOOL NCMotion(void);
 /// A slightly lighter neighbour of the accent; both make the gradients.
 NSColor *NCCompanion(NSColor *accent);
+/// The accent made vivid for thin symbols: lighter on a dark background, darker on a light one, never below 3 : 1.
+NSColor *NCVivid(NSColor *accent, BOOL dark);
+/// A symbol in the vivid colour of the theme, with room for the light around it.
+NSImage *NCNeon(NSImage *symbol, CGFloat points);
 
 typedef NS_ENUM(NSInteger, NCProgressLook) { NCProgressActive, NCProgressResting, NCProgressSuccess, NCProgressFailure };
 

@@ -17,8 +17,18 @@ typedef void (^NCBlock)(void);
 - (void)toggled:(id)sender;
 @end
 
-/// A key and what it does. Flat until the pointer is over it.
-@interface NCKeyButton : NCButton
+/// Flat until the pointer is over it.
+@interface NCHoverButton : NCButton
+/// Draws the light behind it; call it first in drawRect:.
+- (void)drawHover;
+@end
+
+/// A symbol in the vivid colour of the theme, with a soft light around it on dark themes.
+@interface NCNeonButton : NCHoverButton
+@end
+
+/// A key and what it does.
+@interface NCKeyButton : NCHoverButton
 /// How much of the title is the key.
 @property NSUInteger keyLength;
 @end

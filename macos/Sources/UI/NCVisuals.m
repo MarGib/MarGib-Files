@@ -10,6 +10,45 @@ NSColor *NCCompanion(NSColor *accent) {
     return [NSColor colorWithHue:hue - floor(hue) saturation:c.saturationComponent * 0.85 brightness:MIN(1, c.brightnessComponent * 1.08 + 0.04) alpha:1];
 }
 
+static double Luminance(NSColor *c) {
+    double (^line)(double) = ^(double v) { return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * line(c.redComponent) + 0.7152 * line(c.greenComponent) + 0.0722 * line(c.blueComponent);
+}
+
+NSColor *NCVivid(NSColor *accent, BOOL dark) {
+    NSColor *c = [accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    if (dark) c = [[NSColor colorWithHue:c.hueComponent saturation:c.saturationComponent brightness:MIN(1, c.brightnessComponent * 1.3) alpha:1] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    // 3 : 1 against white, and 6 : 1 against black, which leaves enough on dark backgrounds that are not black.
+    for (int i = 0; i < 12 && (dark ? Luminance(c) < 0.25 : Luminance(c) > 0.29); i++)
+        c = [[c blendedColorWithFraction:0.1 ofColor:dark ? NSColor.whiteColor : NSColor.blackColor] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    return c;
+}
+
+NSImage *NCNeon(NSImage *symbol, CGFloat points) {
+    const CGFloat Room = points > 12 ? 6 : 3;
+    NSImage *shape = [symbol imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:points weight:NSFontWeightSemibold]] ?: symbol;
+    NSSize size = shape.size;
+    NSImage *image = [NSImage imageWithSize:NSMakeSize(ceil(size.width) + 2 * Room, ceil(size.height) + 2 * Room) flipped:NO drawingHandler:^BOOL(NSRect all) {
+        BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+        NSColor *color = NCVivid(NCTheme.current.accent, dark), *end = NCVivid(NCCompanion(color), dark);
+        CGContextRef c = NSGraphicsContext.currentContext.CGContext;
+        CGContextSaveGState(c);
+        if (dark && !NCTheme.strong) CGContextSetShadowWithColor(c, CGSizeZero, 4 * fabs(CGContextGetUserSpaceToDeviceSpaceTransform(c).a), [color colorWithAlphaComponent:0.85].CGColor);
+        CGContextBeginTransparencyLayer(c, NULL);
+        NSRect inside = NSMakeRect((all.size.width - size.width) / 2, (all.size.height - size.height) / 2, size.width, size.height);
+        [shape drawInRect:inside];
+        CGContextSetBlendMode(c, kCGBlendModeSourceIn);
+        NSGradient *g = [[NSGradient alloc] initWithStartingColor:dark ? [color blendedColorWithFraction:0.3 ofColor:NSColor.whiteColor] : color endingColor:end];
+        [g drawInRect:all angle:-90];
+        CGContextEndTransparencyLayer(c);
+        CGContextRestoreGState(c);
+        return YES;
+    }];
+    image.cacheMode = NSImageCacheNever;   // the colours follow the appearance
+    image.accessibilityDescription = symbol.accessibilityDescription;
+    return image;
+}
+
 static void WithoutAnimation(NCBlock block) {
     [CATransaction begin];
     CATransaction.disableActions = YES;
@@ -230,7 +269,7 @@ enum { MostValues = 48 };
 
 @implementation NCPathBar { NSArray<NCCrumb *> *_crumbs; NCCrumb *_more; NSMutableArray<NSNumber *> *_arrows; NSUInteger _firstShown; }
 
-enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
+enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
@@ -251,9 +290,8 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 5, CrumbHeight = 20 };
     NSColor *color = last ? NCTheme.current.text : NCTheme.current.dim;
     b.attributedTitle = [[NSAttributedString alloc] initWithString:title attributes:@{ NSFontAttributeName: b.font, NSForegroundColorAttributeName: color }];
     if (symbol) {
-        b.image = [NCSymbol(symbol, nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithPointSize:11 weight:NSFontWeightMedium]];
+        b.image = NCNeon(NCSymbol(symbol, nil), 11);
         b.imagePosition = title.length ? NSImageLeading : NSImageOnly;
-        b.contentTintColor = last ? NCTheme.current.accent : NCTheme.current.dim;
     }
     __weak NCPathBar *me = self;
     b.doubleBlock = ^{ if (me.doubleClicked) me.doubleClicked(); };

@@ -421,12 +421,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NCTheme *theme = NCTheme.current;
     __weak NCPanel *me = self;
 
-    _star = [NCButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
+    _star = [NCNeonButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
     __weak NCButton *weakStar = _star;
     _star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
 
-    _back = [NCButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
-    _forward = [NCButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
+    _back = [NCNeonButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
+    _forward = [NCNeonButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
     _crumbs = [NCPathBar new];
     _crumbs.clicked = ^(NSUInteger index) { [me crumbClicked:index]; };
     _crumbs.doubleClicked = ^{ [me editPath]; };
@@ -442,12 +442,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _filter.controlSize = NSControlSizeSmall;
     _filter.hidden = YES;
     [_filter.widthAnchor constraintEqualToConstant:120].active = YES;
-    _filterButton = [NCButton symbol:@"line.3.horizontal.decrease" tip:_filter.toolTip run:^{ [me focusFilter]; }];
+    _filterButton = [NCNeonButton symbol:@"line.3.horizontal.decrease" tip:_filter.toolTip run:^{ [me focusFilter]; }];
     NSStackView *navigation = NCRow(@[_back, _forward,
-        [NCButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
+        [NCNeonButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
         _crumbs, _pathField, _filter, _filterButton, _star,
-        [NCButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
-    navigation.spacing = 2;
+        [NCNeonButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
+    navigation.spacing = 1;
     navigation.detachesHiddenViews = YES;
 
     _tabBar = [NSSegmentedControl new];
@@ -575,7 +575,6 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 - (void)showBookmark {
     BOOL on = self.place.isLocalFolder && [[NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"] containsObject:self.path];
     _star.image = NCSymbol(on ? @"star.fill" : @"star", _star.toolTip);
-    _star.contentTintColor = on ? NCTheme.current.accent : NCTheme.current.dim;
 }
 
 /// The filter is a button until it is used, which leaves the space to the path.
