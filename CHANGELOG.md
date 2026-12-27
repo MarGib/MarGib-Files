@@ -2,11 +2,11 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
-## 3.1.0
+## 3.2.0
 
 The first release under the name MarGib Files, for macOS and Windows.
 
-### macOS (version 3.1)
+### macOS
 
 - A native app for Apple Silicon and Intel in one disk image. It offers to move itself to Applications.
 - Two panels with tabs, sidebar, bookmarks and a clickable path. The next start opens the same folders, tabs and file.
@@ -24,7 +24,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 - New versions are found by themselves and installed with one click. The app checks the author's signature, returns to the same folders and tabs, and brings the old version back if the new one does not start.
 - Seven themes and ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian.
 
-### Windows (version 3.0.1)
+### Windows
 
 - Sidebar with places, cloud folders and disks. USB disks appear at once and can be ejected with one click.
 - Undo and redo, side-by-side conflict window, filtering while you type.

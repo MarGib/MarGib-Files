@@ -11,7 +11,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | | |
 |---|---|
 | **System** | Windows 10 lub 11 |
-| **Wersja** | 3.0.1, jeden przenośny plik `.exe`, około 0,4 MB |
+| **Program** | jeden przenośny plik `.exe`, około 0,4 MB |
 | **Technologia** | C#, WPF i .NET Framework 4.8, który Windows zwykle już ma |
 | **Podpis** | brak, dlatego [SmartScreen może raz zapytać](../docs/installation.pl.md#pierwsze-uruchomienie-1) |
 | **Aktualizacje** | z wydań na GitHubie, sprawdzane przy każdym uruchomieniu; bez kontroli podpisu, program sprawdza tylko, czy plik jest programem |

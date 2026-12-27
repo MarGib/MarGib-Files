@@ -19,7 +19,7 @@ body:
     attributes:
       label: Versions / Wersje
       description: Version of MarGib Files and of the system. Wersja MarGib Files i systemu.
-      placeholder: MarGib Files 3.1, macOS 15.2
+      placeholder: MarGib Files 3.2, macOS 15.2
     validations:
       required: true
   - type: textarea
