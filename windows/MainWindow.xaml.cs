@@ -997,7 +997,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.4";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.5";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1468,7 +1468,7 @@ public partial class MainWindow : Window
         if (CmbLanguage.SelectedValue is string code)
         {
             LocalizationService.SetLanguage(code);
-            SavePreferences();
+            if (IsLoaded) SavePreferences();
         }
     }
 
@@ -1476,7 +1476,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.4";
+        TxtActiveBadge.Text = "v3.0.5";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";
@@ -1651,8 +1651,8 @@ public partial class MainWindow : Window
             $"fontSize={_listFontSize}",
             $"defaultSort={_defaultSort}"
         };
-        if (!_leftTabs[_leftTabIdx].IsRemote) lines.Add($"left={_leftTabs[_leftTabIdx].Path}");
-        if (!_rightTabs[_rightTabIdx].IsRemote) lines.Add($"right={_rightTabs[_rightTabIdx].Path}");
+        if (_leftTabIdx >= 0 && _leftTabIdx < _leftTabs.Count && !_leftTabs[_leftTabIdx].IsRemote) lines.Add($"left={_leftTabs[_leftTabIdx].Path}");
+        if (_rightTabIdx >= 0 && _rightTabIdx < _rightTabs.Count && !_rightTabs[_rightTabIdx].IsRemote) lines.Add($"right={_rightTabs[_rightTabIdx].Path}");
         _ = Task.Run(() =>
         {
             try
