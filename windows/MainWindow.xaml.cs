@@ -1912,19 +1912,35 @@ public partial class MainWindow : Window
             });
         }
 
-        void AddPlace(string icon, string label, string path)
+        static UIElement MakeSbIcon(string pathData, string hex, double size = 14) => new System.Windows.Shapes.Path
+        {
+            Width = size, Height = size,
+            Stretch = Stretch.Uniform,
+            Stroke = new SolidColorBrush((Color)System.Windows.Media.ColorConverter.ConvertFromString(hex)),
+            StrokeThickness = 1.7,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            Data = Geometry.Parse(pathData),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 8, 0)
+        };
+
+        void AddPlace(string pathData, string colorHex, string label, string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return;
+            var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+            row.Children.Add(MakeSbIcon(pathData, colorHex));
+            row.Children.Add(new TextBlock { Text = label, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center });
             var btn = new Button
             {
-                Content = $"{icon}  {label}",
+                Content = row,
                 Style = (Style)FindResource("DriveChipButton"),
                 HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
                 Padding = new Thickness(8, 5, 8, 5),
                 Margin = new Thickness(0, 1, 0, 1),
-                FontSize = 11.5,
                 Focusable = false,
-                ToolTip = pl ? "Kliknij: aktywny panel • Alt+klik: drugi panel" : "Click: active panel • Alt+click: opposite panel"
+                ToolTip = UiStrings.SbTip
             };
             btn.Click += async (_, _) =>
             {
@@ -1934,28 +1950,40 @@ public partial class MainWindow : Window
             SidebarStack.Children.Add(btn);
         }
 
+        const string icoDesktop = "M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20";
+        const string icoDownloads = "M12,3 V15 M7,10 L12,15 L17,10 M4,20 H20";
+        const string icoDocs = "M6,2 H14 L19,7 V22 H6 Z M14,2 V7 H19 M9,13 H16 M9,17 H14";
+        const string icoPics = "M3,5 H21 V19 H3 Z M8,10 A1.5,1.5 0 1,0 8.01,10 M3,16 L8,11 L13,16 L16,13 L21,18";
+        const string icoMusic = "M9,18 V6 L20,4 V16 M9,18 A2.5,2.5 0 1,1 4,18 A2.5,2.5 0 1,1 9,18 M20,16 A2.5,2.5 0 1,1 15,16 A2.5,2.5 0 1,1 20,16";
+        const string icoVideos = "M3,6 H15 V18 H3 Z M15,10 L21,7 V17 L15,14 Z";
+        const string icoHome = "M3,11 L12,3 L21,11 M5,10 V20 H19 V10";
+        const string icoCloud = "M7,18 H18 A4,4 0 0,0 18,10 A5.5,5.5 0 0,0 7.2,8.5 A4,4 0 0,0 7,18 Z";
+        const string icoDrive = "M3,6 H21 V18 H3 Z M3,13 H21 M7,15.5 H7.01";
+        const string icoUsb = "M12,3 V19 M12,3 L9,6 M12,3 L15,6 M8,12 L12,15 L16,12 M10,19 H14";
+        const string icoPhone = "M7,2 H17 A2,2 0 0,1 19,4 V20 A2,2 0 0,1 17,22 H7 A2,2 0 0,1 5,20 V4 A2,2 0 0,1 7,2 Z M10,18 H14";
+
         AddHeading(UiStrings.SbPlaces);
-        AddPlace("🖥", UiStrings.Desktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
-        AddPlace("⬇", UiStrings.Downloads, Path.Combine(user, "Downloads"));
-        AddPlace("📄", UiStrings.Documents, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        AddPlace("🖼", UiStrings.Pictures, Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
-        AddPlace("🎵", UiStrings.Music, Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
-        AddPlace("🎬", UiStrings.Videos, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
-        AddPlace("🏠", UiStrings.Home, user);
+        AddPlace(icoDesktop, "#38BDF8", UiStrings.Desktop, Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        AddPlace(icoDownloads, "#38BDF8", UiStrings.Downloads, Path.Combine(user, "Downloads"));
+        AddPlace(icoDocs, "#38BDF8", UiStrings.Documents, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        AddPlace(icoPics, "#38BDF8", UiStrings.Pictures, Environment.GetFolderPath(Environment.SpecialFolder.MyPictures));
+        AddPlace(icoMusic, "#38BDF8", UiStrings.Music, Environment.GetFolderPath(Environment.SpecialFolder.MyMusic));
+        AddPlace(icoVideos, "#38BDF8", UiStrings.Videos, Environment.GetFolderPath(Environment.SpecialFolder.MyVideos));
+        AddPlace(icoHome, "#38BDF8", UiStrings.Home, user);
 
         // Cloud drives (if present)
-        var clouds = new (string Icon, string Label, string Path)[]
+        var clouds = new (string Label, string Path)[]
         {
-            ("☁", "OneDrive", Path.Combine(user, "OneDrive")),
-            ("☁", "Google Drive", Path.Combine(user, "Google Drive")),
-            ("☁", "Dropbox", Path.Combine(user, "Dropbox")),
-            ("☁", "iCloud Drive", Path.Combine(user, "iCloudDrive"))
+            ("OneDrive", Path.Combine(user, "OneDrive")),
+            ("Google Drive", Path.Combine(user, "Google Drive")),
+            ("Dropbox", Path.Combine(user, "Dropbox")),
+            ("iCloud Drive", Path.Combine(user, "iCloudDrive"))
         }.Where(c => Directory.Exists(c.Path)).ToList();
 
         if (clouds.Count > 0)
         {
             AddHeading(UiStrings.SbCloud);
-            foreach (var c in clouds) AddPlace(c.Icon, c.Label, c.Path);
+            foreach (var c in clouds) AddPlace(icoCloud, "#38BDF8", c.Label, c.Path);
         }
 
         // Drives / Volumes
@@ -1998,9 +2026,12 @@ public partial class MainWindow : Window
             }
 
             var sp = new StackPanel();
-            sp.Children.Add(new TextBlock { Text = $"{(isRemovable ? "💾" : "🖴")}  {label}", FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            var drvTop = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+            drvTop.Children.Add(MakeSbIcon(isRemovable ? icoUsb : icoDrive, isRemovable ? "#FB923C" : "#94A3B8", 13));
+            drvTop.Children.Add(new TextBlock { Text = label, FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            sp.Children.Add(drvTop);
             if (!string.IsNullOrEmpty(freeTxt))
-                sp.Children.Add(new TextBlock { Text = $"     {freeTxt}", FontSize = 9.5, Foreground = (Brush)FindResource("TextSecondary") });
+                sp.Children.Add(new TextBlock { Text = freeTxt, FontSize = 9.5, Foreground = (Brush)FindResource("TextSecondary"), Margin = new Thickness(21, 0, 0, 0) });
             var btn = new Button
             {
                 Content = sp,
@@ -2022,14 +2053,17 @@ public partial class MainWindow : Window
 
         // Cross-platform Quick Tools
         AddHeading(UiStrings.SbTools);
+        var impRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        impRow.Children.Add(MakeSbIcon(icoPhone, "#FB7185"));
+        impRow.Children.Add(new TextBlock { Text = UiStrings.SbPhotoImport, FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center });
         var bImport = new Button
         {
-            Content = $"📷  {UiStrings.SbPhotoImport}",
+            Content = impRow,
             Style = (Style)FindResource("DriveChipButton"),
             HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
             Padding = new Thickness(8, 5, 8, 5),
             Margin = new Thickness(0, 1, 0, 1),
-            FontSize = 11.5, Focusable = false,
+            Focusable = false,
             ToolTip = "Ctrl+Shift+I"
         };
         bImport.Click += BtnPhotoImport_Click;
