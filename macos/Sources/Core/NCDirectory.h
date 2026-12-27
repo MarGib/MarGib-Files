@@ -31,6 +31,8 @@ int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *entry));
 
 /// YES when the user turned on Full Disk Access, which answers all questions of macOS about folders at once. Never asks anything.
 @property (class, readonly) BOOL hasFullAccess;
+/// Folders that the user has allowed one by one. They are not guarded any more.
+@property (class, copy) NSSet<NSString *> *allowedFolders;
 /// YES when macOS asks the user before `path` is read: Desktop, Documents, Downloads, clouds, other disks.
 + (BOOL)isGuarded:(NSString *)path;
 /// The same for a folder that has such folders somewhere inside, like the home folder.

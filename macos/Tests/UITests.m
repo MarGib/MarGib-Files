@@ -898,6 +898,47 @@ static void TestSticks(void) {
 + (NSPoint)placeFor:(NSSize)size beside:(NSRect)other on:(NSRect)screen;
 @end
 
+/// Folders as on a real Mac. Nothing is read, so macOS asks nothing.
+static NSArray<NSString *> *DemoFolders(void) {
+    NSString *home = NSHomeDirectory();
+    return @[P(home, @"Desktop"), P(home, @"Documents"), P(home, @"Downloads"), P(home, @"Library/Mobile Documents/com~apple~CloudDocs"), P(home, @"Library/CloudStorage/GoogleDrive-a@example.com")];
+}
+
+/// One button, one question after the other, and what happens after a refusal.
+static void TestAccess(void) {
+    if (NCDirectory.hasFullAccess) return;
+    NSSet *before = NCDirectory.allowedFolders;
+    NSMutableArray *asked = [NSMutableArray array];
+    dispatch_semaphore_t answer = dispatch_semaphore_create(0);
+    __block BOOL ended = NO;
+    BOOL (^yes)(NSString *) = ^BOOL(NSString *path) { @synchronized (asked) { [asked addObject:path]; } dispatch_semaphore_wait(answer, DISPATCH_TIME_FOREVER); return YES; };
+    [app askForFolders:DemoFolders() read:yes then:^{ ended = YES; }];
+    UNTIL(Sheet() != nil);
+    NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
+    CHECK(start && asked.count == 0);   // nothing is asked before the click
+    [start performClick:nil];
+    for (NSUInteger i = 1; i <= DemoFolders().count; i++) {
+        UNTIL(asked.count == i);        // one at a time
+        CHECK(Sheet() && !start.enabled);
+        dispatch_semaphore_signal(answer);
+    }
+    UNTIL(Sheet() == nil && ended);
+    CHECK([asked isEqualToArray:DemoFolders()] && [NCDirectory.allowedFolders isEqualToSet:[NSSet setWithArray:DemoFolders()]]);
+    CHECK(![NCDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
+
+    NCDirectory.allowedFolders = NSSet.set;
+    [app askForFolders:DemoFolders() read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
+    UNTIL(Sheet() != nil);
+    [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
+    UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
+    CHECK(NCDirectory.allowedFolders.count == DemoFolders().count - 1 && [NCDirectory isGuarded:DemoFolders()[1]]);
+    Press(@"Close");
+    UNTIL(Sheet() == nil);
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
+    CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
+    NCDirectory.allowedFolders = before;
+}
+
 /// The small window that helps in System Settings never covers the list there while there is room elsewhere.
 static void TestAccessGuide(void) {
     NSSize size = [NCAccessGuide guide].frame.size;
@@ -1262,7 +1303,6 @@ static void TestLanguage(NSString *code) {
         @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
-        @[@[], @"fullAccess:", NCDirectory.hasFullAccess ? @"Close" : @"Not Now"],
     ];
     NCLanguage.current = code;
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
@@ -1296,6 +1336,31 @@ static void TestLanguage(NSString *code) {
             NSTableView *table = TableIn(panel);
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
         }
+    }
+    if (!NCDirectory.hasFullAccess) {
+        [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Desktop") withIntermediateDirectories:YES attributes:nil error:nil];
+        dispatch_semaphore_t stop = dispatch_semaphore_create(0);
+        [app askForFolders:DemoFolders() read:^BOOL(NSString *path) {
+            if ([path hasSuffix:@"Downloads"]) dispatch_semaphore_wait(stop, DISPATCH_TIME_FOREVER);
+            return ![path hasSuffix:@"Documents"];
+        } then:nil];
+        UNTIL(Sheet() != nil);
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [code stringByAppendingString:@", access"]);
+        [ButtonNamed(Sheet().contentView, L(@"Allow Folders")) performClick:nil];
+        Wait(0.3);
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [code stringByAppendingString:@", access asking"]);
+        Shot([code stringByAppendingString:@"-access"]);
+        dispatch_semaphore_signal(stop);
+        UNTIL(ButtonNamed(Sheet().contentView, L(@"Open Settings")) != nil);
+        [Sheet() layoutIfNeeded];
+        CheckFits(Sheet().contentView, [code stringByAppendingString:@", access refused"]);
+        Shot([code stringByAppendingString:@"-access-refused"]);
+        Press(L(@"Close"));
+        UNTIL(Sheet() == nil);
+        NCDirectory.allowedFolders = NSSet.set;
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
     }
     NSPanel *guide = [NCAccessGuide guide];
     [guide.contentView layoutSubtreeIfNeeded];
@@ -1470,6 +1535,7 @@ static void RunTests(NSString *domain) {
     TestSticks();
     TestToolbar();
     TestAccessGuide();
+    TestAccess();
     TestPhotos();
     TestEditor();
     TestPlayer();

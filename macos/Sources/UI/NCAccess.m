@@ -2,6 +2,9 @@
 #import "NCDirectory.h"
 #import "NCLocalization.h"
 #import "NCVisuals.h"
+#import "NCIcons.h"
+#import <Security/Security.h>
+#import <dirent.h>
 
 static NSString *const SettingsApp = @"com.apple.systempreferences";
 
@@ -32,7 +35,7 @@ static NSString *const SettingsApp = @"com.apple.systempreferences";
 + (instancetype)guide {
     NCAccessGuide *w = [[self alloc] initWithContentRect:NSMakeRect(0, 0, 440, 100) styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskNonactivatingPanel | NSWindowStyleMaskUtilityWindow
                                                  backing:NSBackingStoreBuffered defer:YES];
-    w.title = L(@"One permission for all folders");
+    w.title = L(@"Full Disk Access");
     w.releasedWhenClosed = NO;
     w.level = NSFloatingWindowLevel;
     [w standardWindowButton:NSWindowMiniaturizeButton].hidden = [w standardWindowButton:NSWindowZoomButton].hidden = YES;
@@ -42,11 +45,11 @@ static NSString *const SettingsApp = @"com.apple.systempreferences";
 
     NCProgramIcon *icon = [NCProgramIcon imageViewWithImage:NSApp.applicationIconImage];
     icon.imageScaling = NSImageScaleProportionallyUpOrDown;
-    icon.toolTip = icon.accessibilityLabel = L(@"Not in the list? Drag this icon into it.");
-    NSTextField *first = [NSTextField wrappingLabelWithString:L(@"Turn on the switch next to MarGib Files in the list.")];
-    first.font = [NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
-    NSTextField *second = [NSTextField wrappingLabelWithString:L(@"Not in the list? Drag this icon into it.")];
-    NSTextField *third = NCNote(L(@"macOS then offers to open MarGib Files again. That is all."));
+    icon.toolTip = icon.accessibilityLabel = L(@"Drag this icon into the window that opens.");
+    NSTextField *first = [NSTextField wrappingLabelWithString:L(@"1. Open “Full Disk Access” and click +.")];
+    NSTextField *second = [NSTextField wrappingLabelWithString:L(@"2. Drag this icon into the window that opens and click Open.")];
+    first.font = second.font = [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold];
+    NSTextField *third = NCNote(L(@"macOS warns and asks for your password. Then quit MarGib Files and open it again."));
     for (NSTextField *t in @[first, second, third]) { t.selectable = NO; t.preferredMaxLayoutWidth = 320; }
     NSStackView *texts = NCColumn(@[first, second, third]);
     texts.spacing = 6;
@@ -115,36 +118,184 @@ static NSRect SettingsFrame(void) {
 }
 @end
 
-@implementation NCMain (Access)
-
-/// Only the user can turn this on, in System Settings; no program may ask for it with a dialog of macOS.
-- (void)fullAccess:(id)sender {
-    BOOL done = NCDirectory.hasFullAccess;
-    NSTextField *text = NCNote(done ? L(@"MarGib Files can open all your folders without asking.") :
-        L(@"macOS would ask you about Desktop, Documents, Downloads, clouds and disks one by one. A single switch answers for all of them.\n\n1. Open Settings and turn on MarGib Files. A small window beside the list shows how.\n2. macOS offers to open MarGib Files again. Then it is done.\n\nThis lets MarGib Files read all your files, also those of Mail and Safari. Without it everything works too, macOS just asks when you open such a folder."));
-    enum { Width = 480, Margins = 40 };
-    text.preferredMaxLayoutWidth = Width - Margins;   // the height of the window follows from it
-    __block __weak NSWindow *sheet;
-    NCButton *close = [NCButton title:done ? L(@"Close") : L(@"Not Now") run:^{
-        if (!done) [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"accessDeclined"];   // not asked at every start
-        NCEndSheet(sheet);
-    }];
-    NCButton *settings = [NCButton title:L(@"Open Settings") run:^{ NCEndSheet(sheet); [self openAccessSettings]; }];
-    sheet = NCSheet(self.window, @"lock.open", L(@"One permission for all folders"), text, NSMakeSize(Width, 100), done ? @[close] : @[settings, close]);
+/// What macOS ties permissions to. Without a certificate it is different in every build.
+static NSString *Identity(void) {
+    SecCodeRef code = NULL;
+    SecStaticCodeRef file = NULL;
+    SecRequirementRef rule = NULL;
+    CFStringRef text = NULL;
+    if (SecCodeCopySelf(kSecCSDefaultFlags, &code) == errSecSuccess && SecCodeCopyStaticCode(code, kSecCSDefaultFlags, &file) == errSecSuccess
+        && SecCodeCopyDesignatedRequirement(file, kSecCSDefaultFlags, &rule) == errSecSuccess) SecRequirementCopyString(rule, kSecCSDefaultFlags, &text);
+    if (code) CFRelease(code);
+    if (file) CFRelease(file);
+    if (rule) CFRelease(rule);
+    return CFBridgingRelease(text) ?: @"";
 }
 
-- (void)openAccessSettings {
+/// Reading a folder is the only way to make macOS ask. It waits for the answer, so this never runs on the main thread.
+static BOOL ReadFolder(NSString *path) {
+    setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF);
+    DIR *d = opendir(path.fileSystemRepresentation);
+    if (!d) return errno != EPERM && errno != EACCES;
+    readdir(d);
+    closedir(d);
+    return YES;
+}
+
+/// One folder and the answer for it.
+@interface NCAccessRow : NSStackView
+@property (nonatomic, copy) NSString *path;
+/// 0 not asked yet, 1 macOS asks now, 2 allowed, 3 refused
+@property (nonatomic) NSInteger answer;
+@end
+@implementation NCAccessRow {
+    NSImageView *_mark;
+    NSTextField *_text;
+}
++ (instancetype)path:(NSString *)path {
+    NCAccessRow *r = [self new];
+    r.path = path;
+    r->_mark = [NSImageView new];
+    r->_text = NCLabel(@"", NCTheme.quiet);
+    r.spacing = 6;
+    [r addArrangedSubview:r->_text];
+    [r addArrangedSubview:r->_mark];
+    [r->_mark.widthAnchor constraintEqualToConstant:18].active = YES;
+    r.answer = 0;
+    return r;
+}
+- (void)setAnswer:(NSInteger)answer {
+    _answer = answer;
+    NSArray *symbols = @[@"circle.dotted", @"hand.point.up.left.fill", @"checkmark.circle.fill", @"xmark.circle.fill"];
+    NSArray *colors = @[NSColor.tertiaryLabelColor, NCTheme.current.accent, NSColor.systemGreenColor, NSColor.systemOrangeColor];
+    NSArray *texts = @[@"", L(@"Click Allow"), L(@"Allowed"), L(@"Not allowed")];
+    _mark.image = NCSymbol(symbols[answer], texts[answer]);
+    _mark.contentTintColor = colors[answer];
+    _text.stringValue = texts[answer];
+}
+@end
+
+static NSString *FolderName(NSString *path) {
+    if ([path hasSuffix:@"com~apple~CloudDocs"]) return @"iCloud Drive";
+    if ([path.stringByDeletingLastPathComponent.lastPathComponent isEqualToString:@"CloudStorage"]) {
+        NSString *service = [path.lastPathComponent componentsSeparatedByString:@"-"].firstObject;
+        return [service isEqualToString:@"GoogleDrive"] ? @"Google Drive" : service;
+    }
+    return [NSFileManager.defaultManager displayNameAtPath:path];
+}
+
+@implementation NCMain (Access)
+
+- (NSArray<NSString *> *)guardedFolders {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSString *name in @[@"Desktop", @"Documents", @"Downloads", @"Library/Mobile Documents/com~apple~CloudDocs"]) {
+        NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:name];
+        if ([fm fileExistsAtPath:path]) [all addObject:path];
+    }
+    NSString *clouds = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/CloudStorage"];
+    for (NSString *name in [fm contentsOfDirectoryAtPath:clouds error:nil]) if (![name hasPrefix:@"."]) [all addObject:[clouds stringByAppendingPathComponent:name]];
+    for (NSURL *disk in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) if ([disk.path hasPrefix:@"/Volumes/"]) [all addObject:disk.path];
+    return all;
+}
+
+- (BOOL)accessAnswered {
+    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"access"];
+    if (![saved[@"identity"] isEqual:Identity()]) return NO;
+    NCDirectory.allowedFolders = [NSSet setWithArray:saved[@"folders"] ?: @[]];
+    return YES;
+}
+
+- (void)saveAccess { [NSUserDefaults.standardUserDefaults setObject:@{ @"identity": Identity(), @"folders": NCDirectory.allowedFolders.allObjects } forKey:@"access"]; }
+
+- (void)fullAccess:(id)sender { [self askForFolders:self.guardedFolders read:nil then:nil]; }
+
+- (void)askForFolders:(NSArray<NSString *> *)folders read:(BOOL (^)(NSString *))read then:(void (^)(void))then {
+    BOOL full = NCDirectory.hasFullAccess;
+    NSTextField *text = NCNote(full ? L(@"MarGib Files can open all your folders without asking.")
+        : L(@"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS."));
+    enum { Width = 460, Margins = 40 };
+    text.preferredMaxLayoutWidth = Width - Margins;   // the height of the window follows from it
+    NSMutableArray<NCAccessRow *> *rows = [NSMutableArray array];
+    NSMutableArray *lines = [NSMutableArray array];
+    for (NSString *path in full ? @[] : folders) {
+        NCAccessRow *row = [NCAccessRow path:path];
+        if ([NCDirectory.allowedFolders containsObject:path]) row.answer = 2;
+        [rows addObject:row];
+        [lines addObject:@[FolderName(path), row]];
+    }
+    __block __weak NSWindow *sheet;
+    __weak NCMain *me = self;
+    NSMutableArray<NSView *> *parts = [NSMutableArray arrayWithObject:text];
+    if (rows.count) {
+        [parts addObject:NCCard(L(@"Folders"), lines)];
+        NCButton *disk = [NCButton title:L(@"Full Disk Access instead…") run:^{ NCEndSheet(sheet); [me saveAccess]; [me openDiskSettings]; }];
+        disk.bezelStyle = NSBezelStyleAccessoryBarAction;
+        disk.toolTip = L(@"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on.");
+        [parts addObject:disk];
+    }
+    NSStackView *content = NCColumn(parts);
+    content.spacing = 12;
+    for (NSView *part in parts) if (![part isKindOfClass:NSButton.class]) [part.widthAnchor constraintEqualToAnchor:content.widthAnchor].active = YES;
+
+    __block BOOL asking = NO;
+    __block __weak NCButton *start, *close;
+    NCButton *closing = [NCButton title:rows.count ? L(@"Not Now") : L(@"Close") run:^{
+        if (asking) return;   // macOS still waits for an answer
+        [me saveAccess];      // not asked at every start
+        NCEndSheet(sheet);
+        if (then) then();
+    }];
+    NCButton *starting = [NCButton title:L(@"Allow Folders") run:^{
+        if (asking) return;
+        asking = YES;
+        start.enabled = close.enabled = NO;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            for (NCAccessRow *row in rows) {
+                dispatch_sync(dispatch_get_main_queue(), ^{ row.answer = 1; });
+                NSString *path = row.path;
+                BOOL ok = read ? read(path) : ReadFolder(path);
+                dispatch_sync(dispatch_get_main_queue(), ^{
+                    row.answer = ok ? 2 : 3;
+                    NSMutableSet *known = [NCDirectory.allowedFolders mutableCopy];
+                    ok ? [known addObject:path] : [known removeObject:path];
+                    NCDirectory.allowedFolders = known;
+                });
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                asking = NO;
+                close.enabled = YES;
+                [me saveAccess];
+                [me reloadBoth];
+                if ([[rows valueForKeyPath:@"@max.answer"] integerValue] == 2) {
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{   // the last check mark is seen
+                        [close performClick:nil];
+                        [me toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+                    });
+                    return;
+                }
+                // macOS asks only once. After a refusal the switch is in System Settings.
+                close.title = L(@"Close");
+                text.stringValue = L(@"macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there.");
+                start.enabled = YES;
+                start.title = L(@"Open Settings");
+                [start setBlock:^{ NCEndSheet(sheet); [me openFolderSettings]; if (then) then(); }];
+            });
+        });
+    }];
+    start = starting;
+    close = closing;
+    sheet = NCSheet(self.window, @"lock.open", rows.count ? L(@"Access to your folders") : L(@"One permission for all folders"), content, NSMakeSize(Width, 100), rows.count ? @[starting, closing] : @[closing]);
+}
+
+- (void)openFolderSettings { [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_FilesAndFolders"]]; }
+
+/// The way of macOS 27.3: programs are no longer in the list by themselves, and the address leads only to the line “Full Disk Access”.
+- (void)openDiskSettings {
     static NCAccessGuide *guide;
     [guide close];
     guide = [NCAccessGuide guide];
     [guide start];
-    NSURL *page = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"];
-    BOOL running = [NSRunningApplication runningApplicationsWithBundleIdentifier:SettingsApp].count > 0;
-    [NSWorkspace.sharedWorkspace openURL:page];
-    // System Settings that has only just started sometimes forgets the page and stops one level above it. Asked again it goes there.
-    if (!running) for (NSNumber *delay in @[@1.5, @3.5])
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            if ([NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier isEqualToString:SettingsApp]) [NSWorkspace.sharedWorkspace openURL:page];
-        });
+    [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"]];
 }
 @end

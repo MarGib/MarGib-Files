@@ -83,8 +83,14 @@ NSArray<NCToolColor *> *NCToolColors(void);
 
 /// The permission of macOS for all folders at once.
 @interface NCMain (Access)
+/// Asks for one folder after the other. `read` returns NO when macOS or the user refuses; nil reads the folder.
+- (void)askForFolders:(NSArray<NSString *> *)folders read:(BOOL (^)(NSString *folder))read then:(void (^)(void))then;
+/// The guarded folders of this Mac: Desktop, Documents, Downloads, clouds, other disks.
+@property (readonly) NSArray<NSString *> *guardedFolders;
+/// NO until the user has answered. A build with another signature starts again, because macOS has forgotten the permissions as well.
+@property (readonly) BOOL accessAnswered;
 - (void)fullAccess:(id)sender;
-- (void)openAccessSettings;
+- (void)openFolderSettings;
 @end
 
 @interface NCMain (Toolbar) <NSToolbarDelegate>

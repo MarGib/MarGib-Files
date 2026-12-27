@@ -71,7 +71,7 @@
     NSString *home = NSHomeDirectory();
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
-    BOOL welcome = !NSClassFromString(@"NCUITests") && ![d boolForKey:@"accessDeclined"] && !NCDirectory.hasFullAccess;
+    BOOL welcome = !NSClassFromString(@"NCUITests") && !self.accessAnswered && !NCDirectory.hasFullAccess;
     NSArray<NSString *> *(^open)(NSArray<NSString *> *) = ^(NSArray<NSString *> *paths) {
         NSMutableArray *result = [NSMutableArray array];
         for (NSString *p in paths) [result addObject:welcome && [NCDirectory isGuarded:p] ? home : p];
@@ -85,7 +85,18 @@
     // The tests leave the focus with whatever the user is doing.
     if (!NSClassFromString(@"NCUITests")) [NSApp activateIgnoringOtherApps:YES];
     if (welcome) {
-        [self fullAccess:nil];
+        NSString *(^saved)(NSString *) = ^NSString *(NSString *side) {
+            NSArray<NSString *> *tabs = [d stringArrayForKey:[side stringByAppendingString:@"Tabs"]];
+            NSUInteger i = (NSUInteger)[d integerForKey:[side stringByAppendingString:@"Tab"]];
+            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
+        };
+        NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
+        [self askForFolders:self.guardedFolders read:nil then:^{   // back to where the user was
+            for (NSString *p in NCDirectory.allowedFolders) {
+                if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left go:wantedLeft];
+                if (!right && ([wantedRight isEqualToString:p] || [wantedRight hasPrefix:[p stringByAppendingString:@"/"]])) [self->_right go:wantedRight];
+            }
+        }];
     }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
@@ -421,7 +432,7 @@ static void Fill(NSView *box, NSView *view) {
     NCAsk(_window, L(@"macOS does not allow reading this folder."),
           [NSString stringWithFormat:L(@"%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access."), error.userInfo[NSFilePathErrorKey]],
           @[L(@"Open Settings"), L(@"Close")], NO, ^(NSInteger i) {
-        if (!i) [self openAccessSettings];
+        if (!i) [self openFolderSettings];
     });
 }
 

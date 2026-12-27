@@ -254,7 +254,12 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     return [path isEqualToString:folder] || [path hasPrefix:[folder isEqualToString:@"/"] ? folder : [folder stringByAppendingString:@"/"]];
 }
 
+static NSSet<NSString *> *allowed;
++ (NSSet<NSString *> *)allowedFolders { @synchronized (self) { return allowed ?: [NSSet set]; } }
++ (void)setAllowedFolders:(NSSet<NSString *> *)folders { @synchronized (self) { allowed = [folders copy]; } }
+
 + (BOOL)isGuarded:(NSString *)path {
+    for (NSString *folder in self.allowedFolders) if (IsInside(path, folder)) return NO;
     if (IsInside(path, @"/Volumes")) return !self.hasFullAccess;
     for (NSString *name in @[@"Library", @"Desktop", @"Documents", @"Downloads", @"Pictures", @"Music", @"Movies"])
         if (IsInside(path, [NSHomeDirectory() stringByAppendingPathComponent:name])) return !self.hasFullAccess;

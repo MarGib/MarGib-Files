@@ -282,6 +282,9 @@ static void TestFileOps(void) {
     CHECK([NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop/a/b"]] == asks && [NCDirectory isGuarded:@"/Volumes/Disk"] == asks);
     CHECK(![NCDirectory isGuarded:home] && ![NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop2"]] && ![NCDirectory isGuarded:@"/Applications"]);
     CHECK([NCDirectory holdsGuarded:home] == asks && [NCDirectory holdsGuarded:@"/"] == asks && ![NCDirectory holdsGuarded:@"/Applications"]);
+    NCDirectory.allowedFolders = [NSSet setWithObject:[home stringByAppendingPathComponent:@"Desktop"]];
+    CHECK(![NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Desktop/a"]] && [NCDirectory isGuarded:[home stringByAppendingPathComponent:@"Documents"]] == asks);
+    NCDirectory.allowedFolders = NSSet.set;
     Write(@"o/a.txt", @"a"); Write(@"o/b.txt", @"b");
     NSError *error = nil;
     CHECK(![NCFileOps rename:P(@"o/a.txt") to:P(@"o/b.txt") error:&error] && error);
