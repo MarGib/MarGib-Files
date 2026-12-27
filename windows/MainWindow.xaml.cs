@@ -79,6 +79,8 @@ public partial class MainWindow : Window
         {
             if (!_leftTabs[_leftTabIdx].IsRemote && !_rightTabs[_rightTabIdx].IsRemote)
             {
+                using var work = FileWorkGate.TryEnter();
+                if (work == null) return;
                 int n = PowerFeaturesService.ShowSyncDialog(this, _leftTabs[_leftTabIdx].Path, _rightTabs[_rightTabIdx].Path);
                 if (n > 0) { await RefreshPanelAsync(true); await RefreshPanelAsync(false); }
             }
@@ -102,7 +104,12 @@ public partial class MainWindow : Window
 
         WindowChromeHelper.AttachWorkAreaFix(this);
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
-        Closing += (_, _) => SavePreferences();
+        Closing += (_, e) =>
+        {
+            // The old version must stay alive until the new one works, so that it can bring itself back
+            if (_updateStage == UpdateStage.Starting) e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+        };
         StateChanged += (_, _) =>
         {
             RootFrame.Margin = new Thickness(0);
@@ -113,6 +120,8 @@ public partial class MainWindow : Window
         {
             Cursor = System.Windows.Input.Cursors.Arrow;
             Activate();
+            // Idle means that the window is drawn and the first pass of start-up code went through
+            Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(UpdateService.ConfirmStarted));
         };
 
         Loaded += async (_, _) =>
@@ -168,6 +177,14 @@ public partial class MainWindow : Window
         ToastBorder.Visibility = Visibility.Visible;
         _toastTimer.Stop();
         _toastTimer.Start();
+    }
+
+    /// <summary>Registers a file operation, or says why it cannot start while an update is being installed.</summary>
+    private IDisposable? BeginFileWork()
+    {
+        var work = FileWorkGate.TryEnter();
+        if (work == null) ShowToast(FileWorkGate.BlockedMessage);
+        return work;
     }
 
     private void UpdateActiveBorder()
@@ -688,6 +705,8 @@ public partial class MainWindow : Window
             return new FileEntryItem { Name = Path.GetFileName(p), FullPath = p, IsDirectory = isDir, SizeBytes = isDir ? 0 : new FileInfo(p).Length };
         }).ToList();
 
+        using var work = BeginFileWork();
+        if (work == null) return;
         QueueBorder.Visibility = Visibility.Visible;
         await TransferService.RunLocalCopyOrMoveAsync(
             entries, destTab.Path, isMove,
@@ -933,6 +952,8 @@ public partial class MainWindow : Window
     private async void BtnDuplicateHere_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not FileEntryItem item || item.IsParentEntry || item.IsDirectory) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         try
         {
             string dir = Path.GetDirectoryName(item.FullPath)!;
@@ -996,6 +1017,8 @@ public partial class MainWindow : Window
     {
         var items = GetSelectedItems(ActiveGrid);
         if (items.Count == 0) { ShowToast("Select files or folders first."); return; }
+        using var work = BeginFileWork();
+        if (work == null) return;
 
         if (ActiveTab.IsRemote && !OppositeTab.IsRemote && !isMove)
         {
@@ -1096,6 +1119,8 @@ public partial class MainWindow : Window
     private async void BtnUndo_Click(object sender, RoutedEventArgs e)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
+        using var work = BeginFileWork();
+        if (work == null) return;
         var (_, done, _, msg) = await HistoryService.UndoAsync(pl);
         if (done > 0) await Task.WhenAll(RefreshPanelAsync(true, focusGrid: _leftActive), RefreshPanelAsync(false, focusGrid: !_leftActive));
         ShowToast(msg);
@@ -1104,6 +1129,8 @@ public partial class MainWindow : Window
     private async void BtnRedo_Click(object sender, RoutedEventArgs e)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
+        using var work = BeginFileWork();
+        if (work == null) return;
         var (_, done, _, msg) = await HistoryService.RedoAsync(pl);
         if (done > 0) await Task.WhenAll(RefreshPanelAsync(true, focusGrid: _leftActive), RefreshPanelAsync(false, focusGrid: !_leftActive));
         ShowToast(msg);
@@ -1124,6 +1151,8 @@ public partial class MainWindow : Window
     private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveTab.IsRemote) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         PhotoImportService.ShowImportDialog(this, ActiveTab.Path);
         await RefreshPanelAsync(_leftActive, focusGrid: true);
     }
@@ -1153,6 +1182,8 @@ public partial class MainWindow : Window
     private async void BtnSync_Click(object sender, RoutedEventArgs e)
     {
         if (_leftTabs[_leftTabIdx].IsRemote || _rightTabs[_rightTabIdx].IsRemote) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         int n = PowerFeaturesService.ShowSyncDialog(this, _leftTabs[_leftTabIdx].Path, _rightTabs[_rightTabIdx].Path);
         if (n > 0) { await RefreshPanelAsync(true); await RefreshPanelAsync(false); ShowToast($"Synced {n} file(s)."); }
     }
@@ -1195,6 +1226,8 @@ public partial class MainWindow : Window
         string? name = DialogsService.PromptText(this, "Pack ZIP", "Archive name:", items[0].Name + ".zip");
         if (string.IsNullOrWhiteSpace(name)) return;
         if (!name!.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) name += ".zip";
+        using var work = BeginFileWork();
+        if (work == null) return;
         await FileSystemService.PackToZipAsync(items, Path.Combine(OppositeTab.Path, name));
         await RefreshPanelAsync(!_leftActive);
         ShowToast($"Created {name}");
@@ -1204,6 +1237,8 @@ public partial class MainWindow : Window
     {
         if (ActiveTab.IsRemote || OppositeTab.IsRemote) return;
         if (ActiveGrid.SelectedItem is not FileEntryItem item || !item.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) { ShowToast("Select a .zip file first."); return; }
+        using var work = BeginFileWork();
+        if (work == null) return;
         string dest = Path.Combine(OppositeTab.Path, Path.GetFileNameWithoutExtension(item.Name));
         await FileSystemService.UnpackZipAsync(item.FullPath, dest);
         await RefreshPanelAsync(!_leftActive);
@@ -1289,6 +1324,8 @@ public partial class MainWindow : Window
         if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
         string? pw = DialogsService.PromptText(this, "AES-256 Encrypt", "Password:");
         if (string.IsNullOrWhiteSpace(pw)) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         await ProToolsService.EncryptFileAsync(it.FullPath, it.FullPath + ".ncenc", pw!);
         await RefreshPanelAsync(_leftActive);
         ShowToast($"Encrypted → {it.Name}.ncenc");
@@ -1299,6 +1336,8 @@ public partial class MainWindow : Window
         if (ActiveGrid.SelectedItem is not FileEntryItem it || !it.Name.EndsWith(".ncenc", StringComparison.OrdinalIgnoreCase)) return;
         string? pw = DialogsService.PromptText(this, "AES-256 Decrypt", "Password:");
         if (string.IsNullOrWhiteSpace(pw)) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         string outPath = it.FullPath.Substring(0, it.FullPath.Length - 6);
         try { await ProToolsService.DecryptFileAsync(it.FullPath, outPath, pw!); await RefreshPanelAsync(_leftActive); ShowToast($"Decrypted → {Path.GetFileName(outPath)}"); }
         catch (Exception ex) { DialogsService.ShowInfo(this, "Decrypt Error", ex.Message, "✕", "#EF4444"); }
@@ -1309,6 +1348,8 @@ public partial class MainWindow : Window
         if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
         string? mbStr = DialogsService.PromptText(this, "Split File", "Part size (MB):", "10");
         if (!int.TryParse(mbStr, out int mb) || mb < 1) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         int parts = await ProToolsService.SplitFileAsync(it.FullPath, OppositeTab.Path, mb);
         await RefreshPanelAsync(!_leftActive);
         ShowToast($"Split into {parts} part(s).");
@@ -1317,6 +1358,8 @@ public partial class MainWindow : Window
     private async void BtnJoin_Click(object sender, RoutedEventArgs e)
     {
         if (ActiveGrid.SelectedItem is not FileEntryItem it || it.IsDirectory || it.IsRemote) return;
+        using var work = BeginFileWork();
+        if (work == null) return;
         string outFile = Path.Combine(OppositeTab.Path, System.Text.RegularExpressions.Regex.Replace(it.Name, @"\.\d{3}$", ""));
         int parts = await ProToolsService.JoinFilesAsync(it.FullPath, outFile);
         await RefreshPanelAsync(!_leftActive);
@@ -1714,7 +1757,12 @@ public partial class MainWindow : Window
         catch { }
     }
 
-    private void SavePreferences()
+    private static readonly object PreferencesLock = new();
+    private static long _preferencesQueued;
+    private static long _preferencesWritten;
+
+    /// <param name="wait">Write before returning, for when the program is about to exit.</param>
+    private void SavePreferences(bool wait = false)
     {
         var lines = new List<string>
         {
@@ -1730,15 +1778,23 @@ public partial class MainWindow : Window
         };
         if (_leftTabIdx >= 0 && _leftTabIdx < _leftTabs.Count && !_leftTabs[_leftTabIdx].IsRemote) lines.Add($"left={_leftTabs[_leftTabIdx].Path}");
         if (_rightTabIdx >= 0 && _rightTabIdx < _rightTabs.Count && !_rightTabs[_rightTabIdx].IsRemote) lines.Add($"right={_rightTabs[_rightTabIdx].Path}");
-        _ = Task.Run(() =>
+
+        long number = System.Threading.Interlocked.Increment(ref _preferencesQueued);
+        void Write()
         {
-            try
+            lock (PreferencesLock)
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-                File.WriteAllLines(SettingsPath, lines);
+                if (number < _preferencesWritten) return; // a newer state is already on disk
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+                    File.WriteAllLines(SettingsPath, lines);
+                    _preferencesWritten = number;
+                }
+                catch { }
             }
-            catch { }
-        });
+        }
+        if (wait) Write(); else _ = Task.Run(Write);
     }
 
     private void ApplyTheme(bool isLight, bool save)
@@ -2186,6 +2242,9 @@ public partial class MainWindow : Window
         });
     }
 
+    private enum UpdateStage { None, Preparing, Starting, Done }
+
+    private UpdateStage _updateStage;
     private UpdateService.UpdateInfo? _pendingUpdate;
 
     private async Task CheckUpdatesSilentlyAsync()
@@ -2247,6 +2306,7 @@ public partial class MainWindow : Window
 
     private async Task PromptAndApplyUpdateAsync(UpdateService.UpdateInfo info)
     {
+        if (_updateStage != UpdateStage.None) { ShowToast(FileWorkGate.BlockedMessage); return; }
         string title = UiStrings.Pick("Update available", "Dostępna aktualizacja", "Update verfügbar", "Mise à jour disponible", "Aggiornamento disponibile", "Actualización disponible");
         string msg = UiStrings.Pick(
             $"New version v{info.LatestVersion} is available (current: v{UpdateService.CurrentVersion}).\n\nDownload, replace this .exe, and restart automatically?\nAll your settings and open folders will be preserved.",
@@ -2258,17 +2318,53 @@ public partial class MainWindow : Window
 
         if (!DialogsService.ShowConfirm(this, title, msg)) return;
 
+        _updateStage = UpdateStage.Preparing;
         var (ok, err) = await UpdateService.DownloadAndApplyAsync(
             info,
-            SavePreferences,
-            () => TransferService.Jobs.Any(j => !j.IsDone && !j.IsFailed),
+            WaitUntilIdleAsync,
+            () =>
+            {
+                SavePreferences(wait: true);
+                _updateStage = UpdateStage.Starting;
+                IsEnabled = false;
+            },
             m => Dispatcher.Invoke(() => ShowToast(m)));
+        if (ok)
+        {
+            _updateStage = UpdateStage.Done;
+            System.Windows.Application.Current.Shutdown();
+            return;
+        }
+
+        _updateStage = UpdateStage.None;
+        IsEnabled = true;
         if (!ok)
         {
             DialogsService.ShowInfo(this,
                 UiStrings.Pick("Update failed", "Aktualizacja nie powiodła się", "Update fehlgeschlagen", "Échec de la mise à jour", "Aggiornamento non riuscito", "Error al actualizar"),
                 err, "⚠", "#EF4444");
         }
+    }
+
+    /// <summary>Waits until no file operation runs and no dialog, such as the text editor, is open.</summary>
+    private async Task WaitUntilIdleAsync()
+    {
+        bool Busy() => !FileWorkGate.IsIdle || OwnedWindows.Count > 0;
+        if (Busy())
+        {
+            ShowToast(UiStrings.Pick(
+                "Update downloaded. It will be installed when copying ends and open windows are closed.",
+                "Pobrano aktualizację. Zainstaluje się po zakończeniu kopiowania i zamknięciu otwartych okien.",
+                "Update geladen. Es wird installiert, sobald das Kopieren endet und offene Fenster geschlossen sind.",
+                "Mise à jour téléchargée. Elle sera installée après la fin des copies et la fermeture des fenêtres.",
+                "Aggiornamento scaricato. Verrà installato al termine delle copie e alla chiusura delle finestre.",
+                "Actualización descargada. Se instalará al terminar las copias y cerrar las ventanas abiertas.",
+                "Update gedownload. Het wordt geïnstalleerd zodra het kopiëren klaar is en vensters gesloten zijn.",
+                "Atualização transferida. Será instalada quando as cópias terminarem e as janelas forem fechadas.",
+                "Aktualizace stažena. Nainstaluje se po dokončení kopírování a zavření otevřených oken.",
+                "Оновлення завантажено. Воно встановиться після завершення копіювання та закриття вікон."));
+        }
+        while (Busy()) await Task.Delay(300);
     }
 
     private async Task EjectDriveAsync(string root)

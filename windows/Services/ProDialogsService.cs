@@ -74,6 +74,8 @@ public static class ProDialogsService
         };
         bAll.Click += async (_, _) =>
         {
+            using var work = FileWorkGate.TryEnter();
+            if (work == null) { DialogsService.ShowInfo(win, "ZIP", FileWorkGate.BlockedMessage, "⚠", "#F59E0B"); return; }
             await FileSystemService.UnpackZipAsync(zipPath, Path.Combine(extractDest, Path.GetFileNameWithoutExtension(zipPath)));
             win.Close();
         };

@@ -511,7 +511,7 @@ public static class HelpService
                     Bullets = new[]
                     {
                         "Aplikacja automatycznie sprawdza przy starcie dostępność nowej wersji na GitHubie (Pomoc → Sprawdź aktualizacje...).",
-                        "Aktualizacja pobiera nowy plik .exe, weryfikuje nagłówek PE (MZ), zapisuje ustawienia, podmienia plik w miejscu i uruchamia ponownie."
+                        "Aktualizacja pobiera nowy plik .exe, porównuje jego sumę SHA-256 z podaną przez GitHub, czeka na koniec kopiowania, podmienia plik w miejscu i uruchamia program ponownie. Jeśli nowa wersja nie wystartuje, wraca poprzednia."
                     },
                     ShowLinks = true
                 }
@@ -627,7 +627,7 @@ public static class HelpService
                 Bullets = new[]
                 {
                     "Checks GitHub Releases silently at startup (Help → Check for updates...).",
-                    "Downloads, verifies PE header (MZ), saves settings, swaps the .exe in place, and restarts automatically."
+                    "An update downloads the new .exe, compares its SHA-256 checksum with the one given by GitHub, waits for copying to finish, swaps the file in place and restarts. If the new version does not start, the previous one returns."
                 },
                 ShowLinks = true
             }

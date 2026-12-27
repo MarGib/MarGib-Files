@@ -138,6 +138,8 @@ public static class PhotoImportService
             string src = tbSrc.Text.Trim();
             string dst = tbDst.Text.Trim();
             if (!Directory.Exists(src)) { txtStatus.Text = pl ? "Folder źródłowy nie istnieje." : "Source folder does not exist."; return; }
+            using var work = FileWorkGate.TryEnter();
+            if (work == null) { txtStatus.Text = FileWorkGate.BlockedMessage; return; }
             Directory.CreateDirectory(dst);
             bool byMonth = chkMonth.IsChecked == true;
             bStart.IsEnabled = false;
