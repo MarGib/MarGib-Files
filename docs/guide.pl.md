@@ -2,7 +2,7 @@
 
 # Instrukcja
 
-Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskazują, co się różni albo działa tylko na jednym systemie. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md).
+Ta instrukcja opisuje każdą funkcję. Oznaczenia **macOS** i **Windows** wskazują, co się różni albo działa tylko na jednym systemie. Nazwy menu pochodzą z polskiego interfejsu, a zrzuty ekranu pokazują angielski. Wszystkie klawisze są w [Skrótach klawiszowych](shortcuts.pl.md). Na **Windows** krótsza instrukcja, po polsku i angielsku, jest też w aplikacji: naciśnij `F1`.
 
 **Codzienna praca**
 
@@ -97,7 +97,7 @@ Możesz też przeciągać pliki między panelami oraz do i z Findera lub Eksplor
 
 ![Kolejka transferów](../macos/screenshots/03-transfers.png)
 
-Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, bieżący plik oraz przyciski **pauzy** i **anulowania**. **macOS** dodaje wykres prędkości, liczbę plików gotowych i pozostałych, czas do końca i mały pasek w Docku.
+Transfery działają w tle, więc możesz dalej pracować. Przy każdym widać postęp, prędkość, liczbę plików, czas do końca, bieżący plik oraz przyciski **pauzy** i **anulowania**. **macOS** dodaje wykres prędkości i mały pasek w Docku. Na **Windows** zakończony transfer znika z listy po 15 sekundach.
 
 - Komputer nie zasypia, dopóki trwa kopiowanie.
 - Zadania na tym samym dysku zewnętrznym lub sieciowym czekają na swoją kolej, bo tak jest szybciej niż naraz.

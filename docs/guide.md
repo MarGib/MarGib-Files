@@ -2,7 +2,7 @@
 
 # User guide
 
-This guide describes every function. **macOS** and **Windows** labels mark what differs or works on one system only. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md).
+This guide describes every function. **macOS** and **Windows** labels mark what differs or works on one system only. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). On **Windows** a shorter guide, in English and Polish, is also in the app: press `F1`.
 
 **Everyday work**
 
@@ -97,7 +97,7 @@ You can also drag files between the panels, or to and from Finder and File Explo
 
 ![Transfer queue](../macos/screenshots/03-transfers.png)
 
-Transfers run in the background, so you can go on working. For each one you see the progress, speed, current file and buttons for **pause** and **cancel**; **macOS** adds a speed graph, the number of files done and left, the remaining time and a small bar in the Dock.
+Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. **macOS** adds a speed graph and a small bar in the Dock. On **Windows** a finished transfer leaves the list after 15 seconds.
 
 - The computer does not fall asleep while files are being copied.
 - Jobs to the same external or network disk wait for each other, because that is faster than doing them at once.

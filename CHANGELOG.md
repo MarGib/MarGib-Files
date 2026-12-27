@@ -30,6 +30,8 @@ The first release under the name MarGib Files, for macOS and Windows.
 - Import of photos and films from memory cards and USB disks, with continuation of interrupted files.
 - The computer stays awake during transfers, and jobs on one slow disk wait for each other.
 - Player: iPhone films (`.mov`), rotation, subtitles, full screen and a sound spectrum.
+- User guide inside the app (`F1`), in English and Polish. **Help → About** links to this page, the blog and LinkedIn.
+- The app no longer crashes when you close a playing film.
 
 ### Known limits
 

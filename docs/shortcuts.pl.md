@@ -2,7 +2,7 @@
 
 # Skróty klawiszowe
 
-Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, jak jest na Twoim. Kreska oznacza, że funkcja nie ma tam skrótu i jest w menu albo że nie ma jej w tym systemie. W aplikacji lista jest pod `F1` na Macu i w **Pomoc → Skróty klawiszowe** na Windows.
+Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, jak jest na Twoim. Kreska oznacza, że funkcja nie ma tam skrótu i jest w menu albo że nie ma jej w tym systemie. W aplikacji lista jest pod `F1` na Macu. Na Windows `F1` otwiera wbudowaną instrukcję razem ze skrótami, a **Pomoc → Skróty klawiaturowe…** samą listę.
 
 Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Backspace.
 
@@ -79,7 +79,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Odśwież | `⌘R` | `Ctrl+R`, `Ctrl+F5` |
 | Pełny ekran | `⌃⌘F` | – |
 | Ustawienia | `⌘,` | – |
-| Lista skrótów | `F1`, `⌘?` | – |
+| Lista skrótów | `F1`, `⌘?` | `F1` (w instrukcji) |
 
 Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
 
