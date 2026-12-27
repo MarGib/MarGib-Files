@@ -57,7 +57,7 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 - FTP transfers files, not whole folders. SFTP opens in a console window.
 - Photo import reads drives with a letter, not phones connected over MTP.
 - **Sync** cannot be undone. Replaced files go to the Recycle Bin where the disk has one.
-- The main menus, sidebar, main buttons and columns are in all ten languages; the other windows, messages and the manual in English and Polish.
+- The interface is in English and Polish. The other eight languages cover the sidebar, menu titles, some commands, main buttons and columns.
 
 ---
 **Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

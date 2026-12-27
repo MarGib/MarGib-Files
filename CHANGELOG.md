@@ -34,7 +34,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 - The computer stays awake during transfers, and jobs on one slow disk wait for each other.
 - Player: iPhone films (`.mov`), rotation, subtitles, full screen and a sound spectrum.
 - New versions are found at each start and installed after you confirm. The checksum is verified first, and copying is finished first.
-- Main menus and the sidebar in ten languages. The first start uses the language of Windows.
+- The sidebar, menu titles and some commands in ten languages; everything else in English and Polish. The first start uses the language of Windows.
 - Folders open much faster, above all large ones and those in the cloud.
 - Synchronizing moves replaced files to the Recycle Bin, and renaming many files can remove diacritics.
 - User guide inside the app (`F1`), in English and Polish, with topics and a search field. **Help → About** links to this page, the blog and LinkedIn.

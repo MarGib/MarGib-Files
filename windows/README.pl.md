@@ -57,7 +57,7 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 - FTP przesyła pliki, a nie całe foldery. SFTP otwiera się w oknie konsoli.
 - Import zdjęć czyta dyski, które mają literę, a nie telefony podłączone przez MTP.
 - **Synchronizacji** nie można cofnąć. Zastąpione pliki trafiają do Kosza, jeśli dysk go ma.
-- Główne menu, pasek boczny, główne przyciski i kolumny są we wszystkich dziesięciu językach, a pozostałe okna, komunikaty i instrukcja po polsku i angielsku.
+- Interfejs jest po polsku i angielsku. Pozostałe osiem języków obejmuje pasek boczny, tytuły menu, część poleceń, główne przyciski i kolumny.
 
 ---
 **Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
