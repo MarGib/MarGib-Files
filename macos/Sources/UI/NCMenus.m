@@ -176,7 +176,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Select All"), @"selectAll:", @"a", Cmd);
     Add(m, L(@"Select by Pattern…"), @"selectPattern:", @"a", Cmd | Opt);
     Add(m, L(@"Deselect by Pattern…"), @"deselectPattern:", @"a", Cmd | Opt | Shift);
-    Add(m, L(@"Invert Selection"), @"invertSelection:", @"i", Cmd | Shift);
+    Add(m, L(@"Invert Selection"), @"invertSelection:", @"", 0);   // * in the list
     Line(m);
     Add(m, L(@"Filter|command"), @"focusFilter:", @"f", Cmd);
 

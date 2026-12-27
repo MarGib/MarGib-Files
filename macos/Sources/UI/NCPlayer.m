@@ -660,7 +660,7 @@ static NSMutableArray<NCPlayer *> *windows;
     }];
     _subtitleHigh.active = _subtitleLow.active = NO;
     (hide ? _subtitleLow : _subtitleHigh).active = YES;
-    if (hide) { _peek.hidden = YES; [NSCursor setHiddenUntilMouseMoves:YES]; }
+    if (hide) { [self hidePeek]; [NSCursor setHiddenUntilMouseMoves:YES]; }
 }
 
 /// A line at the top that goes away by itself.
@@ -883,11 +883,16 @@ static NSMutableArray<NCPlayer *> *windows;
     _movedAt = CFAbsoluteTimeGetCurrent();
 }
 
-/// Time and picture of a place, -1 hides them.
+- (void)hidePeek {
+    _peek.hidden = YES;
+    _peekAt = NAN;
+    _subtitleHigh.constant = -12;
+}
+/// Time and picture of a place, -1 hides them. The subtitles make room for them.
 - (void)peek:(double)fraction {
     double length = Seconds(_item.duration);
     _movedAt = CFAbsoluteTimeGetCurrent();
-    if (fraction < 0 || length <= 0) { _peek.hidden = YES; _peekAt = NAN; return; }
+    if (fraction < 0 || length <= 0) { [self hidePeek]; return; }
     NSSize picture = _item.presentationSize;
     BOOL film = _pictures && picture.width > 1 && !_dragging;   // while dragging the film itself is the picture
     CGFloat width = film ? 176 : 76, height = film ? 26 + MIN(168, 168 * picture.height / picture.width) : 24;
@@ -897,6 +902,7 @@ static NSMutableArray<NCPlayer *> *windows;
     _peek.picture.hidden = !film;
     _peek.needsLayout = YES;
     _peek.hidden = NO;
+    _subtitleHigh.constant = -height - 14;
     if (!film) return;
     _peekAt = fraction * length;
     if (!_peeking) [self fetchPicture];

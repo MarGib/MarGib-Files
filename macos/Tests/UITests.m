@@ -1661,11 +1661,11 @@ static NSArray<NCJob *> *ShowTransfers(void) {
         NCJob *job = jobs[i];
         job.title = [NSString stringWithFormat:@"%@ %@ → %@", i ? L(@"Copy:") : L(@"Move:"), @[@"Photos", @"Interview.mov", @"Music"][i], @"Backup"];
         job.moves = !i;
-        job.current = @"IMG_4.jpg";
-        job.totalBytes = 48LL << 30;
-        job.doneBytes = 0;
-        job.totalFiles = 4312;
-        job.doneFiles = i ? 1337 : 0;
+        job.current = @[@"IMG_4.jpg", @"Interview.mov", @"Theme.m4a"][i];
+        job.totalBytes = (int64_t[]){ 9663676416, 1610612736, 268435456 }[i];
+        job.doneBytes = (int64_t[]){ 0, 499289948, 268435456 }[i];
+        job.totalFiles = (NSInteger[]){ 4312, 1, 38 }[i];
+        job.doneFiles = i == 2 ? 38 : 0;
         [queue add:job];
     }
     Wait(0.5);
@@ -1673,7 +1673,7 @@ static NSArray<NCJob *> *ShowTransfers(void) {
     [jobs[1] togglePause];
     jobs[2].state = NCJobDone;
     for (int i = 1; i <= 24; i++) {
-        jobs[0].doneBytes = (int64_t)(i * 1.3 + sin(i * 0.8)) << 30;
+        jobs[0].doneBytes = (int64_t)((i * 1.3 + sin(i * 0.8)) * 201326592);
         jobs[0].doneFiles = 4312 * jobs[0].doneBytes / jobs[0].totalBytes;
         jobs[0].fraction = (double)jobs[0].doneBytes / jobs[0].totalBytes;
         Wait(0.08);
@@ -1859,79 +1859,7 @@ static void MenuShots(void) {
     MenuShot([app menuForPanel:app.left], @"menu-context");
 }
 
-/// Pictures for the README, from the demo folders that build.sh prepares.
-static void TakeScreenshots(void) {
-    LookActive();
-    [app.window setFrame:NSMakeRect(80, 80, 1280, 760) display:YES];
-    UNTIL(app.left.items.count > 3 && app.right.items.count > 1);
-    [NCTheme use:@"Dark Ocean"];
-    [app rebuild];
-    UNTIL(app.left.items.count > 3 && app.right.items.count > 1);
-    [app.left computeSizes];
-    [app.right computeSizes];
-    Wait(0.5);
-    Select(app.left, @[@"Report 2026.pdf"]);
-    if (NSProcessInfo.processInfo.environment[@"NC_MENUS"]) { MenuShots(); return; }
-    Shot(@"01-dual-pane");
-    Send(@"comparePanels:");
-    Shot(@"02-compare");
-    Send(@"comparePanels:");
-    Wait(3.5);   // the message about the comparison leaves
-    NSArray<NCJob *> *jobs = ShowTransfers();
-    Shot(@"03-transfers");
-    EndTransfers(jobs);
-    if (NSProcessInfo.processInfo.environment[@"NC_THEMES"])
-        for (NSString *theme in NCTheme.names) {
-            [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
-            [NCTheme use:theme];
-            [app rebuild];
-            UNTIL(app.left.items.count > 3);
-            Select(app.left, @[@"Mountains.jpg"]);
-            for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"search:"]) [i.view mouseEntered:(id)NSNull.null];
-            jobs = ShowTransfers();
-            Shot([@"theme-" stringByAppendingString:theme]);
-            EndTransfers(jobs);
-        }
-    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"toolbarColor"];
-    [NCTheme use:@"Light"];
-    [app rebuild];
-    UNTIL(app.left.items.count > 3);
-    Send(@"togglePreview:");
-    Select(app.left, @[@"Mountains.jpg"]);
-    Wait(1);
-    Shot(@"04-light-preview");
-    Send(@"togglePreview:");
-    Send(@"settings:");
-    Shot(@"06-settings");
-    CloseSettings();
-    // Photos coming from a phone, each icon of the toolbar in its own colour.
-    NCDemoPhone *phone = [NCDemoPhone new];
-    [NSUserDefaults.standardUserDefaults setObject:@"each" forKey:@"toolbarColor"];
-    [app rebuild];
-    UNTIL(app.left.items.count > 3);
-    ((NCSidebar *)[app valueForKey:@"sidebar"]).phones = @[phone];
-    NSArray<NCJob *> *copies = ShowTransfers();
-    for (NCJob *job in copies) { job.symbol = @"iphone"; job.moves = NO; }
-    copies[0].problem = NCPhoneMessage(NCPhoneAway);
-    Wait(0.4);
-    Shot(@"08-phone-away");
-    EndTransfers(copies);
-    [app photosFrom:phone];
-    Shot(@"07-phone");
-    Press(@"Close");
-    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"toolbarColor"];
-    [NCTheme use:@"Dark"];
-    [app rebuild];
-    [app.left go:P(left, @"Trip")];
-    UNTIL([app.left.path hasSuffix:@"Trip"]);
-    [app.left selectMatching:^BOOL(NCItem *it) { return YES; }];
-    Send(@"multiRename:");
-    Type(0, @"DSC_");
-    Type(1, @"");
-    Type(2, @"Tatry_[C]_");
-    Shot(@"05-multi-rename");
-    Press(@"Cancel");
-}
+#include "Pictures.inc"
 
 @interface NCUITests : NSObject
 @end
@@ -1945,6 +1873,7 @@ static void RunTests(NSString *domain) {
     }
     if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
         TakeScreenshots();
+        RecordPreview();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }
@@ -1957,6 +1886,14 @@ static void RunTests(NSString *domain) {
     }
     Shot(@"start");
     TestMenus(NSApp.mainMenu);
+    NSMutableSet *keys = [NSMutableSet set];
+    for (NSMenuItem *item in Commands(NSApp.mainMenu)) {   // a second command with the same shortcut would never hear it
+        if (!item.keyEquivalent.length || ![app respondsToSelector:item.action]) continue;
+        NSString *key = [NSString stringWithFormat:@"%@ %lu", item.keyEquivalent, (unsigned long)item.keyEquivalentModifierMask];
+        if ([keys containsObject:key]) printf("shortcut used twice: %s\n", sel_getName(item.action));
+        CHECK(![keys containsObject:key]);
+        [keys addObject:key];
+    }
     TestNavigation();
     Shot(@"after-navigation");
     TestFiles();

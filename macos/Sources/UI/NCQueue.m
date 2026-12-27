@@ -216,15 +216,15 @@ static const NSTimeInterval QuickJob = 0.35, KeepFinished = 6;
     return self;
 }
 
-/// Slides the queue in and out instead of making the panels jump.
+/// The panels take their new size at once: their lists would leave their frames for a moment if it were animated. The queue fades in.
 - (void)show:(BOOL)show {
     if (self.hidden == !show) return;
-    if (!NCMotion() || !self.window) { self.hidden = !show; return; }
+    self.hidden = !show;
+    if (!show || !NCMotion() || !self.window) return;
+    self.alphaValue = 0;
     [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
         c.duration = 0.22;
-        c.allowsImplicitAnimation = YES;
-        self.hidden = !show;
-        [self.superview layoutSubtreeIfNeeded];
+        self.animator.alphaValue = 1;
     }];
 }
 
