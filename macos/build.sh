@@ -242,6 +242,7 @@ test_update() {
     build 3.1 old; build 9.0 new; build 9.0 bad -DNC_UPDATE_BROKEN
     defaults delete $ID 2>/dev/null || true
     defaults write $ID leftTabs -array /usr/share /usr/lib; defaults write $ID leftTab 1; defaults write $ID theme Dracula
+    defaults write $ID stays "$app"   # "Not Now" to the Applications folder
     version() { defaults read "$app/Contents/Info" CFBundleShortVersionString; }
     running() { pgrep -f "^$app/Contents/MacOS/" >/dev/null; }
     end() { osascript -e "tell application id \"$ID\" to quit" >/dev/null 2>&1 || true; for _ in $(seq 40); do running || return 0; sleep 0.25; done; pkill -f "^$app/Contents/MacOS/"; }
@@ -257,7 +258,10 @@ test_update() {
         [ $kind != damaged ] || printf x >> "$work/feed/MarGibFiles-macOS.dmg"
         [ $kind != foreign ] || { /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$work/other.pem"; UPDATE_KEY="$work/other.pem" sign_update "$work/feed/MarGibFiles-macOS.dmg"; }
         write_feed "$work/feed" 9.0
+        # Downloaded, allowed by the user and never moved: macOS starts such an application from a temporary copy.
+        [ -z "${UPDATE_DOWNLOADED:-}" ] || xattr -w com.apple.quarantine "00c1;$(printf %x "$(date +%s)");Safari;" "$app"
         open "$app"
+        [ -z "${UPDATE_DOWNLOADED:-}" ] || { sleep 1; pgrep -fl "/AppTranslocation/.*MarGib Update Trial" >/dev/null && echo "started from a temporary copy"; }
         for i in $(seq 80); do   # the good one must arrive, the others must not
             sleep 0.25
             [ "$(version)" != 9.0 ] || seen=yes

@@ -610,3 +610,4 @@
 "Used: %@ of %@ (%@)" = "Used: %@ of %@ (%@)";
 "Check the internet connection." = "Check the internet connection.";
 "You have version %@. Folders, tabs, theme and settings stay." = "You have version %@. Folders, tabs, theme and settings stay.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there.";

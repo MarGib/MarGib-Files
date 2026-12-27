@@ -8,7 +8,10 @@ NSString *L(NSString *key);
 @interface NCLanguage : NSObject
 /// Complete languages first, then the others in alphabetical order.
 @property (class, readonly) NSArray<NSString *> *codes;
+/// At the first start it is the language of macOS. A choice stays until the next one, here or in System Settings.
 @property (class) NSString *current;
+/// The first of these languages that is here, in any regional form, or English.
++ (NSString *)bestFor:(NSArray<NSString *> *)languages;
 + (NSString *)nameOf:(NSString *)code;
 /// Whether a translation takes the same values (%@, %lu…) as its key. One that does not could crash the app.
 + (BOOL)translation:(NSString *)text fits:(NSString *)key;

@@ -1,5 +1,6 @@
 #import "NCMain.h"
 #import "NCDirectory.h"
+#import "NCUpdate.h"
 #import "NCLocalization.h"
 #import "NCVisuals.h"
 #import "NCIcons.h"
@@ -311,7 +312,7 @@ static NSString *FolderName(NSString *path) {
     id ending = [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         NSTask *task = [NSTask new];
         task.executableURL = [NSURL fileURLWithPath:@"/bin/sh"];
-        task.arguments = @[@"-c", @"while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; open \"$1\"", @(getpid()).stringValue, NSBundle.mainBundle.bundlePath];
+        task.arguments = @[@"-c", @"while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; open \"$1\"", @(getpid()).stringValue, NCUpdate.home];
         [task launchAndReturnError:nil];
     }];
     [NSApp terminate:nil];

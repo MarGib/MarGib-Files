@@ -826,6 +826,44 @@ static void TestUpdate(void) {
     CHECK(![NCUpdate swap:P(@"update/old.app") with:P(@"update/none.app") error:&error] && error && [Read(@"update/old.app/version") isEqualToString:@"2"]);
 }
 
+@interface NCLanguage ()
++ (void)start;
+@end
+
+/// Clean settings, every regional form, the next language on the list, English at the end, and the choice of the user.
+static void TestLanguage(void) {
+    NSDictionary *expected = @{ @"pl-PL": @"pl", @"de-DE": @"de", @"de-AT": @"de", @"de-CH": @"de", @"fr-CA": @"fr", @"fr-BE": @"fr", @"it-CH": @"it", @"es-MX": @"es", @"es-419": @"es", @"nl-BE": @"nl",
+        @"pt-PT": @"pt", @"pt-BR": @"pt", @"cs-CZ": @"cs", @"uk-UA": @"uk", @"en-GB": @"en", @"en-PL": @"en", @"ja-JP": @"en", @"xx": @"en", @"": @"en",
+        @"ja-JP de-AT en-US": @"de", @"nb-NO pl-PL": @"pl", @"en-GB pl-PL": @"en", @"zh-Hans-CN ru-RU uk-UA": @"uk" };
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSString *domain = NSBundle.mainBundle.bundleIdentifier ?: NSProcessInfo.processInfo.processName;
+    [d removePersistentDomainForName:domain];
+    for (NSString *system in expected) {
+        [d setObject:[system componentsSeparatedByString:@" "] forKey:@"AppleLanguages"];
+        [NCLanguage start];
+        EQUAL(NCLanguage.current, expected[system]);
+        CHECK(![d objectForKey:@"language"]);
+    }
+    [d removePersistentDomainForName:domain];   // nothing chosen for the application: the list of the Mac
+    [NCLanguage start];
+    EQUAL(NCLanguage.current, [NCLanguage bestFor:NSLocale.preferredLanguages]);
+    CHECK(![d persistentDomainForName:domain][@"AppleLanguages"]);   // following is not choosing
+    NCLanguage.current = @"it";
+    [NCLanguage start];
+    EQUAL(NCLanguage.current, @"it");           // the choice stays
+    [d setObject:@[@"nl-NL", @"pl-PL"] forKey:@"AppleLanguages"];
+    [NCLanguage start];
+    EQUAL(NCLanguage.current, @"nl");           // a later one in System Settings counts
+    [d removePersistentDomainForName:domain];
+    [d setObject:@"cs" forKey:@"language"];
+    [NCLanguage start];
+    EQUAL(NCLanguage.current, @"cs");           // a choice made in an older version
+    CHECK(![d objectForKey:@"language"]);
+    [NCLanguage start];
+    EQUAL(NCLanguage.current, @"cs");
+    [d removePersistentDomainForName:domain];
+}
+
 int main(void) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
@@ -839,6 +877,17 @@ int main(void) {
         TestFileCount(); TestPhone(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[NCLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([NCLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![NCLanguage translation:@"%@" fits:@"x"]);
+        {   // an application can be replaced in any folder that belongs to the user, and there is a clear answer elsewhere
+            NSFileManager *fm = NSFileManager.defaultManager;
+            NSString *place = [root stringByAppendingPathComponent:@"My folder"], *app = [place stringByAppendingPathComponent:@"Test.app"];
+            [fm createDirectoryAtPath:app withIntermediateDirectories:YES attributes:nil error:nil];
+            CHECK(![NCUpdate obstacleAt:app] && [NCUpdate.home isEqualToString:NSBundle.mainBundle.bundlePath]);
+            [fm setAttributes:@{ NSFilePosixPermissions: @0555 } ofItemAtPath:place error:nil];
+            NSString *closed = [NCUpdate obstacleAt:app].localizedDescription, *image = [NCUpdate obstacleAt:@"/System/Applications/Calculator.app"].localizedDescription;
+            [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
+            CHECK(closed.length && image.length && ![closed isEqualToString:image]);
+        }
+        TestLanguage();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

@@ -242,7 +242,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 == L’application
 # settings gearshape Réglages
 !settings
-^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt.
+^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de votre Mac tant que vous n’en choisissez pas une autre.
 | [Theme] | Système, clair, sombre, Dark Ocean, Dracula, Solarized Dark et contraste élevé.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.

@@ -242,7 +242,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 == Aplikacja
 # settings gearshape Ustawienia
 !settings
-^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu.
+^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu. Język jest taki jak na Twoim Macu, dopóki nie wybierzesz innego.
 | [Theme] | Systemowy, jasny, ciemny, Dark Ocean, Dracula, Solarized Dark i wysoki kontrast.
 | [Language] | Zmienia od razu całą aplikację, razem z tą pomocą.
 | [Typing filters the list] | Wyłączone: pisanie przeskakuje do nazwy.

@@ -44,6 +44,10 @@ typedef NS_ENUM(NSInteger, NCUpdateState) {
 /// The first act of the new version. `text` says what happened when an update was under way; `worked` whether it did.
 + (void)welcome:(void (^)(NSString *text, BOOL worked))text;
 
+/// Where the application really is. One that was downloaded and never moved is started by macOS from a temporary copy.
+@property (class, readonly) NSString *home;
+/// Why the application there cannot be replaced, or nil.
++ (NSError *)obstacleAt:(NSString *)app;
 /// Whether the holder of the private key has signed the file.
 + (BOOL)file:(NSData *)file hasSignature:(NSData *)signature key:(NSString *)key;
 /// Two applications change places in one step, so there is a complete one at every moment.

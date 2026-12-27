@@ -50,9 +50,21 @@ static void Use(NSString *code) {
     NSMutableOrderedSet *ordered = [NSMutableOrderedSet orderedSetWithArray:@[@"en", @"pl", @"de", @"fr", @"it", @"es", @"nl", @"pt", @"cs", @"uk"]];
     [ordered addObjectsFromArray:[found.array sortedArrayUsingSelector:@selector(compare:)]];
     codes = ordered.array;
-    NSString *saved = [NSUserDefaults.standardUserDefaults stringForKey:@"language"];
-    NSString *system = [NSLocale.preferredLanguages.firstObject componentsSeparatedByString:@"-"].firstObject;
-    Use([codes containsObject:saved ?: @""] ? saved : [codes containsObject:system ?: @""] ? system : @"en");
+    // One place says which language to use: the list that macOS keeps, for all applications or for this one only.
+    // The menu Language writes there and so do System Settings, so the later choice counts.
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSString *saved = [d stringForKey:@"language"];   // up to 3.1 the choice had its own key
+    if (saved) {
+        if (![d persistentDomainForName:NSBundle.mainBundle.bundleIdentifier ?: NSProcessInfo.processInfo.processName][@"AppleLanguages"]) [d setObject:@[saved] forKey:@"AppleLanguages"];
+        [d removeObjectForKey:@"language"];
+    }
+    NSArray *wanted = [d arrayForKey:@"AppleLanguages"];
+    Use([self bestFor:wanted.count ? wanted : NSLocale.preferredLanguages]);
+}
+
++ (NSString *)bestFor:(NSArray<NSString *> *)languages {
+    // The way macOS itself chooses: de-AT finds de, and what is not here gives way to the next one on the list. English comes first in `codes`, for when nothing fits.
+    return [NSBundle preferredLocalizationsFromArray:codes forPreferences:languages].firstObject ?: @"en";
 }
 
 + (NSArray<NSString *> *)codes { return codes; }
@@ -61,9 +73,7 @@ static void Use(NSString *code) {
 + (void)setCurrent:(NSString *)code {
     if (![codes containsObject:code]) return;
     Use(code);
-    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    [d setObject:code forKey:@"language"];
-    [d setObject:@[code] forKey:@"AppleLanguages"];   // the texts of macOS itself (open panels, Quick Look) follow at the next start
+    [NSUserDefaults.standardUserDefaults setObject:@[code] forKey:@"AppleLanguages"];   // the texts of macOS itself (open panels, Quick Look) follow at the next start
 }
 
 + (NSString *)nameOf:(NSString *)code {

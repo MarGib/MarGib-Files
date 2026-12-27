@@ -610,3 +610,4 @@
 "Used: %@ of %@ (%@)" = "Usado: %@ de %@ (%@)";
 "Check the internet connection." = "Verifique a conexão com a internet.";
 "You have version %@. Folders, tabs, theme and settings stay." = "Você tem a versão %@. Pastas, abas, tema e ajustes permanecem.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "O MarGib Files foi aberto da imagem de disco, que não pode ser alterada. Arraste o app para uma pasta, por exemplo Aplicativos, e abra-o de lá.";

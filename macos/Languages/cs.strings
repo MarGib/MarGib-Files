@@ -610,3 +610,4 @@
 "Used: %@ of %@ (%@)" = "Obsazeno: %@ z %@ (%@)";
 "Check the internet connection." = "Zkontrolujte připojení k internetu.";
 "You have version %@. Folders, tabs, theme and settings stay." = "Máte verzi %@. Složky, karty, motiv i nastavení zůstanou.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files byl otevřen z obrazu disku, který nelze změnit. Přetáhněte aplikaci do složky, například Aplikace, a otevřete ji tam.";

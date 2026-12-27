@@ -242,7 +242,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 == Aplikace
 # settings gearshape Nastavení
 !settings
-^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned.
+^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako v Macu, dokud nevyberete jiný.
 | [Theme] | Systém, světlý, tmavý, Dark Ocean, Dracula, Solarized Dark a Vysoký kontrast.
 | [Language] | Změní najednou celou aplikaci včetně této nápovědy.
 | [Typing filters the list] | Vypnuto: psaní skočí na název.

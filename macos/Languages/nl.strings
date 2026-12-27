@@ -610,3 +610,4 @@
 "Used: %@ of %@ (%@)" = "Gebruikt: %@ van %@ (%@)";
 "Check the internet connection." = "Controleer de internetverbinding.";
 "You have version %@. Folders, tabs, theme and settings stay." = "Je hebt versie %@. Mappen, tabbladen, thema en instellingen blijven.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files is geopend vanaf de schijfkopie, die niet kan worden gewijzigd. Sleep de app naar een map, bijvoorbeeld Apps, en open hem daar.";

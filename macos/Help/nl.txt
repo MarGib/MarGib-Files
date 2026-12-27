@@ -242,7 +242,7 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 == De app
 # settings gearshape Instellingen
 !settings
-^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen.
+^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen. De taal is die van je Mac, tot je een andere kiest.
 | [Theme] | Systeem, licht, donker, Dark Ocean, Dracula, Solarized Dark en Hoog contrast.
 | [Language] | Verandert meteen de hele app, ook deze help.
 | [Typing filters the list] | Uit: typen springt naar een naam.

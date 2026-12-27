@@ -610,3 +610,4 @@
 "Used: %@ of %@ (%@)" = "Зайнято: %@ з %@ (%@)";
 "Check the internet connection." = "Перевірте з’єднання з інтернетом.";
 "You have version %@. Folders, tabs, theme and settings stay." = "У вас версія %@. Папки, вкладки, тема й параметри залишаться.";
+"MarGib Files was opened from its disk image, which cannot be changed. Drag it to a folder, for example Applications, and open it there." = "MarGib Files відкрито з образу диска, який не можна змінити. Перетягніть програму до папки, наприклад «Програми», і відкрийте її там.";
