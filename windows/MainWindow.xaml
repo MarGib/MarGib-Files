@@ -126,6 +126,7 @@
                 </MenuItem>
                 <MenuItem x:Name="TopMenuView" Header="_View">
                     <MenuItem x:Name="TmPreview" Header="Live preview pane" InputGestureText="Ctrl+Q" Click="BtnTogglePreviewPane_Click" />
+                    <MenuItem x:Name="TmSidebar" Header="Sidebar" InputGestureText="Ctrl+Shift+L" Click="BtnToggleSidebar_Click" />
                     <MenuItem x:Name="TmFlatView" Header="Flat view (all files in subfolders)" InputGestureText="Ctrl+B" Click="BtnFlatView_Click" />
                     <MenuItem x:Name="TmHidden" Header="Show hidden files" InputGestureText="Ctrl+H" Click="BtnToggleHidden_Click" />
                     <MenuItem x:Name="TmTheme" Header="Toggle Dark / Light theme" Click="BtnToggleTheme_Click" />
@@ -162,7 +163,7 @@
                         <WrapPanel VerticalAlignment="Center">
                             <TextBlock Text="MarGib Files" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" Margin="0,0,8,0" />
                             <Border Background="{DynamicResource BgBadge}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1" CornerRadius="6" Padding="7,1" VerticalAlignment="Center">
-                                <TextBlock x:Name="TxtActiveBadge" Text="v2.0 • Ready" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" />
+                                <TextBlock x:Name="TxtActiveBadge" Text="v3.0" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" />
                             </Border>
                         </WrapPanel>
                         <TextBlock x:Name="TxtSubtitle" Text="Dual-pane • Tabs • Queue • Search • Sync • Editor • FTP/SFTP • Quick Look" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxWidth="360" />
@@ -196,17 +197,26 @@
                 </WrapPanel>
             </Grid>
 
-            <!-- ROW 2: DUAL PANES + OPTIONAL INLINE PREVIEW -->
+            <!-- ROW 2: SIDEBAR + DUAL PANES + OPTIONAL INLINE PREVIEW -->
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="340" />
+                    <ColumnDefinition x:Name="SidebarCol" Width="188" />
+                    <ColumnDefinition x:Name="SidebarGap" Width="7" />
+                    <ColumnDefinition Width="*" MinWidth="320" />
                     <ColumnDefinition Width="7" />
-                    <ColumnDefinition Width="*" MinWidth="340" />
+                    <ColumnDefinition Width="*" MinWidth="320" />
                     <ColumnDefinition x:Name="PreviewCol" Width="0" />
                 </Grid.ColumnDefinitions>
 
+                <!-- CROSS-PLATFORM SIDEBAR (Places, Cloud, Drives, Tools) -->
+                <Border x:Name="SidebarBorder" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="6,8">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel x:Name="SidebarStack" />
+                    </ScrollViewer>
+                </Border>
+
                 <!-- LEFT PANEL -->
-                <Border x:Name="LeftPanelBorder" Grid.Column="0" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1.6" MouseDown="LeftPanel_MouseDown">
+                <Border x:Name="LeftPanelBorder" Grid.Column="2" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1.6" MouseDown="LeftPanel_MouseDown">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -321,7 +331,7 @@
                 <GridSplitter Grid.Column="1" Width="7" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" />
 
                 <!-- RIGHT PANEL -->
-                <Border x:Name="RightPanelBorder" Grid.Column="2" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1.2" MouseDown="RightPanel_MouseDown">
+                <Border x:Name="RightPanelBorder" Grid.Column="4" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="1.2" MouseDown="RightPanel_MouseDown">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -434,7 +444,7 @@
                 </Border>
 
                 <!-- INLINE LIVE PREVIEW PANE (Ctrl+Q) -->
-                <Border x:Name="PreviewPaneBorder" Grid.Column="3" Style="{StaticResource CardStyle}" Margin="7,0,0,0" Visibility="Collapsed">
+                <Border x:Name="PreviewPaneBorder" Grid.Column="5" Style="{StaticResource CardStyle}" Margin="7,0,0,0" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
