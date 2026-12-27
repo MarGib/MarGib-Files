@@ -464,29 +464,37 @@ public partial class MainWindow : Window
 
     private static void SortPanelList(ref List<FileEntryItem> items, string member, System.ComponentModel.ListSortDirection dir)
     {
+        if (items.Count <= 1) return;
         bool desc = dir == System.ComponentModel.ListSortDirection.Descending;
-        var parent = items.Where(x => x.IsParentEntry).ToList();
-        var rest = items.Where(x => !x.IsParentEntry);
+        var nat = ProToolsService.NaturalSortComparer.Instance;
 
-        IEnumerable<FileEntryItem> ordered = member switch
+        items.Sort((a, b) =>
         {
-            "SizeBytes" => desc
-                ? rest.OrderByDescending(x => x.SizeBytes).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-                : rest.OrderBy(x => x.SizeBytes).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance),
-            "Modified" => desc
-                ? rest.OrderByDescending(x => x.Modified).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-                : rest.OrderBy(x => x.Modified).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance),
-            "Extension" => desc
-                ? rest.OrderByDescending(x => x.IsDirectory).ThenByDescending(x => x.Extension, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-                : rest.OrderByDescending(x => x.IsDirectory).ThenBy(x => x.Extension, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance),
-            "FileKind" => desc
-                ? rest.OrderByDescending(x => x.FileKind).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-                : rest.OrderBy(x => x.FileKind).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance),
-            _ => desc
-                ? rest.OrderByDescending(x => x.IsDirectory).ThenByDescending(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-                : rest.OrderByDescending(x => x.IsDirectory).ThenBy(x => x.Name, ProToolsService.NaturalSortComparer.Instance)
-        };
-        items = parent.Concat(ordered).ToList();
+            if (a.IsParentEntry != b.IsParentEntry) return a.IsParentEntry ? -1 : 1;
+            int cmp;
+            switch (member)
+            {
+                case "SizeBytes":
+                    cmp = desc ? b.SizeBytes.CompareTo(a.SizeBytes) : a.SizeBytes.CompareTo(b.SizeBytes);
+                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
+                case "Modified":
+                    cmp = desc ? b.Modified.CompareTo(a.Modified) : a.Modified.CompareTo(b.Modified);
+                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
+                case "Extension":
+                    if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
+                    cmp = StringComparer.OrdinalIgnoreCase.Compare(a.Extension, b.Extension);
+                    if (desc) cmp = -cmp;
+                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
+                case "FileKind":
+                    cmp = StringComparer.Ordinal.Compare(a.FileKind, b.FileKind);
+                    if (desc) cmp = -cmp;
+                    return cmp != 0 ? cmp : nat.Compare(a.Name, b.Name);
+                default:
+                    if (a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
+                    cmp = nat.Compare(a.Name, b.Name);
+                    return desc ? -cmp : cmp;
+            }
+        });
     }
 
     private static void UpdateSortHeaderArrows(DataGrid grid, string member, System.ComponentModel.ListSortDirection dir)
@@ -545,14 +553,23 @@ public partial class MainWindow : Window
         var txtFree = isLeft ? TxtLeftFree : TxtRightFree;
         bool pl = LocalizationService.CurrentCode == "pl";
 
-        int realCount = items.Count(x => !x.IsParentEntry);
-        long totalBytes = items.Where(x => !x.IsParentEntry).Sum(x => x.SizeBytes);
-        var sel = GetSelectedItems(grid);
-        long selBytes = sel.Sum(x => x.SizeBytes);
+        int realCount = 0;
+        long totalBytes = 0;
+        for (int i = 0; i < items.Count; i++)
+        {
+            var it = items[i];
+            if (!it.IsParentEntry) { realCount++; totalBytes += it.SizeBytes; }
+        }
+        int selCount = 0;
+        long selBytes = 0;
+        foreach (var obj in grid.SelectedItems)
+        {
+            if (obj is FileEntryItem fe && !fe.IsParentEntry) { selCount++; selBytes += fe.SizeBytes; }
+        }
 
-        txtStatus.Text = sel.Count > 0
-            ? (pl ? $"Zazn.: {sel.Count}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Razem: {FileEntryItem.FormatBytes(totalBytes)}"
-                  : $"Sel: {sel.Count}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Total: {FileEntryItem.FormatBytes(totalBytes)}")
+        txtStatus.Text = selCount > 0
+            ? (pl ? $"Zazn.: {selCount}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Razem: {FileEntryItem.FormatBytes(totalBytes)}"
+                  : $"Sel: {selCount}/{realCount} ({FileEntryItem.FormatBytes(selBytes)})  •  Total: {FileEntryItem.FormatBytes(totalBytes)}")
             : (totalBytes > 0
                 ? (pl ? $"{realCount} elem.  •  Razem: {FileEntryItem.FormatBytes(totalBytes)}" : $"{realCount} items  •  Total: {FileEntryItem.FormatBytes(totalBytes)}")
                 : (pl ? $"{realCount} elem." : $"{realCount} items"));
@@ -561,7 +578,10 @@ public partial class MainWindow : Window
         {
             string p = tab.Path;
             _ = Task.Run(() => FileSystemService.GetDriveFreeText(p)).ContinueWith(t =>
-                Dispatcher.Invoke(() => { if (t.Status == TaskStatus.RanToCompletion) txtFree.Text = t.Result; }));
+            {
+                if (t.Status == TaskStatus.RanToCompletion)
+                    Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => txtFree.Text = t.Result));
+            });
         }
     }
 
@@ -997,7 +1017,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.6";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.7";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1485,7 +1505,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.6";
+        TxtActiveBadge.Text = "v3.0.7";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";

@@ -28,46 +28,62 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         _ => "Transparent"
     };
 
+    private string? _cachedFileKind;
+    private string? _cachedIconGlyph;
+    private string? _cachedModifiedDisplay;
+    private string? _cachedSizeDisplay;
+
     private long _sizeBytes;
     public long SizeBytes
     {
         get => _sizeBytes;
-        set { _sizeBytes = value; OnPropertyChanged(); OnPropertyChanged(nameof(SizeDisplay)); }
+        set
+        {
+            if (_sizeBytes == value) return;
+            _sizeBytes = value;
+            _cachedSizeDisplay = null;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(SizeDisplay));
+        }
     }
 
     private double _sizeRatio;
     public double SizeRatio
     {
         get => _sizeRatio;
-        set { _sizeRatio = value; OnPropertyChanged(); }
-    }
-
-    public string FileKind
-    {
-        get
+        set
         {
-            if (IsParentEntry) return "parent";
-            if (IsDirectory) return IsRemote ? "remote" : "dir";
-            string e = (Extension ?? "").TrimStart('.').ToLowerInvariant();
-            return e switch
-            {
-                "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" => "exe",
-                "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" => "img",
-                "pdf" => "pdf",
-                "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
-                "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" => "sheet",
-                "zip" or "rar" or "7z" or "tar" or "gz" or "bz2" or "xz" or "iso" or "dmg" => "zip",
-                "mp3" or "flac" or "wav" or "ogg" or "m4a" or "aac" or "wma" => "audio",
-                "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" => "video",
-                "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "java" or "go" or "rs" => "code",
-                "txt" or "md" or "ini" or "log" or "cfg" or "conf" or "env" => "text",
-                "lnk" or "url" => "lnk",
-                _ => "other"
-            };
+            if (Math.Abs(_sizeRatio - value) < 0.01) return;
+            _sizeRatio = value;
+            OnPropertyChanged();
         }
     }
 
-    public string IconGlyph => FileKind switch
+    public string FileKind => _cachedFileKind ??= ComputeFileKind();
+
+    private string ComputeFileKind()
+    {
+        if (IsParentEntry) return "parent";
+        if (IsDirectory) return IsRemote ? "remote" : "dir";
+        string e = (Extension ?? "").TrimStart('.').ToLowerInvariant();
+        return e switch
+        {
+            "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" => "exe",
+            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" => "img",
+            "pdf" => "pdf",
+            "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
+            "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" => "sheet",
+            "zip" or "rar" or "7z" or "tar" or "gz" or "bz2" or "xz" or "iso" or "dmg" => "zip",
+            "mp3" or "flac" or "wav" or "ogg" or "m4a" or "aac" or "wma" => "audio",
+            "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" or "3gp" => "video",
+            "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "java" or "go" or "rs" => "code",
+            "txt" or "md" or "ini" or "log" or "cfg" or "conf" or "env" => "text",
+            "lnk" or "url" => "lnk",
+            _ => "other"
+        };
+    }
+
+    public string IconGlyph => _cachedIconGlyph ??= FileKind switch
     {
         "parent" => "↩",
         "remote" => "FTP",
@@ -86,17 +102,9 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         _ => "•"
     };
 
-    public string SizeDisplay
-    {
-        get
-        {
-            if (IsParentEntry) return "";
-            if (IsDirectory && SizeBytes <= 0) return "<DIR>";
-            return FormatBytes(SizeBytes);
-        }
-    }
+    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : FormatBytes(SizeBytes);
 
-    public string ModifiedDisplay => IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
+    public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
 
     public string RowBadgeBg => CompareTag switch
     {

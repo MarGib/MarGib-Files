@@ -36,8 +36,8 @@ public static class ProToolsService
                 if (char.IsDigit(a[ia]) && char.IsDigit(b[ib]))
                 {
                     long na = 0, nb = 0;
-                    while (ia < a.Length && char.IsDigit(a[ia])) { na = na * 10 + (a[ia] - '0'); ia++; }
-                    while (ib < b.Length && char.IsDigit(b[ib])) { nb = nb * 10 + (b[ib] - '0'); ib++; }
+                    while (ia < a.Length && char.IsDigit(a[ia])) { if (na < 1_000_000_000_000_000L) na = na * 10 + (a[ia] - '0'); ia++; }
+                    while (ib < b.Length && char.IsDigit(b[ib])) { if (nb < 1_000_000_000_000_000L) nb = nb * 10 + (b[ib] - '0'); ib++; }
                     if (na != nb) return na.CompareTo(nb);
                 }
                 else
