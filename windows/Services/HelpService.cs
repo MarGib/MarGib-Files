@@ -46,13 +46,7 @@ public static class HelpService
 
         var win = new Window
         {
-            Title = UiStrings.Pick(
-                "MarGib Files Help",
-                "Pomoc — MarGib Files",
-                "MarGib Files Hilfe",
-                "Aide MarGib Files",
-                "Aiuto MarGib Files",
-                "Ayuda de MarGib Files"),
+            Title = UiStrings.HelpTitle,
             Width = 980, Height = 680,
             MinWidth = 720, MinHeight = 480,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -107,7 +101,7 @@ public static class HelpService
             BorderThickness = new Thickness(0),
             Foreground = textPri, CaretBrush = textPri,
             FontSize = 12, VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = UiStrings.Pick("Search help topics & shortcuts", "Szukaj w tematach i skrótach", "Hilfe durchsuchen", "Rechercher dans l’aide", "Cerca nella guida", "Buscar en la ayuda")
+            ToolTip = UiStrings.SearchHelpTip
         };
         searchDock.Children.Add(txtSearch);
         searchWrap.Child = searchDock;
@@ -146,7 +140,7 @@ public static class HelpService
         {
             var bCheckUpd = new Button
             {
-                Content = UiStrings.Pick("⬆ Check for Updates", "⬆ Sprawdź aktualizacje", "⬆ Nach Updates suchen", "⬆ Vérifier les mises à jour", "⬆ Controlla aggiornamenti", "⬆ Buscar actualizaciones"),
+                Content = UiStrings.CheckUpdatesBtn,
                 Style = (Style)owner.FindResource("ActionButton"),
                 Padding = new Thickness(12, 5, 12, 5)
             };

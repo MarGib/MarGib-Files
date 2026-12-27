@@ -997,7 +997,7 @@ public partial class MainWindow : Window
                 }
                 int active = TransferService.Jobs.Count(j => !j.IsDone && !j.IsFailed);
                 bool pl = LocalizationService.CurrentCode == "pl";
-                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.3";
+                TxtActiveBadge.Text = active > 0 ? $"Queue: {active}" : "v3.0.4";
 
                 // Auto-dismiss completed job after 15 s & auto-collapse drawer when empty
                 if (addedJob != null)
@@ -1469,7 +1469,7 @@ public partial class MainWindow : Window
     {
         bool pl = LocalizationService.CurrentCode == "pl";
         TxtSubtitle.Text = pl ? "Dwupanelowy menedżer • Karty • Kolejka • Edytor • FTP/SFTP" : "Dual-pane manager • Tabs • Queue • Editor • FTP/SFTP";
-        TxtActiveBadge.Text = "v3.0.3";
+        TxtActiveBadge.Text = "v3.0.4";
         BtnSites.Content = "🌐 FTP/SFTP";
         BtnSearch.Content = pl ? "🔍 Szukaj" : "🔍 Search";
         BtnSync.Content = "⇄ Sync";
@@ -1582,7 +1582,7 @@ public partial class MainWindow : Window
         TopMenuHelp.Header = UiStrings.MenuHelp;
         TmGuide.Header = UiStrings.FullGuide;
         TmKeys.Header = UiStrings.Shortcuts;
-        TmCheckUpdates.Header = UiStrings.Pick("Check for updates...", "Sprawdź aktualizacje...", "Nach Updates suchen...", "Vérifier les mises à jour...", "Controlla aggiornamenti...", "Buscar actualizaciones...");
+        TmCheckUpdates.Header = UiStrings.CheckUpdates;
         TmAbout.Header = UiStrings.About;
 
         BuildDriveBar(LeftDrivesBar, true);
