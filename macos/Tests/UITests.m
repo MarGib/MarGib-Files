@@ -71,6 +71,7 @@ static BOOL Shortcut(CGKeyCode code, CGEventFlags flags) {
 }
 
 static void CheckFits(NSView *v, NSString *where);
+static void CheckFitsInside(NSView *v, NSString *where);
 
 static id Find(NSView *root, BOOL (^test)(NSView *)) {
     if (test(root)) return root;
@@ -114,10 +115,7 @@ static BOOL Shows(NCPanel *panel, NSString *name) {
 }
 
 /// The application may always picture its own windows, so no Screen Recording permission is needed.
-static void ShotOf(NSWindow *window, NSString *name) {
-    NSString *folder = [name hasPrefix:@"/"] ? @"/" : NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
-    if (!folder) return;
-    Wait(0.6);
+static NSBitmapImageRep *PictureOf(NSWindow *window) {
     CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
     CGImageRef image = capture ? capture(CGRectNull, 1 << 3, (uint32_t)window.windowNumber, 1 << 0) : NULL;   // this window only, without its shadow
     NSBitmapImageRep *rep = image ? [[NSBitmapImageRep alloc] initWithCGImage:image] : nil;
@@ -127,6 +125,13 @@ static void ShotOf(NSWindow *window, NSString *name) {
         [frame cacheDisplayInRect:frame.bounds toBitmapImageRep:rep];
     }
     if (image) CGImageRelease(image);
+    return rep;
+}
+static void ShotOf(NSWindow *window, NSString *name) {
+    NSString *folder = [name hasPrefix:@"/"] ? @"/" : NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    if (!folder) return;
+    Wait(0.6);
+    NSBitmapImageRep *rep = PictureOf(window);
     [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(folder, [name stringByAppendingString:@".png"]) atomically:YES];
 }
 static void Shot(NSString *name) { ShotOf(Sheet() ?: Settings() ?: app.window, name); }
@@ -225,7 +230,7 @@ static void TestFiles(void) {
     Send(@"deleteForever:");
     UNTIL(Sheet() != nil);
     NSButton *destroy = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Delete"]; });
-    CHECK(destroy.hasDestructiveAction && ![destroy.keyEquivalent isEqualToString:@"\r"]);   // Return destroys nothing
+    CHECK(!destroy.keyEquivalent.length);   // Return destroys nothing
     Press(@"Cancel");
     CHECK(Exists(P(left, @"renamed_copy.txt")));
     Send(@"deleteForever:");
@@ -614,6 +619,110 @@ static double Tool(NSString *path, NSArray *arguments) {
 /// Waits in small steps, so that what is measured is the program and not the waiting.
 static void Soon(BOOL (^condition)(void)) { while (!condition()) [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.0005]]; }
 
+/// The longest time in which the program could not have answered a key or a click.
+static double stall;
+static void WatchStalls(void) {
+    static CFAbsoluteTime awake;
+    awake = CFAbsoluteTimeGetCurrent();
+    CFRunLoopObserverRef o = CFRunLoopObserverCreateWithHandler(NULL, kCFRunLoopAfterWaiting | kCFRunLoopBeforeWaiting | kCFRunLoopEntry | kCFRunLoopExit, true, 0, ^(CFRunLoopObserverRef me, CFRunLoopActivity what) {
+        CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+        if (what == kCFRunLoopBeforeWaiting || what == kCFRunLoopExit) stall = MAX(stall, (now - awake) * 1000);
+        else awake = now;
+    });
+    CFRunLoopAddObserver(CFRunLoopGetMain(), o, kCFRunLoopCommonModes);
+}
+
+/// The middle and the worst of several turns: from the key to the finished picture, and the longest block inside or after it.
+static void Feel(const char *name, int turns, void (^prepare)(int), void (^act)(int), BOOL (^done)(int)) {
+    NSMutableArray<NSNumber *> *all = [NSMutableArray array];
+    double worstStall = 0;
+    for (int i = 0; i < turns; i++) {
+        if (prepare) prepare(i);
+        Wait(0.05);
+        stall = 0;
+        __block double inside = 0;
+        double took = Milliseconds(^{
+            inside = Milliseconds(^{ act(i); [app.window displayIfNeeded]; });
+            if (done && !done(i)) { Soon(^BOOL { return done(i); }); inside = MAX(inside, Milliseconds(^{ [app.window displayIfNeeded]; [CATransaction flush]; })); }
+        });
+        Wait(0.15);
+        worstStall = MAX(worstStall, MAX(stall, inside));
+        [all addObject:@(took)];
+    }
+    [all sortUsingSelector:@selector(compare:)];
+    printf("%-34s%7.1f ms, worst %7.1f, longest block %7.1f\n", name, all[all.count / 2].doubleValue, all.lastObject.doubleValue, worstStall);
+}
+
+/// What the hand feels in everyday folders.
+static void MeasureFeel(void) {
+    WatchStalls();
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NCPanel *panel = app.left;
+    NSString *top = P(left, @"everyday"), *pictures = P(top, @"pictures"), *many = P(top, @"many"), *apps = P(top, @"apps");
+    for (NSString *f in @[pictures, many, apps]) [fm createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
+    for (int i = 0; i < 300; i++) [[NSData dataWithBytes:"text" length:4] writeToFile:P(top, ([NSString stringWithFormat:@"note %d.%@", i, @[@"txt", @"pdf", @"swift", @"zip"][i % 4]])) atomically:NO];
+    for (int i = 0; i < 20000; i++) close(open(P(many, ([NSString stringWithFormat:@"file %d.txt", i])).fileSystemRepresentation, O_CREAT | O_WRONLY, 0644));
+    for (int i = 0; i < 60; i++) {   // photographs of 12 megapixels
+        NSString *to = P(pictures, ([NSString stringWithFormat:@"photo %02d.jpg", i]));
+        if (i) { [fm copyItemAtPath:P(pictures, @"photo 00.jpg") toPath:to error:nil]; continue; }
+        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:4000 pixelsHigh:3000 bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+        for (int k = 0; k < 3000 * rep.bytesPerRow; k++) rep.bitmapData[k] = (unsigned char)(k * 31 >> 7);
+        [[rep representationUsingType:NSBitmapImageFileTypeJPEG properties:@{}] writeToFile:to atomically:NO];
+    }
+    BOOL (^at)(NSString *) = ^BOOL(NSString *p) { return [panel.path isEqualToString:p] && ![panel valueForKey:@"going"]; };   // the list is on screen
+    void (^go)(NSString *) = ^(NSString *p) { [panel go:p]; Soon(^BOOL { return at(p); }); };
+    NSTableView *table = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    void (^cursor)(NSString *) = ^(NSString *name) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:[panel.items indexOfObjectPassingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }]] byExtendingSelection:NO]; };
+
+    Feel("enter a folder of 300", 15, ^(int i) { go(left); }, ^(int i) { [panel go:top]; }, ^BOOL(int i) { return at(top); });
+    Feel("leave it", 15, ^(int i) { go(top); }, ^(int i) { [panel up]; }, ^BOOL(int i) { return at(left); });
+    Feel("enter a folder of 20 000", 8, ^(int i) { go(top); }, ^(int i) { [panel go:many]; }, ^BOOL(int i) { return at(many); });
+    Feel("leave it", 8, ^(int i) { go(many); }, ^(int i) { [panel up]; }, ^BOOL(int i) { return at(top); });
+    Feel("enter Applications", 1, ^(int i) { go(left); }, ^(int i) { [panel go:@"/Applications"]; }, ^BOOL(int i) { return at(@"/Applications"); });
+    Feel("Applications again", 5, ^(int i) { go(left); }, ^(int i) { [panel go:@"/Applications"]; }, ^BOOL(int i) { return at(@"/Applications"); });
+    Feel("enter /System/Library", 5, ^(int i) { go(left); }, ^(int i) { [panel go:@"/System/Library"]; }, ^BOOL(int i) { return at(@"/System/Library"); });
+    Feel("back to a folder seen before", 15, ^(int i) { go(i & 1 ? top : many); go(left); }, ^(int i) { [panel back]; }, ^BOOL(int i) { return at(i & 1 ? top : many); });
+    go(many);
+    cursor(@"file 777.txt");
+    static const NCSortKey keys[] = { NCSortSize, NCSortModified, NCSortExtension, NCSortName };
+    Feel("click a column, 20 000 files", 8, nil, ^(int i) { [panel sortBy:keys[i % 4]]; }, nil);
+    Feel("arrow key, 20 000 files", 30, nil, ^(int i) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:100 + i] byExtendingSelection:NO]; }, nil);
+    Feel("select all, 20 000 files", 4, ^(int i) { cursor(@"file 777.txt"); }, ^(int i) { [NSApp sendAction:@selector(selectAll:) to:table from:nil]; }, nil);
+    cursor(@"file 777.txt");
+    Feel("a file arrives among 20 000", 5, ^(int i) { Wait(1.1); }, ^(int i) { close(open(P(many, ([NSString stringWithFormat:@"new %d", i])).fileSystemRepresentation, O_CREAT | O_WRONLY, 0644)); },
+         ^BOOL(int i) { return [panel.items indexOfObjectPassingTest:^BOOL(NCItem *it, NSUInteger k, BOOL *stop) { return [it->name isEqualToString:[NSString stringWithFormat:@"new %d", i]]; }] != NSNotFound; });
+    go(top);
+    [panel newTab:many];
+    Soon(^BOOL { return at(many); });
+    Feel("change the tab", 10, nil, ^(int i) { [panel nextTab:1]; }, ^BOOL(int i) { return at(i & 1 ? many : top); });
+    if (!at(top)) { [panel nextTab:1]; Soon(^BOOL { return at(top); }); }
+    go(pictures);
+    if (![[app valueForKeyPath:@"preview.hidden"] boolValue]) Send(@"togglePreview:");
+    Feel("open the preview pane", 3, ^(int i) { if (![[app valueForKeyPath:@"preview.hidden"] boolValue]) Send(@"togglePreview:"); }, ^(int i) { Send(@"togglePreview:"); }, nil);
+    Feel("arrow key with preview, photos", 20, nil, ^(int i) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:1 + i] byExtendingSelection:NO]; }, nil);
+    Send(@"togglePreview:");
+    Feel("change the theme", 4, nil, ^(int i) { [NCTheme use:NCTheme.names[i % NCTheme.names.count]]; [app rebuild]; }, nil);
+    Feel("hidden files on and off", 4, nil, ^(int i) { Send(@"toggleHidden:"); }, nil);
+    Feel("side bar on and off", 4, ^(int i) { Wait(0.4); }, ^(int i) { Send(@"toggleSidebar:"); }, nil);
+    Feel("open the settings", 2, nil, ^(int i) { Send(@"settings:"); }, nil);
+    Feel("open the manual", 2, nil, ^(int i) { Send(@"help:"); }, nil);
+    for (NSWindow *w in NSApp.windows) if (w.visible && w != app.window) [w close];
+    // A disk that sleeps or a server that does not answer.
+    Method list = class_getClassMethod(NCDirectory.class, @selector(list:showHidden:error:));
+    typedef NSMutableArray *(*Lister)(id, SEL, NSString *, BOOL, NSError **);
+    Lister real = (Lister)method_getImplementation(list);
+    method_setImplementation(list, imp_implementationWithBlock(^NSMutableArray *(id me, NSString *path, BOOL hidden, NSError **error) {
+        if ([path isEqualToString:apps]) sleep(2);
+        return real(me, @selector(list:showHidden:error:), path, hidden, error);
+    }));
+    NCPanel *now = app.left;
+    Feel("leave a disk that does not answer", 2, ^(int i) { [now go:apps]; Wait(0.1); }, ^(int i) { [now go:top]; }, ^BOOL(int i) { return [now.path isEqualToString:top] && ![now valueForKey:@"going"]; });
+    method_setImplementation(list, (IMP)real);
+    __block NSUInteger found = 0;
+    printf("%-34s%7.1f ms\n", "find a name among 20 000", Milliseconds(^{ [NCTools search:top name:@"777" text:@"" limit:NSUIntegerMax cancelled:nil found:^(NSArray *b) { found += b.count; }]; }));
+    CHECK(found > 0);
+}
+
 /// Numbers for a release, next to the tools of macOS doing the same.
 static void MeasureSpeed(void) {
     enum { Many = 100000, Small = 5000 };
@@ -640,8 +749,15 @@ static void MeasureSpeed(void) {
         for (NSURL *u in [NSFileManager.defaultManager contentsOfDirectoryAtURL:[NSURL fileURLWithPath:big] includingPropertiesForKeys:keys options:0 error:nil]) [u resourceValuesForKeys:keys error:nil];
     }));
     static const struct { const char *name; NCSortKey key; } sorts[] = { { "name", NCSortName }, { "type", NCSortExtension }, { "size", NCSortSize }, { "date", NCSortModified } };
-    for (int i = 0; i < 4; i++) printf("sort by %-18s%6.0f ms\n", sorts[i].name, Milliseconds(^{ [panel sortBy:sorts[i].key]; [app.window displayIfNeeded]; }));
-    [panel sortBy:NCSortName];
+    BOOL (^calm)(void) = ^BOOL { return ![[panel valueForKey:@"loading"] boolValue]; };
+    Soon(calm);
+    for (int i = 0; i < 5; i++) {
+        NSArray *before = panel.items;
+        __block double inside;
+        double took = Milliseconds(^{ inside = Milliseconds(^{ [panel sortBy:sorts[i % 4].key]; [app.window displayIfNeeded]; }); Soon(^BOOL { return panel.items != before; }); [app.window displayIfNeeded]; });
+        if (i < 4) printf("sort by %-18s%6.0f ms, of which the window waits %.0f ms\n", sorts[i].name, took, inside);
+    }
+    Soon(calm);
     for (NSString *f in @[@"9", @"99", @"999", @"*.jpg", @""]) printf("filter %-19s%6.0f ms\n", f.length ? f.UTF8String : "cleared", Milliseconds(^{ panel.filter = f; [app.window displayIfNeeded]; }));
     NSTableView *table = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
     __block double worst = 0;
@@ -819,6 +935,9 @@ static void TestContrast(void) {
                        dim = MIN(Contrast(theme.dim, theme.background), Contrast(theme.dim, stripe)), accent = Contrast(theme.accent, theme.background);
                 printf(strong ? "strong   %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n" : "contrast %-16s %-24s text %4.1f  dim %4.1f  accent %4.1f\n", name.UTF8String, look.UTF8String, text, dim, accent);
                 CHECK(text >= 7);
+                double faded = MIN(Contrast([theme.text colorWithAlphaComponent:0.75], theme.background), Contrast([theme.text colorWithAlphaComponent:0.75], stripe));   // hidden files
+                if (faded < 4.5) printf("hidden files %.1f\n", faded);
+                CHECK(faded >= 4.5);
                 // Letters and dates on the selected row and on the three colours of a comparison.
                 NSColor *over, *highlight = [theme selection:&over];
                 double letters = Contrast(over, highlight), date = Contrast([over colorWithAlphaComponent:0.9], highlight), colored = 99;
@@ -1624,7 +1743,85 @@ static void CollectBarEnds(NSView *v, NSMutableSet *ends) {
     if ([v isKindOfClass:NCProgressBar.class] && v.bounds.size.width > 100) [ends addObject:@(round(NSMaxX([v convertRect:v.bounds toView:nil])))];
     for (NSView *child in v.subviews) CollectBarEnds(child, ends);
 }
+
+static double Light(double v) { return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4); }
+
+/// Every text of a window as it really appears on the screen: its letters against what is behind them.
+/// The commonest colour is the background, and the one that differs most from it is the middle of a letter.
+static void ReadTexts(NSView *v, NSBitmapImageRep *picture, NSMutableSet<NSString *> *seen, NSString *where) {
+    if (v.hidden || v.alphaValue < 0.9) return;
+    for (NSView *child in v.subviews) ReadTexts(child, picture, seen, where);
+    NSString *text;
+    NSRect place = v.bounds;
+    if ([v isKindOfClass:NSTextField.class]) {
+        NSTextField *f = (NSTextField *)v;
+        text = f.stringValue;
+        if (!f.enabled) return;
+        place = [f.cell titleRectForBounds:place];
+    } else if ([v isKindOfClass:NSTextView.class]) { text = ((NSTextView *)v).string; place = v.visibleRect; }
+    else if ([v isKindOfClass:NSButton.class]) {
+        NSButton *b = (NSButton *)v;
+        if (!b.enabled) return;
+        text = b.title;
+        place = [b.cell titleRectForBounds:place];
+    } else if ([v isKindOfClass:NSSegmentedControl.class] && ((NSControl *)v).enabled) text = [((NSSegmentedControl *)v) labelForSegment:0];
+    else if ([v isKindOfClass:NSTableHeaderView.class]) text = @"column titles";
+    if (!text.length) return;
+    place = NSIntersectionRect(place, v.visibleRect);
+    if (place.size.width < 6 || place.size.height < 6) return;
+    NSRect r = [v convertRect:place toView:nil];
+    double scale = picture.pixelsWide / v.window.frame.size.width;
+    NSInteger x0 = MAX(0, (NSInteger)(r.origin.x * scale)), x1 = MIN(picture.pixelsWide, (NSInteger)(NSMaxX(r) * scale));
+    NSInteger y0 = MAX(0, (NSInteger)((v.window.frame.size.height - NSMaxY(r)) * scale)), y1 = MIN(picture.pixelsHigh, (NSInteger)((v.window.frame.size.height - r.origin.y) * scale));
+    // Messages of macOS are glass: what is behind them is the colour of a window.
+    __block NSColor *glass;
+    [v.effectiveAppearance performAsCurrentDrawingAppearance:^{ glass = [NSColor.windowBackgroundColor colorUsingColorSpace:NSColorSpace.sRGBColorSpace]; }];
+    const double behind[3] = { glass.redComponent, glass.greenComponent, glass.blueComponent };
+    NSCountedSet<NSNumber *> *colors = [NSCountedSet set];
+    for (NSInteger y = y0; y < y1; y++) for (NSInteger x = x0; x < x1; x++) {
+        NSUInteger p[5] = { 0 };
+        [picture getPixel:p atX:x y:y];
+        int first = picture.bitmapFormat & NSBitmapFormatAlphaFirst ? 1 : 0;
+        NSUInteger alpha = picture.hasAlpha ? p[first ? 0 : 3] : 255;
+        if (alpha < 255) for (int k = 0; k < 3; k++) p[first + k] = MIN(255, p[first + k] + (NSUInteger)((255 - alpha) * behind[k]));
+        [colors addObject:@(p[first] >> 1 << 17 | p[first + 1] >> 1 << 9 | p[first + 2] >> 1 << 1)];
+    }
+    NSNumber *back;
+    for (NSNumber *c in colors) if (!back || [colors countForObject:c] > [colors countForObject:back]) back = c;
+    double (^luminance)(NSNumber *) = ^(NSNumber *c) { uint32_t k = c.unsignedIntValue; return 0.2126 * Light((k >> 16 & 255) / 255.0) + 0.7152 * Light((k >> 8 & 255) / 255.0) + 0.0722 * Light((k & 255) / 255.0); };
+    double under = luminance(back), best = 1;
+    for (NSNumber *c in colors) {
+        double l = luminance(c);
+        best = MAX(best, (MAX(l, under) + 0.05) / (MIN(l, under) + 0.05));
+    }
+    checks++;
+    // Large letters need 3, all others 4.5.
+    NSFont *font = [v respondsToSelector:@selector(font)] ? [(id)v font] : nil;
+    double needs = font.pointSize >= 18 ? 3 : 4.5;
+    if (best >= needs) return;
+    failures++;
+    NSString *line = [NSString stringWithFormat:@"%.1f  %s “%@” on %06x", best, object_getClassName(v), text.length > 60 ? [text substringToIndex:60] : text, back.unsignedIntValue];
+    if ([seen containsObject:line]) return;
+    [seen addObject:line];
+    printf("UNREADABLE %s: %s\n", where.UTF8String, line.UTF8String);
+}
+
+static void CheckReadable(NSWindow *window, NSString *where) {
+    static NSMutableSet<NSString *> *seen;
+    seen = seen ?: [NSMutableSet set];
+    Wait(0.35);   // the sheet has arrived
+    [window displayIfNeeded];
+    ReadTexts(window.contentView, PictureOf(window), seen, where);
+}
+
 static void CheckFits(NSView *v, NSString *where) {
+    static int depth;
+    if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"NC_READ"]) CheckReadable(v.window, where);
+    depth++;
+    CheckFitsInside(v, where);
+    depth--;
+}
+static void CheckFitsInside(NSView *v, NSString *where) {
     if (v.hidden || [v isKindOfClass:NSTextView.class]) return;
     CGFloat width = v.bounds.size.width, needs = 0;
     NSString *text;
@@ -1638,7 +1835,7 @@ static void CheckFits(NSView *v, NSString *where) {
             for (NSInteger row = 0; row < t.numberOfRows; row++) {
                 NSView *cell = [t viewAtColumn:0 row:row makeIfNecessary:YES];
                 [cell.superview layoutSubtreeIfNeeded];
-                CheckFits(cell, [where stringByAppendingString:@", sidebar"]);
+                CheckFitsInside(cell, [where stringByAppendingString:@", sidebar"]);
             }
         if (![t.dataSource isKindOfClass:NCGrid.class]) return;   // a panel, whose file names may be long
         for (NSInteger row = 0; row < MIN(t.numberOfRows, 40); row++)
@@ -1677,7 +1874,7 @@ static void CheckFits(NSView *v, NSString *where) {
             printf("CUT %s: “%s” needs %.0f, has %.0f%s\n", where.UTF8String, text.UTF8String, needs, width, outside ? ", outside the window" : "");
         }
     }
-    for (NSView *child in v.subviews) CheckFits(child, where);
+    for (NSView *child in v.subviews) CheckFitsInside(child, where);
 }
 
 /// Lines of the transfer queue in every state, with invented jobs.
@@ -1877,6 +2074,8 @@ static void TestLanguage(NSString *code) {
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
     ];
     NCLanguage.current = code;
+    NSString *theme = NSProcessInfo.processInfo.environment[@"NC_READ"];
+    if (theme) { [NCTheme use:theme]; [app rebuild]; }
     if (NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]) { [NCTheme use:NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]]; [app rebuild]; LookActive(); TestHelp(code); return; }   // only the manual, in this theme
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
     for (NSNumber *width in @[@(app.window.contentMinSize.width), @960, @1240]) {
@@ -2051,7 +2250,8 @@ static void RunTests(NSString *domain) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) {
-        MeasureSpeed();
+        MeasureFeel();
+        if (![NSProcessInfo.processInfo.environment[@"NC_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(0);
     }

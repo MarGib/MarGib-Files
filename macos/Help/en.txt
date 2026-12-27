@@ -11,7 +11,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 # window macwindow The window
 !window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `⇥` or a click changes the active panel.
-| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
 | Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
 | Column headers | A click sorts, a second click turns the order around.
 | Below a panel | The number and size of the files, the size of the selection and the free space.

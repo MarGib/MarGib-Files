@@ -2,6 +2,7 @@
 #import "NCDirectory.h"
 #import "NCIcons.h"
 #import "NCLocalization.h"
+#import "NCPanel.h"
 #import "NCPhone.h"
 #import "NCVisuals.h"
 
@@ -149,7 +150,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     NSMutableArray<NCSpot *> *disks = [NSMutableArray array];
     for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
         BOOL root = [url.path isEqualToString:@"/"];
-        NCSpot *s = Spot([fm displayNameAtPath:url.path], nil, url.path);
+        NCSpot *s = Spot(NCDisplayName(url.path), nil, url.path);
         s->kind = NCDiskKind(url.path);
         s->disk = YES;
         s->ejectable = !root;
@@ -266,7 +267,7 @@ static NCSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
             [gauge.topAnchor constraintEqualToAnchor:title.bottomAnchor constant:5], [gauge.heightAnchor constraintEqualToConstant:4]]];
         if (!s->size) return cell;
         NSTextField *(^line)(NSString *) = ^(NSString *text) {
-            NSTextField *f = NCLabel(text, theme.dim);
+            NSTextField *f = NCLabel(text, NCFade(theme.text, 0.85));   // also on the coloured row of the present disk
             f.font = [NSFont monospacedDigitSystemFontOfSize:11 + self.step weight:NSFontWeightRegular];
             f.allowsDefaultTighteningForTruncation = YES;
             f.translatesAutoresizingMaskIntoConstraints = NO;

@@ -11,7 +11,7 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 # window macwindow Das Fenster
 !window
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `⇥` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `⌥` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `⌥` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
 | Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.

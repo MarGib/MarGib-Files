@@ -507,6 +507,7 @@
 "Checking what is there already…" = "Checking what is there already…";
 "Reading the list of photos…" = "Reading the list of photos…";
 "Not enough space: %@ needed, %@ free." = "Not enough space: %@ needed, %@ free.";
+"%@ changed while it was being moved. The original stays." = "%@ changed while it was being moved. The original stays.";
 "The phone did not send the file." = "The phone did not send the file.";
 "The phone did not send the whole file." = "The phone did not send the whole file.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";

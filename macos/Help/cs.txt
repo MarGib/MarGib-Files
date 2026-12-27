@@ -11,7 +11,7 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 # window macwindow Okno
 !window
 | Dva panely | Aktivní má barevný okraj. Příkazy pracují v něm a kopíruje se do druhého. `⇥` nebo kliknutí aktivní panel změní.
-| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `⌥` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno.
+| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `⌥` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí.
 | Nad panelem | Zpět, vpřed, nahoru, cesta, filtr, hvězdička pro záložky a + pro novou kartu. Na každou část cesty lze kliknout.
 | Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí.
 | Pod panelem | Počet a velikost souborů, velikost výběru a volné místo.

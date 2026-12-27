@@ -507,6 +507,7 @@
 "Checking what is there already…" = "Comprobando lo que ya existe…";
 "Reading the list of photos…" = "Leyendo la lista de fotos…";
 "Not enough space: %@ needed, %@ free." = "Espacio insuficiente: se necesitan %@, libres %@.";
+"%@ changed while it was being moved. The original stays." = "%@ cambió mientras se movía. El original se conserva.";
 "The phone did not send the file." = "El teléfono no envió el archivo.";
 "The phone did not send the whole file." = "El teléfono no envió el archivo completo.";
 "The photo is no longer on the phone." = "La foto ya no está en el teléfono.";

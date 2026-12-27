@@ -507,6 +507,7 @@
 "Checking what is there already…" = "Перевірка, що вже є…";
 "Reading the list of photos…" = "Читання списку фото…";
 "Not enough space: %@ needed, %@ free." = "Замало місця: потрібно %@, вільно %@.";
+"%@ changed while it was being moved. The original stays." = "%@: файл змінився під час переміщення. Оригінал залишається.";
 "The phone did not send the file." = "Телефон не надіслав файл.";
 "The phone did not send the whole file." = "Телефон надіслав файл не повністю.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";

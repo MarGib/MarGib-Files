@@ -87,6 +87,41 @@ NSError *NCPosixError(int code, NSString *path) {
     return YES;
 }
 
+/// The new text is written next to the old one and takes its place as a whole, so a full disk or a power cut leaves
+/// one of the two. Tags, permissions and dates of the file stay.
++ (BOOL)write:(NSData *)data to:(NSString *)path error:(NSError **)error {
+    struct stat st;
+    const char *old = path.fileSystemRepresentation;
+    // Another name of the same file must see the change too, and a link must stay one: these are written in place.
+    // So are files of somebody else, which would become ours, and files in folders that take no new ones.
+    BOOL plain = !lstat(old, &st) && S_ISREG(st.st_mode) && st.st_nlink == 1 && st.st_uid == geteuid() && !(st.st_flags & UF_COMPRESSED) && !access(old, W_OK);
+    NSString *fresh = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+    const char *new = fresh.fileSystemRepresentation;
+    int fd = plain ? open(new, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600) : -1;
+    if (fd < 0) return [data writeToFile:path options:0 error:error];
+    const char *bytes = data.bytes;
+    size_t left = data.length;
+    BOOL ok = YES;
+    while (ok && left) {
+        ssize_t n = write(fd, bytes, MIN(left, (size_t)1 << 26));
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) ok = NO;
+        else { bytes += n; left -= n; }
+    }
+    ok = ok && (!fsync(fd) || errno == ENOTSUP || errno == EINVAL);
+    int problem = errno;
+    if (close(fd) && ok) { ok = NO; problem = errno; }
+    // Some disks keep no permissions or tags; there the text alone counts.
+    if (ok) {
+        copyfile(old, new, NULL, COPYFILE_METADATA);
+        [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: NSDate.date,
+            NSFileCreationDate: [NSDate dateWithTimeIntervalSince1970:st.st_birthtimespec.tv_sec + st.st_birthtimespec.tv_nsec / 1e9] } ofItemAtPath:fresh error:nil];
+        if (rename(new, old)) { ok = NO; problem = errno; }
+    }
+    if (!ok) { unlink(new); if (error) *error = NCPosixError(problem, path); }
+    return ok;
+}
+
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error {
     if ([self isSameFile:from as:to]) FAIL(NCError(L(@"Source and destination are the same file.")));
     if (!replace && [self exists:to]) FAIL(NCPosixError(EEXIST, to));
