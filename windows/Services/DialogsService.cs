@@ -241,19 +241,12 @@ public static class DialogsService
         var bApply = new Button { Content = pl ? "✓ Zmień nazwy" : "✓ Apply Rename", Style = (Style)owner.FindResource("PrimaryButton"), HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
         bApply.Click += (_, _) =>
         {
-            foreach (var (it, newName) in BuildPlan())
-            {
-                if (newName == it.Name) continue;
-                try
-                {
-                    string dir = Path.GetDirectoryName(it.FullPath)!;
-                    string dest = Path.Combine(dir, newName);
-                    if (it.IsDirectory) Directory.Move(it.FullPath, dest);
-                    else File.Move(it.FullPath, dest);
-                    renamed++;
-                }
-                catch { }
-            }
+            var plan = BuildPlan().Where(p => p.NewName != p.Item.Name).ToList();
+            if (plan.Count == 0) { win.DialogResult = false; return; }
+            string? problem = FindRenameProblem(plan);
+            if (problem != null) { ShowInfo(win, UiStrings.Rename, problem, "⚠", "#F59E0B"); return; }
+            (renamed, var errors) = RenameAll(plan);
+            if (errors.Count > 0) ShowInfo(win, UiStrings.Rename, string.Join("\n\n", errors.Take(12)), "⚠", "#F59E0B");
             win.DialogResult = true;
         };
         Grid.SetRow(bApply, 2);
@@ -262,6 +255,61 @@ public static class DialogsService
         win.Content = root;
         win.ShowDialog();
         return renamed;
+    }
+
+    /// <summary>Two files with the same new name, a name already taken by another file, or a name that Windows does not accept.</summary>
+    private static string? FindRenameProblem(List<(FileEntryItem Item, string NewName)> plan)
+    {
+        var leaving = new HashSet<string>(plan.Select(p => p.Item.FullPath), StringComparer.OrdinalIgnoreCase);
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (it, name) in plan)
+        {
+            if (name.Trim().Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                return $"{it.Name} → {name}\n" + UiStrings.Pick("Windows does not accept this name.", "Windows nie przyjmuje takiej nazwy.", "Windows akzeptiert diesen Namen nicht.", "Windows n’accepte pas ce nom.", "Windows non accetta questo nome.", "Windows no acepta este nombre.", "Windows accepteert deze naam niet.", "O Windows não aceita este nome.", "Windows tento název nepřijímá.", "Windows не приймає цю назву.");
+            string target = Path.Combine(Path.GetDirectoryName(it.FullPath)!, name);
+            if (!taken.Add(target) || (!leaving.Contains(target) && (File.Exists(target) || Directory.Exists(target))))
+                return $"{it.Name} → {name}\n" + UiStrings.Pick("This name would appear twice. Nothing was renamed.", "Ta nazwa wystąpiłaby dwa razy. Niczego nie zmieniono.", "Dieser Name käme doppelt vor. Es wurde nichts umbenannt.", "Ce nom apparaîtrait deux fois. Rien n’a été renommé.", "Questo nome comparirebbe due volte. Nulla è stato rinominato.", "Este nombre aparecería dos veces. No se ha cambiado nada.", "Deze naam zou dubbel voorkomen. Er is niets gewijzigd.", "Este nome apareceria duas vezes. Nada foi alterado.", "Tento název by byl dvakrát. Nic se nepřejmenovalo.", "Ця назва повторилася б. Нічого не перейменовано.");
+        }
+        return null;
+    }
+
+    private static (int Renamed, List<string> Errors) RenameAll(List<(FileEntryItem Item, string NewName)> plan)
+    {
+        var action = new UndoAction { Title = $"{UiStrings.Rename}: {plan.Count}" };
+        var errors = new List<string>();
+        var second = new List<(string Middle, string Target, FileEntryItem Item)>();
+        // Names that swap among the files (a → b, b → a) go through a temporary one
+        var leaving = new HashSet<string>(plan.Select(p => p.Item.FullPath), StringComparer.OrdinalIgnoreCase);
+        int renamed = 0;
+
+        void Rename(string from, string to, bool isFolder, bool counts)
+        {
+            try
+            {
+                SafeCopy.Rename(from, to);
+                action.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to, IsDirectory = isFolder });
+                if (counts) renamed++;
+            }
+            catch (IOException ex) { errors.Add($"{from}\n{ex.Message}"); }
+        }
+
+        foreach (var (it, name) in plan)
+        {
+            string target = Path.Combine(Path.GetDirectoryName(it.FullPath)!, name);
+            if (!leaving.Contains(target) || target.Equals(it.FullPath, StringComparison.OrdinalIgnoreCase)) { Rename(it.FullPath, target, it.IsDirectory, true); continue; }
+            string middle = it.FullPath + "." + Guid.NewGuid().ToString("N").Substring(0, 8);
+            int before = errors.Count;
+            Rename(it.FullPath, middle, it.IsDirectory, false);
+            if (errors.Count == before) second.Add((middle, target, it));
+        }
+        foreach (var (middle, target, it) in second)
+        {
+            int before = errors.Count;
+            Rename(middle, target, it.IsDirectory, true);
+            if (errors.Count > before) Rename(middle, it.FullPath, it.IsDirectory, false);
+        }
+        HistoryService.Record(action);
+        return (renamed, errors);
     }
 
     public static void ShowHashesDialog(Window owner, string fileName, string sha256, string md5)
@@ -297,7 +345,11 @@ public static class DialogsService
             Padding = new Thickness(18, 6, 18, 6),
             Margin = new Thickness(0, 0, 8, 0)
         };
-        if (isDanger) btnYes.Background = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26));
+        if (isDanger)
+        {
+            btnYes.Background = btnYes.BorderBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0x1E, 0x1E));
+            btnYes.Foreground = System.Windows.Media.Brushes.White;
+        }
         var btnNo = new Button
         {
             Content = pl ? "Nie" : "No",
@@ -396,7 +448,7 @@ public static class DialogsService
         public bool ShowHidden { get; set; }
         public bool ConfirmDelete { get; set; } = true;
         public int TooltipDelayMs { get; set; } = 1800;
-        public int BufferSizeKb { get; set; } = 256;
+        public double SpeedLimit { get; set; }
         public double FontSize { get; set; } = 12;
         public string DefaultSort { get; set; } = "date_desc"; // date_desc, date_asc, name_asc, size_desc, ext_asc
     }
@@ -421,9 +473,9 @@ public static class DialogsService
         sp.Children.Add(chkHidden);
         sp.Children.Add(chkConfirm);
 
-        sp.Children.Add(new TextBlock { Text = pl ? "Bufor kopiowania (szybkość dużych transferów):" : "Copy buffer size (large transfer speed):", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
-        var cmbBuf = new ComboBox { ItemsSource = new[] { 64, 256, 1024, 4096 }, SelectedItem = cfg.BufferSizeKb, Height = 28, Margin = new Thickness(0, 0, 0, 10) };
-        sp.Children.Add(cmbBuf);
+        sp.Children.Add(new TextBlock { Text = UiStrings.Pick("Copying speed limit in MB/s (0 = none):", "Limit szybkości kopiowania w MB/s (0 = bez limitu):", "Tempolimit beim Kopieren in MB/s (0 = keines):", "Limite de vitesse de copie en Mo/s (0 = aucune) :", "Limite di velocità di copia in MB/s (0 = nessuno):", "Límite de velocidad de copia en MB/s (0 = ninguno):", "Snelheidslimiet bij kopiëren in MB/s (0 = geen):", "Limite de velocidade de cópia em MB/s (0 = nenhum):", "Limit rychlosti kopírování v MB/s (0 = bez limitu):", "Обмеження швидкості копіювання в МБ/с (0 = немає):"), Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
+        var tbLimit = new TextBox { Text = cfg.SpeedLimit.ToString("0.##"), Margin = new Thickness(0, 0, 0, 10) };
+        sp.Children.Add(tbLimit);
 
         sp.Children.Add(new TextBlock { Text = pl ? "Opóźnienie dymka podpowiedzi (ms):" : "Hover tooltip delay (ms):", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 3) });
         var tbDelay = new TextBox { Text = cfg.TooltipDelayMs.ToString(), Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 0, 10) };
@@ -453,7 +505,7 @@ public static class DialogsService
             if (cmbTheme.SelectedValue is string theme) cfg.Theme = theme;
             cfg.ShowHidden = chkHidden.IsChecked == true;
             cfg.ConfirmDelete = chkConfirm.IsChecked == true;
-            if (cmbBuf.SelectedItem is int kb) cfg.BufferSizeKb = kb;
+            if (double.TryParse(tbLimit.Text, out double limit) && limit >= 0) cfg.SpeedLimit = limit;
             if (int.TryParse(tbDelay.Text, out int ms) && ms >= 200 && ms <= 10000) cfg.TooltipDelayMs = ms;
             if (cmbFont.SelectedItem is double fs) cfg.FontSize = fs;
             if (cmbSort.SelectedValue is string ds) cfg.DefaultSort = ds;

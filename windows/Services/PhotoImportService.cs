@@ -200,16 +200,26 @@ public static class PhotoImportService
                 ? Path.Combine(dstRoot, fi.LastWriteTime.ToString("yyyy-MM"))
                 : dstRoot;
             string targetPath = Path.Combine(targetDir, fi.Name);
-            string partPath = targetPath + ".part";
 
             try
             {
                 Directory.CreateDirectory(targetDir);
-                if (File.Exists(targetPath) && new FileInfo(targetPath).Length == fi.Length)
+                // Cameras start numbering again, so another photo may already have this name; it must not be lost
+                bool present = false;
+                string plain = Path.Combine(targetDir, Path.GetFileNameWithoutExtension(fi.Name));
+                for (int n = 1; File.Exists(targetPath) && !present; n++)
+                {
+                    var there = new FileInfo(targetPath);
+                    present = there.Length == fi.Length && Math.Abs((there.LastWriteTimeUtc - fi.LastWriteTimeUtc).TotalSeconds) <= 2;
+                    if (!present) targetPath = $"{plain} ({n}){fi.Extension}";
+                }
+                if (present)
                 {
                     skipped++;
                     continue;
                 }
+                // The size in the name keeps an interrupted photo from being continued with a different one
+                string partPath = $"{targetPath}.{fi.Length}.part";
 
                 long resumeFrom = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
                 if (resumeFrom > fi.Length) resumeFrom = 0;
@@ -235,9 +245,8 @@ public static class PhotoImportService
                     continue;
                 }
 
-                if (File.Exists(targetPath)) File.Delete(targetPath);
                 File.Move(partPath, targetPath);
-                try { File.SetLastWriteTime(targetPath, fi.LastWriteTime); } catch { }
+                File.SetLastWriteTimeUtc(targetPath, fi.LastWriteTimeUtc);
                 copied++;
             }
             catch (Exception ex)

@@ -41,7 +41,7 @@ public static class TransferService
         public string From = "", To = "";
         public long Size;
         public bool IsFolder;
-        public Source Root = null!;
+        public bool IsWholeTree; // the folder moves as one, its contents are not listed
     }
 
     public static Task RunLocalCopyOrMoveAsync(
@@ -128,18 +128,16 @@ public static class TransferService
             CheckSpace(steps);
 
             _clock.Start();
-            var failedRoots = new HashSet<Source>();
             foreach (var step in steps)
             {
                 _job.Cts.Token.ThrowIfCancellationRequested();
                 _job.PauseEvent.Wait(_job.Cts.Token);
                 try
                 {
-                    if (!Do(step)) failedRoots.Add(step.Root);
+                    Do(step);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or NotSupportedException or ArgumentException)
                 {
-                    failedRoots.Add(step.Root);
                     _job.Errors.Add($"{step.From}\n{ex.Message}");
                 }
             }
@@ -162,7 +160,7 @@ public static class TransferService
         {
             if (!s.IsDirectory)
             {
-                steps.Add(new Step { From = s.Path, To = s.Target, Size = SizeOf(s.Path), Root = s });
+                steps.Add(new Step { From = s.Path, To = s.Target, Size = SizeOf(s.Path) });
                 return;
             }
 
@@ -179,7 +177,7 @@ public static class TransferService
             // On the same disk a folder that is not there yet only gets a new path
             if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target))
             {
-                steps.Add(new Step { From = s.Path, To = target, IsFolder = true, Root = s });
+                steps.Add(new Step { From = s.Path, To = target, IsFolder = true, IsWholeTree = true });
                 return;
             }
 
@@ -189,7 +187,7 @@ public static class TransferService
             {
                 _job.Cts.Token.ThrowIfCancellationRequested();
                 var (from, to) = stack.Pop();
-                steps.Add(new Step { From = from, To = to, IsFolder = true, Root = s });
+                steps.Add(new Step { From = from, To = to, IsFolder = true });
                 List<DirectoryEntry> entries;
                 try { entries = DirectoryReader.Read(from); }
                 catch (Win32Exception ex) { _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
@@ -202,7 +200,7 @@ public static class TransferService
                         _job.Errors.Add($"{child}\n{UiStrings.Pick("Link to a folder, skipped.", "Dowiązanie do folderu, pominięto.", "Verknüpfung zu einem Ordner, übersprungen.", "Lien vers un dossier, ignoré.", "Collegamento a una cartella, ignorato.", "Enlace a una carpeta, omitido.", "Koppeling naar een map, overgeslagen.", "Ligação para uma pasta, ignorada.", "Odkaz na složku, přeskočeno.", "Посилання на папку, пропущено.")}");
                     }
                     else if (e.IsDirectory) stack.Push((child, childTarget));
-                    else steps.Add(new Step { From = child, To = childTarget, Size = e.Size, Root = s });
+                    else steps.Add(new Step { From = child, To = childTarget, Size = e.Size });
                 }
             }
         }
@@ -228,33 +226,29 @@ public static class TransferService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         }
 
-        /// <returns>False when the user chose to leave this file out.</returns>
-        private bool Do(Step step)
+        private void Do(Step step)
         {
             string from = step.From, to = step.To;
             if (step.IsFolder)
             {
-                if (_isMove && SameDisk(from, to) && !Directory.Exists(to))
+                if (step.IsWholeTree)
                 {
-                    if (DirectoryIsWholeStep(step))
-                    {
-                        SafeCopy.Rename(from, to);
-                        _undo.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to, IsDirectory = true });
-                        return true;
-                    }
+                    SafeCopy.Rename(from, to);
+                    _undo.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to, IsDirectory = true });
+                    return;
                 }
                 if (!Directory.Exists(SafeCopy.Long(to)))
                 {
                     Directory.CreateDirectory(SafeCopy.Long(to));
                     _undo.Steps.Add(new UndoStep { Kind = UndoStepKind.CreatedFolder, To = to, IsDirectory = true });
                 }
-                return true;
+                return;
             }
 
             bool replace = false;
             if (Same(from, to))
             {
-                if (_isMove) { Finish(step.Size, from); return true; }
+                if (_isMove) { Finish(step.Size, from); return; }
                 to = FreeName(to);
             }
             else if (File.Exists(SafeCopy.Long(to)))
@@ -267,7 +261,7 @@ public static class TransferService
                     case DialogsService.ConflictResolution.Skip:
                     case DialogsService.ConflictResolution.ReplaceOlder when File.GetLastWriteTimeUtc(from) <= File.GetLastWriteTimeUtc(to):
                         Finish(step.Size, from);
-                        return false;
+                        return;
                     case DialogsService.ConflictResolution.KeepBoth: to = FreeName(to); break;
                     default: replace = true; break;
                 }
@@ -299,14 +293,10 @@ public static class TransferService
             }
             _undo.Steps.Add(_isMove
                 ? new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to }
-                : new UndoStep { Kind = UndoStepKind.Created, To = to });
+                : new UndoStep { Kind = UndoStepKind.Created, From = from, To = to });
             _done = before;
             Finish(step.Size, from);
-            return true;
         }
-
-        // A folder step stands for the whole tree only when Plan() did not list what is inside
-        private bool DirectoryIsWholeStep(Step step) => ReferenceEquals(step.From, step.Root.Path) && !Directory.Exists(step.To);
 
         private DialogsService.ConflictResolution AskAboutConflict(string from, string to)
         {

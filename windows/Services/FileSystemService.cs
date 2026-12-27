@@ -323,28 +323,46 @@ public static class FileSystemService
         return (uL, uR, diff);
     }
 
-    public static (int Deleted, int Failed) DeleteItems(IEnumerable<FileEntryItem> items, bool permanent)
+    public static bool HasRecycleBin(string path)
     {
-        int del = 0, fail = 0;
+        try
+        {
+            string root = Path.GetPathRoot(path) ?? "";
+            return !root.StartsWith(@"\\", StringComparison.Ordinal) && new DriveInfo(root).DriveType == DriveType.Fixed;
+        }
+        catch (ArgumentException) { return false; }
+    }
+
+    public static (List<FileEntryItem> Deleted, List<string> Errors) DeleteItems(IEnumerable<FileEntryItem> items, bool forever)
+    {
+        var deleted = new List<FileEntryItem>();
+        var errors = new List<string>();
         foreach (var it in items.Where(i => !i.IsParentEntry && !i.IsRemote))
         {
             try
             {
-                if (it.IsDirectory)
-                {
-                    if (permanent) Directory.Delete(it.FullPath, true);
-                    else FileSystem.DeleteDirectory(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                }
-                else
-                {
-                    if (permanent) File.Delete(it.FullPath);
-                    else FileSystem.DeleteFile(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                }
-                del++;
+                if (forever) DeleteForever(it.FullPath, it.IsDirectory);
+                else if (it.IsDirectory) FileSystem.DeleteDirectory(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                else FileSystem.DeleteFile(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                deleted.Add(it);
             }
-            catch { fail++; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
+            {
+                errors.Add($"{it.FullPath}\n{ex.Message}");
+            }
         }
-        return (del, fail);
+        return (deleted, errors);
+    }
+
+    private static void DeleteForever(string path, bool isFolder)
+    {
+        string full = SafeCopy.Long(path);
+        var attributes = File.GetAttributes(full);
+        // A link is removed itself; what it points to belongs to another place
+        if (isFolder && (attributes & FileAttributes.ReparsePoint) == 0)
+            foreach (var e in DirectoryReader.Read(path)) DeleteForever(Path.Combine(path, e.Name), e.IsDirectory);
+        if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(full, attributes & ~FileAttributes.ReadOnly);
+        if (isFolder) Directory.Delete(full, recursive: false); else File.Delete(full);
     }
 
     public static Task<(string Sha256, string Md5)> ComputeHashesAsync(string path)

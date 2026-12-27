@@ -27,6 +27,12 @@ public static class UiStrings
         };
     }
 
+    public static string NewFile => Pick("New file", "Nowy plik", "Neue Datei", "Nouveau fichier", "Nuovo file", "Nuevo archivo", "Nieuw bestand", "Novo ficheiro", "Nový soubor", "Новий файл");
+    public static string NewFolder => Pick("New folder", "Nowy folder", "Neuer Ordner", "Nouveau dossier", "Nuova cartella", "Nueva carpeta", "Nieuwe map", "Nova pasta", "Nová složka", "Нова папка");
+    public static string Rename => Pick("Rename", "Zmień nazwę", "Umbenennen", "Renommer", "Rinomina", "Cambiar nombre", "Naam wijzigen", "Mudar o nome", "Přejmenovat", "Перейменувати");
+    public static string Delete => Pick("Delete", "Usuń", "Löschen", "Supprimer", "Elimina", "Eliminar", "Verwijderen", "Eliminar", "Smazat", "Видалити");
+    public static string NameLabel => Pick("Name:", "Nazwa:", "Name:", "Nom :", "Nome:", "Nombre:", "Naam:", "Nome:", "Název:", "Назва:");
+
     // ── Top Menu Headers ──
     public static string MenuFile => Pick("_File", "_Plik", "_Datei", "_Fichier", "_File", "_Archivo", "_Bestand", "_Ficheiro", "_Soubor", "_Файл");
     public static string MenuEdit => Pick("_Edit", "_Edycja", "_Bearbeiten", "_Édition", "_Modifica", "_Editar", "_Bewerken", "_Editar", "_Úpravy", "_Правка");

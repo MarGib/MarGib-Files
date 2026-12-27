@@ -192,10 +192,10 @@ public static class PowerFeaturesService
     }
 
     // Visual Sync Directories Dialog (Left ↔ Right mirror preview & execute)
-    public static int ShowSyncDialog(Window owner, string leftDir, string rightDir)
+    public static List<TransferService.Source> ShowSyncDialog(Window owner, string leftDir, string rightDir)
     {
         bool pl = LocalizationService.CurrentCode == "pl";
-        int copied = 0;
+        var chosen = new List<TransferService.Source>();
 
         var rows = new List<SyncRow>();
         if (Directory.Exists(leftDir) && Directory.Exists(rightDir))
@@ -228,7 +228,7 @@ public static class PowerFeaturesService
         if (rows.Count == 0)
         {
             DialogsService.ShowInfo(owner, "Sync", pl ? "Oba katalogi są w pełni zsynchronizowane!" : "Both folders are already in sync!", "✓", "#22C55E");
-            return 0;
+            return chosen;
         }
 
         var win = new Window
@@ -267,21 +267,9 @@ public static class PowerFeaturesService
         bApply.Click += (_, _) =>
         {
             foreach (var r in rows.Where(x => x.IsSelected))
-            {
-                try
-                {
-                    string src = r.Action.StartsWith("→") ? r.LeftPath : r.RightPath;
-                    string dst = r.Action.StartsWith("→") ? r.RightPath : r.LeftPath;
-                    if (File.Exists(dst))
-                    {
-                        try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(dst, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); } catch { }
-                    }
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    File.Copy(src, dst, overwrite: true);
-                    copied++;
-                }
-                catch { }
-            }
+                chosen.Add(r.Action.StartsWith("→", StringComparison.Ordinal)
+                    ? new TransferService.Source(r.LeftPath, r.RightPath, isDirectory: false)
+                    : new TransferService.Source(r.RightPath, r.LeftPath, isDirectory: false));
             win.DialogResult = true;
         };
         Grid.SetRow(bApply, 2);
@@ -289,7 +277,7 @@ public static class PowerFeaturesService
 
         win.Content = root;
         win.ShowDialog();
-        return copied;
+        return chosen;
     }
 
     private sealed class SyncRow
