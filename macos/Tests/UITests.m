@@ -6,6 +6,7 @@
 #import "NCArchive.h"
 #import "NCIcons.h"
 #import "NCInstall.h"
+#import "NCMovie.h"
 #import "NCMain.h"
 #import "NCVisuals.h"
 #import "NCLocalization.h"
@@ -1247,6 +1248,141 @@ static void PlayerKey(NCPlayer *p, unichar c, NSEventModifierFlags flags) {
     [p performSelector:@selector(handleKey:) withObject:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:0 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
 }
 
+/// An element of Matroska. Its number has its length in its first byte already.
+static NSData *Ebml(uint32_t ident, NSData *body) {
+    NSMutableData *d = [NSMutableData data];
+    for (int s = 24; s >= 0; s -= 8) if (ident >> s) { uint8_t b = (uint8_t)(ident >> s); [d appendBytes:&b length:1]; }
+    uint64_t size = CFSwapInt64HostToBig(body.length | 1ULL << 56);
+    [d appendBytes:&size length:8];
+    [d appendData:body];
+    return d;
+}
+static NSData *EbmlInt(uint32_t ident, uint64_t v) { v = CFSwapInt64HostToBig(v); return Ebml(ident, [NSData dataWithBytes:&v length:8]); }
+static NSData *EbmlText(uint32_t ident, NSString *s) { return Ebml(ident, [s dataUsingEncoding:NSUTF8StringEncoding]); }
+static NSData *Joined(NSArray<NSData *> *parts) { NSMutableData *d = [NSMutableData data]; for (NSData *p in parts) [d appendData:p]; return d; }
+static NSData *Block(int track, int time, BOOL key, NSData *body) {
+    const uint8_t head[] = { 0x80 | track, (uint8_t)(time >> 8), (uint8_t)time, key ? 0x80 : 0 };
+    return Joined(@[[NSData dataWithBytes:head length:4], body]);
+}
+
+/// The pictures of an MP4 as MKV, with subtitles and a sound that nobody can play when `sound` says so.
+static void MakeMatroska(NSString *mp4, NSString *mkv, NSString *sound) {
+    AVURLAsset *asset = [AVURLAsset assetWithURL:[NSURL fileURLWithPath:mp4]];
+    __block AVAssetTrack *track;
+    [asset loadTracksWithMediaType:AVMediaTypeVideo completionHandler:^(NSArray<AVAssetTrack *> *t, NSError *e) { dispatch_async(dispatch_get_main_queue(), ^{ track = t.firstObject; }); }];
+    UNTIL(track != nil);
+    NSDictionary *atoms = CMFormatDescriptionGetExtension((__bridge CMFormatDescriptionRef)track.formatDescriptions.firstObject, kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms);
+    NSMutableArray *tracks = [NSMutableArray arrayWithObjects:
+        Ebml(0xAE, Joined(@[EbmlInt(0xD7, 1), EbmlInt(0x83, 1), EbmlText(0x86, @"V_MPEG4/ISO/AVC"), Ebml(0x63A2, atoms[@"avcC"]), Ebml(0xE0, Joined(@[EbmlInt(0xB0, 320), EbmlInt(0xBA, 180)]))])),
+        Ebml(0xAE, Joined(@[EbmlInt(0xD7, 2), EbmlInt(0x83, 17), EbmlText(0x86, @"S_TEXT/UTF8"), EbmlText(0x22B59C, @"ger"), EbmlText(0x536E, @"Voll")])), nil];
+    if (sound) [tracks addObject:Ebml(0xAE, Joined(@[EbmlInt(0xD7, 3), EbmlInt(0x83, 2), EbmlText(0x86, sound)]))];
+    NSMutableData *segment = [Joined(@[Ebml(0x1549A966, EbmlInt(0x2AD7B1, 1000000)), Ebml(0x1654AE6B, Joined(tracks))]) mutableCopy];
+    AVAssetReader *reader = [AVAssetReader assetReaderWithAsset:asset error:nil];
+    AVAssetReaderTrackOutput *out = [AVAssetReaderTrackOutput assetReaderTrackOutputWithTrack:track outputSettings:nil];
+    [reader addOutput:out];
+    [reader startReading];
+    NSMutableData *cluster = nil;
+    int start = 0, n = 0, early = 0;
+    CMSampleBufferRef s;
+    while ((s = [out copyNextSampleBuffer])) {
+        CMBlockBufferRef b = CMSampleBufferGetDataBuffer(s);
+        if (b) {
+            NSMutableData *d = [NSMutableData dataWithLength:CMBlockBufferGetDataLength(b)];
+            CMBlockBufferCopyDataBytes(b, 0, d.length, d.mutableBytes);
+            int time = (int)(CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(s)) * 1000) - early;
+            if (!n) { early = time; time = 0; }   // the times of an MP4 may begin later than the film
+            CFArrayRef notes = CMSampleBufferGetSampleAttachmentsArray(s, NO);
+            BOOL key = !notes || !CFDictionaryContainsKey(CFArrayGetValueAtIndex(notes, 0), kCMSampleAttachmentKey_NotSync);
+            if (n++ % 5 == 0) {
+                if (cluster) [segment appendData:Ebml(0x1F43B675, cluster)];
+                start = time;
+                cluster = [EbmlInt(0xE7, (uint64_t)time) mutableCopy];
+                if (n == 11) [cluster appendData:Ebml(0xA0, Joined(@[Ebml(0xA1, Block(2, 0, YES, [@"Schöne <i>Grüße</i>" dataUsingEncoding:NSUTF8StringEncoding])), EbmlInt(0x9B, 3000)]))];
+                if (sound) [cluster appendData:Ebml(0xA3, Block(3, 0, YES, [@"sound" dataUsingEncoding:NSUTF8StringEncoding]))];
+            }
+            [cluster appendData:Ebml(0xA3, Block(1, time - start, key, d))];
+        }
+        CFRelease(s);
+    }
+    [segment appendData:Ebml(0x1F43B675, cluster)];
+    [Joined(@[Ebml(0x1A45DFA3, EbmlText(0x4282, @"matroska")), Ebml(0x18538067, segment)]) writeToFile:mkv atomically:YES];
+}
+
+/// How bright the film is at a time, 0 to 255; MakeFilm makes it brighter from second to second.
+static double Brightness(NSURL *film, double at) {
+    AVAssetImageGenerator *g = [AVAssetImageGenerator assetImageGeneratorWithAsset:[AVURLAsset assetWithURL:film]];
+    g.requestedTimeToleranceBefore = g.requestedTimeToleranceAfter = kCMTimeZero;
+    __block double value = -1;
+    __block BOOL done = NO;
+    [g generateCGImageAsynchronouslyForTime:CMTimeMakeWithSeconds(at, 600) completionHandler:^(CGImageRef image, CMTime actual, NSError *e) {
+        if (image) value = [[[NSBitmapImageRep alloc] initWithCGImage:image] colorAtX:100 y:90].greenComponent * 255;
+        dispatch_async(dispatch_get_main_queue(), ^{ done = YES; });
+    }];
+    UNTIL(done);
+    return value;
+}
+
+static void TestMatroska(void) {
+    NSString *folder = P(left, @"film"), *mp4 = P(folder, @"Short.mp4"), *mkv = P(folder, @"Short.mkv"), *deaf = P(folder, @"Deaf.mkv");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    MakeFilm(mp4, 60);
+    MakeMatroska(mp4, mkv, nil);
+    MakeMatroska(mp4, deaf, @"A_DTS");
+    NSError *error = nil;
+    NSURL *small;
+    @autoreleasepool {
+        NCMovie *film = [NCMovie open:mkv progress:nil cancelled:nil error:&error];
+        CHECK(film && !error && film.texts.count == 1);
+        small = film.url;
+        CHECK([[NSFileManager.defaultManager attributesOfItemAtPath:small.path error:nil] fileSize] < 8000);   // where things are, not what they are
+        for (NSNumber *at in @[@0.5, @7.5, @31.5, @58.5]) CHECK(fabs(Brightness(film.url, at.doubleValue) - Brightness([NSURL fileURLWithPath:mp4], at.doubleValue)) < 2);
+        CHECK(Brightness(film.url, 58.5) > Brightness(film.url, 7.5) + 100);
+        film = nil;
+    }
+    UNTIL(!Exists(small.path));
+    CHECK(![NCMovie open:deaf progress:nil cancelled:nil error:&error] && [error.localizedDescription containsString:@"DTS"]);
+    CHECK(![NCMovie open:mkv progress:nil cancelled:^BOOL { return YES; } error:&error] && error.code == NSUserCancelledError);
+    CHECK(![NCMovie open:mp4 progress:nil cancelled:nil error:&error]);
+    // Broken files are refused or played in part, but never do harm.
+    NSData *whole = [NSData dataWithContentsOfFile:mkv];
+    NSString *broken = P(folder, @"Broken.mkv");
+    srandom(7);
+    for (int i = 0; i < 60; i++) @autoreleasepool {
+        NSMutableData *d = [whole mutableCopy];
+        if (i % 2) d.length = (NSUInteger)random() % d.length;
+        else for (int k = 0; k < 20; k++) ((uint8_t *)d.mutableBytes)[(NSUInteger)random() % (i % 4 ? 700 : d.length)] = (uint8_t)random();
+        [d writeToFile:broken atomically:NO];
+        NCMovie *some = [NCMovie open:broken progress:nil cancelled:nil error:&error];
+        CHECK(some || error);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:broken error:nil];
+
+    // In the window: its own subtitles are in the menu, and those in the language of the user are shown at once.
+    NSString *language = NCLanguage.current;
+    NCLanguage.current = @"de";
+    [NCPlayer open:mkv];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(@"Short.mkv")) != nil);
+    NCPlayer *p = w.windowController;
+    UNTIL([[p valueForKey:@"ready"] boolValue] && [p valueForKey:@"inside"]);
+    [p seekTo:11 exact:YES];
+    UNTIL([[[p valueForKey:@"subtitle"] stringValue] isEqualToString:@"Schöne Grüße"]);
+    Wait(0.3);
+    ShotOf(w, @"film inside mkv");
+    CHECK([[[p performSelector:@selector(captionsMenu)] itemAtIndex:1].title containsString:@"Voll"] && [[p performSelector:@selector(captionsMenu)] itemAtIndex:1].state == NSControlStateValueOn);
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    NCLanguage.current = language;
+    [NCPlayer open:deaf];
+    UNTIL((w = WindowTitled(@"Deaf.mkv")) != nil && [w.windowController valueForKey:@"message"]);
+    Wait(0.3);
+    [w makeKeyAndOrderFront:nil];
+    ShotOf(w, @"film cannot play");
+    CheckFits(w.contentView, @"film that cannot be played");
+    [w performClose:nil];
+    UNTIL(!w.visible);
+}
+
 static void TestFilm(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     [d removeObjectForKey:@"played"];
@@ -1844,6 +1980,7 @@ static void RunTests(NSString *domain) {
     TestInstall();
     TestPlayer();
     TestFilm();
+    TestMatroska();
     TestServer();
     TestTools();
     EmptyTrash();

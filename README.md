@@ -12,7 +12,7 @@ A small, fast, free dual-pane file manager, written natively for each system.
 
 | System | Built with | Download | Source |
 |---|---|---|---|
-| **macOS 13+**, Apple Silicon and Intel | Objective-C, AppKit | [⬇ .dmg (~650 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | [macos/](macos/) |
+| **macOS 13+**, Apple Silicon and Intel | Objective-C, AppKit | [⬇ .dmg (~770 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | [macos/](macos/) |
 | **Windows 10/11** | C#, WPF, .NET Framework 4.8 | [⬇ .exe (~332 KB)](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | [windows/](windows/) |
 
 The macOS app is not notarized by Apple, so macOS blocks its first launch. [How to open it](macos/README.md#first-launch).

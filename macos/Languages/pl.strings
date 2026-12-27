@@ -580,3 +580,6 @@
 "Move to Applications" = "Przenieś do Aplikacji";
 "Another MarGib Files is still open. Quit it and try again." = "Inna kopia MarGib Files jest nadal otwarta. Zamknij ją i spróbuj ponownie.";
 "MarGib Files could not be moved." = "Nie udało się przenieść MarGib Files.";
+"This film contains %@, which macOS cannot play." = "Ten film zawiera %@, czego macOS nie odtwarza.";
+"This film is damaged or not complete." = "Ten film jest uszkodzony lub niekompletny.";
+"Finding every picture of the film…" = "Odnajduję wszystkie klatki filmu…";

@@ -19,6 +19,17 @@ static NSString *Plain(NSString *text) {
     return [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
 }
 
++ (NCCue *)cue:(NSString *)text from:(double)from to:(double)to {
+    text = [[text stringByReplacingOccurrencesOfString:@"\\N" withString:@"\n"] stringByReplacingOccurrencesOfString:@"\\n" withString:@"\n"];
+    text = Plain([text ?: @"" stringByReplacingOccurrencesOfString:@"\\h" withString:@" "]);
+    if (!text.length) return nil;
+    NCCue *c = [NCCue new];
+    c->from = from;
+    c->to = to;
+    c->text = text;
+    return c;
+}
+
 + (NSArray<NCCue *> *)read:(NSString *)text fps:(double)fps {
     NSMutableArray<NCCue *> *cues = [NSMutableArray array];
     void (^add)(double, double, NSString *) = ^(double from, double to, NSString *body) {

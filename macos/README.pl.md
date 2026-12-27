@@ -2,7 +2,7 @@
 
 # MarGib Files na macOS
 
-**Pobierz:** [MarGibFiles-macOS.dmg, ~650 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), jeden plik dla Apple Silicon i Intela
+**Pobierz:** [MarGibFiles-macOS.dmg, ~770 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), jeden plik dla Apple Silicon i Intela
 
 Wymaga macOS 13 lub nowszego. Bez instalatora i bez dołączonych bibliotek: korzysta tylko z tego, co macOS już ma.
 
@@ -30,7 +30,7 @@ Możesz też [zbudować ją samodzielnie](#budowanie-ze-źródeł), wtedy nic ni
 - **Zdjęcia z telefonu** (`⇧⌘I`): kopiuje oryginały z iPhone'a, telefonu z Androidem w trybie PTP albo aparatu. Odłączony kabel lub zablokowany telefon tylko wstrzymuje kopiowanie, które potem rusza od środka tego samego pliku. To, co już jest w folderze, zostaje pominięte, każdy plik ma sprawdzany pełny rozmiar, a to, czego nie udało się skopiować, jest na liście z powodem.
 - **Konflikty bez zgadywania:** gdy pliki już istnieją, oba widać obok siebie z datą i rozmiarem. Można zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
 - **Quick Look** (`Spacja`), **panel podglądu** i **edytor tekstu** (`F4`).
-- **Odtwarzacz** audio i wideo (`Spacja` lub `F3`): skacze w dowolne miejsce pliku każdej wielkości i pokazuje klatkę z miejsca pod wskaźnikiem, wznawia film tam, gdzie go przerwano, sam znajduje napisy w folderze (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) i rysuje widmo dźwięku. Pliki, które są tylko w iCloud, najpierw pobiera i pokazuje postęp. Odtwarza to, co dekoduje macOS (MP4, MOV, M4V, 3GP); MKV, AVI, WebM i WMV przekazuje innemu odtwarzaczowi.
+- **Odtwarzacz** audio i wideo (`Spacja` lub `F3`): skacze w dowolne miejsce pliku każdej wielkości i pokazuje klatkę z miejsca pod wskaźnikiem, wznawia film tam, gdzie go przerwano, sam znajduje napisy w folderze (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) i rysuje widmo dźwięku. Pliki, które są tylko w iCloud, najpierw pobiera i pokazuje postęp. Odtwarza MP4, MOV, M4V i 3GP, a własnym czytnikiem także MKV, WebM i AVI, razem z napisami i ścieżkami dźwięku z pliku, bez żadnej konwersji. To, czego macOS nie dekoduje (większość filmów DivX i Xvid, DTS, VP8, WMV), otwiera jednym kliknięciem w innej aplikacji.
 - **Pliki, które są tylko w iCloud,** mają na liście małą chmurkę. Dymek i panel podglądu wyjaśniają dlaczego, a pobieranie zaczyna się dopiero po otwarciu.
 - **Szukanie** po nazwie i po tekście w plikach. Wyniki można wysłać do panelu.
 - **Porównywanie** i **synchronizacja** folderów, **porównywanie plików tekstowych**, **szukanie duplikatów**.
@@ -77,13 +77,13 @@ Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, j
 | Atrybuty R, H, S, A | R (tylko do odczytu), H (ukryty), L (dowiązanie), X (wykonywalny) |
 | Etykiety kolorów zapisane w aplikacji | Tagi Findera |
 | PowerShell | Terminal |
-| Odtwarza to, co Windows | Odtwarza to, co macOS. MKV, AVI i WMV otwierają się w innej aplikacji |
+| Odtwarza to, co Windows | Odtwarza to, co macOS, a także MKV, WebM i proste AVI. DivX, Xvid i WMV otwierają się w innej aplikacji |
 
 Transfery FTP obejmują pliki, nie całe foldery.
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 1,8 MB na dysku (po połowie na każdy rodzaj procesora), okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
+Zmierzone na Apple M5 z macOS 27: aplikacja zajmuje 1,9 MB na dysku (po połowie na każdy rodzaj procesora), okno otwiera się w 0,45–0,5 s, a folder ze 100 000 plików w ok. 0,13 s.
 
 ## Budowanie ze źródeł
 

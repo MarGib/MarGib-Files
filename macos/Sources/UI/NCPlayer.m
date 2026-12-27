@@ -1,6 +1,7 @@
 #import "NCPlayer.h"
 #import "NCItem.h"
 #import "NCLocalization.h"
+#import "NCMovie.h"
 #import "NCSubtitles.h"
 #import "NCTools.h"
 #import "NCUI.h"
@@ -8,6 +9,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <Accelerate/Accelerate.h>
 #import <MediaToolbox/MediaToolbox.h>
+#import <VideoToolbox/VideoToolbox.h>
 #import <stdatomic.h>
 #import <sys/stat.h>
 
@@ -231,6 +233,7 @@ static BOOL InCloud(NSString *path) {
     BOOL _sound;
     AVPlayer *_player;
     AVPlayerItem *_item;
+    NCMovie *_movie;              // for films that macOS does not open by itself
     NCStage *_stage;
     NCVideoView *_videoView;
     NCSpectrum *_spectrum;
@@ -257,6 +260,7 @@ static BOOL InCloud(NSString *path) {
     NSArray<NCCue *> *_cues;
     NSArray<NSString *> *_files;  // found beside the film
     NSString *_subtitleFile;
+    NCTextTrack *_inside;         // or those from the film itself
     double _delay, _fps;
     AVMediaSelectionGroup *_texts, *_voices;
 
@@ -352,7 +356,47 @@ static NSMutableArray<NCPlayer *> *windows;
 #pragma mark Opening
 
 - (void)load {
-    AVURLAsset *asset = [AVURLAsset assetWithURL:self.window.representedURL];
+    if (![NCMovie reads:_path]) { [self play:[AVURLAsset assetWithURL:self.window.representedURL]]; return; }
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        VTRegisterSupplementalVideoDecoderIfAvailable(kCMVideoCodecType_VP9);
+        VTRegisterSupplementalVideoDecoderIfAvailable(kCMVideoCodecType_AV1);
+    });
+    NSString *path = _path;
+    __weak NCPlayer *me = self;
+    __block NCMovie *movie;
+    __block NSError *error;
+    __block _Atomic(double) part = 0;
+    NCBackground(^{ movie = [NCMovie open:path progress:^(double p) { part = p; } cancelled:^BOOL { NCPlayer *s = me; return !s || s->_closed; } error:&error]; }, ^{
+        if (self->_closed) return;
+        [self clearMessage];
+        self->_bar = nil;
+        self->_movie = movie;
+        if (movie) [self play:[AVURLAsset assetWithURL:movie.url]]; else [self cannotPlay:error.localizedDescription];
+    });
+    // Usually over before anyone could read it. Large films on slow disks take a moment.
+    __block void (^look)(void) = ^{
+        NCPlayer *s = me;
+        if (!s || s->_closed || movie || error) { look = nil; return; }
+        if (!s->_message) {
+            s->_bar = [NCProgressBar new];
+            [s->_bar.widthAnchor constraintEqualToConstant:380].active = YES;
+            [s->_bar.heightAnchor constraintEqualToConstant:8].active = YES;
+            [s message:@"film" text:L(@"Finding every picture of the film…") views:@[s->_bar]];
+        }
+        s->_bar.fraction = part;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), look);
+    };
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), look);
+}
+
+- (void)clearMessage {
+    [_message removeFromSuperview];
+    _message = nil;
+    _controls.hidden = NO;
+}
+
+- (void)play:(AVURLAsset *)asset {
     _item = [AVPlayerItem playerItemWithAsset:asset];
     _player = [AVPlayer playerWithPlayerItem:_item];
     _player.automaticallyWaitsToMinimizeStalling = NO;   // the file is here, there is nothing to wait for
@@ -379,7 +423,7 @@ static NSMutableArray<NCPlayer *> *windows;
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_closed) return;
             self->_fps = fps;
-            if (!decodes) [self cannotPlay]; else [self findSubtitles];
+            if (!decodes) [self cannotPlay:nil]; else [self findSubtitles];
         });
     }];
     void (^group)(AVMediaCharacteristic, void (^)(AVMediaSelectionGroup *)) = ^(AVMediaCharacteristic kind, void (^found)(AVMediaSelectionGroup *)) {
@@ -392,7 +436,7 @@ static NSMutableArray<NCPlayer *> *windows;
 - (void)observeValueForKeyPath:(NSString *)path ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
     dispatch_async(dispatch_get_main_queue(), ^{
         if (self->_closed || object != self->_item || self->_ready) return;
-        if (self->_item.status == AVPlayerItemStatusFailed) [self cannotPlay];
+        if (self->_item.status == AVPlayerItemStatusFailed) [self cannotPlay:nil];
         if (self->_item.status == AVPlayerItemStatusReadyToPlay) { self->_ready = YES; [self opened]; }
     });
 }
@@ -450,7 +494,8 @@ static NSMutableArray<NCPlayer *> *windows;
     _controls.hidden = YES;
 }
 
-- (void)cannotPlay {
+/// `why` is a sentence about this film, nil when only macOS knows.
+- (void)cannotPlay:(NSString *)why {
     _ready = NO;
     [_player pause];
     __weak NCPlayer *me = self;
@@ -459,7 +504,7 @@ static NSMutableArray<NCPlayer *> *windows;
     if (app && ![app isEqual:NSBundle.mainBundle.bundleURL])
         [views addObject:[NCButton title:[NSString stringWithFormat:L(@"Open in %@"), [NSFileManager.defaultManager displayNameAtPath:app.path].stringByDeletingPathExtension]
                                      run:^{ [NSWorkspace.sharedWorkspace openURL:url]; [me.window performClose:nil]; }]];
-    [self message:@"film" text:[NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString] views:views];
+    [self message:@"film" text:why ?: [NSString stringWithFormat:L(@"macOS cannot play this %@ file by itself. Another program is needed for it."), _path.pathExtension.uppercaseString] views:views];
 }
 
 #pragma mark Cloud
@@ -501,9 +546,7 @@ static NSMutableArray<NCPlayer *> *windows;
     if (now - _lastTime < 0.5) return;
     if (!InCloud(_path)) {
         [self endCloud];
-        [_message removeFromSuperview];
-        _message = nil;
-        _controls.hidden = NO;
+        [self clearMessage];
         [self load];
         return;
     }
@@ -670,12 +713,16 @@ static NSMutableArray<NCPlayer *> *windows;
     NCBackground(^{ files = [NCSubtitles filesFor:path sure:&sure]; }, ^{
         if (self->_closed) return;
         self->_files = files;
-        if (sure) [self useSubtitles:files[0]];
+        if (sure) { [self useSubtitles:files[0]]; return; }
+        // Subtitles in the language of the user, unless that is what is spoken.
+        NSString *mine = [NCLanguage.current componentsSeparatedByString:@"-"][0];
+        if (![self->_movie.soundLanguage hasPrefix:mine]) for (NCTextTrack *t in self->_movie.texts) if ([t.language hasPrefix:mine]) { [self useInside:t]; break; }
     });
 }
 
 - (void)useSubtitles:(NSString *)file {
     _subtitleFile = file;
+    _inside = nil;
     _delay = 0;
     double fps = _fps;
     __block NSArray *cues;
@@ -689,8 +736,16 @@ static NSMutableArray<NCPlayer *> *windows;
     });
 }
 
+- (void)useInside:(NCTextTrack *)track {
+    _inside = track;
+    _cues = track.cues;
+    _delay = 0;
+    [self note:[NSString stringWithFormat:L(@"Subtitles: %@"), track.name] button:nil run:nil];
+}
+
 - (void)noSubtitles {
     _cues = nil;
+    _inside = nil;
     _subtitleFile = nil;
     if (_texts) [_item selectMediaOption:nil inMediaSelectionGroup:_texts];
 }
@@ -712,7 +767,8 @@ static NSMutableArray<NCPlayer *> *windows;
         return i;
     };
     AVMediaSelectionOption *inside = _texts ? [_item.currentMediaSelection selectedMediaOptionInMediaSelectionGroup:_texts] : nil;
-    add(L(@"No Subtitles"), @selector(pickNone:), nil, !_subtitleFile && !inside);
+    add(L(@"No Subtitles"), @selector(pickNone:), nil, !_subtitleFile && !inside && !_inside);
+    for (NCTextTrack *t in _movie.texts) add(t.name, @selector(pickText:), t, t == _inside);
     for (NSString *f in _files.count > 20 ? [_files subarrayWithRange:NSMakeRange(0, 20)] : _files) add(f.lastPathComponent, @selector(pickFile:), f, [f isEqualToString:_subtitleFile]);
     if (_subtitleFile && ![_files containsObject:_subtitleFile]) add(_subtitleFile.lastPathComponent, @selector(pickFile:), _subtitleFile, YES);
     for (AVMediaSelectionOption *o in _texts.options) add(o.displayName, @selector(pickInside:), o, [o isEqual:inside]);
@@ -735,6 +791,7 @@ static NSMutableArray<NCPlayer *> *windows;
 - (void)pickNone:(NSMenuItem *)i { [self noSubtitles]; }
 - (void)pickFile:(NSMenuItem *)i { [self noSubtitles]; [self useSubtitles:i.representedObject]; }
 - (void)pickInside:(NSMenuItem *)i { [self noSubtitles]; [_item selectMediaOption:i.representedObject inMediaSelectionGroup:_texts]; }
+- (void)pickText:(NSMenuItem *)i { [self noSubtitles]; [self useInside:i.representedObject]; }
 - (void)pickVoice:(NSMenuItem *)i { [_item selectMediaOption:i.representedObject inMediaSelectionGroup:_voices]; }
 - (void)delay:(double)by {
     if (!_cues) return;

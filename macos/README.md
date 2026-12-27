@@ -2,7 +2,7 @@
 
 # MarGib Files for macOS
 
-**Download:** [MarGibFiles-macOS.dmg, ~650 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), one file for Apple Silicon and Intel
+**Download:** [MarGibFiles-macOS.dmg, ~770 KB](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg), one file for Apple Silicon and Intel
 
 Requires macOS 13 or newer. No bundled libraries: only what macOS already contains.
 
@@ -29,7 +29,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 - **Transfers you can watch:** a bar for each job with a speed graph, the current file, time left, pause and cancel, and a small bar in the Dock. Each job says how many files are done and left. The Mac stays awake until everything is copied. Jobs on one external or network disk take turns. When a file already exists, it asks: keep both, replace or skip.
 - **Photos from a phone** (`⇧⌘I`): copies the originals from an iPhone, an Android phone in PTP mode or a camera. A pulled cable or a locked phone only makes it wait, and it goes on in the middle of the file. What is in the folder already is skipped, every file is checked for its full size, and what could not be copied is listed with the reason.
 - **Quick Look** (`Space`), a **preview pane** and a **text editor** (`F4`).
-- An audio and video **player** (`Space` or `F3`): jumps anywhere in files of any size with a picture of the place under the pointer, continues films where you left them, finds subtitles in the folder (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) and shows a spectrum for sound. Files that are only in iCloud are downloaded first, with a progress bar. It plays what macOS decodes (MP4, MOV, M4V, 3GP); MKV, AVI, WebM and WMV are handed to your other player.
+- An audio and video **player** (`Space` or `F3`): jumps anywhere in files of any size with a picture of the place under the pointer, continues films where you left them, finds subtitles in the folder (SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer) and shows a spectrum for sound. Files that are only in iCloud are downloaded first, with a progress bar. It plays MP4, MOV, M4V and 3GP, and with a reader of its own MKV, WebM and AVI, with the subtitles and sounds inside, without converting anything. What macOS cannot decode (most DivX and Xvid films, DTS, VP8, WMV) opens in another app with one click.
 - **Files that are only in iCloud** carry a small cloud in the list. The tooltip and the preview pane say why, and nothing is downloaded until you open them.
 - **Search** by name and by text inside files. The results can go to a panel.
 - **Compare** and **synchronize** folders, **compare text files**, **find duplicates**.
@@ -79,13 +79,13 @@ On most Macs the F keys need `fn`; the row at the bottom of the window shows wha
 | Attributes R, H, S, A | R (read-only), H (hidden), L (link), X (executable) |
 | Color labels kept by the app | Finder tags |
 | PowerShell | Terminal |
-| Plays what Windows can play | Plays what macOS can play. MKV, AVI and WMV open in another app |
+| Plays what Windows can play | Plays what macOS can play, and MKV, WebM and simple AVI. DivX, Xvid and WMV open in another app |
 
 FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 1.8 MB on disk, half of it for each kind of processor, and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 1.9 MB on disk, half of it for each kind of processor, and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 
