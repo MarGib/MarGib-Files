@@ -559,6 +559,73 @@ static void TestCursor(void) {
     UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
 }
 
+static double Milliseconds(void (^work)(void)) {
+    CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
+    work();
+    return (CFAbsoluteTimeGetCurrent() - start) * 1000;
+}
+static double Tool(NSString *path, NSArray *arguments) {
+    return Milliseconds(^{
+        NSTask *t = [NSTask new];
+        t.launchPath = path;
+        t.arguments = arguments;
+        t.standardOutput = t.standardError = NSFileHandle.fileHandleWithNullDevice;
+        [t launch];
+        [t waitUntilExit];
+    });
+}
+/// Waits in small steps, so that what is measured is the program and not the waiting.
+static void Soon(BOOL (^condition)(void)) { while (!condition()) [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.0005]]; }
+
+/// Numbers for a release, next to the tools of macOS doing the same.
+static void MeasureSpeed(void) {
+    enum { Many = 100000, Small = 5000 };
+    NSString *big = P(left, @"big"), *small = P(left, @"small"), *there = P(right, @"copies"), *cp = P(right, @"cp");
+    for (NSString *f in @[big, small, there, cp]) [NSFileManager.defaultManager createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
+    static const char *types[] = { "txt", "jpg", "pdf", "zip", "mov", "swift", "xlsx" };
+    dispatch_apply(Many, dispatch_get_global_queue(0, 0), ^(size_t i) {
+        char path[1024];
+        snprintf(path, sizeof path, "%s/file %zu.%s", big.fileSystemRepresentation, i * 7919 % Many, types[i % 7]);
+        close(open(path, O_CREAT | O_WRONLY, 0644));
+    });
+    NSData *data = [NSMutableData dataWithLength:4096];
+    for (int i = 0; i < Small; i++) [data writeToFile:P(small, [NSString stringWithFormat:@"%d.bin", i]) atomically:NO];
+    [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"autoSizes"];
+    NCPanel *panel = app.left;
+    for (int turn = 0; turn < 3; turn++) {
+        [panel go:left];
+        UNTIL([panel.path isEqualToString:left]);
+        printf("open 100 000 files        %6.0f ms\n", Milliseconds(^{ [panel go:big]; Soon(^BOOL { return panel.items.count > Many; }); [app.window displayIfNeeded]; }));
+    }
+    printf("  ls -l                   %6.0f ms\n", Tool(@"/bin/ls", @[@"-l", big]));
+    printf("  NSFileManager           %6.0f ms\n", Milliseconds(^{
+        NSArray *keys = @[NSURLNameKey, NSURLFileSizeKey, NSURLContentModificationDateKey, NSURLIsDirectoryKey];
+        for (NSURL *u in [NSFileManager.defaultManager contentsOfDirectoryAtURL:[NSURL fileURLWithPath:big] includingPropertiesForKeys:keys options:0 error:nil]) [u resourceValuesForKeys:keys error:nil];
+    }));
+    static const struct { const char *name; NCSortKey key; } sorts[] = { { "name", NCSortName }, { "type", NCSortExtension }, { "size", NCSortSize }, { "date", NCSortModified } };
+    for (int i = 0; i < 4; i++) printf("sort by %-18s%6.0f ms\n", sorts[i].name, Milliseconds(^{ [panel sortBy:sorts[i].key]; [app.window displayIfNeeded]; }));
+    [panel sortBy:NCSortName];
+    for (NSString *f in @[@"9", @"99", @"999", @"*.jpg", @""]) printf("filter %-19s%6.0f ms\n", f.length ? f.UTF8String : "cleared", Milliseconds(^{ panel.filter = f; [app.window displayIfNeeded]; }));
+    NSTableView *table = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    __block double worst = 0;
+    double all = Milliseconds(^{ for (int i = 0; i < 300; i++) worst = MAX(worst, Milliseconds(^{ [table scrollRowToVisible:i * 300 + 40]; [app.window displayIfNeeded]; [CATransaction flush]; })); });
+    printf("scroll by a page          %6.1f ms, slowest %.1f ms\n", all / 300, worst);
+    all = Milliseconds(^{ for (int i = 0; i < 200; i++) Milliseconds(^{ [table selectRowIndexes:[NSIndexSet indexSetWithIndex:90100 + i] byExtendingSelection:NO]; [app.window displayIfNeeded]; [CATransaction flush]; }); });
+    printf("arrow key                 %6.1f ms\n", all / 200);
+    printf("select all                %6.0f ms\n", Milliseconds(^{ [NSApp sendAction:@selector(selectAll:) to:table from:nil]; [app.window displayIfNeeded]; }));
+    [panel go:left];
+    [app.right go:there];
+    UNTIL([panel.path isEqualToString:left] && [app.right.path isEqualToString:there]);
+    Select(panel, @[@"small"]);
+    printf("copy 5 000 small files    %6.0f ms\n", Milliseconds(^{ Send(@"copyToOther:"); Soon(^BOOL { return [[UndoTitle(@"undo:") description] hasPrefix:@"Undo: Copy"]; }); }));
+    printf("  cp -Rp                  %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rp", small, cp]));
+    printf("  cp -Rpc (clones)        %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rpc", small, P(cp, @"clones")]));
+    __block int64_t size = 0;
+    printf("size of 105 000 files     %6.0f ms\n", Milliseconds(^{ size = [NCDirectory measure:left cancelled:nil]; }));
+    CHECK(size > 0);
+    printf("  du -s                   %6.0f ms\n", Tool(@"/usr/bin/du", @[@"-s", left]));
+}
+
 static NSWindow *WindowTitled(NSString *title) {
     for (NSWindow *w in NSApp.windows) if (w.visible && [w.title isEqualToString:title]) return w;
     return nil;
@@ -686,7 +753,12 @@ static NSArray<NSMenuItem *> *Commands(NSMenu *menu) {
 }
 
 /// Every command has a symbol this macOS knows, every kind of folder, file and disk a picture.
+static void OpenAll(NSMenu *menu) {
+    if (menu.delegate) [menu.delegate menuWillOpen:menu];
+    for (NSMenuItem *item in menu.itemArray) if (item.submenu) OpenAll(item.submenu);
+}
 static void TestIcons(void) {
+    OpenAll(NSApp.mainMenu);
     for (NSMenuItem *item in Commands(NSApp.mainMenu)) {
         NSString *action = NSStringFromSelector(item.action);
         if ([@[@"sortBy:", @"useLanguage:"] containsObject:action] || (![app respondsToSelector:item.action] && !NCSymbolOf(action))) continue;   // macOS adds commands of its own
@@ -1154,6 +1226,11 @@ static void TakeScreenshots(void) {
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
     NCLanguage.current = @"en";
     [app rebuild];
+    if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) {
+        MeasureSpeed();
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(0);
+    }
     if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
         TakeScreenshots();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

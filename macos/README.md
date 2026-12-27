@@ -2,7 +2,7 @@
 
 # MarGibFiles for macOS
 
-**Download:** [Apple Silicon (M1 and newer), ~335 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~380 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
+**Download:** [Apple Silicon (M1 and newer), ~339 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-AppleSilicon.zip) • [Intel, ~387 KB](https://github.com/MarGib/MarGibFiles/raw/main/releases/MarGibFiles-macOS-Intel.zip)
 
 Requires macOS 13 or newer. No installer, no bundled libraries: only what macOS already contains.
 
@@ -77,7 +77,7 @@ FTP transfers handle files, not whole folders.
 
 ## Speed and size
 
-Measured on an Apple M5 with macOS 27: the app takes 695 KB on disk, opens its window in about 0.45 s and lists a folder with 20 000 files in about 0.08 s. Showing transfers takes about 2% of one processor core.
+Measured on an Apple M5 with macOS 27: the app takes 711 KB on disk and opens its window in 0.45–0.5 s. A folder with 100 000 files opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core.
 
 ## Build from source
 

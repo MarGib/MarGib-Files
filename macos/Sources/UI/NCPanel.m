@@ -18,7 +18,7 @@ static NSColor *IconColor(NCItem *it) {
          : it->kind == NCKindDocument ? NSColor.systemBlueColor : it->kind == NCKindCode ? NSColor.systemIndigoColor : [theme colorForKind:it->kind];
 }
 
-/// `over` is the colour of the text on a highlighted row, where the icon must stand out from the accent; nil elsewhere.
+/// `over` is the colour of the paper on a highlighted row, where the icon must stand out from the accent; nil elsewhere.
 static NSImage *IconOver(NCItem *it, NSColor *over) {
     static NSCache<NSString *, NSImage *> *applications;
     static dispatch_once_t once;
@@ -141,7 +141,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSRectFill(bounds);
     NSColor *tint = it->compare == NCCompareUnique ? NSColor.systemGreenColor : it->compare == NCCompareNewer ? NSColor.systemBlueColor
                   : it->compare == NCCompareDifferent ? NSColor.systemOrangeColor : nil;
-    if (tint) { [[tint colorWithAlphaComponent:0.2] set]; NSRectFillUsingOperation(bounds, NSCompositingOperationSourceOver); }
+    if (tint) { [[tint colorWithAlphaComponent:0.2] set]; [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill]; }
 
     if (self.hovered && !self.selected) {
         [[theme.text colorWithAlphaComponent:0.06] set];
@@ -171,7 +171,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         switch (column.identifier.integerValue) {
             case ColName: {
                 NSImage *image = it->isParent ? [NCSymbol(@"arrow.turn.left.up", nil) imageWithSymbolConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:dim]]
-                                              : IconOver(it, strong ? over : nil);
+                                              : IconOver(it, strong ? NSColor.whiteColor : nil);
                 NSSize size = image.size;
                 [image drawInRect:NSMakeRect(cell.origin.x + 1 + floor((IconSide - size.width) / 2), floor((cell.size.height - size.height) / 2), size.width, size.height)
                          fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & NCAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
@@ -206,10 +206,11 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
             case ColSize:
                 if (it->sizeRatio > 0.02) {
-                    NSRect bar = NSInsetRect(NSMakeRect(cell.origin.x, 0, cell.size.width + 4, cell.size.height), 0, 4);
-                    bar.size.width = bar.size.width * it->sizeRatio;
-                    [[strong ? over : theme.accent colorWithAlphaComponent:strong ? 0.25 : 0.2] set];
-                    [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:MIN(4, bar.size.width / 2) yRadius:4] fill];
+                    // A line under the number, never behind it. The longest belongs to the largest file.
+                    CGFloat length = MAX(3, cell.size.width * it->sizeRatio);
+                    NSRect bar = NSMakeRect(NSMaxX(cell) - length, bounds.size.height - 4.5, length, 2.5);
+                    [[strong ? over : theme.accent colorWithAlphaComponent:strong ? 0.5 : 0.6] set];
+                    [[NSBezierPath bezierPathWithRoundedRect:bar xRadius:1.25 yRadius:1.25] fill];
                 }
                 DrawText(it.sizeText, cell, digits, dim, NSTextAlignmentRight);
                 break;

@@ -12,6 +12,13 @@
 - (void)toggleSidebar:(id)sender { self.toggled(); }
 @end
 
+/// The panels have frames of their own, so the gap between them needs no line.
+@interface NCSplit : NSSplitView
+@end
+@implementation NCSplit
+- (NSColor *)dividerColor { return NSColor.clearColor; }
+@end
+
 @implementation NCMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
@@ -157,7 +164,7 @@
     _right = [[NCPanel alloc] initWithOwner:self name:L(@"Right panel") key:@"right" tabs:rightTabs selected:rightTab];
     _preview = [NCPreview new];
     [_preview.widthAnchor constraintGreaterThanOrEqualToConstant:225].active = YES;
-    _split = [NSSplitView new];
+    _split = [NCSplit new];
     _split.vertical = YES;
     _split.dividerStyle = NSSplitViewDividerStyleThin;
     for (NSView *v in @[_left, _right, _preview]) [_split addArrangedSubview:v];

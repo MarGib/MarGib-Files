@@ -84,6 +84,25 @@ static void TestListing(void) {
     CHECK(error);
 }
 
+/// A folder that several cores read at once: nothing lost, nothing twice, every value with its own name.
+static void TestLargeListing(void) {
+    NSString *folder = P(@"large");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    enum { Count = 6000 };
+    for (int i = 0; i < Count; i++) [[NSMutableData dataWithLength:i % 97] writeToFile:[folder stringByAppendingFormat:@"/%d", i] atomically:NO];
+    for (int turn = 0; turn < 5; turn++) {
+        NSMutableArray<NCItem *> *items = [NCDirectory list:folder showHidden:NO error:nil];
+        CHECK(items.count == Count + 1 && items[0]->isParent);
+        BOOL right = YES;
+        for (NCItem *it in items) if (!it->isParent && it->size != it->name.intValue % 97) right = NO;
+        CHECK(right && [NSSet setWithArray:[items valueForKey:@"path"]].count == Count + 1);
+        [NCDirectory sort:items by:NCSortName ascending:YES];
+        for (int i = 0; i < Count && right; i++) right = items[i + 1]->name.intValue == i;
+        CHECK(right);
+    }
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
+}
+
 static void TestSizes(void) {
     Write(@"size/a/b/c.txt", @"12345");
     Write(@"size/d.txt", @"123");
@@ -517,6 +536,7 @@ int main(void) {
         char template[] = "/private/tmp/nova-tests.XXXXXX";
         root = @(mkdtemp(template));
         TestListing();
+        TestLargeListing();
         TestUndo();
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestFileOps(); TestTools();

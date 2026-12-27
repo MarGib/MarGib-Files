@@ -58,10 +58,21 @@ NSString *NCSymbolOf(NSString *action) {
 /// Gives every command its symbol. Themes and colour tags are not in the list, they have pictures of their own.
 static void Decorate(NSMenu *menu) {
     for (NSMenuItem *item in menu.itemArray) {
-        if (item.submenu) { Decorate(item.submenu); continue; }
         NSString *symbol = !item.action ? nil : NCSymbolOf(NSStringFromSelector(item.action));
         if (symbol) NCMenuImage(item, NCSymbol(symbol, nil));
     }
+}
+
+/// Symbols of the menu bar are made when a menu opens for the first time, so the program starts sooner.
+@interface NCMenuPainter : NSObject <NSMenuDelegate>
+@end
+@implementation NCMenuPainter
+- (void)menuWillOpen:(NSMenu *)menu { Decorate(menu); menu.delegate = nil; }
+@end
+static void DecorateLater(NSMenu *menu) {
+    static NCMenuPainter *painter;   // menus do not keep their delegate
+    if (!painter) painter = [NCMenuPainter new];
+    for (NSMenuItem *item in menu.itemArray) if (item.submenu) { item.submenu.delegate = painter; DecorateLater(item.submenu); }
 }
 
 /// A submenu inside a menu, with a symbol like the commands around it.
@@ -248,7 +259,7 @@ static void AddTags(NSMenu *menu) {
     Add(m, @"MarGibFiles — GitHub", @"openGitHub:", @"", 0);
     Add(m, @"Blog: margib.blogspot.com", @"openBlog:", @"", 0);
     NSApp.helpMenu = m;
-    Decorate(bar);
+    DecorateLater(bar);
     NSApp.mainMenu = bar;
 }
 

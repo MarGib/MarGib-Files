@@ -4,6 +4,7 @@
 #import "NCHistory.h"
 #import "NCLocalization.h"
 #import <copyfile.h>
+#import <sys/clonefile.h>
 #import <fcntl.h>
 #import <sys/mount.h>
 #import <sys/stat.h>
@@ -95,6 +96,12 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     current = src.lastPathComponent;
     currentBase = done;
     const char *from = src.fileSystemRepresentation;
+    // Within one APFS disk the new file appears whole or not at all, so it needs no temporary name. Fails when the name is taken.
+    if (!clonefile(from, dst.fileSystemRepresentation, CLONE_NOFOLLOW | CLONE_ACL)) {
+        done = currentBase + size;
+        [self update:NO];
+        return YES;
+    }
     NSString *temp = [dst.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     copyfile_state_t state = copyfile_state_alloc();
     copyfile_state_set(state, COPYFILE_STATE_STATUS_CB, CopyProgress);

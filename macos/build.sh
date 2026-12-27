@@ -5,6 +5,7 @@
 #   ./build.sh release   the same for Apple Silicon and Intel, packed into ../releases/
 #   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
+#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying
 #   ./build.sh screenshots   take the pictures of the README
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -73,7 +74,9 @@ build_test_app() {
     mkdir -p build
     local libraries=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
-    clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
+    local kind=(-g -O1 -fsanitize=address,undefined)
+    [ -z "${NC_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}")   # as it is released
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
     copy_languages build
 }
 
@@ -145,6 +148,7 @@ case "${1:-}" in
     test) run_core; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
     test-ui) run_interface ;;
+    speed) NC_SPEED=1 run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
     languages) check_languages ;;
     screenshots) take_screenshots ;;
@@ -157,5 +161,5 @@ case "${1:-}" in
             (cd "build/${pair%%:*}" && zip -qr9X "$zip" MarGibFiles.app)
             echo "  $(basename "$zip"): $(($(stat -f %z "$zip") / 1024)) KB"
         done ;;
-    *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2 ;;
+    *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 2 ;;
 esac

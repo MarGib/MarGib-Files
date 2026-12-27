@@ -10,49 +10,57 @@
 /// Reads the next packed attribute; the kernel aligns them to 4 bytes only, hence memcpy.
 #define TAKE(p, var) (memcpy(&(var), (p), sizeof(var)), (p) += sizeof(var))
 
-int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *)) {
+enum { BufferSize = 128 * 1024 };
+
+/// Fills the buffer with the next records. Returns their number, 0 at the end, or -1 with errno.
+static int ReadRecords(int fd, char *buffer) {
     struct attrlist want = {
         .bitmapcount = ATTR_BIT_MAP_COUNT,
         .commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_ERROR | ATTR_CMN_NAME | ATTR_CMN_OBJTYPE | ATTR_CMN_MODTIME
                     | ATTR_CMN_FNDRINFO | ATTR_CMN_ACCESSMASK | ATTR_CMN_FLAGS,
         .fileattr = ATTR_FILE_DATALENGTH,
     };
-    enum { BufferSize = 128 * 1024 };
+    return getattrlistbulk(fd, &want, buffer, BufferSize, 0);
+}
+
+/// NO when `visit` wanted to stop.
+static BOOL VisitRecords(const char *record, int count, BOOL (^visit)(const NCEntry *)) {
+    for (int i = 0; i < count; i++) {
+        const char *p = record;
+        uint32_t length, error = 0;
+        attribute_set_t got;
+        NCEntry e = {0};
+        TAKE(p, length);
+        TAKE(p, got);
+        if (got.commonattr & ATTR_CMN_ERROR) TAKE(p, error);
+        if (got.commonattr & ATTR_CMN_NAME) {
+            attrreference_t ref;
+            const char *base = p;
+            TAKE(p, ref);
+            e.name = base + ref.attr_dataoffset;
+        }
+        if (got.commonattr & ATTR_CMN_OBJTYPE) TAKE(p, e.type);
+        if (got.commonattr & ATTR_CMN_MODTIME) { struct timespec t; TAKE(p, t); e.modified = t.tv_sec; }
+        if (got.commonattr & ATTR_CMN_FNDRINFO) {
+            uint8_t info[32];
+            TAKE(p, info);
+            e.finderFlags = (uint16_t)(info[8] << 8 | info[9]);
+        }
+        if (got.commonattr & ATTR_CMN_ACCESSMASK) TAKE(p, e.mode);
+        if (got.commonattr & ATTR_CMN_FLAGS) TAKE(p, e.flags);
+        if (got.fileattr & ATTR_FILE_DATALENGTH) { off_t n; TAKE(p, n); e.size = n; }
+        record += length;
+        if (e.name && !error && !visit(&e)) return NO;
+    }
+    return YES;
+}
+
+int NCEnumerateDirectory(int fd, BOOL (^visit)(const NCEntry *)) {
     char *buffer = malloc(BufferSize);
     if (!buffer) return ENOMEM;
-    int result = 0;
-    for (;;) {
-        int count = getattrlistbulk(fd, &want, buffer, BufferSize, 0);
-        if (count <= 0) { result = count < 0 ? errno : 0; break; }
-        const char *record = buffer;
-        for (int i = 0; i < count; i++) {
-            const char *p = record;
-            uint32_t length, error = 0;
-            attribute_set_t got;
-            NCEntry e = {0};
-            TAKE(p, length);
-            TAKE(p, got);
-            if (got.commonattr & ATTR_CMN_ERROR) TAKE(p, error);
-            if (got.commonattr & ATTR_CMN_NAME) {
-                attrreference_t ref;
-                const char *base = p;
-                TAKE(p, ref);
-                e.name = base + ref.attr_dataoffset;
-            }
-            if (got.commonattr & ATTR_CMN_OBJTYPE) TAKE(p, e.type);
-            if (got.commonattr & ATTR_CMN_MODTIME) { struct timespec t; TAKE(p, t); e.modified = t.tv_sec; }
-            if (got.commonattr & ATTR_CMN_FNDRINFO) {
-                uint8_t info[32];
-                TAKE(p, info);
-                e.finderFlags = (uint16_t)(info[8] << 8 | info[9]);
-            }
-            if (got.commonattr & ATTR_CMN_ACCESSMASK) TAKE(p, e.mode);
-            if (got.commonattr & ATTR_CMN_FLAGS) TAKE(p, e.flags);
-            if (got.fileattr & ATTR_FILE_DATALENGTH) { off_t n; TAKE(p, n); e.size = n; }
-            record += length;
-            if (e.name && !error && !visit(&e)) { free(buffer); return 0; }
-        }
-    }
+    int count;
+    while ((count = ReadRecords(fd, buffer)) > 0 && VisitRecords(buffer, count, visit));
+    int result = count < 0 ? errno : 0;
     free(buffer);
     return result;
 }
@@ -152,11 +160,29 @@ static NCItem *ItemFor(const NCEntry *e, int fd, NSString *path, BOOL hidden) {
         if (error) *error = PosixError(errno, path);
         return items;
     }
-    int code = NCEnumerateDirectory(fd, ^BOOL(const NCEntry *e) {
-        NCItem *it = ItemFor(e, fd, path, hidden);
-        if (it) [items addObject:it];
-        return YES;
-    });
+    // The system hands out a folder from one thread only. In a large one the other cores make the items meanwhile.
+    dispatch_group_t group = dispatch_group_create();
+    dispatch_queue_t cores = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
+    NSMutableArray<NSMutableArray<NCItem *> *> *parts = [NSMutableArray array];
+    int count, code = 0;
+    for (;;) {
+        char *buffer = malloc(BufferSize);
+        count = buffer ? ReadRecords(fd, buffer) : -1;
+        if (count <= 0) { code = count < 0 ? errno : 0; free(buffer); break; }
+        NSMutableArray<NCItem *> *part = parts.count ? [NSMutableArray arrayWithCapacity:count] : items;
+        [parts addObject:part];
+        void (^make)(void) = ^{
+            VisitRecords(buffer, count, ^BOOL(const NCEntry *e) {
+                NCItem *it = ItemFor(e, fd, path, hidden);
+                if (it) [part addObject:it];
+                return YES;
+            });
+            free(buffer);
+        };
+        if (part == items) make(); else dispatch_group_async(group, cores, make);
+    }
+    dispatch_group_wait(group, DISPATCH_TIME_FOREVER);
+    for (NSMutableArray *part in parts) if (part != items) [items addObjectsFromArray:part];
     close(fd);
     if (code && error) *error = PosixError(code, path);
 

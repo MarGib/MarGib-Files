@@ -1,7 +1,7 @@
 /* English. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
 /* Menus */
-"Color tag" = "Color tag";
+"Color tag" = "Color Tag";
 "Red" = "Red";
 "Orange" = "Orange";
 "Green" = "Green";
@@ -69,7 +69,7 @@
 "Terminal Here" = "Terminal Here";
 "My Commands…" = "My Commands…";
 "View|menu" = "View";
-"Sort by" = "Sort by";
+"Sort by" = "Sort By";
 "Name" = "Name";
 "Ext" = "Ext";
 "Size" = "Size";
@@ -132,7 +132,7 @@
 "Pack to ZIP" = "Pack to ZIP";
 "Terminal here" = "Terminal here";
 "Hidden files (⇧⌘.)" = "Hidden files (⇧⌘.)";
-"Light / dark" = "Light / dark";
+"Light / dark" = "Light / Dark";
 "Preview pane" = "Preview pane";
 "macOS does not allow reading this folder." = "macOS does not allow reading this folder.";
 "%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access." = "%@\n\nYou can allow it in System Settings › Privacy & Security › Files and Folders, or Full Disk Access.";
