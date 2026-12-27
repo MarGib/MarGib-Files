@@ -29,6 +29,9 @@ typedef void (^NCBlock)(void);
 @interface NCNeonButton : NCHoverButton
 @end
 
+/// YES when F1 to F12 change brightness and sound on their own, so that F8 means fn and F8. That is how every Mac comes.
+BOOL NCNeedsFn(void);
+
 /// A key and what it does.
 @interface NCKeyButton : NCHoverButton
 /// How much of the title is the key.

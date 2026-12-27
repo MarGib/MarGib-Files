@@ -72,6 +72,8 @@
 }
 @end
 
+BOOL NCNeedsFn(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:@"com.apple.keyboard.fnState"]; }
+
 @implementation NCKeyButton
 - (NSSize)intrinsicContentSize { return NSMakeSize(super.intrinsicContentSize.width, 26); }
 

@@ -49,7 +49,7 @@ You can also [build it yourself](#build-from-source), and then nothing is blocke
 
 ## Keyboard
 
-On a Mac keyboard the F keys may need `fn`.
+On most Macs the F keys need `fn`; the row at the bottom of the window shows what yours needs.
 
 | Key | Action | Key | Action |
 |---|---|---|---|

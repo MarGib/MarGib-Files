@@ -31,6 +31,7 @@
     NSImageView *_toastIcon;
     NCProgressBar *_toastBar;
     NSLayoutConstraint *_toastPlace;
+    BOOL _showsFn;
 }
 
 - (instancetype)init {
@@ -92,6 +93,9 @@
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
 }
+
+/// The user may have been in System Settings and changed what the function keys do.
+- (void)applicationDidBecomeActive:(NSNotification *)n { if (_window && _showsFn != NCNeedsFn()) [self rebuild]; }
 
 /// More or less contrast, more or less motion.
 - (void)displayOptionsChanged:(NSNotification *)n { [NCTheme use:NCTheme.current.name]; [self rebuild]; }
@@ -201,6 +205,7 @@
     _commandRow = NCRow(@[_prompt, _command]);
     _commandRow.hidden = ![NSUserDefaults.standardUserDefaults boolForKey:@"commandLine"];
 
+    _showsFn = NCNeedsFn();
     NSMutableArray *keys = [NSMutableArray array];
     const struct { NSString *key, *text; SEL action; } functions[] = {
         { @"F2", L(@"Rename"), @selector(rename:) }, { @"F3", L(@"View"), @selector(view:) }, { @"F4", L(@"Edit"), @selector(edit:) },
@@ -211,16 +216,17 @@
     for (size_t i = 0; i < sizeof functions / sizeof *functions; i++) {
         SEL action = functions[i].action;
         NCKeyButton *b = [NCKeyButton title:@"" run:^{ [NSApp sendAction:action to:me from:nil]; }];
-        NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[functions[i].key stringByAppendingString:@"   "]
+        NSString *key = _showsFn && action != @selector(quickLook:) ? [@"fn " stringByAppendingString:functions[i].key] : functions[i].key;
+        NSMutableAttributedString *title = [[NSMutableAttributedString alloc] initWithString:[key stringByAppendingString:@"   "]
             attributes:@{ NSForegroundColorAttributeName: theme.dim, NSFontAttributeName: [NSFont systemFontOfSize:11 weight:NSFontWeightSemibold] }];
         [title appendAttributedString:[[NSAttributedString alloc] initWithString:functions[i].text
             attributes:@{ NSForegroundColorAttributeName: theme.text, NSFontAttributeName: [NSFont systemFontOfSize:12] }]];
         b.tag = (NSInteger[]){ 2, 4, 3, 0, 0, 1, 0, 5 }[i];   // in a narrow window the highest go first; copy, move and delete stay
-        b.keyLength = functions[i].key.length;
+        b.keyLength = key.length;
         b.attributedTitle = title;
         b.accessibilityLabel = functions[i].text;
         b.refusesFirstResponder = YES;
-        b.toolTip = functions[i].text;
+        b.toolTip = [NSString stringWithFormat:@"%@ (%@)", functions[i].text, key];
         [keys addObject:b];
     }
     NCButtonBar *keyRow = _keyRow = [[NCButtonBar alloc] initWithButtons:keys];

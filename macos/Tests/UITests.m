@@ -817,6 +817,15 @@ static void TestDialogs(void) {
     Shot(@"settings-live");
     [(NSButton *)picker.arrangedSubviews[[NCTheme.names indexOfObject:before]] performClick:nil];
     CHECK([NCTheme.current.name isEqualToString:before]);
+    // The row of keys says what to press on this keyboard, also after a change in System Settings.
+    NSString *fnState = @"com.apple.keyboard.fnState";
+    for (NSNumber *plain in @[@YES, @NO]) {
+        [d setBool:plain.boolValue forKey:fnState];
+        [app applicationDidBecomeActive:[NSNotification notificationWithName:@"test" object:nil]];
+        NSButton *key = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCKeyButton.class] && [v.accessibilityLabel isEqualToString:@"Delete"]; });
+        CHECK([key.title hasPrefix:plain.boolValue ? @"F8" : @"fn F8"] && [key.toolTip isEqualToString:plain.boolValue ? @"Delete (F8)" : @"Delete (fn F8)"]);
+    }
+    [d removeObjectForKey:fnState];
     NSSwitch *hidden = Labelled(Settings().contentView, NSSwitch.class, @"Show hidden files");
     CHECK(hidden && !hidden.state);
     [hidden performClick:nil];
