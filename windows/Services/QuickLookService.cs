@@ -115,6 +115,14 @@ public static class QuickLookService
             TextTrimming = TextTrimming.CharacterEllipsis
         });
         titleBar.Child = tbDock;
+        titleBar.MouseLeftButtonDown += (_, e) =>
+        {
+            if (!isAudio && e.ClickCount == 2)
+            {
+                win.WindowState = win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                e.Handled = true;
+            }
+        };
         Grid.SetRow(titleBar, 0);
         frame.Children.Add(titleBar);
 

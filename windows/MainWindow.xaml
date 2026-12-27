@@ -29,7 +29,7 @@
             </Grid.RowDefinitions>
 
             <!-- INTEGRATED CUSTOM FRAMELESS TITLE + MENU BAR -->
-            <Border Grid.Row="0" Margin="-10,0,-10,5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Height="32">
+            <Border Grid.Row="0" Margin="-10,0,-10,5" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderSubtle}" BorderThickness="0,0,0,1" Height="32" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <DockPanel>
                     <!-- Window Caption Buttons (Min / Max / Close) -->
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
