@@ -1463,7 +1463,14 @@ public partial class MainWindow : Window
     private void BtnAbout_Click(object sender, RoutedEventArgs e) => HelpService.ShowAbout(this);
 
     // LANGUAGE, THEME & SESSION
-    private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e) { if (CmbLanguage.SelectedValue is string code) LocalizationService.SetLanguage(code); }
+    private void CmbLanguage_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CmbLanguage.SelectedValue is string code)
+        {
+            LocalizationService.SetLanguage(code);
+            SavePreferences();
+        }
+    }
 
     private void ApplyLanguage()
     {
@@ -1613,6 +1620,11 @@ public partial class MainWindow : Window
                 int eq = raw.IndexOf('=');
                 if (eq > 0) map[raw.Substring(0, eq).Trim()] = raw.Substring(eq + 1).Trim();
             }
+            if (map.TryGetValue("lang", out var lg) && !string.IsNullOrWhiteSpace(lg))
+            {
+                LocalizationService.SetLanguage(lg);
+                CmbLanguage.SelectedValue = LocalizationService.CurrentCode;
+            }
             if (map.TryGetValue("theme", out var th) && th == "light") ApplyTheme(true, false);
             if (map.TryGetValue("hidden", out var hd) && hd == "1") _showHidden = true;
             if (map.TryGetValue("confirmDelete", out var cd)) _confirmDelete = cd != "0";
@@ -1630,6 +1642,7 @@ public partial class MainWindow : Window
     {
         var lines = new List<string>
         {
+            $"lang={LocalizationService.CurrentCode}",
             $"theme={(_isLightTheme ? "light" : "dark")}",
             $"hidden={(_showHidden ? "1" : "0")}",
             $"confirmDelete={(_confirmDelete ? "1" : "0")}",
