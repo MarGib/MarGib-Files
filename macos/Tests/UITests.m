@@ -1753,13 +1753,21 @@ static void EndTransfers(NSArray<NCJob *> *jobs) {
 
 /// Opens every window in one language and looks for texts that do not fit.
 /// Every page of the manual: all commands and pictures exist, no title is cut, nothing is wider than the page.
+/// The title of the page is not under the title bar of the window.
+static BOOL AtTop(NCHelp *help) {
+    NSRect page = [help.text convertRect:help.text.bounds toView:nil];
+    return fabs(NSMaxY(page) - NSMaxY(help.window.contentLayoutRect)) < 1;
+}
+
 static void TestHelp(NSString *code) {
     Send(@"help:");
     NSWindow *w = WindowTitled(L(@"MarGib Files Help"));
     NCHelp *help = w.windowController;
     CHECK(w.visible && help.found.count > 20 && help.found.count == NCHelp.topics.count);
     NSClipView *clip = help.text.enclosingScrollView.contentView;
-    CHECK(clip.contentInsets.top > 20 && clip.bounds.origin.y == -clip.contentInsets.top);   // the title is not under the title bar
+    CHECK(clip.contentInsets.top > 20 && AtTop(help));
+    Wait(0.3);
+    CHECK(AtTop(help));
     [w setContentSize:NSMakeSize(1040, 720)];
     NSTableView *table = TableIn(w.contentView);
     for (NCTopic *t in help.found) {
@@ -1770,7 +1778,7 @@ static void TestHelp(NSString *code) {
         NSLayoutManager *layout = help.text.layoutManager;
         [layout ensureLayoutForTextContainer:help.text.textContainer];
         CHECK([layout usedRectForTextContainer:help.text.textContainer].size.width <= help.text.textContainer.size.width + 1);
-        CHECK(help.text.frame.size.height > 300 && clip.bounds.origin.y == -clip.contentInsets.top);
+        CHECK(help.text.frame.size.height > 300 && AtTop(help));
         if (NSProcessInfo.processInfo.environment[@"NC_SHOTS"]) for (int part = 0; part < 6; part++) {
             [help.text scrollPoint:NSMakePoint(0, part * 660)];
             ShotOf(w, [NSString stringWithFormat:@"%@-help-%@-%d", code, t.ident, part]);
