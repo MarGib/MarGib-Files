@@ -34,7 +34,7 @@ public static class QuickLookService
         string ext = fi.Extension.ToLowerInvariant();
         string sizeText = FileEntryItem.FormatBytes(fi.Length);
         bool isAudio = ext is ".mp3" or ".wav" or ".m4a" or ".ogg" or ".flac" or ".aac" or ".wma";
-        bool isVideo = ext is ".mp4" or ".wmv" or ".avi" or ".mov" or ".mkv" or ".webm";
+        bool isVideo = ext is ".mp4" or ".wmv" or ".avi" or ".mov" or ".m4v" or ".3gp" or ".mkv" or ".webm";
 
         var win = new Window
         {
@@ -182,7 +182,10 @@ public static class QuickLookService
         }
         else if (isAudio || isVideo)
         {
-            body = BuildMediaPlayer(owner, win, path, fi, isAudio, pl, () => ToggleFullscreen(!isFullscreen));
+            bool useMf = isVideo && (ext is ".mov" or ".m4v" or ".3gp" || path.Any(c => c >= '\uF000' && c <= '\uF8FF'));
+            body = useMf
+                ? BuildMfPlayer(owner, win, path, fi, pl, () => ToggleFullscreen(!isFullscreen))
+                : BuildMediaPlayer(owner, win, path, fi, isAudio, pl, () => ToggleFullscreen(!isFullscreen));
         }
         else if (ext is ".txt" or ".md" or ".csv" or ".json" or ".xml" or ".log" or ".ini" or ".cs" or ".py" or ".js" or ".ts" or ".html" or ".css" or ".bat" or ".ps1" or ".yml" or ".yaml" or ".sql" or ".config")
         {
@@ -440,6 +443,151 @@ public static class QuickLookService
         }
         catch { }
         return new Uri(path, UriKind.Absolute);
+    }
+
+    private static UIElement BuildMfPlayer(Window owner, Window win, string path, FileInfo fi, bool pl, Action toggleFullscreen)
+    {
+        bool isPlaying = true;
+        bool isMuted = false;
+        bool isProgrammaticSeek = false;
+        bool isDraggingSeek = false;
+        double prevVol = 0.85;
+
+        var mf = new MediaFoundationPlayer(path);
+
+        var outer = new Grid { Background = new LinearGradientBrush(Color.FromRgb(0x07, 0x0D, 0x1A), Color.FromRgb(0x0F, 0x17, 0x2A), 90) };
+        outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        outer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var videoStage = new Grid { Background = System.Windows.Media.Brushes.Black };
+        videoStage.Children.Add(mf);
+        Grid.SetRow(videoStage, 0);
+        outer.Children.Add(videoStage);
+
+        var deck = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D)),
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Padding = new Thickness(16, 10, 16, 10)
+        };
+        var deckStack = new StackPanel();
+
+        var seekRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
+        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
+
+        var txtCur = new TextBlock { Text = "00:00", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)), VerticalAlignment = VerticalAlignment.Center };
+        var txtTot = new TextBlock { Text = "00:00", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
+        var sldSeek = new Slider { Minimum = 0, Maximum = 100, Value = 0, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0), Cursor = System.Windows.Input.Cursors.Hand };
+        Grid.SetColumn(txtCur, 0); Grid.SetColumn(sldSeek, 1); Grid.SetColumn(txtTot, 2);
+        seekRow.Children.Add(txtCur); seekRow.Children.Add(sldSeek); seekRow.Children.Add(txtTot);
+        deckStack.Children.Add(seekRow);
+
+        var btnRow = new DockPanel();
+        var rightControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+        var mfBadge = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)),
+            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        mfBadge.Child = new TextBlock { Text = "Media Foundation", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)) };
+        rightControls.Children.Add(mfBadge);
+
+        var speeds = new[] { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
+        int spIdx = 2;
+        var bSpeed = new Button { Content = "1×", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 4, 8, 4) };
+        bSpeed.Click += (_, _) => { spIdx = (spIdx + 1) % speeds.Length; mf.SetRate(speeds[spIdx]); bSpeed.Content = $"{speeds[spIdx]}×"; };
+        rightControls.Children.Add(bSpeed);
+
+        var bFs = new Button { Content = "⛶", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 4, 8, 4), ToolTip = "Fullscreen (F)" };
+        bFs.Click += (_, _) => toggleFullscreen();
+        rightControls.Children.Add(bFs);
+
+        var bMute = new Button { Content = "🔊", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 0, 4, 0) };
+        var sldVol = new Slider { Minimum = 0, Maximum = 1, Value = 0.85, Width = 80, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
+        bMute.Click += (_, _) =>
+        {
+            isMuted = !isMuted;
+            mf.SetMute(isMuted);
+            if (isMuted) { prevVol = sldVol.Value; bMute.Content = "🔇"; }
+            else { if (prevVol <= 0) prevVol = 0.85; sldVol.Value = prevVol; bMute.Content = "🔊"; }
+        };
+        rightControls.Children.Add(bMute); rightControls.Children.Add(sldVol);
+        DockPanel.SetDock(rightControls, Dock.Right);
+        btnRow.Children.Add(rightControls);
+
+        var btns = new StackPanel { Orientation = Orientation.Horizontal };
+        var bBack = new Button { Content = "⏪ -10s", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
+        var bPlayPause = new Button { Content = "⏸ Pause", Style = (Style)owner.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(15, 4, 15, 4), MinWidth = 94 };
+        var bStop = new Button { Content = "⏹ Stop", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
+        var bFwd = new Button { Content = "+10s ⏩", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(9, 4, 9, 4) };
+        btns.Children.Add(bBack); btns.Children.Add(bPlayPause); btns.Children.Add(bStop); btns.Children.Add(bFwd);
+        btnRow.Children.Add(btns);
+        deckStack.Children.Add(btnRow);
+        deck.Child = deckStack;
+        Grid.SetRow(deck, 1);
+        outer.Children.Add(deck);
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        timer.Tick += (_, _) =>
+        {
+            if (!mf.IsInitialized || isDraggingSeek) return;
+            var dur = mf.Duration;
+            var pos = mf.Position;
+            if (dur.TotalSeconds > 0.1)
+            {
+                isProgrammaticSeek = true;
+                sldSeek.Maximum = dur.TotalSeconds;
+                sldSeek.Value = Math.Min(dur.TotalSeconds, pos.TotalSeconds);
+                isProgrammaticSeek = false;
+                txtCur.Text = FmtTime(pos);
+                txtTot.Text = FmtTime(dur);
+            }
+        };
+
+        void SeekTo(double seconds)
+        {
+            var dur = mf.Duration;
+            if (dur.TotalSeconds <= 0.1) return;
+            double clamped = Math.Max(0, Math.Min(dur.TotalSeconds, seconds));
+            mf.Position = TimeSpan.FromSeconds(clamped);
+            txtCur.Text = FmtTime(TimeSpan.FromSeconds(clamped));
+        }
+
+        void TogglePlay()
+        {
+            if (isPlaying) { mf.Pause(); isPlaying = false; bPlayPause.Content = "▶ Play"; }
+            else { mf.Play(); isPlaying = true; bPlayPause.Content = "⏸ Pause"; }
+        }
+
+        sldSeek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => isDraggingSeek = true));
+        sldSeek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => { isDraggingSeek = false; SeekTo(sldSeek.Value); }));
+        sldSeek.ValueChanged += (_, e) => { if (!isProgrammaticSeek && !isDraggingSeek && mf.Duration.TotalSeconds > 0.1 && Math.Abs(e.NewValue - mf.Position.TotalSeconds) > 1.2) SeekTo(e.NewValue); };
+
+        bPlayPause.Click += (_, _) => TogglePlay();
+        bStop.Click += (_, _) => { mf.Stop(); isPlaying = false; bPlayPause.Content = "▶ Play"; isProgrammaticSeek = true; sldSeek.Value = 0; isProgrammaticSeek = false; txtCur.Text = "00:00"; };
+        bBack.Click += (_, _) => SeekTo(mf.Position.TotalSeconds - 10);
+        bFwd.Click += (_, _) => SeekTo(mf.Position.TotalSeconds + 10);
+        sldVol.ValueChanged += (_, _) => mf.SetVolume(sldVol.Value);
+
+        win.SizeChanged += (_, _) => mf.UpdateVideo();
+        win.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.P || e.Key == Key.K || e.Key == Key.Space) { TogglePlay(); e.Handled = true; }
+            else if (e.Key == Key.F) { toggleFullscreen(); e.Handled = true; }
+            else if (e.Key == Key.Left) { SeekTo(mf.Position.TotalSeconds - (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
+            else if (e.Key == Key.Right) { SeekTo(mf.Position.TotalSeconds + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
+        };
+
+        win.Closed += (_, _) => { timer.Stop(); mf.Dispose(); };
+        timer.Start();
+        return outer;
     }
 
     private static UIElement BuildMediaPlayer(Window owner, Window win, string path, FileInfo fi, bool isAudio, bool pl, Action toggleFullscreen)
