@@ -297,6 +297,7 @@
 "Files are still being copied." = "Файли ще копіюються.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "Видаляти можна лише з телефону Android, для якого вибрано «Передавання файлів».";
 "Files deleted over the cable do not go to the Trash of the phone." = "Файли, видалені через кабель, не потрапляють до кошика телефону.";
+"Files of This Version" = "Файли цієї версії";
 "Files on Disk, Now" = "Файли на диску, зараз";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "Файли в телефоні не можна змінювати звідси. Спочатку скопіюйте їх на комп’ютер.";
 "Files on the phone cannot be deleted from here." = "Файли в телефоні не можна видаляти звідси.";
@@ -322,6 +323,7 @@
 "Finish…" = "Завершити…";
 "First line: {0} characters" = "Перший рядок: {0} символів";
 "First {0} results" = "Перші {0} результатів";
+"First {0} results. Search for more words or in a smaller folder." = "Перші результати: {0}. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
 "Folder" = "Папка";
@@ -458,6 +460,7 @@
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
+"Line" = "Рядок";
 "Line Ends" = "Кінці рядків";
 "Line Numbers" = "Номери рядків";
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
@@ -573,6 +576,7 @@
 "On the Server" = "На сервері";
 "On This Computer" = "На цьому комп’ютері";
 "One Column" = "Один стовпець";
+"Only files kept in Git" = "Лише файли в Git";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "only on the server ({0})" = "лише на сервері ({0})";
 "Only on this computer" = "Лише на цьому комп’ютері";
@@ -831,6 +835,7 @@
 "Tags|git" = "Теги";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
+"Text" = "Текст";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is a repository of its own." = "Ця тека — окремий репозиторій.";
 "This folder is empty." = "Ця папка порожня.";
+"This folder is not in a Git repository." = "Ця папка не належить до репозиторію Git.";
 "This folder is not there now." = "Цієї папки зараз тут немає.";
 "This folder was not in this version." = "Цієї папки не було в цій версії.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";

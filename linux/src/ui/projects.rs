@@ -61,7 +61,7 @@ impl Mine {
 }
 
 /// One line about what went wrong.
-fn short(problem: &Problem) -> String {
+pub fn short_problem(problem: &Problem) -> String {
     match problem {
         Problem::NotTrusted(_) => t("You have not said yet that you trust it."),
         Problem::TooLong => t("Git did not answer in time."),
@@ -234,7 +234,7 @@ impl App {
                     let has_server = |p: &git::Place| matches!(p.glance().address, Address::GitHub(..) | Address::Server(..));
                     match place.filter(has_server).map(|place| open(place).fetch(cancel, &mut |_| {})) {
                         Some(Err(Problem::Cancelled)) => return Err(Error::Cancelled),
-                        Some(Err(problem)) => failed.push(format!("{}: {}", project.name, short(&problem))),
+                        Some(Err(problem)) => failed.push(format!("{}: {}", project.name, short_problem(&problem))),
                         _ => {}
                     }
                     cancel.advance(1);

@@ -297,6 +297,7 @@
 "Files are still being copied." = "Files are still being copied.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "Files can be deleted only from an Android phone that is set to “File transfer”.";
 "Files deleted over the cable do not go to the Trash of the phone." = "Files deleted over the cable do not go to the Trash of the phone.";
+"Files of This Version" = "Files of This Version";
 "Files on Disk, Now" = "Files on Disk, Now";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "Files on the phone cannot be changed from here. Copy them to the computer first.";
 "Files on the phone cannot be deleted from here." = "Files on the phone cannot be deleted from here.";
@@ -322,6 +323,7 @@
 "Finish…" = "Finish…";
 "First line: {0} characters" = "First line: {0} characters";
 "First {0} results" = "First {0} results";
+"First {0} results. Search for more words or in a smaller folder." = "First {0} results. Search for more words or in a smaller folder.";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
 "Folder" = "Folder";
@@ -458,6 +460,7 @@
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
+"Line" = "Line";
 "Line Ends" = "Line Ends";
 "Line Numbers" = "Line Numbers";
 "Line {0}, column {1}" = "Line {0}, column {1}";
@@ -573,6 +576,7 @@
 "On the Server" = "On the Server";
 "On This Computer" = "On This Computer";
 "One Column" = "One Column";
+"Only files kept in Git" = "Only files kept in Git";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "only on the server ({0})" = "only on the server ({0})";
 "Only on this computer" = "Only on this computer";
@@ -831,6 +835,7 @@
 "Tags|git" = "Tags";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal Here";
+"Text" = "Text";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
 "This folder is a repository of its own." = "This folder is a repository of its own.";
 "This folder is empty." = "This folder is empty.";
+"This folder is not in a Git repository." = "This folder is not in a Git repository.";
 "This folder is not there now." = "This folder is not there now.";
 "This folder was not in this version." = "This folder was not in this version.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";

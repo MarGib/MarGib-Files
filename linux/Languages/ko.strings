@@ -297,6 +297,7 @@
 "Files are still being copied." = "파일을 아직 복사하고 있습니다.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "“파일 전송”으로 설정된 Android 휴대전화에서만 파일을 삭제할 수 있습니다.";
 "Files deleted over the cable do not go to the Trash of the phone." = "케이블로 삭제한 파일은 휴대전화의 휴지통으로 가지 않으므로 복원할 수 없습니다.";
+"Files of This Version" = "이 버전의 파일";
 "Files on Disk, Now" = "디스크의 현재 파일";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "휴대전화의 파일은 여기에서 변경할 수 없습니다. 먼저 컴퓨터로 복사하세요.";
 "Files on the phone cannot be deleted from here." = "휴대전화의 파일은 여기에서 삭제할 수 없습니다.";
@@ -322,6 +323,7 @@
 "Finish…" = "완료하기…";
 "First line: {0} characters" = "첫 줄: {0}자";
 "First {0} results" = "처음 {0}개 결과";
+"First {0} results. Search for more words or in a smaller folder." = "처음 {0}개 결과입니다. 단어를 더 입력하거나 더 작은 폴더에서 검색하세요.";
 "Fjord" = "피오르";
 "Focal length" = "초점 거리";
 "Folder" = "폴더";
@@ -458,6 +460,7 @@
 "Light" = "라이트";
 "Light / dark" = "라이트/다크";
 "Like the system" = "시스템 설정";
+"Line" = "줄";
 "Line Ends" = "줄 끝 문자";
 "Line Numbers" = "행 번호";
 "Line {0}, column {1}" = "{0}행, {1}열";
@@ -573,6 +576,7 @@
 "On the Server" = "서버";
 "On This Computer" = "이 컴퓨터";
 "One Column" = "한 열로";
+"Only files kept in Git" = "Git에 있는 파일만";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "왼쪽만: {0} · 오른쪽만: {1}(초록색) · 다름: {2}(파란색이 더 최신)";
 "only on the server ({0})" = "서버에만 있음 ({0})";
 "Only on this computer" = "이 컴퓨터에만 있음";
@@ -831,6 +835,7 @@
 "Tags|git" = "태그";
 "Terminal" = "터미널";
 "Terminal Here" = "여기에서 터미널 열기";
+"Text" = "텍스트";
 "text inside files (optional)" = "파일 안의 텍스트(선택 사항)";
 "Text size:" = "텍스트 크기:";
 "That would make more than 999 parts. Choose a larger size." = "조각이 999개를 넘게 됩니다. 더 큰 크기를 선택하세요.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "이 폴더는 별도의 저장소이므로 파일이 이 버전에 없습니다.";
 "This folder is a repository of its own." = "이 폴더는 별도의 저장소입니다.";
 "This folder is empty." = "이 폴더는 비어 있습니다.";
+"This folder is not in a Git repository." = "이 폴더는 Git 저장소에 속해 있지 않습니다.";
 "This folder is not there now." = "이 폴더는 지금 없습니다.";
 "This folder was not in this version." = "이 버전에는 이 폴더가 없었습니다.";
 "This is not a SHA-256 list." = "SHA-256 목록이 아닙니다.";

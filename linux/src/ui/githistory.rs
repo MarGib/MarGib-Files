@@ -16,6 +16,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::git::branches::{Branch, Refs};
 use margib_core::git::compare::Version;
 use margib_core::git::history::{Commit, Filter, Log, Look};
+use margib_core::git::past::Seen;
 use margib_core::git::run::Stopper;
 use margib_core::git::status::Sign;
 use margib_core::git::{Problem, Repository};
@@ -39,8 +40,11 @@ enum Way {
     Words,
     Changed,
     Name,
+    /// In the files as they were at the chosen commit
+    Files,
 }
-const WAYS: [(Way, &str); 3] = [(Way::Words, "Description and Author"), (Way::Changed, "Changed Text"), (Way::Name, "Identifier, Branch or Tag")];
+const WAYS: [(Way, &str); 4] =
+    [(Way::Words, "Description and Author"), (Way::Changed, "Changed Text"), (Way::Name, "Identifier, Branch or Tag"), (Way::Files, "Files of This Version")];
 
 /// Where to go once there is something to go to.
 #[derive(Clone, Copy, PartialEq)]
@@ -878,7 +882,7 @@ impl History {
         self.redraw();
         self.show_count();
         let (own, number) = (Rc::downgrade(self), self.search_number.get());
-        if self.way.get() != Way::Changed {
+        if !matches!(self.way.get(), Way::Changed | Way::Files) {
             glib::timeout_add_local_once(Duration::from_millis(350), move || {
                 if let Some(history) = own.upgrade().filter(|h| h.search_number.get() == number) {
                     history.search_now();
@@ -893,6 +897,9 @@ impl History {
         self.redraw();
         if text.is_empty() {
             return self.show_count();
+        }
+        if self.way.get() == Way::Files {
+            return self.search_files(&text);
         }
         let Some(repository) = self.app.repository(&self.repo) else { return };
         let (way, filter) = (self.way.get(), self.filter.borrow().clone());
@@ -934,6 +941,20 @@ impl History {
                 glib::timeout_future(Duration::from_millis(60)).await;
             }
         });
+    }
+
+    /// In a window of its own, because files are found and not commits.
+    fn search_files(&self, text: &str) {
+        let shown = self.shown.borrow().clone();
+        let (id, label) = match &shown {
+            Some(commit) => (commit.id.clone(), super::past::day(commit.time)),
+            None => match self.present.borrow().clone() {
+                Some(id) => (id.clone(), short(&id).to_string()),
+                None => return,
+            },
+        };
+        let seen = Seen { root: self.repo.place.root.clone(), id, label, inside: PathBuf::new() };
+        super::search::open(&self.app, Some(seen), text);
     }
 
     /// Which commits of the list, from this one on, were found.
@@ -1192,6 +1213,7 @@ fn look(repository: &Repository, way: Way, filter: &Filter, text: &str, found: &
         }
         Way::Words => repository.search(filter, Look::Words, text),
         Way::Changed => repository.search(filter, Look::Changed, text),
+        Way::Files => return,
     };
     let Ok(streams) = streams else { return };
     let _ = stoppers.send(streams.iter().map(|s| s.stopper()).collect());

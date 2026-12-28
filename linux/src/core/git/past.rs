@@ -36,14 +36,14 @@ const SUBMODULE: u32 = 0o160000;
 
 /// A line of `git ls-tree -l -z`.
 #[derive(Clone, Debug, PartialEq)]
-struct Entry {
-    mode: u32,
+pub(super) struct Entry {
+    pub mode: u32,
     id: String,
-    size: i64,
-    name: PathBuf,
+    pub size: i64,
+    pub name: PathBuf,
 }
 
-fn entry(line: &[u8]) -> Option<Entry> {
+pub(super) fn entry(line: &[u8]) -> Option<Entry> {
     let at = line.iter().position(|b| *b == b'\t')?;
     let mut words = std::str::from_utf8(&line[..at]).ok()?.split_ascii_whitespace();
     let mode = u32::from_str_radix(words.next()?, 8).ok()?;

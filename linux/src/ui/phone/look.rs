@@ -104,6 +104,15 @@ fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, can
 }
 
 impl App {
+    /// The same for a file that is known only by its path.
+    pub async fn one_local_file(self: &Rc<Self>, path: &Path) -> Option<PathBuf> {
+        let Some(place) = place::of(path) else { return Some(path.into()) };
+        let own = path.to_path_buf();
+        let folder = background(move || place.everything(&[own], &Cancel::default())).await.ok()?;
+        let n = folder.items.iter().position(|i| folder.path_of(i) == path)?;
+        self.local_file(&folder.into(), n as u32, true).await
+    }
+
     /// The current file of the list as a file of this computer. One from a phone is fetched first.
     pub async fn local_file(self: &Rc<Self>, folder: &SharedFolder, n: u32, is_asked: bool) -> Option<PathBuf> {
         let item = &folder.items[n as usize];

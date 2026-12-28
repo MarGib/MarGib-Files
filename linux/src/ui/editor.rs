@@ -836,6 +836,17 @@ impl Editor {
         Query { text: self.find.text().into(), same_case: self.same_case.is_active(), whole_words: self.whole_words.is_active(), is_regex: self.is_regex.is_active() }
     }
 
+    /// Marks a place that was found elsewhere, and shows the others like it.
+    pub fn show_found(self: &Rc<Self>, line: u32, column: usize, length: usize) {
+        let buffer = self.view.buffer();
+        let Some(mut at) = buffer.iter_at_line(line.saturating_sub(1) as i32) else { return };
+        at.forward_chars(column as i32);
+        let start = at.offset();
+        self.view.open_at(&(start..start + length as i32));
+        self.open_find(false);
+        self.view.grab_focus();
+    }
+
     fn open_find(self: &Rc<Self>, replace: bool) {
         let selected = self.view.selection();
         let buffer = self.view.buffer();

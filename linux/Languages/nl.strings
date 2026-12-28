@@ -297,6 +297,7 @@
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "Verwijderen kan alleen van een Android-telefoon die op ‘Bestandsoverdracht’ staat.";
 "Files deleted over the cable do not go to the Trash of the phone." = "Bestanden die via de kabel worden verwijderd, komen niet in de prullenbak van de telefoon.";
+"Files of This Version" = "Bestanden van deze versie";
 "Files on Disk, Now" = "Bestanden op schijf, nu";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "Bestanden op de telefoon kunnen hier niet worden gewijzigd. Kopieer ze eerst naar de computer.";
 "Files on the phone cannot be deleted from here." = "Bestanden op de telefoon kunnen hier niet worden verwijderd.";
@@ -322,6 +323,7 @@
 "Finish…" = "Afronden…";
 "First line: {0} characters" = "Eerste regel: {0} tekens";
 "First {0} results" = "Eerste {0} resultaten";
+"First {0} results. Search for more words or in a smaller folder." = "Eerste {0} resultaten. Zoek op meer woorden of in een kleinere map.";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
 "Folder" = "Map";
@@ -458,6 +460,7 @@
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
 "Like the system" = "Zoals het systeem";
+"Line" = "Regel";
 "Line Ends" = "Regeleinden";
 "Line Numbers" = "Regelnummers";
 "Line {0}, column {1}" = "Regel {0}, kolom {1}";
@@ -573,6 +576,7 @@
 "On the Server" = "Op de server";
 "On This Computer" = "Op deze computer";
 "One Column" = "Eén kolom";
+"Only files kept in Git" = "Alleen bestanden in Git";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
 "only on the server ({0})" = "alleen op de server ({0})";
 "Only on this computer" = "Alleen op deze computer";
@@ -831,6 +835,7 @@
 "Tags|git" = "Tags";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier";
+"Text" = "Tekst";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Deze map is een eigen repository, dus de bestanden zitten niet in deze versie.";
 "This folder is a repository of its own." = "Deze map is een eigen repository.";
 "This folder is empty." = "Deze map is leeg.";
+"This folder is not in a Git repository." = "Deze map zit niet in een Git-repository.";
 "This folder is not there now." = "Deze map is er nu niet.";
 "This folder was not in this version." = "Deze map zat niet in deze versie.";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";

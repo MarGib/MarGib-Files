@@ -297,6 +297,7 @@
 "Files are still being copied." = "Alcuni file sono ancora in copia.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "Si può eliminare solo da un telefono Android impostato su “Trasferimento file”.";
 "Files deleted over the cable do not go to the Trash of the phone." = "I file eliminati tramite cavo non vanno nel cestino del telefono.";
+"Files of This Version" = "File di questa versione";
 "Files on Disk, Now" = "File su disco, adesso";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "I file sul telefono non si possono modificare da qui. Copiali prima sul computer.";
 "Files on the phone cannot be deleted from here." = "I file sul telefono non si possono eliminare da qui.";
@@ -322,6 +323,7 @@
 "Finish…" = "Completa…";
 "First line: {0} characters" = "Prima riga: {0} caratteri";
 "First {0} results" = "Primi {0} risultati";
+"First {0} results. Search for more words or in a smaller folder." = "Primi {0} risultati. Cerca più parole o in una cartella più piccola.";
 "Fjord" = "Fiordo";
 "Focal length" = "Lunghezza focale";
 "Folder" = "Cartella";
@@ -458,6 +460,7 @@
 "Light" = "Chiaro";
 "Light / dark" = "Chiaro / scuro";
 "Like the system" = "Come il sistema";
+"Line" = "Riga";
 "Line Ends" = "Fine riga";
 "Line Numbers" = "Numeri di riga";
 "Line {0}, column {1}" = "Riga {0}, colonna {1}";
@@ -573,6 +576,7 @@
 "On the Server" = "Sul server";
 "On This Computer" = "Su questo computer";
 "One Column" = "Una colonna";
+"Only files kept in Git" = "Solo file gestiti da Git";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a sinistra: {0} · solo a destra: {1} (verde) · diversi: {2} (blu = più recente)";
 "only on the server ({0})" = "solo sul server ({0})";
 "Only on this computer" = "Solo su questo computer";
@@ -831,6 +835,7 @@
 "Tags|git" = "Etichette";
 "Terminal" = "Terminale";
 "Terminal Here" = "Terminal qui";
+"Text" = "Testo";
 "text inside files (optional)" = "testo nei file (facoltativo)";
 "Text size:" = "Dimensione testo:";
 "That would make more than 999 parts. Choose a larger size." = "Si otterrebbero più di 999 parti. Scegli una dimensione maggiore.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Questa cartella è un repository a sé, quindi i suoi file non sono in questa versione.";
 "This folder is a repository of its own." = "Questa cartella è un repository a sé.";
 "This folder is empty." = "Questa cartella è vuota.";
+"This folder is not in a Git repository." = "Questa cartella non è in un repository Git.";
 "This folder is not there now." = "Questa cartella ora non c’è.";
 "This folder was not in this version." = "Questa cartella non c’era in questa versione.";
 "This is not a SHA-256 list." = "Questo non è un elenco SHA-256.";

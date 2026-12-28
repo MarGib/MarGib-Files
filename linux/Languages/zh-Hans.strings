@@ -297,6 +297,7 @@
 "Files are still being copied." = "文件仍在复制中。";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "只有设为“文件传输”的 Android 手机才能删除文件。";
 "Files deleted over the cable do not go to the Trash of the phone." = "通过数据线删除的文件不会进入手机的回收站，无法恢复。";
+"Files of This Version" = "此版本的文件";
 "Files on Disk, Now" = "磁盘上的当前文件";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "无法在此处更改手机上的文件。请先将其复制到计算机。";
 "Files on the phone cannot be deleted from here." = "无法在此处删除手机上的文件。";
@@ -322,6 +323,7 @@
 "Finish…" = "完成操作…";
 "First line: {0} characters" = "首行：{0} 个字符";
 "First {0} results" = "前 {0} 个结果";
+"First {0} results. Search for more words or in a smaller folder." = "前 {0} 个结果。请输入更多词语或选择更小的文件夹。";
 "Fjord" = "峡湾";
 "Focal length" = "焦距";
 "Folder" = "文件夹";
@@ -458,6 +460,7 @@
 "Light" = "浅色";
 "Light / dark" = "浅色／深色";
 "Like the system" = "跟随系统";
+"Line" = "行";
 "Line Ends" = "换行符";
 "Line Numbers" = "行号";
 "Line {0}, column {1}" = "第 {0} 行，第 {1} 列";
@@ -573,6 +576,7 @@
 "On the Server" = "服务器上";
 "On This Computer" = "此计算机上";
 "One Column" = "单列";
+"Only files kept in Git" = "仅 Git 中的文件";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "仅左侧：{0} · 仅右侧：{1}（绿色）· 不同：{2}（蓝色为较新）";
 "only on the server ({0})" = "仅在服务器上 ({0})";
 "Only on this computer" = "仅在此计算机上";
@@ -831,6 +835,7 @@
 "Tags|git" = "标签";
 "Terminal" = "终端";
 "Terminal Here" = "在此处打开终端";
+"Text" = "文本";
 "text inside files (optional)" = "文件中的文本（可选）";
 "Text size:" = "文字大小：";
 "That would make more than 999 parts. Choose a larger size." = "分卷数将超过 999 个。请选择更大的大小。";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
 "This folder is a repository of its own." = "此文件夹本身是一个仓库。";
 "This folder is empty." = "此文件夹为空。";
+"This folder is not in a Git repository." = "此文件夹不在 Git 仓库中。";
 "This folder is not there now." = "此文件夹目前不存在。";
 "This folder was not in this version." = "此版本中没有这个文件夹。";
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";

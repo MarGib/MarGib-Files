@@ -1325,3 +1325,35 @@ fn nothing_leaves_the_folder() {
     assert!(!bring(&[&top.join("posts")], &f.0.join("deep/to"), Choice::Replace).is_empty());
     assert_eq!(fs::read_dir(f.0.join("outside")).unwrap().count(), 0);
 }
+
+#[test]
+fn texts_in_files() {
+    use std::sync::Mutex;
+    let f = Folder::new("grep");
+    let r = f.repository("r");
+    f.write("r/docs/x:y.txt", "Żółw idzie\nnic\n  a żÓŁW stoi\n");
+    f.write("r/.gitignore", "*.log\n");
+    f.git("r", &["add", "."]);
+    f.git("r", &["commit", "-qm", "Second"]);
+    f.write("r/docs/new.txt", "żółw\n");
+    f.write("r/passed.log", "żółw\n");
+    f.write("r/docs/x:y.txt", "żółw\n");
+    let id = f.git("r", &["rev-parse", "HEAD"]);
+    let ask = |commit: Option<&str>, inside: &str, name: &str, text: &str| {
+        let found = Mutex::default();
+        r.search_files(commit, Path::new(inside), name, text, &Cancel::default(), &found).unwrap();
+        let found = found.into_inner().unwrap();
+        found.into_iter().map(|f| (f.path.to_string_lossy().into_owned(), f.hit.map(|h| (h.line, h.column, h.text)))).collect::<Vec<_>>()
+    };
+    let hit = |path: &str, line, column, text: &str| (path.to_string(), Some((line, column, text.to_string())));
+    let name = |path: &str| (path.to_string(), None);
+    assert_eq!(ask(None, "", "", "żółw"), [hit("docs/new.txt", 1, 0, "żółw"), hit("docs/x:y.txt", 1, 0, "żółw")]);
+    assert_eq!(ask(Some(&id), "", "", "żółw"), [hit("docs/x:y.txt", 1, 0, "Żółw idzie"), hit("docs/x:y.txt", 3, 4, "a żÓŁW stoi")]);
+    assert_eq!(ask(Some(&id), "docs", ">1KB", "żółw"), []);
+    assert_eq!(ask(Some(&id), "docs", "<1KB", "nic"), [hit("x:y.txt", 2, 0, "nic")]);
+    assert_eq!(ask(None, "docs", "new", "żółw"), [hit("new.txt", 1, 0, "żółw")]);
+    assert_eq!(ask(None, "", "", "--not-there"), []);
+    assert_eq!(ask(None, "docs", "*.txt", ""), [name("new.txt"), name("x:y.txt")]);
+    assert_eq!(ask(None, "", "log", ""), []);
+    assert_eq!(ask(Some(&id), "", "*.txt", ""), [name("a.txt"), name("docs/x:y.txt")]);
+}

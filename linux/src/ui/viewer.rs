@@ -44,6 +44,8 @@ pub struct Viewer {
     bar: gtk::Box,
     closed: Cancel,
     may_close: Cell<bool>,
+    /// Where to go in the text when it is there: the line, the signs before the place, its length
+    place: Cell<Option<(u32, usize, usize)>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Default)]
@@ -81,6 +83,15 @@ impl App {
         let old: Vec<_> = self.viewers.borrow().iter().filter(|v| !v.editor.get().is_some_and(|e| e.is_editing())).cloned().collect();
         old.iter().for_each(|v| v.window.close());
         Viewer::open(self, path, edit, from);
+    }
+
+    /// Shows a text at a line, with a place in it marked: the line, how many signs are before the place, its length.
+    pub fn view_at(self: &Rc<Self>, path: &Path, place: Option<(u32, usize, usize)>) {
+        self.view_file(path, false);
+        if let Some(viewer) = self.viewers.borrow().iter().find(|v| v.path == path) {
+            viewer.place.set(place);
+            viewer.go_to_place();
+        }
     }
 
     /// Space, F3 and F4 on the list.
@@ -147,6 +158,7 @@ impl Viewer {
             bar: gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build(),
             closed: Cancel::default(),
             may_close: Cell::new(false),
+            place: Cell::default(),
         });
         viewer.content.append(&viewer.body);
         viewer.fill_bar();
@@ -411,6 +423,7 @@ impl Viewer {
                     editor.set_editing(true);
                 }
                 let _ = self.editor.set(editor);
+                self.go_to_place();
                 // The editor has a button for that of its own
                 if has_look(&self.path)
                     && let Some(button) = self.info.next_sibling()
@@ -421,6 +434,15 @@ impl Viewer {
             Err(e) if !matches!(e, margib_core::Error::Text(_)) => self.show_nothing(&e.to_string()),
             _ if edit => self.show_nothing(t("This is not a text file.")),
             _ => self.show_nothing(t("There is no preview for this kind of file.")),
+        }
+    }
+
+    /// As soon as the text is there.
+    fn go_to_place(&self) {
+        if let Some(editor) = self.editor.get()
+            && let Some((line, column, length)) = self.place.take()
+        {
+            editor.show_found(line, column, length);
         }
     }
 

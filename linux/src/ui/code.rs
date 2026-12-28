@@ -747,6 +747,12 @@ impl CodeView {
         self.scroll_mark_onscreen(&self.buffer().get_insert());
     }
 
+    /// The same in a text that is not on the screen yet.
+    pub fn open_at(&self, span: &Span) {
+        self.select(span);
+        self.follow_cursor();
+    }
+
     /// Whether the cursor was already on the screen. At once and not in an animation, which misses: lines on the way
     /// get their heights only as it goes on.
     fn jump_to_cursor(&self) -> bool {

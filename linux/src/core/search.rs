@@ -21,6 +21,17 @@ pub struct Found {
     /// Path from the folder of the search
     pub path: PathBuf,
     pub info: Info,
+    /// Where the text is, when Git has looked for it
+    pub hit: Option<Hit>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Hit {
+    pub line: u32,
+    /// How many signs are before it in the line
+    pub column: usize,
+    /// The line, or a part of it when it is long
+    pub text: String,
 }
 
 struct Work<'a> {
@@ -112,7 +123,7 @@ impl Work<'_> {
                 if found.len() >= MOST {
                     return Vec::new();
                 }
-                found.push(Found { path, info });
+                found.push(Found { path, info, hit: None });
             }
         }
         below
@@ -148,7 +159,8 @@ pub fn sort(found: &mut [Found]) {
 /// The results as a list for a panel.
 pub fn as_folder(root: &Path, found: &[Found]) -> Folder {
     let mut list = Folder::new_list(root);
-    for file in found {
+    let mut last = None;
+    for file in found.iter().filter(|f| last.replace(&f.path) != Some(&f.path)) {
         let name: &OsString = &file.path.clone().into_os_string();
         list.add(root, name, &file.info);
     }

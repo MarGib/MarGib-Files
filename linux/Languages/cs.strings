@@ -297,6 +297,7 @@
 "Files are still being copied." = "Soubory se ještě kopírují.";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "Mazat lze jen z telefonu s Androidem nastaveného na „Přenos souborů“.";
 "Files deleted over the cable do not go to the Trash of the phone." = "Soubory smazané přes kabel nejdou do koše telefonu.";
+"Files of This Version" = "Soubory této verze";
 "Files on Disk, Now" = "Soubory na disku, nyní";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "Soubory v telefonu odsud nelze měnit. Nejdřív je zkopírujte do počítače.";
 "Files on the phone cannot be deleted from here." = "Soubory v telefonu odsud nelze mazat.";
@@ -322,6 +323,7 @@
 "Finish…" = "Dokončit…";
 "First line: {0} characters" = "První řádek: {0} znaků";
 "First {0} results" = "Prvních {0} výsledků";
+"First {0} results. Search for more words or in a smaller folder." = "Prvních {0} výsledků. Zadejte více slov nebo zvolte menší složku.";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
 "Folder" = "Složka";
@@ -458,6 +460,7 @@
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
 "Like the system" = "Jako systém";
+"Line" = "Řádek";
 "Line Ends" = "Konce řádků";
 "Line Numbers" = "Čísla řádků";
 "Line {0}, column {1}" = "Řádek {0}, sloupec {1}";
@@ -573,6 +576,7 @@
 "On the Server" = "Na serveru";
 "On This Computer" = "V tomto počítači";
 "One Column" = "Jeden sloupec";
+"Only files kept in Git" = "Jen soubory v Gitu";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
 "only on the server ({0})" = "jen na serveru ({0})";
 "Only on this computer" = "Jen v tomto počítači";
@@ -831,6 +835,7 @@
 "Tags|git" = "Značky";
 "Terminal" = "Terminál";
 "Terminal Here" = "Terminal zde";
+"Text" = "Text";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";
 "This folder is a repository of its own." = "Tato složka je samostatné úložiště.";
 "This folder is empty." = "Tato složka je prázdná.";
+"This folder is not in a Git repository." = "Tato složka není v repozitáři Git.";
 "This folder is not there now." = "Tato složka tu teď není.";
 "This folder was not in this version." = "Tato složka v této verzi nebyla.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";

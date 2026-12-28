@@ -12,6 +12,7 @@ pub mod lanes;
 pub mod parts;
 pub mod past;
 pub mod run;
+pub mod search;
 pub mod server;
 pub mod setup;
 pub mod shelf;

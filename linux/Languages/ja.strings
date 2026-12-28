@@ -297,6 +297,7 @@
 "Files are still being copied." = "ファイルをまだコピーしています。";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "ファイルを削除できるのは、「ファイル転送」に設定されたAndroidのスマートフォンだけです。";
 "Files deleted over the cable do not go to the Trash of the phone." = "ケーブル経由で削除したファイルは、スマートフォンのゴミ箱に入らず、元に戻せません。";
+"Files of This Version" = "このバージョンのファイル";
 "Files on Disk, Now" = "現在のディスク上のファイル";
 "Files on the phone cannot be changed from here. Copy them to the computer first." = "スマートフォン内のファイルはここから変更できません。先にコンピューターにコピーしてください。";
 "Files on the phone cannot be deleted from here." = "スマートフォン内のファイルはここから削除できません。";
@@ -322,6 +323,7 @@
 "Finish…" = "完了させる…";
 "First line: {0} characters" = "1行目: {0}文字";
 "First {0} results" = "最初の{0}件";
+"First {0} results. Search for more words or in a smaller folder." = "最初の {0} 件。語を増やすか、小さいフォルダーで検索してください。";
 "Fjord" = "フィヨルド";
 "Focal length" = "焦点距離";
 "Folder" = "フォルダー";
@@ -458,6 +460,7 @@
 "Light" = "ライト";
 "Light / dark" = "ライト／ダーク";
 "Like the system" = "システム";
+"Line" = "行";
 "Line Ends" = "改行コード";
 "Line Numbers" = "行番号";
 "Line {0}, column {1}" = "{0}行、{1}列";
@@ -573,6 +576,7 @@
 "On the Server" = "サーバー上";
 "On This Computer" = "このコンピューター上";
 "One Column" = "1列で表示";
+"Only files kept in Git" = "Git のファイルのみ";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "左のみ: {0} · 右のみ: {1}（緑）· 相違: {2}（青が新しい方）";
 "only on the server ({0})" = "サーバーのみ ({0})";
 "Only on this computer" = "このコンピューターのみ";
@@ -831,6 +835,7 @@
 "Tags|git" = "タグ";
 "Terminal" = "端末";
 "Terminal Here" = "ここで端末を開く";
+"Text" = "テキスト";
 "text inside files (optional)" = "ファイル内のテキスト（任意）";
 "Text size:" = "文字サイズ:";
 "That would make more than 999 parts. Choose a larger size." = "分割数が999を超えます。もっと大きいサイズを選んでください。";
@@ -964,6 +969,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "このフォルダーは別のリポジトリなので、ファイルはこのバージョンに含まれていません。";
 "This folder is a repository of its own." = "このフォルダーは独立したリポジトリです。";
 "This folder is empty." = "このフォルダーは空です。";
+"This folder is not in a Git repository." = "このフォルダーはGitリポジトリの中にありません。";
 "This folder is not there now." = "このフォルダーは現在見つかりません。";
 "This folder was not in this version." = "このバージョンにはこのフォルダーがありませんでした。";
 "This is not a SHA-256 list." = "SHA-256の一覧ではありません。";
