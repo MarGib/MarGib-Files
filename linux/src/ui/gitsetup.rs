@@ -3,7 +3,7 @@
 
 use super::App;
 use super::dialogs;
-use super::git::{Repo, details_of};
+use super::git::details_of;
 use super::style::{background, spawn};
 use futures_channel::oneshot;
 use gtk::prelude::*;
@@ -14,6 +14,7 @@ use margib_core::names::size_text;
 use margib_core::text::{t, tf};
 use std::cell::{Cell, RefCell};
 use std::ffi::OsStr;
+use std::path::Path;
 use std::pin::pin;
 use std::rc::Rc;
 use std::task::Poll;
@@ -296,7 +297,7 @@ impl App {
     }
 
     /// GitHub has refused. True when the user has logged in, so what was refused can be tried again.
-    pub async fn log_in_to_github(self: &Rc<Self>, parent: &gtk::Window, repo: &Rc<Repo>) -> bool {
+    pub async fn log_in_to_github(self: &Rc<Self>, parent: &gtk::Window, folder: &Path) -> bool {
         let guide = Guide::new(parent, t("GitHub did not let Git in"));
         guide.window.present();
         let find = || background(|| glib::find_program_in_path("gh"));
@@ -336,7 +337,7 @@ impl App {
                 Login::Silent => {
                     guide.text.set_text(t("The code did not come. The same can be done in the terminal:"));
                     if guide.offer(&[t("Terminal").into(), t("Close").into()]).await == Some(0) {
-                        self.terminal_in(&repo.place.root, setup::LOGIN_COMMAND);
+                        self.terminal_in(folder, setup::LOGIN_COMMAND);
                     }
                     break false;
                 }

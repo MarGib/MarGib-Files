@@ -14,6 +14,7 @@
 "Add" = "添加";
 "Add to My Projects" = "添加到我的项目";
 "Added to .gitignore: {0}" = "已添加到 .gitignore：{0}";
+"Address" = "地址";
 "After" = "更改后";
 "After: {0}" = "之后：{0}";
 "After|version" = "之后";
@@ -76,6 +77,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "分支：{0}。你的更改已搁置在 Git 窗口中。";
 "Branches" = "分支";
 "Bring Back" = "取回";
+"Bring Them" = "获取";
 "Browse Inside ZIP…" = "浏览 ZIP 内容…";
 "By the author of the last commit in the branch" = "按分支最近一次提交的作者";
 "Calculate Folder Sizes" = "计算文件夹大小";
@@ -122,6 +124,11 @@
 "Choose…" = "选择…";
 "Clear finished" = "清除已完成项";
 "Click: active panel • Alt+click: opposite panel" = "单击：活动面板 • Alt+单击：另一侧面板";
+"Clone" = "克隆";
+"Clone Repository" = "克隆仓库";
+"Clone Repository…" = "克隆仓库…";
+"Cloned: {0}" = "已克隆：{0}";
+"Cloning…" = "正在克隆…";
 "Close" = "关闭";
 "Close Other Tabs" = "关闭其他标签页";
 "Close Tab" = "关闭标签页";
@@ -195,6 +202,7 @@
 "correction of a commit|undo" = "修正提交";
 "Create" = "创建";
 "Create .sha256 Manifest" = "创建 .sha256 校验清单";
+"Create Here" = "在此创建";
 "Created" = "创建日期";
 "Current Branch" = "当前分支";
 "Current branch: {0}" = "当前分支：{0}";
@@ -273,6 +281,7 @@
 "Encrypting…" = "正在加密…";
 "Enter a name." = "请输入名称。";
 "Enter a number of megabytes." = "请输入以 MB 为单位的数字。";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "请输入以 https:// 或 ssh:// 开头的地址，或 git@server:path 形式的地址。";
 "Enter Full Screen" = "进入全屏";
 "Enter the number of a line." = "请输入行号。";
 "Enter the server and the share." = "请输入服务器和共享名称。";
@@ -417,6 +426,7 @@
 "Install Git…" = "安装 Git…";
 "Installing MarGib Files {0}…" = "正在安装 MarGib Files {0}…";
 "Installing. The system asks for the password of the administrator." = "正在安装。系统会要求输入管理员密码。";
+"Into Folder" = "目标文件夹";
 "Invalid name." = "名称无效。";
 "Invert Selection" = "反向选择";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone：在“设置”›“App”›“照片”›“传输到 Mac 或 PC”中选择“保留原片”，然后重新复制。";
@@ -526,6 +536,7 @@
 "New Folder" = "新建文件夹";
 "New folder" = "新建文件夹";
 "New Folder…" = "新建文件夹…";
+"New Repository" = "新建仓库";
 "New Tab" = "新建标签页";
 "New Tag" = "新建标签";
 "New Tag…" = "新建标签…";
@@ -592,6 +603,7 @@
 "Opening “{0}”…   Esc cancels" = "正在打开“{0}”…   按 Esc 取消";
 "Opening…" = "正在打开…";
 "Operations" = "操作";
+"Or begin a new repository in this folder, with the files that are in it." = "或在此文件夹中用现有文件新建仓库。";
 "Orange" = "橙色";
 "Orange|icons" = "橙色";
 "Other files" = "其他文件";
@@ -818,6 +830,7 @@
 "Stop Keeping" = "停止管理";
 "Stopped. The other files stay on the phone." = "已停止。其余文件保留在手机上。";
 "Stopped. You can finish it later." = "已停止。您可以稍后继续完成。";
+"Submodules" = "子模块";
 "Subtitles 0.5 s earlier (G)" = "字幕提前 0.5 秒 (G)";
 "Subtitles 0.5 s later (H)" = "字幕延后 0.5 秒 (H)";
 "Subtitles and languages (C)" = "字幕和语言 (C)";
@@ -834,6 +847,7 @@
 "Tabs to Spaces" = "制表符转换为空格";
 "Tag: {0}" = "标签：{0}";
 "Tags|git" = "标签";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "请从地址中去掉密码。Git 会把它保存在任何人都能读取的文件中，需要时 Git 会自行询问。";
 "Terminal" = "终端";
 "Terminal Here" = "在此处打开终端";
 "Text" = "文本";
@@ -905,6 +919,7 @@
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program reads the files from the disk again and compares them with the phone." = "程序会从磁盘重新读取文件，并与手机上的进行比较。";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "每台计算机只会询问一次。如果您拒绝了，请拔下数据线后重新插入。";
+"The repository is ready. Your first commit begins its history." = "仓库已就绪。第一次提交将开始它的历史。";
 "The repository of this version is not there any more." = "此版本的仓库已不存在。";
 "The same text with other line ends" = "文本相同，换行符不同";
 "The same word: {0}" = "相同的词：{0}";
@@ -961,6 +976,7 @@
 "This disk is still in use." = "此磁盘仍在使用中。";
 "This file has {0} and has to be fetched from the phone first." = "此文件大小为 {0}，需要先从手机获取。";
 "This file has {0}. Copy it to the computer first (F5)." = "此文件大小为 {0}。请先将其复制到计算机 (F5)。";
+"This folder already belongs to a repository: {0}" = "此文件夹已属于一个仓库：{0}";
 "This folder belongs to another user, so Git does not open it." = "此文件夹属于其他用户，因此 Git 不会打开它。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "此文件夹属于其他用户，因此 Git 不会打开它。如果您信任它，请在终端中运行以下命令：";
 "This Folder from the Past" = "此文件夹的过去版本";
@@ -983,9 +999,11 @@
 "This name is already there." = "此名称已存在。";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "此仓库自带程序或设置，Git 会运行或使用它们。仅当您知道此文件夹的来源时才允许。";
 "This repository has its own programs. Click to decide whether you trust it." = "此仓库自带程序。点击以决定是否信任它。";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "此仓库内部使用了其他仓库（子模块）。也可以从它们的服务器获取。";
 "This text is not correct." = "此文本不正确。";
 "This version is not in the repository any more." = "此版本已不在仓库中。";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "此版本已不在仓库中。文件夹按当前状态显示：{0}";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "此版本的 Git 在这方面有已知漏洞：恶意仓库可能写入其文件夹之外。请只从您信任的人那里获取，并保持系统更新。";
 "This works only with files on a disk. Copy them first (F5)." = "仅适用于磁盘上的文件。请先复制 (F5)。";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "此功能仅适用于计算机上的文件。请先从手机复制 (F5)。";
 "This year" = "今年";
@@ -1002,6 +1020,7 @@
 "Tooltip delay:" = "工具提示延迟：";
 "Transfers" = "传输";
 "Trusted: {0}" = "受信任：{0}";
+"Try it once in the terminal, where Git can ask you:" = "请在终端中试一次，Git 可以在那里询问您：";
 "Two commits can be compared: click them with the right button." = "可以比较两个提交：请用右键点击它们。";
 "Two files would be named {0}." = "两个文件将使用相同的名称“{0}”。";
 "Typing filters the list" = "键入时过滤列表";

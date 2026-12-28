@@ -73,6 +73,7 @@ impl Command {
             "gitInstall" => "gitWindow",
             "gitPast" => "gitHistory",
             "gitProject" => "bookmark",
+            "gitClone" => "gitPull",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
@@ -231,6 +232,7 @@ static COMMANDS: &[Command] = &[
     command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::has_history),
     command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::has_history),
     command("gitPast", |_| "This Folder from the Past…", "", |a| a.choose_version(None)).when(App::has_history),
+    command("gitClone", |_| "Clone Repository…", "", |a| a.clone_repository()).when(|a| a.options().git),
     command("gitProject", |a| if a.repo().is_some_and(|r| a.is_project(&r.place.root)) { "Remove from My Projects" } else { "Add to My Projects" }, "", |a| a.toggle_project())
         .when(App::can_git),
     command("gitChanged", |_| "Show Only Changed Files", "", |a| a.show_only_changed()).when(App::can_git),
@@ -414,7 +416,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.push(app.branch_menu());
             list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere", "gitProject"]));
         }
-        "Network|menu" => add(&["siteManager", "connectSMB", "-", "disconnect"]),
+        "Network|menu" => add(&["siteManager", "connectSMB", "-", "gitClone", "-", "disconnect"]),
         _ => add(&["help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
     }
     list

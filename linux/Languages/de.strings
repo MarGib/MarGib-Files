@@ -14,6 +14,7 @@
 "Add" = "Hinzufügen";
 "Add to My Projects" = "Zu „Meine Projekte“ hinzufügen";
 "Added to .gitignore: {0}" = "Zu .gitignore hinzugefügt: {0}";
+"Address" = "Adresse";
 "After" = "Nachher";
 "After: {0}" = "Danach: {0}";
 "After|version" = "Nachher";
@@ -76,6 +77,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Deine Änderungen liegen beiseitegelegt im Git-Fenster.";
 "Branches" = "Branches";
 "Bring Back" = "Zurückholen";
+"Bring Them" = "Holen";
 "Browse Inside ZIP…" = "ZIP-Inhalt anzeigen …";
 "By the author of the last commit in the branch" = "Nach dem Autor des letzten Commits im Branch";
 "Calculate Folder Sizes" = "Ordnergrößen berechnen";
@@ -122,6 +124,11 @@
 "Choose…" = "Wählen …";
 "Clear finished" = "Fertige entfernen";
 "Click: active panel • Alt+click: opposite panel" = "Klick: aktives Panel • Alt+Klick: anderes Panel";
+"Clone" = "Klonen";
+"Clone Repository" = "Repository klonen";
+"Clone Repository…" = "Repository klonen…";
+"Cloned: {0}" = "Geklont: {0}";
+"Cloning…" = "Wird geklont…";
 "Close" = "Schließen";
 "Close Other Tabs" = "Andere Tabs schließen";
 "Close Tab" = "Tab schließen";
@@ -195,6 +202,7 @@
 "correction of a commit|undo" = "Korrektur eines Commits";
 "Create" = "Erstellen";
 "Create .sha256 Manifest" = ".sha256-Liste erstellen";
+"Create Here" = "Hier anlegen";
 "Created" = "Erstellt";
 "Current Branch" = "Aktueller Branch";
 "Current branch: {0}" = "Aktueller Branch: {0}";
@@ -273,6 +281,7 @@
 "Encrypting…" = "Wird verschlüsselt …";
 "Enter a name." = "Geben Sie einen Namen ein.";
 "Enter a number of megabytes." = "Gib eine Anzahl Megabyte ein.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Gib eine Adresse ein, die mit https:// oder ssh:// beginnt, oder wie git@server:pfad.";
 "Enter Full Screen" = "Vollbild einschalten";
 "Enter the number of a line." = "Gib eine Zeilennummer ein.";
 "Enter the server and the share." = "Gib den Server und die Freigabe ein.";
@@ -417,6 +426,7 @@
 "Install Git…" = "Git installieren…";
 "Installing MarGib Files {0}…" = "MarGib Files {0} wird installiert …";
 "Installing. The system asks for the password of the administrator." = "Wird installiert. Das System fragt nach dem Passwort des Administrators.";
+"Into Folder" = "In den Ordner";
 "Invalid name." = "Ungültiger Name.";
 "Invert Selection" = "Auswahl umkehren";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: Wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“ und kopiere noch einmal.";
@@ -526,6 +536,7 @@
 "New Folder" = "Neuer Ordner";
 "New folder" = "Neuer Ordner";
 "New Folder…" = "Neuer Ordner …";
+"New Repository" = "Neues Repository";
 "New Tab" = "Neuer Tab";
 "New Tag" = "Neues Tag";
 "New Tag…" = "Neues Tag…";
@@ -592,6 +603,7 @@
 "Opening “{0}”…   Esc cancels" = "„{0}“ wird geöffnet…   Esc bricht ab";
 "Opening…" = "Wird geöffnet …";
 "Operations" = "Vorgänge";
+"Or begin a new repository in this folder, with the files that are in it." = "Oder beginne in diesem Ordner ein neues Repository, mit den Dateien darin.";
 "Orange" = "Orange";
 "Orange|icons" = "Orange";
 "Other files" = "Andere Dateien";
@@ -818,6 +830,7 @@
 "Stop Keeping" = "Nicht mehr verwalten";
 "Stopped. The other files stay on the phone." = "Angehalten. Die übrigen Dateien bleiben auf dem Telefon.";
 "Stopped. You can finish it later." = "Angehalten. Du kannst es später fertigstellen.";
+"Submodules" = "Submodule";
 "Subtitles 0.5 s earlier (G)" = "Untertitel 0,5 s früher (G)";
 "Subtitles 0.5 s later (H)" = "Untertitel 0,5 s später (H)";
 "Subtitles and languages (C)" = "Untertitel und Sprachen (C)";
@@ -834,6 +847,7 @@
 "Tabs to Spaces" = "Tabulatoren in Leerzeichen";
 "Tag: {0}" = "Tag: {0}";
 "Tags|git" = "Tags";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Nimm das Passwort aus der Adresse. Git würde es in einer lesbaren Datei speichern und fragt selbst danach.";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier öffnen";
 "Text" = "Text";
@@ -905,6 +919,7 @@
 "The program finds photos and videos" = "Das Programm findet Fotos und Videos";
 "The program reads the files from the disk again and compares them with the phone." = "Das Programm liest die Dateien noch einmal vom Laufwerk und vergleicht sie mit dem Telefon.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Die Frage kommt einmal je Computer. Wenn du abgelehnt hast, ziehe das Kabel ab und stecke es wieder ein.";
+"The repository is ready. Your first commit begins its history." = "Das Repository ist bereit. Mit dem ersten Commit beginnt seine Geschichte.";
 "The repository of this version is not there any more." = "Das Repository dieser Version ist nicht mehr da.";
 "The same text with other line ends" = "Gleicher Text, andere Zeilenenden";
 "The same word: {0}" = "Gleiches Wort: {0}";
@@ -961,6 +976,7 @@
 "This disk is still in use." = "Dieses Laufwerk wird noch benutzt.";
 "This file has {0} and has to be fetched from the phone first." = "Diese Datei hat {0} und muss erst vom Telefon geholt werden.";
 "This file has {0}. Copy it to the computer first (F5)." = "Diese Datei hat {0}. Kopiere sie zuerst auf den Computer (F5).";
+"This folder already belongs to a repository: {0}" = "Dieser Ordner gehört schon zu einem Repository: {0}";
 "This folder belongs to another user, so Git does not open it." = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht. Wenn Sie ihm vertrauen, führen Sie diesen Befehl im Terminal aus:";
 "This Folder from the Past" = "Dieser Ordner von früher";
@@ -983,9 +999,11 @@
 "This name is already there." = "Dieser Name ist bereits vorhanden.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Dieses Repository hat eigene Programme oder Einstellungen, die Git ausführt oder verwendet. Erlauben Sie das nur, wenn Sie wissen, woher der Ordner stammt.";
 "This repository has its own programs. Click to decide whether you trust it." = "Dieses Repository hat eigene Programme. Klicken Sie, um zu entscheiden, ob Sie ihm vertrauen.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "Dieses Repository verwendet andere in sich (Submodule). Sie können auch von ihren Servern geholt werden.";
 "This text is not correct." = "Dieser Text ist fehlerhaft.";
 "This version is not in the repository any more." = "Diese Version ist nicht mehr im Repository.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Diese Version ist nicht mehr im Repository. Der Ordner wird so gezeigt, wie er jetzt ist: {0}";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Diese Version von Git hatte hier eine bekannte Lücke: Ein bösartiges Repository konnte außerhalb seines Ordners schreiben. Hole sie nur von Leuten, denen du vertraust, und halte das System aktuell.";
 "This works only with files on a disk. Copy them first (F5)." = "Das geht nur mit Dateien auf einem Laufwerk. Kopiere sie zuerst (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Das geht nur mit Dateien auf dem Computer. Kopiere sie zuerst vom Telefon (F5).";
 "This year" = "Dieses Jahr";
@@ -1002,6 +1020,7 @@
 "Tooltip delay:" = "Verzögerung für Tipps:";
 "Transfers" = "Übertragungen";
 "Trusted: {0}" = "Vertraut: {0}";
+"Try it once in the terminal, where Git can ask you:" = "Versuche es einmal im Terminal, wo Git dich fragen kann:";
 "Two commits can be compared: click them with the right button." = "Zwei Commits lassen sich vergleichen: mit der rechten Taste anklicken.";
 "Two files would be named {0}." = "Zwei Dateien würden {0} heißen.";
 "Typing filters the list" = "Tippen filtert die Liste";

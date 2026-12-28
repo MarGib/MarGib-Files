@@ -3,6 +3,7 @@
 mod actions;
 mod badge;
 mod bars;
+mod clone;
 mod code;
 mod columns;
 mod commands;

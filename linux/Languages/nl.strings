@@ -14,6 +14,7 @@
 "Add" = "Voeg toe";
 "Add to My Projects" = "Toevoegen aan Mijn projecten";
 "Added to .gitignore: {0}" = "Toegevoegd aan .gitignore: {0}";
+"Address" = "Adres";
 "After" = "Straks";
 "After: {0}" = "Erna: {0}";
 "After|version" = "Na";
@@ -76,6 +77,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Je wijzigingen staan opzij in het Git-venster.";
 "Branches" = "Branches";
 "Bring Back" = "Terughalen";
+"Bring Them" = "Ophalen";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "By the author of the last commit in the branch" = "Volgens de auteur van de laatste commit in de branch";
 "Calculate Folder Sizes" = "Bereken mapgroottes";
@@ -122,6 +124,11 @@
 "Choose…" = "Kies…";
 "Clear finished" = "Wis voltooide";
 "Click: active panel • Alt+click: opposite panel" = "Klik: actief paneel • Alt+klik: ander paneel";
+"Clone" = "Klonen";
+"Clone Repository" = "Repository klonen";
+"Clone Repository…" = "Repository klonen…";
+"Cloned: {0}" = "Gekloond: {0}";
+"Cloning…" = "Klonen…";
 "Close" = "Sluit";
 "Close Other Tabs" = "Andere tabbladen sluiten";
 "Close Tab" = "Sluit tabblad";
@@ -195,6 +202,7 @@
 "correction of a commit|undo" = "correctie van een commit";
 "Create" = "Maak aan";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
+"Create Here" = "Hier maken";
 "Created" = "Aangemaakt";
 "Current Branch" = "Huidige branch";
 "Current branch: {0}" = "Huidige branch: {0}";
@@ -273,6 +281,7 @@
 "Encrypting…" = "Versleutelen…";
 "Enter a name." = "Voer een naam in.";
 "Enter a number of megabytes." = "Voer een aantal megabytes in.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Voer een adres in dat begint met https:// of ssh://, of zoals git@server:pad.";
 "Enter Full Screen" = "Schakel schermvullende weergave in";
 "Enter the number of a line." = "Voer een regelnummer in.";
 "Enter the server and the share." = "Voer de server en de gedeelde map in.";
@@ -417,6 +426,7 @@
 "Install Git…" = "Git installeren…";
 "Installing MarGib Files {0}…" = "MarGib Files {0} wordt geïnstalleerd…";
 "Installing. The system asks for the password of the administrator." = "Bezig met installeren. Het systeem vraagt om het wachtwoord van de beheerder.";
+"Into Folder" = "In map";
 "Invalid name." = "Ongeldige naam.";
 "Invert Selection" = "Keer selectie om";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
@@ -526,6 +536,7 @@
 "New Folder" = "Nieuwe map";
 "New folder" = "Nieuwe map";
 "New Folder…" = "Nieuwe map…";
+"New Repository" = "Nieuwe repository";
 "New Tab" = "Nieuw tabblad";
 "New Tag" = "Nieuwe tag";
 "New Tag…" = "Nieuwe tag…";
@@ -592,6 +603,7 @@
 "Opening “{0}”…   Esc cancels" = "“{0}” wordt geopend…   Esc annuleert";
 "Opening…" = "Openen…";
 "Operations" = "Bewerkingen";
+"Or begin a new repository in this folder, with the files that are in it." = "Of begin een nieuwe repository in deze map, met de bestanden erin.";
 "Orange" = "Oranje";
 "Orange|icons" = "Oranje";
 "Other files" = "Andere bestanden";
@@ -818,6 +830,7 @@
 "Stop Keeping" = "Niet meer bewaren";
 "Stopped. The other files stay on the phone." = "Gestopt. De andere bestanden blijven op de telefoon.";
 "Stopped. You can finish it later." = "Gestopt. U kunt het later afmaken.";
+"Submodules" = "Submodules";
 "Subtitles 0.5 s earlier (G)" = "Ondertitels 0,5 s eerder (G)";
 "Subtitles 0.5 s later (H)" = "Ondertitels 0,5 s later (H)";
 "Subtitles and languages (C)" = "Ondertitels en talen (C)";
@@ -834,6 +847,7 @@
 "Tabs to Spaces" = "Tabs naar spaties";
 "Tag: {0}" = "Tag: {0}";
 "Tags|git" = "Tags";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Haal het wachtwoord uit het adres. Git zou het in een leesbaar bestand bewaren en vraagt er zelf om.";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier";
 "Text" = "Tekst";
@@ -905,6 +919,7 @@
 "The program finds photos and videos" = "Het programma vindt foto's en video's";
 "The program reads the files from the disk again and compares them with the phone." = "Het programma leest de bestanden opnieuw van de schijf en vergelijkt ze met de telefoon.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "De vraag komt één keer per computer. Hebt u geweigerd, koppel de kabel dan los en sluit hem weer aan.";
+"The repository is ready. Your first commit begins its history." = "De repository is klaar. Je eerste commit begint de geschiedenis.";
 "The repository of this version is not there any more." = "De repository van deze versie is er niet meer.";
 "The same text with other line ends" = "Zelfde tekst, andere regeleinden";
 "The same word: {0}" = "Hetzelfde woord: {0}";
@@ -961,6 +976,7 @@
 "This disk is still in use." = "Dit station is nog in gebruik.";
 "This file has {0} and has to be fetched from the phone first." = "Dit bestand is {0} en moet eerst van de telefoon worden opgehaald.";
 "This file has {0}. Copy it to the computer first (F5)." = "Dit bestand is {0}. Kopieer het eerst naar de computer (F5).";
+"This folder already belongs to a repository: {0}" = "Deze map hoort al bij een repository: {0}";
 "This folder belongs to another user, so Git does not open it." = "Deze map is van een andere gebruiker, dus Git opent hem niet.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Deze map is van een andere gebruiker, dus Git opent hem niet. Als je hem vertrouwt, voer dan deze opdracht uit in de terminal:";
 "This Folder from the Past" = "Deze map uit het verleden";
@@ -983,9 +999,11 @@
 "This name is already there." = "Deze naam bestaat al.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Deze repository heeft eigen programma’s of instellingen, die Git zal uitvoeren of gebruiken. Sta dit alleen toe als je weet waar de map vandaan komt.";
 "This repository has its own programs. Click to decide whether you trust it." = "Deze repository heeft eigen programma’s. Klik om te bepalen of je hem vertrouwt.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "Deze repository gebruikt andere erin (submodules). Die kunnen ook van hun servers worden gehaald.";
 "This text is not correct." = "Deze tekst bevat een fout.";
 "This version is not in the repository any more." = "Deze versie zit niet meer in de repository.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Deze versie zit niet meer in de repository. De map wordt getoond zoals ze nu is: {0}";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Deze versie van Git had hier een bekend lek: een kwaadaardige repository kon buiten zijn map schrijven. Haal ze alleen op bij mensen die je vertrouwt en houd het systeem bijgewerkt.";
 "This works only with files on a disk. Copy them first (F5)." = "Dit werkt alleen met bestanden op een schijf. Kopieer ze eerst (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Dit werkt alleen met bestanden op de computer. Kopieer ze eerst van de telefoon (F5).";
 "This year" = "Dit jaar";
@@ -1002,6 +1020,7 @@
 "Tooltip delay:" = "Vertraging van tips:";
 "Transfers" = "Overdrachten";
 "Trusted: {0}" = "Vertrouwd: {0}";
+"Try it once in the terminal, where Git can ask you:" = "Probeer het één keer in de terminal, waar Git je iets kan vragen:";
 "Two commits can be compared: click them with the right button." = "Twee commits kun je vergelijken: klik er met rechts op.";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";

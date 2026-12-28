@@ -14,6 +14,7 @@
 "Add" = "Додати";
 "Add to My Projects" = "Додати до Моїх проєктів";
 "Added to .gitignore: {0}" = "Додано до .gitignore: {0}";
+"Address" = "Адреса";
 "After" = "Після";
 "After: {0}" = "Наступні: {0}";
 "After|version" = "Після";
@@ -76,6 +77,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Гілка: {0}. Ваші зміни відкладено у вікні Git.";
 "Branches" = "Гілки";
 "Bring Back" = "Повернути";
+"Bring Them" = "Отримати";
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "By the author of the last commit in the branch" = "За автором останнього коміту в гілці";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
@@ -122,6 +124,11 @@
 "Choose…" = "Вибрати…";
 "Clear finished" = "Прибрати завершені";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
+"Clone" = "Клонувати";
+"Clone Repository" = "Клонувати репозиторій";
+"Clone Repository…" = "Клонувати репозиторій…";
+"Cloned: {0}" = "Клоновано: {0}";
+"Cloning…" = "Клонування…";
 "Close" = "Закрити";
 "Close Other Tabs" = "Закрити інші вкладки";
 "Close Tab" = "Закрити вкладку";
@@ -195,6 +202,7 @@
 "correction of a commit|undo" = "виправлення коміту";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
+"Create Here" = "Створити тут";
 "Created" = "Створено";
 "Current Branch" = "Поточна гілка";
 "Current branch: {0}" = "Поточна гілка: {0}";
@@ -273,6 +281,7 @@
 "Encrypting…" = "Шифрування…";
 "Enter a name." = "Введіть назву.";
 "Enter a number of megabytes." = "Введіть кількість мегабайтів.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
 "Enter Full Screen" = "На весь екран";
 "Enter the number of a line." = "Введіть номер рядка.";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
@@ -417,6 +426,7 @@
 "Install Git…" = "Встановити Git…";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
 "Installing. The system asks for the password of the administrator." = "Встановлення. Система запитає пароль адміністратора.";
+"Into Folder" = "У папку";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
@@ -526,6 +536,7 @@
 "New Folder" = "Нова папка";
 "New folder" = "Нова папка";
 "New Folder…" = "Нова папка…";
+"New Repository" = "Новий репозиторій";
 "New Tab" = "Нова вкладка";
 "New Tag" = "Новий тег";
 "New Tag…" = "Новий тег…";
@@ -592,6 +603,7 @@
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
 "Opening…" = "Відкривання…";
 "Operations" = "Операції";
+"Or begin a new repository in this folder, with the files that are in it." = "Або створіть новий репозиторій у цій папці, з файлами, що в ній є.";
 "Orange" = "Оранжевий";
 "Orange|icons" = "Оранжеві";
 "Other files" = "Інші файли";
@@ -818,6 +830,7 @@
 "Stop Keeping" = "Припинити зберігати";
 "Stopped. The other files stay on the phone." = "Зупинено. Решта файлів залишається в телефоні.";
 "Stopped. You can finish it later." = "Зупинено. Можна завершити пізніше.";
+"Submodules" = "Субмодулі";
 "Subtitles 0.5 s earlier (G)" = "Субтитри на 0,5 с раніше (G)";
 "Subtitles 0.5 s later (H)" = "Субтитри на 0,5 с пізніше (H)";
 "Subtitles and languages (C)" = "Субтитри й мови (C)";
@@ -834,6 +847,7 @@
 "Tabs to Spaces" = "Табуляції на пробіли";
 "Tag: {0}" = "Тег: {0}";
 "Tags|git" = "Теги";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Приберіть пароль з адреси. Git зберіг би його у файлі, який може прочитати будь-хто, і сам про нього запитає.";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
 "Text" = "Текст";
@@ -905,6 +919,7 @@
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The program reads the files from the disk again and compares them with the phone." = "Програма ще раз прочитає файли з диска й порівняє їх із телефоном.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Запитання з’являється раз для кожного комп’ютера. Якщо ви відмовили, від’єднайте кабель і підключіть знову.";
+"The repository is ready. Your first commit begins its history." = "Репозиторій готовий. Перший коміт почне його історію.";
 "The repository of this version is not there any more." = "Репозиторію цієї версії тут більше немає.";
 "The same text with other line ends" = "Той самий текст, інші кінці рядків";
 "The same word: {0}" = "Те саме слово: {0}";
@@ -961,6 +976,7 @@
 "This disk is still in use." = "Цей диск ще використовується.";
 "This file has {0} and has to be fetched from the phone first." = "Цей файл має {0}, і спочатку його треба отримати з телефона.";
 "This file has {0}. Copy it to the computer first (F5)." = "Цей файл має {0}. Спочатку скопіюйте його на комп’ютер (F5).";
+"This folder already belongs to a repository: {0}" = "Ця папка вже належить до репозиторію: {0}";
 "This folder belongs to another user, so Git does not open it." = "Ця тека належить іншому користувачеві, тому Git її не відкриває.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ця тека належить іншому користувачеві, тому Git її не відкриває. Якщо ви їй довіряєте, виконайте в терміналі цю команду:";
 "This Folder from the Past" = "Ця папка з минулого";
@@ -983,9 +999,11 @@
 "This name is already there." = "Така назва вже існує.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Цей репозиторій має власні програми або налаштування, які Git запустить чи використає. Дозволяйте це, лише якщо знаєте, звідки ця тека.";
 "This repository has its own programs. Click to decide whether you trust it." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити, чи довіряєте ви йому.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "Цей репозиторій містить у собі інші (субмодулі). Їх також можна отримати з їхніх серверів.";
 "This text is not correct." = "Цей текст містить помилку.";
 "This version is not in the repository any more." = "Цієї версії більше немає в репозиторії.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Цієї версії більше немає в репозиторії. Папку показано такою, якою вона є зараз: {0}";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Ця версія Git мала тут відому вразливість: ворожий репозиторій міг записувати поза своєю папкою. Отримуйте їх лише від людей, яким довіряєте, і оновлюйте систему.";
 "This works only with files on a disk. Copy them first (F5)." = "Це працює лише з файлами на диску. Спершу скопіюйте їх (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Це працює лише з файлами на комп’ютері. Спочатку скопіюйте їх із телефона (F5).";
 "This year" = "Цей рік";
@@ -1002,6 +1020,7 @@
 "Tooltip delay:" = "Затримка підказок:";
 "Transfers" = "Передавання";
 "Trusted: {0}" = "Довірений: {0}";
+"Try it once in the terminal, where Git can ask you:" = "Спробуйте один раз у терміналі, де Git може вас запитати:";
 "Two commits can be compared: click them with the right button." = "Два коміти можна порівняти: клацніть їх правою кнопкою.";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "Typing filters the list" = "Введення фільтрує список";

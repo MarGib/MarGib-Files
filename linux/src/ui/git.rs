@@ -206,7 +206,7 @@ impl Desk {
 }
 
 /// Passes the count of Git on to whoever waits.
-fn counter(cancel: &Cancel) -> impl FnMut(Progress) {
+pub fn counter(cancel: &Cancel) -> impl FnMut(Progress) {
     let cancel = cancel.clone();
     let mut last = 0;
     move |progress| {
@@ -268,6 +268,10 @@ impl App {
     }
 
     /// Makes repositories, also in the background. None without Git.
+    pub fn git_program(&self) -> Option<git::Git> {
+        self.git.program.borrow().clone()
+    }
+
     pub fn repository_at(&self) -> Option<impl Fn(Place) -> Repository + Clone + Send + 'static> {
         let (program, trusted) = (self.git.program.borrow().clone()?, self.git.trusted.clone());
         Some(move |place| Repository::new(place, program.clone(), trusted.clone()))
@@ -573,7 +577,7 @@ impl App {
                 }
                 Ok(Err(Problem::Git(Reason::Login, words))) if repo.can_log_in(&words) => {
                     repo.refused.set(true);
-                    if !self.log_in_to_github(&desk.window(self), repo).await {
+                    if !self.log_in_to_github(&desk.window(self), &repo.place.root).await {
                         return None;
                     }
                     repo.refused.set(false);
@@ -588,7 +592,7 @@ impl App {
         }
     }
 
-    fn show_work(self: &Rc<Self>, desk: &Desk, note: &str, cancel: &Cancel, is_over: &Rc<Cell<bool>>) -> u32 {
+    pub fn show_work(self: &Rc<Self>, desk: &Desk, note: &str, cancel: &Cancel, is_over: &Rc<Cell<bool>>) -> u32 {
         let number = match desk {
             Desk::Main => {
                 let number = self.show_note(&tf("{0}   Esc cancels", &[&note]));
@@ -620,7 +624,7 @@ impl App {
         number
     }
 
-    fn hide_work(&self, desk: &Desk, number: u32) {
+    pub fn hide_work(&self, desk: &Desk, number: u32) {
         match desk {
             Desk::Main => {
                 self.works.borrow_mut().retain(|w| w.0 != number);
@@ -753,7 +757,7 @@ impl App {
             let log_in = move || {
                 let (app, repo) = (app.clone(), own.clone());
                 spawn(async move {
-                    if app.log_in_to_github(app.window.upcast_ref(), &repo).await {
+                    if app.log_in_to_github(app.window.upcast_ref(), &repo.place.root).await {
                         repo.refused.set(false);
                         app.git_fetch(Desk::Main, repo);
                     }
@@ -1169,10 +1173,10 @@ pub fn details_of(text: &str) -> gtk::ScrolledWindow {
 }
 
 /// The name of a button and what it does.
-type Way = (&'static str, Box<dyn Fn()>);
+pub type Way = (&'static str, Box<dyn Fn()>);
 
 /// An explanation with a command to copy, the words of Git for those who want them, and ways out.
-fn tell(parent: &gtk::Window, title: &str, text: &str, command: Option<&str>, details: &str, ways: Vec<Way>) {
+pub fn tell(parent: &gtk::Window, title: &str, text: &str, command: Option<&str>, details: &str, ways: Vec<Way>) {
     let (window, content) = dialogs::frame(parent, title, 520);
     content.append(&dialogs::text(text));
     if let Some(command) = command {

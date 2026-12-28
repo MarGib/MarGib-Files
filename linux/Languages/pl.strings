@@ -14,6 +14,7 @@
 "Add" = "Dodaj";
 "Add to My Projects" = "Dodaj do Moich projektów";
 "Added to .gitignore: {0}" = "Dopisano do .gitignore: {0}";
+"Address" = "Adres";
 "After" = "Po zmianie";
 "After: {0}" = "Następne: {0}";
 "After|version" = "Po";
@@ -76,6 +77,7 @@
 "Branch: {0}. Your changes are put aside in the Git window." = "Gałąź: {0}. Zmiany czekają w oknie Git, w Odłożonych.";
 "Branches" = "Gałęzie";
 "Bring Back" = "Przywróć";
+"Bring Them" = "Pobierz je";
 "Browse Inside ZIP…" = "Przeglądaj ZIP…";
 "By the author of the last commit in the branch" = "Według autora ostatniego zatwierdzenia w gałęzi";
 "Calculate Folder Sizes" = "Oblicz rozmiary folderów";
@@ -122,6 +124,11 @@
 "Choose…" = "Wybierz…";
 "Clear finished" = "Wyczyść ukończone";
 "Click: active panel • Alt+click: opposite panel" = "Kliknij: aktywny panel • Alt+klik: drugi panel";
+"Clone" = "Klonuj";
+"Clone Repository" = "Klonuj repozytorium";
+"Clone Repository…" = "Klonuj repozytorium…";
+"Cloned: {0}" = "Sklonowano: {0}";
+"Cloning…" = "Klonowanie…";
 "Close" = "Zamknij";
 "Close Other Tabs" = "Zamknij pozostałe karty";
 "Close Tab" = "Zamknij kartę";
@@ -195,6 +202,7 @@
 "correction of a commit|undo" = "poprawienie zatwierdzenia";
 "Create" = "Utwórz";
 "Create .sha256 Manifest" = "Utwórz listę .sha256";
+"Create Here" = "Utwórz tutaj";
 "Created" = "Utworzono";
 "Current Branch" = "Bieżąca gałąź";
 "Current branch: {0}" = "Bieżąca gałąź: {0}";
@@ -273,6 +281,7 @@
 "Encrypting…" = "Szyfruję…";
 "Enter a name." = "Wpisz nazwę.";
 "Enter a number of megabytes." = "Wpisz liczbę megabajtów.";
+"Enter an address that begins with https:// or ssh://, or like git@server:path." = "Wpisz adres, który zaczyna się od https:// albo ssh://, lub w postaci git@serwer:ścieżka.";
 "Enter Full Screen" = "Włącz pełny ekran";
 "Enter the number of a line." = "Podaj numer wiersza.";
 "Enter the server and the share." = "Wpisz serwer i udział.";
@@ -417,6 +426,7 @@
 "Install Git…" = "Zainstaluj Git…";
 "Installing MarGib Files {0}…" = "Instalowanie MarGib Files {0}…";
 "Installing. The system asks for the password of the administrator." = "Instaluję. System zapyta o hasło administratora.";
+"Into Folder" = "Do folderu";
 "Invalid name." = "Nieprawidłowa nazwa.";
 "Invert Selection" = "Odwróć zaznaczenie";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC, wybierz „Zachowaj oryginały” i skopiuj jeszcze raz.";
@@ -526,6 +536,7 @@
 "New Folder" = "Nowy folder";
 "New folder" = "Nowy folder";
 "New Folder…" = "Nowy folder…";
+"New Repository" = "Nowe repozytorium";
 "New Tab" = "Nowa karta";
 "New Tag" = "Nowa etykieta";
 "New Tag…" = "Nowa etykieta…";
@@ -592,6 +603,7 @@
 "Opening “{0}”…   Esc cancels" = "Otwieranie „{0}”…   Esc przerywa";
 "Opening…" = "Otwieranie…";
 "Operations" = "Operacje";
+"Or begin a new repository in this folder, with the files that are in it." = "Albo utwórz nowe repozytorium w tym folderze, z plikami, które w nim są.";
 "Orange" = "Pomarańczowa";
 "Orange|icons" = "Pomarańczowe";
 "Other files" = "Inne pliki";
@@ -818,6 +830,7 @@
 "Stop Keeping" = "Przestań zapisywać";
 "Stopped. The other files stay on the phone." = "Przerwano. Pozostałe pliki zostają w telefonie.";
 "Stopped. You can finish it later." = "Zatrzymano. Możesz dokończyć później.";
+"Submodules" = "Submoduły";
 "Subtitles 0.5 s earlier (G)" = "Napisy 0,5 s wcześniej (G)";
 "Subtitles 0.5 s later (H)" = "Napisy 0,5 s później (H)";
 "Subtitles and languages (C)" = "Napisy i języki (C)";
@@ -834,6 +847,7 @@
 "Tabs to Spaces" = "Tabulatory na spacje";
 "Tag: {0}" = "Etykieta: {0}";
 "Tags|git" = "Etykiety";
+"Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Usuń hasło z adresu. Git zapisałby je w pliku, który każdy może przeczytać, a w razie potrzeby sam o nie zapyta.";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal tutaj";
 "Text" = "Tekst";
@@ -905,6 +919,7 @@
 "The program finds photos and videos" = "Program znajdzie zdjęcia i filmy";
 "The program reads the files from the disk again and compares them with the phone." = "Program przeczyta pliki z dysku jeszcze raz i porówna je z telefonem.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Pytanie pojawia się raz dla każdego komputera. Jeśli odmówiono zgody, odłącz kabel i podłącz go ponownie.";
+"The repository is ready. Your first commit begins its history." = "Repozytorium jest gotowe. Pierwsze zatwierdzenie zacznie jego historię.";
 "The repository of this version is not there any more." = "Repozytorium tej wersji już tu nie ma.";
 "The same text with other line ends" = "Ten sam tekst, inne końce wierszy";
 "The same word: {0}" = "To samo słowo: {0}";
@@ -961,6 +976,7 @@
 "This disk is still in use." = "Ten dysk jest jeszcze używany.";
 "This file has {0} and has to be fetched from the phone first." = "Ten plik ma {0} i trzeba go najpierw pobrać z telefonu.";
 "This file has {0}. Copy it to the computer first (F5)." = "Ten plik ma {0}. Najpierw skopiuj go na komputer (F5).";
+"This folder already belongs to a repository: {0}" = "Ten folder należy już do repozytorium: {0}";
 "This folder belongs to another user, so Git does not open it." = "Ten folder należy do innego użytkownika, więc Git go nie otwiera.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ten folder należy do innego użytkownika, więc Git go nie otwiera. Jeśli mu ufasz, uruchom w terminalu to polecenie:";
 "This Folder from the Past" = "Ten folder z przeszłości";
@@ -983,9 +999,11 @@
 "This name is already there." = "Taka nazwa już istnieje.";
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "To repozytorium ma własne programy lub ustawienia, które Git uruchomi albo użyje. Pozwól na to tylko wtedy, gdy wiesz, skąd pochodzi ten folder.";
 "This repository has its own programs. Click to decide whether you trust it." = "To repozytorium ma własne programy. Kliknij i zdecyduj, czy mu ufasz.";
+"This repository uses others inside of it (submodules). They can be brought from their servers too." = "To repozytorium używa innych, umieszczonych w środku (submodułów). Można je też pobrać z ich serwerów.";
 "This text is not correct." = "Ten tekst zawiera błąd.";
 "This version is not in the repository any more." = "Tej wersji nie ma już w repozytorium.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Tej wersji nie ma już w repozytorium. Folder jest pokazany taki, jaki jest teraz: {0}";
+"This version of Git had a known hole in this: a hostile repository could write outside of its folder. Bring them only from people you trust, and keep the system up to date." = "Ta wersja Gita miała tu znaną lukę: wrogie repozytorium mogło zapisać coś poza swoim folderem. Pobieraj submoduły tylko od osób, którym ufasz, i aktualizuj system.";
 "This works only with files on a disk. Copy them first (F5)." = "To działa tylko z plikami na dysku. Najpierw je skopiuj (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To działa tylko z plikami na komputerze. Najpierw skopiuj je z telefonu (F5).";
 "This year" = "Ten rok";
@@ -1002,6 +1020,7 @@
 "Tooltip delay:" = "Opóźnienie podpowiedzi:";
 "Transfers" = "Transfery";
 "Trusted: {0}" = "Zaufany: {0}";
+"Try it once in the terminal, where Git can ask you:" = "Spróbuj raz w terminalu, gdzie Git może o coś zapytać:";
 "Two commits can be compared: click them with the right button." = "Dwa zatwierdzenia można porównać: kliknij je prawym przyciskiem.";
 "Two files would be named {0}." = "Dwa pliki miałyby nazwę {0}.";
 "Typing filters the list" = "Pisanie filtruje listę";
