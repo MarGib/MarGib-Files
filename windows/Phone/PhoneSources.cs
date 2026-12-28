@@ -44,7 +44,15 @@ public sealed class CablePhone : IPhoneSource
     public void Rename(PhoneFile file, string name) => Try(() => { _connection.Rename(file.Id, name); return true; });
     public void NewFolder(string parent, string name) => Try(() => { _connection.NewFolder(NumberOf(parent), name); return true; });
     private string NumberOf(string folder) => Find(folder) ?? throw new PhoneException(PhoneReason.Gone);
-    public PhoneFile? Stat(PhoneFile file) => Try(() => _connection.Look(file.Id)) is { } e ? FileOf(e, file.Path) : null;
+
+    /// <summary>Null only when the phone is there and says that it does not have this file.</summary>
+    public PhoneFile? Stat(PhoneFile file)
+    {
+        if (Try(() => _connection.Look(file.Id)) is { } e) return FileOf(e, file.Path);
+        if (!Try(() => _connection.Read(PortableDevices.Connection.Root).Any(s => s.IsFolder))) throw new PhoneException(PhoneReason.Away);
+        return null;
+    }
+
     public long Free => Try(() => _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList().Sum(s => _connection.SpaceOf(s.Id).Free));
 
     /// <summary>The storages, each with its free space and its size.</summary>
@@ -95,6 +103,8 @@ public sealed class CablePhone : IPhoneSource
                 }
             }
         }
+        // A phone whose cable comes out just ends its lists, without an error, and they look whole
+        if (Look() != PhoneState.Ready) throw new PhoneException(PhoneReason.Away);
         return true;
     });
 
