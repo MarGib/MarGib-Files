@@ -3,7 +3,7 @@
 use super::fit::Fit;
 use super::list::{Event, FileList, Place};
 use super::pathbar::{Click, PathBar};
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::{App, commands, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
@@ -333,7 +333,7 @@ impl App {
 
     fn list_event(self: &Rc<Self>, side: usize, event: Event) {
         match event {
-            Event::Selection => self.show_footer(side),
+            Event::Selection => self.show_selected(side),
             Event::Focus => {
                 if self.active() != side {
                     self.activate(side, false);
@@ -805,6 +805,24 @@ impl App {
     // ── The line below the list ──
 
     pub fn show_footer(self: &Rc<Self>, side: usize) {
+        self.show_selected(side);
+        self.show_free(side);
+    }
+
+    /// How much room there is. Only disks in this computer are asked, and never by the window itself.
+    fn show_free(self: &Rc<Self>, side: usize) {
+        let app = self.clone();
+        spawn(async move {
+            let folder = app.panel(side).state.borrow().folder.clone();
+            let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
+            let free = background(move || disks::space(&path.filter(|p| disks::is_near(p))?)).await;
+            if app.panel(side).state.borrow().folder.path == folder.path {
+                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
+            }
+        });
+    }
+
+    fn show_selected(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let s = panel.state.borrow();
         let selected = panel.list.selected();
@@ -827,10 +845,6 @@ impl App {
         if side == self.active() {
             self.show_preview();
         }
-        // Only disks in this computer, because a server may let the window wait
-        let can_ask = s.folder.error.is_none() && disks::is_near(&s.folder.path);
-        let free = can_ask.then(|| disks::space(&s.folder.path)).flatten();
-        panel.free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
     }
 
     /// The tooltip of a file.

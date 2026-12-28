@@ -15,6 +15,7 @@ use margib_core::{Cancel, files, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
+use std::time::Duration;
 
 const GNOME_FILES: &str = "x-special/gnome-copied-files";
 
@@ -319,8 +320,15 @@ impl App {
         let side = self.active();
         let what = if paths.len() == 1 { display_name(&paths[0]) } else { paths.len().to_string() };
         let title = format!("{}: {what}", t(if forever { "Delete" } else { "Move to Trash" }));
-        if forever {
-            self.toast(t("Deleting…"));
+        // The note stays as long as it takes
+        let note = forever.then(|| self.show_note(t("Deleting…")));
+        if let Some(number) = note.filter(|_| paths.first().is_some_and(|p| !is_near(p))) {
+            let app = Rc::downgrade(self);
+            glib::timeout_add_local_once(Duration::from_secs(3), move || {
+                if let Some(app) = app.upgrade() {
+                    app.change_note(number, &format!("{} {}", t("Deleting…"), t("Waiting for the server…")));
+                }
+            });
         }
         let work = gio::spawn_blocking(move || {
             let (mut steps, mut errors) = (Vec::new(), Vec::new());
@@ -337,6 +345,7 @@ impl App {
         });
         let errors = work.await.unwrap_or_default();
         self.refresh_both(side, Cursor { name: None, row }).await;
+        note.into_iter().for_each(|n| self.hide_note(n));
         if errors.is_empty() {
             self.toast(&if forever { format!("{}: {what}", t("Deleted")) } else { tf("Moved to Trash: {0}", &[&what]) });
         } else {
@@ -438,26 +447,35 @@ impl App {
         let folder = self.panel(self.active()).path();
         // After the command the shell stays open, so its output can be read
         let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
-        let mut candidates: Vec<Vec<&str>> = vec![
-            vec!["xdg-terminal-exec"],
-            vec!["gnome-terminal", "--"],
-            vec!["ptyxis", "--"],
-            vec!["kgx", "--"],
-            vec!["konsole", "-e"],
-            vec!["x-terminal-emulator", "-e"],
-            vec!["xterm", "-e"],
-        ];
-        candidates.retain(|c| glib::find_program_in_path(c[0]).is_some());
-        for mut line in candidates {
-            line.extend(["sh", "-c", &script]);
-            let words: Vec<&std::ffi::OsStr> = line.iter().map(|w| w.as_ref()).collect();
-            let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
-            launcher.set_cwd(&folder);
-            if launcher.spawn(&words).is_ok() {
-                return;
+        let start = move || {
+            let mut candidates: Vec<Vec<&str>> = vec![
+                vec!["xdg-terminal-exec"],
+                vec!["gnome-terminal", "--"],
+                vec!["ptyxis", "--"],
+                vec!["kgx", "--"],
+                vec!["konsole", "-e"],
+                vec!["x-terminal-emulator", "-e"],
+                vec!["xterm", "-e"],
+            ];
+            candidates.retain(|c| glib::find_program_in_path(c[0]).is_some());
+            for mut line in candidates {
+                line.extend(["sh", "-c", &script]);
+                let words: Vec<&std::ffi::OsStr> = line.iter().map(|w| w.as_ref()).collect();
+                let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
+                launcher.set_cwd(&folder);
+                if launcher.spawn(&words).is_ok() {
+                    return true;
+                }
             }
-        }
-        self.toast(t("No program is set for this kind of file."));
+            false
+        };
+        let app = self.clone();
+        spawn(async move {
+            // A new program begins only when it is in its folder, and a silent server lets it wait
+            if !background(start).await {
+                app.toast(t("No program is set for this kind of file."));
+            }
+        });
     }
 
     /// The line at the bottom: "cd folder" goes there, anything else runs in a terminal.
