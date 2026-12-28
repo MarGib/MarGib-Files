@@ -3,7 +3,7 @@
 use super::dialogs::{self, frame};
 use super::queue::stay_awake;
 use super::servers::titled;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::{App, label};
 use futures_channel::mpsc;
 use gtk::prelude::*;
@@ -42,20 +42,16 @@ fn choice_of(folder: &Path) -> Choice {
     Choice { title: folder.display().to_string(), address: gio::File::for_path(folder).uri().into(), is_phone: false }
 }
 
-/// Phones first, then memory cards and other disks that can be taken out; on the card of a camera the folder with photos.
-fn find_sources(volumes: &gio::VolumeMonitor) -> Vec<Choice> {
+/// Phones, and folders where memory cards of cameras have their photos. Whether a disk has such a folder is not known yet.
+fn find_sources(volumes: &gio::VolumeMonitor) -> (Vec<Choice>, Vec<PathBuf>) {
     let all = volumes.volumes();
     let mut found: Vec<Choice> = all.iter().filter_map(|v| Some(Choice { title: v.name().into(), address: phone_address(v)?, is_phone: true })).collect();
     // The system finds an iPhone in two ways, and as a camera it gives converted photos
     if found.iter().any(|c| c.address.starts_with("afc://")) {
         found.retain(|c| !(c.address.starts_with("gphoto2://") && c.address.contains("Apple")));
     }
-    for volume in all.iter().filter(|v| v.can_eject() || v.drive().is_some_and(|d| d.is_removable())) {
-        let Some(root) = volume.get_mount().and_then(|m| m.root().path()).filter(|_| phone_address(volume).is_none()) else { continue };
-        let photos = root.join("DCIM");
-        found.push(choice_of(if photos.is_dir() { &photos } else { &root }));
-    }
-    found
+    let cards = all.iter().filter(|v| (v.can_eject() || v.drive().is_some_and(|d| d.is_removable())) && phone_address(v).is_none());
+    (found, cards.filter_map(|v| Some(v.get_mount()?.root().path()?.join("DCIM"))).collect())
 }
 
 struct Form {
@@ -169,14 +165,24 @@ impl Form {
 
     // ── What is connected ──
 
-    fn look(&self, wanted: Option<&str>) {
-        let mut found = find_sources(&self.volumes);
+    fn look(self: &Rc<Self>, wanted: Option<&str>) {
+        let (mut found, cards) = find_sources(&self.volumes);
+        let (own, wanted) = (self.clone(), wanted.map(str::to_string));
+        spawn(async move {
+            // An ordinary stick is not offered; every folder can be chosen with the button
+            let cards = background(move || cards.into_iter().filter(|c| c.is_dir()).collect::<Vec<_>>()).await;
+            found.extend(cards.iter().map(|c| choice_of(c)));
+            own.show_sources(found, wanted);
+        });
+    }
+
+    fn show_sources(&self, mut found: Vec<Choice>, wanted: Option<String>) {
         if let Some((_, choice, is_connected)) = &*self.running.borrow() {
             return is_connected.store(found.iter().any(|c| c.address == choice.address), Ordering::Relaxed);
         }
         found.extend(self.own.borrow().clone());
         if *self.found.borrow() != found || self.from.model().is_none() {
-            let selected = wanted.map(str::to_string).or(self.chosen().map(|c| c.address));
+            let selected = wanted.or(self.chosen().map(|c| c.address));
             let at = found.iter().position(|c| Some(&c.address) == selected.as_ref()).unwrap_or(0);
             let titles: Vec<&str> = if found.is_empty() { vec!["—"] } else { found.iter().map(|c| c.title.as_str()).collect() };
             self.from.set_model(Some(&gtk::StringList::new(&titles)));

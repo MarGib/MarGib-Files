@@ -175,6 +175,10 @@ impl App {
             bar.list.remove(&child);
         }
         bar.rows.borrow_mut().clear();
+        // The language may have changed since the disks were read
+        if let Some(computer) = bar.disks.borrow_mut().first_mut() {
+            computer.name = t("System disk").into();
+        }
 
         bar.heading(t("Places"));
         let home = glib::home_dir();
@@ -188,7 +192,7 @@ impl App {
             ("music", "Music", Dir::Music),
             ("videos", "Videos", Dir::Videos),
         ] {
-            if let Some(path) = glib::user_special_dir(dir).filter(|p| *p != home && p.is_dir()) {
+            if let Some(path) = glib::user_special_dir(dir).filter(|p| *p != home && disks::is_folder(p)) {
                 self.place_row(symbol, t(name), &path);
             }
         }
@@ -197,7 +201,8 @@ impl App {
             bar.heading(t("Bookmarks"));
             bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
         }
-        let clouds: Vec<PathBuf> = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"].iter().map(|c| home.join(c)).filter(|p| p.is_dir()).collect();
+        let clouds: Vec<PathBuf> =
+            ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"].iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
         if !clouds.is_empty() {
             bar.heading(t("Cloud"));
             clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));

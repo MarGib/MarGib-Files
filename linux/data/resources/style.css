@@ -105,6 +105,7 @@ progressbar.full progress { background: @bad; }
 .job.paused progress { background: @warn; }
 .job.failed > icon { color: @bad; }
 .job.failed progress { background: @bad; }
+.job.failed .percent, .job.failed .small { color: @bad; }
 
 .toast {
   background: @popup; color: @text; border: 1px solid @accent; border-radius: 9px; padding: 8px 13px; margin: 0 18px 68px 0;

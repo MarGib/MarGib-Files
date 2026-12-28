@@ -123,6 +123,7 @@ impl Job {
             errors: Vec::new(),
             total: 0,
             done: 0,
+            lost: 0,
             files: 0,
             files_done: 0,
             started: Instant::now(),
@@ -146,7 +147,8 @@ impl Job {
         state.finished = true;
         match result {
             Ok(done) => {
-                state.part = 1.0;
+                state.failed = !errors.is_empty();
+                state.part = if state.failed { (run.done - run.lost) as f64 / run.total.max(1) as f64 } else { 1.0 };
                 let words = if errors.is_empty() { t("Done").to_string() } else { format!("{}: {}", t("Errors"), errors.len()) };
                 state.detail = format!("{words} • {done}");
             }
@@ -180,6 +182,8 @@ struct Run<'a> {
     errors: Vec<String>,
     total: i64,
     done: i64,
+    /// Bytes of files that could not be copied
+    lost: i64,
     files: usize,
     files_done: usize,
     started: Instant,
@@ -207,7 +211,7 @@ impl Run<'_> {
             let _ = rustix::fs::syncfs(&folder);
         }
         result?;
-        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done)))
+        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done - self.lost)))
     }
 
     fn work(&mut self, tasks: &mut [Task], choice: Choice) -> Result<()> {
@@ -217,11 +221,13 @@ impl Run<'_> {
             let before = self.done;
             match if task.info.is_dir() { self.do_folder(task) } else { self.do_file(task, choice) } {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
-                Err(e) => self.errors.push(with_path(&task.from, e)),
-                Ok(()) => {}
+                Err(e) => {
+                    self.errors.push(with_path(&task.from, e));
+                    self.lost += task.size;
+                }
+                Ok(()) => self.files_done += !task.info.is_dir() as usize,
             }
             self.done = before + task.size;
-            self.files_done += !task.info.is_dir() as usize;
             self.report(&task.from, n + 1 == count);
         }
         self.job.cancel.check()
@@ -456,7 +462,7 @@ impl Run<'_> {
         let left = if speed > 1024.0 && self.total > self.done && took > 1.5 { format!(" • {}", duration_text((self.total - self.done) as f64 / speed)) } else { String::new() };
         let detail = format!("{}/{} • {} / {}{left} • {}", self.files_done, self.files, size_text(self.done), size_text(self.total), display_name(path));
         let mut state = self.job.state.lock().unwrap();
-        state.part = (self.done as f64 / self.total as f64).min(1.0);
+        state.part = ((self.done - self.lost) as f64 / self.total as f64).clamp(0.0, 1.0);
         state.speed = format!("{:.1} MB/s", speed / 1048576.0);
         state.detail = detail;
     }

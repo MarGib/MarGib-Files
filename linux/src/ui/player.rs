@@ -4,7 +4,7 @@ use super::bars::{Bars, Shape};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::playback::{self, Event, Playback};
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::{App, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -385,7 +385,7 @@ impl Player {
                     self.again.set_visible(true);
                 }
                 if !self.is_audio {
-                    self.find_subtitles(&media);
+                    spawn(self.clone().find_subtitles(media.clone()));
                 }
                 if let Event::Silent(codec) = event {
                     self.say(&tf("No sound, the system has no codec for it: {0}", &[&codec]));
@@ -643,8 +643,9 @@ impl Player {
     // Subtitles
 
     /// Those next to the film, otherwise those inside it in the language of the user, unless that is what is spoken.
-    fn find_subtitles(&self, media: &Playback) {
-        if let Some(found) = beside(&self.path).iter().find_map(|file| Subtitles::load(file)) {
+    async fn find_subtitles(self: Rc<Self>, media: Rc<Playback>) {
+        let film = self.path.clone();
+        if let Some(found) = background(move || beside(&film).iter().find_map(|file| Subtitles::load(file))).await {
             return self.subtitles.replace(Some(Rc::new(found))).map_or((), drop);
         }
         let mine = |spoken: &(String, String)| spoken.0.starts_with(language());
@@ -666,11 +667,14 @@ impl Player {
         self.show_habits();
     }
 
-    fn load_subtitles(&self, file: &Path) {
-        match Subtitles::load(file) {
-            Some(found) => self.use_subtitles(Some(found), None),
-            None => self.say(t("There are no subtitles in this file.")),
-        }
+    fn load_subtitles(self: &Rc<Self>, file: &Path) {
+        let (own, file) = (self.clone(), file.to_path_buf());
+        spawn(async move {
+            match background(move || Subtitles::load(&file)).await {
+                Some(found) => own.use_subtitles(Some(found), None),
+                None => own.say(t("There are no subtitles in this file.")),
+            }
+        });
     }
 
     fn has_subtitles(&self) -> bool {
@@ -703,13 +707,20 @@ impl Player {
     }
 
     fn show_languages(self: &Rc<Self>) {
+        let (own, film) = (self.clone(), self.path.clone());
+        spawn(async move {
+            let files = background(move || beside(&film)).await;
+            own.show_languages_and(files);
+        });
+    }
+
+    fn show_languages_and(self: &Rc<Self>, mut files: Vec<PathBuf>) {
         let Some(media) = self.media() else { return };
         let choice = |title: &str, on: bool, act: Act| {
             let own = self.clone();
             Entry::Choice(Choice::new(title, move || on, move || act(&own)))
         };
         let used = self.subtitles.borrow().as_ref().map(|s| s.path.clone());
-        let mut files = beside(&self.path);
         files.truncate(20);
         files.extend(used.iter().filter(|u| !files.contains(u)).cloned().collect::<Vec<_>>());
 

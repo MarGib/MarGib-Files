@@ -6,6 +6,7 @@ use crate::names::exists;
 use crate::{Cancel, Error, Result, fail};
 use rustix::fs::{Advice, AtFlags, CWD, Dir, FileType, Mode, OFlags, RenameFlags, Timespec, Timestamps, XattrFlags};
 use rustix::io::Errno;
+use std::collections::HashSet;
 use std::ffi::{CStr, CString};
 use std::fs::File;
 use std::io::{Read, Seek, Write};
@@ -13,6 +14,8 @@ use std::os::fd::AsFd;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
 
 const PART: &str = ".mgpart";
 const CHUNK: usize = 1 << 20;
@@ -126,6 +129,32 @@ fn part_path(to: &Path) -> PathBuf {
     to.with_file_name(name)
 }
 
+/// Unfinished copies on servers that do not answer.
+static LEFT: LazyLock<Mutex<HashSet<PathBuf>>> = LazyLock::new(Default::default);
+
+/// Removes an unfinished copy. A server that has gone away may come back, so it is tried again for a quarter of an hour.
+fn remove_part(part: PathBuf) {
+    // A server that is not attached has no folder either
+    let is_gone = |part: &Path| match std::fs::remove_file(part) {
+        Ok(()) => true,
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound && part.parent().is_some_and(exists),
+    };
+    if is_gone(&part) || is_near(&part) {
+        return;
+    }
+    LEFT.lock().unwrap().insert(part.clone());
+    std::thread::spawn(move || {
+        for seconds in [5, 10, 30, 60, 120, 240, 480] {
+            std::thread::sleep(Duration::from_secs(seconds));
+            // The same file may be on its way again under this name
+            if !LEFT.lock().unwrap().contains(&part) || is_gone(&part) {
+                break;
+            }
+        }
+        LEFT.lock().unwrap().remove(&part);
+    });
+}
+
 fn new_file(path: &Path, mode: u32) -> std::io::Result<File> {
     File::options().read(true).write(true).create_new(true).mode(mode).open(path)
 }
@@ -154,6 +183,7 @@ pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: P
     }
     let mut source = File::open(from)?;
     let part = part_path(to);
+    LEFT.lock().unwrap().remove(&part);
     let _ = std::fs::remove_file(&part);
     let target = new_file(&part, 0o600)?;
     let result = fill(from, &mut source, target, to, &info, how, cancel, progress).and_then(|()| {
@@ -166,7 +196,7 @@ pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: P
         }
     });
     if result.is_err() {
-        let _ = std::fs::remove_file(&part);
+        remove_part(part);
     }
     result
 }
@@ -276,7 +306,7 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
     let mut file = new_file(&part, 0o666)?;
     let result = write(&mut file).and_then(|()| Ok(file.sync_all()?)).and_then(|()| Ok(rename_new(&part, path)?));
     if result.is_err() {
-        let _ = std::fs::remove_file(&part);
+        remove_part(part);
     }
     result
 }
@@ -308,7 +338,7 @@ pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
     };
     let result = write();
     if result.is_err() {
-        let _ = std::fs::remove_file(&part);
+        remove_part(part);
     }
     result
 }

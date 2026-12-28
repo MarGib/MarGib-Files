@@ -2,11 +2,12 @@
 
 use gst::prelude::*;
 use gtk::gdk;
+use margib_core::disks::is_near;
 use margib_core::spectrum::WINDOW;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::rc::Rc;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
 
 const FILM: &str = "video+audio+deinterlace";
 
@@ -30,8 +31,12 @@ pub struct Heard {
     pub rate: f32,
 }
 
+type Act = Box<dyn FnOnce(&gst::Element) + Send>;
+
 pub struct Playback {
     bin: gst::Element,
+    /// The thread that does what waits for a file on a server
+    away: Option<mpsc::Sender<Act>>,
     volume: gst::Element,
     paintable: Option<gdk::Paintable>,
     pub heard: Arc<Mutex<Heard>>,
@@ -43,6 +48,7 @@ pub struct Playback {
     /// Without the graphics card, after it has failed
     is_software: Cell<bool>,
     has_text: Cell<bool>,
+    length: Cell<f64>,
     speed: Cell<f64>,
     /// A place to go to that still waits, because the way to the previous one is not over
     wanted: Cell<Option<(f64, bool)>>,
@@ -124,8 +130,15 @@ impl Playback {
             bin.set_property_from_str("flags", FILM);
         }
 
+        let away = (!is_near(path)).then(|| {
+            let (sender, receiver) = mpsc::channel::<Act>();
+            let bin = bin.clone();
+            std::thread::spawn(move || receiver.into_iter().for_each(|act| act(&bin)));
+            sender
+        });
         let playback = Rc::new(Playback {
             bin,
+            away,
             volume,
             paintable,
             heard,
@@ -136,6 +149,7 @@ impl Playback {
             is_on: Cell::default(),
             is_software: Cell::default(),
             has_text: Cell::default(),
+            length: Cell::default(),
             speed: Cell::new(1.0),
             wanted: Cell::default(),
             seeking: Cell::default(),
@@ -152,8 +166,24 @@ impl Playback {
             gtk::glib::ControlFlow::Continue
         });
         *playback.watch.borrow_mut() = watch.ok();
-        let _ = playback.bin.set_state(gst::State::Paused);
+        playback.set_state(gst::State::Paused);
         Ok(playback)
+    }
+
+    /// Does something that waits for the file. For one on a server that happens in a thread of the player, in the same order,
+    /// because a server that has become silent would stop the window.
+    fn act(&self, act: impl FnOnce(&gst::Element) + Send + 'static) {
+        match &self.away {
+            Some(thread) => drop(thread.send(Box::new(act))),
+            None => act(&self.bin),
+        }
+    }
+
+    fn set_state(&self, state: gst::State) {
+        self.act(move |bin| {
+            // What went wrong comes with the messages
+            let _ = bin.set_state(state);
+        });
     }
 
     fn read(&self, message: &gst::Message) -> Option<Event> {
@@ -211,22 +241,26 @@ impl Playback {
             return false;
         }
         let place = self.position();
-        let _ = self.bin.set_state(gst::State::Null);
-        self.set_flags();
+        let flags = self.flags();
+        self.act(move |bin| {
+            let _ = bin.set_state(gst::State::Null);
+            bin.set_property_from_str("flags", &flags);
+        });
         self.seeking.set(None);
         self.wanted.set(self.is_ready.get().then_some((place, true)));
-        self.bin.set_state(if self.is_on.get() { gst::State::Playing } else { gst::State::Paused }).is_ok()
+        self.set_state(if self.is_on.get() { gst::State::Playing } else { gst::State::Paused });
+        true
     }
 
-    fn set_flags(&self) {
+    fn flags(&self) -> String {
         let more = [(self.has_text.get(), "+text"), (self.is_software.get(), "+force-sw-decoders")];
         let more: String = more.iter().filter(|m| m.0).map(|m| m.1).collect();
-        self.bin.set_property_from_str("flags", &format!("{FILM}{more}"));
+        format!("{FILM}{more}")
     }
 
     fn fail(&self, reason: String) -> Event {
         self.is_over.set(true);
-        let _ = self.bin.set_state(gst::State::Null);
+        self.set_state(gst::State::Null);
         let missing = self.missing.borrow();
         let codec = missing.iter().find(|m| m.0 == self.is_audio).or(missing.first()).map(|m| m.1.clone()).unwrap_or_default();
         Event::Failed { codec, reason }
@@ -243,13 +277,17 @@ impl Playback {
     pub fn play(&self, on: bool) {
         if !self.is_over.get() {
             self.is_on.set(on);
-            let _ = self.bin.set_state(if on { gst::State::Playing } else { gst::State::Paused });
+            self.set_state(if on { gst::State::Playing } else { gst::State::Paused });
         }
     }
 
     /// In seconds; 0 until it is known.
     pub fn duration(&self) -> f64 {
-        self.bin.query_duration::<gst::ClockTime>().map_or(0.0, |t| t.seconds_f64())
+        // The question goes down to the file, so a server gets it only until it has answered
+        if self.away.is_none() || self.length.get() == 0.0 {
+            self.length.set(self.bin.query_duration::<gst::ClockTime>().map_or(0.0, |t| t.seconds_f64()));
+        }
+        self.length.get()
     }
 
     /// In seconds. While the picture is still on its way to a new place, that place.
@@ -268,8 +306,14 @@ impl Playback {
         }
         let how = if exactly || self.is_audio { gst::SeekFlags::ACCURATE } else { gst::SeekFlags::KEY_UNIT | gst::SeekFlags::SNAP_NEAREST };
         let to = gst::ClockTime::from_seconds_f64(seconds.max(0.0));
-        let went = self.bin.seek(self.speed.get(), gst::SeekFlags::FLUSH | how, gst::SeekType::Set, to, gst::SeekType::None, gst::ClockTime::NONE);
-        self.seeking.set(went.is_ok().then_some(seconds));
+        let speed = self.speed.get();
+        self.seeking.set(Some(seconds));
+        self.act(move |bin| {
+            if bin.seek(speed, gst::SeekFlags::FLUSH | how, gst::SeekType::Set, to, gst::SeekType::None, gst::ClockTime::NONE).is_err() {
+                // Otherwise the player would wait for the end of it
+                let _ = bin.post_message(gst::message::AsyncDone::builder().src(bin).build());
+            }
+        });
     }
 
     pub fn set_speed(&self, speed: f64) {
@@ -321,7 +365,7 @@ impl Playback {
             self.bin.set_property("current-text", index);
         }
         self.has_text.set(index.is_some());
-        self.set_flags();
+        self.bin.set_property_from_str("flags", &self.flags());
     }
 
     pub fn set_inside_look(&self, size: f64, later: f64) {
@@ -332,6 +376,6 @@ impl Playback {
 
 impl Drop for Playback {
     fn drop(&mut self) {
-        let _ = self.bin.set_state(gst::State::Null);
+        self.set_state(gst::State::Null);
     }
 }

@@ -59,6 +59,19 @@ pub fn is_near(path: &Path) -> bool {
     mount_of(path).is_some_and(|m| !m.is_away())
 }
 
+/// Whether there is a folder. For servers it is believed, because they may not answer.
+pub fn is_folder(path: &Path) -> bool {
+    !is_near(path) || path.is_dir()
+}
+
+/// Whether the server of a path is attached. Asks only the folder with all servers, which is in this computer.
+pub fn is_attached(path: &Path) -> bool {
+    let Some(at) = path.components().position(|c| c.as_os_str() == "gvfs") else { return true };
+    let server: PathBuf = path.components().take(at + 2).collect();
+    let all = server.parent().and_then(|p| std::fs::read_dir(p).ok());
+    all.is_some_and(|list| list.flatten().any(|e| e.path() == server))
+}
+
 /// A disk that is always there. Ubuntu shows USB sticks and memory cards in /media.
 pub fn is_built_in(path: &Path) -> bool {
     !path.starts_with("/media") && !path.starts_with("/run/media") && is_near(path)

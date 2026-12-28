@@ -134,7 +134,7 @@ impl Panel {
             .split('|')
             .filter(|p| p.starts_with('/'))
             // A server that is not attached any more
-            .filter(|p| !p.contains("/gvfs/") || Path::new(p).exists())
+            .filter(|p| disks::is_attached(Path::new(p)))
             .map(|p| Tab::new(p.into()))
             .collect();
         if tabs.is_empty() {
@@ -827,7 +827,9 @@ impl App {
         if side == self.active() {
             self.show_preview();
         }
-        let free = disks::space(&s.folder.path).filter(|_| s.folder.error.is_none() && disks::is_near(&s.folder.path));
+        // Only disks in this computer, because a server may let the window wait
+        let can_ask = s.folder.error.is_none() && disks::is_near(&s.folder.path);
+        let free = can_ask.then(|| disks::space(&s.folder.path)).flatten();
         panel.free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
     }
 
@@ -842,6 +844,7 @@ impl App {
         lines.push(format!("{}: {}", t("Modified"), margib_core::names::date_text_long(item.modified)));
         lines.push(format!("{}: {}", t("Permissions"), margib_core::folder::mode_text(item.mode)));
         if item.is_link
+            && disks::is_near(&folder.path)
             && let Ok(target) = std::fs::read_link(folder.path_of(item))
         {
             lines.push(format!("→ {}", target.display()));
@@ -901,6 +904,8 @@ impl App {
     fn go_to_tab(self: &Rc<Self>, side: usize, n: usize) {
         self.panel(side).state.borrow_mut().tab = n;
         self.activate(side, true);
+        // Also when both tabs have the same folder, and the list stays as it is
+        self.show_head(side);
         self.reload(side);
     }
 
@@ -921,7 +926,6 @@ impl App {
             s.tabs.len() - 1
         };
         self.go_to_tab(side, n);
-        self.show_head(side);
     }
 
     pub fn close_tab(self: &Rc<Self>, side: usize, n: Option<usize>) {

@@ -3,9 +3,10 @@
 use super::App;
 use super::dialogs;
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{background, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::disks::is_near;
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::text::{t, tf};
@@ -190,12 +191,18 @@ impl App {
 
     /// Asks for a name that is valid and free in the folder.
     async fn ask_name(self: &Rc<Self>, title: &str, prompt: &str, suggestion: &str, yes: &str, select: i32, folder: PathBuf, own: Option<PathBuf>) -> Option<String> {
+        let (near, listed) = (is_near(&folder), self.list().folder());
         let check = move |name: &str| {
             if let Some(problem) = name_problem(name) {
                 return Some(problem.to_string());
             }
             let path = folder.join(name);
-            let taken = exists(&path) && !own.as_ref().is_some_and(|own| files::is_same_file(own, &path));
+            let taken = if near {
+                exists(&path) && !own.as_ref().is_some_and(|own| files::is_same_file(own, &path))
+            } else {
+                // A server is not asked after every letter
+                own.as_ref() != Some(&path) && listed.items.iter().any(|i| !i.is_parent && listed.path_of(i) == path)
+            };
             taken.then(|| already_exists(name))
         };
         dialogs::ask(&self.window, title, prompt, suggestion, yes, select, check).await
@@ -207,7 +214,8 @@ impl App {
             let (side, folder) = (app.active(), app.panel(app.active()).path());
             let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
             let path = folder.join(&name);
-            match if is_folder { files::make_folder(&path) } else { files::make_empty_file(&path) } {
+            let new = path.clone();
+            match background(move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
@@ -237,18 +245,21 @@ impl App {
 
     pub fn rename(self: &Rc<Self>) {
         let Some(path) = self.current_path() else { return };
+        let folder = self.list().folder();
+        let is_folder = self.list().current().is_some_and(|i| folder.items[i as usize].is_folder);
         let app = self.clone();
         spawn(async move {
             let (side, old) = (app.active(), display_name(&path));
             let folder = path.parent().unwrap_or(&path).to_path_buf();
             // The ending of a file is seldom what someone wants to change
-            let stem = if path.is_dir() { old.chars().count() } else { margib_core::names::split_name(&old).0.chars().count() };
+            let stem = if is_folder { old.chars().count() } else { margib_core::names::split_name(&old).0.chars().count() };
             let Some(name) = app.ask_name(t("Rename"), t("Name:"), &old, t("Rename"), stem as i32, folder.clone(), Some(path.clone())).await else { return };
             if name == old {
                 return;
             }
             let to = folder.join(&name);
-            match files::rename(&path, &to) {
+            let (own, new) = (path.clone(), to.clone());
+            match background(move || files::rename(&own, &new)).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -264,10 +275,14 @@ impl App {
         let paths = self.selected_paths();
         let target = self.panel(self.active()).path();
         // From a list of many folders each copy stays next to its original
-        let sources: Vec<_> = paths.into_iter().map(|from| Source { to: free_path(from.clone()), from }).collect();
-        if !sources.is_empty() {
-            self.run_transfer(sources, target, false, true);
+        if paths.is_empty() {
+            return;
         }
+        let app = self.clone();
+        spawn(async move {
+            let sources = background(move || paths.into_iter().map(|from| Source { to: free_path(from.clone()), from }).collect()).await;
+            app.run_transfer(sources, target, false, true);
+        });
     }
 
     pub fn delete(self: &Rc<Self>, forever: bool) {
@@ -275,10 +290,16 @@ impl App {
         let Some(first) = paths.first() else { return };
         let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
         let app = self.clone();
-        let forever = forever || !paths.iter().all(|p| trash::is_available(p));
-        let ask = forever || self.options().confirm_delete;
+        let row = self.list().cursor();
         spawn(async move {
-            let row = app.list().cursor();
+            let (paths, has_trash) = background(move || {
+                // Servers have none, and they are not asked
+                let has_trash = paths.iter().all(|p| is_near(p) && trash::is_available(p));
+                (paths, has_trash)
+            })
+            .await;
+            let forever = forever || !has_trash;
+            let ask = forever || app.options().confirm_delete;
             if ask {
                 let (title, question) = if forever {
                     (t("Delete Permanently…").trim_end_matches('…'), tf("Delete permanently: {0}?\nThis cannot be undone.", &[&what]))

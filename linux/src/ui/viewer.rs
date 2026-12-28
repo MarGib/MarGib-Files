@@ -3,12 +3,13 @@
 use super::editor::{Editor, LARGEST};
 use super::pictures::{self, Pdf};
 use super::player::Player;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::table::{Column, Table};
 use super::{App, dialogs, icons, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use margib_core::Cancel;
+use margib_core::disks;
 use margib_core::documents::{self, Align, Look, Rtf};
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, date_text_long, display_name, grouped, size_text};
@@ -27,6 +28,8 @@ pub struct Viewer {
     path: PathBuf,
     body: gtk::Box,
     info: gtk::Label,
+    /// How many times it was asked what the file is; only the last answer counts
+    described: Cell<u32>,
     editor: OnceCell<Rc<Editor>>,
     player: OnceCell<Rc<Player>>,
     bar: gtk::Box,
@@ -88,6 +91,7 @@ impl Viewer {
             path: path.to_path_buf(),
             body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
             info: label("", "status"),
+            described: Cell::new(0),
             editor: OnceCell::new(),
             player: OnceCell::new(),
             bar: gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build(),
@@ -101,7 +105,8 @@ impl Viewer {
         viewer.watch();
         app.viewers.borrow_mut().push(viewer.clone());
         let own = viewer.clone();
-        let wait = if path.metadata().is_ok_and(|m| m.len() > 16 << 20) { 0 } else { 400 };
+        let is_large = disks::is_near(path) && path.metadata().is_ok_and(|m| m.len() > 16 << 20);
+        let wait = if is_large { 0 } else { 400 };
         glib::timeout_add_local_once(Duration::from_millis(wait), move || {
             if own.body.first_child().is_none() {
                 own.body.append(&gtk::Label::builder().label(t("Opening…")).css_classes(["note"]).vexpand(true).build());
@@ -109,7 +114,8 @@ impl Viewer {
         });
         let own = viewer.clone();
         spawn(async move {
-            if own.path.is_dir() {
+            let path = own.path.clone();
+            if background(move || path.is_dir()).await {
                 own.show_folder().await;
             } else {
                 own.show_file(edit).await;
@@ -142,15 +148,23 @@ impl Viewer {
     }
 
     /// Size and time below the file; again after it was saved.
-    pub fn describe(&self, more: &str) {
+    pub fn describe(self: &Rc<Self>, more: &str) {
         if more.is_empty() && !self.info.text().is_empty() && self.editor.get().is_none() {
             return;
         }
-        let Ok(file) = self.path.metadata() else { return };
-        use std::os::unix::fs::MetadataExt;
-        let size = if file.is_dir() { String::new() } else { size_text(file.len() as i64) };
-        let parts = [size, more.to_string(), date_text_long(file.mtime())];
-        self.info.set_text(&parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("   •   "));
+        let number = self.described.get() + 1;
+        self.described.set(number);
+        let (own, path, more) = (self.clone(), self.path.clone(), more.to_string());
+        spawn(async move {
+            let Ok(file) = background(move || path.metadata()).await else { return };
+            if own.described.get() != number {
+                return;
+            }
+            use std::os::unix::fs::MetadataExt;
+            let size = if file.is_dir() { String::new() } else { size_text(file.len() as i64) };
+            let parts = [size, more, date_text_long(file.mtime())];
+            own.info.set_text(&parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("   •   "));
+        });
     }
 
     fn watch(self: &Rc<Self>) {
@@ -435,7 +449,7 @@ fn has_look(path: &Path) -> bool {
 
 /// The icon of a file as a picture.
 pub fn file_picture(path: &Path, size: i32) -> gtk::Image {
-    let kind = if path.is_dir() { Kind::Dir } else { kind_of(path) };
+    let kind = kind_of(path);
     let snapshot = gtk::Snapshot::new();
     icons::draw_file(&snapshot, kind, 0.0, 0.0, size as f32, false);
     let picture = snapshot.to_paintable(Some(&graphene::Size::new(size as f32, size as f32)));

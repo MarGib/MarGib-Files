@@ -6,7 +6,7 @@ use super::find::{self, Found, Query};
 use super::icons::Icon;
 use super::menu::{Choice, Entry, popup};
 use super::options::CodeOptions;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -373,7 +373,7 @@ impl Editor {
 
     /// Never by itself: only F4 and the button get here.
     pub fn set_editing(self: &Rc<Self>, on: bool) {
-        if self.path.metadata().is_ok_and(|m| m.len() > LARGEST_EDITED) {
+        if self.file.borrow().is_cut || self.file.borrow().text.len() as u64 > LARGEST_EDITED {
             return dialogs::info(&self.window, &self.name(), &tf("Files over {0} open only for reading.", &[&size_text(LARGEST_EDITED as i64)]));
         }
         self.editing.set(on);
@@ -393,7 +393,8 @@ impl Editor {
             let file = self.file.borrow();
             (file.modified, file.encoding, file.line_end)
         };
-        let now = textfile::modified(&self.path);
+        let path = self.path.clone();
+        let now = background(move || textfile::modified(&path)).await;
         if now.is_some()
             && now != before
             && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await
@@ -411,7 +412,12 @@ impl Editor {
             }
             encoding = Encoding::Utf8;
         }
-        match textfile::save(&self.path, &text, encoding, line_end) {
+        let path = self.path.clone();
+        // What is typed while a slow disk writes would be taken for saved
+        self.view.set_editable(false);
+        let saved = background(move || textfile::save(&path, &text, encoding, line_end)).await;
+        self.view.set_editable(self.editing.get());
+        match saved {
             Ok(modified) => {
                 let mut file = self.file.borrow_mut();
                 (file.modified, file.encoding) = (modified, encoding);
@@ -635,13 +641,17 @@ impl Editor {
                 self.view.buffer().set_modified(true);
             }
         } else {
-            match textfile::read(&self.path, LARGEST, Some(encoding)) {
-                Ok(file) => {
-                    *self.file.borrow_mut() = file;
-                    self.show_text();
+            let (own, path) = (self.clone(), self.path.clone());
+            return spawn(async move {
+                match background(move || textfile::read(&path, LARGEST, Some(encoding))).await {
+                    Ok(file) => {
+                        *own.file.borrow_mut() = file;
+                        own.show_text();
+                    }
+                    Err(e) => dialogs::info(&own.window, &own.name(), &e.to_string()),
                 }
-                Err(e) => dialogs::info(&self.window, &self.name(), &e.to_string()),
-            }
+                own.show_status();
+            });
         }
         self.show_status();
     }

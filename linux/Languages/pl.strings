@@ -495,6 +495,7 @@
 "The photo is no longer on the phone." = "Tego zdjęcia nie ma już w telefonie.";
 "The same word: {0}" = "To samo słowo: {0}";
 "The server did not accept the user or the password." = "Serwer nie przyjął użytkownika lub hasła.";
+"The server does not answer. Check the address, the port and the network." = "Serwer nie odpowiada. Sprawdź adres, port i sieć.";
 "The system could not install the new version." = "Systemowi nie udało się zainstalować nowej wersji.";
 "The system did not give permission to install the new version." = "System nie zezwolił na instalację nowej wersji.";
 "The system has no codec for it: {0}." = "W systemie brakuje do niego kodeka: {0}.";

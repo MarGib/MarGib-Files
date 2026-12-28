@@ -2,7 +2,7 @@
 
 use super::dialogs;
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::table::{Table, column};
 use super::tools::{bottom, button, close_button, field, wide_frame};
 use super::{App, label};
@@ -47,7 +47,8 @@ impl App {
             let Some(password) = dialogs::password(&app.window, title, t("Password. There is no way to recover it."), t("Encrypt"), true).await else { return };
             let mut name = path.file_name().unwrap_or_default().to_os_string();
             name.push(crypt::EXTENSION);
-            let target = free_path(path.with_file_name(name));
+            let place = path.with_file_name(name);
+            let target = background(move || free_path(place)).await;
             let run = move |to: &Path, cancel: &Cancel| crypt::encrypt(&path, to, &password, cancel).map(|()| 1);
             app.make(title, t("Encrypting…"), target, run, |name, _| tf("Encrypted: {0}. The original stays.", &[&name])).await;
         });
@@ -57,9 +58,10 @@ impl App {
         let Some(path) = self.one_file() else { return };
         let name = display_name(&path);
         let Some(plain) = crypt::plain_name(&name) else { return self.toast(t("Select an .mgenc file.")) };
-        let target = free_path(path.with_file_name(plain));
+        let place = path.with_file_name(plain);
         let app = self.clone();
         spawn(async move {
+            let target = background(move || free_path(place)).await;
             let title = t("Decrypt");
             let Some(password) = dialogs::password(&app.window, title, t("Password:"), title, false).await else { return };
             let run = move |to: &Path, cancel: &Cancel| crypt::decrypt(&path, to, &password, cancel).map(|()| 1);
@@ -71,10 +73,11 @@ impl App {
 
     pub fn split_file(self: &Rc<Self>) {
         let Some(path) = self.one_file() else { return };
-        let length = path.metadata().map_or(0, |m| m.len());
         let folder = self.result_folder();
         let app = self.clone();
         spawn(async move {
+            let own = path.clone();
+            let length = background(move || own.metadata().map_or(0, |m| m.len())).await;
             let title = t("Split file");
             let bytes = |text: &str| text.parse::<u64>().ok().filter(|mb| (1..=1 << 30).contains(mb)).map(|mb| mb << 20);
             let check = move |text: &str| match bytes(text) {
@@ -93,9 +96,10 @@ impl App {
         let Some(path) = self.one_file() else { return };
         let name = display_name(&path);
         let Some(whole) = parts::whole_name(&name) else { return self.toast(t("Select a part such as name.001.")) };
-        let target = free_path(self.result_folder().join(whole));
+        let place = self.result_folder().join(whole);
         let app = self.clone();
         spawn(async move {
+            let target = background(move || free_path(place)).await;
             let run = move |to: &Path, cancel: &Cancel| parts::join(&path, to, cancel);
             app.make(t("Join Parts (.001)"), t("Joining…"), target, run, |name, count| tf("Joined {0} parts: {1}", &[&count, &name])).await;
         });

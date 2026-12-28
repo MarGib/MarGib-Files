@@ -131,3 +131,9 @@ pub fn icon_color(style: &str, own: u32) -> Option<gdk::RGBA> {
 pub fn spawn(work: impl Future<Output = ()> + 'static) {
     glib::spawn_future_local(work);
 }
+
+/// Waits for something that may take long without stopping the windows. Everything that asks a disk goes this way,
+/// because a server that has become silent answers only after minutes.
+pub async fn background<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+    gtk::gio::spawn_blocking(work).await.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}

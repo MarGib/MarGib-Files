@@ -187,6 +187,11 @@ impl CodeView {
         ));
         self.connect_vadjustment_notify(CodeView::follow_scroll);
         self.follow_scroll();
+        self.connect_move_cursor(|view, step, _, _| {
+            if step == gtk::MovementStep::BufferEnds {
+                view.follow_cursor();
+            }
+        });
     }
 
     fn follow_scroll(&self) {
@@ -537,16 +542,30 @@ impl CodeView {
     /// Selects a place and brings it to the middle when it is not on the screen.
     pub fn show_place(&self, span: &Span) {
         self.select(span);
+        self.jump_to_cursor();
+        self.scroll_mark_onscreen(&self.buffer().get_insert());
+    }
+
+    /// Whether the cursor was already on the screen. At once and not in an animation, which misses: lines on the way
+    /// get their heights only as it goes on.
+    fn jump_to_cursor(&self) -> bool {
         let buffer = self.buffer();
-        let mark = buffer.get_insert();
-        let (area, screen) = (self.iter_location(&buffer.iter_at_mark(&mark)), self.visible_rect());
-        if (area.y() < screen.y() || area.y() + area.height() > screen.y() + screen.height())
-            && let Some(vertical) = self.vadjustment()
-        {
-            // At once and not in an animation, which misses: lines on the way get their heights only as it goes on
+        let (area, screen) = (self.iter_location(&buffer.iter_at_mark(&buffer.get_insert())), self.visible_rect());
+        let is_visible = area.y() >= screen.y() && area.y() + area.height() <= screen.y() + screen.height();
+        if let Some(vertical) = self.vadjustment().filter(|_| !is_visible) {
             vertical.set_value(area.y() as f64 - vertical.page_size() * 0.4);
         }
-        self.scroll_mark_onscreen(&mark);
+        is_visible
+    }
+
+    /// Goes with the cursor to the end of a long text, until all lines on the way have their heights.
+    fn follow_cursor(&self) {
+        let (calm, frames) = (Cell::new(0), Cell::new(0));
+        self.add_tick_callback(move |view, _| {
+            calm.set(if view.jump_to_cursor() { calm.get() + 1 } else { 0 });
+            frames.set(frames.get() + 1);
+            if calm.get() > 10 || frames.get() > 120 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+        });
     }
 
     /// The lines that the selection touches, without the end of the last one. A selection that ends at the

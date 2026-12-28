@@ -25,9 +25,13 @@ impl App {
     pub fn show_sites(self: &Rc<Self>) {
         let app = self.clone();
         spawn(async move {
-            if let Some((site, password)) = choose(&app).await {
-                let login = Login { user: site.user.clone(), password, keep: site.keeps_password, is_anonymous: site.is_anonymous() };
-                app.connect_to(&site.uri(), &site.name, Some(login)).await;
+            let mut failed = None;
+            while let Some((site, password)) = choose(&app, failed.take()).await {
+                let login = Login { user: site.user.clone(), password: password.clone(), keep: site.keeps_password, is_anonymous: site.is_anonymous() };
+                match app.connect_to(&site.uri(), &site.name, Some(login)).await {
+                    Ok(()) => break,
+                    Err(why) => failed = Some(Failed { site, password, why }),
+                }
             }
         });
     }
@@ -38,14 +42,17 @@ impl App {
             let check = |text: &str| share_address(text).is_none().then(|| t("Enter the server and the share.").to_string());
             let title = t("Connect to a Windows share");
             let Some(typed) = dialogs::ask(&app.window, title, t("Enter the server and the share."), "smb://", t("Connect"), 0, check).await else { return };
-            if let Some(address) = share_address(&typed) {
-                app.connect_to(&address, &typed, None).await;
+            if let Some(address) = share_address(&typed)
+                && let Err(why) = app.connect_to(&address, &typed, None).await
+            {
+                dialogs::info(&app.window, &typed, &why);
             }
         });
     }
 
     /// Attaches the server when it is not there yet, and shows its folder in the active panel.
-    async fn connect_to(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>) {
+    /// The error is for the user, who gets none after giving up.
+    async fn connect_to(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>) -> Result<(), String> {
         let side = self.active();
         let file = gio::File::for_uri(address);
         let note = self.show_note(t("Connecting…"));
@@ -62,23 +69,24 @@ impl App {
                     if let Some(root) = gio::spawn_blocking(top).await.ok().flatten() {
                         add_place(root, name.into());
                     }
-                    return self.navigate(side, &path);
+                    self.navigate(side, &path);
+                    return Ok(());
                 }
                 None => glib::Error::new(gio::IOErrorEnum::NotSupported, ""),
             },
         };
         if is_wrong.get() {
-            return dialogs::info(&self.window, name, t("The server did not accept the user or the password."));
+            return Err(t("The server did not accept the user or the password.").into());
         }
         if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
-            return;
+            return Ok(());
         }
         // Ubuntu has these packages from the beginning, but they can be removed
         if why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::NotMounted) {
             let command = "sudo apt install gvfs-backends gvfs-fuse";
-            return dialogs::info(&self.window, name, &format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:")));
+            return Err(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:")));
         }
-        dialogs::info(&self.window, name, why.message());
+        Err(no_answer(&why))
     }
 
     /// Gives the server what was typed, or asks for it, and lets the user decide about unknown servers.
@@ -154,6 +162,16 @@ impl App {
     }
 }
 
+/// Why a server was not reached. The words of the system are added when they say more than that.
+fn no_answer(why: &glib::Error) -> String {
+    use gio::IOErrorEnum::*;
+    let silent = t("The server does not answer. Check the address, the port and the network.");
+    if [HostNotFound, ConnectionRefused, TimedOut, HostUnreachable, NetworkUnreachable].iter().any(|kind| why.matches(*kind)) || why.message() == "Connection failed" {
+        return silent.into();
+    }
+    why.message().into()
+}
+
 /// Who connects to a Windows share. Nobody means a guest.
 async fn ask_login(app: &Rc<App>, name: &str, user: &str, again: bool) -> Option<Login> {
     let (window, content) = dialogs::frame(&app.window, name, 460);
@@ -196,6 +214,13 @@ async fn ask(app: &Rc<App>, question: &str, choices: &[String]) -> Option<i32> {
 
 // ── The window with saved servers ──
 
+/// What was typed for a connection that did not succeed.
+struct Failed {
+    site: Site,
+    password: String,
+    why: String,
+}
+
 struct Form {
     window: gtk::Window,
     sites: RefCell<Vec<Site>>,
@@ -210,6 +235,8 @@ struct Form {
     keep: gtk::CheckButton,
     folder: gtk::Entry,
     warning: gtk::Label,
+    /// Why the last attempt did not succeed
+    problem: gtk::Label,
     sender: RefCell<Option<oneshot::Sender<(Site, String)>>>,
 }
 
@@ -225,7 +252,7 @@ pub fn titled(title: &str, widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible
     column
 }
 
-async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
+async fn choose(app: &Rc<App>, failed: Option<Failed>) -> Option<(Site, String)> {
     let (window, content) = dialogs::frame(&app.window, t("FTP, FTPS and SFTP sites"), 740);
     window.set_modal(true);
     let (sender, receiver) = oneshot::channel();
@@ -244,6 +271,7 @@ async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
         keep: gtk::CheckButton::with_label(t("Remember in the keyring")),
         folder: entry("/"),
         warning: gtk::Label::builder().label(t("Plain FTP sends passwords unencrypted.")).css_classes(["problem"]).xalign(0.0).wrap(true).build(),
+        problem: gtk::Label::builder().css_classes(["problem"]).xalign(0.0).wrap(true).visible(false).selectable(true).focusable(false).build(),
         sender: RefCell::new(Some(sender)),
     });
     form.port.set_max_width_chars(6);
@@ -270,6 +298,7 @@ async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
     fields.append(&form.warning);
     both.append(&fields);
     content.append(&both);
+    content.append(&form.problem);
 
     let line = gtk::Box::builder().spacing(8).halign(gtk::Align::End).margin_top(4).build();
     let acts: [(_, _, fn(&Rc<Form>)); 4] =
@@ -298,7 +327,9 @@ async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
     let own = Rc::downgrade(&form);
     form.list.connect_row_selected(move |_, row| {
         if let (Some(form), Some(row)) = (own.upgrade(), row) {
-            form.fill(row.index() as usize);
+            let site = form.sites.borrow().get(row.index() as usize).cloned();
+            site.iter().for_each(|s| form.fill(s));
+            form.problem.set_visible(false);
         }
     });
     let own = Rc::downgrade(&form);
@@ -314,9 +345,15 @@ async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
         glib::Propagation::Proceed
     });
     form.show_protocol();
-    form.show_list(None);
+    form.show_list(failed.as_ref().map(|f| f.site.name.as_str()));
     window.present();
-    if form.sites.borrow().is_empty() {
+    if let Some(Failed { site, password, why }) = failed {
+        form.fill(&site);
+        form.password.set_text(&password);
+        form.problem.set_text(&why);
+        form.problem.set_visible(true);
+        form.password.grab_focus();
+    } else if form.sites.borrow().is_empty() {
         form.host.grab_focus();
     } else if let Some(first) = form.list.row_at_index(0) {
         form.list.select_row(Some(&first));
@@ -353,8 +390,7 @@ impl Form {
         }
     }
 
-    fn fill(&self, n: usize) {
-        let Some(site) = self.sites.borrow().get(n).cloned() else { return };
+    fn fill(&self, site: &Site) {
         self.name.set_text(&site.name);
         self.protocol.set_selected(PROTOCOLS.iter().position(|p| *p == site.protocol).unwrap_or(0) as u32);
         self.host.set_text(&site.host);
@@ -419,7 +455,8 @@ impl Form {
     fn connect(&self) {
         let Some(site) = self.read() else { return };
         let is_known = self.sites.borrow().iter().any(|s| s.name.to_lowercase() == site.name.to_lowercase());
-        if is_known {
+        // Whoever wants the password to be remembered wants to come back to the server
+        if is_known || site.keeps_password {
             self.put(&site);
         }
         let password = self.password.text().to_string();

@@ -2,7 +2,7 @@
 
 use super::dialogs::{self, Answer};
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::table::{Table, column, number};
 use super::{App, label};
 use gtk::prelude::*;
@@ -127,8 +127,10 @@ impl App {
         let Some(first) = paths.first() else { return };
         let app = self.clone();
         let side = self.active();
+        let folder = self.list().folder();
+        let is_file = self.list().selected().first().is_some_and(|i| !folder.items[*i as usize].is_folder);
         let stem = match &paths[..] {
-            [_] if !first.is_dir() => archive::stem(first).to_string_lossy().into_owned(),
+            [_] if is_file => archive::stem(first).to_string_lossy().into_owned(),
             [_] => display_name(first),
             _ => display_name(&self.panel(side).path()).replace('/', "ZIP"),
         };
@@ -140,13 +142,15 @@ impl App {
             if !name.to_lowercase().ends_with(".zip") {
                 name += ".zip";
             }
-            let target = free_path(folder.join(name));
+            let place = folder.join(name);
+            let target = background(move || free_path(place)).await;
             let place = target.clone();
             let Some(skipped) = app.work(title, t("Packing…"), move |cancel| archive::pack(&paths, &place, cancel)).await else { return };
             let name = target.file_name().map(|n| n.to_os_string());
             let is_here = target.parent() == Some(&app.panel(side).path());
             app.refresh_both(side, Cursor { name: name.filter(|_| is_here), row: None }).await;
-            let size = target.metadata().map_or(0, |m| m.len() as i64);
+            let own = target.clone();
+            let size = background(move || own.metadata().map_or(0, |m| m.len() as i64)).await;
             app.toast(&tf("Packed: {0} ({1})", &[&display_name(&target), &size_text(size)]));
             if !skipped.is_empty() {
                 dialogs::info(&app.window, title, &list_of_problems(&skipped));
@@ -156,9 +160,10 @@ impl App {
 
     pub fn unpack(self: &Rc<Self>) {
         let Some(path) = self.one_file() else { return };
-        let target = free_path(self.panel(1 - self.active()).path().join(archive::stem(&path)));
+        let place = self.panel(1 - self.active()).path().join(archive::stem(&path));
         let app = self.clone();
         spawn(async move {
+            let target = background(move || free_path(place)).await;
             let title = t("Unpack");
             let folder = target.clone();
             let skipped = app.work(title, t("Unpacking…"), move |cancel| Archive::open(&path)?.unpack(&folder, None, cancel)).await;
@@ -198,12 +203,18 @@ impl App {
                 if only.as_ref().is_some_and(HashSet::is_empty) {
                     return note.set_text(t("Select a file or folder first."));
                 }
-                let folder = if all { free_path(target.join(archive::stem(&path))) } else { target.clone() };
+                let target = target.clone();
                 let (app, note, path, cancel, window) = (app.clone(), note.clone(), path.clone(), cancel.clone(), window.clone());
                 let Some(window) = window.upgrade() else { return };
                 note.set_text(t("Unpacking…"));
                 window.child().iter().for_each(|c| c.set_sensitive(false));
                 spawn(async move {
+                    let folder = if all {
+                        let place = target.join(archive::stem(&path));
+                        background(move || free_path(place)).await
+                    } else {
+                        target
+                    };
                     let place = folder.clone();
                     let done = gio::spawn_blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
                     window.child().iter().for_each(|c| c.set_sensitive(true));
@@ -278,7 +289,9 @@ impl App {
         let list = folder.join("checksums.sha256");
         spawn(async move {
             let title = t("Checksums");
-            if exists(&list) && !dialogs::confirm(&app.window, title, &tf("“{0}” already exists.", &[&display_name(&list)]), t("Replace"), false).await {
+            let own = list.clone();
+            if background(move || exists(&own)).await && !dialogs::confirm(&app.window, title, &tf("“{0}” already exists.", &[&display_name(&list)]), t("Replace"), false).await
+            {
                 return;
             }
             let file = list.clone();
