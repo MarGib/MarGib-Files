@@ -59,6 +59,7 @@ public partial class MainWindow
 
         if (notify)
         {
+            _ = PhoneTasks.ResumeAsync();
             foreach (var d in _drives.Where(d => before.All(b => b.Root != d.Root)))
                 ShowToast($"{T("Connected")}: {d.Letter} {d.Label}");
             foreach (var d in before.Where(b => _drives.All(x => x.Root != b.Root)))
@@ -82,9 +83,13 @@ public partial class MainWindow
         await Task.Delay(700);
         if (look != _phoneLook) return;
         var found = await Task.Run(PortableDevices.List);
-        if (look != _phoneLook || found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id))) return;
-        _phones = found;
-        BuildSidebar();
+        if (look != _phoneLook) return;
+        if (!found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id)))
+        {
+            _phones = found;
+            BuildSidebar();
+        }
+        await PhoneTasks.ResumeAsync();
     }
 
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
@@ -148,7 +153,7 @@ public partial class MainWindow
     private void AddPhoneRow(string name, string? device)
     {
         var row = MakeRow(RowContent(IconPhone, name), T("Copy photos and films…"));
-        row.Click += async (_, _) => await ImportPhotosAsync(device);
+        row.Click += (_, _) => ImportPhotos(device);
         SidebarStack.Children.Add(row);
     }
 

@@ -189,8 +189,11 @@ public static class TransferService
                 if (_isMove) return;
                 target = FreeName(target);
             }
+            // Folders with one name from different places stay apart, as files do
+            if (_made.Contains(target)) target = FreeName(target, _made.Contains);
+            bool isNew = _made.Add(target);
             // On the same disk a folder that is not there yet only gets a new path
-            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target) && _made.Add(target))
+            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target) && isNew)
             {
                 steps.Add(new Step { From = s.Path, To = target, IsFolder = true, IsWholeTree = true });
                 return;

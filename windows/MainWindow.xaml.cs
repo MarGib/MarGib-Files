@@ -66,7 +66,7 @@ public partial class MainWindow : Window
         _autoSyncTimer.Tick += async (_, _) =>
         {
             // Never on top of a dialog or of copying that is under way
-            if (OwnedWindows.OfType<Window>().Any(w => w is not Controls.SettingsWindow) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
+            if (OwnedWindows.OfType<Window>().Any(w => w is not (Controls.SettingsWindow or Controls.PhoneWindow)) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
             using var work = FileWorkGate.TryEnter();
             if (work == null) return;
             _autoSyncTimer.Stop();
@@ -75,6 +75,7 @@ public partial class MainWindow : Window
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
         TransferService.Jobs.CollectionChanged += (_, _) => ShowTaskbarProgress();
+        PhoneTasks.Started += _ => QueueBorder.Visibility = Visibility.Visible;
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
@@ -103,11 +104,16 @@ public partial class MainWindow : Window
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
         Closing += (_, e) =>
         {
+            var phone = PhoneTasks.All.Find(t => t.IsRunning);
+            bool hasOther = TransferService.Jobs.Any(j => !j.IsDone && !j.IsFailed && j.Operation != "Phone");
             // The old version must stay alive until the new one works, so that it can bring itself back
             if (_updateStage == UpdateStage.Starting) e.Cancel = true;
-            else if (_updateStage != UpdateStage.Done && !FileWorkGate.IsIdle
+            else if (_updateStage != UpdateStage.Done && phone != null && !hasOther
+                && !DialogsService.ShowConfirm(this, T("Photos from {0} are being copied.", phone.Job.PhoneName), T("Copying goes on by itself after the next start of the program."), yes: T("Quit"))) e.Cancel = true;
+            else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
+            if (!e.Cancel) PhoneTasks.Close();
         };
         StateChanged += (_, _) =>
         {

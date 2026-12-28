@@ -127,6 +127,36 @@ internal static class PortableDevices
             catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
         }
 
+        /// <summary>A text about the device itself: 6 is the way it talks, 8 the model, 9 its number.</summary>
+        public string DeviceText(int number)
+        {
+            var key = new PropertyKey("26D4979A-E643-4626-9E2B-736DC0C92FDC", number);
+            var values = ValuesOf(Root, key);
+            try { return values != null && values.GetStringValue(key, out var text) >= 0 ? TakeString(text) : ""; }
+            finally { Release(values); }
+        }
+
+        /// <summary>The size of a file now, and -1 when it is not there any more.</summary>
+        public long SizeOf(string id)
+        {
+            var values = ValuesOf(id, ObjectSize);
+            try { return values != null && values.GetUnsignedLargeIntegerValue(ObjectSize, out ulong size) >= 0 ? (long)size : -1; }
+            finally { Release(values); }
+        }
+
+        private IPortableDeviceValues? ValuesOf(string id, PropertyKey key)
+        {
+            var keys = (IPortableDeviceKeyCollection)new PortableDeviceKeyCollectionClass();
+            keys.Add(key);
+            try
+            {
+                _properties.GetValues(id, keys, out var values);
+                return values;
+            }
+            catch (Exception ex) when (IsDeviceError(ex)) { return null; }
+            finally { Release(keys); }
+        }
+
         /// <summary>What is in a folder, or the storages of the device for <see cref="Root"/>.</summary>
         public IEnumerable<Entry> Read(string folder)
         {

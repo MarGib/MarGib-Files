@@ -361,14 +361,17 @@ public partial class MainWindow
         ToastBorder.Visibility = Visibility.Collapsed;
     }
 
-    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e) => await ImportPhotosAsync(null);
+    private void BtnPhotoImport_Click(object sender, RoutedEventArgs e) => ImportPhotos(null);
 
-    private async Task ImportPhotosAsync(string? device)
+    private Controls.PhoneWindow? _phoneWindow;
+
+    /// <summary>The panels work as usual while the window is open, and while photos are copied.</summary>
+    private void ImportPhotos(string? device)
     {
-        bool isLeft = ActiveTab.IsRemote ? !_leftActive : _leftActive;
-        if (Tab(isLeft).IsRemote) { ShowToast(T("This works on local folders only.")); return; }
-        PhotoImportService.ShowImportDialog(this, Tab(isLeft).Path, device);
-        await RefreshPanelAsync(isLeft, focusGrid: true);
+        if (_phoneWindow != null) { _phoneWindow.Activate(); return; }
+        _phoneWindow = new Controls.PhoneWindow(this, device) { ShowFolder = async folder => await NavigateAsync(_leftActive, folder) };
+        _phoneWindow.Closed += (_, _) => _phoneWindow = null;
+        _phoneWindow.Show();
     }
 
     // ── Command line, terminal, own commands ──

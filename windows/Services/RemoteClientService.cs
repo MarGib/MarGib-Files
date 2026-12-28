@@ -353,6 +353,12 @@ public static class RemoteClientService
             var (from, isFolder, size, folder) = stack.Pop();
             string name = Path.GetFileName(from.TrimEnd('\\')), to = folder + "/" + name;
             bool there = NamesIn(folder).Contains(name);
+            if (isFolder && folder == root)
+            {
+                string plain = name;
+                for (int n = 1; planned.Contains(to); n++) if (!NamesIn(folder).Contains(name = $"{plain} ({n})")) (to, there) = (folder + "/" + name, false);
+                planned.Add(to);
+            }
             if (!isFolder)
             {
                 // Files with one name from different folders: none of them may replace another

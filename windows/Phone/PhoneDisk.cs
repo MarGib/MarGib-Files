@@ -65,6 +65,12 @@ public class PhoneDisk
         return GetVolumeInformationW(root.TrimEnd('\\') + "\\", null, 0, out _, out _, out _, system, 64) ? system.ToString() : "";
     }
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool GetDiskFreeSpaceW(string root, out uint sectors, out uint bytes, out uint free, out uint total);
+
+    /// <summary>The unit in which a disk gives space to files.</summary>
+    public static int ClusterOf(string root) => GetDiskFreeSpaceW(root.TrimEnd('\\') + "\\", out uint sectors, out uint bytes, out _, out _) && sectors * bytes is > 0 and var size ? (int)size : 4096;
+
     /// <summary>Looks for the same disk, also under another letter.</summary>
     public virtual bool IsHere()
     {

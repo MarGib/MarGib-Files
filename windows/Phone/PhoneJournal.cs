@@ -16,6 +16,9 @@ public sealed class PhoneJob
     public string Id = "", Serial = "", PhoneName = "", Volume = "", Target = "";
     public PhoneLayout Layout;
 
+    /// <summary>Set when the photos come from a memory card or a folder, and not from a phone on a cable.</summary>
+    public string SourceFolder = "";
+
     /// <summary>Photos and videos in folders of their own, with these names; empty when they stay together.</summary>
     public string PhotosFolder = "", VideosFolder = "";
 
@@ -109,7 +112,7 @@ public sealed class PhoneJournal : IDisposable
     {
         Directory.CreateDirectory(folder);
         var journal = new PhoneJournal(System.IO.Path.Combine(folder, job.Id + ".jsonl"), FileMode.CreateNew) { Job = job };
-        journal.Add(true, ("do", "job"), ("id", job.Id), ("serial", job.Serial), ("phone", job.PhoneName), ("volume", job.Volume), ("target", job.Target), ("layout", job.Layout.ToString()),
+        journal.Add(true, ("do", "job"), ("id", job.Id), ("serial", job.Serial), ("phone", job.PhoneName), ("volume", job.Volume), ("target", job.Target), ("folder", job.SourceFolder), ("layout", job.Layout.ToString()),
             ("photos", job.PhotosFolder), ("videos", job.VideosFolder), ("nodate", job.NoDateFolder), ("duplicates", job.KeepsDuplicates), ("created", job.Created.Ticks));
         return journal;
     }
@@ -150,7 +153,7 @@ public sealed class PhoneJournal : IDisposable
         {
             Job = new PhoneJob
             {
-                Id = Text(line, "id"), Serial = Text(line, "serial"), PhoneName = Text(line, "phone"), Volume = Text(line, "volume"), Target = Text(line, "target"),
+                Id = Text(line, "id"), Serial = Text(line, "serial"), PhoneName = Text(line, "phone"), Volume = Text(line, "volume"), Target = Text(line, "target"), SourceFolder = Text(line, "folder"),
                 Layout = Enum.TryParse(Text(line, "layout"), out PhoneLayout layout) ? layout : PhoneLayout.YearAndMonth, PhotosFolder = Text(line, "photos"), VideosFolder = Text(line, "videos"),
                 NoDateFolder = Text(line, "nodate"), KeepsDuplicates = line.TryGetValue("duplicates", out var d) && d is true, Created = new DateTime(Number(line, "created"))
             };

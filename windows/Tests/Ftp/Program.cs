@@ -95,6 +95,29 @@ internal static class Program
         }
     }
 
+    public static void FoldersWithOneNameStayApart()
+    {
+        var folders = new List<FileEntryItem>();
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(Folder, "twice", name, "set");
+            Directory.CreateDirectory(path);
+            File.WriteAllText(Path.Combine(path, "same.txt"), name);
+            folders.Add(new FileEntryItem { Name = "set", FullPath = path, IsDirectory = true });
+        }
+        using var server = new FtpServer();
+        RemoteClientService.CopyAsync(new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p", false, folders, "/", new TransferJob { Title = "x" }, _ => true).Wait();
+        Same("/set (1)/same.txt=b /set/same.txt=a", string.Join(" ", server.Files.Keys.Where(k => k.EndsWith("same.txt")).OrderBy(k => k, StringComparer.Ordinal).Select(k => k + "=" + server.Get(k))), "on the server");
+        foreach (bool isMove in new[] { false, true })
+        {
+            string to = Path.Combine(Folder, "sets" + isMove);
+            Directory.CreateDirectory(to);
+            // Nothing was there, so "skip" is about nothing
+            TransferService.RunLocalCopyOrMoveAsync(folders, to, isMove, _ => { }, () => { }, (_, _) => (DialogsService.ConflictResolution.Skip, true)).Wait();
+            Same("a b", File.ReadAllText(Path.Combine(to, "set", "same.txt")) + " " + File.ReadAllText(Path.Combine(to, "set (1)", "same.txt")), isMove ? "moved" : "copied");
+        }
+    }
+
     public static void AFileIsReplaced()
     {
         using var server = new FtpServer();

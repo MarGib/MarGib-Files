@@ -36,5 +36,5 @@ public static class PhoneRules
 /// <summary>Why a file was not copied. The window shows them as sentences; other texts come from Windows and are shown as they are.</summary>
 public static class PhoneReason
 {
-    public const string Silent = "@silent", Ended = "@ended", Size = "@size", Cloud = "@cloud", Gone = "@gone", Changed = "@changed", Name = "@name", Different = "@different";
+    public const string Silent = "@silent", Ended = "@ended", Size = "@size", Cloud = "@cloud", Gone = "@gone", Changed = "@changed", Away = "@away", Different = "@different";
 }
