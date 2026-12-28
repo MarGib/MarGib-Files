@@ -153,7 +153,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Größerer, kleinerer oder normaler Text
 - **Die Suche** kann Groß- und Kleinschreibung, ganze Wörter und reguläre Ausdrücke beachten, in den ausgewählten Zeilen bleiben und alle Stellen als Liste zeigen. Wähle ein Wort aus, um zu sehen, wie oft es vorkommt.
 - [Tidy Up] sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `Ctrl+Z` nimmt jeden Schritt zurück.
-- Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Taste mit zwei Buchstaben enthält Zeilennummern, Umbruch und Statistik.
+- Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Tasten rechts schalten Zeilennummern, Farben, Umbruch und die Zeichen für Leerstellen. [Statistics] steht im Menü [Tidy Up].
 - Dateien bis 50 MB lassen sich bearbeiten, größere öffnen sich zum Lesen. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
 
 == Fotos und Cloud
@@ -239,7 +239,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 | `M` `N` `R` | Eine geänderte, neue oder umbenannte Datei. `•` kennzeichnet einen Ordner mit Änderungen darin.
 | `!` | Ein Konflikt: Git konnte zwei Versionen nicht verbinden. Schließen Sie das im Terminal ab.
 ^gitWindow: | Zeigt die Änderungen, nimmt die angehakten in einen Commit auf und enthält Verlauf und Branches. `Ctrl+Enter` committet.
-^gitDiff: | Vergleicht die ausgewählte Datei mit dem letzten Commit.
+^gitDiff: | Zeigt die ausgewählte Datei im jetzigen Zustand neben ihrer Version aus dem letzten Commit.
 ^gitHistory: | Listet die Commits auf, die die ausgewählte Datei oder den Ordner betreffen.
 ^gitChanged: | Zeigt im Fensterbereich nur die geänderten Dateien.
 ^gitFetch: | Fragt den Server, ob es etwas Neues gibt. Ihre Dateien ändern sich nicht.
@@ -247,9 +247,18 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 ^gitPush: | Sendet Ihre Commits an den Server.
 ^gitLink: | Kopiert die Adresse der Datei auf GitHub, um sie jemandem zu schicken.
 ^gitRestore: | Kehrt zur Version aus dem letzten Commit zurück. Die jetzige kommt in den Papierkorb.
+- **Das Git-Fenster** zeigt links die Branches und Tags, in der Mitte den Verlauf als Graph und rechts den gewählten Commit. Ein Rechtsklick auf Branch, Commit oder Datei zeigt, was damit möglich ist.
+| `Ctrl+1` `Ctrl+2` | Änderungen oder Verlauf
+| `Ctrl+F` `Ctrl+Shift+F` | Sucht im Verlauf oder in den Branches
+| `F6` | Geht zum nächsten Teil des Fensters
+- [Side by Side] vergleicht zwei beliebige Commits, Branches oder Tags, oder einen davon mit den Dateien auf dem Datenträger. Gleiche Zeilen sind eingeklappt.
+| `Enter` `Shift+Enter` | Nächster oder vorheriger Unterschied
+| `Space` | Klappt die Zeilen unter dem Cursor auf
 - Ein Commit bleibt auf Ihrem Computer, bis Sie ihn senden. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
 - Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen können Sie in den Einstellungen zurücknehmen.
-- Die App verwendet das Git des Systems und fragt nie nach Ihrem Passwort. Melden Sie sich einmal im Terminal an, zum Beispiel mit `gh auth login`.
+- Fehlt Git, steht beim Pfad [Install Git]. Ein Klick installiert es.
+- Die App verwendet das Git des Systems und sieht Ihr Passwort nie. Wenn GitHub Git nicht einlässt, wählen Sie [Log In with the Browser].
+- Mit einem SSH-Schlüssel beginnt die Adresse des Repositorys mit `git@github.com:`. Zum Ändern geben Sie im Terminal ein: `git remote set-url origin git@github.com:name/repository.git`
 > Schalter unter {settings:}: [Show Git in folders] und [Files that Git ignores are pale].
 
 # commands Befehlszeile

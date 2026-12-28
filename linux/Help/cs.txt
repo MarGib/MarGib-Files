@@ -153,7 +153,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Větší, menší nebo běžný text
 - **Hledání** umí rozlišovat velikost písmen, celá slova a regulární výrazy, zůstat ve vybraných řádcích a ukázat všechna místa v seznamu. Vyberte slovo a uvidíte, kolikrát se vyskytuje.
 - [Tidy Up] seřadí řádky, odstraní opakované a prázdné i mezery na koncích, změní velikost písmen a naformátuje JSON a XML. `Ctrl+Z` vrátí každý krok.
-- Spodní řádek ukazuje místo kurzoru, jazyk, kódování a konce řádků. Kliknutím na poslední tři je změníte. Tlačítko se dvěma písmeny má čísla řádků, zalamování a statistiku.
+- Spodní řádek ukazuje místo kurzoru, jazyk, kódování a konce řádků. Kliknutím na poslední tři je změníte. Tlačítka vpravo zapínají čísla řádků, barvy, zalamování a znaky mezer. [Statistics] je v nabídce [Tidy Up].
 - Upravovat lze soubory do 50 MB, větší se otevřou ke čtení. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
 
 == Fotky a cloud
@@ -239,7 +239,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 | `M` `N` `R` | Změněný, nový nebo přejmenovaný soubor. `•` označuje složku se změnami uvnitř.
 | `!` | Konflikt: Git nedokázal spojit dvě verze. Dokončete to v Terminálu.
 ^gitWindow: | Ukazuje změny, commitne ty, které zaškrtnete, a obsahuje historii a větve. `Ctrl+Enter` provede commit.
-^gitDiff: | Porovná vybraný soubor s posledním commitem.
+^gitDiff: | Ukáže vybraný soubor v současné podobě vedle verze z posledního commitu.
 ^gitHistory: | Vypíše commity, které se týkají vybraného souboru nebo složky.
 ^gitChanged: | Zobrazí v panelu jen změněné soubory.
 ^gitFetch: | Zeptá se serveru, zda je něco nového. Vaše soubory nezmění.
@@ -247,9 +247,18 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 ^gitPush: | Odešle vaše commity na server.
 ^gitLink: | Zkopíruje adresu souboru na GitHubu, abyste ji mohli někomu poslat.
 ^gitRestore: | Vrátí verzi z posledního commitu. Současná půjde do koše.
+- **Okno Git** má vlevo větve a značky, uprostřed historii nakreslenou jako graf a vpravo vybraný commit. Klikněte pravým tlačítkem na větev, commit nebo soubor a uvidíte, co s ním lze udělat.
+| `Ctrl+1` `Ctrl+2` | Změny, nebo historie
+| `Ctrl+F` `Ctrl+Shift+F` | Hledá v historii, nebo mezi větvemi
+| `F6` | Přejde na další část okna
+- [Side by Side] porovná libovolné dva commity, větve nebo značky, případně jeden z nich se soubory na disku. Stejné řádky jsou sbalené.
+| `Enter` `Shift+Enter` | Další nebo předchozí rozdíl
+| `Space` | Rozbalí řádky pod kurzorem
 - Commit zůstane ve vašem počítači, dokud ho neodešlete. Soubory, které mohou obsahovat heslo nebo klíč, nejsou zaškrtnuté.
 - Některá úložiště spouštějí vlastní programy. Aplikace se nejdříve zeptá: [Do you trust this repository?] Důvěru můžete odebrat v nastavení.
-- Aplikace používá Git systému a nikdy se neptá na heslo. Přihlaste se jednou v Terminálu, například příkazem `gh auth login`.
+- Když Git chybí, u cesty je [Install Git]. Jedno kliknutí ho nainstaluje.
+- Aplikace používá Git systému a vaše heslo nikdy nevidí. Když GitHub Git nepustí, zvolte [Log In with the Browser].
+- S klíčem SSH začíná adresa úložiště na `git@github.com:`. Změníte ji v Terminálu příkazem: `git remote set-url origin git@github.com:name/repository.git`
 > Přepínače v {settings:}: [Show Git in folders] a [Files that Git ignores are pale].
 
 # commands Příkazový řádek

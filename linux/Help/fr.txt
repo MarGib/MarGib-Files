@@ -153,7 +153,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texte plus grand, plus petit ou normal
 - **La recherche** peut respecter les majuscules, les mots entiers et les expressions régulières, rester dans les lignes sélectionnées et montrer tous les endroits en liste. Sélectionnez un mot pour voir combien de fois il apparaît.
 - [Tidy Up] trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `Ctrl+Z` annule chaque étape.
-- La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Le bouton aux deux lettres contient les numéros de ligne, le retour à la ligne et les statistiques.
+- La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Les boutons à droite activent les numéros de ligne, les couleurs, le retour à la ligne et les signes des espaces. [Statistics] se trouve dans le menu [Tidy Up].
 - Les fichiers jusqu’à 50 Mo peuvent être modifiés, les plus grands s’ouvrent en lecture. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
 
 == Photos et cloud
@@ -239,7 +239,7 @@ Quand le dossier appartient à un dépôt Git, le chemin montre sa branche, par 
 | `M` `N` `R` | Un fichier modifié, nouveau ou renommé. `•` signale un dossier contenant des modifications.
 | `!` | Un conflit : Git n’a pas pu réunir deux versions. Terminez cela dans le Terminal.
 ^gitWindow: | Montre les modifications, valide celles que vous cochez et contient l’historique et les branches. `Ctrl+Enter` valide.
-^gitDiff: | Compare le fichier sélectionné au dernier commit.
+^gitDiff: | Montre le fichier sélectionné tel qu’il est, à côté de sa version du dernier commit.
 ^gitHistory: | Liste les commits qui concernent le fichier ou le dossier sélectionné.
 ^gitChanged: | N’affiche dans le panneau que les fichiers modifiés.
 ^gitFetch: | Demande au serveur s’il y a du nouveau. Vos fichiers ne changent pas.
@@ -247,9 +247,18 @@ Quand le dossier appartient à un dépôt Git, le chemin montre sa branche, par 
 ^gitPush: | Envoie vos commits au serveur.
 ^gitLink: | Copie l’adresse du fichier sur GitHub, pour l’envoyer à quelqu’un.
 ^gitRestore: | Revient à la version du dernier commit. La version actuelle va à la corbeille.
+- **La fenêtre Git** montre à gauche les branches et les étiquettes, au milieu l’historique sous forme de graphe et à droite le commit choisi. Un clic droit sur une branche, un commit ou un fichier montre ce qu’on peut en faire.
+| `Ctrl+1` `Ctrl+2` | Modifications ou historique
+| `Ctrl+F` `Ctrl+Shift+F` | Cherche dans l’historique ou parmi les branches
+| `F6` | Passe à la partie suivante de la fenêtre
+- [Side by Side] compare deux commits, branches ou étiquettes au choix, ou l’un d’eux avec les fichiers du disque. Les lignes identiques sont repliées.
+| `Enter` `Shift+Enter` | Différence suivante ou précédente
+| `Space` | Déplie les lignes sous le curseur
 - Un commit reste sur votre ordinateur jusqu’à son envoi. Les fichiers qui peuvent contenir un mot de passe ou une clé ne sont pas cochés.
 - Certains dépôts lancent leurs propres programmes. L’application demande d’abord : [Do you trust this repository?] Vous pouvez retirer votre confiance dans les réglages.
-- L’application utilise le Git du système et ne demande jamais votre mot de passe. Connectez-vous une fois dans le Terminal, par exemple avec `gh auth login`.
+- Si Git manque, le chemin affiche [Install Git]. Un clic l’installe.
+- L’application utilise le Git du système et ne voit jamais votre mot de passe. Si GitHub ne laisse pas entrer Git, choisissez [Log In with the Browser].
+- Avec une clé SSH, l’adresse du dépôt commence par `git@github.com:`. Pour la changer, tapez dans le Terminal : `git remote set-url origin git@github.com:name/repository.git`
 > Options dans {settings:} : [Show Git in folders] et [Files that Git ignores are pale].
 
 # commands Ligne de commande

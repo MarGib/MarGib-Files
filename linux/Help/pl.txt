@@ -153,7 +153,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy lub zwykły tekst
 - **Szukanie** może rozróżniać wielkie i małe litery, brać całe słowa i wyrażenia regularne, ograniczyć się do zaznaczonych wierszy i pokazać wszystkie miejsca na liście. Zaznacz słowo, aby zobaczyć, ile razy występuje.
 - [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `Ctrl+Z` cofa każdy krok.
-- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
+- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przyciski po prawej włączają numery wierszy, kolory, zawijanie i znaki odstępów. [Statistics] jest w menu [Tidy Up].
 - Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
 
 == Zdjęcia i chmura
@@ -239,7 +239,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 | `M` `N` `R` | Plik zmieniony, nowy lub ze zmienioną nazwą. `•` oznacza folder ze zmianami w środku.
 | `!` | Konflikt: Git nie umiał połączyć dwóch wersji. Dokończ to w Terminalu.
 ^gitWindow: | Pokazuje zmiany, zatwierdza te, które zaznaczysz, i przechowuje historię oraz gałęzie. `Ctrl+Enter` zatwierdza.
-^gitDiff: | Porównuje zaznaczony plik z ostatnim zatwierdzeniem.
+^gitDiff: | Pokazuje zaznaczony plik w obecnej postaci obok wersji z ostatniego zatwierdzenia.
 ^gitHistory: | Wymienia zatwierdzenia, które dotyczyły zaznaczonego pliku lub folderu.
 ^gitChanged: | Pokazuje w panelu tylko zmienione pliki.
 ^gitFetch: | Pyta serwer, czy jest coś nowego. Nie zmienia Twoich plików.
@@ -247,9 +247,18 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 ^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
 ^gitLink: | Kopiuje adres pliku na GitHubie, aby komuś go wysłać.
 ^gitRestore: | Wraca do wersji z ostatniego zatwierdzenia. Obecna trafia do Kosza.
+- **Okno Git** ma po lewej gałęzie i etykiety, w środku historię narysowaną jako wykres, a po prawej wybrane zatwierdzenie. Kliknij prawym przyciskiem gałąź, zatwierdzenie lub plik, aby zobaczyć, co można z nim zrobić.
+| `Ctrl+1` `Ctrl+2` | Zmiany albo historia
+| `Ctrl+F` `Ctrl+Shift+F` | Szuka w historii albo wśród gałęzi
+| `F6` | Przechodzi do następnej części okna
+- [Side by Side] porównuje dowolne dwa zatwierdzenia, gałęzie lub etykiety albo jedno z nich z plikami na dysku. Jednakowe wiersze są zwinięte.
+| `Enter` `Shift+Enter` | Następna lub poprzednia różnica
+| `Space` | Rozwija wiersze pod kursorem
 - Zatwierdzenie zostaje na Twoim komputerze, dopóki go nie wyślesz. Pliki, w których może być hasło lub klucz, nie są zaznaczone.
 - Niektóre repozytoria uruchamiają własne programy. Aplikacja najpierw o nie pyta: [Do you trust this repository?] Zaufanie możesz cofnąć w ustawieniach.
-- Aplikacja używa Gita z systemu i nigdy nie pyta o hasło. Zaloguj się raz w Terminalu, na przykład poleceniem `gh auth login`.
+- Gdy brakuje Gita, przy ścieżce widać [Install Git]. Jedno kliknięcie go instaluje.
+- Aplikacja używa Gita z systemu i nigdy nie widzi Twojego hasła. Gdy GitHub nie wpuści Gita, wybierz [Log In with the Browser].
+- Z kluczem SSH adres repozytorium zaczyna się od `git@github.com:`. Aby go zmienić, wpisz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
 > Przełączniki w {settings:}: [Show Git in folders] oraz [Files that Git ignores are pale].
 
 # commands Wiersz poleceń

@@ -153,7 +153,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto más grande, más pequeño o normal
 - **La búsqueda** puede distinguir mayúsculas, buscar palabras completas y expresiones regulares, quedarse en las líneas seleccionadas y mostrar todos los lugares en una lista. Selecciona una palabra para ver cuántas veces aparece.
 - [Tidy Up] ordena líneas, quita las repetidas, las vacías y los espacios al final, cambia mayúsculas y minúsculas y da formato a JSON y XML. `Ctrl+Z` deshace cada paso.
-- La fila inferior muestra el lugar del cursor, el lenguaje, la codificación y los finales de línea. Haz clic en los tres últimos para cambiarlos. El botón con dos letras tiene números de línea, ajuste de líneas y estadísticas.
+- La fila inferior muestra el lugar del cursor, el lenguaje, la codificación y los finales de línea. Haz clic en los tres últimos para cambiarlos. Los botones de la derecha activan números de línea, colores, ajuste de líneas y signos de los espacios. [Statistics] está en el menú [Tidy Up].
 - Se pueden editar archivos de hasta 50 MB; los más grandes se abren para leer. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
 
 == Fotos y nube
@@ -239,7 +239,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 | `M` `N` `R` | Un archivo cambiado, nuevo o renombrado. `•` marca una carpeta con cambios dentro.
 | `!` | Un conflicto: Git no pudo unir dos versiones. Termínalo en el Terminal.
 ^gitWindow: | Muestra los cambios, registra los que marques y contiene el historial y las ramas. `Ctrl+Enter` hace el commit.
-^gitDiff: | Compara el archivo seleccionado con el último commit.
+^gitDiff: | Muestra el archivo seleccionado tal como está junto a su versión del último commit.
 ^gitHistory: | Lista los commits que afectan al archivo o la carpeta seleccionada.
 ^gitChanged: | Muestra en el panel solo los archivos cambiados.
 ^gitFetch: | Pregunta al servidor si hay algo nuevo. No cambia tus archivos.
@@ -247,9 +247,18 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 ^gitPush: | Envía tus commits al servidor.
 ^gitLink: | Copia la dirección del archivo en GitHub, para enviársela a alguien.
 ^gitRestore: | Vuelve a la versión del último commit. La actual va a la papelera.
+- **La ventana Git** tiene a la izquierda las ramas y las etiquetas, en el centro el historial dibujado como gráfico y a la derecha el commit elegido. Haz clic derecho en una rama, un commit o un archivo para ver qué se puede hacer.
+| `Ctrl+1` `Ctrl+2` | Cambios o historial
+| `Ctrl+F` `Ctrl+Shift+F` | Busca en el historial o entre las ramas
+| `F6` | Pasa a la parte siguiente de la ventana
+- [Side by Side] compara dos commits, ramas o etiquetas cualesquiera, o uno de ellos con los archivos del disco. Las líneas iguales están plegadas.
+| `Enter` `Shift+Enter` | Diferencia siguiente o anterior
+| `Space` | Despliega las líneas bajo el cursor
 - Un commit se queda en tu ordenador hasta que lo envíes. Los archivos que pueden contener una contraseña o una clave no están marcados.
 - Algunos repositorios ejecutan programas propios. La app pregunta antes: [Do you trust this repository?] Puedes retirar la confianza en los ajustes.
-- La app usa el Git del sistema y nunca pide tu contraseña. Inicia sesión una vez en el Terminal, por ejemplo con `gh auth login`.
+- Si falta Git, la ruta muestra [Install Git]. Un clic lo instala.
+- La app usa el Git del sistema y nunca ve tu contraseña. Si GitHub no deja entrar a Git, elige [Log In with the Browser].
+- Con una clave SSH, la dirección del repositorio empieza por `git@github.com:`. Para cambiarla, escribe en el Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Opciones en {settings:}: [Show Git in folders] y [Files that Git ignores are pale].
 
 # commands Línea de comandos

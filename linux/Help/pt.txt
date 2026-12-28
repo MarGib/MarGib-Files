@@ -153,7 +153,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto maior, menor ou normal
 - **A busca** pode diferenciar maiúsculas, procurar palavras inteiras e expressões regulares, ficar nas linhas selecionadas e mostrar todos os lugares em uma lista. Selecione uma palavra para ver quantas vezes ela aparece.
 - [Tidy Up] ordena linhas, remove as repetidas, as vazias e os espaços no fim, muda maiúsculas e minúsculas e formata JSON e XML. `Ctrl+Z` desfaz cada passo.
-- A fileira de baixo mostra o lugar do cursor, a linguagem, a codificação e os fins de linha. Clique nos três últimos para mudá-los. O botão com duas letras tem números de linha, quebra de linhas e estatísticas.
+- A fileira de baixo mostra o lugar do cursor, a linguagem, a codificação e os fins de linha. Clique nos três últimos para mudá-los. Os botões à direita ativam números de linha, cores, quebra de linhas e sinais dos espaços. [Statistics] fica no menu [Tidy Up].
 - Arquivos de até 50 MB podem ser editados, os maiores abrem para leitura. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo.
 
 == Fotos e nuvem
@@ -239,7 +239,7 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 | `M` `N` `R` | Um arquivo alterado, novo ou renomeado. `•` marca uma pasta com alterações dentro.
 | `!` | Um conflito: o Git não conseguiu juntar duas versões. Conclua no Terminal.
 ^gitWindow: | Mostra as alterações, registra as que você marcar e contém o histórico e os ramos. `Ctrl+Enter` faz o commit.
-^gitDiff: | Compara o arquivo selecionado com o último commit.
+^gitDiff: | Mostra o arquivo selecionado como está agora ao lado da versão do último commit.
 ^gitHistory: | Lista os commits que envolvem o arquivo ou a pasta selecionada.
 ^gitChanged: | Mostra no painel só os arquivos alterados.
 ^gitFetch: | Pergunta ao servidor se há algo novo. Seus arquivos não mudam.
@@ -247,9 +247,18 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 ^gitPush: | Envia seus commits ao servidor.
 ^gitLink: | Copia o endereço do arquivo no GitHub, para enviar a alguém.
 ^gitRestore: | Volta à versão do último commit. A atual vai para a Lixeira.
+- **A janela Git** tem à esquerda os ramos e as etiquetas, no meio o histórico desenhado como gráfico e à direita o commit escolhido. Clique com o botão direito em um ramo, commit ou arquivo para ver o que dá para fazer.
+| `Ctrl+1` `Ctrl+2` | Alterações ou histórico
+| `Ctrl+F` `Ctrl+Shift+F` | Procura no histórico ou entre os ramos
+| `F6` | Passa para a próxima parte da janela
+- [Side by Side] compara dois commits, ramos ou etiquetas quaisquer, ou um deles com os arquivos do disco. As linhas iguais ficam recolhidas.
+| `Enter` `Shift+Enter` | Diferença seguinte ou anterior
+| `Space` | Abre as linhas sob o cursor
 - Um commit fica no seu computador até você enviá-lo. Arquivos que podem conter uma senha ou chave não vêm marcados.
 - Alguns repositórios executam programas próprios. O aplicativo pergunta antes: [Do you trust this repository?] Você pode retirar a confiança nos ajustes.
-- O aplicativo usa o Git do sistema e nunca pede sua senha. Entre uma vez pelo Terminal, por exemplo com `gh auth login`.
+- Se faltar o Git, o caminho mostra [Install Git]. Um clique o instala.
+- O aplicativo usa o Git do sistema e nunca vê sua senha. Se o GitHub não deixar o Git entrar, escolha [Log In with the Browser].
+- Com uma chave SSH, o endereço do repositório começa com `git@github.com:`. Para mudá-lo, digite no Terminal: `git remote set-url origin git@github.com:name/repository.git`
 > Opções em {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
 
 # commands Linha de comando

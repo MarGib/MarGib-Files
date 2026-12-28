@@ -153,7 +153,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Grotere, kleinere of normale tekst
 - **Zoeken** kan letten op hoofdletters, hele woorden en reguliere expressies, binnen de geselecteerde regels blijven en alle plaatsen in een lijst tonen. Selecteer een woord om te zien hoe vaak het voorkomt.
 - [Tidy Up] sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `Ctrl+Z` maakt elke stap ongedaan.
-- De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knop met twee letters bevat regelnummers, regelafbreking en statistieken.
+- De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knoppen rechts schakelen regelnummers, kleuren, regelafbreking en de tekens voor spaties. [Statistics] staat in het menu [Tidy Up].
 - Bestanden tot 50 MB kun je bewerken, grotere openen om te lezen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
 
 == Foto’s en cloud
@@ -239,7 +239,7 @@ Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `
 | `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
 | `!` | Een conflict: Git kon twee versies niet samenvoegen. Maak dit af in de Terminal.
 ^gitWindow: | Toont de wijzigingen, commit wat je aanvinkt en bevat de geschiedenis en de branches. `Ctrl+Enter` maakt de commit.
-^gitDiff: | Vergelijkt het geselecteerde bestand met de laatste commit.
+^gitDiff: | Toont het geselecteerde bestand zoals het nu is naast de versie uit de laatste commit.
 ^gitHistory: | Toont de commits voor het geselecteerde bestand of de map.
 ^gitChanged: | Toont alleen de gewijzigde bestanden in het paneel.
 ^gitFetch: | Vraagt de server of er iets nieuws is. Je bestanden veranderen niet.
@@ -247,9 +247,18 @@ Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `
 ^gitPush: | Verstuurt je commits naar de server.
 ^gitLink: | Kopieert het adres van het bestand op GitHub, om het naar iemand te sturen.
 ^gitRestore: | Gaat terug naar de versie uit de laatste commit. De huidige gaat naar de prullenbak.
+- **Het Git-venster** heeft links de branches en tags, in het midden de geschiedenis als grafiek en rechts de gekozen commit. Klik met rechts op een branch, commit of bestand om te zien wat ermee kan.
+| `Ctrl+1` `Ctrl+2` | Wijzigingen of geschiedenis
+| `Ctrl+F` `Ctrl+Shift+F` | Zoekt in de geschiedenis of in de branches
+| `F6` | Gaat naar het volgende deel van het venster
+- [Side by Side] vergelijkt twee willekeurige commits, branches of tags, of een daarvan met de bestanden op de schijf. Gelijke regels zijn ingeklapt.
+| `Enter` `Shift+Enter` | Volgend of vorig verschil
+| `Space` | Klapt de regels onder de cursor uit
 - Een commit blijft op je computer tot je hem verstuurt. Bestanden met mogelijk een wachtwoord of sleutel zijn niet aangevinkt.
 - Sommige repository’s voeren eigen programma’s uit. De app vraagt dit eerst: [Do you trust this repository?] Je kunt het vertrouwen intrekken in de instellingen.
-- De app gebruikt de Git van het systeem en vraagt nooit om je wachtwoord. Log één keer in via de Terminal, bijvoorbeeld met `gh auth login`.
+- Ontbreekt Git, dan toont het pad [Install Git]. Eén klik installeert het.
+- De app gebruikt de Git van het systeem en ziet je wachtwoord nooit. Laat GitHub Git niet binnen, kies dan [Log In with the Browser].
+- Met een SSH-sleutel begint het adres van de repository met `git@github.com:`. Typ in de Terminal om het te wijzigen: `git remote set-url origin git@github.com:name/repository.git`
 > Schakelaars in {settings:}: [Show Git in folders] en [Files that Git ignores are pale].
 
 # commands Opdrachtregel
