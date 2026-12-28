@@ -53,6 +53,12 @@ pub struct Answer<T> {
 }
 
 impl<T: 'static> Answer<T> {
+    pub fn close(&self) {
+        if let Some(window) = self.window.upgrade() {
+            window.close();
+        }
+    }
+
     pub fn new(window: &gtk::Window) -> (Rc<Self>, oneshot::Receiver<T>) {
         let (sender, receiver) = oneshot::channel();
         let answer = Rc::new(Answer { sender: RefCell::new(Some(sender)), window: window.downgrade() });
@@ -68,9 +74,7 @@ impl<T: 'static> Answer<T> {
         if let Some(sender) = self.sender.take() {
             let _ = sender.send(value);
         }
-        if let Some(window) = self.window.upgrade() {
-            window.close();
-        }
+        self.close();
     }
 }
 
@@ -84,7 +88,7 @@ pub fn buttons<T: Clone + 'static>(content: &gtk::Box, answer: &Rc<Answer<T>>, l
             let (answer, value) = (answer.clone(), value.clone());
             button.connect_clicked(move |_| match &value {
                 Some(value) => answer.give(value.clone()),
-                None => answer.window.close(),
+                None => answer.close(),
             });
             line.append(&button);
             button
@@ -92,7 +96,9 @@ pub fn buttons<T: Clone + 'static>(content: &gtk::Box, answer: &Rc<Answer<T>>, l
         .collect();
     content.append(&line);
     if let Some(last) = made.last() {
-        answer.window.set_default_widget(Some(last));
+        if let Some(window) = answer.window.upgrade() {
+            window.set_default_widget(Some(last));
+        }
     }
     made
 }
