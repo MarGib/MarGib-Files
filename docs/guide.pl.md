@@ -160,7 +160,7 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
 <img src="../windows/screenshots/26-sound.png" width="620" alt="Odtwarzacz z ruchomymi słupkami dźwięku">
 
-- **Muzykę** widać jako ruchome słupki, falę albo jedno i drugie; przełącza je przycisk obok prędkości.
+- **Muzykę** widać jako ruchome słupki, falę albo jedno i drugie. Wybierasz to w rzędzie przycisków.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
 - **To, czego system nie dekoduje**, otwiera się jednym kliknięciem w innym programie. Na **macOS** to większość filmów DivX i Xvid, DTS i VP8 oraz WMV, a na **Windows** zależy to od zainstalowanych kodeków.
 
