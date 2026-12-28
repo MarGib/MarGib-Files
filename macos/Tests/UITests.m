@@ -563,6 +563,11 @@ static void TestCursor(void) {
     UNTIL(app.left.targets.count == 4);
     pick( @[file(58), file(59)]);
     Send(@"moveToTrash:");
+    Send(@"undo:");   // at once, while the files are still on their way: both come back
+    Wait(0.5);
+    UNTIL(Exists(P(work, file(58))) && Exists(P(work, file(59))) && Shows(app.left, file(58)) && Shows(app.left, file(59)));
+    pick( @[file(58), file(59)]);
+    Send(@"moveToTrash:");
     UNTIL(!Shows(app.left, file(58)) && !Shows(app.left, file(59)));
     CHECK(at(file(57)));   // at the end of the list: the one before
     Send(@"undo:");

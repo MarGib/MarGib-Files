@@ -179,9 +179,14 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
     }]];
 }
 
+/// Deletions that are not over yet, and an Undo that came meanwhile. It belongs to them, not to what was done before.
+static NSUInteger deleting;
+static BOOL undoWaits;
+
 - (void)performUndo:(BOOL)undo {
     static BOOL performing;
     if (performing) return;
+    if (undo && deleting) { undoWaits = YES; return; }
     MGAction *action = [self.history takeForUndo:undo];
     if (!action) return;
     performing = YES;
@@ -409,12 +414,16 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
     void (^start)(void) = ^{
         __block NSError *error;
         MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Move to Trash"), Describe(paths)]];
+        deleting++;
         MGBackground(^{ NSError *e; [MGFileOps remove:paths permanently:permanently action:action error:&e]; error = e; }, ^{
             for (NSString *p in paths) [MGDirectory invalidateSizeOf:p];
             [self.history record:action];
             [self reloadBoth];
             if (error) [self refuse:error];
             else [self toast:[NSString stringWithFormat:permanently ? L(@"Deleted: %@") : L(@"Moved to Trash: %@"), Describe(paths)]];
+            if (--deleting || !undoWaits) return;
+            undoWaits = NO;
+            if (!permanently) [self performUndo:YES];
         });
     };
     if (!permanently && ![NSUserDefaults.standardUserDefaults boolForKey:@"confirmDelete"]) { start(); return; }
