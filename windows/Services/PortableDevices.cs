@@ -11,7 +11,7 @@ namespace MarGibFiles.Services;
 
 /// <summary>
 /// iPhones, phones with Android (MTP or PTP) and cameras, which Windows does not show as disks. They are read
-/// through Windows Portable Devices, a part of Windows; nothing is ever written to them.
+/// through Windows Portable Devices, a part of Windows. Only a connection made for changes can change anything.
 /// </summary>
 internal static class PortableDevices
 {
@@ -90,13 +90,14 @@ internal static class PortableDevices
     public sealed class Connection : IDisposable
     {
         private static readonly PropertyKey
-            ObjectId = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 2), ObjectName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 4), ContentType = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 7),
+            ObjectId = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 2), ParentId = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 3), Format = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 6),
+            ObjectName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 4), ContentType = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 7),
             ObjectSize = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 11), FileName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 12),
             Created = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 18), Modified = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 19), Authored = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 20),
             ClientName = new("204D9F0C-2292-4080-9F42-40664E70F859", 2), ClientVersion = new("204D9F0C-2292-4080-9F42-40664E70F859", 3), DesiredAccess = new("204D9F0C-2292-4080-9F42-40664E70F859", 9),
             WholeFile = new("E81E79BE-34F0-41BF-B53F-F1A06AE87842", 0);
 
-        private static readonly Guid Folder = new("27E2E392-A111-48E0-AB0C-E17705A05F85"), Storage = new("99ED0160-17FF-4C44-9D98-1D7A6F941921"), AllFormats = new("C1F62EB2-4BB3-479C-9CFA-05B5F3A57B22");
+        private static readonly Guid Folder = new("27E2E392-A111-48E0-AB0C-E17705A05F85"), Storage = new("99ED0160-17FF-4C44-9D98-1D7A6F941921"), File = new("0085E0A6-8D34-45D7-BC5C-447E59C73D48"), AllFormats = new("C1F62EB2-4BB3-479C-9CFA-05B5F3A57B22");
         private const int GenericRead = unchecked((int)0x80000000), GenericWrite = 0x40000000, NotFound = unchecked((int)0x80070490), NoSuchFile = unchecked((int)0x80070002), NoSuchHandle = unchecked((int)0x80042009);
 
         public const string Root = "DEVICE";
@@ -108,7 +109,7 @@ internal static class PortableDevices
         private readonly IPortableDeviceKeyCollection _wanted;
 
         /// <exception cref="IOException">The device is busy, locked or gone.</exception>
-        /// <param name="writes">Also the right to delete. Without it the device refuses every change.</param>
+        /// <param name="writes">Also the right to change files. Without it the device refuses every change.</param>
         public Connection(string id, bool writes = false)
         {
             try
@@ -154,6 +155,74 @@ internal static class PortableDevices
                 PropVariantClear(ref text);
                 Release(ids);
             }
+        }
+
+        /// <summary>Makes a file with all its bytes. The device is told the size first and waits for all of them.</summary>
+        public void Send(string folder, string name, DateTime modified, long size, Func<byte[], int> read)
+        {
+            var values = NewObject(folder, name, File);
+            values.SetUnsignedLargeIntegerValue(ObjectSize, (ulong)size);
+            var date = new PropVariant { Type = 7, Value = BitConverter.DoubleToInt64Bits(modified.ToOADate()) };
+            values.SetValue(Modified, date);
+            IStream? stream = null;
+            try
+            {
+                int block = 0;
+                _content.CreateObjectWithPropertiesAndData(values, out stream, ref block, IntPtr.Zero);
+                var bytes = new byte[Math.Max(1 << 16, Math.Min(block, 1 << 20))];
+                long left = size;
+                try
+                {
+                    for (int n; left > 0; left -= n)
+                    {
+                        if ((n = read(bytes)) <= 0 || n > left) throw new IOException("The size of the file has changed.");
+                        stream.Write(bytes, n, IntPtr.Zero);
+                    }
+                }
+                catch (Exception) when (left > 0)
+                {
+                    // Without this the device would wait for the rest
+                    try { ((IPortableDeviceDataStream)stream).Cancel(); }
+                    catch (Exception ex) when (IsDeviceError(ex)) { }
+                    throw;
+                }
+                stream.Commit(0);
+            }
+            catch (Exception ex) when (IsDeviceError(ex) && ex is not IOException) { throw new IOException(ex.Message, ex); }
+            finally { Release(stream); Release(values); }
+        }
+
+        public void NewFolder(string parent, string name)
+        {
+            var values = NewObject(parent, name, Folder);
+            try { _content.CreateObjectWithPropertiesOnly(values, IntPtr.Zero); }
+            catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
+            finally { Release(values); }
+        }
+
+        public void Rename(string id, string name)
+        {
+            var values = (IPortableDeviceValues)new PortableDeviceValuesClass();
+            IPortableDeviceValues? answer = null;
+            try
+            {
+                values.SetStringValue(FileName, name);
+                _properties.SetValues(id, values, out answer);
+                if (answer.GetErrorValue(FileName, out int code) >= 0 && code < 0) throw new IOException(Marshal.GetExceptionForHR(code)?.Message, code);
+            }
+            catch (Exception ex) when (IsDeviceError(ex) && ex is not IOException) { throw new IOException(ex.Message, ex); }
+            finally { Release(answer); Release(values); }
+        }
+
+        private static IPortableDeviceValues NewObject(string parent, string name, Guid type)
+        {
+            var values = (IPortableDeviceValues)new PortableDeviceValuesClass();
+            values.SetStringValue(ParentId, parent);
+            values.SetStringValue(ObjectName, name);
+            values.SetStringValue(FileName, name);
+            values.SetGuidValue(ContentType, type);
+            if (type != Folder) values.SetGuidValue(Format, new Guid("30000000-AE6C-4804-98BA-C57B46965FE7")); // a file of no special kind
+            return values;
         }
 
         public (long Free, long Total) SpaceOf(string storage)
@@ -573,6 +642,26 @@ internal static class PortableDevices
         void GetSupportedProperties([MarshalAs(UnmanagedType.LPWStr)] string id, out IPortableDeviceKeyCollection keys);
         void GetPropertyAttributes([MarshalAs(UnmanagedType.LPWStr)] string id, in PropertyKey key, out IPortableDeviceValues attributes);
         void GetValues([MarshalAs(UnmanagedType.LPWStr)] string id, IPortableDeviceKeyCollection keys, out IPortableDeviceValues values);
+        void SetValues([MarshalAs(UnmanagedType.LPWStr)] string id, IPortableDeviceValues values, out IPortableDeviceValues results);
+    }
+
+    [ComImport, Guid("88E04DB3-1012-4D64-9996-F703A950D3F4"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPortableDeviceDataStream
+    {
+        // The methods of IStream come first
+        void Read(IntPtr bytes, int count, IntPtr read);
+        void Write(IntPtr bytes, int count, IntPtr written);
+        void Seek(long offset, int origin, IntPtr position);
+        void SetSize(long size);
+        void CopyTo(IntPtr stream, long count, IntPtr read, IntPtr written);
+        void Commit(int flags);
+        void Revert();
+        void LockRegion(long offset, long count, int type);
+        void UnlockRegion(long offset, long count, int type);
+        void Stat(IntPtr statistics, int flags);
+        void Clone(IntPtr stream);
+        void GetObjectID(out IntPtr id);
+        void Cancel();
     }
 
     [ComImport, Guid("08A99E2F-6D6D-4B80-AF5A-BAF2BCBE4CB9")] internal class PortableDevicePropVariantCollectionClass { }

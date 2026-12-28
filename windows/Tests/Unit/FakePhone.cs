@@ -29,6 +29,10 @@ internal sealed class FakePhone
         public ulong Seed;
         public DateTime Modified = new(2026, 7, 14, 10, 15, 12);
         public byte[]? Head;
+        public bool IsFolder;
+
+        /// <summary>What was sent to the phone; the content is then not counted.</summary>
+        public byte[]? Data;
 
         /// <summary>What the phone sends when it converts the photo.</summary>
         public long Sent = -1;
@@ -53,6 +57,19 @@ internal sealed class FakePhone
     public bool LetsDelete;
     public int DeleteCalls, RefusesEvery, CutBeforeDelete = -1, CutAfterDelete = -1;
     public Action<Item>? BeforeDelete;
+
+    /// <summary>The cable comes loose at this moment of the changes, counted from 0: before and after each of them, and within a file.</summary>
+    public readonly HashSet<int> CutsAt = new();
+    public int Moments, SpoilsNext;
+    public Func<string, bool>? Refuses;
+    public long FreeNow = -1;
+
+    private void Moment()
+    {
+        if (!CutsAt.Contains(Moments++)) return;
+        Cut();
+        throw new PhoneException("The device is not there.");
+    }
 
     private int _away, _salt, _inside;
     private volatile bool _isStuck;
@@ -100,6 +117,7 @@ internal sealed class FakePhone
     /// <summary>The bytes of a file from a place.</summary>
     public static void Fill(Item item, long at, byte[] bytes, int from, int count)
     {
+        if (item.Data != null) { Array.Copy(item.Data, at, bytes, from, count); return; }
         for (int i = 0; i < count;)
         {
             long place = at + i;
@@ -164,11 +182,12 @@ internal sealed class FakePhone
         public List<PhoneFile>? Browse(string path) => Inside(() =>
         {
             Check();
+            if (_phone.Items.Any(i => i.IsFolder) && !_phone.Items.Any(i => i.IsFolder && i.Path == path)) return null;
             var all = new List<PhoneFile>();
             for (int i = 0; i < _phone.Items.Count; i++)
             {
                 var item = _phone.Items[i];
-                if (item.Path.StartsWith(path + "/", StringComparison.Ordinal) && item.Path.IndexOf('/', path.Length + 1) < 0) all.Add(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Size, Modified = item.Modified });
+                if (item.Path.StartsWith(path + "/", StringComparison.Ordinal) && item.Path.IndexOf('/', path.Length + 1) < 0) all.Add(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Size, Modified = item.Modified, IsFolder = item.IsFolder });
             }
             return all;
         });
@@ -189,7 +208,7 @@ internal sealed class FakePhone
         }
 
         public bool MayDelete => _phone.LetsDelete;
-        public long Free => Inside(() => { Check(); return _phone.Deleted.Sum(i => i.Size); });
+        public long Free => Inside(() => { Check(); return _phone.FreeNow >= 0 ? _phone.FreeNow : _phone.Deleted.Sum(i => i.Size); });
 
         private Item Of(PhoneFile file)
         {
@@ -203,7 +222,7 @@ internal sealed class FakePhone
         {
             Check();
             var item = Of(file);
-            return item.Path.Length == 0 ? null : new PhoneFile { Path = item.Path, Name = item.Name, Id = file.Id, Size = item.Size, Modified = item.Modified };
+            return item.Path.Length == 0 ? null : new PhoneFile { Path = item.Path, Name = item.Name, Id = file.Id, Size = item.Size, Modified = item.Modified, IsFolder = item.IsFolder };
         });
 
         public void Delete(PhoneFile file) => Inside(() =>
@@ -211,12 +230,63 @@ internal sealed class FakePhone
             Check();
             var item = Of(file);
             _phone.BeforeDelete?.Invoke(item);
+            if (_phone.Refuses?.Invoke(item.Path) == true) throw new PhoneException("Access denied.");
+            _phone.Moment();
             int call = ++_phone.DeleteCalls;
             if (call == _phone.CutBeforeDelete) { _phone.Cut(); throw new PhoneException("The device is not there."); }
             if (_phone.RefusesEvery > 0 && call % _phone.RefusesEvery == 0) throw new PhoneException("Access denied.");
             _phone.Deleted.Add(new Item { Path = item.Path, Size = item.Size, Seed = item.Seed, Head = item.Head });
             item.Path = "";
+            _phone.Moment();
             if (call == _phone.CutAfterDelete) { _phone.Cut(); throw new PhoneException("The device is not there."); }
+            return 0;
+        });
+
+        private void MustBeFree(string path)
+        {
+            if (!_phone.LetsDelete) _phone.Violation ??= "A change without the right to change.";
+            if (_phone.Items.Any(i => i.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) { _phone.Violation ??= "Something was already there."; throw new PhoneException("Exists."); }
+            if (_phone.Refuses?.Invoke(path) == true) throw new PhoneException("Access denied.");
+        }
+
+        public void Send(string folder, string name, DateTime modified, long size, Func<byte[], int> read) => Inside(() =>
+        {
+            Check();
+            MustBeFree(folder + "/" + name);
+            _phone.Moment();
+            // What has arrived stays there also after a break
+            var item = new Item { Path = folder + "/" + name, Data = Array.Empty<byte>(), Modified = modified };
+            _phone.Items.Add(item);
+            var got = new MemoryStream();
+            var bytes = new byte[50_000];
+            while (got.Length < size)
+            {
+                int n = read(bytes);
+                got.Write(bytes, 0, n);
+                (item.Data, item.Size) = (got.ToArray(), got.Length);
+                _phone.Moment();
+            }
+            if (_phone.SpoilsNext > 0) { _phone.SpoilsNext--; item.Data![item.Data.Length / 2] ^= 1; }
+            return 0;
+        });
+
+        public void Rename(PhoneFile file, string name) => Inside(() =>
+        {
+            Check();
+            var item = Of(file);
+            string path = file.Folder + "/" + name;
+            if (!path.Equals(item.Path, StringComparison.OrdinalIgnoreCase)) MustBeFree(path);
+            _phone.Moment();
+            item.Path = path;
+            _phone.Moment();
+            return 0;
+        });
+
+        public void NewFolder(string parent, string name) => Inside(() =>
+        {
+            Check();
+            MustBeFree(parent + "/" + name);
+            _phone.Items.Add(new Item { Path = parent + "/" + name, IsFolder = true });
             return 0;
         });
 

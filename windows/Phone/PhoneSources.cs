@@ -8,7 +8,7 @@ using MarGibFiles.Services;
 
 namespace MarGibFiles.Phone;
 
-/// <summary>A phone or a camera on a cable. Everything is only read.</summary>
+/// <summary>A phone or a camera on a cable. A connection only reads, unless it was made for changes.</summary>
 public sealed class CablePhone : IPhoneSource
 {
     private const int NoSuchObject = unchecked((int)0x80042009);
@@ -40,6 +40,10 @@ public sealed class CablePhone : IPhoneSource
     // Only files that Android gives over a cable: what an iPhone does with its photos in the cloud cannot be known here
     public bool MayDelete => _connection.MayWrite && Route == PhoneRoute.Cable;
     public void Delete(PhoneFile file) => Try(() => { _connection.Delete(file.Id); return true; });
+    public void Send(string folder, string name, DateTime modified, long size, Func<byte[], int> read) => Try(() => { _connection.Send(NumberOf(folder), name, modified, size, read); return true; });
+    public void Rename(PhoneFile file, string name) => Try(() => { _connection.Rename(file.Id, name); return true; });
+    public void NewFolder(string parent, string name) => Try(() => { _connection.NewFolder(NumberOf(parent), name); return true; });
+    private string NumberOf(string folder) => Find(folder) ?? throw new PhoneException(PhoneReason.Gone);
     public PhoneFile? Stat(PhoneFile file) => Try(() => _connection.Look(file.Id)) is { } e ? FileOf(e, file.Path) : null;
     public long Free => Try(() => _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList().Sum(s => _connection.SpaceOf(s.Id).Free));
 
@@ -187,7 +191,10 @@ public sealed class FolderPhone : IPhoneSource
 
     // On a memory card files are deleted in the panel, as on every disk
     public bool MayDelete => false;
-    public void Delete(PhoneFile file) => throw new PhoneException(PhoneReason.Away);
+    public void Delete(PhoneFile file) => throw new NotSupportedException();
+    public void Send(string folder, string name, DateTime modified, long size, Func<byte[], int> read) => throw new NotSupportedException();
+    public void Rename(PhoneFile file, string name) => throw new NotSupportedException();
+    public void NewFolder(string parent, string name) => throw new NotSupportedException();
     public PhoneFile? Stat(PhoneFile file) => new FileInfo(PhoneDisk.Long(file.Id)) is { Exists: true } f ? new PhoneFile { Path = file.Path, Id = file.Id, Name = file.Name, Size = f.Length, Modified = f.LastWriteTime } : null;
     public long Free => -1;
 

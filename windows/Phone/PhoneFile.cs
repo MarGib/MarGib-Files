@@ -153,11 +153,16 @@ public interface IPhoneSource : IDisposable
     /// <summary>What the phone says about a file now, and null when it is not there any more.</summary>
     PhoneFile? Stat(PhoneFile file);
 
-    /// <summary>The connection was made for deleting, and the phone lets files be deleted.</summary>
+    /// <summary>The connection was made for changes, and the phone lets files be deleted.</summary>
     bool MayDelete { get; }
 
-    /// <summary>Deletes one file. Only <see cref="PhoneClean"/> uses it, after it has asked <see cref="PhoneRules"/>.</summary>
+    /// <summary>Deletes one file. <see cref="PhoneClean"/> uses it after it has asked <see cref="PhoneRules"/>, and <see cref="PhoneWrite"/> when the user chose it.</summary>
     void Delete(PhoneFile file);
+
+    /// <summary>Makes a file and fills it with all the bytes that <paramref name="read"/> gives. An error there leaves the phone usable.</summary>
+    void Send(string folder, string name, DateTime modified, long size, Func<byte[], int> read);
+    void Rename(PhoneFile file, string name);
+    void NewFolder(string parent, string name);
 
     /// <summary>Free space in all storages, and -1 when the phone does not tell.</summary>
     long Free { get; }
