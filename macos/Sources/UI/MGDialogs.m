@@ -123,6 +123,7 @@ static NSString *Close(void) { return L(@"Close"); }
     }];
     choose.accessibilityLabel = L(@"Choose a folder…");
     NSStackView *fields = MGRow(@[MGNamed(L(@"part of a name or *.jpg"), name), MGNamed(L(@"text inside files (optional)"), text)]), *where = MGRow(@[MGNamed(L(@"Folder"), place), choose]);
+    [choose.trailingAnchor constraintEqualToAnchor:where.trailingAnchor].active = YES;   // the path gets all the room
     fields.distribution = NSStackViewDistributionFillEqually;
     where.alignment = NSLayoutAttributeBottom;
     sheet = MGSheet(self.window, @"magnifyingglass", L(@"Search files"), MGColumn(@[fields, where, grid, status]), NSMakeSize(920, 600), @[

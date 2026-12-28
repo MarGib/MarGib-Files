@@ -443,6 +443,7 @@ static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name
     NSBitmapImageRep *all = (NSBitmapImageRep *)[NSBitmapImageRep imageRepWithContentsOfFile:file];
     CGFloat scale = all.pixelsWide / window.frame.size.width;
     NSRect from = view ? [view convertRect:view.bounds toView:nil] : (NSRect){ NSZeroPoint, window.frame.size };
+    if (from.size.width > size.width) printf("%s %s: %.0f wide\n", MGLanguage.current.UTF8String, name.UTF8String, from.size.width);
     CHECK(from.size.width <= size.width);
     CGFloat height = MIN(from.size.height, size.height);
     NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:size.width * scale pixelsHigh:size.height * scale bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
@@ -485,16 +486,16 @@ static void TakeHelpPictures(NSString *code) {
     [ButtonNamed(Sheet().contentView, L(@"Search")) performClick:nil];
     MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     UNTIL(grid.rows.count >= 8);
-    HelpShot(Sheet(), nil, NSMakeSize(780, 480), @"search");
+    HelpShot(Sheet(), nil, NSMakeSize(920, 600), @"search");
     CloseSheet();
     Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(714, 340), @"conflict");
+    HelpShot(Sheet(), nil, NSMakeSize(760, 392), @"conflict");
     CloseSheet();
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(620, 530), @"servers");
+    HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
     CloseSheet();
     MGDemoPhone *phone = [MGDemoPhone new];
     [phone fill];
@@ -509,12 +510,13 @@ static void TakeHelpPictures(NSString *code) {
     Type(0, @"DSC_");
     Type(1, @"");
     Type(2, @"Alps_[C]_");
-    HelpShot(Sheet(), nil, NSMakeSize(680, 480), @"rename");
+    HelpShot(Sheet(), nil, NSMakeSize(920, 600), @"rename");
     CloseSheet();
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"settings:");
-    HelpShot(Settings(), nil, NSMakeSize(940, 790), @"settings");
+    CHECK(Settings().frame.size.width == 820);   // in every language
+    HelpShot(Settings(), nil, NSMakeSize(820, 760), @"settings");
     CloseSettings();
     NSWindow *w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");

@@ -598,9 +598,12 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     for (int i = 0; i < 2; i++) {
         NSStackView *row = [NSStackView stackViewWithViews:rows[i]];
         row.spacing = 1;
+        row.distribution = NSStackViewDistributionEqualSpacing;
         [self addArrangedSubview:row];
+        [row.widthAnchor constraintEqualToAnchor:self.widthAnchor].active = YES;
     }
-    for (MGSwatch *s in tiles) if (s != tiles[0]) [s.widthAnchor constraintEqualToAnchor:tiles[0].widthAnchor].active = YES;
+    // A long name makes its own column wider, not all of them.
+    for (NSUInteger i = 0; i < MIN(rows[0].count, rows[1].count); i++) [rows[0][i].widthAnchor constraintEqualToAnchor:rows[1][i].widthAnchor].active = YES;
     _tiles = tiles;
     return self;
 }
