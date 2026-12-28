@@ -1,7 +1,7 @@
 //! The window with the manual: topics on the left, the chosen one on the right.
 
-use super::commands::{self, Command, MENUS, show_keys};
-use super::menu::Entry;
+use super::commands::{self, Command, show_keys};
+use super::shortcuts::{LIST_KEYS, all_keys, all_keys_of};
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -202,12 +202,12 @@ impl Help {
                     add(meaning);
                     names.extend(commands::find(id));
                 }
-                Line::AllKeys => names.extend(self.all_keys().into_iter().flat_map(|m| m.1)),
+                Line::AllKeys => names.extend(all_keys(&self.app).into_iter().flat_map(|m| m.1)),
                 Line::About => {}
             }
         }
         for command in names {
-            text += &format!(" {} {}", command.title(&self.app), all_keys_of(command).join(" "));
+            text += &format!(" {} {}", command.whole_title(&self.app), all_keys_of(command).join(" "));
         }
         text
     }
@@ -262,12 +262,12 @@ impl Help {
                         let keys: Vec<_> = keys.split(' ').map(|k| cap(&show_keys(k))).collect();
                         self.add_row(&mut table, &bold(t(title).trim_end_matches('…')), &keys.join("   "));
                     }
-                    for (menu, commands) in self.all_keys() {
+                    for (menu, commands) in all_keys(&self.app) {
                         self.page.append(&label(plain(menu), "group"));
                         let mut table = None;
                         for command in commands {
                             let keys: Vec<_> = all_keys_of(command).iter().map(|k| cap(k)).collect();
-                            self.add_row(&mut table, &bold(command.title(&self.app).trim_end_matches('…')), &keys.join("   "));
+                            self.add_row(&mut table, &bold(&command.whole_title(&self.app)), &keys.join("   "));
                         }
                     }
                 }
@@ -307,35 +307,9 @@ impl Help {
         let (top, bottom) = (f64::from(bounds.y()), f64::from(bounds.y() + bounds.height()));
         scroll.vadjustment().clamp_page(top - 30.0, bottom + 8.0);
     }
-
-    /// Every command that has keys, in the order of the menus.
-    fn all_keys(&self) -> Vec<(&'static str, Vec<&'static Command>)> {
-        fn collect(entries: Vec<Entry>, found: &mut Vec<&'static Command>) {
-            for entry in entries {
-                match entry {
-                    Entry::Command(command) if !command.keys.is_empty() => found.push(command),
-                    Entry::Group(_, _, inside) => collect(inside, found),
-                    _ => {}
-                }
-            }
-        }
-        let menus = MENUS.map(|menu| {
-            let mut found = Vec::new();
-            collect(commands::menu(&self.app, menu), &mut found);
-            (menu, found)
-        });
-        menus.into_iter().filter(|m| !m.1.is_empty()).collect()
-    }
 }
 
 // ── Texts ──
-
-/// Keys that work only in the list and are in no menu.
-const LIST_KEYS: [(&str, &str); 4] = [("Mark and go down", "Insert Shift+Space"), ("Select by Pattern…", "+"), ("Deselect by Pattern…", "−"), ("Invert Selection", "*")];
-
-fn all_keys_of(command: &Command) -> Vec<String> {
-    command.keys.split(' ').filter(|k| !k.is_empty()).map(show_keys).collect()
-}
 
 fn keys_of(id: &str) -> String {
     if id == "mark" {

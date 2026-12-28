@@ -60,7 +60,7 @@ fn archive_keeps_files_links_and_rights() {
     assert_eq!(names.len(), 7, "{names:?}");
 
     let out = p.0.join("out");
-    assert!(zip.unpack(&out, None, &Cancel::default()).unwrap().is_empty());
+    assert!(zip.unpack(&out, None, &Cancel::default()).unwrap().skipped.is_empty());
     assert_eq!(fs::read_to_string(out.join("in/Zdjęcia/łąka 1.txt")).unwrap(), long);
     assert_eq!(fs::read_link(out.join("in/link")).unwrap(), Path::new("Zdjęcia/łąka 1.txt"));
     assert!(out.join("in/empty").is_dir());
@@ -69,7 +69,10 @@ fn archive_keeps_files_links_and_rights() {
 
     // One entry again, next to the file that is there already
     let one = zip.entries().iter().find(|e| e.name.ends_with("run.sh")).unwrap().index;
-    zip.unpack(&out, Some(&HashSet::from([one])), &Cancel::default()).unwrap();
+    let again = zip.unpack(&out, Some(&HashSet::from([one])), &Cancel::default()).unwrap();
+    assert_eq!(again.made, HashSet::from([out.join("in/run (1).sh")]));
+    let fresh = zip.unpack(&p.0.join("a/b"), None, &Cancel::default()).unwrap();
+    assert_eq!(fresh.made, HashSet::from([p.0.join("a")]));
     assert!(out.join("in/run (1).sh").exists());
     if has("python3") {
         let ok = std::process::Command::new("python3").args(["-I", "-m", "zipfile", "-t"]).arg(&target).output().unwrap();
@@ -105,7 +108,7 @@ fn harmful_archive_stays_in_its_folder() {
     zip.add_symlink("way3", "/etc", options).unwrap();
     zip.start_file("way2/file.txt", options).unwrap();
     zip.finish().unwrap();
-    let skipped = Archive::open(&p.0.join("bad.zip")).unwrap().unpack(&p.0.join("out"), None, &Cancel::default()).unwrap();
+    let skipped = Archive::open(&p.0.join("bad.zip")).unwrap().unpack(&p.0.join("out"), None, &Cancel::default()).unwrap().skipped;
     assert_eq!(skipped.len(), 3, "{skipped:?}");
     assert!(!p.0.join("out.txt").exists());
     assert!(p.0.join("out/abs.txt").exists() && p.0.join("out/fine.txt").exists());
@@ -178,6 +181,12 @@ fn many_files_get_names() {
     assert!(rename::problem(&rename::plan(&list, &rules("a", "x/y", "", false))).is_some());
 
     // Two files that swap their names
+    // Capital and small letters are the same, also those that take another number of bytes
+    let one = |name: &str, find: &str, to: &str| rename::plan(&[(name.into(), false)], &rules(find, to, "", false))[0].name.clone();
+    assert_eq!(one("/x/IMG_1 img_2.IMG", "img_", "Rome "), "Rome 1 Rome 2.IMG");
+    assert_eq!(one("/x/ŁÓDŹ łódź.txt", "łódź", "x"), "x x.txt");
+    assert_eq!(one("/x/aab.txt", "ab", ""), "a.txt");
+    assert_eq!(one("/x/İx.txt", "i", "y"), "İx.txt");
     let mut plan = rename::plan(&list[..2], &Rules::default());
     (plan[0].name, plan[1].name) = ("b.txt".into(), "a.txt".into());
     assert_eq!(rename::problem(&plan), None);

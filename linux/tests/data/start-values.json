@@ -1,0 +1,660 @@
+{
+  "about": "Start values of MarGib Files on every system. Each system checks its own values against this file in its tests; the program itself does not read it. Folders: home and downloads are the folders of the user. Names in \"text\" are keys of the translations. \"stored\" gives the key of the saved setting, and its value where it is written in another way; null where nothing is stored or no setting exists. \"since\" is the first version that has the setting; older versions skip it.",
+  "version": 1,
+  "values": [
+    {
+      "id": "theme",
+      "value": "system",
+      "stored": {
+        "macos": {
+          "key": "theme",
+          "value": "System"
+        },
+        "windows": {
+          "key": "theme2"
+        },
+        "linux": {
+          "key": "theme2"
+        }
+      }
+    },
+    {
+      "id": "toolbarIcons",
+      "value": "color",
+      "choices": [
+        "mono",
+        "accent",
+        "color",
+        "blue",
+        "green",
+        "orange",
+        "red",
+        "pink",
+        "purple"
+      ],
+      "stored": {
+        "macos": {
+          "key": "toolbarColor",
+          "value": "each"
+        },
+        "windows": {
+          "key": "toolbarIcons"
+        },
+        "linux": {
+          "key": "toolbarIcons"
+        }
+      }
+    },
+    {
+      "id": "toolbarShown",
+      "value": true,
+      "stored": {
+        "macos": null,
+        "windows": {
+          "key": "toolbar"
+        },
+        "linux": {
+          "key": "toolbar"
+        }
+      }
+    },
+    {
+      "id": "sidebarShown",
+      "value": true,
+      "stored": {
+        "macos": null,
+        "windows": {
+          "key": "sidebar"
+        },
+        "linux": {
+          "key": "sidebar"
+        }
+      }
+    },
+    {
+      "id": "keyBarShown",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "keyBar"
+        },
+        "windows": {
+          "key": "keyBar"
+        },
+        "linux": {
+          "key": "keyBar"
+        }
+      }
+    },
+    {
+      "id": "commandLineShown",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "commandLine"
+        },
+        "windows": {
+          "key": "commandLine"
+        },
+        "linux": {
+          "key": "commandLine"
+        }
+      }
+    },
+    {
+      "id": "previewShown",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "preview"
+        },
+        "windows": {
+          "key": "preview"
+        },
+        "linux": {
+          "key": "preview"
+        }
+      }
+    },
+    {
+      "id": "attributesShown",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "attributes"
+        },
+        "windows": {
+          "key": "attributes"
+        },
+        "linux": {
+          "key": "attributes"
+        }
+      }
+    },
+    {
+      "id": "hiddenFilesShown",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "showHidden"
+        },
+        "windows": {
+          "key": "hidden"
+        },
+        "linux": {
+          "key": "hidden"
+        }
+      }
+    },
+    {
+      "id": "foldersFirst",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "foldersFirst"
+        },
+        "windows": {
+          "key": "foldersFirst"
+        },
+        "linux": {
+          "key": "foldersFirst"
+        }
+      }
+    },
+    {
+      "id": "folderSizes",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "autoSizes"
+        },
+        "windows": {
+          "key": "autoSizes"
+        },
+        "linux": {
+          "key": "autoSizes"
+        }
+      }
+    },
+    {
+      "id": "typingFilters",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "typeToFilter"
+        },
+        "windows": {
+          "key": "typingFilters"
+        },
+        "linux": {
+          "key": "typingFilters"
+        }
+      }
+    },
+    {
+      "id": "sort",
+      "value": "date_desc",
+      "choices": [
+        "date_desc",
+        "date_asc",
+        "name_asc",
+        "ext_asc",
+        "size_desc"
+      ],
+      "stored": {
+        "macos": {
+          "key": "sortKey",
+          "value": "MGSortModified"
+        },
+        "windows": {
+          "key": "defaultSort"
+        },
+        "linux": {
+          "key": "defaultSort"
+        }
+      }
+    },
+    {
+      "id": "askBeforeTrash",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "confirmDelete"
+        },
+        "windows": {
+          "key": "confirmDelete"
+        },
+        "linux": {
+          "key": "confirmDelete"
+        }
+      }
+    },
+    {
+      "id": "speedLimit",
+      "value": 0,
+      "choices": [
+        0,
+        1,
+        5,
+        10,
+        25,
+        50,
+        100,
+        200
+      ],
+      "stored": {
+        "macos": {
+          "key": "speedLimit"
+        },
+        "windows": {
+          "key": "speedLimit"
+        },
+        "linux": {
+          "key": "speedLimit"
+        }
+      }
+    },
+    {
+      "id": "tooltipDelay",
+      "value": 400,
+      "choices": [
+        200,
+        400,
+        800,
+        1500
+      ],
+      "stored": {
+        "macos": {
+          "key": "NSInitialToolTipDelay"
+        },
+        "windows": {
+          "key": "tooltipDelay"
+        },
+        "linux": {
+          "key": "tooltipDelay"
+        }
+      }
+    },
+    {
+      "id": "checkUpdates",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "updates"
+        },
+        "windows": {
+          "key": "checkUpdates"
+        },
+        "linux": {
+          "key": "checkUpdates"
+        }
+      }
+    },
+    {
+      "id": "listTextSize",
+      "perSystem": {
+        "macos": 13,
+        "windows": 12,
+        "linux": 12
+      },
+      "stored": {
+        "macos": {
+          "key": "fontSize"
+        },
+        "windows": {
+          "key": "fontSize"
+        },
+        "linux": {
+          "key": "fontSize"
+        }
+      }
+    },
+    {
+      "id": "gitShown",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "git"
+        },
+        "windows": {
+          "key": "git"
+        },
+        "linux": {
+          "key": "git"
+        }
+      },
+      "since": "3.3.0"
+    },
+    {
+      "id": "gitIgnoredPale",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "gitDim"
+        },
+        "windows": {
+          "key": "gitDim"
+        },
+        "linux": {
+          "key": "gitIgnored"
+        }
+      },
+      "since": "3.3.0"
+    },
+    {
+      "id": "editorNumbers",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "textNoNumbers",
+          "value": false
+        },
+        "windows": {
+          "key": "editorNumbers"
+        },
+        "linux": {
+          "key": "editorNumbers"
+        }
+      }
+    },
+    {
+      "id": "editorColors",
+      "value": true,
+      "stored": {
+        "macos": {
+          "key": "textNoColors",
+          "value": false
+        },
+        "windows": {
+          "key": "editorColors"
+        },
+        "linux": {
+          "key": "editorColors"
+        }
+      }
+    },
+    {
+      "id": "editorWrap",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "textNoWrap",
+          "value": true
+        },
+        "windows": {
+          "key": "editorWrap"
+        },
+        "linux": {
+          "key": "editorWrap"
+        }
+      }
+    },
+    {
+      "id": "editorMarks",
+      "value": false,
+      "stored": {
+        "macos": {
+          "key": "textInvisibles"
+        },
+        "windows": {
+          "key": "editorMarks"
+        },
+        "linux": {
+          "key": "editorSpaces"
+        }
+      }
+    },
+    {
+      "id": "editorTextSize",
+      "perSystem": {
+        "macos": 12,
+        "windows": 13,
+        "linux": 13
+      },
+      "stored": {
+        "macos": {
+          "key": "textSize"
+        },
+        "windows": {
+          "key": "editorSize"
+        },
+        "linux": {
+          "key": "editorSize"
+        }
+      }
+    },
+    {
+      "id": "playerVolume",
+      "value": 0.85,
+      "stored": {
+        "macos": {
+          "key": "volume"
+        },
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "playerSpeed",
+      "value": 1,
+      "choices": [
+        0.5,
+        0.75,
+        1,
+        1.25,
+        1.5,
+        2
+      ],
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "windowWidth",
+      "value": 1380,
+      "stored": {
+        "macos": null,
+        "windows": {
+          "key": "width"
+        },
+        "linux": {
+          "key": "width"
+        }
+      }
+    },
+    {
+      "id": "windowHeight",
+      "value": 840,
+      "stored": {
+        "macos": null,
+        "windows": {
+          "key": "height"
+        },
+        "linux": {
+          "key": "height"
+        }
+      }
+    },
+    {
+      "id": "leftFolder",
+      "value": "home",
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "rightFolder",
+      "value": "downloads",
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "activePanel",
+      "value": "left",
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "tabsPerPanel",
+      "value": 1,
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "keyBar",
+      "value": [
+        "rename",
+        "view",
+        "edit",
+        "copyToOther",
+        "moveToOther",
+        "newFolder",
+        "moveToTrash",
+        "toggleSidebar",
+        "quickLook"
+      ],
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "sidebarPlaces",
+      "perSystem": {
+        "macos": [
+          "home",
+          "desktop",
+          "downloads",
+          "documents",
+          "pictures",
+          "music",
+          "videos",
+          "applications"
+        ],
+        "windows": [
+          "home",
+          "desktop",
+          "downloads",
+          "documents",
+          "pictures",
+          "music",
+          "videos"
+        ],
+        "linux": [
+          "home",
+          "desktop",
+          "downloads",
+          "documents",
+          "pictures",
+          "music",
+          "videos"
+        ]
+      },
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "newFileName",
+      "value": {
+        "text": "New file",
+        "extension": ".txt"
+      },
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "newFolderName",
+      "value": {
+        "text": "New folder"
+      },
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "selectPattern",
+      "value": "*.*",
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "splitSizeMB",
+      "value": 10,
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    },
+    {
+      "id": "serverProtocol",
+      "perSystem": {
+        "macos": "FTPS",
+        "windows": "FTPS",
+        "linux": "SFTP"
+      },
+      "stored": {
+        "macos": null,
+        "windows": null,
+        "linux": null
+      }
+    }
+  ],
+  "upgrade": {
+    "marker": "startValues",
+    "to": 1,
+    "rule": "Once, when settings exist and the marker is missing: a stored value that equals \"from\" becomes the start value. Any other value stays. A fresh installation only writes the marker.",
+    "changes": [
+      {
+        "id": "toolbarIcons",
+        "system": "macos",
+        "from": "neutral"
+      },
+      {
+        "id": "attributesShown",
+        "system": "windows",
+        "from": true
+      },
+      {
+        "id": "attributesShown",
+        "system": "linux",
+        "from": true
+      },
+      {
+        "id": "tooltipDelay",
+        "system": "windows",
+        "from": 1800
+      },
+      {
+        "id": "tooltipDelay",
+        "system": "linux",
+        "from": 1800
+      }
+    ]
+  }
+}

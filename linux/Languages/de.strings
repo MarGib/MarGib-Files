@@ -165,6 +165,8 @@
 "Don’t save" = "Nicht sichern";
 "Downloading MarGib Files {0}…" = "MarGib Files {0} wird geladen …";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Zieh eine Schaltfläche an ihren Platz oder drück Strg+↑ und Strg+↓.";
+"Dragging copies; hold Shift to move." = "Ziehen kopiert; mit gedrückter Umschalttaste wird verschoben.";
 "Duplicate" = "Duplizieren";
 "Duplicate Line" = "Zeile duplizieren";
 "Each its own color" = "Jedes in eigener Farbe";
@@ -211,6 +213,7 @@
 "files: {0}" = "Dateien: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Dateien: {0}, Ordner: {1}, zusammen {2}";
 "files: {0}, {1}" = "Dateien: {0}, {1}";
+"Filter the list" = "Liste filtern";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: Teil des Namens, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtern";
 "Find" = "Suchen";
@@ -261,6 +264,7 @@
 "Help" = "Hilfe";
 "Hidden files are not shown." = "Versteckte Dateien werden nicht angezeigt.";
 "Hidden files are shown." = "Versteckte Dateien werden angezeigt.";
+"Hidden files that differ and were skipped: {0}" = "Übersprungene versteckte Dateien, die sich unterscheiden: {0}";
 "Hide Command Line" = "Befehlszeile ausblenden";
 "Hide Function Keys" = "Funktionstasten ausblenden";
 "Hide Hidden Files" = "Versteckte Dateien ausblenden";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Teile zusammenfügen (.001)";
 "Joined {0} parts: {1}" = "{0} Teile zusammengefügt: {1}";
 "Joining…" = "Wird zusammengefügt …";
+"Jump to a name" = "Zu einem Namen springen";
 "Keep both" = "Beide behalten";
 "Keep on the phone" = "Auf dem Telefon behalten";
 "Keyboard Shortcuts" = "Tastaturkurzbefehle";
+"Keys" = "Tasten";
 "Kind" = "Art";
 "Language" = "Sprache (Language)";
 "Language:" = "Sprache:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Lass in jeder Gruppe eine Kopie übrig.";
 "Left panel" = "Linker Bereich";
 "Lens" = "Objektiv";
+"letters" = "Buchstaben";
 "Light" = "Hell";
 "Light / dark" = "Hell / dunkel";
 "Like the system" = "Wie das System";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Ersetzte Dateien kommen in den Papierkorb.";
 "Replaced: {0}" = "Ersetzt: {0}";
 "Report" = "Bericht";
+"Restore Defaults" = "Standard wiederherstellen";
 "Result" = "Ergebnis";
 "Retry failed" = "Fehlgeschlagene wiederholen";
 "Right panel" = "Rechter Bereich";

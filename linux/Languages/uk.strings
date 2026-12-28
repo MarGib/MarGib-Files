@@ -165,6 +165,8 @@
 "Don’t save" = "Не зберігати";
 "Downloading MarGib Files {0}…" = "Завантаження MarGib Files {0}…";
 "Downloads" = "Завантаження";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Перетягніть кнопку на її місце або натисніть Ctrl+↑ і Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Перетягування копіює, з клавішею Shift переміщує.";
 "Duplicate" = "Дублювати";
 "Duplicate Line" = "Дублювати рядок";
 "Each its own color" = "Кожна має свій колір";
@@ -211,6 +213,7 @@
 "files: {0}" = "файли: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Файли: {0}, папки: {1}, разом {2}";
 "files: {0}, {1}" = "файли: {0}, {1}";
+"Filter the list" = "Фільтрувати список";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Фільтр: частина назви, *.jpg, >10MB, <50KB";
 "Filter|command" = "Фільтрувати";
 "Find" = "Знайти";
@@ -261,6 +264,7 @@
 "Help" = "Довідка";
 "Hidden files are not shown." = "Приховані файли не показано.";
 "Hidden files are shown." = "Приховані файли показано.";
+"Hidden files that differ and were skipped: {0}" = "Пропущені приховані файли, які відрізняються: {0}";
 "Hide Command Line" = "Сховати командний рядок";
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "З’єднати частини (.001)";
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
 "Joining…" = "З’єднання…";
+"Jump to a name" = "Перейти до назви";
 "Keep both" = "Залишити обидва";
 "Keep on the phone" = "Залишити в телефоні";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
+"Keys" = "Клавіші";
 "Kind" = "Тип";
 "Language" = "Мова";
 "Language:" = "Мова:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
+"letters" = "літери";
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Замінені файли потраплять до Кошика.";
 "Replaced: {0}" = "Замінено: {0}";
 "Report" = "Звіт";
+"Restore Defaults" = "Відновити типові";
 "Result" = "Результат";
 "Retry failed" = "Повторити невдалі";
 "Right panel" = "Права панель";

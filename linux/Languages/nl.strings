@@ -165,6 +165,8 @@
 "Don’t save" = "Bewaar niet";
 "Downloading MarGib Files {0}…" = "MarGib Files {0} wordt gedownload…";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Sleep een knop naar zijn plek of druk op Ctrl+↑ en Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Slepen kopieert; houd Shift ingedrukt om te verplaatsen.";
 "Duplicate" = "Dupliceer";
 "Duplicate Line" = "Regel dupliceren";
 "Each its own color" = "Elk een eigen kleur";
@@ -211,6 +213,7 @@
 "files: {0}" = "bestanden: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Bestanden: {0}, mappen: {1}, samen {2}";
 "files: {0}, {1}" = "bestanden: {0}, {1}";
+"Filter the list" = "Lijst filteren";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: deel van de naam, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Zoek";
@@ -261,6 +264,7 @@
 "Help" = "Help";
 "Hidden files are not shown." = "Verborgen bestanden zijn onzichtbaar.";
 "Hidden files are shown." = "Verborgen bestanden zijn zichtbaar.";
+"Hidden files that differ and were skipped: {0}" = "Overgeslagen verborgen bestanden die verschillen: {0}";
 "Hide Command Line" = "Verberg opdrachtregel";
 "Hide Function Keys" = "Verberg functietoetsen";
 "Hide Hidden Files" = "Verberg verborgen bestanden";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Voeg delen samen (.001)";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
 "Joining…" = "Samenvoegen…";
+"Jump to a name" = "Naar een naam springen";
 "Keep both" = "Bewaar beide";
 "Keep on the phone" = "Op de telefoon laten";
 "Keyboard Shortcuts" = "Toetscombinaties";
+"Keys" = "Toetsen";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
+"letters" = "letters";
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
 "Like the system" = "Zoals het systeem";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Vervangen bestanden gaan naar de Prullenbak.";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Rapport";
+"Restore Defaults" = "Standaard herstellen";
 "Result" = "Resultaat";
 "Retry failed" = "Mislukte opnieuw proberen";
 "Right panel" = "Rechterpaneel";

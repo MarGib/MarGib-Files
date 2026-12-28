@@ -83,7 +83,7 @@ const SYMBOLS: &[(&str, &str)] = &[
     ("language", "M12,2.5 A9.5,9.5 0 1,0 12,21.5 A9.5,9.5 0 1,0 12,2.5 M2.5,12 H21.5 M12,2.5 A13,13 0 0,1 12,21.5 M12,2.5 A13,13 0 0,0 12,21.5"),
     ("refresh", "M20,12 A8,8 0 1,1 17.6,6.3 M18.5,2.5 V7 H14"),
     ("switchToolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M6,6.5 H7 M10,6.5 H11"),
-    ("toolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M12,12 V17 M9.5,14.5 H14.5"),
+    ("customizeToolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M12,12 V17 M9.5,14.5 H14.5"),
     ("switchFullScreen", "M9,4 H4 V9 M15,4 H20 V9 M9,20 H4 V15 M15,20 H20 V15"),
     ("goBack", "M20,12 H4 M10,6 L4,12 L10,18"),
     ("goForward", "M4,12 H20 M14,6 L20,12 L14,18"),

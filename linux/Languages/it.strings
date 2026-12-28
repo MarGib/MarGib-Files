@@ -165,6 +165,8 @@
 "Don’t save" = "Non salvare";
 "Downloading MarGib Files {0}…" = "Download di MarGib Files {0}…";
 "Downloads" = "Download";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Trascina un pulsante al suo posto oppure premi Ctrl+↑ e Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Il trascinamento copia; tieni premuto Maiusc per spostare.";
 "Duplicate" = "Duplica";
 "Duplicate Line" = "Duplica riga";
 "Each its own color" = "Ognuna il suo colore";
@@ -211,6 +213,7 @@
 "files: {0}" = "file: {0}";
 "Files: {0}, folders: {1}, together {2}" = "File: {0}, cartelle: {1}, in tutto {2}";
 "files: {0}, {1}" = "file: {0}, {1}";
+"Filter the list" = "Filtra l’elenco";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtro: parte del nome, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtra";
 "Find" = "Trova";
@@ -261,6 +264,7 @@
 "Help" = "Aiuto";
 "Hidden files are not shown." = "I file nascosti non vengono mostrati.";
 "Hidden files are shown." = "I file nascosti vengono mostrati.";
+"Hidden files that differ and were skipped: {0}" = "File nascosti diversi e saltati: {0}";
 "Hide Command Line" = "Nascondi riga di comando";
 "Hide Function Keys" = "Nascondi tasti funzione";
 "Hide Hidden Files" = "Nascondi file nascosti";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Unisci parti (.001)";
 "Joined {0} parts: {1}" = "{0} parti unite: {1}";
 "Joining…" = "Unione in corso…";
+"Jump to a name" = "Vai a un nome";
 "Keep both" = "Mantieni entrambi";
 "Keep on the phone" = "Lascia sul telefono";
 "Keyboard Shortcuts" = "Abbreviazioni da tastiera";
+"Keys" = "Tasti";
 "Kind" = "Tipo";
 "Language" = "Lingua (Language)";
 "Language:" = "Lingua:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Lascia una copia in ogni gruppo.";
 "Left panel" = "Pannello sinistro";
 "Lens" = "Obiettivo";
+"letters" = "lettere";
 "Light" = "Chiaro";
 "Light / dark" = "Chiaro / scuro";
 "Like the system" = "Come il sistema";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "I file sostituiti finiscono nel Cestino.";
 "Replaced: {0}" = "Sostituiti: {0}";
 "Report" = "Rapporto";
+"Restore Defaults" = "Ripristina predefiniti";
 "Result" = "Risultato";
 "Retry failed" = "Riprova i non riusciti";
 "Right panel" = "Pannello destro";

@@ -165,6 +165,8 @@
 "Don’t save" = "Don’t save";
 "Downloading MarGib Files {0}…" = "Downloading MarGib Files {0}…";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Drag a button to its place, or press Ctrl+↑ and Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Dragging copies; hold Shift to move.";
 "Duplicate" = "Duplicate";
 "Duplicate Line" = "Duplicate Line";
 "Each its own color" = "Each its own color";
@@ -211,6 +213,7 @@
 "files: {0}" = "files: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Files: {0}, folders: {1}, together {2}";
 "files: {0}, {1}" = "files: {0}, {1}";
+"Filter the list" = "Filter the list";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: part of a name, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Find";
@@ -261,6 +264,7 @@
 "Help" = "Help";
 "Hidden files are not shown." = "Hidden files are not shown.";
 "Hidden files are shown." = "Hidden files are shown.";
+"Hidden files that differ and were skipped: {0}" = "Hidden files that differ and were skipped: {0}";
 "Hide Command Line" = "Hide Command Line";
 "Hide Function Keys" = "Hide Function Keys";
 "Hide Hidden Files" = "Hide Hidden Files";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Join Parts (.001)";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
 "Joining…" = "Joining…";
+"Jump to a name" = "Jump to a name";
 "Keep both" = "Keep both";
 "Keep on the phone" = "Keep on the phone";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
+"Keys" = "Keys";
 "Kind" = "Kind";
 "Language" = "Language";
 "Language:" = "Language:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
+"letters" = "letters";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Replaced files go to the Trash.";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
+"Restore Defaults" = "Restore Defaults";
 "Result" = "Result";
 "Retry failed" = "Retry failed";
 "Right panel" = "Right panel";

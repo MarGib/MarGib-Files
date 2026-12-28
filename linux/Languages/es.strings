@@ -165,6 +165,8 @@
 "Don’t save" = "No guardar";
 "Downloading MarGib Files {0}…" = "Descargando MarGib Files {0}…";
 "Downloads" = "Descargas";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Arrastra un botón a su sitio o pulsa Ctrl+↑ y Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Arrastrar copia; mantén pulsada Mayús para mover.";
 "Duplicate" = "Duplicar";
 "Duplicate Line" = "Duplicar línea";
 "Each its own color" = "Cada uno con su color";
@@ -211,6 +213,7 @@
 "files: {0}" = "archivos: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Archivos: {0}, carpetas: {1}, en total {2}";
 "files: {0}, {1}" = "archivos: {0}, {1}";
+"Filter the list" = "Filtrar la lista";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtro: parte del nombre, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrar";
 "Find" = "Buscar";
@@ -261,6 +264,7 @@
 "Help" = "Ayuda";
 "Hidden files are not shown." = "Los archivos ocultos no se muestran.";
 "Hidden files are shown." = "Los archivos ocultos se muestran.";
+"Hidden files that differ and were skipped: {0}" = "Archivos ocultos distintos y omitidos: {0}";
 "Hide Command Line" = "Ocultar línea de comandos";
 "Hide Function Keys" = "Ocultar teclas de función";
 "Hide Hidden Files" = "Ocultar archivos ocultos";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Unir partes (.001)";
 "Joined {0} parts: {1}" = "{0} partes unidas: {1}";
 "Joining…" = "Uniendo…";
+"Jump to a name" = "Ir a un nombre";
 "Keep both" = "Conservar ambos";
 "Keep on the phone" = "Dejar en el teléfono";
 "Keyboard Shortcuts" = "Atajos de teclado";
+"Keys" = "Teclas";
 "Kind" = "Tipo";
 "Language" = "Idioma (Language)";
 "Language:" = "Idioma:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Deja una copia en cada grupo.";
 "Left panel" = "Panel izquierdo";
 "Lens" = "Objetivo";
+"letters" = "letras";
 "Light" = "Claro";
 "Light / dark" = "Claro / oscuro";
 "Like the system" = "Como el sistema";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Los archivos reemplazados van a la Papelera.";
 "Replaced: {0}" = "Reemplazados: {0}";
 "Report" = "Informe";
+"Restore Defaults" = "Restaurar valores predeterminados";
 "Result" = "Resultado";
 "Retry failed" = "Reintentar los fallidos";
 "Right panel" = "Panel derecho";

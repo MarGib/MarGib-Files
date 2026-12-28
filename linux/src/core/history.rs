@@ -22,6 +22,11 @@ pub enum Step {
         is_folder: bool,
         bin: Option<PathBuf>,
     },
+    /// Made of other files, so it comes back only from the Trash.
+    Made {
+        to: PathBuf,
+        bin: Option<PathBuf>,
+    },
     /// Made on the way while copying; undone only when nothing is left in it.
     CreatedFolder(PathBuf),
     Trashed {
@@ -77,7 +82,7 @@ fn move_path(from: &Path, to: &Path) -> Result<()> {
 fn undo(step: &mut Step) -> Result<()> {
     match step {
         Step::Moved { from, to } => move_path(to, from),
-        Step::Created { to, bin, .. } => {
+        Step::Created { to, bin, .. } | Step::Made { to, bin } => {
             *bin = Some(trash::put(to)?);
             Ok(())
         }
@@ -97,6 +102,7 @@ fn redo(step: &mut Step) -> Result<()> {
             *bin = trash::put(from)?;
             Ok(())
         }
+        Step::Made { to, bin } => bin.take().map_or(Ok(()), |bin| trash::restore(&bin, to)),
         // What undo has put into the Trash comes back with everything in it
         Step::Created { to, bin, from, is_folder } => match (bin.take().filter(|b| exists(b)), from) {
             (Some(bin), _) => trash::restore(&bin, to),

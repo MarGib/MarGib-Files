@@ -32,6 +32,8 @@ pub struct Tab {
     path: PathBuf,
     back: Vec<PathBuf>,
     forward: Vec<PathBuf>,
+    /// How the folder was sorted and what was under the cursor when the program ended, until the tab is opened
+    last: Option<(Sort, Option<OsString>)>,
 }
 
 impl Tab {
@@ -143,17 +145,27 @@ impl Panel {
     }
 
     pub fn new(name: &'static str, settings: &Settings) -> Self {
-        let home = glib::home_dir();
-        let saved = settings.text(&format!("{name}Tabs")).unwrap_or("");
-        let mut tabs: Vec<Tab> = saved
+        let saved = |what: &str| settings.text(&format!("{name}{what}"));
+        let folders_first = settings.flag("foldersFirst", true);
+        let mut sorts = saved("Sorts").unwrap_or("").split('/');
+        let mut cursors = saved("Cursors").unwrap_or("").split('/');
+        let last = |path: &str| {
+            let (sort, cursor) = (sorts.next(), cursors.next());
+            let last = sort.and_then(|s| Sort::read(s, folders_first)).map(|s| (s, cursor.filter(|c| !c.is_empty()).map(OsString::from)));
+            Tab { last, ..Tab::new(path.into()) }
+        };
+        let mut tabs: Vec<Tab> = saved("Tabs")
+            .unwrap_or("")
             .split('|')
-            .filter(|p| p.starts_with('/') || place::of(Path::new(p)).is_some())
+            .map(last)
+            .filter(|t| t.path.is_absolute() || place::of(&t.path).is_some())
             // A server that is not attached any more
-            .filter(|p| disks::is_attached(Path::new(p)))
-            .map(|p| Tab::new(p.into()))
+            .filter(|t| disks::is_attached(&t.path))
             .collect();
         if tabs.is_empty() {
-            tabs.push(Tab::new(home));
+            // On the very first start the other panel has what most often needs tidying
+            let downloads = glib::user_special_dir(glib::UserDirectory::Downloads).filter(|d| name == "right" && saved("Tabs").is_none() && d.is_dir());
+            tabs.push(Tab::new(downloads.unwrap_or_else(glib::home_dir)));
         }
         let tab = settings.number(&format!("{name}Tab"), 0.0, 0.0, tabs.len() as f64 - 1.0) as usize;
         let state = State {
@@ -266,10 +278,21 @@ impl Panel {
         if active { self.root.add_css_class("active") } else { self.root.remove_css_class("active") }
     }
 
-    pub fn save(&self, s: &mut Settings) {
+    pub fn save(&self, s: &mut Settings, known: &Known) {
         let state = self.state.borrow();
-        s.set(&format!("{}Tabs", self.name), state.tabs.iter().map(|t| t.path.to_string_lossy()).collect::<Vec<_>>().join("|"));
-        s.set(&format!("{}Tab", self.name), state.tab.to_string());
+        let last = |(n, tab): (usize, &Tab)| match (&state.shown, known.folders.get(&tab.path)) {
+            (Some((shown, false)), _) if n == state.tab && *shown == tab.path => Some((state.sort, self.list.place().cursor)),
+            (_, Some(known)) if tab.last.is_none() => Some((known.sort, known.place.cursor.clone())),
+            _ => tab.last.clone(),
+        };
+        let last: Vec<_> = state.tabs.iter().enumerate().map(last).collect();
+        let mut set = |what, value| s.set(&format!("{}{what}", self.name), value);
+        set("Tabs", state.tabs.iter().map(|t| t.path.to_string_lossy()).collect::<Vec<_>>().join("|"));
+        set("Tab", state.tab.to_string());
+        // No name has a slash in it
+        set("Sorts", last.iter().map(|l| l.as_ref().map(|l| l.0.write()).unwrap_or_default()).collect::<Vec<_>>().join("/"));
+        let cursor = |l: &Option<(Sort, Option<OsString>)>| l.as_ref().and_then(|l| l.1.as_ref()?.to_str()).unwrap_or_default().to_string();
+        set("Cursors", last.iter().map(cursor).collect::<Vec<_>>().join("/"));
     }
 
     pub fn apply_language(&self, app: &App) {
@@ -493,10 +516,10 @@ impl App {
         spawn(async move { app.open_now(side, cursor).await });
     }
 
-    pub async fn open_now(self: &Rc<Self>, side: usize, cursor: Cursor) {
+    pub async fn open_now(self: &Rc<Self>, side: usize, mut cursor: Cursor) {
         let panel = self.panel(side);
         let hidden = self.options().hidden;
-        let (path, flat, is_new, load, cancel) = {
+        let (path, flat, is_new, load, cancel, last) = {
             let mut guard = panel.state.borrow_mut();
             let s = &mut *guard;
             s.counting.cancel();
@@ -509,13 +532,18 @@ impl App {
                 s.flat = false;
             }
             let is_new = s.results || s.shown.as_ref() != Some(&(path.clone(), s.flat));
-            (path, s.flat, is_new, s.load, s.reading.clone())
+            let last = s.tabs[s.tab].last.take();
+            (path, s.flat, is_new, s.load, s.reading.clone(), last)
         };
         if is_new {
             self.remember_place(side);
         }
         let mut shown = !is_new;
         let mut sort = if is_new { self.options().sort() } else { panel.sort() };
+        if let Some((its_sort, name)) = last {
+            sort = its_sort;
+            cursor.name = cursor.name.or(name);
+        }
         let known = self.known.borrow().folders.get(&path).filter(|k| is_new && !flat && k.hidden == hidden).map(|k| (k.folder.clone(), k.sort, k.place.clone()));
         if let Some((folder, its_sort, place)) = known {
             sort = its_sort;
@@ -774,6 +802,10 @@ impl App {
 
     // ── Order ──
 
+    pub fn is_sorted(&self, by: By) -> bool {
+        self.panel(self.active()).sort().by == by
+    }
+
     pub fn sort_by(self: &Rc<Self>, side: usize, by: By) {
         let now = self.panel(side).sort();
         // Sizes and dates are most often wanted from the largest and the newest
@@ -793,6 +825,7 @@ impl App {
         if !list.is_marking() {
             list.go_to(list.place().cursor.as_deref(), 0, None);
         }
+        self.save_soon();
     }
 
     // ── Changes made by other programs ──
@@ -1006,8 +1039,31 @@ impl App {
             });
             let path = tab.path.clone();
             self.accept_files(&button, move |_, _| Some(path.clone()));
+            if n != s.tab {
+                self.open_when_held(&button, side, n);
+            }
             panel.tabs_bar.append(&button);
         }
+    }
+
+    /// Files held over a tab for a while open it, to be let go in one of its folders.
+    fn open_when_held(self: &Rc<Self>, tab: &gtk::Button, side: usize, n: usize) {
+        const HELD: Duration = Duration::from_millis(700);
+        let over = gtk::DropControllerMotion::new();
+        let (app, held) = (self.clone(), Rc::new(Cell::new(0u32)));
+        let times = held.clone();
+        over.connect_enter(move |over, _, _| {
+            let time = times.get() + 1;
+            times.set(time);
+            let (app, times, over) = (app.clone(), times.clone(), over.downgrade());
+            glib::timeout_add_local_once(HELD, move || {
+                if times.get() == time && over.upgrade().is_some_and(|o| o.contains_pointer()) {
+                    app.go_to_tab(side, n);
+                }
+            });
+        });
+        over.connect_leave(move |_| held.set(held.get() + 1));
+        tab.add_controller(over);
     }
 
     fn go_to_tab(self: &Rc<Self>, side: usize, n: usize) {
@@ -1031,8 +1087,9 @@ impl App {
         let path = path.unwrap_or_else(|| self.panel(side).path());
         let n = {
             let mut s = self.panel(side).state.borrow_mut();
-            s.tabs.push(Tab::new(path));
-            s.tabs.len() - 1
+            let n = s.tab + 1;
+            s.tabs.insert(n, Tab::new(path));
+            n
         };
         self.go_to_tab(side, n);
     }

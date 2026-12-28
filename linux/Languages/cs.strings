@@ -165,6 +165,8 @@
 "Don’t save" = "Neukládat";
 "Downloading MarGib Files {0}…" = "Stahování MarGib Files {0}…";
 "Downloads" = "Stažené";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Přetáhněte tlačítko na jeho místo, nebo stiskněte Ctrl+↑ a Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Přetažení kopíruje, s klávesou Shift přesouvá.";
 "Duplicate" = "Duplikovat";
 "Duplicate Line" = "Duplikovat řádek";
 "Each its own color" = "Každá má svou barvu";
@@ -211,6 +213,7 @@
 "files: {0}" = "soubory: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Soubory: {0}, složky: {1}, celkem {2}";
 "files: {0}, {1}" = "soubory: {0}, {1}";
+"Filter the list" = "Filtrovat seznam";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtr: část názvu, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrovat";
 "Find" = "Najít";
@@ -261,6 +264,7 @@
 "Help" = "Nápověda";
 "Hidden files are not shown." = "Skryté soubory nejsou zobrazeny.";
 "Hidden files are shown." = "Skryté soubory jsou zobrazeny.";
+"Hidden files that differ and were skipped: {0}" = "Přeskočené skryté soubory, které se liší: {0}";
 "Hide Command Line" = "Skrýt příkazový řádek";
 "Hide Function Keys" = "Skrýt funkční klávesy";
 "Hide Hidden Files" = "Nezobrazovat skryté soubory";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Spojit části (.001)";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
 "Joining…" = "Spojování…";
+"Jump to a name" = "Přejít na název";
 "Keep both" = "Ponechat oba";
 "Keep on the phone" = "Ponechat v telefonu";
 "Keyboard Shortcuts" = "Klávesové zkratky";
+"Keys" = "Klávesy";
 "Kind" = "Druh";
 "Language" = "Jazyk";
 "Language:" = "Jazyk:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
+"letters" = "písmena";
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
 "Like the system" = "Jako systém";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Nahrazené soubory půjdou do koše.";
 "Replaced: {0}" = "Nahrazeno: {0}";
 "Report" = "Zpráva";
+"Restore Defaults" = "Obnovit výchozí";
 "Result" = "Výsledek";
 "Retry failed" = "Opakovat neúspěšné";
 "Right panel" = "Pravý panel";

@@ -25,7 +25,16 @@ use std::time::Duration;
 pub struct Viewer {
     app: Rc<App>,
     pub window: gtk::Window,
+    content: gtk::Box,
     path: PathBuf,
+    /// The folder of the panel that it was opened from. The next file comes from there.
+    from: Option<PathBuf>,
+    /// Which arrows are free for the next file
+    arrows: Cell<Arrows>,
+    /// How many times the next file was asked for
+    turned: Cell<u32>,
+    keys: gtk::EventControllerKey,
+    closing: RefCell<Option<glib::SignalHandlerId>>,
     body: gtk::Box,
     info: gtk::Label,
     /// How many times it was asked what the file is; only the last answer counts
@@ -35,6 +44,15 @@ pub struct Viewer {
     bar: gtk::Box,
     closed: Cancel,
     may_close: Cell<bool>,
+}
+
+#[derive(Clone, Copy, PartialEq, Default)]
+enum Arrows {
+    #[default]
+    None,
+    /// Up and down move the page
+    Sides,
+    All,
 }
 
 /// The bar of the window has a title of its own.
@@ -49,6 +67,10 @@ pub fn set_title(window: &gtk::Window, title: &str) {
 impl App {
     /// Opens the file for reading or, when asked, for editing. The window that only shows a file is used for one at a time.
     pub fn view_file(self: &Rc<Self>, path: &Path, edit: bool) {
+        self.view_from(path, edit, None);
+    }
+
+    fn view_from(self: &Rc<Self>, path: &Path, edit: bool, from: Option<PathBuf>) {
         let open = self.viewers.borrow().iter().find(|v| v.path == path).cloned();
         if let Some(viewer) = open {
             if edit && let Some(editor) = viewer.editor.get().filter(|e| !e.is_editing()) {
@@ -58,7 +80,7 @@ impl App {
         }
         let old: Vec<_> = self.viewers.borrow().iter().filter(|v| !v.editor.get().is_some_and(|e| e.is_editing())).cloned().collect();
         old.iter().for_each(|v| v.window.close());
-        Viewer::open(self, path, edit);
+        Viewer::open(self, path, edit, from);
     }
 
     /// Space, F3 and F4 on the list.
@@ -68,7 +90,7 @@ impl App {
         let Some(n) = n.filter(|i| !(edit && folder.items[*i as usize].is_folder)) else { return self.toast(t("Select a file or folder first.")) };
         let path = folder.path_of(&folder.items[n as usize]);
         if path.is_absolute() {
-            return self.view_file(&path, edit);
+            return self.view_from(&path, edit, Some(folder.path.clone()));
         }
         if folder.items[n as usize].is_folder {
             return self.count_sizes();
@@ -76,16 +98,22 @@ impl App {
         let app = self.clone();
         spawn(async move {
             if let Some(path) = app.local_file(&folder, n, true).await {
-                app.view_file(&path, false);
+                app.view_from(&path, false, Some(folder.path.clone()));
             }
         });
+    }
+}
+
+impl Arrows {
+    fn has(self, key: gdk::Key) -> bool {
+        self == Arrows::All || self == Arrows::Sides && matches!(key, gdk::Key::Left | gdk::Key::Right)
     }
 }
 
 type Act = fn(&Rc<Viewer>);
 
 impl Viewer {
-    fn open(app: &Rc<App>, path: &Path, edit: bool) {
+    fn open(app: &Rc<App>, path: &Path, edit: bool, from: Option<PathBuf>) {
         let screen = app.screen();
         let (window, body) = dialogs::frame(&app.window, &display_name(path), 980.min(screen.width() - 60));
         window.set_default_height(700.min(screen.height() - 90));
@@ -95,10 +123,22 @@ impl Viewer {
         window.set_size_request(480, 260);
         window.add_css_class("viewer");
         body.set_spacing(0);
+        Viewer::fill(app, window.clone(), body, path, edit, from);
+        window.present();
+    }
+
+    /// Shows a file in a window that is new, or that has shown another file until now.
+    fn fill(app: &Rc<App>, window: gtk::Window, content: gtk::Box, path: &Path, edit: bool, from: Option<PathBuf>) {
         let viewer = Rc::new(Viewer {
             app: app.clone(),
             window,
+            content,
             path: path.to_path_buf(),
+            from,
+            arrows: Cell::default(),
+            turned: Cell::default(),
+            keys: gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build(),
+            closing: RefCell::default(),
             body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
             info: label("", "status"),
             described: Cell::new(0),
@@ -108,9 +148,9 @@ impl Viewer {
             closed: Cancel::default(),
             may_close: Cell::new(false),
         });
-        body.append(&viewer.body);
+        viewer.content.append(&viewer.body);
         viewer.fill_bar();
-        body.append(&viewer.bar);
+        viewer.content.append(&viewer.bar);
         viewer.describe("");
         viewer.watch();
         app.viewers.borrow_mut().push(viewer.clone());
@@ -120,6 +160,9 @@ impl Viewer {
         spawn(async move {
             let path = own.path.clone();
             let (is_folder, length) = background(move || path.metadata().map_or((false, 0), |m| (m.is_dir(), m.len()))).await;
+            if own.closed.is_set() {
+                return;
+            }
             if is_folder {
                 own.show_folder().await;
             } else {
@@ -129,7 +172,52 @@ impl Viewer {
                 own.show_file(edit).await;
             }
         });
-        viewer.window.present();
+    }
+
+    /// The file after or before this one in the panel, in the same window. Only the cursor of the panel moves with a
+    /// key that is held; the file opens when it rests.
+    fn turn(self: &Rc<Self>, forward: bool) {
+        let list = self.app.list();
+        let folder = list.folder();
+        if self.from.as_ref() != Some(&folder.path) || self.is_changed() {
+            return;
+        }
+        let Some(n) = list.step(forward) else { return };
+        let path = folder.path_of(&folder.items[n as usize]);
+        set_title(&self.window, &display_name(&path));
+        let turn = self.turned.get() + 1;
+        self.turned.set(turn);
+        let rest = if matches!(kind_of(&path), Kind::Video | Kind::Audio) { 250 } else { 80 };
+        let own = self.clone();
+        spawn(async move {
+            glib::timeout_future(Duration::from_millis(rest)).await;
+            let is_last = |own: &Viewer| own.turned.get() == turn && !own.closed.is_set();
+            if !is_last(&own) {
+                return;
+            }
+            let Some(path) = own.app.local_file(&folder, n, true).await.filter(|_| is_last(&own)) else { return };
+            own.leave();
+            own.window.remove_controller(&own.keys);
+            if let Some(closing) = own.closing.take() {
+                own.window.disconnect(closing);
+            }
+            while let Some(child) = own.content.first_child() {
+                own.content.remove(&child);
+            }
+            if own.window.is_fullscreen() && kind_of(&path) != Kind::Video {
+                own.window.unfullscreen();
+            }
+            Viewer::fill(&own.app, own.window.clone(), own.content.clone(), &path, false, own.from.clone());
+        });
+    }
+
+    /// What it works on ends, and its place in the list of open windows.
+    fn leave(self: &Rc<Self>) {
+        self.closed.cancel();
+        if let Some(player) = self.player.get() {
+            player.close();
+        }
+        self.app.viewers.borrow_mut().retain(|v| !Rc::ptr_eq(v, self));
     }
 
     fn show_waiting(&self) {
@@ -182,9 +270,8 @@ impl Viewer {
     }
 
     fn watch(self: &Rc<Self>) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, code, state| {
+        self.keys.connect_key_pressed(move |_, key, code, state| {
             let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
             let key = super::commands::plain_key(key, code);
             let editor = viewer.editor.get();
@@ -194,6 +281,10 @@ impl Viewer {
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
             if key == gdk::Key::F4 && plain && has_look(&viewer.path) && !is_fetched(&viewer.path) && editor.is_none() {
                 spawn(async move { viewer.show_file(true).await });
+                return glib::Propagation::Stop;
+            }
+            if let Some(forward) = viewer.turn_of(key, state) {
+                viewer.turn(forward);
                 return glib::Propagation::Stop;
             }
             let close = match key {
@@ -208,9 +299,32 @@ impl Viewer {
             }
             glib::Propagation::Proceed
         });
-        self.window.add_controller(keys);
+        self.window.add_controller(self.keys.clone());
         let own = Rc::downgrade(self);
-        self.window.connect_close_request(move |_| own.upgrade().map_or(glib::Propagation::Proceed, |viewer| viewer.close()));
+        let closing = self.window.connect_close_request(move |_| own.upgrade().map_or(glib::Propagation::Proceed, |viewer| viewer.close()));
+        self.closing.replace(Some(closing));
+    }
+
+    /// Whether the key asks for the next (true) or the previous file.
+    fn turn_of(&self, key: gdk::Key, state: gdk::ModifierType) -> Option<bool> {
+        use gdk::{Key, ModifierType as Mods};
+        let editor = self.editor.get();
+        if self.from.is_none() || editor.is_some_and(|e| e.is_typing()) {
+            return None;
+        }
+        let mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        let is_media = self.player.get().is_some();
+        match key {
+            Key::n if mods.is_empty() => Some(true),
+            Key::b if mods.is_empty() => Some(false),
+            Key::Right if mods == Mods::CONTROL_MASK => Some(true),
+            Key::Left if mods == Mods::CONTROL_MASK => Some(false),
+            Key::Right | Key::Down if mods.is_empty() && self.arrows.get().has(key) => Some(true),
+            Key::Left | Key::Up if mods.is_empty() && self.arrows.get().has(key) => Some(false),
+            Key::Page_Down if mods.is_empty() && (is_media || self.arrows.get() == Arrows::All) => Some(true),
+            Key::Page_Up if mods.is_empty() && (is_media || self.arrows.get() == Arrows::All) => Some(false),
+            _ => None,
+        }
     }
 
     fn close(self: &Rc<Self>) -> glib::Propagation {
@@ -224,12 +338,7 @@ impl Viewer {
             });
             return glib::Propagation::Stop;
         }
-        self.closed.cancel();
-        if let Some(player) = self.player.get() {
-            player.close();
-        }
-        let this = self.clone();
-        self.app.viewers.borrow_mut().retain(|v| !Rc::ptr_eq(v, &this));
+        self.leave();
         self.app.window.present();
         glib::Propagation::Proceed
     }
@@ -259,6 +368,7 @@ impl Viewer {
             let picture = gio::spawn_blocking(move || pictures::load(&path, largest)).await.ok().flatten();
             if let Some((texture, width, height)) = picture {
                 self.describe(&format!("{width} × {height}"));
+                self.arrows.set(Arrows::All);
                 let picture = gtk::Picture::builder().paintable(&texture).content_fit(gtk::ContentFit::ScaleDown).css_classes(["picture"]).build();
                 return self.set_body(&picture);
             }
@@ -268,6 +378,7 @@ impl Viewer {
         {
             self.describe(&tf("Pages: {0}", &[&pdf.pages]));
             let pages = pdf_view(pdf);
+            self.arrows.set(Arrows::Sides);
             self.set_body(&pages);
             pages.grab_focus();
             return;
@@ -275,6 +386,7 @@ impl Viewer {
         if matches!(kind, Kind::Video | Kind::Audio) && !edit {
             let player = Player::new(&self.app, &self.window, &self.path, kind == Kind::Audio, &self.bar);
             self.set_body(&player.root);
+            player.show_full(self.window.is_fullscreen());
             let _ = self.player.set(player);
             return;
         }
@@ -356,11 +468,13 @@ impl Viewer {
         about.append(&file_picture(&self.path, 96));
         about.append(&label(&display_name(&self.path), "big"));
         about.append(&gtk::Label::builder().label(why).css_classes(["note"]).wrap(true).max_width_chars(60).build());
+        self.arrows.set(Arrows::All);
         self.set_body(&about);
     }
 
     /// Counts everything inside and lists the largest files; the numbers grow while the disk is being read.
     async fn show_folder(self: &Rc<Self>) {
+        self.arrows.set(Arrows::Sides);
         let text = gtk::TextView::builder()
             .editable(false)
             .cursor_visible(false)

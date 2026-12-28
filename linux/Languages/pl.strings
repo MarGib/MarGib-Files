@@ -165,6 +165,8 @@
 "Don’t save" = "Nie zapisuj";
 "Downloading MarGib Files {0}…" = "Pobieranie MarGib Files {0}…";
 "Downloads" = "Pobrane";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Przeciągnij przycisk na jego miejsce albo naciśnij Ctrl+↑ i Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Przeciąganie kopiuje, z klawiszem Shift przenosi.";
 "Duplicate" = "Duplikuj";
 "Duplicate Line" = "Powiel wiersz";
 "Each its own color" = "Każda w swoim kolorze";
@@ -211,6 +213,7 @@
 "files: {0}" = "pliki: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Pliki: {0}, foldery: {1}, razem {2}";
 "files: {0}, {1}" = "pliki: {0}, {1}";
+"Filter the list" = "Filtruj listę";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtr: część nazwy, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtruj";
 "Find" = "Szukaj";
@@ -261,6 +264,7 @@
 "Help" = "Pomoc";
 "Hidden files are not shown." = "Ukryte pliki nie są widoczne.";
 "Hidden files are shown." = "Ukryte pliki są widoczne.";
+"Hidden files that differ and were skipped: {0}" = "Pominięte ukryte, które się różnią: {0}";
 "Hide Command Line" = "Ukryj wiersz poleceń";
 "Hide Function Keys" = "Ukryj klawisze funkcyjne";
 "Hide Hidden Files" = "Nie pokazuj ukrytych plików";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Połącz części (.001)";
 "Joined {0} parts: {1}" = "Połączono części ({0}): {1}";
 "Joining…" = "Łączę…";
+"Jump to a name" = "Przejdź do nazwy";
 "Keep both" = "Zachowaj oba";
 "Keep on the phone" = "Zostaw w telefonie";
 "Keyboard Shortcuts" = "Skróty klawiszowe";
+"Keys" = "Klawisze";
 "Kind" = "Rodzaj";
 "Language" = "Język (Language)";
 "Language:" = "Język:";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Zostaw jedną kopię w każdej grupie.";
 "Left panel" = "Lewy panel";
 "Lens" = "Obiektyw";
+"letters" = "litery";
 "Light" = "Jasny";
 "Light / dark" = "Jasny / ciemny";
 "Like the system" = "Jak w systemie";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Zastąpione pliki trafią do Kosza.";
 "Replaced: {0}" = "Zamieniono: {0}";
 "Report" = "Raport";
+"Restore Defaults" = "Przywróć domyślne";
 "Result" = "Wynik";
 "Retry failed" = "Ponów nieudane";
 "Right panel" = "Prawy panel";

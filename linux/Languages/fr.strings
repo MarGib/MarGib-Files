@@ -165,6 +165,8 @@
 "Don’t save" = "Ne pas enregistrer";
 "Downloading MarGib Files {0}…" = "Téléchargement de MarGib Files {0}…";
 "Downloads" = "Téléchargements";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Faites glisser un bouton à sa place, ou appuyez sur Ctrl+↑ et Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Le glisser-déposer copie ; maintenez Maj pour déplacer.";
 "Duplicate" = "Dupliquer";
 "Duplicate Line" = "Dupliquer la ligne";
 "Each its own color" = "Chacune sa couleur";
@@ -211,6 +213,7 @@
 "files: {0}" = "fichiers : {0}";
 "Files: {0}, folders: {1}, together {2}" = "Fichiers : {0}, dossiers : {1}, en tout {2}";
 "files: {0}, {1}" = "fichiers : {0}, {1}";
+"Filter the list" = "Filtrer la liste";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtre : partie du nom, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrer";
 "Find" = "Rechercher";
@@ -261,6 +264,7 @@
 "Help" = "Aide";
 "Hidden files are not shown." = "Les fichiers cachés ne sont pas affichés.";
 "Hidden files are shown." = "Les fichiers cachés sont affichés.";
+"Hidden files that differ and were skipped: {0}" = "Fichiers cachés différents et ignorés : {0}";
 "Hide Command Line" = "Masquer la ligne de commande";
 "Hide Function Keys" = "Masquer les touches de fonction";
 "Hide Hidden Files" = "Masquer les fichiers cachés";
@@ -290,9 +294,11 @@
 "Join Parts (.001)" = "Assembler les parties (.001)";
 "Joined {0} parts: {1}" = "{0} parties assemblées : {1}";
 "Joining…" = "Assemblage…";
+"Jump to a name" = "Aller à un nom";
 "Keep both" = "Garder les deux";
 "Keep on the phone" = "Garder sur le téléphone";
 "Keyboard Shortcuts" = "Raccourcis clavier";
+"Keys" = "Touches";
 "Kind" = "Type";
 "Language" = "Langue (Language)";
 "Language:" = "Langue :";
@@ -303,6 +309,7 @@
 "Leave one copy in every group." = "Laissez une copie dans chaque groupe.";
 "Left panel" = "Panneau gauche";
 "Lens" = "Objectif";
+"letters" = "lettres";
 "Light" = "Clair";
 "Light / dark" = "Clair / sombre";
 "Like the system" = "Comme le système";
@@ -480,6 +487,7 @@
 "Replaced files go to the Trash." = "Les fichiers remplacés vont dans la corbeille.";
 "Replaced: {0}" = "Remplacements : {0}";
 "Report" = "Rapport";
+"Restore Defaults" = "Rétablir les valeurs par défaut";
 "Result" = "Résultat";
 "Retry failed" = "Réessayer les échecs";
 "Right panel" = "Panneau droit";
