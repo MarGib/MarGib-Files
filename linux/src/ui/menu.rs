@@ -299,6 +299,14 @@ impl Bar {
         self.popover.connect_closed(move |_| {
             close_sub(&own.menus.sub);
             own.menus.mark(None);
+            // The keyboard goes back to the files, unless the command opened a field to type in
+            let own = own.clone();
+            glib::idle_add_local_once(move || {
+                let is_typing = gtk::prelude::RootExt::focus(&own.window).is_some_and(|w| w.is::<gtk::Text>());
+                if own.menus.now.get().is_none() && !is_typing {
+                    own.list().grab_focus();
+                }
+            });
         });
     }
 
