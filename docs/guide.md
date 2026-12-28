@@ -158,7 +158,7 @@ Press `Space` or `F3` on a sound or video file.
 | Sound spectrum | Yes | Yes |
 | Speed, rotation, full screen | Yes | Yes; some films cannot be rotated |
 
-<img src="../windows/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
+<img src="../macos/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
 
 - **Music** is shown as moving bars, a wave or both. Choose in the row of buttons.
 - **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** also a language or sound), and `G` / `H` to shift subtitles by half a second.
@@ -168,7 +168,9 @@ Press `Space` or `F3` on a sound or video file.
 
 `Space` or `F3` on a text or code file shows it at once, with line numbers and syntax colors for 29 languages. Nothing can change by accident: editing starts with `F4` or the **Edit** button, in the same window and at the same place. While you only read, `Space`, `F3` or `Esc` closes the window. `F4` in the panel opens a file for editing right away.
 
-![Text editor](../windows/screenshots/14-editor.png)
+| macOS | Windows |
+|---|---|
+| ![Text editor on macOS](../macos/screenshots/14-editor.png) | ![Text editor on Windows](../windows/screenshots/14-editor.png) |
 
 | I want to | macOS | Windows |
 |---|---|---|
@@ -313,7 +315,7 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 ## 19. Splitting and joining
 
-**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. On **Windows** the parts and the joined file appear in the other panel.
+**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. When a part in the middle is missing, the app names it and joins nothing. On **Windows** the parts and the joined file appear in the other panel.
 
 ## 20. Checksums, metadata, file lists
 

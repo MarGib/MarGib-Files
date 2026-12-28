@@ -158,7 +158,7 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 | Widmo dźwięku | Tak | Tak |
 | Prędkość, obrót, pełny ekran | Tak | Tak; niektórych filmów nie da się obrócić |
 
-<img src="../windows/screenshots/26-sound.png" width="620" alt="Odtwarzacz z ruchomymi słupkami dźwięku">
+<img src="../macos/screenshots/26-sound.png" width="620" alt="Odtwarzacz z ruchomymi słupkami dźwięku">
 
 - **Muzykę** widać jako ruchome słupki, falę albo jedno i drugie. Wybierasz to w rzędzie przycisków.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
@@ -168,7 +168,9 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
 `Spacja` lub `F3` na pliku tekstowym albo z kodem pokazuje go od razu, z numerami wierszy i kolorami składni 29 języków. Niczego nie zmienisz przypadkiem: edycję włącza `F4` albo przycisk **Edytuj**, w tym samym oknie i w tym samym miejscu. Dopóki tylko czytasz, okno zamyka `Spacja`, `F3` lub `Esc`. `F4` w panelu od razu otwiera plik do edycji.
 
-![Edytor tekstu](../windows/screenshots/14-editor.png)
+| macOS | Windows |
+|---|---|
+| ![Edytor tekstu na macOS](../macos/screenshots/14-editor.png) | ![Edytor tekstu na Windows](../windows/screenshots/14-editor.png) |
 
 | Chcę | macOS | Windows |
 |---|---|---|
@@ -313,7 +315,7 @@ Klucz powstaje z hasła przez PBKDF2-SHA256 w 600 000 rund. Podpis całego pliku
 
 ## 19. Dzielenie i łączenie
 
-**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Na **Windows** części i połączony plik pojawiają się w drugim panelu.
+**Podziel plik** tnie duży plik na części `.001`, `.002` i kolejne, o rozmiarze podanym w MB. Przydaje się tam, gdzie obowiązuje limit rozmiaru. **Połącz części:** zaznacz plik `.001`, gdy wszystkie części są w jednym folderze. Gdy brakuje części w środku, aplikacja poda jej nazwę i niczego nie połączy. Na **Windows** części i połączony plik pojawiają się w drugim panelu.
 
 ## 20. Sumy kontrolne, metadane, listy plików
 

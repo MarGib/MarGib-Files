@@ -20,7 +20,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 - Player that resumes where you stopped, with moving sound bars on a decibel scale and subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.
 - Files that are only in the cloud carry a mark and are downloaded only when needed.
 - Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files, folder sizes.
-- ZIP, also from files in several folders, checksums, splitting and joining, metadata and EXIF.
+- ZIP, also from files in several folders, checksums, splitting and joining (a missing part is named, and nothing is joined), metadata and EXIF.
 - AES-256 encryption in a format shared by both systems (`.mgenc`). A wrong password or a damaged file is always detected.
 - FTP and FTPS in a panel, with whole folders in both directions, SFTP in a terminal, Windows shares. A server password is saved only if you choose it, in the Keychain or the Credential Manager.
 - Fifteen themes with text contrast of at least 4.5 : 1. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara. One more choice follows the system. All windows take the colors of the theme.
