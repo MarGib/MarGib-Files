@@ -39,6 +39,18 @@ Napisany natywnie dla każdego systemu.
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
 
+## Dlaczego powstał
+
+Używam macOS, Windows i Linuksa, i na każdym z nich praca z plikami wyglądała inaczej: inny program, inny wygląd, inne skróty do zapamiętania. Funkcji, którą lubiłem w jednym menedżerze, brakowało w następnym, więc ciągle doinstalowywałem osobne programy, a za te lepsze funkcje często trzeba było dopłacać.
+
+Na Macu lubiłem to, że spacja od razu pokazuje zawartość pliku. W Windows i Ubuntu nie ma tego od razu w systemie. Menedżerów plików jest dużo, ale nie znalazłem takiego, który miałby wszystko, czego potrzebowałem.
+
+A potem przychodzi dzień porządków. Pliki leżą na wielu komputerach z różnymi systemami, a wśród nich setki filmów z telefonu o nazwach, z których nic nie wynika. Chciałem zajrzeć do każdego spacją, zamknąć okno, nadać porządną nazwę i iść dalej, zwykle bez dodatkowego odtwarzacza i na każdym komputerze tak samo.
+
+Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa podobnie i ma te same główne skróty: `F5` kopiuje, `Spacja` pokazuje plik, a tam, gdzie Mac ma `⌘`, pozostałe mają zwykle `Ctrl`. Kto zna go na jednym komputerze, siada do każdego innego i wie, co robić. Na Windows nie trzeba go nawet instalować, wystarczy uruchomić jeden plik. I jest darmowy, dla każdego.
+
+*Mariusz Gibki*
+
 ## Dlaczego MarGib Files
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.

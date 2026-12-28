@@ -53,8 +53,14 @@ public static class Certificates
     private static bool Check(object sender, X509Certificate? certificate, X509Chain? chain, SslPolicyErrors errors)
     {
         if (errors == SslPolicyErrors.None) return true;
-        if (sender is not FtpWebRequest request || certificate == null) return false;
-        string server = $"{request.RequestUri.Host}:{request.RequestUri.Port}", fingerprint = FingerprintOf(certificate);
+        return sender is FtpWebRequest request && IsAccepted(request.RequestUri.Host, request.RequestUri.Port, certificate, errors);
+    }
+
+    internal static bool IsAccepted(string host, int port, X509Certificate? certificate, SslPolicyErrors errors)
+    {
+        if (errors == SslPolicyErrors.None) return true;
+        if (certificate == null) return false;
+        string server = $"{host}:{port}", fingerprint = FingerprintOf(certificate);
         lock (Lock)
         {
             string? known = Trusted.TryGetValue(server, out var f) ? f : null;
