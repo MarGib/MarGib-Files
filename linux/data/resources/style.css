@@ -43,7 +43,6 @@ popover.menu separator { margin: 4px 8px; background: @border; }
 .card { background: @bg; border: 1px solid @border; border-radius: 10px; }
 .panel { padding: 8px; }
 .panel.active { border-color: @accent; box-shadow: 0 0 0 0.6px @accent; }
-paned > separator { background: none; min-width: 7px; margin: 0; padding: 0; border: none; box-shadow: none; }
 .pathline { min-height: 30px; margin-bottom: 2px; }
 .small { font-size: 11px; color: @dim; }
 button.small { min-width: 28px; min-height: 26px; border-radius: 6px; color: @accent; font-size: 13px; }

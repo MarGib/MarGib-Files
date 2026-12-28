@@ -28,6 +28,7 @@ mod search;
 mod servers;
 mod settings;
 mod sidebar;
+mod split;
 pub mod style;
 mod table;
 mod tools;
@@ -67,7 +68,6 @@ pub struct App {
     tips: RefCell<Vec<(gtk::Button, &'static str)>>,
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
-    middle: gtk::Paned,
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
@@ -141,7 +141,6 @@ impl App {
             tools: Default::default(),
             sidebar: Default::default(),
             preview: Default::default(),
-            middle: gtk::Paned::builder().hexpand(true).vexpand(true).resize_start_child(true).resize_end_child(true).shrink_start_child(false).shrink_end_child(false).build(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
             command: gtk::Entry::builder().hexpand(true).css_classes(["field", "mono"]).build(),
@@ -215,22 +214,23 @@ impl App {
             self.tools.borrow_mut().push((id, button, icon));
         }
 
-        self.middle.set_start_child(Some(&self.panels[0].root));
-        self.middle.set_end_child(Some(&self.panels[1].root));
-        let double = gtk::GestureClick::new();
-        double.connect_pressed(|click, times, x, _| {
-            // The line between the panels, clicked twice, makes them equal
-            if let Some(paned) = click.widget().and_downcast::<gtk::Paned>().filter(|p| times == 2 && (x - p.position() as f64).abs() < 12.0) {
-                paned.set_position(paned.width() / 2);
+        let part = self.settings.borrow().number("split", split::HALF, 0.0, 1.0);
+        let middle = split::Split::new([self.panels[0].root.clone().upcast(), self.panels[1].root.clone().upcast()], part);
+        middle.set_hexpand(true);
+        middle.set_vexpand(true);
+        let app = Rc::downgrade(self);
+        middle.connect_moved(move |part| {
+            if let Some(app) = app.upgrade() {
+                app.settings.borrow_mut().set("split", format!("{part:.4}"));
+                app.save_soon();
             }
         });
-        self.middle.add_controller(double);
         // In a narrow window both panels need the place of the sidebar
         let body = fit::Fit::new(true);
         body.set_vexpand(true);
         self.sidebar.root.set_margin_end(7);
         body.append(&self.sidebar.root);
-        body.append(&self.middle);
+        body.append(&middle);
         body.append(&self.preview.root);
 
         self.command_line.append(&label(">_", "prompt"));
@@ -282,12 +282,6 @@ impl App {
             self,
             move |_| app.close()
         ));
-        // Both panels start equally wide, and stay so until the line between them is moved
-        let middle = self.middle.clone();
-        self.window.connect_map(move |_| {
-            let middle = middle.clone();
-            glib::idle_add_local_once(move || middle.set_position(middle.width() / 2));
-        });
     }
 
     fn close(self: &Rc<Self>) -> glib::Propagation {
