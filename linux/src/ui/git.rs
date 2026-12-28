@@ -666,6 +666,7 @@ impl App {
         let terminal: Way = (t("Terminal"), Box::new(move || app.terminal_in(&own.place.root, "")));
         let (text, command, details, mut ways) = match problem {
             Problem::Cancelled | Problem::NotTrusted(_) => return,
+            Problem::Conflict => return GitWindow::open(self, repo, Page::Changes),
             Problem::TooLong => (t("Git did not answer in time.").to_string(), None, String::new(), vec![]),
             Problem::Other(e) => (e.to_string(), None, String::new(), vec![]),
             Problem::ChangedMeanwhile(file) => {
@@ -711,6 +712,8 @@ impl App {
                     Reason::Unreachable => (t("The server cannot be reached. Check the connection with the internet."), None),
                     Reason::Behind => (t("The server has changes that you do not have yet. Pull them first."), None),
                     Reason::BothSides => (t("There are different changes on the server and on this computer. They have to be merged in the terminal:"), Some("git merge".into())),
+                    Reason::Sent => (t("The server has these commits already, so they are not changed any more. Use Merge."), None),
+                    Reason::HasMerges => (t("Branches are joined among these commits, and that would be lost. Use Merge."), None),
                     Reason::Refused => (t("The server did not accept the changes."), None),
                     Reason::NoAuthor => (t("Git does not know your name yet."), None),
                     Reason::NoServer => (t("This branch has no server yet."), None),

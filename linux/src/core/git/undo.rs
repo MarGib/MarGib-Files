@@ -10,6 +10,8 @@ use std::time::SystemTime;
 use tinyjson::JsonValue;
 
 const CHAIN: &str = "refs/margib/undo";
+/// Removed tags that have words of their own stay here as long as they can come back
+pub(super) const KEPT_TAGS: &str = "refs/margib/tags/";
 /// So many entries are shown and kept
 const KEPT: usize = 20;
 /// The old ones are removed only now and then, because the whole chain has to be written anew
@@ -132,7 +134,7 @@ impl Repository {
     }
 
     /// What stands under a whole name of a reference, also a tag with words of its own.
-    fn target_of(&self, reference: &str) -> Result<Option<String>> {
+    pub(super) fn target_of(&self, reference: &str) -> Result<Option<String>> {
         let answer = self.ask(["rev-parse", "--verify", "--quiet", "--end-of-options", reference]).answer()?;
         Ok((answer.code == 0).then(|| line(&answer.out)))
     }
@@ -200,6 +202,16 @@ impl Repository {
         done
     }
 
+    /// Writes down how an operation ended that has stopped on its way.
+    pub(super) fn close_step(&self, step: &Step) -> Result<()> {
+        let after = self.target_of(&step.reference)?.unwrap_or_default();
+        if after == step.before {
+            return self.move_chain(&step.earlier, &step.id);
+        }
+        let whole = self.add_step(&step.earlier, &Step { after: Some(after), ..step.clone() })?;
+        self.move_chain(&whole.id, &step.id)
+    }
+
     /// The last operations, the newest first.
     pub fn steps(&self) -> Result<Vec<Step>> {
         self.read_steps(KEPT)
@@ -225,7 +237,14 @@ impl Repository {
         for step in steps.iter().rev() {
             earlier = self.add_step(&earlier, step)?.id;
         }
-        self.move_chain(&earlier, &last.id)
+        self.move_chain(&earlier, &last.id)?;
+        let kept = self.ask(["for-each-ref", "--format=%(refname)", KEPT_TAGS]).run()?;
+        for name in String::from_utf8_lossy(&kept).lines() {
+            if !steps.iter().any(|s| name.strip_prefix(KEPT_TAGS) == Some(&s.more)) {
+                self.act(["update-ref", "-d", name]).run()?;
+            }
+        }
+        Ok(())
     }
 
     /// The operation that would be taken back now. One that was broken off before it did anything is passed over.
@@ -296,7 +315,11 @@ impl Repository {
                 }
             }
             (Operation::DeleteBranch | Operation::DeleteTag, _) => {
-                self.act(["update-ref", &step.reference, &step.before, ""]).run()?;
+                let is_tag = step.operation == Operation::DeleteTag && !step.more.is_empty();
+                self.act(["update-ref", &step.reference, if is_tag { &step.more } else { &step.before }, ""]).run()?;
+                if is_tag {
+                    let _ = self.act(["update-ref", "-d", &format!("{KEPT_TAGS}{}", step.more)]).run();
+                }
                 if let (Some(name), Some((remote, branch))) = (step.reference.strip_prefix("refs/heads/"), step.more.split_once('\n')) {
                     self.act(["config", "--local", &format!("branch.{name}.remote"), remote]).run()?;
                     self.act(["config", "--local", &format!("branch.{name}.merge"), branch]).run()?;

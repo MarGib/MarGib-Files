@@ -64,6 +64,8 @@ pub enum Problem {
     /// The user has to agree first
     NotTrusted(Vec<Found>),
     Unfinished(Unfinished),
+    /// Files have both versions in them, and the user has to choose
+    Conflict,
     /// It is not what the user has seen any more
     ChangedMeanwhile(PathBuf),
     /// These files would lose changes that are not recorded
@@ -87,6 +89,10 @@ pub enum Reason {
     Behind,
     /// Both the server and this computer have something new
     BothSides,
+    /// A server has these commits, so they are not written anew
+    Sent,
+    /// Commits that join branches cannot be moved
+    HasMerges,
     /// The server or a hook said no
     Refused,
     NoAuthor,

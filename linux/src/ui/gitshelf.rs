@@ -226,6 +226,7 @@ impl Shelf {
             owner.go_to(Page::Changes);
             match done {
                 Unshelved::Whole => owner.say(t("The changes are back.")),
+                Unshelved::Waits => owner.say(t("Your changes are still put aside.")),
                 Unshelved::Conflict(files) => {
                     let names = super::tools::list_of_problems(&files.iter().map(|f| f.to_string_lossy().into_owned()).collect::<Vec<_>>());
                     let message = t(

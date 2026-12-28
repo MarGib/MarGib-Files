@@ -2,8 +2,10 @@
 
 use margib_core::folder::{compare, compare_contents};
 use margib_core::git::changes::{Doubt, Kind};
+use margib_core::git::conflict::{Merged, Piece, Side};
 use margib_core::git::guard::{ending, pattern, without_comments};
 use margib_core::git::history::{Commit, Filter, Look};
+use margib_core::git::join::{Entry, Fate, Tidied};
 use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::past;
 use margib_core::git::run::{Access, Git, Problem, Reason};
@@ -1404,4 +1406,366 @@ fn new_repositories() {
     assert!(create(git(), &folder).is_err() && fs::read_to_string(folder.join("file")).unwrap() == "mine");
     fs::create_dir(folder.join("inside")).unwrap();
     assert!(create(git(), &folder.join("inside")).is_err());
+}
+
+/// Two branches that have changed the same lines of "a.txt". The present one is "main".
+fn two_branches(f: &Folder, name: &str) -> Repository {
+    let r = f.repository(name);
+    f.write(&format!("{name}/both.txt"), "1\n");
+    f.write(&format!("{name}/gone.txt"), "text\nto\nstay\n");
+    f.write(&format!("{name}/ż ó.bin"), "\0 first");
+    f.git(name, &["add", "-A"]);
+    f.git(name, &["commit", "-qm", "Second"]);
+    f.git(name, &["switch", "-qc", "zdjęcia"]);
+    f.write(&format!("{name}/a.txt"), "one\nTHEIRS\nthree\n");
+    f.write(&format!("{name}/gone.txt"), "text\nto\nchange\n");
+    f.write(&format!("{name}/ż ó.bin"), "\0 theirs");
+    f.write(&format!("{name}/new.txt"), "same\ntheirs\n");
+    f.write(&format!("{name}/fits.txt"), "fits\n");
+    f.git(name, &["add", "-A"]);
+    f.git(name, &["commit", "-qm", "On the other branch"]);
+    f.git(name, &["switch", "-q", "main"]);
+    f.write(&format!("{name}/a.txt"), "one\nMINE\nthree\n");
+    f.git(name, &["rm", "-q", "gone.txt"]);
+    f.write(&format!("{name}/ż ó.bin"), "\0 mine");
+    f.write(&format!("{name}/new.txt"), "same\nmine\n");
+    f.git(name, &["add", "-A"]);
+    f.git(name, &["commit", "-qm", "On main"]);
+    r
+}
+
+fn text_of(r: &Repository, name: &str) -> Merged {
+    let file = r.conflicted().unwrap().into_iter().find(|c| c.path == Path::new(name)).unwrap();
+    r.merged(&file).unwrap().unwrap()
+}
+
+/// Solves everything with the side of the user.
+fn solve_all(r: &Repository) {
+    for file in r.conflicted().unwrap() {
+        r.take(&file, Side::Mine).unwrap();
+    }
+}
+
+#[test]
+fn sides_are_the_ones_of_the_user() {
+    let f = Folder::new("sides");
+    let mine_and_other = |r: &Repository| {
+        let merged = text_of(r, "a.txt");
+        let Some(Piece::Conflict { mine, base, other }) = merged.pieces.get(1).cloned() else { panic!("{merged:?}") };
+        assert_eq!((merged.pieces.len(), base.as_str()), (3, "two\n"));
+        (mine, other)
+    };
+    let theirs = ("MINE\n".to_string(), "THEIRS\n".to_string());
+    for (n, aside) in [false, true].into_iter().enumerate() {
+        for what in ["merge", "rebase", "pick"] {
+            let name = format!("{what}{n}");
+            let r = two_branches(&f, &name);
+            if aside {
+                f.write(&format!("{name}/both.txt"), "not recorded\n");
+                f.write(&format!("{name}/unknown.txt"), "new\n");
+            }
+            let before = everything(&f, &name);
+            let their = r.refs().unwrap().here.into_iter().find(|b| b.name == "zdjęcia").unwrap();
+            let commit = commits(&r, "", false).into_iter().find(|c| c.subject == "On the other branch").unwrap();
+            assert_eq!(r.preview("refs/heads/zdjęcia").unwrap().map(|p| p.len()), Some(4), "{name}");
+            let run = || match what {
+                "merge" => r.merge("zdjęcia", aside),
+                "rebase" => r.rebase("zdjęcia", &their.whole_name(), aside),
+                _ => r.pick(&[&commit], aside),
+            };
+            assert!(matches!(run(), Err(Problem::Conflict)), "{name}");
+            let standing = r.standing().unwrap().unwrap();
+            assert_eq!((standing.mine.as_str(), standing.is_own), ("main", true));
+            assert_eq!(standing.other, if what == "pick" { "On the other branch" } else { "zdjęcia" });
+            assert_eq!(standing.turn, (what == "rebase").then_some((1, 1)));
+            assert_eq!(mine_and_other(&r), theirs, "{name}");
+            let new = text_of(&r, "new.txt");
+            assert_eq!(new.pieces, [Piece::Same("same\n".into()), Piece::Conflict { mine: "mine\n".into(), base: String::new(), other: "theirs\n".into() }]);
+            let files = r.conflicted().unwrap();
+            let gone = files.iter().find(|c| c.path == Path::new("gone.txt")).unwrap();
+            assert!(gone.mine.is_none() && gone.other.is_some() && r.merged(gone).unwrap().is_none());
+            let binary = files.iter().find(|c| c.path == Path::new("ż ó.bin")).unwrap();
+            assert!(r.merged(binary).unwrap().is_none());
+            assert_eq!(r.contents(binary.mine.as_ref().unwrap()).unwrap(), b"\0 mine");
+
+            // All the way back
+            assert_eq!(r.abort().unwrap(), Unshelved::Whole);
+            assert_eq!(everything(&f, &name), before, "{name}");
+            assert_eq!((r.last_step().unwrap(), r.standing().unwrap()), (None, None));
+
+            // And to the end
+            assert!(run().is_err() && matches!(r.finish(), Err(Problem::Conflict)));
+            solve_all(&r);
+            assert!(!f.0.join(&name).join("gone.txt").exists());
+            assert_eq!(r.finish().unwrap(), Unshelved::Whole, "{name}");
+            assert_eq!(fs::read_to_string(f.0.join(&name).join("a.txt")).unwrap(), "one\nMINE\nthree\n");
+            assert_eq!(fs::read(f.0.join(&name).join("ż ó.bin")).unwrap(), b"\0 mine");
+            assert_eq!(fs::read_to_string(f.0.join(&name).join("fits.txt")).unwrap(), "fits\n");
+            assert_eq!(f.0.join(&name).join("unknown.txt").exists(), aside);
+            assert_eq!(listed(&status(&r)), if aside { "M both.txt, N unknown.txt" } else { "" });
+            assert!(r.shelved().unwrap().is_empty());
+            if what == "merge" {
+                assert_eq!(f.git(&name, &["log", "-1", "--format=%s"]), "Merge branch 'zdjęcia'");
+            }
+            let (step, way) = r.last_way().unwrap().unwrap();
+            assert_eq!(way, Way::Free);
+            r.undo(&step).unwrap();
+            assert_eq!(f.git(&name, &["log", "-1", "--format=%s"]), "On main");
+        }
+    }
+}
+
+#[test]
+fn conflicts_are_solved_by_choice() {
+    let f = Folder::new("solve");
+    let r = two_branches(&f, "r");
+    assert!(r.merge("zdjęcia", false).is_err());
+    let file = r.conflicted().unwrap().into_iter().find(|c| c.path == Path::new("a.txt")).unwrap();
+    let merged = r.merged(&file).unwrap().unwrap();
+    // Somebody has saved it in the meantime, and has solved it there
+    std::thread::sleep(Duration::from_millis(20));
+    f.write("r/a.txt", "by hand\n");
+    assert!(matches!(r.solve(&file, &merged, "x\n"), Err(Problem::ChangedMeanwhile(_))));
+    let merged = r.merged(&file).unwrap().unwrap();
+    assert_eq!(merged.pieces, [Piece::Same("by hand\n".into())]);
+    r.solve(&file, &merged, "one\nBOTH ż\n").unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\nBOTH ż\n");
+    assert_eq!(r.conflicted().unwrap().len(), 3);
+    // The other side of the two that can only be taken whole
+    for file in r.conflicted().unwrap() {
+        r.take(&file, Side::Other).unwrap();
+    }
+    assert_eq!(fs::read(f.0.join("r/ż ó.bin")).unwrap(), b"\0 theirs");
+    assert!(f.0.join("r/gone.txt").exists());
+    r.finish().unwrap();
+    assert_eq!(listed(&status(&r)), "");
+}
+
+#[test]
+fn ends_of_lines_and_own_marks_stay() {
+    let f = Folder::new("ends");
+    let r = f.repository("r");
+    let write = |middle: &str| f.write("r/a.txt", &format!("<<<<<<< not a mark\r\n{}\r\n{middle}\r\nend", "=".repeat(40)));
+    write("first");
+    f.git("r", &["commit", "-qam", "Text"]);
+    f.git("r", &["switch", "-qc", "other"]);
+    write("other");
+    f.git("r", &["commit", "-qam", "Other"]);
+    f.git("r", &["switch", "-q", "main"]);
+    write("mine");
+    f.git("r", &["commit", "-qam", "Mine"]);
+    assert!(matches!(r.merge("other", false), Err(Problem::Conflict)));
+    let file = r.conflicted().unwrap().remove(0);
+    let merged = r.merged(&file).unwrap().unwrap();
+    let start = format!("<<<<<<< not a mark\n{}\n", "=".repeat(40));
+    assert_eq!(merged.pieces, [Piece::Same(start.clone()), Piece::Conflict { mine: "mine\n".into(), base: "first\n".into(), other: "other\n".into() }, Piece::Same("end".into())]);
+    r.solve(&file, &merged, &(start + "mine\nother\nend")).unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), format!("<<<<<<< not a mark\r\n{}\r\nmine\r\nother\r\nend", "=".repeat(40)));
+    r.finish().unwrap();
+}
+
+#[test]
+fn a_commit_is_reverted() {
+    let f = Folder::new("revert");
+    let r = f.repository("r");
+    f.write("r/a.txt", "one\nTWO\nthree\n");
+    r.commit("Changed", &status(&r).changes).unwrap();
+    let changed = commits(&r, "", false).remove(0);
+    f.write("r/b.txt", "b\n");
+    r.commit("Later", &status(&r).changes).unwrap();
+    r.revert(&changed, false).unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\ntwo\nthree\n");
+    assert_eq!(f.git("r", &["log", "-1", "--format=%s"]), "Revert \"Changed\"");
+    // Nothing is left to revert, so nothing is recorded and nothing is open
+    let count = commits(&r, "", false).len();
+    r.revert(&changed, false).unwrap();
+    assert_eq!((commits(&r, "", false).len(), r.standing().unwrap()), (count, None));
+    // A conflict, and both ways out of it
+    f.write("r/a.txt", "one\nother\nthree\n");
+    r.commit("Other", &status(&r).changes).unwrap();
+    let before = everything(&f, "r");
+    assert!(matches!(r.revert(&changed, false), Err(Problem::Conflict)));
+    let standing = r.standing().unwrap().unwrap();
+    assert_eq!((standing.what, standing.other.as_str()), (Some(Unfinished::Revert), "Changed"));
+    r.abort().unwrap();
+    assert_eq!(everything(&f, "r"), before);
+
+    // A joined branch as a whole
+    let r = two_branches(&f, "m");
+    assert!(r.merge("zdjęcia", false).is_err());
+    solve_all(&r);
+    r.finish().unwrap();
+    let merge = commits(&r, "", false).into_iter().find(|c| c.parents.len() == 2).unwrap();
+    assert!(f.0.join("m/fits.txt").exists());
+    r.revert(&merge, false).unwrap();
+    assert!(!f.0.join("m/fits.txt").exists() && r.standing().unwrap().is_none());
+}
+
+#[test]
+fn what_was_put_aside_can_have_a_conflict() {
+    let f = Folder::new("aside");
+    let r = f.repository("r");
+    f.write("r/fits.txt", "fits\n");
+    f.git("r", &["add", "-A"]);
+    f.git("r", &["commit", "-qm", "Second"]);
+    f.write("r/a.txt", "one\nASIDE\nthree\n");
+    f.write("r/fits.txt", "changed\n");
+    f.write("r/new.txt", "new\n");
+    r.shelve("mine", None).unwrap();
+    f.write("r/a.txt", "one\nNOW\nthree\n");
+    f.git("r", &["commit", "-qam", "Third"]);
+    f.write("r/later.txt", "other work\n");
+    let before = everything(&f, "r");
+    let entry = r.shelved().unwrap().remove(0);
+    assert!(matches!(r.unshelve(&entry, false).unwrap(), Unshelved::Conflict(files) if files == [Path::new("a.txt")]));
+    let standing = r.standing().unwrap().unwrap();
+    assert_eq!((standing.what, standing.mine.as_str(), standing.other.as_str()), (None, "", "main"));
+    let Piece::Conflict { mine, other, .. } = text_of(&r, "a.txt").pieces.remove(1) else { panic!() };
+    assert_eq!((mine.as_str(), other.as_str()), ("ASIDE\n", "NOW\n"));
+    r.abort().unwrap();
+    assert_eq!(everything(&f, "r"), before);
+    assert_eq!((r.shelved().unwrap().len(), r.standing().unwrap()), (1, None));
+
+    assert!(matches!(r.unshelve(&entry, false).unwrap(), Unshelved::Conflict(_)));
+    solve_all(&r);
+    r.finish().unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\nASIDE\nthree\n");
+    assert_eq!(listed(&status(&r)), "M a.txt, M fits.txt, N later.txt, N new.txt");
+    assert_eq!(f.git("r", &["diff", "--cached", "--name-only"]), "");
+}
+
+#[test]
+fn commits_are_put_in_order() {
+    let f = Folder::new("tidy");
+    let name = "it's a ż repo";
+    let r = f.repository(name);
+    let mut ids = Vec::new();
+    for n in ["a", "b", "c", "d", "e"] {
+        f.write(&format!("{name}/{n}.new"), n);
+        r.commit(&format!("File {n}\n\nWords of {n}"), &status(&r).changes).unwrap();
+        ids.push(f.git(name, &["rev-parse", "HEAD"]));
+    }
+    let first = r.unsent().unwrap().last().unwrap().id.clone();
+    let entry = |id: &str, fate, words: Option<&str>| Entry { id: id.into(), fate, words: words.map(String::from) };
+    let before = everything(&f, name);
+    let words = "It's \"new\" & $HOME `x` żółć\n\n# not a comment";
+    let list = [
+        entry(&first, Fate::Keep, None),
+        entry(&ids[2], Fate::Keep, Some(words)),
+        entry(&ids[0], Fate::Join, None),
+        entry(&ids[4], Fate::Join, None),
+        entry(&ids[1], Fate::Keep, None),
+        entry(&ids[3], Fate::Keep, Some("Last")),
+    ];
+    assert_eq!(r.tidy(&list, false).unwrap(), (Tidied::Same, Unshelved::Whole));
+    let log = f.git(name, &["log", "--format=%B%x00"]);
+    let log: Vec<_> = log.split('\0').map(str::trim).filter(|l| !l.is_empty()).collect();
+    assert_eq!(log, ["Last", "File b\n\nWords of b", words, "First"]);
+    let (step, way) = r.last_way().unwrap().unwrap();
+    assert_eq!((step.operation, way), (Operation::Tidy, Way::Free));
+    r.undo(&step).unwrap();
+    assert_eq!(everything(&f, name), before);
+
+    // One is left out, with changes that wait aside
+    f.write(&format!("{name}/a.txt"), "not recorded\n");
+    let list: Vec<_> = [&first, &ids[0], &ids[1], &ids[2], &ids[3], &ids[4]].into_iter().map(|id| entry(id, if *id == ids[1] { Fate::Leave } else { Fate::Keep }, None)).collect();
+    r.tidy(&list, true).unwrap();
+    assert!(!f.0.join(name).join("b.new").exists() && f.0.join(name).join("c.new").exists());
+    assert_eq!(listed(&status(&r)), "M a.txt");
+    // What is on a server cannot be changed
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git(name, &["remote", "add", "origin", "../server.git"]);
+    r.push(&Cancel::default(), &mut |_| ()).unwrap();
+    assert!(r.unsent().unwrap().is_empty() && r.tidy(&list, true).is_err());
+    assert!(matches!(r.rebase("x", &ids[0], true), Err(Problem::Git(Reason::Sent | Reason::HasMerges, _))));
+}
+
+#[test]
+fn branches_and_tags_are_removed() {
+    let f = Folder::new("remove");
+    let r = two_branches(&f, "r");
+    let branch = |name: &str| r.refs().unwrap().here.into_iter().find(|b| b.name == name);
+    f.git("r", &["branch", "done"]);
+    let other = branch("zdjęcia").unwrap();
+    assert_eq!(r.only_in(&other).unwrap().iter().map(|c| c.subject.as_str()).collect::<Vec<_>>(), ["On the other branch"]);
+    assert!(r.only_in(&branch("done").unwrap()).unwrap().is_empty());
+    assert_eq!(r.old_branches().unwrap().into_iter().map(|(b, merged)| (b.name, merged)).collect::<Vec<_>>(), [("done".to_string(), true)]);
+    assert!(r.delete_branch(&branch("main").unwrap()).is_err());
+    r.delete_branch(&other).unwrap();
+    assert!(branch("zdjęcia").is_none());
+    forget_the_rest(&f, "r");
+    let step = r.last_step().unwrap().unwrap();
+    r.undo(&step).unwrap();
+    assert_eq!(branch("zdjęcia").unwrap().last.id, other.last.id);
+
+    r.create_tag("v1", "HEAD", "Words of the tag").unwrap();
+    let before = f.git("r", &["cat-file", "-p", "v1"]);
+    let tag = r.refs().unwrap().tags.remove(0);
+    r.delete_tag(&tag).unwrap();
+    assert!(r.refs().unwrap().tags.is_empty());
+    forget_the_rest(&f, "r");
+    r.undo(&r.last_step().unwrap().unwrap()).unwrap();
+    assert_eq!(f.git("r", &["cat-file", "-p", "v1"]), before);
+    assert_eq!(f.git("r", &["for-each-ref", "refs/margib/tags"]), "");
+
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("r", &["remote", "add", "origin", "../server.git"]);
+    let cancel = Cancel::default();
+    assert_eq!(r.send_tag(&tag, &cancel, &mut |_| ()).unwrap(), Sent::Done);
+    f.git("r", &["push", "-q", "origin", "zdjęcia"]);
+    r.delete_on_server("origin", "zdjęcia", &cancel, &mut |_| ()).unwrap();
+    assert_eq!(f.git("server.git", &["for-each-ref", "--format=%(refname)"]), "refs/tags/v1");
+}
+
+#[test]
+fn both_sides_have_something_new() {
+    let f = Folder::new("both");
+    let one = f.repository("one");
+    let cancel = Cancel::default();
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("server.git", &["symbolic-ref", "HEAD", "refs/heads/main"]);
+    f.git("one", &["remote", "add", "origin", "../server.git"]);
+    one.push(&cancel, &mut |_| ()).unwrap();
+    f.git("", &["clone", "-q", "server.git", "two"]);
+    f.author("two");
+    let two = f.open("two");
+    f.write("one/b.txt", "b\n");
+    one.commit("One", &status(&one).changes).unwrap();
+    one.push(&cancel, &mut |_| ()).unwrap();
+    f.write("two/c.txt", "c\n");
+    two.commit("Two", &status(&two).changes).unwrap();
+    assert!(matches!(two.pull(&cancel, &mut |_| ()), Err(Problem::Git(Reason::BothSides, _))));
+    assert!(!two.likes_rebase().unwrap());
+    f.git("two", &["config", "pull.rebase", "merges"]);
+    assert!(two.likes_rebase().unwrap());
+    two.merge("origin/main", false).unwrap();
+    assert_eq!(f.git("two", &["log", "-1", "--format=%s"]), "Merge remote-tracking branch 'origin/main'");
+    two.undo(&two.last_step().unwrap().unwrap()).unwrap();
+    two.rebase("origin/main", "refs/remotes/origin/main", false).unwrap();
+    assert_eq!(f.git("two", &["log", "--format=%s"]), "Two\nOne\nFirst");
+    // A hook that says no leaves everything as it was
+    two.undo(&two.last_step().unwrap().unwrap()).unwrap();
+    f.program("two/.git/hooks/pre-rebase", "exit 1");
+    let before = everything(&f, "two");
+    let Err(Problem::NotTrusted(hooks)) = two.rebase("origin/main", "refs/remotes/origin/main", false) else { panic!() };
+    two.trust(&hooks).unwrap();
+    assert!(two.rebase("origin/main", "refs/remotes/origin/main", false).is_err());
+    assert_eq!((everything(&f, "two"), two.standing().unwrap()), (before, None));
+}
+
+#[test]
+fn what_another_program_has_begun_is_known() {
+    let f = Folder::new("foreign");
+    let r = two_branches(&f, "r");
+    let before = everything(&f, "r");
+    let run = |arguments: &[&str]| Command::new(GIT).args(arguments).current_dir(f.0.join("r")).env("GIT_EDITOR", ":").output().unwrap().status.success();
+    assert!(!run(&["merge", "zdjęcia"]));
+    let standing = r.standing().unwrap().unwrap();
+    assert_eq!((standing.is_own, standing.mine.as_str(), standing.other.as_str()), (false, "main", "zdjęcia"));
+    r.abort().unwrap();
+    assert!(!run(&["rebase", "zdjęcia"]));
+    let standing = r.standing().unwrap().unwrap();
+    assert_eq!((standing.is_own, standing.mine.as_str(), standing.other.as_str(), standing.turn), (false, "main", "zdjęcia", Some((1, 1))));
+    r.abort().unwrap();
+    assert_eq!(everything(&f, "r"), before);
 }

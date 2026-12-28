@@ -31,7 +31,7 @@ pub fn parse(out: &str) -> Option<Result<Sent>> {
             "!" if summary.contains("(fetch first)") || summary.contains("(non-fast-forward)") => Some(Err(Problem::Git(Reason::Behind, summary.into()))),
             "!" => Some(Err(Problem::Git(Reason::Refused, summary.into()))),
             "=" => Some(Ok(Sent::Nothing)),
-            " " | "*" | "+" => Some(Ok(Sent::Done)),
+            " " | "*" | "+" | "-" => Some(Ok(Sent::Done)),
             _ => None,
         }
     })
@@ -76,6 +76,10 @@ impl Repository {
             arguments.push("--set-upstream");
         }
         arguments.extend(["--", &target.remote, &to]);
+        self.send_to(&arguments, cancel, progress)
+    }
+
+    pub(super) fn send_to(&self, arguments: &[&str], cancel: &Cancel, progress: &mut dyn FnMut(Progress)) -> Result<Sent> {
         let answer = self.act(arguments).cancel(cancel).on_progress(progress).answer()?;
         match parse(&String::from_utf8_lossy(&answer.out)) {
             Some(Err(Problem::Git(why, summary))) => Err(Problem::Git(why, cleaned(format!("{summary}\n{}", answer.err).trim()))),

@@ -1,7 +1,11 @@
 //! Branches, tags and the people behind them: the lists, changing to another branch and making a new one.
 
-use super::run::{Problem, Reason, Result};
+use super::history::{self, Commit};
+use super::run::{Problem, Progress, Reason, Result};
+use super::server::Sent;
+use super::undo::{KEPT_TAGS, Operation};
 use super::{Head, Repository};
+use crate::Cancel;
 use crate::names::{folded, strip_diacritics};
 
 /// The last commit of a branch, or the one that a tag stands at.
@@ -198,6 +202,75 @@ impl Repository {
             }
         }
         .map(drop)
+    }
+
+    /// Commits that would be found nowhere any more without this branch.
+    pub fn only_in(&self, branch: &Branch) -> Result<Vec<Commit>> {
+        let name = branch.whole_name();
+        let exclude = format!("--exclude={name}");
+        let out = self
+            .ask(["log", "-z", "--no-show-signature", "--encoding=UTF-8", history::FIELDS, &name, "--not", &exclude, "--glob=refs/heads/*", "--remotes", "--tags", "HEAD", "--"])
+            .run()?;
+        Ok(history::parse(&out))
+    }
+
+    /// Removes a branch of this computer, with a way back. Whether something is lost has to be asked before.
+    pub fn delete_branch(&self, branch: &Branch) -> Result<()> {
+        self.check_finished()?;
+        let name = branch.whole_name();
+        let Some(before) = self.commit_of(&name)?.filter(|id| *id == branch.last.id && !branch.is_current && branch.remote.is_none()) else {
+            return Err(Problem::Git(Reason::Unknown, String::new()));
+        };
+        let more = self.place.config().upstream(&branch.name).map_or(String::new(), |(remote, to)| format!("{remote}\nrefs/heads/{to}"));
+        self.recorded_at(Operation::DeleteBranch, &name, before, None, &more, || self.act(["branch", "--quiet", "-D", &branch.name]).run().map(drop))
+    }
+
+    /// Branches whose work is in the main one, and those that were removed from the server. The second word says whether
+    /// nothing gets lost.
+    pub fn old_branches(&self) -> Result<Vec<(Branch, bool)>> {
+        let Some(main) = self.main_branch()? else { return Ok(Vec::new()) };
+        let lines = |arguments: &[&str]| -> Result<Vec<String>> { Ok(String::from_utf8_lossy(&self.ask(arguments).run()?).lines().map(String::from).collect()) };
+        let merged = lines(&["for-each-ref", &format!("--merged={main}"), "--format=%(refname)", "refs/heads"])?;
+        // Those that are open in another folder
+        let open = lines(&["for-each-ref", "--format=%(if)%(worktreepath)%(then)%(refname)%(end)", "refs/heads"])?;
+        let main = main.rsplit_once('/').map_or("", |m| m.1).to_string();
+        let mut old = Vec::new();
+        for branch in self.refs()?.here {
+            let name = branch.whole_name();
+            let is_merged = merged.contains(&name);
+            if !branch.is_current && branch.name != main && !open.contains(&name) && (is_merged || branch.is_gone) {
+                old.push((branch, is_merged));
+            }
+        }
+        Ok(old)
+    }
+
+    /// Removes a branch from the server. The name is the one there, without the name of the server.
+    pub fn delete_on_server(&self, remote: &str, name: &str, cancel: &Cancel, progress: &mut dyn FnMut(Progress)) -> Result<()> {
+        let to = format!("refs/heads/{name}");
+        self.send_to(&["push", "--porcelain", "--progress", "--no-recurse-submodules", "--delete", "--", remote, &to], cancel, progress).map(drop)
+    }
+
+    pub fn send_tag(&self, tag: &Tag, cancel: &Cancel, progress: &mut dyn FnMut(Progress)) -> Result<Sent> {
+        let Some(remote) = self.place.config().remote_for(&self.branch()?).map(|r| r.name.clone()) else {
+            return Err(Problem::Git(Reason::NoServer, String::new()));
+        };
+        let name = format!("refs/tags/{0}:refs/tags/{0}", tag.name);
+        self.send_to(&["push", "--porcelain", "--progress", "--no-recurse-submodules", "--", &remote, &name], cancel, progress)
+    }
+
+    /// Only on this computer, with a way back.
+    pub fn delete_tag(&self, tag: &Tag) -> Result<()> {
+        let name = format!("refs/tags/{}", tag.name);
+        let gone = || Problem::Git(Reason::Unknown, String::new());
+        let id = self.target_of(&name)?.ok_or_else(gone)?;
+        let before = self.commit_of(&name)?.ok_or_else(gone)?;
+        // A tag with words is a thing of its own, which Git would throw away
+        let more = if id == before { String::new() } else { id };
+        if !more.is_empty() {
+            self.act(["update-ref", &format!("{KEPT_TAGS}{more}"), &more]).run()?;
+        }
+        self.recorded_at(Operation::DeleteTag, &name, before, None, &more, || self.act(["tag", "--delete", &tag.name]).run().map(drop))
     }
 
     /// Whether a new branch can have this name.

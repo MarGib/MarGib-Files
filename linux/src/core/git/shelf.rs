@@ -8,11 +8,14 @@ use super::parts::FROM_INPUT;
 use super::run::{Problem, Reason, Result, paths};
 use super::status::{Change, Sign};
 use super::undo::Operation;
+use crate::trash;
 use std::ffi::OsString;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 
 const REFERENCE: &str = "refs/stash";
+/// The file that says whose changes are in the conflict
+const COMING_BACK: &str = "coming-back";
 
 /// One entry. Its number changes when another program adds one, so it is always asked for by its identifier.
 #[derive(Clone, Debug, PartialEq)]
@@ -46,6 +49,8 @@ pub enum Unshelved {
     Whole,
     /// These files have both versions in them now, and the entry stays
     Conflict(Vec<PathBuf>),
+    /// They could not come back yet, and are still put aside
+    Waits,
 }
 
 impl Repository {
@@ -114,12 +119,31 @@ impl Repository {
         }
     }
 
-    fn conflicts(&self) -> Result<Vec<PathBuf>> {
-        Ok(paths(&self.ask(["diff", "--name-only", "--diff-filter=U", "-z", "--"]).run()?).collect())
-    }
-
     /// Brings the changes back. The entry goes away, unless it is to be kept or something did not fit.
     pub fn unshelve(&self, entry: &Shelved, keep: bool) -> Result<Unshelved> {
+        let done = self.apply(entry)?;
+        if done == Unshelved::Whole && !keep {
+            self.drop_shelved(entry)?;
+        }
+        Ok(done)
+    }
+
+    /// Those that another operation has put aside for its own time. It is no step of the user to take back.
+    pub(super) fn unshelve_unseen(&self, entry: &Shelved) -> Result<Unshelved> {
+        let done = self.apply(entry)?;
+        if done == Unshelved::Whole {
+            self.forget(&entry.commit.id)?;
+        }
+        Ok(done)
+    }
+
+    /// The number is asked for at the last moment.
+    fn forget(&self, id: &str) -> Result<()> {
+        let Some(number) = self.shelved()?.iter().position(|s| s.commit.id == id) else { return Ok(()) };
+        self.act(["stash", "drop", "--quiet", &format!("stash@{{{number}}}")]).run().map(drop)
+    }
+
+    fn apply(&self, entry: &Shelved) -> Result<Unshelved> {
         self.check_finished()?;
         if !self.conflicts()?.is_empty() {
             return Err(Problem::Git(Reason::Unknown, String::new()));
@@ -142,22 +166,73 @@ impl Repository {
         }
         if let Err(problem) = done {
             let files = self.conflicts()?;
-            return if files.is_empty() { Err(problem) } else { Ok(Unshelved::Conflict(files)) };
-        }
-        if !keep {
-            self.drop_shelved(entry)?;
+            if files.is_empty() {
+                return Err(problem);
+            }
+            // Going back means all files of the entry, also those that did fit
+            std::fs::write(self.own_folder()?.join(COMING_BACK), &entry.commit.id)?;
+            return Ok(Unshelved::Conflict(files));
         }
         Ok(Unshelved::Whole)
+    }
+
+    /// The entry whose changes did not fit.
+    fn coming_back(&self) -> Option<Shelved> {
+        let id = super::read(&self.place.own.join("margib").join(COMING_BACK))?;
+        self.shelved().ok()?.into_iter().find(|s| s.commit.id.as_bytes() == id)
+    }
+
+    fn unprepare(&self, files: &[(Change, Counts)]) -> Result<()> {
+        let _ = std::fs::remove_file(self.place.own.join("margib").join(COMING_BACK));
+        if files.is_empty() {
+            return Ok(());
+        }
+        self.act(["reset", "--quiet"].iter().chain(&FROM_INPUT)).send_paths(files.iter().flat_map(|f| f.0.paths())).run().map(drop)
+    }
+
+    /// After all conflicts are solved the changes stand in the files, not prepared, as they were before. The entry stays.
+    pub(super) fn finish_shelf(&self) -> Result<()> {
+        let files = self.coming_back().map(|entry| self.files_of_shelved(&entry)).transpose()?.unwrap_or_default();
+        self.unprepare(&files)
+    }
+
+    /// Takes away everything that came from the entry. Its files had no other changes, or Git would have refused.
+    pub(super) fn abort_shelf(&self) -> Result<()> {
+        let files = self.coming_back().map(|entry| self.files_of_shelved(&entry)).transpose()?.unwrap_or_default();
+        let mut known = self.conflicts()?;
+        for (change, _) in &files {
+            let is_new = change.is_untracked || change.sign == Sign::New;
+            let path = self.place.root.join(&change.path);
+            if !is_new {
+                known.push(change.path.clone());
+            } else if path.symlink_metadata().is_ok() && !known.contains(&change.path) {
+                trash::put(&path)?;
+            }
+        }
+        let is_missing = |path: &PathBuf| -> Result<bool> { Ok(self.ask(["ls-tree", "-z", "--name-only", "--full-tree", "HEAD"]).paths([path]).run()?.is_empty()) };
+        // A file that both sides have added is not in the last version when only the entry has it
+        let mut old = Vec::new();
+        for path in known {
+            if is_missing(&path)? {
+                self.act(["rm", "--quiet", "--cached", "--ignore-unmatch"]).paths([&path]).run()?;
+                let whole = self.place.root.join(&path);
+                if whole.symlink_metadata().is_ok() {
+                    trash::put(&whole)?;
+                }
+            } else {
+                old.push(path);
+            }
+        }
+        if !old.is_empty() {
+            self.act(["restore", "--source=HEAD", "--staged", "--worktree"].iter().chain(&FROM_INPUT)).send_paths(&old).run()?;
+        }
+        self.unprepare(&files)
     }
 
     /// Throws an entry away, with a way back.
     pub fn drop_shelved(&self, entry: &Shelved) -> Result<()> {
         let id = &entry.commit.id;
         let Some(before) = self.commit_of(REFERENCE)? else { return Ok(()) };
-        self.recorded_at(Operation::DropStash, REFERENCE, before, Some(id.clone()), &entry.words, || {
-            // The number is asked for at the last moment
-            let Some(number) = self.shelved()?.iter().position(|s| s.commit.id == *id) else { return Ok(()) };
-            self.act(["stash", "drop", "--quiet", &format!("stash@{{{number}}}")]).run().map(drop)
-        })
+        self.recorded_at(Operation::DropStash, REFERENCE, before, Some(id.clone()), &entry.words, || self.forget(id))
     }
 }
