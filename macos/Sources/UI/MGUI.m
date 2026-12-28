@@ -478,7 +478,7 @@ void MGBackground(MGBlock work, MGBlock done) {
 
 #pragma mark Grid
 
-@implementation MGGrid { NSLayoutConstraint *_least; MGHint *_hint; }
+@implementation MGGrid { NSLayoutConstraint *_least, *_leastHeight; MGHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
@@ -510,12 +510,20 @@ void MGBackground(MGBlock work, MGBlock done) {
     self.hasVerticalScroller = YES;
     self.borderType = NSNoBorder;
     self.wantsLayer = YES;
-    [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
+    _leastHeight = [self.heightAnchor constraintGreaterThanOrEqualToConstant:140];
+    _leastHeight.active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];
     _least.active = YES;
     return self;
 }
+
+- (void)setNumbers:(NSIndexSet *)numbers {
+    _numbers = numbers.copy;
+    for (NSTableColumn *c in _table.tableColumns) if (isdigit([c.identifier characterAtIndex:0]) && [numbers containsIndex:c.identifier.integerValue]) c.headerCell.alignment = NSTextAlignmentRight;
+}
+- (CGFloat)leastHeight { return _leastHeight.constant; }
+- (void)setLeastHeight:(CGFloat)height { _leastHeight.constant = height; }
 
 /// Short texts, such as sizes and directions, are never cut, and the window grows for them. Long ones, such as paths, share what is left.
 - (void)setRows:(NSArray<NSArray<NSString *> *> *)rows {
@@ -582,6 +590,7 @@ void MGBackground(MGBlock work, MGBlock done) {
     NSInteger row = [_table rowForView:sender];
     if (row < 0) return;
     if (sender.state) [_checked addIndex:row]; else [_checked removeIndex:row];
+    if (self.checkChanged) self.checkChanged();
 }
 
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
@@ -611,6 +620,7 @@ void MGBackground(MGBlock work, MGBlock done) {
     }
     NSUInteger i = column.identifier.integerValue;
     f.stringValue = f.toolTip = i < _rows[row].count ? _rows[row][i] : @"";
+    f.alignment = [self.numbers containsIndex:i] ? NSTextAlignmentRight : NSTextAlignmentNatural;
     f.textColor = (self.color ? self.color(row) : nil) ?: NSColor.labelColor;
     return f;
 }

@@ -14,6 +14,9 @@
 /// Phones and cameras on a cable.
 @property (nonatomic, copy) NSArray<id<MGPhotoSource>> *phones;
 @property (copy) void (^phoneChosen)(id<MGPhotoSource> phone);
+/// Names of phones whose copying was not finished.
+@property (nonatomic, copy) NSArray<NSString *> *unfinished;
+@property (copy) void (^finishChosen)(NSUInteger index);
 /// After a change of disks or bookmarks.
 - (void)reload;
 /// Asks the disks how full they are. It also happens by itself every few seconds while the window can be seen.

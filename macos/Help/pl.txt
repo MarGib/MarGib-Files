@@ -173,12 +173,14 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 !phone
 1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
 2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
-3. Wybierz folder i, jeśli chcesz, [A folder for every month].
-4. Kliknij [Copy].
+3. Wybierz, co skopiować, folder docelowy i [Folder layout].
+4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
-- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
+- Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.
+- Po skopiowaniu każdy plik jest jeszcze raz czytany z dysku i porównywany z tym, co wysłał telefon. [Show the report] pokazuje każdy plik, także te, których nie udało się skopiować, i dlaczego.
+- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud icloud Pliki w chmurze

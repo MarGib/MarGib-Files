@@ -173,12 +173,14 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 !phone
 1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
 2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
-3. Kies de map en eventueel [A folder for every month].
-4. Klik op [Copy].
+3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
+4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
-- Aan het eind zie je welke bestanden niet konden worden gekopieerd en waarom.
+- Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.
+- Na het kopiëren wordt elk bestand opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. [Show the report] toont elk bestand, ook wat niet kon worden gekopieerd, en waarom.
+- Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc.
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud icloud Bestanden in de cloud

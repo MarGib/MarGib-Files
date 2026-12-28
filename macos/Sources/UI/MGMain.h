@@ -73,7 +73,6 @@ NSString *MGShortcutText(NSMenuItem *item);
 @interface MGMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
 - (void)photosFrom:(id<MGPhotoSource>)phone;
-- (void)importPhotos:(NSArray<MGPhoto *> *)photos from:(id<MGPhotoSource>)phone to:(NSString *)folder byMonth:(BOOL)byMonth;
 @end
 
 /// A choice for the icons of the toolbar. Their colour is a setting of its own and does not depend on the theme.

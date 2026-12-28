@@ -173,12 +173,14 @@ One window shows all files that exist on both sides, with date and size, and say
 !phone
 1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
 2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [A folder for every month].
-4. Click [Copy].
+3. Choose what to copy, the target folder and [Folder layout].
+4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
-- At the end you see which files could not be copied and why.
+- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
+- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud icloud Files in the cloud

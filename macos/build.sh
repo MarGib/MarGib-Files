@@ -3,7 +3,7 @@
 #
 #   ./build.sh           build/MarGib Files.app for this Mac's processor
 #   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
-#   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
+#   ./build.sh test      run all tests (test-core, test-phone, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh test-themes   can every text of every window be read, in all themes
 #   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work
@@ -146,6 +146,20 @@ run_core() {
     cp ../shared/syntax*.json build/
     start_ftp
     ./build/core-tests
+}
+
+# Copying from a phone, with a phone and a disk that fail in every way. "speed" measures it as it is released.
+run_phone() {
+    mkdir -p build
+    local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
+    [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem}.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -o $out
+    [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
+    local pids=() failed=0 part
+    for part in 0 1 2 3 4 5 6 7 8 9 10 11 12 13; do MG_ONLY=$part "$out" & pids+=($!); done
+    for part in "${pids[@]}"; do wait "$part" || failed=1; done
+    return $failed
 }
 
 # The complete application plus the driver from Tests/UITests.m.
@@ -350,8 +364,10 @@ test_update() {
 
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
-    test) run_core; run_interface; run_languages "${languages[@]}" ;;
+    test) run_core; run_phone; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
+    test-phone) run_phone "${2:-}" ;;
+    test-build) build_test_app ;;   # for several parts of the tests with MG_BUILT=1
     test-ui) if [ -n "${MG_ONLY:-}" ]; then run_interface; else run_parts; fi ;;
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;

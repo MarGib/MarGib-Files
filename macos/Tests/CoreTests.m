@@ -8,7 +8,6 @@
 #import "MGSyntax.h"
 #import "MGText.h"
 #import "MGHistory.h"
-#import "MGImport.h"
 #import "MGLocalization.h"
 #import "MGProcess.h"
 #import "MGRemote.h"
@@ -19,27 +18,10 @@
 #import <CommonCrypto/CommonCrypto.h>
 #import <CommonCrypto/CommonKeyDerivation.h>
 #import <sys/stat.h>
-#import <sys/time.h>
 #import <sys/xattr.h>
 
-static int failures, checks;
-static NSString *root;
+#include "Checks.inc"
 
-#define CHECK(condition, ...) do { checks++; if (!(condition)) { failures++; \
-    fprintf(stderr, "FAIL %s:%d  %s  %s\n", __func__, __LINE__, #condition, [NSString stringWithFormat:@"" __VA_ARGS__].UTF8String); } } while (0)
-#define EQUAL(a, b) do { id _a = (a), _b = (b); CHECK([_a isEqual:_b], @"got %@, expected %@", _a, _b); } while (0)
-
-static NSString *P(NSString *relative) { return [root stringByAppendingPathComponent:relative]; }
-static void Write(NSString *relative, NSString *text) {
-    [NSFileManager.defaultManager createDirectoryAtPath:P(relative).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
-    [text writeToFile:P(relative) atomically:NO encoding:NSUTF8StringEncoding error:nil];
-}
-static NSString *Read(NSString *relative) { return [NSString stringWithContentsOfFile:P(relative) encoding:NSUTF8StringEncoding error:nil]; }
-static void MakeFolder(NSString *relative) { [NSFileManager.defaultManager createDirectoryAtPath:P(relative) withIntermediateDirectories:YES attributes:nil error:nil]; }
-static void SetDate(NSString *relative, time_t t) {
-    struct timeval times[2] = { { t, 0 }, { t, 0 } };
-    utimes(P(relative).fileSystemRepresentation, times);
-}
 static NSArray<NSString *> *Names(NSArray<MGItem *> *items) {
     NSMutableArray *names = [NSMutableArray array];
     for (MGItem *it in items) if (!it->isParent) [names addObject:it->name.precomposedStringWithCanonicalMapping];
@@ -859,181 +841,6 @@ static void TestUndo(void) {
     CHECK(!history.redoable);
 }
 
-#pragma mark Photos from a phone
-
-/// A phone with everything that goes wrong with phones: the cable falls out every few readings, it locks itself, falls
-/// silent, sends less than asked for, and some files cannot be read at all.
-@interface MGFakePhone : NSObject <MGPhotoSource> {
-@public
-    NSMutableDictionary<NSString *, NSData *> *files;
-    NSMutableArray<MGPhoto *> *list;
-    int reads, unplugEvery, unplugged, reconnects, fetches, opened;
-    int64_t sent;
-    NSString *unreadable, *onlyWhole, *shortened;
-    MGPhoneState now;
-    void (^onRead)(int n);
-}
-@end
-@implementation MGFakePhone
-- (instancetype)init { if ((self = [super init])) { files = [NSMutableDictionary dictionary]; list = [NSMutableArray array]; now = MGPhoneReady; } return self; }
-- (NSString *)name { return @"Test phone"; }
-- (MGPhoneState)state { @synchronized (self) { return now; } }
-- (NSArray *)photos { return list; }
-- (BOOL)usesCloud { return NO; }
-- (void)open { opened++; }
-- (void)close { opened--; }
-- (void)reconnect { reconnects++; }
-- (MGPhoto *)add:(NSString *)name folder:(NSString *)folder size:(NSUInteger)size date:(time_t)date {
-    MGPhoto *p = [MGPhoto new];
-    p->name = name;
-    p->key = [NSString stringWithFormat:@"%@/%@", folder, name];
-    p->size = size;
-    p->date = date;
-    NSMutableData *data = [NSMutableData dataWithLength:size];
-    arc4random_buf(data.mutableBytes, size);
-    files[p->key] = data;
-    [list addObject:p];
-    return p;
-}
-- (void)become:(MGPhoneState)state for:(double)seconds {
-    @synchronized (self) { now = state; }
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_global_queue(0, 0), ^{ @synchronized (self) { self->now = MGPhoneReady; } });
-}
-- (NSData *)read:(MGPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
-    reads++;
-    if (onRead) onRead(reads);
-    if (self.state != MGPhoneReady) return nil;
-    if (unplugEvery && reads % unplugEvery == 0) {
-        unplugged++;
-        [self become:(MGPhoneState[]){ MGPhoneAway, MGPhoneLocked, MGPhoneSilent }[unplugged % 3] for:0.03];
-        return nil;
-    }
-    if ([p->name isEqualToString:unreadable] || [p->name isEqualToString:onlyWhole]) return nil;
-    NSData *data = files[p->key];
-    if (offset >= (int64_t)data.length) return nil;
-    length = MIN(length, (int64_t)data.length - offset);
-    if (reads % 3 == 0) length = MAX(1, length / 2);   // less than asked for
-    sent += length;
-    return [data subdataWithRange:NSMakeRange(offset, length)];
-}
-- (BOOL)fetch:(MGPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error {
-    fetches++;
-    if ([p->name isEqualToString:unreadable]) { if (error) *error = MGError(@"broken"); return NO; }
-    NSData *data = files[p->key];
-    if ([p->name isEqualToString:shortened]) data = [data subdataWithRange:NSMakeRange(0, data.length / 2)];
-    return [data writeToFile:path atomically:NO];
-}
-@end
-
-static NSArray<MGMissed *> *lastMissed;
-static MGJob *Import(MGFakePhone *phone, NSString *to, BOOL byMonth) {
-    __block BOOL done = NO;
-    MGJob *job = [MGImport photos:phone->list from:phone to:P(to) byMonth:byMonth completion:^(MGJob *j, NSArray<MGMissed *> *missed) { done = YES; lastMissed = missed; }];
-    while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
-    return job;
-}
-static NSArray<NSString *> *FilesIn(NSString *folder) {
-    NSMutableArray *all = [NSMutableArray array];
-    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:P(folder)]) if (![MGFileOps isFolder:[P(folder) stringByAppendingPathComponent:f]]) [all addObject:f];
-    return [all sortedArrayUsingSelector:@selector(compare:)];
-}
-static BOOL Has(MGFakePhone *phone, NSString *key, NSString *path) { return [phone->files[key] isEqual:[NSData dataWithContentsOfFile:P(path)]]; }
-
-static void TestPhone(void) {
-    MGImport.patience = 0.004;
-    const time_t day = 1750000000;
-    MGFakePhone *phone = [MGFakePhone new];
-    for (int i = 0; i < 40; i++) [phone add:[NSString stringWithFormat:@"IMG_%04d.HEIC", i] folder:@"100APPLE" size:200000 + i * 1000 date:day + i * 86400];
-    [phone add:@"IMG_0001.HEIC" folder:@"101APPLE" size:150000 date:day + 90 * 86400];   // another photo with the same name
-    [phone add:@"Film.MOV" folder:@"101APPLE" size:30 << 20 date:day + 91 * 86400];
-    phone->unplugEvery = 6;
-    MGJob *job = Import(phone, @"phone/a", NO);
-    CHECK(job.state == MGJobDone && !lastMissed.count && !job.problem && phone->unplugged >= 10, @"%@, %d interruptions", job.detail, phone->unplugged);
-    CHECK(job.doneFiles == 42 && job.totalFiles == 42 && job.doneBytes == job.totalBytes && job.fraction == 1 && !phone->opened);
-    CHECK(FilesIn(@"phone/a").count == 42, @"%@", FilesIn(@"phone/a"));
-    for (int i = 0; i < 40; i++) { NSString *n = [NSString stringWithFormat:@"IMG_%04d.HEIC", i]; CHECK(Has(phone, [@"100APPLE/" stringByAppendingString:n], [@"phone/a/" stringByAppendingString:n])); }
-    CHECK(Has(phone, @"101APPLE/IMG_0001.HEIC", @"phone/a/IMG_0001 2.HEIC") && Has(phone, @"101APPLE/Film.MOV", @"phone/a/Film.MOV"));
-    // It goes on in the middle of a file: nearly nothing is sent twice.
-    CHECK(phone->sent == job.totalBytes, @"sent %lld of %lld", phone->sent, job.totalBytes);
-    struct stat st;
-    CHECK(!stat(P(@"phone/a/IMG_0003.HEIC").fileSystemRepresentation, &st) && st.st_mtime == day + 3 * 86400);
-    CHECK(job.action.steps.count == 42);
-
-    // Again: nothing to do, and nothing is read. With one new photo only that one comes.
-    phone->sent = 0;
-    job = Import(phone, @"phone/a", NO);
-    CHECK(job.state == MGJobDone && !job.doneFiles && !phone->sent && FilesIn(@"phone/a").count == 42, @"%@", job.detail);
-    [phone add:@"IMG_0500.HEIC" folder:@"101APPLE" size:5000 date:day];
-    job = Import(phone, @"phone/a", NO);
-    CHECK(job.doneFiles == 1 && FilesIn(@"phone/a").count == 43 && phone->sent == 5000);
-    // Copied by another program that did not keep the date: known by its content. A different file of the same size is not.
-    phone->unplugEvery = 0;
-    SetDate(@"phone/a/IMG_0005.HEIC", 1000000000);
-    Write(@"phone/a/IMG_0500.HEIC", [@"" stringByPaddingToLength:5000 withString:@"x" startingAtIndex:0]);
-    job = Import(phone, @"phone/a", NO);
-    CHECK(job.doneFiles == 1 && Has(phone, @"101APPLE/IMG_0500.HEIC", @"phone/a/IMG_0500 2.HEIC") && [Read(@"phone/a/IMG_0500.HEIC") hasPrefix:@"xxx"]);
-
-    // The program was killed: the unfinished file is continued, but only when it is really the beginning of this one.
-    NSData *film = phone->files[@"101APPLE/Film.MOV"];
-    NSString *part = [NSString stringWithFormat:@"phone/b/.mg-Film.MOV-%lu.part", film.length];
-    MGFakePhone *second = [MGFakePhone new];
-    [second->list addObject:[phone->list filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGPhoto *p, id _) { return [p->name isEqualToString:@"Film.MOV"]; }]].firstObject];
-    second->files = phone->files;
-    MakeFolder(@"phone/b");
-    [[film subdataWithRange:NSMakeRange(0, 20 << 20)] writeToFile:P(part) atomically:NO];
-    job = Import(second, @"phone/b", NO);
-    CHECK(job.state == MGJobDone && Has(phone, @"101APPLE/Film.MOV", @"phone/b/Film.MOV") && second->sent < 11 << 20, @"sent %lld", second->sent);
-    [NSFileManager.defaultManager removeItemAtPath:P(@"phone/b") error:nil];
-    MakeFolder(@"phone/b");
-    [[NSMutableData dataWithLength:20 << 20] writeToFile:P(part) atomically:NO];
-    job = Import(second, @"phone/b", NO);
-    CHECK(job.state == MGJobDone && Has(phone, @"101APPLE/Film.MOV", @"phone/b/Film.MOV") && FilesIn(@"phone/b").count == 1);
-
-    // Folders by month, files that cannot be had, and those that come only as a whole.
-    MGFakePhone *third = [MGFakePhone new];
-    for (NSString *n in @[@"good.jpg", @"bad.jpg", @"whole.jpg", @"short.jpg", @"cloud.jpg", @"last.jpg"]) [third add:n folder:@"DCIM" size:[n isEqualToString:@"cloud.jpg"] ? 0 : 300000 date:day];
-    third->unreadable = @"bad.jpg";
-    third->onlyWhole = @"whole.jpg";
-    job = Import(third, @"phone/c", YES);
-    CHECK(job.state == MGJobFailed && job.errorCount == 2 && lastMissed.count == 2 && job.doneFiles == 4, @"%@ %lu", job.detail, job.doneFiles);
-    EQUAL([NSSet setWithArray:[lastMissed valueForKey:@"reason"]].allObjects.count == 2 ? @1 : @0, @1);
-    EQUAL(FilesIn(@"phone/c"), (@[@"2025-06/good.jpg", @"2025-06/last.jpg", @"2025-06/short.jpg", @"2025-06/whole.jpg"]));
-    CHECK(third->reconnects > 0 && Has(third, @"DCIM/whole.jpg", @"phone/c/2025-06/whole.jpg"));
-    third->onlyWhole = third->shortened = @"short.jpg";
-    third->unreadable = nil;
-    job = Import(third, @"phone/d", NO);
-    CHECK(lastMissed.count == 2 && ![MGFileOps exists:P(@"phone/d/short.jpg")], @"half a file must not get the real name");
-
-    // Cancelled, also while the phone is away: at once, and without leaving anything unfinished.
-    for (int away = 0; away < 2; away++) {
-        MGFakePhone *p = [MGFakePhone new];
-        [p add:@"a.jpg" folder:@"D" size:100000 date:day];
-        [p add:@"b.mov" folder:@"D" size:20 << 20 date:day + 1];
-        __block MGJob *running;
-        __block BOOL done = NO;
-        __weak MGFakePhone *weak = p;
-        p->onRead = ^(int n) { if (n != 4) return; if (away) [weak become:MGPhoneAway for:60]; else [running cancel]; };
-        NSString *to = P(@"phone/e");
-        running = [MGImport photos:p->list from:p to:to byMonth:NO completion:^(MGJob *j, NSArray *m) { done = YES; }];
-        CFAbsoluteTime start = CFAbsoluteTimeGetCurrent();
-        while (!done && CFAbsoluteTimeGetCurrent() - start < 5) {
-            [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
-            if (away && running.problem) { CHECK([running.problem isEqualToString:MGPhoneMessage(MGPhoneAway)]); [running cancel]; }
-        }
-        CHECK(done && running.state == MGJobCancelled && [FilesIn(@"phone/e") isEqual:@[@"a.jpg"]], @"%@", FilesIn(@"phone/e"));
-    }
-    // The folder cannot be written to: one clear error instead of one for every photo.
-    MakeFolder(@"phone/locked");
-    chmod(P(@"phone/locked").fileSystemRepresentation, 0500);
-    phone->unplugEvery = 0;
-    job = Import(phone, @"phone/locked", NO);
-    CHECK(job.state == MGJobFailed && job.errorCount == 1 && lastMissed.count == phone->list.count, @"%lu errors", job.errorCount);
-    chmod(P(@"phone/locked").fileSystemRepresentation, 0700);
-    phone->list.firstObject->size = INT64_MAX / 4;
-    job = Import(phone, @"phone/full", NO);
-    CHECK(job.state == MGJobFailed && job.errorCount == 1 && ![MGFileOps exists:P(@"phone/full")], @"%@", job.detail);
-}
-
 static void TestFileCount(void) {
     for (int i = 0; i < 1200; i++) Write([NSString stringWithFormat:@"count/a/%d/%d.txt", i % 7, i], @"x");
     NSUInteger files = 0;
@@ -1346,7 +1153,7 @@ int main(void) {
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
-        TestFileCount(); TestPhone(); TestUpdate();
+        TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);
         CHECK([MGLanguage translation:@"%2$@: %1$lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@: %lu" fits:@"%lu of %@"] && ![MGLanguage translation:@"%@" fits:@"x"]);
         {   // an application can be replaced in any folder that belongs to the user, and there is a clear answer elsewhere

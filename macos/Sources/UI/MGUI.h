@@ -94,6 +94,12 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (readonly) NSTableView *table;
 @property (nonatomic, copy) NSArray<NSArray<NSString *> *> *rows;
 @property (readonly) NSMutableIndexSet *checked;
+/// The user has checked something, or no longer.
+@property (copy) MGBlock checkChanged;
+/// Columns with numbers, which end at one line.
+@property (nonatomic, copy) NSIndexSet *numbers;
+/// 140 unless there is little room.
+@property (nonatomic) CGFloat leastHeight;
 @property (copy) void (^opened)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row);
 /// A picture before each row; set it before the rows.

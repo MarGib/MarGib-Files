@@ -12,7 +12,8 @@ NSError *MGError(NSString *message) {
 }
 
 NSError *MGPosixError(int code, NSString *path) {
-    return MGError([NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)]);
+    NSString *text = path.length ? [NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)] : @(strerror(code));
+    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }];
 }
 
 #define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)

@@ -43,7 +43,7 @@ static NSWindow *DemoFilm(double at) {
     MGPlayer *p = w.windowController;
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
     [[p valueForKey:@"note"] removeFromSuperview];
-    [[p valueForKey:@"player"] setVolume:0];   // nobody has to hear it
+    ((AVPlayer *)[p valueForKey:@"player"]).volume = 0;   // nobody has to hear it
     [p seekTo:at exact:YES];
     return w;
 }
@@ -253,7 +253,7 @@ static void TakeScreenshots(void) {
     // Photos coming from a phone
     Look(@"Dark Ocean");
     MGDemoPhone *phone = [MGDemoPhone new];
-    for (MGPhoto *p in phone->list) p->size = 2600000 + p->size * 37 % 900000;
+    [phone fill];
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[phone];
     NSArray<MGJob *> *copies = ShowTransfers();
     for (MGJob *job in copies) { job.symbol = @"iphone"; job.moves = NO; }
@@ -262,8 +262,9 @@ static void TakeScreenshots(void) {
     Shot(@"08-phone-away");
     EndTransfers(copies);
     [app photosFrom:phone];
-    Shot(@"07-phone");
-    Press(@"Close");
+    ShowRoom(300LL << 30);
+    ShotOf(PhoneWindow(), @"07-phone");
+    [PhoneWindow() performClose:nil];
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[];
 
     [app.left go:P(left, @"Trip")];
@@ -289,7 +290,7 @@ static void TakeScreenshots(void) {
     [MGPlayer open:song];
     UNTIL((w = WindowTitled(song.lastPathComponent)) != nil);
     MGPlayer *music = w.windowController;
-    [[music valueForKey:@"player"] setVolume:0];
+    ((AVPlayer *)[music valueForKey:@"player"]).volume = 0;
     UNTIL([[music valueForKey:@"ready"] boolValue]);
     [w setContentSize:NSMakeSize(860, 484)];
     Wait(9.4);   // the bars need music before them, and the end of the piece is quiet
@@ -438,11 +439,11 @@ static void TakeHelpPictures(NSString *code) {
     HelpShot(Sheet(), nil, NSMakeSize(620, 530), @"servers");
     CloseSheet();
     MGDemoPhone *phone = [MGDemoPhone new];
-    for (MGPhoto *p in phone->list) p->size = 2600000 + p->size * 37 % 900000;
+    [phone fill];
     [app photosFrom:phone];
-    UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(540, 337), @"phone");
-    CloseSheet();
+    ShowRoom(300LL << 30);
+    HelpShot(PhoneWindow(), nil, NSMakeSize(560, 660), @"phone");
+    [PhoneWindow() performClose:nil];
     [app.left go:P(left, @"Trip")];
     UNTIL([app.left.path hasSuffix:@"Trip"]);
     [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];

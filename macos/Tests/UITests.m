@@ -15,6 +15,9 @@
 #import "MGUpdate.h"
 #import "MGUpdateBar.h"
 #import "MGMain.h"
+#import "MGPhoneWindow.h"
+#import "MGPhone.h"
+#import "MGPlan.h"
 #import "MGVisuals.h"
 #import "MGLocalization.h"
 #import "MGUI.h"
@@ -1093,13 +1096,26 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
     now = MGPhoneReady;
     list = [NSMutableArray array];
     for (int i = 1; i <= 30; i++) {
-        MGPhoto *p = [MGPhoto new];
-        p->name = p->key = [NSString stringWithFormat:@"IMG_%04d.HEIC", i];
-        p->size = 100000 + i;
-        p->date = 1780000000 + i * 86400;
-        [list addObject:p];
+        [list addObject:[MGPhoto path:[NSString stringWithFormat:@"DCIM/100APPLE/IMG_%04d.HEIC", i] size:100000 + i date:1780000000 + i * 86400]];
     }
     return self;
+}
+/// As a phone of three years looks. Nothing of it can be read.
+- (void)fill {
+    now = MGPhoneReady;
+    [list removeAllObjects];
+    const struct { const char *folder, *name; int count; int64_t size; } sorts[] = {
+        { "DCIM/Camera", "%lld.jpg", 6200, 4100000 }, { "DCIM/Camera", "%lld.mp4", 310, 390000000 }, { "DCIM/Screenshots", "Screenshot_%lld.png", 840, 900000 },
+        { "Android/media/com.whatsapp/WhatsApp Images", "IMG-%lld.jpg", 2100, 260000 }, { "Download", "scan-%lld.jpg", 47, 1700000 } };
+    for (int s = 0; s < 5; s++) for (int i = 0; i < sorts[s].count; i++)
+        [list addObject:[MGPhoto path:[@(sorts[s].folder) stringByAppendingFormat:[@"/" stringByAppendingString:@(sorts[s].name)], 1000000LL + i] size:sorts[s].size + i * 977 % 300000 date:1700000000 + (time_t)i * 80000000 / sorts[s].count]];
+    list = list.mutableCopy;   // another list, as after another look
+}
+- (NSString *)identity { return @"demo"; }
+- (NSUInteger)found { return now == MGPhoneListing ? 1840 : list.count; }
+- (NSArray<MGPhoto *> *)at:(NSString *)path {
+    for (MGPhoto *p in list) if ([p->path isEqualToString:path]) return @[p];
+    return @[];
 }
 - (NSString *)name { return @"iPhone"; }
 - (MGPhoneState)state { return now; }
@@ -1117,6 +1133,76 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 
 static NSButton *ButtonNamed(NSView *view, NSString *title) { return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
 
+static NSWindow *PhoneWindow(void) { for (NSWindow *w in NSApp.windows) if (w.visible && [w.windowController isKindOfClass:MGPhoneWindow.class]) return w; return nil; }
+static NSString *AllTexts(NSWindow *w) {
+    NSMutableString *all = [NSMutableString string];
+    Find(w.contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class] && !v.hiddenOrHasHiddenAncestor) [all appendFormat:@"%@\n", ((NSTextField *)v).stringValue]; return NO; });
+    return all;
+}
+static BOOL Says(NSWindow *w, NSString *text) { return [AllTexts(w) containsString:text]; }
+
+/// The pictures must not depend on the disk of this Mac.
+static void ShowRoom(int64_t room) {
+    UNTIL([PhoneWindow().windowController valueForKey:@"plan"] != nil);
+    ((MGTarget *)[PhoneWindow().windowController valueForKey:@"target"]).room = (MGRoom){ room, 4096, INT64_MAX, 10LL << 30 };
+    [PhoneWindow().windowController performSelector:@selector(count)];
+}
+
+/// Every page of the window that copies from a phone.
+static void EachPhonePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString *name)) {
+    for (NSNumber *state in @[@(MGPhoneAway), @(MGPhoneLocked), @(MGPhoneSilent), @(MGPhoneBusy), @(MGPhoneListing)]) {
+        phone->now = state.integerValue;
+        [app photosFrom:phone];
+        UNTIL(PhoneWindow() != nil);
+        look(PhoneWindow(), [NSString stringWithFormat:@"phone-%@", state]);
+        [PhoneWindow() performClose:nil];
+    }
+    // The work itself: the phone goes away, three files do not come
+    MGImport.patience = 0.01;
+    phone->now = MGPhoneReady;
+    phone->broken = YES;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"phones"];
+    [app photosFrom:phone];
+    NSString *copy = L(@"Copy and verify");
+    UNTIL(ButtonNamed(PhoneWindow().contentView, copy).enabled);
+    [ButtonNamed(PhoneWindow().contentView, copy) performClick:nil];
+    UNTIL(MGPhoneWork.shared.running.firstObject.doneFiles > 5);
+    phone->now = MGPhoneAway;
+    UNTIL(MGPhoneWork.shared.running.firstObject.problem != nil);
+    Wait(0.3);
+    look(PhoneWindow(), @"phone-problem");
+    [ButtonNamed(PhoneWindow().contentView, L(@"Pause")) performClick:nil];
+    phone->now = MGPhoneReady;
+    UNTIL(Says(PhoneWindow(), L(@"Paused")));
+    look(PhoneWindow(), @"phone-paused");
+    [ButtonNamed(PhoneWindow().contentView, L(@"Resume")) performClick:nil];
+    UNTIL(ButtonNamed(PhoneWindow().contentView, L(@"Show the list")) != nil);
+    look(PhoneWindow(), @"phone-end");
+    [ButtonNamed(PhoneWindow().contentView, L(@"Show the report")) performClick:nil];
+    UNTIL(PhoneWindow().attachedSheet != nil);
+    look(PhoneWindow().attachedSheet, @"phone-report");
+    [ButtonNamed(PhoneWindow().attachedSheet.contentView, L(@"Close")) performClick:nil];
+    UNTIL(!PhoneWindow().attachedSheet);
+    [PhoneWindow() performClose:nil];
+    phone->broken = NO;
+    [phone fill];
+    phone->cloud = YES;
+    [app photosFrom:phone];
+    ShowRoom(900LL << 30);
+    look(PhoneWindow(), @"phone-choice");
+    // Room for only a part, and another disk for all
+    MGTarget *target = [PhoneWindow().windowController valueForKey:@"target"];
+    target.room = (MGRoom){ 60LL << 30, 4096, INT64_MAX, 10LL << 30 };
+    MGOtherDisk *other = [MGOtherDisk new];
+    other->path = @"/Volumes/Photos";
+    other->name = @"Photos";
+    other->free = 900LL << 30;
+    [PhoneWindow().windowController setValue:@[other] forKey:@"others"];
+    [PhoneWindow().windowController performSelector:@selector(count)];
+    look(PhoneWindow(), @"phone-room");
+    [PhoneWindow() performClose:nil];
+}
+
 static void TestPhotos(void) {
     MGDemoPhone *phone = [MGDemoPhone new];
     MGSidebar *bar = [app valueForKey:@"sidebar"];
@@ -1128,31 +1214,80 @@ static void TestPhotos(void) {
     // The window follows the phone: locked, reading, ready.
     phone->now = MGPhoneLocked;
     MGImport.patience = 0.01;
-    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"photosByMonth"];
-    bar.phoneChosen(phone);
-    UNTIL(Sheet() != nil);
-    NSButton *copy = ButtonNamed(Sheet().contentView, @"Copy");
-    CHECK(copy && !copy.enabled && phone->opened == 1);
-    phone->now = MGPhoneReady;
-    UNTIL(copy.enabled);
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"phones"];
     NSString *to = P(app.active.path, phone.name);
+    [NSUserDefaults.standardUserDefaults setObject:to forKey:[@"photos of " stringByAppendingString:phone.name]];   // as an older version has kept it
+    bar.phoneChosen(phone);
+    UNTIL(PhoneWindow() != nil && phone->opened == 1);
+    CHECK(!ButtonNamed(PhoneWindow().contentView, @"Copy and verify") && !Sheet() && Says(PhoneWindow(), @"Then enter the code of the phone."));
+    phone->now = MGPhoneListing;
+    UNTIL(Says(PhoneWindow(), [NSString stringWithFormat:@"Reading the list: %@ files", MGFormatCount(1840)]));
+    CHECK(!ButtonNamed(PhoneWindow().contentView, @"Copy and verify").enabled);
+    phone->now = MGPhoneReady;
+    __block NSButton *copy = ButtonNamed(PhoneWindow().contentView, @"Copy and verify");
+    UNTIL(copy.enabled);
+    [(NSPopUpButton *)[PhoneWindow().windowController valueForKey:@"layouts"] selectItemWithTag:MGLayoutNone];
+    [PhoneWindow().windowController setValue:@(MGLayoutNone) forKey:@"layout"];
+    // Without a folder there is nothing to copy, and the numbers follow every click.
+    MGGrid *folders = [PhoneWindow().windowController valueForKey:@"folders"];
+    NSButton *check = (NSButton *)[folders.table viewAtColumn:0 row:0 makeIfNecessary:YES];
+    [check performClick:nil];
+    CHECK(!copy.enabled && Says(PhoneWindow(), @"Choose at least one folder."));
+    [check performClick:nil];
+    CHECK(copy.enabled);
+    NSUInteger (^count)(void) = ^NSUInteger { NSUInteger n = 0; for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:to]) n += [f hasSuffix:@".HEIC"]; return n; };
     [copy performClick:nil];
-    UNTIL(Sheet() == nil && [NSFileManager.defaultManager contentsOfDirectoryAtPath:to error:nil].count == 30);
+    UNTIL(ButtonNamed(PhoneWindow().contentView, @"Hide the window") != nil);
+    [ButtonNamed(PhoneWindow().contentView, @"Pause") performClick:nil];
+    UNTIL(ButtonNamed(PhoneWindow().contentView, @"Resume") != nil && Says(PhoneWindow(), @"Paused"));
+    [ButtonNamed(PhoneWindow().contentView, @"Resume") performClick:nil];
+    [PhoneWindow() performClose:nil];
+    UNTIL(!PhoneWindow());
+    UNTIL(PhoneWindow() != nil && count() == 30);   // it comes back with the result
+    CHECK(Says(PhoneWindow(), [NSString stringWithFormat:@"%@ files have a verified copy (%@)", @"30", MGFormatBytes(3000465)]));
+    [ButtonNamed(PhoneWindow().contentView, @"Show the report") performClick:nil];
+    UNTIL(PhoneWindow().attachedSheet != nil);
+    CHECK(((MGGrid *)Find(PhoneWindow().attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; })).rows.count == 30);
+    [ButtonNamed(PhoneWindow().attachedSheet.contentView, @"Close") performClick:nil];
+    [PhoneWindow() performClose:nil];
     UNTIL(phone->opened == 0);   // nobody holds the phone any more
     UNTIL([app.history.undoable.title containsString:phone.name]);
     Send(@"undo:");
-    UNTIL([NSFileManager.defaultManager contentsOfDirectoryAtPath:to error:nil].count == 0);
-    // What did not come is listed, and can be tried again.
+    UNTIL(count() == 0);
+    // What did not come is listed, and can be tried again. The folder and its order are those of the last time.
     phone->broken = YES;
-    [app importPhotos:phone->list from:phone to:to byMonth:YES];
-    UNTIL(Sheet() != nil);
-    NSTextView *list = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
-    CHECK([list.string componentsSeparatedByString:@"IMG_"].count == 4 && [list.string containsString:@"IMG_0017.HEIC"]);
+    [app photosFrom:phone];
+    UNTIL((copy = ButtonNamed(PhoneWindow().contentView, @"Copy and verify")).enabled);
+    CHECK([[PhoneWindow().windowController valueForKey:@"layout"] intValue] == MGLayoutNone && [[PhoneWindow().windowController valueForKey:@"folder"] isEqualToString:to]);
+    [copy performClick:nil];
+    UNTIL(ButtonNamed(PhoneWindow().contentView, @"Show the list") != nil);
+    CHECK(Says(PhoneWindow(), @"Not copied: 3") && count() == 27);
     Shot(@"missed");
+    [ButtonNamed(PhoneWindow().contentView, @"Show the list") performClick:nil];
+    UNTIL(PhoneWindow().attachedSheet != nil);
+    MGGrid *list = Find(PhoneWindow().attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(list.rows.count == 3 && [list.rows[1][0] hasSuffix:@"IMG_0017.HEIC"]);
+    [ButtonNamed(PhoneWindow().attachedSheet.contentView, @"Close") performClick:nil];
     phone->broken = NO;
-    [ButtonNamed(Sheet().contentView, @"Try Again") performClick:nil];
-    NSUInteger (^count)(void) = ^NSUInteger { NSUInteger n = 0; for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:to]) n += [f hasSuffix:@".HEIC"]; return n; };
-    UNTIL(Sheet() == nil && count() == 30);
+    [ButtonNamed(PhoneWindow().contentView, @"Retry failed") performClick:nil];
+    UNTIL(count() == 30 && ButtonNamed(PhoneWindow().contentView, @"Done") != nil && !ButtonNamed(PhoneWindow().contentView, @"Retry failed"));
+    [PhoneWindow() performClose:nil];
+    // Ended by the user it stays in the sidebar, and goes on from there.
+    [NSFileManager.defaultManager removeItemAtPath:to error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:MGJournal.folder error:nil];
+    [app photosFrom:phone];
+    UNTIL((copy = ButtonNamed(PhoneWindow().contentView, @"Copy and verify")).enabled);
+    [copy performClick:nil];
+    UNTIL(count() > 3);
+    [ButtonNamed(PhoneWindow().contentView, @"Stop") performClick:nil];
+    UNTIL(Says(PhoneWindow(), @"Stopped. You can finish it later.") && bar.unfinished.count == 1);
+    CHECK(count() < 30 && ButtonNamed(PhoneWindow().contentView, @"Finish"));
+    [PhoneWindow() performClose:nil];
+    [MGPhoneWork.shared goOn:MGPhoneWork.shared.unfinished[0] from:phone];
+    CHECK(!bar.unfinished.count);
+    UNTIL(count() == 30 && PhoneWindow() != nil);
+    [PhoneWindow() performClose:nil];
+    UNTIL(phone->opened == 0 && !PhoneWindow());
     bar.phones = @[];
     [NSFileManager.defaultManager removeItemAtPath:to error:nil];
     [app reloadBoth];
@@ -2810,18 +2945,12 @@ static void TestLanguage(NSString *code) {
     }
     [guide close];
     MGDemoPhone *phone = [MGDemoPhone new];
-    phone->cloud = YES;
-    for (NSNumber *state in @[@(MGPhoneAway), @(MGPhoneLocked), @(MGPhoneSilent), @(MGPhoneListing), @(MGPhoneReady)]) {
-        phone->now = state.integerValue;
-        [app photosFrom:phone];
-        UNTIL(Sheet() != nil);
-        Wait(0.1);
-        [Sheet() layoutIfNeeded];
-        CheckFits(Sheet().contentView, [NSString stringWithFormat:@"%@, phone %@", code, state]);
-        Shot([NSString stringWithFormat:@"%@-phone-%@", code, state]);
-        [ButtonNamed(Sheet().contentView, L(@"Close")) performClick:nil];
-        UNTIL(Sheet() == nil);
-    }
+    EachPhonePage(phone, ^(NSWindow *w, NSString *name) {
+        [w layoutIfNeeded];
+        CheckFits(w.contentView, [NSString stringWithFormat:@"%@, %@", code, name]);
+        CHECK(w.frame.size.height < 760);
+        if (NSProcessInfo.processInfo.environment[@"MG_SHOTS"]) ShotOf(w, [NSString stringWithFormat:@"%@-%@", code, name]);
+    });
     // The smallest text window: reading, then writing with everything open.
     NSWindow *reader = TextWindow(P(left, @"notes.txt"), NO);
     [reader setContentSize:reader.contentMinSize];
