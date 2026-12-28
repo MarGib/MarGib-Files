@@ -10,10 +10,12 @@ use margib_core::Cancel;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 /// A film that is only looked into. Everything here waits for the file, so it belongs in the background.
 struct Frames {
     film: gst::Element,
+    way: gst::Bin,
     sink: gst::Element,
 }
 
@@ -31,7 +33,15 @@ impl Frames {
         film.set_property("uri", glib::filename_to_uri(path, None).ok()?);
         film.set_property("video-sink", &way);
         film.set_property_from_str("flags", "video+force-sw-decoders");
-        let frames = Frames { film, sink };
+        // Decoders with many threads take in many pictures before they give one, and here only one is wanted
+        film.connect("deep-element-added", false, |values| {
+            let element = values.get(2)?.get::<gst::Element>().ok()?;
+            if element.find_property("max-threads").is_some() {
+                element.set_property_from_str("max-threads", "1");
+            }
+            None
+        });
+        let frames = Frames { film, way, sink };
         frames.film.set_state(gst::State::Paused).ok()?;
         frames.wait().then_some(frames)
     }
@@ -45,9 +55,18 @@ impl Frames {
         self.film.query_duration::<gst::ClockTime>().map_or(0.0, |t| t.seconds_f64())
     }
 
+    /// How large the pictures of the film are, turned as the shown one is.
+    fn size(&self, shown: &gdk::Texture) -> Option<(i32, i32)> {
+        let caps = self.way.static_pad("sink")?.current_caps()?;
+        let shape = caps.structure(0)?;
+        let (width, height) = (shape.get::<i32>("width").ok()?, shape.get::<i32>("height").ok()?);
+        let is_turned = (width > height) != (shown.width() > shown.height()) && width != height;
+        Some(if is_turned { (height, width) } else { (width, height) })
+    }
+
     /// The nearest picture that can be shown without decoding those before it.
     fn at(&self, seconds: f64) -> Option<gdk::Texture> {
-        let how = gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT | gst::SeekFlags::SNAP_NEAREST;
+        let how = gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT | gst::SeekFlags::SNAP_NEAREST | gst::SeekFlags::TRICKMODE | gst::SeekFlags::TRICKMODE_KEY_UNITS;
         // A film that cannot be sought still has its first picture
         if seconds > 0.0 && self.film.seek_simple(how, gst::ClockTime::from_seconds_f64(seconds)).is_ok() && !self.wait() {
             return None;
@@ -67,10 +86,20 @@ impl Drop for Frames {
     }
 }
 
+/// What the preview shows of a film.
+pub struct Look {
+    pub picture: gdk::Texture,
+    pub size: Option<(i32, i32)>,
+    /// In seconds, 0 when nobody knows
+    pub length: f64,
+}
+
 /// A picture that tells what the film is about: not from its beginning, which is often black.
-pub fn picture(path: &Path, width: i32) -> Option<gdk::Texture> {
+pub fn look(path: &Path, width: i32) -> Option<Look> {
     let film = Frames::open(path, width)?;
-    film.at((film.length() * 0.1).min(60.0))
+    let length = film.length();
+    let picture = film.at((length * 0.1).min(60.0))?;
+    Some(Look { size: film.size(&picture), picture, length })
 }
 
 /// The picture above the time slider. It shows itself when it is ready, so the pointer never waits for it.
@@ -93,6 +122,8 @@ fn in_box(frame: &gdk::Texture, width: f32, height: f32) -> Option<gdk::Paintabl
 }
 
 impl Still {
+    /// Pictures that follow each other faster than this only heat the processor
+    const PACE: Duration = Duration::from_millis(50);
     const WIDTH: i32 = 176;
     const HEIGHT: i32 = 99;
 
@@ -135,7 +166,10 @@ impl Still {
         let (root, picture) = (glib::SendWeakRef::from(self.root.downgrade()), glib::SendWeakRef::from(self.picture.downgrade()));
         std::thread::spawn(move || {
             let Some(film) = Frames::open(&path, Self::WIDTH * 2) else { return };
+            let mut last = Instant::now() - Self::PACE;
             while let Ok(first) = waiting.recv() {
+                std::thread::sleep(Self::PACE.saturating_sub(last.elapsed()));
+                last = Instant::now();
                 // Places the pointer has already left are not worth the work
                 let seconds = waiting.try_iter().last().unwrap_or(first);
                 let Some(frame) = Some(seconds).filter(|_| !left.is_set()).and_then(|s| film.at(s)) else { continue };

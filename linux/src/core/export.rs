@@ -3,7 +3,7 @@
 use crate::Result;
 use crate::files::replace_whole;
 use crate::folder::Folder;
-use crate::names::{date_text, size_text};
+use crate::names::{date_text, plain_size};
 use crate::text::t;
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use std::path::Path;
 pub fn write(folder: &Folder, order: &[u32], to: &Path) -> Result<()> {
     let items = order.iter().map(|i| &folder.items[*i as usize]).filter(|i| !i.is_parent);
     let ending = to.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-    let size = |i: &crate::folder::Item| if i.size() < 0 { String::new() } else { size_text(i.size()) };
+    let size = |i: &crate::folder::Item| if i.size() < 0 { String::new() } else { plain_size(i.size()) };
     let mut out = String::new();
     match ending.as_str() {
         "csv" => {

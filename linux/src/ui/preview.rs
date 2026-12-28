@@ -1,6 +1,7 @@
 //! The pane on the right that shows the selected file. Files are read in the background, and only as much as is shown.
 
 use super::pictures::{self, Pdf};
+use super::player::clock;
 use super::style::spawn;
 use super::{App, frames, label, memory};
 use gtk::prelude::*;
@@ -22,7 +23,7 @@ const LARGEST_PICTURE: i32 = 560;
 const TEXT_BYTES: u64 = 16 << 10;
 
 /// What the table says about a file. A fact that is not known takes its line away.
-const FACTS: [&str; 5] = ["Kind", "Size", "Dimensions", "Created", "Modified"];
+const FACTS: [&str; 6] = ["Kind", "Size", "Dimensions", "Duration", "Created", "Modified"];
 type Facts = [Option<String>; FACTS.len()];
 
 pub struct Preview {
@@ -86,7 +87,7 @@ impl App {
         let is_folder = item.is_folder;
         let is_far = folder.place.is_some();
         let size = (item.size() >= 0).then(|| size_text(item.size()));
-        let mut facts = [kind_text(&path, is_folder), size, None, None, Some(date_text(item.modified))];
+        let mut facts = [kind_text(&path, is_folder), size, None, None, None, Some(date_text(item.modified))];
         preview.show_facts(&facts);
         let app = self.clone();
         spawn(async move {
@@ -96,7 +97,7 @@ impl App {
             }
             if !is_far {
                 let own = path.clone();
-                [facts[2], facts[3]] = gio::spawn_blocking(move || look_into(&own)).await.unwrap_or_default();
+                [facts[2], facts[4]] = gio::spawn_blocking(move || look_into(&own)).await.unwrap_or_default();
                 if app.preview.load.get() != load {
                     return;
                 }
@@ -109,15 +110,17 @@ impl App {
                     return;
                 }
             }
-            let (picture, text) = if is_folder {
-                (None, None)
-            } else {
-                match app.local_file(&folder, n, false).await {
-                    Some(path) => read(&path).await,
-                    None => (None, None),
-                }
-            };
+            let mut found = Found::default();
+            if !is_folder && let Some(path) = app.local_file(&folder, n, false).await {
+                found = read(&path).await;
+            }
             if app.preview.load.get() == load {
+                let Found { picture, text, size, length } = found;
+                if size.is_some() || length > 0.0 {
+                    facts[2] = size.map(|(width, height)| format!("{width} × {height}"));
+                    facts[3] = (length > 0.0).then(|| clock(length));
+                    app.preview.show_facts(&facts);
+                }
                 let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
                 // Lines of a file stay as they are
                 app.preview.text.set_wrap(text.is_none());
@@ -148,25 +151,39 @@ fn kind_text(path: &Path, is_folder: bool) -> Option<String> {
     Some(words.unwrap_or(ending))
 }
 
-async fn read(path: &Path) -> (Option<gdk::Texture>, Option<String>) {
+/// What is shown below the facts, and what a film adds to them.
+#[derive(Default)]
+struct Found {
+    picture: Option<gdk::Texture>,
+    text: Option<String>,
+    size: Option<(i32, i32)>,
+    length: f64,
+}
+
+async fn read(path: &Path) -> Found {
     let own: PathBuf = path.into();
-    match kind_of(path) {
+    if kind_of(path) == Kind::Video {
+        let look = gio::spawn_blocking(move || is_near(&own).then(|| frames::look(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten();
+        return look.map_or(Found::default(), |l| Found { picture: Some(l.picture), size: l.size, length: l.length, ..Found::default() });
+    }
+    let (picture, text) = match kind_of(path) {
         Kind::Img => (gio::spawn_blocking(move || pictures::load(&own, LARGEST_PICTURE)).await.ok().flatten().map(|p| p.0), None),
         Kind::Pdf => match Pdf::open(own).await {
             Some(pdf) => (pdf.draw(0, LARGEST_PICTURE).await, None),
             None => (None, None),
         },
-        Kind::Video => (gio::spawn_blocking(move || is_near(&own).then(|| frames::picture(&own, LARGEST_PICTURE)).flatten()).await.ok().flatten(), None),
-        Kind::Audio | Kind::Zip => (None, None),
+        Kind::Audio | Kind::Zip | Kind::Video => (None, None),
         _ => {
             if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("rtf")) {
                 let read = move || std::fs::read(&own).ok().and_then(|bytes| Rtf::read(&bytes));
-                return (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()));
+                (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()))
+            } else {
+                let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
+                (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))
             }
-            let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
-            (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))
         }
-    }
+    };
+    Found { picture, text, ..Found::default() }
 }
 
 impl Preview {

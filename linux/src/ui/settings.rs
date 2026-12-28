@@ -7,6 +7,7 @@ use super::style::{ICON_STYLES, rgba};
 use super::{App, dialogs, label};
 use gtk::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
+use margib_core::names::decimal;
 use margib_core::text::{LANGUAGES, language, plain, t, tf};
 use margib_core::theme::{self, Theme};
 use std::rc::Rc;
@@ -96,7 +97,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
         delays.push(now.tip_delay);
         delays.sort_unstable();
     }
-    let delays: Vec<_> = delays.into_iter().map(|n| (n.to_string(), format!("{:.1} s", n as f64 / 1000.0))).collect();
+    let delays: Vec<_> = delays.into_iter().map(|n| (n.to_string(), decimal(format!("{:.1} s", n as f64 / 1000.0)))).collect();
     cards.append(&card(
         "Operations",
         &[

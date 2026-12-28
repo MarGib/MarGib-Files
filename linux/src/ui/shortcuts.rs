@@ -59,7 +59,10 @@ pub fn show(app: &Rc<App>) {
         let typed = small(search.text().trim());
         // "ctrl f" finds Ctrl+F too
         let words: Vec<&str> = typed.split_whitespace().collect();
-        let found: Vec<_> = rows.iter().filter(|row| words.iter().all(|w| row.iter().any(|cell| small(cell).contains(w)))).cloned().collect();
+        let mut found: Vec<_> = rows.iter().filter(|row| words.iter().all(|w| row.iter().any(|cell| small(cell).contains(w)))).cloned().collect();
+        // The one with exactly these keys first
+        let keys = words.join("+");
+        found.sort_by_key(|row| !row[1].split("   ").any(|own| small(own) == keys));
         nothing.set_visible(found.is_empty());
         table.set(found);
     });

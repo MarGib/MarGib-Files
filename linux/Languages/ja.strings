@@ -253,6 +253,7 @@
 "Dragging copies; hold Shift to move." = "ドラッグするとコピーします。移動するにはShiftを押したままにします。";
 "Duplicate" = "複製";
 "Duplicate Line" = "行を複製";
+"Duration" = "長さ";
 "E-mail address" = "メールアドレス";
 "Each its own color" = "それぞれの色";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "各ファイルをディスクから読み直し、スマートフォンから送られた内容と同一であることを確認しました: {0}";

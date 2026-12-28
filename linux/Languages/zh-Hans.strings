@@ -253,6 +253,7 @@
 "Dragging copies; hold Shift to move." = "拖动为复制；按住 Shift 则为移动。";
 "Duplicate" = "复制副本";
 "Duplicate Line" = "复制当前行";
+"Duration" = "时长";
 "E-mail address" = "电子邮件地址";
 "Each its own color" = "各用各的颜色";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "每个文件都已从磁盘重新读取，并与手机发送的内容完全一致：{0}";

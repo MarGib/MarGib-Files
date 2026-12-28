@@ -1,14 +1,24 @@
 //! Names, sizes, dates and patterns.
 
 use crate::place;
-use crate::text::t;
+use crate::text::{self, t};
 use gtk::glib;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::RwLock;
 
-/// "340.5 KB"
+/// "340.5 KB", or "340,5 KB" where the language of the program has a comma
 pub fn size_text(bytes: i64) -> String {
+    decimal(plain_size(bytes))
+}
+
+/// The number as people write it in the language of the program.
+pub fn decimal(number: String) -> String {
+    if matches!(text::language(), "en" | "ja" | "zh-Hans" | "ko") { number } else { number.replace('.', ",") }
+}
+
+/// Always with a dot, for lists that other programs read.
+pub fn plain_size(bytes: i64) -> String {
     const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
     let (mut value, mut unit) = (bytes as f64, 0);
     while value >= 1024.0 && unit < UNITS.len() - 1 {
