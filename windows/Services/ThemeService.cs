@@ -175,8 +175,8 @@ public static class ThemeService
             ["ButtonBg"] = Hex(strong ? "#FFD60A" : "#2563EB"),
             ["ButtonHoverBg"] = Hex(strong ? "#FFE45C" : "#1D4ED8"),
             ["ButtonText"] = strong ? Colors.Black : Colors.White,
-            ["CmpUniqueBg"] = Tint("#3B82F6", p.Dark ? 0.26 : 0.16),
-            ["CmpNewerBg"] = Tint("#22C55E", p.Dark ? 0.22 : 0.18),
+            ["CmpUniqueBg"] = Tint("#22C55E", p.Dark ? 0.22 : 0.18),
+            ["CmpNewerBg"] = Tint("#3B82F6", p.Dark ? 0.30 : 0.20),
             ["CmpDiffBg"] = Tint("#F59E0B", p.Dark ? 0.22 : 0.20)
         };
         foreach (var k in KindColors)
@@ -255,6 +255,13 @@ public static class ThemeService
             int dark = IsDark ? 1 : 0;
             // 20 since Windows 10 version 2004, 19 before
             if (DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int)) != 0) DwmSetWindowAttribute(handle, 19, ref dark, sizeof(int));
+            // Windows 11: the bar has the color of the window below it
+            if (window.TryFindResource("BgCard") is SolidColorBrush back && window.TryFindResource("TextPrimary") is SolidColorBrush text)
+            {
+                int bar = back.Color.R | back.Color.G << 8 | back.Color.B << 16, letters = text.Color.R | text.Color.G << 8 | text.Color.B << 16;
+                DwmSetWindowAttribute(handle, 35, ref bar, sizeof(int));
+                DwmSetWindowAttribute(handle, 36, ref letters, sizeof(int));
+            }
         }
         catch (DllNotFoundException) { }
     }

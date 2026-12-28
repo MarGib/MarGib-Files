@@ -135,12 +135,13 @@ public partial class MainWindow
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
-        AddHeading(T("Disks"));
-        foreach (var d in _drives) AddDrive(d);
-
         AddHeading(T("Phones"));
         foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
         if (_phones.Count == 0) AddPhoneRow(T("Photo Import"), null);
+
+        AddHeading(T("Disks"));
+        foreach (var d in _drives) AddDrive(d);
+
         MarkSidebar();
     }
 

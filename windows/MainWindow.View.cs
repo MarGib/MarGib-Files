@@ -21,7 +21,7 @@ namespace MarGibFiles;
 public partial class MainWindow
 {
     private bool _showCommandLine = true, _showKeyBar = true, _showToolbar = true, _fullScreen;
-    private bool _foldersFirst, _typingFilters = true, _autoSizes = true, _checkUpdates = true;
+    private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true;
     private WindowState _stateBeforeFullScreen;
 
     // ── Bars and panes ──
@@ -278,7 +278,7 @@ public partial class MainWindow
         _defaultSort = Text("defaultSort", _defaultSort);
         _showHidden = Flag("hidden", false);
         _confirmDelete = Flag("confirmDelete", false);
-        _foldersFirst = Flag("foldersFirst", false);
+        _foldersFirst = Flag("foldersFirst", true);
         _typingFilters = Flag("typingFilters", true);
         _autoSizes = Flag("autoSizes", true);
         _checkUpdates = Flag("checkUpdates", true);

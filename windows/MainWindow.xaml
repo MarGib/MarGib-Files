@@ -378,27 +378,54 @@
                             <Button x:Name="BtnClearQueue" Style="{StaticResource DriveChipButton}" Click="BtnClearDoneJobs_Click" />
                             <Button x:Name="BtnHideQueue" Content="×" Style="{StaticResource DriveChipButton}" Click="BtnHideQueue_Click" />
                         </StackPanel>
-                        <TextBlock x:Name="TxtQueueTitle" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentGreen}" />
+                        <TextBlock x:Name="TxtQueueTitle" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondary}" />
                     </DockPanel>
-                    <ScrollViewer MaxHeight="118" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer MaxHeight="196" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="ListTransfers">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,2">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="240" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="250" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="9" Margin="10,0" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="2" Text="{Binding StatusLine}" FontSize="10.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="6,0,0,0">
-                                            <Button Content="{Binding PauseGlyph}" Style="{StaticResource DriveChipButton}" Margin="0,0,2,0" Tag="{Binding}" Click="BtnPauseJob_Click" />
-                                            <Button Content="⏹" Style="{StaticResource DriveChipButton}" Margin="0" Tag="{Binding}" Click="BtnCancelJob_Click" />
-                                        </StackPanel>
-                                    </Grid>
+                                    <Border Background="{DynamicResource BgSurface}" CornerRadius="7" Padding="10,6,8,7" Margin="0,2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="Sign" Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="2,0,12,0" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="10,0,0,0" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SpeedText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                </DockPanel>
+                                                <ProgressBar x:Name="Bar" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="5" Margin="0,4,0,4" Foreground="{DynamicResource AccentBlue}" />
+                                                <TextBlock Text="{Binding DetailText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <StackPanel x:Name="Buttons" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <Button Content="{Binding PauseGlyph}" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnPauseJob_Click" />
+                                                <Button Content="&#xE711;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource QuietButton}" Tag="{Binding}" Click="BtnCancelJob_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                            <Setter TargetName="Sign" Property="Text" Value="&#xE769;" />
+                                            <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource AccentAmber}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource AccentAmber}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                            <Setter TargetName="Sign" Property="Text" Value="&#xE73E;" />
+                                            <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource AccentGreen}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource AccentGreen}" />
+                                            <Setter TargetName="Buttons" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                            <Setter TargetName="Sign" Property="Text" Value="&#xE783;" />
+                                            <Setter TargetName="Sign" Property="Foreground" Value="{DynamicResource AccentRed}" />
+                                            <Setter TargetName="Bar" Property="Foreground" Value="{DynamicResource AccentRed}" />
+                                            <Setter TargetName="Buttons" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

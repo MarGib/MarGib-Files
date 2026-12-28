@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Вставте суму для порівняння:";
 "Path copied." = "Шлях скопійовано.";
 "Phones" = "Телефони";
+"Photo Import" = "Імпорт фото";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Фото, які вже є в папці, пропускаються. Якщо кабель від’єднається або телефон заблокується, копіювання зачекає й продовжиться з того самого місця.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Диска з фото немає. Під’єднайте його, і копіювання продовжиться.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "Завантажений файл не той, який опублікував автор. Нічого не замінено.";
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The files are identical." = "Файли однакові.";
 "The first {0} are shown." = "Показано перші {0}.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "Телефон не під’єднано. Під’єднайте його, і копіювання продовжиться.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
+"The previous version could not be put back. It is here: {0}" = "Не вдалося повернути попередню версію. Вона тут: {0}";
 "The server refused the user name or the password." = "Сервер відхилив ім’я користувача або пароль.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
 "This is not a ZIP archive." = "Це не архів ZIP.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "Цей випуск не має файлу або контрольної суми для Windows. Нічого не замінено.";
 "This works on local folders only." = "Це працює лише в локальних папках.";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";

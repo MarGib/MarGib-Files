@@ -25,7 +25,8 @@ namespace MarGibFiles.Services;
 /// </summary>
 public static class UpdateService
 {
-    public const string CurrentVersion = "3.2.0";
+    /// <summary>The version in the project file, the only place where it is written.</summary>
+    public static readonly string CurrentVersion = typeof(UpdateService).Assembly.GetName().Version.ToString(3);
     private const string ReleasesListApi = "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30";
     private const string AssetFileName = "MarGibFiles.exe";
 
@@ -131,10 +132,10 @@ public static class UpdateService
         Action<string>? onProgress = null)
     {
         if (string.IsNullOrWhiteSpace(info.DownloadUrl))
-            return (false, "No MarGibFiles.exe release asset URL available.");
+            return (false, T("This release has no file or no checksum for Windows. Nothing was replaced."));
 
         if (string.IsNullOrWhiteSpace(info.ExpectedSha256))
-            return (false, "Release asset is missing a SHA-256 digest on GitHub. Update aborted for safety.");
+            return (false, T("This release has no file or no checksum for Windows. Nothing was replaced."));
 
         string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
         if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
@@ -165,21 +166,19 @@ public static class UpdateService
             // 1. Basic PE check ("MZ" + sensible size)
             var fi = new FileInfo(tempNew);
             if (!fi.Exists || fi.Length < 100_000)
-                throw new InvalidDataException("Downloaded file is too small.");
+                throw new InvalidDataException(NotGenuine);
 
             using (var fs = File.OpenRead(tempNew))
             {
                 int b0 = fs.ReadByte(), b1 = fs.ReadByte();
                 if (b0 != 'M' || b1 != 'Z')
-                    throw new InvalidDataException("Downloaded file is not a valid Windows executable.");
+                    throw new InvalidDataException(NotGenuine);
             }
 
             // 2. Strict SHA-256 verification against GitHub digest field
             string actualSha256 = ComputeSha256Hex(tempNew);
             if (!string.Equals(actualSha256, info.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
-            {
-                return (false, $"SHA-256 mismatch!\nExpected: {info.ExpectedSha256}\nActual:   {actualSha256}\n\nNothing was replaced.");
-            }
+                return (false, NotGenuine + $"\n\nSHA-256: {actualSha256}\n≠ {info.ExpectedSha256}");
 
             // 3. No new file operations from here on; let the running ones finish
             FileWorkGate.Close();
@@ -239,6 +238,8 @@ public static class UpdateService
         });
     }
 
+    private static string NotGenuine => T("The downloaded file is not the one that the author published. Nothing was replaced.");
+
     private static bool SwapAndStart(string exePath, string newPath)
     {
         string backup = exePath + ".bak";
@@ -255,8 +256,12 @@ public static class UpdateService
         {
             if (!started)
             {
-                Retry(() => File.Delete(exePath));
-                Retry(() => File.Move(backup, exePath));
+                try
+                {
+                    Retry(() => File.Delete(exePath));
+                    Retry(() => File.Move(backup, exePath));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new IOException(T("The previous version could not be put back. It is here: {0}", backup), ex); }
             }
         }
         return started;

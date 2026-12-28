@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Vložte součet k porovnání:";
 "Path copied." = "Cesta zkopírována.";
 "Phones" = "Telefony";
+"Photo Import" = "Import fotek";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Fotky, které už ve složce jsou, se přeskočí. Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje tam, kde skončilo.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Disk s fotkami není připojen. Připojte ho a kopírování bude pokračovat.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "Stažený soubor není ten, který autor zveřejnil. Nic nebylo nahrazeno.";
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "Telefon není připojený. Připojte ho a kopírování bude pokračovat.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
 "The picture of this film cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
+"The previous version could not be put back. It is here: {0}" = "Předchozí verzi se nepodařilo vrátit. Je zde: {0}";
 "The server refused the user name or the password." = "Server odmítl jméno nebo heslo.";
 "Theme" = "Motiv";
 "Theme:" = "Motiv:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
 "This is not a ZIP archive." = "Toto není archiv ZIP.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "Toto vydání nemá soubor nebo kontrolní součet pro Windows. Nic nebylo nahrazeno.";
 "This works on local folders only." = "Funguje to jen v místních složkách.";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";

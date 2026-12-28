@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Paste a checksum to compare:";
 "Path copied." = "Path copied.";
 "Phones" = "Phones";
+"Photo Import" = "Photo Import";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
 "The disk with the photos is not there. Connect it and copying goes on." = "The disk with the photos is not there. Connect it and copying goes on.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "The downloaded file is not the one that the author published. Nothing was replaced.";
 "The file was changed by another program." = "The file was changed by another program.";
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "The phone is not connected. Plug it in and copying goes on.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";
 "The picture of this film cannot be rotated." = "The picture of this film cannot be rotated.";
+"The previous version could not be put back. It is here: {0}" = "The previous version could not be put back. It is here: {0}";
 "The server refused the user name or the password." = "The server refused the user name or the password.";
 "Theme" = "Theme";
 "Theme:" = "Theme:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
 "This is not a ZIP archive." = "This is not a ZIP archive.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
 "This works on local folders only." = "This works on local folders only.";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";

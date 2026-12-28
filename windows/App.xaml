@@ -29,8 +29,8 @@
         <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B" />
         <SolidColorBrush x:Key="AccentRed" Color="#F87171" />
 
-        <SolidColorBrush x:Key="CmpUniqueBg" Color="#1A3252" />
-        <SolidColorBrush x:Key="CmpNewerBg" Color="#14382A" />
+        <SolidColorBrush x:Key="CmpUniqueBg" Color="#14382A" />
+        <SolidColorBrush x:Key="CmpNewerBg" Color="#1A3252" />
         <SolidColorBrush x:Key="CmpDiffBg" Color="#3E2D12" />
 
         <!-- File-Type Semantic Colors (Dark Mode defaults) -->

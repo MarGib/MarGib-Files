@@ -354,6 +354,16 @@ public partial class MainWindow : Window
         grid.ScrollToRow(grid.SelectedIndex);
     }
 
+    /// <summary>The cursor goes to the first match, so Enter opens it.</summary>
+    private void FilterTyped(bool isLeft)
+    {
+        ApplyFilter(isLeft);
+        var grid = List(isLeft);
+        if ((isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim().Length == 0 || grid.IsMarking || grid.SelectedItem is { IsParentEntry: false }) return;
+        for (int i = 0; i < grid.Items.Count; i++)
+            if (!grid.Items[i].IsParentEntry) { grid.SelectedIndex = i; return; }
+    }
+
     private void ApplyFilter(bool isLeft) => ShowItems(isLeft, isNewFolder: false, "");
 
     private void ShowItems(bool isLeft, bool isNewFolder, string message)
@@ -418,8 +428,8 @@ public partial class MainWindow : Window
     private void GridRight_GotFocus(object sender, RoutedEventArgs e) { _leftActive = false; UpdateActiveBorder(); }
     private void GridLeft_SelectionChanged(object? sender, EventArgs e) { UpdatePanelFooter(true); if (_leftActive) UpdateInlinePreview(GridLeft.SelectedItem); }
     private void GridRight_SelectionChanged(object? sender, EventArgs e) { UpdatePanelFooter(false); if (!_leftActive) UpdateInlinePreview(GridRight.SelectedItem); }
-    private void TxtLeftFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(true);
-    private void TxtRightFilter_TextChanged(object sender, TextChangedEventArgs e) => ApplyFilter(false);
+    private void TxtLeftFilter_TextChanged(object sender, TextChangedEventArgs e) => FilterTyped(true);
+    private void TxtRightFilter_TextChanged(object sender, TextChangedEventArgs e) => FilterTyped(false);
 
     private async void BtnLeftUp_Click(object sender, RoutedEventArgs e) => await GoUpAsync(true);
     private async void BtnRightUp_Click(object sender, RoutedEventArgs e) => await GoUpAsync(false);

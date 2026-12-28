@@ -11,15 +11,15 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 0.4 MB |
+| **Program** | one portable `.exe` of about 0.8 MB, with ten languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
-| **Updates** | from GitHub releases, checked at each start; the file must match the SHA-256 digest that GitHub gives for it |
-| **Settings** | `%LocalAppData%\MarGibFiles`: settings, bookmarks, tags, macros and FTP sites, without passwords |
+| **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |
+| **Settings** | `%LocalAppData%\MarGibFiles`: settings, bookmarks, tags, own commands, servers and accepted certificates. Passwords are never there: they are kept in the Credential Manager of Windows, and only if you ask for it |
 
-| Preview pane | Compared folders | Light theme |
+| Preview pane, light theme | Compared folders | Player |
 |---|---|---|
-| ![Preview pane](screenshots/03-preview-pane.png) | ![Compared folders](screenshots/02-compare.png) | ![Light theme](screenshots/04-light-mode.png) |
+| ![Preview pane](screenshots/04-light-preview.png) | ![Compared folders](screenshots/02-compare.png) | ![Player](screenshots/09-player.png) |
 
 ## What each part uses
 
@@ -27,11 +27,14 @@ No libraries are bundled. Everything comes from Windows or .NET.
 
 | Function | Implementation |
 |---|---|
-| Interface | WPF |
+| Interface | WPF; the file list is drawn by the program itself, so a folder with 20,000 files opens in about 0.1 s |
 | ZIP | `System.IO.Compression` |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
 | SFTP | OpenSSH `sftp.exe` from Windows |
-| Checksums and AES-256 | `System.Security.Cryptography` |
+| Checksums and AES-256 | `System.Security.Cryptography` and `bcrypt.dll`; the file format is described in [`Samples`](Samples) |
+| Copying | `CopyFileEx` to a temporary name, then a rename, so a broken copy never replaces a file |
+| Photos from phones | Windows Portable Devices |
+| Pages of PDF files | `Windows.Data.Pdf` |
 | Recycle Bin | `Microsoft.VisualBasic.FileIO` |
 | Sound and video | WPF `MediaElement` and Media Foundation; the formats depend on the codecs in Windows |
 
@@ -39,9 +42,11 @@ No libraries are bundled. Everything comes from Windows or .NET.
 
 | Path | Contents |
 |---|---|
-| [`MainWindow.xaml`](MainWindow.xaml), [`MainWindow.xaml.cs`](MainWindow.xaml.cs) | Window, panels, menus, shortcuts |
-| [`Services`](Services) | Files, transfers, history, search, player, editor, archives, FTP, photo import |
+| `MainWindow.xaml`, `MainWindow.*.cs` | The window. [`Commands`](MainWindow.Commands.cs) is one table of all commands, from which menus, keys and the manual are made |
+| [`Controls`](Controls) | File list, icons, player, PDF pages, building blocks of dialogs |
+| [`Services`](Services) | Files, transfers, history, search, archives, encryption, servers, photo import, themes, updates |
 | [`Models`](Models) | Data of files, tabs and transfers |
+| [`Languages`](Languages), [`Help`](Help) | Texts and the manual in ten languages |
 
 ## Build from source
 
@@ -54,10 +59,9 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 
 ## Limits
 
-- FTP transfers files, not whole folders. SFTP opens in a console window.
-- Photo import reads drives with a letter, not phones connected over MTP.
-- **Sync** cannot be undone. Replaced files go to the Recycle Bin where the disk has one.
-- The interface is in English and Polish. The other eight languages cover the sidebar, menu titles, some commands, main buttons and columns.
+- SFTP opens in a console window.
+- Films play with the decoders that Windows has. Films of phones may need HEVC Video Extensions from the Microsoft Store.
+- Color tags are visible only in MarGib Files.
 
 ---
 **Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

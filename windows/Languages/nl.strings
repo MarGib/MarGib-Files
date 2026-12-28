@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
 "Path copied." = "Pad gekopieerd.";
 "Phones" = "Telefoons";
+"Photo Import" = "Foto-import";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Foto’s die al in de map staan, worden overgeslagen. Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het verder waar het was gestopt.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";
 "The disk with the photos is not there. Connect it and copying goes on." = "De schijf met de foto’s is er niet. Sluit hem aan en het kopiëren gaat verder.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "Het gedownloade bestand is niet het bestand dat de auteur heeft gepubliceerd. Er is niets vervangen.";
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "De telefoon is niet verbonden. Sluit hem aan en het kopiëren gaat verder.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
+"The previous version could not be put back. It is here: {0}" = "De vorige versie kon niet worden teruggezet. Ze staat hier: {0}";
 "The server refused the user name or the password." = "De server weigerde de gebruikersnaam of het wachtwoord.";
 "Theme" = "Thema";
 "Theme:" = "Thema:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
 "This is not a text file." = "Dit is geen tekstbestand.";
 "This is not a ZIP archive." = "Dit is geen ZIP-archief.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "Deze versie heeft geen bestand of controlesom voor Windows. Er is niets vervangen.";
 "This works on local folders only." = "Dit werkt alleen in lokale mappen.";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";

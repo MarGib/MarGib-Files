@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Prüfsumme zum Vergleichen einfügen:";
 "Path copied." = "Pfad kopiert.";
 "Phones" = "Telefone";
+"Photo Import" = "Fotoimport";
 "Photos from a phone" = "Fotos vom Telefon";
 "Photos from a Phone…" = "Fotos vom Telefon …";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Fotos, die schon im Ordner sind, werden übersprungen. Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht an derselben Stelle weiter.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "Die Kopie weicht vom Original ab. Das Original wurde behalten.";
 "The copy has a different size than the original." = "Die Kopie hat eine andere Größe als das Original.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Das Laufwerk mit den Fotos fehlt. Schließe es an, dann geht das Kopieren weiter.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "Die geladene Datei ist nicht die, die der Autor veröffentlicht hat. Nichts wurde ersetzt.";
 "The file was changed by another program." = "Die Datei wurde von einem anderen Programm geändert.";
 "The files are identical." = "Die Dateien sind identisch.";
 "The first {0} are shown." = "Die ersten {0} werden angezeigt.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "Das Telefon ist nicht verbunden. Anschließen, dann geht es weiter.";
 "The photo is no longer on the phone." = "Das Foto ist nicht mehr auf dem Telefon.";
 "The picture of this film cannot be rotated." = "Das Bild dieses Films lässt sich nicht drehen.";
+"The previous version could not be put back. It is here: {0}" = "Die vorherige Version konnte nicht zurückgeholt werden. Sie liegt hier: {0}";
 "The server refused the user name or the password." = "Der Server hat Benutzername oder Passwort abgelehnt.";
 "Theme" = "Farbschema";
 "Theme:" = "Farbschema:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "Das ist keine SHA-256-Liste.";
 "This is not a text file." = "Das ist keine Textdatei.";
 "This is not a ZIP archive." = "Das ist kein ZIP-Archiv.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "Dieser Version fehlt die Datei oder die Prüfsumme für Windows. Nichts wurde ersetzt.";
 "This works on local folders only." = "Das funktioniert nur mit lokalen Ordnern.";
 "Toolbar Icons" = "Symbole der Symbolleiste";
 "Toolbar icons:" = "Symbole der Symbolleiste:";

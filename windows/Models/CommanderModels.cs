@@ -83,6 +83,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 
     public static string FormatBytes(long bytes)
     {
+        if (bytes >= 1024L * 1024 * 1024 * 1024) return $"{bytes / (1024.0 * 1024.0 * 1024.0 * 1024.0):0.00} TB";
         if (bytes >= 1024L * 1024 * 1024) return $"{bytes / (1024.0 * 1024.0 * 1024.0):0.00} GB";
         if (bytes >= 1024L * 1024) return $"{bytes / (1024.0 * 1024.0):0.0} MB";
         if (bytes >= 1024L) return $"{bytes / 1024.0:0.0} KB";
@@ -116,17 +117,17 @@ public sealed class TransferJob : INotifyPropertyChanged
     public ManualResetEventSlim PauseEvent { get; } = new(true);
 
     private bool _isPaused;
-    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); OnPropertyChanged(nameof(StatusLine)); } }
-    public string PauseGlyph => IsPaused ? "▶" : "⏸";
+    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); } }
+    public string PauseGlyph => IsPaused ? "\uE768" : "\uE769"; // in Segoe MDL2 Assets
 
     private double _percent;
-    public double Percent { get => _percent; set { _percent = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    public double Percent { get => _percent; set { _percent = value; OnPropertyChanged(); OnPropertyChanged(nameof(PercentText)); } }
 
     private string _speedText = "0 MB/s";
-    public string SpeedText { get => _speedText; set { _speedText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    public string SpeedText { get => _speedText; set { _speedText = value; OnPropertyChanged(); } }
 
     private string _detailText = "…";
-    public string DetailText { get => _detailText; set { _detailText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    public string DetailText { get => _detailText; set { _detailText = value; OnPropertyChanged(); } }
 
     private bool _isDone;
     public bool IsDone { get => _isDone; set { _isDone = value; OnPropertyChanged(); } }
@@ -134,7 +135,7 @@ public sealed class TransferJob : INotifyPropertyChanged
     private bool _isFailed;
     public bool IsFailed { get => _isFailed; set { _isFailed = value; OnPropertyChanged(); } }
 
-    public string StatusLine => $"{Percent:0}%  •  {SpeedText}  •  {DetailText}";
+    public string PercentText => $"{Percent / 100:P0}";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? prop = null)

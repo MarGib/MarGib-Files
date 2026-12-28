@@ -310,7 +310,8 @@ public static class FileSystemService
             else if (!kv.Value.IsDirectory && !r.IsDirectory && (kv.Value.SizeBytes != r.SizeBytes || Math.Abs((kv.Value.Modified - r.Modified).TotalSeconds) > 2))
             {
                 if (kv.Value.Modified > r.Modified) { kv.Value.CompareTag = "newer"; r.CompareTag = "diff"; }
-                else { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
+                else if (kv.Value.Modified < r.Modified) { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
+                else kv.Value.CompareTag = r.CompareTag = "diff"; // the same time, another content
                 diff++;
             }
         }

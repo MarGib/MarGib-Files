@@ -291,6 +291,7 @@
 "Paste a checksum to compare:" = "Wklej sumę do porównania:";
 "Path copied." = "Skopiowano ścieżkę.";
 "Phones" = "Telefony";
+"Photo Import" = "Import zdjęć";
 "Photos from a phone" = "Zdjęcia z telefonu";
 "Photos from a Phone…" = "Zdjęcia z telefonu…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Zdjęcia, które już są w folderze, zostaną pominięte. Gdy kabel się odłączy albo telefon się zablokuje, kopiowanie poczeka i ruszy od miejsca, w którym stanęło.";
@@ -405,6 +406,7 @@
 "The copy differs from the original. The original was kept." = "Kopia różni się od oryginału. Oryginał został zachowany.";
 "The copy has a different size than the original." = "Kopia ma inny rozmiar niż oryginał.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Nie ma dysku ze zdjęciami. Podłącz go, a kopiowanie ruszy dalej.";
+"The downloaded file is not the one that the author published. Nothing was replaced." = "Pobrany plik nie jest tym, który opublikował autor. Niczego nie zastąpiono.";
 "The file was changed by another program." = "Plik zmienił inny program.";
 "The files are identical." = "Pliki są identyczne.";
 "The first {0} are shown." = "Widać pierwsze {0}.";
@@ -415,6 +417,7 @@
 "The phone is not connected. Plug it in and copying goes on." = "Telefon jest odłączony. Podłącz go, a kopiowanie ruszy dalej.";
 "The photo is no longer on the phone." = "Tego zdjęcia nie ma już w telefonie.";
 "The picture of this film cannot be rotated." = "Obrazu tego filmu nie da się obrócić.";
+"The previous version could not be put back. It is here: {0}" = "Nie udało się przywrócić poprzedniej wersji. Jest tutaj: {0}";
 "The server refused the user name or the password." = "Serwer odrzucił nazwę użytkownika albo hasło.";
 "Theme" = "Motyw";
 "Theme:" = "Motyw:";
@@ -428,6 +431,7 @@
 "This is not a SHA-256 list." = "To nie jest lista SHA-256.";
 "This is not a text file." = "To nie jest plik tekstowy.";
 "This is not a ZIP archive." = "To nie jest archiwum ZIP.";
+"This release has no file or no checksum for Windows. Nothing was replaced." = "To wydanie nie ma pliku albo sumy kontrolnej dla Windows. Niczego nie zastąpiono.";
 "This works on local folders only." = "To działa tylko na folderach lokalnych.";
 "Toolbar Icons" = "Ikony paska narzędzi";
 "Toolbar icons:" = "Ikony paska narzędzi:";
