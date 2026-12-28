@@ -3,12 +3,17 @@
 use super::code::{CodeView, Row};
 use super::{App, label};
 use gtk::prelude::*;
-use margib_core::git::changes::{Diff, Kind};
+use margib_core::git::changes::{Diff, Kind, changed_words};
 use margib_core::git::status::{Change, Sign};
 use margib_core::names::size_text;
 use margib_core::syntax;
 use margib_core::text::{t, tf};
 use std::rc::Rc;
+
+/// Without the characters that would begin another line on the screen.
+pub fn one_line(text: &str) -> String {
+    text.replace(['\r', '\0', '\u{2028}', '\u{2029}', '\u{b}', '\u{c}', '\u{85}'], " ")
+}
 
 pub struct DiffPane {
     pub root: gtk::Box,
@@ -102,24 +107,24 @@ impl DiffPane {
                 _ => "The contents are the same. Only the permissions or the ends of lines have changed.",
             }));
         }
-        let mut text = String::new();
-        for (n, line) in diff.lines.iter().enumerate() {
-            if n > 0 {
-                text.push('\n');
-            }
-            match line.kind {
+        let texts: Vec<String> = diff
+            .lines
+            .iter()
+            .enumerate()
+            .map(|(n, line)| match line.kind {
                 Kind::Gap => {
                     let next = diff.lines.get(n + 1).and_then(|l| l.new.or(l.old)).unwrap_or(0);
-                    text.push_str(&tf("@@ next: line {0}", &[&next]));
+                    tf("@@ next: line {0}", &[&next])
                 }
-                _ => text.push_str(&line.text.replace(['\r', '\0', '\u{2028}', '\u{2029}', '\u{b}', '\u{c}', '\u{85}'], " ")),
-            }
-        }
+                _ => one_line(&line.text),
+            })
+            .collect();
+        let words = changed_words(&diff.lines.iter().zip(&texts).map(|(l, text)| (l.kind, text.as_str())).collect::<Vec<_>>());
         let place = keep_place.then(|| self.scroll.vadjustment().value());
         self.view.set_language(None);
-        self.view.buffer().set_text(&text);
+        self.view.buffer().set_text(&texts.join("\n"));
         self.view.set_language(syntax::detect(&change.path.file_name().unwrap_or_default().to_string_lossy(), diff.lines.first().map_or("", |l| l.text.as_str())));
-        self.view.set_rows(diff.lines.iter().map(|l| Row { kind: l.kind, old: l.old, new: l.new }).collect());
+        self.view.set_rows(diff.lines.iter().zip(words).map(|(l, words)| Row { kind: l.kind, old: l.old, new: l.new, words }).collect());
         self.pages.set_visible_child(&self.scroll);
         let scroll = self.scroll.clone();
         gtk::glib::idle_add_local_once(move || {

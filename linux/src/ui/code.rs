@@ -6,9 +6,10 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, gsk, pango};
+use margib_core::diff::Part;
 use margib_core::git::changes::Kind;
 use margib_core::syntax::{Language, ROLES, Role, State, color};
-use margib_core::theme::{Color, Theme};
+use margib_core::theme::{Color, Colors};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ops::Range;
 
@@ -25,26 +26,23 @@ struct Line {
 }
 
 /// What a line of a comparison is, and its numbers before and after.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub struct Row {
     pub kind: Kind,
     pub old: Option<usize>,
     pub new: Option<usize>,
+    /// The words that differ from the other version of the line
+    pub words: Vec<Part>,
 }
 
-/// Behind a line that was added, removed or left out; as strong as the texts on it allow.
-fn tint(theme: &Theme, kind: Kind) -> Option<Color> {
-    let c = &theme.color;
-    let color = match kind {
-        Kind::Same => return None,
-        Kind::Gap => return Some(c.stripe),
-        Kind::Added => c.good,
-        Kind::Removed => c.bad,
-    };
-    let mut strengths = (4..=if theme.dark { 26 } else { 18 }).rev().map(|n| c.bg.mix(color, f64::from(n) / 100.0));
-    let is_clear = |back: &Color| c.text.contrast(*back) >= 4.5 && c.dim.contrast(*back) >= 4.5 && ROLES.iter().all(|r| theme.code(*r).contrast(*back) >= 4.5);
-    let weakest = c.bg.mix(color, 0.08);
-    Some(strengths.find(is_clear).unwrap_or(weakest))
+/// Behind a line that was added, removed or left out.
+fn tint(c: &Colors, kind: Kind) -> Option<Color> {
+    match kind {
+        Kind::Same => None,
+        Kind::Gap => Some(c.stripe),
+        Kind::Added => Some(c.line(c.good)),
+        Kind::Removed => Some(c.line(c.bad)),
+    }
 }
 
 mod imp {
@@ -55,6 +53,8 @@ mod imp {
         pub(super) lines: RefCell<Vec<Line>>,
         pub(super) language: Cell<Option<&'static Language>>,
         pub(super) tags: OnceCell<Vec<gtk::TextTag>>,
+        /// Words that differ have the color of texts, because their background is stronger
+        pub(super) plain: OnceCell<gtk::TextTag>,
         pub(super) theme: Cell<&'static str>,
         pub(super) paint_waits: Cell<bool>,
         pub(super) numbers: Numbers,
@@ -176,6 +176,9 @@ impl CodeView {
         let buffer = self.buffer();
         let tags = ROLES.iter().filter_map(|role| buffer.create_tag(Some(role.name()), &[])).collect();
         let _ = imp.tags.set(tags);
+        if let Some(plain) = buffer.create_tag(Some("plain"), &[]) {
+            let _ = imp.plain.set(plain);
+        }
         imp.lines.replace(vec![Line::default()]);
 
         let changed = |act: fn(&CodeView, i32, i32, i32)| {
@@ -249,6 +252,7 @@ impl CodeView {
     /// The text shows a comparison: each line has two numbers, a sign and a color.
     pub fn set_rows(&self, rows: Vec<Row>) {
         self.imp().rows.replace(Some(rows));
+        self.forget_colors(false);
         self.set_gutter(gtk::TextWindowType::Left, Some(&self.imp().numbers));
         self.imp().numbers.queue_resize();
         self.queue_draw();
@@ -329,6 +333,9 @@ impl CodeView {
             for (tag, role) in tags.iter().zip(ROLES) {
                 tag.set_foreground_rgba(Some(&rgba(theme.code(role))));
             }
+            if let Some(plain) = imp.plain.get() {
+                plain.set_foreground_rgba(Some(&rgba(theme.color.text)));
+            }
         }
         let buffer = self.buffer();
         let area = self.visible_lines();
@@ -361,7 +368,7 @@ impl CodeView {
             let Some(start) = buffer.iter_at_line(n as i32) else { continue };
             let mut end = start;
             end.forward_line();
-            for tag in tags {
+            for tag in tags.iter().chain(imp.plain.get()) {
                 buffer.remove_tag(tag, &start, &end);
             }
             let Some(language) = imp.language.get() else { continue };
@@ -372,6 +379,13 @@ impl CodeView {
                 let at = |index: usize| buffer.iter_at_line_index(n as i32, index as i32);
                 if let (Some(from), Some(to)) = (at(piece.start), at(piece.end)) {
                     buffer.apply_tag(&tags[piece.role as usize], &from, &to);
+                }
+            }
+            if let (Some(row), Some(plain)) = (imp.rows.borrow().as_ref().and_then(|r| r.get(n)), imp.plain.get()) {
+                for word in &row.words {
+                    if let (Some(from), Some(to)) = (buffer.iter_at_line_index(n as i32, word.start as i32), buffer.iter_at_line_index(n as i32, word.end as i32)) {
+                        buffer.apply_tag(plain, &from, &to);
+                    }
                 }
             }
         }
@@ -465,10 +479,20 @@ impl CodeView {
         let screen = self.visible_rect();
         if let Some(rows) = imp.rows.borrow().as_ref() {
             for line in self.visible_lines() {
-                let fill = rows.get(line as usize).and_then(|r| tint(&theme, r.kind));
-                if let (Some(fill), Some(at)) = (fill, buffer.iter_at_line(line)) {
+                let Some(row) = rows.get(line as usize) else { break };
+                if let (Some(fill), Some(at)) = (tint(c, row.kind), buffer.iter_at_line(line)) {
                     let (y, height) = self.line_yrange(&at);
                     snapshot.append_color(&rgba(fill), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+                }
+                let fill = rgba(c.words(if row.kind == Kind::Added { c.good } else { c.bad }));
+                for word in &row.words {
+                    let at = |index: usize| buffer.iter_at_line_index(line, index as i32).map(|i| i.offset());
+                    let (Some(from), Some(to)) = (at(word.start), at(word.end)) else { continue };
+                    for area in self.areas(&(from..to)) {
+                        snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, 3.0));
+                        snapshot.append_color(&fill, &area);
+                        snapshot.pop();
+                    }
                 }
             }
             return;
@@ -565,11 +589,11 @@ impl CodeView {
             let (Some(at), Some(row)) = (buffer.iter_at_line(line), rows.get(line as usize)) else { break };
             let (top, height) = self.line_yrange(&at);
             let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1 as f32;
-            let back = tint(&theme, row.kind).unwrap_or(c.bg);
+            let back = tint(c, row.kind).unwrap_or(c.bg);
             snapshot.append_color(&rgba(back), &graphene::Rect::new(0.0, y, width, height as f32));
             let sign = match row.kind {
-                Kind::Added => Some(("+", c.good.readable(back, 4.5))),
-                Kind::Removed => Some(("−", c.bad.readable(back, 4.5))),
+                Kind::Added => Some(("+", c.good)),
+                Kind::Removed => Some(("−", c.bad)),
                 Kind::Same | Kind::Gap => None,
             };
             let number = |n: Option<usize>| n.map(|n| (n.to_string(), c.dim)).unwrap_or_else(|| (String::new(), c.dim));

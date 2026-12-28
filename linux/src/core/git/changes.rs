@@ -3,7 +3,7 @@
 use super::Repository;
 use super::run::{Problem, Reason, Result};
 use super::status::{Change, Sign};
-use crate::trash;
+use crate::{diff, trash};
 use std::ffi::OsString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -113,6 +113,25 @@ impl Diff {
         }
         Ok(Diff { lines, is_cut, ..Diff::default() })
     }
+}
+
+/// The words that differ between lines that were removed and the ones that came in their place.
+pub fn changed_words(lines: &[(Kind, &str)]) -> Vec<Vec<diff::Part>> {
+    let mut words = vec![Vec::new(); lines.len()];
+    let mut at = 0;
+    while at < lines.len() {
+        let count = |from: usize, kind: Kind| lines[from..].iter().take_while(|l| l.0 == kind).count();
+        let removed = count(at, Kind::Removed);
+        let added = count(at + removed, Kind::Added);
+        for n in 0..removed.min(added) {
+            let (old, new) = (at + n, at + removed + n);
+            if let Some([before, after]) = diff::words(lines[old].1, lines[new].1) {
+                (words[old], words[new]) = (before, after);
+            }
+        }
+        at += (removed + added).max(1);
+    }
+    words
 }
 
 type Range = (usize, usize);

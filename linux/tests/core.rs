@@ -319,12 +319,31 @@ fn every_text_is_readable_in_every_theme() {
             check("text on marks".into(), c.text, on, 4.5);
             check("dim on marks".into(), c.dim, on, 4.5);
         }
+        // Changes in Git and its history
+        for (sign, color) in [("+", c.good), ("−", c.bad), ("a chosen commit", c.accent)] {
+            check(format!("text on {sign}"), c.text, c.line(color), 4.5);
+            check(format!("dim on {sign}"), c.dim, c.line(color), 4.5);
+            check(format!("the sign on {sign}"), color, c.line(color), 4.5);
+            check(format!("words on {sign}"), c.text, c.words(color), 4.5);
+        }
+        check("text on found".into(), c.text, c.found(), 4.5);
+        for (what, color) in [("good", c.good), ("warn", c.warn), ("bad", c.bad), ("info", c.info)] {
+            check(format!("{what} on a chosen commit"), color, c.line(c.accent), 4.5);
+        }
+        for n in 0..6 {
+            for on in [c.bg, c.stripe, c.line(c.accent)] {
+                check(format!("lane {n}"), theme.lane(n), on, 4.5);
+            }
+        }
         for kind in [Kind::Dir, Kind::Exe, Kind::Img, Kind::Pdf, Kind::Doc, Kind::Sheet, Kind::Zip, Kind::Audio, Kind::Video, Kind::Code, Kind::Link] {
             check(format!("{kind:?}"), theme.kind(kind), c.bg, 4.4);
         }
         for role in margib_core::syntax::ROLES {
             check(format!("{role:?} on bg"), theme.code(role), c.bg, 4.5);
             check(format!("{role:?} on the current line"), theme.code(role), c.stripe, 4.5);
+            for (sign, color) in [("+", c.good), ("−", c.bad)] {
+                check(format!("{role:?} on a line with {sign}"), theme.code(role), c.line(color), 4.5);
+            }
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

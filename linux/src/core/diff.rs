@@ -20,6 +20,8 @@ pub struct Row {
 
 /// More work than this would take too long, and is done in a simpler way
 const MOST: usize = 25_000_000;
+/// Words are not compared in lines longer than this
+const LONGEST: usize = 2_000;
 
 /// Finds the longest common sequence of lines, so one new line does not make all the following ones differ.
 /// The same beginning and end are set aside first; a very large middle is compared line by line.
@@ -97,4 +99,59 @@ fn middle(a: &[u32], b: &[u32], start: usize, rows: &mut Vec<Row>) {
         }
     }
     flush(&mut only_left, &mut only_right, None);
+}
+
+/// Bytes from the beginning of a line.
+pub type Part = std::ops::Range<usize>;
+
+/// Words, and every other character by itself.
+fn pieces(line: &str) -> Vec<&str> {
+    let mut pieces = Vec::new();
+    let mut rest = line;
+    while let Some(first) = rest.chars().next() {
+        let is_word = |c: char| c.is_alphanumeric() || c == '_';
+        let end = if is_word(first) { rest.find(|c| !is_word(c)).unwrap_or(rest.len()) } else { first.len_utf8() };
+        let (piece, after) = rest.split_at(end);
+        pieces.push(piece);
+        rest = after;
+    }
+    pieces
+}
+
+/// The parts of two versions of a line that differ. None when the lines have too little in common to be versions of each other.
+pub fn words(left: &str, right: &str) -> Option<[Vec<Part>; 2]> {
+    if left.len().max(right.len()) > LONGEST {
+        return None;
+    }
+    let (a, b) = (pieces(left), pieces(right));
+    let mut is_same = [vec![false; a.len()], vec![false; b.len()]];
+    let mut common = 0;
+    for row in compare(&a, &b) {
+        if let (Some(l), Some(r), Kind::Same) = (row.left, row.right, row.kind) {
+            (is_same[0][l], is_same[1][r]) = (true, true);
+            common += a[l].trim().len();
+        }
+    }
+    let whole = left.trim().len().max(right.trim().len());
+    if common * 4 < whole {
+        return None;
+    }
+    let parts = |pieces: &[&str], is_same: &[bool]| {
+        let mut parts: Vec<Part> = Vec::new();
+        let mut at = 0;
+        for (n, piece) in pieces.iter().enumerate() {
+            let next = at + piece.len();
+            // A space between two words that differ belongs to them
+            let is_between = n > 0 && piece.trim().is_empty() && !is_same[n - 1] && is_same.get(n + 1) == Some(&false);
+            if !is_same[n] || is_between {
+                match parts.last_mut() {
+                    Some(last) if last.end == at => last.end = next,
+                    _ => parts.push(at..next),
+                }
+            }
+            at = next;
+        }
+        parts
+    };
+    Some([parts(&a, &is_same[0]), parts(&b, &is_same[1])])
 }

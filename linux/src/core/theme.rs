@@ -82,6 +82,23 @@ impl Colors {
     }
 }
 
+impl Colors {
+    /// Behind a line that was added or removed, or a commit that is chosen: every color of a program stays readable on it.
+    pub fn line(&self, sign: Color) -> Color {
+        self.bg.mix(sign, 0.10)
+    }
+
+    /// Behind the words of a line that differ. They are written with the color of texts.
+    pub fn words(&self, sign: Color) -> Color {
+        self.bg.mix(sign, 0.28)
+    }
+
+    /// Behind what a search has found, written with the color of texts.
+    pub fn found(&self) -> Color {
+        self.bg.mix(self.warn, 0.35)
+    }
+}
+
 /// Kinds of files, each with its own color and drawing.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[repr(u8)]
@@ -347,6 +364,12 @@ impl Theme {
             (Role::Comment, _) | (_, None) => self.color.dim,
             (role, Some((_, colors))) => Color::hex(colors[role as usize - 1]),
         }
+    }
+
+    /// Colors of the lines in a history and of people. The first one belongs to the present branch.
+    pub fn lane(&self, n: usize) -> Color {
+        const ROLES: [Role; 6] = [Role::Function, Role::String, Role::Type, Role::Number, Role::Keyword, Role::Error];
+        self.code(ROLES[n % ROLES.len()])
     }
 
     /// The same color, clear enough for an icon on the bars of the window.

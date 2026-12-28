@@ -15,9 +15,6 @@ use margib_core::git::Repository;
 use margib_core::git::branches::Branch;
 use margib_core::git::changes::Doubt;
 use margib_core::git::history::{Commit, Filter, Log};
-
-/// So many commits are read at once
-const PAGE: usize = 200;
 use margib_core::git::status::{Change, Sign};
 use margib_core::names::date_text;
 use margib_core::text::{t, tf};
@@ -26,6 +23,9 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
+
+/// So many commits are read at once
+const PAGE: usize = 200;
 
 /// What the window opens with.
 pub enum Page {
