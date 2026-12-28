@@ -92,7 +92,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
 ^copyPath: | Copie le chemin du fichier sous forme de texte.
-**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis l’Explorateur et vers lui. Glisser copie ; maintenez `Shift` pour déplacer.
+**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis l’Explorateur et vers lui. Glisser copie ; maintenez `Shift` pour déplacer. Maintenez les fichiers un instant au-dessus d’un onglet et il s’ouvre.
 - L’ordinateur ne se met pas en veille pendant la copie.
 - Les transferts sur le même disque externe ou réseau s’attendent, car c’est plus rapide.
 - Ce qui a été copié avant l’annulation reste dans le dossier cible.

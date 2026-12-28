@@ -92,7 +92,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
 ^copyPath: | Kopieert het pad van het bestand als tekst.
-**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Verkenner. Slepen kopieert; houd `Shift` ingedrukt om te verplaatsen.
+**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Verkenner. Slepen kopieert; houd `Shift` ingedrukt om te verplaatsen. Houd de bestanden even boven een tabblad en het gaat open.
 - De computer gaat niet in de slaapstand zolang er wordt gekopieerd.
 - Overdrachten op dezelfde externe schijf of netwerkschijf wachten op elkaar, want dat is sneller.
 - Wat voor het annuleren al was gekopieerd, blijft in de doelmap staan.

@@ -92,7 +92,7 @@ Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada un
 ^paste: | Copia en esta carpeta los archivos recordados.
 ^pasteMove: | Mueve a esta carpeta los archivos recordados.
 ^copyPath: | Copia la ruta del archivo como texto.
-**Con el ratón:** arrastra archivos al otro panel, a una carpeta, una pestaña o la barra lateral, también desde el Explorador y hacia él. Arrastrar copia; mantén `Shift` para mover.
+**Con el ratón:** arrastra archivos al otro panel, a una carpeta, una pestaña o la barra lateral, también desde el Explorador y hacia él. Arrastrar copia; mantén `Shift` para mover. Mantén los archivos un momento sobre una pestaña y se abre.
 - El equipo no entra en suspensión mientras se copian archivos.
 - Las transferencias en el mismo disco externo o de red se esperan entre sí, porque así es más rápido.
 - Lo que se copió antes de cancelar se queda en la carpeta de destino.

@@ -92,7 +92,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
 ^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
 ^copyPath: | Kopiuje ścieżkę pliku jako tekst.
-**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Eksploratora i do niego. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść.
+**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Eksploratora i do niego. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść. Przytrzymaj pliki chwilę nad kartą, a się otworzy.
 - Komputer nie zasypia podczas kopiowania plików.
 - Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
 - To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.

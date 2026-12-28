@@ -92,7 +92,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
 ^copyPath: | Copia o caminho do arquivo como texto.
-**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Explorador e para ele. Arrastar copia; segure `Shift` para mover.
+**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Explorador e para ele. Arrastar copia; segure `Shift` para mover. Segure os arquivos por um instante sobre uma aba e ela se abre.
 - O computador não adormece enquanto há arquivos sendo copiados.
 - Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
 - O que já foi copiado antes de cancelar fica na pasta de destino.

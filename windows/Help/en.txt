@@ -92,7 +92,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 ^paste: | Copies the remembered files into this folder.
 ^pasteMove: | Moves the remembered files into this folder.
 ^copyPath: | Copies the path of the file as text.
-**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Explorer and to it. Dragging copies; hold `Shift` to move.
+**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Explorer and to it. Dragging copies; hold `Shift` to move. Hold the files over a tab for a moment and it opens.
 - The computer does not fall asleep while files are being copied.
 - Transfers on the same external or network disk wait for each other, because that is faster.
 - What was copied before you cancel stays in the target folder.

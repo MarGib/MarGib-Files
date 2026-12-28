@@ -92,7 +92,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
 ^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
 ^copyPath: | Kopiert den Pfad der Datei als Text.
-**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Explorer und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen.
+**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Explorer und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen. Halt die Dateien kurz über einen Tab, und er öffnet sich.
 - Der Computer schläft nicht ein, solange Dateien kopiert werden.
 - Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
 - Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.

@@ -92,7 +92,7 @@ Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje prů
 ^paste: | Zkopíruje zapamatované soubory do této složky.
 ^pasteMove: | Přesune zapamatované soubory do této složky.
 ^copyPath: | Zkopíruje cestu k souboru jako text.
-**Myší:** přetáhněte soubory do druhého panelu, na složku, kartu nebo boční panel, i z Průzkumníka a do něj. Přetažením se kopíruje; pro přesun držte `Shift`.
+**Myší:** přetáhněte soubory do druhého panelu, na složku, kartu nebo boční panel, i z Průzkumníka a do něj. Přetažením se kopíruje; pro přesun držte `Shift`. Podržte soubory chvíli nad kartou a otevře se.
 - Počítač během kopírování neusne.
 - Přenosy na stejném externím nebo síťovém disku na sebe čekají, protože je to rychlejší.
 - Co se zkopírovalo před zrušením, zůstane v cílové složce.

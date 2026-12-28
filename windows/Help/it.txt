@@ -92,7 +92,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 ^paste: | Copia in questa cartella i file ricordati.
 ^pasteMove: | Sposta in questa cartella i file ricordati.
 ^copyPath: | Copia il percorso del file come testo.
-**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche da Esplora file e verso di esso. Trascinare copia; tieni premuto `Shift` per spostare.
+**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche da Esplora file e verso di esso. Trascinare copia; tieni premuto `Shift` per spostare. Tieni i file per un momento sopra una scheda e si apre.
 - Il computer non va in sospensione mentre copia.
 - I trasferimenti sullo stesso disco esterno o di rete si aspettano, perché così è più veloce.
 - Ciò che è stato copiato prima dell’annullamento resta nella cartella di destinazione.
