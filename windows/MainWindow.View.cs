@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
@@ -22,6 +23,7 @@ public partial class MainWindow
 {
     private bool _showCommandLine = true, _showKeyBar = true, _showToolbar = true, _fullScreen;
     private bool _foldersFirst = true, _typingFilters = true, _autoSizes = true, _checkUpdates = true;
+    private SettingsWindow? _settings;
     private WindowState _stateBeforeFullScreen;
 
     // ── Bars and panes ──
@@ -168,7 +170,7 @@ public partial class MainWindow
         {
             var icon = (System.Windows.Shapes.Path)button.Content;
             if (!_iconColors.TryGetValue(icon, out var own)) _iconColors[icon] = own = icon.Stroke;
-            icon.Stroke = style switch { "accent" => (Brush)FindResource("AccentBlue"), "mono" => (Brush)FindResource("TextPrimary"), _ => ThemeService.IconBrush(own) };
+            icon.Stroke = style switch { "accent" => (Brush)FindResource("AccentBlue"), "mono" => (Brush)FindResource("TextPrimary"), "color" => ThemeService.IconBrush(own), _ => ThemeService.IconBrush(new SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(IconStyles.First(s => s.Id == style).Color!))) };
             if (ReferenceEquals(button, BtnToggleTheme)) icon.Fill = icon.Stroke;
         }
     }
@@ -220,16 +222,26 @@ public partial class MainWindow
 
     // ── Settings ──
 
-    private async void BtnSetup_Click(object sender, RoutedEventArgs e)
+    private void ShowSettings()
     {
-        var s = new DialogsService.AppSetup
-        {
-            Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
-            FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates,
-            SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
-        };
-        if (!DialogsService.ShowSetupDialog(this, s, IconStyles.Select(x => (x.Id, T(x.Title))))) return;
-        bool newOrder = s.DefaultSort != _defaultSort || s.FoldersFirst != _foldersFirst;
+        if (_settings != null) { _settings.Activate(); return; }
+        _settings = new SettingsWindow(this, ReadSetup, ApplySetup, () => IconStyles.Select(s => (s.Id, T(s.Title), IconSwatch(s.Id))));
+        _settings.Closed += (_, _) => { _settings = null; Activate(); };
+        _settings.Show();
+    }
+
+    private AppSetup ReadSetup() => new()
+    {
+        Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
+        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, Attributes = GridLeft.ShowsAttributes,
+        SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
+    };
+
+    /// <summary>Applies only what has changed, so a click in the settings never reads folders without need.</summary>
+    private async void ApplySetup(AppSetup s)
+    {
+        var before = ReadSetup();
+        if (s == before) return;
         _defaultSort = s.DefaultSort;
         _showHidden = s.ShowHidden;
         _confirmDelete = s.ConfirmDelete;
@@ -238,14 +250,21 @@ public partial class MainWindow
         _autoSizes = s.AutoSizes;
         _checkUpdates = s.CheckUpdates;
         TransferService.SpeedLimitMbps = s.SpeedLimit;
-        GridLeft.FontSize = GridRight.FontSize = s.FontSize;
+        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = s.Attributes;
+        if (s.FontSize != before.FontSize)
+        {
+            // Dates and sizes have to fit in letters of the new size
+            foreach (var c in GridLeft.Columns.Concat(GridRight.Columns).Where(c => c.Width > 0)) c.Width = Math.Max(36, Math.Min(400, c.Width * s.FontSize / before.FontSize));
+            GridLeft.FontSize = GridRight.FontSize = s.FontSize;
+        }
         GridLeft.TipDelay = GridRight.TipDelay = TimeSpan.FromMilliseconds(s.TooltipDelayMs);
-        _toolbarIconStyle = s.Icons;
-        ThemeService.Apply(s.Theme);
-        SetLanguage(s.Language);
-        if (newOrder) RestoreDefaultSort();
+        if (s.Icons != before.Icons) ApplyToolbarIconStyle(s.Icons);
+        if (s.Theme != before.Theme) ThemeService.Apply(s.Theme);
+        if (s.Language != before.Language) SetLanguage(s.Language);
+        if (s.DefaultSort != before.DefaultSort) RestoreDefaultSort();
+        else if (s.FoldersFirst != before.FoldersFirst) { SortPanel(true); SortPanel(false); }
         SavePreferences();
-        await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+        if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 
     private static string SettingsPath => Path.Combine(
@@ -282,6 +301,7 @@ public partial class MainWindow
         _typingFilters = Flag("typingFilters", true);
         _autoSizes = Flag("autoSizes", true);
         _checkUpdates = Flag("checkUpdates", true);
+        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", true);
         _sidebarVisible = Flag("sidebar", true);
         _showPreviewPane = Flag("preview", false);
         _showCommandLine = Flag("commandLine", true);
@@ -298,6 +318,7 @@ public partial class MainWindow
 
         var hiddenButtons = Text("hiddenButtons", "").Split(',');
         foreach (var (button, id) in ToolbarButtons) if (hiddenButtons.Contains(id)) button.Visibility = Visibility.Collapsed;
+        SpaceToolbar();
 
         // Folders are not checked here: a disk that is away must not delay the start
         foreach (var (key, tabs) in new[] { ("left", _leftTabs), ("right", _rightTabs) })
@@ -334,7 +355,7 @@ public partial class MainWindow
         {
             $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),

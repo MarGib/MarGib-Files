@@ -27,6 +27,7 @@
 "Bars" = "Sloupce";
 "Black or white" = "Černé nebo bílé";
 "Blue" = "Modrá";
+"Blue|icons" = "Modré";
 "Bookmark This Folder" = "Přidat tuto složku do záložek";
 "Bookmarks" = "Záložky";
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
@@ -58,6 +59,7 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
+"Column with attributes" = "Sloupec s atributy";
 "Command, or cd folder" = "Příkaz, nebo cd složka";
 "Command; {dir} is the current folder" = "Příkaz; {dir} je aktuální složka";
 "Commands" = "Příkazy";
@@ -178,6 +180,7 @@
 "Go|menu" = "Otevřít";
 "GPL-3.0 License" = "Licence GPL-3.0";
 "Green" = "Zelená";
+"Green|icons" = "Zelené";
 "Group" = "Skupina";
 "Help" = "Nápověda";
 "Hidden files are not shown." = "Skryté soubory nejsou zobrazeny.";
@@ -274,6 +277,7 @@
 "Opening…" = "Otevírání…";
 "Operations" = "Operace";
 "Orange" = "Oranžová";
+"Orange|icons" = "Oranžové";
 "Other Panel" = "Druhý panel";
 "Pack to ZIP" = "Zabalit do ZIP";
 "Pack to ZIP…" = "Zabalit do ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Fotky z telefonu…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Fotky, které už ve složce jsou, se přeskočí. Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje tam, kde skončilo.";
 "Pictures" = "Obrázky";
+"Pink|icons" = "Růžové";
 "Places" = "Místa";
 "Plain FTP sends passwords unencrypted." = "Obyčejné FTP posílá hesla nešifrovaně.";
 "Play / pause (Space)" = "Přehrát / pozastavit (mezerník)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Předchozí karta";
 "Protocol:" = "Protokol:";
 "Purple" = "Fialová";
+"Purple|icons" = "Fialové";
 "Quick Look" = "Rychlý náhled";
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
 "Reading the list of photos…" = "Načítání seznamu fotek…";
 "Reason" = "Důvod";
 "Red" = "Červená";
 "Redo" = "Znovu";
+"Red|icons" = "Červené";
 "Refresh" = "Obnovit";
 "Remember in the Credential Manager of Windows" = "Zapamatovat ve Správci přihlašovacích údajů Windows";
 "Remove" = "Odebrat";

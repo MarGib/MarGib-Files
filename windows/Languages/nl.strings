@@ -27,6 +27,7 @@
 "Bars" = "Balken";
 "Black or white" = "Zwart of wit";
 "Blue" = "Blauw";
+"Blue|icons" = "Blauw";
 "Bookmark This Folder" = "Zet deze map bij bladwijzers";
 "Bookmarks" = "Bladwijzers";
 "Both folders hold the same files." = "Beide mappen bevatten dezelfde bestanden.";
@@ -58,6 +59,7 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Kleur van het thema";
 "Color tag" = "Kleurlabel";
+"Column with attributes" = "Kolom met attributen";
 "Command, or cd folder" = "Opdracht, of cd map";
 "Command; {dir} is the current folder" = "Opdracht; {dir} is de huidige map";
 "Commands" = "Opdrachten";
@@ -178,6 +180,7 @@
 "Go|menu" = "Ga";
 "GPL-3.0 License" = "GPL-3.0-licentie";
 "Green" = "Groen";
+"Green|icons" = "Groen";
 "Group" = "Groep";
 "Help" = "Help";
 "Hidden files are not shown." = "Verborgen bestanden zijn onzichtbaar.";
@@ -274,6 +277,7 @@
 "Opening…" = "Openen…";
 "Operations" = "Bewerkingen";
 "Orange" = "Oranje";
+"Orange|icons" = "Oranje";
 "Other Panel" = "Ander paneel";
 "Pack to ZIP" = "Pak in als ZIP";
 "Pack to ZIP…" = "Pak in als ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Foto’s van een telefoon…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Foto’s die al in de map staan, worden overgeslagen. Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het verder waar het was gestopt.";
 "Pictures" = "Afbeeldingen";
+"Pink|icons" = "Roze";
 "Places" = "Locaties";
 "Plain FTP sends passwords unencrypted." = "Gewone FTP verstuurt wachtwoorden onversleuteld.";
 "Play / pause (Space)" = "Speel af / pauzeer (spatie)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Vorig tabblad";
 "Protocol:" = "Protocol:";
 "Purple" = "Paars";
+"Purple|icons" = "Paars";
 "Quick Look" = "Snelle weergave";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
 "Reason" = "Reden";
 "Red" = "Rood";
 "Redo" = "Opnieuw";
+"Red|icons" = "Rood";
 "Refresh" = "Vernieuw";
 "Remember in the Credential Manager of Windows" = "Onthouden in Referentiebeheer van Windows";
 "Remove" = "Verwijder";

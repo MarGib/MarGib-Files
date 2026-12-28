@@ -123,6 +123,21 @@ public static class ThemeService
 
     internal static Dictionary<string, Color> Build(string id) => Build(Find(id));
 
+    /// <summary>For the small pictures of themes.</summary>
+    internal static (Color Background, Color Chrome, Color Text, Color Accent) Sample(string id)
+    {
+        var p = Find(id);
+        return (p.Background, p.Chrome, p.Text, p.Accent);
+    }
+
+    /// <summary>Background and accent of a theme, half and half.</summary>
+    internal static System.Windows.Media.Brush Swatch(string id)
+    {
+        if (id == "system") return Controls.Symbols.Stripes("#FFFFFF", "#000000");
+        var p = Find(id);
+        return Controls.Symbols.Stripes(p.Background.ToString(), p.Accent.ToString());
+    }
+
     private static Dictionary<string, Color> Build(Palette p)
     {
         Color Toward(double amount) => Mix(p.Background, p.Text, amount);

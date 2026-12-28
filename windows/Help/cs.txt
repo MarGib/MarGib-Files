@@ -230,7 +230,7 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 
 == Aplikace
 # settings Nastavení
-^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Jazyk je stejný jako ve Windows, dokud nevyberete jiný.
+^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako ve Windows, dokud nevyberete jiný.
 | [Theme] | Systém, světlý, tmavý, Dark Ocean, Dracula, Solarized Dark a Vysoký kontrast.
 | [Language] | Změní najednou celou aplikaci včetně této nápovědy.
 | [Typing filters the list] | Vypnuto: psaní skočí na název.

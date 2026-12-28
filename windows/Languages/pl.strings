@@ -27,6 +27,7 @@
 "Bars" = "Słupki";
 "Black or white" = "Czarne lub białe";
 "Blue" = "Niebieska";
+"Blue|icons" = "Niebieskie";
 "Bookmark This Folder" = "Dodaj ten folder do zakładek";
 "Bookmarks" = "Zakładki";
 "Both folders hold the same files." = "W obu folderach są te same pliki.";
@@ -58,6 +59,7 @@
 "Cloud" = "Chmura";
 "Color of the theme" = "Kolor motywu";
 "Color tag" = "Etykieta koloru";
+"Column with attributes" = "Kolumna z atrybutami";
 "Command, or cd folder" = "Polecenie albo cd folder";
 "Command; {dir} is the current folder" = "Polecenie; {dir} to bieżący folder";
 "Commands" = "Polecenia";
@@ -178,6 +180,7 @@
 "Go|menu" = "Idź";
 "GPL-3.0 License" = "Licencja GPL-3.0";
 "Green" = "Zielona";
+"Green|icons" = "Zielone";
 "Group" = "Grupa";
 "Help" = "Pomoc";
 "Hidden files are not shown." = "Ukryte pliki nie są widoczne.";
@@ -274,6 +277,7 @@
 "Opening…" = "Otwieranie…";
 "Operations" = "Operacje";
 "Orange" = "Pomarańczowa";
+"Orange|icons" = "Pomarańczowe";
 "Other Panel" = "Drugi panel";
 "Pack to ZIP" = "Spakuj do ZIP";
 "Pack to ZIP…" = "Spakuj do ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Zdjęcia z telefonu…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Zdjęcia, które już są w folderze, zostaną pominięte. Gdy kabel się odłączy albo telefon się zablokuje, kopiowanie poczeka i ruszy od miejsca, w którym stanęło.";
 "Pictures" = "Obrazy";
+"Pink|icons" = "Różowe";
 "Places" = "Miejsca";
 "Plain FTP sends passwords unencrypted." = "Zwykły FTP wysyła hasła bez szyfrowania.";
 "Play / pause (Space)" = "Odtwórz / pauza (Spacja)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Poprzednia karta";
 "Protocol:" = "Protokół:";
 "Purple" = "Fioletowa";
+"Purple|icons" = "Fioletowe";
 "Quick Look" = "Szybki przegląd";
 "Quitting cancels the transfer. Files copied so far stay." = "Zamknięcie anuluje transfer. Skopiowane już pliki zostaną.";
 "Reading the list of photos…" = "Odczytuję listę zdjęć…";
 "Reason" = "Powód";
 "Red" = "Czerwona";
 "Redo" = "Ponów";
+"Red|icons" = "Czerwone";
 "Refresh" = "Odśwież";
 "Remember in the Credential Manager of Windows" = "Zapamiętaj w Menedżerze poświadczeń Windows";
 "Remove" = "Usuń";

@@ -27,6 +27,7 @@
 "Bars" = "Barres";
 "Black or white" = "Noir ou blanc";
 "Blue" = "Bleu";
+"Blue|icons" = "Bleu";
 "Bookmark This Folder" = "Ajouter ce dossier aux signets";
 "Bookmarks" = "Signets";
 "Both folders hold the same files." = "Les deux dossiers contiennent les mêmes fichiers.";
@@ -58,6 +59,7 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Couleur du thème";
 "Color tag" = "Tag de couleur";
+"Column with attributes" = "Colonne des attributs";
 "Command, or cd folder" = "Commande, ou cd dossier";
 "Command; {dir} is the current folder" = "Commande ; {dir} est le dossier actuel";
 "Commands" = "Commandes";
@@ -178,6 +180,7 @@
 "Go|menu" = "Aller";
 "GPL-3.0 License" = "Licence GPL-3.0";
 "Green" = "Vert";
+"Green|icons" = "Vert";
 "Group" = "Groupe";
 "Help" = "Aide";
 "Hidden files are not shown." = "Les fichiers cachés ne sont pas affichés.";
@@ -274,6 +277,7 @@
 "Opening…" = "Ouverture…";
 "Operations" = "Opérations";
 "Orange" = "Orange";
+"Orange|icons" = "Orange";
 "Other Panel" = "Autre panneau";
 "Pack to ZIP" = "Compresser en ZIP";
 "Pack to ZIP…" = "Compresser en ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Photos d’un téléphone…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Les photos déjà présentes dans le dossier sont ignorées. Si le câble se débranche ou si le téléphone se verrouille, la copie attend et reprend là où elle s’est arrêtée.";
 "Pictures" = "Images";
+"Pink|icons" = "Rose";
 "Places" = "Emplacements";
 "Plain FTP sends passwords unencrypted." = "Le FTP simple envoie les mots de passe en clair.";
 "Play / pause (Space)" = "Lecture / pause (Espace)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Onglet précédent";
 "Protocol:" = "Protocole :";
 "Purple" = "Violet";
+"Purple|icons" = "Violet";
 "Quick Look" = "Coup d’œil";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitter annule le transfert. Les fichiers déjà copiés sont conservés.";
 "Reading the list of photos…" = "Lecture de la liste des photos…";
 "Reason" = "Raison";
 "Red" = "Rouge";
 "Redo" = "Rétablir";
+"Red|icons" = "Rouge";
 "Refresh" = "Actualiser";
 "Remember in the Credential Manager of Windows" = "Mémoriser dans le Gestionnaire d’identification de Windows";
 "Remove" = "Supprimer";

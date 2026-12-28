@@ -66,7 +66,7 @@ public partial class MainWindow : Window
         _autoSyncTimer.Tick += async (_, _) =>
         {
             // Never on top of a dialog or of copying that is under way
-            if (OwnedWindows.Count > 0 || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
+            if (OwnedWindows.OfType<Window>().Any(w => w is not Controls.SettingsWindow) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
             using var work = FileWorkGate.TryEnter();
             if (work == null) return;
             _autoSyncTimer.Stop();
@@ -81,6 +81,7 @@ public partial class MainWindow : Window
         _rightTabs.Add(new PanelTabState { Path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) is { Length: > 0 } desktop ? desktop : home });
 
         DefineCommands();
+        foreach (var (button, id) in ToolbarButtons) Controls.Symbols.Learn(id, ((System.Windows.Shapes.Path)button.Content).Data);
         foreach (var g in new[] { GridLeft, GridRight })
         {
             g.TipProvider = FileSystemService.BuildHoverTooltip;

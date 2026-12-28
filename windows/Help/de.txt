@@ -230,7 +230,7 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 
 == Die App
 # settings Einstellungen
-^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Die Sprache ist die von Windows, bis du eine andere wählst.
+^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die von Windows, bis du eine andere wählst.
 | [Theme] | System, hell, dunkel, Dark Ocean, Dracula, Solarized Dark und hoher Kontrast.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.

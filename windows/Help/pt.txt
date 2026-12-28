@@ -230,7 +230,7 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 == O aplicativo
 # settings Ajustes
-^settings: | Temas, ícones, idioma, tamanho do texto, ordenação e perguntas. O idioma é o do Windows até você escolher outro.
+^settings: | Temas, ícones, idioma, tamanho do texto, ordenação e perguntas. As mudanças valem na hora. O idioma é o do Windows até você escolher outro.
 | [Theme] | Sistema, claro, escuro, Dark Ocean, Dracula, Solarized Dark e Alto Contraste.
 | [Language] | Muda o aplicativo inteiro de uma vez, inclusive esta ajuda.
 | [Typing filters the list] | Desativado: digitar pula para um nome.

@@ -230,7 +230,7 @@ Files encrypted here open in the version for macOS, and the other way round.
 
 == The app
 # settings Settings
-^settings: | Themes, icons, language, text size, sorting and questions. The language is that of Windows until you choose another.
+^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of Windows until you choose another.
 | [Theme] | System, light, dark, Dark Ocean, Dracula, Solarized Dark and High Contrast.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.

@@ -27,6 +27,7 @@
 "Bars" = "Смуги";
 "Black or white" = "Чорні або білі";
 "Blue" = "Синій";
+"Blue|icons" = "Сині";
 "Bookmark This Folder" = "Додати цю папку до закладок";
 "Bookmarks" = "Закладки";
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
@@ -58,6 +59,7 @@
 "Cloud" = "Хмара";
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
+"Column with attributes" = "Стовпець з атрибутами";
 "Command, or cd folder" = "Команда або cd папка";
 "Command; {dir} is the current folder" = "Команда; {dir} — це поточна папка";
 "Commands" = "Команди";
@@ -178,6 +180,7 @@
 "Go|menu" = "Перехід";
 "GPL-3.0 License" = "Ліцензія GPL-3.0";
 "Green" = "Зелений";
+"Green|icons" = "Зелені";
 "Group" = "Група";
 "Help" = "Довідка";
 "Hidden files are not shown." = "Приховані файли не показано.";
@@ -274,6 +277,7 @@
 "Opening…" = "Відкривання…";
 "Operations" = "Операції";
 "Orange" = "Оранжевий";
+"Orange|icons" = "Оранжеві";
 "Other Panel" = "Інша панель";
 "Pack to ZIP" = "Запакувати в ZIP";
 "Pack to ZIP…" = "Запакувати в ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Фото з телефона…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Фото, які вже є в папці, пропускаються. Якщо кабель від’єднається або телефон заблокується, копіювання зачекає й продовжиться з того самого місця.";
 "Pictures" = "Зображення";
+"Pink|icons" = "Рожеві";
 "Places" = "Місця";
 "Plain FTP sends passwords unencrypted." = "Звичайний FTP надсилає паролі без шифрування.";
 "Play / pause (Space)" = "Відтворити / призупинити (пробіл)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Попередня вкладка";
 "Protocol:" = "Протокол:";
 "Purple" = "Фіолетовий";
+"Purple|icons" = "Фіолетові";
 "Quick Look" = "Швидкий перегляд";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
 "Reading the list of photos…" = "Читання списку фото…";
 "Reason" = "Причина";
 "Red" = "Червоний";
 "Redo" = "Повторити дію";
+"Red|icons" = "Червоні";
 "Refresh" = "Оновити";
 "Remember in the Credential Manager of Windows" = "Запам’ятати в Диспетчері облікових даних Windows";
 "Remove" = "Вилучити";

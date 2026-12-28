@@ -27,6 +27,7 @@
 "Bars" = "Barre";
 "Black or white" = "Nero o bianco";
 "Blue" = "Blu";
+"Blue|icons" = "Blu";
 "Bookmark This Folder" = "Aggiungi questa cartella ai preferiti";
 "Bookmarks" = "Preferiti";
 "Both folders hold the same files." = "Le due cartelle contengono gli stessi file.";
@@ -58,6 +59,7 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Colore del tema";
 "Color tag" = "Tag colore";
+"Column with attributes" = "Colonna degli attributi";
 "Command, or cd folder" = "Comando, oppure cd cartella";
 "Command; {dir} is the current folder" = "Comando; {dir} è la cartella attuale";
 "Commands" = "Comandi";
@@ -178,6 +180,7 @@
 "Go|menu" = "Vai";
 "GPL-3.0 License" = "Licenza GPL-3.0";
 "Green" = "Verde";
+"Green|icons" = "Verde";
 "Group" = "Gruppo";
 "Help" = "Aiuto";
 "Hidden files are not shown." = "I file nascosti non vengono mostrati.";
@@ -274,6 +277,7 @@
 "Opening…" = "Apertura…";
 "Operations" = "Operazioni";
 "Orange" = "Arancione";
+"Orange|icons" = "Arancione";
 "Other Panel" = "Altro pannello";
 "Pack to ZIP" = "Comprimi in ZIP";
 "Pack to ZIP…" = "Comprimi in ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Foto da un telefono…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Le foto già presenti nella cartella vengono saltate. Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende da dove si era fermata.";
 "Pictures" = "Immagini";
+"Pink|icons" = "Rosa";
 "Places" = "Posizioni";
 "Plain FTP sends passwords unencrypted." = "Il semplice FTP invia le password in chiaro.";
 "Play / pause (Space)" = "Riproduci / pausa (Spazio)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Scheda precedente";
 "Protocol:" = "Protocollo:";
 "Purple" = "Viola";
+"Purple|icons" = "Viola";
 "Quick Look" = "Vista rapida";
 "Quitting cancels the transfer. Files copied so far stay." = "Uscendo il trasferimento viene annullato. I file già copiati rimangono.";
 "Reading the list of photos…" = "Lettura dell’elenco delle foto…";
 "Reason" = "Motivo";
 "Red" = "Rosso";
 "Redo" = "Ripristina";
+"Red|icons" = "Rosso";
 "Refresh" = "Aggiorna";
 "Remember in the Credential Manager of Windows" = "Ricorda in Gestione credenziali di Windows";
 "Remove" = "Rimuovi";

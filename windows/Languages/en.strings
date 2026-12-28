@@ -27,6 +27,7 @@
 "Bars" = "Bars";
 "Black or white" = "Black or white";
 "Blue" = "Blue";
+"Blue|icons" = "Blue";
 "Bookmark This Folder" = "Bookmark This Folder";
 "Bookmarks" = "Bookmarks";
 "Both folders hold the same files." = "Both folders hold the same files.";
@@ -58,6 +59,7 @@
 "Cloud" = "Cloud";
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
+"Column with attributes" = "Column with attributes";
 "Command, or cd folder" = "Command, or cd folder";
 "Command; {dir} is the current folder" = "Command; {dir} is the current folder";
 "Commands" = "Commands";
@@ -178,6 +180,7 @@
 "Go|menu" = "Go";
 "GPL-3.0 License" = "GPL-3.0 License";
 "Green" = "Green";
+"Green|icons" = "Green";
 "Group" = "Group";
 "Help" = "Help";
 "Hidden files are not shown." = "Hidden files are not shown.";
@@ -274,6 +277,7 @@
 "Opening…" = "Opening…";
 "Operations" = "Operations";
 "Orange" = "Orange";
+"Orange|icons" = "Orange";
 "Other Panel" = "Other Panel";
 "Pack to ZIP" = "Pack to ZIP";
 "Pack to ZIP…" = "Pack to ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Photos from a Phone…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped.";
 "Pictures" = "Pictures";
+"Pink|icons" = "Pink";
 "Places" = "Places";
 "Plain FTP sends passwords unencrypted." = "Plain FTP sends passwords unencrypted.";
 "Play / pause (Space)" = "Play / pause (Space)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Previous Tab";
 "Protocol:" = "Protocol:";
 "Purple" = "Purple";
+"Purple|icons" = "Purple";
 "Quick Look" = "Quick Look";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
 "Reading the list of photos…" = "Reading the list of photos…";
 "Reason" = "Reason";
 "Red" = "Red";
 "Redo" = "Redo";
+"Red|icons" = "Red";
 "Refresh" = "Refresh";
 "Remember in the Credential Manager of Windows" = "Remember in the Credential Manager of Windows";
 "Remove" = "Remove";

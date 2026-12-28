@@ -27,6 +27,7 @@
 "Bars" = "Barras";
 "Black or white" = "Preto ou branco";
 "Blue" = "Azul";
+"Blue|icons" = "Azul";
 "Bookmark This Folder" = "Adicionar Esta Pasta aos Favoritos";
 "Bookmarks" = "Favoritos";
 "Both folders hold the same files." = "As duas pastas contêm os mesmos arquivos.";
@@ -58,6 +59,7 @@
 "Cloud" = "Nuvem";
 "Color of the theme" = "Cor do tema";
 "Color tag" = "Etiqueta de cor";
+"Column with attributes" = "Coluna com atributos";
 "Command, or cd folder" = "Comando, ou cd pasta";
 "Command; {dir} is the current folder" = "Comando; {dir} é a pasta atual";
 "Commands" = "Comandos";
@@ -178,6 +180,7 @@
 "Go|menu" = "Ir";
 "GPL-3.0 License" = "Licença GPL-3.0";
 "Green" = "Verde";
+"Green|icons" = "Verde";
 "Group" = "Grupo";
 "Help" = "Ajuda";
 "Hidden files are not shown." = "Os arquivos ocultos não estão visíveis.";
@@ -274,6 +277,7 @@
 "Opening…" = "Abrindo…";
 "Operations" = "Operações";
 "Orange" = "Laranja";
+"Orange|icons" = "Laranja";
 "Other Panel" = "Outro Painel";
 "Pack to ZIP" = "Compactar em ZIP";
 "Pack to ZIP…" = "Compactar em ZIP…";
@@ -296,6 +300,7 @@
 "Photos from a Phone…" = "Fotos de um Telefone…";
 "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "As fotos que já estão na pasta são puladas. Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua de onde parou.";
 "Pictures" = "Imagens";
+"Pink|icons" = "Rosa";
 "Places" = "Locais";
 "Plain FTP sends passwords unencrypted." = "O FTP comum envia as senhas sem criptografia.";
 "Play / pause (Space)" = "Reproduzir / pausar (Espaço)";
@@ -308,12 +313,14 @@
 "Previous Tab" = "Aba Anterior";
 "Protocol:" = "Protocolo:";
 "Purple" = "Roxo";
+"Purple|icons" = "Roxo";
 "Quick Look" = "Visualização Rápida";
 "Quitting cancels the transfer. Files copied so far stay." = "Encerrar cancela a transferência. Os arquivos já copiados permanecem.";
 "Reading the list of photos…" = "Lendo a lista de fotos…";
 "Reason" = "Motivo";
 "Red" = "Vermelho";
 "Redo" = "Refazer";
+"Red|icons" = "Vermelho";
 "Refresh" = "Atualizar";
 "Remember in the Credential Manager of Windows" = "Lembrar no Gerenciador de Credenciais do Windows";
 "Remove" = "Remover";
