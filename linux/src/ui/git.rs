@@ -897,14 +897,14 @@ impl App {
 /// The commands that speak with the server, with short names for buttons.
 pub const SERVER: [(&str, &str); 3] = [("gitFetch", "Check|server"), ("gitPull", "Pull"), ("gitPush", "Push")];
 
-/// The number of commits is on the button, and there is nothing to press when there are none.
+/// The number of commits is on the button. Pulling also asks the server first, so it needs only a branch that is there.
 pub fn show_server_button(button: &gtk::Button, repo: &Repo, id: &str) {
     let name = SERVER.iter().find(|s| s.0 == id).map_or("", |s| s.1);
     let (ahead, behind) = repo.distance();
     let is_known = repo.status.borrow().as_ref().is_some_and(|s| s.distance.is_some());
     let has_commit = repo.status.borrow().as_ref().is_some_and(|s| s.commit.is_some());
     let (count, can) = match id {
-        "gitPull" => (behind, behind > 0),
+        "gitPull" => (behind, is_known),
         // A branch that the server does not know yet can always be sent
         "gitPush" => (ahead, ahead > 0 || !is_known && has_commit),
         _ => (0, true),
