@@ -39,6 +39,16 @@ Written natively for each system.
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
 
+## Why I built it
+
+I use macOS, Windows and Linux, and on each of them I had to work with files in a different way: another program, another look, other shortcuts to remember. A function I liked in one file manager was missing in the next, so I kept installing extra programs, and the better functions often cost extra.
+
+On the Mac I liked how the space bar shows a file at once. Windows and Ubuntu do not have that out of the box. There are many file managers, but I did not find one that had everything I needed.
+
+So I wrote MarGib Files. It looks and works the same on all three systems, with the same shortcuts: `Ctrl` simply takes the place of `⌘`. If you know it on one computer, you can sit down at any other and know what to do. On Windows you do not even install it, you just run one file. And it is free, for everyone.
+
+*Mariusz Gibki*
+
 ## Why MarGib Files
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
