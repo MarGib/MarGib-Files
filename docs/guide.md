@@ -17,7 +17,7 @@ This guide describes every function. Both versions have the same menus and funct
 
 7. [Quick Look and the preview pane](#7-quick-look-and-the-preview-pane)
 8. [Audio and video player](#8-audio-and-video-player)
-9. [Text editor](#9-text-editor)
+9. [Reading and editing text](#9-reading-and-editing-text)
 
 **Photos, cloud, order**
 
@@ -136,7 +136,7 @@ The window on **macOS** covers all conflicts at once. On **Windows** you decide 
 
 ## 7. Quick Look and the preview pane
 
-**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files, text and the contents of folders, and plays sound and video. On **macOS** it shows every type that the system's own Quick Look knows. `Space` or `Esc` closes it.
+**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `Space` or `Esc` closes it.
 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, dimensions and dates.
 
@@ -158,14 +158,44 @@ Press `Space` or `F3` on a sound or video file.
 | Sound spectrum | Yes | Yes |
 | Speed, rotation, full screen | Yes | Yes; some films cannot be rotated |
 
+<img src="../macos/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
+
+- **Music** is shown as moving bars, a wave or both. Choose in the row of buttons.
 - **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** also a language or sound), and `G` / `H` to shift subtitles by half a second.
 - **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs.
 
-## 9. Text editor
+## 9. Reading and editing text
 
-`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line, column and encoding, and the file keeps its encoding when you save it. The editor asks before it closes unsaved changes, and warns when another program has changed the file. Files over 2 MB open in the viewer.
+`Space` or `F3` on a text or code file shows it at once, with line numbers and syntax colors for 29 languages. Nothing can change by accident: editing starts with `F4` or the **Edit** button, in the same window and at the same place. While you only read, `Space`, `F3` or `Esc` closes the window. `F4` in the panel opens a file for editing right away.
 
-<img src="../macos/screenshots/14-editor.png" width="760" alt="Text editor">
+| macOS | Windows |
+|---|---|
+| ![Text editor on macOS](../macos/screenshots/14-editor.png) | ![Text editor on Windows](../windows/screenshots/14-editor.png) |
+
+| I want to | macOS | Windows |
+|---|---|---|
+| Find, with the number of matches | `⌘F` | `Ctrl+F` |
+| Find and replace | `⌥⌘F` | `Ctrl+H` |
+| Next / previous match | `⌘G` / `⇧⌘G` | `F3` / `Shift+F3` |
+| Go to a line | `⌘L` | `Ctrl+G` |
+| Save | `⌘S` | `Ctrl+S` |
+
+[All keys of the editor](shortcuts.md#text-editor)
+
+- **Search** can match case, whole words and regular expressions, and can list all matches. On **macOS** it can also stay inside the selected lines. Matches are marked in the text and beside the scroll bar. Select a word to see how often it occurs.
+- **Tidying** is under **Tidy Up** on macOS and **Text** on Windows. It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
+- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS these are behind the button with two letters, on Windows under **View**.
+- **The bottom row** shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them; on **Windows** the encoding and line ends can be changed only while editing. Saving keeps the encoding and line ends of the file unless you change them. When a letter does not exist in the encoding, the app says so and offers UTF-8.
+- **Large files:** up to 50 MB can be edited. Larger ones open for reading only, and at most the first 100 MB are shown.
+
+The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+
+<details>
+<summary><b>The 29 languages</b></summary>
+
+JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C#, Objective-C, Java, Kotlin, Swift, Go, Rust, PHP, Ruby, SQL, Bash, PowerShell, Batch, Markdown, Dockerfile, Makefile and Diff.
+
+</details>
 
 ---
 
@@ -285,7 +315,7 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 ## 19. Splitting and joining
 
-**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. On **Windows** the parts and the joined file appear in the other panel.
+**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. When a part in the middle is missing, the app names it and joins nothing. On **Windows** the parts and the joined file appear in the other panel.
 
 ## 20. Checksums, metadata, file lists
 
@@ -314,7 +344,7 @@ Commands run with your own rights, so add only those that you understand.
 
 ## 23. Settings, themes, languages
 
-`⌘,` or `Ctrl+,`.
+`⌘,` or `Ctrl+,`, or in the menu: **MarGib Files → Settings…** on macOS, **File → Settings…** on Windows. The window can stay open while you work, and every change applies at once.
 
 | macOS | Windows |
 |---|---|
@@ -322,18 +352,31 @@ Commands run with your own rights, so add only those that you understand.
 
 | Setting | macOS | Windows |
 |---|---|---|
-| Theme: System, Light, Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast | Yes | Yes |
+| [Theme](#themes) | Yes | Yes |
 | Toolbar icons: black or white, one color, or each its own | Yes | Yes |
-| Text size | 10 to 20 | 10 to 18 |
+| Text size | 10 to 20 | 10 to 20 |
 | Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes |
-| Automatic folder sizes, typing filters or jumps | Yes | Yes |
+| Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes |
 | Switching off the search for new versions | Yes | Yes |
 | Copy buffer | Yes | – |
 | Copying speed limit | – | Yes |
 
+### Themes
+
+| Kind | Themes |
+|---|---|
+| Light | Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender |
+| Dark | Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange |
+| In between | Sahara |
+| Like your computer | **System** on macOS, **Like Windows** on Windows |
+
+Choose one in the settings or in **View → Theme**. All windows take its colors, including the text editor, the player and the settings.
+
 ![Themes](../windows/screenshots/23-themes.png)
 
-**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. Both versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
+### Languages
+
+English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. Both versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
 
 ## 24. Help and new versions
 
@@ -344,7 +387,7 @@ Commands run with your own rights, so add only those that you understand.
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
 - **Check for Updates…**
-- **GPL-3.0 License** (**macOS**): the full text
+- **GPL-3.0 License**: the full text
 
 **New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. Folders and settings stay. [Details](installation.md#update)
 

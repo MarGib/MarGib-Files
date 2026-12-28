@@ -118,7 +118,7 @@ La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es má
 == Ver el contenido
 # preview Vista rápida y previsualización
 ^quickLook: | Muestra el archivo en grande sin abrir una app: imágenes, PDF, texto, sonido y vídeo. {space} abre y cierra.
-^view: | Muestra el texto de un archivo, o los primeros 2 MB si es muy grande. El sonido y el vídeo se abren en el reproductor.
+^view: | Muestra el texto de un archivo. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
 
@@ -140,9 +140,23 @@ La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es má
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Editor de texto
-^edit: | Abre un archivo de texto en el editor. Los archivos de más de 2 MB se abren en el visor.
+^edit: | Abre un archivo de texto para cambiarlo. {space} y {view:} solo lo muestran, con los mismos números de línea y colores; allí `F4` o [Edit] empieza a editar en el mismo sitio.
 | `Ctrl+S` | Guarda los cambios.
-La fila inferior muestra línea, columna y codificación, y tiene los botones [Wrap lines], [Find] y [Save]. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
+| `Ctrl+F` | Busca un texto y lo cuenta. [Find All] muestra la lista de todos los sitios.
+| `Ctrl+H` | Reemplaza un sitio o todos. Un solo {undo:} lo recupera todo.
+| `F3` `Shift+F3` | El sitio siguiente, el anterior.
+| `Ctrl+G` | Va a una línea.
+| `Ctrl+D` | Repite la línea o la selección.
+| `Ctrl+Shift+K` | Elimina la línea.
+| `Alt+↑` `Alt+↓` | Mueve la línea o todas las líneas seleccionadas.
+| `Ctrl+/` | Convierte las líneas seleccionadas en comentario, o lo deshace.
+| `Tab` `Shift+Tab` | Mueve las líneas seleccionadas a la derecha, a la izquierda.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto más grande, más pequeño, normal.
+La búsqueda puede distinguir mayúsculas, palabras completas o una expresión regular. Una palabra seleccionada muestra sus otros sitios y cuántos son.
+
+[View|menu] activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Text] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
+
+La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 50 MB solo se pueden ver, y se muestran los primeros 100 MB.
 
 == Fotos y nube
 # phone Fotos de un teléfono
@@ -230,8 +244,8 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 == La app
 # settings Ajustes
-^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. El idioma es el de Windows hasta que elijas otro.
-| [Theme] | Sistema, claro, oscuro, Dark Ocean, Dracula, Solarized Dark y alto contraste.
+^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. Los cambios se aplican al momento. El idioma es el de Windows hasta que elijas otro.
+| [Theme] | Como Windows; claros: Claro, Samurái, Bambú, Sakura, Sepia, Fiordo, Lavanda; oscuros: Oscuro, Océano oscuro, Dracula, Solarized Dark, Alto contraste, Matrix, Orange; intermedio: Sáhara.
 | [Language] | Cambia al momento toda la app, también esta ayuda.
 | [Typing filters the list] | Desactivado: al escribir se salta a un nombre.
 | [Calculate folder sizes automatically] | Desactívalo con discos de red lentos.

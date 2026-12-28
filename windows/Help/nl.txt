@@ -118,7 +118,7 @@ Het venster toont beide bestanden met datum en grootte en zegt welk bestand nieu
 == Bekijken
 # preview Snelle weergave en voorvertoning
 ^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
-^view: | Toont de tekst van een bestand, van een heel groot bestand de eerste 2 MB. Geluid en video openen in de speler.
+^view: | Toont de tekst van een bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
 
@@ -140,9 +140,23 @@ Het venster toont beide bestanden met datum en grootte en zegt welk bestand nieu
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Teksteditor
-^edit: | Opent een tekstbestand in de editor. Bestanden boven 2 MB openen in de viewer.
+^edit: | Opent een tekstbestand om het te wijzigen. {space} en {view:} tonen het alleen, met dezelfde regelnummers en kleuren; daar begint `F4` of [Edit] het bewerken op dezelfde plek.
 | `Ctrl+S` | Bewaart de wijzigingen.
-De onderste rij toont regel, kolom en codering en heeft de knoppen [Wrap lines], [Find] en [Save]. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
+| `Ctrl+F` | Zoekt een tekst en telt hem. [Find All] geeft een lijst van alle plekken.
+| `Ctrl+H` | Vervangt één plek of alle. Eén {undo:} haalt alles terug.
+| `F3` `Shift+F3` | De volgende plek, de vorige plek.
+| `Ctrl+G` | Gaat naar een regel.
+| `Ctrl+D` | Herhaalt de regel of de selectie.
+| `Ctrl+Shift+K` | Verwijdert de regel.
+| `Alt+↑` `Alt+↓` | Verplaatst de regel of alle geselecteerde regels.
+| `Ctrl+/` | Maakt van de geselecteerde regels commentaar, of haalt het weer weg.
+| `Tab` `Shift+Tab` | Verschuift de geselecteerde regels naar rechts, naar links.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Grotere, kleinere, normale tekst.
+Zoeken kan letten op hoofdletters, hele woorden of een reguliere expressie. Een geselecteerd woord toont zijn andere plekken en hun aantal.
+
+[View|menu] schakelt regelnummers, kleuren, regelafbreking en de tekens voor spaties en regeleinden. [Text] sorteert regels, verwijdert herhaalde en lege, wijzigt hoofdletters, maakt van tabs spaties, maakt JSON en XML op en telt tekens en woorden.
+
+De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijzigen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd of als een letter niet in de codering bestaat. Bestanden boven 50 MB kunnen alleen worden bekeken, en de eerste 100 MB worden getoond.
 
 == Foto’s en cloud
 # phone Foto’s van een telefoon
@@ -230,8 +244,8 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 == De app
 # settings Instellingen
-^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. De taal is die van Windows, tot je een andere kiest.
-| [Theme] | Systeem, licht, donker, Dark Ocean, Dracula, Solarized Dark en Hoog contrast.
+^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen. De taal is die van Windows, tot je een andere kiest.
+| [Theme] | Zoals Windows; licht: Licht, Samoerai, Bamboe, Sakura, Sepia, Fjord, Lavendel; donker: Donker, Dark Ocean, Dracula, Solarized Dark, Hoog contrast, Matrix, Orange; ertussenin: Sahara.
 | [Language] | Verandert meteen de hele app, ook deze help.
 | [Typing filters the list] | Uit: typen springt naar een naam.
 | [Calculate folder sizes automatically] | Zet dit uit bij trage netwerkschijven.

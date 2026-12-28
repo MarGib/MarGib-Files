@@ -39,27 +39,64 @@ internal interface IPlayback : IDisposable
 internal sealed class WpfPlayback : IPlayback
 {
     private readonly MediaElement _media;
+    private readonly DispatcherTimer _start = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    private bool _isPlaying;
+    private int _tries, _stands, _jumps, _returns;
+    private TimeSpan _from, _seen;
 
     public WpfPlayback(string path)
     {
         _media = new MediaElement { Source = SafeAddress(path), LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, ScrubbingEnabled = true };
         _media.MediaFailed += (_, e) => Failed?.Invoke(e.ErrorException?.Message ?? "");
         _media.MediaEnded += (_, _) => Ended?.Invoke();
+        _media.MediaOpened += (_, _) => { if (_tries > 0 && _from > TimeSpan.Zero) _media.Position = _from; };
+        _start.Tick += (_, _) => CheckStart();
     }
+
+    /// <summary>
+    /// In a program that has just started, Windows sometimes opens a file and then does not play it: the clock stands.
+    /// Asking to play again changes nothing, opening the file again does.
+    /// </summary>
+    private void CheckStart()
+    {
+        if (Duration == TimeSpan.Zero) return; // still opening
+        var now = _media.Position;
+        if (now > _seen && IsBefore(now) && ++_returns <= 3) // it began from the start and forgot the place it was sent to
+        {
+            _media.Position = _from;
+            (_seen, _jumps, _stands) = (_from, 3, 0);
+            return;
+        }
+        bool moves = now != _seen && _jumps == 0; // a jump to another place changes the time too, and in films it takes a while
+        _seen = now;
+        if (_jumps > 0) _jumps--;
+        if (!_isPlaying || _tries == 3 || moves) { _start.Stop(); return; }
+        if (++_stands < (_from > TimeSpan.Zero ? 12 : 4)) return;
+        _stands = 0;
+        _tries++;
+        _jumps = 1;
+        var source = _media.Source;
+        _media.Close();
+        _media.Source = null;
+        _media.Source = source;
+        _media.Play();
+    }
+
+    private bool IsBefore(TimeSpan now) => now < _from - TimeSpan.FromSeconds(1);
 
     public event Action<string>? Failed;
     public event Action? Ended;
     public FrameworkElement View => _media;
     public bool AllowsOverlay => true;
-    public TimeSpan Position { get => _media.Position; set => _media.Position = value; }
+    public TimeSpan Position { get => _start.IsEnabled && IsBefore(_media.Position) ? _from : _media.Position; set { _media.Position = _from = value; (_jumps, _stands) = (3, 0); } }
     public TimeSpan Duration => _media.NaturalDuration.HasTimeSpan ? _media.NaturalDuration.TimeSpan : TimeSpan.Zero;
     public double Volume { set => _media.Volume = value; }
     public bool IsMuted { set => _media.IsMuted = value; }
     public double Speed { set => _media.SpeedRatio = value; }
-    public void Play() => _media.Play();
-    public void Pause() => _media.Pause();
+    public void Play() { _isPlaying = true; _media.Play(); (_seen, _jumps, _stands) = (_media.Position, 0, 0); _start.Start(); }
+    public void Pause() { _isPlaying = false; _media.Pause(); }
     public bool Rotate(int angle) { _media.LayoutTransform = angle == 0 ? Transform.Identity : new RotateTransform(angle); return true; }
-    public void Dispose() { _media.Stop(); _media.Close(); }
+    public void Dispose() { _start.Stop(); _media.Stop(); _media.Close(); }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
     private static extern int GetShortPathNameW(string path, StringBuilder result, int size);

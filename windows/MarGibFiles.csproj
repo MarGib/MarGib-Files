@@ -14,10 +14,10 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>MarGib Files</AssemblyTitle>
     <Product>MarGib Files</Product>
-    <Version>3.2.0</Version>
-    <AssemblyVersion>3.2.0.0</AssemblyVersion>
-    <FileVersion>3.2.0.0</FileVersion>
-    <InformationalVersion>3.2.0</InformationalVersion>
+    <Version>3.2.1</Version>
+    <AssemblyVersion>3.2.1.0</AssemblyVersion>
+    <FileVersion>3.2.1.0</FileVersion>
+    <InformationalVersion>3.2.1</InformationalVersion>
     <!-- No symbols: the program would carry the folder names of the computer it was built on -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
@@ -26,8 +26,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <None Remove="Tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Resource Include="Assets\app.ico" />
@@ -36,6 +43,20 @@
     <Reference Include="Windows.Foundation" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Foundation.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Storage" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Storage.winmd" IsWinMDFile="true" Private="false" />
   </ItemGroup>
+
+  <!-- A manual that names a command or a text which does not exist stops the build, and so does a color outside the themes -->
+  <Target Name="CheckTexts" BeforeTargets="PackTexts" Inputs="@(TextFile);@(Compile);@(Page);@(ApplicationDefinition);Tests/check-texts.ps1;Tests/check-colors.ps1" Outputs="$(IntermediateOutputPath)texts.checked">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-texts.ps1&quot;" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-colors.ps1&quot;" />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Touch Files="$(IntermediateOutputPath)texts.checked" AlwaysCreate="true" />
+  </Target>
+
+  <!-- Text that is hard to read in any theme stops the build -->
+  <Target Name="CheckThemes" AfterTargets="Build" Inputs="@(IntermediateAssembly)" Outputs="$(IntermediateOutputPath)themes.checked">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-themes.ps1&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot;" />
+    <Touch Files="$(IntermediateOutputPath)themes.checked" AlwaysCreate="true" />
+  </Target>
 
   <!-- Languages and manuals travel inside the program as one small archive -->
   <Target Name="PackTexts" BeforeTargets="PrepareResources;PrepareResourceNames;AssignTargetPaths" Inputs="@(TextFile)" Outputs="$(IntermediateOutputPath)texts.zip">
@@ -46,6 +67,7 @@
   <ItemGroup>
     <TextFile Include="Languages\*.strings" />
     <TextFile Include="Help\*.txt" Prefix="help-" />
+    <TextFile Include="..\shared\syntax.json" />
     <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
   </ItemGroup>
 

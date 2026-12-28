@@ -118,7 +118,7 @@ Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist
 == Hineinschauen
 # preview Übersicht und Vorschau
 ^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt.
-^view: | Zeigt den Text einer Datei, bei sehr großen die ersten 2 MB. Ton und Video öffnen sich im Player.
+^view: | Zeigt den Text einer Datei. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
 
@@ -140,9 +140,23 @@ Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Texteditor
-^edit: | Öffnet eine Textdatei im Editor. Dateien über 2 MB öffnen sich in der Ansicht.
+^edit: | Öffnet eine Textdatei zum Ändern. {space} und {view:} zeigen sie nur, mit denselben Zeilennummern und Farben; dort beginnt `F4` oder [Edit] die Bearbeitung an derselben Stelle.
 | `Ctrl+S` | Sichert die Änderungen.
-Die unterste Zeile zeigt Zeile, Spalte und Kodierung und hat die Tasten [Wrap lines], [Find] und [Save]. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
+| `Ctrl+F` | Sucht einen Text und zählt ihn. [Find All] listet alle Stellen auf.
+| `Ctrl+H` | Ersetzt eine Stelle oder alle. Ein {undo:} holt alles zurück.
+| `F3` `Shift+F3` | Die nächste Stelle, die vorige Stelle.
+| `Ctrl+G` | Geht zu einer Zeile.
+| `Ctrl+D` | Wiederholt die Zeile oder die Auswahl.
+| `Ctrl+Shift+K` | Löscht die Zeile.
+| `Alt+↑` `Alt+↓` | Verschiebt die Zeile oder alle ausgewählten Zeilen.
+| `Ctrl+/` | Macht aus den ausgewählten Zeilen einen Kommentar und wieder zurück.
+| `Tab` `Shift+Tab` | Rückt die ausgewählten Zeilen nach rechts, nach links.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Größerer, kleinerer, normaler Text.
+Die Suche kann Groß- und Kleinschreibung, ganze Wörter oder einen regulären Ausdruck beachten. Ein ausgewähltes Wort zeigt seine anderen Stellen und deren Anzahl.
+
+[View|menu] schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Text] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
+
+Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert sie. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat oder ein Buchstabe in der Kodierung fehlt. Dateien über 50 MB lassen sich nur ansehen, gezeigt werden die ersten 100 MB.
 
 == Fotos und Cloud
 # phone Fotos vom Telefon
@@ -230,8 +244,8 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 
 == Die App
 # settings Einstellungen
-^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Die Sprache ist die von Windows, bis du eine andere wählst.
-| [Theme] | System, hell, dunkel, Dark Ocean, Dracula, Solarized Dark und hoher Kontrast.
+^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die von Windows, bis du eine andere wählst.
+| [Theme] | Wie Windows; hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel; dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange; dazwischen: Sahara.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.

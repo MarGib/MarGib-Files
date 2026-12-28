@@ -11,7 +11,7 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 0.8 MB, with ten languages and the manual |
+| **Program** | one portable `.exe` of about 1 MB, with ten languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
 | **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |
@@ -43,9 +43,12 @@ No libraries are bundled. Everything comes from Windows or .NET.
 | Path | Contents |
 |---|---|
 | `MainWindow.xaml`, `MainWindow.*.cs` | The window. [`Commands`](MainWindow.Commands.cs) is one table of all commands, from which menus, keys and the manual are made |
-| [`Controls`](Controls) | File list, icons, player, PDF pages, building blocks of dialogs |
+| [`Controls`](Controls) | File list, icons, player, text editor, settings, PDF pages, building blocks of dialogs |
 | [`Services`](Services) | Files, transfers, history, search, archives, encryption, servers, photo import, themes, updates |
 | [`Models`](Models) | Data of files, tabs and transfers |
+| [`Editing`](Editing) | The text model of the editor, syntax, searching, tidying |
+| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with macOS |
+| [`Tests`](Tests) | Checks of texts, colors and themes, run by every build, and tests without a window |
 | [`Languages`](Languages), [`Help`](Help) | Texts and the manual in ten languages |
 
 ## Build from source
@@ -59,9 +62,9 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 
 ## Speed
 
-Median time from the command to the finished window, on one computer, before and after the work on version 3.2.0.
+Median time from the command to the finished window, on one computer, before and after the work on speed.
 
-| | Before | 3.2.0 |
+| | Before | After |
 |---|---|---|
 | Enter a folder of 120 files | 748 ms | 9 ms |
 | Enter a folder of 2,000 files | 786 ms | 8 ms |

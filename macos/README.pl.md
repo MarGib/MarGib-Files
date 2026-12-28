@@ -26,6 +26,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | [`Help`](Help) | Instrukcja: tekst w każdym języku i zdjęcia |
 | [`Languages`](Languages) | Jeden plik na język i [zasady tłumaczenia](Languages/README.md) |
 | [`Tests`](Tests) | Testy silnika, okien i tłumaczeń, pliki przykładowe do zrzutów |
+| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, wspólna z Windows |
 | [`Assets`](Assets) | Ikona i okno obrazu dysku |
 
 ## Różnice względem wersji Windows

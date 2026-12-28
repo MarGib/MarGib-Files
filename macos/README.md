@@ -26,6 +26,7 @@ This page is for developers and for those who like details. To use the app, see 
 | [`Help`](Help) | The manual: a text per language and its pictures |
 | [`Languages`](Languages) | One file per language and [the rules for translators](Languages/README.md) |
 | [`Tests`](Tests) | Tests of the engine, windows and translations, sample files for pictures |
+| [`../shared`](../shared) | The table of 29 languages for syntax colors, with examples, shared with Windows |
 | [`Assets`](Assets) | Icon and the window of the disk image |
 
 ## Differences from the Windows version
