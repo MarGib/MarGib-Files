@@ -135,6 +135,8 @@ struct Fake {
     partly_for: AtomicUsize,
     /// The phone goes away in the middle of a list of the folder with photos, after so many whole ones, and comes back
     goes_in_list: AtomicUsize,
+    /// These folders show nothing in so many more lists, and no error
+    empty_for: Mutex<BTreeMap<String, usize>>,
 }
 
 impl Fake {
@@ -160,6 +162,7 @@ impl Fake {
             shows_nothing: false,
             partly_for: AtomicUsize::new(0),
             goes_in_list: AtomicUsize::new(0),
+            empty_for: Mutex::default(),
         })
     }
     fn items(&self) -> Vec<Item> {
@@ -252,6 +255,10 @@ impl Session for Talk {
         let result = self.call(stop);
         self.phone.at_once.fetch_sub(1, SeqCst);
         result?;
+        if let Some(left) = self.phone.empty_for.lock().unwrap().get_mut(path).filter(|n| **n > 0) {
+            *left -= 1;
+            return Ok(Vec::new());
+        }
         let files = self.phone.files.lock().unwrap();
         let start = if path.is_empty() { String::new() } else { format!("{path}/") };
         let mut entries: Vec<Entry> = Vec::new();
@@ -652,6 +659,80 @@ fn a_list_that_is_not_whole_yet() {
     }
 }
 
+/// While another program reads from the phone, a list may come empty and without an error.
+#[test]
+fn an_empty_list_is_no_proof() {
+    let phone = Fake::new(3, small_set(40));
+    phone.cable.store(1, SeqCst);
+    let line = Arc::new(Line::new(Arc::new(Phoned(phone.clone())), PATIENCE));
+    let empty = |folder: &str, times| {
+        phone.empty_for.lock().unwrap().insert(folder.into(), times);
+    };
+    let read = || {
+        let mut found = Vec::new();
+        scan::read(&line, true, &Cancel::default(), &mut |items| found.extend(items)).map(|()| found.len())
+    };
+    // The whole phone, and one storage of two
+    empty("Phone", 1);
+    assert!(matches!(read(), Err(Trouble::Away(Away::Busy))));
+    assert!(matches!(read(), Ok(40)));
+    phone.files.lock().unwrap().insert("Card/DCIM/a.jpg".into(), photo(900, 10));
+    empty("Card", 1);
+    assert!(matches!(read(), Ok(40)));
+    phone.files.lock().unwrap().remove("Card/DCIM/a.jpg");
+
+    // A folder in a panel, the list of all photos, and copying from a panel
+    let place = PhonePlace::new("mtp://Pixel_9/", "Pixel 9", line.clone());
+    let top = PathBuf::from(place.key());
+    let camera = top.join("Phone/DCIM/Camera");
+    let look = |path: &Path| {
+        let folder = place.read(path, false, &Cancel::default(), &|_| {});
+        (folder.items.iter().filter(|i| !i.is_parent).count(), folder.error.is_some(), folder.asks_again)
+    };
+    empty("Phone/DCIM/Camera", 1);
+    assert_eq!(look(&top.join(MEDIA)).0, 0);
+    assert_eq!(look(&top.join(MEDIA)).0, 40);
+    let collect = || place.collect(std::slice::from_ref(&top.join("Phone/DCIM")), &Cancel::default()).map(|(items, _)| items.len());
+    empty("Phone/DCIM/Camera", 1);
+    assert!(matches!(collect(), Ok(40)));
+    phone.files.lock().unwrap().insert("Phone/DCIM/Camera/.temp-1.mp4".into(), photo(901, 0));
+    assert!(matches!(collect(), Ok(40)));
+    phone.files.lock().unwrap().remove("Phone/DCIM/Camera/.temp-1.mp4");
+    empty("Phone/DCIM/Camera", 2);
+    assert!(matches!(collect(), Err(Trouble::Away(Away::Busy))));
+    empty("Phone/DCIM/Camera", 1);
+    assert_eq!((look(&camera), look(&camera)), ((0, true, true), (40, false, false)));
+
+    // While files are being copied: for a while, and to the end
+    for (times, is_shown) in [(8, true), (usize::MAX, false)] {
+        let place = Place::new("empty");
+        let mut journal = start(&place, &phone);
+        let mut reads = 0;
+        *phone.before_read.lock().unwrap() = Some(Box::new(move |phone, _| {
+            reads += 1;
+            if reads == 10 {
+                phone.session.fetch_add(1, SeqCst);
+                phone.partly_for.store(2, SeqCst);
+                phone.empty_for.lock().unwrap().insert("Phone/DCIM/Camera".into(), times);
+            }
+        }));
+        // One was really deleted, so the list is asked for
+        let gone = phone.files.lock().unwrap().remove("Phone/DCIM/Camera/IMG_0030.jpg").unwrap();
+        let was_busy = AtomicBool::new(false);
+        let tell = |p: &Progress| {
+            was_busy.fetch_or(p.now == Now::Phone(Away::Busy), SeqCst);
+        };
+        let (end, _) = Work::default().run(&line, &Bad::default(), &mut journal, &tell);
+        assert!(matches!(end, End::Done) && was_busy.load(SeqCst));
+        let why: Vec<&str> = journal.files.iter().filter_map(|f| if let State::Failed(why) = &f.state { Some(why.as_str()) } else { None }).collect();
+        assert!(!why.is_empty() && why.iter().all(|w| w.contains("no longer") == is_shown), "{why:?}");
+        phone.files.lock().unwrap().insert("Phone/DCIM/Camera/IMG_0030.jpg".into(), gone);
+        phone.empty_for.lock().unwrap().clear();
+        phone.partly_for.store(0, SeqCst);
+        *phone.before_read.lock().unwrap() = None;
+    }
+}
+
 /// The phone goes away while it is telling what it has, and the system hands over a part of the list as if it was whole.
 #[test]
 fn a_list_that_was_broken_off() {
@@ -694,10 +775,17 @@ fn a_list_that_is_not_whole_after_deleting() {
     // The program was killed before the phone was asked
     let begun = (0..20).map(|n| (n, State::Deleting(journal.files[n].state.place().unwrap().into()))).collect();
     journal.set_all(begun).unwrap();
+    // A folder that shows nothing, although other photos were left in it
+    let state = journal.files[0].state.place().map(|p| State::Copied(p.into())).unwrap();
+    journal.set_all(vec![(0, state)]).unwrap();
+    phone.empty_for.lock().unwrap().insert("Phone/DCIM/Camera".into(), usize::MAX);
+    let _ = plan(&line, &disk, &mut journal, &checked);
+    assert!(journal.files[1..].iter().all(|f| matches!(f.state, State::Deleting(_))));
+    phone.empty_for.lock().unwrap().clear();
     phone.partly_for.store(3, SeqCst);
     let first = plan(&line, &disk, &mut journal, &checked);
     assert_eq!((first.ready.len(), first.staying.len()), (20, 0));
-    assert!(journal.files.iter().all(|f| matches!(f.state, State::Found(_))));
+    assert!(journal.files[1..].iter().all(|f| matches!(f.state, State::Found(_))));
     // What was confirmed is waited for as well
     phone.partly_for.store(3, SeqCst);
     let erased = delete(&line, &disk, &mut journal, &checked, &first.ready);

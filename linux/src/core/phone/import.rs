@@ -190,7 +190,7 @@ struct Run<'a> {
     /// All of their bytes came in this run
     fresh: HashSet<usize>,
     /// Files that are not in the settled list of their folder
-    gone: HashMap<String, HashSet<String>>,
+    gone: HashMap<String, (HashSet<String>, bool)>,
 }
 
 /// Why a file was given up for now.
@@ -497,11 +497,13 @@ impl Run<'_> {
     }
 
     /// Whether the file is missing also in the whole list of its folder. Waits until the phone has it ready.
-    fn is_gone(&mut self, n: usize) -> Result<bool, End> {
+    /// A folder that shows nothing at all is no proof, so it is read again, and at the end its files count as not shown.
+    fn why_gone(&mut self, n: usize) -> Result<Option<&'static str>, End> {
         let folder = self.item(n).folder().to_string();
-        for _ in 0..MOST_LOST {
-            if let Some(gone) = self.gone.get(&folder) {
-                return Ok(gone.contains(self.item(n).name()));
+        for round in 1..=MOST_LOST {
+            if let Some((gone, is_empty)) = self.gone.get(&folder) {
+                let why = if *is_empty { t("The phone does not show this file at the moment.") } else { t("The photo is no longer on the phone.") };
+                return Ok(gone.contains(self.item(n).name()).then_some(why));
             }
             self.say(Now::Listing);
             let wanted = (0..self.task.journal.files.len()).filter(|i| self.is_waiting(*i) && self.item(*i).folder() == folder);
@@ -513,11 +515,15 @@ impl Run<'_> {
                     let seen: HashSet<&str> = list.iter().flatten().map(|e| e.name.as_str()).collect();
                     wanted.retain(|n| !seen.contains(n.as_str()));
                     // A phone that was locked meanwhile shows nothing
-                    let away = self.what_is_missing();
-                    if matches!(away, Ok(None)) {
-                        self.gone.insert(folder.clone(), wanted);
+                    let is_empty = list.is_some_and(|l| l.is_empty());
+                    match self.what_is_missing() {
+                        Ok(None) if is_empty && round + 1 < MOST_LOST => Ok(Some(Away::Busy)),
+                        Ok(None) => {
+                            self.gone.insert(folder.clone(), (wanted, is_empty));
+                            Ok(None)
+                        }
+                        away => away,
                     }
-                    away
                 }
                 Err(Trouble::Away(away)) => Ok(Some(away)),
                 Err(Trouble::Cancelled) => return Err(End::Cancelled),
@@ -529,7 +535,7 @@ impl Run<'_> {
                 Err(_) => return Err(End::Cancelled),
             }
         }
-        Ok(false)
+        Ok(None)
     }
 
     /// Gives back what did not work and may be tried again.
@@ -594,8 +600,8 @@ impl Run<'_> {
                         if is_first {
                             return Ok(Err(Refused { why: t("The phone does not show this file at the moment.").into(), is_absent: true }));
                         }
-                        if self.is_gone(n)? {
-                            return Ok(Err(Refused { why: t("The photo is no longer on the phone.").into(), is_absent: true }));
+                        if let Some(why) = self.why_gone(n)? {
+                            return Ok(Err(Refused { why: why.into(), is_absent: true }));
                         }
                         reason(trouble)
                     }

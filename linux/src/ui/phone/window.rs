@@ -660,7 +660,7 @@ impl Window {
                 }
                 Ok(Err(Trouble::File(why))) => own.reading.set_text(&why),
                 Ok(Err(_)) | Err(_) => return,
-                Ok(Ok(())) => own.reading.set_text(if own.found.borrow().is_empty() { t("There are no photos on this phone.") } else { "" }),
+                Ok(Ok(())) => {}
             }
             if !own.take_list(&line, &cancel).await {
                 return;
@@ -697,6 +697,10 @@ impl Window {
                         return;
                     }
                 }
+            }
+            // Only now, because a phone may show nothing at first
+            if own.found.borrow().is_empty() {
+                own.reading.set_text(t("There are no photos on this phone."));
             }
         });
     }
