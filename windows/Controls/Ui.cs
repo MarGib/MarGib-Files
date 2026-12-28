@@ -38,6 +38,7 @@ internal static class Ui
             w.SizeToContent = SizeToContent.Height;
             w.ResizeMode = ResizeMode.NoResize;
         }
+        Services.ThemeService.UseDialogColors(w);
         w.PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape || Keyboard.FocusedElement is ComboBox { IsDropDownOpen: true }) return;

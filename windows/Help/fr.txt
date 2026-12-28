@@ -118,7 +118,7 @@ La fenêtre montre les deux fichiers avec leur date et leur taille et indique le
 == Voir le contenu
 # preview Coup d’œil et aperçu
 ^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme.
-^view: | Montre le texte d’un fichier, ou les 2 premiers Mo s’il est très gros. Son et vidéo s’ouvrent dans le lecteur.
+^view: | Montre le texte d’un fichier. Son et vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
 
@@ -140,9 +140,23 @@ La fenêtre montre les deux fichiers avec leur date et leur taille et indique le
 - **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Éditeur de texte
-^edit: | Ouvre un fichier texte dans l’éditeur. Au-delà de 2 Mo, les fichiers s’ouvrent dans la visionneuse.
+^edit: | Ouvre un fichier texte pour le modifier. {space} et {view:} le montrent seulement, avec les mêmes numéros de ligne et couleurs ; là, `F4` ou [Edit] commence la modification au même endroit.
 | `Ctrl+S` | Enregistre les modifications.
-La ligne du bas indique la ligne, la colonne et l’encodage, avec les boutons [Wrap lines], [Find] et [Save]. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
+| `Ctrl+F` | Cherche un texte et le compte. [Find All] donne la liste de tous les endroits.
+| `Ctrl+H` | Remplace un endroit ou tous. Un seul {undo:} rétablit tout.
+| `F3` `Shift+F3` | L’endroit suivant, l’endroit précédent.
+| `Ctrl+G` | Va à une ligne.
+| `Ctrl+D` | Répète la ligne ou la sélection.
+| `Ctrl+Shift+K` | Supprime la ligne.
+| `Alt+↑` `Alt+↓` | Déplace la ligne ou toutes les lignes sélectionnées.
+| `Ctrl+/` | Met les lignes sélectionnées en commentaire, ou les rétablit.
+| `Tab` `Shift+Tab` | Décale les lignes sélectionnées à droite, à gauche.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Texte plus grand, plus petit, normal.
+La recherche peut respecter la casse, les mots entiers ou une expression régulière. Un mot sélectionné montre ses autres endroits et leur nombre.
+
+[View|menu] active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Text] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
+
+La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 50 Mo peuvent seulement être consultés, et les 100 premiers Mo sont affichés.
 
 == Photos et cloud
 # phone Photos d’un téléphone
@@ -230,8 +244,8 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 
 == L’application
 # settings Réglages
-^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. La langue est celle de Windows tant que vous n’en choisissez pas une autre.
-| [Theme] | Système, clair, sombre, Dark Ocean, Dracula, Solarized Dark et contraste élevé.
+^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de Windows tant que vous n’en choisissez pas une autre.
+| [Theme] | Comme Windows ; clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande ; sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange ; intermédiaire : Sahara.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.
 | [Calculate folder sizes automatically] | À désactiver pour les disques réseau lents.

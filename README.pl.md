@@ -30,7 +30,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 | System | Plik | Instalacja |
 |---|---|---|
 | **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>0,8 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego oba systemy raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -39,14 +39,14 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 3 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Oba pliki do pobrania zajmują razem około 3 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
 **To samo na Windows:**
 
-![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy i motywy](windows/screenshots/preview.gif)
+![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy, muzyka, edytor tekstu i motywy](windows/screenshots/preview.gif)
 
 ## Co potrafi
 
@@ -55,13 +55,14 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 | **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z miejscami, chmurami, telefonami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
 | **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu, przez kabel. Przerwane kopiowanie rusza dalej |
-| **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, edytor tekstu, odtwarzacz audio i wideo z napisami |
+| **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, odtwarzacz audio i wideo z napisami |
+| **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
 | **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
 | **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla obu systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
-| **Po Twojemu** | Siedem motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
+| **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 
 Obie wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
 
@@ -91,15 +92,21 @@ Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok film
 
 ![Odtwarzacz na macOS](macos/screenshots/09-player.png)
 
+### Tekst i kod: czytanie i edycja w jednym oknie
+
+`Spacja` pokazuje plik z numerami wierszy i kolorami składni, a `F4` włącza edycję w tym samym miejscu. Szukanie liczy i zaznacza wszystkie trafienia, a jedno kliknięcie sortuje wiersze albo formatuje JSON i XML. **Na obu systemach.**
+
+![Edytor tekstu na Windows](windows/screenshots/14-editor.png)
+
 ### Instrukcja zawsze pod ręką
 
 `F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w dziesięciu językach. **Na obu systemach.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files na Windows">
 
-### Siedem motywów, jasnych i ciemnych
+### Piętnaście motywów, od Sakury po Matrix
 
-W każdym z nich kontrast tekstu wynosi co najmniej 4,5 : 1. **Na obu systemach.**
+Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu. Każde okno ma kolory motywu, a kontrast tekstu w każdym z nich wynosi co najmniej 4,5 : 1. **Na obu systemach.**
 
 ![Motywy na macOS](macos/screenshots/23-themes.png)
 

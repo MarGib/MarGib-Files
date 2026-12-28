@@ -466,6 +466,21 @@ static void TestTools(void) {
     EQUAL(@([MGTools join:P(@"t/blob.001") to:P(@"t/joined") error:nil]), @4);
     EQUAL([NSData dataWithContentsOfFile:P(@"t/joined")], blob);
     CHECK(![MGTools join:P(@"t/abc.txt") to:P(@"t/nothing") error:nil] && ![MGFileOps exists:P(@"t/nothing")]);
+    // A missing part is named, whichever part was selected, and no shorter file is left.
+    NSError *gap = nil;
+    unlink(P(@"t/blob.002").fileSystemRepresentation);
+    for (NSString *part in @[@"t/blob.001", @"t/blob.003", @"t/blob.004"]) {
+        gap = nil;
+        CHECK(![MGTools join:P(part) to:P(@"t/gap") error:&gap] && ![MGFileOps exists:P(@"t/gap")]);
+        CHECK([gap.localizedDescription containsString:@"blob.002"] && ![gap.localizedDescription containsString:@"blob.003"]);
+    }
+    unlink(P(@"t/blob.001").fileSystemRepresentation);
+    CHECK(![MGTools join:P(@"t/blob.004") to:P(@"t/gap") error:&gap] && [gap.localizedDescription containsString:@"blob.001, blob.002"] && ![MGFileOps exists:P(@"t/gap")]);
+    // Neighbours that are no parts of this file change nothing: another name, letters, four digits.
+    for (NSString *name in @[@"żółw.001", @"żółw.002", @"żółw.0004", @"żółw.4ab", @"żółwie.009", @"x.żółw.007"]) Write([@"t/" stringByAppendingString:name], name);
+    EQUAL(@([MGTools join:P(@"t/żółw.002") to:P(@"t/turtle") error:nil]), @2);
+    EQUAL([NSString stringWithContentsOfFile:P(@"t/turtle") encoding:NSUTF8StringEncoding error:nil], @"żółw.001żółw.002");
+    CHECK(![MGTools join:P(@"t/żółw.4ab") to:P(@"t/letters") error:nil] && ![MGFileOps exists:P(@"t/letters")]);
 
     EQUAL([MGTools stripDiacritics:@"Zażółć gęślą jaźń ŁÓDŹ"], @"Zazolc gesla jazn LODZ");
     MGItem *it = [MGItem itemWithName:@"Photo.JPG" directory:@"/x" folder:NO];

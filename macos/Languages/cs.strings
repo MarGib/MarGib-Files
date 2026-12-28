@@ -453,6 +453,7 @@
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
 "Select a part such as name.001." = "Vyberte část, například název.001.";
+"Missing: %@. Nothing was joined." = "Chybí: %@. Nic nebylo spojeno.";
 "Created" = "Vytvořeno";
 "Permissions" = "Oprávnění";
 "IMAGE" = "OBRÁZEK";

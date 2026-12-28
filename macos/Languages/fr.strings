@@ -453,6 +453,7 @@
 "Wrong password or damaged file." = "Mot de passe incorrect ou fichier endommagé.";
 "That would make more than 999 parts. Choose a larger size." = "Cela ferait plus de 999 parties. Choisissez une taille plus grande.";
 "Select a part such as name.001." = "Sélectionnez une partie, par exemple nom.001.";
+"Missing: %@. Nothing was joined." = "Manquant : %@. Rien n’a été assemblé.";
 "Created" = "Créé";
 "Permissions" = "Autorisations";
 "IMAGE" = "IMAGE";

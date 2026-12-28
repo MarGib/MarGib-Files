@@ -171,16 +171,17 @@ public static class ProToolsService
     public static Task<int> JoinFilesAsync(string firstPartPath, string outFile) => Task.Run(() =>
     {
         string stem = Regex.Replace(firstPartPath, @"\.\d{3}$", "");
-        int parts = 0;
+        var (count, missing) = FileParts.Find(Path.GetFileName(stem), Directory.EnumerateFiles(Path.GetDirectoryName(stem)!).Select(f => Path.GetFileName(f)));
+        if (missing.Count > 0) throw new IOException(LocalizationService.T("Missing: {0}. Nothing was joined.", string.Join(", ", missing.Take(5)) + (missing.Count > 5 ? "…" : "")));
         Encryption.WriteWhole(outFile, output =>
         {
-            while (File.Exists($"{stem}.{parts + 1:000}"))
+            for (int part = 1; part <= count; part++)
             {
-                using var input = File.OpenRead($"{stem}.{++parts:000}");
+                using var input = File.OpenRead($"{stem}.{part:000}");
                 input.CopyTo(output, 1 << 18);
             }
         });
-        return parts;
+        return count;
     });
 
     // #21 Pattern Selection Matcher (supports *.ext, substring, >10MB, <100KB)

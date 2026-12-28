@@ -14,3 +14,5 @@ Each file holds the texts of one language: `en`, `pl`, `de`, `fr`, `it`, `es`, `
 Put a file such as `sv.strings` into a folder named `lang` next to `MarGibFiles.exe` and start the program. A new language appears in the settings. In a file for a language that is already there, a few lines are enough: they replace only those texts.
 
 The manual is in the folder `Help`, one file for each language.
+
+Every build checks the languages and the manuals: missing texts, lost `{0}`, and commands that do not exist. To check without building, run `powershell -ExecutionPolicy Bypass -File Tests\check-texts.ps1` in the folder `windows`.

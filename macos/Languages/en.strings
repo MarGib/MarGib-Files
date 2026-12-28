@@ -453,6 +453,7 @@
 "Wrong password or damaged file." = "Wrong password or damaged file.";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
 "Select a part such as name.001." = "Select a part such as name.001.";
+"Missing: %@. Nothing was joined." = "Missing: %@. Nothing was joined.";
 "Created" = "Created";
 "Permissions" = "Permissions";
 "IMAGE" = "IMAGE";

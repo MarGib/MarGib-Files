@@ -30,7 +30,7 @@ Written natively for each system, with no bundled libraries.
 | System | File | Installation |
 |---|---|---|
 | **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>0.8 MB | None, [one portable file](docs/installation.md#windows) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | None, [one portable file](docs/installation.md#windows) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so both systems warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -39,14 +39,14 @@ Written natively for each system, with no bundled libraries.
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** Both downloads together take less than 3 MB, because each version uses what its system already contains.
+- **Small.** Both downloads together take about 3 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
 **The same on Windows:**
 
-![MarGib Files on Windows: two panels, filtering, comparing, renaming, films and themes](windows/screenshots/preview.gif)
+![MarGib Files on Windows: two panels, filtering, comparing, renaming, films, music, text editor and themes](windows/screenshots/preview.gif)
 
 ## What it can do
 
@@ -55,13 +55,14 @@ Written natively for each system, with no bundled libraries.
 | **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
 | **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Interrupted copies continue |
-| **Looking inside** | Quick Look for pictures, PDF and text, preview pane, text editor, audio and video player with subtitles |
+| **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
+| **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption shared by both systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
-| **Your way** | Seven themes, keyboard shortcuts for everything common, your own commands, 10 languages |
+| **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 
 Both versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
@@ -91,15 +92,21 @@ It resumes where you stopped and loads subtitles that lie next to the film. **On
 
 ![Player on macOS](macos/screenshots/09-player.png)
 
+### Text and code, read or edited in one window
+
+`Space` shows a file with line numbers and syntax colors, `F4` starts editing in the same place. Search counts and marks every match, and one click sorts lines or formats JSON and XML. **On both systems.**
+
+![Text editor on Windows](windows/screenshots/14-editor.png)
+
 ### A manual that is always at hand
 
 `F1` opens every function, button and shortcut, with a search field, in ten languages. **On both systems.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="MarGib Files Help on Windows">
 
-### Seven themes, light and dark
+### Fifteen themes, from Sakura to Matrix
 
-The contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
+Seven light, seven dark and one in between, or simply the look of your system. Every window takes the colors of the theme, and the contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
 
 ![Themes on macOS](macos/screenshots/23-themes.png)
 
