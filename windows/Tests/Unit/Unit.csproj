@@ -12,10 +12,10 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
-    <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\FileParts.cs;..\..\Services\TextFiles.cs" LinkBase="Services" />
+    <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\FileParts.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs" LinkBase="Services" />
     <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\git-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

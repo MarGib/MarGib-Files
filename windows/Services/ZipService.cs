@@ -109,7 +109,7 @@ public static class ZipService
     {
         var skipped = new List<string>();
         ZipArchive zip;
-        try { zip = ZipFile.OpenRead(archive); }
+        try { zip = ZipNames.OpenRead(archive); }
         catch (InvalidDataException) { throw new InvalidDataException(T("This is not a ZIP archive.")); }
         using (zip)
         {

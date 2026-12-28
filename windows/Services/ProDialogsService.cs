@@ -32,7 +32,7 @@ public static class ProDialogsService
     public static void ShowZipBrowser(Window owner, string archive, string target)
     {
         List<ZipRow> rows;
-        using (var zip = ZipFile.OpenRead(archive))
+        using (var zip = ZipNames.OpenRead(archive))
             rows = zip.Entries.Where(e => e.Name.Length > 0).OrderBy(e => e.FullName, ProToolsService.NaturalSortComparer.Instance)
                 .Select(e => new ZipRow { Name = e.FullName, Size = FileEntryItem.FormatBytes(e.Length), Packed = FileEntryItem.FormatBytes(e.CompressedLength) }).ToList();
 
