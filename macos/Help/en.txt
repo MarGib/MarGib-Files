@@ -53,6 +53,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 | `⌫` | Goes one folder up.
 | `⇥` | Changes the panel.
 | `Home` `End` | First and last row.
+| `Esc` | Stops waiting for a disk or server that does not answer.
 ^openSelected: | Opens the folder or file under the cursor.
 ^goBack: | Returns to the previous folder.
 ^goForward: | Goes forward again.
@@ -100,6 +101,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 - The Mac does not fall asleep while files are being copied.
 - Transfers on the same external or network disk wait for each other, because that is faster.
 - What was copied before you cancel stays in the target folder.
+- When you move files to another disk, the originals go only after the copies are safely written there. Too little space is reported before copying starts.
 
 # conflict questionmark.folder When a file already exists
 !conflict
@@ -208,12 +210,12 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 
 == Tools and network
 # zip archivebox ZIP archives
-^pack: | Makes an archive in the same folder.
+^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
 ^unpack: | Unpacks into a new folder with the name of the archive.
 ^browseArchive: | Shows what is inside. Take out only what you need.
 
 # encrypt lock Encryption
-^encrypt: | Makes an encrypted copy with the extension .ncenc. The original stays, so delete it yourself if you do not want it any more.
+^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
 ^decrypt: | Asks for the password and restores the file.
 > Nobody can recover a forgotten password. Before you delete the original, decrypt the copy once.
 Files encrypted here open in the Windows version, and the other way round.
@@ -230,8 +232,8 @@ Files encrypted here open in the Windows version, and the other way round.
 ^siteManager: | Saves sites and opens them. FTP and FTPS open in the panel, SFTP in Terminal.
 ^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
 ^disconnect: | Ends the connection.
-- {copyToOther:} downloads and uploads files. Whole folders are skipped, so pack them first.
-- Passwords are never saved. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
+- {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
+- Passwords are saved only if you choose [Remember in the Keychain]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
 
 # commands terminal Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in Terminal.

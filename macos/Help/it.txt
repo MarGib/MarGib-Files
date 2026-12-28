@@ -53,6 +53,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 | `⌫` | Sale di una cartella.
 | `⇥` | Cambia pannello.
 | `Home` `End` | Prima e ultima riga.
+| `Esc` | Smette di aspettare un disco o un server che non risponde.
 ^openSelected: | Apre la cartella o il file sotto il cursore.
 ^goBack: | Torna alla cartella precedente.
 ^goForward: | Va di nuovo avanti.
@@ -100,6 +101,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 - Il Mac non va in stop mentre copia.
 - I trasferimenti sullo stesso disco esterno o di rete si aspettano, perché così è più veloce.
 - Ciò che è stato copiato prima dell’annullamento resta nella cartella di destinazione.
+- Quando sposti file su un altro disco, gli originali spariscono solo dopo che le copie sono state scritte. Lo spazio insufficiente viene segnalato prima della copia.
 
 # conflict questionmark.folder Quando un file esiste già
 !conflict
@@ -208,12 +210,12 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 
 == Strumenti e rete
 # zip archivebox Archivi ZIP
-^pack: | Crea un archivio nella stessa cartella.
+^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
 ^unpack: | Estrae in una nuova cartella con il nome dell’archivio.
 ^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
 
 # encrypt lock Crittografia
-^encrypt: | Crea una copia crittografata con estensione .ncenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
+^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
 ^decrypt: | Chiede la password e ripristina il file.
 > Nessuno può recuperare una password dimenticata. Prima di eliminare l’originale, decifra una volta la copia.
 I file crittografati qui si aprono nella versione per Windows e viceversa.
@@ -230,8 +232,8 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 ^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale.
 ^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Chiude la connessione.
-- {copyToOther:} scarica e carica file. Le cartelle intere vengono saltate, quindi comprimile prima.
-- Le password non vengono mai salvate. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
+- {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
+- Le password vengono salvate solo se scegli [Remember in the Keychain]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
 
 # commands terminal Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd folder` cambia cartella, tutto il resto viene eseguito in Terminale.

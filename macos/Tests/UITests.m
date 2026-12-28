@@ -2,6 +2,7 @@
 // The same program takes the pictures of the README: "./build.sh screenshots".
 #import "NCPanel.h"
 #import "NCPlayer.h"
+#import "NCRemote.h"
 #import <AVFoundation/AVFoundation.h>
 #import "NCArchive.h"
 #import "NCIcons.h"
@@ -17,6 +18,8 @@
 #import <DiskArbitration/DiskArbitration.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
+#import <sys/sysctl.h>
+#import <sys/time.h>
 #import <sys/xattr.h>
 
 static int checks, failures;
@@ -44,7 +47,7 @@ static void Wait(double seconds) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate d
 
 /// Runs the event loop until the condition holds, at most five seconds.
 static BOOL Until(BOOL (^condition)(void)) {
-    for (int i = 0; i < 250; i++) { if (condition()) return YES; Wait(0.02); }
+    for (int i = 0; i < 250; i++) @autoreleasepool { if (condition()) return YES; Wait(0.02); }   // looking must not keep anything alive
     return condition();
 }
 #define UNTIL(x) CHECK(Until(^BOOL { return (BOOL)(x); }))
@@ -250,6 +253,19 @@ static void TestFiles(void) {
     Send(@"unpack:");
     UNTIL(Shows(app.left, @"packed"));
     CHECK(Exists(P(left, @"packed/Photos/IMG_1.jpg")));
+    // Files of several folders, out of one list, become one archive in the folder that holds them all.
+    [app.left goTo:({ NCPlace *p = [NCPlace path:left]; p.found = @[[NCItem itemAtPath:P(left, @"Photos/IMG_1.jpg")], [NCItem itemAtPath:P(left, @"renamed.txt")]]; p; }) select:nil];
+    UNTIL(app.left.place.found && Shows(app.left, @"renamed.txt") && Shows(app.left, @"IMG_1.jpg"));
+    Select(app.left, @[@"IMG_1.jpg", @"renamed.txt"]);
+    Send(@"pack:");
+    Type(0, @"collected");
+    Press(@"Pack");
+    UNTIL(Exists(P(left, @"collected.zip")));
+    CHECK([[[[NCArchive entriesOf:P(left, @"collected.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)] isEqual:(@[@"IMG_1.jpg", @"renamed.txt"])]);
+    Send(@"goUp:");
+    UNTIL(app.left.place.isLocalFolder && Shows(app.left, @"collected.zip"));
+    [NSFileManager.defaultManager removeItemAtPath:P(left, @"collected.zip") error:nil];
+    UNTIL(!Shows(app.left, @"collected.zip"));
     Send(@"browseArchive:");
     Press(@"Close");
 
@@ -259,7 +275,7 @@ static void TestFiles(void) {
     Press(@"Continue");
     Type(0, @"secret");
     Press(@"Encrypt");
-    UNTIL(Shows(app.left, @"renamed.txt.ncenc"));
+    UNTIL(Shows(app.left, @"renamed.txt.mgenc"));
     Send(@"checksums:");
     Press(@"Close");
     Send(@"metadata:");
@@ -1698,11 +1714,298 @@ static void TestServer(void) {
     Send(@"copyToOther:");
     UNTIL(Shows(app.left, @"tone.wav"));
     CHECK([[NSData dataWithContentsOfFile:P(left, @"Fresh/tone.wav")] isEqualToData:[NSData dataWithContentsOfFile:P(left, @"tone.wav")]]);
+    // Whole folders in both directions, and a question before anything on the server is replaced.
+    [app.left go:left];
+    UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"Photos"));
+    NSArray *photos = [[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(left, @"Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)];
+    Select(app.left, @[@"Photos"]);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.right, @"Photos"));
+    UNTIL(!app.queue.busy);
+    Select(app.left, @[@"Photos"]);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    Press(@"Cancel");
+    [app.left go:P(left, @"Fresh")];
+    UNTIL([app.left.path hasSuffix:@"Fresh"]);
+    Select(app.right, @[@"Photos"]);
+    Send(@"copyToOther:");
+    UNTIL(Shows(app.left, @"Photos"));
+    UNTIL([[[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(left, @"Fresh/Photos") error:nil] sortedArrayUsingSelector:@selector(compare:)] isEqualToArray:photos]);
     Send(@"disconnect:");
     UNTIL(!app.right.place.site);
+    // The password is kept only when asked for, comes back into the form, and goes with the site.
+    NSMutableDictionary *kept = [NSMutableDictionary dictionary];   // instead of the Keychain of whoever runs this
+    Method keep = class_getInstanceMethod(NCSite.class, @selector(keepPassword:)), forget = class_getInstanceMethod(NCSite.class, @selector(forgetPassword)), get = class_getInstanceMethod(NCSite.class, @selector(keptPassword));
+    IMP keeps = method_setImplementation(keep, imp_implementationWithBlock(^BOOL(NCSite *me, NSError **e) { kept[me.host] = me.password; return YES; }));
+    IMP forgets = method_setImplementation(forget, imp_implementationWithBlock(^(NCSite *me) { [kept removeObjectForKey:me.host]; }));
+    IMP gets = method_setImplementation(get, imp_implementationWithBlock(^NSString *(NCSite *me) { return kept[me.host]; }));
+    Send(@"siteManager:");
+    UNTIL(Sheet() != nil);
+    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    NSSecureTextField *secret = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSecureTextField.class]; });
+    NSButton *remember = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Remember in the Keychain"]; });
+    CHECK(remember && !remember.state);
+    Type(1, @"one.example");
+    secret.stringValue = @"first";
+    [ButtonNamed(Sheet().contentView, @"Save") performClick:nil];
+    CHECK(!kept.count && grid.rows.count == 1 && ![[[NSUserDefaults.standardUserDefaults arrayForKey:@"sites"] description] containsString:@"first"]);
+    remember.state = YES;
+    [ButtonNamed(Sheet().contentView, @"Save") performClick:nil];
+    CHECK([kept isEqual:@{ @"one.example": @"first" }]);
+    CHECK(grid.rows.count == 1 && ![[[NSUserDefaults.standardUserDefaults arrayForKey:@"sites"] description] containsString:@"first"]);
+    secret.stringValue = @"";
+    grid.opened(0);
+    UNTIL([secret.stringValue isEqualToString:@"first"] && remember.state);
+    [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+    [ButtonNamed(Sheet().contentView, @"Remove") performClick:nil];
+    CHECK(!kept.count && !grid.rows.count);
+    Press(@"Close");
+    method_setImplementation(keep, keeps); method_setImplementation(forget, forgets); method_setImplementation(get, gets);
     [app.right go:right];
     [app.left go:left];
     UNTIL([app.right.path isEqualToString:right] && [app.left.path isEqualToString:left]);
+    [app.left focusList];
+}
+
+/// The commands that no other test uses, each with its effect.
+static void TestOtherCommands(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *a = P(left, @"Every"), *b = P(right, @"Every");
+    void (^write)(NSString *, NSString *) = ^(NSString *path, NSString *text) { [text writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil]; };
+    NSString *(^read)(NSString *) = ^(NSString *path) { return [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil]; };
+    for (NSString *folder in @[P(a, @"deep/er"), P(a, @"Thing.app/Contents"), b]) [fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    write(P(a, @"one.txt"), @"same"); write(P(a, @"two.txt"), @"second"); write(P(a, @"deep/er/three.txt"), @"third");
+    write(P(b, @"copy.txt"), @"same"); write(P(b, @"two.txt"), @"changed");
+    void (^at)(NSString *, NSString *) = ^(NSString *l, NSString *r) {
+        [app.right go:r]; [app.left go:l];
+        [app.left focusList];
+        UNTIL([app.left.path isEqualToString:l] && [app.right.path isEqualToString:r] && app.left.items.count > 1 && app.active == app.left);
+    };
+    __block NSString *said = @"";
+    Method toast = class_getInstanceMethod(NCMain.class, @selector(toast:symbol:color:busy:));
+    void (*speak)(id, SEL, NSString *, NSString *, NSColor *, BOOL) = (void *)method_getImplementation(toast);
+    method_setImplementation(toast, imp_implementationWithBlock(^(id me, NSString *text, NSString *symbol, NSColor *color, BOOL busy) { said = text; speak(me, @selector(toast:symbol:color:busy:), text, symbol, color, busy); }));
+
+    // Going around.
+    at(a, b);
+    Send(@"swapPanels:");
+    UNTIL([app.left.path isEqualToString:b] && [app.right.path isEqualToString:a]);
+    Send(@"swapPanels:");
+    UNTIL([app.left.path isEqualToString:a] && [app.right.path isEqualToString:b]);
+    Send(@"switchPanel:");
+    CHECK(app.active == app.right);
+    Send(@"switchPanel:");
+    CHECK(app.active == app.left);
+    Send(@"sameFolder:");
+    UNTIL([app.right.path isEqualToString:a]);
+    at(a, b);
+    Select(app.left, @[@"deep"]);
+    Send(@"openSelected:");
+    UNTIL([app.left.path isEqualToString:P(a, @"deep")]);
+    Send(@"goHome:");
+    UNTIL([app.left.path isEqualToString:NSHomeDirectory()]);
+    at(a, b);
+    Select(app.left, @[@"Thing.app"]);
+    Send(@"openPackage:");
+    UNTIL([app.left.path isEqualToString:P(a, @"Thing.app")]);
+    at(a, b);
+    Send(@"newTab:");
+    Send(@"previousTab:");
+    CHECK(app.left.tabCount == 2);
+    Send(@"nextTab:");
+    Send(@"closeTab:");
+    CHECK(app.left.tabCount == 1);
+    at(a, b);
+    Send(@"editPath:");
+    NSText *typed = (NSText *)app.window.firstResponder;
+    CHECK([typed isKindOfClass:NSText.class] && [typed.string isEqualToString:a]);
+    [app.left focusList];
+    Send(@"focusFilter:");
+    CHECK([app.window.firstResponder isKindOfClass:NSText.class]);
+    [app.left focusList];
+    Send(@"toggleFlat:");
+    UNTIL(Shows(app.left, @"three.txt"));
+    Send(@"toggleFlat:");
+    UNTIL(!Shows(app.left, @"three.txt"));
+    Select(app.left, @[@"one.txt"]);
+    Send(@"invertSelection:");
+    CHECK(![[app.left.targets valueForKey:@"name"] containsObject:@"one.txt"] && [[app.left.targets valueForKey:@"name"] containsObject:@"two.txt"]);
+    Send(@"refresh:");
+    UNTIL(Shows(app.left, @"one.txt"));
+    NSMenuItem *bookmark = [NSMenuItem new];
+    bookmark.representedObject = b;
+    [app performSelector:@selector(goBookmark:) withObject:bookmark];
+    UNTIL([app.left.path isEqualToString:b]);
+
+    // The clipboard. The tests have one of their own.
+    at(a, b);
+    Select(app.left, @[@"one.txt"]);
+    Send(@"copy:");
+    Send(@"switchPanel:");
+    Send(@"paste:");
+    UNTIL(Shows(app.right, @"one.txt") && Exists(P(a, @"one.txt")));
+    Send(@"switchPanel:");
+    Select(app.left, @[@"deep"]);
+    Send(@"cut:");
+    CHECK(Exists(P(a, @"deep")));
+    Send(@"switchPanel:");
+    Send(@"paste:");
+    UNTIL(Exists(P(b, @"deep/er/three.txt")) && !Exists(P(a, @"deep")));
+    UNTIL(Shows(app.right, @"deep") && !app.queue.busy);
+    Select(app.right, @[@"deep"]);
+    Send(@"copy:");
+    Send(@"switchPanel:");
+    Send(@"pasteMove:");
+    UNTIL(Exists(P(a, @"deep/er/three.txt")) && !Exists(P(b, @"deep")));
+    UNTIL(Shows(app.left, @"deep") && !app.queue.busy);
+
+    // Tags are those of the Finder.
+    Select(app.left, @[@"one.txt"]);
+    NSMenuItem *tag = [NSMenuItem new];
+    tag.tag = NCTagGreen;
+    [app performSelector:@selector(setTag:) withObject:tag];
+    NSNumber *label;
+    [[NSURL fileURLWithPath:P(a, @"one.txt")] getResourceValue:&label forKey:NSURLLabelNumberKey error:nil];
+    CHECK(label.integerValue == NCTagGreen);
+
+    // A new file opens in the editor.
+    Send(@"newFile:");
+    Type(0, @"fresh.txt");
+    Press(@"Create");
+    UNTIL(Exists(P(a, @"fresh.txt")));
+    NSWindow *(^editor)(void) = ^NSWindow * { for (NSWindow *w in NSApp.windows) if (w.visible && w != app.window && [w.title containsString:@"fresh.txt"]) return w; return nil; };
+    UNTIL(editor() != nil);
+    [editor() performClose:nil];
+    UNTIL(!editor());
+    [app.left focusList];
+
+    // Parts, encryption, checksums.
+    NSData *whole = [[@"" stringByPaddingToLength:3000000 withString:@"0123456789" startingAtIndex:0] dataUsingEncoding:NSUTF8StringEncoding];
+    [whole writeToFile:P(a, @"whole.bin") atomically:NO];
+    UNTIL(Shows(app.left, @"whole.bin"));
+    Select(app.left, @[@"whole.bin"]);
+    Send(@"splitFile:");
+    Type(0, @"1");
+    [((NSButton *)[Sheet() defaultButtonCell].controlView) performClick:nil];
+    UNTIL(Shows(app.left, @"whole.bin.003"));
+    [fm removeItemAtPath:P(a, @"whole.bin") error:nil];
+    UNTIL(!Shows(app.left, @"whole.bin"));
+    Select(app.left, @[@"whole.bin.001"]);
+    Send(@"joinFiles:");
+    UNTIL([[NSData dataWithContentsOfFile:P(a, @"whole.bin")] isEqualToData:whole]);
+    for (NSString *part in @[@"001", @"002", @"003"]) [fm removeItemAtPath:P(a, [@"whole.bin." stringByAppendingString:part]) error:nil];
+    Select(app.left, @[@"two.txt"]);
+    Send(@"encrypt:");
+    Type(0, @"pass"); Press(@"Continue");
+    Type(0, @"pass"); Press(@"Encrypt");
+    UNTIL(Shows(app.left, @"two.txt.mgenc"));
+    [fm removeItemAtPath:P(a, @"two.txt") error:nil];
+    UNTIL(!Shows(app.left, @"two.txt"));
+    Select(app.left, @[@"two.txt.mgenc"]);
+    Send(@"decrypt:");
+    Type(0, @"wrong"); Press(@"Decrypt");
+    UNTIL([said containsString:@"Wrong password"] || Sheet() != nil);
+    if (Sheet()) Press(@"OK");
+    CHECK(!Exists(P(a, @"two.txt")));
+    Select(app.left, @[@"two.txt.mgenc"]);
+    Send(@"decrypt:");
+    Type(0, @"pass"); Press(@"Decrypt");
+    UNTIL([read(P(a, @"two.txt")) isEqualToString:@"second"]);
+    Send(@"createManifest:");
+    UNTIL(Shows(app.left, @"checksums.sha256"));
+    for (NSString *answer in @[@"All files are intact.", @"Some files differ."]) {
+        Select(app.left, @[@"checksums.sha256"]);
+        Send(@"verifyManifest:");
+        UNTIL(Sheet() != nil);
+        CHECK(Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue isEqualToString:answer]; }) != nil);
+        Press(@"OK");
+        write(P(a, @"one.txt"), @"SAME");
+    }
+    write(P(a, @"one.txt"), @"same");
+
+    // Comparing.
+    [app.left reload];
+    UNTIL(Shows(app.left, @"two.txt") && Shows(app.right, @"two.txt"));
+    Select(app.right, @[@"two.txt"]);
+    Select(app.left, @[@"two.txt"]);
+    Send(@"diffFiles:");
+    UNTIL(Sheet() != nil);
+    Press(@"Close");
+    Send(@"findDuplicates:");
+    UNTIL(Sheet() != nil);
+    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    CHECK(grid.rows.count == 3 && grid.checked.count == 2);   // one.txt here, one.txt and copy.txt there; the first one stays
+    Press(@"Close");
+    Send(@"toggleAutoSync:");
+    CHECK([app valueForKey:@"autoSync"] != nil);
+    Send(@"toggleAutoSync:");
+    CHECK([app valueForKey:@"autoSync"] == nil && [said isEqualToString:@"Automatic checking is off."]);
+
+    // The list of files, in the place that the panel of macOS would name.
+    Method ask = class_getInstanceMethod(NSSavePanel.class, @selector(beginSheetModalForWindow:completionHandler:)), url = class_getInstanceMethod(NSSavePanel.class, @selector(URL));
+    IMP asks = method_setImplementation(ask, imp_implementationWithBlock(^(id me, NSWindow *w, void (^then)(NSModalResponse)) { then(NSModalResponseOK); }));
+    IMP names = method_setImplementation(url, imp_implementationWithBlock(^NSURL *(id me) { return [NSURL fileURLWithPath:P(a, @"list.csv")]; }));
+    Select(app.left, @[]);
+    Send(@"exportList:");
+    UNTIL([read(P(a, @"list.csv")) containsString:@"one.txt"]);
+    method_setImplementation(ask, asks);
+    method_setImplementation(url, names);
+
+    // What other programs are asked for.
+    __block NSArray *shown, *opened;
+    Method reveal = class_getInstanceMethod(NSWorkspace.class, @selector(activateFileViewerSelectingURLs:));
+    Method open = class_getInstanceMethod(NSWorkspace.class, @selector(openURLs:withApplicationAtURL:configuration:completionHandler:));
+    IMP reveals = method_setImplementation(reveal, imp_implementationWithBlock(^(id me, NSArray *urls) { shown = urls; }));
+    IMP opens = method_setImplementation(open, imp_implementationWithBlock(^(id me, NSArray *urls, NSURL *with, id how, id then) { opened = @[urls, with]; }));
+    UNTIL(Shows(app.left, @"one.txt"));
+    Select(app.left, @[@"one.txt"]);
+    Send(@"revealInFinder:");
+    CHECK([[shown.firstObject path] isEqualToString:P(a, @"one.txt")]);
+    Send(@"terminalHere:");
+    CHECK([[[opened.firstObject firstObject] path] isEqualToString:a] && [[opened.lastObject lastPathComponent] isEqualToString:@"Terminal.app"] && Exists([opened.lastObject path]));
+    method_setImplementation(reveal, reveals);
+    method_setImplementation(open, opens);
+
+    // Themes: every one, and the switch between light and dark.
+    NSString *before = NCTheme.current.name;
+    for (NSString *name in NCTheme.names) {
+        NSMenuItem *item = [NSMenuItem new];
+        item.representedObject = name;
+        [app performSelector:@selector(useTheme:) withObject:item];
+        CHECK([NCTheme.current.name isEqualToString:name]);
+    }
+    [NCTheme use:@"Dark"];
+    Send(@"toggleDark:");
+    CHECK([NCTheme.current.name isEqualToString:@"Light"]);
+    Send(@"toggleDark:");
+    CHECK([NCTheme.current.name isEqualToString:@"Dark"]);
+    [NCTheme use:before];
+    // The panels are made anew. The way to another folder goes on, and the old panel has no say any more.
+    @autoreleasepool {
+        NCPanel *old = app.left;
+        [old goTo:[NCPlace path:P(a, @"deep")] select:nil];
+        [app rebuild];
+        CHECK(app.left != old);
+        [old reload];
+        UNTIL([app.left.path isEqualToString:P(a, @"deep")]);
+        [app.left go:b];
+        UNTIL([app.left.path isEqualToString:b]);
+        write(P(a, @"noise.txt"), @"x"); write(P(a, @"deep/noise.txt"), @"x");
+        [old reload];
+        Wait(0.5);
+        CHECK([app.left.path isEqualToString:b]);
+    }
+    NSHashTable *panels = [NSHashTable weakObjectsHashTable];
+    for (int i = 0; i < 5; i++) @autoreleasepool { [panels addObject:app.left]; [panels addObject:app.right]; [app rebuild]; Wait(0.1); }
+    UNTIL(!panels.allObjects.count);   // nothing piles up in memory
+
+    method_setImplementation(toast, (IMP)speak);
+    [app.left go:left]; [app.right go:right];
+    UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:right]);
+    [fm removeItemAtPath:a error:nil];
+    [fm removeItemAtPath:b error:nil];
+    UNTIL(!Shows(app.left, @"Every") && !Shows(app.right, @"Every"));
     [app.left focusList];
 }
 
@@ -1811,6 +2114,15 @@ static void CheckReadable(NSWindow *window, NSString *where) {
     seen = seen ?: [NSMutableSet set];
     Wait(0.35);   // the sheet has arrived
     [window displayIfNeeded];
+    // A picture may be taken between two drawings, with a list still empty. A real fault is there the second time too.
+    int before = failures;
+    NSMutableSet *known = [seen mutableCopy];
+    ReadTexts(window.contentView, PictureOf(window), seen, where);
+    if (failures == before) return;
+    failures = before;
+    seen = known;
+    puts("once more:");
+    Wait(0.5);
     ReadTexts(window.contentView, PictureOf(window), seen, where);
 }
 
@@ -2075,7 +2387,11 @@ static void TestLanguage(NSString *code) {
     ];
     NCLanguage.current = code;
     NSString *theme = NSProcessInfo.processInfo.environment[@"NC_READ"];
-    if (theme) { [NCTheme use:theme]; [app rebuild]; }
+    if (theme) {
+        [NCTheme use:theme];
+        [app rebuild];
+        if ([theme isEqualToString:@"System"]) printf("the Mac is %s\n", [app.window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] == NSAppearanceNameAqua ? "light" : "dark");
+    }
     if (NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]) { [NCTheme use:NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]]; [app rebuild]; LookActive(); TestHelp(code); return; }   // only the manual, in this theme
     CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
     for (NSNumber *width in @[@(app.window.contentMinSize.width), @960, @1240]) {
@@ -2268,6 +2584,9 @@ static void RunTests(NSString *domain) {
         exit(failures != 0);
     }
     Shot(@"start");
+    // Whoever works on this Mac meanwhile keeps the clipboard.
+    NSPasteboard *own = [NSPasteboard pasteboardWithUniqueName];
+    method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));
     TestMenus(NSApp.mainMenu);
     NSMutableSet *keys = [NSMutableSet set];
     for (NSMenuItem *item in Commands(NSApp.mainMenu)) {   // a second command with the same shortcut would never hear it
@@ -2303,6 +2622,7 @@ static void RunTests(NSString *domain) {
     TestFilm();
     TestMatroska();
     TestServer();
+    TestOtherCommands();
     TestTools();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
@@ -2311,8 +2631,30 @@ static void RunTests(NSString *domain) {
     exit(failures != 0);
 }
 
+/// From the start of the process to the files on the screen.
+static void MeasureStart(void) {
+    struct kinfo_proc me;
+    size_t size = sizeof me;
+    int name[] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
+    if (sysctl(name, 4, &me, &size, NULL, 0)) return;
+    struct timeval born = me.kp_proc.p_un.__p_starttime;
+    [NSTimer scheduledTimerWithTimeInterval:0.001 repeats:YES block:^(NSTimer *t) {
+        NCMain *main = (NCMain *)NSApp.delegate;
+        if (!main.window.visible || !main.left.items.count) return;
+        [t invalidate];
+        [main.window displayIfNeeded];
+        [CATransaction flush];
+        struct timeval now;
+        gettimeofday(&now, NULL);
+        printf("start, until the files show   %.0f ms\n", (now.tv_sec - born.tv_sec) * 1000.0 + (now.tv_usec - born.tv_usec) / 1000.0);
+        fflush(stdout);
+        if ([NSProcessInfo.processInfo.environment[@"NC_SPEED"] isEqual:@"start"]) exit(0);
+    }];
+}
+
 @implementation NCUITests
 + (void)load {
+    if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) { MeasureStart(); }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
             // A timer, not the main queue: nested event loops could not serve the queue from inside one of its blocks.

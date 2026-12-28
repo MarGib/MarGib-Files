@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "Split File…" = "Splits bestand…";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Versleutel met AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Ontsleutel (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Versleutel met AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Ontsleutel (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Controlesommen (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Verify .sha256 Manifest" = "Controleer lijst .sha256";
@@ -81,6 +81,7 @@
 "Refresh" = "Vernieuw";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
 "Go|menu" = "Ga";
+"Network|menu" = "Netwerk";
 "Back" = "Terug";
 "Forward" = "Vooruit";
 "Parent Folder" = "Bovenliggende map";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Verplaatsen van of naar een server kan niet. Kopieer in plaats daarvan.";
 "Copy through a local folder." = "Kopieer via een lokale map.";
 "Both panels show the same folder." = "Beide panelen tonen dezelfde map.";
-"Only files are transferred, folders are skipped." = "Alleen bestanden worden overgezet, mappen worden overgeslagen.";
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Bestanden op de server vervangen?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
 "Delete permanently: %@?" = "Definitief verwijderen: %@?";
 "Move to Trash: %@?" = "Naar de prullenmand: %@?";
-"Files from one folder can be packed together." = "Alleen bestanden uit één map kunnen samen worden ingepakt.";
 "Packing…" = "Inpakken…";
 "Packed: %@ (%@)" = "Ingepakt: %@ (%@)";
 "Unpacking…" = "Uitpakken…";
@@ -207,7 +206,7 @@
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "Encrypting…" = "Versleutelen…";
 "Encrypted: %@. The original stays." = "Versleuteld: %@. Het origineel blijft staan.";
-"Select an .ncenc file." = "Selecteer een .ncenc-bestand.";
+"Select an .mgenc file." = "Selecteer een .mgenc-bestand.";
 "Decrypt" = "Ontsleutel";
 "Decrypting…" = "Ontsleutelen…";
 "Decrypted: %@" = "Ontsleuteld: %@";
@@ -290,7 +289,6 @@
 "Server" = "Server";
 "User" = "Gebruiker";
 "any name" = "willekeurige naam";
-"never saved" = "wordt nooit bewaard";
 "Name:" = "Naam:";
 "Protocol:" = "Protocol:";
 "Server:" = "Server:";
@@ -299,6 +297,8 @@
 "Password:" = "Wachtwoord:";
 "Folder:" = "Map:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dubbelklik op een bewaarde server om het formulier in te vullen. SFTP opent in Terminal. Gewoon FTP verstuurt wachtwoorden onversleuteld.";
+"Remember in the Keychain" = "Bewaar in de sleutelhanger";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS bewaart het wachtwoord versleuteld. Na een update van MarGib Files kan het om toestemming vragen.";
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- en SFTP-servers";
 "Connect" = "Verbind";
 "Remove" = "Verwijder";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
 "Not enough space: %@ needed, %@ free." = "Te weinig ruimte: %@ nodig, %@ vrij.";
 "%@ changed while it was being moved. The original stays." = "%@ is tijdens het verplaatsen gewijzigd. Het origineel blijft.";
+"%@ is a link to a folder and was skipped." = "%@ is een koppeling naar een map en is overgeslagen.";
 "The phone did not send the file." = "De telefoon heeft het bestand niet gestuurd.";
 "The phone did not send the whole file." = "De telefoon heeft niet het hele bestand gestuurd.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";

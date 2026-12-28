@@ -13,18 +13,20 @@
 #import <sys/stat.h>
 #import <sys/vnode.h>
 
-enum { ChunkSize = 1 << 20, HeaderSize = kCCBlockSizeAES128 * 2, KeyRounds = 100000, SearchTextLimit = 2 << 20 };
+enum { ChunkSize = 1 << 20, SearchTextLimit = 2 << 20 };
+enum { MarkSize = 8, SaltSize = 16, HeaderSize = MarkSize + SaltSize + kCCBlockSizeAES128, CheckSize = CC_SHA256_DIGEST_LENGTH, KeyRounds = 600000, OldKeyRounds = 100000 };
+static const char Mark[] = "MGFILES2";
 
 #define FAIL(e, value) do { NSError *_e = (e); if (error) *error = _e; return value; } while (0)
 
-/// Feeds a file to `use` in chunks. Returns 0, errno, or the first non-zero value `use` returns.
-static int ReadChunks(int fd, int (^use)(const uint8_t *bytes, size_t n)) {
+/// Feeds a file to `use` in chunks, up to `most` bytes of it. Returns 0, errno, or the first non-zero value `use` returns.
+static int ReadChunks(int fd, int64_t most, int (^use)(const uint8_t *bytes, size_t n)) {
     uint8_t *buffer = malloc(ChunkSize);
     ssize_t n;
     int code = 0;
-    while (!code && (n = read(fd, buffer, ChunkSize))) {
+    while (!code && most > 0 && (n = read(fd, buffer, (size_t)MIN(most, ChunkSize)))) {
         if (n < 0) { if (errno == EINTR) continue; code = errno; }
-        else code = use(buffer, (size_t)n);
+        else { code = use(buffer, (size_t)n); most -= n; }
     }
     free(buffer);
     return code;
@@ -61,7 +63,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
     CC_MD5_CTX *mdRef = md5 ? &md : NULL;
     CC_SHA256_Init(&sha);
     CC_MD5_Init(&md);
-    int code = ReadChunks(fd, ^int(const uint8_t *bytes, size_t n) {
+    int code = ReadChunks(fd, INT64_MAX, ^int(const uint8_t *bytes, size_t n) {
         CC_SHA256_Update(shaRef, bytes, (CC_LONG)n);
         if (mdRef) CC_MD5_Update(mdRef, bytes, (CC_LONG)n);
         return 0;
@@ -115,51 +117,112 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
 
 #pragma mark Encryption
 
-+ (BOOL)crypt:(CCOperation)operation from:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
-    if ([NCFileOps exists:target]) FAIL(NCPosixError(EEXIST, target), NO);
-    int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
-    if (in < 0) FAIL(NCPosixError(errno, source), NO);
-    NSError *(^damaged)(void) = ^{ return NCError(L(@"Wrong password or damaged file.")); };
+/// Keys from the password: the first 32 bytes for AES, the other 32 for the check (only in the present format).
+static void MakeKeys(NSString *password, const uint8_t *salt, unsigned rounds, uint8_t *keys, size_t length) {
+    // The same letters may be written in two ways, and the two systems prefer different ones.
+    NSData *secret = [password.precomposedStringWithCanonicalMapping dataUsingEncoding:NSUTF8StringEncoding];
+    CCKeyDerivationPBKDF(kCCPBKDF2, secret.bytes, secret.length, salt, SaltSize, kCCPRFHmacAlgSHA256, rounds, keys, length);
+}
 
-    uint8_t header[HeaderSize], key[kCCKeySizeAES256];
-    if (operation == kCCEncrypt) CCRandomGenerateBytes(header, sizeof header);
-    else if (read(in, header, sizeof header) != sizeof header) { close(in); FAIL(damaged(), NO); }
-    NSData *secret = [password dataUsingEncoding:NSUTF8StringEncoding];
-    CCKeyDerivationPBKDF(kCCPBKDF2, secret.bytes, secret.length, header, kCCBlockSizeAES128, kCCPRFHmacAlgSHA256, KeyRounds, key, sizeof key);
-    CCCryptorRef cryptor = NULL;
-    CCCryptorCreate(operation, kCCAlgorithmAES, kCCOptionPKCS7Padding, key, sizeof key, header + kCCBlockSizeAES128, &cryptor);
-    memset_s(key, sizeof key, 0, sizeof key);
-
-    NSString *temp = [target.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".nc-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+/// Writes a file under a temporary name and gives it the right one when `write` succeeded, so nothing half done is left.
+static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int out)) {
+    NSString *temp = [target.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     int out = open(temp.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0600);
-    int code = out < 0 ? errno : 0;
-    if (!code && operation == kCCEncrypt) code = WriteAll(out, header, sizeof header);
-    uint8_t *buffer = malloc(ChunkSize + kCCBlockSizeAES128);
-    if (!code) code = ReadChunks(in, ^int(const uint8_t *bytes, size_t n) {
-        size_t produced = 0;
-        if (CCCryptorUpdate(cryptor, bytes, n, buffer, ChunkSize + kCCBlockSizeAES128, &produced)) return EIO;
-        return WriteAll(out, buffer, produced);
-    });
-    NSError *failure = nil;
-    size_t last = 0;
-    if (code) failure = NCPosixError(code, target);
-    else if (CCCryptorFinal(cryptor, buffer, ChunkSize, &last) || (operation == kCCDecrypt && last > kCCBlockSizeAES128)) failure = damaged();
-    else if ((code = WriteAll(out, buffer, last))) failure = NCPosixError(code, target);
-    free(buffer);
-    CCCryptorRelease(cryptor);
-    close(in);
-    if (out >= 0 && close(out) && !failure) failure = NCPosixError(errno, target);
+    if (out < 0) FAIL(NCPosixError(errno, target), NO);
+    NSError *failure = write(out);
+    if (close(out) && !failure) failure = NCPosixError(errno, target);
     if (!failure) [NCFileOps rename:temp to:target error:&failure];
     if (failure) { unlink(temp.fileSystemRepresentation); FAIL(failure, NO); }
     return YES;
 }
 
 + (BOOL)encrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
-    return [self crypt:kCCEncrypt from:source to:target password:password error:error];
+    if ([NCFileOps exists:target]) FAIL(NCPosixError(EEXIST, target), NO);
+    int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+    if (in < 0) FAIL(NCPosixError(errno, source), NO);
+    BOOL done = WriteWhole(target, error, ^NSError *(int out) {
+        uint8_t header[HeaderSize], keys[2 * kCCKeySizeAES256];
+        memcpy(header, Mark, MarkSize);
+        if (CCRandomGenerateBytes(header + MarkSize, HeaderSize - MarkSize)) return NCPosixError(EIO, target);
+        MakeKeys(password, header + MarkSize, KeyRounds, keys, sizeof keys);
+        __block CCHmacContext check;
+        CCHmacInit(&check, kCCHmacAlgSHA256, keys + kCCKeySizeAES256, kCCKeySizeAES256);
+        CCCryptorRef cryptor = NULL;
+        CCCryptorCreate(kCCEncrypt, kCCAlgorithmAES, kCCOptionPKCS7Padding, keys, kCCKeySizeAES256, header + MarkSize + SaltSize, &cryptor);
+        memset_s(keys, sizeof keys, 0, sizeof keys);
+
+        int (^write)(const uint8_t *, size_t) = ^int(const uint8_t *bytes, size_t n) {
+            CCHmacUpdate(&check, bytes, n);
+            return WriteAll(out, bytes, n);
+        };
+        uint8_t *buffer = malloc(ChunkSize + kCCBlockSizeAES128), print[CheckSize];
+        size_t last = 0;
+        int code = write(header, sizeof header);
+        if (!code) code = ReadChunks(in, INT64_MAX, ^int(const uint8_t *bytes, size_t n) {
+            size_t produced = 0;
+            return CCCryptorUpdate(cryptor, bytes, n, buffer, ChunkSize + kCCBlockSizeAES128, &produced) ? EIO : write(buffer, produced);
+        });
+        if (!code) code = CCCryptorFinal(cryptor, buffer, ChunkSize, &last) ? EIO : write(buffer, last);
+        CCHmacFinal(&check, print);
+        if (!code) code = WriteAll(out, print, sizeof print);
+        free(buffer);
+        CCCryptorRelease(cryptor);
+        return code ? NCPosixError(code, target) : nil;
+    });
+    close(in);
+    return done;
 }
 
 + (BOOL)decrypt:(NSString *)source to:(NSString *)target password:(NSString *)password error:(NSError **)error {
-    return [self crypt:kCCDecrypt from:source to:target password:password error:error];
+    if ([NCFileOps exists:target]) FAIL(NCPosixError(EEXIST, target), NO);
+    int in = open(source.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+    if (in < 0) FAIL(NCPosixError(errno, source), NO);
+    NSError *(^damaged)(void) = ^{ return NCError(L(@"Wrong password or damaged file.")); };
+
+    uint8_t header[HeaderSize] = { 0 }, keys[2 * kCCKeySizeAES256];
+    struct stat st;
+    BOOL read = !fstat(in, &st) && pread(in, header, sizeof header, 0) >= HeaderSize - MarkSize;
+    BOOL checked = read && !memcmp(header, Mark, MarkSize);   // files from before the check start right with the salt
+    int64_t start = checked ? HeaderSize : HeaderSize - MarkSize, length = st.st_size - start - (checked ? CheckSize : 0);
+    if (!read || length < kCCBlockSizeAES128 || length % kCCBlockSizeAES128) { close(in); FAIL(damaged(), NO); }
+    const uint8_t *salt = checked ? header + MarkSize : header;
+    MakeKeys(password, salt, checked ? KeyRounds : OldKeyRounds, keys, checked ? sizeof keys : kCCKeySizeAES256);
+
+    if (checked) {   // nothing is decrypted before the whole file has proved right
+        __block CCHmacContext check;
+        uint8_t print[CheckSize], written[CheckSize];
+        CCHmacInit(&check, kCCHmacAlgSHA256, keys + kCCKeySizeAES256, kCCKeySizeAES256);
+        int code = ReadChunks(in, start + length, ^int(const uint8_t *bytes, size_t n) { CCHmacUpdate(&check, bytes, n); return 0; });
+        CCHmacFinal(&check, print);
+        BOOL right = pread(in, written, sizeof written, start + length) == sizeof written && !timingsafe_bcmp(print, written, sizeof print);
+        if (code || !right) { close(in); memset_s(keys, sizeof keys, 0, sizeof keys); FAIL(code ? NCPosixError(code, source) : damaged(), NO); }
+    }
+    CCCryptorRef cryptor = NULL;
+    // The filling at the end is checked here: macOS lets a wrong one pass.
+    CCCryptorCreate(kCCDecrypt, kCCAlgorithmAES, 0, keys, kCCKeySizeAES256, salt + SaltSize, &cryptor);
+    memset_s(keys, sizeof keys, 0, sizeof keys);
+    BOOL done = WriteWhole(target, error, ^NSError *(int out) {
+        uint8_t *buffer = malloc(ChunkSize + kCCBlockSizeAES128);
+        __block int64_t left = length;
+        __block BOOL right = NO;
+        int code = lseek(in, start, SEEK_SET) < 0 ? errno : ReadChunks(in, length, ^int(const uint8_t *bytes, size_t n) {
+            size_t produced = 0;
+            if (CCCryptorUpdate(cryptor, bytes, n, buffer, ChunkSize + kCCBlockSizeAES128, &produced)) return EIO;
+            left -= produced;
+            if (!left && produced) {
+                uint8_t extra = buffer[produced - 1];
+                right = extra && extra <= kCCBlockSizeAES128 && extra <= produced;
+                for (size_t i = 1; right && i <= extra; i++) right = buffer[produced - i] == extra;
+                if (right) produced -= extra;
+            }
+            return WriteAll(out, buffer, produced);
+        });
+        free(buffer);
+        return code ? NCPosixError(code, target) : right ? nil : damaged();
+    });
+    CCCryptorRelease(cryptor);
+    close(in);
+    return done;
 }
 
 #pragma mark Split and join
@@ -210,7 +273,7 @@ static NSString *Hex(const uint8_t *bytes, size_t n) {
         name = [base stringByAppendingFormat:@".%03lu", parts + 1];
         int in = open(name.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
         if (in < 0) { if (errno != ENOENT || !parts) code = errno; break; }
-        code = ReadChunks(in, ^int(const uint8_t *bytes, size_t n) { return WriteAll(out, bytes, n); });
+        code = ReadChunks(in, INT64_MAX, ^int(const uint8_t *bytes, size_t n) { return WriteAll(out, bytes, n); });
         close(in);
         parts++;
     }

@@ -9,7 +9,10 @@
 
 @interface NCArchive : NSObject
 + (NSArray<NCArchiveEntry *> *)entriesOf:(NSString *)zip error:(NSError **)error;
-/// Packs files and folders that share one parent folder. Does not overwrite `zip`.
+/// The deepest folder that holds all of them.
++ (NSString *)commonFolderOf:(NSArray<NSString *> *)paths;
+/// Packs files and folders, also from different folders: side by side, or with their folders when two share a name.
+/// Does not overwrite `zip`.
 + (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip error:(NSError **)error;
 /// Unpacks everything, or only `entry`, without leaving `folder` whatever the archive says.
 + (BOOL)unpack:(NSString *)zip entry:(NSString *)entry to:(NSString *)folder error:(NSError **)error;

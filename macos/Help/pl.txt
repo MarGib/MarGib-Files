@@ -53,6 +53,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 | `⌫` | Przechodzi folder wyżej.
 | `⇥` | Zmienia panel.
 | `Home` `End` | Pierwszy i ostatni wiersz.
+| `Esc` | Przerywa czekanie na dysk lub serwer, który nie odpowiada.
 ^openSelected: | Otwiera folder lub plik pod kursorem.
 ^goBack: | Wraca do poprzedniego folderu.
 ^goForward: | Idzie znów dalej.
@@ -100,6 +101,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 - Mac nie zasypia podczas kopiowania plików.
 - Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
 - To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.
+- Przy przenoszeniu na inny dysk oryginały znikają dopiero wtedy, gdy kopie są tam bezpiecznie zapisane. Brak miejsca aplikacja zgłasza przed kopiowaniem.
 
 # conflict questionmark.folder Gdy plik już istnieje
 !conflict
@@ -208,12 +210,12 @@ Kliknij plik prawym przyciskiem i wybierz kolor. To tagi Findera, więc widać j
 
 == Narzędzia i sieć
 # zip archivebox Archiwa ZIP
-^pack: | Tworzy archiwum w tym samym folderze.
+^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
 ^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
 ^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
 
 # encrypt lock Szyfrowanie
-^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .ncenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
+^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
 ^decrypt: | Pyta o hasło i odtwarza plik.
 > Zapomnianego hasła nikt nie odzyska. Zanim usuniesz oryginał, odszyfruj raz kopię.
 Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
@@ -230,8 +232,8 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 ^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
 ^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
 ^disconnect: | Kończy połączenie.
-- {copyToOther:} pobiera i wysyła pliki. Całe foldery są pomijane, więc najpierw je spakuj.
-- Hasła nigdy nie są zapisywane. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
+- {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
+- Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the Keychain]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
 
 # commands terminal Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.

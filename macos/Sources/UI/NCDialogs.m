@@ -343,11 +343,16 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
     NSTextField *name = NCField(@"", L(@"any name"), 220), *host = NCField(@"", @"ftp.example.com", 220), *port = NCField(@"21", nil, 60),
                 *user = NCField(@"", @"anonymous", 220), *path = NCField(@"/", nil, 220);
     NSSecureTextField *password = [NSSecureTextField new];
-    password.placeholderString = L(@"never saved");
+    NSButton *remember = NCCheckbox(L(@"Remember in the Keychain"), NO);
+    remember.toolTip = L(@"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission.");
     NSPopUpButton *protocol = [NSPopUpButton new];
     [protocol addItemsWithTitles:@[@"FTP", @"FTPS", @"SFTP"]];
     NCFieldWatcher *watcher = [NCFieldWatcher new];
-    watcher.changed = ^{ port.stringValue = [protocol.titleOfSelectedItem isEqualToString:@"SFTP"] ? @"22" : @"21"; };
+    NCBlock suit = ^{   // SFTP asks in Terminal
+        password.enabled = remember.enabled = ![protocol.titleOfSelectedItem isEqualToString:@"SFTP"];
+        if (!remember.enabled) { password.stringValue = @""; remember.state = NO; }
+    };
+    watcher.changed = ^{ port.stringValue = [protocol.titleOfSelectedItem isEqualToString:@"SFTP"] ? @"22" : @"21"; suit(); };
     protocol.target = watcher;
     protocol.action = @selector(toggled:);
     NCSite *(^entered)(void) = ^NCSite * {
@@ -361,28 +366,49 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         s.user = user.stringValue;
         s.path = path.stringValue.length ? path.stringValue : @"/";
         s.password = password.stringValue;
+        s.remembers = remember.state;
         return s;
     };
+    /// Replaces the site of the same name; the password goes into the Keychain or out of it.
+    void (^save)(NCSite *) = ^(NCSite *s) {
+        for (NCSite *old in [sites copy]) if ([old.name isEqualToString:s.name]) {
+            if (old.remembers) [old forgetPassword];
+            [sites removeObject:old];
+        }
+        NSError *error;
+        if (s.remembers && ![s keepPassword:&error]) { s.remembers = NO; NCShowError(self.window, error); }
+        [sites addObject:s];
+        NCSite.saved = sites;
+        show();
+    };
+    __block NSUInteger asked = 0;
     grid.opened = ^(NSInteger row) {
         NCSite *s = sites[row];
+        NSUInteger mine = ++asked;
+        password.stringValue = @"";
+        remember.state = s.remembers;
+        __block NSString *kept;
+        if (s.remembers) NCBackground(^{ kept = s.keptPassword; }, ^{ if (mine == asked && !password.stringValue.length) password.stringValue = kept ?: @""; });
         name.stringValue = s.name ?: @"";
         [protocol selectItemWithTitle:s.protocol];
         host.stringValue = s.host ?: @"";
         port.integerValue = s.port;
         user.stringValue = s.user ?: @"";
         path.stringValue = s.path ?: @"/";
-        [password.window makeFirstResponder:password];
+        suit();
+        if (!s.remembers) [password.window makeFirstResponder:password];
     };
     NSGridView *form = NCForm(@[@[NCLabel(L(@"Name:"), nil), name], @[NCLabel(L(@"Protocol:"), nil), protocol],
         @[NCLabel(L(@"Server:"), nil), host], @[NCLabel(L(@"Port:"), nil), port], @[NCLabel(L(@"User:"), nil), user],
-        @[NCLabel(L(@"Password:"), nil), password], @[NCLabel(L(@"Folder:"), nil), path]]);
+        @[NCLabel(L(@"Password:"), nil), password], @[NSGridCell.emptyContentView, remember], @[NCLabel(L(@"Folder:"), nil), path]]);
     NSTextField *note = NCNote(L(@"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted."));
     __block __weak NSWindow *sheet;
-    sheet = NCSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), NCColumn(@[grid, form, note]), NSMakeSize(620, 520), @[
+    sheet = NCSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), NCColumn(@[grid, form, note]), NSMakeSize(620, 550), @[
         [NCButton title:L(@"Connect") run:^{
             (void)watcher;
             NCSite *s = entered();
             if (!s) return;
+            if (s.remembers) save(s);
             NCEndSheet(sheet);
             if (s.isSFTP) { [NCRemote openSFTP:s]; return; }
             NCPlace *place = [NCPlace path:s.path];
@@ -393,14 +419,12 @@ static NSError *RenameAll(NSArray<NCItem *> *items, NSArray<NSString *> *names, 
         [NCButton title:L(@"Save") run:^{
             NCSite *s = entered();
             if (!s) return;
-            [sites filterUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NCSite *old, NSDictionary *b) { return ![old.name isEqualToString:s.name]; }]];
-            [sites addObject:s];
-            NCSite.saved = sites;
-            show();
+            save(s);
         }],
         [NCButton title:L(@"Remove") run:^{
             NSInteger row = grid.table.selectedRow;
             if (row < 0) { NSBeep(); return; }
+            if (sites[row].remembers) [sites[row] forgetPassword];
             [sites removeObjectAtIndex:row];
             NCSite.saved = sites;
             show();

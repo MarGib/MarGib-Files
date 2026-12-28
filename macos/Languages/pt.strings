@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Ver Conteúdo do ZIP…";
 "Split File…" = "Dividir Arquivo…";
 "Join Parts (.001)" = "Juntar Partes (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Criptografar com AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Descriptografar (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Criptografar com AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Descriptografar (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Somas de Verificação (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Criar Lista .sha256";
 "Verify .sha256 Manifest" = "Verificar Lista .sha256";
@@ -81,6 +81,7 @@
 "Refresh" = "Atualizar";
 "Customize Toolbar…" = "Personalizar Barra de Ferramentas…";
 "Go|menu" = "Ir";
+"Network|menu" = "Rede";
 "Back" = "Voltar";
 "Forward" = "Avançar";
 "Parent Folder" = "Pasta Superior";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Não é possível mover de ou para um servidor. Copie em vez disso.";
 "Copy through a local folder." = "Copie por meio de uma pasta local.";
 "Both panels show the same folder." = "Os dois painéis mostram a mesma pasta.";
-"Only files are transferred, folders are skipped." = "Só arquivos são transferidos, pastas são puladas.";
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Envio: %@";
 "Replace files on the server?" = "Substituir os arquivos no servidor?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "Isto não pode ser desfeito.";
 "Delete permanently: %@?" = "Excluir definitivamente: %@?";
 "Move to Trash: %@?" = "Mover para o Lixo: %@?";
-"Files from one folder can be packed together." = "Só arquivos de uma mesma pasta podem ser compactados juntos.";
 "Packing…" = "Compactando…";
 "Packed: %@ (%@)" = "Compactado: %@ (%@)";
 "Unpacking…" = "Descompactando…";
@@ -207,7 +206,7 @@
 "The passwords differ." = "As senhas são diferentes.";
 "Encrypting…" = "Criptografando…";
 "Encrypted: %@. The original stays." = "Criptografado: %@. O original permanece.";
-"Select an .ncenc file." = "Selecione um arquivo .ncenc.";
+"Select an .mgenc file." = "Selecione um arquivo .mgenc.";
 "Decrypt" = "Descriptografar";
 "Decrypting…" = "Descriptografando…";
 "Decrypted: %@" = "Descriptografado: %@";
@@ -290,7 +289,6 @@
 "Server" = "Servidor";
 "User" = "Usuário";
 "any name" = "qualquer nome";
-"never saved" = "nunca é salva";
 "Name:" = "Nome:";
 "Protocol:" = "Protocolo:";
 "Server:" = "Servidor:";
@@ -299,6 +297,8 @@
 "Password:" = "Senha:";
 "Folder:" = "Pasta:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Clique duas vezes em um servidor salvo para preencher o formulário. O SFTP abre no Terminal. O FTP simples envia senhas sem criptografia.";
+"Remember in the Keychain" = "Lembrar nas Chaves";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "O macOS guarda a senha criptografada. Após uma atualização do MarGib Files, ele pode pedir permissão.";
 "FTP, FTPS and SFTP sites" = "Servidores FTP, FTPS e SFTP";
 "Connect" = "Conectar";
 "Remove" = "Remover";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Lendo a lista de fotos…";
 "Not enough space: %@ needed, %@ free." = "Espaço insuficiente: %@ necessários, %@ livres.";
 "%@ changed while it was being moved. The original stays." = "%@ mudou enquanto era movido. O original foi mantido.";
+"%@ is a link to a folder and was skipped." = "%@ é um link para uma pasta e foi pulado.";
 "The phone did not send the file." = "O telefone não enviou o arquivo.";
 "The phone did not send the whole file." = "O telefone não enviou o arquivo inteiro.";
 "The photo is no longer on the phone." = "A foto não está mais no telefone.";

@@ -509,7 +509,7 @@ static void Fill(NSView *box, NSView *view) {
 
 - (void)panel:(NCPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     [self panelBecameActive:panel];
-    if (panel.place.site) [self upload:paths to:panel.place];
+    if (panel.place.site) [self upload:paths to:folder on:panel.place.site];
     else [self transfer:paths to:folder move:move];
 }
 

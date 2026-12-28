@@ -53,6 +53,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 | `⌫` | Sobe uma pasta.
 | `⇥` | Muda de painel.
 | `Home` `End` | Primeira e última linha.
+| `Esc` | Para de esperar por um disco ou servidor que não responde.
 ^openSelected: | Abre a pasta ou o arquivo sob o cursor.
 ^goBack: | Volta à pasta anterior.
 ^goForward: | Avança de novo.
@@ -100,6 +101,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 - O Mac não adormece enquanto há arquivos sendo copiados.
 - Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
 - O que já foi copiado antes de cancelar fica na pasta de destino.
+- Ao mover arquivos para outro disco, os originais só somem depois que as cópias estão gravadas lá. A falta de espaço é avisada antes da cópia.
 
 # conflict questionmark.folder Quando um arquivo já existe
 !conflict
@@ -208,12 +210,12 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 
 == Ferramentas e rede
 # zip archivebox Arquivos ZIP
-^pack: | Cria um arquivo ZIP na mesma pasta.
+^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
 ^unpack: | Descompacta em uma nova pasta com o nome do ZIP.
 ^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
 
 # encrypt lock Criptografia
-^encrypt: | Faz uma cópia criptografada com a extensão .ncenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
+^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
 ^decrypt: | Pede a senha e restaura o arquivo.
 > Ninguém consegue recuperar uma senha esquecida. Antes de excluir o original, descriptografe a cópia uma vez.
 Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
@@ -230,8 +232,8 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 ^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
-- {copyToOther:} baixa e envia arquivos. Pastas inteiras são puladas, então compacte-as antes.
-- As senhas nunca são salvas. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
+- {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
+- As senhas só são salvas se você escolher [Remember in the Keychain]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
 
 # commands terminal Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Terminal.

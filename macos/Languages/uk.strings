@@ -36,8 +36,8 @@
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "Split File…" = "Розділити файл…";
 "Join Parts (.001)" = "З’єднати частини (.001)";
-"Encrypt AES-256 (.ncenc)…" = "Зашифрувати AES-256 (.ncenc)…";
-"Decrypt (.ncenc)…" = "Розшифрувати (.ncenc)…";
+"Encrypt AES-256 (.mgenc)…" = "Зашифрувати AES-256 (.mgenc)…";
+"Decrypt (.mgenc)…" = "Розшифрувати (.mgenc)…";
 "Checksums (SHA-256, MD5)…" = "Контрольні суми (SHA-256, MD5)…";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
@@ -81,6 +81,7 @@
 "Refresh" = "Оновити";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
 "Go|menu" = "Перехід";
+"Network|menu" = "Мережа";
 "Back" = "Назад";
 "Forward" = "Вперед";
 "Parent Folder" = "Папка вище";
@@ -172,7 +173,6 @@
 "Moving to or from a server is not supported. Copy instead." = "Перемістити на сервер або з нього не можна. Скористайтеся копіюванням.";
 "Copy through a local folder." = "Копіюйте через локальну папку.";
 "Both panels show the same folder." = "Обидві панелі показують ту саму папку.";
-"Only files are transferred, folders are skipped." = "Передаються лише файли, папки пропускаються.";
 "Download: %@" = "Завантаження: %@";
 "Upload: %@" = "Надсилання: %@";
 "Replace files on the server?" = "Замінити файли на сервері?";
@@ -189,7 +189,6 @@
 "This cannot be undone." = "Цю дію не можна скасувати.";
 "Delete permanently: %@?" = "Видалити назавжди: %@?";
 "Move to Trash: %@?" = "Перемістити в Смітник: %@?";
-"Files from one folder can be packed together." = "Разом можна запакувати лише файли з однієї папки.";
 "Packing…" = "Пакування…";
 "Packed: %@ (%@)" = "Запаковано: %@ (%@)";
 "Unpacking…" = "Розпакування…";
@@ -207,7 +206,7 @@
 "The passwords differ." = "Паролі відрізняються.";
 "Encrypting…" = "Шифрування…";
 "Encrypted: %@. The original stays." = "Зашифровано: %@. Оригінал залишається.";
-"Select an .ncenc file." = "Виберіть файл .ncenc.";
+"Select an .mgenc file." = "Виберіть файл .mgenc.";
 "Decrypt" = "Розшифрувати";
 "Decrypting…" = "Розшифрування…";
 "Decrypted: %@" = "Розшифровано: %@";
@@ -290,7 +289,6 @@
 "Server" = "Сервер";
 "User" = "Користувач";
 "any name" = "будь-яка назва";
-"never saved" = "ніколи не зберігається";
 "Name:" = "Назва:";
 "Protocol:" = "Протокол:";
 "Server:" = "Сервер:";
@@ -299,6 +297,8 @@
 "Password:" = "Пароль:";
 "Folder:" = "Папка:";
 "Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Двічі клацніть збережений сервер, щоб заповнити форму. SFTP відкривається в Терміналі. Звичайний FTP надсилає паролі без шифрування.";
+"Remember in the Keychain" = "Запам’ятати у В’язці";
+"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS зберігає пароль зашифрованим. Після оновлення MarGib Files може запитати дозвіл.";
 "FTP, FTPS and SFTP sites" = "Сервери FTP, FTPS і SFTP";
 "Connect" = "Під’єднатися";
 "Remove" = "Вилучити";
@@ -508,6 +508,7 @@
 "Reading the list of photos…" = "Читання списку фото…";
 "Not enough space: %@ needed, %@ free." = "Замало місця: потрібно %@, вільно %@.";
 "%@ changed while it was being moved. The original stays." = "%@: файл змінився під час переміщення. Оригінал залишається.";
+"%@ is a link to a folder and was skipped." = "%@ — посилання на папку, його пропущено.";
 "The phone did not send the file." = "Телефон не надіслав файл.";
 "The phone did not send the whole file." = "Телефон надіслав файл не повністю.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
