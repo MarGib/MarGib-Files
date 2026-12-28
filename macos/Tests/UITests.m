@@ -1,20 +1,20 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
-#import "NCPanel.h"
-#import "NCPlayer.h"
-#import "NCRemote.h"
+#import "MGPanel.h"
+#import "MGPlayer.h"
+#import "MGRemote.h"
 #import <AVFoundation/AVFoundation.h>
-#import "NCArchive.h"
-#import "NCIcons.h"
-#import "NCInstall.h"
-#import "NCMovie.h"
-#import "NCHelp.h"
-#import "NCUpdate.h"
-#import "NCUpdateBar.h"
-#import "NCMain.h"
-#import "NCVisuals.h"
-#import "NCLocalization.h"
-#import "NCUI.h"
+#import "MGArchive.h"
+#import "MGIcons.h"
+#import "MGInstall.h"
+#import "MGMovie.h"
+#import "MGHelp.h"
+#import "MGUpdate.h"
+#import "MGUpdateBar.h"
+#import "MGMain.h"
+#import "MGVisuals.h"
+#import "MGLocalization.h"
+#import "MGUI.h"
 #import <DiskArbitration/DiskArbitration.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
@@ -25,14 +25,14 @@
 static int checks, failures;
 #define CHECK(x) do { checks++; if (!(x)) { failures++; printf("FAILED %s:%d: %s\n", __FILE_NAME__, __LINE__, #x); } } while (0)
 
-@interface NCMain (Test)
+@interface MGMain (Test)
 - (void)displayOptionsChanged:(NSNotification *)n;
 @end
-@interface NCPanel (Test)
+@interface MGPanel (Test)
 - (NSString *)longNameAt:(NSInteger)row;
 - (void)followCloud;
 @end
-@interface NCPlayer (Test)
+@interface MGPlayer (Test)
 - (void)seekTo:(double)t exact:(BOOL)exact;
 - (void)peek:(double)fraction;
 - (void)waitForCloud;
@@ -40,7 +40,7 @@ static int checks, failures;
 - (void)stopDownload;
 - (void)showCaptionsMenu;
 @end
-static NCMain *app;
+static MGMain *app;
 static NSString *home, *left, *right;
 
 static void Wait(double seconds) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]]; }
@@ -53,7 +53,7 @@ static BOOL Until(BOOL (^condition)(void)) {
 #define UNTIL(x) CHECK(Until(^BOOL { return (BOOL)(x); }))
 
 static NSString *P(NSString *folder, NSString *name) { return [folder stringByAppendingPathComponent:name]; }
-static BOOL Exists(NSString *path) { return [NCFileOps exists:path]; }
+static BOOL Exists(NSString *path) { return [MGFileOps exists:path]; }
 static void Send(NSString *action) { [NSApp sendAction:NSSelectorFromString(action) to:app from:nil]; }
 
 static void Key(unichar key, NSEventModifierFlags flags) {
@@ -107,13 +107,13 @@ static void Type(NSUInteger index, NSString *text) {   // into the n-th editable
     [NSNotificationCenter.defaultCenter postNotificationName:NSControlTextDidChangeNotification object:f];
 }
 
-static void Select(NCPanel *panel, NSArray<NSString *> *names) {
+static void Select(MGPanel *panel, NSArray<NSString *> *names) {
     [panel focusList];
-    [panel selectMatching:^BOOL(NCItem *it) { return [names containsObject:it->name.precomposedStringWithCanonicalMapping]; }];
+    [panel selectMatching:^BOOL(MGItem *it) { return [names containsObject:it->name.precomposedStringWithCanonicalMapping]; }];
 }
 
-static BOOL Shows(NCPanel *panel, NSString *name) {
-    for (NCItem *it in panel.items) if ([it->name.precomposedStringWithCanonicalMapping isEqualToString:name]) return YES;
+static BOOL Shows(MGPanel *panel, NSString *name) {
+    for (MGItem *it in panel.items) if ([it->name.precomposedStringWithCanonicalMapping isEqualToString:name]) return YES;
     return NO;
 }
 
@@ -131,7 +131,7 @@ static NSBitmapImageRep *PictureOf(NSWindow *window) {
     return rep;
 }
 static void ShotOf(NSWindow *window, NSString *name) {
-    NSString *folder = [name hasPrefix:@"/"] ? @"/" : NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    NSString *folder = [name hasPrefix:@"/"] ? @"/" : NSProcessInfo.processInfo.environment[@"MG_SHOTS"];
     if (!folder) return;
     Wait(0.6);
     NSBitmapImageRep *rep = PictureOf(window);
@@ -182,7 +182,7 @@ static void TestNavigation(void) {
     Key(' ', NSEventModifierFlagShift);
     CHECK(app.left.targets.count == 2);   // two marked, the cursor stands on the third
 
-    [app.left sortBy:NCSortName];
+    [app.left sortBy:MGSortName];
     CHECK(app.left.items[1]->isFolder && [app.left.items.lastObject->name.precomposedStringWithCanonicalMapping isEqualToString:@"zażółć.txt"]);
     [app runCommand:@"cd Photos"];
     UNTIL([app.left.path isEqualToString:P(left, @"Photos")]);
@@ -200,7 +200,7 @@ static void TestFiles(void) {
     Press(@"Cancel");
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
-    NCGrid *both = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    MGGrid *both = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     CHECK(both.rows.count == 1 && [both.rows[0][3] isEqualToString:@"same date"]);
     Press(@"Keep both");
     UNTIL(Shows(app.right, @"notes_copy.txt"));
@@ -254,14 +254,14 @@ static void TestFiles(void) {
     UNTIL(Shows(app.left, @"packed"));
     CHECK(Exists(P(left, @"packed/Photos/IMG_1.jpg")));
     // Files of several folders, out of one list, become one archive in the folder that holds them all.
-    [app.left goTo:({ NCPlace *p = [NCPlace path:left]; p.found = @[[NCItem itemAtPath:P(left, @"Photos/IMG_1.jpg")], [NCItem itemAtPath:P(left, @"renamed.txt")]]; p; }) select:nil];
+    [app.left goTo:({ MGPlace *p = [MGPlace path:left]; p.found = @[[MGItem itemAtPath:P(left, @"Photos/IMG_1.jpg")], [MGItem itemAtPath:P(left, @"renamed.txt")]]; p; }) select:nil];
     UNTIL(app.left.place.found && Shows(app.left, @"renamed.txt") && Shows(app.left, @"IMG_1.jpg"));
     Select(app.left, @[@"IMG_1.jpg", @"renamed.txt"]);
     Send(@"pack:");
     Type(0, @"collected");
     Press(@"Pack");
     UNTIL(Exists(P(left, @"collected.zip")));
-    CHECK([[[[NCArchive entriesOf:P(left, @"collected.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)] isEqual:(@[@"IMG_1.jpg", @"renamed.txt"])]);
+    CHECK([[[[MGArchive entriesOf:P(left, @"collected.zip") error:nil] valueForKey:@"name"] sortedArrayUsingSelector:@selector(compare:)] isEqual:(@[@"IMG_1.jpg", @"renamed.txt"])]);
     Send(@"goUp:");
     UNTIL(app.left.place.isLocalFolder && Shows(app.left, @"collected.zip"));
     [NSFileManager.defaultManager removeItemAtPath:P(left, @"collected.zip") error:nil];
@@ -290,7 +290,7 @@ static void TestFiles(void) {
 static void TestTools(void) {
     Send(@"comparePanels:");
     BOOL marked = NO;
-    for (NCItem *it in app.left.items) marked |= it->compare == NCCompareUnique;
+    for (MGItem *it in app.left.items) marked |= it->compare == MGCompareUnique;
     CHECK(marked);
     Shot(@"compare-test");
     Send(@"comparePanels:");
@@ -301,7 +301,7 @@ static void TestTools(void) {
 
     [app.left go:P(left, @"Photos")];
     UNTIL([app.left.path hasSuffix:@"Photos"]);
-    [app.left selectMatching:^BOOL(NCItem *it) { return YES; }];
+    [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];
     Send(@"multiRename:");
     Type(0, @"IMG_");
     Type(1, @"Trip ");
@@ -314,8 +314,8 @@ static void TestTools(void) {
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"search:");
     Type(0, @"*.jpg");
-    [(NSButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCButton.class] && [((NSButton *)v).title isEqualToString:@"Search"]; }) performClick:nil];
-    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    [(NSButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGButton.class] && [((NSButton *)v).title isEqualToString:@"Search"]; }) performClick:nil];
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     UNTIL(grid.rows.count >= 6);
     Shot(@"search-test");
     Press(@"Feed to panel");
@@ -337,7 +337,7 @@ static void TestTools(void) {
     CHECK(app.showsSidebar && app.preview.frame.size.width < app.window.frame.size.width / 3);   // it does not push the sidebar out
     Shot(@"preview-test");
     // A file that is only in the cloud: said in the list, its tooltip and the preview. The sign goes when the file is here.
-    NCItem *item = app.left.cursor;
+    MGItem *item = app.left.cursor;
     item->inCloud = YES;
     CHECK([[app.left longNameAt:[app.left.items indexOfObjectIdenticalTo:item]] containsString:@"Only in the cloud"]);
     [app.left redraw];
@@ -361,11 +361,11 @@ static void TestTools(void) {
     Send(@"quickLook:");
     UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
     Send(@"folderSizes:");
-    UNTIL(({ BOOL all = YES; for (NCItem *it in app.left.items) all &= it->isParent || it->sizeKnown; all; }));
+    UNTIL(({ BOOL all = YES; for (MGItem *it in app.left.items) all &= it->isParent || it->sizeKnown; all; }));
 
-    for (NSString *name in NCTheme.names) { [NCTheme use:name]; [app rebuild]; Wait(0.1); Shot([@"theme " stringByAppendingString:name]); }
-    for (NSString *code in NCLanguage.codes) { NCLanguage.current = code; [app rebuild]; Wait(0.05); }
-    NCLanguage.current = @"pl";
+    for (NSString *name in MGTheme.names) { [MGTheme use:name]; [app rebuild]; Wait(0.1); Shot([@"theme " stringByAppendingString:name]); }
+    for (NSString *code in MGLanguage.codes) { MGLanguage.current = code; [app rebuild]; Wait(0.05); }
+    MGLanguage.current = @"pl";
     [app rebuild];
     UNTIL([app.left.path isEqualToString:left] && app.left.items.count);
     Shot(@"polish-test");
@@ -373,8 +373,8 @@ static void TestTools(void) {
 
 /// The tests use the real Trash; what they put in is listed in the history.
 static void EmptyTrash(void) {
-    for (NCAction *a; (a = [app.history takeForUndo:YES] ?: [app.history takeForUndo:NO]);)
-        for (NCStep *s in a.steps)
+    for (MGAction *a; (a = [app.history takeForUndo:YES] ?: [app.history takeForUndo:NO]);)
+        for (MGStep *s in a.steps)
             for (NSString *path in @[s->from ?: @"", s->to ?: @""])
                 if ([path containsString:@"/.Trash"]) { [NSFileManager.defaultManager removeItemAtPath:path error:nil]; CHECK(!Exists(path)); }
 }
@@ -447,7 +447,7 @@ static void TestUndoAndFilter(void) {
 
     Key('b', NSEventModifierFlagCommand);
     UNTIL(app.left.place.flat && app.left.items.count == 6);
-    [app.left markWhere:^BOOL(NCItem *it) { return [it->directory hasSuffix:@"/er"]; }];
+    [app.left markWhere:^BOOL(MGItem *it) { return [it->directory hasSuffix:@"/er"]; }];
     [app.left reload];
     Wait(0.3);
     CHECK(app.left.targets.count == 1);   // two files of one name are told apart by their folder
@@ -486,33 +486,33 @@ static void TestCursor(void) {
 
     // Sorting: every column both ways, the cursor stays on its file and in sight, folders of a name sort stay on top.
     pick( @[file(3)]);
-    const NCSortKey keys[] = { NCSortName, NCSortExtension, NCSortSize, NCSortModified };
+    const MGSortKey keys[] = { MGSortName, MGSortExtension, MGSortSize, MGSortModified };
     for (NSInteger c = 0; c < 4; c++) {
         BOOL ascending = NO;
         for (int turn = 0; turn < 2; turn++) {
             click(c);
             CHECK(app.left.sortKey == keys[c] && at(file(3)) && typing() && [table indicatorImageInTableColumn:column(c)]);
             CHECK(app.left.items[0]->isParent && app.left.items.count == Files + 2);
-            NSMutableArray<NCItem *> *files = [NSMutableArray array];
-            for (NCItem *it in app.left.items) if (!it->isFolder && !it->isParent) [files addObject:it];
-            NCItem *first = files.firstObject, *last = files.lastObject;
-            NSComparisonResult order = keys[c] == NCSortName ? [first->name compare:last->name] : keys[c] == NCSortExtension ? [first->extension compare:last->extension]
-                : keys[c] == NCSortSize ? (first->size < last->size ? NSOrderedAscending : NSOrderedDescending) : (first->modified < last->modified ? NSOrderedAscending : NSOrderedDescending);
+            NSMutableArray<MGItem *> *files = [NSMutableArray array];
+            for (MGItem *it in app.left.items) if (!it->isFolder && !it->isParent) [files addObject:it];
+            MGItem *first = files.firstObject, *last = files.lastObject;
+            NSComparisonResult order = keys[c] == MGSortName ? [first->name compare:last->name] : keys[c] == MGSortExtension ? [first->extension compare:last->extension]
+                : keys[c] == MGSortSize ? (first->size < last->size ? NSOrderedAscending : NSOrderedDescending) : (first->modified < last->modified ? NSOrderedAscending : NSOrderedDescending);
             CHECK(order != NSOrderedSame);
             if (!turn) ascending = order == NSOrderedAscending;
             else CHECK(ascending != (order == NSOrderedAscending));   // the second click turns the order round
         }
     }
     // The chosen order stays while walking through folders, and for each tab on its own.
-    if (app.left.sortKey != NCSortName) click(0);
+    if (app.left.sortKey != MGSortName) click(0);
     CHECK([app.left.items[2]->name isEqualToString:file(0)]);
     [app.left go:P(work, @"sub")];
     UNTIL([app.left.path hasSuffix:@"/sub"] && app.left.items.count == 1);
-    CHECK(app.left.sortKey == NCSortName);
+    CHECK(app.left.sortKey == MGSortName);
     [app.left up];
     UNTIL([app.left.path isEqualToString:work] && at(@"sub"));
-    CHECK(app.left.sortKey == NCSortName && [app.left.items[2]->name isEqualToString:file(0)]);
-    if (app.left.sortKey != NCSortName) click(0);
+    CHECK(app.left.sortKey == MGSortName && [app.left.items[2]->name isEqualToString:file(0)]);
+    if (app.left.sortKey != MGSortName) click(0);
 
     // A change of theme keeps the order and the cursor.
     pick(@[file(33)]);
@@ -520,7 +520,7 @@ static void TestCursor(void) {
     table = Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
     other = Find(app.right, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
     UNTIL(app.left.items.count == Files + 2 && at(file(33)));
-    CHECK(app.left.sortKey == NCSortName && typing());
+    CHECK(app.left.sortKey == MGSortName && typing());
 
     // Filter: clearing it leaves the cursor on the file that was found, in sight.
     [app.left focusList];
@@ -571,8 +571,8 @@ static void TestCursor(void) {
     UNTIL(Shows(app.left, file(12)));
 
     // Moving: this side goes to the next file, the other side shows what arrived and keeps its own cursor.
-    if (app.right.sortKey != NCSortName) [app.right sortBy:NCSortName];
-    [app.right selectMatching:^BOOL(NCItem *it) { return [it->name isEqualToString:@"a00.txt"]; }];
+    if (app.right.sortKey != MGSortName) [app.right sortBy:MGSortName];
+    [app.right selectMatching:^BOOL(MGItem *it) { return [it->name isEqualToString:@"a00.txt"]; }];
     [other scrollRowToVisible:0];
     pick( @[file(20), file(21)]);
     Send(@"moveToOther:");
@@ -588,7 +588,7 @@ static void TestCursor(void) {
     Send(@"copyToOther:");
     UNTIL(Shows(app.right, file(25)));
     CHECK(at(file(25)) && typing());
-    [app.left markWhere:^BOOL(NCItem *it) { return [it->name hasPrefix:@"f0"]; }];
+    [app.left markWhere:^BOOL(MGItem *it) { return [it->name hasPrefix:@"f0"]; }];
     CHECK(app.left.targets.count == 10);
     Send(@"copyToOther:");
     UNTIL(Shows(app.right, file(9)));
@@ -673,7 +673,7 @@ static void Feel(const char *name, int turns, void (^prepare)(int), void (^act)(
 static void MeasureFeel(void) {
     WatchStalls();
     NSFileManager *fm = NSFileManager.defaultManager;
-    NCPanel *panel = app.left;
+    MGPanel *panel = app.left;
     NSString *top = P(left, @"everyday"), *pictures = P(top, @"pictures"), *many = P(top, @"many"), *apps = P(top, @"apps");
     for (NSString *f in @[pictures, many, apps]) [fm createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil];
     for (int i = 0; i < 300; i++) [[NSData dataWithBytes:"text" length:4] writeToFile:P(top, ([NSString stringWithFormat:@"note %d.%@", i, @[@"txt", @"pdf", @"swift", @"zip"][i % 4]])) atomically:NO];
@@ -688,7 +688,7 @@ static void MeasureFeel(void) {
     BOOL (^at)(NSString *) = ^BOOL(NSString *p) { return [panel.path isEqualToString:p] && ![panel valueForKey:@"going"]; };   // the list is on screen
     void (^go)(NSString *) = ^(NSString *p) { [panel go:p]; Soon(^BOOL { return at(p); }); };
     NSTableView *table = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
-    void (^cursor)(NSString *) = ^(NSString *name) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:[panel.items indexOfObjectPassingTest:^BOOL(NCItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }]] byExtendingSelection:NO]; };
+    void (^cursor)(NSString *) = ^(NSString *name) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:[panel.items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }]] byExtendingSelection:NO]; };
 
     Feel("enter a folder of 300", 15, ^(int i) { go(left); }, ^(int i) { [panel go:top]; }, ^BOOL(int i) { return at(top); });
     Feel("leave it", 15, ^(int i) { go(top); }, ^(int i) { [panel up]; }, ^BOOL(int i) { return at(left); });
@@ -700,13 +700,13 @@ static void MeasureFeel(void) {
     Feel("back to a folder seen before", 15, ^(int i) { go(i & 1 ? top : many); go(left); }, ^(int i) { [panel back]; }, ^BOOL(int i) { return at(i & 1 ? top : many); });
     go(many);
     cursor(@"file 777.txt");
-    static const NCSortKey keys[] = { NCSortSize, NCSortModified, NCSortExtension, NCSortName };
+    static const MGSortKey keys[] = { MGSortSize, MGSortModified, MGSortExtension, MGSortName };
     Feel("click a column, 20 000 files", 8, nil, ^(int i) { [panel sortBy:keys[i % 4]]; }, nil);
     Feel("arrow key, 20 000 files", 30, nil, ^(int i) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:100 + i] byExtendingSelection:NO]; }, nil);
     Feel("select all, 20 000 files", 4, ^(int i) { cursor(@"file 777.txt"); }, ^(int i) { [NSApp sendAction:@selector(selectAll:) to:table from:nil]; }, nil);
     cursor(@"file 777.txt");
     Feel("a file arrives among 20 000", 5, ^(int i) { Wait(1.1); }, ^(int i) { close(open(P(many, ([NSString stringWithFormat:@"new %d", i])).fileSystemRepresentation, O_CREAT | O_WRONLY, 0644)); },
-         ^BOOL(int i) { return [panel.items indexOfObjectPassingTest:^BOOL(NCItem *it, NSUInteger k, BOOL *stop) { return [it->name isEqualToString:[NSString stringWithFormat:@"new %d", i]]; }] != NSNotFound; });
+         ^BOOL(int i) { return [panel.items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger k, BOOL *stop) { return [it->name isEqualToString:[NSString stringWithFormat:@"new %d", i]]; }] != NSNotFound; });
     go(top);
     [panel newTab:many];
     Soon(^BOOL { return at(many); });
@@ -717,25 +717,25 @@ static void MeasureFeel(void) {
     Feel("open the preview pane", 3, ^(int i) { if (![[app valueForKeyPath:@"preview.hidden"] boolValue]) Send(@"togglePreview:"); }, ^(int i) { Send(@"togglePreview:"); }, nil);
     Feel("arrow key with preview, photos", 20, nil, ^(int i) { [table selectRowIndexes:[NSIndexSet indexSetWithIndex:1 + i] byExtendingSelection:NO]; }, nil);
     Send(@"togglePreview:");
-    Feel("change the theme", 4, nil, ^(int i) { [NCTheme use:NCTheme.names[i % NCTheme.names.count]]; [app rebuild]; }, nil);
+    Feel("change the theme", 4, nil, ^(int i) { [MGTheme use:MGTheme.names[i % MGTheme.names.count]]; [app rebuild]; }, nil);
     Feel("hidden files on and off", 4, nil, ^(int i) { Send(@"toggleHidden:"); }, nil);
     Feel("side bar on and off", 4, ^(int i) { Wait(0.4); }, ^(int i) { Send(@"toggleSidebar:"); }, nil);
     Feel("open the settings", 2, nil, ^(int i) { Send(@"settings:"); }, nil);
     Feel("open the manual", 2, nil, ^(int i) { Send(@"help:"); }, nil);
     for (NSWindow *w in NSApp.windows) if (w.visible && w != app.window) [w close];
     // A disk that sleeps or a server that does not answer.
-    Method list = class_getClassMethod(NCDirectory.class, @selector(list:showHidden:error:));
+    Method list = class_getClassMethod(MGDirectory.class, @selector(list:showHidden:error:));
     typedef NSMutableArray *(*Lister)(id, SEL, NSString *, BOOL, NSError **);
     Lister real = (Lister)method_getImplementation(list);
     method_setImplementation(list, imp_implementationWithBlock(^NSMutableArray *(id me, NSString *path, BOOL hidden, NSError **error) {
         if ([path isEqualToString:apps]) sleep(2);
         return real(me, @selector(list:showHidden:error:), path, hidden, error);
     }));
-    NCPanel *now = app.left;
+    MGPanel *now = app.left;
     Feel("leave a disk that does not answer", 2, ^(int i) { [now go:apps]; Wait(0.1); }, ^(int i) { [now go:top]; }, ^BOOL(int i) { return [now.path isEqualToString:top] && ![now valueForKey:@"going"]; });
     method_setImplementation(list, (IMP)real);
     __block NSUInteger found = 0;
-    printf("%-34s%7.1f ms\n", "find a name among 20 000", Milliseconds(^{ [NCTools search:top name:@"777" text:@"" limit:NSUIntegerMax cancelled:nil found:^(NSArray *b) { found += b.count; }]; }));
+    printf("%-34s%7.1f ms\n", "find a name among 20 000", Milliseconds(^{ [MGTools search:top name:@"777" text:@"" limit:NSUIntegerMax cancelled:nil found:^(NSArray *b) { found += b.count; }]; }));
     CHECK(found > 0);
 }
 
@@ -753,7 +753,7 @@ static void MeasureSpeed(void) {
     NSData *data = [NSMutableData dataWithLength:4096];
     for (int i = 0; i < Small; i++) [data writeToFile:P(small, [NSString stringWithFormat:@"%d.bin", i]) atomically:NO];
     [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"autoSizes"];
-    NCPanel *panel = app.left;
+    MGPanel *panel = app.left;
     for (int turn = 0; turn < 3; turn++) {
         [panel go:left];
         UNTIL([panel.path isEqualToString:left]);
@@ -764,7 +764,7 @@ static void MeasureSpeed(void) {
         NSArray *keys = @[NSURLNameKey, NSURLFileSizeKey, NSURLContentModificationDateKey, NSURLIsDirectoryKey];
         for (NSURL *u in [NSFileManager.defaultManager contentsOfDirectoryAtURL:[NSURL fileURLWithPath:big] includingPropertiesForKeys:keys options:0 error:nil]) [u resourceValuesForKeys:keys error:nil];
     }));
-    static const struct { const char *name; NCSortKey key; } sorts[] = { { "name", NCSortName }, { "type", NCSortExtension }, { "size", NCSortSize }, { "date", NCSortModified } };
+    static const struct { const char *name; MGSortKey key; } sorts[] = { { "name", MGSortName }, { "type", MGSortExtension }, { "size", MGSortSize }, { "date", MGSortModified } };
     BOOL (^calm)(void) = ^BOOL { return ![[panel valueForKey:@"loading"] boolValue]; };
     Soon(calm);
     for (int i = 0; i < 5; i++) {
@@ -790,7 +790,7 @@ static void MeasureSpeed(void) {
     printf("  cp -Rp                  %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rp", small, cp]));
     printf("  cp -Rpc (clones)        %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rpc", small, P(cp, @"clones")]));
     __block int64_t size = 0;
-    printf("size of 105 000 files     %6.0f ms\n", Milliseconds(^{ size = [NCDirectory measure:left cancelled:nil]; }));
+    printf("size of 105 000 files     %6.0f ms\n", Milliseconds(^{ size = [MGDirectory measure:left cancelled:nil]; }));
     CHECK(size > 0);
     printf("  du -s                   %6.0f ms\n", Tool(@"/usr/bin/du", @[@"-s", left]));
 }
@@ -803,9 +803,9 @@ static NSWindow *WindowTitled(NSString *title) {
 /// Whole names or none, side by side, at every width.
 /// Every place of a panel makes it active, not only the list.
 static void TestClicksActivate(void) {
-    NCPanel *panels[2] = { app.left, app.right };
+    MGPanel *panels[2] = { app.left, app.right };
     for (int i = 0; i < 2; i++) {
-        NCPanel *panel = panels[i], *other = panels[!i];
+        MGPanel *panel = panels[i], *other = panels[!i];
         [other focusList];
         CHECK(app.active == other);
         NSUInteger tried = 0;
@@ -840,7 +840,7 @@ static void TestClicksActivate(void) {
 }
 
 static void TestPathBar(void) {
-    NCPathBar *bar = [[NCPathBar alloc] initWithFrame:NSMakeRect(0, 0, 600, 22)];
+    MGPathBar *bar = [[MGPathBar alloc] initWithFrame:NSMakeRect(0, 0, 600, 22)];
     bar.titles = @[@"Macintosh HD", @"Users", @"zażółć gęślą jaźń", @"Projects", @"2026", @"Photographs from the mountains"];
     bar.symbols = @{ @0: @"internaldrive" };
     __block NSUInteger clicked = NSNotFound;
@@ -863,7 +863,7 @@ static void TestPathBar(void) {
     CHECK(clicked == 3);
 }
 
-static NCSidebar *Sidebar(void) { return [app valueForKey:@"sidebar"]; }
+static MGSidebar *Sidebar(void) { return [app valueForKey:@"sidebar"]; }
 
 /// Presses the row of a place, like a click.
 static void TestSidebar(void) {
@@ -878,7 +878,7 @@ static void TestSidebar(void) {
         return all;
     };
     UNTIL(texts().count == 4);
-    Method space = class_getClassMethod(NCDirectory.class, @selector(spaceAt:free:));
+    Method space = class_getClassMethod(MGDirectory.class, @selector(spaceAt:free:));
     IMP real = method_setImplementation(space, imp_implementationWithBlock(^int64_t(id me, NSString *path, int64_t *free) { *free = 1536LL << 20; return 15LL << 30; }));
     UNTIL([[Sidebar() valueForKeyPath:@"spots.asked"] indexOfObject:@YES] == NSNotFound);
     [Sidebar() measure];
@@ -939,9 +939,9 @@ static double Contrast(NSColor *a, NSColor *b) {
 
 /// Every theme can be read: AA for all text (4.5), AAA for names of files (7), 3 for symbols and lines that mean something.
 static void TestContrast(void) {
-    for (int strong = 0; strong < 2; strong++) for (NSString *name in NCTheme.names) {
+    for (int strong = 0; strong < 2; strong++) for (NSString *name in MGTheme.names) {
         [NSUserDefaults.standardUserDefaults setBool:strong forKey:@"strongContrast"];
-        NCTheme *theme = [NCTheme themeNamed:name];
+        MGTheme *theme = [MGTheme themeNamed:name];
         for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
             [theme.appearance ?: [NSAppearance appearanceNamed:look] performAsCurrentDrawingAppearance:^{
                 // The stripes of macOS are a veil over the background.
@@ -966,7 +966,7 @@ static void TestContrast(void) {
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
                 BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
                 for (NSColor *c in @[theme.accent, NSColor.systemBlueColor, NSColor.systemPurpleColor, NSColor.systemPinkColor, NSColor.systemRedColor, NSColor.systemOrangeColor, NSColor.systemYellowColor, NSColor.systemGreenColor, NSColor.systemGrayColor])
-                    for (NSColor *vivid in @[NCVivid(c, dark), NCVivid(NCCompanion(NCVivid(c, dark)), dark)]) {
+                    for (NSColor *vivid in @[MGVivid(c, dark), MGVivid(MGCompanion(MGVivid(c, dark)), dark)]) {
                         double symbol = Contrast(vivid, theme.background);
                         if (symbol < 3) printf("symbol %s %s: %.2f\n", name.UTF8String, c.description.UTF8String, symbol);
                         CHECK(symbol >= 3);
@@ -996,22 +996,22 @@ static void TestIcons(void) {
     OpenAll(NSApp.mainMenu);
     for (NSMenuItem *item in Commands(NSApp.mainMenu)) {
         NSString *action = NSStringFromSelector(item.action);
-        if ([@[@"sortBy:", @"useLanguage:"] containsObject:action] || (![app respondsToSelector:item.action] && !NCSymbolOf(action))) continue;   // macOS adds commands of its own
+        if ([@[@"sortBy:", @"useLanguage:"] containsObject:action] || (![app respondsToSelector:item.action] && !MGSymbolOf(action))) continue;   // macOS adds commands of its own
         if (!item.image) printf("no symbol: %s\n", action.UTF8String);
         CHECK(item.image != nil);
         if ([item respondsToSelector:NSSelectorFromString(@"preferredImageVisibility")]) CHECK([[item valueForKey:@"preferredImageVisibility"] integerValue] == 1);
     }
-    for (int kind = 0; kind < NCKindCount; kind++) CHECK(NCFileIcon(kind, NSColor.redColor, nil, 20).size.width == 20);
-    CHECK(NCFileIcon(NCKindPDF, NSColor.redColor, nil, 20) == NCFileIcon(NCKindPDF, NSColor.redColor, nil, 20));   // drawn once
+    for (int kind = 0; kind < MGKindCount; kind++) CHECK(MGFileIcon(kind, NSColor.redColor, nil, 20).size.width == 20);
+    CHECK(MGFileIcon(MGKindPDF, NSColor.redColor, nil, 20) == MGFileIcon(MGKindPDF, NSColor.redColor, nil, 20));   // drawn once
     for (NSString *name in @[@"Desktop", @"Downloads", @"Documents", @"Pictures", @"Music", @"Movies", @"Public", @"Library", @"Applications"])
-        CHECK(NCSymbol(NCFolderSymbol(NSHomeDirectory(), name), nil) != nil);
-    CHECK(!NCFolderSymbol(left, @"Downloads") && NCSymbol(NCFolderSymbol(@"/", @"System"), nil));
-    CHECK(NCDiskKind(@"/") == NCDiskInternal);
+        CHECK(MGSymbol(MGFolderSymbol(NSHomeDirectory(), name), nil) != nil);
+    CHECK(!MGFolderSymbol(left, @"Downloads") && MGSymbol(MGFolderSymbol(@"/", @"System"), nil));
+    CHECK(MGDiskKind(@"/") == MGDiskInternal);
 }
 
 /// Opens a menu for a moment and pictures it.
 static void MenuShot(NSMenu *menu, NSString *name) {
-    NSString *folder = NSProcessInfo.processInfo.environment[@"NC_SHOTS"];
+    NSString *folder = NSProcessInfo.processInfo.environment[@"MG_SHOTS"];
     NSTimer *timer = [NSTimer timerWithTimeInterval:0.5 repeats:NO block:^(NSTimer *t) {
         CGImageRef (*capture)(CGRect, uint32_t, uint32_t, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
         for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID))) {
@@ -1033,21 +1033,21 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 
 /// Settings apply at once, in a window that blocks nothing; the list of shortcuts can be searched; empty lists explain themselves.
 /// Stands in for a phone; the difficult ones are in CoreTests.m.
-@interface NCDemoPhone : NSObject <NCPhotoSource> {
+@interface MGDemoPhone : NSObject <MGPhotoSource> {
 @public
-    NCPhoneState now;
+    MGPhoneState now;
     BOOL cloud, broken;
     int opened;
-    NSMutableArray<NCPhoto *> *list;
+    NSMutableArray<MGPhoto *> *list;
 }
 @end
-@implementation NCDemoPhone
+@implementation MGDemoPhone
 - (instancetype)init {
     if (!(self = [super init])) return nil;
-    now = NCPhoneReady;
+    now = MGPhoneReady;
     list = [NSMutableArray array];
     for (int i = 1; i <= 30; i++) {
-        NCPhoto *p = [NCPhoto new];
+        MGPhoto *p = [MGPhoto new];
         p->name = p->key = [NSString stringWithFormat:@"IMG_%04d.HEIC", i];
         p->size = 100000 + i;
         p->date = 1780000000 + i * 86400;
@@ -1056,38 +1056,38 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
     return self;
 }
 - (NSString *)name { return @"iPhone"; }
-- (NCPhoneState)state { return now; }
+- (MGPhoneState)state { return now; }
 - (NSArray *)photos { return list; }
 - (BOOL)usesCloud { return cloud; }
 - (void)open { opened++; }
 - (void)close { opened--; }
 - (void)reconnect {}
-- (NSData *)read:(NCPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
+- (NSData *)read:(MGPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
     usleep(8000);
     return broken && [p->name hasSuffix:@"7.HEIC"] ? nil : [NSMutableData dataWithLength:length];
 }
-- (BOOL)fetch:(NCPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error { return NO; }
+- (BOOL)fetch:(MGPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error { return NO; }
 @end
 
 static NSButton *ButtonNamed(NSView *view, NSString *title) { return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
 
 static void TestPhotos(void) {
-    NCDemoPhone *phone = [NCDemoPhone new];
-    NCSidebar *bar = [app valueForKey:@"sidebar"];
+    MGDemoPhone *phone = [MGDemoPhone new];
+    MGSidebar *bar = [app valueForKey:@"sidebar"];
     bar.phones = @[phone];
     NSTableView *table = Find(bar, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
     NSInteger row = -1;
     for (NSInteger i = 0; i < table.numberOfRows; i++) if (Find([table viewAtColumn:0 row:i makeIfNecessary:YES], ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue isEqualToString:phone.name]; })) row = i;
     CHECK(row > 0 && [bar tableView:table shouldSelectRow:row] && ![bar tableView:table shouldSelectRow:row - 1]);
     // The window follows the phone: locked, reading, ready.
-    phone->now = NCPhoneLocked;
-    NCImport.patience = 0.01;
+    phone->now = MGPhoneLocked;
+    MGImport.patience = 0.01;
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"photosByMonth"];
     bar.phoneChosen(phone);
     UNTIL(Sheet() != nil);
     NSButton *copy = ButtonNamed(Sheet().contentView, @"Copy");
     CHECK(copy && !copy.enabled && phone->opened == 1);
-    phone->now = NCPhoneReady;
+    phone->now = MGPhoneReady;
     UNTIL(copy.enabled);
     NSString *to = P(app.active.path, phone.name);
     [copy performClick:nil];
@@ -1116,11 +1116,11 @@ static void TestSticks(void) {
     NSDictionary *(^disk)(NSString *, BOOL, BOOL) = ^(NSString *protocol, BOOL removable, BOOL internal) {
         return @{ (__bridge NSString *)kDADiskDescriptionDeviceProtocolKey: protocol, (__bridge NSString *)kDADiskDescriptionMediaRemovableKey: @(removable), (__bridge NSString *)kDADiskDescriptionDeviceInternalKey: @(internal) };
     };
-    CHECK(NCDiskKindOf(disk(@"USB", YES, NO)) == NCDiskStick && NCDiskKindOf(disk(@"USB", NO, NO)) == NCDiskExternal && NCDiskKindOf(disk(@"Secure Digital", YES, YES)) == NCDiskCard);
-    CHECK(NCDiskKindOf(disk(@"Disk Image", YES, NO)) == NCDiskImage && NCDiskKindOf(disk(@"Apple Fabric", NO, YES)) == NCDiskInternal);
+    CHECK(MGDiskKindOf(disk(@"USB", YES, NO)) == MGDiskStick && MGDiskKindOf(disk(@"USB", NO, NO)) == MGDiskExternal && MGDiskKindOf(disk(@"Secure Digital", YES, YES)) == MGDiskCard);
+    CHECK(MGDiskKindOf(disk(@"Disk Image", YES, NO)) == MGDiskImage && MGDiskKindOf(disk(@"Apple Fabric", NO, YES)) == MGDiskInternal);
 }
 
-@interface NCAccessGuide : NSPanel
+@interface MGAccessGuide : NSPanel
 + (instancetype)guide;
 + (NSPoint)placeFor:(NSSize)size beside:(NSRect)other on:(NSRect)screen;
 @end
@@ -1133,8 +1133,8 @@ static NSArray<NSString *> *DemoFolders(void) {
 
 /// One button, one question after the other, and what happens after a refusal.
 static void TestAccess(void) {
-    if (NCDirectory.hasFullAccess) return;
-    NSSet *before = NCDirectory.allowedFolders;
+    if (MGDirectory.hasFullAccess) return;
+    NSSet *before = MGDirectory.allowedFolders;
     NSMutableArray *asked = [NSMutableArray array];
     dispatch_semaphore_t answer = dispatch_semaphore_create(0);
     __block BOOL ended = NO;
@@ -1151,19 +1151,19 @@ static void TestAccess(void) {
         dispatch_semaphore_signal(answer);
     }
     UNTIL(Sheet() == nil && ended);
-    CHECK([asked isEqualToArray:DemoFolders()] && [NCDirectory.allowedFolders isEqualToSet:[NSSet setWithArray:DemoFolders()]]);
-    CHECK(![NCDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
+    CHECK([asked isEqualToArray:DemoFolders()] && [MGDirectory.allowedFolders isEqualToSet:[NSSet setWithArray:DemoFolders()]]);
+    CHECK(![MGDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
 
-    NCDirectory.allowedFolders = NSSet.set;
+    MGDirectory.allowedFolders = NSSet.set;
     [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
     UNTIL(Sheet() != nil);
     [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
     UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
-    CHECK(NCDirectory.allowedFolders.count == DemoFolders().count - 1 && [NCDirectory isGuarded:DemoFolders()[1]]);
+    CHECK(MGDirectory.allowedFolders.count == DemoFolders().count - 1 && [MGDirectory isGuarded:DemoFolders()[1]]);
     Press(@"Close");
     UNTIL(Sheet() == nil);
     // To System Settings and back: open again, or go on one by one. A start after that needs no click.
-    NCDirectory.allowedFolders = NSSet.set;
+    MGDirectory.allowedFolders = NSSet.set;
     [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
     UNTIL(Sheet() != nil);
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
@@ -1174,7 +1174,7 @@ static void TestAccess(void) {
     Press(@"Not Now");
     UNTIL(Sheet() == nil);
     [app askForFolders:DemoFolders() now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
-    UNTIL(NCDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
+    UNTIL(MGDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
 
     // Closing works while macOS asks, and is the end of the questions.
     [asked removeAllObjects];
@@ -1188,16 +1188,16 @@ static void TestAccess(void) {
 
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
     CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
-    NCDirectory.allowedFolders = before;
+    MGDirectory.allowedFolders = before;
 }
 
 /// The small window that helps in System Settings never covers the list there while there is room elsewhere.
 static void TestAccessGuide(void) {
-    NSSize size = [NCAccessGuide guide].frame.size;
+    NSSize size = [MGAccessGuide guide].frame.size;
     CHECK(size.width > 300 && size.height > 90 && size.height < 240);
     NSRect screen = NSMakeRect(0, 60, 1512, 860);
     for (NSValue *v in @[@(NSMakeRect(400, 300, 720, 600)), @(NSMakeRect(20, 70, 720, 850)), @(NSMakeRect(780, 70, 720, 850)), @(NSMakeRect(1300, 400, 720, 500)), @(NSMakeRect(300, 60, 900, 860))]) {
-        NSRect r = { [NCAccessGuide placeFor:size beside:v.rectValue on:screen], size };
+        NSRect r = { [MGAccessGuide placeFor:size beside:v.rectValue on:screen], size };
         CHECK(NSContainsRect(screen, r));
         CHECK(!NSIntersectsRect(r, v.rectValue) || v.rectValue.size.width == 900);
     }
@@ -1206,27 +1206,27 @@ static void TestAccessGuide(void) {
 /// Icons are seen on every theme in every colour, and a command that is switched on shows it.
 static void TestToolbar(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSString *before = NCTheme.current.name;
-    NSMutableArray<NCToolButton *> *buttons = [NSMutableArray array];
+    NSString *before = MGTheme.current.name;
+    NSMutableArray<MGToolButton *> *buttons = [NSMutableArray array];
     for (NSString *identifier in [app toolbarAllowedItemIdentifiers:app.window.toolbar]) {
         NSToolbarItem *item = [app toolbar:app.window.toolbar itemForItemIdentifier:identifier willBeInsertedIntoToolbar:NO];
-        if ([item.view isKindOfClass:NCToolButton.class]) [buttons addObject:(NCToolButton *)item.view];
+        if ([item.view isKindOfClass:MGToolButton.class]) [buttons addObject:(MGToolButton *)item.view];
     }
     CHECK(buttons.count == 15);
     NSUInteger shown = 0;   // all of them are there without customizing
     for (NSString *identifier in [app toolbarDefaultItemIdentifiers:app.window.toolbar]) if ([identifier hasSuffix:@":"]) shown++;
     CHECK(shown == 15);
     __block double least = 99;
-    for (NSString *name in NCTheme.names) {
-        [NCTheme use:name];
-        NCTheme *theme = NCTheme.current;
+    for (NSString *name in MGTheme.names) {
+        [MGTheme use:name];
+        MGTheme *theme = MGTheme.current;
         for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
             [theme.appearance ?: [NSAppearance appearanceNamed:look] performAsCurrentDrawingAppearance:^{
                 BOOL dark = [[NSAppearance.currentDrawingAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-                for (NCToolColor *choice in NCToolColors()) {
+                for (MGToolColor *choice in MGToolColors()) {
                     [d setObject:choice.name forKey:@"toolbarColor"];
-                    for (NCToolButton *b in buttons) {
-                        double contrast = Contrast(b.color ? NCVivid(b.color, dark) : theme.text, theme.background);
+                    for (MGToolButton *b in buttons) {
+                        double contrast = Contrast(b.color ? MGVivid(b.color, dark) : theme.text, theme.background);
                         least = MIN(least, contrast);
                         if (contrast < 3) printf("%s, %s, %s: %.2f\n", name.UTF8String, choice.name.UTF8String, b.toolTip.UTF8String, contrast);
                         CHECK(contrast >= 3 && b.image && b.toolTip.length && b.accessibilityLabel.length);
@@ -1236,7 +1236,7 @@ static void TestToolbar(void) {
     }
     printf("least contrast of a toolbar icon %.1f\n", least);
     [d removeObjectForKey:@"toolbarColor"];
-    [NCTheme use:before];
+    [MGTheme use:before];
     [app rebuild];
     NSMenuItem *choice = [NSMenuItem new];
     choice.representedObject = @"each";
@@ -1244,8 +1244,8 @@ static void TestToolbar(void) {
     CHECK([[d stringForKey:@"toolbarColor"] isEqualToString:@"each"]);
     [d removeObjectForKey:@"toolbarColor"];
     [app rebuild];
-    NCToolButton *hidden = nil;
-    for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"toggleHidden:"]) hidden = (NCToolButton *)i.view;
+    MGToolButton *hidden = nil;
+    for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"toggleHidden:"]) hidden = (MGToolButton *)i.view;
     CHECK(hidden && !hidden.on);
     [hidden performClick:nil];
     CHECK(hidden.on && [d boolForKey:@"showHidden"]);
@@ -1255,23 +1255,23 @@ static void TestToolbar(void) {
 
 static void TestDialogs(void) {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSString *before = NCTheme.current.name;
+    NSString *before = MGTheme.current.name;
     Send(@"settings:");
     UNTIL(Settings() != nil);
     CHECK(!Sheet() && !(Settings().styleMask & (NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)));
-    NCThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCThemePicker.class]; });
-    CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == NCTheme.names.count);
+    MGThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGThemePicker.class]; });
+    CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == MGTheme.names.count);
     [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
-    CHECK([NCTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil);
+    CHECK([MGTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil);
     Shot(@"settings-live");
-    [(NSButton *)picker.arrangedSubviews[[NCTheme.names indexOfObject:before]] performClick:nil];
-    CHECK([NCTheme.current.name isEqualToString:before]);
+    [(NSButton *)picker.arrangedSubviews[[MGTheme.names indexOfObject:before]] performClick:nil];
+    CHECK([MGTheme.current.name isEqualToString:before]);
     // The row of keys says what to press on this keyboard, also after a change in System Settings.
     NSString *fnState = @"com.apple.keyboard.fnState";
     for (NSNumber *plain in @[@YES, @NO]) {
         [d setBool:plain.boolValue forKey:fnState];
         [app applicationDidBecomeActive:[NSNotification notificationWithName:@"test" object:nil]];
-        NSButton *key = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCKeyButton.class] && [v.accessibilityLabel isEqualToString:@"Delete"]; });
+        NSButton *key = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGKeyButton.class] && [v.accessibilityLabel isEqualToString:@"Delete"]; });
         CHECK([key.title hasPrefix:plain.boolValue ? @"F8" : @"fn F8"] && [key.toolTip isEqualToString:plain.boolValue ? @"Delete (F8)" : @"Delete (fn F8)"]);
     }
     [d removeObjectForKey:fnState];
@@ -1286,7 +1286,7 @@ static void TestDialogs(void) {
     [language selectItemWithTitle:@"Polski"];
     [language sendAction:language.action to:language.target];
     UNTIL([Settings().title isEqualToString:@"Ustawienia MarGib Files"]);
-    NCLanguage.current = @"en";
+    MGLanguage.current = @"en";
     [app rebuild];
     Send(@"settings:");
     CloseSettings();
@@ -1312,7 +1312,7 @@ static void TestDialogs(void) {
 
     Send(@"shortcuts:");
     UNTIL(Sheet() != nil);
-    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     NSUInteger all = grid.rows.count;
     Type(0, @"undo");
     CHECK(grid.rows.count && grid.rows.count < all);
@@ -1323,7 +1323,7 @@ static void TestDialogs(void) {
 
     NSString *empty = P(left, @"nothing here");
     [NSFileManager.defaultManager createDirectoryAtPath:empty withIntermediateDirectories:YES attributes:nil error:nil];
-    NSView *(^hint)(void) = ^NSView * { return Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:NCHint.class]; }); };
+    NSView *(^hint)(void) = ^NSView * { return Find(app.left, ^BOOL(NSView *v) { return [v isKindOfClass:MGHint.class]; }); };
     CHECK(hint().hidden);
     [app.left go:empty];
     UNTIL([app.left.path isEqualToString:empty] && !hint().hidden);
@@ -1399,7 +1399,7 @@ static void MakeFilm(NSString *path, int seconds) {
     UNTIL(done);
 }
 
-static void PlayerKey(NCPlayer *p, unichar c, NSEventModifierFlags flags) {
+static void PlayerKey(MGPlayer *p, unichar c, NSEventModifierFlags flags) {
     NSString *s = [NSString stringWithCharacters:&c length:1];
     [p performSelector:@selector(handleKey:) withObject:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:0 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
 }
@@ -1487,7 +1487,7 @@ static void TestMatroska(void) {
     NSError *error = nil;
     NSURL *small;
     @autoreleasepool {
-        NCMovie *film = [NCMovie open:mkv progress:nil cancelled:nil error:&error];
+        MGMovie *film = [MGMovie open:mkv progress:nil cancelled:nil error:&error];
         CHECK(film && !error && film.texts.count == 1);
         small = film.url;
         CHECK([[NSFileManager.defaultManager attributesOfItemAtPath:small.path error:nil] fileSize] < 8000);   // where things are, not what they are
@@ -1496,9 +1496,9 @@ static void TestMatroska(void) {
         film = nil;
     }
     UNTIL(!Exists(small.path));
-    CHECK(![NCMovie open:deaf progress:nil cancelled:nil error:&error] && [error.localizedDescription containsString:@"DTS"]);
-    CHECK(![NCMovie open:mkv progress:nil cancelled:^BOOL { return YES; } error:&error] && error.code == NSUserCancelledError);
-    CHECK(![NCMovie open:mp4 progress:nil cancelled:nil error:&error]);
+    CHECK(![MGMovie open:deaf progress:nil cancelled:nil error:&error] && [error.localizedDescription containsString:@"DTS"]);
+    CHECK(![MGMovie open:mkv progress:nil cancelled:^BOOL { return YES; } error:&error] && error.code == NSUserCancelledError);
+    CHECK(![MGMovie open:mp4 progress:nil cancelled:nil error:&error]);
     // Broken files are refused or played in part, but never do harm.
     NSData *whole = [NSData dataWithContentsOfFile:mkv];
     NSString *broken = P(folder, @"Broken.mkv");
@@ -1508,18 +1508,18 @@ static void TestMatroska(void) {
         if (i % 2) d.length = (NSUInteger)random() % d.length;
         else for (int k = 0; k < 20; k++) ((uint8_t *)d.mutableBytes)[(NSUInteger)random() % (i % 4 ? 700 : d.length)] = (uint8_t)random();
         [d writeToFile:broken atomically:NO];
-        NCMovie *some = [NCMovie open:broken progress:nil cancelled:nil error:&error];
+        MGMovie *some = [MGMovie open:broken progress:nil cancelled:nil error:&error];
         CHECK(some || error);
     }
     [NSFileManager.defaultManager removeItemAtPath:broken error:nil];
 
     // In the window: its own subtitles are in the menu, and those in the language of the user are shown at once.
-    NSString *language = NCLanguage.current;
-    NCLanguage.current = @"de";
-    [NCPlayer open:mkv];
+    NSString *language = MGLanguage.current;
+    MGLanguage.current = @"de";
+    [MGPlayer open:mkv];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(@"Short.mkv")) != nil);
-    NCPlayer *p = w.windowController;
+    MGPlayer *p = w.windowController;
     UNTIL([[p valueForKey:@"ready"] boolValue] && [p valueForKey:@"inside"]);
     [p seekTo:11 exact:YES];
     UNTIL([[[p valueForKey:@"subtitle"] stringValue] isEqualToString:@"Schöne Grüße"]);
@@ -1528,8 +1528,8 @@ static void TestMatroska(void) {
     CHECK([[[p performSelector:@selector(captionsMenu)] itemAtIndex:1].title containsString:@"Voll"] && [[p performSelector:@selector(captionsMenu)] itemAtIndex:1].state == NSControlStateValueOn);
     [w performClose:nil];
     UNTIL(!w.visible);
-    NCLanguage.current = language;
-    [NCPlayer open:deaf];
+    MGLanguage.current = language;
+    [MGPlayer open:deaf];
     UNTIL((w = WindowTitled(@"Deaf.mkv")) != nil && [w.windowController valueForKey:@"message"]);
     Wait(0.3);
     [w makeKeyAndOrderFront:nil];
@@ -1546,16 +1546,16 @@ static void TestFilm(void) {
     [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
     MakeFilm(film, 600);
     [@"1\n00:01:40,000 --> 00:01:50,000\nZażółć gęślą jaźń\n" writeToFile:P(folder, @"Film.pl.srt") atomically:YES encoding:NSWindowsCP1250StringEncoding error:nil];
-    [NCPlayer open:film];
+    [MGPlayer open:film];
     __block NSWindow *w;
     UNTIL((w = WindowTitled(@"Film.mp4")) != nil);
-    __block NCPlayer *p = w.windowController;
+    __block MGPlayer *p = w.windowController;
     double (^at)(void) = ^{ return [[p valueForKey:@"position"] doubleValue]; };
     AVPlayer *player;
     UNTIL([[p valueForKey:@"ready"] boolValue]);
     player = [p valueForKey:@"player"];
     CHECK(player.rate > 0);
-    [NCPlayer open:film];                                   // no second window
+    [MGPlayer open:film];                                   // no second window
     NSUInteger open = 0;
     for (NSWindow *x in NSApp.windows) open += x.visible && [x.title isEqualToString:@"Film.mp4"];
     CHECK(open == 1);
@@ -1611,7 +1611,7 @@ static void TestFilm(void) {
     UNTIL(!w.visible);
     CHECK(fabs([[d dictionaryForKey:@"played"][film] doubleValue] - 200) < 0.1);
     Wait(0.1);
-    [NCPlayer open:film];
+    [MGPlayer open:film];
     UNTIL((w = WindowTitled(@"Film.mp4")) != nil && [[w.windowController valueForKey:@"ready"] boolValue]);
     p = w.windowController;
     UNTIL(at() >= 200 && at() < 210);
@@ -1623,7 +1623,7 @@ static void TestFilm(void) {
 
     // A file macOS cannot play says so instead of showing nothing.
     [@"not a film" writeToFile:P(folder, @"Bad.mkv") atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    [NCPlayer open:P(folder, @"Bad.mkv")];
+    [MGPlayer open:P(folder, @"Bad.mkv")];
     UNTIL((w = WindowTitled(@"Bad.mkv")) != nil && [w.windowController valueForKey:@"message"] != nil);
     CHECK([[w.windowController valueForKey:@"controls"] isHidden]);
     [w performClose:nil];
@@ -1637,14 +1637,14 @@ static void TestSession(void) {
     [app.left go:P(left, @"Photos")];
     [app.left reload];   // a refresh right after going does not call back
     UNTIL([[d stringArrayForKey:@"leftTabs"] isEqualToArray:@[P(left, @"Photos")]]);   // at once, not only when quitting
-    [app.left sortBy:NCSortSize];
+    [app.left sortBy:MGSortSize];
     Select(app.left, @[@"IMG_4.jpg"]);
     [app performSelector:@selector(saveSession)];
-    NCPanel *next = [[NCPanel alloc] initWithOwner:nil name:@"x" key:@"left" tabs:[d stringArrayForKey:@"leftTabs"] selected:[d integerForKey:@"leftTab"]];
+    MGPanel *next = [[MGPanel alloc] initWithOwner:nil name:@"x" key:@"left" tabs:[d stringArrayForKey:@"leftTabs"] selected:[d integerForKey:@"leftTab"]];
     UNTIL(next.cursor && [next.cursor->name isEqualToString:@"IMG_4.jpg"]);
-    CHECK(next.sortKey == NCSortSize && [next.path isEqualToString:P(left, @"Photos")]);
+    CHECK(next.sortKey == MGSortSize && [next.path isEqualToString:P(left, @"Photos")]);
     CHECK([[next.items valueForKey:@"path"] isEqualToArray:[app.left.items valueForKey:@"path"]]);
-    [app.left sortBy:NCSortName];
+    [app.left sortBy:MGSortName];
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
 }
@@ -1652,15 +1652,15 @@ static void TestSession(void) {
 static void TestInstall(void) {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *from = P(home, @"Downloads/Test.app"), *into = P(home, @"Programs"), *inside = @"Contents/Info.plist";
-    CHECK(![NCInstall isTemporary:@"/Applications/Test.app"] && ![NCInstall isTemporary:P(home, @"Test.app")]);
+    CHECK(![MGInstall isTemporary:@"/Applications/Test.app"] && ![MGInstall isTemporary:P(home, @"Test.app")]);
     [fm createDirectoryAtPath:P(from, @"Contents") withIntermediateDirectories:YES attributes:nil error:nil];
-    CHECK([NCInstall isTemporary:from] && ![NCInstall isTemporary:P(home, @"Downloads")]);
+    CHECK([MGInstall isTemporary:from] && ![MGInstall isTemporary:P(home, @"Downloads")]);
     for (NSString *version in @[@"one", @"two"]) {
         [version writeToFile:P(from, inside) atomically:YES encoding:NSUTF8StringEncoding error:nil];
         setxattr(P(from, inside).fileSystemRepresentation, "com.apple.quarantine", "x", 1, 0, 0);
         NSURL *old = nil;
         NSError *error = nil;
-        NSString *target = [NCInstall install:from into:into old:&old error:&error];
+        NSString *target = [MGInstall install:from into:into old:&old error:&error];
         CHECK([target isEqualToString:P(into, @"Test.app")] && !error && Exists(from));
         CHECK([[NSString stringWithContentsOfFile:P(target, inside) encoding:NSUTF8StringEncoding error:nil] isEqualToString:version]);
         CHECK(getxattr(P(target, inside).fileSystemRepresentation, "com.apple.quarantine", NULL, 0, 0, 0) < 0);
@@ -1669,7 +1669,7 @@ static void TestInstall(void) {
         CHECK([fm contentsOfDirectoryAtPath:into error:nil].count == 1);   // nothing half done stays
     }
     NSError *error = nil;
-    CHECK(![NCInstall install:P(home, @"none.app") into:into old:nil error:&error] && error && [fm contentsOfDirectoryAtPath:into error:nil].count == 1);
+    CHECK(![MGInstall install:P(home, @"none.app") into:into old:nil error:&error] && error && [fm contentsOfDirectoryAtPath:into error:nil].count == 1);
     [fm removeItemAtPath:from error:nil];
     [fm removeItemAtPath:into error:nil];
 }
@@ -1683,7 +1683,7 @@ static void TestPlayer(void) {
     UNTIL((w = WindowTitled(@"tone.wav")) != nil);
     NSSlider *seek = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSlider.class]; });
     if (w.occlusionState & NSWindowOcclusionStateVisible) UNTIL(seek.doubleValue > 0.1);
-    NSView *spectrum = Find(w.contentView, ^BOOL(NSView *v) { return [NSStringFromClass(v.class) isEqualToString:@"NCSpectrum"]; });
+    NSView *spectrum = Find(w.contentView, ^BOOL(NSView *v) { return [NSStringFromClass(v.class) isEqualToString:@"MGSpectrum"]; });
     __block id samples;
     UNTIL((samples = [spectrum valueForKey:@"samples"]) != nil);
     if (!samples) return;
@@ -1695,11 +1695,11 @@ static void TestPlayer(void) {
 }
 
 static void TestServer(void) {
-    NSString *port = NSProcessInfo.processInfo.environment[@"NC_FTP_PORT"];
+    NSString *port = NSProcessInfo.processInfo.environment[@"MG_FTP_PORT"];
     if (!port.length) { puts("skipped: no FTP server"); return; }
-    NCSite *site = [NCSite new];
+    MGSite *site = [MGSite new];
     site.name = @"Test"; site.protocol = @"FTP"; site.host = @"127.0.0.1"; site.port = port.integerValue; site.user = @"user"; site.password = @"p\"a\\ss";
-    NCPlace *place = [NCPlace path:@"/"];
+    MGPlace *place = [MGPlace path:@"/"];
     place.site = site;
     [app.right goTo:place select:nil];
     UNTIL(app.right.place.site == site);
@@ -1736,13 +1736,13 @@ static void TestServer(void) {
     UNTIL(!app.right.place.site);
     // The password is kept only when asked for, comes back into the form, and goes with the site.
     NSMutableDictionary *kept = [NSMutableDictionary dictionary];   // instead of the Keychain of whoever runs this
-    Method keep = class_getInstanceMethod(NCSite.class, @selector(keepPassword:)), forget = class_getInstanceMethod(NCSite.class, @selector(forgetPassword)), get = class_getInstanceMethod(NCSite.class, @selector(keptPassword));
-    IMP keeps = method_setImplementation(keep, imp_implementationWithBlock(^BOOL(NCSite *me, NSError **e) { kept[me.host] = me.password; return YES; }));
-    IMP forgets = method_setImplementation(forget, imp_implementationWithBlock(^(NCSite *me) { [kept removeObjectForKey:me.host]; }));
-    IMP gets = method_setImplementation(get, imp_implementationWithBlock(^NSString *(NCSite *me) { return kept[me.host]; }));
+    Method keep = class_getInstanceMethod(MGSite.class, @selector(keepPassword:)), forget = class_getInstanceMethod(MGSite.class, @selector(forgetPassword)), get = class_getInstanceMethod(MGSite.class, @selector(keptPassword));
+    IMP keeps = method_setImplementation(keep, imp_implementationWithBlock(^BOOL(MGSite *me, NSError **e) { kept[me.host] = me.password; return YES; }));
+    IMP forgets = method_setImplementation(forget, imp_implementationWithBlock(^(MGSite *me) { [kept removeObjectForKey:me.host]; }));
+    IMP gets = method_setImplementation(get, imp_implementationWithBlock(^NSString *(MGSite *me) { return kept[me.host]; }));
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
-    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     NSSecureTextField *secret = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSSecureTextField.class]; });
     NSButton *remember = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Remember in the Keychain"]; });
     CHECK(remember && !remember.state);
@@ -1783,7 +1783,7 @@ static void TestOtherCommands(void) {
         UNTIL([app.left.path isEqualToString:l] && [app.right.path isEqualToString:r] && app.left.items.count > 1 && app.active == app.left);
     };
     __block NSString *said = @"";
-    Method toast = class_getInstanceMethod(NCMain.class, @selector(toast:symbol:color:busy:));
+    Method toast = class_getInstanceMethod(MGMain.class, @selector(toast:symbol:color:busy:));
     void (*speak)(id, SEL, NSString *, NSString *, NSColor *, BOOL) = (void *)method_getImplementation(toast);
     method_setImplementation(toast, imp_implementationWithBlock(^(id me, NSString *text, NSString *symbol, NSColor *color, BOOL busy) { said = text; speak(me, @selector(toast:symbol:color:busy:), text, symbol, color, busy); }));
 
@@ -1863,11 +1863,11 @@ static void TestOtherCommands(void) {
     // Tags are those of the Finder.
     Select(app.left, @[@"one.txt"]);
     NSMenuItem *tag = [NSMenuItem new];
-    tag.tag = NCTagGreen;
+    tag.tag = MGTagGreen;
     [app performSelector:@selector(setTag:) withObject:tag];
     NSNumber *label;
     [[NSURL fileURLWithPath:P(a, @"one.txt")] getResourceValue:&label forKey:NSURLLabelNumberKey error:nil];
-    CHECK(label.integerValue == NCTagGreen);
+    CHECK(label.integerValue == MGTagGreen);
 
     // A new file opens in the editor.
     Send(@"newFile:");
@@ -1934,7 +1934,7 @@ static void TestOtherCommands(void) {
     Press(@"Close");
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);
-    NCGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCGrid.class]; });
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     CHECK(grid.rows.count == 3 && grid.checked.count == 2);   // one.txt here, one.txt and copy.txt there; the first one stays
     Press(@"Close");
     Send(@"toggleAutoSync:");
@@ -1968,23 +1968,23 @@ static void TestOtherCommands(void) {
     method_setImplementation(open, opens);
 
     // Themes: every one, and the switch between light and dark.
-    NSString *before = NCTheme.current.name;
-    for (NSString *name in NCTheme.names) {
+    NSString *before = MGTheme.current.name;
+    for (NSString *name in MGTheme.names) {
         NSMenuItem *item = [NSMenuItem new];
         item.representedObject = name;
         [app performSelector:@selector(useTheme:) withObject:item];
-        CHECK([NCTheme.current.name isEqualToString:name]);
+        CHECK([MGTheme.current.name isEqualToString:name]);
     }
-    [NCTheme use:@"Dark"];
+    [MGTheme use:@"Dark"];
     Send(@"toggleDark:");
-    CHECK([NCTheme.current.name isEqualToString:@"Light"]);
+    CHECK([MGTheme.current.name isEqualToString:@"Light"]);
     Send(@"toggleDark:");
-    CHECK([NCTheme.current.name isEqualToString:@"Dark"]);
-    [NCTheme use:before];
+    CHECK([MGTheme.current.name isEqualToString:@"Dark"]);
+    [MGTheme use:before];
     // The panels are made anew. The way to another folder goes on, and the old panel has no say any more.
     @autoreleasepool {
-        NCPanel *old = app.left;
-        [old goTo:[NCPlace path:P(a, @"deep")] select:nil];
+        MGPanel *old = app.left;
+        [old goTo:[MGPlace path:P(a, @"deep")] select:nil];
         [app rebuild];
         CHECK(app.left != old);
         [old reload];
@@ -2043,7 +2043,7 @@ static NSTableView *TableIn(NSView *v) {
 /// Reports every text under `v` that is cut, and every control that leaves its container.
 static void CollectBarEnds(NSView *v, NSMutableSet *ends) {
     if (v.hiddenOrHasHiddenAncestor) return;
-    if ([v isKindOfClass:NCProgressBar.class] && v.bounds.size.width > 100) [ends addObject:@(round(NSMaxX([v convertRect:v.bounds toView:nil])))];
+    if ([v isKindOfClass:MGProgressBar.class] && v.bounds.size.width > 100) [ends addObject:@(round(NSMaxX([v convertRect:v.bounds toView:nil])))];
     for (NSView *child in v.subviews) CollectBarEnds(child, ends);
 }
 
@@ -2128,7 +2128,7 @@ static void CheckReadable(NSWindow *window, NSString *where) {
 
 static void CheckFits(NSView *v, NSString *where) {
     static int depth;
-    if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"NC_READ"]) CheckReadable(v.window, where);
+    if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"MG_READ"]) CheckReadable(v.window, where);
     depth++;
     CheckFitsInside(v, where);
     depth--;
@@ -2140,16 +2140,16 @@ static void CheckFitsInside(NSView *v, NSString *where) {
     if ([v isKindOfClass:NSTableView.class]) {
         for (NSTableColumn *c in ((NSTableView *)v).tableColumns) {
             checks++;
-            if (NCTitleWidth(c) - 6 > c.width + 1) { failures++; printf("CUT %s: column “%s”\n", where.UTF8String, c.title.UTF8String); }
+            if (MGTitleWidth(c) - 6 > c.width + 1) { failures++; printf("CUT %s: column “%s”\n", where.UTF8String, c.title.UTF8String); }
         }
         NSTableView *t = (NSTableView *)v;
-        if ([t.delegate isKindOfClass:NCSidebar.class])
+        if ([t.delegate isKindOfClass:MGSidebar.class])
             for (NSInteger row = 0; row < t.numberOfRows; row++) {
                 NSView *cell = [t viewAtColumn:0 row:row makeIfNecessary:YES];
                 [cell.superview layoutSubtreeIfNeeded];
                 CheckFitsInside(cell, [where stringByAppendingString:@", sidebar"]);
             }
-        if (![t.dataSource isKindOfClass:NCGrid.class]) return;   // a panel, whose file names may be long
+        if (![t.dataSource isKindOfClass:MGGrid.class]) return;   // a panel, whose file names may be long
         for (NSInteger row = 0; row < MIN(t.numberOfRows, 40); row++)
             for (NSInteger column = 0; column < t.numberOfColumns; column++) {
                 NSTextField *f = [t viewAtColumn:column row:row makeIfNecessary:YES];
@@ -2172,7 +2172,7 @@ static void CheckFitsInside(NSView *v, NSString *where) {
         } else needs = f.cell.cellSize.width;
     } else if ([v isKindOfClass:NSButton.class]) {
         text = ((NSButton *)v).title;
-        if (text.length) needs = [v.superview isKindOfClass:NCButtonBar.class] ? ((NSButton *)v).attributedTitle.size.width + 6 : v.intrinsicContentSize.width;
+        if (text.length) needs = [v.superview isKindOfClass:MGButtonBar.class] ? ((NSButton *)v).attributedTitle.size.width + 6 : v.intrinsicContentSize.width;
     } else if ([v isKindOfClass:NSSegmentedControl.class]) {
         text = @"segments";
         if (((NSSegmentedControl *)v).segmentCount) needs = v.intrinsicContentSize.width;
@@ -2190,28 +2190,28 @@ static void CheckFitsInside(NSView *v, NSString *where) {
 }
 
 /// Lines of the transfer queue in every state, with invented jobs.
-static NSArray<NCJob *> *ShowTransfers(void);
-static void EndTransfers(NSArray<NCJob *> *jobs);
+static NSArray<MGJob *> *ShowTransfers(void);
+static void EndTransfers(NSArray<MGJob *> *jobs);
 
 /// The bar about a new version, without GitHub.
-static void PretendUpdate(NCUpdateState state) {
-    NCRelease *r = [NCRelease new];
+static void PretendUpdate(MGUpdateState state) {
+    MGRelease *r = [MGRelease new];
     [r setValue:@"3.2" forKey:@"version"];
     [r setValue:[NSURL URLWithString:@"https://github.com/MarGib/MarGib-Files/releases"] forKey:@"page"];
-    [NCUpdate.shared setValue:r forKey:@"found"];
-    [NCUpdate.shared setValue:@(state) forKey:@"state"];
-    [NCUpdate.shared setValue:@0.42 forKey:@"fraction"];
-    [(NCUpdateBar *)[app valueForKey:@"updateBar"] update];
+    [MGUpdate.shared setValue:r forKey:@"found"];
+    [MGUpdate.shared setValue:@(state) forKey:@"state"];
+    [MGUpdate.shared setValue:@0.42 forKey:@"fraction"];
+    [(MGUpdateBar *)[app valueForKey:@"updateBar"] update];
     [app.window layoutIfNeeded];
 }
 
 /// The bar stays until it is used, and a restart waits for copying, tasks and open questions.
 static void TestUpdate(void) {
-    NCUpdate *update = NCUpdate.shared;
-    NCUpdateBar *bar = [app valueForKey:@"updateBar"];
+    MGUpdate *update = MGUpdate.shared;
+    MGUpdateBar *bar = [app valueForKey:@"updateBar"];
     [app performSelector:@selector(followUpdates)];
     CHECK(bar.hidden);
-    PretendUpdate(NCUpdateAvailable);
+    PretendUpdate(MGUpdateAvailable);
     CHECK(!bar.hidden && !ButtonNamed(bar, @"Update and Restart").hidden);
     [app rebuild];   // another theme or language
     bar = [app valueForKey:@"updateBar"];
@@ -2219,14 +2219,14 @@ static void TestUpdate(void) {
     // Asked from the Help menu: newest, a newer one, no network. Each has a clear answer, and only one at a time.
     CHECK([NSApp.helpMenu indexOfItemWithTarget:nil andAction:@selector(checkForUpdates:)] >= 0);
     __block NSError *trouble;
-    __block NCUpdateState answer = NCUpdateNone;
+    __block MGUpdateState answer = MGUpdateNone;
     __block int asked = 0, installed = 0;
-    Method look = class_getInstanceMethod(NCUpdate.class, @selector(check:)), take = class_getInstanceMethod(NCUpdate.class, @selector(install));
+    Method look = class_getInstanceMethod(MGUpdate.class, @selector(check:)), take = class_getInstanceMethod(MGUpdate.class, @selector(install));
     IMP looks = method_setImplementation(look, imp_implementationWithBlock(^(id me, void (^done)(NSError *)) {
         asked++;
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_main_queue(), ^{
             PretendUpdate(answer);
-            if (answer == NCUpdateNone) [me setValue:nil forKey:@"found"];
+            if (answer == MGUpdateNone) [me setValue:nil forKey:@"found"];
             done(trouble);
         });
     }));
@@ -2235,7 +2235,7 @@ static void TestUpdate(void) {
     Send(@"checkForUpdates:"); Send(@"checkForUpdates:");
     CHECK([says() containsString:@"You have the newest version, "] && asked == 1);
     Press(@"OK"); UNTIL(!Sheet());
-    answer = NCUpdateAvailable;
+    answer = MGUpdateAvailable;
     Send(@"checkForUpdates:");
     CHECK([says() containsString:@"MarGib Files 3.2 is available."]);
     Press(@"Not Now"); UNTIL(!Sheet());
@@ -2250,45 +2250,45 @@ static void TestUpdate(void) {
     Press(@"OK"); UNTIL(!Sheet());
     method_setImplementation(look, looks);
     method_setImplementation(take, takes);
-    PretendUpdate(NCUpdateAvailable);
+    PretendUpdate(MGUpdateAvailable);
     __block int ended = 0;
     void (^quit)(void) = update.quit;
     update.quit = ^{ ended++; };
     // Here the program is no .app, so replacing it is refused with an explanation.
     [ButtonNamed(bar, @"Update and Restart") performClick:nil];
     UNTIL(Sheet() != nil);
-    CHECK(update.state == NCUpdateAvailable && !ended && ![[app valueForKey:@"idle"] boolValue]);
+    CHECK(update.state == MGUpdateAvailable && !ended && ![[app valueForKey:@"idle"] boolValue]);
     [update performSelector:@selector(restartWhenIdle)];
-    CHECK(update.state == NCUpdateWaiting && !ButtonNamed(bar, @"Cancel").hidden);
+    CHECK(update.state == MGUpdateWaiting && !ButtonNamed(bar, @"Cancel").hidden);
     Wait(0.8);
     CHECK(!ended);
-    NCEndSheet(Sheet());
+    MGEndSheet(Sheet());
     UNTIL(Sheet() == nil);
-    NSArray<NCJob *> *jobs = ShowTransfers();
+    NSArray<MGJob *> *jobs = ShowTransfers();
     ended = 0;
     [update performSelector:@selector(restartWhenIdle)];
     Wait(1.2);
-    CHECK(!ended && update.state == NCUpdateWaiting);
+    CHECK(!ended && update.state == MGUpdateWaiting);
     EndTransfers(jobs);
     UNTIL(ended == 1);
-    CHECK(update.state == NCUpdateReady);
+    CHECK(update.state == MGUpdateReady);
     ended = 0;
     [app run:@"Task" work:^NSString *(NSError **e) { [NSThread sleepForTimeInterval:1]; return @"Done"; }];
     [update performSelector:@selector(restartWhenIdle)];
-    CHECK(!ended && update.state == NCUpdateWaiting);
+    CHECK(!ended && update.state == MGUpdateWaiting);
     [ButtonNamed(bar, @"Cancel") performClick:nil];
     Wait(1.5);
-    CHECK(!ended && update.state == NCUpdateAvailable);
+    CHECK(!ended && update.state == MGUpdateAvailable);
     update.quit = quit;
-    PretendUpdate(NCUpdateNone);
+    PretendUpdate(MGUpdateNone);
     CHECK(bar.hidden);
 }
 
-static NSArray<NCJob *> *ShowTransfers(void) {
-    NSArray<NCJob *> *jobs = @[[NCJob new], [NCJob new], [NCJob new]];
-    NCQueue *queue = [app valueForKey:@"queue"];
+static NSArray<MGJob *> *ShowTransfers(void) {
+    NSArray<MGJob *> *jobs = @[[MGJob new], [MGJob new], [MGJob new]];
+    MGQueue *queue = [app valueForKey:@"queue"];
     for (NSUInteger i = 0; i < jobs.count; i++) {
-        NCJob *job = jobs[i];
+        MGJob *job = jobs[i];
         job.title = [NSString stringWithFormat:@"%@ %@ → %@", i ? L(@"Copy:") : L(@"Move:"), @[@"Photos", @"Interview.mov", @"Music"][i], @"Backup"];
         job.moves = !i;
         job.current = @[@"IMG_4.jpg", @"Interview.mov", @"Theme.m4a"][i];
@@ -2301,7 +2301,7 @@ static NSArray<NCJob *> *ShowTransfers(void) {
     Wait(0.5);
     jobs[1].fraction = 0.31;
     [jobs[1] togglePause];
-    jobs[2].state = NCJobDone;
+    jobs[2].state = MGJobDone;
     for (int i = 1; i <= 24; i++) {
         jobs[0].doneBytes = (int64_t)((i * 1.3 + sin(i * 0.8)) * 201326592);
         jobs[0].doneFiles = 4312 * jobs[0].doneBytes / jobs[0].totalBytes;
@@ -2311,8 +2311,8 @@ static NSArray<NCJob *> *ShowTransfers(void) {
     return jobs;
 }
 
-static void EndTransfers(NSArray<NCJob *> *jobs) {
-    for (NCJob *job in jobs) { [job cancel]; job.state = NCJobCancelled; }
+static void EndTransfers(NSArray<MGJob *> *jobs) {
+    for (MGJob *job in jobs) { [job cancel]; job.state = MGJobCancelled; }
     NSButton *clear = Find([app valueForKey:@"queue"], ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:L(@"Clear finished")]; });
     Wait(0.3);
     [clear performClick:nil];
@@ -2322,7 +2322,7 @@ static void EndTransfers(NSArray<NCJob *> *jobs) {
 /// Opens every window in one language and looks for texts that do not fit.
 /// Every page of the manual: all commands and pictures exist, no title is cut, nothing is wider than the page.
 /// The title of the page is not under the title bar of the window.
-static BOOL AtTop(NCHelp *help) {
+static BOOL AtTop(MGHelp *help) {
     NSRect page = [help.text convertRect:help.text.bounds toView:nil];
     return fabs(NSMaxY(page) - NSMaxY(help.window.contentLayoutRect)) < 1;
 }
@@ -2330,24 +2330,24 @@ static BOOL AtTop(NCHelp *help) {
 static void TestHelp(NSString *code) {
     Send(@"help:");
     NSWindow *w = WindowTitled(L(@"MarGib Files Help"));
-    NCHelp *help = w.windowController;
-    CHECK(w.visible && help.found.count > 20 && help.found.count == NCHelp.topics.count);
+    MGHelp *help = w.windowController;
+    CHECK(w.visible && help.found.count > 20 && help.found.count == MGHelp.topics.count);
     NSClipView *clip = help.text.enclosingScrollView.contentView;
     CHECK(clip.contentInsets.top > 20 && AtTop(help));
     Wait(0.3);
     CHECK(AtTop(help));
     [w setContentSize:NSMakeSize(1040, 720)];
     NSTableView *table = TableIn(w.contentView);
-    for (NCTopic *t in help.found) {
+    for (MGTopic *t in help.found) {
         help.shown = t;
         for (NSString *name in t.unknown) printf("%s, help %s: unknown %s\n", code.UTF8String, t.ident.UTF8String, name.UTF8String);
-        CHECK(!t.unknown.count && t.lines.count > 1 && NCSymbol(t.symbol, nil));
+        CHECK(!t.unknown.count && t.lines.count > 1 && MGSymbol(t.symbol, nil));
         CHECK(![help.text.string containsString:@"**"] && ![help.text.string containsString:@"`"]);
         NSLayoutManager *layout = help.text.layoutManager;
         [layout ensureLayoutForTextContainer:help.text.textContainer];
         CHECK([layout usedRectForTextContainer:help.text.textContainer].size.width <= help.text.textContainer.size.width + 1);
         CHECK(help.text.frame.size.height > 300 && AtTop(help));
-        if (NSProcessInfo.processInfo.environment[@"NC_SHOTS"]) for (int part = 0; part < 6; part++) {
+        if (NSProcessInfo.processInfo.environment[@"MG_SHOTS"]) for (int part = 0; part < 6; part++) {
             [help.text scrollPoint:NSMakePoint(0, part * 660)];
             ShotOf(w, [NSString stringWithFormat:@"%@-help-%@-%d", code, t.ident, part]);
             if ((part + 1) * 660 > help.text.frame.size.height) break;
@@ -2366,7 +2366,7 @@ static void TestHelp(NSString *code) {
     help.search.stringValue = @"qqqq";
     [(id<NSControlTextEditingDelegate>)help controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:help.search]];
     CHECK(help.found.count == 0);
-    [NCHelp open:@"about"];
+    [MGHelp open:@"about"];
     CHECK(help.search.stringValue.length == 0 && [help.shown.ident isEqualToString:@"about"] && [help.text.string containsString:@"Mariusz Gibki"]);
     [w performClose:nil];
     UNTIL(!w.visible);
@@ -2376,7 +2376,7 @@ static void TestLanguage(NSString *code) {
     NSFileManager *fm = NSFileManager.defaultManager;
     [fm copyItemAtPath:P(left, @"notes.txt") toPath:P(right, @"notes.txt") error:nil];
     [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-1e5] } ofItemAtPath:P(right, @"notes.txt") error:nil];
-    [NCArchive pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") error:nil];
+    [MGArchive pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") error:nil];
     WriteTone(P(left, @"tone.wav"));
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
@@ -2385,15 +2385,15 @@ static void TestLanguage(NSString *code) {
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
     ];
-    NCLanguage.current = code;
-    NSString *theme = NSProcessInfo.processInfo.environment[@"NC_READ"];
+    MGLanguage.current = code;
+    NSString *theme = NSProcessInfo.processInfo.environment[@"MG_READ"];
     if (theme) {
-        [NCTheme use:theme];
+        [MGTheme use:theme];
         [app rebuild];
         if ([theme isEqualToString:@"System"]) printf("the Mac is %s\n", [app.window.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] == NSAppearanceNameAqua ? "light" : "dark");
     }
-    if (NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]) { [NCTheme use:NSProcessInfo.processInfo.environment[@"NC_HELP_THEME"]]; [app rebuild]; LookActive(); TestHelp(code); return; }   // only the manual, in this theme
-    CHECK([NCLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
+    if (NSProcessInfo.processInfo.environment[@"MG_HELP_THEME"]) { [MGTheme use:NSProcessInfo.processInfo.environment[@"MG_HELP_THEME"]]; [app rebuild]; LookActive(); TestHelp(code); return; }   // only the manual, in this theme
+    CHECK([MGLanguage.current isEqualToString:code] && ([code isEqualToString:@"en"] || ![L(@"Cancel") isEqualToString:@"Cancel"]));
     for (NSNumber *width in @[@(app.window.contentMinSize.width), @960, @1240]) {
         NSString *where = [NSString stringWithFormat:@"%@, main window %@", code, width];
         [app.window setContentSize:NSMakeSize(width.doubleValue, 640)];
@@ -2404,7 +2404,7 @@ static void TestLanguage(NSString *code) {
         [app.window layoutIfNeeded];   // a path that has just been replaced gets its sizes before it is drawn
         CheckFits(app.window.contentView, where);
         Shot([NSString stringWithFormat:@"%@-main-%@", code, width]);
-        NSArray<NCJob *> *jobs = ShowTransfers();
+        NSArray<MGJob *> *jobs = ShowTransfers();
         [app.window layoutIfNeeded];
         CheckFits(app.window.contentView, [where stringByAppendingString:@", transfers"]);
         NSMutableSet *ends = [NSMutableSet set];   // the bars of running, paused and finished jobs end at one line
@@ -2412,29 +2412,29 @@ static void TestLanguage(NSString *code) {
         CHECK(ends.count == 1);
         Shot([NSString stringWithFormat:@"%@-transfers-%@", code, width]);
         EndTransfers(jobs);
-        for (NCUpdateState state = NCUpdateReady; state > NCUpdateNone; state--) {
+        for (MGUpdateState state = MGUpdateReady; state > MGUpdateNone; state--) {
             PretendUpdate(state);
             CheckFits(app.window.contentView, [where stringByAppendingFormat:@", update %ld", state]);
-            NSButton *press = ButtonNamed([app valueForKey:@"updateBar"], state == NCUpdateAvailable || state == NCUpdateReady ? L(@"Update and Restart") : L(@"Cancel"));
+            NSButton *press = ButtonNamed([app valueForKey:@"updateBar"], state == MGUpdateAvailable || state == MGUpdateReady ? L(@"Update and Restart") : L(@"Cancel"));
             CHECK(press && !press.hiddenOrHasHiddenAncestor);
         }
         Shot([NSString stringWithFormat:@"%@-update-%@", code, width]);
-        PretendUpdate(NCUpdateNone);
+        PretendUpdate(MGUpdateNone);
         NSString *longest = L(@"Every 60 s the panels are compared; copying always waits for your decision.");
         [app toast:longest];
         [app.window layoutIfNeeded];
         CheckFits(app.window.contentView, [where stringByAppendingString:@", message"]);
         if (width.intValue == 960) Shot([code stringByAppendingString:@"-message"]);
         for (NSString *key in @[@"Copy", @"Move", @"Delete"]) {
-            NSButton *button = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NCKeyButton.class] && [v.accessibilityLabel isEqualToString:L(key)]; });
+            NSButton *button = Find(app.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGKeyButton.class] && [v.accessibilityLabel isEqualToString:L(key)]; });
             CHECK(button && !button.hidden);
         }
-        for (NCPanel *panel in @[app.left, app.right]) {   // names, types, sizes and dates are visible even in the smallest window
+        for (MGPanel *panel in @[app.left, app.right]) {   // names, types, sizes and dates are visible even in the smallest window
             NSTableView *table = TableIn(panel);
             CHECK(table && NSMaxX([table rectOfColumn:3]) <= table.enclosingScrollView.contentView.bounds.size.width + 1);
         }
     }
-    if (!NCDirectory.hasFullAccess) {
+    if (!MGDirectory.hasFullAccess) {
         [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Desktop") withIntermediateDirectories:YES attributes:nil error:nil];
         dispatch_semaphore_t stop = dispatch_semaphore_create(0);
         [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) {   // `read` also keeps System Settings closed
@@ -2461,20 +2461,20 @@ static void TestLanguage(NSString *code) {
         Shot([code stringByAppendingString:@"-access-refused"]);
         Press(L(@"Close"));
         UNTIL(Sheet() == nil);
-        NCDirectory.allowedFolders = NSSet.set;
+        MGDirectory.allowedFolders = NSSet.set;
         [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
     }
-    NSPanel *guide = [NCAccessGuide guide];
+    NSPanel *guide = [MGAccessGuide guide];
     [guide.contentView layoutSubtreeIfNeeded];
     CheckFits(guide.contentView, [code stringByAppendingString:@", access guide"]);
-    if (NSProcessInfo.processInfo.environment[@"NC_SHOTS"]) {
+    if (NSProcessInfo.processInfo.environment[@"MG_SHOTS"]) {
         [guide orderFrontRegardless];
         ShotOf(guide, [code stringByAppendingString:@"-guide"]);
     }
     [guide close];
-    NCDemoPhone *phone = [NCDemoPhone new];
+    MGDemoPhone *phone = [MGDemoPhone new];
     phone->cloud = YES;
-    for (NSNumber *state in @[@(NCPhoneAway), @(NCPhoneLocked), @(NCPhoneSilent), @(NCPhoneListing), @(NCPhoneReady)]) {
+    for (NSNumber *state in @[@(MGPhoneAway), @(MGPhoneLocked), @(MGPhoneSilent), @(MGPhoneListing), @(MGPhoneReady)]) {
         phone->now = state.integerValue;
         [app photosFrom:phone];
         UNTIL(Sheet() != nil);
@@ -2513,10 +2513,10 @@ static void TestLanguage(NSString *code) {
     for (NSString *state in @[@"playing", @"cloud", @"refused"]) {
         NSString *path = [state isEqualToString:@"refused"] ? P(home, @"Bad.mkv") : film;
         if (!Exists(path)) [@"-" writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:nil];
-        [NCPlayer open:path];
+        [MGPlayer open:path];
         __block NSWindow *window;
         UNTIL((window = WindowTitled(path.lastPathComponent)) != nil);
-        NCPlayer *p = window.windowController;
+        MGPlayer *p = window.windowController;
         if (path != film) UNTIL([p valueForKey:@"message"] != nil);
         else UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
         if ([state isEqualToString:@"playing"]) { [p seekTo:150 exact:YES]; [p peek:0.3]; }
@@ -2560,23 +2560,23 @@ static void MenuShots(void) {
 
 #include "Pictures.inc"
 
-@interface NCUITests : NSObject
+@interface MGUITests : NSObject
 @end
 static void RunTests(NSString *domain) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
-    if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) {
+    if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
         MeasureFeel();
-        if (![NSProcessInfo.processInfo.environment[@"NC_SPEED"] isEqual:@"feel"]) MeasureSpeed();
+        if (![NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(0);
     }
-    if (NSProcessInfo.processInfo.environment[@"NC_DEMO"]) {
-        if (NSProcessInfo.processInfo.environment[@"NC_HELP"]) TakeAllHelpPictures(); else { TakeScreenshots(); RecordPreview(); }
+    if (NSProcessInfo.processInfo.environment[@"MG_DEMO"]) {
+        if (NSProcessInfo.processInfo.environment[@"MG_HELP"]) TakeAllHelpPictures(); else { TakeScreenshots(); RecordPreview(); }
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(failures != 0);
     }
-    NSString *language = NSProcessInfo.processInfo.environment[@"NC_LANGUAGE"];
+    NSString *language = NSProcessInfo.processInfo.environment[@"MG_LANGUAGE"];
     if (language) {
         TestLanguage(language);
         printf("%s: %d layout checks, %d failed\n", language.UTF8String, checks, failures);
@@ -2639,7 +2639,7 @@ static void MeasureStart(void) {
     if (sysctl(name, 4, &me, &size, NULL, 0)) return;
     struct timeval born = me.kp_proc.p_un.__p_starttime;
     [NSTimer scheduledTimerWithTimeInterval:0.001 repeats:YES block:^(NSTimer *t) {
-        NCMain *main = (NCMain *)NSApp.delegate;
+        MGMain *main = (MGMain *)NSApp.delegate;
         if (!main.window.visible || !main.left.items.count) return;
         [t invalidate];
         [main.window displayIfNeeded];
@@ -2648,13 +2648,13 @@ static void MeasureStart(void) {
         gettimeofday(&now, NULL);
         printf("start, until the files show   %.0f ms\n", (now.tv_sec - born.tv_sec) * 1000.0 + (now.tv_usec - born.tv_usec) / 1000.0);
         fflush(stdout);
-        if ([NSProcessInfo.processInfo.environment[@"NC_SPEED"] isEqual:@"start"]) exit(0);
+        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"start"]) exit(0);
     }];
 }
 
-@implementation NCUITests
+@implementation MGUITests
 + (void)load {
-    if (NSProcessInfo.processInfo.environment[@"NC_SPEED"]) [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) { MeasureStart(); }];
+    if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) { MeasureStart(); }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{
             // A timer, not the main queue: nested event loops could not serve the queue from inside one of its blocks.
@@ -2664,15 +2664,15 @@ static void MeasureStart(void) {
 }
 
 + (void)run {
-    app = (NCMain *)NSApp.delegate;
+    app = (MGMain *)NSApp.delegate;
     home = NSHomeDirectory();
-    left = NSProcessInfo.processInfo.environment[@"NC_LEFT"];
-    right = NSProcessInfo.processInfo.environment[@"NC_RIGHT"];
+    left = NSProcessInfo.processInfo.environment[@"MG_LEFT"];
+    right = NSProcessInfo.processInfo.environment[@"MG_RIGHT"];
     if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
     // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
     NSString *domain = NSProcessInfo.processInfo.processName;
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
-    NCLanguage.current = @"en";
+    MGLanguage.current = @"en";
     // Without this an exception would only end the test silently, and the program would go on waiting for the user.
     @try { RunTests(domain); }
     @catch (NSException *e) { printf("FAILED, exception: %s\n%s\n", e.description.UTF8String, [e.callStackSymbols componentsJoinedByString:@"\n"].UTF8String); exit(1); }

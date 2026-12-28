@@ -17,7 +17,7 @@ VERSION=3.2
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
-FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DNC_VERSION=\"$VERSION\"")
+FLAGS=(-fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -ISources/Core -ISources/UI "-DMG_VERSION=\"$VERSION\"")
 SIZE_FLAGS=(-Oz -flto -fno-exceptions -fno-objc-exceptions -fno-asynchronous-unwind-tables -fvisibility=hidden -fno-stack-check -Wl,-dead_strip -Wl,-dead_strip_dylibs -Wl,-x -Wl,-objc_stubs_small)
 
 # In the binary format, which is smaller and loads faster.
@@ -97,15 +97,15 @@ make_disk() {   # application, image
     echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }
 
-# A local FTP server for both test programs; sets NC_FTP_PORT. Without Python those tests are skipped.
+# A local FTP server for both test programs; sets MG_FTP_PORT. Without Python those tests are skipped.
 start_ftp() {
-    [ -z "${NC_FTP_PORT:-}" ] || return 0
+    [ -z "${MG_FTP_PORT:-}" ] || return 0
     command -v python3 >/dev/null || return 0
     port_file=$(mktemp)
     python3 Tests/ftp_server.py > "$port_file" & server=$!
     trap 'kill $server 2>/dev/null; rm -f "$port_file"' EXIT
     for _ in $(seq 50); do [ -s "$port_file" ] && break; sleep 0.1; done
-    export NC_FTP_PORT=$(cat "$port_file")
+    export MG_FTP_PORT=$(cat "$port_file")
 }
 
 languages=(en pl de fr it es nl pt cs uk)
@@ -128,12 +128,12 @@ run_core() {
 
 # The complete application plus the driver from Tests/UITests.m.
 build_test_app() {
-    [ -z "${NC_BUILT:-}" ] || return 0   # several parts of the tests can share one build
+    [ -z "${MG_BUILT:-}" ] || return 0   # several parts of the tests can share one build
     mkdir -p build
     local libraries=()
     for f in "${FRAMEWORKS[@]}"; do libraries+=(-framework "$f"); done
     local kind=(-g -O1 -fsanitize=address,undefined)
-    [ -z "${NC_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions)   # as it is released; only the test itself needs exceptions
+    [ -z "${MG_SPEED:-}" ] || kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions)   # as it is released; only the test itself needs exceptions
     clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Sources/UI/*.m Tests/UITests.m "${libraries[@]}" -o build/ui-tests
     copy_languages build
     copy_help build
@@ -159,7 +159,7 @@ run_language() {
     local demo status=0 name="ui-tests-$1"
     demo=$(make_demo)
     cp build/ui-tests "build/$name"
-    CFFIXED_USER_HOME="$demo/home" NC_LANGUAGE="$1" NC_LEFT="$demo/Work" NC_RIGHT="$demo/Backup" \
+    CFFIXED_USER_HOME="$demo/home" MG_LANGUAGE="$1" MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
         "./build/$name" -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || status=$?
     rm -rf "$demo" "build/$name"
     defaults delete "$name" 2>/dev/null || true
@@ -176,7 +176,7 @@ run_themes() {
         (
             demo=$(make_demo)
             cp build/ui-tests "build/$name"
-            CFFIXED_USER_HOME="$demo/home" NC_LANGUAGE=en NC_READ="$theme" NC_LEFT="$demo/Work" NC_RIGHT="$demo/Backup" \
+            CFFIXED_USER_HOME="$demo/home" MG_LANGUAGE=en MG_READ="$theme" MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
                 "./build/$name" -left "$demo/Work" -right "$demo/Backup" -AppleInterfaceStyle "$look" -NSRequiresAquaSystemAppearance "$([ $look = Light ] && echo YES || echo NO)" -ApplePersistenceIgnoreState YES 2>&1 | sed "s/^/$look Mac, $theme: /"
             rm -rf "$demo" "build/$name"
             defaults delete "$name" 2>/dev/null || true
@@ -201,15 +201,15 @@ run_interface() {
     demo=$(make_demo)
     start_ftp
     local status=0
-    CFFIXED_USER_HOME="$demo/home" NC_LEFT="$demo/Work" NC_RIGHT="$demo/Backup" \
+    CFFIXED_USER_HOME="$demo/home" MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
         ./build/ui-tests -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || status=$?
     rm -rf "$demo"
     defaults delete ui-tests 2>/dev/null || true
     return $status
 }
 
-# Pictures for the README, from invented files in /Users/Shared/Demo. NC_THEMES=1 adds one of every theme.
-# NC_FILM=folder records the frames of preview.gif; in that folder:
+# Pictures for the README, from invented files in /Users/Shared/Demo. MG_THEMES=1 adds one of every theme.
+# MG_FILM=folder records the frames of preview.gif; in that folder:
 # ffmpeg -f concat -i list.txt -filter_complex "fps=10,split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" preview.gif
 take_screenshots() {
     local demo=/Users/Shared/Demo
@@ -219,7 +219,7 @@ take_screenshots() {
     ./build/demo-files "$demo"
     build_test_app
     cp build/ui-tests build/ui-pictures   # a name of its own has preferences of its own
-    CFFIXED_USER_HOME="$demo/Alex" NC_DEMO=1 NC_SHOTS="${NC_SHOTS:-$PWD/screenshots}" NC_LEFT="$demo/Projects" NC_RIGHT="$demo/Backup" \
+    CFFIXED_USER_HOME="$demo/Alex" MG_DEMO=1 MG_SHOTS="${MG_SHOTS:-$PWD/screenshots}" MG_LEFT="$demo/Projects" MG_RIGHT="$demo/Backup" \
         ./build/ui-pictures -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES
     rm -rf "$demo" build/ui-pictures
     defaults delete ui-pictures 2>/dev/null || true
@@ -229,7 +229,7 @@ take_screenshots() {
 take_help_pictures() {
     local folder width=1360
     folder=$(mktemp -d)
-    NC_HELP="$folder" take_screenshots
+    MG_HELP="$folder" take_screenshots
     for series in "$folder"/*; do
         ffmpeg -v error -y -framerate 1 -start_number 0 -i "$series/%d.png" \
             -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p" \
@@ -258,10 +258,10 @@ test_update() {
     /usr/bin/openssl ecparam -name prime256v1 -genkey -noout -out "$UPDATE_KEY"
     key=$(/usr/bin/openssl ec -in "$UPDATE_KEY" -pubout -outform DER 2>/dev/null | tail -c 65 | base64)
     mkdir -p "$work"/{old,new,bad,feed}
-    FLAGS+=(-DNC_UPDATE_TRIAL "-DNC_UPDATE_FEED=\"file://$work/feed/releases.json\"" "-DNC_UPDATE_KEY=\"$key\"")
+    FLAGS+=(-DMG_UPDATE_TRIAL "-DMG_UPDATE_FEED=\"file://$work/feed/releases.json\"" "-DMG_UPDATE_KEY=\"$key\"")
     local plain=("${FLAGS[@]}")
-    build() { VERSION=$1; FLAGS=("${plain[@]}" "-DNC_VERSION=\"$1\"" -Wno-macro-redefined ${3:-}); build_app "$(uname -m)" "$work/$2" >/dev/null; }
-    build 3.1 old; build 9.0 new; build 9.0 bad -DNC_UPDATE_BROKEN
+    build() { VERSION=$1; FLAGS=("${plain[@]}" "-DMG_VERSION=\"$1\"" -Wno-macro-redefined ${3:-}); build_app "$(uname -m)" "$work/$2" >/dev/null; }
+    build 3.1 old; build 9.0 new; build 9.0 bad -DMG_UPDATE_BROKEN
     defaults delete $ID 2>/dev/null || true
     defaults write $ID leftTabs -array /usr/share /usr/lib; defaults write $ID leftTab 1; defaults write $ID theme Dracula
     defaults write $ID stays "$app"   # "Not Now" to the Applications folder
@@ -312,7 +312,7 @@ case "${1:-}" in
     test-core) run_core ;;
     test-ui) run_interface ;;
     test-update) test_update ;;
-    speed) NC_SPEED="${2:-all}" run_interface ;;
+    speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;
     test-themes) run_themes ;;
     languages) check_languages ;;
