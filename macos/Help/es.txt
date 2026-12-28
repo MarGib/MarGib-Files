@@ -149,10 +149,22 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. También funcionan los que hay dentro de los archivos MKV.
 - Deja el puntero sobre la barra de tiempo para ver la imagen de ese punto.
 
-# editor doc.text Editor de texto
-^edit: | Abre un archivo de texto en el editor. Los archivos de más de 2 MB se abren en el visor.
-^saveDocument: | Guarda los cambios.
-La fila inferior muestra línea, columna y codificación, y tiene los botones [Wrap lines], [Find] y [Save]. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
+# editor doc.text Leer y editar texto
+{space} o `F3` en un archivo de texto o de código lo abre al momento con números de línea y colores de sintaxis para 29 lenguajes. `Esc` o {space} lo cierra.
+^edit: | Activa la edición, en la misma ventana y en el mismo lugar. El botón [Edit] hace lo mismo.
+^saveDocument: | Guarda los cambios. La codificación y los finales de línea del archivo siguen como estaban.
+| `⌘F` | Busca, muestra cuántas veces aparece el texto y marca cada lugar, también junto a la barra de desplazamiento
+| `⌥⌘F` | Busca y reemplaza, uno a uno o todos a la vez
+| `⌘G` `⇧⌘G` | Lugar siguiente, lugar anterior
+| `⌘L` | Va a una línea
+| `⌘D` `⇧⌘K` | Duplica o elimina las líneas seleccionadas
+| `⌥↑` `⌥↓` | Mueve las líneas seleccionadas
+| `⌘/` | Convierte las líneas en comentario y al revés
+| `⌘+` `⌘-` `⌘0` | Texto más grande, más pequeño o normal
+- **La búsqueda** puede distinguir mayúsculas, buscar palabras completas y expresiones regulares, quedarse en las líneas seleccionadas y mostrar todos los lugares en una lista. Selecciona una palabra para ver cuántas veces aparece.
+- **[Tidy Up]** ordena líneas, quita las repetidas, las vacías y los espacios al final, cambia mayúsculas y minúsculas y da formato a JSON y XML. `⌘Z` deshace cada paso.
+- La fila inferior muestra el lugar del cursor, el lenguaje, la codificación y los finales de línea. Haz clic en los tres últimos para cambiarlos. El botón con dos letras tiene números de línea, ajuste de líneas y estadísticas.
+- Se pueden editar archivos de hasta 50 MB; los más grandes se abren para leer. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
 
 == Fotos y nube
 # phone iphone.gen2 Fotos de un teléfono

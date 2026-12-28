@@ -25,7 +25,9 @@ def edges(text):
 
 used = set()
 for source in (ROOT / "Sources").rglob("*.m"):
-    used.update(re.findall(r"\bL\(@" + TEXT, source.read_text("utf-8")))
+    code = source.read_text("utf-8")
+    used.update(re.findall(r"\bL\(@" + TEXT, code))
+    used.update(re.findall(r'\{ "([^"]+)", "\w+:"', code))  # tables of commands
 used.update(re.findall(r"UsageDescription</key><string>([^<]*)<", (ROOT / "Info.plist").read_text("utf-8")))
 
 broken = False

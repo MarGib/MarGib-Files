@@ -114,6 +114,7 @@ static NSString *lastSearch;
     return YES;
 }
 
+static NSString *Tip(NSString *name, NSString *keys) { return [NSString stringWithFormat:@"%@ (%@)", L(name), keys]; }
 static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil].fileModificationDate; }
 static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefaults boolForKey:key]; }   // all of them say what is off
 
@@ -198,10 +199,10 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     __weak MGEditor *me = self;
     NSMutableArray *buttons = [NSMutableArray array];
     if (_code.editable) {
-        [buttons addObject:[MGFlatButton title:L(@"Save") symbol:@"square.and.arrow.down" tip:L(@"Save (⌘S)") run:^{ [me saveDocument:nil]; }]];
+        [buttons addObject:[MGFlatButton title:L(@"Save") symbol:@"square.and.arrow.down" tip:Tip(@"Save", @"⌘S") run:^{ [me saveDocument:nil]; }]];
         [buttons addObject:[MGFlatButton title:L(@"Tidy Up") symbol:@"wand.and.stars" tip:L(@"Sort, clean and format the text") run:nil]];
     } else if (!_file.cut && _file.text.length <= EditLimit) [buttons addObject:[MGFlatButton title:L(@"Edit") symbol:@"pencil" tip:L(@"Edit this text (F4)") run:^{ [me edit:nil]; }]];
-    [buttons addObject:[MGFlatButton title:nil symbol:@"magnifyingglass" tip:L(@"Find (⌘F)") run:^{ [me showFind:nil]; }]];
+    [buttons addObject:[MGFlatButton title:nil symbol:@"magnifyingglass" tip:Tip(@"Find", @"⌘F") run:^{ [me showFind:nil]; }]];
     [buttons addObject:[MGFlatButton title:nil symbol:@"textformat.size" tip:L(@"How the text looks") run:nil]];
     __weak MGFlatButton *look = buttons.lastObject;
     __weak MGFlatButton *tidy = _code.editable ? buttons[1] : nil;
@@ -240,7 +241,7 @@ typedef struct { const char *title, *action; unichar key; NSEventModifierFlags f
 enum { Cmd = NSEventModifierFlagCommand, Shift = NSEventModifierFlagShift, Opt = NSEventModifierFlagOption };
 static const Command commands[] = {
     { "Save", "saveDocument:", 's', Cmd, 1 }, { "Find", "showFind:", 'f', Cmd, 0 }, { "Find and Replace", "showReplace:", 'f', Cmd | Opt, 1 },
-    { "Next", "findNext:", 'g', Cmd, 0 }, { "Previous", "findPrevious:", 'g', Cmd | Shift, 0 }, { "Go to Line…", "goToLine:", 'l', Cmd, 0 },
+    { "Next|place", "findNext:", 'g', Cmd, 0 }, { "Previous|place", "findPrevious:", 'g', Cmd | Shift, 0 }, { "Go to Line", "goToLine:", 'l', Cmd, 0 },
     { "Duplicate Lines", "duplicateLines:", 'd', Cmd, 1 }, { "Delete Lines", "deleteLines:", 'k', Cmd | Shift, 1 },
     { "Move Lines Up", "moveLinesUp:", NSUpArrowFunctionKey, Opt, 1 }, { "Move Lines Down", "moveLinesDown:", NSDownArrowFunctionKey, Opt, 1 },
     { "Comment", "toggleComment:", '/', Cmd, 1 },
@@ -249,7 +250,7 @@ static const Command commands[] = {
 
 - (NSMenuItem *)item:(const char *)action {
     for (size_t i = 0; i < sizeof commands / sizeof *commands; i++) if (!strcmp(commands[i].action, action)) {
-        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:L(@(commands[i].title)) action:sel_registerName(action) keyEquivalent:[NSString stringWithCharacters:&commands[i].key length:1]];
+        NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:commands[i].key == 'l' ? [L(@"Go to Line") stringByAppendingString:@"…"] : L(@(commands[i].title)) action:sel_registerName(action) keyEquivalent:[NSString stringWithCharacters:&commands[i].key length:1]];
         item.keyEquivalentModifierMask = commands[i].flags;
         item.target = self;
         return item;
@@ -303,7 +304,7 @@ static const Command commands[] = {
     for (NSString *a in @[@"larger:", @"smaller:", @"normalSize:"]) [m addItem:[self item:a.UTF8String]];
     [m addItem:NSMenuItem.separatorItem];
     [m addItem:[self item:"goToLine:"]];
-    [m addItem:[self item:L(@"Statistics…") action:@selector(statistics:) tag:0 on:NO]];
+    [m addItem:[self item:[L(@"Statistics") stringByAppendingString:@"…"] action:@selector(statistics:) tag:0 on:NO]];
     return m;
 }
 - (void)toggle:(NSMenuItem *)item {
@@ -551,7 +552,8 @@ static const Command commands[] = {
 - (void)windowWillClose:(NSNotification *)n {
     [self.window saveFrameUsingName:@"text"];
     _search++;
-    dispatch_async(dispatch_get_main_queue(), ^{ [windows removeObject:self]; });
+    [windows removeObject:self];   // at once: the same file may be opened again right away
+    dispatch_async(dispatch_get_main_queue(), ^{ (void)self; });   // but the window still needs us now
 }
 
 /// Another program may have written the file meanwhile. Without changes of the user the new text simply appears.
@@ -589,7 +591,7 @@ static const Command commands[] = {
     _listed = option(nil, @"list.bullet.rectangle", L(@"All places in a list"));
     _listed.block = ^{ [me listChanged]; };
     NSStackView *find = MGRow(@[_what, _count,
-        [MGFlatButton title:nil symbol:@"chevron.up" tip:L(@"Previous (⇧⌘G)") run:^{ [me step:-1]; }], [MGFlatButton title:nil symbol:@"chevron.down" tip:L(@"Next (⌘G)") run:^{ [me step:1]; }],
+        [MGFlatButton title:nil symbol:@"chevron.up" tip:Tip(@"Previous|place", @"⇧⌘G") run:^{ [me step:-1]; }], [MGFlatButton title:nil symbol:@"chevron.down" tip:Tip(@"Next|place", @"⌘G") run:^{ [me step:1]; }],
         _case, _words, _pattern, _inside, _listed, [MGFlatButton title:nil symbol:@"xmark" tip:L(@"Close") run:^{ [me hideBar]; }]]);
     find.spacing = 4;
     MGButton *one = [MGButton title:L(@"Replace") run:^{ [me replaceOne]; }], *all = [MGButton title:L(@"Replace All") run:^{ [me replaceAll]; }];

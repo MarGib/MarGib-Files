@@ -142,7 +142,7 @@ static const CGFloat MGCodeSpacing = 1.15;
         NSSize size = [number sizeWithAttributes:look];
         [number drawAtPoint:NSMakePoint(right - size.width, row.origin.y + base - [look[NSFontAttributeName] ascender]) withAttributes:look];
     }];
-    [MGFade(MGTheme.current.border, 0.6) set];
+    [MGTheme.current.border set];
     NSRectFillUsingOperation(NSMakeRect(self.bounds.size.width - 1, 0, 1, self.bounds.size.height), NSCompositingOperationSourceOver);
 }
 - (NSUInteger)lineAt:(NSEvent *)event {

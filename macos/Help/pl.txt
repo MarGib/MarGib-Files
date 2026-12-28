@@ -149,10 +149,22 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Działają też napisy wewnątrz plików MKV.
 - Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 
-# editor doc.text Edytor tekstu
-^edit: | Otwiera plik tekstowy w edytorze. Pliki powyżej 2 MB otwierają się w podglądzie.
-^saveDocument: | Zapisuje zmiany.
-Dolny pasek pokazuje wiersz, kolumnę i kodowanie oraz ma przyciski [Wrap lines], [Find] i [Save]. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+# editor doc.text Czytanie i edycja tekstu
+{space} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
+^edit: | Włącza edycję w tym samym oknie i w tym samym miejscu. To samo robi przycisk [Edit].
+^saveDocument: | Zapisuje zmiany. Kodowanie i końce wierszy pliku zostają takie, jakie były.
+| `⌘F` | Szuka, podaje liczbę wystąpień i zaznacza każde miejsce, także przy pasku przewijania
+| `⌥⌘F` | Znajduje i zamienia, po jednym albo wszystkie naraz
+| `⌘G` `⇧⌘G` | Następne miejsce, poprzednie miejsce
+| `⌘L` | Przechodzi do wiersza
+| `⌘D` `⇧⌘K` | Powiela lub usuwa zaznaczone wiersze
+| `⌥↑` `⌥↓` | Przenosi zaznaczone wiersze
+| `⌘/` | Zamienia wiersze w komentarz i z powrotem
+| `⌘+` `⌘-` `⌘0` | Większy, mniejszy lub zwykły tekst
+- **Szukanie** może rozróżniać wielkie i małe litery, brać całe słowa i wyrażenia regularne, ograniczyć się do zaznaczonych wierszy i pokazać wszystkie miejsca na liście. Zaznacz słowo, aby zobaczyć, ile razy występuje.
+- **[Tidy Up]** sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `⌘Z` cofa każdy krok.
+- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
+- Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
 
 == Zdjęcia i chmura
 # phone iphone.gen2 Zdjęcia z telefonu

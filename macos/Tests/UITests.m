@@ -1,5 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "MGCode.h"
+#import "MGEditor.h"
 #import "MGPanel.h"
 #import "MGPlayer.h"
 #import "MGRemote.h"
@@ -354,6 +356,10 @@ static void TestTools(void) {
     CHECK(cloud.hidden);
     Send(@"togglePreview:");
     CHECK(app.preview.hidden);
+    [@"a;b\n1;2\n" writeToFile:P(left, @"table.csv") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [app.left reload];
+    UNTIL(Shows(app.left, @"table.csv"));
+    Select(app.left, @[@"table.csv"]);
     Send(@"quickLook:");
     UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
     CHECK([app numberOfPreviewItemsInPreviewPanel:QLPreviewPanel.sharedPreviewPanel] == 1);
@@ -361,6 +367,9 @@ static void TestTools(void) {
     printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
     Send(@"quickLook:");
     UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    [NSFileManager.defaultManager removeItemAtPath:P(left, @"table.csv") error:nil];
+    [app.left reload];
+    UNTIL(!Shows(app.left, @"table.csv"));
     Send(@"folderSizes:");
     UNTIL(({ BOOL all = YES; for (MGItem *it in app.left.items) all &= it->isParent || it->sizeKnown; all; }));
 
@@ -1406,19 +1415,180 @@ static void TestArrivals(void) {
     UNTIL(!Shows(app.left, @"arrived.txt"));
 }
 
+@interface MGEditor (Tests)
+- (void)showBar:(BOOL)replace;
+- (void)search:(BOOL)jump;
+- (void)replaceOne;
+- (void)replaceAll;
+- (void)tidy:(NSMenuItem *)item;
+- (void)edit:(id)sender;
+- (void)note:(NSString *)text bad:(BOOL)bad;
+- (NSMenu *)lookMenu;
+- (NSMenu *)tidyMenu;
+- (NSMenu *)encodingMenu;
+@end
+
+static void WindowKey(NSWindow *w, unichar key, NSEventModifierFlags flags) {
+    NSString *s = [NSString stringWithCharacters:&key length:1];
+    [w sendEvent:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:w.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+    Wait(0.01);   // one step for Undo
+}
+
+static MGCode *CodeIn(NSWindow *w) { return Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGCode.class]; }); }
+static NSWindow *TextWindow(NSString *path, BOOL editing) {
+    [MGEditor open:path editing:editing failed:nil];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(path.lastPathComponent)) != nil);
+    return w;
+}
+/// Answers the question of a window with its last button.
+static void Refuse(NSWindow *w) {
+    UNTIL(w.attachedSheet != nil);
+    [w endSheet:w.attachedSheet returnCode:NSAlertSecondButtonReturn];
+    UNTIL(!w.attachedSheet);
+}
+static void Drop(NSWindow *w) { w.documentEdited = NO; [w close]; UNTIL(!w.visible); }
+
 static void TestEditor(void) {
+    const NSEventModifierFlags cmd = NSEventModifierFlagCommand, shift = NSEventModifierFlagShift, option = NSEventModifierFlagOption;
+    // Space reads, F4 writes, in the same window.
     Select(app.left, @[@"zażółć.txt"]);
-    Send(@"edit:");
+    Send(@"quickLook:");
     __block NSWindow *w;
     UNTIL((w = WindowTitled(app.left.cursor->name)) != nil);
-    NSTextView *text = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
-    CHECK([text.string hasPrefix:@"zażółć"]);
+    CHECK(!CodeIn(w).editable && !QLPreviewPanel.sharedPreviewPanelExists);
+    WindowKey(w, 'x', 0);
+    CHECK([CodeIn(w).text hasPrefix:@"zażółć"]);
+    Send(@"edit:");
+    CHECK(WindowTitled(app.left.cursor->name) == w && CodeIn(w).editable);
+    NSTextView *text = CodeIn(w).view;
     [text insertText:@"Ala: " replacementRange:NSMakeRange(0, 0)];
     CHECK(w.documentEdited);
     [w.windowController performSelector:@selector(saveDocument:) withObject:nil];
     CHECK(!w.documentEdited && [[NSString stringWithContentsOfFile:P(left, @"zażółć.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"Ala: zażółć gęślą jaźń\n"]);
     [w performClose:nil];
     UNTIL(!w.visible);
+    Send(@"view:");
+    UNTIL((w = WindowTitled(app.left.cursor->name)) != nil);
+    WindowKey(w, ' ', 0);
+    UNTIL(!w.visible);
+
+    NSString *folder = P(home, @"texts");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *before = @"def f(x):\n    return x\n\nprint(f(1))\nprint(f(2))\nprint(f(3))\n", *file = P(folder, @"a.py");
+    [before writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, NO);
+    MGEditor *e = w.windowController;
+    MGCode *c = CodeIn(w);
+    text = c.view;
+    WindowKey(w, NSF4FunctionKey, 0);
+    WindowKey(w, 'x', 0);
+    CHECK([c.text hasPrefix:@"xdef"] && w.documentEdited);
+    [text.undoManager undo];
+    CHECK([c.text isEqualToString:before] && !w.documentEdited);
+
+    // Find and replace.
+    NSUInteger (^found)(void) = ^{ return [(MGRanges *)[e valueForKey:@"found"] count]; };
+    void (^find)(NSString *, NSString *) = ^(NSString *what, NSString *with) { [[e valueForKey:@"what"] setStringValue:what]; [[e valueForKey:@"with"] setStringValue:with]; [e search:YES]; };
+    WindowKey(w, 'f', cmd | option);
+    find(@"print", @"show");
+    CHECK(found() == 3);
+    [e replaceOne];
+    CHECK([c.text containsString:@"show(f(1))\nprint(f(2))"] && found() == 2);
+    [text.undoManager undo]; Wait(0.01);
+    CHECK([c.text isEqualToString:before] && found() == 3);
+    [e replaceAll];
+    CHECK(![c.text containsString:@"print"] && [c.text containsString:@"show(f(3))"] && !found());
+    [text.undoManager undo]; Wait(0.01);
+    CHECK([c.text isEqualToString:before]);
+    [[e valueForKey:@"pattern"] setState:NSControlStateValueOn];
+    find(@"f\\((\\d)\\)", @"g[$1]");
+    [e replaceAll]; Wait(0.01);
+    CHECK([c.text containsString:@"print(g[3])"]);
+    [text.undoManager undo]; Wait(0.01);
+    find(@"(", @"");
+    CHECK(!found() && [[[e valueForKey:@"count"] stringValue] isEqualToString:L(@"Not a valid pattern")]);
+    WindowKey(w, 27, 0);
+    CHECK([[e valueForKey:@"bar"] isHidden] && w.visible && w.firstResponder == text);
+
+    // Whole lines.
+    text.selectedRange = NSMakeRange(0, 0);
+    WindowKey(w, 'd', cmd);
+    CHECK([c.text hasPrefix:@"def f(x):\ndef f(x):\n"]);
+    WindowKey(w, 'k', cmd | shift);
+    CHECK([c.text isEqualToString:before]);
+    text.selectedRange = NSMakeRange(0, 0);
+    WindowKey(w, '/', cmd);
+    CHECK([c.text hasPrefix:@"# def f"]);
+    WindowKey(w, '/', cmd);
+    WindowKey(w, NSDownArrowFunctionKey, option);
+    CHECK([c.text hasPrefix:@"    return x\ndef f"]);
+    WindowKey(w, NSUpArrowFunctionKey, option);
+    CHECK([c.text isEqualToString:before]);
+    text.selectedRange = NSMakeRange(9, 0);
+    [text insertNewline:nil];
+    CHECK([c.text hasPrefix:@"def f(x):\n    \n"]);
+    Drop(w);
+
+    // Encoding and line ends stay as they were. A character that does not fit is never lost.
+    file = P(folder, @"windows.txt");
+    [[@"zażółć\r\ngęślą\r\n" dataUsingEncoding:NSWindowsCP1250StringEncoding] writeToFile:file atomically:NO];
+    w = TextWindow(file, YES);
+    c = CodeIn(w);
+    CHECK([c.text isEqualToString:@"zażółć\ngęślą\n"]);
+    [c.view insertText:@"ą" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    NSData *saved = [@"ązażółć\r\ngęślą\r\n" dataUsingEncoding:NSWindowsCP1250StringEncoding];
+    CHECK([[NSData dataWithContentsOfFile:file] isEqualToData:saved]);
+    [c.view insertText:@"→" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    Refuse(w);
+    CHECK(w.documentEdited && [[NSData dataWithContentsOfFile:file] isEqualToData:saved]);
+    Drop(w);
+    file = P(folder, @"mixed.txt");
+    [@"one\r\ntwo\nthree\r\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, YES);
+    [CodeIn(w).view insertText:@"0" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    Refuse(w);
+    CHECK([[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] hasPrefix:@"one\r\ntwo\n"]);
+    Drop(w);
+
+    // Another program changed the file: asked before saving over it, read again when nothing is lost.
+    file = P(folder, @"both.txt");
+    [@"mine\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, YES);
+    [@"theirs\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:60] } ofItemAtPath:file error:nil];
+    [CodeIn(w).view insertText:@"0" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    Refuse(w);
+    CHECK([[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"theirs\n"]);
+    [CodeIn(w).view.undoManager undo];
+    CHECK(!w.documentEdited);
+    [(id<NSWindowDelegate>)w.windowController windowDidBecomeKey:[NSNotification notificationWithName:NSWindowDidBecomeKeyNotification object:w]];
+    CHECK([CodeIn(w).text isEqualToString:@"theirs\n"]);
+
+    // Tidying, and the place of a fault in JSON.
+    c = CodeIn(w);
+    NSMenuItem *json = [NSMenuItem new];
+    json.tag = 11; json.title = L(@"Format JSON");
+    [c change:NSMakeRange(0, c.text.length) to:@"{\"a\":[1,2]}" select:NSMakeRange(0, 0) name:@""];
+    [(MGEditor *)w.windowController tidy:json];
+    CHECK([c.text containsString:@"\n"] && [c.text containsString:@"\"a\": ["]);
+    [c change:NSMakeRange(0, c.text.length) to:@"{\"a\": 1,\n \"b\": }" select:NSMakeRange(0, 0) name:@""];
+    [(MGEditor *)w.windowController tidy:json];
+    NSString *fault = [NSString stringWithFormat:L(@"This is not correct JSON: line %lu, column %lu."), 2ul, 7ul];
+    CHECK([[[w.windowController valueForKey:@"note"] stringValue] isEqualToString:fault]);
+    Drop(w);
+
+    // Only one window for reading; what is no text stays with Quick Look.
+    NSWindow *first = TextWindow(P(folder, @"a.py"), NO), *second = TextWindow(P(folder, @"mixed.txt"), NO);
+    CHECK(!first.visible && second.visible);
+    Drop(second);
+    [[NSMutableData dataWithLength:5000] writeToFile:P(folder, @"zeros.txt") atomically:NO];
+    CHECK(![MGTextFile isText:P(folder, @"zeros.txt")] && [MGTextFile isText:P(folder, @"a.py")]);
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
 
 /// Two seconds of a very quiet tone.
@@ -2550,6 +2720,23 @@ static void TestLanguage(NSString *code) {
         [ButtonNamed(Sheet().contentView, L(@"Close")) performClick:nil];
         UNTIL(Sheet() == nil);
     }
+    // The smallest text window: reading, then writing with everything open.
+    NSWindow *reader = TextWindow(P(left, @"notes.txt"), NO);
+    [reader setContentSize:reader.contentMinSize];
+    [reader layoutIfNeeded];
+    CheckFits(reader.contentView.superview, [code stringByAppendingString:@", text"]);
+    [(MGEditor *)reader.windowController edit:nil];
+    [(MGEditor *)reader.windowController showBar:YES];
+    [[reader.windowController valueForKey:@"what"] setStringValue:@"e"];
+    [(MGEditor *)reader.windowController search:YES];
+    [[reader.windowController valueForKey:@"listed"] performClick:nil];
+    [reader.windowController note:[NSString stringWithFormat:L(@"This is not correct JSON: line %lu, column %lu."), 12345ul, 100ul] bad:YES];
+    [reader layoutIfNeeded];
+    CheckFits(reader.contentView.superview, [code stringByAppendingString:@", editor"]);
+    ShotOf(reader, [code stringByAppendingString:@"-editor"]);
+    for (NSMenu *menu in @[[reader.windowController lookMenu], [reader.windowController tidyMenu], [reader.windowController encodingMenu]])
+        for (NSMenuItem *item in menu.itemArray) CHECK(item.separatorItem || item.title.length > 1);
+    Drop(reader);
     for (NSArray *d in dialogs) {
         [d[0] count] ? Select(app.left, d[0]) : [app.left focusList];
         Send(d[1]);
