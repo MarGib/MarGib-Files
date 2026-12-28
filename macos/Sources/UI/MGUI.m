@@ -491,6 +491,34 @@ void MGBackground(MGBlock work, MGBlock done) {
 }
 @end
 
+/// Two texts, one under the other.
+@interface MGTwoLines : NSTableCellView
+@property (readonly) NSTextField *upper, *lower;
+@end
+@implementation MGTwoLines
+- (instancetype)initWithFrame:(NSRect)frame {
+    self = [super initWithFrame:frame];
+    self.identifier = @"two";
+    _upper = MGLabel(@"", nil);
+    _lower = MGLabel(@"", nil);
+    _lower.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    NSStackView *both = MGColumn(@[_upper, _lower]);
+    for (NSView *v in both.views) [v.widthAnchor constraintEqualToAnchor:both.widthAnchor].active = YES;
+    both.spacing = 2;
+    both.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:both];
+    [NSLayoutConstraint activateConstraints:@[[both.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [both.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+                                              [both.centerYAnchor constraintEqualToAnchor:self.centerYAnchor]]];
+    return self;
+}
+- (void)setBackgroundStyle:(NSBackgroundStyle)style {
+    [super setBackgroundStyle:style];
+    BOOL on = style == NSBackgroundStyleEmphasized;
+    _upper.textColor = on ? NSColor.alternateSelectedControlTextColor : NSColor.labelColor;
+    _lower.textColor = on ? NSColor.alternateSelectedControlTextColor : MGTheme.quiet;
+}
+@end
+
 @implementation MGGrid { NSLayoutConstraint *_least, *_leastHeight; MGHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
@@ -534,6 +562,11 @@ void MGBackground(MGBlock work, MGBlock done) {
 - (void)setNumbers:(NSIndexSet *)numbers {
     _numbers = numbers.copy;
     for (NSTableColumn *c in _table.tableColumns) if (isdigit([c.identifier characterAtIndex:0]) && [numbers containsIndex:c.identifier.integerValue]) c.headerCell.alignment = NSTextAlignmentRight;
+}
+- (void)setTwoLines:(BOOL)two {
+    _twoLines = two;
+    _table.headerView = two ? nil : [NSTableHeaderView new];
+    _table.rowHeight = two ? 34 : 17;
 }
 - (CGFloat)leastHeight { return _leastHeight.constant; }
 - (void)setLeastHeight:(CGFloat)height { _leastHeight.constant = height; }
@@ -625,6 +658,13 @@ void MGBackground(MGBlock work, MGBlock done) {
             v.identifier = @"icon";
         }
         v.image = self.icon(row);
+        return v;
+    }
+    if (_twoLines) {
+        MGTwoLines *v = [t makeViewWithIdentifier:@"two" owner:nil] ?: [[MGTwoLines alloc] initWithFrame:NSZeroRect];
+        v.upper.stringValue = _rows[row][0];
+        v.lower.stringValue = _rows[row][1];
+        v.toolTip = [_rows[row] componentsJoinedByString:@"\n"];
         return v;
     }
     NSTextField *f = [t makeViewWithIdentifier:@"text" owner:nil];

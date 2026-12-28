@@ -100,6 +100,8 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (copy) MGBlock checkChanged;
 /// Columns with numbers, which end at one line.
 @property (nonatomic, copy) NSIndexSet *numbers;
+/// A list without titles: the second text of a row stands under the first one.
+@property (nonatomic) BOOL twoLines;
 /// 140 unless there is little room.
 @property (nonatomic) CGFloat leastHeight;
 @property (copy) void (^opened)(NSInteger row);

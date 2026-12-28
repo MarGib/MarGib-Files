@@ -14,8 +14,8 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - Unpacked, split and joined files appear in the other panel. Several entries of a ZIP can be taken out together.
 - On a disk without a Trash the app asks before it deletes for good.
 - Search can start in another folder, and `Space` previews a result. `N` and `B` go to the next and the previous file in Quick Look and in the player.
-- A click on a saved server shows its data, a double click connects. "Skip these" also works when files are sent to a server.
-- Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. Synchronizing and search results are listed by name.
+- Saved servers are a list with the protocol and the address under each name. A click shows the data of a server, a double click connects. "Skip these" also works when files are sent to a server.
+- Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. Synchronizing and search results are listed by name, and extensions stand in small letters.
 - New installations start with a larger window and with sound at 85 %. Whatever you have set stays as it is.
 
 ## 3.2.3

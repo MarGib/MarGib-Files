@@ -929,6 +929,10 @@ static void TestUpdate(void) {
         CHECK([MGTools item:sized matches:@">0,5MB"] && [MGTools item:sized matches:@">0.5MB"] && ![MGTools item:sized matches:@">0,6MB"], "a size with a comma");
     }
     MGLanguage.current = @"en";
+    MGItem *folder = [MGItem itemWithName:@"f" directory:@"/" folder:YES];
+    EQUAL(folder.sizeText, @"");   // not counted yet
+    folder->sizeKnown = YES;
+    EQUAL(folder.sizeText, @"0 B");
     EQUAL(MGFormatSpace(1536LL << 20, 0), @"1.5 GB");
     EQUAL(MGFormatSpace(908LL << 30, 926LL << 30), @"908");
     EQUAL(MGFormatSpace(1000LL << 30, 0), @"1.0 TB");

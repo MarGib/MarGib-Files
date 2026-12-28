@@ -45,6 +45,7 @@ static NSString *Close(void) { return L(@"Close"); }
     NSTextField *status = MGLabel(@" ", MGTheme.quiet);
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<MGItem *> *found = [NSMutableArray array];
+    grid.numbers = [NSIndexSet indexSetWithIndex:2];
     grid.icon = ^(NSInteger row) { return MGIconFor(found[row]); };
     [grid hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
@@ -199,7 +200,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         }
         grid.rows = rows;
         valid = !problem && changed;
-        status.stringValue = problem ? problem.localizedDescription : [NSString stringWithFormat:L(@"%lu of %lu names change"), changed, items.count];
+        status.stringValue = problem ? problem.localizedDescription : [NSString stringWithFormat:@"%@. %@", [NSString stringWithFormat:L(@"%lu of %lu names change"), changed, items.count], L(@"Extensions stay as they are.")];
         status.textColor = problem ? MGTheme.current.bad : MGTheme.quiet;
     };
     grid.color = ^NSColor *(NSInteger row) { return [items[row]->name isEqualToString:names[row]] ? MGTheme.quiet : nil; };
@@ -296,6 +297,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Direction"), L(@"Reason"), L(@"Size"), L(@"Modified")]
                                             widths:@[@220, @90, @190, @70, @145] checkable:YES];
     grid.icon = ^(NSInteger row) { return MGIconFor(items[row]); };
+    grid.numbers = [NSIndexSet indexSetWithIndex:3];
     [grid.checked addIndexes:checked];
     grid.rows = rows;
     // What is replaced goes to the Trash, unless a disk has none.
@@ -354,6 +356,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         grid.icon = ^(NSInteger row) { return MGIconFor(items[row]); };
         grid.rows = rows;
         grid.looked = ^(NSInteger row) { [self preview:items[row]]; };
+        grid.numbers = [NSIndexSet indexSetWithIndex:3];
         NSTextField *sum = MGLabel(@"", nil);
         __block __weak NSWindow *sheet;
         MGButton *remove = [MGButton title:L(@"Move checked to Trash") run:^{
@@ -392,6 +395,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     NSMutableArray *rows = [NSMutableArray array];
     for (MGArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : MGFormatBytes(e.size), e.isFolder ? @"" : MGFormatBytes(e.packedSize)]];
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
+    grid.numbers = [NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)];
     grid.table.allowsMultipleSelection = YES;
     grid.icon = ^(NSInteger row) { return MGIconFor([MGItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
     grid.rows = rows;
@@ -416,11 +420,13 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
 
 - (void)siteManager:(id)sender {
     NSMutableArray<MGSite *> *sites = [MGSite.saved mutableCopy];
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Protocol"), L(@"Server"), L(@"User")] widths:@[@140, @70, @180, @110] checkable:NO];
+    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name")] widths:@[@190] checkable:NO];
+    grid.twoLines = YES;
     [grid hint:@"network" text:L(@"No saved sites yet")];
     MGBlock show = ^{
+        [sites sortUsingComparator:^(MGSite *a, MGSite *b) { return [a.name ?: @"" localizedStandardCompare:b.name ?: @""]; }];
         NSMutableArray *rows = [NSMutableArray array];
-        for (MGSite *s in sites) [rows addObject:@[s.name ?: @"", s.protocol ?: @"", s.host ?: @"", s.user ?: @""]];
+        for (MGSite *s in sites) [rows addObject:@[s.name ?: @"", [NSString stringWithFormat:@"%@  %@", s.protocol ?: @"", s.host ?: @""]]];
         grid.rows = rows;
     };
     show();
@@ -486,6 +492,12 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         @[MGLabel(L(@"Server:"), nil), host], @[MGLabel(L(@"Port:"), nil), port], @[MGLabel(L(@"User:"), nil), user],
         @[MGLabel(L(@"Password:"), nil), password], @[NSGridCell.emptyContentView, remember], @[MGLabel(L(@"Folder:"), nil), path]]);
     NSTextField *note = MGNote(L(@"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted."));
+    NSStackView *entry = MGColumn(@[form, note, MGSpacer()]), *sides = MGRow(@[grid, entry]);
+    sides.alignment = NSLayoutAttributeTop;
+    sides.spacing = 18;
+    [grid.widthAnchor constraintEqualToConstant:220].active = YES;
+    [grid.heightAnchor constraintEqualToAnchor:sides.heightAnchor].active = YES;
+    [grid.heightAnchor constraintGreaterThanOrEqualToAnchor:entry.heightAnchor].active = YES;
     __block __weak NSWindow *sheet;
     void (^connect)(MGSite *) = ^(MGSite *s) {
         MGEndSheet(sheet);
@@ -503,7 +515,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         __block NSString *kept;
         MGBackground(^{ kept = s.keptPassword; }, ^{ s.password = kept ?: @""; if (sheet) connect(s); });
     };
-    sheet = MGSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), MGColumn(@[grid, form, note]), NSMakeSize(620, 550), @[
+    sheet = MGSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), sides, NSMakeSize(740, 440), @[
         [MGButton title:L(@"Connect") run:^{
             (void)watcher;
             MGSite *s = entered();

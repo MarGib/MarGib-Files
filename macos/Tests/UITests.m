@@ -853,7 +853,7 @@ static void MeasureSpeed(void) {
     [app.right go:there];
     UNTIL([panel.path isEqualToString:left] && [app.right.path isEqualToString:there]);
     Select(panel, @[@"small"]);
-    printf("copy 5 000 small files    %6.0f ms\n", Milliseconds(^{ Send(@"copyToOther:"); Soon(^BOOL { return [[UndoTitle(@"undo:") description] hasPrefix:@"Undo: Copy"]; }); }));
+    printf("copy 5 000 small files    %6.0f ms\n", Milliseconds(^{ Send(@"copyToOther:"); Soon(^BOOL { return Exists(P(there, @"small")); }); Soon(^BOOL { return !app.queue.busy; }); }));
     printf("  cp -Rp                  %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rp", small, cp]));
     printf("  cp -Rpc (clones)        %6.0f ms\n", Tool(@"/bin/cp", @[@"-Rpc", small, P(cp, @"clones")]));
     __block int64_t size = 0;
@@ -3562,6 +3562,9 @@ static void TestLanguage(NSString *code) {
     [@"one\n2\nthree\n" writeToFile:P(right, @"aaa.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
     [@"." writeToFile:P(left, @".hidden") atomically:NO encoding:NSUTF8StringEncoding error:nil];
     for (NSString *folder in @[left, right]) [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-2e5] } ofItemAtPath:P(folder, @"aaa.txt") error:nil];
+    MGSite *site = [MGSite new];
+    site.name = @"Build server"; site.protocol = @"SFTP"; site.host = @"build.example.com"; site.user = @"alex"; site.path = @"/"; site.port = 22;
+    MGSite.saved = @[site];
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
         @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],

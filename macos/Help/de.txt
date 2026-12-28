@@ -268,7 +268,7 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 # settings gearshape Einstellungen
 !settings
 ^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die deines Mac, bis du eine andere wählst.
-| [Theme] | System folgt deinem Mac. Hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel. Dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange. Dazwischen: Sahara.
+| [Theme] | „Wie das System“ folgt deinem Mac. Hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel. Dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange. Dazwischen: Sahara.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.

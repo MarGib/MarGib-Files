@@ -377,7 +377,13 @@ static void WindowShots(NSString *theme) {
 /// The windows that are compared with those of Windows and Ubuntu, with their sizes in points.
 static void CompareShots(void) {
     MGLanguage.current = @"pl";
-    DemoSites();
+    NSMutableArray *sites = [NSMutableArray array];
+    for (NSArray *row in @[@[@"Build server", @"SFTP", @"build.example.com", @22], @[@"Company website", @"FTP", @"ftp.example.com", @21], @[@"Photo archive", @"SFTP", @"files.example.com", @22]]) {
+        MGSite *s = [MGSite new];
+        s.name = row[0]; s.protocol = row[1]; s.host = row[2]; s.port = [row[3] integerValue]; s.user = @"alex"; s.path = @"/";
+        [sites addObject:s];
+    }
+    MGSite.saved = sites;
     app.showsCommandLine = YES;
     for (NSArray *look in @[@[@"Light", @"light"], @[@"Dark Ocean", @"ocean"]]) {
         Look(look[0]);

@@ -260,6 +260,7 @@
 "After" = "Dopo";
 "Two files would be named %@." = "Due file avrebbero il nome %@.";
 "%lu of %lu names change" = "Nomi modificati: %lu su %lu";
+"Extensions stay as they are." = "Le estensioni restano invariate.";
 "Find:" = "Trova:";
 "Replace with:" = "Sostituisci con:";
 "Prefix:" = "Prefisso:";
@@ -286,9 +287,6 @@
 "Entries: %lu. Target: %@" = "Elementi: %lu. Destinazione: %@";
 "Unpack selected" = "Estrai selezionati";
 "Unpack all" = "Estrai tutto";
-"Protocol" = "Protocollo";
-"Server" = "Server";
-"User" = "Utente";
 "any name" = "nome a scelta";
 "Name:" = "Nome:";
 "Protocol:" = "Protocollo:";
@@ -476,7 +474,7 @@
 "Done (%@)" = "Fatto (%@)";
 
 /* Themes */
-"System|theme" = "Sistema";
+"Like the system" = "Come il sistema";
 "Light|theme" = "Chiaro";
 "Dark|theme" = "Scuro";
 "Dark Ocean" = "Oceano scuro";

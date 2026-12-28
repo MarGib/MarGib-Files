@@ -119,7 +119,7 @@ static BOOL IsPackageExtension(NSString *lower) {
 
 - (NSString *)sizeText {
     if (isParent) return @"";
-    if (sizeKnown || !isRemote || isFolder) return isFolder && !sizeKnown ? @"—" : MGFormatBytes(size);
+    if (sizeKnown || !isRemote || isFolder) return isFolder && !sizeKnown ? @"" : MGFormatBytes(size);   // an empty folder has 0 B, one that was not counted yet has nothing
     return [@"> " stringByAppendingString:MGFormatBytes(size)];   // some phones cannot tell it
 }
 

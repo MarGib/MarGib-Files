@@ -5,15 +5,26 @@
 static NSString *root;
 static int age;
 
+/// So many seconds before June 24th 2026, 13:20 on this Mac. The pictures of Windows and Ubuntu show the same sizes and dates.
+static NSDate *Day(double before) {
+    NSDate *noon = [NSDate dateWithTimeIntervalSinceReferenceDate:804000000];
+    return [noon dateByAddingTimeInterval:-before - [NSTimeZone.localTimeZone secondsFromGMTForDate:noon]];
+}
 static void Put(NSString *name, NSData *data) {
     NSString *path = [root stringByAppendingPathComponent:name];
     [data writeToFile:path atomically:NO];
-    [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceReferenceDate:804000000 - 3600.0 * 7 * age++] } ofItemAtPath:path error:nil];
+    [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: Day(3600.0 * 7 * age++) } ofItemAtPath:path error:nil];
 }
 static NSData *Text(NSString *s) { return [s dataUsingEncoding:NSUTF8StringEncoding]; }
-/// Bytes without a meaning, the same ones for the same number.
-static NSData *Noise(double mb, uint32_t seed) {
-    NSMutableData *d = [NSMutableData dataWithLength:(NSUInteger)(mb * 1048576) / 4 * 4];
+/// A picture of just this size: what follows its end does not count.
+static NSData *Sized(NSData *picture, NSUInteger size) {
+    NSMutableData *d = [picture mutableCopy];
+    if (size > d.length) d.length = size;
+    return d;
+}
+/// Millions of bytes without a meaning, the same ones for the same number.
+static NSData *Noise(double millions, uint32_t seed) {
+    NSMutableData *d = [NSMutableData dataWithLength:(NSUInteger)(millions * 1000000 + 0.5) / 4 * 4];
     uint32_t *p = d.mutableBytes;
     for (NSUInteger i = 0; i < d.length / 4; i++) p[i] = seed = seed * 1664525 + 1013904223;
     return d;
@@ -90,36 +101,38 @@ int main(int argc, const char **argv) {
     @autoreleasepool {
         root = @(argv[1]);
         for (int i = 1; i <= 8; i++) {
-            NSData *picture = Mountains(0.5 + i * 0.03);
+            static const int sizes[] = { 67600, 66500, 66200, 67000, 68300, 67400, 68900, 68800 };
+            NSData *picture = Sized(Mountains(0.5 + i * 0.03), sizes[i - 1]);
+            age = i;
             Put([NSString stringWithFormat:@"Projects/Trip/DSC_%04d.jpg", 1040 + i], picture);
+            age = i;
             if (i < 6) Put([NSString stringWithFormat:@"Backup/Trip/DSC_%04d.jpg", 1040 + i], picture);
         }
-        Put(@"Projects/Music/Theme.m4a", Noise(6.2, 803));
+        Put(@"Projects/Music/Theme.m4a", Noise(4.9, 803));
         Put(@"Projects/Website/index.html", Text(@"<h1>Hello</h1>\n"));
         Film([root stringByAppendingPathComponent:@"Projects/Mountains at Dawn.mp4"]);
-        age = 5;
-        Put(@"Projects/Mountains at Dawn.mp4", [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"Projects/Mountains at Dawn.mp4"]]);
-        Put(@"Projects/Mountains at Dawn.srt", Text(@"1\n00:00:01,000 --> 00:00:15,000\nThe valley is still asleep.\n\n2\n00:00:16,000 --> 00:00:40,000\nThen the first light touches the peaks.\n\n3\n00:00:41,000 --> 00:00:58,000\nA new day begins.\n"));
         age = 0;
         Put(@"Projects/Report 2026.pdf", Noise(2.4, 1230));
-        Put(@"Projects/Mountains.jpg", Mountains(0.58));
-        Put(@"Projects/Budget.xlsx", Noise(0.4, 1112));
+        Put(@"Projects/Mountains.jpg", Sized(Mountains(0.58), 66900));
+        Put(@"Projects/Budget.xlsx", Noise(0.4096, 1112));
         Put(@"Projects/Interview.mov", Noise(18.5, 1341));
         Put(@"Projects/release.zip", Noise(9.1, 1122));
+        Put(@"Projects/Mountains at Dawn.mp4", [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"Projects/Mountains at Dawn.mp4"]]);
+        Put(@"Projects/Mountains at Dawn.srt", Text(@"1\n00:00:01,000 --> 00:00:15,000\nThe valley is still asleep.\n\n2\n00:00:16,000 --> 00:00:40,000\nThen the first light touches the peaks.\n\n3\n00:00:41,000 --> 00:00:58,000\nA new day begins.\n"));
         Put(@"Projects/backup.sh", Text(@"#!/bin/sh\nrsync -a Projects/ Backup/\n"));
         Put(@"Projects/main.swift", Text(@"import Foundation\n\n/// Walks through a folder and adds up what it holds.\nstruct Folder {\n    let url: URL\n\n    func size() throws -> Int {\n        let files = try FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.fileSizeKey])\n        return try files.reduce(0) { sum, file in\n            sum + (try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)\n        }\n    }\n}\n\nlet trip = Folder(url: URL(fileURLWithPath: \"Trip\"))\nprint(\"Trip: \\(try trip.size()) bytes\")\n"));
         Put(@"Projects/Notes.md", Text(@"# Notes\n\n- call the printer\n- order new cables\n- choose photos for the album\n- back up the website\n"));
-        Put(@"Projects/Contract.docx", Noise(0.2, 1306));
-        Put(@"Projects/Podcast.mp3", Noise(12.7, 1036));
-        age += 30;
-        Put(@"Backup/Budget.xlsx", Noise(0.3, 99));
+        Put(@"Projects/Contract.docx", Noise(0.2048, 1306));
+        Put(@"Projects/Podcast.mp3", Noise(12.2, 1036));
+        age = 42;
+        Put(@"Backup/Budget.xlsx", Noise(0.3072, 99));
         Put(@"Backup/Notes.md", Text(@"# Notes\n\n- call the printer\n- renew the domain\n- choose photos for the album\n"));
-        Put(@"Backup/Contract 2025.docx", Noise(0.2, 2025));
+        Put(@"Backup/Contract 2025.docx", Noise(0.2048, 2025));
         Put(@"Backup/Interview.mov", Noise(18.5, 1341));
         Put(@"Backup/Report 2026 copy.pdf", [NSData dataWithContentsOfFile:[root stringByAppendingPathComponent:@"Projects/Report 2026.pdf"]]);
-        Put(@"Backup/Old logo.png", Noise(1.1, 1123));
+        Put(@"Backup/Old logo.png", Noise(0.0199, 1123));
         // Folders get dates as well, or they would all be from the moment the pictures were taken.
         for (NSString *folder in @[@"Projects/Trip", @"Projects/Music", @"Projects/Website", @"Backup/Trip", @"Backup/Music"])
-            [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceReferenceDate:804000000 - 86400.0 * folder.length] } ofItemAtPath:[root stringByAppendingPathComponent:folder] error:nil];
+            [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: Day(86400.0 * folder.length) } ofItemAtPath:[root stringByAppendingPathComponent:folder] error:nil];
     }
 }

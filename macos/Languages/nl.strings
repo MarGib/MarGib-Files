@@ -260,6 +260,7 @@
 "After" = "Straks";
 "Two files would be named %@." = "Twee bestanden zouden %@ heten.";
 "%lu of %lu names change" = "Namen die veranderen: %lu van %lu";
+"Extensions stay as they are." = "Extensies blijven ongewijzigd.";
 "Find:" = "Zoek:";
 "Replace with:" = "Vervang door:";
 "Prefix:" = "Voorvoegsel:";
@@ -286,9 +287,6 @@
 "Entries: %lu. Target: %@" = "Onderdelen: %lu. Doel: %@";
 "Unpack selected" = "Pak selectie uit";
 "Unpack all" = "Pak alles uit";
-"Protocol" = "Protocol";
-"Server" = "Server";
-"User" = "Gebruiker";
 "any name" = "willekeurige naam";
 "Name:" = "Naam:";
 "Protocol:" = "Protocol:";
@@ -476,7 +474,7 @@
 "Done (%@)" = "Klaar (%@)";
 
 /* Themes */
-"System|theme" = "Systeem";
+"Like the system" = "Zoals het systeem";
 "Light|theme" = "Licht";
 "Dark|theme" = "Donker";
 "Dark Ocean" = "Dark Ocean";

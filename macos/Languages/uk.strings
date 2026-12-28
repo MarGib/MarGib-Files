@@ -260,6 +260,7 @@
 "After" = "Після";
 "Two files would be named %@." = "Два файли мали б назву %@.";
 "%lu of %lu names change" = "Зміниться назв: %lu з %lu";
+"Extensions stay as they are." = "Розширення залишаються без змін.";
 "Find:" = "Знайти:";
 "Replace with:" = "Замінити на:";
 "Prefix:" = "Префікс:";
@@ -286,9 +287,6 @@
 "Entries: %lu. Target: %@" = "Елементів: %lu. Куди: %@";
 "Unpack selected" = "Розпакувати вибрані";
 "Unpack all" = "Розпакувати всі";
-"Protocol" = "Протокол";
-"Server" = "Сервер";
-"User" = "Користувач";
 "any name" = "будь-яка назва";
 "Name:" = "Назва:";
 "Protocol:" = "Протокол:";
@@ -476,7 +474,7 @@
 "Done (%@)" = "Готово (%@)";
 
 /* Themes */
-"System|theme" = "Системна";
+"Like the system" = "Як у системі";
 "Light|theme" = "Світла";
 "Dark|theme" = "Темна";
 "Dark Ocean" = "Dark Ocean";

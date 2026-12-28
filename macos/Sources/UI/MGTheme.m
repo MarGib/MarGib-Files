@@ -92,7 +92,7 @@ static MGTheme *current;
 }
 
 + (NSArray<NSString *> *)titles {
-    return @[L(@"System|theme"), L(@"Light|theme"), L(@"Samurai"), L(@"Bamboo"), L(@"Sakura"), L(@"Sepia"), L(@"Fjord"), L(@"Lavender"),
+    return @[L(@"Like the system"), L(@"Light|theme"), L(@"Samurai"), L(@"Bamboo"), L(@"Sakura"), L(@"Sepia"), L(@"Fjord"), L(@"Lavender"),
              L(@"Dark|theme"), L(@"Dark Ocean"), @"Dracula", @"Solarized Dark", L(@"High Contrast"), @"Matrix", @"Orange", L(@"Sahara")];
 }
 

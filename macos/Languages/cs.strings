@@ -260,6 +260,7 @@
 "After" = "Potom";
 "Two files would be named %@." = "Dva soubory by se jmenovaly %@.";
 "%lu of %lu names change" = "Změní se názvy: %lu z %lu";
+"Extensions stay as they are." = "Přípony zůstávají beze změny.";
 "Find:" = "Najít:";
 "Replace with:" = "Nahradit za:";
 "Prefix:" = "Předpona:";
@@ -286,9 +287,6 @@
 "Entries: %lu. Target: %@" = "Položky: %lu. Cíl: %@";
 "Unpack selected" = "Rozbalit vybrané";
 "Unpack all" = "Rozbalit vše";
-"Protocol" = "Protokol";
-"Server" = "Server";
-"User" = "Uživatel";
 "any name" = "libovolný název";
 "Name:" = "Název:";
 "Protocol:" = "Protokol:";
@@ -476,7 +474,7 @@
 "Done (%@)" = "Hotovo (%@)";
 
 /* Themes */
-"System|theme" = "Systém";
+"Like the system" = "Jako systém";
 "Light|theme" = "Světlý";
 "Dark|theme" = "Tmavý";
 "Dark Ocean" = "Dark Ocean";

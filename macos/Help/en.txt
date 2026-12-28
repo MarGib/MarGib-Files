@@ -268,7 +268,7 @@ Files encrypted here open in the Windows version, and the other way round.
 # settings gearshape Settings
 !settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of your Mac until you choose another.
-| [Theme] | System follows your Mac. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara.
+| [Theme] | “Like the system” follows your Mac. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.

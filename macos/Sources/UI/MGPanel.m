@@ -271,7 +271,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 }
                 break;
             }
-            case ColExtension: DrawText(it->extension, cell, digits, dim, NSTextAlignmentLeft); break;
+            case ColExtension: DrawText(it->extension.lowercaseString, cell, digits, dim, NSTextAlignmentLeft); break;
             case ColSize:
                 if (it->sizeRatio > 0.06) {   // less would look like a speck
                     // A line under the number, never behind it. The longest belongs to the largest file.
@@ -1371,7 +1371,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSArray<MGItem *> *targets = self.targets;
     for (MGItem *it in targets) chosen += it->size;
     NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, MGFormatBytes(total)];
-    if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
+    if (targets.count > 1) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
     if (self.isFiltered) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
     BOOL filtered = self.isFiltered;
