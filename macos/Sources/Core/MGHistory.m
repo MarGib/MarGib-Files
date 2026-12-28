@@ -49,6 +49,11 @@ enum { MostActions = 100 };
     if (_undo.count > MostActions) [_undo removeObjectAtIndex:0];
 }
 
+- (void)forget:(MGAction *)action {
+    [_undo removeObjectIdenticalTo:action];
+    [_redo removeObjectIdenticalTo:action];
+}
+
 - (MGAction *)takeForUndo:(BOOL)undo {
     NSMutableArray *list = undo ? _undo : _redo;
     MGAction *action = list.lastObject;

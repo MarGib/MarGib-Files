@@ -23,7 +23,7 @@
 @property (readwrite) BOOL isCamera;
 @property (atomic, readwrite) MGPhoneState state;
 @property (atomic, readwrite) NSArray<MGPhoto *> *photos;
-@property (atomic, readwrite) BOOL usesCloud;
+@property (atomic, readwrite) BOOL usesCloud, mayDelete;
 @property (atomic, readwrite) NSUInteger found;
 @end
 
@@ -171,6 +171,10 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
         @synchronized (self) { self->_paths = paths; }
         self.found = photos.count;
         self.usesCloud = device.iCloudPhotosEnabled;
+        // Nobody has tried yet what an iPhone does with the other files of a photo, so its files stay.
+        NSString *kind = device.productKind.lowercaseString;
+        BOOL apple = device.usbVendorID == 0x05ac || [kind hasPrefix:@"ip"];
+        self.mayDelete = !apple && [device.capabilities containsObject:ICCameraDeviceCanDeleteOneFile];
         self.photos = photos;
         self.state = MGPhoneReady;
     }];
@@ -301,6 +305,21 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
     }
     reply->error = error;
     dispatch_semaphore_signal(reply->arrived);
+}
+
+- (BOOL)remove:(MGPhoto *)photo error:(NSError **)error {
+    MGReply *reply = [MGReply new];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        ICCameraFile *file = [self fileOf:photo];
+        if (!file || !self.mayDelete) { reply->error = MGError(L(@"The photo is no longer on the phone.")); dispatch_semaphore_signal(reply->arrived); return; }
+        [self->_device requestDeleteFiles:@[file] deleteFailed:^(NSDictionary *failed) {} completion:^(NSDictionary<ICDeleteResult, NSArray<ICCameraItem *> *> *result, NSError *e) {
+            reply->error = e ?: [result[ICDeleteSuccessful] containsObject:file] ? nil : MGError(L(@"The phone did not delete it."));
+            dispatch_semaphore_signal(reply->arrived);
+        }];
+    });
+    if (![self wait:reply]) return NO;
+    if (error) *error = reply->error;
+    return !reply->error;
 }
 
 - (NSData *)pictureOf:(MGPhoto *)photo {

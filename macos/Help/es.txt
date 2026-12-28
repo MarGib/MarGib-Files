@@ -184,6 +184,8 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
 - Puedes ocultar la ventana o cerrar el programa. La copia sigue donde se detuvo: haz clic en [Finish] en la barra lateral.
 - Después de copiar, cada archivo se lee otra vez del disco y se compara con lo que envió el teléfono. [Show the report] muestra cada archivo, también los que no se pudieron copiar, y por qué.
+- Después de copiar decides qué pasa con los archivos del teléfono. Al principio siempre está elegido [Keep on the phone]. [Delete files with a verified copy from the phone] muestra cuántos archivos son y pregunta una vez más. Los archivos eliminados no van a la papelera del teléfono.
+- `F6` copia archivos del teléfono, verifica las copias y solo entonces pregunta si eliminarlos. Funciona con teléfonos Android que lo permiten, y solo si la copia está en un disco de este ordenador, no en un servidor ni en una carpeta de la nube.
 - Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC.
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 

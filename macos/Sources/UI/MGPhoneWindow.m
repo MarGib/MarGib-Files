@@ -140,7 +140,8 @@ static NSString *PlaceText(NSString *path) {
     BOOL _apart, _alsoHere;
     NSMutableDictionary<NSString *, NSNumber *> *_marked;   // folders by path
     // What is shown
-    NSStackView *_all, *_page, *_buttons, *_result, *_work;
+    NSLayoutConstraint *_noteAbove;
+    NSStackView *_all, *_page, *_bottom, *_buttons, *_result, *_work;
     NSImageView *_icon;
     NSTextField *_name, *_state, *_note, *_free;
     MGProgressBar *_bar;
@@ -148,6 +149,7 @@ static NSString *PlaceText(NSString *path) {
     NSView *_dates;
     MGGrid *_folders;
     NSButton *_also, *_copy;
+    NSButton *_deletes;            // the user wants the files to leave the phone
     NSString *_shown;              // the page, and what it depends on
     NSTimer *_timer;
     MGProgressBar *_progress;
@@ -353,8 +355,8 @@ static MGPhoneWindow *window;
     [_note setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _buttons = MGRow(@[]);
     [_buttons setHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    NSStackView *bottom = MGRow(@[_note, _buttons]);
-    bottom.spacing = 14;
+    NSStackView *bottom = _bottom = MGRow(@[_note, _buttons]);
+    _noteAbove = [_note.widthAnchor constraintEqualToAnchor:bottom.widthAnchor];
     _all = MGColumn(@[head, _page, bottom]);
     _all.spacing = 16;
     _all.translatesAutoresizingMaskIntoConstraints = NO;
@@ -385,6 +387,13 @@ static MGPhoneWindow *window;
     }
     [self setButtons:buttons];
     _note.stringValue = note;
+    // Beside long buttons there is no room for a sentence, so it stands above them.
+    BOOL above = note.length && _buttons.fittingSize.width > Width - 2 * Inset - 160;
+    _noteAbove.active = NO;
+    _bottom.orientation = above ? NSUserInterfaceLayoutOrientationVertical : NSUserInterfaceLayoutOrientationHorizontal;
+    _bottom.alignment = above ? NSLayoutAttributeTrailing : NSLayoutAttributeCenterY;
+    _bottom.spacing = above ? 10 : 14;
+    _noteAbove.active = above;
 }
 
 /// The last one is the default.
@@ -771,7 +780,7 @@ static time_t DayBegins(time_t date, int more) {
     if (_apart) { order.photosFolder = L(@"Photos|folder"); order.filmsFolder = L(@"Videos|folder"); }
     _copy.enabled = NO;
     __weak MGPhoneWindow *me = self;
-    [MGPhoneWork.shared copy:[_photos objectsAtIndexes:chosen] from:_phone to:_folder order:order then:^(MGImport *import) {
+    [MGPhoneWork.shared copy:[_photos objectsAtIndexes:chosen] from:_phone to:_folder order:order move:NO then:^(MGImport *import) {
         MGPhoneWindow *w = me;
         if (import && w == window) [w take:import];
         else w->_copy.enabled = YES;
@@ -788,7 +797,7 @@ static time_t DayBegins(time_t date, int more) {
 - (void)showImport {
     MGImport *i = _import;
     // Not before the work is put away: whoever closes the window at the result must not see it come back.
-    if (i.finished && ![MGPhoneWork.shared.running containsObject:i]) { [self showEnd]; return; }
+    if (i.finished && ![MGPhoneWork.shared.running containsObject:i]) { if ([MGPhoneWork.shared isErasing:i.erase]) [self showErase]; else [self showEnd]; return; }
     BOOL paused = i.state == MGJobPaused, checking = i.checking;
     NSString *problem = paused ? nil : i.problem;
     NSString *page = [NSString stringWithFormat:@"work %d %d %@", paused, checking, problem];
@@ -818,11 +827,9 @@ static time_t DayBegins(time_t date, int more) {
     return [text stringByAppendingFormat:@"  ·  %@", minutes < 60 ? [NSString stringWithFormat:L(@"about %d min"), minutes] : [NSString stringWithFormat:L(@"about %d h %d min"), minutes / 60, minutes % 60]];
 }
 
-- (void)buildWork:(NSString *)problem paused:(BOOL)paused checking:(BOOL)checking {
-    MGImport *i = _import;
+/// What goes on now, with its progress.
+- (NSView *)rowFor:(NSString *)name paused:(BOOL)paused {
     MGTheme *theme = MGTheme.current;
-    NSMutableArray *views = [NSMutableArray array];
-    if (problem) [views addObject:Notice(theme.warn, @"exclamationmark.triangle.fill", problem, L(@"Nothing is lost. You can also close the program or turn off the computer and finish tomorrow."), nil)];
     _progress = [MGProgressBar new];
     _percent = MGLabel(@"", nil);
     _percent.font = [NSFont monospacedDigitSystemFontOfSize:13 weight:NSFontWeightSemibold];
@@ -832,7 +839,7 @@ static time_t DayBegins(time_t date, int more) {
     _file = MGLabel(@"", MGTheme.quiet);
     _file.font = [NSFont systemFontOfSize:11.5];
     _later = Wrapped(@"", 11.5, NSFontWeightRegular, MGTheme.quiet);
-    NSTextField *title = Wrapped(paused ? L(@"Paused") : checking ? L(@"Verifying the copy") : L(@"Copying"), 13, NSFontWeightSemibold, NSColor.labelColor);
+    NSTextField *title = Wrapped(name, 13, NSFontWeightSemibold, NSColor.labelColor);
     [title setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     NSStackView *texts = MGColumn(@[MGRow(@[title, _percent]), _progress, _detail, _file, _later]);
     [texts setHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
@@ -845,6 +852,15 @@ static time_t DayBegins(time_t date, int more) {
     NSStackView *now = MGRow(@[Sign(paused ? @"pause.circle.fill" : @"circle.inset.filled", paused ? theme.warn : theme.accent, 17), texts]);
     now.alignment = NSLayoutAttributeTop;
     now.spacing = 10;
+    return now;
+}
+
+- (void)buildWork:(NSString *)problem paused:(BOOL)paused checking:(BOOL)checking {
+    MGImport *i = _import;
+    MGTheme *theme = MGTheme.current;
+    NSMutableArray *views = [NSMutableArray array];
+    if (problem) [views addObject:Notice(theme.warn, @"exclamationmark.triangle.fill", problem, L(@"Nothing is lost. You can also close the program or turn off the computer and finish tomorrow."), nil)];
+    NSView *now = [self rowFor:paused ? L(@"Paused") : checking ? L(@"Verifying the copy") : L(@"Copying") paused:paused];
     NSView *result = Step(-1, L(@"Result"), L(@"Then you decide whether the files stay on the phone."));
     [views addObject:Rows(checking ? @[Step(1, L(@"Copying"), nil), now, result]
                                    : @[now, Step(-1, L(@"Verifying the copy"), L(@"The program reads the files from the disk again and compares them with the phone.")), result])];
@@ -860,17 +876,78 @@ static time_t DayBegins(time_t date, int more) {
 
 #pragma mark The end
 
+- (void)showErase {
+    MGErase *e = _import.erase;
+    BOOL erases = e.totalFiles > 0, asks = !erases && self.window.attachedSheet;
+    NSString *page = erases ? @"erases" : @"reads";
+    if (![_shown isEqualToString:page]) {
+        _shown = page;
+        __weak MGErase *erase = e;
+        NSButton *stop = [MGButton title:erases ? L(@"Stop") : L(@"Cancel") run:^{ [erase cancel]; }];
+        [self fill:@[Rows(@[[self rowFor:erases ? L(@"Deleting from the phone…") : L(@"Reading the list of the phone…") paused:NO]])] buttons:@[stop, [self closeButton:L(@"Hide the window")]] note:@""];
+    }
+    _progress.fraction = erases ? e.fraction : asks ? 0 : -1;
+    _progress.look = asks ? MGProgressResting : MGProgressActive;
+    _percent.stringValue = erases ? [NSString stringWithFormat:@"%.0f%%", floor(e.fraction * 100)] : @"";
+    _detail.stringValue = erases ? [NSString stringWithFormat:L(@"%@ of %@ files, %@ of %@"), MGFormatCount(e.doneFiles), MGFormatCount(e.totalFiles), MGFormatBytes(e.doneBytes), MGFormatBytes(e.totalBytes)] : @"";
+    _file.stringValue = e.current ?: @"";
+    [_later removeFromSuperview];
+}
+
+/// Everything stays, unless the user chooses the other line. The choice is new every time.
+- (NSArray<NSView *> *)whatNext:(int64_t)bytes {
+    MGImport *i = _import;
+    if (i.erase || i.end != MGImportDone || !i.verified) return @[];
+    if (!i.source.mayDelete) return @[Notice(MGTheme.current.info, @"iphone", L(@"The files stay on the phone."), MGWhyItStays(MGFactRoute), nil)];
+    NSStackView *list = MGColumn(@[]);
+    list.spacing = 3;
+    NSButton *(^choice)(NSString *, NSString *) = ^(NSString *title, NSString *text) {
+        NSButton *b = [NSButton radioButtonWithTitle:title target:self action:@selector(chooseNext:)];
+        b.font = [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold];
+        NSStackView *below = MGColumn(@[Wrapped(text, 11.5, NSFontWeightRegular, MGTheme.quiet)]);
+        below.edgeInsets = NSEdgeInsetsMake(0, 22, 0, 0);
+        if (list.arrangedSubviews.count) [list setCustomSpacing:12 afterView:list.arrangedSubviews.lastObject];
+        for (NSView *v in @[b, below]) { [list addArrangedSubview:v]; [v.widthAnchor constraintLessThanOrEqualToAnchor:list.widthAnchor].active = YES; }
+        return b;
+    };
+    choice(L(@"Keep on the phone"), L(@"Nothing changes. You can come back to this choice at any time.")).state = NSControlStateValueOn;
+    _deletes = choice(L(@"Delete files with a verified copy from the phone"), [NSString stringWithFormat:L(@"Frees %@. The program asks once more before it deletes anything."), MGFormatBytes(bytes)]);
+    __weak MGPhoneWindow *me = self;
+    NSView *second = Notice(MGTheme.current.info, @"externaldrive", L(@"You have one copy now."), L(@"Before you clear the phone, make a second one on another disk. Disks break too."),
+                            [MGButton title:L(@"Make a second copy…") run:^{ [me copyAgain]; }]);
+    second.hidden = YES;
+    __block BOOL known = YES;
+    MGBackground(^{ known = MGHasSecondCopy(i.journal); }, ^{ second.hidden = known; });
+    return @[Headed(L(@"What to do with the files on the phone"), Plate(list, MGFade(NSColor.labelColor, 0.04), NSColor.separatorColor, 10)), second];
+}
+
+- (void)chooseNext:(NSButton *)sender { ((NSButton *)_buttons.arrangedSubviews.lastObject).title = _deletes.state ? L(@"Continue…") : L(@"Done"); }
+
+/// The same files to another disk.
+- (void)copyAgain {
+    id<MGPhotoSource> phone = _import.source;
+    _import = nil;
+    _follows = NO;
+    [self usePhone:phone];
+    _alsoHere = YES;
+    [self update];
+    [self chooseFolder];
+}
+
 - (void)showEnd {
     if ([_shown isEqualToString:@"end"]) return;
     _shown = @"end";
+    _deletes = nil;
     MGImport *i = _import;
+    MGErase *erase = i.erase;
     MGTheme *theme = MGTheme.current;
     NSString *place = PlaceText(i.journal.target);
     NSUInteger failed = i.failed.count, all = i.journal.copies.count;
     int64_t bytes = 0;
     for (MGCopy *c in i.journal.copies) if (c->checkedNow) bytes += MAX(0, c->length);
     NSMutableArray *views = [NSMutableArray array];
-    switch (i.end) {
+    if (erase) [views addObject:Notice(erase.isWhole ? theme.good : theme.warn, erase.isWhole ? @"checkmark.circle.fill" : @"exclamationmark.triangle.fill", erase.result, erase.text, nil)];
+    else switch (i.end) {
         case MGImportDone:
             if (i.verified) [views addObject:Notice(theme.good, @"checkmark.seal.fill", [NSString stringWithFormat:@"%@ (%@)", [NSString stringWithFormat:L(@"%@ files have a verified copy"), MGFormatCount(i.verified)], MGFormatBytes(bytes)],
                                                     [NSString stringWithFormat:L(@"Each was read again from the disk and is identical to what the phone sent: %@"), place], nil)];
@@ -882,15 +959,77 @@ static time_t DayBegins(time_t date, int more) {
     __weak MGPhoneWindow *me = self;
     if (failed) [views addObject:Notice(theme.warn, @"exclamationmark.triangle.fill", [NSString stringWithFormat:L(@"Not copied: %@"), MGFormatCount(failed)], L(@"They stay on the phone."),
                                         [MGButton title:L(@"Show the list") run:^{ MGPhoneReport(me.window, i, YES); }])];
+    [views addObjectsFromArray:[self whatNext:bytes]];
     NSMutableArray *buttons = [NSMutableArray array];
-    if (failed || (i.end != MGImportDone && i.end != MGImportBadDisk))
-        [buttons addObject:[MGButton title:i.end == MGImportDone ? L(@"Retry failed") : L(@"Finish") run:^{ [me take:[MGPhoneWork.shared goOn:i.journal from:i.source]]; }]];
+    BOOL again = erase && erase.end != MGEraseDone;   // nothing goes on by itself, and the copies are read anew
+    if (again || failed || (i.end != MGImportDone && i.end != MGImportBadDisk))
+        [buttons addObject:[MGButton title:again ? L(@"Verify the copies again") : i.end == MGImportDone ? L(@"Retry failed") : L(@"Finish") run:^{ [me take:[MGPhoneWork.shared goOn:i.journal from:i.source]]; }]];
     if (all) [buttons addObject:[MGButton title:L(@"Show the report") run:^{ MGPhoneReport(me.window, i, NO); }]];
-    [buttons addObject:[MGButton title:L(@"Show the folder") run:^{ [MGPhoneWork.shared.app.active go:i.journal.target]; [MGPhoneWork.shared.app.window makeKeyAndOrderFront:nil]; }]];
-    [buttons addObject:[self closeButton:L(@"Done")]];
-    [self fill:views buttons:buttons note:@""];
+    if (!again) [buttons addObject:[MGButton title:L(@"Show the folder") run:^{ [MGPhoneWork.shared.app.active go:i.journal.target]; [MGPhoneWork.shared.app.window makeKeyAndOrderFront:nil]; }]];
+    [buttons addObject:[MGButton title:L(@"Done") run:^{
+        MGPhoneWindow *w = me;
+        if (!w->_deletes.state) { [w.window performClose:nil]; return; }
+        [MGPhoneWork.shared free:i in:w.window];
+        [w update];
+    }]];
+    [self fill:views buttons:buttons note:erase.ejects ? L(@"Eject the disk with the copies before you unplug it.") : @""];
 }
 @end
+
+#pragma mark The question
+
+/// Return and Escape press it.
+@interface MGCancelButton : MGButton
+@end
+@implementation MGCancelButton
+- (BOOL)performKeyEquivalent:(NSEvent *)e {
+    if (![e.charactersIgnoringModifiers isEqualToString:@"\e"]) return [super performKeyEquivalent:e];
+    [self performClick:nil];
+    return YES;
+}
+@end
+
+void MGPhoneAskToErase(NSWindow *parent, MGErase *erase, BOOL hasSecondCopy, void (^answer)(BOOL)) {
+    MGTheme *theme = MGTheme.current;
+    NSUInteger kinds[MGSide + 1] = { 0 }, all = erase.ready.count;
+    int64_t bytes = 0;
+    for (MGCopy *c in erase.ready) { kinds[MGKindOf(c->photo->name)]++; bytes += c->length; }
+    NSMutableArray *rows = [NSMutableArray array];
+    void (^row)(NSString *, NSString *) = ^(NSString *title, NSString *value) {
+        NSTextField *v = MGLabel(value, nil);
+        v.font = [NSFont systemFontOfSize:13 weight:NSFontWeightSemibold];
+        v.lineBreakMode = NSLineBreakByTruncatingHead;
+        v.toolTip = value;
+        NSTextField *t = MGLabel(title, nil);
+        [t setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
+        [rows addObject:MGRow(@[t, MGSpacer(), v])];
+    };
+    if (kinds[MGPicture]) row(L(@"Photos"), MGFormatCount(kinds[MGPicture]));
+    if (kinds[MGFilm]) row(L(@"Videos"), MGFormatCount(kinds[MGFilm]));
+    if (kinds[MGNoPhoto] + kinds[MGSide]) row(L(@"Other files"), MGFormatCount(kinds[MGNoPhoto] + kinds[MGSide]));
+    row(L(@"Freed on the phone"), MGFormatBytes(bytes));
+    row(L(@"Verified copy"), PlaceText(erase.journal.target));
+    if (erase.journal.copies.count > all) row(L(@"Staying on the phone"), MGFormatCount(erase.journal.copies.count - all));
+    NSMutableArray *views = [NSMutableArray arrayWithObjects:
+        Notice(theme.bad, @"exclamationmark.triangle.fill", L(@"This cannot be undone."), L(@"Files deleted over the cable do not go to the Trash of the phone."), nil), Rows(rows),
+        Notice(theme.warn, @"cloud", L(@"Gallery with a cloud"), L(@"If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays."), nil), nil];
+    if (!hasSecondCopy) [views addObject:Notice(theme.info, @"externaldrive", L(@"This is the only copy that the program knows about."), L(@"A second one on another disk protects you when this disk breaks."), nil)];
+    NSStackView *content = MGColumn(views);
+    content.spacing = 12;
+    for (NSView *v in views) [v.widthAnchor constraintEqualToAnchor:content.widthAnchor].active = YES;
+    __block __weak NSWindow *sheet;
+    MGButton *erases = [MGButton title:[NSString stringWithFormat:L(@"Delete from the phone: %@"), MGFormatCount(all)] run:^{ MGEndSheet(sheet); answer(YES); }];
+    MGButton *cancel = [MGCancelButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); answer(NO); }];
+    sheet = MGSheet(parent, @"iphone", [NSString stringWithFormat:L(@"Delete files from the phone %@?"), erase.journal.phoneName], content, NSMakeSize(500, 100), @[erases, cancel]);
+    erases.keyEquivalent = @"";
+    erases.bezelColor = nil;
+    cancel.keyEquivalent = @"\r";
+    if (theme.dialog && !theme.dark) cancel.bezelColor = [theme selection:NULL];
+    MGWarnOn(erases);
+    [sheet makeFirstResponder:cancel];
+    [sheet.contentView layoutSubtreeIfNeeded];   // only now it is known how many lines the texts have
+    [sheet setContentSize:NSMakeSize(500, sheet.contentView.fittingSize.height)];
+}
 
 #pragma mark The report
 
@@ -909,21 +1048,25 @@ static NSData *Table(NSArray<NSArray<NSString *> *> *rows) {
 }
 
 void MGPhoneReport(NSWindow *parent, MGImport *import, BOOL onlyFailed) {
-    NSArray<NSString *> *kinds = @[L(@"Copied and verified"), L(@"Copied"), L(@"Already there"), L(@"Same as another file"), L(@"Not copied"), L(@"Deleted from the phone")];
+    NSArray<NSString *> *kinds = @[L(@"Copied and verified"), L(@"Copied"), L(@"Already there"), L(@"Same as another file"), L(@"Not copied"), L(@"Deleted from the phone"), L(@"Staying on the phone"), L(@"Not known")];
     enum { Failed = 4 };
     NSMutableArray<NSMutableArray *> *byKind = [NSMutableArray array];
     for (NSUInteger k = 0; k < kinds.count; k++) [byKind addObject:[NSMutableArray array]];
     NSMutableArray *all = [NSMutableArray array];
     for (MGCopy *c in import.journal.copies) {
         int kind = Failed;
+        NSNumber *against = import.erase.staying[@(c->number)];
         switch (c->state) {
             case MGCopyCopied: kind = c->checkedNow ? 0 : 1; break;
             case MGCopyFound: kind = 2; break;
             case MGCopySame: kind = 3; break;
-            case MGCopyDeleting: case MGCopyDeleted: kind = 5; break;
+            case MGCopyDeleting: kind = 7; break;
+            case MGCopyDeleted: kind = 5; break;
             default: break;
         }
-        NSArray *row = @[c->photo->path, c->photo->size < 0 ? @"" : MGFormatBytes(c->photo->size), kinds[kind], (kind == Failed ? c->why ?: L(@"Stopped. You can finish it later.") : c->place) ?: @""];
+        if (against && kind != Failed) kind = 6;
+        NSString *more = kind == Failed ? c->why ?: L(@"Stopped. You can finish it later.") : kind == 6 ? MGWhyItStays(against.integerValue) : kind == 7 ? L(@"It will be known when the phone is connected again.") : c->place;
+        NSArray *row = @[c->photo->path, c->photo->size < 0 ? @"" : MGFormatBytes(c->photo->size), kinds[kind], more ?: @""];
         [byKind[kind] addObject:row];
         [all addObject:row];
     }

@@ -13,6 +13,8 @@ typedef struct {
 - (NSString *)volumeOf:(NSString *)path;
 /// Where the disk is attached now; nil when it is not.
 - (NSString *)mountOf:(NSString *)volume;
+/// The disk since it was connected: another one after every time that it was away. nil for a server.
+- (NSString *)attachmentOf:(NSString *)path;
 /// All zero when nobody knows.
 - (MGRoom)roomAt:(NSString *)path;
 /// Connected to this computer; not a server, and not a folder that a cloud program empties when it likes.

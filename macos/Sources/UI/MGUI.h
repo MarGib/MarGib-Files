@@ -80,6 +80,8 @@ void MGAlert(NSWindow *parent, NSString *title, NSString *text);
 void MGShowError(NSWindow *parent, NSError *error);
 /// `answer` receives the index of the pressed button. The last button is the one Escape presses. Return presses the first one, unless it destroys something.
 void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger index));
+/// Letters that warn, and can be read.
+void MGWarnOn(NSButton *button);
 /// Asks for one line of text; `action` is the title of the button that goes on. Selects the name without its extension. Not called when cancelled.
 void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *value));
 void MGShowText(NSWindow *parent, NSString *title, NSString *text);

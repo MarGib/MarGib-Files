@@ -306,9 +306,9 @@ static BOOL undoWaits;
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
     if (to.place.space) { [self toast:[to.place.space refuses:MGNeedWrite]]; return; }
     if (from.place.space) {
-        if (move) [self allows:MGNeedDelete];
-        else if (to.place.site) [self toast:L(@"Copy through a local folder.")];
-        else [self copyFromPhone:from.targets to:to.path];
+        if (move && ![self allows:MGNeedMove]) return;
+        if (to.place.site) [self toast:L(@"Copy through a local folder.")];
+        else [self copyFromPhone:from.targets to:to.path move:move];
         return;
     }
     if (from.place.site || to.place.site) {

@@ -78,7 +78,7 @@ NSString *MGShortcutText(NSMenuItem *item);
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
 - (void)photosFrom:(id<MGPhotoSource>)phone;
 /// Files of the active panel, whose folder is on a phone.
-- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder;
+- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder move:(BOOL)move;
 @end
 
 /// A choice for the icons of the toolbar. Their colour is a setting of its own and does not depend on the theme.

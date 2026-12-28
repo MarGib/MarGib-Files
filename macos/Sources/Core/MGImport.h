@@ -39,6 +39,10 @@ typedef NS_ENUM(NSInteger, MGPhoneState) {
 - (NSData *)read:(MGPhoto *)photo at:(int64_t)offset length:(int64_t)length error:(NSError **)error;
 /// The other way to get a file: whole, written by the system.
 - (BOOL)fetch:(MGPhoto *)photo to:(NSString *)path progress:(void (^)(int64_t bytes))progress error:(NSError **)error;
+/// The phone lets a computer delete its files, and they disappear only from this phone.
+@property (atomic, readonly) BOOL mayDelete;
+/// One file, for good. NO with an error when the phone refused, without one when nothing came back. Only MGErase may ask this.
+- (BOOL)remove:(MGPhoto *)photo error:(NSError **)error;
 @optional
 /// A small picture that the phone has ready.
 - (NSData *)pictureOf:(MGPhoto *)photo;
@@ -57,6 +61,8 @@ typedef NS_ENUM(NSInteger, MGImportEnd) {
     MGImportBadDisk,      // gives back something else than was written
 };
 
+@class MGErase;
+
 @interface MGImport : MGJob
 /// Goes on with a journal, or begins with a new one. `completion` runs on the main thread.
 + (instancetype)importInto:(MGJournal *)journal from:(id<MGPhotoSource>)source disk:(MGCopyDisk *)disk completion:(void (^)(MGImport *import))completion;
@@ -72,6 +78,8 @@ typedef NS_ENUM(NSInteger, MGImportEnd) {
 @property (readonly) NSArray<MGCopy *> *failed;
 /// What stopped it: the disk is full, or does not work.
 @property (atomic, readonly) NSString *why;
+/// The files leave the phone, or have left it.
+@property MGErase *erase;
 /// Ends without reading the copies again. Then nothing may be deleted from the phone.
 @property (atomic) BOOL skipsCheck;
 /// The program ends: finishes the piece that is under way and leaves the rest for the next time.

@@ -5,7 +5,8 @@
 /// What somebody may want to do with the files.
 typedef NS_ENUM(NSInteger, MGNeed) {
     MGNeedWrite,      // put files in, or change them
-    MGNeedDelete,     // also moving them away
+    MGNeedDelete,
+    MGNeedMove,       // take them away once they are copied
     MGNeedRealPath,   // give them to something that needs a file on a disk
 };
 

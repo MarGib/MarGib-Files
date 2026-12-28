@@ -373,7 +373,7 @@ static void AddTags(NSMenu *menu) {
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected:");
         said = [NSHashTable weakObjectsHashTable];
         writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
-        deleting = set(@"moveToTrash: deleteForever: moveToOther: cut:");
+        deleting = set(@"moveToTrash: deleteForever: cut:");
         looking = set(@"view: quickLook: toggleFlat:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
@@ -407,6 +407,7 @@ static void AddTags(NSMenu *menu) {
     NSString *why = nil;
     if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
     else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
+    else if (space && [action isEqualToString:@"moveToOther:"]) why = [space refuses:MGNeedMove];
     else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedRealPath];
     if (why || [said containsObject:item]) item.toolTip = why;
     if (why) { [said addObject:item]; return NO; }

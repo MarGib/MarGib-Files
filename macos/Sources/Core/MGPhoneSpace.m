@@ -73,7 +73,8 @@ static NSString *const Album = @":media";
 
 - (NSString *)refuses:(MGNeed)need {
     return need == MGNeedWrite ? L(@"Files on the phone cannot be changed from here. Copy them to the computer first.")
-        : need == MGNeedDelete ? L(@"Files on the phone cannot be deleted from here.") : L(@"This works only with files on the computer. Copy them from the phone first (F5).");
+        : need == MGNeedMove && _source.mayDelete ? nil
+        : need == MGNeedDelete || need == MGNeedMove ? L(@"Files on the phone cannot be deleted from here.") : L(@"This works only with files on the computer. Copy them from the phone first (F5).");
 }
 
 #pragma mark Folders

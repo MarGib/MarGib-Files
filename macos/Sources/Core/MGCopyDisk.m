@@ -1,5 +1,6 @@
 #import "MGCopyDisk.h"
 #import "MGFileOps.h"
+#import <IOKit/IOKitLib.h>
 #import <fcntl.h>
 #import <sys/mman.h>
 #import <sys/mount.h>
@@ -46,6 +47,17 @@ static NSString *IdentityOf(NSURL *place) {
 - (NSString *)mountOf:(NSString *)volume {
     for (NSURL *u in [NSFileManager.defaultManager mountedVolumeURLsIncludingResourceValuesForKeys:@[NSURLVolumeUUIDStringKey] options:0]) if ([IdentityOf(u) isEqualToString:volume]) return u.path;
     return nil;
+}
+
+- (NSString *)attachmentOf:(NSString *)path {
+    struct statfs fs;
+    if (statfs(Existing(path).fileSystemRepresentation, &fs) || strncmp(fs.f_mntfromname, "/dev/", 5)) return nil;
+    io_service_t disk = IOServiceGetMatchingService(kIOMainPortDefault, IOBSDNameMatching(kIOMainPortDefault, 0, fs.f_mntfromname + 5));
+    uint64_t number = 0;   // never used twice until the next start of the system
+    if (!disk) return nil;
+    BOOL ok = !IORegistryEntryGetRegistryEntryID(disk, &number);
+    IOObjectRelease(disk);
+    return ok ? [NSString stringWithFormat:@"%llx %d.%d", number, fs.f_fsid.val[0], fs.f_fsid.val[1]] : nil;
 }
 
 - (MGRoom)roomAt:(NSString *)path {

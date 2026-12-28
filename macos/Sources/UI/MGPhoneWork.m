@@ -5,6 +5,7 @@
 
 @implementation MGPhoneWork {
     NSMutableArray<MGImport *> *_running;
+    NSMutableArray<MGErase *> *_erasing;
     BOOL _looking, _lookAgain;
 }
 
@@ -16,7 +17,7 @@
 }
 
 - (instancetype)init {
-    if ((self = [super init])) { _running = [NSMutableArray array]; _unfinished = @[]; }
+    if ((self = [super init])) { _running = [NSMutableArray array]; _erasing = [NSMutableArray array]; _unfinished = @[]; }
     return self;
 }
 - (NSArray *)running { return _running.copy; }
@@ -63,7 +64,9 @@
         [app reloadBoth];
         [self lookAround];
         // Copying from a panel is work like any other; only when something went wrong there is a word about it.
-        BOOL quiet = i.journal.order.layout == MGLayoutBelow && i.end == MGImportDone && !i.failed.count;
+        BOOL whole = i.end == MGImportDone && !i.failed.count;
+        if (whole && i.journal.moves && i.verified) { [self free:i in:app.window]; return; }
+        BOOL quiet = i.journal.order.layout == MGLayoutBelow && whole;
         if (i.end != MGImportStopped && !quiet) [MGPhoneWindow follow:i];   // hours may have passed, so the result does not just vanish
     }];
     [_running addObject:import];
@@ -71,12 +74,13 @@
     return import;
 }
 
-- (void)copy:(NSArray<MGPhoto *> *)photos from:(id<MGPhotoSource>)phone to:(NSString *)folder order:(MGOrder *)order then:(void (^)(MGImport *))then {
+- (void)copy:(NSArray<MGPhoto *> *)photos from:(id<MGPhotoSource>)phone to:(NSString *)folder order:(MGOrder *)order move:(BOOL)move then:(void (^)(MGImport *))then {
     MGJournal *journal = [MGJournal new];
     journal.phone = phone.identity;
     journal.phoneName = phone.name;
     journal.target = folder;
     journal.order = order;
+    journal.moves = move;
     __block NSError *error = nil;
     [phone open];   // the window may let it go meanwhile
     MGBackground(^{
@@ -99,11 +103,49 @@
     return import;
 }
 
+- (void)free:(MGImport *)import in:(NSWindow *)parent {
+    if (import.erase) return;
+    MGErase *erase = import.erase = [MGErase of:import.journal from:import.source disk:MGCopyDisk.real];
+    MGMain *app = self.app;
+    [_erasing addObject:erase];
+    void (^leave)(NSString *) = ^(NSString *why) {
+        import.erase = nil;
+        [self->_erasing removeObjectIdenticalTo:erase];
+        if (why) MGAlert(parent.visible ? parent : app.window, erase.title, why);
+    };
+    __block BOOL known = NO, second = NO;
+    MGBackground(^{ if ((known = [erase plan])) second = MGHasSecondCopy(import.journal); }, ^{
+        if (erase.state == MGJobCancelled) { leave(nil); return; }
+        if (!known) { leave(erase.text); return; }
+        if (!erase.ready.count) {
+            NSMutableOrderedSet *reasons = [NSMutableOrderedSet orderedSet];
+            for (NSNumber *against in erase.staying.allValues) [reasons addObject:MGWhyItStays(against.integerValue)];
+            leave([[@[L(@"None of these files can be deleted from the phone now.")] arrayByAddingObjectsFromArray:reasons.array] componentsJoinedByString:@"\n\n"]);
+            return;
+        }
+        if (!parent.visible) { leave(nil); return; }   // closed while the list was read
+        MGPhoneAskToErase(parent, erase, second, ^(BOOL yes) {
+            if (!yes || erase.state == MGJobCancelled) { leave(nil); return; }
+            [app.queue add:erase];
+            MGBackground(^{ [erase run]; }, ^{
+                [self->_erasing removeObjectIdenticalTo:erase];
+                if (erase.deleted.count || erase.unknown) [app.history forget:import.action];   // the copy is the only one now
+                [app reloadBoth];
+                if (erase.isWhole && import.journal.moves) [app toast:erase.result];
+                else [MGPhoneWindow follow:import];
+            });
+        });
+    });
+}
+
+- (BOOL)isErasing:(MGErase *)erase { return erase && [_erasing containsObject:erase]; }
+
 - (void)leaveThen:(MGBlock)done {
     for (MGImport *i in _running) [i leave];
+    for (MGErase *e in _erasing) [e cancel];   // after the file that is under way
     CFAbsoluteTime limit = CFAbsoluteTimeGetCurrent() + 8;   // a phone that does not answer must not keep the program
     [NSTimer scheduledTimerWithTimeInterval:0.05 repeats:YES block:^(NSTimer *t) {
-        if (self->_running.count && CFAbsoluteTimeGetCurrent() < limit) return;
+        if ((self->_running.count || self->_erasing.count) && CFAbsoluteTimeGetCurrent() < limit) return;
         [t invalidate];
         done();
     }];
@@ -114,7 +156,7 @@
 - (void)photosFromPhone:(id)sender { [self photosFrom:nil]; }
 - (void)photosFrom:(id<MGPhotoSource>)phone { [MGPhoneWindow show:phone]; }
 
-- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder {
+- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder move:(BOOL)move {
     MGPhoneSpace *space = (MGPhoneSpace *)self.active.place.space;
     for (MGItem *it in items) if ([space isAlbum:it.path]) { [self photosFrom:space.source]; return; }   // for everything there is a window that sorts
     MGOrder *order = [MGOrder new];
@@ -151,7 +193,7 @@
                 return !pair || conflict == MGConflictReplace || (conflict == MGConflictReplaceOlder && pair[0]->modified > pair[1]->modified);
             }]];
             order.replaces = conflict == MGConflictReplace || conflict == MGConflictReplaceOlder;
-            if (chosen.count) [MGPhoneWork.shared copy:chosen from:space.source to:folder order:order then:^(MGImport *import) {}];
+            if (chosen.count) [MGPhoneWork.shared copy:chosen from:space.source to:folder order:order move:move then:^(MGImport *import) {}];
         };
         if (pairs.count) [self askAbout:pairs in:folder then:start]; else start(MGConflictKeepBoth);
     });

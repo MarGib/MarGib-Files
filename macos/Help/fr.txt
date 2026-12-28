@@ -184,6 +184,8 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
 - Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
 - Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
+- Après la copie, vous décidez du sort des fichiers du téléphone. [Keep on the phone] est toujours choisi au départ. [Delete files with a verified copy from the phone] montre le nombre de fichiers et demande encore une fois. Les fichiers supprimés ne vont pas dans la corbeille du téléphone.
+- `F6` copie les fichiers du téléphone, vérifie les copies et demande seulement ensuite s’il faut les supprimer. Cela marche avec les téléphones Android qui l’autorisent, et seulement si la copie est sur un disque de cet ordinateur, pas sur un serveur ni dans un dossier cloud.
 - Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 

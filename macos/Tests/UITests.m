@@ -1127,8 +1127,8 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 @interface MGDemoPhone : NSObject <MGPhotoSource> {
 @public
     MGPhoneState now;
-    BOOL cloud, broken;
-    int opened;
+    BOOL cloud, broken, android, refuses;
+    int opened, removed;
     NSMutableArray<MGPhoto *> *list;
     NSMutableDictionary<NSString *, NSData *> *contents;   // of files that are more than zeros, by path
 }
@@ -1164,9 +1164,16 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 - (MGPhoneState)state { return now; }
 - (NSArray *)photos { return list; }
 - (BOOL)usesCloud { return cloud; }
+- (BOOL)mayDelete { return android; }
+- (BOOL)remove:(MGPhoto *)p error:(NSError **)error {
+    usleep(3000);
+    if (refuses && removed++ % 2) { *error = MGError(@"no"); return NO; }
+    for (MGPhoto *q in [self at:p->path]) [list removeObjectIdenticalTo:q];
+    return YES;
+}
 - (void)open { opened++; }
 - (void)close { opened--; }
-- (void)reconnect {}
+- (void)reconnect { list = list.mutableCopy; }
 - (NSData *)read:(MGPhoto *)p at:(int64_t)offset length:(int64_t)length error:(NSError **)error {
     usleep(8000);
     if (contents[p->path]) return [contents[p->path] subdataWithRange:NSMakeRange(offset, length)];
@@ -1190,6 +1197,69 @@ static void ShowRoom(int64_t room) {
     UNTIL([PhoneWindow().windowController valueForKey:@"plan"] != nil);
     ((MGTarget *)[PhoneWindow().windowController valueForKey:@"target"]).room = (MGRoom){ room, 4096, INT64_MAX, 10LL << 30 };
     [PhoneWindow().windowController performSelector:@selector(count)];
+}
+
+@interface MGPhoneWindow (Pages)
+- (void)buildWork:(NSString *)problem paused:(BOOL)paused checking:(BOOL)checking;
+@end
+
+/// Copies everything into an empty folder and gives back the window with the result.
+static NSWindow *CopiedAll(MGDemoPhone *phone) {
+    [app photosFrom:phone];
+    NSString *copy = L(@"Copy and verify");
+    UNTIL(ButtonNamed(PhoneWindow().contentView, copy).enabled);
+    [ButtonNamed(PhoneWindow().contentView, copy) performClick:nil];
+    UNTIL(ButtonNamed(PhoneWindow().contentView, L(@"Show the report")) != nil && !MGPhoneWork.shared.running.count);
+    return PhoneWindow();
+}
+static void PressKey(NSWindow *w, NSString *key) {
+    NSEvent *e = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:w.windowNumber context:nil characters:key charactersIgnoringModifiers:key isARepeat:NO keyCode:[key isEqualToString:@"\r"] ? 36 : 53];
+    if (![w performKeyEquivalent:e]) [w keyDown:e];
+}
+
+/// The files leave the phone: the choice, the question, the work and its result.
+static void EachErasePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString *name)) {
+    phone->android = YES;
+    phone->broken = NO;
+    phone->now = MGPhoneReady;
+    MGImport.patience = 0.01;
+    [phone->list removeAllObjects];
+    for (int i = 0; i < 40; i++) [phone->list addObject:[MGPhoto path:[NSString stringWithFormat:@"DCIM/101APPLE/IMG_%04d.%@", 2000 + i, i % 5 ? @"HEIC" : @"MOV"] size:300000 + i * 1000 date:1782000000 + i * 90000]];
+    NSWindow *w = CopiedAll(phone);
+    NSString *deletes = L(@"Delete files with a verified copy from the phone"), *on = L(@"Continue…");
+    UNTIL(Says(w, L(@"You have one copy now.")));
+    CHECK(ButtonNamed(w.contentView, L(@"Keep on the phone")).state && !ButtonNamed(w.contentView, deletes).state && ButtonNamed(w.contentView, L(@"Done")));
+    look(w, @"phone-next");
+    NSUInteger all = phone->list.count;
+    // Return and Escape say no, and then the choice begins anew.
+    for (NSString *key in @[@"\r", @"\e"]) {
+        [ButtonNamed(w.contentView, deletes) performClick:nil];
+        CHECK(!ButtonNamed(w.contentView, L(@"Keep on the phone")).state && ButtonNamed(w.contentView, on));
+        [ButtonNamed(w.contentView, on) performClick:nil];
+        UNTIL(w.attachedSheet != nil);
+        if ([key isEqualToString:@"\r"]) look(w.attachedSheet, @"phone-question");
+        PressKey(w.attachedSheet, key);
+        UNTIL(!w.attachedSheet);
+        UNTIL(ButtonNamed(w.contentView, L(@"Keep on the phone")).state);
+        CHECK(phone->list.count == all);
+    }
+    phone->refuses = YES;
+    [ButtonNamed(w.contentView, deletes) performClick:nil];
+    [ButtonNamed(w.contentView, on) performClick:nil];
+    UNTIL(w.attachedSheet != nil);
+    [ButtonNamed(w.attachedSheet.contentView, [NSString stringWithFormat:L(@"Delete from the phone: %@"), MGFormatCount(all)]) performClick:nil];
+    UNTIL(Says(w, L(@"Deleting from the phone…")));
+    look(w, @"phone-erases");
+    UNTIL(ButtonNamed(w.contentView, L(@"Show the report")) != nil);
+    CHECK(phone->list.count == all / 2 && !ButtonNamed(w.contentView, deletes));
+    look(w, @"phone-erased");
+    [ButtonNamed(w.contentView, L(@"Show the report")) performClick:nil];
+    UNTIL(w.attachedSheet != nil);
+    look(w.attachedSheet, @"phone-stays");
+    [ButtonNamed(w.attachedSheet.contentView, L(@"Close")) performClick:nil];
+    UNTIL(!w.attachedSheet);
+    [w performClose:nil];
+    phone->refuses = phone->android = NO;
 }
 
 /// Every page of the window that copies from a phone.
@@ -1219,6 +1289,9 @@ static void EachPhonePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString
     phone->now = MGPhoneReady;
     UNTIL(Says(PhoneWindow(), L(@"Paused")));
     look(PhoneWindow(), @"phone-paused");
+    [(MGPhoneWindow *)PhoneWindow().windowController buildWork:nil paused:NO checking:YES];   // too short to be met by chance
+    look(PhoneWindow(), @"phone-checks");
+    [(MGPhoneWindow *)PhoneWindow().windowController buildWork:nil paused:YES checking:NO];
     [ButtonNamed(PhoneWindow().contentView, L(@"Resume")) performClick:nil];
     UNTIL(ButtonNamed(PhoneWindow().contentView, L(@"Show the list")) != nil);
     look(PhoneWindow(), @"phone-end");
@@ -1228,7 +1301,7 @@ static void EachPhonePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString
     [ButtonNamed(PhoneWindow().attachedSheet.contentView, L(@"Close")) performClick:nil];
     UNTIL(!PhoneWindow().attachedSheet);
     [PhoneWindow() performClose:nil];
-    phone->broken = NO;
+    EachErasePage(phone, look);
     [phone fill];
     phone->cloud = YES;
     [app photosFrom:phone];
@@ -1350,6 +1423,9 @@ static void TestPhonePanel(void) {
         Send(a);
         CHECK(!Sheet() && app.left.items.count == 4);
     }
+    phone->android = YES;   // F6 works where the phone lets its files go; F8 does not yet
+    CHECK(!Tip(@"moveToOther:") && [Tip(@"cut:") containsString:@"cannot be deleted"]);
+    phone->android = NO;
 
     // F5 with folders, and again with a question
     [app.right go:into];
@@ -1375,6 +1451,37 @@ static void TestPhonePanel(void) {
     CHECK([app.left allItems][5]->copied);
     Select(app.left, @[@"IMG_0007.HEIC"]);
     ShotOf(app.window, @"phone-folder");
+
+    // F6 copies, checks and asks; only then the files go. Undoing the copy would destroy the only one, so it is not offered.
+    phone->android = YES;
+    NSUInteger before = phone->list.count;
+    [app.left go:in(@"DCIM/200")];
+    UNTIL(app.left.items.count == 4);
+    MGAction *undoable = app.history.undoable;
+    for (int yes = 0; yes < 2; yes++) {
+        Select(app.left, @[@"Real.png"]);
+        Send(@"moveToOther:");
+        if (yes) {   // it is there already
+            UNTIL(Sheet() != nil);
+            [ButtonNamed(Sheet().contentView, @"Replace") performClick:nil];
+        }
+        UNTIL([Sheet().title containsString:@"Delete files from the phone"]);
+        CHECK(phone->list.count == before && Exists(P(into, @"Real.png")));
+        [ButtonNamed(Sheet().contentView, yes ? @"Delete from the phone: 1" : @"Cancel") performClick:nil];
+        UNTIL(!Sheet());
+        if (!yes) { Wait(0.2); CHECK(phone->list.count == before && !PhoneWindow() && app.history.undoable != undoable); undoable = app.history.undoable; }
+    }
+    UNTIL(phone->list.count == before - 1);
+    Wait(0.3);
+    CHECK(!PhoneWindow() && [[NSData dataWithContentsOfFile:P(into, @"Real.png")] isEqual:picture] && app.history.undoable == undoable);
+    changed();
+    UNTIL(app.left.items.count == 3);
+    [phone->list addObject:[MGPhoto path:@"DCIM/200/Real.png" size:picture.length date:1780000000]];
+    phone->list = phone->list.mutableCopy;
+    phone->android = NO;
+    [app.left go:in(@"DCIM/100APPLE")];
+    UNTIL(app.left.items.count == 31);
+    Select(app.left, @[@"IMG_0007.HEIC"]);
 
     // The cursor comes back with the phone.
     phone->now = MGPhoneAway;

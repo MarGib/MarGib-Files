@@ -653,6 +653,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
             if (![right containsObject:c] || c->sums.length != at) { [wrong addObject:c]; continue; }
             c->checkedNow = YES;
             c->checkedTime = after->date;
+            c->checkedOn = [_disk attachmentOf:path];
             self.verified++;
         }
         return wrong;

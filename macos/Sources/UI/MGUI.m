@@ -409,22 +409,25 @@ static void Present(NSAlert *alert, NSWindow *parent, void (^done)(NSModalRespon
     }];
 }
 
+void MGWarnOn(NSButton *b) {
+    // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 6 : 1.
+    NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+        return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.64 green:0.05 blue:0.03 alpha:1];
+    }];
+    NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
+    [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
+    b.attributedTitle = title;
+}
+
 void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
     for (NSString *b in buttons) [a addButtonWithTitle:b];
     if (destructive) {
-        NSButton *b = a.buttons.firstObject;
-        b.keyEquivalent = @"";   // Return must not destroy anything
-        // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 6 : 1.
-        NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
-            BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-            return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.64 green:0.05 blue:0.03 alpha:1];
-        }];
-        NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
-        [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
-        b.attributedTitle = title;
+        a.buttons.firstObject.keyEquivalent = @"";   // Return must not destroy anything
+        MGWarnOn(a.buttons.firstObject);
     }
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });

@@ -30,6 +30,7 @@ typedef NS_ENUM(uint8_t, MGCopyState) {
     // Known only to the program that runs now
     BOOL copiedNow, checkedNow;
     struct timespec checkedTime;
+    NSString *checkedOn;     // the disk since it was connected
 }
 /// One sum for the whole file; nil when it is not whole.
 @property (readonly) NSData *print;

@@ -184,6 +184,8 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 - Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
 - Você pode ocultar a janela ou fechar o programa. A cópia continua onde parou: clique em [Finish] na barra lateral.
 - Depois da cópia, cada arquivo é lido de novo do disco e comparado com o que o telefone enviou. [Show the report] mostra cada arquivo, também os que não puderam ser copiados, e por quê.
+- Depois da cópia, você decide o que acontece com os arquivos do telefone. No início, [Keep on the phone] está sempre escolhido. [Delete files with a verified copy from the phone] mostra quantos arquivos são e pergunta mais uma vez. Os arquivos excluídos não vão para a lixeira do telefone.
+- `F6` copia arquivos do telefone, verifica as cópias e só então pergunta se deve excluí-los. Funciona com telefones Android que permitem isso, e só quando a cópia está em um disco deste computador, não em um servidor nem em uma pasta na nuvem.
 - Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 

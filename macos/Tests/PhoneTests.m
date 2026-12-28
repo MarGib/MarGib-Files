@@ -1,5 +1,6 @@
 // Tests of copying from a phone, with a phone and a disk that do everything that goes wrong with real ones.
 //   ./build.sh test-phone
+#import "MGErase.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
 #import "MGImport.h"
@@ -39,15 +40,19 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
     int64_t sent;
     MGPhoneState now;
     _Atomic(int) inside;
-    BOOL hung, shortAnswers;
+    BOOL hung, shortAnswers, keepsAll, isApple, isCloud;
+    NSMutableArray<NSString *> *removed;
+    /// What the phone does with a request to delete: 1 deletes, 0 refuses, -1 deletes and falls silent, -2 only falls silent, -3 forgets to answer.
+    int (^onRemove)(int n, MGPhoto *p);
     double slow;
     void (^onRead)(int n, MGPhoto *p, int64_t at);
+    void (^onReconnect)(void);
 }
 @end
 
 @implementation MGFakePhone
 - (instancetype)init {
-    if ((self = [super init])) { list = [NSMutableArray array]; seeds = [NSMutableDictionary dictionary]; real = [NSMutableDictionary dictionary]; unreadable = [NSMutableSet set]; onlyWhole = [NSMutableSet set]; now = MGPhoneReady; }
+    if ((self = [super init])) { list = [NSMutableArray array]; seeds = [NSMutableDictionary dictionary]; real = [NSMutableDictionary dictionary]; unreadable = [NSMutableSet set]; onlyWhole = [NSMutableSet set]; removed = [NSMutableArray array]; now = MGPhoneReady; }
     return self;
 }
 - (NSString *)name { return @"Test phone"; }
@@ -55,10 +60,24 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
 - (MGPhoneState)state { @synchronized (self) { return hung ? MGPhoneStuck : now; } }
 - (NSArray *)photos { @synchronized (self) { return now == MGPhoneReady ? list.copy : @[]; } }
 - (NSUInteger)found { return list.count; }
-- (BOOL)usesCloud { return NO; }
+- (BOOL)usesCloud { return isCloud; }
+- (BOOL)mayDelete { return !isApple; }
 - (void)open { opened++; }
 - (void)close { opened--; }
-- (void)reconnect { reconnects++; }
+- (void)reconnect { reconnects++; if (onReconnect) onReconnect(); }
+- (BOOL)remove:(MGPhoto *)p error:(NSError **)error {
+    CHECK(++inside == 1, @"two calls at once");
+    CHECK([[self at:p->path] containsObject:p] || [self at:p->path].count == 1, @"%@", p->path);
+    int does = self.state != MGPhoneReady ? -2 : onRemove ? onRemove((int)removed.count, p) : 1;
+    [removed addObject:p->path];
+    @synchronized (self) {
+        if (!keepsAll && (does == 1 || does == -1)) for (MGPhoto *q in [self at:p->path]) [list removeObjectIdenticalTo:q];
+        if (does == -1 || does == -2) now = MGPhoneAway;
+    }
+    if (!does && error) *error = MGError(@"no");
+    inside--;
+    return does == 1;
+}
 - (NSArray<MGPhoto *> *)at:(NSString *)path {
     NSMutableArray *found = [NSMutableArray array];
     @synchronized (self) { for (MGPhoto *p in list) if ([p->path isEqualToString:path]) [found addObject:p]; }
@@ -121,9 +140,13 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
     int lies;             // writes that say yes and keep something else
     int writes;
     void (^onWrite)(int n);
+    int connected;        // so many times
+    BOOL isServer;
 }
 @end
 @implementation MGFakeDisk
+- (NSString *)attachmentOf:(NSString *)path { return away || isServer ? nil : [NSString stringWithFormat:@"%d", connected]; }
+- (BOOL)isLocal:(NSString *)path { return !isServer; }
 - (NSString *)volumeOf:(NSString *)path { return away ? nil : other ? @"another" : @"disk-1"; }
 - (NSString *)mountOf:(NSString *)volume { return nil; }
 - (MGRoom)roomAt:(NSString *)path { return (MGRoom){ .free = freeSpace ?: 1LL << 50, .block = 4096, .largestFile = largest ?: INT64_MAX }; }
@@ -923,6 +946,272 @@ static void TestKilling(const char *me) {
     printf("200 starts: %d killed, %d times it came to the end\n", kills, ended);
 }
 
+#pragma mark Deleting
+
+static MGErase *EraseOf(MGImport *i, MGFakePhone *phone, MGCopyDisk *disk) { return [MGErase of:i.journal from:phone disk:disk]; }
+
+/// Never, whatever happened: a file that left the phone has its copy, and the journal and the phone say the same.
+static void CheckErased(MGFakePhone *phone, NSArray<MGPhoto *> *before, MGErase *e, int line) {
+    NSMutableSet *known = [NSMutableSet set];
+    for (MGCopy *c in e.journal.copies) {
+        BOOL there = [phone at:c->photo->path].count > 0;
+        if (!there) CHECK(c->state == MGCopyDeleted || (c->state == MGCopyDeleting && e.unknown), @"line %d: %@ %d", line, c->photo->path, c->state);
+        if (c->state == MGCopyDeleted) CHECK(!there, @"line %d: %@", line, c->photo->path);
+        if (!there) CHECK(IsCopy(phone, c->photo, [e.journal.target stringByAppendingPathComponent:c->place]), @"line %d: %@", line, c->place);
+        if (!there) [known addObject:c->photo->path];
+    }
+    for (MGPhoto *p in before) CHECK([phone at:p->path].count || [known containsObject:p->path], @"line %d: %@", line, p->path);
+    CHECK(phone->opened == 0, @"line %d: %d", line, phone->opened);
+    CHECK(e.finished && e.end != MGEraseWaiting, @"line %d", line);
+    // What the journal says is the same after a restart.
+    MGJournal *again = [MGJournal open:e.journal.path];
+    for (NSUInteger n = 0; n < again.copies.count; n++) CHECK(again.copies[n]->state == e.journal.copies[n]->state, @"line %d: %lu", line, n);
+}
+
+static NSArray<NSNumber *> *Reasons(MGErase *e) { return [[NSSet setWithArray:e.staying.allValues].allObjects sortedArrayUsingSelector:@selector(compare:)]; }
+
+static void TestErasing(void) {
+    // The rules, with the cases that all three systems share
+    NSArray *names = @[@"route_is_cable_mtp", @"platform_can_delete", @"icloud_off", @"target_is_local_disk", @"target_connected", @"copy_hash_from_phone_bytes", @"copy_reread_uncached",
+        @"hashes_equal", @"copy_unchanged_since_check", @"phone_size_same", @"phone_date_same", @"one_object_with_path", @"unit_complete", @"confirmed_in_this_run"];
+    NSArray *codes = @[@"droga", @"system", @"icloud", @"cel", @"dysk-odlaczony", @"brak-sumy-z-telefonu", @"kopia-niesprawdzona", @"kopia-inna", @"kopia-zmieniona", @"telefon-zmieniony", @"telefon-zmieniony",
+        @"niejednoznaczny", @"para", @"brak-zgody", @"wolno"];
+    CHECK(names.count == MGFactCount && codes.count == MGFactCount + 1);
+    const char *file = getenv("MG_CASES");
+    NSArray *cases = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:@(file ?: "../shared/phone-delete-cases.json")] ?: NSData.data options:0 error:nil];
+    CHECK(cases.count >= 31, @"%lu", cases.count);
+    for (NSDictionary *c in cases) {
+        MGFacts f = { 0 };
+        for (NSString *name in c[@"in"]) {
+            NSUInteger n = [names indexOfObject:name];
+            CHECK(n != NSNotFound, @"%@", name);
+            id value = c[@"in"][name];
+            if (n != NSNotFound && value != NSNull.null) f.is[n] = [value boolValue] ? 1 : -1;
+        }
+        EQUAL(codes[MGAgainst(&f)], c[@"expect"]);
+    }
+    for (MGFact f = 0; f <= MGPhoneRefused; f++) CHECK((f == MGFactCount) == !MGWhyItStays(f), @"%ld", f);
+
+    // Everything goes
+    MGFakeDisk *disk = [MGFakeDisk new];
+    int folder = 0;
+#define FRESH(count, film) phone = PhoneWith(count, film); disk = [MGFakeDisk new]; before = phone->list.copy; i = Import(phone, [NSString stringWithFormat:@"erase%d", folder++], nil, disk); e = EraseOf(i, phone, disk)
+#define RUN() [e run]; CheckErased(phone, before, e, __LINE__)
+    MGFakePhone *phone; NSArray<MGPhoto *> *before; MGImport *i; MGErase *e;
+    FRESH(10, 20 << 20);
+    CHECK([e plan] && e.ready.count == before.count && !e.staying.count, @"%lu %@", e.ready.count, e.staying);
+    CHECK(!phone->removed.count);
+    RUN();
+    CHECK(e.isWhole && e.deleted.count == before.count && !phone->list.count && e.freed > 20 << 20 && !e.text.length, @"%@ %@", e.result, e.text);
+    // Nothing without a question: `run` alone, or a second time
+    FRESH(5, 0);
+    RUN();
+    CHECK(!phone->removed.count && !e.deleted.count);
+    // An iPhone, a cloud, a server
+    for (int k = 0; k < 3; k++) {
+        FRESH(5, 0);
+        if (k == 0) phone->isApple = YES;
+        if (k == 1) phone->isCloud = YES;
+        if (k == 2) disk->isServer = YES;
+        CHECK([e plan] && !e.ready.count, @"%d", k);
+        EQUAL(Reasons(e), (@[@[@(MGFactRoute)], @[@(MGFactCloudOff)], @[@(MGFactLocalDisk)]][k]));
+        RUN();
+        CHECK(!phone->removed.count);
+    }
+    // Copies that were not checked, or were checked before a new start of the program
+    FRESH(5, 0);
+    MGJournal *old = [MGJournal open:i.journal.path];
+    e = [MGErase of:old from:phone disk:disk];
+    CHECK([e plan] && !e.ready.count);
+    EQUAL(Reasons(e), @[@(MGFactReadAgain)]);
+    // Files that came as a whole, and one whose size the phone does not know
+    phone = PhoneWith(5, 0);
+    [phone->onlyWhole addObject:phone->list[1]->path];
+    [phone add:@"DCIM/unknown.jpg" size:MGUnknownSize date:1700000000];
+    phone->real[@"DCIM/unknown.jpg"] = @5000;
+    [phone->onlyWhole addObject:@"DCIM/unknown.jpg"];
+    before = phone->list.copy;
+    i = Import(phone, @"whole", nil, disk);
+    e = EraseOf(i, phone, disk);
+    CHECK([e plan] && e.ready.count == before.count - 2, @"%lu %@", e.ready.count, e.staying);
+    EQUAL(Reasons(e), @[@(MGFactPhoneSums)]);
+    RUN();
+    CHECK(phone->list.count == 2 && e.deleted.count == before.count - 2);
+    // Every fifth is refused; the work goes on, and it stops after three in a row
+    FRESH(20, 0);
+    CHECK([e plan]);
+    phone->onRemove = ^(int n, MGPhoto *p) { return n % 5 == 4 ? 0 : 1; };
+    RUN();
+    CHECK(e.end == MGEraseDone && e.staying.count == before.count / 5 && phone->list.count == e.staying.count, @"%@", e.staying);
+    EQUAL(Reasons(e), @[@(MGPhoneRefused)]);
+    FRESH(20, 0);
+    CHECK([e plan]);
+    phone->onRemove = ^(int n, MGPhoto *p) { return n < 2 ? 1 : 0; };
+    RUN();
+    CHECK(e.end == MGEraseRefused && phone->removed.count == 5 && e.deleted.count == 2, @"%lu", phone->removed.count);
+    // The phone says yes and keeps the files
+    FRESH(3, 0);
+    CHECK([e plan]);
+    phone->keepsAll = YES;
+    RUN();
+    CHECK(!e.deleted.count && phone->list.count == before.count && e.staying.count == before.count, @"%@", e.result);
+    // Silence after the command: whether the file is gone is known only when the phone is back
+    for (int gone = 0; gone < 2; gone++) {
+        FRESH(10, 0);
+        CHECK([e plan]);
+        phone->onRemove = ^(int n, MGPhoto *p) { return n < 4 ? 1 : gone ? -1 : -2; };
+        RUN();
+        CHECK(e.end == MGErasePhoneAway && phone->removed.count == 5 && e.unknown == 5 && !e.deleted.count, @"%lu %lu", e.unknown, e.deleted.count);
+        phone->now = MGPhoneReady;
+        phone->onRemove = nil;
+        // A restart in between: the journal is read anew, and nothing is asked a second time without the user
+        e = [MGErase of:[MGJournal open:i.journal.path] from:phone disk:disk];
+        CHECK([e plan] && !e.ready.count && phone->removed.count == 5);
+        NSUInteger deleted = 0;
+        for (MGCopy *c in e.journal.copies) { CHECK(c->state != MGCopyDeleting); deleted += c->state == MGCopyDeleted; }
+        CHECK(deleted == (gone ? 5 : 4) && phone->list.count == before.count - deleted, @"%lu", deleted);
+    }
+    // A phone that comes back locked shows nothing, which does not mean that everything is gone
+    FRESH(6, 0);
+    CHECK([e plan]);
+    NSMutableArray *all = phone->list;
+    phone->onRemove = ^(int n, MGPhoto *p) { return n < 2 ? 1 : -3; };
+    MGFakePhone *locked = phone;
+    phone->onReconnect = ^{ if (locked->removed.count) locked->list = [NSMutableArray array]; };
+    [e run];
+    phone->list = all;
+    phone->onReconnect = nil;
+    CHECK(!e.deleted.count && e.unknown == 3, @"%lu %lu", e.deleted.count, e.unknown);
+    FRESH(6, 0);
+    locked = phone;
+    phone->onReconnect = ^{ locked->list = [NSMutableArray array]; };
+    all = phone->list;
+    CHECK(![e plan] && [e.text isEqualToString:MGPhoneMessage(MGPhoneLocked)], @"%@", e.text);
+    phone->list = all;
+    phone->onReconnect = nil;
+    // The photo was replaced by another one: told by the list
+    FRESH(6, 0);
+    CHECK([e plan] && e.ready.count == before.count);
+    MGPhoto *first = phone->list[0], *other = [MGPhoto path:first->path size:first->size date:first->date + 1];
+    phone->list[0] = other;
+    RUN();
+    CHECK(phone->list.count == 1 && phone->list[0] == other);
+    EQUAL(e.staying.allValues, @[@(MGFactPhoneDate)]);
+    // The same size and date, told only by the bytes; at the beginning, in the middle and at the end
+    FRESH(6, 0);
+    CHECK([e plan]);
+    phone->seeds[phone->list[2]->path] = @12345;
+    [e run];
+    CHECK(phone->list.count == 1 && e.deleted.count == before.count - 1);
+    EQUAL(e.staying.allValues, @[@(MGFactEqual)]);
+    // Two files with one path
+    FRESH(6, 0);
+    [phone add:phone->list[3]->path size:phone->list[3]->size date:phone->list[3]->date];
+    CHECK([e plan] && e.ready.count == before.count - 1);
+    EQUAL(Reasons(e), @[@(MGFactOnlyOne)]);
+    // The copy was changed after it was checked, before and after the question
+    for (int k = 0; k < 2; k++) {
+        FRESH(6, 0);
+        if (k) CHECK([e plan]);
+        MGCopy *c = i.journal.copies[1];
+        NSString *copy = [i.journal.target stringByAppendingPathComponent:c->place];
+        int out = open(copy.fileSystemRepresentation, O_WRONLY);
+        pwrite(out, "x", 1, c->length / 2);
+        close(out);
+        if (!k) CHECK([e plan] && e.ready.count == before.count - 1);
+        [e run];
+        CHECK(phone->list.count == 1 && phone->list[0] == c->photo);
+        EQUAL(Reasons(e), @[@(MGFactCopyUnchanged)]);
+    }
+    // A photo and what belongs to it go together or stay together
+    phone = [MGFakePhone new];
+    disk = [MGFakeDisk new];
+    for (NSString *n in @[@"IMG_1.HEIC", @"IMG_1.MOV", @"IMG_1.AAE", @"IMG_2.HEIC", @"IMG_2.MOV", @"IMG_3.HEIC"]) [phone add:[@"DCIM/" stringByAppendingString:n] size:30000 + n.hash % 1000 date:1700000000];
+    [phone->unreadable addObject:@"DCIM/IMG_1.MOV"];
+    i = Import(phone, @"pairs", nil, disk);
+    [phone add:@"DCIM/IMG_3.MOV" size:777 date:1700000000];   // came later
+    before = phone->list.copy;
+    e = EraseOf(i, phone, disk);
+    CHECK([e plan] && e.ready.count == 2, @"%@", e.staying);
+    EQUAL(Reasons(e), @[@(MGFactWholeUnit)]);
+    phone->onRemove = ^(int n, MGPhoto *p) { return n == 0 ? 0 : 1; };   // the photo is refused, so its film is not asked for
+    RUN();
+    CHECK(phone->removed.count == 1 && phone->list.count == before.count);
+    // Only what was confirmed: a file that became ready afterwards stays
+    FRESH(4, 0);
+    MGPhoto *late = phone->list[0];
+    phone->list[0] = [MGPhoto path:late->path size:late->size + 1 date:late->date];
+    CHECK([e plan] && e.ready.count == before.count - 1);
+    phone->list[0] = late;
+    RUN();
+    CHECK(phone->list.count == 1 && phone->list[0] == late);
+    EQUAL(e.staying.allValues, @[@(MGFactConsent)]);
+    // The disk goes away in the middle, or was away for a moment
+    for (int k = 0; k < 2; k++) {
+        FRESH(8, 0);
+        CHECK([e plan]);
+        MGFakeDisk *d = disk;
+        phone->onRemove = ^(int n, MGPhoto *p) { if (n == 2) { if (k) d->connected++; else d->away = YES; } return 1; };
+        RUN();
+        CHECK(e.end == MGEraseDiskAway && phone->removed.count == 3 && e.deleted.count == 3, @"%d %lu", k, phone->removed.count);
+    }
+    FRESH(8, 0);
+    disk->connected++;
+    CHECK([e plan] && !e.ready.count);
+    EQUAL(Reasons(e), @[@(MGFactDiskThere)]);
+    // Cancelled
+    FRESH(8, 0);
+    CHECK([e plan]);
+    MGErase *now = e;
+    phone->onRemove = ^(int n, MGPhoto *p) { if (n == 2) [now cancel]; return 1; };
+    RUN();
+    CHECK(e.end == MGEraseCancelled && e.deleted.count == 3 && phone->list.count == before.count - 3 && e.text.length);
+    phone->onRemove = nil;
+    // A phone that gives less than it was asked for
+    FRESH(8, 9 << 20);
+    phone->shortAnswers = YES;
+    CHECK([e plan]);
+    RUN();
+    CHECK(e.isWhole, @"%@ %@", e.text, e.staying);
+    // One copy, and then a second one on another disk
+    FRESH(4, 0);
+    MGJournal.folder = Journals();
+    CHECK(!MGHasSecondCopy(i.journal));
+    disk = [MGFakeDisk new];
+    disk->other = YES;
+    MGImport *second = Import(phone, @"second", nil, disk);
+    CHECK(second.end == MGImportDone && MGHasSecondCopy(i.journal) && MGHasSecondCopy(second.journal));
+
+    // Anything at any moment, many times
+    for (int n = 0; n < 60; n++) {
+        srandom(n);
+        FRESH(12, 0);
+        CHECK([e plan]);
+        MGFakeDisk *d = disk;
+        MGErase *own = e;
+        MGFakePhone *f = phone;
+        phone->onRemove = ^(int k, MGPhoto *p) {
+            switch (random() % 24) {
+                case 0: return -1;
+                case 1: return -2;
+                case 2: case 3: case 4: return 0;
+                case 5: d->away = YES; return 1;
+                case 6: [own cancel]; return 1;
+                case 7: f->list[random() % MAX(1, f->list.count - 1)] = [MGPhoto path:@"DCIM/new.jpg" size:5 date:6]; return 0;
+                default: return 1;
+            }
+        };
+        [e run];
+        for (MGPhoto *p in before) {
+            if ([phone at:p->path].count) continue;
+            MGCopy *copy = nil;
+            for (MGCopy *c in i.journal.copies) if ([c->photo->path isEqualToString:p->path]) copy = c;
+            CHECK(IsCopy(phone, p, [i.journal.target stringByAppendingPathComponent:copy->place]), @"%d", n);
+        }
+        CHECK(phone->opened == 0 && e.finished);
+    }
+}
+
 #pragma mark Speed
 
 /// Takes the bytes and forgets them, so that only the program itself is measured.
@@ -961,7 +1250,10 @@ static void TestSpace(void) {
     CHECK(!Named(files, @"huge.mov")->sizeKnown && [Named(files, @"huge.mov").sizeText hasPrefix:@"> 4"] && ![space isQuick:Named(files, @"huge.mov")]);
     CHECK([space list:in(@"DCIM/100APPLE") flat:YES].count == 43 && [space list:album.path flat:NO].count == 44 && [space list:in(@"DCIM/nothing") flat:NO].count == 1);
     CHECK([space photosOf:@[album]].count == 43 && [space photosOf:@[dcim]].count == 43 && [space photosOf:(@[Named(files, @"Deep"), Named(files, @"huge.mov")])].lastObject == huge);
-    for (MGNeed need = MGNeedWrite; need <= MGNeedRealPath; need++) CHECK([space refuses:need].length);
+    for (MGNeed need = MGNeedWrite; need <= MGNeedRealPath; need++) CHECK(need == MGNeedMove || [space refuses:need].length);
+    CHECK(![space refuses:MGNeedMove]);
+    phone->isApple = YES;
+    CHECK([space refuses:MGNeedMove].length);
     [phone->list removeObject:huge];
     phone->list = phone->list.mutableCopy;
 
@@ -1087,9 +1379,9 @@ int main(int count, const char **arguments) {
         else {
             MGLanguage.current = @"en";
             const char *only = getenv("MG_ONLY");
-            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine };
-            for (int i = 0; i < 15; i++) if (!only || atoi(only) == i) tests[i]();
-            if (!only || atoi(only) == 15) TestKilling(arguments[0]);
+            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing };
+            for (int i = 0; i < 16; i++) if (!only || atoi(only) == i) tests[i]();
+            if (!only || atoi(only) == 16) TestKilling(arguments[0]);
         }
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
