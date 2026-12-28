@@ -2,7 +2,8 @@
 
 use margib_core::diff::{Kind, compare};
 use margib_core::folder::{By, Folder, Sort};
-use margib_core::{Cancel, crypt, export, metadata, parts, twins};
+use margib_core::twins::{self, Reason};
+use margib_core::{Cancel, crypt, export, metadata, parts};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -190,14 +191,85 @@ fn folders_side_by_side() {
     // A link and a file of the same name have nothing to do with each other
     std::os::unix::fs::symlink("same", p.0.join("l/mix")).unwrap();
     p.write("r/mix", "");
-    let (all, skipped) = twins::differences(&p.0.join("l"), &p.0.join("r"), true, &Cancel::default()).unwrap();
-    assert!(skipped == 0 && all.iter().any(|d| d.name == ".hidden"));
-    let (list, skipped) = twins::differences(&p.0.join("l"), &p.0.join("r"), false, &Cancel::default()).unwrap();
-    assert_eq!(skipped, 1);
-    let short: Vec<_> = list.iter().map(|d| format!("{}{}{}", if d.to_right { ">" } else { "<" }, d.name, if d.replaces { "!" } else { "" })).collect();
-    assert_eq!(short, [">file9", ">file10", "<folder", ">new!", "<old!", "<Only"]);
+    let look = |l: &str, r: &str, hidden| twins::differences(&p.0.join(l), &p.0.join(r), hidden, None, &Cancel::default());
+    let all = look("l", "r", true).unwrap();
+    assert!(all.hidden == 0 && all.list.iter().any(|d| d.name == ".hidden"));
+    let found = look("l", "r", false).unwrap();
+    assert_eq!((found.hidden, found.links), (1, 2));
+    let list = &found.list;
+    let short: Vec<_> = list.iter().map(|d| format!("{}{}{}", if d.to_right { ">" } else { "<" }, d.name, if d.replaces() { "!" } else { "" })).collect();
+    assert_eq!(short, [">both", ">file9", ">file10", "<folder", ">new!", "<old!", "<Only"]);
+    assert_eq!(list[0].reason, Reason::Inside(2));
+    let list = &list[1..];
     assert!(list[2].size.is_none() && list[2].source.from == p.0.join("r/folder") && list[2].source.to == p.0.join("l/folder"));
-    assert!(twins::differences(&p.0.join("l"), &p.0.join("nothing"), false, &Cancel::default()).is_err());
+    assert!(look("l", "nothing", false).is_err());
+}
+
+#[test]
+fn folders_are_compared_to_the_bottom() {
+    let p = Place::new("deep");
+    let look = |hidden, until| twins::differences(&p.0.join("l"), &p.0.join("r"), hidden, until, &Cancel::default()).unwrap();
+    let reasons = |found: &twins::Differences| found.list.iter().map(|d| (d.name.clone(), d.reason)).collect::<Vec<_>>();
+    for side in ["l", "r"] {
+        for name in ["one/two/three/same", ".git/config", "closed/file", "size"] {
+            set_time(&p.write(&format!("{side}/{name}"), "1"), 1000);
+        }
+    }
+    let found = look(false, None);
+    assert!(found.list.is_empty() && found.hidden + found.links == 0);
+
+    // Three levels down: a file missing, one of another size, a whole folder that counts as one, a file against a folder
+    p.write("l/one/two/three/more", "");
+    set_time(&p.write("r/one/two/three/same", "22"), 1000);
+    p.write("r/one/two/new/a", "");
+    p.write("r/one/two/new/b", "");
+    p.write("l/one/mix", "");
+    p.write("r/one/mix/a", "");
+    p.write("r/.git/index", "");
+    p.write("r/one/.hidden", "");
+    p.write("l/mix", "");
+    p.write("r/mix/a", "");
+    // One date and two sizes: nobody knows which file is good
+    set_time(&p.write("r/size", "22"), 1001);
+    // A way back up must not end in a loop
+    std::os::unix::fs::symlink("../..", p.0.join("l/one/up")).unwrap();
+    std::os::unix::fs::symlink("../..", p.0.join("r/one/up")).unwrap();
+    let found = look(false, None);
+    assert_eq!(reasons(&found), [("mix".into(), Reason::OtherKind), ("one".into(), Reason::Inside(4)), ("size".into(), Reason::SameDate)]);
+    assert_eq!((found.hidden, found.links), (2, 1));
+    assert_eq!(found.list.iter().map(|d| d.can_be_copied()).collect::<Vec<_>>(), [false, false, true]);
+    let found = look(true, None);
+    assert_eq!(reasons(&found)[0], (".git".into(), Reason::Inside(1)));
+    assert_eq!(found.hidden, 0);
+
+    // What there was no time for makes no row
+    let found = look(false, Some(std::time::Instant::now() - std::time::Duration::from_secs(1)));
+    assert!(found.is_late && found.list.len() == 2);
+    let cancel = Cancel::default();
+    cancel.cancel();
+    assert!(twins::differences(&p.0.join("l"), &p.0.join("r"), false, None, &cancel).is_err());
+}
+
+#[test]
+fn folders_that_cannot_be_read_are_named() {
+    use std::os::unix::fs::PermissionsExt;
+    let p = Place::new("closed");
+    p.write("l/closed/a", "");
+    p.write("r/closed/a", "");
+    let closed = p.0.join("r/closed");
+    std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0)).unwrap();
+    // The administrator can read everything
+    let can_read = std::fs::read_dir(&closed).is_ok();
+    let found = twins::differences(&p.0.join("l"), &p.0.join("r"), false, None, &Cancel::default()).unwrap();
+    std::fs::set_permissions(&closed, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(can_read || found.list.len() == 1 && found.list[0].reason == Reason::Unread);
+}
+
+#[test]
+fn files_from_many_folders_go_folder_by_folder() {
+    let mut paths = ["/a/b2/x", "/a/b10/x", "/a/z", "/a/b2/c/a", "/a/file10", "/a/file9", "/a/b2/y"].map(std::path::Path::new);
+    paths.sort_by_cached_key(|p| margib_core::names::path_key(p));
+    assert_eq!(paths.map(|p| p.to_str().unwrap()), ["/a/file9", "/a/file10", "/a/z", "/a/b2/x", "/a/b2/y", "/a/b2/c/a", "/a/b10/x"]);
 }
 
 #[test]

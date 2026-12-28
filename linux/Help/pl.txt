@@ -200,7 +200,8 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
 - Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
-- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+- Foldery, które są po obu stronach, program sprawdza w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic; podwójne kliknięcie otwiera go w obu panelach.
+- Dwa pliki z tą samą datą i innym rozmiarem nie są zaznaczone, bo nie wiadomo, który jest dobry.
 
 # space Duplikaty i rozmiary folderów
 ^findDuplicates: | Porównuje zawartość plików w obu panelach, a nie tylko nazwy. Zbędne kopie mogą trafić do Kosza; jedna kopia każdego pliku zawsze zostaje.

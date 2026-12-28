@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ ще {0}";
 "A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
+"a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A name cannot contain “/”." = "Назва не може містити «/».";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Триває копіювання з {0}. Воно продовжиться, коли ви знову відкриєте програму.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Правильних: {0}\nЗмінених: {1}\nВідсутніх: {2}";
+"could not be checked" = "не вдалося перевірити";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Created" = "Створено";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Скасувати вибір за шаблоном…";
 "Desktop" = "Робочий стіл";
 "Details" = "Подробиці";
+"differs inside: {0}" = "відрізняється всередині: {0}";
 "Dimensions" = "Розміри";
 "Direction" = "Напрямок";
 "Disconnect" = "Від’єднатися";
@@ -282,6 +285,7 @@
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
 "In this folder" = "У цій папці";
+"In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
@@ -319,6 +323,7 @@
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
 "Lines that differ: {0}" = "Відмінні рядки: {0}";
 "Lines: {0}" = "Рядки: {0}";
+"Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
 "Looking for a new version…" = "Пошук нової версії…";
 "lowercase" = "малі літери";
@@ -396,6 +401,7 @@
 "Older than a year" = "Старші за рік";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "Open" = "Відкрити";
+"Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
 "Open in another program" = "Відкрити в іншій програмі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
@@ -501,6 +507,7 @@
 "Sakura" = "Сакура";
 "Same as another file" = "Такий самий, як інший файл";
 "same date" = "та сама дата";
+"same date, different size" = "та сама дата, інший розмір";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
@@ -594,6 +601,7 @@
 "The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";

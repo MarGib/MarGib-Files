@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ {0} más";
 "A disk that you connect now appears here by itself." = "Un disco que conectes ahora aparecerá aquí solo.";
+"a file on one side, a folder on the other" = "archivo en un lado, carpeta en el otro";
 "A file with this name has appeared in the meantime." = "Mientras tanto ha aparecido un archivo con este nombre.";
 "A folder cannot be put inside itself." = "Una carpeta no puede ponerse dentro de sí misma.";
 "A name cannot contain “/”." = "Un nombre no puede contener «/».";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Se está copiando desde {0}. Continuará cuando vuelvas a abrir el programa.";
 "Copying speed limit:" = "Límite de velocidad al copiar:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correctos: {0}\nModificados: {1}\nAusentes: {2}";
+"could not be checked" = "no se pudo comprobar";
 "Create" = "Crear";
 "Create .sha256 Manifest" = "Crear lista .sha256";
 "Created" = "Creado";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Deseleccionar por patrón…";
 "Desktop" = "Escritorio";
 "Details" = "Detalles";
+"differs inside: {0}" = "distinta por dentro: {0}";
 "Dimensions" = "Dimensiones";
 "Direction" = "Dirección";
 "Disconnect" = "Desconectar";
@@ -282,6 +285,7 @@
 "In the list of files" = "En la lista de archivos";
 "In the selection:" = "En la selección:";
 "In this folder" = "En esta carpeta";
+"In what was checked there are no differences." = "En lo que se ha comprobado no hay diferencias.";
 "Installing MarGib Files {0}…" = "Instalando MarGib Files {0}…";
 "Invalid name." = "Nombre no válido.";
 "Invert Selection" = "Invertir selección";
@@ -319,6 +323,7 @@
 "Line {0}, column {1}" = "Línea {0}, columna {1}";
 "Lines that differ: {0}" = "Líneas distintas: {0}";
 "Lines: {0}" = "Líneas: {0}";
+"Links that were skipped: {0}" = "Enlaces omitidos: {0}";
 "Look for new versions by itself" = "Buscar nuevas versiones por sí solo";
 "Looking for a new version…" = "Buscando una versión nueva…";
 "lowercase" = "minúsculas";
@@ -396,6 +401,7 @@
 "Older than a year" = "De hace más de un año";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a la izquierda: {0} · a la derecha: {1} (verde) · distintos: {2} (azul = más reciente)";
 "Open" = "Abrir";
+"Open folders that differ inside with a double click." = "Abre con doble clic las carpetas distintas por dentro.";
 "Open in another program" = "Abrir en otro programa";
 "Open in the Other Panel" = "Abrir en el otro panel";
 "Opening “{0}”…   Esc cancels" = "Abriendo «{0}»…   Esc cancela";
@@ -501,6 +507,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Igual que otro archivo";
 "same date" = "misma fecha";
+"same date, different size" = "misma fecha, otro tamaño";
 "Samurai" = "Samurái";
 "Save" = "Guardar";
 "Save anyway" = "Guardar igualmente";
@@ -594,6 +601,7 @@
 "The chosen folders have no such files from this time." = "Las carpetas elegidas no tienen archivos de este tipo de ese periodo.";
 "The computer does not fall asleep while files are being copied." = "El ordenador no se suspende mientras se copian archivos.";
 "The connection ended before the whole file arrived." = "La conexión terminó antes de que llegara el archivo completo.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "El contenido de las carpetas comunes ({0}) no se ha comparado. Lo hace la sincronización.";
 "The copy differs from the file on the phone." = "La copia es distinta del archivo del teléfono.";
 "The copy differs from the original. The original was kept." = "La copia difiere del original. Se ha conservado el original.";
 "The copy has a different size than the original." = "La copia tiene un tamaño distinto del original.";

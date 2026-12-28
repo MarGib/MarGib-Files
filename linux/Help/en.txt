@@ -200,7 +200,8 @@ Green files exist only on one side. When files with the same name differ, the ne
 ^diffFiles: | Shows the differences between two text files. Select one in each panel.
 - Synchronizing never deletes files. Older files that are replaced go to the Trash.
 - Hidden files are left out as long as the panels do not show them. The window says how many of them differ.
-- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
 
 # space Duplicates and folder sizes
 ^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Trash; one copy of each file always stays.

@@ -200,7 +200,8 @@ Los archivos verdes solo existen en un lado. Si archivos con el mismo nombre son
 ^diffFiles: | Muestra las diferencias entre dos archivos de texto. Selecciona uno en cada panel.
 - La sincronización nunca elimina archivos. Los archivos antiguos reemplazados van a la Papelera.
 - Los archivos ocultos se omiten mientras los paneles no los muestren. La ventana indica cuántos de ellos son distintos.
-- Los archivos de una subcarpeta que existe en ambos lados no se comparan. Abre esa subcarpeta en los dos paneles.
+- Las carpetas que están en ambos lados se comprueban por dentro, en todos los niveles. La que es distinta tiene su propia fila con el número de diferencias; un doble clic la abre en ambos paneles.
+- Dos archivos con la misma fecha y distinto tamaño no se marcan, porque no se sabe cuál es el bueno.
 
 # space Duplicados y tamaño de las carpetas
 ^findDuplicates: | Compara el contenido de los archivos de ambos paneles, no solo los nombres. Las copias sobrantes pueden ir a la Papelera; siempre queda una copia de cada archivo.

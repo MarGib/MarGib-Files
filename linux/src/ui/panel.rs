@@ -11,7 +11,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 pub use margib_core::folder::Sort;
 use margib_core::folder::{By, Folder, Item, SharedFolder, clear_compared, compare};
-use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text};
+use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
@@ -929,7 +929,7 @@ impl App {
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
             let free = background(move || space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?)).await;
             if app.panel(side).state.borrow().folder.path == folder.path {
-                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
+                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&space_text(f.free, None)])).unwrap_or_default());
             }
         });
     }
@@ -1241,12 +1241,15 @@ impl App {
             self.toast(t("Both panels show the same folder."));
         } else {
             let d = compare(&folders[0], &folders[1]);
-            let same = d == Default::default();
-            self.toast(&if same {
-                t("Both panels hold the same files.").to_string()
-            } else {
-                tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different])
-            });
+            let mut found = match d.folders {
+                0 if d.is_none() => t("Both panels hold the same files.").to_string(),
+                _ if d.is_none() => t("In what was checked there are no differences.").to_string(),
+                _ => tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different]),
+            };
+            if d.folders > 0 {
+                found = format!("{found}\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
+            }
+            self.toast(&found);
         }
         (0..2).for_each(|side| self.panel(side).list.refresh());
     }

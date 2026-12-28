@@ -130,6 +130,17 @@ pub fn sort_key(name: &str, out: &mut Vec<u8>) {
     }
 }
 
+/// The order of files from many folders: first the ones above, then folder by folder, each by name.
+pub fn path_key(path: &Path) -> (Vec<u8>, Vec<u8>) {
+    let (mut folder, mut name) = (Vec::new(), Vec::new());
+    for part in path.parent().into_iter().flat_map(Path::iter) {
+        sort_key(&part.to_string_lossy(), &mut folder);
+        folder.push(0);
+    }
+    sort_key(&path.file_name().unwrap_or_default().to_string_lossy(), &mut name);
+    (folder, name)
+}
+
 pub fn strip_diacritics(text: &str) -> String {
     let normal = glib::normalize(text, glib::NormalizeMode::DefaultCompose);
     // й and ї are letters of their own, so only the Latin alphabet is changed

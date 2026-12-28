@@ -8,7 +8,7 @@ use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::archive::common_folder;
 use margib_core::folder::kind_of;
-use margib_core::names::{date_text, display_name, size_text};
+use margib_core::names::{date_text, display_name, path_key, size_text};
 use margib_core::text::{plain, t, tf};
 use margib_core::transfer::{Choice, Conflict};
 use margib_core::trash;
@@ -242,20 +242,24 @@ pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str,
 }
 
 /// Shows all files that would be replaced and asks once for all of them.
-pub async fn conflicts(parent: &impl IsA<gtk::Window>, list: Vec<Conflict>) -> Choice {
+pub async fn conflicts(parent: &impl IsA<gtk::Window>, mut list: Vec<Conflict>) -> Choice {
     const SHOWN: usize = 200;
+    list.sort_by_cached_key(|c| path_key(&c.to));
     let (window, content) = frame(parent, &tf("Files that already exist: {0}", &[&list.len()]), 760);
     window.set_modal(true);
     let folder = common_folder(&list.iter().map(|c| c.to.clone()).collect::<Vec<_>>());
     content.append(&text(&tf("“{0}” already contains:", &[&display_name(&folder)])));
 
-    let table = gtk::Grid::builder().column_spacing(18).row_spacing(5).css_classes(["table"]).build();
+    let table = gtk::Grid::builder().column_spacing(18).css_classes(["table"]).build();
     for (n, title) in ["Name", "Arriving", "Already there"].iter().enumerate() {
         let head = label(t(title), "tablehead");
         head.set_hexpand(n == 0);
         table.attach(&head, n as i32, 0, 1, 1);
     }
     for (row, c) in list.iter().take(SHOWN).enumerate() {
+        if row % 2 == 1 {
+            table.attach(&gtk::Box::builder().css_classes(["odd"]).build(), 0, row as i32 + 1, 3, 1);
+        }
         // Files of folders inside keep the way to them
         let name = label(&c.to.strip_prefix(&folder).unwrap_or(&c.to).to_string_lossy(), "name");
         name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);

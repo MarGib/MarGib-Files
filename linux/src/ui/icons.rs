@@ -187,6 +187,15 @@ fn stroke(width: f32) -> gsk::Stroke {
     gsk::Stroke::builder(width).line_cap(gsk::LineCap::Round).line_join(gsk::LineJoin::Round).build()
 }
 
+const FOLDER: (Color, Color) = (Color::hex(0x7dd3fc), Color::hex(0x38a3e8));
+
+/// The color in the middle of an icon
+fn middle_of(kind: Kind) -> Color {
+    let (top, bottom, ..) = page_of(kind);
+    let (top, bottom) = if kind == Kind::Dir { FOLDER } else { (Color::hex(top), Color::hex(bottom)) };
+    top.mix(bottom, 0.5)
+}
+
 /// Draws the picture of a file into a square.
 pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32, selected: bool) {
     let theme = theme();
@@ -195,7 +204,13 @@ pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32
     snapshot.translate(&graphene::Point::new(x, y));
     snapshot.scale(size / 24.0, size / 24.0);
     // The newer themes have one color for the whole icon, and the background of the list for what is drawn on it
-    let own = theme.exact.then(|| if selected { (selection, theme.color.selection) } else { (theme.kind(kind), theme.color.bg) });
+    let on_selection = (selection, theme.color.selection);
+    let own = match theme.exact {
+        true if selected => Some(on_selection),
+        true => Some((theme.kind(kind), theme.color.bg)),
+        // The older ones have two, and a selected row may have nearly the same
+        false => (selected && middle_of(kind).is_like(theme.color.selection)).then_some(on_selection),
+    };
     let fill = |data, top: Color, bottom: Color| {
         let shape = path(data);
         if top == bottom {
@@ -211,7 +226,7 @@ pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32
     if kind == Kind::Dir {
         let (back, top, bottom) = match own {
             Some((color, _)) => (color.mix(if selected { theme.color.selection } else { theme.color.bg }, 0.25), color, color),
-            None => (Color::hex(0x5bbcf5), Color::hex(0x7dd3fc), Color::hex(0x38a3e8)),
+            None => (Color::hex(0x5bbcf5), FOLDER.0, FOLDER.1),
         };
         fill(FOLDER_BACK, back, back);
         fill(FOLDER_FRONT, top, bottom);
