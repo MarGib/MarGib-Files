@@ -2,7 +2,6 @@
 //! everything that would need one is told apart before anything runs.
 
 use super::{Repository, Result};
-use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Unclear {
@@ -418,20 +417,6 @@ impl Repository {
         let mut list: Vec<String> = text.split_whitespace().filter(|w| w.starts_with("--") && *w != "--").map(String::from).collect();
         list.dedup();
         Ok(list)
-    }
-
-    /// Files under the folder whose names hold a text, only as many as are shown.
-    pub fn files_like(&self, folder: &Path, text: &str, most: usize) -> Result<Vec<String>> {
-        let mut stream = self.within(folder, super::Access::Look, ["ls-files", "-z"]).stream()?;
-        let text = text.to_lowercase();
-        let mut found = Vec::new();
-        while let Some(name) = stream.next()?.filter(|_| found.len() < most) {
-            let name = String::from_utf8_lossy(&name).into_owned();
-            if name.to_lowercase().contains(&text) {
-                found.push(name);
-            }
-        }
-        Ok(found)
     }
 }
 

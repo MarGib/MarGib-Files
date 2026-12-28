@@ -20,6 +20,7 @@ mod git;
 mod gitconflict;
 mod githistory;
 mod gitjoin;
+mod gitline;
 mod gitrows;
 mod gitsetup;
 mod gitshelf;

@@ -6,6 +6,7 @@ use super::files::{File, Files};
 use super::git::{Desk, Repo, SERVER, ask_author, set_face, show_commit_button, show_server_button};
 use super::gitconflict::Conflicts;
 use super::githistory::History;
+use super::gitline::Line;
 use super::gitshelf::Shelf;
 use super::gitside::{Place, Side};
 use super::icons::Icon;
@@ -75,7 +76,9 @@ pub struct GitWindow {
     act: gtk::Button,
     server: Vec<(&'static str, gtk::Button)>,
     note: gtk::Label,
-    foot: gtk::Box,
+    pub(super) line: Line,
+    /// The columns with the output of a command below them
+    halves: gtk::Paned,
     stop: gtk::Button,
     back: gtk::Button,
     /// The last operation that a button can take back
@@ -118,6 +121,7 @@ pub struct GitWindow {
 impl GitWindow {
     pub fn open(app: &Rc<App>, repo: &Rc<Repo>, page: Page) {
         if let Some(own) = app.git_window(repo) {
+            own.take_folder();
             own.window.present();
             return own.go_to(page);
         }
@@ -183,7 +187,15 @@ impl GitWindow {
             act: make("", "button"),
             server: SERVER.iter().map(|(id, _)| (*id, make("", "button"))).collect(),
             note: label("", "status"),
-            foot: gtk::Box::builder().spacing(10).css_classes(["gitfoot"]).build(),
+            line: Line::new(),
+            halves: gtk::Paned::builder()
+                .orientation(gtk::Orientation::Vertical)
+                .vexpand(true)
+                .shrink_start_child(false)
+                .shrink_end_child(false)
+                .resize_end_child(false)
+                .css_classes(["halves"])
+                .build(),
             stop: make(t("Cancel"), "button"),
             back: make("", "button"),
             last: Default::default(),
@@ -250,17 +262,26 @@ impl GitWindow {
         }
         self.widths.set(widths);
         self.columns.set_sizes(settings.number("gitWidth.side", super::columns::LEFT_WIDTH, 100.0, 1000.0), widths[0]);
-        body.append(&self.conflicts.strip);
-        body.append(&self.conflicts.root);
-        body.append(&self.columns);
+        let top = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(8).build();
+        top.append(&self.conflicts.strip);
+        top.append(&self.conflicts.root);
+        top.append(&self.columns);
+        self.halves.set_start_child(Some(&top));
+        self.halves.set_end_child(Some(&self.line.pane));
+        self.line.pane.set_height_request(110);
+        // Suggestions lie over everything else and need no window of their own
+        let all = gtk::Overlay::builder().child(&self.halves).build();
+        all.add_overlay(&self.line.list);
+        body.append(&all);
 
-        self.note.set_hexpand(true);
-        self.foot.append(&self.note);
+        self.note.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        self.line.bar.append(&self.note);
         self.stop.set_visible(false);
-        self.foot.append(&self.stop);
+        self.line.bar.append(&self.stop);
         self.back.set_visible(false);
-        self.foot.append(&self.back);
-        body.append(&self.foot);
+        self.line.bar.append(&self.back);
+        self.line.bar.append(&label("Ctrl+L", "tabkey"));
+        body.append(&self.line.bar);
     }
 
     fn lay_out_changes(&self) -> gtk::Box {
@@ -422,6 +443,9 @@ impl GitWindow {
             let ctrl = state.contains(gdk::ModifierType::CONTROL_MASK);
             let shift = state.contains(gdk::ModifierType::SHIFT_MASK);
             match super::commands::plain_key(key, code) {
+                gdk::Key::l if ctrl && !shift => own.line.focus(),
+                // The line has its own meaning for it, and only then the window
+                gdk::Key::Escape if own.line.has_focus() => return glib::Propagation::Proceed,
                 gdk::Key::Return if ctrl && own.is_solving() => own.conflicts.finish_file(),
                 gdk::Key::Escape if own.is_solving() && own.work.borrow().is_none() => own.go_to(Page::Changes),
                 gdk::Key::e | gdk::Key::F6 | gdk::Key::F4 if own.is_solving() => return glib::Propagation::Proceed,
@@ -451,6 +475,8 @@ impl GitWindow {
             glib::Propagation::Stop
         });
         self.window.add_controller(keys);
+        self.connect_line();
+        self.connect_halves();
         let own = self.clone();
         self.window.connect_close_request(move |_| {
             own.cancel();
@@ -464,6 +490,33 @@ impl GitWindow {
                 own.app.refresh_repo(&own.repo);
             }
         });
+    }
+
+    /// The output gets the height that it had the last time, up to half of the window.
+    fn connect_halves(self: &Rc<Self>) {
+        const KEY: &str = "gitOutput.height";
+        let own = Rc::downgrade(self);
+        let place = move || {
+            let Some(own) = own.upgrade().filter(|w| w.line.pane.is_visible() && w.halves.height() > 0) else { return };
+            let whole = f64::from(own.halves.height());
+            let height = own.app.settings.borrow().number(KEY, 230.0, 60.0, 4000.0).min(whole / 2.0);
+            own.halves.set_position((whole - height) as i32);
+        };
+        let again = place.clone();
+        self.line.pane.connect_visible_notify(move |_| place());
+        self.halves.connect_max_position_notify(move |_| again());
+        let drag = gtk::GestureDrag::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let own = Rc::downgrade(self);
+        drag.connect_drag_end(move |_, _, _| {
+            let Some(own) = own.upgrade().filter(|w| w.line.pane.is_visible()) else { return };
+            own.app.settings.borrow_mut().set(KEY, own.line.pane.height().to_string());
+            own.app.save_soon();
+        });
+        self.halves.add_controller(drag);
+    }
+
+    pub fn is_working(&self) -> bool {
+        self.work.borrow().is_some()
     }
 
     pub fn go_to(self: &Rc<Self>, page: Page) {
@@ -520,7 +573,7 @@ impl GitWindow {
         }
     }
 
-    fn focus_list(&self) -> bool {
+    pub(super) fn focus_list(&self) -> bool {
         match self.page.get() {
             0 => self.files.view.grab_focus(),
             1 => self.history.focus(),
@@ -581,6 +634,7 @@ impl GitWindow {
         self.history.refresh(&refs, count, commit);
         self.conflicts.refresh(matches!(self.repo.next(), Some(Next::Solve | Next::Finish(_))));
         self.read_changes();
+        self.forget_files();
     }
 
     // ── Branches and tags ──
@@ -756,7 +810,7 @@ impl GitWindow {
         self.show_buttons();
     }
 
-    fn cancel(&self) {
+    pub(super) fn cancel(&self) {
         if let Some(work) = self.work.borrow().as_ref() {
             work.cancel();
         }

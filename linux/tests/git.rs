@@ -1842,7 +1842,6 @@ fn only_git_runs_from_the_line() {
     folder.write("one/sub/b.txt", "x");
     let (_, out) = typed_in(&one, "sub", "status --short .");
     assert!(out.contains("./") && out.contains('\u{1b}'), "{out:?}");
-    assert_eq!(one.files_like(&one.place.root, "A.T", 8).unwrap(), ["a.txt"]);
     let long = one.options_of("diff", &names).unwrap();
     assert!(long.len() > 50 && long.iter().all(|o| o.starts_with("--")));
     assert!(one.options_of("evil", &names).unwrap().is_empty());
@@ -2058,4 +2057,46 @@ fn lost_commits_are_named_and_come_back() {
     assert_eq!(asked(&one, "", "push"), None);
     assert_eq!(typed_in(&one, "", "push -f origin main:side").0, 0);
     assert!(folder.git("one", &["for-each-ref", "--format=%(objectname)", "refs/margib/server"]).contains(&end));
+}
+
+#[test]
+fn suggestions_come_at_once() {
+    use margib_core::git::suggest::{About, Kind, Known};
+    let folder = Folder::new("line-suggest");
+    let one = folder.repository("one");
+    folder.write("one/sub/my file.txt", "x");
+    folder.write("one/-strange.txt", "x");
+    folder.git("one", &["add", "."]);
+    folder.git("one", &["commit", "-qm", "Files"]);
+    folder.git("one", &["branch", "pictures"]);
+    folder.git("one", &["branch", "old-pictures"]);
+    folder.git("one", &["tag", "v1"]);
+    folder.write("one/a.txt", "changed");
+    folder.write("one/new.txt", "new");
+    let known = Known {
+        names: one.names().unwrap().into(),
+        refs: one.refs().unwrap().into(),
+        changed: status(&one).changes.iter().map(|c| c.path.clone()).collect::<Vec<_>>().into(),
+        ..Known::default()
+    };
+    let root = one.place.root.clone();
+    let list = |within: &str, text: &str| one.suggest(&root.join(within), text, &known).unwrap();
+    let lines = |within: &str, text: &str| list(within, text).into_iter().map(|s| s.line).collect::<Vec<_>>();
+    assert_eq!(lines("", "sw")[0], "switch ");
+    assert_eq!(lines("", "git comm")[0], "git commit ");
+    assert_eq!(lines("", "switch pict")[..2], ["switch pictures ", "switch old-pictures "]);
+    assert_eq!(lines("", "switch pict")[2], "switch --create pict");
+    assert_eq!(lines("", "log v")[0], "log v1 ");
+    assert_eq!(lines("", "log --auth"), ["log --author="]);
+    assert!(lines("", "commit --am").contains(&"commit --amend ".to_string()));
+    assert!(!list("", "diff --").iter().any(|s| s.name.starts_with("--no-")) && lines("", "diff --no-ind") == ["diff --no-indent-heuristic "]);
+    // Changed files come first, and names are written so that Git gets exactly them
+    let files = list("", "add ");
+    assert_eq!((files[0].name.as_str(), &files[0].about, files[0].kind), ("a.txt", &About::Words("changed|git"), Kind::File));
+    assert_eq!(lines("", "add my"), ["add 'sub/my file.txt' "]);
+    assert_eq!(lines("sub", "add 'my f"), ["add 'my file.txt' "]);
+    assert_eq!(lines("", "add stran"), ["add -- -strange.txt "]);
+    assert_eq!(lines("", "add -- -str"), ["add -- -strange.txt "]);
+    assert_eq!(lines("sub", "add a."), ["add ../a.txt "]);
+    assert!(lines("", "").len() == 8 && lines("", "git").is_empty() && lines("", "clone x").is_empty());
 }

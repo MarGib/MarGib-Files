@@ -55,7 +55,8 @@ fn used_texts_exist() {
     let mut code = String::new();
     sources(Path::new("src"), &mut code);
     let known: BTreeSet<_> = keys("en").into_iter().map(|(k, _)| k).collect();
-    let missing: Vec<_> = used(&code).into_iter().filter(|k| !known.contains(k)).collect();
+    let more = margib_core::git::suggest::texts().map(String::from);
+    let missing: Vec<_> = used(&code).into_iter().chain(more).filter(|k| !known.contains(k)).collect();
     assert!(missing.is_empty(), "{missing:#?}");
 }
 
