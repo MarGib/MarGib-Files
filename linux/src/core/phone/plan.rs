@@ -6,7 +6,7 @@ use super::journal::History;
 use super::scan::group_of;
 use super::target::Room;
 use super::there::{There, known_in};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// The files of a phone, sorted out once.
@@ -20,6 +20,15 @@ pub struct Phoned {
 impl Phoned {
     pub fn new(items: Vec<Item>, converts: bool) -> Self {
         Phoned { units: Units::of(&items), items, converts }
+    }
+
+    /// What each folder has of the chosen kinds and dates.
+    pub fn groups(&self, kinds: Kinds, dates: Dates) -> HashMap<&str, Sum> {
+        let mut groups: HashMap<&str, Sum> = HashMap::new();
+        for item in self.units.chosen(kinds, dates, |_| true).iter().flat_map(|u| &u.items).map(|n| &self.items[*n]) {
+            groups.entry(group_of(&item.path)).or_default().add(item.size);
+        }
+        groups
     }
 }
 
@@ -114,11 +123,10 @@ pub fn make(phone: &Phoned, wish: &Wish, place: &Place) -> Plan {
         }
     }
     let Some(room) = &place.room else { return plan };
-    let usable = room.free.saturating_sub(room.reserve);
     plan.left = Some(room.free as i64 - needed as i64);
-    if needed > usable {
-        plan.short = needed - usable;
-        let (count, last) = oldest_that_fit(&mut new, usable);
+    if needed > 0 && needed + room.reserve > room.free {
+        plan.short = needed + room.reserve - room.free;
+        let (count, last) = oldest_that_fit(&mut new, room.free.saturating_sub(room.reserve));
         if count > 0 {
             let part = new[..count].iter().flat_map(|(u, _)| &u.items).filter(|n| copied.contains(*n));
             let left_out: HashSet<usize> = new[count..].iter().flat_map(|(u, _)| &u.items).copied().collect();
@@ -156,5 +164,10 @@ mod tests {
         assert_eq!((plan.left, plan.short), (Some(-100), 150));
         let part = plan.part.unwrap();
         assert_eq!((part.0, part.1), (vec![2], Sum { files: 1, bytes: 3000 }));
+        // Not even the reserve is free
+        let plan = make(&phone, &wish, &Place { room: room(20), ..Default::default() });
+        assert_eq!((plan.left, plan.short, plan.part), (Some(-4080), 4130, None));
+        let year = Dates { from: 1_600_000_000, ..Default::default() };
+        assert_eq!(phone.groups(Kinds::All, year), [("DCIM/Camera", Sum { files: 2, bytes: 1100 })].into());
     }
 }

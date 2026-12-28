@@ -72,6 +72,8 @@ pub struct Window {
     days: [gtk::Entry; 2],
     groups: gtk::ListBox,
     group_boxes: RefCell<Vec<(Group, gtk::CheckButton)>>,
+    /// How many files each folder has, and their size
+    group_sums: RefCell<Vec<[gtk::Label; 2]>>,
     reading: gtk::Label,
     // Where to
     target: RefCell<PathBuf>,
@@ -246,6 +248,7 @@ impl Window {
             days: [entry(), entry()],
             groups: gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["groups"]).build(),
             group_boxes: RefCell::default(),
+            group_sums: RefCell::default(),
             reading: label("", "note"),
             target: RefCell::default(),
             target_text: label("", "plain"),
@@ -730,6 +733,7 @@ impl Window {
         let has_storage = self.source.borrow().as_ref().is_some_and(|s| s.is_phone) && groups.iter().all(|g| g.path.contains('/'));
         let hides = has_storage && storages.len() == 1;
         let mut boxes = Vec::with_capacity(groups.len());
+        let mut sums = Vec::with_capacity(groups.len());
         for group in groups {
             let shown = if hides { group.path.split_once('/').map_or("", |p| p.1) } else { &group.path };
             let is_on = was.get(&group.path).copied().unwrap_or_else(|| if kept.is_empty() { group.is_usual } else { kept.contains(&group.path) });
@@ -744,9 +748,10 @@ impl Window {
             check.set_child(Some(&names));
             check.set_hexpand(true);
             row.append(&check);
-            row.append(&label(&tf("files: {0}", &[&grouped(group.count as i64)]), "note"));
-            let size = gtk::Label::builder().label(size_text(group.size as i64)).xalign(1.0).width_chars(9).build();
-            row.append(&size);
+            let sum =
+                [label(&tf("files: {0}", &[&grouped(group.count as i64)]), "note"), gtk::Label::builder().label(size_text(group.size as i64)).xalign(1.0).width_chars(9).build()];
+            sum.iter().for_each(|l| row.append(l));
+            sums.push(sum);
             self.groups.append(&row);
             let own = Rc::downgrade(self);
             check.connect_toggled(move |_| {
@@ -761,6 +766,7 @@ impl Window {
             list.set_min_content_height(boxes.len().min(5) as i32 * 26);
         }
         *self.group_boxes.borrow_mut() = boxes;
+        *self.group_sums.borrow_mut() = sums;
     }
 
     fn show_periods(&self) {
@@ -877,7 +883,20 @@ impl Window {
     fn count(self: &Rc<Self>) {
         let number = self.counts.get() + 1;
         self.counts.set(number);
-        let Some(wish) = self.wish().filter(|_| self.is_read.get() && self.has_place.get()) else { return self.show_choice() };
+        let Some(wish) = self.wish().filter(|_| self.is_read.get()) else { return self.show_choice() };
+        {
+            // The folders show what they have of the chosen kinds and dates
+            let phone = self.phone.borrow();
+            let found = phone.groups(wish.kinds, wish.dates);
+            for ((group, _), [files, size]) in self.group_boxes.borrow().iter().zip(&*self.group_sums.borrow()) {
+                let sum = found.get(group.path.as_str()).copied().unwrap_or_default();
+                files.set_text(&tf("files: {0}", &[&grouped(sum.files as i64)]));
+                size.set_text(&size_text(sum.bytes as i64));
+            }
+        }
+        if !self.has_place.get() {
+            return self.show_choice();
+        }
         let (phone, place, own) = (self.phone.borrow().clone(), self.place.borrow().clone(), self.clone());
         spawn(async move {
             let asked = wish.clone();
@@ -910,7 +929,7 @@ impl Window {
         let (own, other) = (self.clone(), self.clone());
         let copy = button(t("Copy and verify"), "primary", move || {
             let chosen = own.plan.borrow().chosen.clone();
-            own.copy(&chosen);
+            own.copy(chosen);
         });
         copy.set_sensitive(can_copy);
         self.set_buttons(vec![button(t("Close"), "button", move || other.window.close()), copy]);
@@ -943,8 +962,8 @@ impl Window {
         if let Some(left) = plan.left.filter(|_| plan.to_copy.files > 0) {
             text.push(tf("{0} stays free on the disk.", &[&size_text(left)]));
         }
-        if plan.chosen.is_empty() && plan.elsewhere.files == 0 {
-            text.push(t("Choose at least one folder.").into());
+        if plan.chosen.is_empty() && plan.elsewhere.files == 0 && plan.too_large.is_empty() {
+            text.push(t(if wish.groups.is_empty() { "Choose at least one folder." } else { "The chosen folders have no such files from this time." }).into());
         }
         self.result.append(&notice("info", "copy", &tf("To copy: {0}", &[&sum(&plan.to_copy)]), &text.join(" ")));
         if !plan.too_large.is_empty() {
@@ -995,7 +1014,7 @@ impl Window {
                 &[&until, &tf("files: {0}, {1}", &[&grouped(sum.files as i64), &size_text(sum.bytes as i64)])],
             );
             let own = self.clone();
-            add(t("Copy some now, the rest later"), &text, button(t("Copy a part"), "button", move || own.copy(&chosen)));
+            add(t("Copy some now, the rest later"), &text, button(t("Copy a part"), "button", move || own.copy(chosen.clone())));
         }
         if let Some(photos) = photos {
             let own = self.clone();
@@ -1009,7 +1028,7 @@ impl Window {
 
     // ── The work ──
 
-    fn copy(self: &Rc<Self>, chosen: &[usize]) {
+    fn copy(self: &Rc<Self>, mut chosen: Vec<usize>) {
         let Some(source) = self.source.borrow().clone().filter(|_| !chosen.is_empty()) else { return };
         let target = self.target.borrow().clone();
         // Not into the phone itself
@@ -1017,6 +1036,8 @@ impl Window {
             return dialogs::info(&self.window, t("Where to"), t("Choose a folder on a disk, not on the phone."));
         }
         let phone = self.phone.borrow().clone();
+        // What the disk does not take goes along, so that the report names it
+        chosen.extend(&self.plan.borrow().too_large);
         let items: Vec<Item> = chosen.iter().map(|n| phone.items[*n].clone()).collect();
         let kinds = self.kinds.iter().position(|k| k.is_active()).map_or("", |k| KINDS[k].1);
         let groups = self.group_boxes.borrow().iter().filter(|(_, b)| b.is_active()).map(|(g, _)| g.path.clone()).collect();
@@ -1037,12 +1058,9 @@ impl Window {
         let skip = button(t("Skip verification"), "button", move || skipping.control.skip_check());
         skip.set_widget_name("skip");
         skip.set_visible(false);
-        self.set_buttons(vec![
-            skip,
-            button(t("Pause / resume"), "button", move || pausing.pause(!pausing.control.is_paused())),
-            button(t("Stop"), "button", move || stopping.cancel()),
-            button(t("Hide the window"), "button", move || own.window.close()),
-        ]);
+        let pause = button("", "button", move || pausing.pause(!pausing.control.is_paused()));
+        pause.set_widget_name("pause");
+        self.set_buttons(vec![skip, pause, button(t("Stop"), "button", move || stopping.cancel()), button(t("Hide the window"), "button", move || own.window.close())]);
     }
 
     fn show_work(self: &Rc<Self>, task: &Arc<Task>) {
@@ -1077,12 +1095,12 @@ impl Window {
             row.append(&gtk::Label::builder().label(format!("{:.0}%", view.percent() * 100.0)).valign(gtk::Align::Start).css_classes(["strong"]).build());
             row
         };
-        let is_checking = view.copied.is_some();
+        let (is_checking, is_paused) = (view.copied.is_some(), task.control.is_paused());
         if let Some(copied) = &view.copied {
             steps.append(&step(Some(true), t("Copying"), &tf("files: {0}, {1}", &[&grouped(copied.files_done as i64), &size_text(copied.bytes_done as i64)])));
-            steps.append(&under_way(t("Verifying the copy")));
+            steps.append(&under_way(t(if is_paused { "Paused" } else { "Verifying the copy" })));
         } else {
-            steps.append(&under_way(t(if task.control.is_paused() { "Paused" } else { "Copying" })));
+            steps.append(&under_way(t(if is_paused { "Paused" } else { "Copying" })));
             steps.append(&step(None, t("Verifying the copy"), t("The program reads the files from the disk again and compares them with the phone.")));
         }
         steps.append(&step(None, t("Result"), t(if DELETES { "Then you decide whether the files stay on the phone." } else { "The files stay on the phone." })));
@@ -1098,6 +1116,10 @@ impl Window {
         self.note.set_text("");
         if let Some(skip) = self.buttons.first_child().filter(|b| b.widget_name() == "skip") {
             skip.set_visible(is_checking);
+            // It can be paused in the list of transfers too, so the button tells what it will do
+            if let Some(pause) = skip.next_sibling().and_downcast::<gtk::Button>() {
+                pause.set_label(t(if is_paused { "Resume" } else { "Pause" }));
+            }
         }
     }
 

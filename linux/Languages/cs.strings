@@ -594,6 +594,7 @@
 "Paste" = "Vložit";
 "Paste a checksum to compare:" = "Vložte součet k porovnání:";
 "Path copied." = "Cesta zkopírována.";
+"Pause" = "Pozastavit";
 "Pause / resume" = "Pozastavit / pokračovat";
 "Paused" = "Pozastaveno";
 "Permissions" = "Oprávnění";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "Obnovit poslední verzi…";
 "Restored. The previous versions are in the Trash." = "Obnoveno. Předchozí verze jsou v koši.";
 "Result" = "Výsledek";
+"Resume" = "Pokračovat";
 "Retry failed" = "Opakovat neúspěšné";
 "Return to the State Before" = "Obnovit předchozí stav";
 "Right panel" = "Pravý panel";
@@ -819,6 +821,7 @@
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Vybrané soubory zaberou {0}. Volných je {1} a {2} musí zůstat volných.";
+"The chosen folders have no such files from this time." = "Vybrané složky neobsahují žádné takové soubory z tohoto období.";
 "The code did not come. The same can be done in the terminal:" = "Kód nepřišel. Totéž lze udělat v terminálu:";
 "The code is copied. Waiting until you finish in the browser…" = "Kód je zkopírovaný. Čekám, až dokončíte přihlášení v prohlížeči…";
 "The commit is corrected." = "Commit je opraven.";

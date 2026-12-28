@@ -594,6 +594,7 @@
 "Paste" = "Plak";
 "Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
 "Path copied." = "Pad gekopieerd.";
+"Pause" = "Pauzeer";
 "Pause / resume" = "Pauzeer / ga door";
 "Paused" = "Gepauzeerd";
 "Permissions" = "Bevoegdheden";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "Laatste versie herstellen…";
 "Restored. The previous versions are in the Trash." = "Hersteld. De vorige versies staan in de prullenbak.";
 "Result" = "Resultaat";
+"Resume" = "Ga door";
 "Retry failed" = "Mislukte opnieuw proberen";
 "Return to the State Before" = "Vorige toestand herstellen";
 "Right panel" = "Rechterpaneel";
@@ -819,6 +821,7 @@
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "De gekozen bestanden hebben {0} nodig. Er is {1} vrij en {2} moet vrij blijven.";
+"The chosen folders have no such files from this time." = "De gekozen mappen hebben geen zulke bestanden uit deze periode.";
 "The code did not come. The same can be done in the terminal:" = "De code is niet aangekomen. Hetzelfde kan in de terminal:";
 "The code is copied. Waiting until you finish in the browser…" = "De code is gekopieerd. Wachten tot je klaar bent in de browser…";
 "The commit is corrected." = "De commit is gecorrigeerd.";

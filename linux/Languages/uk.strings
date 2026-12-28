@@ -594,6 +594,7 @@
 "Paste" = "Вставити";
 "Paste a checksum to compare:" = "Вставте суму для порівняння:";
 "Path copied." = "Шлях скопійовано.";
+"Pause" = "Призупинити";
 "Pause / resume" = "Призупинити / продовжити";
 "Paused" = "Призупинено";
 "Permissions" = "Дозволи";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "Відновити останню версію…";
 "Restored. The previous versions are in the Trash." = "Відновлено. Попередні версії в кошику.";
 "Result" = "Результат";
+"Resume" = "Продовжити";
 "Retry failed" = "Повторити невдалі";
 "Return to the State Before" = "Повернути попередній стан";
 "Right panel" = "Права панель";
@@ -819,6 +821,7 @@
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
+"The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The code did not come. The same can be done in the terminal:" = "Код не надійшов. Те саме можна зробити в терміналі:";
 "The code is copied. Waiting until you finish in the browser…" = "Код скопійовано. Очікування, доки ви завершите в браузері…";
 "The commit is corrected." = "Коміт виправлено.";

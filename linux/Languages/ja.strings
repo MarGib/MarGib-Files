@@ -594,6 +594,7 @@
 "Paste" = "貼り付け";
 "Paste a checksum to compare:" = "比較するチェックサムを貼り付け:";
 "Path copied." = "パスをコピーしました。";
+"Pause" = "一時停止";
 "Pause / resume" = "一時停止／再開";
 "Paused" = "一時停止中";
 "Permissions" = "アクセス権";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "前回のバージョンに戻す…";
 "Restored. The previous versions are in the Trash." = "元に戻しました。直前のバージョンはゴミ箱にあります。";
 "Result" = "結果";
+"Resume" = "再開";
 "Retry failed" = "失敗したものを再試行";
 "Return to the State Before" = "前の状態に戻す";
 "Right panel" = "右のパネル";
@@ -819,6 +821,7 @@
 "The checksums differ." = "チェックサムが一致しません。";
 "The checksums match." = "チェックサムが一致しました。";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "選択したファイルには{0}が必要です。空き容量は{1}で、そのうち{2}は空けておく必要があります。";
+"The chosen folders have no such files from this time." = "選択したフォルダーには、この期間の該当するファイルがありません。";
 "The code did not come. The same can be done in the terminal:" = "コードを受け取れませんでした。端末でも同じ操作ができます:";
 "The code is copied. Waiting until you finish in the browser…" = "コードをコピーしました。ブラウザでの操作が終わるのを待っています…";
 "The commit is corrected." = "コミットを修正しました。";

@@ -594,6 +594,7 @@
 "Paste" = "붙여넣기";
 "Paste a checksum to compare:" = "비교할 체크섬 붙여넣기:";
 "Path copied." = "경로를 복사했습니다.";
+"Pause" = "일시 중지";
 "Pause / resume" = "일시 정지/재개";
 "Paused" = "일시 정지됨";
 "Permissions" = "권한";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "마지막 버전 복원…";
 "Restored. The previous versions are in the Trash." = "복원했습니다. 직전 버전은 휴지통에 있습니다.";
 "Result" = "결과";
+"Resume" = "다시 시작";
 "Retry failed" = "실패한 항목 다시 시도";
 "Return to the State Before" = "이전 상태로 되돌리기";
 "Right panel" = "오른쪽 패널";
@@ -819,6 +821,7 @@
 "The checksums differ." = "체크섬이 다릅니다.";
 "The checksums match." = "체크섬이 일치합니다.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "선택한 파일에는 {0}이(가) 필요합니다. 남은 공간은 {1}이고, 그중 {2}은(는) 비워 두어야 합니다.";
+"The chosen folders have no such files from this time." = "선택한 폴더에 이 기간의 해당 파일이 없습니다.";
 "The code did not come. The same can be done in the terminal:" = "코드를 받지 못했습니다. 터미널에서도 같은 작업을 할 수 있습니다:";
 "The code is copied. Waiting until you finish in the browser…" = "코드를 복사했습니다. 브라우저에서 완료할 때까지 기다리는 중…";
 "The commit is corrected." = "커밋을 수정했습니다.";

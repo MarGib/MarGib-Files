@@ -594,6 +594,7 @@
 "Paste" = "粘贴";
 "Paste a checksum to compare:" = "粘贴要比较的校验和：";
 "Path copied." = "已复制路径。";
+"Pause" = "暂停";
 "Pause / resume" = "暂停／继续";
 "Paused" = "已暂停";
 "Permissions" = "权限";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "恢复上个版本…";
 "Restored. The previous versions are in the Trash." = "已恢复。先前的版本在回收站中。";
 "Result" = "结果";
+"Resume" = "继续";
 "Retry failed" = "重试失败的文件";
 "Return to the State Before" = "恢复到之前的状态";
 "Right panel" = "右侧面板";
@@ -819,6 +821,7 @@
 "The checksums differ." = "校验和不一致。";
 "The checksums match." = "校验和一致。";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "所选文件需要 {0}。可用空间为 {1}，其中 {2} 必须留空。";
+"The chosen folders have no such files from this time." = "所选文件夹中没有这段时间的此类文件。";
 "The code did not come. The same can be done in the terminal:" = "未收到代码。也可以在终端中完成同样的操作：";
 "The code is copied. Waiting until you finish in the browser…" = "代码已复制。正在等待您在浏览器中完成操作…";
 "The commit is corrected." = "提交已修正。";

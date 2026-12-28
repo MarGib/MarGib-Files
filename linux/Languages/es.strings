@@ -594,6 +594,7 @@
 "Paste" = "Pegar";
 "Paste a checksum to compare:" = "Pega una suma para comparar:";
 "Path copied." = "Ruta copiada.";
+"Pause" = "Pausar";
 "Pause / resume" = "Pausar / reanudar";
 "Paused" = "En pausa";
 "Permissions" = "Permisos";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "Restaurar última versión…";
 "Restored. The previous versions are in the Trash." = "Restaurado. Las versiones anteriores están en la papelera.";
 "Result" = "Resultado";
+"Resume" = "Reanudar";
 "Retry failed" = "Reintentar los fallidos";
 "Return to the State Before" = "Volver al estado anterior";
 "Right panel" = "Panel derecho";
@@ -819,6 +821,7 @@
 "The checksums differ." = "Las sumas son distintas.";
 "The checksums match." = "Las sumas coinciden.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Los archivos elegidos ocupan {0}. Hay {1} libres y {2} deben quedar libres.";
+"The chosen folders have no such files from this time." = "Las carpetas elegidas no tienen archivos de este tipo de ese periodo.";
 "The code did not come. The same can be done in the terminal:" = "El código no llegó. Lo mismo se puede hacer en el terminal:";
 "The code is copied. Waiting until you finish in the browser…" = "El código está copiado. Esperando a que termines en el navegador…";
 "The commit is corrected." = "El commit se ha corregido.";

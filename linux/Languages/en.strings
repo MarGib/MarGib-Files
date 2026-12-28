@@ -594,6 +594,7 @@
 "Paste" = "Paste";
 "Paste a checksum to compare:" = "Paste a checksum to compare:";
 "Path copied." = "Path copied.";
+"Pause" = "Pause";
 "Pause / resume" = "Pause / resume";
 "Paused" = "Paused";
 "Permissions" = "Permissions";
@@ -682,6 +683,7 @@
 "Restore Last Version…" = "Restore Last Version…";
 "Restored. The previous versions are in the Trash." = "Restored. The previous versions are in the Trash.";
 "Result" = "Result";
+"Resume" = "Resume";
 "Retry failed" = "Retry failed";
 "Return to the State Before" = "Return to the State Before";
 "Right panel" = "Right panel";
@@ -819,6 +821,7 @@
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "The chosen files need {0}. There is {1} free, and {2} has to stay free.";
+"The chosen folders have no such files from this time." = "The chosen folders have no such files from this time.";
 "The code did not come. The same can be done in the terminal:" = "The code did not come. The same can be done in the terminal:";
 "The code is copied. Waiting until you finish in the browser…" = "The code is copied. Waiting until you finish in the browser…";
 "The commit is corrected." = "The commit is corrected.";
