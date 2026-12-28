@@ -135,6 +135,13 @@ internal static class GitChecks
     }
 
     private static void Same(string expected, string actual) => Check.Same(expected, actual);
+    private static string TextOf(byte[]? bytes) => bytes == null ? "none" : Encoding.UTF8.GetString(bytes);
+
+    private static List<GitCommit> Log(GitRepository r, string path, bool isFile, int skip)
+    {
+        using var reader = r.Log(new GitLogScope { Path = path, IsFile = isFile });
+        return reader.Read(int.MaxValue).Skip(skip).ToList();
+    }
 
     public static void RepositoriesAreFoundWithoutGit() => With(f =>
     {
@@ -196,7 +203,7 @@ internal static class GitChecks
             f.Git(name, "config", key, value);
             f.Write(name + "/.gitattributes", "* filter=x diff=x\n");
             f.Write(name + "/a.txt", "ONE\nTWO\nTHREE\n"); // as long as before, so Git has to read it
-            foreach (var look in new Action[] { () => r.Status(), () => r.Log("", false, 0), () => r.Ignored("", new[] { "a.txt" }) }) Same($"{key} = {value}", Found(look));
+            foreach (var look in new Action[] { () => r.Status(), () => Log(r, "", false, 0), () => r.Ignored("", new[] { "a.txt" }) }) Same($"{key} = {value}", Found(look));
             Check.True(!f.HasRun(), key + " was run");
             Same("main", r.Place.Head.Branch!);
         }
@@ -222,7 +229,7 @@ internal static class GitChecks
         f.Git("outer/buried", "config", "core.fsmonitor", program);
         var state = outer.Status();
         Same("N buried", Listed(state));
-        outer.Diff(state.Changes[0]);
+        outer.Diff("HEAD", null, state.Changes[0]);
         Check.True(!f.HasRun(), "a program of a repository inside was run");
         var asked = Fails(() => outer.Commit("x", state.Changes)).Found;
         Same("core.fsmonitor, filter.x.clean", string.Join(", ", asked.Select(a => a.What.Split(' ')[0]).OrderBy(a => a)));
@@ -235,7 +242,7 @@ internal static class GitChecks
         var r = f.Repository("r");
         foreach (string name in new[] { "git.exe", "git.cmd", "sh.exe", "less.exe" }) File.Copy(Path.Combine(Environment.SystemDirectory, "whoami.exe"), f["r/" + name]);
         Same("N git.cmd, N git.exe, N less.exe, N sh.exe", Listed(r.Status()));
-        Check.Same(1, r.Log("", false, 0).Count);
+        Check.Same(1, Log(r, "", false, 0).Count);
         r.CreateBranch("x");
         Same("x", r.Status().Branch!);
         string? path = Environment.GetEnvironmentVariable("PATH");
@@ -319,7 +326,7 @@ internal static class GitChecks
 
         // Before the first commit, and with a name that would mean more files for Git
         var brackets = state.Changes.First(c => c.Path == "[ab]");
-        Check.Same(1, r.Diff(brackets).Lines.Count);
+        Check.Same(1, r.Diff("HEAD", null, brackets).Lines.Count);
         r.Commit("Only the brackets", new[] { brackets });
         Same("[ab]", f.Git("r", "ls-files"));
         r.Commit("The rest", r.Status().Changes);
@@ -329,8 +336,8 @@ internal static class GitChecks
         Check.Same(odd.Length, changes.Count);
         foreach (var change in changes)
         {
-            Same("Removed, Added", string.Join(", ", r.Diff(change).Lines.Select(l => l.Kind)));
-            Check.Same(1, r.Log(change.Path, true, 0).Count, change.Path);
+            Same("Removed, Added", string.Join(", ", r.Diff("HEAD", null, change).Lines.Select(l => l.Kind)));
+            Check.Same(1, Log(r, change.Path, true, 0).Count, change.Path);
         }
         Same(f.Git("r", "rev-parse", "HEAD"), r.Status().Commit!);
 
@@ -375,20 +382,20 @@ internal static class GitChecks
         r.Commit("# Zażółć \"q\" \\\r\n\r\n-- text  \r\n", chosen);
         Same("N new/.env, N new/film, N other, N prepared", Listed(r.WithNewFiles(r.Status())));
         Same("prepared", f.Git("r", "diff", "--cached", "--name-only"));
-        var all = r.Log("", false, 0);
+        var all = Log(r, "", false, 0);
         Same("# Zażółć \"q\" \\", all[0].Subject);
         Same("Żaneta Test", all[0].Author);
-        Same("# Zażółć \"q\" \\\n\n-- text", r.Message(all[0]));
-        var files = r.FilesOf(all[0]);
+        Same("# Zażółć \"q\" \\\n\n-- text", r.Details(all[0]).Words);
+        var files = r.Details(all[0]).Files;
         Same("M a.txt, D gone, N new/deep/b.txt, R new name", string.Join(", ", files.Select(c => c.Letter + " " + c.Path).OrderBy(x => x.Substring(2).Replace(' ', '~'))));
-        Same("TWO", string.Join(",", r.DiffIn(all[0], files.First(x => x.Path == "a.txt")).Lines.Where(l => l.Kind == LineKind.Added).Select(l => l.Text)));
+        Same("TWO", string.Join(",", TextOf(r.Read(r.Before(all[0]), all[0].Id, files.First(x => x.Path == "a.txt")).After).Split('\n').Where(l => l == "TWO")));
         // The first commit has nothing before it, and a file keeps its past under a new name
         Check.Same(3, all.Count);
-        Check.Same(GitSign.New, r.FilesOf(all[2])[0].Sign);
-        Same(all[2].Id, r.Log("", false, 2).Single().Id);
-        Check.Same(2, r.Log("new name", true, 0).Count);
-        Check.Same(1, r.Log("new name", true, 1).Count);
-        Check.Same(1, r.Log("new", false, 0).Count);
+        Check.Same(GitSign.New, r.Details(all[2]).Files[0].Sign);
+        Same(all[2].Id, Log(r, "", false, 2).Single().Id);
+        Check.Same(2, Log(r, "new name", true, 0).Count);
+        Check.Same(1, Log(r, "new name", true, 1).Count);
+        Check.Same(1, Log(r, "new", false, 0).Count);
         Fails(() => r.Commit("x", new GitChange[0]));
         Fails(() => r.Commit("  \n", state.Changes));
     });
@@ -399,7 +406,7 @@ internal static class GitChecks
         f.Git("r", "init", "-q");
         var r = f.Open("r");
         f.Write("r/a", "x");
-        Check.Same(0, r.Log("", false, 0).Count);
+        Check.Same(0, Log(r, "", false, 0).Count);
         var changes = r.Status().Changes;
         Check.True(r.Author() == null, "an author out of nowhere");
         Check.Same(GitReason.NoAuthor, Fails(() => r.Commit("x", changes)).Reason);
@@ -421,18 +428,20 @@ internal static class GitChecks
         File.WriteAllBytes(f["r/ansi"], Encoding.Default.GetBytes("za\u00F3\n"));
         var state = r.Status();
         Same("M image, M long, N ansi, N wide", Listed(state));
-        var diffs = state.Changes.Select(r.Diff).ToList();
+        var diffs = state.Changes.Select(c => r.Diff("HEAD", null, c)).ToList();
         Check.True(diffs[0].IsBinary, "an image is text");
-        Check.Same((3L, 5L), diffs[0].Sizes!.Value);
+        var sizes = r.Read("HEAD", null, state.Changes[0]);
+        Check.Same((3L, 5L), (sizes.SizeBefore, sizes.SizeAfter));
         Check.True(diffs[1].Lines.Count == 5000 && diffs[1].IsCut, "a long difference is not cut");
         Same("za\u00F3", diffs[2].Lines[0].Text);
         Check.True(diffs[3].Lines[0].Text.Length == 2 << 20 && diffs[3].IsCut, "a wide difference is not cut");
 
         // Git itself is stopped when more comes than is shown
         f.Git("r", "add", "wide");
-        Check.True(r.Diff(r.Status().Changes.First(c => c.Path == "wide")).IsCut, "a wide difference of Git is not cut");
-        var image = r.Log("image", true, 0)[0];
-        Check.Same((0L, 3L), r.DiffIn(image, r.FilesOf(image).First(c => c.Path == "image")).Sizes!.Value);
+        Check.True(r.Diff("HEAD", null, r.Status().Changes.First(c => c.Path == "wide")).IsCut, "a wide difference of Git is not cut");
+        var image = Log(r, "image", true, 0)[0];
+        var versions = r.Read(r.Before(image), image.Id, r.Details(image).Files.First(c => c.Path == "image"));
+        Check.Same((0L, 3L, true), (versions.SizeBefore, versions.SizeAfter, versions.IsBinary));
     });
 
     public static void RestoringGoesThroughTheBin() => With(f =>
@@ -536,8 +545,8 @@ internal static class GitChecks
         f.Git("two", "checkout", "-q", "a.txt");
         two.Pull(none);
         Same("mine\n", File.ReadAllText(f["two/a.txt"]));
-        var merge = two.Log("", false, 0)[0];
-        Check.Same((2, 1), (merge.Parents.Length, two.FilesOf(merge).Count));
+        var merge = Log(two, "", false, 0)[0];
+        Check.Same((2, 1), (merge.Parents.Length, two.Details(merge).Files.Count));
 
         // A branch that is only on the server, then gone from it
         one.CreateBranch("extra");
@@ -596,6 +605,176 @@ internal static class GitChecks
         Check.True(r.Push(CancellationToken.None), "nothing was sent");
         Check.True(clock.ElapsedMilliseconds < 8000, $"sending took {clock.ElapsedMilliseconds} ms");
     });
+
+    /// <summary>A branch, its people, and what the server has.</summary>
+    public static void BranchesHavePeople() => With(f =>
+    {
+        f.Git("", "init", "-q", "--bare", "server");
+        var r = f.Repository("r");
+        f.Git("r", "remote", "add", "origin", f["server"].Replace('\\', '/'));
+        f.Git("r", "push", "-q", "-u", "origin", "main");
+        void As(string name, string mail) { f.Git("r", "config", "user.name", name); f.Git("r", "config", "user.email", mail); }
+        void Made(string branch, string file, string words) { f.Git("r", "switch", "-q", "-c", branch, "main"); f.Write("r/" + file, words); f.Git("r", "add", "."); f.Git("r", "commit", "-qm", words); }
+        As("Jan Kowal", "jan@example.org");
+        Made("photos", "p", "Photos");
+        As("Jan Kowal", "JAN@other.example.org");
+        Made("dark/theme", "d", "Dark");
+        f.Git("r", "push", "-q", "origin", "dark/theme");
+        f.Git("r", "switch", "-q", "main");
+        f.Git("r", "branch", "-q", "-D", "dark/theme");
+        f.Git("r", "tag", "v1");
+        f.Git("r", "tag", "-a", "-m", "Second\n\nwords", "v2", "photos");
+        f.Write("r/a.txt", "more");
+        f.Git("r", "commit", "-qam", "Mine");
+        var all = r.References();
+        Same("main 1 0 | photos 0 0", string.Join(" | ", all.Branches.Select(b => $"{b.Name} {b.Ahead} {b.Behind}")));
+        Same("origin/dark/theme", string.Join(" | ", all.Remotes.Select(b => b.Shown)));
+        Same("v1 v2", string.Join(" ", all.Tags.Select(t => t.Name).OrderBy(t => t)));
+        Same(f.Git("r", "rev-parse", "photos"), all.Tags.First(t => t.Name == "v2").Commit);
+        Check.True(all.Current is { Name: "main" } && all.All.Any(x => x.Shown == "origin/main"), "the present branch and the one of the server");
+        Same("jan@example.org 1, jan@other.example.org 2", string.Join(", ", all.People().OrderBy(p => p.Person.Email).Select(p => $"{p.Person.Email} {p.Count}")));
+        Same("JK", all.Remotes[0].Person.Initials);
+        Same("main", r.MainOf(all)!.Name);
+        Check.Same((1, 1), r.Distance("refs/heads/main", "refs/heads/photos"));
+        Same(f.Git("r", "rev-parse", "v1"), r.Parting("main", "photos")!);
+        Check.Same(2, r.Unsent().Count); // of "main" and of "photos"; the dark one is on the server
+        Same("main,v1", string.Join(",", new[] { "main", "v1" }.Where(n => all.ByCommit().Values.Any(l => l.Any(x => x.Name == n)))));
+        // A name for a commit, with words and without them
+        r.CreateTag("v3", all.Current!.Commit, "Third \"one\"");
+        Same("tag", f.Git("r", "cat-file", "-t", "v3"));
+        r.CreateTag("v4", all.Current.Commit, "");
+        Same("commit", f.Git("r", "cat-file", "-t", "v4"));
+        Check.True(!r.IsTagName("a b") && !r.IsTagName("-d") && !r.IsTagName("a..b") && r.IsTagName("ż/1"), "names of tags");
+        r.CreateBranch("again", all.Branches.First(b => b.Name == "photos").Commit);
+        Same("again", f.Git("r", "branch", "--show-current"));
+        r.Switch(all.Remotes[0]);
+        Same("dark/theme origin/dark/theme", f.Git("r", "branch", "--show-current") + " " + f.Git("r", "rev-parse", "--abbrev-ref", "@{u}"));
+    });
+
+    public static void TheHistoryIsReadAsItIsNeeded() => With(f =>
+    {
+        var r = f.Empty("r");
+        Check.Same(0, Log(r, "", false, 0).Count);
+        var script = new StringBuilder();
+        for (int i = 1; i <= 3000; i++) script.Append($"commit refs/heads/main\nmark :{i}\nauthor A <a{i % 2}@example.org> {1700000000 + i} +0000\ncommitter A <a@example.org> {1700000000 + i} +0000\ndata <<E\nCommit {i}\nE\n{(i > 1 ? $"from :{i - 1}\n" : "")}M 644 inline a.txt\ndata <<E\n{i}\nE\n\n");
+        ChildProcess.Run(GitFolder.Program!.Path, "fast-import --quiet", f["r"], GitFolder.Program.Environment("", false), Encoding.UTF8.GetBytes(script.ToString()), int.MaxValue, -1, false, CancellationToken.None, null);
+        using (var reader = r.Log(new GitLogScope()))
+        {
+            Same("Commit 3000", reader.Read(200)[0].Subject);
+            Same("Commit 2800", reader.Read(1)[0].Subject);
+            var rest = reader.Read(int.MaxValue);
+            Check.True(rest.Count == 2799 && reader.IsAtEnd, $"{rest.Count} are left");
+        }
+        Check.Same(1500, new Func<int>(() => { using var reader = r.Log(new GitLogScope { Email = "a1@example.org" }); return reader.Read(int.MaxValue).Count; })());
+        // Closing in the middle of the work
+        var other = r.Log(new GitLogScope());
+        other.Read(10);
+        other.Dispose();
+        Check.Same(0, other.Read(10).Count);
+        var found = new List<string>();
+        r.Search(new GitLogScope(), GitSearchKind.Words, "commit 2999", CancellationToken.None, found.Add);
+        Check.Same(1, found.Count);
+        using var cancel = new CancellationTokenSource();
+        try { r.Search(new GitLogScope(), GitSearchKind.Words, "Commit", cancel.Token, _ => cancel.Cancel()); throw new CheckException("it was not stopped"); }
+        catch (OperationCanceledException) { }
+    });
+
+    public static void SearchingInTheHistory() => With(f =>
+    {
+        var r = f.Repository("r");
+        f.Write("r/code.cs", "call(a[1]); // żółw\n");
+        f.Git("r", "add", ".");
+        f.Git("r", "-c", "user.name=Ola Nowa", "-c", "user.email=ola@example.org", "commit", "-qm", "Adds [code]");
+        f.Write("r/code.cs", "other\n");
+        f.Git("r", "commit", "-qam", "Third");
+        f.Git("r", "tag", "v1", "HEAD~1");
+        string Found(GitSearchKind kind, string text, string mail = "")
+        {
+            var ids = new List<string>();
+            r.Search(new GitLogScope { Email = mail }, kind, text, CancellationToken.None, ids.Add);
+            var names = Log(r, "", false, 0).ToDictionary(c => c.Id, c => c.Subject);
+            return string.Join(", ", ids.Distinct().Select(i => names[i]));
+        }
+        Same("Adds [code]", Found(GitSearchKind.Words, "adds [CODE]"));
+        Same("Adds [code]", Found(GitSearchKind.Words, "ola n"));
+        Same("", Found(GitSearchKind.Words, "adds", "test@example.org"));
+        Same("Third, Adds [code]", Found(GitSearchKind.Content, "call(a[1]); // żółw"));
+        Same("Adds [code]", Found(GitSearchKind.Name, "v1"));
+        Same("First", Found(GitSearchKind.Name, "HEAD~2"));
+        Same("", Found(GitSearchKind.Name, "nothing like this"));
+        Same("", Found(GitSearchKind.Name, "--all"));
+        // Programs for comparing are not run, even when the repository is trusted
+        f.Git("r", "config", "diff.x.textconv", f.Program_("conv.sh"));
+        f.Git("r", "config", "diff.external", f.Program_("ext.sh"));
+        f.Write("r/.gitattributes", "*.cs diff=x\n");
+        var again = f.Open("r");
+        again.Trust(Fails(() => again.Check(false)).Found);
+        again.Search(new GitLogScope(), GitSearchKind.Content, "other", CancellationToken.None, _ => { });
+        var last = Log(again, "", false, 0)[0];
+        again.Read(again.Before(last), last.Id, again.Details(last).Files[0]);
+        again.Files(last.Id, null);
+        again.Patch(last.Id);
+        Check.True(!f.HasRun(), "a program of the repository was run");
+    });
+
+    public static void VersionsOfFiles() => With(f =>
+    {
+        var r = f.Repository("r");
+        f.Write("r/old name", string.Concat(Enumerable.Repeat("same\n", 20)));
+        f.Write("r/image", "x\0y");
+        r.Commit("Second", r.Status().Changes);
+        f.Git("r", "mv", "old name", "new name");
+        f.Write("r/a.txt", "one\nTWO\nthree\nfour");
+        f.Write("r/new", "n");
+        string Named(List<GitChange> files) => string.Join(", ", files.Select(c => $"{c.Letter} {c.From}{(c.From != null ? ">" : "")}{c.Path} {c.Added}/{c.Removed}"));
+        Same("M a.txt 2/1, N new /, R old name>new name 0/0", Named(r.Files("HEAD", null)));
+        Same("M a.txt 1/2, D new /, R new name>old name 0/0", Named(r.Files(null, "HEAD")));
+        Same("M a.txt 2/1", Named(r.Files("HEAD", null, "a.txt")));
+        var first = Log(r, "", false, 1)[0];
+        Same("N image /, N old name 20/0", Named(r.Files(first.Id, "HEAD")));
+        Same("N a.txt 3/0", Named(r.Details(first).Files));
+        var pair = r.Read("HEAD", null, r.Files("HEAD", null)[0]);
+        Same("one\ntwo\nthree\n>one\nTWO\nthree\nfour", TextOf(pair.Before) + ">" + TextOf(pair.After));
+        pair = r.Read(first.Id, "HEAD", new GitChange { Path = "old name" });
+        Check.True(pair.Before == null && pair.After!.Length == 100, "a file that was not there yet");
+        File.WriteAllBytes(f["r/large"], new byte[GitPair.Largest + 1]);
+        f.Git("r", "add", "large");
+        f.Git("r", "commit", "-qm", "Large", "large");
+        File.WriteAllBytes(f["r/large"], new byte[7]);
+        pair = r.Read("HEAD", null, new GitChange { Path = "large" });
+        Check.True(pair.IsTooLarge && pair.Before == null && pair.SizeBefore == GitPair.Largest + 1 && pair.SizeAfter == 7, "a large file");
+        string patch = TextOf(r.Patch(first.Id));
+        Check.True(patch.Contains("Subject: [PATCH] First") && patch.Contains("+two"), "a patch");
+        Same("x\0y", TextOf(r.FileIn("HEAD", "image")));
+    });
+
+    /// <summary>What a person sees: the lane of each commit and the lines around it.</summary>
+    public static void LanesOfTheGraph()
+    {
+        static string Drawn(string head, params string[] commits)
+        {
+            var lanes = new GitLanes(head);
+            return string.Join(" ", commits.Select(c => c.Split(' ')).Select(c =>
+            {
+                var row = lanes.Add(c[0], c.Skip(1).ToList());
+                return $"{c[0]}{row.Lane}[{string.Join(",", row.Lines.Where(l => l.IsTop).Select(l => $"{l.From}{l.To}"))}|{string.Join(",", row.Lines.Where(l => !l.IsTop).Select(l => $"{l.From}{l.To}"))}]";
+            }));
+        }
+        Same("a0[|]", Drawn("a", "a"));
+        Same("c0[|00] b0[00|00] a0[00|]", Drawn("c", "c b", "b a", "a"));
+        Same("m0[|00,01] b0[00,11|11,00] c1[00,11|00,11] a0[00,10|]", Drawn("m", "m b c", "b a", "c a", "a"));
+        Same("b0[|] a0[|]", Drawn("b", "b", "a")); // two beginnings
+        Same("m0[|00,01,02] b0[00,11,22|11,22,00] c1[00,11,22|00,22,11] d2[00,11,22|00,11,22] a0[00,10,20|]", Drawn("m", "m b c d", "b a", "c a", "d a", "a"));
+        var many = new GitLanes("t0");
+        for (int i = 0; i < 30; i++) Check.Same(i, many.Add("t" + i, new[] { "base" }).Lane);
+        var last = many.Add("base", new string[0]);
+        Check.True(last.Lane == 0 && last.Width == 30 && last.Lines.Count(l => l.IsTop) == 30 && last.Lines.All(l => l.IsTop), "thirty branches end in one place");
+        // Neighbours differ, and only the present branch has the first color
+        var colors = new GitLanes("t2");
+        var rows = Enumerable.Range(0, 12).Select(i => colors.Add("t" + i, new[] { "x" + i })).ToList();
+        for (int i = 1; i < rows.Count; i++) Check.True(rows[i].Color != rows[i - 1].Color, "neighbours have the same color");
+        Same("2", string.Join(",", rows.Where(x => x.Color == 0).Select(x => x.Lane)));
+    }
 
     /// <summary>Newer versions can keep branches in a way that only Git reads.</summary>
     public static void BranchesInTables() => With(f =>

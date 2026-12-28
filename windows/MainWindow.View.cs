@@ -311,6 +311,8 @@ public partial class MainWindow
         (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", true), Flag("editorColors", true));
         (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", false), Flag("editorMarks", false));
         EditorOptions.TextSize = Number("editorSize", 13, 8, 36);
+        (GitOptions.Widths, GitOptions.FoldedGroups) = (Text("gitWidths", ""), Text("gitFolded", ""));
+        GitOptions.SideBySide = Text("gitSideBySide", "") switch { "1" => true, "0" => false, _ => null };
         _sidebarVisible = Flag("sidebar", true);
         _showPreviewPane = Flag("preview", false);
         _showCommandLine = Flag("commandLine", true);
@@ -368,6 +370,7 @@ public partial class MainWindow
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
+            $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "hiddenButtons=" + string.Join(",", ToolbarButtons.Where(b => b.Button.Visibility != Visibility.Visible).Select(b => b.Id))
         };

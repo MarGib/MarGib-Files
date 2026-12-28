@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Input;
 using static MarGibFiles.Services.LocalizationService;
 using Binding = System.Windows.Data.Binding;
@@ -146,4 +148,122 @@ internal static class Ui
     }
 
     public static Button Close(Window window) => Button(window, T("Close"), window.Close);
+
+    /// <summary>A part of a window with a border around it.</summary>
+    public static Border Card(UIElement content)
+    {
+        var card = new Border { Child = content, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(8) };
+        card.SetResourceReference(Border.BackgroundProperty, "BgPrimary");
+        card.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
+        return card;
+    }
+
+    /// <summary>A field that says what belongs into it as long as it is empty.</summary>
+    public static Grid Hinted(TextBox field, string hint)
+    {
+        System.Windows.Automation.AutomationProperties.SetName(field, hint);
+        var note = Note(hint);
+        (note.IsHitTestVisible, note.Margin, note.TextWrapping, note.TextTrimming) = (false, new Thickness(11, field.AcceptsReturn ? 8 : 0, 8, 0), TextWrapping.NoWrap, TextTrimming.CharacterEllipsis);
+        note.VerticalAlignment = field.AcceptsReturn ? VerticalAlignment.Top : VerticalAlignment.Center;
+        void Show() => note.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        field.TextChanged += (_, _) => Show();
+        Show();
+        var both = new Grid();
+        both.Children.Add(field);
+        both.Children.Add(note);
+        return both;
+    }
+
+    /// <summary>The name gets shorter when there is no room, and the numbers stay right behind it.</summary>
+    public static Grid NameAndNumbers(TextBlock name, params TextBlock[] numbers)
+    {
+        var line = new Grid();
+        var room = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+        line.ColumnDefinitions.Add(room);
+        foreach (var t in numbers) line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.0001, GridUnitType.Star) });
+        int column = 0;
+        foreach (var t in new[] { name }.Concat(numbers))
+        {
+            (t.VerticalAlignment, t.TextWrapping, t.Margin) = (VerticalAlignment.Center, TextWrapping.NoWrap, new Thickness(column == 0 ? 0 : 12, 0, 0, 0));
+            Grid.SetColumn(t, column++);
+            line.Children.Add(t);
+        }
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        var measure = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
+        void Fit(object? s, EventArgs e)
+        {
+            var free = new TextBlock { Text = name.Text, FontSize = name.FontSize, FontWeight = name.FontWeight, FontFamily = name.FontFamily };
+            free.Measure(new System.Windows.Size(double.PositiveInfinity, 60));
+            room.MaxWidth = free.DesiredSize.Width + 1;
+        }
+        measure.AddValueChanged(name, Fit);
+        line.Unloaded += (_, _) => measure.RemoveValueChanged(name, Fit);
+        return line;
+    }
+
+    /// <summary>A row on the left side of a window that opens one of its pages.</summary>
+    public static Button NavigationRow(Window window, Action action)
+    {
+        var row = new Button { Style = (Style)window.FindResource("SidebarRow"), Padding = new Thickness(8, 6, 8, 7), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        row.Click += (_, _) => action();
+        return row;
+    }
+
+    public static void FillNavigation(Button row, string glyph, string title, string count, bool isChosen)
+    {
+        var line = new DockPanel();
+        var icon = new TextBlock { Text = glyph, FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 1, 10, 0) };
+        var number = Text(count, "AccentAmber", 12.5, true);
+        number.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(number, Dock.Right);
+        var name = Text(title, size: 13, bold: isChosen);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        name.TextWrapping = TextWrapping.NoWrap;
+        icon.SetResourceReference(TextBlock.ForegroundProperty, isChosen ? "TextPrimary" : "TextSecondary");
+        foreach (UIElement part in new UIElement[] { icon, number, name }) line.Children.Add(part);
+        row.Content = line;
+        System.Windows.Automation.AutomationProperties.SetName(row, count.Length > 0 ? $"{title}, {count}" : title);
+        if (isChosen) row.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "SelectionIdleBg"); else row.Background = System.Windows.Media.Brushes.Transparent;
+    }
+
+    // ── Lists that draw their rows ──
+
+    public static readonly IValueConverter Words = GitRow.Words.Instance;
+
+    /// <summary>What the row under the mouse shows, or null.</summary>
+    public static object? RowAt(System.Windows.Input.MouseEventArgs e)
+    {
+        for (var d = e.OriginalSource as DependencyObject; d != null; d = d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : null)
+            if (d is ListBoxItem item) return item.DataContext;
+        return null;
+    }
+
+    /// <summary>Gives the keyboard to the chosen row, or to the first one.</summary>
+    public static void FocusRow(System.Windows.Controls.ListBox list)
+    {
+        if (list.Items.Count == 0) { list.Focus(); return; }
+        if (list.SelectedIndex < 0) list.SelectedIndex = 0;
+        list.ScrollIntoView(list.SelectedItem);
+        list.UpdateLayout();
+        if (list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) is ListBoxItem item) item.Focus(); else list.Focus();
+    }
+
+    /// <summary>Draws the rows on the screen again, and tells screen readers their new words.</summary>
+    public static void Redraw(DependencyObject parent)
+    {
+        if (parent is GitRow or GitLogRowView) { ((UIElement)parent).InvalidateVisual(); return; }
+        if (parent is ListBoxItem item) item.GetBindingExpression(System.Windows.Automation.AutomationProperties.NameProperty)?.UpdateTarget();
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++) Redraw(System.Windows.Media.VisualTreeHelper.GetChild(parent, i));
+    }
+
+    /// <summary>The time in few signs: the hour of today and yesterday, the day of this year, or the whole date.</summary>
+    public static string When(DateTime time)
+    {
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(CurrentCode);
+        string hour = time.ToString("HH:mm");
+        if (time.Date == DateTime.Today) return T("today {0}", hour);
+        if (time.Date == DateTime.Today.AddDays(-1)) return T("yesterday {0}", hour);
+        return time.Year == DateTime.Today.Year ? $"{time.ToString("d MMM", culture)} {hour}" : time.ToString("yyyy-MM-dd");
+    }
 }

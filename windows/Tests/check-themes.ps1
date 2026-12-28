@@ -17,8 +17,11 @@ foreach ($text in 'TextPrimary', 'TextSecondary', 'TextMuted', 'AccentBlue', 'Ac
 foreach ($row in 'CmpUniqueBg', 'CmpNewerBg', 'CmpDiffBg', 'SelectionIdleBg') { foreach ($text in 'TextPrimary', 'TextSecondary') { $pairs.Add(@($text, $row, 4.5)) } }
 foreach ($role in 'Keyword', 'String', 'Number', 'Type', 'Function', 'Error') { foreach ($row in 'BgPrimary', 'BgAltRow') { $pairs.Add(@("Syntax$role", $row, 4.5)) } }
 foreach ($row in 'BgPrimary', 'BgAltRow', 'BgTabHover') { $pairs.Add(@('TextPrimary', $row, 7)) }
-foreach ($row in 'DiffAddedBg', 'DiffRemovedBg') { foreach ($text in 'TextPrimary', 'TextSecondary') { $pairs.Add(@($text, $row, 4.5)) } }
+$syntax = 'SyntaxKeyword', 'SyntaxString', 'SyntaxNumber', 'SyntaxType', 'SyntaxFunction', 'SyntaxError'
+foreach ($row in 'DiffAddedBg', 'DiffRemovedBg') { foreach ($text in @('TextPrimary', 'TextSecondary') + $syntax) { $pairs.Add(@($text, $row, 4.5)) } }
 $pairs.Add(@('AccentGreen', 'DiffAddedBg', 4.5)); $pairs.Add(@('AccentRed', 'DiffRemovedBg', 4.5))
+foreach ($row in 'DiffAddedWordBg', 'DiffRemovedWordBg', 'FoundBg') { $pairs.Add(@('TextPrimary', $row, 4.5)) }
+foreach ($text in @('TextPrimary', 'TextSecondary', 'AccentGreen', 'AccentAmber', 'AccentRed', 'AccentIndigo') + $syntax) { $pairs.Add(@($text, 'ChosenBg', 4.5)) }
 $pairs.Add(@('SelectionText', 'SelectionBg', 4.5)); $pairs.Add(@('DangerText', 'DangerBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonHoverBg', 4.5))
 
 $problems = 0

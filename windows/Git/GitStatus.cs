@@ -27,6 +27,9 @@ public sealed class GitChange
     /// <summary>Another program has prepared one part of the changes, and there are more.</summary>
     public bool IsPartlyPrepared;
 
+    /// <summary>Lines that came and went; null when they were not counted, as in what is not text.</summary>
+    public int? Added, Removed;
+
     /// <summary>A whole new folder, or a repository inside of this one.</summary>
     public bool IsFolder;
 
@@ -57,6 +60,37 @@ public sealed class GitChange
             Path = Clean(path), Sign = sign, From = from == null ? null : Clean(from), IsUntracked = code == "?",
             IsPartlyPrepared = code.Length == 2 && !code.Contains("."), IsFolder = sub.StartsWith("S", StringComparison.Ordinal) || path[path.Length - 1] == '/'
         };
+    }
+
+    /// <summary>The output of Git with "--raw --numstat -z": first the files, then the numbers of their lines.</summary>
+    internal static List<GitChange> ParseRaw(string output)
+    {
+        var files = new List<GitChange>();
+        var byPath = new Dictionary<string, GitChange>();
+        var words = output.Split('\0');
+        for (int i = 0; i < words.Length; i++)
+        {
+            string word = words[i].TrimStart('\n');
+            if (word.StartsWith(":", StringComparison.Ordinal))
+            {
+                // :100644 100644 1111111 2222222 R066, then one path or two
+                var about = word.Split(' ');
+                char letter = about.Length > 4 && about[4].Length > 0 ? about[4][0] : 'M';
+                string? from = letter is 'R' or 'C' && i + 2 < words.Length ? words[++i] : null;
+                if (++i >= words.Length) break;
+                var sign = letter switch { 'A' or 'C' => GitSign.New, 'D' => GitSign.Deleted, 'R' => GitSign.Renamed, 'U' => GitSign.Conflict, _ => GitSign.Changed };
+                // A file in conflict is named twice
+                if (byPath.ContainsKey(words[i])) continue;
+                files.Add(byPath[words[i]] = new GitChange { Path = words[i], Sign = sign, From = letter == 'R' ? from : null, IsFolder = about[0] == ":160000" || about.Length > 1 && about[1] == "160000" });
+                continue;
+            }
+            var counts = word.Split(new[] { '\t' }, 3);
+            if (counts.Length < 3) continue;
+            string path = counts[2];
+            if (path.Length == 0 && i + 2 < words.Length) path = words[i += 2];
+            if (byPath.TryGetValue(path, out var file) && int.TryParse(counts[0], out int added) && int.TryParse(counts[1], out int removed)) (file.Added, file.Removed) = (added, removed);
+        }
+        return files;
     }
 
     private static string Clean(string path) => path.EndsWith("/", StringComparison.Ordinal) ? path.Substring(0, path.Length - 1) : path;

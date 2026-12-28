@@ -2,25 +2,29 @@ namespace MarGibFiles.Git;
 
 public sealed class GitCommit
 {
-    public string Id = "", Author = "", Subject = "";
+    public string Id = "", Author = "", Email = "", Subject = "";
     public string[] Parents = new string[0];
 
     /// <summary>Seconds since 1970.</summary>
     public long Time;
 
+    public GitPerson Person => new(Author, Email);
+    public string ShortId => Id.Length > 7 ? Id.Substring(0, 7) : Id;
     public DateTime Date => DateTimeOffset.FromUnixTimeSeconds(Time).LocalDateTime;
 
-    /// <summary>The output of "git log -z" with the fields divided by the byte 1F.</summary>
-    public static List<GitCommit> Parse(string output)
+    /// <summary>What the program asks for, divided by the byte 1F.</summary>
+    internal const string Fields = "%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
+
+    internal static GitCommit? ParseLine(string line) => Parse(line.TrimStart('\n').Split(new[] { (char)0x1F }, 6)) is { } commit ? commit : null;
+
+    /// <summary>The output of "git log -z" with these fields; the address may be left out.</summary>
+    public static List<GitCommit> Parse(string output) => output.Split('\0').Select(l => Parse(l.Split(new[] { (char)0x1F }, 5))).OfType<GitCommit>().ToList();
+
+    private static GitCommit? Parse(string[] f)
     {
-        var commits = new List<GitCommit>();
-        foreach (string line in output.Split('\0'))
-        {
-            var parts = line.Split(new[] { (char)0x1F }, 5);
-            if (parts.Length == 5 && long.TryParse(parts[3], out long time))
-                commits.Add(new GitCommit { Id = parts[0], Parents = parts[1].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Author = parts[2], Time = time, Subject = parts[4] });
-        }
-        return commits;
+        bool hasEmail = f.Length == 6;
+        if (f.Length < 5 || !long.TryParse(f[hasEmail ? 4 : 3], out long time)) return null;
+        return new GitCommit { Id = f[0], Parents = f[1].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Author = f[2], Email = hasEmail ? f[3] : "", Time = time, Subject = f[f.Length - 1] };
     }
 
     /// <summary>The output of "git diff --name-status -z".</summary>
@@ -93,38 +97,6 @@ public sealed class GitBranch
 
 public sealed partial class GitRepository
 {
-    /// <summary>How many commits are read at once.</summary>
-    public const int Page = 200;
-
-    /// <summary>One page of commits that touched a path; an empty path is the whole repository. A file is followed under its earlier names.</summary>
-    public List<GitCommit> Log(string path, bool isFile, int skip)
-    {
-        // With --skip Git does not notice a new name among the commits that it passes over, so a file is read from the start
-        int passed = isFile ? skip : 0;
-        var call = Ask("log", "--no-show-signature", "--no-color", "--encoding=UTF-8", "-z", "--format=%H%x1f%P%x1f%an%x1f%at%x1f%s", $"--max-count={passed + Page}",
-            $"--skip={skip - passed}", isFile ? "--follow" : "--no-follow").Paths(new[] { path });
-        try { return GitCommit.Parse(call.Run().Text).Skip(passed).ToList(); }
-        catch (GitException ex) when (ex.Message.Contains("does not have any commits yet")) { return new(); }
-    }
-
-    /// <summary>All words of the author about a commit.</summary>
-    public string Message(GitCommit commit) =>
-        Ask("log", "--no-show-signature", "--no-color", "--encoding=UTF-8", "--max-count=1", "--format=%B", commit.Id).Run().Text.TrimEnd();
-
-    /// <summary>The commit and what was before it. A merge is shown against the branch that it was made on.</summary>
-    private string[] VersionsOf(GitCommit commit) => new[] { commit.Parents.FirstOrDefault() ?? Nothing(), commit.Id };
-
-    public List<GitChange> FilesOf(GitCommit commit) =>
-        GitCommit.ParseFiles(Ask(DiffOptions.Concat(new[] { "--name-status", "-z" }).Concat(VersionsOf(commit)).ToArray()).Run().Text);
-
-    public GitDiff DiffIn(GitCommit commit, GitChange file)
-    {
-        var versions = VersionsOf(commit);
-        var diff = DiffOf(versions, file);
-        if (diff.IsBinary) diff.Sizes = (SizeIn(versions[0], file.From ?? file.Path), SizeIn(versions[1], file.Path));
-        return diff;
-    }
-
     /// <summary>
     /// The address of a file on GitHub at the present commit, and whether the server has that commit already; otherwise
     /// the link leads to what it has. Null for other servers.

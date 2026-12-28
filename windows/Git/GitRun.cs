@@ -237,6 +237,13 @@ internal sealed class GitCall
         return this;
     }
 
+    /// <summary>For a command that reads questions, one in a line.</summary>
+    public GitCall Send(string text)
+    {
+        _input.AddRange(System.Text.Encoding.UTF8.GetBytes(text));
+        return this;
+    }
+
     /// <summary>Sends paths where Git reads them, because any number of them fits there.</summary>
     public GitCall SendPaths(IEnumerable<string> paths)
     {
@@ -265,27 +272,46 @@ internal sealed class GitCall
     /// <summary>Only for the question whether a repository can be trusted.</summary>
     internal GitOutput RunUnchecked()
     {
+        CheckAbove();
+        return Start(_arguments);
+    }
+
+    /// <summary>Starts Git and leaves its output to be read little by little.</summary>
+    internal ChildProcess Open()
+    {
+        _repository.Check(_access);
+        CheckAbove();
+        var git = _repository.Program;
+        try { return ChildProcess.Open(git.Path, Line(_arguments), _folder, Surroundings); }
+        catch (Win32Exception ex) { throw new IOException(ex.Message, ex); }
+    }
+
+    private void CheckAbove()
+    {
         string above = Path.GetDirectoryName(_folder) ?? "";
         // A semicolon divides the folders that Git may not enter, and it never stops at the top of a disk
         if (above.Contains(";") || above.Length == 3 && (Directory.Exists(above + ".git") || File.Exists(above + ".git"))) CheckTop();
-        return Start(_arguments);
+    }
+
+    private Dictionary<string, string> Surroundings => _repository.Program.Environment(Path.GetDirectoryName(_folder) ?? "", _access == GitAccess.Look);
+
+    private string Line(IEnumerable<string> arguments)
+    {
+        var all = new List<string>();
+        if (_access == GitAccess.Look) all.Add("--no-optional-locks");
+        if (IsLiteral) all.Add("--literal-pathspecs");
+        all.AddRange(new[] { "--no-pager", "-c", "core.fsmonitor=false", "-c", "safe.bareRepository=explicit", "-c", "submodule.recurse=false" });
+        all.AddRange(arguments);
+        return string.Join(" ", all.Select(ChildProcess.Quote));
     }
 
     private GitOutput Start(IEnumerable<string> arguments)
     {
-        bool onlyLooks = _access == GitAccess.Look;
         Cancel.ThrowIfCancellationRequested();
-        var all = new List<string>();
-        if (onlyLooks) all.Add("--no-optional-locks");
-        if (IsLiteral) all.Add("--literal-pathspecs");
-        all.AddRange(new[] { "--no-pager", "-c", "core.fsmonitor=false", "-c", "safe.bareRepository=explicit", "-c", "submodule.recurse=false" });
-        all.AddRange(arguments);
         Action<string>? onLine = OnProgress == null ? null : line => { if (GitProgress.Parse(line) is { } p) OnProgress(p); };
         try
         {
-            var git = _repository.Program;
-            var (code, bytes, errors, end) = ChildProcess.Run(git.Path, string.Join(" ", all.Select(ChildProcess.Quote)), _folder,
-                git.Environment(Path.GetDirectoryName(_folder) ?? "", onlyLooks), _input.ToArray(), Most, Limit, !onlyLooks, Cancel, onLine);
+            var (code, bytes, errors, end) = ChildProcess.Run(_repository.Program.Path, Line(arguments), _folder, Surroundings, _input.ToArray(), Most, Limit, _access != GitAccess.Look, Cancel, onLine);
             return end switch
             {
                 ChildProcess.End.Cancelled => throw new OperationCanceledException(Cancel),

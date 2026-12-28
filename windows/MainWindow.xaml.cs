@@ -98,6 +98,7 @@ public partial class MainWindow : Window
         ApplyBars();
         LanguageChanged += ApplyLanguage;
         EditorOptions.Changed += () => SavePreferences();
+        GitOptions.Changed += () => SavePreferences();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());

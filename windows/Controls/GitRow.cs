@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -34,7 +35,7 @@ internal sealed class GitChoice
     };
 }
 
-/// <summary>One row in the lists of the Git window: a changed file, a commit or a branch. Drawn in one pass, so long lists stay quick.</summary>
+/// <summary>One row in the lists of the Git window: a changed file, a branch or a tag. Drawn in one pass, so long lists stay quick.</summary>
 internal sealed class GitRow : FrameworkElement
 {
     private const double FontSize = 12.5, Small = 11.5, Box = 15;
@@ -45,7 +46,12 @@ internal sealed class GitRow : FrameworkElement
 
     public GitRow()
     {
-        DataContextChanged += (_, _) => { InvalidateMeasure(); InvalidateVisual(); };
+        DataContextChanged += (_, _) =>
+        {
+            InvalidateMeasure();
+            InvalidateVisual();
+            ToolTip = DataContext is GitReferenceRow { Reference: var b } ? string.Join("\n", new[] { b.Shown, b.Person.ToString(), b.Subject }.Where(t => t.Length > 0)) : null;
+        };
         SetBinding(IsSelectedProperty, new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
     }
 
@@ -53,7 +59,7 @@ internal sealed class GitRow : FrameworkElement
     public static readonly RoutedEvent ToggledEvent = EventManager.RegisterRoutedEvent("Toggled", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(GitRow));
 
     /// <summary>A list of such rows. Only those on the screen are made.</summary>
-    public static ListBox List(string name)
+    public static ListBox List(string name, bool small = false)
     {
         var list = new ListBox { SelectionMode = System.Windows.Controls.SelectionMode.Single, BorderBrush = System.Windows.Media.Brushes.Transparent, Background = System.Windows.Media.Brushes.Transparent, ItemTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(GitRow)) } };
         VirtualizingPanel.SetVirtualizationMode(list, VirtualizationMode.Recycling);
@@ -62,26 +68,30 @@ internal sealed class GitRow : FrameworkElement
         var style = new Style(typeof(ListBoxItem), (Style)System.Windows.Application.Current.FindResource(typeof(ListBoxItem)));
         style.Setters.Add(new Setter(System.Windows.Controls.Control.HorizontalContentAlignmentProperty, System.Windows.HorizontalAlignment.Stretch));
         style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding { Converter = Words.Instance }));
+        if (small) style.Setters.Add(new Setter(System.Windows.Controls.Control.PaddingProperty, new Thickness(8, 3, 8, 3)));
         list.ItemContainerStyle = style;
         return list;
     }
 
     /// <summary>What a screen reader says about a row.</summary>
-    private sealed class Words : IValueConverter
+    public sealed class Words : IValueConverter
     {
         public static readonly Words Instance = new();
         public object Convert(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => value switch
         {
             GitChoice c => $"{c.Change.Path}, {GitService.WordFor(c.Change.Sign)}, {(c.IsChosen ? T("chosen|Git") : T("not chosen|Git"))}{(c.Note.Length > 0 ? ", " + c.Note : "")}",
             GitChange c => $"{c.Path}, {GitService.WordFor(c.Sign)}",
-            GitCommit c => $"{c.Subject}, {c.Author}, {c.Date:g}",
-            GitBranch b => (b.Remote == null ? b.Name : $"{b.Remote}/{b.Name}") + (b.IsCurrent ? ", " + T("current|branch") : ""),
+            GitLogRow r => r.ToString(),
+            GitReferenceRow { Reference: var b } => string.Join(", ", new[] { b.Shown, b.IsCurrent ? T("current|branch") : "", b.Ahead > 0 ? T("To push: {0}", b.Ahead) : "", b.Behind > 0 ? T("To pull: {0}", b.Behind) : "", b.IsGone ? T("deleted on the server|Git") : "", b.Person.Name }.Where(w => w.Length > 0)),
+            GitGroupRow g => $"{g.Title}, {g.Count}",
+            GitMoreRow m => m.Title,
+            GitVersion v => v.Title,
             _ => ""
         };
         public object ConvertBack(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
     }
 
-    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, DataContext is GitCommit or GitBranch ? 34 : 20);
+    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, 20);
 
     private Brush Color(string key) => (Brush)FindResource((bool)GetValue(IsSelectedProperty) ? "ButtonText" : key);
 
@@ -99,18 +109,41 @@ internal sealed class GitRow : FrameworkElement
                 DrawFile(dc, choice.Change, Box + 10, width, middle, dip, choice.Note);
                 break;
             case GitChange change: DrawFile(dc, change, 0, width, middle, dip, ""); break;
-            case GitCommit commit:
-                _regular.Draw(dc, commit.Subject.Length > 0 ? commit.Subject : "—", 0, 9, width, FontSize, Color("TextPrimary"), dip);
-                _regular.Draw(dc, $"{commit.Author}   •   {commit.Date:yyyy-MM-dd HH:mm}   •   {commit.Id.Substring(0, Math.Min(7, commit.Id.Length))}", 0, 26, width, Small, Color("TextSecondary"), dip);
+            case GitReferenceRow row: DrawReference(dc, row, width, middle, dip); break;
+            case GitGroupRow group:
+                GitShapes.Draw(dc, group.IsFolded ? GitShapes.Unfold : GitShapes.Fold, -3, middle, 13, Color("TextSecondary"));
+                _regular.Draw(dc, group.Title, 14, middle, width - 50, Small + 0.5, Color("TextSecondary"), dip);
+                _regular.Draw(dc, group.Count.ToString(), width - 40, middle, 40, Small, Color("TextSecondary"), dip, alignRight: true);
                 break;
-            case GitBranch branch:
-                if (branch.IsCurrent) dc.DrawEllipse(Color("AccentGreen"), null, new Point(5, 9), 4, 4);
-                (branch.IsCurrent ? _semibold : _regular).Draw(dc, branch.Name, 18, 9, width - 18, FontSize, Color("TextPrimary"), dip);
-                string about = branch.Remote != null ? T("only on the server ({0})|Git", branch.Remote) : branch.IsGone ? T("no longer on the server|Git") : branch.Upstream ?? T("only on this computer|Git");
-                if (branch.Time > 0) about += $"   •   {DateTimeOffset.FromUnixTimeSeconds(branch.Time).LocalDateTime:yyyy-MM-dd HH:mm}";
-                _regular.Draw(dc, about, 18, 26, width - 18, Small, Color("TextSecondary"), dip);
-                break;
+            case GitMoreRow more: _regular.Draw(dc, more.Title, 22, middle, width - 22, FontSize, Color("AccentBlue"), dip); break;
+            case GitVersion version: _regular.Draw(dc, version.Title, 0, middle, width, FontSize, Color("TextPrimary"), dip); break;
         }
+    }
+
+    private void DrawReference(DrawingContext dc, GitReferenceRow row, double width, double middle, double dip)
+    {
+        var b = row.Reference;
+        var (shape, color) = b.IsCurrent ? (GitShapes.Check, "AccentBlue") : b.Kind switch { GitReferenceKind.Branch => (GitShapes.Branch, "AccentGreen"), GitReferenceKind.Remote => (GitShapes.Cloud, "TextSecondary"), _ => (GitShapes.Tag, "AccentAmber") };
+        GitShapes.Draw(dc, shape, 0, middle, 14, Color(color));
+        // On the right: what waits for the server, or whose the last commit is
+        double right = width;
+        string way = (b.Ahead > 0 ? "↑ " + b.Ahead : "") + (b.Behind > 0 ? (b.Ahead > 0 ? "  " : "") + "↓ " + b.Behind : "");
+        foreach (var (text, key, isBold) in new[] { (b.Kind == GitReferenceKind.Tag || way.Length > 0 ? "" : b.Person.Initials, ThemeService.LaneColors[b.Person.Color], true), (way, "AccentBlue", true), (b.IsGone ? T("deleted on the server|Git") : "", "AccentAmber", false) })
+        {
+            if (text.Length == 0) continue;
+            double wide = Math.Min((isBold ? _semibold : _regular)!.Measure(text, Small, dip), width * 0.45);
+            (isBold ? _semibold : _regular)!.Draw(dc, text, right - wide, middle, wide + 1, Small, Color(key), dip);
+            right -= wide + 8;
+        }
+        const double left = 22;
+        var painter = b.IsCurrent ? _semibold! : _regular!;
+        if (!(bool)GetValue(IsSelectedProperty))
+            foreach (var (start, length) in row.Found)
+            {
+                double from = left + painter.Measure(b.Name.Substring(0, start), FontSize, dip), wide = painter.Measure(b.Name.Substring(start, length), FontSize, dip);
+                if (from < right) dc.DrawRoundedRectangle((Brush)FindResource("FoundBg"), null, new Rect(from, middle - 9, Math.Min(wide, right - from), 18), 3, 3);
+            }
+        painter.Draw(dc, b.Name, left, middle, right - left, FontSize, Color("TextPrimary"), dip);
     }
 
     private void DrawBox(DrawingContext dc, bool isOn, double middle)
@@ -137,6 +170,14 @@ internal sealed class GitRow : FrameworkElement
             double wide = Math.Min(_regular!.Measure(note, Small, dip), Math.Max(0, width - x) * 0.55);
             _regular.Draw(dc, note, width - wide, middle, wide + 1, Small, Color("AccentAmber"), dip);
             width -= wide + 10;
+        }
+        foreach (var (count, sign, key) in new[] { (change.Removed, "−", "AccentRed"), (change.Added, "+", "AccentGreen") })
+        {
+            if (count is not > 0) continue;
+            string number = sign + count;
+            double wide = _regular!.Measure(number, Small, dip);
+            _regular.Draw(dc, number, width - wide, middle, wide + 1, Small, Color(key), dip);
+            width -= wide + 9;
         }
         double nameWidth = Math.Min(_regular!.Measure(name, FontSize, dip), Math.Max(0, width - x));
         _regular.Draw(dc, name, x, middle, nameWidth + 1, FontSize, Color("TextPrimary"), dip);

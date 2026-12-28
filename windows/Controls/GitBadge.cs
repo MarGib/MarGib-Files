@@ -19,6 +19,33 @@ using Size = System.Windows.Size;
 
 namespace MarGibFiles.Controls;
 
+/// <summary>Small pictures for Git, drawn with one line in the color of the text beside them.</summary>
+internal static class GitShapes
+{
+    public static readonly Geometry Branch = Parse("M4,2.6 A1.7,1.7 0 1 0 4,6 A1.7,1.7 0 1 0 4,2.6 M4,6 V11.4 M4,11.4 A1.7,1.7 0 1 0 4,14.8 A1.7,1.7 0 1 0 4,11.4 M11,2.6 A1.7,1.7 0 1 0 11,6 A1.7,1.7 0 1 0 11,2.6 M11,6 C11,9.4 4,8 4,11.4");
+    public static readonly Geometry Cloud = Parse("M4.2,12.5 H11.2 A2.9,2.9 0 0 0 11.7,6.8 A4,4 0 0 0 4,6.2 A3.2,3.2 0 0 0 4.2,12.5 Z");
+    public static readonly Geometry Laptop = Parse("M3.2,4 H12.8 V10.6 H3.2 Z M1.4,13 H14.6");
+    public static readonly Geometry Folder = Parse("M2,4.4 H6.4 L7.8,6 H14 V12.8 H2 Z");
+    public static readonly Geometry Shield = Parse("M8,2.2 L13,4 V8 C13,11 10.8,13 8,14 C5.2,13 3,11 3,8 V4 Z M8,5.4 V8.8 M8,11 V11.1");
+    public static readonly Geometry Lock = Parse("M4,7.4 H12 V13.4 H4 Z M5.6,7.4 V5.4 A2.4,2.4 0 0 1 10.4,5.4 V7.4");
+
+    public static readonly Geometry Tag = Parse("M2.4,2.4 H8 L14,8.4 L8.4,14 L2.4,8 Z M5.4,5.4 V5.5");
+    public static readonly Geometry Check = Parse("M3,8.4 L6.4,11.8 L13,4.6");
+    public static readonly Geometry Fold = Parse("M4,6.4 L8,10.4 L12,6.4");
+    public static readonly Geometry Unfold = Parse("M6.4,4 L10.4,8 L6.4,12");
+
+    private static Geometry Parse(string data) { var g = Geometry.Parse(data); g.Freeze(); return g; }
+
+    /// <param name="x">The left side of a square in the middle of the line.</param>
+    public static void Draw(DrawingContext dc, Geometry shape, double x, double middle, double size, Brush brush)
+    {
+        double scale = size / 16;
+        dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, x, middle - 8.2 * scale));
+        dc.DrawGeometry(null, new Pen(brush, 1.35 / scale) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, shape);
+        dc.Pop();
+    }
+}
+
 /// <summary>
 /// The branch of a repository behind the path of a panel: its name, how many files have changed, what waits to be sent
 /// and to be got, and where the repository lives. When there is less room, the less important parts go first.
@@ -28,15 +55,6 @@ internal sealed class GitBadge : FrameworkElement
     private const double Tall = 24, Pad = 9, Gap = 6, Icon = 14, FontSize = 12;
     private const int ShortestName = 8;
     private static TextPainter? _regular, _semibold;
-    private static readonly Geometry Branch = Parse("M4,2.6 A1.7,1.7 0 1 0 4,6 A1.7,1.7 0 1 0 4,2.6 M4,6 V11.4 M4,11.4 A1.7,1.7 0 1 0 4,14.8 A1.7,1.7 0 1 0 4,11.4 M11,2.6 A1.7,1.7 0 1 0 11,6 A1.7,1.7 0 1 0 11,2.6 M11,6 C11,9.4 4,8 4,11.4");
-    private static readonly Geometry Cloud = Parse("M4.2,12.5 H11.2 A2.9,2.9 0 0 0 11.7,6.8 A4,4 0 0 0 4,6.2 A3.2,3.2 0 0 0 4.2,12.5 Z");
-    private static readonly Geometry Laptop = Parse("M3.2,4 H12.8 V10.6 H3.2 Z M1.4,13 H14.6");
-    private static readonly Geometry Folder = Parse("M2,4.4 H6.4 L7.8,6 H14 V12.8 H2 Z");
-    private static readonly Geometry Shield = Parse("M8,2.2 L13,4 V8 C13,11 10.8,13 8,14 C5.2,13 3,11 3,8 V4 Z M8,5.4 V8.8 M8,11 V11.1");
-    private static readonly Geometry Lock = Parse("M4,7.4 H12 V13.4 H4 Z M5.6,7.4 V5.4 A2.4,2.4 0 0 1 10.4,5.4 V7.4");
-
-    private static Geometry Parse(string data) { var g = Geometry.Parse(data); g.Freeze(); return g; }
-
     private GitState? _state;
     private string _name = "";
     private int _count, _ahead, _behind;
@@ -72,8 +90,8 @@ internal sealed class GitBadge : FrameworkElement
         (_ahead, _behind) = status?.Distance ?? (0, 0);
         _place = state.Problem?.Reason switch
         {
-            GitReason.NotTrusted => Shield, GitReason.NotOwner => Lock,
-            _ => state.Address.Kind switch { ServerKind.OnlyHere => Laptop, ServerKind.Folder => Folder, _ => Cloud }
+            GitReason.NotTrusted => GitShapes.Shield, GitReason.NotOwner => GitShapes.Lock,
+            _ => state.Address.Kind switch { ServerKind.OnlyHere => GitShapes.Laptop, ServerKind.Folder => GitShapes.Folder, _ => GitShapes.Cloud }
         };
         ToolTip = Describe(state);
         System.Windows.Automation.AutomationProperties.SetName(this, "Git: " + ((string)ToolTip).Replace("\n", ", "));
@@ -111,7 +129,7 @@ internal sealed class GitBadge : FrameworkElement
     private List<Part> PartsOf(int level, double dip)
     {
         string main = _isActive ? "AccentBlue" : "TextSecondary";
-        var parts = new List<Part> { new() { Shape = Branch, Color = main } };
+        var parts = new List<Part> { new() { Shape = GitShapes.Branch, Color = main } };
         if (level < 4 && _name.Length > 0) parts.Add(new Part { Text = level >= 2 ? Shortened(_name) : _name, IsBold = true, Color = _isActive ? "AccentBlue" : "TextPrimary" });
         if (_count > 0)
         {
@@ -131,7 +149,7 @@ internal sealed class GitBadge : FrameworkElement
             parts.Add(new Part { IsLine = true, Color = "BorderControl" });
             parts.Add(new Part { Shape = _place, Color = main });
         }
-        else if (_place == Shield || _place == Lock) parts.Add(new Part { Shape = _place, Color = main });
+        else if (_place == GitShapes.Shield || _place == GitShapes.Lock) parts.Add(new Part { Shape = _place, Color = main });
         var family = new FontFamily("Segoe UI");
         _regular ??= new TextPainter(family, FontWeights.Normal);
         _semibold ??= new TextPainter(family, FontWeights.SemiBold);
@@ -168,9 +186,7 @@ internal sealed class GitBadge : FrameworkElement
             else if (p.IsDot) dc.DrawEllipse(brush, null, new Point(x + 4, middle), 4, 4);
             else if (p.Shape != null)
             {
-                dc.PushTransform(new TranslateTransform(x - 1, middle - 8.2));
-                dc.DrawGeometry(null, new Pen(brush, 1.35) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, p.Shape);
-                dc.Pop();
+                GitShapes.Draw(dc, p.Shape, x - 1, middle, 16, brush);
             }
             else (p.IsBold ? _semibold! : _regular!).Draw(dc, p.Text!, x, middle, p.Width + 1, FontSize, brush, dip);
             x += p.Width + Gap;

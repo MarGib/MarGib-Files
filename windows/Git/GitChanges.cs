@@ -8,8 +8,10 @@ public enum LineKind
     Same,
     Added,
     Removed,
-    /// <summary>Between two parts, with nothing to show.</summary>
-    Gap
+    /// <summary>Between two parts: equal lines that are not shown.</summary>
+    Gap,
+    /// <summary>Only side by side: the other side has a line here and this one has not.</summary>
+    None
 }
 
 public sealed class DiffLine
@@ -19,6 +21,13 @@ public sealed class DiffLine
     /// <summary>Numbers from 1.</summary>
     public int? Old, New;
     public string Text = "";
+
+    /// <summary>Words that differ from those in the line of the other version.</summary>
+    public List<(int Start, int Length)>? Marks;
+
+    /// <summary>In a gap: the lines that are not shown, and the name under which they can be opened.</summary>
+    public List<string>? Hidden;
+    public int Fold;
 }
 
 public sealed class GitDiff
@@ -28,9 +37,6 @@ public sealed class GitDiff
 
     public List<DiffLine> Lines = new();
     public bool IsBinary;
-
-    /// <summary>Before and after, of what is not text.</summary>
-    public (long Before, long After)? Sizes;
 
     /// <summary>There is more than is shown.</summary>
     public bool IsCut;
@@ -95,7 +101,7 @@ public sealed class GitDiff
         for (int read; size < bytes.Length && (read = file.Read(bytes, size, bytes.Length - size)) > 0;) size += read;
         Array.Resize(ref bytes, size);
         // Git tells text from the rest by a zero in the first 8000 bytes too
-        if (Array.IndexOf(bytes, (byte)0, 0, Math.Min(size, 8000)) >= 0) return new GitDiff { IsBinary = true, Sizes = (0, file.Length) };
+        if (Array.IndexOf(bytes, (byte)0, 0, Math.Min(size, 8000)) >= 0) return new GitDiff { IsBinary = true };
         var lines = Decode(bytes).Split('\n');
         int count = lines[lines.Length - 1].Length == 0 ? lines.Length - 1 : lines.Length;
         return new GitDiff
@@ -179,31 +185,17 @@ public sealed partial class GitRepository
     /// <summary>The name of an empty folder, which depends on the kind of the repository.</summary>
     private string Nothing() => Ask("hash-object", "-t", "tree", "--stdin").Run().Text.Trim();
 
-    /// <summary>What has changed in a file since the last commit.</summary>
-    public GitDiff Diff(GitChange change)
+    /// <summary>The changes of a file that is too large to be read whole, as Git tells them. Null stands for the files on the disk.</summary>
+    public GitDiff Diff(string? before, string? after, GitChange change)
     {
         if (change.IsUntracked) return change.IsFolder ? new GitDiff() : GitDiff.Added(Place.Full(change.Path));
-        string version = Base();
-        var diff = DiffOf(new[] { version }, change);
-        if (diff.IsBinary) diff.Sizes = (SizeIn(version, change.From ?? change.Path), SizeOf(change.Path));
-        return diff;
-    }
-
-    private GitDiff DiffOf(string[] versions, GitChange change)
-    {
+        var versions = before == null ? new[] { "-R", after! } : after == null ? new[] { before } : new[] { before, after };
         var call = Ask(DiffOptions.Concat(new[] { "--unified=3" }).Concat(versions).ToArray()).Paths(change.Paths);
         call.Most = GitDiff.MostBytes;
         var answer = call.Run();
         var diff = GitDiff.Parse(answer.Bytes);
         diff.IsCut |= answer.IsCut;
         return diff;
-    }
-
-    /// <summary>Nothing when there is no such file in the version.</summary>
-    private long SizeIn(string version, string path)
-    {
-        var answer = Ask("cat-file", "-s", version + ":" + path).Answer();
-        return answer.Code == 0 && long.TryParse(answer.Text.Trim(), out long size) ? size : 0;
     }
 
     /// <summary>Records the chosen files, whole. What another program has prepared and is not chosen stays prepared.</summary>

@@ -10,10 +10,7 @@ using MarGibFiles.Git;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
-using Button = System.Windows.Controls.Button;
-using ContextMenu = System.Windows.Controls.ContextMenu;
 using MenuItem = System.Windows.Controls.MenuItem;
-using Orientation = System.Windows.Controls.Orientation;
 
 namespace MarGibFiles;
 
@@ -208,10 +205,14 @@ public partial class MainWindow
 
     private void ShowGitChanges() => OpenGitWindow()?.ShowChanges(null);
 
+    /// <summary>The chosen file, all changed files of a folder, or those that are marked.</summary>
     private void ShowGitDiff()
     {
-        if (ActiveGit is { } state && ActiveGrid.SelectedItem is { IsParentEntry: false } && GitTarget(state) is var (path, _)) OpenGitWindow()?.ShowChanges(path);
-        else OpenGitWindow()?.ShowChanges(null);
+        if (NeedGit() is not { } state) return;
+        var marked = GetSelectedItems(ActiveGrid).Select(i => state.Place.Relative(i.FullPath)).OfType<string>().ToList();
+        var (path, isFolder) = GitTarget(state);
+        if (marked.Count > 1) GitService.CompareWithLast(state, "", marked, path);
+        else GitService.CompareWithLast(state, path, null, isFolder ? null : path);
     }
 
     private void ShowGitHistory()
@@ -289,32 +290,8 @@ public partial class MainWindow
     {
         var menu = Group("gitBranch", "Branch");
         menu.Items.Add(new MenuItem { Header = "…", IsEnabled = false });
-        menu.SubmenuOpened += async (_, e) => { if (ReferenceEquals(e.OriginalSource, menu)) await FillBranchesAsync(menu); };
+        menu.SubmenuOpened += async (_, e) => { if (ReferenceEquals(e.OriginalSource, menu) && ActiveGit is { } state) await GitMenu.FillBranchesAsync(menu, this, state, () => OpenGitWindow()?.ShowBranches()); };
         return menu;
-    }
-
-    private async Task FillBranchesAsync(MenuItem menu)
-    {
-        if (ActiveGit is not { Repository: { } repository } state) return;
-        List<GitBranch> branches;
-        try { branches = await Task.Run(repository.Branches); }
-        catch (Exception ex) when (ex is GitException or IOException) { branches = new(); }
-        const int most = 20;
-        menu.Items.Clear();
-        foreach (var branch in branches.Take(most))
-        {
-            var item = new MenuItem { Header = (branch.Remote == null ? branch.Name : $"{branch.Remote}/{branch.Name}").Replace("_", "__"), IsChecked = branch.IsCurrent };
-            item.Click += async (_, _) => { if (!branch.IsCurrent) await GitService.SwitchAsync(this, state, branch); };
-            menu.Items.Add(item);
-        }
-        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
-        var create = new MenuItem { Header = T("New Branch…") };
-        create.Click += async (_, _) => await GitService.CreateBranchAsync(this, state);
-        menu.Items.Add(create);
-        if (branches.Count <= most) return;
-        var all = new MenuItem { Header = T("All Branches…") };
-        all.Click += (_, _) => OpenGitWindow()?.ShowBranches();
-        menu.Items.Add(all);
     }
 
     private object[] GitItems(bool withServer) => new object[] { "gitWindow", "gitDiff", "gitHistory", "gitOnlyChanged", "-" }
@@ -332,8 +309,8 @@ public partial class MainWindow
         }
         if (ActiveGit is not { } state) return;
         if (state.Problem?.Reason is GitReason.NotTrusted or GitReason.NotOwner) { NeedGit(); return; }
-        var menu = new ContextMenu { PlacementTarget = isLeft ? LeftGit : RightGit, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset = 4, MinWidth = 330 };
-        menu.Items.Add(GitHeader(state, menu));
+        var menu = GitMenu.Under(isLeft ? LeftGit : RightGit);
+        menu.Items.Add(GitMenu.Header(this, state, menu));
         if (GitService.Program == null)
         {
             var install = new MenuItem { Header = T("How to Install Git…") };
@@ -343,39 +320,5 @@ public partial class MainWindow
         else Fill(menu, GitItems(withServer: false));
         AddSymbols(menu);
         menu.IsOpen = true;
-    }
-
-    /// <summary>Where the repository lives, how it stands, and three buttons for the server.</summary>
-    private FrameworkElement GitHeader(GitState state, ContextMenu menu)
-    {
-        var lines = new StackPanel { Margin = new Thickness(10, 6, 10, 4) };
-        lines.Children.Add(Ui.Text(state.Address.Kind == ServerKind.OnlyHere ? state.Name : GitBadge.PlaceOf(state.Address), size: 14, bold: true));
-        var status = state.Status;
-        string about = T("Branch: {0}", state.BranchName);
-        if (status != null) about += "   •   " + (status.IsPartial ? T("Large repository") : status.Changes.Count == 0 ? T("no changes|Git") : T("Changed files: {0}", status.Changes.Count));
-        lines.Children.Add(Ui.Note(about));
-        var (ahead, behind) = status?.Distance ?? (0, 0);
-        if (ahead + behind > 0) lines.Children.Add(Ui.Note(string.Join("   •   ", new[] { ahead > 0 ? T("To push: {0}", ahead) : "", behind > 0 ? T("To pull: {0}", behind) : "" }.Where(x => x.Length > 0))));
-        if (state.Place.Unfinished is { } unfinished) lines.Children.Add(Ui.Text(T("Something is unfinished here: {0}. Finish it in a terminal first.", GitService.NameOf(unfinished)), "AccentAmber", 12));
-        if (state.Address.Kind != ServerKind.OnlyHere && GitService.Program != null)
-        {
-            lines.Children.Add(Ui.Note(GitBadge.LastFetch(state)));
-            var buttons = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(-3, 9, -3, 2) };
-            bool wantsPush = ahead > 0 || status is { Upstream: null, Commit: not null, Branch: not null };
-            foreach (var (id, title, isOn, isMain) in new[]
-            {
-                ("gitFetch", T("Check|Git"), true, false), ("gitPull", behind > 0 ? $"{T("Pull|Git")} {behind}" : T("Pull|Git"), behind > 0, behind > 0), ("gitPush", ahead > 0 ? $"{T("Push|Git")} {ahead}" : T("Push|Git"), wantsPush, wantsPush && behind == 0)
-            })
-            {
-                var button = new Button { Content = title, IsEnabled = isOn, Style = (Style)FindResource(isMain ? "PrimaryButton" : "ActionButton"), Margin = new Thickness(3, 0, 3, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5, ToolTip = _commands[id].Title() };
-                button.Click += async (_, _) => { menu.IsOpen = false; await _commands[id].Run(); };
-                buttons.Children.Add(button);
-            }
-            lines.Children.Add(buttons);
-        }
-        // Drawn without the background and the highlight of other rows
-        var host = new FrameworkElementFactory(typeof(ContentPresenter));
-        host.SetValue(ContentPresenter.ContentSourceProperty, "Header");
-        return new MenuItem { Header = lines, Template = new ControlTemplate(typeof(MenuItem)) { VisualTree = host }, Focusable = false, StaysOpenOnClick = true };
     }
 }

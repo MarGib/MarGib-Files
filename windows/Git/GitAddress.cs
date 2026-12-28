@@ -75,6 +75,9 @@ public sealed class GitAddress
         return path.Length == 0 ? page : page + "/" + Escape(path);
     }
 
+    public string? BranchPage(string name) => PageOf(name, "", true);
+    public string? CommitPage(string id) => Kind == ServerKind.GitHub ? $"{Page}/commit/{id}" : null;
+
     private static string Escape(string text)
     {
         var result = new StringBuilder();

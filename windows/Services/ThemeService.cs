@@ -181,15 +181,17 @@ public static class ThemeService
         c["SyntaxType"] = Hex(code.Type);
         c["SyntaxFunction"] = Hex(code.Function);
         c["SyntaxError"] = Hex(code.Error);
-        // Rows that came and went in a comparison: as much color as the texts on them allow
-        foreach (var (row, sign) in new[] { ("DiffAddedBg", "AccentGreen"), ("DiffRemovedBg", "AccentRed") })
+        // The same amounts of color on all three systems, measured so that every text on them stays clear
+        foreach (var (row, color, amount) in new[]
         {
-            double amount = 0.24;
-            do c[row] = Mix(c["BgPrimary"], c[sign], amount -= 0.01);
-            while (amount > 0.05 && new[] { "TextPrimary", "TextSecondary", sign }.Any(t => Contrast(c[t], c[row]) < TextContrast));
-        }
+            ("DiffAddedBg", "AccentGreen", 0.10), ("DiffRemovedBg", "AccentRed", 0.10), ("DiffAddedWordBg", "AccentGreen", 0.28), ("DiffRemovedWordBg", "AccentRed", 0.28),
+            ("FoundBg", "AccentAmber", 0.35), ("ChosenBg", "AccentBlue", 0.10)
+        }) c[row] = Mix(c["BgPrimary"], c[color], amount);
         return c;
     }
+
+    /// <summary>Six colors for the lanes of a graph and for people. The first one belongs to the present branch.</summary>
+    public static readonly string[] LaneColors = { "SyntaxFunction", "SyntaxString", "SyntaxType", "SyntaxNumber", "SyntaxKeyword", "SyntaxError" };
 
     public static readonly string[] MiddleIds = { "sahara" };
     public static readonly string[] LightIds = Palettes.Where(p => !p.Dark && !MiddleIds.Contains(p.Id)).Select(p => p.Id).ToArray();

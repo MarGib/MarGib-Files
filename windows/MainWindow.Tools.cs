@@ -319,7 +319,7 @@ public partial class MainWindow
     private void BtnDiffFiles_Click(object sender, RoutedEventArgs e)
     {
         if (GridLeft.SelectedItem is { IsDirectory: false, IsRemote: false } l && GridRight.SelectedItem is { IsDirectory: false, IsRemote: false } r)
-            ProDialogsService.ShowDiffDialog(this, l.FullPath, r.FullPath);
+            Controls.DiffWindow.Open(l.FullPath, r.FullPath);
         else ShowToast(T("Select a file in each panel."));
     }
 

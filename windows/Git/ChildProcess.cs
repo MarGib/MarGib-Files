@@ -18,10 +18,15 @@ internal sealed class ChildProcess : IDisposable
 
     private readonly IntPtr _process, _job;
     private readonly uint _id;
-    private readonly Reader _out, _err;
+    private readonly Reader? _out;
+    private readonly Reader _err;
+
+    /// <summary>The first output, when it is read little by little. A program that is far ahead of the reader waits.</summary>
+    internal readonly Stream? Output;
 
     /// <param name="onLine">Gets every line of the second output, also those that replace one another.</param>
-    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, byte[] input, int most, Action<string>? onLine)
+    /// <param name="most">How much of the first output is kept; null when <see cref="Output"/> is read instead.</param>
+    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, byte[] input, int? most, Action<string>? onLine)
     {
         var stdin = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable, 1 << 16);
         var stdout = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, 1 << 16);
@@ -42,7 +47,8 @@ internal sealed class ChildProcess : IDisposable
         {
             foreach (var pipe in new[] { stdin, stdout, stderr }) pipe.DisposeLocalCopyOfClientHandle();
         }
-        _out = new Reader(stdout, most, null);
+        if (most is { } kept) _out = new Reader(stdout, kept, null);
+        else Output = stdout;
         _err = new Reader(stderr, 1 << 20, onLine);
         new Thread(() =>
         {
@@ -51,6 +57,22 @@ internal sealed class ChildProcess : IDisposable
             catch (IOException) { }
         }) { IsBackground = true }.Start();
     }
+
+    /// <summary>For an output that is read while the program works. Closing it stops the program.</summary>
+    internal static ChildProcess Open(string program, string arguments, string folder, IDictionary<string, string> environment) =>
+        new(program, arguments, folder, environment, new byte[0], null, null);
+
+    /// <summary>After the end of the output: how it ended and what it said.</summary>
+    internal (int Code, string Err) Result()
+    {
+        using (var ended = new ManualResetEvent(false) { SafeWaitHandle = new Microsoft.Win32.SafeHandles.SafeWaitHandle(_process, false) }) ended.WaitOne(Patience);
+        _err.Join(1000);
+        GetExitCodeProcess(_process, out int code);
+        return (code, Encoding.UTF8.GetString(_err.Bytes()));
+    }
+
+    /// <summary>Only for a program that changes nothing.</summary>
+    internal void Stop() => TerminateJobObject(_job, 1);
 
     /// <summary>Why a program was stopped.</summary>
     internal enum End { ByItself, Enough, TooLong, Cancelled }
@@ -65,7 +87,7 @@ internal sealed class ChildProcess : IDisposable
         var end = End.ByItself;
         using (var ended = new ManualResetEvent(false) { SafeWaitHandle = new Microsoft.Win32.SafeHandles.SafeWaitHandle(child._process, false) })
         {
-            int which = WaitHandle.WaitAny(new[] { ended, child._out.IsFull, cancel.WaitHandle }, limit);
+            int which = WaitHandle.WaitAny(new[] { ended, child._out!.IsFull, cancel.WaitHandle }, limit);
             if (which != 0)
             {
                 end = which switch { 1 => End.Enough, 2 => End.Cancelled, _ => End.TooLong };
@@ -84,6 +106,7 @@ internal sealed class ChildProcess : IDisposable
 
     public void Dispose()
     {
+        Output?.Dispose();
         CloseHandle(_process);
         CloseHandle(_job);
     }
