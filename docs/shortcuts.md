@@ -39,7 +39,7 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 
 | Action | macOS | Windows |
 |---|---|---|
-| Quick Look, player | `Space`, `⌘Y`, `F3` | `Space`, `F3` |
+| Quick Look, reading text, player | `Space`, `⌘Y`, `F3` | `Space`, `F3` |
 | Edit text | `F4` | `F4` |
 | New file | `⇧F4` | `Shift+F4` |
 | New folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` |
@@ -84,6 +84,25 @@ Mac symbols: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Back
 | List of shortcuts | `⇧F1` | `Shift+F1` |
 
 On a Mac the Windows habits `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` and `⌃W` work in the panels too.
+
+## Text editor
+
+| Action | macOS | Windows |
+|---|---|---|
+| Edit the shown text | `F4` | `F4` |
+| Save | `⌘S` | `Ctrl+S` |
+| Undo / redo | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` |
+| Find | `⌘F` | `Ctrl+F` |
+| Find and replace | `⌥⌘F` | `Ctrl+H` |
+| Next / previous match | `⌘G` / `⇧⌘G`, `F3` / `⇧F3` | `F3` / `Shift+F3` |
+| Go to a line | `⌘L` | `Ctrl+G` |
+| Duplicate lines | `⌘D` | `Ctrl+D` |
+| Delete lines | `⇧⌘K` | `Ctrl+Shift+K` |
+| Move lines up / down | `⌥↑` / `⌥↓` | `Alt+↑` / `Alt+↓` |
+| Indent / outdent the selected lines | `Tab` / `⇧Tab` | `Tab` / `Shift+Tab` |
+| Comment and back | `⌘/` | `Ctrl+/` |
+| Larger / smaller / normal text | `⌘+` / `⌘-` / `⌘0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
+| Close | `⌘W`; while reading `Esc`, `Space`, `F3` | `Esc`; while reading `Space`, `F3` |
 
 ## Player
 

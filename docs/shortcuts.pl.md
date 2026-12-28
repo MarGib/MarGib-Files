@@ -39,7 +39,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 
 | Działanie | macOS | Windows |
 |---|---|---|
-| Szybki przegląd, odtwarzacz | `Spacja`, `⌘Y`, `F3` | `Spacja`, `F3` |
+| Szybki przegląd, czytanie tekstu, odtwarzacz | `Spacja`, `⌘Y`, `F3` | `Spacja`, `F3` |
 | Edycja tekstu | `F4` | `F4` |
 | Nowy plik | `⇧F4` | `Shift+F4` |
 | Nowy folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` |
@@ -84,6 +84,25 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Lista skrótów | `⇧F1` | `Shift+F1` |
 
 Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
+
+## Edytor tekstu
+
+| Działanie | macOS | Windows |
+|---|---|---|
+| Edytuj pokazany tekst | `F4` | `F4` |
+| Zapisz | `⌘S` | `Ctrl+S` |
+| Cofnij / ponów | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` |
+| Znajdź | `⌘F` | `Ctrl+F` |
+| Znajdź i zamień | `⌥⌘F` | `Ctrl+H` |
+| Następne / poprzednie trafienie | `⌘G` / `⇧⌘G`, `F3` / `⇧F3` | `F3` / `Shift+F3` |
+| Przejdź do wiersza | `⌘L` | `Ctrl+G` |
+| Powiel wiersze | `⌘D` | `Ctrl+D` |
+| Usuń wiersze | `⇧⌘K` | `Ctrl+Shift+K` |
+| Przenieś wiersze w górę / w dół | `⌥↑` / `⌥↓` | `Alt+↑` / `Alt+↓` |
+| Zwiększ / zmniejsz wcięcie zaznaczonych wierszy | `Tab` / `⇧Tab` | `Tab` / `Shift+Tab` |
+| Komentarz i z powrotem | `⌘/` | `Ctrl+/` |
+| Większy / mniejszy / zwykły tekst | `⌘+` / `⌘-` / `⌘0` | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
+| Zamknij | `⌘W`; podczas czytania `Esc`, `Spacja`, `F3` | `Esc`; podczas czytania `Spacja`, `F3` |
 
 ## Odtwarzacz
 

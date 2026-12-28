@@ -55,13 +55,14 @@ Written natively for each system, with no bundled libraries.
 | **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
 | **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Interrupted copies continue |
-| **Looking inside** | Quick Look for pictures, PDF and text, preview pane, text editor, audio and video player with subtitles |
+| **Looking inside** | Quick Look for pictures, PDF and text, preview pane, audio and video player with subtitles |
+| **Text and code** | Line numbers and syntax colors for 29 languages, find and replace, tidying, JSON and XML, encodings, files up to 50 MB |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
 | **Archives and safety** | ZIP, AES-256 encryption shared by both systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
 | **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
-| **Your way** | Seven themes, keyboard shortcuts for everything common, your own commands, 10 languages |
+| **Your way** | Fifteen themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 
 Both versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
@@ -91,15 +92,21 @@ It resumes where you stopped and loads subtitles that lie next to the film. **On
 
 ![Player on macOS](macos/screenshots/09-player.png)
 
+### Text and code, read or edited in one window
+
+`Space` shows a file with line numbers and syntax colors, `F4` starts editing in the same place. Search counts and marks every match, and one click sorts lines or formats JSON and XML. **On both systems.**
+
+![Text editor on Windows](windows/screenshots/14-editor.png)
+
 ### A manual that is always at hand
 
 `F1` opens every function, button and shortcut, with a search field, in ten languages. **On both systems.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="MarGib Files Help on Windows">
 
-### Seven themes, light and dark
+### Fifteen themes, from Sakura to Matrix
 
-The contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
+Seven light, seven dark and one in between, or simply the look of your system. Every window takes the colors of the theme, and the contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
 
 ![Themes on macOS](macos/screenshots/23-themes.png)
 

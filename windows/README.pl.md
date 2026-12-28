@@ -43,9 +43,12 @@ Aplikacja nie dołącza żadnych bibliotek. Wszystko pochodzi z Windows lub .NET
 | Ścieżka | Zawartość |
 |---|---|
 | `MainWindow.xaml`, `MainWindow.*.cs` | Okno. [`Commands`](MainWindow.Commands.cs) to jedna tabela wszystkich poleceń, z której powstają menu, skróty i Pomoc |
-| [`Controls`](Controls) | Lista plików, ikony, odtwarzacz, strony PDF, elementy okien |
+| [`Controls`](Controls) | Lista plików, ikony, odtwarzacz, edytor tekstu, ustawienia, strony PDF, elementy okien |
 | [`Services`](Services) | Pliki, transfery, historia, szukanie, archiwa, szyfrowanie, serwery, import zdjęć, motywy, aktualizacje |
 | [`Models`](Models) | Dane plików, kart i transferów |
+| [`Editing`](Editing) | Model tekstu w edytorze, składnia, szukanie, porządkowanie |
+| [`../shared`](../shared) | Tabela 29 języków dla kolorów składni, z przykładami, wspólna z macOS |
+| [`Tests`](Tests) | Kontrole tekstów, kolorów i motywów przy każdym budowaniu oraz testy bez okna |
 | [`Languages`](Languages), [`Help`](Help) | Teksty i Pomoc w dziesięciu językach |
 
 ## Budowanie ze źródeł
@@ -59,9 +62,9 @@ dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 
 ## Szybkość
 
-Mediana czasu od polecenia do gotowego okna, na jednym komputerze, przed pracami nad wersją 3.2.0 i po nich.
+Mediana czasu od polecenia do gotowego okna, na jednym komputerze, przed pracami nad szybkością i po nich.
 
-| | Przed | 3.2.0 |
+| | Przed | Po |
 |---|---|---|
 | Wejście do folderu, 120 plików | 748 ms | 9 ms |
 | Wejście do folderu, 2 000 plików | 786 ms | 8 ms |

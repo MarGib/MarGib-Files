@@ -17,7 +17,7 @@ Ta instrukcja opisuje każdą funkcję. Obie wersje mają takie same menu i funk
 
 7. [Szybki przegląd i panel podglądu](#7-szybki-przegląd-i-panel-podglądu)
 8. [Odtwarzacz audio i wideo](#8-odtwarzacz-audio-i-wideo)
-9. [Edytor tekstu](#9-edytor-tekstu)
+9. [Czytanie i edycja tekstu](#9-czytanie-i-edycja-tekstu)
 
 **Zdjęcia, chmura, porządek**
 
@@ -136,7 +136,7 @@ Na **macOS** jedno okno obejmuje wszystkie konflikty naraz. Na **Windows** decyd
 
 ## 7. Szybki przegląd i panel podglądu
 
-**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF, tekst i zawartość folderów, a także odtwarza dźwięk i wideo. Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. Zamyka go `Spacja` lub `Esc`.
+**Szybki przegląd (Quick Look):** `Spacja` pokazuje plik w dużym oknie bez uruchamiania programu. Wyświetla obrazy, pliki PDF i zawartość folderów, a także odtwarza dźwięk i wideo. Tekst i kod otwierają się we [własnym oknie](#9-czytanie-i-edycja-tekstu). Na **macOS** pokazuje każdy typ, który zna systemowy Szybki przegląd. Zamyka go `Spacja` lub `Esc`.
 
 **Panel podglądu:** `⌥⌘P` albo `Ctrl+Q` otwiera kolumnę, która podąża za kursorem i pokazuje obraz lub tekst, wymiary i daty.
 
@@ -161,11 +161,36 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają podobną nazwę. `C` pozwala wybrać inny plik (**macOS** także język lub dźwięk), a `G` / `H` przesuwa napisy o pół sekundy.
 - **To, czego system nie dekoduje**, otwiera się jednym kliknięciem w innym programie. Na **macOS** to większość filmów DivX i Xvid, DTS i VP8 oraz WMV, a na **Windows** zależy to od zainstalowanych kodeków.
 
-## 9. Edytor tekstu
+## 9. Czytanie i edycja tekstu
 
-`F4` otwiera plik tekstowy. Zapis: `⌘S` / `Ctrl+S`, szukanie: `⌘F` / `Ctrl+F`, zawijanie wierszy można włączyć i wyłączyć. Dolny wiersz pokazuje numer wiersza, kolumny i kodowanie. Zapis zachowuje kodowanie pliku. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program. Pliki większe niż 2 MB otwierają się w podglądzie.
+`Spacja` lub `F3` na pliku tekstowym albo z kodem pokazuje go od razu, z numerami wierszy i kolorami składni 29 języków. Niczego nie zmienisz przypadkiem: edycję włącza `F4` albo przycisk **Edytuj**, w tym samym oknie i w tym samym miejscu. Dopóki tylko czytasz, okno zamyka `Spacja`, `F3` lub `Esc`. `F4` w panelu od razu otwiera plik do edycji.
 
-<img src="../macos/screenshots/14-editor.png" width="760" alt="Edytor tekstu">
+![Edytor tekstu](../windows/screenshots/14-editor.png)
+
+| Chcę | macOS | Windows |
+|---|---|---|
+| Znaleźć tekst i zobaczyć liczbę trafień | `⌘F` | `Ctrl+F` |
+| Znaleźć i zamienić | `⌥⌘F` | `Ctrl+H` |
+| Przejść do następnego / poprzedniego trafienia | `⌘G` / `⇧⌘G` | `F3` / `Shift+F3` |
+| Przejść do wiersza | `⌘L` | `Ctrl+G` |
+| Zapisać | `⌘S` | `Ctrl+S` |
+
+[Wszystkie klawisze edytora](shortcuts.pl.md#edytor-tekstu)
+
+- **Szukanie** może uwzględniać wielkość liter, całe słowa i wyrażenia regularne oraz pokazać listę wszystkich trafień. Na **macOS** może też ograniczyć się do zaznaczonych wierszy. Trafienia są zaznaczone w tekście i przy pasku przewijania. Zaznacz słowo, aby zobaczyć, ile razy występuje.
+- **Porządkowanie** jest pod przyciskiem **Porządkuj** na macOS i **Tekst** na Windows. Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
+- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS są pod przyciskiem z dwiema literami, a na Windows pod przyciskiem **Widok**.
+- **Dolny pasek** pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić; na **Windows** kodowanie i końce wierszy można zmienić tylko podczas edycji. Zapis zachowuje kodowanie i końce wierszy pliku, chyba że je zmienisz. Gdy jakiejś litery nie ma w kodowaniu, aplikacja o tym powie i zaproponuje UTF-8.
+- **Duże pliki:** edytować można pliki do 50 MB. Większe otwierają się tylko do czytania i widać z nich najwyżej pierwsze 100 MB.
+
+Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+
+<details>
+<summary><b>29 języków</b></summary>
+
+JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C#, Objective-C, Java, Kotlin, Swift, Go, Rust, PHP, Ruby, SQL, Bash, PowerShell, Batch, Markdown, Dockerfile, Makefile i Diff.
+
+</details>
 
 ---
 
@@ -322,7 +347,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 | Ustawienie | macOS | Windows |
 |---|---|---|
-| Motyw: systemowy, Jasny, Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast | Tak | Tak |
+| [Motyw](#motywy) | Tak | Tak |
 | Ikony paska: czarne lub białe, w jednym kolorze albo każda w swoim | Tak | Tak |
 | Wielkość tekstu | od 10 do 20 | od 10 do 20 |
 | Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak |
@@ -331,9 +356,22 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Bufor kopiowania | Tak | – |
 | Limit prędkości kopiowania | – | Tak |
 
+### Motywy
+
+| Rodzaj | Motywy |
+|---|---|
+| Jasne | Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda |
+| Ciemne | Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange |
+| Pośredni | Sahara |
+| Taki jak komputer | **Systemowy** na macOS, **Jak w Windows** na Windows |
+
+Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory mają wszystkie okna, także edytor tekstu, odtwarzacz i ustawienia.
+
 ![Motywy](../windows/screenshots/23-themes.png)
 
-**Języki:** polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Obie wersje i ich instrukcje są kompletne we wszystkich dziesięciu. [Jak dodać nowy](../CONTRIBUTING.md#translations).
+### Języki
+
+Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński. Pierwsze uruchomienie używa języka systemu. Gdy go brakuje, na **Macu** aplikacja bierze następny język z listy w Ustawieniach systemowych, a na końcu angielski. Obie wersje i ich instrukcje są kompletne we wszystkich dziesięciu. [Jak dodać nowy](../CONTRIBUTING.md#translations).
 
 ## 24. Pomoc i nowe wersje
 
@@ -344,7 +382,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 - **Skróty klawiszowe** (`⇧F1`): sama lista z wyszukiwarką
 - **Autor i licencja** oraz odnośniki do bloga, tej strony i LinkedIn
 - **Sprawdź aktualizacje…**
-- **Licencja GPL-3.0** (**macOS**): pełny tekst
+- **Licencja GPL-3.0**: pełny tekst
 
 **Nowe wersje** aplikacja znajduje sama, ale niczego nie instaluje, dopóki nie klikniesz. Na **macOS** nad panelami pojawia się pasek z przyciskami **Co nowego** i **Zaktualizuj i uruchom**, a na **Windows** przycisk na górze okna. Foldery i ustawienia zostają. [Szczegóły](installation.pl.md#aktualizacja)
 

@@ -2,7 +2,7 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
-## 3.2.0
+## 3.2.1
 
 The first release under the name MarGib Files, for macOS and Windows.
 
@@ -15,14 +15,16 @@ The first release under the name MarGib Files, for macOS and Windows.
 - A copy gets its final name only when it is complete. When files move to another disk, the originals go only after the copies have been checked. Too little space is reported before copying starts.
 - Undo and redo for copying, moving, renaming, new files and the Trash or Recycle Bin, replaced files included.
 - Photos and films from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
-- Quick Look, preview pane and a text editor that keeps the encoding and warns when another program has changed the file.
-- Player that resumes where you stopped, with subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.
+- Quick Look and a preview pane.
+- One window for reading and editing text and code: line numbers, syntax colors for 29 languages, find and replace with the number of matches and a list of them, regular expressions, sorting and cleaning of lines, JSON and XML formatting, a choice of encoding and line ends. Files up to 50 MB can be edited. The editor warns when another program has changed the file.
+- Player that resumes where you stopped, with moving sound bars on a decibel scale and subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.
 - Files that are only in the cloud carry a mark and are downloaded only when needed.
 - Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files, folder sizes.
 - ZIP, also from files in several folders, checksums, splitting and joining, metadata and EXIF.
 - AES-256 encryption in a format shared by both systems (`.mgenc`). A wrong password or a damaged file is always detected.
 - FTP and FTPS in a panel, with whole folders in both directions, SFTP in a terminal, Windows shares. A server password is saved only if you choose it, in the Keychain or the Credential Manager.
-- Seven themes with text contrast of at least 4.5 : 1.
+- Fifteen themes with text contrast of at least 4.5 : 1. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara. One more choice follows the system. All windows take the colors of the theme.
+- Menus and settings in the same order on both systems. Changes in the settings apply at once.
 - Ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian. The first start uses the language of the system.
 - A manual inside the app (`F1`) with every function, button and shortcut, a search field and a page about the author and license.
 - New versions are found by themselves and installed when you click. The file is checked first, and the old version comes back if the new one does not start.
