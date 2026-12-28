@@ -107,6 +107,7 @@
 "Connected" = "Collegato";
 "Connecting…" = "Connessione…";
 "Continue" = "Continua";
+"Continued at {0}" = "Ripreso da {0}";
 "copied" = "copiata";
 "copied and verified" = "copiato e verificato";
 "copied, stays on the phone: {0}" = "copiato, resta sul telefono: {0}";
@@ -264,6 +265,7 @@
 "freed {0}" = "{0} liberati";
 "Frees {0}. The program asks once more before it deletes." = "Libera {0}. Il programma chiede ancora una volta prima di eliminare.";
 "From a phone" = "Da un telefono";
+"From the Beginning" = "Dall’inizio";
 "From where" = "Da dove";
 "FTP, FTPS and SFTP sites" = "Server FTP, FTPS e SFTP";
 "FTP, FTPS and SFTP Sites…" = "Server FTP, FTPS e SFTP…";
@@ -580,6 +582,7 @@
 "Sort from A to Z" = "Ordina dalla A alla Z";
 "Sort from Z to A" = "Ordina dalla Z alla A";
 "Sort new folders by:" = "Ordina cartelle per:";
+"Sound: {0}" = "Audio: {0}";
 "Space freed on the phone" = "Spazio liberato sul telefono";
 "Spaces to tabs" = "Spazi in tabulazioni";
 "Spaces, tabs and ends of lines" = "Spazi, tabulazioni e fine riga";
@@ -671,6 +674,7 @@
 "the same as {0}" = "uguale a {0}";
 "The server refused the user name or the password." = "Il server ha rifiutato il nome utente o la password.";
 "The Store may ask for a small fee for the HEVC extension." = "Lo Store può chiedere un piccolo importo per l’estensione HEVC.";
+"The subtitles inside this film are pictures, which cannot be shown." = "I sottotitoli di questo film sono immagini che non si possono mostrare.";
 "The whole file has to come from the phone before it can be shown: {0}." = "L’intero file deve arrivare dal telefono prima di poter essere mostrato: {0}.";
 "The window goes on by itself, nothing has to be clicked." = "La finestra prosegue da sola, non serve fare clic.";
 "Theme" = "Tema";
@@ -757,6 +761,7 @@
 "Where to" = "Destinazione";
 "Whole words" = "Parole intere";
 "Windows cannot play this file by itself." = "Windows non può riprodurre da solo questo file.";
+"Windows cannot play this sound." = "Windows non può riprodurre questo audio.";
 "Windows cannot verify the certificate of {0}." = "Windows non può verificare il certificato di {0}.";
 "Windows needs an extension of Microsoft for it." = "Per aprire il file Windows ha bisogno di un’estensione di Microsoft.";
 "Windows needs two extensions of Microsoft for it." = "Per aprirla Windows ha bisogno di due estensioni di Microsoft.";

@@ -140,8 +140,9 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `F` | Tela cheia
 | `N` `B` | Próximo arquivo, arquivo anterior
 | `Esc` | Fecha o reprodutor
+- Mantenha o ponteiro sobre a barra de tempo para ver a imagem daquele momento.
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, desde que este Windows tenha um decodificador. Se não tiver, o reprodutor avisa e abre o vídeo em outro programa com um clique.
-- **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. As que estão dentro de filmes MKV e MP4 e as outras faixas de som ficam no menu da tecla `C`.
 
 # editor Editor de texto
 ^edit: | Abre um arquivo de texto para alterá-lo. {space} e {view:} só o mostram, com os mesmos números de linha e cores; ali `F4` ou [Edit] começa a edição no mesmo lugar.

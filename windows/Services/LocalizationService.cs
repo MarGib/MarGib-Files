@@ -34,6 +34,7 @@ public static class LocalizationService
 
     private static string LangFolder => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lang");
     private static Dictionary<string, string> _texts = new();
+    private static readonly CultureInfo OfWindows = CultureInfo.CurrentCulture;
 
     public static string CurrentCode { get; private set; } = "en";
     public static event Action? LanguageChanged;
@@ -92,6 +93,12 @@ public static class LocalizationService
         try { if (File.Exists(own)) Parse(File.ReadAllText(own, Encoding.UTF8), texts); }
         catch (IOException) { }
         _texts = texts;
+
+        // Numbers are written as in the language of the program, dates and sorting stay as set in Windows
+        var culture = (CultureInfo)OfWindows.Clone();
+        try { culture.NumberFormat = CultureInfo.GetCultureInfo(code).NumberFormat; }
+        catch (CultureNotFoundException) { } // a language of one's own
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = culture;
     }
 
     /// <summary>Reads a text file from the archive with languages and manuals that is built into the program.</summary>

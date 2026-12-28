@@ -107,6 +107,7 @@
 "Connected" = "Підключено";
 "Connecting…" = "Під’єднання…";
 "Continue" = "Продовжити";
+"Continued at {0}" = "Продовжено з {0}";
 "copied" = "скопійована";
 "copied and verified" = "скопійовано й перевірено";
 "copied, stays on the phone: {0}" = "скопійовано, залишається в телефоні: {0}";
@@ -264,6 +265,7 @@
 "freed {0}" = "звільнено {0}";
 "Frees {0}. The program asks once more before it deletes." = "Звільнить {0}. Перед видаленням програма запитає ще раз.";
 "From a phone" = "З телефона";
+"From the Beginning" = "Спочатку";
 "From where" = "Звідки";
 "FTP, FTPS and SFTP sites" = "Сервери FTP, FTPS і SFTP";
 "FTP, FTPS and SFTP Sites…" = "Сервери FTP, FTPS і SFTP…";
@@ -580,6 +582,7 @@
 "Sort from A to Z" = "Сортувати від А до Я";
 "Sort from Z to A" = "Сортувати від Я до А";
 "Sort new folders by:" = "Сортувати нові папки за:";
+"Sound: {0}" = "Звук: {0}";
 "Space freed on the phone" = "Звільниться в телефоні";
 "Spaces to tabs" = "Пробіли на табуляції";
 "Spaces, tabs and ends of lines" = "Пробіли, табуляції та кінці рядків";
@@ -671,6 +674,7 @@
 "the same as {0}" = "такий самий, як {0}";
 "The server refused the user name or the password." = "Сервер відхилив ім’я користувача або пароль.";
 "The Store may ask for a small fee for the HEVC extension." = "За розширення HEVC крамниця може попросити невелику плату.";
+"The subtitles inside this film are pictures, which cannot be shown." = "Субтитри в цьому фільмі є зображеннями, які неможливо показати.";
 "The whole file has to come from the phone before it can be shown: {0}." = "Щоб показати файл, його спершу треба повністю отримати з телефона: {0}.";
 "The window goes on by itself, nothing has to be clicked." = "Вікно саме перейде далі, нічого не треба натискати.";
 "Theme" = "Тема";
@@ -757,6 +761,7 @@
 "Where to" = "Куди";
 "Whole words" = "Цілі слова";
 "Windows cannot play this file by itself." = "Windows не може відтворити цей файл самостійно.";
+"Windows cannot play this sound." = "Windows не може відтворити цей звук.";
 "Windows cannot verify the certificate of {0}." = "Windows не може перевірити сертифікат сервера {0}.";
 "Windows needs an extension of Microsoft for it." = "Windows потребує для цього розширення Microsoft.";
 "Windows needs two extensions of Microsoft for it." = "Windows потребує для цього двох розширень Microsoft.";

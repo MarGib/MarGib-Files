@@ -140,8 +140,9 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `F` | Schermo intero
 | `N` `B` | File successivo, file precedente
 | `Esc` | Chiude il lettore
+- Tieni il puntatore sulla barra del tempo per vedere l’immagine in quel punto.
 - **Film:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, se questo Windows ha un decodificatore adatto. Se manca, il lettore lo dice e apre il film in un altro programma con un clic.
-- **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Quelli contenuti nei film MKV e MP4 e le altre tracce audio sono nel menu del tasto `C`.
 
 # editor Editor di testo
 ^edit: | Apre un file di testo per modificarlo. {space} e {view:} lo mostrano soltanto, con gli stessi numeri di riga e colori; lì `F4` o [Edit] inizia la modifica nello stesso punto.

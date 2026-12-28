@@ -172,7 +172,7 @@ public static class FileSystemService
         return string.IsNullOrEmpty(s) ? "—" : s;
     }
 
-    private static readonly ConcurrentDictionary<string, (string Text, DateTime At)> DriveFreeCache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, (long Free, DateTime At)> DriveFreeCache = new(StringComparer.OrdinalIgnoreCase);
 
     public static string GetDriveFreeText(string path)
     {
@@ -181,12 +181,11 @@ public static class FileSystemService
             string root = Path.GetPathRoot(path) ?? "";
             if (string.IsNullOrEmpty(root)) return "";
             if (DriveFreeCache.TryGetValue(root, out var cached) && (DateTime.UtcNow - cached.At).TotalSeconds < 30)
-                return cached.Text;
+                return FileEntryItem.FormatBytes(cached.Free);
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
-            string txt = FileEntryItem.FormatBytes(d.AvailableFreeSpace);
-            DriveFreeCache[root] = (txt, DateTime.UtcNow);
-            return txt;
+            DriveFreeCache[root] = (d.AvailableFreeSpace, DateTime.UtcNow);
+            return FileEntryItem.FormatBytes(DriveFreeCache[root].Free);
         }
         catch { return ""; }
     }

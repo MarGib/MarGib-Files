@@ -107,6 +107,7 @@
 "Connected" = "Connected";
 "Connecting…" = "Connecting…";
 "Continue" = "Continue";
+"Continued at {0}" = "Continued at {0}";
 "copied" = "copied";
 "copied and verified" = "copied and verified";
 "copied, stays on the phone: {0}" = "copied, stays on the phone: {0}";
@@ -264,6 +265,7 @@
 "freed {0}" = "freed {0}";
 "Frees {0}. The program asks once more before it deletes." = "Frees {0}. The program asks once more before it deletes.";
 "From a phone" = "From a phone";
+"From the Beginning" = "From the Beginning";
 "From where" = "From where";
 "FTP, FTPS and SFTP sites" = "FTP, FTPS and SFTP sites";
 "FTP, FTPS and SFTP Sites…" = "FTP, FTPS and SFTP Sites…";
@@ -580,6 +582,7 @@
 "Sort from A to Z" = "Sort from A to Z";
 "Sort from Z to A" = "Sort from Z to A";
 "Sort new folders by:" = "Sort new folders by:";
+"Sound: {0}" = "Sound: {0}";
 "Space freed on the phone" = "Space freed on the phone";
 "Spaces to tabs" = "Spaces to tabs";
 "Spaces, tabs and ends of lines" = "Spaces, tabs and ends of lines";
@@ -671,6 +674,7 @@
 "the same as {0}" = "the same as {0}";
 "The server refused the user name or the password." = "The server refused the user name or the password.";
 "The Store may ask for a small fee for the HEVC extension." = "The Store may ask for a small fee for the HEVC extension.";
+"The subtitles inside this film are pictures, which cannot be shown." = "The subtitles inside this film are pictures, which cannot be shown.";
 "The whole file has to come from the phone before it can be shown: {0}." = "The whole file has to come from the phone before it can be shown: {0}.";
 "The window goes on by itself, nothing has to be clicked." = "The window goes on by itself, nothing has to be clicked.";
 "Theme" = "Theme";
@@ -757,6 +761,7 @@
 "Where to" = "Where to";
 "Whole words" = "Whole words";
 "Windows cannot play this file by itself." = "Windows cannot play this file by itself.";
+"Windows cannot play this sound." = "Windows cannot play this sound.";
 "Windows cannot verify the certificate of {0}." = "Windows cannot verify the certificate of {0}.";
 "Windows needs an extension of Microsoft for it." = "Windows needs an extension of Microsoft for it.";
 "Windows needs two extensions of Microsoft for it." = "Windows needs two extensions of Microsoft for it.";

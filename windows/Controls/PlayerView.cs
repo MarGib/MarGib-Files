@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -40,17 +42,25 @@ internal sealed class PlayerView : Grid, IDisposable
     private readonly Slider _sound = new() { Maximum = 1, Width = 90, IsMoveToPointEnabled = true, Focusable = false, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _now = Ui.Text("0:00", size: 12), _length = Ui.Text("0:00", "TextSecondary", 12);
     private readonly TextBlock _words, _message;
-    private readonly Button _play, _mute, _speedButton;
+    private readonly Button _play, _mute, _speedButton, _again;
     private readonly DispatcherTimer _timer = new();
     private readonly DispatcherTimer _hide = new() { Interval = TimeSpan.FromSeconds(2.5) };
     private readonly SpectrumView? _spectrum;
 
     private IPlayback _media;
+    private readonly bool _isPhoneFilm;
     private bool _isNative, _triedBoth, _isPlaying = true, _isMoving, _isShowing, _isFailed, _isFullScreen, _isResumed;
     private int _angle, _messageTicks;
-    private double _shift;
+    private double _shift, _place;
     private readonly System.Windows.Input.MouseEventHandler _onMouse;
     private Subtitles? _subtitles;
+    private FilmTracks? _tracks;
+    private CancellationTokenSource _reading = new();
+    private int _voice = -1; // Windows chooses
+    private double? _returnTo;
+    private int _losses;
+    private Popup? _still;
+    private FilmFrames? _frames;
 
     public PlayerView(Window window, string path, bool isAudio, Action openElsewhere)
     {
@@ -76,7 +86,6 @@ internal sealed class PlayerView : Grid, IDisposable
             Effect = new DropShadowEffect { BlurRadius = 6, ShadowDepth = 1, Opacity = 1 }
         };
         _message = Ui.Text("", size: 13);
-        _message.HorizontalAlignment = HorizontalAlignment.Center;
         _message.VerticalAlignment = VerticalAlignment.Center;
 
         // ── Buttons ──
@@ -120,7 +129,12 @@ internal sealed class PlayerView : Grid, IDisposable
         line.Children.Add(_time);
         var buttons = new Grid { Margin = new Thickness(0, 6, 0, 0) };
         buttons.Children.Add(left);
-        buttons.Children.Add(_message);
+        _again = Ui.Button(window, T("From the Beginning"), () => { MoveTo(0); _again!.Visibility = Visibility.Collapsed; _message.Text = ""; });
+        (_again.Visibility, _again.Focusable, _again.Margin) = (Visibility.Collapsed, false, new Thickness(10, 0, 0, 0));
+        var middle = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        middle.Children.Add(_message);
+        middle.Children.Add(_again);
+        buttons.Children.Add(middle);
         buttons.Children.Add(right);
         var rows = new StackPanel();
         rows.Children.Add(line);
@@ -135,12 +149,17 @@ internal sealed class PlayerView : Grid, IDisposable
 
         // Films of phones are usually HEVC, which only the second way plays
         string type = Path.GetExtension(path).ToLowerInvariant();
-        _isNative = !isAudio && (type is ".mov" or ".m4v" or ".3gp" || path.Any(c => c is >= '' and <= ''));
+        _isNative = _isPhoneFilm = !isAudio && (type is ".mov" or ".m4v" or ".3gp" || path.Any(c => c is >= '' and <= ''));
         // Without the decoder there would be sound and a black picture
         var missing = isAudio ? new List<string>() : Codecs.MissingFor(path);
         _media = missing.Count > 0 ? new NoPlayback() : Open();
         if (missing.Count > 0) ExplainCodecs(missing);
-        if (!isAudio) _subtitles = Subtitles.Beside(path).Select(Subtitles.Load).FirstOrDefault(s => s != null);
+        if (!isAudio)
+        {
+            FindSubtitles();
+            _time.MouseMove += (_, e) => ShowStill(e);
+            _time.MouseLeave += (_, _) => HideStill();
+        }
 
         _time.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _isMoving = true));
         _time.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => { _isMoving = false; MoveTo(_time.Value); }));
@@ -202,14 +221,15 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private IPlayback Open()
     {
-        IPlayback media = _isNative ? new NativePlayback(_path) : new WpfPlayback(_path, isFilm: !_isAudio);
-        media.Failed += OnFailed;
+        IPlayback media = _isNative ? new NativePlayback(_path, _voice < 0 ? -1 : _tracks!.StreamOf(_voice), _tracks?.Voices.Count ?? 0) : new WpfPlayback(_path, isFilm: !_isAudio);
+        media.Failed += reason => { if (media == _media) OnFailed(reason); }; // one that is closed may still complain
         media.Ended += () => { _isPlaying = false; ShowPlaying(); ShowDeck(); };
         if (_isAudio) media.View.Visibility = Visibility.Hidden;
         _stage.Children.Insert(0, media.View);
         media.Volume = _volume;
         media.IsMuted = _isMuted;
-        media.Play();
+        if (_isNative && _returnTo is { } place) (media.Position, _isResumed) = (TimeSpan.FromSeconds(place), true);
+        if (_isPlaying) media.Play(); else media.Pause();
         if (_speed != 1) media.Speed = _speed;
         _speedButton.Content = $"{_speed}×";
         _mute.Content = _isMuted ? MutedSign : SoundSign;
@@ -245,6 +265,20 @@ internal sealed class PlayerView : Grid, IDisposable
         if (_isFailed) return;
         _stage.Children.Remove(_media.View);
         _media.Dispose();
+        if (_voice >= 0)
+        {
+            (_voice, _isNative, _returnTo, _isResumed) = (-1, _isPhoneFilm, _place, false);
+            _media = Open();
+            Say(T("Windows cannot play this sound."));
+            return;
+        }
+        if (!_isAudio && _isResumed && ++_losses <= 3)
+        {
+            // Windows gives up some MKV after a jump. Going to the place before the start is the way that always works
+            (_isNative, _returnTo) = (true, _place);
+            _media = Open();
+            return;
+        }
         if (!_isAudio && !_triedBoth)
         {
             _triedBoth = true;
@@ -280,8 +314,17 @@ internal sealed class PlayerView : Grid, IDisposable
             if (!_isResumed)
             {
                 _isResumed = true;
-                double stopped = PlaybackPositions.Get(_path);
-                if (stopped > 0 && stopped < duration) MoveTo(now = stopped);
+                double stopped = _returnTo ?? PlaybackPositions.Get(_path);
+                if (stopped > 0 && stopped < duration)
+                {
+                    MoveTo(now = stopped);
+                    if (_returnTo == null)
+                    {
+                        Say(T("Continued at {0}", Clock(stopped)));
+                        _messageTicks += 3000; // time enough for the button
+                        _again.Visibility = Visibility.Visible;
+                    }
+                }
             }
             if (!_isMoving)
             {
@@ -291,12 +334,14 @@ internal sealed class PlayerView : Grid, IDisposable
                 _isShowing = false;
                 _now.Text = Clock(now);
             }
+            if (now > _returnTo + 2) _losses = 0;
+            if (now > 0) _place = now;
             _length.Text = Clock(duration);
         }
         string words = _subtitles?.At(now - _shift) ?? "";
         if (_words.Text != words) _words.Text = words;
         _words.Visibility = words.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (_message.Text.Length > 0 && Environment.TickCount - _messageTicks > 2500) _message.Text = "";
+        if (_message.Text.Length > 0 && Environment.TickCount - _messageTicks > 2500) (_message.Text, _again.Visibility) = ("", Visibility.Collapsed);
     }
 
     private void ShowPlaying() => _play.Content = _isPlaying ? PauseSign : PlaySign;
@@ -322,7 +367,7 @@ internal sealed class PlayerView : Grid, IDisposable
         double duration = _media.Duration.TotalSeconds;
         if (duration <= 0 || _isFailed) return;
         seconds = Math.Max(0, Math.Min(duration - 0.05, seconds));
-        _media.Position = TimeSpan.FromSeconds(seconds);
+        _media.Position = TimeSpan.FromSeconds(_place = seconds);
         _now.Text = Clock(seconds);
     }
 
@@ -356,6 +401,7 @@ internal sealed class PlayerView : Grid, IDisposable
     private void Say(string text)
     {
         _message.Text = text;
+        _again.Visibility = Visibility.Collapsed;
         _messageTicks = Environment.TickCount;
         ShowDeck();
     }
@@ -390,7 +436,88 @@ internal sealed class PlayerView : Grid, IDisposable
         if (_isFullScreen) _hide.Start();
     }
 
-    // ── Subtitles ──
+    // ── The picture above the time ──
+
+    private void ShowStill(System.Windows.Input.MouseEventArgs e)
+    {
+        if (_isFailed || _media.Duration == TimeSpan.Zero || _time.Template.FindName("PART_Track", _time) is not Track track) return;
+        if (_still == null)
+        {
+            var image = new System.Windows.Controls.Image { Width = StillWidth, Height = StillWidth * 9 / 16, Stretch = Stretch.Uniform };
+            var clock = Ui.Text("", size: 11.5);
+            clock.HorizontalAlignment = HorizontalAlignment.Center;
+            var card = new Border { Child = new StackPanel { Children = { image, clock } }, Padding = new Thickness(5, 5, 5, 3), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1) };
+            card.SetResourceReference(Border.BackgroundProperty, "BgCard");
+            card.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
+            _still = new Popup { Child = card, PlacementTarget = _time, Placement = PlacementMode.Relative, AllowsTransparency = true, IsHitTestVisible = false, VerticalOffset = -StillWidth * 9 / 16 - 36 };
+        }
+        double seconds = Math.Max(0, Math.Min(_time.Maximum, track.ValueFromPoint(e.GetPosition(track))));
+        _still.HorizontalOffset = Math.Max(0, Math.Min(_time.ActualWidth - StillWidth - 12, e.GetPosition(_time).X - StillWidth / 2 - 6));
+        var stack = (StackPanel)((Border)_still.Child).Child;
+        ((TextBlock)stack.Children[1]).Text = Clock(seconds);
+        FilmFrames? frames = null;
+        frames = _frames ??= new FilmFrames(_path, (int)(StillWidth * 2), (_, picture) => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_frames == null || _frames != frames) return; // the pointer has left meanwhile
+            ((System.Windows.Controls.Image)stack.Children[0]).Source = picture;
+            _still.IsOpen = true;
+        })));
+        frames.Ask(seconds);
+    }
+
+    private const double StillWidth = 176;
+
+    private void HideStill()
+    {
+        _frames?.Dispose();
+        _frames = null;
+        if (_still != null) _still.IsOpen = false;
+    }
+
+    // ── Subtitles and voices ──
+
+    /// <summary>Those next to the film, otherwise those inside it in the language of the user, unless that is what is spoken.</summary>
+    private async void FindSubtitles()
+    {
+        var cancel = _reading.Token;
+        var (beside, tracks) = await Task.Run(() => (Subtitles.Beside(_path).Select(Subtitles.Load).FirstOrDefault(s => s != null), FilmTracks.Read(_path)));
+        if (cancel.IsCancellationRequested) return;
+        _tracks = tracks;
+        if (beside != null) _subtitles = beside;
+        else if (tracks != null && !(tracks.Voices.Count > 0 && tracks.Voices[0].IsIn(CurrentCode)) && tracks.Texts.Find(t => t.IsIn(CurrentCode)) is { } mine) Use(mine);
+    }
+
+    private void Use(Subtitles? subtitles)
+    {
+        _reading.Cancel();
+        _reading = new();
+        (_subtitles, _shift) = (subtitles, 0);
+    }
+
+    private void Use(FilmTracks.Track inside)
+    {
+        Use((Subtitles?)null);
+        double duration = _media.Duration.TotalSeconds;
+        _subtitles = _tracks!.Load(inside, duration > 0 ? _media.Position.TotalSeconds / duration : 0, _reading.Token);
+    }
+
+    /// <summary>By itself the second way of playing takes the first voice as Windows counts them.</summary>
+    private int Voice => _voice >= 0 || !_isNative ? Math.Max(0, _voice) : _tracks!.StreamOf(0);
+
+    /// <summary>The first way of playing knows only one voice, so the film goes on in the other one.</summary>
+    private void UseVoice(int voice)
+    {
+        if (voice == Voice || _isFailed) return;
+        (_returnTo, _isResumed) = (_media.Position.TotalSeconds, false);
+        _stage.Children.Remove(_media.View);
+        _media.Dispose();
+        (_voice, _isNative) = voice == 0 && !_isPhoneFilm ? (-1, false) : (voice, true);
+        _media = Open();
+        _isPlaying = true;
+        ShowPlaying();
+        if (!_media.Rotate(_angle)) _angle = 0;
+        SetRow(_deck, _isFullScreen && _media.AllowsOverlay ? 0 : 2);
+    }
 
     private void Shift(double by)
     {
@@ -401,7 +528,6 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private void ShowSubtitleMenu(Button button)
     {
-        void Use(Subtitles? subtitles) { _subtitles = subtitles; _shift = 0; }
         void Load(string file)
         {
             if (Subtitles.Load(file) is { } loaded) Use(loaded); else Say(T("There are no subtitles in this file."));
@@ -418,9 +544,11 @@ internal sealed class PlayerView : Grid, IDisposable
         void Enlarge(double by) => _words.FontSize = _textSize = Math.Max(12, Math.Min(60, _textSize + by));
 
         var files = Subtitles.Beside(_path);
-        if (_subtitles != null && !files.Contains(_subtitles.Path)) files.Add(_subtitles.Path);
-        var items = new List<object> { MakeItem(T("No Subtitles"), () => Use(null), _subtitles == null) };
+        if (_subtitles is { Inside: null } && !files.Contains(_subtitles.Path)) files.Add(_subtitles.Path);
+        var items = new List<object> { MakeItem(T("No Subtitles"), () => Use((Subtitles?)null), _subtitles == null) };
+        if (_tracks != null) items.AddRange(_tracks.Texts.Select((t, i) => MakeItem(t.Title(i + 1), () => Use(t), t == _subtitles?.Inside)));
         items.AddRange(files.Select(f => MakeItem(Path.GetFileName(f), () => Load(f), f == _subtitles?.Path)));
+        if (_tracks is { HasPictures: true, Texts.Count: 0 }) items.Add(new MenuItem { Header = T("The subtitles inside this film are pictures, which cannot be shown."), IsEnabled = false });
         items.Add(new Separator());
         items.Add(MakeItem(T("Subtitles from a file…"), Choose));
         if (_subtitles != null)
@@ -430,6 +558,11 @@ internal sealed class PlayerView : Grid, IDisposable
             items.Add(MakeItem(T("Subtitles 0.5 s later (H)"), () => Shift(0.5)));
             items.Add(MakeItem(T("Larger subtitles"), () => Enlarge(4)));
             items.Add(MakeItem(T("Smaller subtitles"), () => Enlarge(-4)));
+        }
+        if (_tracks is { Voices.Count: > 1 })
+        {
+            items.Add(new Separator());
+            items.AddRange(_tracks.Voices.Select((v, i) => MakeItem(T("Sound: {0}", v.Title(i + 1)), () => UseVoice(i), i == Voice)));
         }
         ShowMenu(button, items);
     }
@@ -490,6 +623,8 @@ internal sealed class PlayerView : Grid, IDisposable
     {
         _timer.Stop();
         _hide.Stop();
+        _reading.Cancel();
+        HideStill();
         _spectrum?.Dispose();
         _window.PreviewMouseMove -= _onMouse;
         _window.Cursor = null;

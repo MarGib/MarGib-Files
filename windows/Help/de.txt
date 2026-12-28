@@ -140,8 +140,9 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `F` | Vollbild
 | `N` `B` | Nächste Datei, vorige Datei
 | `Esc` | Schließt den Player
+- Halt den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI und WMV, soweit dieses Windows einen Decoder dafür hat. Fehlt er, sagt der Player das und öffnet den Film mit einem Klick in einem anderen Programm.
-- **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Untertitel in MKV- und MP4-Filmen und weitere Tonspuren stehen im Menü unter `C`.
 
 # editor Texteditor
 ^edit: | Öffnet eine Textdatei zum Ändern. {space} und {view:} zeigen sie nur, mit denselben Zeilennummern und Farben; dort beginnt `F4` oder [Edit] die Bearbeitung an derselben Stelle.

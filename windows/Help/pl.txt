@@ -140,8 +140,9 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `F` | Pełny ekran
 | `N` `B` | Następny plik, poprzedni plik
 | `Esc` | Zamyka odtwarzacz
+- Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI i WMV, o ile ten Windows ma dla nich dekoder. Gdy go brakuje, odtwarzacz mówi o tym i jednym kliknięciem otwiera film w innym programie.
-- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Napisy z wnętrza filmów MKV i MP4 oraz inne ścieżki dźwięku są w menu pod `C`.
 
 # editor Edytor tekstu
 ^edit: | Otwiera plik tekstowy do zmiany. {space} i {view:} tylko go pokazują, z tymi samymi numerami wierszy i kolorami; tam `F4` lub [Edit] włącza edycję w tym samym miejscu.

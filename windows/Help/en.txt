@@ -140,8 +140,9 @@ One window shows all files that exist on both sides, with date and size, and say
 | `F` | Full screen
 | `N` `B` | Next file, previous file
 | `Esc` | Closes the player
+- Hold the pointer over the time bar to see the picture at that moment.
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI and WMV, as far as this Windows has a decoder for them. When it has none, the player says so and opens the film in another program with one click.
-- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Those inside MKV and MP4 films, and the other voices of a film, are in the menu under `C`.
 
 # editor Text editor
 ^edit: | Opens a text file to change it. {space} and {view:} only show it, with the same line numbers and colors; there `F4` or [Edit] begins editing in the same place.

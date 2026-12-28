@@ -140,8 +140,9 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `F` | Volledig scherm
 | `N` `B` | Volgend bestand, vorig bestand
 | `Esc` | Sluit de speler
+- Houd de aanwijzer boven de tijdbalk om het beeld op dat moment te zien.
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI en WMV, voor zover deze Windows er een decoder voor heeft. Ontbreekt die, dan meldt de speler dat en opent hij de film met één klik in een ander programma.
-- **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ondertitels in MKV- en MP4-films en andere geluidssporen staan in het menu onder `C`.
 
 # editor Teksteditor
 ^edit: | Opent een tekstbestand om het te wijzigen. {space} en {view:} tonen het alleen, met dezelfde regelnummers en kleuren; daar begint `F4` of [Edit] het bewerken op dezelfde plek.

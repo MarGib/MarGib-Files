@@ -107,6 +107,7 @@
 "Connected" = "Připojeno";
 "Connecting…" = "Připojování…";
 "Continue" = "Pokračovat";
+"Continued at {0}" = "Pokračuje se od {0}";
 "copied" = "zkopírovaná";
 "copied and verified" = "zkopírovaný a ověřený";
 "copied, stays on the phone: {0}" = "zkopírovaný, zůstává v telefonu: {0}";
@@ -264,6 +265,7 @@
 "freed {0}" = "uvolněno {0}";
 "Frees {0}. The program asks once more before it deletes." = "Uvolní {0}. Před smazáním se program ještě jednou zeptá.";
 "From a phone" = "Z telefonu";
+"From the Beginning" = "Od začátku";
 "From where" = "Odkud";
 "FTP, FTPS and SFTP sites" = "Servery FTP, FTPS a SFTP";
 "FTP, FTPS and SFTP Sites…" = "Servery FTP, FTPS a SFTP…";
@@ -580,6 +582,7 @@
 "Sort from A to Z" = "Seřadit od A do Z";
 "Sort from Z to A" = "Seřadit od Z do A";
 "Sort new folders by:" = "Řadit nové složky podle:";
+"Sound: {0}" = "Zvuk: {0}";
 "Space freed on the phone" = "Uvolní se v telefonu";
 "Spaces to tabs" = "Mezery na tabulátory";
 "Spaces, tabs and ends of lines" = "Mezery, tabulátory a konce řádků";
@@ -671,6 +674,7 @@
 "the same as {0}" = "stejný jako {0}";
 "The server refused the user name or the password." = "Server odmítl jméno nebo heslo.";
 "The Store may ask for a small fee for the HEVC extension." = "Za rozšíření HEVC může obchod chtít malý poplatek.";
+"The subtitles inside this film are pictures, which cannot be shown." = "Titulky v tomto filmu jsou obrázky, které nelze zobrazit.";
 "The whole file has to come from the phone before it can be shown: {0}." = "Než se soubor může zobrazit, musí celý přijít z telefonu: {0}.";
 "The window goes on by itself, nothing has to be clicked." = "Okno pokračuje samo, na nic není třeba klikat.";
 "Theme" = "Motiv";
@@ -757,6 +761,7 @@
 "Where to" = "Kam";
 "Whole words" = "Celá slova";
 "Windows cannot play this file by itself." = "Windows tento soubor samy přehrát neumějí.";
+"Windows cannot play this sound." = "Windows tento zvuk neumí přehrát.";
 "Windows cannot verify the certificate of {0}." = "Windows nemohou ověřit certifikát serveru {0}.";
 "Windows needs an extension of Microsoft for it." = "Windows k tomu potřebuje rozšíření od Microsoftu.";
 "Windows needs two extensions of Microsoft for it." = "Windows k tomu potřebuje dvě rozšíření od Microsoftu.";

@@ -140,8 +140,9 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | `F` | Celá obrazovka
 | `N` `B` | Další soubor, předchozí soubor
 | `Esc` | Zavře přehrávač
+- Podržte ukazatel nad časovou osou a uvidíte obraz z toho místa.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI a WMV, pokud pro ně tato Windows mají dekodér. Když chybí, přehrávač to oznámí a jedním kliknutím otevře film v jiném programu.
-- **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Titulky uvnitř filmů MKV a MP4 a další zvukové stopy jsou v nabídce pod `C`.
 
 # editor Textový editor
 ^edit: | Otevře textový soubor k úpravám. {space} a {view:} ho jen ukážou, se stejnými čísly řádků a barvami; tam `F4` nebo [Edit] zahájí úpravy na stejném místě.

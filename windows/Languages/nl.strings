@@ -107,6 +107,7 @@
 "Connected" = "Verbonden";
 "Connecting…" = "Verbinden…";
 "Continue" = "Ga door";
+"Continued at {0}" = "Hervat bij {0}";
 "copied" = "gekopieerd";
 "copied and verified" = "gekopieerd en gecontroleerd";
 "copied, stays on the phone: {0}" = "gekopieerd, blijft op de telefoon: {0}";
@@ -264,6 +265,7 @@
 "freed {0}" = "{0} vrijgemaakt";
 "Frees {0}. The program asks once more before it deletes." = "Maakt {0} vrij. Het programma vraagt het nog een keer voordat het verwijdert.";
 "From a phone" = "Van een telefoon";
+"From the Beginning" = "Vanaf het begin";
 "From where" = "Vanwaar";
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- en SFTP-servers";
 "FTP, FTPS and SFTP Sites…" = "FTP-, FTPS- en SFTP-servers…";
@@ -580,6 +582,7 @@
 "Sort from A to Z" = "Sorteer van A tot Z";
 "Sort from Z to A" = "Sorteer van Z tot A";
 "Sort new folders by:" = "Sorteer nieuwe mappen op:";
+"Sound: {0}" = "Geluid: {0}";
 "Space freed on the phone" = "Komt vrij op de telefoon";
 "Spaces to tabs" = "Spaties naar tabs";
 "Spaces, tabs and ends of lines" = "Spaties, tabs en regeleinden";
@@ -671,6 +674,7 @@
 "the same as {0}" = "gelijk aan {0}";
 "The server refused the user name or the password." = "De server weigerde de gebruikersnaam of het wachtwoord.";
 "The Store may ask for a small fee for the HEVC extension." = "De Store kan een klein bedrag vragen voor de HEVC-extensie.";
+"The subtitles inside this film are pictures, which cannot be shown." = "De ondertitels in deze film zijn afbeeldingen, die niet getoond kunnen worden.";
 "The whole file has to come from the phone before it can be shown: {0}." = "Het hele bestand moet eerst van de telefoon komen voordat het getoond kan worden: {0}.";
 "The window goes on by itself, nothing has to be clicked." = "Het venster gaat vanzelf verder, je hoeft nergens op te klikken.";
 "Theme" = "Thema";
@@ -757,6 +761,7 @@
 "Where to" = "Waarheen";
 "Whole words" = "Hele woorden";
 "Windows cannot play this file by itself." = "Windows kan dit bestand niet zelf afspelen.";
+"Windows cannot play this sound." = "Windows kan dit geluid niet afspelen.";
 "Windows cannot verify the certificate of {0}." = "Windows kan het certificaat van {0} niet controleren.";
 "Windows needs an extension of Microsoft for it." = "Windows heeft er een extensie van Microsoft voor nodig.";
 "Windows needs two extensions of Microsoft for it." = "Windows heeft er twee extensies van Microsoft voor nodig.";
