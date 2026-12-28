@@ -25,6 +25,7 @@ public partial class MainWindow
         using var work = BeginFileWork();
         if (work == null) return;
         ShowToast(note);
+        _toastTimer.Stop(); // the note stays as long as the work takes
         try
         {
             string done = await action();
@@ -35,6 +36,7 @@ public partial class MainWindow
         {
             DialogsService.ShowInfo(this, title, ex.Message, "✕", "#EF4444");
         }
+        if (TxtToast.Text == note) ToastBorder.Visibility = Visibility.Collapsed;
     }
 
     private bool OneLocalFile(out FileEntryItem item)
