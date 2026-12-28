@@ -1,5 +1,6 @@
 // The larger dialogs: search, multi-rename, synchronization, sites, own commands, archives, duplicates, settings.
 #import "MGArchive.h"
+#import "MGPhoto.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGProcess.h"
@@ -244,12 +245,44 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         if (!quietly) [self toast:L(@"Synchronization needs a local folder in both panels.")];
         return;
     }
-    NSString *left = self.left.path, *right = self.right.path;
+    [self sync:self.left.path with:self.right.path quietly:quietly];
+}
+
+/// Says how far a comparison is when it takes longer, and stops it.
+- (void (^)(void))syncProgress:(NSUInteger (^)(void))seen {
+    __block __weak NSWindow *sheet;
+    __block BOOL ended = NO;
+    __weak MGMain *me = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{
+        MGMain *app = me;
+        if (!app || ended || app.window.attachedSheet) return;
+        NSTextField *count = MGLabel(@"", MGTheme.quiet);
+        NSString *(^text)(void) = ^{ return [NSString stringWithFormat:L(@"Folders checked: %@"), MGFormatCount(seen())]; };
+        count.stringValue = text();
+        NSTimer *timer = [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) { if (count.window) count.stringValue = text(); else [t invalidate]; }];
+        timer.tolerance = 0.05;
+        sheet = MGSheet(app.window, @"arrow.triangle.2.circlepath", L(@"Comparing folders…"), MGColumn(@[count]), NSMakeSize(420, 0), @[
+            [MGButton title:Cancel() run:^{ me.syncTurn++; me.syncing = NO; MGEndSheet(sheet); }]]);
+    });
+    return ^{ ended = YES; if (sheet) MGEndSheet(sheet); };
+}
+
+- (void)sync:(NSString *)left with:(NSString *)right quietly:(BOOL)quietly {
+    if (quietly && self.syncing) return;
     if ([MGFileOps isSameFile:left as:right]) { if (!quietly) [self toast:L(@"Both panels show the same folder.")]; return; }
-    BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
+    BOOL shown = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
     __block NSError *error;
     __block NSArray<MGItem *> *l, *r;
-    __block NSUInteger skipped = 0;
+    __block _Atomic(NSUInteger) folders = 0;
+    NSMutableDictionary<NSString *, MGInside *> *insides = [NSMutableDictionary dictionary];
+    MGInside *skipped = [MGInside new];
+    NSUInteger turn = ++self.syncTurn;
+    self.syncing = YES;
+    // By itself it takes no more than ten seconds of every minute.
+    CFAbsoluteTime end = quietly ? CFAbsoluteTimeGetCurrent() + 10 : INFINITY;
+    __weak MGMain *me = self;
+    BOOL (^late)(void) = ^BOOL { MGMain *app = me; return !app || app.syncTurn != turn || CFAbsoluteTimeGetCurrent() > end; };
+    void (^over)(void) = quietly ? nil : [self syncProgress:^NSUInteger { return folders; }];
     // A server or a sleeping disk may take its time, above all in the comparison every minute.
     MGBackground(^{
         NSError *e;
@@ -259,40 +292,80 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         if (e) return;
         NSUInteger a, b, c;
         [MGDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c];
-        if (hidden) return;
+        NSMutableDictionary<NSString *, MGItem *> *twins = [NSMutableDictionary dictionary];
+        for (MGItem *it in r) if (it->isFolder && !it->isParent && it->compare == MGCompareNone) twins[MGNameKey(it->name)] = it;
+        NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
+        for (MGItem *it in l) {
+            MGItem *twin = it->isFolder && !it->isParent && it->compare == MGCompareNone ? twins[MGNameKey(it->name)] : nil;
+            if (twin && ((it->attributes | twin->attributes) & MGAttrLink)) skipped->links++;
+            else if (twin) [pairs addObject:@[it, twin]];
+        }
+        // Several folders at the same time: that is what fast disks are good at.
+        dispatch_apply(pairs.count, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^(size_t i) {
+            MGItem *ours = pairs[i][0], *theirs = pairs[i][1];
+            MGInside *found = [MGDirectory inside:ours.path and:theirs.path showHidden:shown cancelled:late seen:^{ folders++; }];
+            if (!found) return;
+            BOOL hidden = !shown && ((ours->attributes | theirs->attributes) & MGAttrHidden);
+            @synchronized (skipped) {
+                skipped->links += found->links;
+                skipped->hidden += found->hidden + (hidden ? found->different + found->unread : 0);
+                if (!hidden) insides[ours->name] = found;
+            }
+        });
+        if (shown) return;
         // Hidden files that are not shown are only counted, and only those that differ.
         NSMutableSet *names = [NSMutableSet set];
-        NSArray *(^shown)(NSArray<MGItem *> *) = ^(NSArray<MGItem *> *all) {
+        NSArray *(^visible)(NSArray<MGItem *> *) = ^(NSArray<MGItem *> *all) {
             return [all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, NSDictionary *bindings) {
                 if (!(it->attributes & MGAttrHidden)) return YES;
-                if (it->compare != MGCompareNone) [names addObject:it->name.lowercaseString];
+                if (it->compare != MGCompareNone) [names addObject:MGNameKey(it->name)];
                 return NO;
             }]];
         };
-        l = shown(l);
-        r = shown(r);
-        skipped = names.count;
+        l = visible(l);
+        r = visible(r);
+        skipped->hidden += names.count;
     }, ^{
+        if (over) over();
+        if (self.syncTurn != turn) return;   // cancelled, or a newer one has begun
+        self.syncing = NO;
         if (error) { if (!quietly) MGShowError(self.window, error); return; }
         if (quietly && self.window.attachedSheet) return;
-        [self showSync:l with:r from:left to:right hidden:skipped quietly:quietly];
+        [self showSync:l with:r from:left to:right insides:insides skipped:skipped quietly:quietly];
     });
 }
 
-- (void)showSync:(NSArray<MGItem *> *)l with:(NSArray<MGItem *> *)r from:(NSString *)left to:(NSString *)right hidden:(NSUInteger)hidden quietly:(BOOL)quietly {
-    NSString *skipped = hidden ? [NSString stringWithFormat:L(@"Hidden files that differ and were skipped: %lu"), hidden] : nil;
+- (void)showSync:(NSArray<MGItem *> *)l with:(NSArray<MGItem *> *)r from:(NSString *)left to:(NSString *)right insides:(NSDictionary<NSString *, MGInside *> *)insides
+         skipped:(MGInside *)skipped quietly:(BOOL)quietly {
+    NSMutableArray<NSString *> *reasons = [NSMutableArray array];
+    if (skipped->hidden) [reasons addObject:[NSString stringWithFormat:L(@"Hidden files that differ and were skipped: %lu"), skipped->hidden]];
+    if (skipped->links) [reasons addObject:[NSString stringWithFormat:L(@"Links to folders that were skipped: %lu"), skipped->links]];
 
     NSMutableArray<MGItem *> *items = [NSMutableArray array];
     NSMutableArray *rows = [NSMutableArray array];
-    NSMutableIndexSet *checked = [NSMutableIndexSet indexSet];
-    NSMutableSet *unsure = [NSMutableSet set];
-    for (MGItem *it in r) if (it->compare == MGCompareDifferent) [unsure addObject:it->name.lowercaseString];
+    NSMutableIndexSet *checked = [NSMutableIndexSet indexSet], *told = [NSMutableIndexSet indexSet];
+    NSMutableDictionary<NSString *, MGItem *> *unsure = [NSMutableDictionary dictionary];
+    for (MGItem *it in r) if (it->compare == MGCompareDifferent) unsure[MGNameKey(it->name)] = it;
     NSSet<MGItem *> *ours = [NSSet setWithArray:l];
+    BOOL enters = NO;
     // Both sides in one list by name, so that a file that is here and there stands together.
     for (MGItem *it in [[l arrayByAddingObjectsFromArray:r] sortedArrayWithOptions:NSSortStable usingComparator:^(MGItem *a, MGItem *b) { return [a->name localizedStandardCompare:b->name]; }]) {
         BOOL toRight = [ours containsObject:it];
+        MGInside *inside = toRight && it->isFolder && it->compare == MGCompareNone ? insides[it->name] : nil;
+        MGItem *twin = toRight && it->compare == MGCompareDifferent ? unsure[MGNameKey(it->name)] : nil;
+        BOOL clash = twin && twin->isFolder != it->isFolder;
+        if (inside.differs || clash) {
+            [told addIndex:items.count];
+            [items addObject:it];
+            NSMutableArray *why = [NSMutableArray array];
+            if (clash) [why addObject:L(@"a file on one side, a folder on the other")];
+            if (inside && inside->different) { [why addObject:[NSString stringWithFormat:L(@"differs inside: %lu"), inside->different]]; enters = YES; }
+            if (inside && inside->unread) [why addObject:L(@"could not be checked")];
+            [rows addObject:@[it->name, @"", [why componentsJoinedByString:@" · "], clash ? @"" : L(@"folder"), @""]];
+            continue;
+        }
         // Of the same date but another size: nobody can tell which one is right. It is shown once and the user decides.
-        BOOL odd = toRight && it->compare == MGCompareDifferent && [unsure containsObject:it->name.lowercaseString];
+        BOOL odd = twin != nil;
         if (it->compare != MGCompareUnique && it->compare != MGCompareNewer && !odd) continue;
         if (!odd) [checked addIndex:items.count];
         [items addObject:it];
@@ -300,15 +373,21 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
                           it->compare == MGCompareUnique ? L(@"missing on the other side") : odd ? L(@"same date, other size") : L(@"newer, replaces the older"),
                           it.sizeText, it.modifiedText]];
     }
-    if (!items.count) { if (!quietly) [self toast:skipped ?: L(@"Both folders hold the same files.")]; return; }
+    if (!items.count) {   // only what was looked at to the end is the same
+        if (quietly) return;
+        if (reasons.count) MGAlert(self.window, L(@"In what was checked there are no differences."), [reasons componentsJoinedByString:@"\n"]);
+        else [self toast:L(@"Both folders hold the same files.")];
+        return;
+    }
     // The check every minute says the same thing only once.
     NSString *state = [NSString stringWithFormat:@"%@\n%@\n%@", left, right, rows];
     if (quietly && [state isEqualToString:self.syncShown]) return;
     self.syncShown = state;
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Direction"), L(@"Reason"), L(@"Size"), L(@"Modified")]
-                                            widths:@[@220, @90, @190, @70, @145] checkable:YES];
+                                            widths:@[@220, @90, @210, @70, @135] checkable:YES];
     grid.icon = ^(NSInteger row) { return MGIconFor(items[row]); };
     grid.numbers = [NSIndexSet indexSetWithIndex:3];
+    grid.told = told;
     [grid.checked addIndexes:checked];
     grid.rows = rows;
     // What is replaced goes to the Trash, unless a disk has none.
@@ -317,19 +396,35 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     NSTextField *both = MGLabel(@"⇄", MGTheme.quiet);
     [both setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
     NSMutableArray *views = [@[MGRow(@[[MGPathLabel tight:left], both, [MGPathLabel tight:right], MGSpacer()]), grid] mutableCopy];
-    if (skipped) [views addObject:MGNote(skipped)];
+    if (enters) [views addObject:MGNote(L(@"Folders that differ inside open with a double click."))];
+    for (NSString *reason in reasons) [views addObject:MGNote(reason)];
     [views addObject:MGNote(trash ? L(@"Replaced files go to the Trash, and ⌘Z brings them back.") : L(@"One of the disks has no Trash. Replaced files are deleted for good."))];
     __block __weak NSWindow *sheet;
-    sheet = MGSheet(self.window, @"arrow.triangle.2.circlepath", L(@"Synchronize folders"),
-        MGColumn(views), NSMakeSize(920, 600), @[
-        [MGButton title:L(@"Copy selected") run:^{
-            NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
-            [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
-            MGEndSheet(sheet);
-            [self startTransfer:toRight to:right move:NO conflict:MGConflictReplace];
-            [self startTransfer:toLeft to:left move:NO conflict:MGConflictReplace];
-        }],
-        [MGButton title:Cancel() run:^{ MGEndSheet(sheet); }]]);
+    __weak MGMain *me = self;
+    grid.opened = ^(NSInteger row) {
+        MGItem *it = items[row];
+        MGInside *inside = insides[it->name];
+        if (![told containsIndex:row] || !inside || !inside->different) return;
+        NSString *here = it.path, *there = nil;
+        for (MGItem *other in r) if (other->isFolder && [MGNameKey(other->name) isEqualToString:MGNameKey(it->name)]) there = other.path;
+        MGEndSheet(sheet);
+        [me.left go:here];
+        [me.right go:there];
+        [me sync:here with:there quietly:NO];
+    };
+    MGButton *copy = [MGButton title:L(@"Copy selected") run:^{
+        NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
+        [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
+        MGEndSheet(sheet);
+        [self startTransfer:toRight to:right move:NO conflict:MGConflictReplace];
+        [self startTransfer:toLeft to:left move:NO conflict:MGConflictReplace];
+    }];
+    __weak MGGrid *list = grid;
+    __weak MGButton *copying = copy;
+    grid.checkChanged = ^{ copying.enabled = list.checked.count > 0; };
+    grid.checkChanged();
+    sheet = MGSheet(self.window, @"arrow.triangle.2.circlepath", L(@"Synchronize folders"), MGColumn(views), NSMakeSize(920, 600), @[
+        copy, [MGButton title:Cancel() run:^{ MGEndSheet(sheet); }]]);
 }
 
 - (void)syncFolders:(id)sender { [self syncQuietly:NO]; }

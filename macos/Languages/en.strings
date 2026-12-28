@@ -267,6 +267,15 @@
 "Rename|many" = "Rename";
 "Renamed: %lu" = "Renamed: %lu";
 "Synchronization needs a local folder in both panels." = "Synchronization needs a local folder in both panels.";
+"differs inside: %lu" = "differs inside: %lu";
+"could not be checked" = "could not be checked";
+"a file on one side, a folder on the other" = "a file on one side, a folder on the other";
+"Links to folders that were skipped: %lu" = "Links to folders that were skipped: %lu";
+"In what was checked there are no differences." = "In what was checked there are no differences.";
+"Folders that differ inside open with a double click." = "Folders that differ inside open with a double click.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "What is inside the folders on both sides (%lu) was not compared. Synchronizing does that.";
+"Comparing folders…" = "Comparing folders…";
+"Folders checked: %@" = "Folders checked: %@";
 "Both folders hold the same files." = "Both folders hold the same files.";
 "→ to right" = "→ to right";
 "← to left" = "← to left";

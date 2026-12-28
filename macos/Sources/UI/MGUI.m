@@ -700,6 +700,7 @@ void MGBackground(MGBlock work, MGBlock done) {
         }
         b.accessibilityLabel = _rows[row].firstObject;
         b.state = [_checked containsIndex:row];
+        b.hidden = [self.told containsIndex:row];
         return b;
     }
     if ([column.identifier isEqualToString:@"icon"]) {

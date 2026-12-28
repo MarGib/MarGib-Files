@@ -209,7 +209,7 @@ Green files exist only on one side. When files with the same name differ, the ne
 ^toggleAutoSync: | Repeats the check every 60 seconds and shows the list when something has changed. It never copies by itself.
 ^diffFiles: | Shows the differences between two text files. Select one in each panel. Buttons lead from one difference to the next.
 - Synchronizing never deletes files. Older files that are replaced go to the Trash.
-- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+- Folders on both sides are checked to any depth and listed with the number of differences inside. A double click opens such a folder in both panels.
 - Files with the same date but another size are listed without a tick, because it is not known which one is right.
 - Hidden files are skipped until the panels show them. The window says how many of them differ.
 

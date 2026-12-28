@@ -209,7 +209,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu. Przyciski prowadzą od jednej różnicy do następnej.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
-- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+- Foldery, które są po obu stronach, są sprawdzane na każdą głębokość i mają na liście liczbę różnic w środku. Podwójny klik otwiera taki folder w obu panelach.
 - Pliki o tej samej dacie, ale innym rozmiarze są na liście bez zaznaczenia, bo nie wiadomo, który jest właściwy.
 - Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
 

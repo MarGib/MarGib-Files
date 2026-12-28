@@ -209,7 +209,7 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^toggleAutoSync: | Répète la vérification toutes les 60 secondes et affiche la liste si quelque chose a changé. Ne copie jamais seul.
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau. Des boutons mènent d’une différence à la suivante.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la corbeille.
-- Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
+- Les dossiers présents des deux côtés sont vérifiés à toute profondeur et listés avec le nombre de différences. Un double clic ouvre un tel dossier dans les deux panneaux.
 - Les fichiers de même date mais de taille différente sont listés sans être cochés, car on ne sait pas lequel est le bon.
 - Les fichiers masqués sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
 

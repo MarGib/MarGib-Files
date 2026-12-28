@@ -267,6 +267,15 @@
 "Rename|many" = "Перейменувати";
 "Renamed: %lu" = "Перейменовано: %lu";
 "Synchronization needs a local folder in both panels." = "Для синхронізації на обох панелях потрібна локальна папка.";
+"differs inside: %lu" = "відмінностей усередині: %lu";
+"could not be checked" = "не вдалося перевірити";
+"a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
+"Links to folders that were skipped: %lu" = "Пропущені посилання на папки: %lu";
+"In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
+"Folders that differ inside open with a double click." = "Папки з відмінностями всередині відкриваються подвійним клацанням.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Вміст спільних папок (%lu) не порівняно. Це зробить синхронізація.";
+"Comparing folders…" = "Порівняння папок…";
+"Folders checked: %@" = "Перевірені папки: %@";
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
 "→ to right" = "→ праворуч";
 "← to left" = "← ліворуч";

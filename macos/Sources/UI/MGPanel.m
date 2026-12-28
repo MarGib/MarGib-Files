@@ -981,12 +981,17 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGPlace *place = self.place;
     if (place.site || place.space) { _free.stringValue = @""; _free.toolTip = nil; return; }
     NSString *path = place.path;
-    __block NSString *free;
+    __block NSString *free, *shorter;
     __weak MGPanel *me = self;
-    MGBackground(^{ free = [MGDirectory freeSpaceText:path]; }, ^{
+    MGBackground(^{
+        int64_t room = 0;
+        [MGDirectory spaceAt:path free:&room];
+        shorter = MGFormatSpace(room, 0);
+        free = [MGDirectory freeSpaceText:path];
+    }, ^{
         MGPanel *panel = me;
         if (!panel || panel.place.site || panel.place.space || ![panel.path isEqualToString:path]) return;
-        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), [free componentsSeparatedByString:@" / "].firstObject] : @"";
+        NSString *text = free.length ? [NSString stringWithFormat:L(@"Free %@"), shorter] : @"";
         if (![panel->_free.stringValue isEqualToString:text]) panel->_free.stringValue = text;
         panel->_free.toolTip = free;
     });

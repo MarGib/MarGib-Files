@@ -828,8 +828,14 @@ static NSString *Names(NSArray<NSString *> *paths) {
     else {
         NSUInteger onlyLeft, onlyRight, different;
         [MGDirectory compare:left with:right uniqueLeft:&onlyLeft uniqueRight:&onlyRight different:&different];
-        [self toast:!(onlyLeft + onlyRight + different) ? L(@"Both panels hold the same files.")
-            : [NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different: %lu (blue is newer)"), onlyLeft, onlyRight, different]];
+        // Nobody has looked into the folders that are on both sides.
+        NSUInteger shared = 0;
+        for (MGItem *it in left) shared += it->isFolder && !it->isParent && it->compare == MGCompareNone;
+        NSMutableArray<NSString *> *said = [NSMutableArray array];
+        if (onlyLeft + onlyRight + different) [said addObject:[NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different: %lu (blue is newer)"), onlyLeft, onlyRight, different]];
+        else if (!shared) [said addObject:L(@"Both panels hold the same files.")];
+        if (shared) [said addObject:[NSString stringWithFormat:L(@"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that."), shared]];
+        [self toast:[said componentsJoinedByString:@"\n"]];
     }
     [self.left redraw];
     [self.right redraw];

@@ -209,7 +209,7 @@ Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem
 ^toggleAutoSync: | Opakuje kontrolu každých 60 sekund a ukáže seznam, když se něco změnilo. Sám nikdy nekopíruje.
 ^diffFiles: | Ukáže rozdíly mezi dvěma textovými soubory. Vyberte po jednom v každém panelu. Tlačítka vedou od jednoho rozdílu k dalšímu.
 - Synchronizace nikdy nemaže soubory. Starší soubory, které se nahradí, jdou do koše.
-- Soubory v podsložce, která je na obou stranách, se neporovnávají. Otevřete tuto podsložku v obou panelech.
+- Složky, které jsou na obou stranách, se kontrolují do libovolné hloubky a v seznamu mají počet rozdílů uvnitř. Dvojité kliknutí otevře takovou složku v obou panelech.
 - Soubory se stejným datem, ale jinou velikostí jsou v seznamu bez zaškrtnutí, protože se neví, který je správný.
 - Skryté soubory se přeskakují, dokud je panely neukazují. Okno uvádí, kolik z nich se liší.
 

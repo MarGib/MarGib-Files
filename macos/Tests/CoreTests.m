@@ -212,6 +212,46 @@ static void TestCopy(void) {
     CheckNoTemporaryFiles();
 }
 
+/// Two folders that hold the same at the top and differ deep inside.
+static void TestInside(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    void (^put)(NSString *, NSString *, int) = ^(NSString *at, NSString *text, int later) {
+        [fm createDirectoryAtPath:P(at).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [text writeToFile:P(at) atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1700000000 + later] } ofItemAtPath:P(at) error:nil];
+    };
+    MGInside *(^look)(BOOL) = ^(BOOL hidden) { return [MGDirectory inside:P(@"in/a") and:P(@"in/b") showHidden:hidden cancelled:nil seen:nil]; };
+    for (NSString *side in @[@"in/a", @"in/b"]) for (NSString *f in @[@"same.txt", @"x/y/z/deep.txt", @"x/two.txt", @".git/config"]) put([side stringByAppendingPathComponent:f], @"1", 0);
+    MGInside *i = look(YES);
+    CHECK(!i.differs && !i->hidden && !i->links, "the same");
+    put(@"in/a/x/y/z/deep.txt", @"2", 1);
+    CHECK(look(YES)->different == 0, "two seconds are no difference");
+    put(@"in/a/x/y/z/deep.txt", @"2", 3);
+    CHECK(look(YES)->different == 1, "another date three folders down");
+    put(@"in/b/x/two.txt", @"12", 0);                     // another size
+    put(@"in/a/only/1.txt", @"1", 0); put(@"in/a/only/2.txt", @"1", 0);   // a folder that is missing counts once
+    put(@"in/a/kind", @"1", 0); put(@"in/b/kind/x", @"1", 0);
+    put(@"in/b/fresh.txt", @"1", 0);
+    CHECK(look(YES)->different == 5, "%lu", look(YES)->different);
+    // Hidden files, and everything inside a hidden folder
+    put(@"in/a/.git/config", @"22", 0); put(@"in/a/.git/new", @"1", 0); put(@"in/b/.dot", @"1", 0);
+    CHECK(look(YES)->different == 8 && !look(YES)->hidden, "%lu", look(YES)->different);
+    CHECK(look(NO)->different == 5 && look(NO)->hidden == 3, "%lu %lu", look(NO)->different, look(NO)->hidden);
+    // The same name in two ways of writing
+    put(@"in/a/za\u017c\u00f3.txt", @"1", 0); put(@"in/b/zaz\u0307o\u0301.txt", @"1", 0);
+    put(@"in/a/Big.txt", @"1", 0); put(@"in/b/big.TXT", @"1", 0);
+    CHECK(look(NO)->different == 5, "%lu", look(NO)->different);
+    // A link to the folder above would never end
+    for (NSString *side in @[@"in/a", @"in/b"]) symlink("..", P([side stringByAppendingPathComponent:@"x/up"]).fileSystemRepresentation);
+    i = look(NO);
+    CHECK(i->different == 5 && i->links == 1 && !i->unread, "%lu %lu", i->different, i->links);
+    chmod(P(@"in/b/x/y").fileSystemRepresentation, 0);
+    i = look(NO);
+    chmod(P(@"in/b/x/y").fileSystemRepresentation, 0755);
+    CHECK(i->unread && i.differs && i->different == 4, "%lu", i->different);
+    CHECK(![MGDirectory inside:P(@"in/a") and:P(@"in/b") showHidden:NO cancelled:^BOOL { return YES; } seen:nil], "cancelled");
+}
+
 static void TestMove(void) {
     Write(@"m/a/x.txt", @"x"); Write(@"m/a/sub/y.txt", @"y"); MakeFolder(@"m/b");
     EQUAL(@(Transfer(@[@"m/a"], @"m/b", YES, MGConflictSkip).state), @(MGJobDone));
@@ -1242,7 +1282,8 @@ int main(void) {
         TestLargeListing();
         TestUndo();
         TestTree();
-        TestSearchKeys(); TestSizes(); TestCopy(); TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
+        TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
+        TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);

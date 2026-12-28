@@ -209,7 +209,7 @@ Los archivos verdes solo existen en un lado. Si archivos con el mismo nombre son
 ^toggleAutoSync: | Repite la comprobación cada 60 segundos y muestra la lista si algo ha cambiado. Nunca copia por su cuenta.
 ^diffFiles: | Muestra las diferencias entre dos archivos de texto. Selecciona uno en cada panel. Los botones llevan de una diferencia a la siguiente.
 - La sincronización nunca elimina archivos. Los archivos antiguos reemplazados van a la Papelera.
-- Los archivos de una subcarpeta que existe en ambos lados no se comparan. Abre esa subcarpeta en los dos paneles.
+- Las carpetas que existen en ambos lados se comprueban a cualquier profundidad y aparecen con el número de diferencias. Un doble clic abre esa carpeta en los dos paneles.
 - Los archivos con la misma fecha pero otro tamaño aparecen sin marcar, porque no se sabe cuál es el correcto.
 - Los archivos ocultos se omiten mientras los paneles no los muestren. La ventana dice cuántos de ellos son distintos.
 

@@ -267,6 +267,15 @@
 "Rename|many" = "Přejmenovat";
 "Renamed: %lu" = "Přejmenováno: %lu";
 "Synchronization needs a local folder in both panels." = "Synchronizace vyžaduje v obou panelech místní složku.";
+"differs inside: %lu" = "rozdíly uvnitř: %lu";
+"could not be checked" = "nepodařilo se zkontrolovat";
+"a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
+"Links to folders that were skipped: %lu" = "Přeskočené odkazy na složky: %lu";
+"In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou rozdíly.";
+"Folders that differ inside open with a double click." = "Složky, které se uvnitř liší, otevřete dvojitým kliknutím.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Obsah společných složek (%lu) nebyl porovnán. Udělá to synchronizace.";
+"Comparing folders…" = "Porovnávání složek…";
+"Folders checked: %@" = "Zkontrolované složky: %@";
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
 "→ to right" = "→ doprava";
 "← to left" = "← doleva";

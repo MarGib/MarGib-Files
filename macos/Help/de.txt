@@ -209,7 +209,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus. Tasten führen von einem Unterschied zum nächsten.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
-- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+- Ordner, die es auf beiden Seiten gibt, werden bis in jede Tiefe geprüft und mit der Zahl der Unterschiede aufgeführt. Ein Doppelklick öffnet so einen Ordner in beiden Bereichen.
 - Dateien mit gleichem Datum, aber anderer Größe stehen ohne Häkchen in der Liste, weil nicht klar ist, welche richtig ist.
 - Versteckte Dateien werden übersprungen, solange die Bereiche sie nicht zeigen. Es wird angegeben, wie viele davon sich unterscheiden.
 

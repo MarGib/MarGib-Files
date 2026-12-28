@@ -9,7 +9,8 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 - **The same habits as on Windows and Ubuntu.** The shortcuts with Ctrl work on a Mac as well, `⌃1` to `⌃6` sort, `Esc` leaves the list of all subfolders, a click beside the path lets you type one, and files can be dropped on a tab.
 - **Two texts side by side.** Comparing shows both files with their differences marked down to the word, and buttons lead from one to the next.
 - **Checksums of many files at once.** Paste a sum and the app says whether it fits, and to which file. A check of a list names every file that changed or is missing.
-- **Synchronizing says what it leaves out:** files with the same date but another size are listed without a tick, and hidden files that differ are counted.
+- **Synchronizing looks into the folders that are on both sides**, to any depth, in the background. A folder that differs inside has its own line with the number of differences, and a double click opens it in both panels. "The same files" is said only when everything was checked.
+- **It also says what it leaves out:** files with the same date but another size are listed without a tick, hidden files that differ and links are counted, and a folder that could not be read is named.
 - A speed limit for copying, on disks, servers and from a phone.
 - Unpacked, split and joined files appear in the other panel. Several entries of a ZIP can be taken out together.
 - On a disk without a Trash the app asks before it deletes for good.

@@ -267,6 +267,15 @@
 "Rename|many" = "Hernoem";
 "Renamed: %lu" = "Hernoemd: %lu";
 "Synchronization needs a local folder in both panels." = "Voor synchroniseren is in beide panelen een lokale map nodig.";
+"differs inside: %lu" = "verschillen erin: %lu";
+"could not be checked" = "kon niet worden gecontroleerd";
+"a file on one side, a folder on the other" = "een bestand aan de ene kant, een map aan de andere";
+"Links to folders that were skipped: %lu" = "Overgeslagen koppelingen naar mappen: %lu";
+"In what was checked there are no differences." = "In wat is gecontroleerd, zijn er geen verschillen.";
+"Folders that differ inside open with a double click." = "Mappen met verschillen erin open je met een dubbelklik.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "De inhoud van de gedeelde mappen (%lu) is niet vergeleken. Dat doet synchroniseren.";
+"Comparing folders…" = "Mappen vergelijken…";
+"Folders checked: %@" = "Gecontroleerde mappen: %@";
 "Both folders hold the same files." = "Beide mappen bevatten dezelfde bestanden.";
 "→ to right" = "→ naar rechts";
 "← to left" = "← naar links";

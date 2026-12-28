@@ -209,7 +209,7 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 ^toggleAutoSync: | Ripete il controllo ogni 60 secondi e mostra l’elenco se qualcosa è cambiato. Non copia mai da solo.
 ^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello. I pulsanti portano da una differenza alla successiva.
 - La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
-- I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
+- Le cartelle presenti su entrambi i lati vengono controllate a ogni profondità ed elencate con il numero di differenze. Un doppio clic apre la cartella in entrambi i pannelli.
 - I file con la stessa data ma dimensione diversa sono nell’elenco senza spunta, perché non si sa quale sia quello giusto.
 - I file nascosti vengono saltati finché i pannelli non li mostrano. La finestra dice quanti di essi sono diversi.
 

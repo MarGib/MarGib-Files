@@ -267,6 +267,15 @@
 "Rename|many" = "Renommer";
 "Renamed: %lu" = "Renommés : %lu";
 "Synchronization needs a local folder in both panels." = "La synchronisation nécessite un dossier local dans les deux panneaux.";
+"differs inside: %lu" = "différences à l’intérieur : %lu";
+"could not be checked" = "n’a pas pu être vérifié";
+"a file on one side, a folder on the other" = "un fichier d’un côté, un dossier de l’autre";
+"Links to folders that were skipped: %lu" = "Liens vers des dossiers ignorés : %lu";
+"In what was checked there are no differences." = "Aucune différence dans ce qui a été vérifié.";
+"Folders that differ inside open with a double click." = "Un double clic ouvre les dossiers dont le contenu diffère.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Le contenu des dossiers communs (%lu) n’a pas été comparé. La synchronisation le fait.";
+"Comparing folders…" = "Comparaison des dossiers…";
+"Folders checked: %@" = "Dossiers vérifiés : %@";
 "Both folders hold the same files." = "Les deux dossiers contiennent les mêmes fichiers.";
 "→ to right" = "→ vers la droite";
 "← to left" = "← vers la gauche";

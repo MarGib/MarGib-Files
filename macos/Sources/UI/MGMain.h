@@ -20,6 +20,9 @@
 @property NSTimer *autoSync;
 /// What the window of differences showed last; the check every minute does not show the same again.
 @property (copy) NSString *syncShown;
+/// Two folders are compared now. Only the newest comparison counts.
+@property BOOL syncing;
+@property NSUInteger syncTurn;
 /// The path of a file that a dialog shows in Quick Look.
 @property (copy) NSString *previewed;
 

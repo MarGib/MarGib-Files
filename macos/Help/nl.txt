@@ -209,7 +209,7 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^toggleAutoSync: | Herhaalt de controle elke 60 seconden en toont de lijst als er iets is veranderd. Er wordt nooit vanzelf gekopieerd.
 ^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel. Knoppen brengen je van het ene verschil naar het volgende.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de prullenmand.
-- Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+- Mappen die aan beide kanten bestaan, worden tot elke diepte gecontroleerd en staan in de lijst met het aantal verschillen. Een dubbelklik opent zo’n map in beide panelen.
 - Bestanden met dezelfde datum maar een andere grootte staan zonder vinkje in de lijst, omdat niet bekend is welk het juiste is.
 - Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster meldt hoeveel ervan verschillen.
 

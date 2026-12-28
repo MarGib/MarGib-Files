@@ -98,6 +98,8 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (readonly) NSTableView *table;
 @property (nonatomic, copy) NSArray<NSArray<NSString *> *> *rows;
 @property (readonly) NSMutableIndexSet *checked;
+/// Rows that only tell something and have no box.
+@property (copy) NSIndexSet *told;
 /// The user has checked something, or no longer.
 @property (copy) MGBlock checkChanged;
 /// Columns with numbers, which end at one line.

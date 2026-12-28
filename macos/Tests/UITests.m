@@ -2549,6 +2549,7 @@ static void TestServer(void) {
 
 @interface MGMain (Quietly)
 - (void)syncQuietly:(BOOL)quietly;
+- (void (^)(void))syncProgress:(NSUInteger (^)(void))seen;
 @end
 
 /// The middle button. AppKit makes such an event only for a real mouse.
@@ -2841,11 +2842,84 @@ static void TestSync(NSString *a, NSString *b, NSString *(^said)(void)) {
     CHECK([[NSString stringWithContentsOfFile:P(r, @"newer.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"new"] && [[NSString stringWithContentsOfFile:P(r, @"odd.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"1"]);
     [fm removeItemAtPath:P(r, @"odd.txt") error:nil]; [fm removeItemAtPath:P(l, @"odd.txt") error:nil];
     Send(@"syncFolders:");
-    UNTIL([said() isEqualToString:@"Hidden files that differ and were skipped: 1"]);
-    CHECK(!Sheet());
+    UNTIL(Sheet() && [AllTexts(Sheet()) containsString:@"In what was checked there are no differences."] && [AllTexts(Sheet()) containsString:@"Hidden files that differ and were skipped: 1"]);
+    Press(@"OK");
     [fm removeItemAtPath:P(l, @".hidden") error:nil];
     Send(@"syncFolders:");
     UNTIL([said() isEqualToString:@"Both folders hold the same files."]);
+    // Folders that differ only inside: a row of their own without a box, and a way in.
+    for (NSString *side in @[l, r]) for (NSString *f in @[@"Trip/Day/one.jpg", @"Same/x.txt"]) {
+        [fm createDirectoryAtPath:P(side, f).stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        put(P(side, f), @"1", 0);
+    }
+    Send(@"syncFolders:");
+    UNTIL([said() isEqualToString:@"Both folders hold the same files."] && !Sheet());
+    put(P(l, @"Trip/Day/two.jpg"), @"1", 0); put(P(l, @"Trip/Day/three.jpg"), @"1", 0);
+    UNTIL(Shows(app.left, @"Trip") && Shows(app.right, @"Trip"));
+    Send(@"comparePanels:");
+    UNTIL([said() isEqualToString:@"What is inside the folders on both sides (2) was not compared. Synchronizing does that."]);
+    Send(@"comparePanels:");
+    [app syncQuietly:YES];   // also by itself
+    UNTIL(Sheet() != nil);
+    grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(grid.rows.count == 1 && !grid.checked.count && [grid.told containsIndex:0]);
+    CHECK([grid.rows[0] isEqual:(@[@"Trip", @"", @"differs inside: 2", @"folder", @""])] && !ButtonNamed(Sheet().contentView, @"Copy selected").enabled);
+    CHECK([AllTexts(Sheet()) containsString:@"open with a double click"]);
+    Shot(@"sync-inside");
+    grid.opened(0);
+    UNTIL([app.left.path isEqualToString:P(l, @"Trip")] && [app.right.path isEqualToString:P(r, @"Trip")] && Sheet() && ![AllTexts(Sheet()) containsString:@"Folders checked"]);
+    grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(grid.rows.count == 1 && [grid.rows[0][0] isEqualToString:@"Day"]);
+    grid.opened(0);
+    UNTIL([app.left.path isEqualToString:P(l, @"Trip/Day")] && Sheet() && Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class] && ((MGGrid *)v).checked.count == 2; }));
+    Press(@"Copy selected");
+    UNTIL(Exists(P(r, @"Trip/Day/two.jpg")) && Exists(P(r, @"Trip/Day/three.jpg")) && !app.queue.busy);
+    [app.left go:l]; [app.right go:r];
+    UNTIL(Shows(app.left, @"Trip") && Shows(app.right, @"Trip"));
+    Send(@"syncFolders:");
+    UNTIL([said() isEqualToString:@"Both folders hold the same files."] && !Sheet());
+    // A folder nobody may read, a link to the folder above, and one name for a file and a folder.
+    chmod(P(r, @"Same").fileSystemRepresentation, 0);
+    Send(@"syncFolders:");
+    UNTIL(Sheet() != nil);
+    grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK([grid.rows isEqual:(@[@[@"Same", @"", @"could not be checked", @"folder", @""]])]);
+    CHECK(![AllTexts(Sheet()) containsString:@"open with a double click"]);
+    grid.opened(0);
+    CHECK(Sheet() != nil && [app.left.path isEqualToString:l]);
+    Press(@"Cancel");
+    chmod(P(r, @"Same").fileSystemRepresentation, 0755);
+    for (NSString *side in @[l, r]) symlink("..", P(side, @"Same/up").fileSystemRepresentation);
+    Send(@"syncFolders:");
+    UNTIL(Sheet() && [AllTexts(Sheet()) containsString:@"In what was checked there are no differences."] && [AllTexts(Sheet()) containsString:@"Links to folders that were skipped: 1"]);
+    Press(@"OK");
+    put(P(l, @"kind"), @"1", 0);
+    [fm createDirectoryAtPath:P(r, @"kind") withIntermediateDirectories:YES attributes:nil error:nil];
+    Send(@"syncFolders:");
+    UNTIL(Sheet() != nil);
+    grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(grid.rows.count == 1 && [grid.rows[0][2] isEqualToString:@"a file on one side, a folder on the other"] && [grid.told containsIndex:0] && !grid.checked.count);
+    CHECK([AllTexts(Sheet()) containsString:@"Links to folders that were skipped: 1"]);
+    Press(@"Cancel");
+    for (NSString *side in @[l, r]) { [fm removeItemAtPath:P(side, @"kind") error:nil]; [fm removeItemAtPath:P(side, @"Same/up") error:nil]; }
+    // A long comparison shows how far it is, gives way to the result, and can be stopped.
+    void (^over)(void) = [app syncProgress:^NSUInteger { return 1234; }];
+    CHECK(!Sheet());
+    UNTIL(Sheet() && [AllTexts(Sheet()) containsString:@"Folders checked: "]);
+    Shot(@"sync-progress");
+    over();
+    UNTIL(!Sheet());
+    over = [app syncProgress:^NSUInteger { return 1; }];
+    UNTIL(Sheet() != nil);
+    NSUInteger turn = app.syncTurn;
+    Press(@"Cancel");
+    UNTIL(!Sheet());
+    CHECK(app.syncTurn == turn + 1 && !app.syncing);
+    over();
+    over = [app syncProgress:^NSUInteger { return 1; }];
+    over();   // quicker than half a second: no window at all
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.7]];
+    CHECK(!Sheet());
     [app.right go:b]; [app.left go:a];
     UNTIL(Shows(app.left, @"SyncL") && Shows(app.right, @"SyncR"));
     [fm removeItemAtPath:l error:nil]; [fm removeItemAtPath:r error:nil];

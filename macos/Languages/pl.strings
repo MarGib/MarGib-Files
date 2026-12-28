@@ -267,6 +267,15 @@
 "Rename|many" = "Zmień nazwy";
 "Renamed: %lu" = "Zmieniono nazw: %lu";
 "Synchronization needs a local folder in both panels." = "Synchronizacja wymaga lokalnego folderu w obu panelach.";
+"differs inside: %lu" = "różni się w środku: %lu";
+"could not be checked" = "nie udało się sprawdzić";
+"a file on one side, a folder on the other" = "po jednej stronie plik, po drugiej folder";
+"Links to folders that were skipped: %lu" = "Pominięte dowiązania do folderów: %lu";
+"In what was checked there are no differences." = "W tym, co sprawdzono, nie ma różnic.";
+"Folders that differ inside open with a double click." = "Foldery, które różnią się w środku, otwórz podwójnym kliknięciem.";
+"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that." = "Zawartości wspólnych folderów (%lu) nie porównano. Zrobi to synchronizacja.";
+"Comparing folders…" = "Porównywanie folderów…";
+"Folders checked: %@" = "Sprawdzone foldery: %@";
 "Both folders hold the same files." = "W obu folderach są te same pliki.";
 "→ to right" = "→ do prawego";
 "← to left" = "← do lewego";
