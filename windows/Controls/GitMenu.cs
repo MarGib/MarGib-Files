@@ -45,14 +45,18 @@ internal static class GitMenu
     public static async Task FillBranchesAsync(MenuItem menu, Window owner, GitState state, Action? showAll)
     {
         if (state.Repository is not { } repository) return;
-        List<GitBranch> branches;
-        try { branches = await Task.Run(repository.Branches); }
+        List<GitReference> branches;
+        try
+        {
+            var all = await Task.Run(repository.References);
+            branches = all.Branches.Concat(all.Remotes).ToList();
+        }
         catch (Exception ex) when (ex is GitException or IOException) { branches = new(); }
         const int most = 20;
         menu.Items.Clear();
         foreach (var branch in branches.Take(most))
         {
-            var item = new MenuItem { Header = (branch.Remote == null ? branch.Name : $"{branch.Remote}/{branch.Name}").Replace("_", "__"), IsChecked = branch.IsCurrent };
+            var item = new MenuItem { Header = branch.Shown.Replace("_", "__"), IsChecked = branch.IsCurrent };
             item.Click += async (_, _) => { if (!branch.IsCurrent) await GitService.SwitchAsync(owner, state, branch); };
             menu.Items.Add(item);
         }

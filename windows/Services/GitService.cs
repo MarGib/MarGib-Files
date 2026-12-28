@@ -475,8 +475,6 @@ public static class GitService
     public static Task<bool> PushAsync(Window owner, GitState state, bool isAfterCommit = false) =>
         WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Push to the Server"), isAfterCommit ? T("The commit is recorded on this computer, but it was not pushed.") : "");
 
-    public static Task<bool> SwitchAsync(Window owner, GitState state, GitBranch branch) => WorkAsync(owner, state, (r, _, _) => r.Switch(branch));
-
     public static Task<bool> SwitchAsync(Window owner, GitState state, GitReference branch) => WorkAsync(owner, state, (r, _, _) => r.Switch(branch));
 
     /// <param name="at">The commit to begin with; null for the present one.</param>

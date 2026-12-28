@@ -12,19 +12,17 @@ public sealed class GitCommit
     public string ShortId => Id.Length > 7 ? Id.Substring(0, 7) : Id;
     public DateTime Date => DateTimeOffset.FromUnixTimeSeconds(Time).LocalDateTime;
 
-    /// <summary>What the program asks for, divided by the byte 1F.</summary>
+    /// <summary>What the program asks for, divided by the byte 1F, which only the last field may hold.</summary>
     internal const string Fields = "%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
 
-    internal static GitCommit? ParseLine(string line) => Parse(line.TrimStart('\n').Split(new[] { (char)0x1F }, 6)) is { } commit ? commit : null;
+    /// <summary>The output of "git log -z" with these fields.</summary>
+    public static List<GitCommit> Parse(string output) => output.Split('\0').Select(ParseLine).OfType<GitCommit>().ToList();
 
-    /// <summary>The output of "git log -z" with these fields; the address may be left out.</summary>
-    public static List<GitCommit> Parse(string output) => output.Split('\0').Select(l => Parse(l.Split(new[] { (char)0x1F }, 5))).OfType<GitCommit>().ToList();
-
-    private static GitCommit? Parse(string[] f)
+    internal static GitCommit? ParseLine(string line)
     {
-        bool hasEmail = f.Length == 6;
-        if (f.Length < 5 || !long.TryParse(f[hasEmail ? 4 : 3], out long time)) return null;
-        return new GitCommit { Id = f[0], Parents = f[1].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Author = f[2], Email = hasEmail ? f[3] : "", Time = time, Subject = f[f.Length - 1] };
+        var f = line.TrimStart('\n').Split(new[] { (char)0x1F }, 6);
+        if (f.Length < 6 || !long.TryParse(f[4], out long time)) return null;
+        return new GitCommit { Id = f[0], Parents = f[1].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), Author = f[2], Email = f[3], Time = time, Subject = f[5] };
     }
 
     /// <summary>The output of "git diff --name-status -z".</summary>
@@ -42,57 +40,6 @@ public sealed class GitCommit
         }
         return files;
     }
-}
-
-public sealed class GitBranch
-{
-    public string Name = "";
-
-    /// <summary>Only on the server, or null for a branch of this computer.</summary>
-    public string? Remote;
-    public bool IsCurrent;
-
-    /// <summary>The branch of the server that belongs to it.</summary>
-    public string? Upstream;
-
-    /// <summary>That branch does not exist any more.</summary>
-    public bool IsGone;
-
-    /// <summary>The time of its last commit, in seconds since 1970.</summary>
-    public long Time;
-
-    internal const string Format = "--format=%(refname)%00%(HEAD)%00%(upstream)%00%(symref)%00%(committerdate:unix)";
-    private const string Here = "refs/heads/", There = "refs/remotes/";
-
-    /// <summary>The output of "git for-each-ref" with the fields above. Names of remotes are needed, because they can have a slash.</summary>
-    public static List<GitBranch> Parse(string output, IEnumerable<string> remotes)
-    {
-        var known = remotes.OrderByDescending(r => r.Length).ToList();
-        var lines = output.Split('\n').Select(l => l.TrimEnd('\r').Split('\0')).Where(l => l.Length == 5).ToList();
-        var names = new HashSet<string>(lines.Select(l => l[0]));
-        var branches = new List<GitBranch>();
-        foreach (var line in lines)
-        {
-            string name = Short(line[0]);
-            string? remote = null;
-            if (!line[0].StartsWith(Here, StringComparison.Ordinal))
-            {
-                // "origin/HEAD" is only another name of a branch
-                remote = known.Find(r => name.StartsWith(r + "/", StringComparison.Ordinal));
-                if (line[3].Length > 0 || remote == null) continue;
-                name = name.Substring(remote.Length + 1);
-            }
-            branches.Add(new GitBranch
-            {
-                Name = name, Remote = remote, IsCurrent = line[1] == "*", Upstream = line[2].Length == 0 ? null : Short(line[2]),
-                IsGone = line[2].Length > 0 && !names.Contains(line[2]), Time = long.TryParse(line[4], out long time) ? time : 0
-            });
-        }
-        return branches;
-    }
-
-    private static string Short(string name) =>
-        name.StartsWith(There, StringComparison.Ordinal) ? name.Substring(There.Length) : name.StartsWith(Here, StringComparison.Ordinal) ? name.Substring(Here.Length) : name;
 }
 
 public sealed partial class GitRepository
@@ -122,20 +69,12 @@ public sealed partial class GitRepository
         return answer.Code == 0 ? answer.Text.Trim() : "";
     }
 
-    /// <summary>First those of this computer, then those that are only on the server; the latest ones first.</summary>
-    public List<GitBranch> Branches()
-    {
-        var all = GitBranch.Parse(Ask("for-each-ref", "--sort=-committerdate", GitBranch.Format, "refs/heads", "refs/remotes").Run().Text, Place.Config.Remotes.Select(r => r.Name));
-        var here = all.Where(b => b.Remote == null).ToList();
-        return here.Concat(all.Where(b => b.Remote != null && here.All(h => h.Name != b.Name))).ToList();
-    }
-
     /// <summary>Changes the files to those of another branch. Git refuses when changes would be lost.</summary>
-    public void Switch(GitBranch branch)
+    public void Switch(GitReference branch)
     {
         CheckFinished();
-        if (branch.Remote == null) Act("switch", "--quiet", "--no-guess", branch.Name).Run();
-        else Act("switch", "--quiet", "--no-guess", "--track", "--create", branch.Name, $"refs/remotes/{branch.Remote}/{branch.Name}").Run();
+        if (branch.Kind == GitReferenceKind.Branch) Act("switch", "--quiet", "--no-guess", branch.Name).Run();
+        else Act("switch", "--quiet", "--no-guess", "--track", "--create", branch.Name, branch.Full).Run();
     }
 
     /// <summary>Whether a new branch can have this name.</summary>

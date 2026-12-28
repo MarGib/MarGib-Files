@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -125,7 +123,7 @@ internal sealed class GitBranchList : DockPanel
     {
         (References, _mine) = (references, mine?.ToLowerInvariant());
         _names.Clear();
-        foreach (var r in references.All) _names[r] = Plain(r.Shown);
+        foreach (var r in references.All) _names[r] = GitNames.Plain(r.Shown);
         FillPeople(references.People());
         Fill();
     }
@@ -144,21 +142,10 @@ internal sealed class GitBranchList : DockPanel
         _isFilling = false;
     }
 
-    /// <summary>Small letters without accents, each in its place.</summary>
-    private static string Plain(string text)
-    {
-        var plain = new StringBuilder(text.Length);
-        foreach (char c in text)
-        {
-            char low = char.ToLowerInvariant(c);
-            plain.Append(low < 0x80 ? low : low == 'ł' ? 'l' : char.IsSurrogate(low) ? low : low.ToString().Normalize(NormalizationForm.FormD)[0]);
-        }
-        return plain.ToString();
-    }
-
     private void Fill()
     {
-        var words = Plain(_search.Text).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        string text = GitNames.Plain(_search.Text);
+        var words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         string email = Email;
         _inHistory.Visibility = email.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var selected = Selected?.Full;
@@ -166,7 +153,7 @@ internal sealed class GitBranchList : DockPanel
         foreach (var (key, title, all) in new[] { ('b', T("On This Computer"), References.Branches), ('r', T("On the Server"), References.Remotes), ('t', T("Tags|Git"), References.Tags) })
         {
             // People belong to branches; a tag of somebody is not looked for
-            var found = all.Where(r => (email.Length == 0 || r.Kind != GitReferenceKind.Tag && r.Person.Email == email) && words.All(_names[r].Contains)).ToList();
+            var found = all.Where(r => (email.Length == 0 || r.Kind != GitReferenceKind.Tag && r.Person.Email == email) && GitNames.Has(_names[r], text)).ToList();
             if (found.Count == 0) continue;
             bool isFolded = _folded.IndexOf(key) >= 0 && words.Length == 0;
             rows.Add(new GitGroupRow { Key = key, Title = title, Count = found.Count, IsFolded = isFolded });

@@ -142,16 +142,61 @@ internal static class GitCaseChecks
             Check.Same(Is(c, "binary"), diff.IsBinary, Text(c, "what"));
         });
         Each("log", c => Check.Same(
-            string.Join("\n", List(Get(c, "commits")).Select(x => $"{Get(x, "id")} {string.Join(",", List(Get(x, "parents")))} {Get(x, "author")} {Get(x, "time")} {Get(x, "subject")}")),
-            string.Join("\n", GitCommit.Parse(Text(c, "output")).Select(x => $"{x.Id} {string.Join(",", x.Parents)} {x.Author} {x.Time} {x.Subject}"))));
+            string.Join("\n", List(Get(c, "commits")).Select(x => $"{Get(x, "id")} {string.Join(",", List(Get(x, "parents")))} {Get(x, "author")} {Get(x, "email")} {Get(x, "time")} {Get(x, "subject")}")),
+            string.Join("\n", GitCommit.Parse(Text(c, "output")).Select(x => $"{x.Id} {string.Join(",", x.Parents)} {x.Author} {x.Email} {x.Time} {x.Subject}"))));
         Each("files", c => CheckChanges(GitCommit.ParseFiles(Text(c, "output")), Get(c, "changes")));
     }
 
     public static void BranchesAndNames()
     {
-        Each("branches", c => Check.Same(
-            string.Join("\n", List(Get(c, "branches")).Select(b => $"{Get(b, "name")}|{Get(b, "remote")}|{Get(b, "upstream")}|{Get(b, "current")}|{Get(b, "gone")}|{Get(b, "time")}")),
-            string.Join("\n", GitBranch.Parse(Text(c, "output"), List(Get(c, "remotes")).Cast<string>()).Select(b => $"{b.Name}|{b.Remote}|{b.Upstream}|{b.IsCurrent}|{b.IsGone}|{b.Time}"))));
+        Each("branches", c =>
+        {
+            string Expected(string list) => string.Join("\n", List(Get(c, list)).Select(b => $"{Get(b, "name")}|{Get(b, "remote")}|{Get(b, "id")}|{Get(b, "current")}|{Get(b, "upstream")}|{Get(b, "gone")}|{Get(b, "ahead")}|{Get(b, "behind")}|{Get(b, "author")}|{Get(b, "email")?.ToString().ToLowerInvariant()}|{Get(b, "time")}|{Get(b, "subject")}"));
+            string Found(List<GitReference> list) => string.Join("\n", list.Select(b => $"{b.Name}|{b.Server}|{b.Commit}|{b.IsCurrent}|{(b.Upstream.StartsWith("refs/remotes/") ? b.Upstream.Substring(13) : "")}|{b.IsGone}|{b.Ahead}|{b.Behind}|{b.Person.Name}|{b.Person.Email}|{b.Time}|{b.Subject}"));
+            var all = new GitReferences(GitReference.Parse(Text(c, "output"), List(Get(c, "remotes")).Cast<string>()));
+            Check.Same(Expected("here"), Found(all.Branches));
+            Check.Same(Expected("server"), Found(all.Remotes));
+            Check.Same(string.Join("\n", List(Get(c, "tags")).Select(t => $"{Get(t, "name")} {Get(t, "id")} {Get(t, "time")}")), string.Join("\n", all.Tags.Select(t => $"{t.Name} {t.Commit} {t.Time}")));
+            Check.Same(string.Join("\n", List(Get(c, "people")).Select(p => string.Join("|", List(p)))), string.Join("\n", all.People().Select(p => $"{p.Person.Name}|{p.Person.Email}|{p.Count}")));
+        });
+        Pairs("initials", name => new GitPerson(name, "").Initials);
+        Pairs("person_color", email => new GitPerson("", email).Color);
+        Each("branch_search", c => Check.Same((bool)List(c)[2], GitNames.Has(GitNames.Plain((string)List(c)[0]), GitNames.Plain((string)List(c)[1])), $"{List(c)[0]}: {List(c)[1]}"));
         Pairs("secret", name => GitRepository.IsSecret(name));
     }
+
+    /// <summary>The numbers of lines come after the files that they belong to.</summary>
+    public static void NumbersOfLines() => Each("counts", c =>
+    {
+        var counts = (Dictionary<string, object?>)Get(c, "counts")!;
+        var files = GitChange.ParseRaw(string.Concat(counts.Keys.Select(p => $":100644 100644 1 2 M\0{p}\0")) + Text(c, "output"));
+        Check.Same(string.Join("\n", counts.Select(n => $"{n.Key}: {string.Join("/", List(n.Value))}")), string.Join("\n", files.Select(f => $"{f.Path}: {(f.Added is { } a ? $"{a}/{f.Removed}" : "")}")));
+    });
+
+    /// <summary>Which button is colored.</summary>
+    public static void WhatToDoNext() => Each("next_step", c =>
+    {
+        int Number(string key) => Get(c, key) is int n ? n : 0;
+        var changes = Enumerable.Range(0, Number("conflicts") + Number("changes")).Select(i => new GitChange { Path = "f" + i, Sign = i < Number("conflicts") ? GitSign.Conflict : GitSign.Changed }).ToList();
+        var status = new GitStatus { Branch = "x", Commit = "1", Changes = changes, Distance = Get(c, "ahead") is int ahead ? (ahead, Number("behind")) : null };
+        string? next = GitAdvisor.For(status, Is(c, "unfinished") ? Unfinished.Merge : null, Is(c, "server")) switch
+        {
+            GitAdvice.Resolve => "solve", GitAdvice.Finish => "finish", GitAdvice.Pull => $"pull {Number("behind")}", GitAdvice.Commit => $"commit {changes.Count}", GitAdvice.Push => $"push {Number("ahead")}",
+            GitAdvice.PushBranch => "push branch", _ => null
+        };
+        Check.Same((string?)Get(c, "next"), next, Text(c, "what"));
+    });
+
+    public static void Graphs() => Each("lanes", c =>
+    {
+        static string Pairs(IEnumerable<(int, int)> lines) => string.Join(" ", lines.Select(l => $"{l.Item1}:{l.Item2}"));
+        static string Of(object? lines) => string.Join(" ", List(lines).Select(l => string.Join(":", List(l))));
+        var lanes = new GitLanes(Text(c, "head"));
+        foreach (var (commit, row) in List(Get(c, "commits")).Zip(List(Get(c, "rows")), (a, b) => (a, b)))
+        {
+            var found = lanes.Add((string)List(commit)[0], List(List(commit)[1]).Cast<string>().ToList());
+            Check.Same($"{Get(row, "lane")} {Get(row, "color")} [{Of(Get(row, "above"))}] [{Of(Get(row, "below"))}] [{Of(Get(row, "past"))}]",
+                $"{found.Lane} {found.Color} [{Pairs(found.Above)}] [{Pairs(found.Below)}] [{Pairs(found.Past)}]", $"{Text(c, "what")}: {List(commit)[0]}");
+        }
+    });
 }

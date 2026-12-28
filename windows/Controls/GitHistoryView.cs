@@ -39,7 +39,7 @@ internal sealed class GitLogLook
     public Dictionary<string, List<GitReference>> Names = new();
     public HashSet<string> Found = new();
     public string Current = "";
-    public bool HasGraph = true, ShowsPeople = true;
+    public bool HasGraph = true;
 
     /// <summary>The number of lanes that rows leave room for.</summary>
     public int Lanes = 1;
@@ -71,7 +71,7 @@ internal sealed class GitLogRow
 internal sealed class GitLogRowView : FrameworkElement
 {
     private const double Step = 16, Tall = 28, FontSize = 12.5, Small = 11.5;
-    private const int MostLanes = 12, MostNames = 3;
+    private const int MostLanes = 12, MostNames = 3, LeastForPeople = 430;
     private static readonly TextPainter Regular = new(new FontFamily("Segoe UI"), FontWeights.Normal), Bold = new(new FontFamily("Segoe UI"), FontWeights.SemiBold);
 
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register("IsSelected", typeof(bool), typeof(GitLogRowView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -120,7 +120,7 @@ internal sealed class GitLogRowView : FrameworkElement
         double timeWidth = Math.Min(118, Regular.Measure(time, Small, dip));
         Regular.Draw(dc, time, right - timeWidth, middle, timeWidth + 1, Small, Color("TextSecondary"), dip);
         right -= 118;
-        if (row.Look.ShowsPeople)
+        if (width >= LeastForPeople)
         {
             var person = commit.Person;
             Bold.Draw(dc, person.Initials, right - 30, middle, 30, Small, Color(ThemeService.LaneColors[person.Color]), dip);
@@ -177,19 +177,22 @@ internal sealed class GitLogRowView : FrameworkElement
             return;
         }
         if (row.IsUnderChanges) dc.DrawLine(Line(graph.Color, true), new Point(X(graph.Lane), 0), new Point(X(graph.Lane), middle));
-        foreach (var l in graph.Lines)
+        void Piece(int start, int end, int color, bool isTop)
         {
-            if (l.From >= MostLanes && l.To >= MostLanes) continue;
-            double from = X(l.From), to = X(l.To), top = l.IsTop ? 0 : middle, bottom = l.IsTop ? middle : Tall;
-            if (l.From == l.To) { dc.DrawLine(Line(l.Color), new Point(from, top), new Point(from, bottom)); continue; }
+            if (start >= MostLanes && end >= MostLanes) return;
+            double from = X(start), to = X(end), top = isTop ? 0 : middle, bottom = isTop ? middle : Tall;
+            if (start == end) { dc.DrawLine(Line(color), new Point(from, top), new Point(from, bottom)); return; }
             var curve = new StreamGeometry();
             using (var c = curve.Open())
             {
                 c.BeginFigure(new Point(from, top), false, false);
                 c.BezierTo(new Point(from, (top + bottom) / 2), new Point(to, (top + bottom) / 2), new Point(to, bottom), true, true);
             }
-            dc.DrawGeometry(null, Line(l.Color), curve);
+            dc.DrawGeometry(null, Line(color), curve);
         }
+        foreach (var (lane, color) in graph.Past) { Piece(lane, lane, color, true); Piece(lane, lane, color, false); }
+        foreach (var (lane, color) in graph.Above) Piece(lane, graph.Lane, color, true);
+        foreach (var (lane, color) in graph.Below) Piece(graph.Lane, lane, color, false);
         // More lanes than fit
         if (graph.Width > MostLanes) for (int i = 0; i < 3; i++) dc.DrawEllipse(Color("TextSecondary"), null, new Point(X(MostLanes - 1) + i * 4, middle), 1.2, 1.2);
         if (graph.Lane < MostLanes)
@@ -237,8 +240,6 @@ internal sealed class GitHistoryView
         MakeList();
         MakeDetails();
     }
-
-    public bool ShowsPeople { set { if (_look.ShowsPeople != value) { _look.ShowsPeople = value; Ui.Redraw(_list); } } }
 
     public void Close()
     {
@@ -427,7 +428,7 @@ internal sealed class GitHistoryView
             _reading = null;
             string head = _state.Status?.Commit ?? "";
             _lanes = new GitLanes(head);
-            _look = new GitLogLook { Names = _look.Names, HasGraph = scope.HasGraph, ShowsPeople = _look.ShowsPeople };
+            _look = new GitLogLook { Names = _look.Names, HasGraph = scope.HasGraph };
             var first = await Task.Run(() => reader.Read(Portion));
             if (load != _load) return;
             _rows.Clear();
@@ -637,32 +638,15 @@ internal sealed class GitHistoryView
         _files.MouseDoubleClick += (_, _) => OpenDiff();
         Files.SideBySideWanted += OpenDiff;
 
-        for (int i = 0; i < 3; i++) Details.RowDefinitions.Add(new RowDefinition());
-        for (int i = 0; i < 2; i++) Details.ColumnDefinitions.Add(new ColumnDefinition());
-        Details.RowDefinitions[0].Height = GridLength.Auto;
+        Details.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Details.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star), MaxHeight = 220 });
+        Details.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star), MinHeight = 120 });
         var head = new StackPanel();
         foreach (UIElement part in new UIElement[] { _title, _line, _words, _links }) head.Children.Add(part);
         int row = 0;
         foreach (UIElement part in new UIElement[] { head, _files, Files }) { Grid.SetRow(part, row++); Details.Children.Add(part); }
-        IsLow = false;
         _soon.Tick += (_, _) => { _soon.Stop(); _ = ShowDetailsAsync(); };
         Clear("");
-    }
-
-    /// <summary>In a low place the changes stand beside the files and not under them.</summary>
-    public bool IsLow
-    {
-        set
-        {
-            var (files, changes) = (Details.RowDefinitions[1], Details.RowDefinitions[2]);
-            (files.Height, files.MaxHeight) = (new GridLength(value ? 1 : 2, GridUnitType.Star), value ? double.PositiveInfinity : 220);
-            (changes.Height, changes.MinHeight) = (new GridLength(value ? 0 : 3, GridUnitType.Star), value ? 0 : 120);
-            Details.ColumnDefinitions[1].Width = new GridLength(value ? 1.4 : 0, GridUnitType.Star);
-            Grid.SetRow(Files, value ? 0 : 2);
-            Grid.SetRowSpan(Files, value ? 3 : 1);
-            Grid.SetColumn(Files, value ? 1 : 0);
-            _words.MaxHeight = value ? 60 : 110;
-        }
     }
 
     private void Clear(string message)

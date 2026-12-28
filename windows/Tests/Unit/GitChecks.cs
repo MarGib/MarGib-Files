@@ -486,7 +486,7 @@ internal static class GitChecks
         r.CreateBranch("fix/ą");
         f.Write("r/a.txt", "other\n");
         r.Commit("On the branch", r.Status().Changes);
-        var main = r.Branches().Single(b => b.Name == "main");
+        var main = r.References().Branches.Single(b => b.Name == "main");
         f.Write("r/a.txt", "not recorded\n");
         Same("a.txt", string.Join(",", Fails(() => r.Switch(main)).Files));
         Same("not recorded\n", File.ReadAllText(f["r/a.txt"]));
@@ -552,13 +552,13 @@ internal static class GitChecks
         one.CreateBranch("extra");
         one.Push(none);
         two.Fetch(none);
-        var extra = two.Branches().Single(b => b.Name == "extra");
-        Same("origin", extra.Remote!);
+        var extra = two.References().Remotes.Single(b => b.Name == "extra");
+        Same("origin", extra.Server!);
         two.Switch(extra);
         Same("origin/extra", two.Status().Upstream!);
         f.Git("one", "push", "-q", "origin", ":extra");
         f.Git("two", "fetch", "-q", "--prune");
-        Check.True(two.Status().Distance == null && two.Branches().Any(b => b.Name == "extra" && b.IsGone), "the branch is still on the server");
+        Check.True(two.Status().Distance == null && two.References().Branches.Any(b => b.Name == "extra" && b.IsGone), "the branch is still on the server");
 
         // The folder that stands in for a server can bring programs too
         f.Program_("server.git/hooks/pre-receive", "echo not today >&2; exit 1");
@@ -697,6 +697,13 @@ internal static class GitChecks
         }
         Same("Adds [code]", Found(GitSearchKind.Words, "adds [CODE]"));
         Same("Adds [code]", Found(GitSearchKind.Words, "ola n"));
+        // Letters outside of English have two sizes too
+        f.Write("r/animal", "ŻÓŁW w lesie\n");
+        f.Git("r", "add", ".");
+        f.Git("r", "commit", "-qm", "Nowy ŻÓŁW");
+        Same("Nowy ŻÓŁW", Found(GitSearchKind.Words, "nowy żółw"));
+        Same("Nowy ŻÓŁW", Found(GitSearchKind.Content, "ŻÓŁW w"));
+        f.Git("r", "reset", "-q", "--hard", "HEAD~1");
         Same("", Found(GitSearchKind.Words, "adds", "test@example.org"));
         Same("Third, Adds [code]", Found(GitSearchKind.Content, "call(a[1]); // żółw"));
         Same("Adds [code]", Found(GitSearchKind.Name, "v1"));
@@ -748,27 +755,13 @@ internal static class GitChecks
         Same("x\0y", TextOf(r.FileIn("HEAD", "image")));
     });
 
-    /// <summary>What a person sees: the lane of each commit and the lines around it.</summary>
+    /// <summary>The rest is in the shared cases.</summary>
     public static void LanesOfTheGraph()
     {
-        static string Drawn(string head, params string[] commits)
-        {
-            var lanes = new GitLanes(head);
-            return string.Join(" ", commits.Select(c => c.Split(' ')).Select(c =>
-            {
-                var row = lanes.Add(c[0], c.Skip(1).ToList());
-                return $"{c[0]}{row.Lane}[{string.Join(",", row.Lines.Where(l => l.IsTop).Select(l => $"{l.From}{l.To}"))}|{string.Join(",", row.Lines.Where(l => !l.IsTop).Select(l => $"{l.From}{l.To}"))}]";
-            }));
-        }
-        Same("a0[|]", Drawn("a", "a"));
-        Same("c0[|00] b0[00|00] a0[00|]", Drawn("c", "c b", "b a", "a"));
-        Same("m0[|00,01] b0[00,11|11,00] c1[00,11|00,11] a0[00,10|]", Drawn("m", "m b c", "b a", "c a", "a"));
-        Same("b0[|] a0[|]", Drawn("b", "b", "a")); // two beginnings
-        Same("m0[|00,01,02] b0[00,11,22|11,22,00] c1[00,11,22|00,22,11] d2[00,11,22|00,11,22] a0[00,10,20|]", Drawn("m", "m b c d", "b a", "c a", "d a", "a"));
         var many = new GitLanes("t0");
         for (int i = 0; i < 30; i++) Check.Same(i, many.Add("t" + i, new[] { "base" }).Lane);
         var last = many.Add("base", new string[0]);
-        Check.True(last.Lane == 0 && last.Width == 30 && last.Lines.Count(l => l.IsTop) == 30 && last.Lines.All(l => l.IsTop), "thirty branches end in one place");
+        Check.True(last.Lane == 0 && last.Width == 30 && last.Above.Length == 30 && last.Below.Length + last.Past.Length == 0, "thirty branches end in one place");
         // Neighbours differ, and only the present branch has the first color
         var colors = new GitLanes("t2");
         var rows = Enumerable.Range(0, 12).Select(i => colors.Add("t" + i, new[] { "x" + i })).ToList();
@@ -791,7 +784,7 @@ internal static class GitChecks
         r.CreateBranch("fix");
         Same("fix", r.Status().Branch!);
         Same("fix", r.Target()!.Branch);
-        Check.Same(2, r.Branches().Count);
+        Check.Same(2, r.References().Branches.Count);
     });
 
     public static void AMissingGitIsNoError()

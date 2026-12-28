@@ -1,85 +1,70 @@
 namespace MarGibFiles.Git;
 
-/// <summary>A piece of a line in the graph, from the top of a row to its middle or from there to the bottom.</summary>
-public readonly struct GitLine
-{
-    public GitLine(int from, int to, int color, bool isTop) => (From, To, Color, IsTop) = ((short)from, (short)to, (byte)color, isTop);
-    public short From { get; }
-    public short To { get; }
-    public byte Color { get; }
-    public bool IsTop { get; }
-}
-
-/// <summary>One row of the graph.</summary>
+/// <summary>Lines of one row of the graph, each with its place from the left and its color. No line ever moves to another place.</summary>
 public sealed class GitGraphRow
 {
+    /// <summary>The place and the color of the commit.</summary>
     public int Lane, Color;
-    public GitLine[] Lines = new GitLine[0];
 
-    /// <summary>How many lanes the row takes.</summary>
-    public int Width;
+    /// <summary>From above into the commit, from the commit down, and past it.</summary>
+    public (int Lane, int Color)[] Above = new (int, int)[0], Below = new (int, int)[0], Past = new (int, int)[0];
+
+    /// <summary>How many places the row takes.</summary>
+    public int Width => Above.Concat(Below).Concat(Past).Select(l => l.Lane).Concat(new[] { Lane }).Max() + 1;
 }
 
 /// <summary>
 /// Gives commits their places in the graph, in one pass from the latest to the first. A lane is open as long as it waits
-/// for a commit. This needs an order in which no commit comes after its parent.
+/// for a commit. This needs an order in which no commit comes after its parent. The rules are the same on all three systems.
 /// </summary>
 public sealed class GitLanes
 {
     public const int Colors = 6;
-    private readonly List<string?> _waiting = new();
-    private readonly List<int> _colors = new();
+    private readonly List<(string To, int Color)?> _lanes = new();
     private readonly string _head;
-    private int _last;
 
     /// <param name="head">The commit of the present branch, whose line has the first color.</param>
     public GitLanes(string head) => _head = head;
 
     public GitGraphRow Add(string id, IReadOnlyList<string> parents)
     {
-        var lines = new List<GitLine>();
-        int lane = _waiting.IndexOf(id);
-        bool isNew = lane < 0;
-        if (isNew) lane = Open(id);
-        int width = _waiting.Count;
-        int above = _colors[lane];
-        if (id == _head) _colors[lane] = 0;
-        int color = _colors[lane];
-        for (int i = 0; i < _waiting.Count; i++)
+        List<(int Lane, int Color)> above = new(), below = new(), past = new();
+        for (int i = 0; i < _lanes.Count; i++)
         {
-            if (_waiting[i] == null) continue;
-            bool ends = _waiting[i] == id;
-            if (!(isNew && i == lane)) lines.Add(new GitLine(i, ends ? lane : i, i == lane ? above : _colors[i], true));
-            if (!ends) lines.Add(new GitLine(i, i, _colors[i], false));
-            else if (i != lane) _waiting[i] = null;
+            if (_lanes[i] is not { } lane) continue;
+            if (lane.To != id) { past.Add((i, lane.Color)); continue; }
+            above.Add((i, lane.Color));
+            _lanes[i] = null;
         }
-        // The first parent stays in the lane, every other one gets the first free lane
-        _waiting[lane] = parents.Count > 0 ? parents[0] : null;
-        if (parents.Count > 0) lines.Add(new GitLine(lane, lane, color, false));
-        foreach (string parent in parents.Skip(1).Distinct())
+        var (place, color) = above.Count > 0 ? above[0] : Free();
+        if (id == _head || above.Any(a => a.Color == 0)) color = 0;
+        for (int i = 0; i < parents.Count; i++)
         {
-            if (parent == parents[0]) continue;
-            int to = Open(parent);
-            lines.Add(new GitLine(lane, to, _colors[to], false));
+            // The first parent stays in the lane. To one that a lane waits for already, one line is enough
+            var (to, its) = (place, color);
+            if (i > 0)
+            {
+                int waiting = _lanes.FindIndex(l => l?.To == parents[i]);
+                if (waiting >= 0) { below.Add((waiting, _lanes[waiting]!.Value.Color)); continue; }
+                (to, its) = Free();
+            }
+            if (to == _lanes.Count) _lanes.Add(null);
+            _lanes[to] = (parents[i], its);
+            below.Add((to, its));
         }
-        width = Math.Max(width, _waiting.Count);
-        while (_waiting.Count > 0 && _waiting[_waiting.Count - 1] == null) { _waiting.RemoveAt(_waiting.Count - 1); _colors.RemoveAt(_colors.Count - 1); }
-        return new GitGraphRow { Lane = lane, Color = color, Lines = lines.ToArray(), Width = width };
+        while (_lanes.Count > 0 && _lanes[_lanes.Count - 1] == null) _lanes.RemoveAt(_lanes.Count - 1);
+        return new GitGraphRow { Lane = place, Color = color, Above = above.ToArray(), Below = below.ToArray(), Past = past.ToArray() };
     }
 
-    private int Open(string id)
+    /// <summary>The first free place, with a color that nothing else has or that is at least not next to it. The first color is kept for the present branch.</summary>
+    private (int Lane, int Color) Free()
     {
-        int lane = _waiting.IndexOf(null);
-        if (lane < 0) { lane = _waiting.Count; _waiting.Add(null); _colors.Add(-1); }
-        _waiting[lane] = id;
-        // The first color belongs to the present branch, and lanes beside one another differ
-        int color = _last;
-        do color = color % (Colors - 1) + 1;
-        while (ColorAt(lane - 1) == color || ColorAt(lane + 1) == color);
-        return Paint(lane, _last = color);
+        int place = _lanes.IndexOf(null);
+        if (place < 0) place = _lanes.Count;
+        int? ColorAt(int lane) => lane >= 0 && lane < _lanes.Count ? _lanes[lane]?.Color : null;
+        var colors = Enumerable.Range(0, Colors - 1).Select(n => 1 + (place + n) % (Colors - 1)).ToList();
+        int color = colors.Find(c => _lanes.All(l => l?.Color != c));
+        if (color == 0) color = colors.Find(c => ColorAt(place - 1) != c && ColorAt(place + 1) != c);
+        return (place, color == 0 ? 1 : color);
     }
-
-    private int ColorAt(int lane) => lane >= 0 && lane < _waiting.Count && _waiting[lane] != null ? _colors[lane] : -1;
-
-    private int Paint(int lane, int color) { _colors[lane] = color; return lane; }
 }

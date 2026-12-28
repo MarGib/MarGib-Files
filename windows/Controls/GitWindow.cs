@@ -78,7 +78,7 @@ internal sealed class GitWindow : Window
 {
     private enum Page { Changes, History }
 
-    private const double NarrowWidth = 1100, StackedWidth = 1000;
+    private const double NarrowWidth = 1100;
 
     private readonly GitState _state;
     private readonly GitBadge _badge = new() { IsActive = true, Margin = new Thickness(12, 0, 0, 0) };
@@ -178,8 +178,7 @@ internal sealed class GitWindow : Window
         parts.Children.Add(_history.Details);
         (_middleCard, _rightCard) = (Ui.Card(middle), Ui.Card(parts));
         for (int i = 0; i < 5; i++) _body.ColumnDefinitions.Add(new ColumnDefinition());
-        for (int i = 0; i < 3; i++) _body.RowDefinitions.Add(new RowDefinition());
-        foreach (UIElement part in new UIElement[] { _middleCard, _middleSplitter, _rightCard, _leftSplitter, _leftCard }) _body.Children.Add(part);
+        foreach (var (part, at) in new (UIElement, int)[] { (_middleCard, 2), (_middleSplitter, 3), (_rightCard, 4), (_leftSplitter, 1), (_leftCard, 0) }) { Grid.SetColumn(part, at); _body.Children.Add(part); }
         foreach (var splitter in new[] { _leftSplitter, _middleSplitter }) splitter.DragCompleted += (_, _) => KeepWidths();
 
         var root = new DockPanel();
@@ -189,7 +188,7 @@ internal sealed class GitWindow : Window
 
         PreviewKeyDown += OnKey;
         PreviewMouseDown += (_, e) => { if (_isLeftOpen && !_leftCard.IsMouseOver && !_badge.IsMouseOver) OpenLeft(false); };
-        SizeChanged += (_, e) => { if (_isStacked != Width < StackedWidth || _isNarrow != IsNarrow || e.PreviousSize.Width == 0) Fit(); };
+        SizeChanged += (_, e) => { if (_isNarrow || _isNarrow != IsNarrow || e.PreviousSize.Width == 0) Fit(); };
         _state.Use();
         _state.Changed += OnState;
         _state.Changed += FitBadge;
@@ -219,52 +218,33 @@ internal sealed class GitWindow : Window
 
     // ── The place of the parts ──
 
-    private bool _isStacked, _isNarrow;
+    private bool _isNarrow;
     private bool IsNarrow => (ActualWidth > 0 ? ActualWidth : Width) < NarrowWidth;
 
-    /// <summary>
-    /// Under 1100 points the left column waits behind the branch at the top, and under 1000 the right part goes below the list.
-    /// </summary>
+    /// <summary>Under 1100 points the left column waits behind the branch at the top. The right one always stands beside the list.</summary>
     private void Fit()
     {
         double width = ActualWidth > 0 ? ActualWidth : Width;
-        (_isNarrow, _isStacked) = (width < NarrowWidth, width < StackedWidth);
+        _isNarrow = width < NarrowWidth;
         if (!_isNarrow) _isLeftOpen = false;
-        bool isHistory = _page == Page.History;
         void Column(int at, double size, double least = 0, bool isStar = false) => (_body.ColumnDefinitions[at].Width, _body.ColumnDefinitions[at].MinWidth) = (isStar ? new GridLength(size, GridUnitType.Star) : new GridLength(size), least);
         Column(0, _isNarrow ? 0 : GitOptions.LeftWidth, _isNarrow ? 0 : 170);
         Column(1, _isNarrow ? 0 : 8);
-        if (_isStacked) { Column(2, 1, 0, true); Column(3, 0); Column(4, 0); }
-        else if (isHistory) { Column(2, 1, 340, true); Column(3, 8); Column(4, GitOptions.DetailsWidth, 280); }
-        else { Column(2, GitOptions.FilesWidth, 280); Column(3, 8); Column(4, 1, 320, true); }
-        _body.RowDefinitions[0].Height = new GridLength(_isStacked && !isHistory ? 1.1 : 1, GridUnitType.Star);
-        _body.RowDefinitions[1].Height = new GridLength(_isStacked ? 8 : 0);
-        _body.RowDefinitions[2].Height = new GridLength(_isStacked ? 1 : 0, GridUnitType.Star);
-        Grid.SetColumn(_middleCard, 2);
-        Grid.SetColumn(_middleSplitter, 3);
-        Grid.SetColumn(_rightCard, _isStacked ? 2 : 4);
-        Grid.SetRow(_rightCard, _isStacked ? 2 : 0);
-        _middleSplitter.Visibility = _isStacked ? Visibility.Collapsed : Visibility.Visible;
+        Column(3, 8);
+        if (_page == Page.History) { Column(2, 1, 340, true); Column(4, Math.Min(GitOptions.DetailsWidth, width * 0.48), 280); }
+        else { Column(2, Math.Min(GitOptions.FilesWidth, width * 0.5), 280); Column(4, 1, 320, true); }
         _leftSplitter.Visibility = _isNarrow ? Visibility.Collapsed : Visibility.Visible;
-        Grid.SetColumn(_leftSplitter, 1);
         // Opened in a narrow window the left column lies over the others
         Grid.SetColumnSpan(_leftCard, _isNarrow ? 5 : 1);
-        Grid.SetRowSpan(_leftCard, 3);
         (_leftCard.HorizontalAlignment, _leftCard.Width) = _isNarrow ? (HorizontalAlignment.Left, 250) : (HorizontalAlignment.Stretch, double.NaN);
         _leftCard.Visibility = !_isNarrow || _isLeftOpen ? Visibility.Visible : Visibility.Collapsed;
-        _history.ShowsPeople = !_isNarrow;
-        // Parts that lie one under another are low, so what they hold stands side by side
-        _history.IsLow = _isStacked;
-        DockPanel.SetDock(_words, _isStacked ? Dock.Right : Dock.Bottom);
-        (_words.Width, _words.Margin) = _isStacked ? (400, new Thickness(12, 0, 0, 0)) : (double.NaN, new Thickness(0));
         ShowButtons();
     }
 
     private void KeepWidths()
     {
         if (!_isNarrow) GitOptions.LeftWidth = _body.ColumnDefinitions[0].ActualWidth;
-        if (!_isStacked && _page == Page.History) GitOptions.DetailsWidth = _body.ColumnDefinitions[4].ActualWidth;
-        if (!_isStacked && _page == Page.Changes) GitOptions.FilesWidth = _body.ColumnDefinitions[2].ActualWidth;
+        if (_page == Page.History) GitOptions.DetailsWidth = _body.ColumnDefinitions[4].ActualWidth; else GitOptions.FilesWidth = _body.ColumnDefinitions[2].ActualWidth;
         GitOptions.Tell();
     }
 
@@ -440,7 +420,6 @@ internal sealed class GitWindow : Window
     private readonly CheckBox _all = new() { Margin = new Thickness(8, 4, 0, 8) };
     private readonly TextBox _message = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 78, MaxLength = 20_000, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Top, Padding = new Thickness(8, 6, 8, 6) };
     private readonly TextBlock _author = Ui.Note("");
-    private readonly StackPanel _words = new();
     private Button _commit = null!, _commitAndSend = null!, _edit = null!, _restore = null!;
     private readonly Dictionary<string, bool> _decisions = new();
     private string? _wanted;
@@ -472,10 +451,7 @@ internal sealed class GitWindow : Window
             (b.IsDefault, b.MinWidth, b.Margin, b.Padding) = (false, 0, new Thickness(4, 0, 4, 0), new Thickness(6, 7, 6, 8));
             buttons.Children.Add(b);
         }
-        foreach (UIElement part in new UIElement[] { box, buttons, _author }) _words.Children.Add(part);
-        DockPanel.SetDock(_all, Dock.Top);
-        _changesList.Children.Add(_words);
-        _changesList.Children.Add(_all);
+        foreach (var (part, side) in new (UIElement, Dock)[] { (_all, Dock.Top), (_author, Dock.Bottom), (buttons, Dock.Bottom), (box, Dock.Bottom) }) { DockPanel.SetDock(part, side); _changesList.Children.Add(part); }
         _changesList.Children.Add(_files);
 
         _restore = _changesView.Add(this, T("Restore…"), async () => await GitService.RestoreAsync(this, _state, Selected));

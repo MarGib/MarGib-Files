@@ -30,7 +30,7 @@ public sealed class GitReference
 
     public string Shown => Kind == GitReferenceKind.Remote ? Server + "/" + Name : Name;
 
-    internal const string Format = "--format=%(refname)%00%(objectname)%00%(*objectname)%00%(HEAD)%00%(upstream)%00%(upstream:track,nobracket)%00%(authorname)%00%(authoremail)%00%(creatordate:unix)%00%(symref)%00%(contents:subject)";
+    internal const string Format = "--format=%(refname)%00%(objectname)%00%(*objectname)%00%(HEAD)%00%(upstream)%00%(upstream:track,nobracket)%00%(authorname)%00%(authoremail)%00%(creatordate:unix)%00%(contents:subject)";
     private const string Heads = "refs/heads/", Remotes = "refs/remotes/", Tags = "refs/tags/";
 
     /// <summary>The output of "git for-each-ref" with the fields above. Names of servers are needed, because they can have a slash.</summary>
@@ -40,12 +40,12 @@ public sealed class GitReference
         var all = new List<GitReference>();
         foreach (string line in output.Split('\n'))
         {
-            var f = line.TrimEnd('\r').Split(new[] { '\0' }, 11);
-            if (f.Length < 11) continue;
+            var f = line.TrimEnd('\r').Split(new[] { '\0' }, 10);
+            if (f.Length < 10) continue;
             var next = new GitReference
             {
                 Full = f[0], Commit = f[2].Length > 0 ? f[2] : f[1], IsCurrent = f[3] == "*", Upstream = f[4], IsGone = f[5] == "gone",
-                Person = new GitPerson(f[6], f[7]), Time = long.TryParse(f[8], out long time) ? time : 0, Subject = f[10]
+                Person = new GitPerson(f[6], f[7]), Time = long.TryParse(f[8], out long time) ? time : 0, Subject = f[9]
             };
             foreach (string part in f[5].Split(','))
                 if (part.Trim().Split(' ') is { Length: 2 } words && int.TryParse(words[1], out int count))
@@ -56,7 +56,7 @@ public sealed class GitReference
             {
                 string name = f[0].Substring(Remotes.Length);
                 // "origin/HEAD" is only another name of a branch
-                if (f[9].Length > 0 || known.Find(r => name.StartsWith(r + "/", StringComparison.Ordinal)) is not { } server) continue;
+                if (known.Find(r => name.StartsWith(r + "/", StringComparison.Ordinal)) is not { } server || name == server + "/HEAD") continue;
                 (next.Kind, next.Server, next.Name) = (GitReferenceKind.Remote, server, name.Substring(server.Length + 1));
             }
             else continue;
@@ -64,6 +64,25 @@ public sealed class GitReference
         }
         return all;
     }
+}
+
+/// <summary>Names as they are looked for.</summary>
+public static class GitNames
+{
+    /// <summary>Small letters without accents, each in its place.</summary>
+    public static string Plain(string text)
+    {
+        var plain = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            char low = char.ToLowerInvariant(c);
+            plain.Append(low < 0x80 || char.IsSurrogate(low) ? low : low == 'ł' ? 'l' : low is >= (char)0xAC00 and <= (char)0xD7A3 ? low : low.ToString().Normalize(System.Text.NormalizationForm.FormD)[0]);
+        }
+        return plain.ToString();
+    }
+
+    /// <summary>Every word is somewhere in the name; both are plain.</summary>
+    public static bool Has(string name, string words) => words.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).All(w => name.IndexOf(w, StringComparison.Ordinal) >= 0);
 }
 
 /// <summary>Known by the address, because names repeat.</summary>
@@ -81,8 +100,9 @@ public sealed class GitPerson
     {
         get
         {
-            var words = (Name.Length > 0 ? Name : Email).Split(new[] { ' ', '\t', '.', '_' }, StringSplitOptions.RemoveEmptyEntries);
-            return string.Concat(words.Take(2).Select(w => System.Globalization.StringInfo.GetNextTextElement(w))).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+            // Names without spaces, such as Chinese ones, give one sign
+            var first = Name.Split(new char[0], StringSplitOptions.RemoveEmptyEntries).Select(w => w.FirstOrDefault(char.IsLetterOrDigit)).Where(c => c != 0).Take(2);
+            return new string(first.ToArray()).ToUpperInvariant();
         }
     }
 
@@ -154,8 +174,6 @@ public sealed partial class GitRepository
         var answer = Ask("merge-base", first, second).Answer();
         return answer.Code == 0 ? answer.Text.Trim().Split('\n')[0] : null;
     }
-
-    public void Switch(GitReference branch) => Switch(new GitBranch { Name = branch.Name, Remote = branch.Kind == GitReferenceKind.Remote ? branch.Server : null });
 
     /// <summary>Starts a branch at a commit and changes to it.</summary>
     public void CreateBranch(string name, string at)

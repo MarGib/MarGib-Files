@@ -110,11 +110,9 @@ public sealed partial class GitRepository
 {
     private static readonly string[] LogOptions = { "log", "--no-show-signature", "--no-color", "--encoding=UTF-8", "-z" };
 
-    private bool HasCommits => Ask("rev-parse", "--quiet", "--verify", "HEAD^{commit}").Answer().Code == 0;
-
     /// <summary>Not "--all", because that shows the inner commits of changes that were put aside.</summary>
-    private IEnumerable<string> StartOf(GitLogScope scope) =>
-        scope.Reference != null ? new[] { scope.Reference } : new[] { "--branches", "--remotes", "--tags" }.Concat(HasCommits ? new[] { "HEAD" } : new string[0]);
+    private static IEnumerable<string> StartOf(GitLogScope scope) =>
+        scope.Reference != null ? new[] { scope.Reference } : new[] { "--branches", "--remotes", "--tags", "--ignore-missing", "HEAD" }; // before the first commit there is no HEAD
 
     private GitCall LogCall(GitLogScope scope, string format, params string[] more)
     {
