@@ -62,7 +62,7 @@ public sealed class PhoneTask
         var cancel = _cancel.Token;
         var line = PhoneTasks.LineOf(Job);
         var disk = new PhoneDisk(Job.Target, Job.Volume);
-        var copy = _copy = new PhoneCopy(line, disk, Journal, PhoneTasks.Journals(Job.Serial).Where(j => j != Journal).ToList(), cancel) { Reserve = PhoneTasks.ReserveOf(disk) / 2 };
+        var copy = _copy = new PhoneCopy(line, disk, Journal, PhoneTasks.Journals(Job.Serial).Where(j => j != Journal).ToList(), cancel) { Compares = Compares, Reserve = PhoneTasks.ReserveOf(disk) / 2 };
         var running = Task.Factory.StartNew(() =>
         {
             IDisposable? awake = null;
@@ -113,6 +113,7 @@ public sealed class PhoneTask
     /// <summary>A few times in a second, however fast the copy goes.</summary>
     private void Look()
     {
+        if (IsCleaning) return;
         if (Row.Cts.IsCancellationRequested && End == null) { Stop(); if (!IsRunning) Finish(PhoneEnd.Cancelled, ""); return; }
         if (!IsRunning) { if (IsPaused && !Row.IsPaused) Start(); return; }
         if (Row.IsPaused && !IsPaused) { Pause(); return; }
@@ -148,6 +149,65 @@ public sealed class PhoneTask
         _cancel?.Cancel();
         if (!IsRunning && End == null) Finish(PhoneEnd.Cancelled, "");
     }
+
+    // ── Freeing the phone ──
+
+    /// <summary>Files that may be deleted from the phone if the user agrees, as far as it is known without asking the phone.</summary>
+    public HashSet<string> MayBeDeleted()
+    {
+        bool isLocal = new PhoneDisk(Target, Job.Volume).IsLocal;
+        var good = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var unit in PhoneChoice.Units(Journal.Entries.Where(e => !e.IsDeleted).Select(e => new PhoneFile { Path = e.Path, Name = e.Path.Substring(e.Path.LastIndexOf('/') + 1).Split('\n')[0], Size = e.Size })))
+            if (unit.Files.All(f => PhoneRules.MayDelete(PhoneClean.FactsOf(Journal.Find(f.Path), Job.Route, isLocal)) == PhoneRules.Allowed)) good.UnionWith(unit.Files.Select(f => f.Path));
+        return good;
+    }
+
+    /// <summary>The last deleting, whether it goes on or has ended.</summary>
+    public PhoneClean? Clean { get; private set; }
+    public PhoneCleanEnd? CleanEnd { get; private set; }
+    public (int Done, int All) CleanStep { get; private set; }
+    public bool IsCleaning { get; private set; }
+    private CancellationTokenSource? _cleanCancel;
+
+    /// <param name="confirmed">Exactly what the user has agreed to, this time.</param>
+    public async Task DeleteAsync(HashSet<string> confirmed)
+    {
+        if (IsRunning || IsCleaning) return;
+        using var work = FileWorkGate.TryEnter();
+        if (work == null) return;
+        IsCleaning = true;
+        (CleanEnd, CleanStep) = (null, (0, confirmed.Count));
+        var cancel = _cleanCancel = new CancellationTokenSource();
+        // A connection of its own that may delete, for this time only
+        var line = new PhoneLine(() => new CablePhone("", Job.Serial, deletes: true));
+        var disk = new PhoneDisk(Target, Job.Volume);
+        Clean = new PhoneClean(line, disk, Journal, disk.IsLocal, cancel.Token) { Report = (done, all) => CleanStep = (done, all) };
+        _timer.Tick += Tell;
+        _timer.Start();
+        try
+        {
+            CleanEnd = await Task.Factory.StartNew(() =>
+            {
+                using var awake = TransferService.StayAwake();
+                return Clean.Run(confirmed);
+            }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        }
+        finally
+        {
+            _timer.Tick -= Tell;
+            _timer.Stop();
+            line.Dispose();
+            IsCleaning = false;
+        }
+        Changed?.Invoke();
+
+        void Tell(object? sender, EventArgs e) => Changed?.Invoke();
+    }
+
+    public void StopDeleting() => _cleanCancel?.Cancel();
+
+    /// <summary>Files that were in the folder before are compared with the phone too, the next time that the task runs.</summary>
+    public bool Compares { get; set; }
 
     public void SkipChecks() { if (_copy != null) _copy.Checks = false; }
 }
@@ -291,6 +351,14 @@ public static class PhoneTasks
         catch (PhoneException) { return false; }
     }
 
+    /// <summary>After a disk was taken out. What was read from it before is not known any more.</summary>
+    public static void ForgetChecks()
+    {
+        List<PhoneJournal> all;
+        lock (Loaded) all = Loaded.Values.ToList();
+        foreach (var j in all.Where(j => j.Entries.Any(e => e.IsCheckedNow) && !new PhoneDisk(j.Job.Target, j.Job.Volume).IsHere())) j.ForgetChecks();
+    }
+
     /// <summary>Before the program ends: the phone finishes the piece that it is sending now.</summary>
     public static void Close()
     {
@@ -353,6 +421,14 @@ internal static class PhoneTexts
         PhoneReason.Changed => T("The file changed on the phone during copying."),
         PhoneReason.Different => T("The file was different in every reading."),
         PhoneReason.Away => T("The phone was not connected."),
+        "#telefon-zmieniony" => T("It changed on the phone after copying."),
+        "#kopia-zmieniona" or "#kopia-inna" => T("The copy on the disk has changed."),
+        "#kopia-niesprawdzona" => T("The copy was not verified."),
+        "#niejednoznaczny" => T("The phone has several files with this name."),
+        "#para" => T("A file that belongs to it has no verified copy."),
+        "#odmowa" => T("The phone refused to delete it."),
+        "#przerwane" => T("Deleting was interrupted, and the file is still there."),
+        _ when reason.StartsWith("#", StringComparison.Ordinal) => T("There is no verified copy."),
         _ => reason
     };
 }

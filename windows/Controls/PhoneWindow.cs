@@ -55,6 +55,7 @@ internal sealed class PhoneWindow : Window
     // The chosen phone
     private string _key = "", _serial = "", _phoneName = "", _folder = "";
     private bool _mayConvert;
+    private PhoneRoute _route;
     private PhonePlan? _plan;
     private int _found, _reading;
     private string _readError = "";
@@ -166,7 +167,7 @@ internal sealed class PhoneWindow : Window
         var cancel = _readCancel = new CancellationTokenSource();
         _folder = s.IsCable ? "" : s.Key;
         PhoneState state;
-        (string Serial, bool MayConvert) about = ("", false);
+        (string Serial, bool MayConvert, PhoneRoute Route) about = ("", false, PhoneRoute.Folder);
         try
         {
             (state, about) = await Task.Run(() =>
@@ -174,14 +175,14 @@ internal sealed class PhoneWindow : Window
                 try
                 {
                     using var source = s.IsCable ? new CablePhone(s.Key) : (IPhoneSource)new FolderPhone(s.Key);
-                    return (source.Look(), (source.Serial, source.MayConvert));
+                    return (source.Look(), (source.Serial, source.MayConvert, source.Route));
                 }
-                catch (PhoneException ex) { return (ex.InnerException is IOException { InnerException.HResult: unchecked((int)0x800700AA) or unchecked((int)0x80070020) or unchecked((int)0x80070005) } ? PhoneState.Busy : PhoneState.Gone, ("", false)); }
+                catch (PhoneException ex) { return (ex.InnerException is IOException { InnerException.HResult: unchecked((int)0x800700AA) or unchecked((int)0x80070020) or unchecked((int)0x80070005) } ? PhoneState.Busy : PhoneState.Gone, ("", false, PhoneRoute.Folder)); }
             });
             if (reading != _reading) return;
             _state = state;
             if (state != PhoneState.Ready) return;
-            (_serial, _mayConvert, _phoneName) = (about.Serial, about.MayConvert, s.IsCable ? s.Name : Path.GetFileName(s.Key) is { Length: > 0 } name and not "DCIM" ? name : T("Memory card"));
+            (_serial, _mayConvert, _route, _phoneName) = (about.Serial, about.MayConvert, about.Route, s.IsCable ? s.Name : Path.GetFileName(s.Key) is { Length: > 0 } name and not "DCIM" ? name : T("Memory card"));
             if (PhoneTasks.RunningWith(_serial) is { } running) { Follow(running); return; }
             Show_();
             var files = new List<PhoneFile>();
@@ -242,15 +243,11 @@ internal sealed class PhoneWindow : Window
         _soon.Stop();
     }
 
-    private static readonly string[] Clouds = { "OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "MEGA" };
-
-    private static bool IsCloud(string path) => path.Split(Path.DirectorySeparatorChar).Any(p => Clouds.Any(c => p.StartsWith(c, StringComparison.OrdinalIgnoreCase)));
-
     /// <summary>Pictures, unless they go to the cloud: hundreds of gigabytes would follow them there.</summary>
     private static string OwnFolder()
     {
         string pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
-        return pictures.Length > 0 && !IsCloud(pictures) ? pictures : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return pictures.Length > 0 && !PhoneDisk.IsCloud(pictures) ? pictures : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     }
 
     private PhoneDisk? Disk()
@@ -297,7 +294,7 @@ internal sealed class PhoneWindow : Window
     /// <summary>Shows the page for what is going on now. The same page is not built again, only its numbers change.</summary>
     private void Show_()
     {
-        string page = _task is { End: { } end } ? "result" + end : _task != null ? "progress" : _plan != null ? (_isTable ? "table" : "folders") + _key : _state == PhoneState.Ready && _readError.Length == 0 ? "reading" : "guide";
+        string page = _task is { IsCleaning: true } ? "cleaning" : _task is { End: { } end } ? "result" + end + _task.CleanEnd : _task != null ? "progress" : _plan != null ? (_isTable ? "table" : "folders") + _key : _state == PhoneState.Ready && _readError.Length == 0 ? "reading" : "guide";
         if (page == _shown) { _refresh?.Invoke(); return; }
         _shown = page;
         _refresh = null;
@@ -308,6 +305,7 @@ internal sealed class PhoneWindow : Window
         _page.Children.Add(page switch
         {
             "progress" => ProgressPage(),
+            "cleaning" => CleaningPage(),
             "reading" => ReadingPage(),
             "guide" => GuidePage(),
             _ when page.StartsWith("result", StringComparison.Ordinal) => ResultPage(),
@@ -635,7 +633,7 @@ internal sealed class PhoneWindow : Window
                 place.Children.Add(Box("BgSurface", "BorderSubtle", sum.Elsewhere > 0 ? T("Already on another disk: {0}", $"{sum.Elsewhere:N0}, {PhoneTexts.Size(sum.ElsewhereSize)}") : T("Files with a copy on another disk are chosen too"), ""));
                 ((StackPanel)((Border)place.Children[place.Children.Count - 1]).Child).Children.Add(too);
             }
-            if (IsCloud(disk!.Target)) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("This folder goes to the cloud"), T("Everything copied here is also sent over the internet, and it takes space on this computer too.")));
+            if (PhoneDisk.IsCloud(disk!.Target)) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("This folder goes to the cloud"), T("Everything copied here is also sent over the internet, and it takes space on this computer too.")));
             if (sum.TooLarge > 0) place.Children.Add(Box("CmpDiffBg", "AccentAmber", T("Films larger than 4 GB: {0}", sum.TooLarge), T("This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.")));
         };
         return place;
@@ -689,7 +687,7 @@ internal sealed class PhoneWindow : Window
             {
                 if (d.DriveType is not (DriveType.Fixed or DriveType.Removable) || !d.IsReady || d.Name.Equals(root, StringComparison.OrdinalIgnoreCase)) continue;
                 found = (d.Name, d.VolumeLabel ?? "", d.AvailableFreeSpace);
-                if (IsCloud(found.Item2)) continue;
+                if (PhoneDisk.IsCloud(found.Item1)) continue;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
             yield return found;
@@ -703,7 +701,7 @@ internal sealed class PhoneWindow : Window
         bool isFat = PhoneDisk.FormatOf(Path.GetPathRoot(disk.Target)).StartsWith("FAT", StringComparison.OrdinalIgnoreCase);
         var job = new PhoneJob
         {
-            Serial = _serial, PhoneName = _phoneName, SourceFolder = _folder, Volume = disk.Volume, Target = disk.Target, Layout = _layout,
+            Serial = _serial, PhoneName = _phoneName, SourceFolder = _folder, Route = _route, Volume = disk.Volume, Target = disk.Target, Layout = _layout,
             PhotosFolder = _isSplit ? T("Photos") : "", VideosFolder = _isSplit ? T("Films") : "", NoDateFolder = T("No date")
         };
         Follow(PhoneTasks.Begin(job, plan.Wanted(isFat, only).ToList()));
@@ -915,7 +913,14 @@ internal sealed class PhoneWindow : Window
             page.Children.Add(Box("CmpDiffBg", task.End == PhoneEnd.Cancelled ? "AccentAmber" : "AccentRed", PhoneTexts.EndOf(task), left > 0 ? T("Not copied yet: {0}", left.ToString("N0")) + ". " + T("“Continue” goes on where it stopped.") : ""));
         if (good.Count > 0) page.Children.Add(Box("CmpUniqueBg", "AccentGreen", T("Files with a verified copy: {0}", Sum(good)), T("Each was read from the disk again and is identical to what the phone sent.")));
         if (copied.Count > 0) page.Children.Add(Box("BgSurface", "BorderSubtle", T("Copied: {0}", Sum(copied)), T("These copies were not compared.")));
-        if (present.Count > 0) page.Children.Add(Box("BgSurface", "BorderSubtle", T("Were in the folder before: {0}", Sum(present)), T("They have the same name and size. Nobody compared their content.")));
+        if (present.Count > 0) page.Children.Add(Box("BgSurface", "BorderSubtle", T("Were in the folder before: {0}", Sum(present)), T("They have the same name and size. Nobody compared their content."), Small(T("Compare with the phone"), () =>
+        {
+            // It takes as long as copying them, because every byte has to come from the phone
+            if (!DialogsService.ShowConfirm(this, T("Compare with the phone"), T("The program reads these files from the phone again, {0}, and compares them with the copies. It takes as long as copying them.", PhoneTexts.Size(present.Sum(e => e.Size))))) return;
+            task.Compares = true;
+            PhoneTasks.Begin(task.Journal);
+            Show_();
+        })));
         if (missed.Count > 0)
         {
             string why = string.Join("\n", missed.GroupBy(e => PhoneTexts.Reason(e.Reason)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count():N0}: {g.Key}"));
@@ -931,14 +936,134 @@ internal sealed class PhoneWindow : Window
                 if (OtherDisks(Path.GetPathRoot(task.Target)).OrderByDescending(d => d.Free).FirstOrDefault() is { Root: { } other }) _to.Text = Path.Combine(other, T("From a phone"), PhonePlace.SafeName(task.Job.PhoneName));
             })));
 
+        var delete = Deleting(page, task, good);
         var buttons = new List<Button> { Ui.Button(this, T("Show the report"), () => Report(task, 0)) };
         var folder = Ui.Button(this, T("Open the folder"), () => { if (Directory.Exists(task.Target)) ShowFolder?.Invoke(task.Target); });
         buttons.Add(folder);
         if (left > 0 || missed.Count > 0) buttons.Add(Ui.Button(this, left > 0 ? T("Continue") : T("Retry failed"), () => { PhoneTasks.Begin(task.Journal); Show_(); }));
         else buttons.Add(Ui.Button(this, T("Copy more"), Leave));
-        buttons.Add(Ui.Button(this, T("Done"), () => { PhoneTasks.All.Remove(task); Close(); }, main: true));
+        var done = Ui.Button(this, T("Done"), () =>
+        {
+            if (delete?.IsChecked == true) { AskToDelete(task); return; }
+            PhoneTasks.All.Remove(task);
+            Close();
+        }, main: true);
+        if (delete != null)
+        {
+            delete.Checked += (_, _) => done.Content = T("Next…");
+            delete.Unchecked += (_, _) => done.Content = T("Done");
+        }
+        buttons.Add(done);
         _bottom.Content = Ui.Bottom(null, buttons.ToArray());
         return page;
+    }
+
+    /// <summary>What came of deleting, and the choice between keeping and deleting. Keeping is chosen every time.</summary>
+    private System.Windows.Controls.RadioButton? Deleting(StackPanel page, PhoneTask task, List<PhoneEntry> good)
+    {
+        if (task is { CleanEnd: { } end, Clean: { } clean })
+        {
+            string how = end switch
+            {
+                PhoneCleanEnd.Cancelled => T("You stopped it. Nothing goes on by itself."),
+                PhoneCleanEnd.PhoneLost => T("The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself."),
+                PhoneCleanEnd.DiskLost => T("The disk with the copies is not there, so deleting stopped."),
+                PhoneCleanEnd.Refused => T("The phone refused three times in a row, so deleting stopped."),
+                _ => ""
+            };
+            if (end == PhoneCleanEnd.Done && clean.FreeBefore >= 0 && clean.FreeAfter - clean.FreeBefore < clean.Freed * 0.8) how = T("The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone.");
+            page.Children.Insert(1, Box(end == PhoneCleanEnd.Done ? "CmpUniqueBg" : "CmpDiffBg", end == PhoneCleanEnd.Done ? "AccentGreen" : "AccentAmber", T("Deleted from the phone: {0}, freed {1}", clean.Deleted.ToString("N0"), PhoneTexts.Size(clean.Freed)), how));
+            var kept = task.Journal.Entries.Where(e => !e.IsDeleted && e.Reason.StartsWith("#", StringComparison.Ordinal)).ToList();
+            if (kept.Count > 0)
+                page.Children.Insert(2, Box("CmpDiffBg", "AccentAmber", T("Stayed on the phone: {0}", kept.Count.ToString("N0")), string.Join("\n", kept.GroupBy(e => PhoneTexts.Reason(e.Reason)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count():N0}: {g.Key}")), Small(T("Show the list"), () => Report(task, 0))));
+        }
+        if (good.Count == 0 || task.End != PhoneEnd.Done || task.Job.Route == PhoneRoute.Folder) return null;
+        string? why = task.Job.Route switch
+        {
+            PhoneRoute.IPhone => T("Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices."),
+            PhoneRoute.CableImages => T("To free the phone here, choose “File transfer” in its USB message."),
+            _ => new PhoneDisk(task.Target, task.Job.Volume).IsLocal ? null : T("The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too.")
+        };
+        if (why != null) { page.Children.Add(Box("BgSurface", "BorderSubtle", "", why)); return null; }
+
+        var may = task.MayBeDeleted();
+        long size = good.Where(e => may.Contains(e.Path)).Sum(e => e.Size);
+        if (may.Count == 0) return null;
+        System.Windows.Controls.RadioButton Way(string title, string text, bool isOn)
+        {
+            var words = new StackPanel { Margin = new Thickness(6, -2, 0, 0) };
+            words.Children.Add(Ui.Text(title, size: 13, bold: true));
+            words.Children.Add(Ui.Note(text));
+            var b = new System.Windows.Controls.RadioButton { Content = words, IsChecked = isOn, GroupName = "phone" };
+            AutomationProperties.SetName(b, title);
+            return b;
+        }
+        var delete = Way(T("Delete files with a verified copy from the phone"), T("Frees {0}. The program asks once more before it deletes.", PhoneTexts.Size(size)), false);
+        page.Children.Add(Ui.Field(T("What to do with the files on the phone"), Card(Way(T("Keep on the phone"), T("Nothing changes. You can come back to this choice at any time."), true), delete), 14));
+        return delete;
+    }
+
+    /// <summary>The consent is for exactly these files and only for this time. Enter and Esc cancel.</summary>
+    private void AskToDelete(PhoneTask task)
+    {
+        var may = task.MayBeDeleted();
+        var entries = task.Journal.Entries.Where(e => !e.IsDeleted).ToList();
+        if (entries.Any(e => e.IsChecked && !e.IsCheckedNow))
+        {
+            // The disk was away since then, so its files are read once more
+            PhoneTasks.Begin(task.Journal);
+            Show_();
+            return;
+        }
+        var chosen = entries.Where(e => may.Contains(e.Path)).ToList();
+        int films = PhoneChoice.Units(chosen.Select(e => new PhoneFile { Path = e.Path, Name = e.Path.Substring(e.Path.LastIndexOf('/') + 1) })).Where(u => u.IsFilm).Sum(u => u.Files.Count);
+        string count = chosen.Count.ToString("N0");
+        var win = Ui.Dialog(this, T("Delete from the phone"), 560);
+        DockPanel Row(string name, string value)
+        {
+            var v = Ui.Text(value, bold: true);
+            v.TextAlignment = TextAlignment.Right;
+            var row = new DockPanel();
+            var n = Ui.Text(name);
+            n.Margin = new Thickness(0, 0, 16, 0);
+            row.Children.Add(n);
+            row.Children.Add(v);
+            return row;
+        }
+        bool isAgreed = false;
+        var yes = Ui.Button(win, T("Delete from the phone: {0}", count), () => { isAgreed = true; win.Close(); });
+        yes.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "DangerBg");
+        yes.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
+        yes.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
+        var no = Ui.Button(win, T("Cancel"), win.Close, main: true);
+        no.IsCancel = true;
+        var all = Stack(Ui.Text(T("Delete {0} files from {1}?", count, task.Job.PhoneName), size: 15, bold: true), Ui.Text(T("This cannot be undone. Files deleted over the cable do not go to the phone's trash.")),
+            Card(Row(T("Photos"), (chosen.Count - films).ToString("N0")), Row(T("Films"), films.ToString("N0")), Row(T("Space freed on the phone"), PhoneTexts.Size(chosen.Sum(e => e.Size))), Row(T("Verified copy"), task.Target),
+                Row(T("Stay on the phone"), T("files: {0}", (entries.Count - chosen.Count).ToString("N0")))),
+            Box("CmpDiffBg", "AccentAmber", T("A gallery with a cloud"), T("If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.")));
+        if (!HasSecondCopy(task, chosen)) all.Children.Add(Box("BgSurface", "BorderSubtle", "", T("This is the only copy that the program knows about. A second one, on another disk, protects against its failure.")));
+        win.Content = Ui.Rows(null, all, Ui.Bottom(null, yes, no));
+        win.Loaded += (_, _) => no.Focus();
+        win.ShowDialog();
+        if (isAgreed) _ = task.DeleteAsync(may);
+        Show_();
+    }
+
+    private StackPanel CleaningPage()
+    {
+        var task = _task!;
+        var bar = new ProgressBar { Height = 6, Margin = new Thickness(0, 12, 0, 8) };
+        var text = Ui.Note("");
+        AutomationProperties.SetName(bar, T("Deleting from the phone"));
+        _bottom.Content = Ui.Bottom(null, Ui.Button(this, T("Stop|end copying"), task.StopDeleting));
+        _refresh = () =>
+        {
+            var (done, all) = task.CleanStep;
+            bar.Value = all > 0 ? done * 100.0 / all : 0;
+            text.Text = $"{T("files: {0} of {1}", done.ToString("N0"), all.ToString("N0"))}  •  {T("freed {0}", PhoneTexts.Size(task.Clean?.Freed ?? 0))}";
+        };
+        return Stack(Ui.Text(T("Deleting from the phone"), size: 15, bold: true), Ui.Note(T("Before every file the program looks once more at its copy and at the file on the phone.")), bar, text,
+            Box("BgSurface", "BorderSubtle", "", T("Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself.")));
     }
 
     /// <summary>Shows a folder in the active panel.</summary>
@@ -980,6 +1105,7 @@ internal sealed class PhoneWindow : Window
             var (kind, state) = e.IsDeleted ? (4, T("deleted from the phone")) : e.State switch
             {
                 PhoneCopyState.Copied when e.SameAs.Length > 0 => (1, T("the same as {0}", e.SameAs.Substring(e.SameAs.LastIndexOf('/') + 1)) + (e.IsChecked ? ", " + T("verified") : "")),
+                PhoneCopyState.Copied when e.Reason.StartsWith("#", StringComparison.Ordinal) => (1, T("copied, stays on the phone: {0}", PhoneTexts.Reason(e.Reason))),
                 PhoneCopyState.Copied => (1, e.IsChecked ? T("copied and verified") : T("copied")),
                 PhoneCopyState.Present => (2, T("was there before")),
                 PhoneCopyState.Missed => (3, PhoneTexts.Reason(e.Reason)),

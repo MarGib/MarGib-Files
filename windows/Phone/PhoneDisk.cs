@@ -59,6 +59,26 @@ public class PhoneDisk
         return $"{serial:x8}-{total:x}";
     }
 
+    private static readonly string[] Clouds = { "OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "MEGA" };
+
+    /// <summary>A folder that is sent to the cloud, as far as its name or the name of its disk tell.</summary>
+    public static bool IsCloud(string path)
+    {
+        if (path.Split('\\').Any(p => Clouds.Any(c => p.StartsWith(c, StringComparison.OrdinalIgnoreCase)))) return true;
+        try { return Path.GetPathRoot(path) is { Length: 3 } root && new DriveInfo(root) is { IsReady: true } d && Clouds.Any(c => d.VolumeLabel.StartsWith(c, StringComparison.OrdinalIgnoreCase)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+    }
+
+    /// <summary>On a disk of this computer. Of a server or a cloud nobody knows what is really stored there.</summary>
+    public bool IsLocal
+    {
+        get
+        {
+            try { return Path.GetPathRoot(Target) is { Length: 3 } root && new DriveInfo(root).DriveType is DriveType.Fixed or DriveType.Removable && !IsCloud(Target) && !FolderPhone.IsPhoneLink(Target); }
+            catch (Exception ex) when (ex is IOException or ArgumentException) { return false; }
+        }
+    }
+
     public static string FormatOf(string root)
     {
         var system = new StringBuilder(64);

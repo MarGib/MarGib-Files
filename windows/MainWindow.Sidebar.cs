@@ -59,6 +59,7 @@ public partial class MainWindow
 
         if (notify)
         {
+            _ = Task.Run(PhoneTasks.ForgetChecks);
             _ = PhoneTasks.ResumeAsync();
             foreach (var d in _drives.Where(d => before.All(b => b.Root != d.Root)))
                 ShowToast($"{T("Connected")}: {d.Letter} {d.Label}");
