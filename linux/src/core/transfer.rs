@@ -1,0 +1,498 @@
+//! Copying and moving with progress, pause and undo. One bad file does not stop the rest.
+
+use crate::disks::{disk_of, is_built_in, same_disk, space};
+use crate::files::{self, Copy, is_same_file};
+use crate::folder::{entries, open_dir, with_path};
+use crate::history::{self, Step};
+use crate::names::{display_name, duration_text, exists, free_name, size_text};
+use crate::text::{plain, t, tf};
+use crate::{Cancel, Error, Result, sizes, store, trash};
+use rustix::fs::{AtFlags, CWD, Timespec, Timestamps, UTIME_OMIT};
+use std::collections::{HashSet, VecDeque};
+use std::ffi::OsStr;
+use std::fs::Metadata;
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{MetadataExt, PermissionsExt};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+use std::sync::{Condvar, LazyLock, Mutex};
+use std::time::{Duration, Instant};
+
+/// In KB/s, 0 means no limit. Works at once, also for jobs under way.
+static SPEED_LIMIT: AtomicU32 = AtomicU32::new(0);
+
+pub fn set_speed_limit(megabytes: f64) {
+    SPEED_LIMIT.store((megabytes * 1024.0) as u32, Relaxed);
+}
+
+pub fn speed_limit() -> f64 {
+    SPEED_LIMIT.load(Relaxed) as f64 / 1024.0
+}
+
+/// One file or folder, and the full path it gets.
+#[derive(Clone, Debug)]
+pub struct Source {
+    pub from: PathBuf,
+    pub to: PathBuf,
+}
+
+/// A file that would land on another one.
+#[derive(Clone, Debug)]
+pub struct Conflict {
+    pub from: PathBuf,
+    pub to: PathBuf,
+    pub from_size: i64,
+    pub to_size: i64,
+    pub from_time: i64,
+    pub to_time: i64,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Choice {
+    KeepBoth,
+    Replace,
+    ReplaceOlder,
+    Skip,
+    Cancel,
+}
+
+/// What the user sees of a job.
+#[derive(Clone, Default, Debug)]
+pub struct State {
+    /// From 0 to 1
+    pub part: f64,
+    pub speed: String,
+    pub detail: String,
+    pub paused: bool,
+    pub finished: bool,
+    pub failed: bool,
+}
+
+/// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
+pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
+
+pub struct Job {
+    pub title: String,
+    pub moves: bool,
+    pub sources: Vec<Source>,
+    pub target: PathBuf,
+    pub cancel: Cancel,
+    ask: Option<Ask>,
+    state: Mutex<State>,
+    changed: Condvar,
+}
+
+impl Job {
+    /// Without `ask` existing files are replaced through the Trash.
+    pub fn new(sources: Vec<Source>, target: &Path, moves: bool, ask: Option<Ask>) -> Self {
+        let what = match &sources[..] {
+            [one] => display_name(&one.from),
+            many => many.len().to_string(),
+        };
+        let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
+        let state = State { detail: "…".into(), ..Default::default() };
+        Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
+    }
+
+    pub fn state(&self) -> State {
+        self.state.lock().unwrap().clone()
+    }
+
+    pub fn pause(&self, pause: bool) {
+        self.state.lock().unwrap().paused = pause;
+        self.changed.notify_all();
+    }
+
+    pub fn cancel(&self) {
+        self.cancel.cancel();
+        self.changed.notify_all();
+    }
+
+    fn say(&self, detail: String) {
+        let mut state = self.state.lock().unwrap();
+        state.speed.clear();
+        state.detail = detail;
+    }
+
+    /// Does everything and gives back what went wrong. Blocks, so it needs a thread of its own.
+    pub fn run(&self) -> Vec<String> {
+        let mut run = Run {
+            job: self,
+            tasks: Vec::new(),
+            undo: Vec::new(),
+            errors: Vec::new(),
+            total: 0,
+            done: 0,
+            files: 0,
+            files_done: 0,
+            started: Instant::now(),
+            waited: Duration::ZERO,
+            reported: None,
+        };
+        let turn = Turn::take(self);
+        let result = run.everything();
+        drop(turn);
+        history::record(&self.title, std::mem::take(&mut run.undo));
+        sizes::forget(&self.target);
+        for source in &self.sources {
+            sizes::forget(&source.to);
+            if self.moves {
+                sizes::forget(&source.from);
+            }
+        }
+        let mut errors = run.errors;
+        let mut state = self.state.lock().unwrap();
+        state.speed.clear();
+        state.finished = true;
+        match result {
+            Ok(done) => {
+                state.part = 1.0;
+                let words = if errors.is_empty() { t("Done").to_string() } else { format!("{}: {}", t("Errors"), errors.len()) };
+                state.detail = format!("{words} • {done}");
+            }
+            Err(e) => {
+                state.failed = true;
+                state.detail = e.to_string();
+                if !matches!(e, Error::Cancelled) {
+                    errors.push(e.to_string());
+                }
+            }
+        }
+        errors
+    }
+}
+
+struct Task {
+    from: PathBuf,
+    to: PathBuf,
+    size: i64,
+    info: Metadata,
+    /// The whole folder only gets a new path
+    whole: bool,
+    /// This job has created the folder
+    made: bool,
+}
+
+struct Run<'a> {
+    job: &'a Job,
+    tasks: Vec<Task>,
+    undo: Vec<Step>,
+    errors: Vec<String>,
+    total: i64,
+    done: i64,
+    files: usize,
+    files_done: usize,
+    started: Instant,
+    waited: Duration,
+    reported: Option<Instant>,
+}
+
+impl Run<'_> {
+    fn everything(&mut self) -> Result<String> {
+        for source in &self.job.sources {
+            self.plan(source)?;
+        }
+        self.total = self.tasks.iter().map(|t| t.size).sum::<i64>().max(1);
+        self.files = self.tasks.iter().filter(|t| !t.info.is_dir()).count();
+        self.check_space()?;
+        let choice = self.ask()?;
+        self.started = Instant::now();
+        let mut tasks = std::mem::take(&mut self.tasks);
+        let result = self.work(&mut tasks, choice);
+        self.finish_folders(&tasks);
+        // When the job says that it is done, a stick can be pulled out
+        if !is_built_in(&self.job.target)
+            && let Ok(folder) = std::fs::File::open(&self.job.target)
+        {
+            let _ = rustix::fs::syncfs(&folder);
+        }
+        result?;
+        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done)))
+    }
+
+    fn work(&mut self, tasks: &mut [Task], choice: Choice) -> Result<()> {
+        let count = tasks.len();
+        for (n, task) in tasks.iter_mut().enumerate() {
+            self.go_on()?;
+            let before = self.done;
+            match if task.info.is_dir() { self.do_folder(task) } else { self.do_file(task, choice) } {
+                Err(Error::Cancelled) => return Err(Error::Cancelled),
+                Err(e) => self.errors.push(with_path(&task.from, e)),
+                Ok(()) => {}
+            }
+            self.done = before + task.size;
+            self.files_done += !task.info.is_dir() as usize;
+            self.report(&task.from, n + 1 == count);
+        }
+        self.job.cancel.check()
+    }
+
+    // ── What has to be done, listed before anything is touched ──
+
+    fn add(&mut self, from: PathBuf, to: PathBuf, info: Metadata) {
+        let size = if info.is_file() { info.len() as i64 } else { 0 };
+        self.tasks.push(Task { from, to, size, info, whole: false, made: false });
+    }
+
+    fn plan(&mut self, source: &Source) -> Result<()> {
+        let info = match source.from.symlink_metadata() {
+            Ok(info) => info,
+            Err(e) => {
+                self.errors.push(with_path(&source.from, e.into()));
+                return Ok(());
+            }
+        };
+        let is_folder = info.is_dir();
+        let mut to = source.to.clone();
+        if is_same_file(&source.from, &to) {
+            if self.job.moves {
+                return Ok(());
+            }
+            to = free_name(&source.to);
+        } else if is_folder
+            && let (Ok(real), Some(Ok(target))) = (source.from.canonicalize(), to.parent().map(Path::canonicalize))
+            && target.starts_with(real)
+        {
+            return crate::fail("A folder cannot be put inside itself.");
+        }
+        let first = self.tasks.len();
+        // On the same disk a folder that is not there yet only gets a new path
+        let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
+        self.add(source.from.clone(), to, info);
+        self.tasks[first].whole = whole;
+        if !is_folder || whole {
+            return Ok(());
+        }
+        let mut folders = VecDeque::from([first]);
+        while let Some(at) = folders.pop_front() {
+            self.job.cancel.check()?;
+            let (from, to) = (self.tasks[at].from.clone(), self.tasks[at].to.clone());
+            let names = open_dir(&from).and_then(|mut dir| entries(&mut dir).collect::<Result<Vec<_>>>());
+            let names = match names {
+                Ok(names) => names,
+                Err(e) => {
+                    self.errors.push(with_path(&from, e));
+                    continue;
+                }
+            };
+            for (name, _) in names {
+                let name = OsStr::from_bytes(name.to_bytes());
+                let path = from.join(name);
+                match path.symlink_metadata() {
+                    Ok(info) => {
+                        if info.is_dir() {
+                            folders.push_back(self.tasks.len());
+                        }
+                        self.add(path, to.join(name), info);
+                    }
+                    Err(e) => self.errors.push(with_path(&path, e.into())),
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_space(&self) -> Result<()> {
+        let stays = |t: &Task| self.job.moves && same_disk(&t.from, &t.to);
+        // All files of one source are on the same side, so one of them is asked for each folder
+        let mut needed = 0;
+        let mut last: Option<(&Path, bool)> = None;
+        for task in self.tasks.iter().filter(|t| t.size > 0) {
+            let folder = task.from.parent().unwrap_or(&task.from);
+            let free = match last {
+                Some((path, stays)) if path == folder => stays,
+                _ => stays(task),
+            };
+            last = Some((folder, free));
+            needed += if free { 0 } else { task.size };
+        }
+        match space(&self.job.target) {
+            Some(space) if needed > space.free => {
+                let values: [&dyn std::fmt::Display; 3] = [&self.job.target.display(), &size_text(needed), &size_text(space.free)];
+                Err(Error::Text(tf("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", &values)))
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn ask(&self) -> Result<Choice> {
+        let Some(ask) = &self.job.ask else { return Ok(Choice::Replace) };
+        let conflict = |t: &Task| {
+            let there = t.to.symlink_metadata().ok()?;
+            Some(Conflict { from: t.from.clone(), to: t.to.clone(), from_size: t.size, to_size: there.len() as i64, from_time: t.info.mtime(), to_time: there.mtime() })
+        };
+        let conflicts: Vec<_> = self.tasks.iter().filter(|t| !t.info.is_dir()).filter_map(conflict).collect();
+        let choice = if conflicts.is_empty() { Choice::Replace } else { ask(conflicts) };
+        if choice == Choice::Cancel { Err(Error::Cancelled) } else { Ok(choice) }
+    }
+
+    // ── One step ──
+
+    fn do_folder(&mut self, task: &mut Task) -> Result<()> {
+        let (from, to) = (task.from.clone(), task.to.clone());
+        if task.whole {
+            files::rename(&from, &to)?;
+            store::move_tags(&from, &to);
+            self.undo.push(Step::Moved { from, to });
+        } else if !to.is_dir() {
+            files::make_folder(&to)?;
+            task.made = true;
+            self.undo.push(Step::CreatedFolder(to));
+        }
+        Ok(())
+    }
+
+    fn do_file(&mut self, task: &Task, choice: Choice) -> Result<()> {
+        let moves = self.job.moves;
+        let mut to = task.to.clone();
+        let mut replace = false;
+        if let Ok(there) = to.symlink_metadata() {
+            let older_only = choice == Choice::ReplaceOlder && task.info.mtime() <= there.mtime();
+            if choice == Choice::Skip || older_only || (moves && is_same_file(&task.from, &to)) {
+                return Ok(());
+            }
+            if choice == Choice::KeepBoth || there.is_dir() {
+                to = free_name(&to);
+            } else {
+                replace = true;
+            }
+        }
+        // The file that is replaced waits in the Trash where its disk has one, otherwise it is swapped in one step
+        let mut kept = None;
+        if replace && let Ok(bin) = trash::put(&to) {
+            kept = Some(bin.clone());
+            self.undo.push(Step::Trashed { from: to.clone(), bin });
+            replace = false;
+        }
+        if let Err(e) = self.put(&task.from, &to, replace) {
+            // What was put aside comes back
+            if kept.is_some_and(|bin| trash::restore(&bin, &to).is_ok()) {
+                self.undo.pop();
+            }
+            return Err(e);
+        }
+        if moves {
+            store::move_tags(&task.from, &to);
+            self.undo.push(Step::Moved { from: task.from.clone(), to });
+        } else {
+            self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
+        }
+        Ok(())
+    }
+
+    fn put(&mut self, from: &Path, to: &Path, replace: bool) -> Result<()> {
+        let cancel = self.job.cancel.clone();
+        let before = self.done;
+        let moves = self.job.moves;
+        let mut progress = |bytes: i64| self.progress(from, before + bytes);
+        if !moves {
+            return files::copy_file(from, to, Copy { replace, verify: false }, &cancel, &mut progress);
+        }
+        let renamed = if replace { std::fs::rename(from, to).map_err(Error::from) } else { files::rename(from, to) };
+        match renamed {
+            Err(e) if files::is_other_disk(&e) => files::move_to_other_disk(from, to, replace, &cancel, &mut progress),
+            result => result,
+        }
+    }
+
+    /// Folders get their dates and rights when nothing more is put into them; those that were moved away are removed when empty.
+    fn finish_folders(&self, tasks: &[Task]) {
+        for task in tasks.iter().rev().filter(|t| t.info.is_dir() && !t.whole) {
+            if task.made {
+                let times = Timestamps {
+                    last_access: Timespec { tv_sec: 0, tv_nsec: UTIME_OMIT },
+                    last_modification: Timespec { tv_sec: task.info.mtime(), tv_nsec: task.info.mtime_nsec() },
+                };
+                let _ = rustix::fs::utimensat(CWD, &task.to, &times, AtFlags::empty());
+                let _ = std::fs::set_permissions(&task.to, std::fs::Permissions::from_mode(task.info.mode() & 0o7777));
+            }
+            if self.job.moves {
+                let _ = std::fs::remove_dir(&task.from); // refuses when something is still inside
+            }
+        }
+    }
+
+    // ── Progress ──
+
+    fn seconds(&self) -> f64 {
+        (self.started.elapsed().saturating_sub(self.waited)).as_secs_f64()
+    }
+
+    /// Waits while the job is paused.
+    fn go_on(&mut self) -> Result<()> {
+        let mut state = self.job.state.lock().unwrap();
+        if state.paused {
+            let since = Instant::now();
+            while state.paused && !self.job.cancel.is_set() {
+                state = self.job.changed.wait(state).unwrap();
+            }
+            self.waited += since.elapsed();
+        }
+        self.job.cancel.check()
+    }
+
+    fn progress(&mut self, path: &Path, done: i64) -> Result<()> {
+        self.go_on()?;
+        self.done = done;
+        loop {
+            self.report(path, false);
+            let limit = SPEED_LIMIT.load(Relaxed);
+            let ahead = if limit == 0 { 0.0 } else { done as f64 / 1024.0 / limit as f64 - self.seconds() };
+            if ahead < 0.01 {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_secs_f64(ahead.min(0.2)));
+            self.go_on()?;
+        }
+    }
+
+    fn report(&mut self, path: &Path, now: bool) {
+        if !now && self.reported.is_some_and(|r| r.elapsed() < Duration::from_millis(90)) {
+            return;
+        }
+        self.reported = Some(Instant::now());
+        let took = self.seconds();
+        let speed = self.done as f64 / took.max(0.1);
+        let left = if speed > 1024.0 && self.total > self.done && took > 1.5 { format!(" • {}", duration_text((self.total - self.done) as f64 / speed)) } else { String::new() };
+        let detail = format!("{}/{} • {} / {}{left} • {}", self.files_done, self.files, size_text(self.done), size_text(self.total), display_name(path));
+        let mut state = self.job.state.lock().unwrap();
+        state.part = (self.done as f64 / self.total as f64).min(1.0);
+        state.speed = format!("{:.1} MB/s", speed / 1048576.0);
+        state.detail = detail;
+    }
+}
+
+/// Jobs on the same slow disk go one after another, which is faster for all of them.
+struct Turn(Option<u64>);
+
+static BUSY: LazyLock<(Mutex<HashSet<u64>>, Condvar)> = LazyLock::new(Default::default);
+
+impl Turn {
+    fn take(job: &Job) -> Turn {
+        if is_built_in(&job.target) {
+            return Turn(None);
+        }
+        let Some(disk) = disk_of(&job.target) else { return Turn(None) };
+        let (busy, freed) = &*BUSY;
+        let mut busy = busy.lock().unwrap();
+        if busy.contains(&disk) {
+            job.say(format!("{} {}", t("Waiting for"), job.target.display()));
+        }
+        while !busy.insert(disk) {
+            if job.cancel.is_set() {
+                return Turn(None);
+            }
+            busy = freed.wait_timeout(busy, Duration::from_millis(300)).unwrap().0;
+        }
+        Turn(Some(disk))
+    }
+}
+
+impl Drop for Turn {
+    fn drop(&mut self) {
+        if let Some(disk) = self.0 {
+            BUSY.0.lock().unwrap().remove(&disk);
+            BUSY.1.notify_all();
+        }
+    }
+}
