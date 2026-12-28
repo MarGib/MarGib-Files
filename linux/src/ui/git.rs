@@ -577,8 +577,15 @@ impl App {
             Problem::WouldOverwrite(files) => {
                 let (app, own) = (self.clone(), repo.clone());
                 let changes: Way = (t("Changes and Commit…"), Box::new(move || GitWindow::open(&app, &own, Page::Changes)));
-                let names = files.iter().map(|f| f.to_string_lossy()).collect::<Vec<_>>().join("\n");
-                (t("Your changes in these files would be lost, so nothing was done. Commit them first.").to_string(), None, names, vec![changes])
+                let names: Vec<String> = files.iter().map(|f| f.to_string_lossy().into_owned()).collect();
+                let mut text =
+                    t("Your changes in these files would be lost, so nothing was done. Commit them first.").to_string() + "\n\n" + &names[..names.len().min(8)].join("\n");
+                // Many names go to the details
+                let details = if names.len() > 8 { names.join("\n") } else { String::new() };
+                if !details.is_empty() {
+                    text += "\n…";
+                }
+                (text, None, details, vec![changes])
             }
             Problem::Git(reason, details) => {
                 let is_github = matches!(repo.glance.borrow().address, Address::GitHub(..));

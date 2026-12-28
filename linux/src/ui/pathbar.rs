@@ -114,7 +114,10 @@ impl PathBar {
 
     /// The branch of the repository that holds the folder.
     pub fn set_badge(&self, badge: Option<Badge>, tip: &str) {
-        self.set_tooltip_text(Some(tip).filter(|t| !t.is_empty()));
+        // The same text set again would bring the hint back over a menu
+        if self.tooltip_text().unwrap_or_default() != tip {
+            self.set_tooltip_text(Some(tip).filter(|t| !t.is_empty()));
+        }
         if *self.imp().badge.borrow() != badge {
             *self.imp().badge.borrow_mut() = badge;
             self.queue_draw();
