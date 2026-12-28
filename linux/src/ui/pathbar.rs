@@ -83,7 +83,7 @@ mod imp {
 
     impl WidgetImpl for PathBar {
         fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
-            if orientation == gtk::Orientation::Horizontal { (120, 200, -1, -1) } else { (26, 26, -1, -1) }
+            if orientation == gtk::Orientation::Horizontal { (120, self.obj().wanted().max(120), -1, -1) } else { (26, 26, -1, -1) }
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
@@ -107,8 +107,10 @@ impl PathBar {
         if let Some((_, path)) = parts.last() {
             self.update_property(&[gtk::accessible::Property::Label(&path.to_string_lossy())]);
         }
-        *self.imp().parts.borrow_mut() = parts;
         self.imp().hover.set(None);
+        if self.imp().parts.replace(parts) != *self.imp().parts.borrow() {
+            self.queue_resize();
+        }
         self.queue_draw();
     }
 
@@ -120,12 +122,31 @@ impl PathBar {
         }
         if *self.imp().badge.borrow() != badge {
             *self.imp().badge.borrow_mut() = badge;
-            self.queue_draw();
+            self.queue_resize();
         }
     }
 
     pub fn connect(&self, handler: impl Fn(Click) + 'static) {
         *self.imp().handler.borrow_mut() = Some(Rc::new(handler));
+    }
+
+    /// The width that shows the name of the folder whole, with the branch as short as it gets.
+    fn wanted(&self) -> i32 {
+        let parts = self.imp().parts.borrow();
+        let Some((name, _)) = parts.last() else { return 0 };
+        let layout = self.create_pango_layout(Some(name));
+        let mut font = layout.context().font_description().unwrap_or_default();
+        font.set_weight(pango::Weight::Semibold);
+        layout.set_font_description(Some(&font));
+        let mut wide = f64::from(layout.pixel_size().0) + PAD * 2.0;
+        if parts.len() > 1 {
+            layout.set_text("…");
+            wide += f64::from(layout.pixel_size().0) + PAD * 2.0 + ARROW;
+        }
+        if let Some(badge) = self.imp().badge.borrow().as_ref() {
+            wide += badge.smallest(&self.create_pango_layout(None)) + PAD;
+        }
+        wide.ceil() as i32
     }
 
     fn draw(&self, snapshot: &gtk::Snapshot) {

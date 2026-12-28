@@ -67,6 +67,8 @@ pub struct Panel {
     forward: gtk::Button,
     up: gtk::Button,
     drive: gtk::Button,
+    /// Shows the folder in the other panel
+    other: gtk::Button,
     find: gtk::Button,
     star: gtk::Button,
     new_tab: gtk::Button,
@@ -171,6 +173,7 @@ impl Panel {
             forward: button("forward"),
             up: button("up"),
             drive: button("disk"),
+            other: button(if name == "left" { "otherRight" } else { "otherLeft" }),
             find: button("filter"),
             star: button("bookmark"),
             new_tab: button("plus"),
@@ -186,17 +189,16 @@ impl Panel {
         panel.path_field.set_hexpand(true);
         panel.filter.set_width_chars(14);
         panel.filter.set_max_width_chars(14);
+        let way = Fit::generous();
+        way.set_hexpand(true);
+        way.append(&panel.path_bar);
+        way.append(&panel.other);
         // Without much room the name of the folder matters more than the arrows
         let top = Fit::new(true);
         top.add_css_class("pathline");
-        for part in [
-            panel.back.upcast_ref::<gtk::Widget>(),
-            panel.forward.upcast_ref(),
-            panel.up.upcast_ref(),
-            panel.drive.upcast_ref(),
-            panel.path_bar.upcast_ref(),
-            panel.path_field.upcast_ref(),
-        ] {
+        for part in
+            [panel.back.upcast_ref::<gtk::Widget>(), panel.forward.upcast_ref(), panel.up.upcast_ref(), panel.drive.upcast_ref(), way.upcast_ref(), panel.path_field.upcast_ref()]
+        {
             top.append(part);
         }
         for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref()] {
@@ -245,10 +247,22 @@ impl Panel {
         s.set(&format!("{}Tab", self.name), state.tab.to_string());
     }
 
+    /// The path, or in its place the field where one is written.
+    fn show_way(&self, on: bool) {
+        self.path_bar.parent().inspect(|way| way.set_visible(on));
+    }
+
     pub fn apply_language(&self, app: &App) {
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
-        for (button, id) in [(&self.back, "goBack"), (&self.forward, "goForward"), (&self.up, "goUp"), (&self.drive, disk), (&self.find, "focusFilter"), (&self.new_tab, "newTab")]
-        {
+        for (button, id) in [
+            (&self.back, "goBack"),
+            (&self.forward, "goForward"),
+            (&self.up, "goUp"),
+            (&self.drive, disk),
+            (&self.other, "sameFolder"),
+            (&self.find, "focusFilter"),
+            (&self.new_tab, "newTab"),
+        ] {
             if let Some(command) = commands::find(id) {
                 set_tip(button, &command.tip(app));
             }
@@ -274,6 +288,9 @@ impl App {
         on(&panel.up, |a, side| a.go_up(side));
         on(&panel.drive, |a, side| a.show_disks(side));
         on(&panel.find, |a, side| if a.panel(side).has_filter() { a.close_filter(side) } else { a.open_filter(side, "") });
+        let app = self.clone();
+        // Which panel is active does not matter, and does not change
+        panel.other.connect_clicked(move |_| app.navigate(1 - side, &app.panel(side).path()));
         on(&panel.star, |a, side| a.show_bookmarks(side));
         on(&panel.new_tab, |a, side| a.add_tab(side, None));
 
@@ -997,7 +1014,7 @@ impl App {
 
     pub fn edit_path(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
-        panel.path_bar.set_visible(false);
+        panel.show_way(false);
         panel.path_field.set_visible(true);
         panel.path_field.set_text(&panel.path().to_string_lossy());
         panel.path_field.grab_focus();
@@ -1005,7 +1022,7 @@ impl App {
 
     fn hide_path_field(&self, side: usize) {
         self.panel(side).path_field.set_visible(false);
-        self.panel(side).path_bar.set_visible(true);
+        self.panel(side).show_way(true);
     }
 
     fn end_path_edit(&self, side: usize) {

@@ -12,6 +12,8 @@ mod imp {
     pub struct Fit {
         /// The first child leaves first, not the last one
         pub from_start: Cell<bool>,
+        /// The child that grows gets all it wants before the others get anything
+        pub is_generous: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -67,8 +69,12 @@ mod imp {
         }
 
         fn size_allocate(&self, width: i32, height: i32, _: i32) {
-            let mut row: Vec<(gtk::Widget, i32)> =
-                self.shown().into_iter().map(|w| (width_of(&w), w)).map(|((least, natural), w)| (w.clone(), if w.hexpands() { least } else { natural })).collect();
+            let mut row: Vec<(gtk::Widget, i32)> = self
+                .shown()
+                .into_iter()
+                .map(|w| (width_of(&w), w))
+                .map(|((least, natural), w)| (w.clone(), if w.hexpands() && !self.is_generous.get() { least } else { natural }))
+                .collect();
             let mut room = width - row.iter().map(|r| r.1).sum::<i32>();
             while room < 0 {
                 let mut leaving = (0..row.len()).filter(|n| !row[*n].0.hexpands());
@@ -76,6 +82,11 @@ mod imp {
                 let (child, wide) = row.remove(n);
                 child.set_child_visible(false);
                 room += wide;
+            }
+            // Alone it has to take what there is
+            if let ([(only, wide)], true) = (row.as_mut_slice(), room < 0) {
+                *wide = (*wide + room).max(width_of(only).0);
+                room = 0;
             }
             // What is left goes to the child that grows, or in front of all of them
             let grows = row.iter().position(|(w, _)| w.hexpands());
@@ -98,6 +109,13 @@ impl Fit {
     pub fn new(from_start: bool) -> Self {
         let row: Fit = glib::Object::new();
         row.imp().from_start.set(from_start);
+        row
+    }
+
+    /// The other children are there only while the one that grows does not have to be cut for them.
+    pub fn generous() -> Self {
+        let row = Self::new(false);
+        row.imp().is_generous.set(true);
         row
     }
 

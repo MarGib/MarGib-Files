@@ -8,6 +8,13 @@ use margib_core::theme::{Color, Kind};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
+/// Symbols with one half filled
+const HALVES: [(&str, &str); 3] = [
+    ("toggleDark", "M12,2.5 V21.5 A9.5,9.5 0 0,1 12,2.5 Z"),
+    ("otherRight", "M12,5 H20 A1.5,1.5 0 0,1 21.5,6.5 V17.5 A1.5,1.5 0 0,1 20,19 H12 Z M5,8 L10,12 L5,16 Z"),
+    ("otherLeft", "M12,5 H4 A1.5,1.5 0 0,0 2.5,6.5 V17.5 A1.5,1.5 0 0,0 4,19 H12 Z M19,8 L14,12 L19,16 Z"),
+];
+
 /// Symbols by name. Commands have the name of the command.
 const SYMBOLS: &[(&str, &str)] = &[
     // Toolbar
@@ -92,6 +99,8 @@ const SYMBOLS: &[(&str, &str)] = &[
     ("disk", "M7,5 H17 L21,13 V18 A1.5,1.5 0 0 1 19.5,19.5 H4.5 A1.5,1.5 0 0 1 3,18 V13 Z M3,13 H21 M17,16.3 H17.1"),
     ("switchPanel", "M3,4 H21 V20 H3 Z M12,4 V20 M14.5,12 H18.5 M16.8,10 L18.8,12 L16.8,14"),
     ("sameFolder", "M3,4 H21 V20 H3 Z M12,4 V20 M5.5,10.5 H9.5 M5.5,13.5 H9.5 M14.5,10.5 H18.5 M14.5,13.5 H18.5"),
+    ("otherRight", "M4,5 H20 A1.5,1.5 0 0,1 21.5,6.5 V17.5 A1.5,1.5 0 0,1 20,19 H4 A1.5,1.5 0 0,1 2.5,17.5 V6.5 A1.5,1.5 0 0,1 4,5 Z"),
+    ("otherLeft", "M4,5 H20 A1.5,1.5 0 0,1 21.5,6.5 V17.5 A1.5,1.5 0 0,1 20,19 H4 A1.5,1.5 0 0,1 2.5,17.5 V6.5 A1.5,1.5 0 0,1 4,5 Z"),
     ("swapPanels", "M3,8 H20 M16.5,4.5 L20,8 L16.5,11.5 M21,16 H4 M7.5,12.5 L4,16 L7.5,19.5"),
     ("nextTab", "M4,6 L10,12 L4,18 M12,6 L18,12 L12,18"),
     ("previousTab", "M20,6 L14,12 L20,18 M12,6 L6,12 L12,18"),
@@ -319,7 +328,7 @@ impl Icon {
     pub fn set_symbol(&self, name: &str) {
         let data = SYMBOLS.iter().find(|s| s.0 == name).map_or("", |s| s.1);
         self.imp().data.set(data);
-        self.imp().fill.set(if name == "toggleDark" { "M12,2.5 V21.5 A9.5,9.5 0 0,1 12,2.5 Z" } else { "" });
+        self.imp().fill.set(HALVES.iter().find(|h| h.0 == name).map_or("", |h| h.1));
         self.queue_draw();
     }
 
