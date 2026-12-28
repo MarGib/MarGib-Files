@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using Timer = System.Threading.Timer;
 
 namespace MarGibFiles.Phone;
 
@@ -54,6 +55,11 @@ public sealed class PhoneLine : IDisposable
     private long _numbers;
     private bool _isRunning, _isRenewing, _isDisposed;
 
+    /// <summary>Threads that were given up and still hang. When there are several, a new one would only hang too.</summary>
+    private int _lost;
+    private const int MostLost = 2;
+    private Thread? _thread;
+
     /// <param name="silence">How long a phone may say nothing before the call is interrupted.</param>
     /// <param name="patience">How long after that it is given up.</param>
     public PhoneLine(Func<IPhoneSource> connect, TimeSpan? silence = null, TimeSpan? patience = null)
@@ -76,7 +82,11 @@ public sealed class PhoneLine : IDisposable
         var call = new PhoneCall { Work = work, Urgency = urgency };
         lock (_lock)
         {
-            if (_isDisposed) throw new ObjectDisposedException(nameof(PhoneLine));
+            if (_isDisposed || _lost > MostLost)
+            {
+                call.Close(_isDisposed ? new OperationCanceledException() : new PhoneException(PhoneReason.Silent));
+                return call;
+            }
             call.Number = ++_numbers;
             _waiting.Add(call);
             if (!_isRunning) Run();
@@ -116,7 +126,8 @@ public sealed class PhoneLine : IDisposable
     {
         _isRunning = true;
         int session = ++_session;
-        new Thread(() => Work(session)) { IsBackground = true, Name = "Phone" }.Start();
+        _thread = new Thread(() => Work(session)) { IsBackground = true, Name = "Phone" };
+        _thread.Start();
     }
 
     private void Work(int session)
@@ -164,6 +175,7 @@ public sealed class PhoneLine : IDisposable
         {
             try { source?.Dispose(); }
             catch (Exception) { }
+            lock (_lock) if (_session != session && !_isDisposed) _lost--;
         }
     }
 
@@ -181,6 +193,7 @@ public sealed class PhoneLine : IDisposable
                 // The thread may hang for ever. It is left alone, and what it brings later is not used
                 (dead, _current, _source) = (call, null, null);
                 call.IsCancelled = true;
+                _lost++;
                 Run();
             }
             else if (quiet > _silence && !call.IsInterrupted) { call.IsInterrupted = true; silent = _source; }
@@ -189,15 +202,17 @@ public sealed class PhoneLine : IDisposable
         if (silent != null) ThreadPool.QueueUserWorkItem(_ => { try { silent.Interrupt(); } catch (Exception) { } });
     }
 
+    /// <summary>
+    /// Ends the connection. What the phone is sending now is taken to the end, because it could hang otherwise; that is less
+    /// than a second when it gives files in parts.
+    /// </summary>
     public void Dispose()
     {
-        IPhoneSource? source;
         List<PhoneCall> left;
         lock (_lock)
         {
             if (_isDisposed) return;
             _isDisposed = true;
-            source = _current != null ? _source : null;
             left = _waiting.ToList();
             if (_current != null) { left.Add(_current); _current.IsCancelled = true; }
             _waiting.Clear();
@@ -205,6 +220,8 @@ public sealed class PhoneLine : IDisposable
         }
         _watch.Dispose();
         foreach (var call in left) call.Close(new OperationCanceledException());
-        if (source != null) ThreadPool.QueueUserWorkItem(_ => { try { source.Interrupt(); } catch (Exception) { } });
     }
+
+    /// <summary>Waits after <see cref="Dispose"/> until the phone is left alone; false when that takes too long.</summary>
+    public bool WaitForEnd(TimeSpan time) => _thread?.Join(time) != false;
 }

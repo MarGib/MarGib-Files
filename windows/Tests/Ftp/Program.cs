@@ -47,6 +47,54 @@ internal static class Program
         Same("/page.html", string.Join(", ", server.Files.Keys), what + ", files on the server");
     }
 
+    // Files with one name from different folders, as in the list of all files in subfolders
+
+    private static List<FileEntryItem> TwoPages(string text = "")
+    {
+        var items = new List<FileEntryItem>();
+        foreach (string name in new[] { "a", "b" })
+        {
+            string path = Path.Combine(Folder, name, "same.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text + name);
+            items.Add(new FileEntryItem { Name = "same.txt", FullPath = path, SizeBytes = new FileInfo(path).Length });
+        }
+        return items;
+    }
+
+    public static void OneNameTwiceOnAServer()
+    {
+        using var server = new FtpServer();
+        server.Put("/same.txt", Old);
+        var site = new RemoteSite { Protocol = "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true };
+        var job = new TransferJob { Title = "x" };
+        RemoteClientService.CopyAsync(site, "p", false, TwoPages(), "/", job, _ => true).Wait();
+        Same("", string.Join(" ", job.Errors), "errors");
+        Same("a b", string.Join(" ", server.Files.Keys.Select(server.Get).OrderBy(x => x)), "both files");
+
+        server.Put("/x/same.txt", "x");
+        server.Put("/y/same.txt", "y");
+        var remote = new[] { "/x/same.txt", "/y/same.txt" }.Select(p => new FileEntryItem { Name = "same.txt", FullPath = p, SizeBytes = 1 }).ToList();
+        string here = Path.Combine(Folder, "down");
+        Directory.CreateDirectory(here);
+        RemoteClientService.CopyAsync(site, "p", true, remote, here, job = new TransferJob { Title = "x" }, _ => true).Wait();
+        Same("", string.Join(" ", job.Errors), "errors");
+        Same("x y", string.Join(" ", Directory.GetFiles(here).Select(File.ReadAllText).OrderBy(x => x)), "both files here");
+    }
+
+    public static void OneNameTwiceInAFolder()
+    {
+        foreach (bool isMove in new[] { false, true })
+        {
+            string to = Path.Combine(Folder, "to" + isMove);
+            Directory.CreateDirectory(to);
+            File.WriteAllText(Path.Combine(to, "same.txt"), Old);
+            // The answer "replace all" is about the file that was there
+            TransferService.RunLocalCopyOrMoveAsync(TwoPages(), to, isMove, _ => { }, () => { }, (_, _) => (DialogsService.ConflictResolution.Replace, true)).Wait();
+            Same("a b", string.Join(" ", Directory.GetFiles(to).Select(File.ReadAllText).OrderBy(x => x)), isMove ? "both moved" : "both copied");
+        }
+    }
+
     public static void AFileIsReplaced()
     {
         using var server = new FtpServer();

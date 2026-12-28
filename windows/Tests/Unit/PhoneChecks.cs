@@ -38,8 +38,14 @@ internal static class PhoneChecks
                 Journal = PhoneJournal.Create(Path.Combine(Folder, "journal"), Job);
                 Journal.Want(PhoneChoice.Distinct(Phone.Items.Select(i => new PhoneFile { Path = i.Path, Name = i.Name, Size = i.Told >= 0 ? i.Told : i.Size, Modified = i.Modified })));
             }
-            using var line = new PhoneLine(Phone.Connect, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
-            End = new PhoneCopy(line, Disk, Journal, older, cancel) { Pause = _ => TimeSpan.FromMilliseconds(1), Checks = checks, Report = Told.Add }.Run();
+            var line = new PhoneLine(Phone.Connect, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
+            End = new PhoneCopy(line, Disk, Journal, older, cancel) { Pause = _ => TimeSpan.FromMilliseconds(1), Checks = checks, Report = p =>
+            {
+                Told.Add(p);
+                if (p.Step == PhoneStep.WaitingForPhone && p.Missing == PhoneState.Stuck) Phone.Replug();
+            } }.Run();
+            line.Dispose();
+            Check.True(line.WaitForEnd(TimeSpan.FromSeconds(5)), "the phone is left alone");
             if (Phone.Violation != null) throw new CheckException(Phone.Violation);
             return this;
         }

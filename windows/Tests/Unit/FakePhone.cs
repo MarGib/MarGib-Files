@@ -9,7 +9,7 @@ internal enum Fault
     Cut,
     /// <summary>The call does not come back until it is interrupted.</summary>
     Hang,
-    /// <summary>The call never comes back at all.</summary>
+    /// <summary>No call comes back until the cable is taken out and put in again.</summary>
     HangForGood,
     /// <summary>An error, with the phone still there.</summary>
     Error,
@@ -49,7 +49,28 @@ internal sealed class FakePhone
     public string? Violation;
 
     private int _away, _salt, _inside;
-    private readonly ManualResetEvent _never = new(false);
+    private volatile bool _isStuck;
+    private ManualResetEvent _replugged = new(false);
+
+    /// <summary>What the user does when the program asks for it.</summary>
+    public void Replug()
+    {
+        lock (Items)
+        {
+            _isStuck = false;
+            _salt++;
+            _replugged.Set();
+            _replugged = new ManualResetEvent(false);
+        }
+    }
+
+    private void WaitWhileStuck()
+    {
+        ManualResetEvent replugged;
+        lock (Items) { if (!_isStuck) return; replugged = _replugged; }
+        replugged.WaitOne();
+        throw new PhoneException("The device is not there.");
+    }
 
     public Item Add(string path, long size, ulong seed = 0)
     {
@@ -99,6 +120,7 @@ internal sealed class FakePhone
         public string Serial => "FAKE-1";
         public PhoneRoute Route => _phone.Route;
         public bool MayConvert => _phone.IsConverting;
+        public bool GivesParts => !_phone.CannotGoOn;
 
         private void Check()
         {
@@ -108,6 +130,7 @@ internal sealed class FakePhone
 
         private T Inside<T>(Func<T> work)
         {
+            _phone.WaitWhileStuck();
             if (Interlocked.Increment(ref _phone._inside) != 1) _phone.Violation ??= "Two calls at the same time.";
             try { return work(); }
             finally { Interlocked.Decrement(ref _phone._inside); }
@@ -184,8 +207,10 @@ internal sealed class FakePhone
                     case Fault.Cut: phone.Cut(); throw new PhoneException("The device is not there.");
                     case Fault.Hang: _source._interrupted.WaitOne(); throw new PhoneException("Interrupted.");
                     case Fault.HangForGood:
+                        phone._isStuck = true;
                         Interlocked.Decrement(ref phone._inside);
-                        phone._never.WaitOne();
+                        try { phone.WaitWhileStuck(); }
+                        finally { Interlocked.Increment(ref phone._inside); }
                         break;
                     case Fault.Error: throw new PhoneException("The device reports an error.");
                     case Fault.End: return 0;

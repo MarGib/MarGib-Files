@@ -23,7 +23,12 @@ public enum PhoneRoute
 }
 
 /// <summary>What the user has to do before a phone can be read.</summary>
-public enum PhoneState { Ready, Gone, Charging, Locked, Busy }
+public enum PhoneState
+{
+    Ready, Gone, Charging, Locked, Busy,
+    /// <summary>It was ready and answers no more. Only taking the cable out and putting it in again helps.</summary>
+    Stuck
+}
 
 public enum MediaKind
 {
@@ -123,6 +128,12 @@ public interface IPhoneSource : IDisposable
 
     /// <summary>An iPhone that converts photos tells the size before the conversion.</summary>
     bool MayConvert { get; }
+
+    /// <summary>
+    /// Any part of a file can be read with one short question. Without this a file has to be read to its end, because many
+    /// phones hang when somebody goes away in the middle.
+    /// </summary>
+    bool GivesParts { get; }
 
     PhoneState Look();
 

@@ -192,6 +192,7 @@ internal static class PortableDevices
         {
             private readonly string _folder;
             private readonly Action<int> _found;
+            private readonly Dictionary<string, Entry> _known = new();
             public readonly List<Entry> Entries = new();
             public readonly ManualResetEvent Ended = new(false);
             public int Code;
@@ -206,9 +207,15 @@ internal static class PortableDevices
                 for (uint i = 0; i < count; i++)
                 {
                     results.GetAt(i, out var values);
-                    var entry = EntryOf(values, "");
+                    var part = EntryOf(values, "");
                     Release(values);
-                    if (entry.Id != _folder) Entries.Add(entry); // the folder itself is in the answer too
+                    if (part.Id.Length == 0 || part.Id == _folder) continue; // the folder itself is in the answer too
+                    // A phone sends one property of all files, then the next one, so each file comes in several parts
+                    if (!_known.TryGetValue(part.Id, out var entry)) { _known[part.Id] = part; Entries.Add(part); continue; }
+                    if (entry.Name.Length == 0) entry.Name = part.Name;
+                    if (part.Size > 0) entry.Size = part.Size;
+                    if (part.Modified > DateTime.MinValue) entry.Modified = part.Modified;
+                    entry.IsFolder |= part.IsFolder;
                 }
                 _found(Entries.Count);
                 return 0;
@@ -297,9 +304,13 @@ internal static class PortableDevices
             }
         }
 
-        /// <summary>Reads at most <paramref name="count"/> bytes from a place of a file, and fewer only at its end.</summary>
+        /// <summary>
+        /// Reads bytes from a place of a file. The caller never asks for more than there is, because many phones hang then.
+        /// </summary>
         public int ReadPart(string id, long from, byte[] bytes, int offset, int count)
         {
+            // Phones of Samsung hang when an answer ends exactly with a packet of USB. The byte left out comes with the next question
+            if ((count + 12) % 512 == 0) count--;
             var numbers = (IPortableDevicePropVariantCollection)new PortableDevicePropVariantCollectionClass();
             foreach (uint n in new[] { Convert.ToUInt32(id.Substring(1), 16), (uint)from, (uint)(from >> 32), (uint)count }) numbers.Add(new PropVariant { Type = 19, Value = n });
             var begun = Ask(13, v =>
@@ -342,6 +353,9 @@ internal static class PortableDevices
 
         private const string Mtp = "4D545058-1A2E-4106-A357-771E0819FC56", Common = "F0422A9C-5DC8-4440-B5BD-5DF28835658A";
 
+        /// <summary>Tells Windows that a command changes nothing, so that a connection for reading may send it.</summary>
+        private static readonly PropertyKey ReadsOnly = new("10E54A3E-052D-4777-A13C-DE7614BE2BC4", 3);
+
         private IPortableDeviceValues Ask(uint command, Action<IPortableDeviceValues>? fill = null)
         {
             try
@@ -349,6 +363,7 @@ internal static class PortableDevices
                 var question = (IPortableDeviceValues)new PortableDeviceValuesClass();
                 question.SetGuidValue(new PropertyKey(Common, 1001), new Guid(Mtp));
                 question.SetUnsignedIntegerValue(new PropertyKey(Common, 1002), command);
+                question.SetUnsignedIntegerValue(ReadsOnly, 1);
                 fill?.Invoke(question);
                 _device.SendCommand(0, question, out var answer);
                 if (answer.GetErrorValue(new PropertyKey(Common, 1003), out int code) >= 0 && code < 0) throw new IOException(Marshal.GetExceptionForHR(code)?.Message, code);

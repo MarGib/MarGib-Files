@@ -61,13 +61,9 @@ public sealed class PhoneCopy
     private int _session = -1;
     private bool _mayConvert;
 
-    /// <summary>Cleared when the phone shows that it gives files only from the beginning.</summary>
-    private volatile bool _canGoOn = true;
-
     private readonly Dictionary<string, PhoneEntry> _byHash = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DateTime> _unitDates = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, List<There>> _there = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _taken = new(StringComparer.OrdinalIgnoreCase);
+    private PhoneKnown _known = null!;
 
     /// <summary>The file whose pieces were written by this very run, so they need not be read again before going on.</summary>
     private string _justWritten = "";
@@ -87,18 +83,19 @@ public sealed class PhoneCopy
     /// <summary>What has to stay free on the disk.</summary>
     public long Reserve;
 
-    /// <summary>The copies are read again and compared.</summary>
-    public bool Checks = true;
+    /// <summary>The copies are read again and compared. The user may change that at any time.</summary>
+    public volatile bool Checks = true;
 
     /// <summary>What Windows said when the disk failed.</summary>
     public string DiskError { get; private set; } = "";
-
-    private sealed class There { public string Place = ""; public long Size; public DateTime Modified; }
 
     /// <summary>The sums of a file have changed on the way, so it has to come once more from the beginning.</summary>
     private sealed class StartAgainException : Exception { }
 
     private sealed class EnoughException : Exception { }
+
+    /// <summary>The user does not want to wait for the comparison.</summary>
+    private sealed class SkippedException : Exception { }
 
     /// <summary>The disk cannot be used any more.</summary>
     private sealed class DiskException : Exception
@@ -205,7 +202,7 @@ public sealed class PhoneCopy
             _cancel.ThrowIfCancellationRequested();
             PhoneState state;
             try { state = _line.Ask(PhoneUrgency.Presence, (s, _) => s.Look(), _cancel); }
-            catch (PhoneException) { state = PhoneState.Gone; }
+            catch (PhoneException ex) { state = ex.Message == PhoneReason.Silent ? PhoneState.Stuck : PhoneState.Gone; }
             if (state == PhoneState.Ready)
             {
                 _now.Step = step;
@@ -256,17 +253,7 @@ public sealed class PhoneCopy
 
     private List<PhoneFile> WhatIsLeft(List<PhoneEntry> wanted)
     {
-        OnDisk(() =>
-        {
-            _there.Clear();
-            foreach (var (place, name, size, modified) in _disk.Files())
-            {
-                var one = new There { Place = place, Size = size, Modified = modified };
-                Add(PhonePlace.KeyOf(name), one);
-                if (PhonePlace.KeyWithoutNumber(name) is { } key) Add(key, one);
-            }
-            return true;
-        });
+        _known = OnDisk(() => new PhoneKnown(_disk, _older));
         foreach (var e in wanted.Where(e => e.State == PhoneCopyState.Copied)) Remember(e);
 
         var left = new List<PhoneFile>();
@@ -276,17 +263,11 @@ public sealed class PhoneCopy
             if (e.IsDeleted || e.State is PhoneCopyState.Copied or PhoneCopyState.Present && IsThere(e)) continue;
             if (_onPhone.Count == 0) Learn();
             if (!_onPhone.TryGetValue(e.Path, out var file)) _journal.Missed(FileOf(e), PhoneReason.Gone);
-            else if (FromOlder(file) is { } known) { _journal.TakeOver(file, known); Remember(e); }
-            else if (e.State != PhoneCopyState.Begun && Present(file) is { } place) _journal.Present(file, place);
+            else if (_known.FromJournals(file) is { } known) { _journal.TakeOver(file, known); Remember(e); }
+            else if (e.State != PhoneCopyState.Begun && _known.Present(file, _mayConvert) is { } place) _journal.Present(file, place);
             else left.Add(file);
         }
         return PhoneChoice.Units(left).SelectMany(u => u.Files).ToList();
-
-        void Add(string key, There one)
-        {
-            if (!_there.TryGetValue(key, out var list)) _there[key] = list = new List<There>();
-            list.Add(one);
-        }
     }
 
     private static PhoneFile FileOf(PhoneEntry e) => new() { Path = e.Path, Size = e.Size, Modified = e.Modified };
@@ -295,32 +276,8 @@ public sealed class PhoneCopy
 
     private void Remember(PhoneEntry e)
     {
-        _taken.Add(e.Copy);
+        _known.Take(e.Copy);
         if (e.Hash.Length > 0 && e.SameAs.Length == 0 && !_byHash.ContainsKey(e.Hash)) _byHash[e.Hash] = e;
-    }
-
-    /// <summary>The same file, copied to the same folder by another task that has its sums.</summary>
-    private PhoneEntry? FromOlder(PhoneFile file)
-    {
-        foreach (var journal in _older)
-            if (journal.Job.Volume == _journal.Job.Volume && PhoneDisk.IsSameFolder(journal.Job.Target, _journal.Job.Target)
-                && journal.Find(file.Path) is { State: PhoneCopyState.Copied, IsDeleted: false } e && e.Is(file) && IsThere(e)) return e;
-        return null;
-    }
-
-    /// <summary>
-    /// A file with the same name and size, anywhere in the folder. It is probably the copy, and to be sure both would have to
-    /// be read. Only an iPhone gets away with another size, because it converts photos on the way.
-    /// </summary>
-    private string? Present(PhoneFile file)
-    {
-        if (!_there.TryGetValue(PhonePlace.KeyOf(PhonePlace.SafeName(file.Name)), out var all)) return null;
-        bool IsSameTime(There t) => Math.Abs((t.Modified - file.Modified).TotalSeconds) <= 2;
-        var one = all.Where(t => !_taken.Contains(t.Place)).OrderByDescending(IsSameTime)
-            .FirstOrDefault(t => t.Size == file.Size && (IsSameTime(t) || !PhoneMedia.HasFixedSize(file.Name)) || _mayConvert && file.Kind == MediaKind.Photo && IsSameTime(t));
-        if (one == null) return null;
-        _taken.Add(one.Place);
-        return one.Place;
     }
 
     // ── Copying ──
@@ -511,18 +468,13 @@ public sealed class PhoneCopy
             for (int n; length < Block && (n = stream.Read(buffer, length, Math.Min(isGentle ? 64 << 10 : Block, Block - length))) > 0; length += n)
             {
                 call.Beat();
-                if (call.IsCancelled) return;
+                if (call.IsCancelled && source.GivesParts) return;
             }
             call.Beat();
-            if (length > 0)
-                while (!blocks.Queue.TryAdd((buffer, length), 200))
-                {
-                    call.Beat(); // it is the disk that is slow
-                    if (call.IsCancelled) return;
-                }
+            while (length > 0 && !call.IsCancelled && !blocks.Queue.TryAdd((buffer, length), 200)) call.Beat(); // it is the disk that is slow
             if (length < Block) { blocks.IsWhole = true; return; }
-            // A picture that somebody wants to see goes first. A phone that cannot go on in the middle is not disturbed
-            if (count % BlocksInPiece == 0 && _canGoOn && _line.IsWantedBefore(PhoneUrgency.Copy)) return;
+            // A picture that somebody wants to see goes first. A file that cannot be read in parts goes on to its end
+            if (source.GivesParts && (call.IsCancelled || count % BlocksInPiece == 0 && _line.IsWantedBefore(PhoneUrgency.Copy))) return;
         }
     }
 
@@ -560,7 +512,6 @@ public sealed class PhoneCopy
                             if (blocks.Begins != from)
                             {
                                 // This phone gives files only from the beginning
-                                _canGoOn = false;
                                 (position, index, first, compared) = (0, 0, 0, -1);
                                 pending.Clear();
                             }
@@ -699,7 +650,7 @@ public sealed class PhoneCopy
             place = PhonePlace.Numbered(folder, name, n);
             if (_disk.Look(place) is { } other)
             {
-                if (other.Length != length || _taken.Contains(place) || GoodPieces(place, entry) != entry.Pieces.Count) continue;
+                if (other.Length != length || _known.IsTaken(place) || GoodPieces(place, entry) != entry.Pieces.Count) continue;
                 _disk.Delete(part);
                 break;
             }
@@ -729,7 +680,7 @@ public sealed class PhoneCopy
         (_now.Step, _now.Files, _now.FilesDone) = (PhoneStep.Checking, copied.Count, 0);
         (_now.Bytes, _now.BytesDone, _doneBefore) = (copied.Where(e => e.SameAs.Length == 0).Sum(e => e.Size), 0, 0);
         var bad = new List<PhoneEntry>();
-        _whenRead = n => { _now.BytesDone += n; _speed.Add(n); Tell(false); };
+        _whenRead = n => { if (!Checks) throw new SkippedException(); _now.BytesDone += n; _speed.Add(n); Tell(false); };
         try
         {
             foreach (var group in copied.GroupBy(e => e.Copy, StringComparer.OrdinalIgnoreCase))
@@ -742,6 +693,7 @@ public sealed class PhoneCopy
                 _speed.FileDone();
             }
         }
+        catch (SkippedException) { return; }
         finally { _whenRead = null; }
         if (bad.Count > 0) Repair(bad, copied);
     }
@@ -783,7 +735,7 @@ public sealed class PhoneCopy
                 return true;
             });
             _byHash.Remove(e.Hash);
-            _taken.Remove(place);
+            _known.Free(place);
             foreach (var one in copied.Where(o => string.Equals(o.Copy, place, StringComparison.OrdinalIgnoreCase)).ToList())
                 if (_onPhone.TryGetValue(one.Path, out var file))
                 {

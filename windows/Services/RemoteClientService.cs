@@ -287,11 +287,14 @@ public static class RemoteClientService
     private static void PlanDownload(Session session, List<FileEntryItem> items, string target, List<Step> steps, TransferJob job)
     {
         var stack = new Stack<(FileEntryItem Item, string To)>();
+        var planned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var it in Enumerable.Reverse(items))
         {
             // What is already here is never replaced: the arriving file or folder gets a new name beside it
             string to = Path.Combine(target, SafeName(it.Name));
-            stack.Push((it, File.Exists(to) || Directory.Exists(to) ? TransferService.FreeName(to) : to));
+            if (planned.Contains(to) || File.Exists(to) || Directory.Exists(to)) to = TransferService.FreeName(to, planned.Contains);
+            planned.Add(to);
+            stack.Push((it, to));
         }
         while (stack.Count > 0)
         {
@@ -341,6 +344,7 @@ public static class RemoteClientService
         }
 
         var replaced = new List<string>();
+        var planned = new HashSet<string>();
         var stack = new Stack<(string From, bool IsFolder, long Size, string Folder)>();
         foreach (var it in Enumerable.Reverse(items)) stack.Push((it.FullPath, it.IsDirectory, it.SizeBytes, root));
         while (stack.Count > 0)
@@ -351,12 +355,19 @@ public static class RemoteClientService
             bool there = NamesIn(folder).Contains(name);
             if (!isFolder)
             {
+                // Files with one name from different folders: none of them may replace another
+                for (int n = 1; planned.Contains(to); n++)
+                {
+                    string numbered = $"{Path.GetFileNameWithoutExtension(name)} ({n}){Path.GetExtension(name)}";
+                    if (!NamesIn(folder).Contains(numbered)) (to, there) = (folder + "/" + numbered, false);
+                }
+                planned.Add(to);
                 if (there) to = Real(to);
                 if (there) replaced.Add(to);
                 steps.Add(new Step { From = from, To = to, Size = size, Replaces = there, Rights = there && about.TryGetValue(to, out var a) ? a.Rights : "" });
                 continue;
             }
-            if (there) NamesIn(to); else { steps.Add(new Step { From = from, To = to, IsFolder = true }); existing[to] = new HashSet<string>(); }
+            if (there) NamesIn(to); else { steps.Add(new Step { From = from, To = to, IsFolder = true }); existing[to] = new HashSet<string>(); NamesIn(folder).Add(name); }
             foreach (var e in DirectoryReader.Read(from))
             {
                 string child = Path.Combine(from, e.Name);
