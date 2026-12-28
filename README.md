@@ -39,7 +39,7 @@ Written natively for each system, with no bundled libraries.
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
 - **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
-- **Small.** Both downloads together take less than 3 MB, because each version uses what its system already contains.
+- **Small.** Both downloads together take about 3 MB, because each version uses what its system already contains.
 - **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
