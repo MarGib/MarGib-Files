@@ -62,9 +62,9 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 ^newTab: | 在同一面板中打开另一个文件夹。
 ^nextTab: | 显示下一个标签页。
 ^previousTab: | 显示上一个标签页。
-^closeTab: | Closes the tab. The ✕ on it and the middle mouse button do the same.
-^closeOtherTabs: | Leaves only this tab open.
-^reopenTab: | Brings back the tab that was closed last.
+^closeTab: | 关闭标签页。标签页上的 ✕ 和鼠标中键作用相同。
+^closeOtherTabs: | 仅保留此标签页。
+^reopenTab: | 恢复最近关闭的标签页。
 ^refresh: | 重新读取文件夹。通常更改会自动出现。
 ^toggleFlat: | 在一个列表中显示所有子文件夹中的全部文件。配合过滤功能，可以找到磁盘上最大的视频等内容。
 ^revealInFinder: | 在 Ubuntu 的文件管理器“文件”中显示该文件。
@@ -160,19 +160,19 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 
 == 照片与云端
 # phone 手机中的照片
-1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
-2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
-3. Choose what to copy, the target folder and [Folder layout].
-4. Click [Copy and verify]. Nothing disappears from the phone.
+1. 用数据线连接手机。**iPhone：**解锁并轻点“信任”。**Android：**在 USB 通知中选择“文件传输”。
+2. 选择 [Photos from a Phone…]，或单击侧边栏中的“照片导入”。
+3. 选择要复制的内容、目标文件夹和 [Folder layout]。
+4. 单击 [Copy and verify]。手机上的任何内容都不会消失。
 ^photosFromPhone: | 从手机或相机复制原件。
-- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- 单击侧边栏中的手机，可像磁盘一样在面板中打开。`Space` 显示文件，`F5` 将其复制到另一面板。“所有照片和视频”下的绿色对勾表示副本仍在计算机上。
 - 文件夹中已有的照片会被跳过，因此您可以随时重复导入。
 - 如果数据线松动或手机自动锁定，复制会等待，然后从同一文件的中断处继续。
-- The same goes for the disk with the copies: plug it in again and copying goes on by itself. After a power cut the app goes on at its next start and first reads again everything it had copied.
-- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
-- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
-- After copying you decide what happens to the files on the phone. [Keep on the phone] is always chosen at first. [Delete files with a verified copy from the phone] shows how many files there are and asks once more. Deleted files do not go to the Trash of the phone.
-- `F6` copies files from the phone, verifies the copies and only then asks whether to delete them. This works with Android phones set to “File transfer”, and only when the copy is on a disk of this computer, not on a server or in a cloud folder.
+- 存放副本的磁盘也是如此：重新连接后，复制会自动继续。断电后，应用会在下次启动时继续，并先重新读取已复制的所有内容。
+- 您可以隐藏窗口或关闭程序。单击侧边栏中的 [Finish]，复制会从中断处继续。
+- 复制后，会从磁盘重新读取每个文件，并与手机发送的内容进行比较。[Show the report] 会列出每个文件，包括无法复制的文件及其原因。
+- 复制后，由您决定如何处理手机上的文件。最初始终选中 [Keep on the phone]。[Delete files with a verified copy from the phone] 会显示文件数量并再次询问。删除的文件不会进入手机的回收站，无法恢复。
+- `F6` 会从手机复制文件，验证副本，然后才询问是否删除手机上的文件。此功能仅适用于设为“文件传输”的 Android 手机，且副本必须位于此计算机的磁盘上，而不是服务器或云端文件夹中。
 - iPhone 会为计算机转换照片。如需原件（复制也更快），请在“设置”›“App”›“照片”的“传输到 Mac 或 PC”中选择“保留原片”。
 > 开启 iCloud 照片后，部分原件仅存于 iCloud，无法通过数据线读取。请先在手机上下载。
 
@@ -302,7 +302,7 @@ Google Drive、Dropbox、OneDrive、Nextcloud 和 MEGA 的文件夹位于您的�
 **文件夹为空或无法读取。**面板中的消息会说明原因。其他用户和系统的文件夹仅对管理员开放。
 **按 F 键会改变音量或亮度。**请按住 `Fn`。在许多笔记本电脑上，按 `Fn+Esc` 可永久切换这些键。
 **误替换或误删了文件。**请按 {undo:}，或在回收站中查找。
-**My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
+**手机没有显示。**请解锁并轻点“信任”；在 Android 上选择“文件传输”。请换一根数据线试试，因为有些线只能充电。
 **视频无法播放。**请用播放器显示的命令添加编解码器，或使用播放器中的按钮，用其他程序打开视频。
 **字幕没有出现。**请将字幕与视频放在一起并使用相同的名称，或在播放器中按 `C`。
 **此应用会发送数据吗？**不会。它没有账户，也没有跟踪。它只会向 GitHub 查询是否有新版本，您也可以关闭此功能。除此之外，它只连接您输入的服务器。

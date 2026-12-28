@@ -62,9 +62,9 @@ MarGib Filesは2つのフォルダーを左右に並べて表示します。片�
 ^newTab: | 同じパネルに別のフォルダーを開きます。
 ^nextTab: | 次のタブを表示します。
 ^previousTab: | 前のタブを表示します。
-^closeTab: | Closes the tab. The ✕ on it and the middle mouse button do the same.
-^closeOtherTabs: | Leaves only this tab open.
-^reopenTab: | Brings back the tab that was closed last.
+^closeTab: | タブを閉じます。タブの✕やマウスの中ボタンでも閉じられます。
+^closeOtherTabs: | このタブだけを残します。
+^reopenTab: | 最後に閉じたタブをもう一度開きます。
 ^refresh: | フォルダーをもう一度読み込みます。通常、変更は自動的に表示されます。
 ^toggleFlat: | すべてのサブフォルダーのファイルを1つのリストに表示します。フィルタと組み合わせると、たとえばディスク上で最も大きいビデオを探せます。
 ^revealInFinder: | Ubuntuのファイルマネージャー「ファイル」でファイルを表示します。
@@ -160,19 +160,19 @@ MarGib Filesは2つのフォルダーを左右に並べて表示します。片�
 
 == 写真とクラウド
 # phone スマートフォンの写真
-1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
-2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
-3. Choose what to copy, the target folder and [Folder layout].
-4. Click [Copy and verify]. Nothing disappears from the phone.
+1. スマートフォンをケーブルで接続します。**iPhone:** ロックを解除して「信頼」をタップします。**Android:** USBの通知で「ファイル転送」を選びます。
+2. [Photos from a Phone…]を選ぶか、サイドバーの「写真の読み込み」をクリックします。
+3. コピーする項目、コピー先のフォルダー、[Folder layout]を選びます。
+4. [Copy and verify]をクリックします。スマートフォンからは何も消えません。
 ^photosFromPhone: | スマートフォンまたはカメラからオリジナルをコピーします。
-- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- サイドバーのスマートフォンをクリックすると、ディスクのようにパネルで開きます。`Space`でファイルを表示し、`F5`でもう片方のパネルにコピーします。「すべての写真とビデオ」の緑のチェックマークは、コピーが今もコンピューターにあることを示します。
 - フォルダーに既にある写真はスキップされるので、いつでも繰り返し読み込めます。
 - ケーブルが外れたりスマートフォンがロックされたりした場合は、待機してから同じファイルの途中から再開します。
-- The same goes for the disk with the copies: plug it in again and copying goes on by itself. After a power cut the app goes on at its next start and first reads again everything it had copied.
-- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
-- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
-- After copying you decide what happens to the files on the phone. [Keep on the phone] is always chosen at first. [Delete files with a verified copy from the phone] shows how many files there are and asks once more. Deleted files do not go to the Trash of the phone.
-- `F6` copies files from the phone, verifies the copies and only then asks whether to delete them. This works with Android phones set to “File transfer”, and only when the copy is on a disk of this computer, not on a server or in a cloud folder.
+- コピー先のディスクも同じです。もう一度接続すると、コピーは自動的に再開します。停電の後は、次の起動時に再開し、まずコピー済みのファイルをすべて読み直します。
+- ウィンドウを隠したり、プログラムを閉じたりできます。サイドバーの[Finish]をクリックすると、中断したところからコピーを再開します。
+- コピーの後、すべてのファイルをディスクから読み直し、スマートフォンから送られた内容と比較します。[Show the report]には、コピーできなかったものも含めて各ファイルとその理由が表示されます。
+- コピーの後、スマートフォン内のファイルをどうするかを決めます。最初は必ず[Keep on the phone]が選択されています。[Delete files with a verified copy from the phone]を選ぶと、ファイルの数が表示され、もう一度確認されます。削除したファイルはスマートフォンのゴミ箱に入らず、元に戻せません。
+- `F6`は、スマートフォンからファイルをコピーし、コピーを検証してから、スマートフォンのファイルを削除するかどうかを確認します。「ファイル転送」に設定されたAndroidのスマートフォンで、コピーがサーバーやクラウドフォルダーではなくこのコンピューターのディスクにある場合にだけ使えます。
 - iPhoneはコンピューター向けに写真を変換します。オリジナルのままコピーするには、「設定」›「アプリ」›「写真」の「MacまたはPCに転送」で「元のフォーマットのまま」を選びます。コピーも速くなります。
 > iCloud写真がオンの場合、オリジナルがiCloudにしかなく、ケーブルで読み込めないことがあります。先にスマートフォンでダウンロードしてください。
 
@@ -302,7 +302,7 @@ Google Drive、Dropbox、OneDrive、Nextcloud、MEGAは、そのフォルダー�
 **フォルダーが空に見える、または読み込めない。**理由はパネルのメッセージに表示されます。ほかのユーザーやシステムのフォルダーは、管理者だけが開けます。
 **Fキーを押すと音量や明るさが変わる。**`Fn`を押したままにします。多くのノートパソコンでは、`Fn+Esc`でキーの動作を固定できます。
 **誤ってファイルを置き換えた、または削除した。**{undo:}を押すか、ゴミ箱を確認してください。
-**My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
+**スマートフォンが表示されない。**ロックを解除して「信頼」をタップします。Androidでは「ファイル転送」を選びます。充電専用のケーブルもあるので、別のケーブルも試してください。
 **ビデオを再生できない。**プレーヤーに表示されるコマンドでコーデックを追加するか、プレーヤーのボタンを使って別のプログラムで開いてください。
 **字幕が表示されない。**ビデオと同じ場所に同じ名前で置くか、プレーヤーで`C`を押してください。
 **アプリはデータを送信しますか?** いいえ。アカウントも追跡もありません。新しいバージョンがあるかどうかをGitHubに確認するだけで、これもオフにできます。ほかに接続するのは、あなたが入力したサーバーだけです。
