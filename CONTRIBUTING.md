@@ -12,7 +12,9 @@ Use the [forms](https://github.com/MarGib/MarGib-Files/issues/new/choose). Befor
 
 **Windows.** Each language is one text file in [`windows/Languages`](windows/Languages/), in the same format. To try a translation without building the program, put a file such as `sv.strings` into a folder named `lang` next to `MarGibFiles.exe` and restart. The rules are in [its README](windows/Languages/README.md).
 
-The manual is in [`macos/Help`](macos/Help/) and [`windows/Help`](windows/Help/), one file per language.
+**Ubuntu.** Each language is one text file in [`linux/Languages`](linux/Languages/), in the same format. The rules are in [its README](linux/Languages/README.md).
+
+The manual is in [`macos/Help`](macos/Help/), [`windows/Help`](windows/Help/) and [`linux/Help`](linux/Help/), one file per language.
 
 ## Code
 
@@ -20,8 +22,9 @@ The manual is in [`macos/Help`](macos/Help/) and [`windows/Help`](windows/Help/)
 |---|---|---|---|
 | macOS | [`macos/`](macos/) | `./build.sh` | `./build.sh test` |
 | Windows | [`windows/`](windows/) | `dotnet build MarGibFiles.csproj -c Release` | by hand |
+| Ubuntu | [`linux/`](linux/) | `cargo build --release` | `cargo test` |
 
-- Keep to what the system already contains. The app has no bundled libraries, and that is on purpose.
+- Keep to what the system already contains. The versions for macOS and Windows have no bundled libraries, and that is on purpose; the Rust libraries of the Ubuntu version are listed in [`Cargo.toml`](linux/Cargo.toml), and a new one needs a good reason.
 - One change per pull request, with a sentence on what the user will notice.
 - For macOS run the tests first. They work on throwaway folders and also check that texts fit in every complete language.
 - New texts need all ten languages, also in the manual. If you cannot write them all, English and Polish are a good start.

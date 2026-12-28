@@ -1,4 +1,8 @@
-# MarGib Files for Linux
+> 🇬🇧 **English** | [🇵🇱 Polski](README.pl.md)
+
+# MarGib Files for Ubuntu
+
+This page is for developers and for those who like details. To use the app, see [download](../README.md#download), [installation](../docs/installation.md#ubuntu), [user guide](../docs/guide.md) and [shortcuts](../docs/shortcuts.md).
 
 The Ubuntu version of MarGib Files, written in Rust with GTK 4. It needs Ubuntu 24.04 or newer on a 64-bit Intel or AMD computer.
 
@@ -6,7 +10,7 @@ The Ubuntu version of MarGib Files, written in Rust with GTK 4. It needs Ubuntu 
 
 ## Installing
 
-Double-click `MarGibFiles-Ubuntu-amd64.deb`, or install it in the terminal, which also brings everything the player and the servers need:
+Install the package in the terminal, which also brings everything the player and the servers need:
 
 ```sh
 sudo apt install ./MarGibFiles-Ubuntu-amd64.deb

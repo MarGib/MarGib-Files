@@ -4,14 +4,15 @@
 
 # MarGib Files
 
-**Mały, szybki i darmowy dwupanelowy menedżer plików na macOS i Windows.**<br>
-Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
+**Mały, szybki i darmowy dwupanelowy menedżer plików na macOS, Windows i Ubuntu.**<br>
+Napisany natywnie dla każdego systemu.
 
 [English](README.md) · **Polski**
 
 [![Najnowsza wersja](https://img.shields.io/github/v/release/MarGib/MarGib-Files?label=wersja&color=2563EB)](https://github.com/MarGib/MarGib-Files/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111827?logo=apple)
 ![Windows 10 i 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
+![Ubuntu 24.04+](https://img.shields.io/badge/Ubuntu-24.04%2B-C2410C?logo=ubuntu&logoColor=white)
 [![Licencja: GPL-3.0](https://img.shields.io/badge/licencja-GPL--3.0-16A34A)](LICENSE)
 [![Budowanie macOS](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
@@ -20,6 +21,8 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 <a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg"><img src="docs/images/download-macos.pl.svg" height="56" alt="Pobierz na macOS"></a>
 &nbsp;
 <a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe"><img src="docs/images/download-windows.pl.svg" height="56" alt="Pobierz na Windows"></a>
+&nbsp;
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb"><img src="docs/images/download-ubuntu.pl.svg" height="56" alt="Pobierz na Ubuntu"></a>
 
 <img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files na macOS: dwa panele, filtrowanie, podgląd i transfery">
 
@@ -31,15 +34,16 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 |---|---|---|
 | **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
 | **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Ubuntu 24.04 lub nowsze**<br>64-bitowy Intel i AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1,5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [krok po kroku](docs/installation.pl.md#ubuntu) |
 
 > [!IMPORTANT]
-> Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego oba systemy raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
+> Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego macOS i Windows raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
 
 ## Dlaczego MarGib Files
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
 - **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
-- **Mały.** Oba pliki do pobrania zajmują razem około 3 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Mały.** Wszystkie trzy pliki do pobrania zajmują razem mniej niż 5 MB, bo każda wersja korzysta z tego, co jej system już ma.
 - **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
@@ -47,6 +51,10 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 **To samo na Windows:**
 
 ![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy, muzyka, edytor tekstu i motywy](windows/screenshots/preview.gif)
+
+**I na Ubuntu:**
+
+![MarGib Files na Ubuntu: dwa panele z przykładowymi plikami](linux/screenshots/01-dual-pane.png)
 
 ## Co potrafi
 
@@ -59,59 +67,59 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 | **Tekst i kod** | Numery wierszy i kolory składni 29 języków, szukanie i zamiana, porządkowanie, JSON i XML, kodowania, pliki do 50 MB |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
 | **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
-| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla obu systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
+| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla wszystkich trzech systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
 | **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
 | **Po Twojemu** | Piętnaście motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 
-Obie wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
+Trzy wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
 
 ## Z bliska
 
 ### Transfery, które mówią, co się dzieje
 
-Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do końca. Możesz wstrzymać kopiowanie i wznowić je, kiedy chcesz. **Na obu systemach; obraz pokazuje Windows.**
+Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do końca. Możesz wstrzymać kopiowanie i wznowić je, kiedy chcesz. **Na wszystkich systemach; obraz pokazuje Windows.**
 
 ![Kolejka transferów na Windows](windows/screenshots/03-transfers.png)
 
 ### Bez zgadywania, gdy plik już istnieje
 
-Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. **Na obu systemach;** Mac pokazuje wszystkie konflikty w jednym oknie, a Windows pyta o każdy plik albo raz o wszystkie.
+Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. **Na wszystkich systemach;** macOS i Ubuntu pokazują wszystkie konflikty w jednym oknie, a Windows pyta o każdy plik albo raz o wszystkie.
 
 <img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu na macOS">
 
 ### Zdjęcia z telefonu, do ostatniego pliku
 
-Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem. **Na obu systemach.**
+Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem. **Na wszystkich systemach.**
 
 <img src="windows/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu na Windows">
 
 ### Odtwarzacz, który sam znajduje napisy
 
-Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. **Na obu systemach;** Mac czyta też napisy i ścieżki dźwiękowe z wnętrza plików MKV.
+Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. **Na wszystkich systemach;** macOS i Ubuntu czytają też napisy i ścieżki dźwiękowe z wnętrza plików MKV.
 
 ![Odtwarzacz na macOS](macos/screenshots/09-player.png)
 
 ### Tekst i kod: czytanie i edycja w jednym oknie
 
-`Spacja` pokazuje plik z numerami wierszy i kolorami składni, a `F4` włącza edycję w tym samym miejscu. Szukanie liczy i zaznacza wszystkie trafienia, a jedno kliknięcie sortuje wiersze albo formatuje JSON i XML. **Na obu systemach.**
+`Spacja` pokazuje plik z numerami wierszy i kolorami składni, a `F4` włącza edycję w tym samym miejscu. Szukanie liczy i zaznacza wszystkie trafienia, a jedno kliknięcie sortuje wiersze albo formatuje JSON i XML. **Na wszystkich systemach.**
 
 ![Edytor tekstu na Windows](windows/screenshots/14-editor.png)
 
 ### Instrukcja zawsze pod ręką
 
-`F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w dziesięciu językach. **Na obu systemach.**
+`F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w dziesięciu językach. **Na wszystkich systemach.**
 
 <img src="windows/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files na Windows">
 
 ### Piętnaście motywów, od Sakury po Matrix
 
-Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu. Każde okno ma kolory motywu, a kontrast tekstu w każdym z nich wynosi co najmniej 4,5 : 1. **Na obu systemach.**
+Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu. Każde okno ma kolory motywu, a kontrast tekstu w każdym z nich wynosi co najmniej 4,5 : 1. **Na wszystkich systemach.**
 
 ![Motywy na macOS](macos/screenshots/23-themes.png)
 
 <details>
-<summary><b>Więcej obrazów: oba systemy obok siebie</b></summary>
+<summary><b>Więcej obrazów: systemy obok siebie</b></summary>
 
 | macOS | Windows |
 |---|---|
@@ -121,6 +129,11 @@ Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu
 | ![Zmiana nazw na macOS](macos/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw | ![Zmiana nazw na Windows](windows/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw |
 | ![Szukanie na macOS](macos/screenshots/10-search.png)<br>Szukanie po nazwie i tekście | ![Szukanie na Windows](windows/screenshots/10-search.png)<br>Szukanie po nazwie i tekście |
 | ![Synchronizacja na macOS](macos/screenshots/11-sync.png)<br>Synchronizacja folderów | ![Synchronizacja na Windows](windows/screenshots/11-sync.png)<br>Synchronizacja folderów |
+
+| Ubuntu | |
+|---|---|
+| ![Jasny motyw na Ubuntu](linux/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu | ![Odtwarzacz na Ubuntu](linux/screenshots/09-player.png)<br>Odtwarzacz z napisami |
+| ![Edytor tekstu na Ubuntu](linux/screenshots/14-editor.png)<br>Tekst i kod | |
 
 </details>
 
@@ -138,7 +151,7 @@ Mac ma procesor Apple M5. To dwa różne komputery, więc kolumny nie porównuj�
 
 ## Pierwsze kroki
 
-| | macOS | Windows |
+| | macOS | Windows i Ubuntu |
 |---|---|---|
 | Zmiana panelu | `Tab` | `Tab` |
 | Podgląd lub odtwarzanie | `Spacja` | `Spacja` |
@@ -157,16 +170,16 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 |---|---|
 | [Instalacja](docs/installation.pl.md) | Pierwsze uruchomienie, dostęp do folderów, aktualizacja, usuwanie |
 | [Instrukcja](docs/guide.pl.md) | Każda funkcja, krok po kroku |
-| [Skróty klawiszowe](docs/shortcuts.pl.md) | Oba systemy obok siebie |
+| [Skróty klawiszowe](docs/shortcuts.pl.md) | Wszystkie systemy obok siebie |
 | [Pytania i problemy](docs/faq.pl.md) | Co zrobić, gdy coś nie działa |
 | [Zmiany](CHANGELOG.md) | Co nowego w każdej wersji (po angielsku) |
-| Informacje techniczne | [macOS](macos/README.pl.md), [Windows](windows/README.pl.md): budowanie, kod, ograniczenia |
+| Informacje techniczne | [macOS](macos/README.pl.md), [Windows](windows/README.pl.md), [Ubuntu](linux/README.pl.md): budowanie, kod, ograniczenia |
 
 ## Języki
 
 Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński.
 
-Obie wersje są kompletne we wszystkich dziesięciu, razem z instrukcją. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+Wszystkie wersje są kompletne w każdym z dziesięciu, razem z instrukcją. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
 
 ## Zgłoś problem lub pomysł
 
