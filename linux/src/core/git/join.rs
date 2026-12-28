@@ -134,6 +134,12 @@ impl Repository {
         self.join(Operation::Merge, name, aside, || self.quiet(&["-c", "merge.autoStash=false", "merge", "--quiet", "--ff", "--no-edit", "--no-stat", &exact]).run().map(drop))
     }
 
+    /// Commits that only the second one has, the newest first.
+    pub fn commits_between(&self, from: &str, to: &str) -> Result<Vec<Commit>> {
+        let out = self.ask(["log", "-z", "--no-show-signature", "--encoding=UTF-8", FIELDS, to, "--not", from, "--"]).run()?;
+        Ok(parse(&out))
+    }
+
     /// Whether the user has told Git to put own commits on top when something new comes from the server.
     pub fn likes_rebase(&self) -> Result<bool> {
         let branch = self.branch()?;

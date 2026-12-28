@@ -227,13 +227,7 @@ impl Shelf {
             match done {
                 Unshelved::Whole => owner.say(t("The changes are back.")),
                 Unshelved::Waits => owner.say(t("Your changes are still put aside.")),
-                Unshelved::Conflict(files) => {
-                    let names = super::tools::list_of_problems(&files.iter().map(|f| f.to_string_lossy().into_owned()).collect::<Vec<_>>());
-                    let message = t(
-                        "These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside.",
-                    );
-                    dialogs::info(&owner.window, title, &format!("{message}\n\n{names}"));
-                }
+                Unshelved::Conflict(_) => owner.go_to(Page::Conflicts),
             }
         });
     }

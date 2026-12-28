@@ -4,6 +4,7 @@ use super::columns::Columns;
 use super::diff::{DiffPane, one_line};
 use super::files::{File, Files};
 use super::git::{Desk, Repo, SERVER, ask_author, show_commit_button, show_server_button};
+use super::gitconflict::Conflicts;
 use super::githistory::History;
 use super::gitshelf::Shelf;
 use super::gitside::{Place, Side};
@@ -43,6 +44,8 @@ pub enum Page {
     /// One commit in the history
     Commit(String),
     Branches,
+    /// Files that both sides have changed
+    Conflicts,
     /// Changes put aside, as long as there are any
     Aside,
 }
@@ -62,6 +65,7 @@ pub struct GitWindow {
     pub side: Rc<Side>,
     history: Rc<History>,
     shelf: Rc<Shelf>,
+    conflicts: Rc<Conflicts>,
     aside: gtk::Button,
     middle: gtk::Stack,
     right: gtk::Stack,
@@ -158,6 +162,7 @@ impl GitWindow {
         let side = Side::new(app);
         let history = History::new(app, repo);
         let shelf = Shelf::new(app, repo);
+        let conflicts = Conflicts::new(app, repo);
         let stack = || gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         let (middle, right) = (stack(), stack());
         let own = Rc::new(GitWindow {
@@ -169,6 +174,7 @@ impl GitWindow {
             side,
             history,
             shelf,
+            conflicts,
             aside: make(t("Put Aside for Later…"), "link"),
             middle,
             right,
@@ -212,6 +218,7 @@ impl GitWindow {
         own.side.show_person();
         own.history.belong_to(&own);
         own.shelf.belong_to(&own);
+        own.conflicts.belong_to(&own);
         own.lay_out(&body);
         own.connect();
         own
@@ -243,6 +250,8 @@ impl GitWindow {
         }
         self.widths.set(widths);
         self.columns.set_sizes(settings.number("gitWidth.side", super::columns::LEFT_WIDTH, 100.0, 1000.0), widths[0]);
+        body.append(&self.conflicts.strip);
+        body.append(&self.conflicts.root);
         body.append(&self.columns);
 
         self.note.set_hexpand(true);
@@ -319,7 +328,9 @@ impl GitWindow {
         });
         when(&self.stop, |w| w.cancel());
         when(&self.act, |w| match w.repo.next() {
-            // What another program has begun is finished in the terminal, and the message says so
+            Some(Next::Solve) => w.go_to(Page::Conflicts),
+            Some(Next::Finish(_)) if w.conflicts.is_ready() => w.conflicts.finish(),
+            // What only another program can finish. The message says so
             Some(Next::Finish(what)) => w.app.explain_unfinished(&Desk::Window(w.clone()), &w.repo, what),
             _ => w.go_to(Page::Changes),
         });
@@ -411,6 +422,9 @@ impl GitWindow {
             let ctrl = state.contains(gdk::ModifierType::CONTROL_MASK);
             let shift = state.contains(gdk::ModifierType::SHIFT_MASK);
             match super::commands::plain_key(key, code) {
+                gdk::Key::Return if ctrl && own.is_solving() => own.conflicts.finish_file(),
+                gdk::Key::Escape if own.is_solving() && own.work.borrow().is_none() => own.go_to(Page::Changes),
+                gdk::Key::e | gdk::Key::F6 | gdk::Key::F4 if own.is_solving() => return glib::Propagation::Proceed,
                 gdk::Key::Return if ctrl => own.start_commit(false),
                 gdk::Key::w if ctrl => own.window.close(),
                 gdk::Key::e if ctrl => own.compare(),
@@ -469,6 +483,12 @@ impl GitWindow {
                 self.history.go_to(&id);
                 self.show_page(1);
             }
+            Page::Conflicts => {
+                self.columns.set_visible(false);
+                self.conflicts.show_page(true);
+                self.show_buttons();
+                self.conflicts.focus();
+            }
             Page::Aside if self.shelf.is_empty() => {}
             Page::Aside => self.show_page(2),
             Page::Branches => {
@@ -479,7 +499,13 @@ impl GitWindow {
         }
     }
 
+    pub fn is_solving(&self) -> bool {
+        self.conflicts.root.is_visible()
+    }
+
     fn show_page(self: &Rc<Self>, n: usize) {
+        self.conflicts.show_page(false);
+        self.columns.set_visible(true);
         self.page.set(n);
         self.side.show_page(n);
         self.middle.set_visible_child_name(PAGES[n].0);
@@ -537,7 +563,10 @@ impl GitWindow {
         });
         show_commit_button(&self.act, &self.repo);
         // Among the changes the button is below the description
-        self.act.set_visible(self.page.get() != 0 || matches!(self.repo.next(), Some(Next::Finish(_))));
+        if self.is_solving() {
+            self.act.set_sensitive(self.conflicts.is_ready());
+        }
+        self.act.set_visible(self.page.get() != 0 || self.is_solving() || matches!(self.repo.next(), Some(Next::Finish(_) | Next::Solve)));
     }
 
     /// Everything that depends on the state of the repository, after it was read again.
@@ -549,6 +578,7 @@ impl GitWindow {
         let (count, commit) = self.repo.status.borrow().as_ref().map_or((0, None), |s| (s.changes.len(), s.commit.clone()));
         self.side.show_count(count);
         self.history.refresh(&refs, count, commit);
+        self.conflicts.refresh(matches!(self.repo.next(), Some(Next::Solve | Next::Finish(_))));
         self.read_changes();
     }
 
@@ -608,6 +638,35 @@ impl GitWindow {
                 }
             }));
             list.push(entry("otherRight", t("Open in the Other Panel"), GitWindow::open_place));
+            list.push(Entry::Line);
+            let own = |run: fn(&Rc<App>, &Desk, &Rc<Repo>, &Branch)| {
+                let (w, branch) = (self.clone(), branch.clone());
+                move || run(&w.app, &Desk::Window(w.clone()), &w.repo, &branch)
+            };
+            let present = self.repo.branch();
+            if !branch.is_current {
+                let run = own(App::merge_branch);
+                list.push(Entry::Choice(Choice { symbol: "gitWindow", ..Choice::new(tf("Merge into {0}…", &[&present]), || false, run) }));
+                let run = own(App::move_onto_branch);
+                list.push(Entry::Choice(Choice { symbol: "goUp", ..Choice::new(tf("Move {0} onto It…", &[&present]), || false, run) }));
+            }
+            let is_main = matches!(branch.name.as_str(), "main" | "master");
+            if branch.remote.is_none() {
+                if !branch.is_current && !is_main {
+                    list.push(Entry::Choice(Choice { symbol: "moveToTrash", ..Choice::new(t("Delete Branch…"), || false, own(App::delete_branch)) }));
+                }
+                list.push(Entry::Choice(Choice {
+                    symbol: "", ..Choice::new(t("Clean Up Merged Branches…"), || false, own(|app, desk, repo, _| app.clean_branches(desk, repo)))
+                }));
+            }
+            // The branch of the server with its own name there
+            let there =
+                branch.remote.clone().map(|r| (r, branch.name.clone())).or_else(|| self.repo.place.config().upstream(&branch.name).map(|(r, n)| (r.to_string(), n.to_string())));
+            if let Some((remote, name)) = there.filter(|(_, name)| !is_main && !branch.is_gone && !matches!(name.as_str(), "main" | "master")) {
+                let w = self.clone();
+                let run = move || w.app.delete_branch_on_server(&Desk::Window(w.clone()), &w.repo, remote.clone(), name.clone());
+                list.push(Entry::Choice(Choice { symbol: "moveToTrash", ..Choice::new(t("Delete Branch on the Server…"), || false, run) }));
+            }
         } else {
             list.push(entry("gitHistory", t("Show in History"), |w, p| {
                 if let Place::Tag(tag) = p {
@@ -622,6 +681,19 @@ impl GitWindow {
                 }
             }));
             list.push(entry("otherRight", t("Open in the Other Panel"), GitWindow::open_place));
+            list.push(Entry::Line);
+            if !self.repo.is_only_here() {
+                list.push(entry("gitPush", t("Push Tag"), |w, p| {
+                    if let Place::Tag(tag) = p {
+                        w.app.send_tag(&Desk::Window(w.clone()), &w.repo, tag);
+                    }
+                }));
+            }
+            list.push(entry("moveToTrash", t("Delete Tag"), |w, p| {
+                if let Place::Tag(tag) = p {
+                    w.app.delete_tag(&Desk::Window(w.clone()), &w.repo, tag);
+                }
+            }));
         }
         list.push(Entry::Line);
         list.push(entry("copy", t("Copy Name"), |w, p| {

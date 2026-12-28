@@ -1146,6 +1146,18 @@ impl History {
             list.push(entry("gitWindow", title, Box::new(move |h| h.app.switch_branch(&h.desk(), &h.repo, &branch))));
         }
         list.push(Entry::Line);
+        // Those that were chosen, or only this one. A joined branch cannot be taken over as one commit.
+        let mut chosen: Vec<Commit> = self.chosen().into_iter().filter_map(|row| self.lines.borrow().get(self.line_of(row)?).map(|l| l.commit.clone())).collect();
+        if !chosen.iter().any(|c| c.id == commit.id) {
+            chosen = vec![commit.clone()];
+        }
+        chosen.reverse();
+        if chosen.iter().all(|c| c.parents.len() < 2) {
+            list.push(entry("copyToOther", t("Take Over to the Current Branch…").into(), Box::new(move |h| h.app.take_over(&h.desk(), &h.repo, chosen.clone()))));
+        }
+        let own = commit.clone();
+        list.push(entry("undo", t("Revert Safely…").into(), Box::new(move |h| h.app.revert_commit(&h.desk(), &h.repo, own.clone()))));
+        list.push(Entry::Line);
         let id = commit.id.clone();
         list.push(entry("copy", t("Copy Identifier").into(), Box::new(move |h| h.copy(&id, t("Identifier copied.")))));
         if commit.parents.len() < 2 {

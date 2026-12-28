@@ -527,6 +527,13 @@ impl App {
         let repo = self.repo_of(side)?;
         let status = repo.status.borrow();
         let status = status.as_ref()?;
+        let conflicts = status.changes.iter().filter(|c| c.sign == Sign::Conflict).count();
+        if conflicts > 0 {
+            return Some(tf("Git: files with a conflict: {0}", &[&conflicts]));
+        }
+        if repo.unfinished.get().is_some() {
+            return Some(t("Git: something is not finished yet").into());
+        }
         if !status.changes.is_empty() && !status.is_partial {
             return Some(tf("Changed in Git: {0}", &[&status.changes.len()]));
         }
@@ -666,7 +673,10 @@ impl App {
         let terminal: Way = (t("Terminal"), Box::new(move || app.terminal_in(&own.place.root, "")));
         let (text, command, details, mut ways) = match problem {
             Problem::Cancelled | Problem::NotTrusted(_) => return,
-            Problem::Conflict => return GitWindow::open(self, repo, Page::Changes),
+            Problem::Conflict => {
+                self.repo_changed(repo);
+                return GitWindow::open(self, repo, Page::Conflicts);
+            }
             Problem::TooLong => (t("Git did not answer in time.").to_string(), None, String::new(), vec![]),
             Problem::Other(e) => (e.to_string(), None, String::new(), vec![]),
             Problem::ChangedMeanwhile(file) => {
@@ -711,7 +721,7 @@ impl App {
                     Reason::ServerKey => (t("Git does not know the key of this server yet, or the key has changed. Check it in the terminal:"), Some("git fetch".into())),
                     Reason::Unreachable => (t("The server cannot be reached. Check the connection with the internet."), None),
                     Reason::Behind => (t("The server has changes that you do not have yet. Pull them first."), None),
-                    Reason::BothSides => (t("There are different changes on the server and on this computer. They have to be merged in the terminal:"), Some("git merge".into())),
+                    Reason::BothSides => (t("There are different changes on the server and on this computer."), None),
                     Reason::Sent => (t("The server has these commits already, so they are not changed any more. Use Merge."), None),
                     Reason::HasMerges => (t("Branches are joined among these commits, and that would be lost. Use Merge."), None),
                     Reason::Refused => (t("The server did not accept the changes."), None),
@@ -916,10 +926,16 @@ impl App {
         spawn(async move {
             let pull = |r: &Repository, cancel: &Cancel| {
                 let last = r.last_step()?;
-                r.pull(cancel, &mut counter(cancel))?;
-                Ok(r.last_step()? != last)
+                match r.pull(cancel, &mut counter(cancel)) {
+                    Err(Problem::Git(Reason::BothSides, _)) => Ok(None),
+                    done => done.and_then(|()| Ok(Some(r.last_step()? != last))),
+                }
             };
-            if let Some(is_new) = app.run_git(&desk, &repo, t("Pull"), Some(t("Pulling changes…")), pull).await {
+            let done = app.run_git(&desk, &repo, t("Pull"), Some(t("Pulling changes…")), pull).await;
+            if done == Some(None) {
+                return app.join_both_sides(&desk, &repo).await;
+            }
+            if let Some(Some(is_new)) = done {
                 let done = t("You have the latest version.");
                 match &desk {
                     Desk::Window(own) if is_new => own.say_done(done),

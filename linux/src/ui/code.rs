@@ -43,6 +43,14 @@ pub struct Row {
     pub before: Option<State>,
 }
 
+/// Lines of a conflict: of one side, of the other one, and those where nothing is chosen yet.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Band {
+    Mine,
+    Other,
+    Open,
+}
+
 /// Behind a line that was added, removed or left out.
 fn tint(c: &Colors, kind: Kind) -> Option<Color> {
     match kind {
@@ -91,6 +99,7 @@ mod imp {
         pub(super) is_side: Cell<bool>,
         /// The lines of the difference that the user has come to
         pub(super) current: RefCell<Range<usize>>,
+        pub(super) bands: RefCell<Vec<(Range<usize>, Band)>>,
         /// Who changed the lines, next to their numbers
         pub(super) blame: RefCell<Option<Blame>>,
         pub(super) scroll: RefCell<Option<(gtk::Adjustment, glib::SignalHandlerId)>>,
@@ -353,6 +362,11 @@ impl CodeView {
         self.set_rows(rows);
     }
 
+    pub fn set_bands(&self, bands: Vec<(Range<usize>, Band)>) {
+        self.imp().bands.replace(bands);
+        self.queue_draw();
+    }
+
     pub fn set_current(&self, lines: Range<usize>) {
         self.imp().current.replace(lines);
         self.imp().numbers.queue_draw();
@@ -601,6 +615,12 @@ impl CodeView {
         let c = &theme.color;
         let buffer = self.buffer();
         let screen = self.visible_rect();
+        for (lines, band) in imp.bands.borrow().iter().filter(|b| !b.0.is_empty()) {
+            let at = |line: usize| buffer.iter_at_line(line as i32).map(|at| self.line_yrange(&at));
+            let (Some((top, _)), Some((last, height))) = (at(lines.start), at(lines.end - 1)) else { continue };
+            let fill = c.line(if *band == Band::Mine { c.accent } else { c.warn });
+            snapshot.append_color(&rgba(fill), &graphene::Rect::new(screen.x() as f32, top as f32, screen.width() as f32, (last + height - top) as f32));
+        }
         if let Some(rows) = imp.rows.borrow().as_ref() {
             for line in self.visible_lines() {
                 let Some(row) = rows.get(line as usize) else { break };
