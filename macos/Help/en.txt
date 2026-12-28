@@ -149,10 +149,23 @@ One window shows all files that exist on both sides, with date and size, and say
 - **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
 - Hold the pointer over the time bar to see the picture at that place.
 
-# editor doc.text Text editor
-^edit: | Opens a text file in the editor. Files over 2 MB open in the viewer.
-^saveDocument: | Saves the changes.
-The bottom row shows line, column and encoding, and has the buttons [Wrap lines], [Find] and [Save]. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+# editor doc.text Reading and editing text
+!editor
+{space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
+^edit: | Turns on editing, in the same window and at the same place. The button [Edit] does the same.
+^saveDocument: | Saves the changes. The encoding and the line ends of the file stay as they were.
+| `⌘F` | Finds, shows how many times the text occurs and marks every place, also beside the scroll bar
+| `⌥⌘F` | Finds and replaces, one by one or all at once
+| `⌘G` `⇧⌘G` | Next place, previous place
+| `⌘L` | Goes to a line
+| `⌘D` `⇧⌘K` | Duplicates or deletes the selected lines
+| `⌥↑` `⌥↓` | Moves the selected lines
+| `⌘/` | Turns the lines into a comment and back
+| `⌘+` `⌘-` `⌘0` | Larger, smaller or normal text
+- **Searching** can match upper and lower case, whole words and regular expressions, stay inside the selected lines, and show all places in a list. Select a word to see how often it occurs.
+- [Tidy Up] sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, and formats JSON and XML. `⌘Z` takes back every step.
+- The bottom row shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them. The button with two letters has line numbers, wrapping and statistics.
+- Files up to 50 MB can be edited, larger ones open for reading. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
 
 == Photos and cloud
 # phone iphone.gen2 Photos from a phone
@@ -245,7 +258,7 @@ Files encrypted here open in the Windows version, and the other way round.
 # settings gearshape Settings
 !settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of your Mac until you choose another.
-| [Theme] | System, light, dark, Dark Ocean, Dracula, Solarized Dark and High Contrast.
+| [Theme] | System follows your Mac. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.

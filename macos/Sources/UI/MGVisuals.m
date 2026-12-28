@@ -18,8 +18,11 @@ double MGLuminance(NSColor *c) {
 NSColor *MGVivid(NSColor *accent, BOOL dark) {
     NSColor *c = [accent colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     if (dark) c = [[NSColor colorWithHue:c.hueComponent saturation:c.saturationComponent brightness:MIN(1, c.brightnessComponent * 1.3) alpha:1] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
-    // 3 : 1 against white, and 6 : 1 against black, which leaves enough on dark backgrounds that are not black.
-    for (int i = 0; i < 12 && (dark ? MGLuminance(c) < 0.25 : MGLuminance(c) > 0.29); i++)
+    // 3 : 1 against white, or against the darkest ground of a light theme with colours of its own, and 6 : 1 against black,
+    // which leaves enough on dark backgrounds that are not black.
+    MGTheme *theme = MGTheme.current;
+    double most = !dark && theme.dialog && !theme.dark ? MIN(0.29, (MGLuminance(theme.chrome) + 0.05) / 3.1 - 0.05) : 0.29;
+    for (int i = 0; i < 14 && (dark ? MGLuminance(c) < 0.25 : MGLuminance(c) > most); i++)
         c = [[c blendedColorWithFraction:0.1 ofColor:dark ? NSColor.whiteColor : NSColor.blackColor] colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
     return c;
 }
@@ -91,8 +94,8 @@ enum { BarHeight = 8, LightWidth = 90 };
 - (void)recolor {
     [self.effectiveAppearance performAsCurrentDrawingAppearance:^{
         MGTheme *theme = MGTheme.current;
-        NSColor *from = self.look == MGProgressSuccess ? NSColor.systemGreenColor : self.look == MGProgressFailure ? NSColor.systemRedColor
-                      : self.look == MGProgressResting ? NSColor.systemOrangeColor : theme.accent;
+        NSColor *from = self.look == MGProgressSuccess ? theme.good : self.look == MGProgressFailure ? theme.bad
+                      : self.look == MGProgressResting ? theme.warn : theme.accent;
         NSColor *to = self.look == MGProgressActive ? MGCompanion(from) : [from blendedColorWithFraction:0.25 ofColor:NSColor.whiteColor] ?: from;
         self->_track.backgroundColor = [theme.text colorWithAlphaComponent:0.12].CGColor;
         self->_fill.colors = @[(id)from.CGColor, (id)to.CGColor];
@@ -234,7 +237,7 @@ enum { MostValues = 48 };
     [[MGTheme.current.text colorWithAlphaComponent:0.13] set];
     [[NSBezierPath bezierPathWithRoundedRect:r xRadius:radius yRadius:radius] fill];
     r.size.width = MAX(r.size.height, r.size.width * MIN(1, _fraction));
-    NSColor *from = _fraction > 0.97 ? NSColor.systemRedColor : _fraction > 0.9 ? NSColor.systemOrangeColor : MGTheme.current.accent;
+    NSColor *from = _fraction > 0.97 ? MGTheme.current.bad : _fraction > 0.9 ? MGTheme.current.warn : MGTheme.current.accent;
     [[[NSGradient alloc] initWithStartingColor:from endingColor:_fraction > 0.9 ? from : MGCompanion(from)]
         drawInBezierPath:[NSBezierPath bezierPathWithRoundedRect:r xRadius:radius yRadius:radius] angle:0];
 }
@@ -434,6 +437,22 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 }
 @end
 
+@implementation MGPlate { NSColor *_color; CGFloat _radius; }
++ (instancetype)color:(NSColor *)color radius:(CGFloat)radius {
+    MGPlate *p = [self new];
+    p->_color = color;
+    p->_radius = radius;
+    p.wantsLayer = YES;
+    return p;
+}
+- (BOOL)wantsUpdateLayer { return YES; }
+- (void)updateLayer {
+    self.layer.backgroundColor = _color.CGColor;
+    self.layer.cornerRadius = _radius;
+}
+- (void)viewDidChangeEffectiveAppearance { self.needsDisplay = YES; }
+@end
+
 @implementation MGHint { NSImageView *_image; NSTextField *_text; }
 + (instancetype)in:(NSView *)view {
     MGHint *h = [self new];
@@ -462,25 +481,44 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (void)symbol:(NSString *)symbol text:(NSString *)text { _image.image = MGSymbol(symbol, nil); _text.stringValue = text; }
 @end
 
-/// One theme of the picker. The themes are one stop for the Tab key, as radio buttons are: the chosen one. The arrows choose another.
+/// One theme of the picker with its name. The themes are one stop for the Tab key, as radio buttons are: the chosen one. The arrows choose another.
 @interface MGSwatch : MGButton
 @property MGTheme *theme;
+@property (weak) MGThemePicker *picker;
+@property (copy) NSString *name;
 @end
 
+enum { SwatchWidth = 60, SwatchHeight = 44, SwatchLeast = 74, NameHeight = 14, NameGap = 2 };
+
 @implementation MGSwatch
-- (NSSize)intrinsicContentSize { return NSMakeSize(60, 44); }
+- (NSDictionary *)letters {
+    NSMutableParagraphStyle *middle = [NSMutableParagraphStyle new];
+    middle.alignment = NSTextAlignmentCenter;
+    return @{ NSFontAttributeName: [NSFont systemFontOfSize:10.5 weight:self.state ? NSFontWeightSemibold : NSFontWeightRegular], NSParagraphStyleAttributeName: middle,
+              NSForegroundColorAttributeName: self.state ? NSColor.labelColor : MGTheme.quiet };
+}
+- (NSSize)intrinsicContentSize {
+    NSFont *widest = [NSFont systemFontOfSize:10.5 weight:NSFontWeightSemibold];
+    return NSMakeSize(MAX(SwatchLeast, ceil([self.name sizeWithAttributes:@{ NSFontAttributeName: widest }].width) + 8), SwatchHeight + NameGap + NameHeight);
+}
 - (NSEdgeInsets)alignmentRectInsets { return NSEdgeInsetsZero; }
-- (NSRect)focusRingMaskBounds { return self.bounds; }
-- (void)drawFocusRingMask { [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:9 yRadius:9] fill]; }
+- (NSRect)picture { return NSMakeRect(floor((self.bounds.size.width - SwatchWidth) / 2), 0, SwatchWidth, SwatchHeight); }
+- (NSRect)focusRingMaskBounds { return self.picture; }
+- (void)drawFocusRingMask { [[NSBezierPath bezierPathWithRoundedRect:self.picture xRadius:9 yRadius:9] fill]; }
 - (BOOL)canBecomeKeyView { return self.state && super.canBecomeKeyView; }
 - (id)accessibilityValue { return @(self.state); }
 - (void)keyDown:(NSEvent *)event {
     unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
-    NSInteger step = key == NSRightArrowFunctionKey || key == NSDownArrowFunctionKey ? 1 : key == NSLeftArrowFunctionKey || key == NSUpArrowFunctionKey ? -1 : 0;
-    if (!step) { [super keyDown:event]; return; }
-    NSArray<NSView *> *all = ((NSStackView *)self.superview).arrangedSubviews;
-    NSInteger next = (NSInteger)[all indexOfObject:self] + step;
-    if (next >= 0 && next < (NSInteger)all.count) [(MGSwatch *)all[next] performClick:nil];
+    NSArray<NSButton *> *all = self.picker.tiles;
+    NSInteger wide = ((NSStackView *)self.picker.arrangedSubviews.firstObject).arrangedSubviews.count, at = (NSInteger)[all indexOfObject:self], last = (NSInteger)all.count - 1, next = at;
+    switch (key) {
+        case NSRightArrowFunctionKey: next = at + 1; break;
+        case NSLeftArrowFunctionKey: next = at - 1; break;
+        case NSDownArrowFunctionKey: if (at < wide) next = MIN(at + wide, last); break;
+        case NSUpArrowFunctionKey: if (at >= wide) next = at - wide; break;
+        default: [super keyDown:event]; return;
+    }
+    if (next != at && next >= 0 && next <= last) [all[next] performClick:nil];
 }
 
 static void DrawWindow(MGTheme *theme, NSRect r) {
@@ -498,7 +536,8 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
 
 - (BOOL)isFlipped { return YES; }
 - (void)drawRect:(NSRect)dirty {
-    NSRect r = NSInsetRect(self.bounds, 4, 4);
+    [self.name drawInRect:NSMakeRect(0, SwatchHeight + NameGap, self.bounds.size.width, NameHeight) withAttributes:self.letters];
+    NSRect r = NSInsetRect(self.picture, 4, 4);
     [NSGraphicsContext saveGraphicsState];
     [[NSBezierPath bezierPathWithRoundedRect:r xRadius:6 yRadius:6] addClip];
     if (self.theme.appearance) [self.theme.appearance performAsCurrentDrawingAppearance:^{ DrawWindow(self.theme, r); }];
@@ -519,27 +558,40 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
 @implementation MGThemePicker
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
-    self.distribution = NSStackViewDistributionEqualSpacing;
-    self.spacing = 2;
+    self.orientation = NSUserInterfaceLayoutOrientationVertical;
+    self.alignment = NSLayoutAttributeLeading;
+    self.spacing = 8;
+    self.edgeInsets = NSEdgeInsetsMake(8, 0, 6, 0);
     self.accessibilityElement = YES;
     self.accessibilityRole = NSAccessibilityRadioGroupRole;
+    self.accessibilityLabel = [L(@"Theme:") stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" :"]];
     NSArray *names = MGTheme.names, *titles = MGTheme.titles;
     __weak MGThemePicker *me = self;
+    NSMutableArray<MGSwatch *> *tiles = [NSMutableArray array], *rows[2] = { [NSMutableArray array], [NSMutableArray array] };   // light above, dark below
     for (NSUInteger i = 0; i < names.count; i++) {
         NSString *name = names[i];
         MGSwatch *s = [MGSwatch title:@"" run:^{ me.selected = name; if (me.changed) me.changed(name); }];
         s.theme = [MGTheme themeNamed:name];
+        s.picker = self;
         s.bordered = NO;
-        s.toolTip = s.accessibilityLabel = titles[i];
+        s.name = s.toolTip = s.accessibilityLabel = titles[i];
         s.accessibilityRole = NSAccessibilityRadioButtonRole;
-        [self addArrangedSubview:s];
+        [tiles addObject:s];
+        [rows[s.theme.dark || rows[1].count] addObject:s];
     }
+    for (int i = 0; i < 2; i++) {
+        NSStackView *row = [NSStackView stackViewWithViews:rows[i]];
+        row.spacing = 2;
+        [self addArrangedSubview:row];
+    }
+    for (MGSwatch *s in tiles) if (s != tiles[0]) [s.widthAnchor constraintEqualToAnchor:tiles[0].widthAnchor].active = YES;
+    _tiles = tiles;
     return self;
 }
 - (void)setSelected:(NSString *)selected {
     _selected = [selected copy];
     MGSwatch *chosen = nil;
-    for (MGSwatch *s in self.arrangedSubviews) {
+    for (MGSwatch *s in _tiles) {
         s.state = [s.theme.name isEqualToString:selected];
         s.needsDisplay = YES;
         if (s.state) chosen = s;

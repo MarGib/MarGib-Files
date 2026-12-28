@@ -149,10 +149,23 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Auch Untertitel in MKV-Dateien funktionieren.
 - Halte den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 
-# editor doc.text Texteditor
-^edit: | Öffnet eine Textdatei im Editor. Dateien über 2 MB öffnen sich in der Ansicht.
-^saveDocument: | Sichert die Änderungen.
-Die unterste Zeile zeigt Zeile, Spalte und Kodierung und hat die Tasten [Wrap lines], [Find] und [Save]. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
+# editor doc.text Text lesen und bearbeiten
+!editor
+{space} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
+^edit: | Schaltet das Bearbeiten ein, im selben Fenster und an derselben Stelle. Die Taste [Edit] tut dasselbe.
+^saveDocument: | Sichert die Änderungen. Kodierung und Zeilenenden der Datei bleiben, wie sie waren.
+| `⌘F` | Sucht, zeigt die Zahl der Treffer und markiert jede Stelle, auch neben dem Rollbalken
+| `⌥⌘F` | Sucht und ersetzt, einzeln oder alle auf einmal
+| `⌘G` `⇧⌘G` | Nächste Stelle, vorherige Stelle
+| `⌘L` | Geht zu einer Zeile
+| `⌘D` `⇧⌘K` | Dupliziert oder löscht die ausgewählten Zeilen
+| `⌥↑` `⌥↓` | Verschiebt die ausgewählten Zeilen
+| `⌘/` | Macht Zeilen zum Kommentar und zurück
+| `⌘+` `⌘-` `⌘0` | Größerer, kleinerer oder normaler Text
+- **Die Suche** kann Groß- und Kleinschreibung, ganze Wörter und reguläre Ausdrücke beachten, in den ausgewählten Zeilen bleiben und alle Stellen als Liste zeigen. Wähle ein Wort aus, um zu sehen, wie oft es vorkommt.
+- [Tidy Up] sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `⌘Z` nimmt jeden Schritt zurück.
+- Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Taste mit zwei Buchstaben enthält Zeilennummern, Umbruch und Statistik.
+- Dateien bis 50 MB lassen sich bearbeiten, größere öffnen sich zum Lesen. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
 
 == Fotos und Cloud
 # phone iphone.gen2 Fotos vom Telefon
@@ -245,7 +258,7 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 # settings gearshape Einstellungen
 !settings
 ^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die deines Mac, bis du eine andere wählst.
-| [Theme] | System, hell, dunkel, Dark Ocean, Dracula, Solarized Dark und hoher Kontrast.
+| [Theme] | System folgt deinem Mac. Hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel. Dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange. Dazwischen: Sahara.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.

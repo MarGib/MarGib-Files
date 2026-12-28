@@ -169,7 +169,7 @@ static BOOL ReadFolder(NSString *path) {
 - (void)setAnswer:(NSInteger)answer {
     _answer = answer;
     NSArray *symbols = @[@"circle.dotted", @"hand.point.up.left.fill", @"checkmark.circle.fill", @"xmark.circle.fill"];
-    NSArray *colors = @[NSColor.tertiaryLabelColor, MGTheme.current.accent, NSColor.systemGreenColor, NSColor.systemOrangeColor];
+    NSArray *colors = @[NSColor.tertiaryLabelColor, MGTheme.current.accent, MGTheme.current.good, MGTheme.current.warn];
     NSArray *texts = @[@"", L(@"Click Allow"), L(@"Allowed"), L(@"Not allowed")];
     _mark.image = MGSymbol(symbols[answer], texts[answer]);
     _mark.contentTintColor = colors[answer];
@@ -288,7 +288,7 @@ static NSString *FolderName(NSString *path) {
                 if ([[rows valueForKeyPath:@"@max.answer"] integerValue] == 2) {
                     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{   // the last check mark is seen
                         [close performClick:nil];
-                        [me toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+                        [me toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
                     });
                     return;
                 }

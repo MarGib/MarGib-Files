@@ -38,6 +38,21 @@ static NSWindow *DemoFilm(double at) {
     return w;
 }
 
+/// The editor while it finds a word.
+static NSWindow *DemoText(void) {
+    NSString *file = P(left, @"main.swift");
+    NSWindow *w = TextWindow(Exists(file) ? file : P(left, @"Projects/main.swift"), YES);
+    [w setContentSize:NSMakeSize(860, 488)];
+    [CodeIn(w) goToLine:8 column:1];
+    MGEditor *e = w.windowController;
+    [e showBar:YES];
+    [[e valueForKey:@"what"] setStringValue:@"file"];
+    [[e valueForKey:@"with"] setStringValue:@"item"];
+    [e search:YES];
+    [w makeFirstResponder:nil];
+    return w;
+}
+
 static void DemoSites(void) {
     NSMutableArray *sites = [NSMutableArray array];
     for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Build server", @"SFTP", @"build.example.org", @"deploy", @22]]) {
@@ -48,6 +63,8 @@ static void DemoSites(void) {
     MGSite.saved = sites;
 }
 
+static void WindowShots(NSString *theme);
+
 static void TakeScreenshots(void) {
     LookLikeDemo();
     LookActive();
@@ -57,6 +74,8 @@ static void TakeScreenshots(void) {
     [d setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
+    NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
+    if (windows) { DemoSites(); for (NSString *theme in [windows componentsSeparatedByString:@","]) WindowShots(theme); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
     Shot(@"01-dual-pane");
     Send(@"comparePanels:");
@@ -117,14 +136,9 @@ static void TakeScreenshots(void) {
     UNTIL(!app.left.place.flat && app.left.items.count > 3);
 
     // Editor and player
-    Select(app.left, @[@"main.swift"]);
-    Send(@"edit:");
-    __block NSWindow *w;
-    UNTIL((w = WindowTitled(@"main.swift")) != nil);
-    [w setContentSize:NSMakeSize(860, 520)];
+    __block NSWindow *w = DemoText();
     ShotOf(w, @"14-editor");
-    [w performClose:nil];
-    UNTIL(!w.visible);
+    Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(1120, 630)];
     [w.windowController performSelector:@selector(togglePlay)];
@@ -195,8 +209,73 @@ static void TakeScreenshots(void) {
         Look(theme);
         Select(app.left, @[@"Mountains.jpg"]);
         Shot([@"theme-" stringByAppendingString:theme]);
+        for (MGItem *it in app.left.items) it->marked = [@[@"Budget.xlsx", @"backup.sh"] containsObject:it->name];
+        Send(@"comparePanels:"); Wait(0.3);
+        Shot([NSString stringWithFormat:@"theme-%@-compare", theme]);
+        Send(@"comparePanels:");
+        for (MGItem *it in app.left.items) it->marked = NO;
+        Send(@"settings:"); Wait(0.3);
+        ShotOf(app.settingsWindow, [NSString stringWithFormat:@"theme-%@-settings", theme]);
+        [app.settingsWindow performClose:nil];
+        Send(@"multiRename:"); Wait(0.3);
+        Shot([NSString stringWithFormat:@"theme-%@-sheet", theme]);
+        CloseSheet();
     }
     Look(@"Dark Ocean");
+}
+
+/// Every window and dialog in one theme, to look through them.
+static void WindowShots(NSString *theme) {
+    Look(theme);
+    __block int number = 0;
+    void (^shot)(NSWindow *) = ^(NSWindow *w) { Wait(0.4); ShotOf(w, [NSString stringWithFormat:@"%@-%02d", theme, ++number]); };
+    void (^sheet)(NSString *) = ^(NSString *command) {
+        [app.left focusList];
+        Send(command);
+        UNTIL(Sheet() != nil);
+        shot(Sheet());
+        CloseSheet();
+    };
+    [app setValue:@NO forKeyPath:@"commandRow.hidden"];
+    Select(app.left, @[@"Mountains.jpg"]);
+    Send(@"togglePreview:");
+    Key('m', 0);
+    shot(app.window);
+    Key(27, 0);
+    Select(app.left, @[@"Notes.md"]);
+    shot(app.window);
+    Send(@"togglePreview:");
+    [app setValue:@YES forKeyPath:@"commandRow.hidden"];
+    for (NSString *command in @[@"search:", @"syncFolders:", @"siteManager:", @"findDuplicates:", @"multiRename:", @"shortcuts:"]) sheet(command);
+    Select(app.left, @[@"Notes.md"]);
+    Select(app.right, @[@"Notes.md"]);
+    for (NSString *command in @[@"diffFiles:", @"copyToOther:", @"newFolder:", @"rename:", @"pack:"]) {
+        if (![NSApp targetForAction:NSSelectorFromString(command)] && ![app respondsToSelector:NSSelectorFromString(command)]) { printf("no %s\n", command.UTF8String); continue; }
+        [app.left focusList];
+        Send(command);
+        Wait(0.5);
+        if (!Sheet()) { printf("no sheet for %s\n", command.UTF8String); Key(27, 0); continue; }
+        shot(Sheet());
+        CloseSheet();
+    }
+    MGAsk(app.window, @"Delete 3 items?", @"This cannot be undone.", @[@"Delete", L(@"Cancel")], YES, nil);
+    shot(Sheet());
+    CloseSheet();
+    __block NSWindow *w = DemoText();
+    shot(w);
+    [w performClose:nil];
+    w = DemoFilm(21);
+    [(MGPlayer *)w.windowController note:@"Continued at 0:21" button:@"From the Beginning" run:^{}];
+    [(MGPlayer *)w.windowController peek:0.7];
+    shot(w);
+    [w performClose:nil];
+    [MGPlayer open:P(left, @"Podcast.mp3")];
+    UNTIL((w = WindowTitled(@"Podcast.mp3")) != nil);
+    shot(w);
+    [w performClose:nil];
+    Send(@"help:");
+    shot(WindowTitled(@"MarGib Files Help"));
+    [WindowTitled(@"MarGib Files Help") performClose:nil];
 }
 
 #pragma mark Pictures of the manual
@@ -283,9 +362,12 @@ static void TakeHelpPictures(NSString *code) {
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"settings:");
-    HelpShot(Settings(), nil, NSMakeSize(586, 614), @"settings");
+    HelpShot(Settings(), nil, NSMakeSize(940, 790), @"settings");
     CloseSettings();
-    NSWindow *w = DemoFilm(21);
+    NSWindow *w = DemoText();
+    HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
+    Drop(w);
+    w = DemoFilm(21);
     [w setContentSize:NSMakeSize(860, 484)];
     [w.windowController performSelector:@selector(togglePlay)];
     [(MGPlayer *)w.windowController seekTo:21 exact:YES];
@@ -408,8 +490,8 @@ static void RecordPreview(void) {
     [w setFrameOrigin:NSMakePoint(NSMidX(app.window.frame) - w.frame.size.width / 2, NSMidY(app.window.frame) - w.frame.size.height / 2)];
     Wait(2.6);
     [w performClose:nil]; Wait(0.4);
-    Say(nil, @"Seven themes, light and dark");
-    for (NSString *theme in @[@"Light", @"Dracula", @"Solarized Dark", @"Dark Ocean"]) {
+    Say(nil, @"Sixteen themes, light and dark");
+    for (NSString *theme in @[@"Samurai", @"Sepia", @"Matrix", @"Dark Ocean"]) {
         [MGTheme use:theme]; [app rebuild];
         UNTIL(app.left.items.count > 3);
         Select(app.left, @[@"Mountains.jpg"]);

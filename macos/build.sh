@@ -26,11 +26,12 @@ copy_languages() {
     for f in Languages/*.strings; do plutil -convert binary1 -o "$1/$f" "$f"; done
 }
 
-# The manual: a text per language, the pictures, the license.
+# The manual: a text per language, the pictures, the license. And the table of the editor.
 copy_help() {
     mkdir -p "$1/Help"
     cp Help/*.txt Help/*.mp4 "$1/Help/"
     cp ../LICENSE "$1/Help/LICENSE.txt"
+    cp ../shared/syntax.json "$1/"   # the languages that the editor colours
 }
 
 # What macOS says when it asks about a folder, in the language of the user.
@@ -122,6 +123,7 @@ run_core() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
         -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
+    cp ../shared/syntax*.json build/
     start_ftp
     ./build/core-tests
 }
@@ -171,7 +173,7 @@ run_themes() {
     local status=0 jobs=() i=0 look theme name demo
     build_test_app
     # The Mac itself may be light or dark: NSRequiresAquaSystemAppearance makes it light for the application alone.
-    for look in Light Dark; do for theme in System Light Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast"; do
+    for look in Light Dark; do for theme in System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara; do
         name="ui-tests-theme-$((++i))"
         (
             demo=$(make_demo)

@@ -46,6 +46,10 @@ NSTextField *MGNote(NSString *text);
 /// The least width at which the title of a table column is complete.
 CGFloat MGTitleWidth(NSTableColumn *column);
 NSTextField *MGField(NSString *value, NSString *placeholder, CGFloat width);
+NSTextField *MGSecretField(void);
+NSSearchField *MGSearchField(NSString *placeholder);
+/// The colours of the theme for a field of these three. On the ground of the window it takes that of the lists.
+void MGColorField(NSTextField *field, NSString *placeholder, BOOL onChrome);
 NSButton *MGCheckbox(NSString *title, BOOL on);
 NSStackView *MGRow(NSArray<NSView *> *views);
 NSStackView *MGColumn(NSArray<NSView *> *views);

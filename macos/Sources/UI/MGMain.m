@@ -129,7 +129,7 @@
             }
         }];
     } else if (away) {
-        [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
     }
 
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
@@ -153,7 +153,7 @@
     [self placesChanged];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
-        [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:NSColor.systemGreenColor busy:NO];
+        [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:MGTheme.current.good busy:NO];
 }
 
 - (void)watchPhones {
@@ -162,7 +162,7 @@
         MGMain *app = me;
         if (!app) return;
         app->_sidebar.phones = MGPhones.shared.phones;
-        if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:NSColor.systemGreenColor busy:NO];
+        if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:MGTheme.current.good busy:NO];
     };
     [MGPhones.shared start];
 }
@@ -173,7 +173,7 @@
 - (void)watchUpdates {
     __weak MGMain *me = self;
     [MGUpdate welcome:^(NSString *text, BOOL worked) {
-        if (worked) [me toast:text symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        if (worked) [me toast:text symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
         else MGAlert(me.window, L(@"MarGib Files was not updated."), text);
     }];
     [self followUpdates];
@@ -301,13 +301,14 @@
     _history = _history ?: [MGHistory new];   // outlives a change of theme or language
     _queue = [MGQueue new];
     __weak MGMain *weakSelf = self;
-    _queue.finishedQuickly = ^(MGJob *job) { [weakSelf toast:job.title symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO]; };
+    _queue.finishedQuickly = ^(MGJob *job) { [weakSelf toast:job.title symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO]; };
     _prompt = MGLabel(@"", theme.dim);
     _prompt.font = [NSFont monospacedSystemFontOfSize:12 weight:NSFontWeightRegular];
     [_prompt setContentCompressionResistancePriority:400 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [_prompt.widthAnchor constraintLessThanOrEqualToConstant:300].active = YES;
     _command = MGField(@"", L(@"Command for Terminal, or cd folder"), 200);
     _command.font = _prompt.font;
+    MGColorField(_command, L(@"Command for Terminal, or cd folder"), YES);
     _command.target = self;
     _command.action = @selector(commandEntered:);
     ((NSTextFieldCell *)_command.cell).sendsActionOnEndEditing = NO;
@@ -572,7 +573,7 @@ static void Fill(NSView *box, NSView *view) {
     MGBackground(^{ NSError *e; result = work(&e); error = e; }, ^{
         self->_working--;
         [self reloadBoth];
-        if (result) [self toast:result symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor busy:NO];
+        if (result) [self toast:result symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
         else { [self hideToast]; MGShowError(self.window, error); }
     });
 }

@@ -1,5 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "MGCode.h"
+#import "MGEditor.h"
 #import "MGPanel.h"
 #import "MGPlayer.h"
 #import "MGRemote.h"
@@ -35,6 +37,7 @@ static int checks, failures;
 @interface MGPlayer (Test)
 - (void)seekTo:(double)t exact:(BOOL)exact;
 - (void)peek:(double)fraction;
+- (void)note:(NSString *)text button:(NSString *)title run:(MGBlock)run;
 - (void)waitForCloud;
 - (void)showDownload;
 - (void)stopDownload;
@@ -353,6 +356,10 @@ static void TestTools(void) {
     CHECK(cloud.hidden);
     Send(@"togglePreview:");
     CHECK(app.preview.hidden);
+    [@"a;b\n1;2\n" writeToFile:P(left, @"table.csv") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [app.left reload];
+    UNTIL(Shows(app.left, @"table.csv"));
+    Select(app.left, @[@"table.csv"]);
     Send(@"quickLook:");
     UNTIL(QLPreviewPanel.sharedPreviewPanel.visible);
     CHECK([app numberOfPreviewItemsInPreviewPanel:QLPreviewPanel.sharedPreviewPanel] == 1);
@@ -360,6 +367,9 @@ static void TestTools(void) {
     printf("Quick Look source: %s\n", QLPreviewPanel.sharedPreviewPanel.dataSource == app ? "ours" : "none (window not active)");
     Send(@"quickLook:");
     UNTIL(!QLPreviewPanel.sharedPreviewPanel.visible);
+    [NSFileManager.defaultManager removeItemAtPath:P(left, @"table.csv") error:nil];
+    [app.left reload];
+    UNTIL(!Shows(app.left, @"table.csv"));
     Send(@"folderSizes:");
     UNTIL(({ BOOL all = YES; for (MGItem *it in app.left.items) all &= it->isParent || it->sizeKnown; all; }));
 
@@ -551,6 +561,11 @@ static void TestCursor(void) {
     Send(@"undo:");
     UNTIL(Shows(app.left, file(40)) && Shows(app.left, file(43)));
     UNTIL(app.left.targets.count == 4);
+    pick( @[file(58), file(59)]);
+    Send(@"moveToTrash:");
+    Send(@"undo:");   // at once, while the files are still on their way: both come back
+    Wait(0.5);
+    UNTIL(Exists(P(work, file(58))) && Exists(P(work, file(59))) && Shows(app.left, file(58)) && Shows(app.left, file(59)));
     pick( @[file(58), file(59)]);
     Send(@"moveToTrash:");
     UNTIL(!Shows(app.left, file(58)) && !Shows(app.left, file(59)));
@@ -939,7 +954,9 @@ static double Contrast(NSColor *a, NSColor *b) {
 
 /// Every theme can be read: AA for all text (4.5), AAA for names of files (7), 3 for symbols and lines that mean something.
 static void TestContrast(void) {
+    NSString *before = MGTheme.current.name;
     for (int strong = 0; strong < 2; strong++) for (NSString *name in MGTheme.names) {
+        [MGTheme use:name];
         [NSUserDefaults.standardUserDefaults setBool:strong forKey:@"strongContrast"];
         MGTheme *theme = [MGTheme themeNamed:name];
         for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
@@ -957,10 +974,22 @@ static void TestContrast(void) {
                 // Letters and dates on the selected row and on the three colours of a comparison.
                 NSColor *over, *highlight = [theme selection:&over];
                 double letters = Contrast(over, highlight), date = Contrast([over colorWithAlphaComponent:0.9], highlight), colored = 99;
-                for (NSColor *tint in @[NSColor.systemGreenColor, NSColor.systemBlueColor, NSColor.systemOrangeColor]) for (NSColor *under in @[[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], stripe])
+                for (NSColor *tint in @[theme.uniqueTint, theme.newerTint, theme.differentTint]) for (NSColor *under in @[[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], stripe])
                     colored = MIN(colored, Contrast(theme.dimOnColor, [under blendedColorWithFraction:0.2 ofColor:[tint colorUsingColorSpace:NSColorSpace.sRGBColorSpace]]));
                 printf("         selected %4.1f  date %4.1f  comparison %4.1f\n", letters, date, colored);
                 CHECK(letters >= 4.5 && date >= 4.5 && colored >= 4.5);
+                // Names of marked files, also under the mouse. The two sides of the window stand on the darker ground.
+                NSColor *paper = [theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *ink = [theme.text colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+                NSColor *hovered = [paper blendedColorWithFraction:0.06 * ink.alphaComponent ofColor:[ink colorWithAlphaComponent:1]];
+                double marked = MIN(MIN(Contrast(theme.marked, paper), Contrast(theme.marked, stripe)), Contrast(theme.marked, hovered)), quiet = Contrast(theme.dim, theme.chrome);
+                printf("         marked %4.1f  sidebar %4.1f\n", marked, quiet);
+                CHECK(marked >= 4.5);
+                if (theme.dialog) {
+                    CHECK(Contrast(theme.text, theme.surface) >= 7 && Contrast(theme.dim, theme.surface) >= 4.5);
+                    CHECK(quiet >= 4.5 && Contrast(theme.accent, theme.chrome) >= 4.5);
+                    for (int kind = 0; kind < MGKindCount; kind++) CHECK(Contrast([theme colorForKind:kind], theme.background) >= 4.5 && Contrast([theme colorForKind:kind], stripe) >= 4.5);
+                    for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) CHECK(Contrast(c, theme.background) >= 4.5 && Contrast(c, theme.chrome) >= 4.5);
+                }
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -973,6 +1002,20 @@ static void TestContrast(void) {
                     }
             }];
     }
+    // No white field and no window of its own colour in a theme with a full set; the others keep the fields of macOS.
+    [MGTheme use:@"Bamboo"];
+    MGTheme *own = MGTheme.current;
+    for (NSTextField *f in @[MGField(@"", @"x", 60), MGSecretField(), MGSearchField(@"x")]) CHECK([f.backgroundColor isEqual:own.surface]);
+    NSTextField *line = MGField(@"", nil, 60);
+    MGColorField(line, @"x", YES);
+    CHECK([line.backgroundColor isEqual:own.background]);
+    [line setFrame:NSMakeRect(0, 0, 60, 24)];
+    NSBitmapImageRep *drawn = [line bitmapImageRepForCachingDisplayInRect:line.bounds];
+    [line cacheDisplayInRect:line.bounds toBitmapImageRep:drawn];
+    CHECK(Contrast([drawn colorAtX:drawn.pixelsWide - 12 y:drawn.pixelsHigh / 2], own.background) < 1.05);
+    [MGTheme use:@"Light"];
+    CHECK([MGField(@"", nil, 60).backgroundColor isEqual:NSColor.textBackgroundColor]);
+    [MGTheme use:before];
     [app displayOptionsChanged:nil];   // as when the user asks macOS for more contrast
     Shot(@"strong");
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"strongContrast"];
@@ -1260,35 +1303,42 @@ static void TestDialogs(void) {
     UNTIL(Settings() != nil);
     CHECK(!Sheet() && !(Settings().styleMask & (NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)));
     MGThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGThemePicker.class]; });
-    CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == MGTheme.names.count);
+    CHECK([picker.selected isEqualToString:before] && picker.tiles.count == MGTheme.names.count);
+    NSUInteger dracula = [MGTheme.names indexOfObject:@"Dracula"];
     // Only the chosen theme can have the focus, also right after opening. The arrows and a click take it along.
     BOOL (^oneStop)(void) = ^BOOL {
         BOOL keys = [Labelled(Settings().contentView, NSSwitch.class, @"Show hidden files") canBecomeKeyView];
-        for (NSButton *b in picker.arrangedSubviews) if (b.canBecomeKeyView != (b.state && keys) || [b.accessibilityValue boolValue] != (b.state != 0)) return NO;
+        for (NSButton *b in picker.tiles) if (b.canBecomeKeyView != (b.state && keys) || [b.accessibilityValue boolValue] != (b.state != 0)) return NO;
         return YES;
     };
     CHECK(oneStop());
     NSResponder *first = Settings().firstResponder;
-    CHECK(![picker.arrangedSubviews containsObject:(NSView *)first] || ((NSButton *)first).state);
-    [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+    CHECK(![picker.tiles containsObject:(NSButton *)first] || ((NSButton *)first).state);
+    [picker.tiles[dracula] performClick:nil];
     CHECK([MGTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil && oneStop());
-    if ([Settings() makeFirstResponder:picker.arrangedSubviews[4]] && Settings().firstResponder == picker.arrangedSubviews[4]) {
+    if ([Settings() makeFirstResponder:picker.tiles[dracula]] && Settings().firstResponder == picker.tiles[dracula]) {
         void (^press)(unichar) = ^(unichar key) {
             NSString *s = [NSString stringWithCharacters:&key length:1];
             [Settings().firstResponder keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:Settings().windowNumber
                                                                  context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
         };
         press(NSLeftArrowFunctionKey);
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[3] && [MGTheme.current.name isEqualToString:MGTheme.names[3]] && oneStop());
+        CHECK(Settings().firstResponder == picker.tiles[dracula - 1] && [MGTheme.current.name isEqualToString:MGTheme.names[dracula - 1]] && oneStop());
         press(NSRightArrowFunctionKey);
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[4] && [MGTheme.current.name isEqualToString:@"Dracula"]);
-        [(NSButton *)picker.arrangedSubviews[0] performClick:nil];
+        CHECK(Settings().firstResponder == picker.tiles[dracula] && [MGTheme.current.name isEqualToString:@"Dracula"]);
+        [picker.tiles[0] performClick:nil];
         press(NSLeftArrowFunctionKey);   // nothing before the first one
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[0] && [picker.selected isEqualToString:MGTheme.names[0]]);
-        [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+        CHECK(Settings().firstResponder == picker.tiles[0] && [picker.selected isEqualToString:MGTheme.names[0]]);
+        press(NSDownArrowFunctionKey);   // the first dark one is under the first light one
+        CHECK([picker.selected isEqualToString:@"Dark"] && oneStop());
+        press(NSUpArrowFunctionKey);
+        CHECK([picker.selected isEqualToString:@"System"]);
+        NSArray<NSStackView *> *rows = (NSArray<NSStackView *> *)picker.arrangedSubviews;
+        CHECK(rows.count == 2 && rows[0].arrangedSubviews.count == 8 && rows[1].arrangedSubviews.count == 8);
+        [picker.tiles[dracula] performClick:nil];
     }
     Shot(@"settings-live");
-    [(NSButton *)picker.arrangedSubviews[[MGTheme.names indexOfObject:before]] performClick:nil];
+    [picker.tiles[[MGTheme.names indexOfObject:before]] performClick:nil];
     CHECK([MGTheme.current.name isEqualToString:before]);
     // The row of keys says what to press on this keyboard, also after a change in System Settings.
     NSString *fnState = @"com.apple.keyboard.fnState";
@@ -1370,19 +1420,183 @@ static void TestArrivals(void) {
     UNTIL(!Shows(app.left, @"arrived.txt"));
 }
 
+@interface MGEditor (Tests)
+- (void)showBar:(BOOL)replace;
+- (void)search:(BOOL)jump;
+- (void)replaceOne;
+- (void)replaceAll;
+- (void)tidy:(NSMenuItem *)item;
+- (void)edit:(id)sender;
+- (void)note:(NSString *)text bad:(BOOL)bad;
+- (NSMenu *)lookMenu;
+- (NSMenu *)tidyMenu;
+- (NSMenu *)encodingMenu;
+@end
+
+static void WindowKey(NSWindow *w, unichar key, NSEventModifierFlags flags) {
+    NSString *s = [NSString stringWithCharacters:&key length:1];
+    [w sendEvent:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:flags timestamp:0 windowNumber:w.windowNumber context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+    Wait(0.01);   // one step for Undo
+}
+
+static MGCode *CodeIn(NSWindow *w) { return Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGCode.class]; }); }
+static NSWindow *TextWindow(NSString *path, BOOL editing) {
+    [MGEditor open:path editing:editing failed:nil];
+    __block NSWindow *w;
+    UNTIL((w = WindowTitled(path.lastPathComponent)) != nil);
+    return w;
+}
+/// Answers the question of a window with its last button.
+static void Refuse(NSWindow *w) {
+    UNTIL(w.attachedSheet != nil);
+    [w endSheet:w.attachedSheet returnCode:NSAlertSecondButtonReturn];
+    UNTIL(!w.attachedSheet);
+}
+static void Drop(NSWindow *w) { w.documentEdited = NO; [w close]; UNTIL(!w.visible); }
+
 static void TestEditor(void) {
+    const NSEventModifierFlags cmd = NSEventModifierFlagCommand, shift = NSEventModifierFlagShift, option = NSEventModifierFlagOption;
+    // Space reads, F4 writes, in the same window.
     Select(app.left, @[@"zażółć.txt"]);
-    Send(@"edit:");
+    Send(@"quickLook:");
     __block NSWindow *w;
     UNTIL((w = WindowTitled(app.left.cursor->name)) != nil);
-    NSTextView *text = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
-    CHECK([text.string hasPrefix:@"zażółć"]);
+    CHECK(!CodeIn(w).editable && !QLPreviewPanel.sharedPreviewPanelExists);
+    WindowKey(w, 'x', 0);
+    CHECK([CodeIn(w).text hasPrefix:@"zażółć"]);
+    Send(@"edit:");
+    CHECK(WindowTitled(app.left.cursor->name) == w && CodeIn(w).editable);
+    NSTextView *text = CodeIn(w).view;
     [text insertText:@"Ala: " replacementRange:NSMakeRange(0, 0)];
     CHECK(w.documentEdited);
     [w.windowController performSelector:@selector(saveDocument:) withObject:nil];
     CHECK(!w.documentEdited && [[NSString stringWithContentsOfFile:P(left, @"zażółć.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"Ala: zażółć gęślą jaźń\n"]);
     [w performClose:nil];
     UNTIL(!w.visible);
+    Send(@"view:");
+    UNTIL((w = WindowTitled(app.left.cursor->name)) != nil);
+    WindowKey(w, ' ', 0);
+    UNTIL(!w.visible);
+
+    NSString *folder = P(home, @"texts");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *before = @"def f(x):\n    return x\n\nprint(f(1))\nprint(f(2))\nprint(f(3))\n", *file = P(folder, @"a.py");
+    [before writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, NO);
+    MGEditor *e = w.windowController;
+    MGCode *c = CodeIn(w);
+    text = c.view;
+    WindowKey(w, NSF4FunctionKey, 0);
+    WindowKey(w, 'x', 0);
+    CHECK([c.text hasPrefix:@"xdef"] && w.documentEdited);
+    [text.undoManager undo];
+    CHECK([c.text isEqualToString:before] && !w.documentEdited);
+
+    // Find and replace.
+    NSUInteger (^found)(void) = ^{ return [(MGRanges *)[e valueForKey:@"found"] count]; };
+    void (^find)(NSString *, NSString *) = ^(NSString *what, NSString *with) { [[e valueForKey:@"what"] setStringValue:what]; [[e valueForKey:@"with"] setStringValue:with]; [e search:YES]; };
+    WindowKey(w, 'f', cmd | option);
+    find(@"print", @"show");
+    CHECK(found() == 3);
+    [e replaceOne];
+    CHECK([c.text containsString:@"show(f(1))\nprint(f(2))"] && found() == 2);
+    [text.undoManager undo]; Wait(0.01);
+    CHECK([c.text isEqualToString:before] && found() == 3);
+    [e replaceAll];
+    CHECK(![c.text containsString:@"print"] && [c.text containsString:@"show(f(3))"] && !found());
+    [text.undoManager undo]; Wait(0.01);
+    CHECK([c.text isEqualToString:before]);
+    [[e valueForKey:@"pattern"] setState:NSControlStateValueOn];
+    find(@"f\\((\\d)\\)", @"g[$1]");
+    [e replaceAll]; Wait(0.01);
+    CHECK([c.text containsString:@"print(g[3])"]);
+    [text.undoManager undo]; Wait(0.01);
+    find(@"(", @"");
+    CHECK(!found() && [[[e valueForKey:@"count"] stringValue] isEqualToString:L(@"Not a valid pattern")]);
+    WindowKey(w, 27, 0);
+    CHECK([[e valueForKey:@"bar"] isHidden] && w.visible && w.firstResponder == text);
+
+    // Whole lines.
+    text.selectedRange = NSMakeRange(0, 0);
+    WindowKey(w, 'd', cmd);
+    CHECK([c.text hasPrefix:@"def f(x):\ndef f(x):\n"]);
+    WindowKey(w, 'k', cmd | shift);
+    CHECK([c.text isEqualToString:before]);
+    text.selectedRange = NSMakeRange(0, 0);
+    WindowKey(w, '/', cmd);
+    CHECK([c.text hasPrefix:@"# def f"]);
+    WindowKey(w, '/', cmd);
+    WindowKey(w, NSDownArrowFunctionKey, option);
+    CHECK([c.text hasPrefix:@"    return x\ndef f"]);
+    WindowKey(w, NSUpArrowFunctionKey, option);
+    CHECK([c.text isEqualToString:before]);
+    text.selectedRange = NSMakeRange(9, 0);
+    [text insertNewline:nil];
+    CHECK([c.text hasPrefix:@"def f(x):\n    \n"]);
+    Drop(w);
+
+    // Encoding and line ends stay as they were. A character that does not fit is never lost.
+    file = P(folder, @"windows.txt");
+    [[@"zażółć\r\ngęślą\r\n" dataUsingEncoding:NSWindowsCP1250StringEncoding] writeToFile:file atomically:NO];
+    w = TextWindow(file, YES);
+    c = CodeIn(w);
+    CHECK([c.text isEqualToString:@"zażółć\ngęślą\n"]);
+    [c.view insertText:@"ą" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    NSData *saved = [@"ązażółć\r\ngęślą\r\n" dataUsingEncoding:NSWindowsCP1250StringEncoding];
+    CHECK([[NSData dataWithContentsOfFile:file] isEqualToData:saved]);
+    [c.view insertText:@"→" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    Refuse(w);
+    CHECK(w.documentEdited && [[NSData dataWithContentsOfFile:file] isEqualToData:saved]);
+    Drop(w);
+    file = P(folder, @"mixed.txt");
+    [@"one\r\ntwo\nthree\r\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, YES);
+    [CodeIn(w).view insertText:@"0" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    Refuse(w);
+    CHECK([[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] hasPrefix:@"one\r\ntwo\n"]);
+    Drop(w);
+
+    // Another program changed the file: asked before saving over it, read again when nothing is lost.
+    file = P(folder, @"both.txt");
+    [@"mine\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    w = TextWindow(file, YES);
+    [@"theirs\n" writeToFile:file atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:60] } ofItemAtPath:file error:nil];
+    [CodeIn(w).view insertText:@"0" replacementRange:NSMakeRange(0, 0)];
+    WindowKey(w, 's', cmd);
+    UNTIL(w.attachedSheet != nil);
+    if (w.attachedSheet) WindowKey(w.attachedSheet, '\r', 0);   // Return never writes over the work of others
+    CHECK(w.attachedSheet && !w.attachedSheet.defaultButtonCell);
+    Refuse(w);
+    CHECK([[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"theirs\n"]);
+    [CodeIn(w).view.undoManager undo];
+    CHECK(!w.documentEdited);
+    [(id<NSWindowDelegate>)w.windowController windowDidBecomeKey:[NSNotification notificationWithName:NSWindowDidBecomeKeyNotification object:w]];
+    CHECK([CodeIn(w).text isEqualToString:@"theirs\n"]);
+
+    // Tidying, and the place of a fault in JSON.
+    c = CodeIn(w);
+    NSMenuItem *json = [NSMenuItem new];
+    json.tag = 11; json.title = L(@"Format JSON");
+    [c change:NSMakeRange(0, c.text.length) to:@"{\"a\":[1,2]}" select:NSMakeRange(0, 0) name:@""];
+    [(MGEditor *)w.windowController tidy:json];
+    CHECK([c.text containsString:@"\n"] && [c.text containsString:@"\"a\": ["]);
+    [c change:NSMakeRange(0, c.text.length) to:@"{\"a\": 1,\n \"b\": }" select:NSMakeRange(0, 0) name:@""];
+    [(MGEditor *)w.windowController tidy:json];
+    NSString *fault = [NSString stringWithFormat:L(@"This is not correct JSON: line %lu, column %lu."), 2ul, 7ul];
+    CHECK([[[w.windowController valueForKey:@"note"] stringValue] isEqualToString:fault]);
+    Drop(w);
+
+    // Only one window for reading; what is no text stays with Quick Look.
+    NSWindow *first = TextWindow(P(folder, @"a.py"), NO), *second = TextWindow(P(folder, @"mixed.txt"), NO);
+    CHECK(!first.visible && second.visible);
+    Drop(second);
+    [[NSMutableData dataWithLength:5000] writeToFile:P(folder, @"zeros.txt") atomically:NO];
+    CHECK(![MGTextFile isText:P(folder, @"zeros.txt")] && [MGTextFile isText:P(folder, @"a.py")]);
+    [NSFileManager.defaultManager removeItemAtPath:folder error:nil];
 }
 
 /// Two seconds of a very quiet tone.
@@ -1713,7 +1927,7 @@ static void TestPlayer(void) {
     if (!samples) return;
     Ivar ring = class_getInstanceVariable([samples class], "ring");
     float *level = (float *)((char *)(__bridge void *)samples + ivar_getOffset(ring));
-    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 2048; i++) sound |= level[i] != 0; sound; }));
+    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 4096; i++) sound |= level[i] != 0; sound; }));
     [w performClose:nil];
     UNTIL(!w.visible);
 }
@@ -1999,11 +2213,16 @@ static void TestOtherCommands(void) {
         [app performSelector:@selector(useTheme:) withObject:item];
         CHECK([MGTheme.current.name isEqualToString:name]);
     }
-    [MGTheme use:@"Dark"];
+    // Back and forth between the last light and the last dark theme.
+    [MGTheme use:@"Sepia"];
+    [MGTheme use:@"Matrix"];
+    Send(@"toggleDark:");
+    CHECK([MGTheme.current.name isEqualToString:@"Sepia"]);
+    Send(@"toggleDark:");
+    CHECK([MGTheme.current.name isEqualToString:@"Matrix"]);
+    for (NSString *key in @[@"lightTheme", @"darkTheme"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
     Send(@"toggleDark:");
     CHECK([MGTheme.current.name isEqualToString:@"Light"]);
-    Send(@"toggleDark:");
-    CHECK([MGTheme.current.name isEqualToString:@"Dark"]);
     [MGTheme use:before];
     // The panels are made anew. The way to another folder goes on, and the old panel has no say any more.
     @autoreleasepool {
@@ -2509,6 +2728,25 @@ static void TestLanguage(NSString *code) {
         [ButtonNamed(Sheet().contentView, L(@"Close")) performClick:nil];
         UNTIL(Sheet() == nil);
     }
+    // The smallest text window: reading, then writing with everything open.
+    NSWindow *reader = TextWindow(P(left, @"notes.txt"), NO);
+    [reader setContentSize:reader.contentMinSize];
+    [reader layoutIfNeeded];
+    CheckFits(reader.contentView, [code stringByAppendingString:@", text"]);
+    CheckFits(reader.titlebarAccessoryViewControllers.firstObject.view, [code stringByAppendingString:@", text title"]);
+    [(MGEditor *)reader.windowController edit:nil];
+    [(MGEditor *)reader.windowController showBar:YES];
+    [[reader.windowController valueForKey:@"what"] setStringValue:@"e"];
+    [(MGEditor *)reader.windowController search:YES];
+    [[reader.windowController valueForKey:@"listed"] performClick:nil];
+    [reader.windowController note:[NSString stringWithFormat:L(@"This is not correct JSON: line %lu, column %lu."), 12345ul, 100ul] bad:YES];
+    [reader layoutIfNeeded];
+    CheckFits(reader.contentView, [code stringByAppendingString:@", editor"]);
+    CheckFits(reader.titlebarAccessoryViewControllers.firstObject.view, [code stringByAppendingString:@", editor title"]);
+    ShotOf(reader, [code stringByAppendingString:@"-editor"]);
+    for (NSMenu *menu in @[[reader.windowController lookMenu], [reader.windowController tidyMenu], [reader.windowController encodingMenu]])
+        for (NSMenuItem *item in menu.itemArray) CHECK(item.separatorItem || item.title.length > 1);
+    Drop(reader);
     for (NSArray *d in dialogs) {
         [d[0] count] ? Select(app.left, d[0]) : [app.left focusList];
         Send(d[1]);
