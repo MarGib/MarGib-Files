@@ -430,6 +430,7 @@ internal static class PhoneTexts
     public static string Reason(string reason) => reason switch
     {
         PhoneReason.Silent => T("The phone did not answer."),
+        PhoneReason.Busy => T("Another program is reading from the phone now."),
         PhoneReason.Ended => T("The phone did not send the file to the end."),
         PhoneReason.Size => T("The phone sent more than the size of the file."),
         PhoneReason.Cloud => T("The phone has no content for this file. The original is probably only in iCloud."),

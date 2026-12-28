@@ -85,7 +85,8 @@ public sealed class CablePhone : IPhoneSource
 
     public void List(Action<PhoneFile> found, CancellationToken cancel) => Try(() =>
     {
-        foreach (var storage in _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList())
+        var storages = _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList();
+        foreach (var storage in storages)
         {
             var folders = new Stack<(string Id, string Path)>();
             folders.Push((storage.Id, storage.Name));
@@ -93,7 +94,7 @@ public sealed class CablePhone : IPhoneSource
             {
                 cancel.ThrowIfCancellationRequested();
                 var (id, path) = folders.Pop();
-                foreach (var e in Entries(id))
+                foreach (var e in id == storage.Id ? Top(id) : Entries(id))
                 {
                     // Thumbnails and the bin of Android begin with a dot. Folders of programs cannot be read by anybody
                     if (e.Name.StartsWith(".", StringComparison.Ordinal)) continue;
@@ -105,6 +106,7 @@ public sealed class CablePhone : IPhoneSource
         }
         // A phone whose cable comes out just ends its lists, without an error, and they look whole
         if (Look() != PhoneState.Ready) throw new PhoneException(PhoneReason.Away);
+        foreach (var storage in storages) Top(storage.Id);
         return true;
     });
 
@@ -116,7 +118,7 @@ public sealed class CablePhone : IPhoneSource
     private List<PhoneFile> ReadFolder(string path, string id)
     {
         var all = new List<PhoneFile>();
-        foreach (var e in path.Length == 0 ? _connection.Read(id).Where(e => e.IsFolder).ToList() : Entries(id))
+        foreach (var e in path.Length == 0 ? _connection.Read(id).Where(e => e.IsFolder).ToList() : path.IndexOf('/') < 0 ? Top(id) : Entries(id))
         {
             var file = FileOf(e, path.Length == 0 ? e.Name : path + "/" + e.Name);
             if (file.IsFolder) _folders[file.Path] = e.Id;
@@ -136,6 +138,14 @@ public sealed class CablePhone : IPhoneSource
     }
 
     private static PhoneFile FileOf(PortableDevices.Entry e, string path) => new() { Path = path, Id = e.Id, Name = e.Name, Size = e.Size, Modified = e.Modified, IsFolder = e.IsFolder };
+
+    /// <summary>What a storage holds. While another program copies from the phone, all its lists are empty, without an error.</summary>
+    private List<PortableDevices.Entry> Top(string storage)
+    {
+        var all = Entries(storage);
+        if (all.Count == 0 && _connection.SpaceOf(storage) is var space && (space.Total == 0 || space.Total - space.Free > 64 << 20)) throw new PhoneException(PhoneReason.Busy);
+        return all;
+    }
 
     private List<PortableDevices.Entry> Entries(string folder)
     {

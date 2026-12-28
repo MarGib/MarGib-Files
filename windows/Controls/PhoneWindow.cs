@@ -200,7 +200,15 @@ internal sealed class PhoneWindow : Window
                         source.List(f => { call.Beat(); files.Add(f); _found = files.Count; }, cancel.Token);
                         return true;
                     }, cancel.Token);
-                    Read();
+                    for (int again = 0; ; again++)
+                    {
+                        try { Read(); break; }
+                        catch (PhoneException ex) when (ex.Message == PhoneReason.Busy && again < 3)
+                        {
+                            cancel.Token.WaitHandle.WaitOne(4000);
+                            line.Renew();
+                        }
+                    }
                     // A phone that has just been connected may give only a part of its list at first
                     for (int before = -1; s.IsCable && before < files.Count && PortableDevices.SeenFor(s.Key) < TimeSpan.FromMinutes(2);)
                     {
