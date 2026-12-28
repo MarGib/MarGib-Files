@@ -13,7 +13,7 @@ Written natively for each system, with no bundled libraries.
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111827?logo=apple)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-16A34A)](LICENSE)
-[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
+[![macOS build](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
 [**Download**](#download) · [**User guide**](docs/guide.md) · [**Shortcuts**](docs/shortcuts.md) · [**Questions**](docs/faq.md) · [**Changes**](CHANGELOG.md)
 

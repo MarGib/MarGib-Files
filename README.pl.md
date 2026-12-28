@@ -13,7 +13,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-111827?logo=apple)
 ![Windows 10 i 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 [![Licencja: GPL-3.0](https://img.shields.io/badge/licencja-GPL--3.0-16A34A)](LICENSE)
-[![Budowanie macOS](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
+[![Budowanie macOS](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/MarGib/MarGib-Files/actions/workflows/macos.yml)
 
 [**Pobierz**](#pobieranie) · [**Instrukcja**](docs/guide.pl.md) · [**Skróty**](docs/shortcuts.pl.md) · [**Pytania**](docs/faq.pl.md) · [**Zmiany**](CHANGELOG.md)
 
