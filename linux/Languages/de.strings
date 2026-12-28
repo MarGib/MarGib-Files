@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Alle Dateien der Unterordner";
 "Already there" = "Bereits vorhanden";
 "already there: {0}" = "schon vorhanden: {0}";
+"Another program is using it." = "Ein anderes Programm verwendet es gerade.";
 "Aperture" = "Blende";
 "Appearance" = "Darstellung";
 "Archive and Encryption" = "Archiv und Verschlüsselung";
@@ -81,6 +82,7 @@
 "Connecting…" = "Verbindung wird hergestellt …";
 "Continue" = "Weiter";
 "Continued at {0}" = "Fortgesetzt bei {0}";
+"Coordinates" = "Koordinaten";
 "Copied: {0}" = "Kopiert: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Kopiert: {0}. Einfügen mit Strg+V.";
 "Copy" = "Kopieren";
@@ -227,6 +229,7 @@
 "Invalid name." = "Ungültiger Name.";
 "Invert Selection" = "Auswahl umkehren";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: Wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“ und kopiere noch einmal.";
+"It does not exist any more." = "Es existiert nicht mehr.";
 "It is no longer in the Trash." = "Es ist nicht mehr im Papierkorb.";
 "Join Lines" = "Zeilen verbinden";
 "Join Parts (.001)" = "Teile zusammenfügen (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Übergeordneter Ordner";
 "Parent folder" = "Übergeordneter Ordner";
 "part of a name or *.jpg" = "Teil des Namens oder *.jpg";
+"Part {0} is missing. Nothing was joined." = "Teil {0} fehlt. Es wurde nichts zusammengefügt.";
 "Parts created: {0}" = "Erstellte Teile: {0}";
 "Password. There is no way to recover it." = "Passwort. Es lässt sich nicht wiederherstellen.";
 "Password:" = "Passwort:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
 "The copy differs from the original. The original was kept." = "Die Kopie weicht vom Original ab. Das Original wurde behalten.";
 "The copy has a different size than the original." = "Die Kopie hat eine andere Größe als das Original.";
+"The disk is full." = "Der Datenträger ist voll.";
+"The disk or the server does not answer." = "Der Datenträger oder Server antwortet nicht.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Das Laufwerk mit den Fotos fehlt. Schließe es an, dann geht das Kopieren weiter.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Die geladene Datei ist beschädigt oder stammt nicht vom Autor. Es wurde nichts geändert.";
 "The file may be damaged, or it may need another program." = "Die Datei ist vielleicht beschädigt oder braucht ein anderes Programm.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Diese Kopie wurde nicht aus dem Paket installiert, darum kann das System sie nicht ersetzen.";
 "This disk has no Trash." = "Dieses Laufwerk hat keinen Papierkorb.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Dieses Laufwerk hat keinen Papierkorb. Ersetzte Dateien lassen sich nicht zurückholen.";
+"This disk is read-only." = "Dieser Datenträger ist schreibgeschützt.";
 "This disk is still in use." = "Dieses Laufwerk wird noch benutzt.";
 "This folder is empty." = "Dieser Ordner ist leer.";
 "This is not a SHA-256 list." = "Das ist keine SHA-256-Liste.";
 "This is not a text file." = "Das ist keine Textdatei.";
 "This is not a ZIP archive." = "Das ist kein ZIP-Archiv.";
+"This name is already there." = "Dieser Name ist bereits vorhanden.";
 "This text is not correct." = "Dieser Text ist fehlerhaft.";
 "This works on local folders only." = "Das funktioniert nur mit lokalen Ordnern.";
 "Tidy Up" = "Aufräumen";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Zeilen umbrechen";
 "Wrong password or damaged file." = "Falsches Passwort oder beschädigte Datei.";
 "You can now unplug it: {0}" = "Kann jetzt entfernt werden: {0}";
+"You have no permission for that." = "Du hast dafür keine Berechtigung.";
 "You have the newest version, {0}." = "Du hast die neueste Version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Du hast Version {0}. Ordner, Tabs, Design und Einstellungen bleiben.";
 "Zoom" = "Zoomen";

@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Усі файли в підпапках";
 "Already there" = "Уже є";
 "already there: {0}" = "уже є: {0}";
+"Another program is using it." = "Це використовує інша програма.";
 "Aperture" = "Діафрагма";
 "Appearance" = "Оформлення";
 "Archive and Encryption" = "Архів і шифрування";
@@ -81,6 +82,7 @@
 "Connecting…" = "Під’єднання…";
 "Continue" = "Продовжити";
 "Continued at {0}" = "Продовжено з {0}";
+"Coordinates" = "Координати";
 "Copied: {0}" = "Скопійовано: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
 "Copy" = "Копіювати";
@@ -227,6 +229,7 @@
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
+"It does not exist any more." = "Більше не існує.";
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
 "Join Lines" = "Об’єднати рядки";
 "Join Parts (.001)" = "З’єднати частини (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Папка вище";
 "Parent folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
+"Part {0} is missing. Nothing was joined." = "Бракує частини {0}. Нічого не об’єднано.";
 "Parts created: {0}" = "Створено частин: {0}";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
+"The disk is full." = "Диск заповнено.";
+"The disk or the server does not answer." = "Диск або сервер не відповідає.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Диска з фото немає. Під’єднайте його, і копіювання продовжиться.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Завантажений файл пошкоджений або не від автора. Нічого не змінено.";
 "The file may be damaged, or it may need another program." = "Файл може бути пошкоджений або потребувати іншої програми.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";
 "This disk has no Trash." = "Цей диск не має Смітника.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
+"This disk is read-only." = "Цей диск лише для читання.";
 "This disk is still in use." = "Цей диск ще використовується.";
 "This folder is empty." = "Ця папка порожня.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
 "This is not a ZIP archive." = "Це не архів ZIP.";
+"This name is already there." = "Така назва вже існує.";
 "This text is not correct." = "Цей текст містить помилку.";
 "This works on local folders only." = "Це працює лише в локальних папках.";
 "Tidy Up" = "Упорядкувати";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Переносити рядки";
 "Wrong password or damaged file." = "Неправильний пароль або пошкоджений файл.";
 "You can now unplug it: {0}" = "Тепер можна від’єднати: {0}";
+"You have no permission for that." = "У вас немає на це дозволу.";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
 "Zoom" = "Масштабувати";

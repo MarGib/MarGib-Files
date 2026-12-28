@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
 "Already there" = "Již na místě";
 "already there: {0}" = "už tu jsou: {0}";
+"Another program is using it." = "Používá to jiný program.";
 "Aperture" = "Clona";
 "Appearance" = "Vzhled";
 "Archive and Encryption" = "Archiv a šifrování";
@@ -81,6 +82,7 @@
 "Connecting…" = "Připojování…";
 "Continue" = "Pokračovat";
 "Continued at {0}" = "Pokračuje se od {0}";
+"Coordinates" = "Souřadnice";
 "Copied: {0}" = "Zkopírováno: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copy" = "Kopírovat";
@@ -227,6 +229,7 @@
 "Invalid name." = "Neplatný název.";
 "Invert Selection" = "Obrátit výběr";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: v Nastavení › Aplikace › Fotky zvolte u přenosu do Macu nebo PC „Ponechat originály“ a zkopírujte znovu.";
+"It does not exist any more." = "Už neexistuje.";
 "It is no longer in the Trash." = "Už to není v koši.";
 "Join Lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Nadřazená složka";
 "Parent folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
+"Part {0} is missing. Nothing was joined." = "Chybí část {0}. Nic nebylo spojeno.";
 "Parts created: {0}" = "Vytvořené části: {0}";
 "Password. There is no way to recover it." = "Heslo. Nelze ho obnovit.";
 "Password:" = "Heslo:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";
+"The disk is full." = "Disk je plný.";
+"The disk or the server does not answer." = "Disk nebo server neodpovídá.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Disk s fotkami není připojen. Připojte ho a kopírování bude pokračovat.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Stažený soubor je poškozený nebo nepochází od autora. Nic se nezměnilo.";
 "The file may be damaged, or it may need another program." = "Soubor může být poškozený nebo vyžaduje jiný program.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Tato kopie nebyla nainstalována z balíčku, takže ji systém nemůže nahradit.";
 "This disk has no Trash." = "Tento disk nemá koš.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Tento disk nemá koš. Nahrazené soubory nelze vrátit.";
+"This disk is read-only." = "Tento disk je jen pro čtení.";
 "This disk is still in use." = "Tento disk se ještě používá.";
 "This folder is empty." = "Tato složka je prázdná.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
 "This is not a ZIP archive." = "Toto není archiv ZIP.";
+"This name is already there." = "Tento název už existuje.";
 "This text is not correct." = "Tento text obsahuje chybu.";
 "This works on local folders only." = "Funguje to jen v místních složkách.";
 "Tidy Up" = "Uspořádat";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Zalamovat řádky";
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
 "You can now unplug it: {0}" = "Teď můžete odpojit: {0}";
+"You have no permission for that." = "K tomu nemáte oprávnění.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
 "Zoom" = "Změnit velikost";

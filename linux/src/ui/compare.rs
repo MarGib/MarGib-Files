@@ -118,10 +118,15 @@ impl App {
         let replaces: Vec<&Difference> = list.iter().filter(|d| d.replaces).collect();
         let is_kept = replaces.iter().all(|d| trash::is_available(&d.source.to));
         let note = label(
-            if is_kept { t("Replaced files go to the Trash, and Ctrl+Z brings them back.") } else { t("This disk has no Trash. Replaced files cannot be brought back.") },
+            if replaces.is_empty() {
+                ""
+            } else if is_kept {
+                t("Replaced files go to the Trash, and Ctrl+Z brings them back.")
+            } else {
+                t("This disk has no Trash. Replaced files cannot be brought back.")
+            },
             "small",
         );
-        note.set_visible(!replaces.is_empty());
         let count = list.len();
         let copy = {
             let (app, table, own, left, right) = (self.clone(), table.clone(), window.downgrade(), left.to_path_buf(), right.to_path_buf());

@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Tutti i file nelle sottocartelle";
 "Already there" = "Già presente";
 "already there: {0}" = "già presenti: {0}";
+"Another program is using it." = "Lo sta usando un altro programma.";
 "Aperture" = "Diaframma";
 "Appearance" = "Aspetto";
 "Archive and Encryption" = "Archivi e cifratura";
@@ -81,6 +82,7 @@
 "Connecting…" = "Connessione…";
 "Continue" = "Continua";
 "Continued at {0}" = "Ripreso da {0}";
+"Coordinates" = "Coordinate";
 "Copied: {0}" = "Copiato: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copiati: {0}. Incolla con Ctrl+V.";
 "Copy" = "Copia";
@@ -227,6 +229,7 @@
 "Invalid name." = "Nome non valido.";
 "Invert Selection" = "Inverti selezione";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Impostazioni › App › Foto, per il trasferimento su Mac o PC, scegli “Mantieni originali” e copia di nuovo.";
+"It does not exist any more." = "Non esiste più.";
 "It is no longer in the Trash." = "Non è più nel Cestino.";
 "Join Lines" = "Unisci righe";
 "Join Parts (.001)" = "Unisci parti (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Cartella superiore";
 "Parent folder" = "Cartella superiore";
 "part of a name or *.jpg" = "parte del nome o *.jpg";
+"Part {0} is missing. Nothing was joined." = "Manca la parte {0}. Non è stato unito nulla.";
 "Parts created: {0}" = "Parti create: {0}";
 "Password. There is no way to recover it." = "Password. Non c’è modo di recuperarla.";
 "Password:" = "Password:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "La connessione è terminata prima dell’arrivo dell’intero file.";
 "The copy differs from the original. The original was kept." = "La copia è diversa dall’originale. L’originale è stato conservato.";
 "The copy has a different size than the original." = "La copia ha una dimensione diversa dall’originale.";
+"The disk is full." = "Il disco è pieno.";
+"The disk or the server does not answer." = "Il disco o il server non risponde.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Il disco con le foto non c’è. Collegalo e la copia riprenderà.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Il file scaricato è danneggiato o non proviene dall’autore. Nulla è stato modificato.";
 "The file may be damaged, or it may need another program." = "Il file può essere danneggiato o richiedere un altro programma.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Questa copia non è stata installata dal pacchetto, quindi il sistema non può sostituirla.";
 "This disk has no Trash." = "Questo disco non ha un Cestino.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Questo disco non ha un Cestino. I file sostituiti non si possono recuperare.";
+"This disk is read-only." = "Questo disco è in sola lettura.";
 "This disk is still in use." = "Questo disco è ancora in uso.";
 "This folder is empty." = "Questa cartella è vuota.";
 "This is not a SHA-256 list." = "Questo non è un elenco SHA-256.";
 "This is not a text file." = "Questo non è un file di testo.";
 "This is not a ZIP archive." = "Questo non è un archivio ZIP.";
+"This name is already there." = "Questo nome esiste già.";
 "This text is not correct." = "Questo testo contiene un errore.";
 "This works on local folders only." = "Funziona solo con cartelle locali.";
 "Tidy Up" = "Riordina";
@@ -567,6 +575,7 @@
 "Wrap lines" = "A capo automatico";
 "Wrong password or damaged file." = "Password errata o file danneggiato.";
 "You can now unplug it: {0}" = "Ora puoi scollegare: {0}";
+"You have no permission for that." = "Non hai i permessi necessari.";
 "You have the newest version, {0}." = "Hai la versione più recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Hai la versione {0}. Cartelle, schede, tema e impostazioni restano.";
 "Zoom" = "Ridimensiona";

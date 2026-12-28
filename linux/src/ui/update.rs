@@ -104,6 +104,18 @@ async fn fetch(address: &str, largest: usize, progress: impl Fn(f64) -> bool) ->
     }
 }
 
+fn is_half_installed() -> bool {
+    let output = std::process::Command::new("dpkg-query").args(["--show", "--showformat=${db:Status-Status}", "margib-files"]).output();
+    let status = output.map(|o| o.stdout).unwrap_or_default();
+    [&b"half-installed"[..], b"unpacked", b"half-configured", b"triggers-awaited", b"triggers-pending"].contains(&status.as_slice())
+}
+
+/// Whether the system is just installing something. Its locks can be seen only by the administrator, so by its programs.
+fn is_installing() -> bool {
+    let is_one = |e: std::fs::DirEntry| std::fs::read_to_string(e.path().join("comm")).is_ok_and(|name| matches!(name.trim(), "apt" | "apt-get" | "dpkg"));
+    std::fs::read_dir("/proc").is_ok_and(|mut list| list.any(|e| e.is_ok_and(is_one)))
+}
+
 impl App {
     pub fn build_update_bar(self: &Rc<Self>) {
         let own = &self.updates;
@@ -166,11 +178,16 @@ impl App {
 
     /// After an update: how it went. After a power cut in the middle of one: what to do.
     async fn welcome(self: Rc<Self>) {
-        let status = gio::spawn_blocking(|| {
-            let output = std::process::Command::new("dpkg-query").args(["--show", "--showformat=${db:Status-Status}", "margib-files"]).output();
-            output.map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
-        });
-        let is_broken = matches!(status.await.as_deref(), Ok("half-installed" | "unpacked" | "half-configured" | "triggers-awaited" | "triggers-pending"));
+        // Opened during an installation, it would take that for an interrupted one
+        let mut quiet = 0;
+        let is_broken = loop {
+            match gio::spawn_blocking(|| is_half_installed().then(is_installing)).await.unwrap_or(None) {
+                None => break false,
+                Some(false) if quiet == 3 => break true,
+                Some(is_working) => quiet = if is_working { 0 } else { quiet + 1 },
+            }
+            glib::timeout_future_seconds(3).await;
+        };
         let note = read_lines(NOTE).first().cloned();
         if note.is_some() {
             write_lines(NOTE, []);

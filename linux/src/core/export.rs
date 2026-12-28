@@ -4,6 +4,7 @@ use crate::Result;
 use crate::files::replace_whole;
 use crate::folder::Folder;
 use crate::names::{date_text, size_text};
+use crate::text::t;
 use std::path::Path;
 
 /// The form follows the ending of the name: .csv, .md, or plain text for anything else.
@@ -15,7 +16,8 @@ pub fn write(folder: &Folder, order: &[u32], to: &Path) -> Result<()> {
     match ending.as_str() {
         "csv" => {
             let quoted = |text: &str| format!("\"{}\"", text.replace('"', "\"\""));
-            out += "\u{feff}Name,Ext,SizeBytes,Modified,Path\n"; // the mark makes spreadsheets read it as UTF-8
+            let titles = [t("Name"), t("Ext"), t("Size"), t("Modified"), t("Folder")].map(quoted);
+            out += &format!("\u{feff}{}\n", titles.join(",")); // the mark makes spreadsheets read it as UTF-8
             for i in items {
                 let bytes = if i.size() < 0 { String::new() } else { i.size().to_string() };
                 let path = folder.path_of(i);
@@ -24,7 +26,7 @@ pub fn write(folder: &Folder, order: &[u32], to: &Path) -> Result<()> {
         }
         "md" => {
             let safe = |text: &str| text.replace('\\', "\\\\").replace('|', "\\|").replace('\n', " ");
-            out += "| Name | Ext | Size | Modified |\n|---|---|---:|---|\n";
+            out += &format!("| {} | {} | {} | {} |\n|---|---|---:|---|\n", t("Name"), t("Ext"), t("Size"), t("Modified"));
             for i in items {
                 out += &format!("| {} | {} | {} | {} |\n", safe(&folder.name(i)), safe(folder.extension(i)), size(i), date_text(i.modified));
             }

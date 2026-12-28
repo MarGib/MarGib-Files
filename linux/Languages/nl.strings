@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Alle bestanden in submappen";
 "Already there" = "Al aanwezig";
 "already there: {0}" = "al aanwezig: {0}";
+"Another program is using it." = "Een ander programma gebruikt het.";
 "Aperture" = "Diafragma";
 "Appearance" = "Weergave";
 "Archive and Encryption" = "Archief en versleuteling";
@@ -81,6 +82,7 @@
 "Connecting…" = "Verbinden…";
 "Continue" = "Ga door";
 "Continued at {0}" = "Hervat bij {0}";
+"Coordinates" = "Coördinaten";
 "Copied: {0}" = "Gekopieerd: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copy" = "Kopieer";
@@ -227,6 +229,7 @@
 "Invalid name." = "Ongeldige naam.";
 "Invert Selection" = "Keer selectie om";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
+"It does not exist any more." = "Het bestaat niet meer.";
 "It is no longer in the Trash." = "Het staat niet meer in de Prullenbak.";
 "Join Lines" = "Regels samenvoegen";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Bovenliggende map";
 "Parent folder" = "Bovenliggende map";
 "part of a name or *.jpg" = "deel van een naam of *.jpg";
+"Part {0} is missing. Nothing was joined." = "Deel {0} ontbreekt. Er is niets samengevoegd.";
 "Parts created: {0}" = "Gemaakte delen: {0}";
 "Password. There is no way to recover it." = "Wachtwoord. Het kan niet worden hersteld.";
 "Password:" = "Wachtwoord:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";
+"The disk is full." = "De schijf is vol.";
+"The disk or the server does not answer." = "De schijf of server antwoordt niet.";
 "The disk with the photos is not there. Connect it and copying goes on." = "De schijf met de foto’s is er niet. Sluit hem aan en het kopiëren gaat verder.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Het gedownloade bestand is beschadigd of komt niet van de auteur. Er is niets gewijzigd.";
 "The file may be damaged, or it may need another program." = "Het bestand is misschien beschadigd of heeft een ander programma nodig.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Deze kopie is niet vanuit het pakket geïnstalleerd, dus het systeem kan die niet vervangen.";
 "This disk has no Trash." = "Dit station heeft geen Prullenbak.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
+"This disk is read-only." = "Deze schijf is alleen-lezen.";
 "This disk is still in use." = "Dit station is nog in gebruik.";
 "This folder is empty." = "Deze map is leeg.";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
 "This is not a text file." = "Dit is geen tekstbestand.";
 "This is not a ZIP archive." = "Dit is geen ZIP-archief.";
+"This name is already there." = "Deze naam bestaat al.";
 "This text is not correct." = "Deze tekst bevat een fout.";
 "This works on local folders only." = "Dit werkt alleen in lokale mappen.";
 "Tidy Up" = "Opruimen";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Breek regels af";
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
 "You can now unplug it: {0}" = "Je kunt dit nu loskoppelen: {0}";
+"You have no permission for that." = "Je hebt daar geen rechten voor.";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
 "Zoom" = "Vergroot/verklein";

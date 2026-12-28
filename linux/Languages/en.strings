@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "All Files in Subfolders";
 "Already there" = "Already there";
 "already there: {0}" = "already there: {0}";
+"Another program is using it." = "Another program is using it.";
 "Aperture" = "Aperture";
 "Appearance" = "Appearance";
 "Archive and Encryption" = "Archive and Encryption";
@@ -81,6 +82,7 @@
 "Connecting…" = "Connecting…";
 "Continue" = "Continue";
 "Continued at {0}" = "Continued at {0}";
+"Coordinates" = "Coordinates";
 "Copied: {0}" = "Copied: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copy" = "Copy";
@@ -227,6 +229,7 @@
 "Invalid name." = "Invalid name.";
 "Invert Selection" = "Invert Selection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
+"It does not exist any more." = "It does not exist any more.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
 "Join Lines" = "Join Lines";
 "Join Parts (.001)" = "Join Parts (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Parent Folder";
 "Parent folder" = "Parent folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
+"Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
 "Parts created: {0}" = "Parts created: {0}";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
+"The disk is full." = "The disk is full.";
+"The disk or the server does not answer." = "The disk or the server does not answer.";
 "The disk with the photos is not there. Connect it and copying goes on." = "The disk with the photos is not there. Connect it and copying goes on.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "The downloaded file is damaged or does not come from the author. Nothing was changed.";
 "The file may be damaged, or it may need another program." = "The file may be damaged, or it may need another program.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "This copy was not installed from the package, so the system cannot replace it.";
 "This disk has no Trash." = "This disk has no Trash.";
 "This disk has no Trash. Replaced files cannot be brought back." = "This disk has no Trash. Replaced files cannot be brought back.";
+"This disk is read-only." = "This disk is read-only.";
 "This disk is still in use." = "This disk is still in use.";
 "This folder is empty." = "This folder is empty.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
 "This is not a ZIP archive." = "This is not a ZIP archive.";
+"This name is already there." = "This name is already there.";
 "This text is not correct." = "This text is not correct.";
 "This works on local folders only." = "This works on local folders only.";
 "Tidy Up" = "Tidy Up";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Wrap lines";
 "Wrong password or damaged file." = "Wrong password or damaged file.";
 "You can now unplug it: {0}" = "You can now unplug it: {0}";
+"You have no permission for that." = "You have no permission for that.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
 "Zoom" = "Zoom";

@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Todos os Arquivos das Subpastas";
 "Already there" = "Já existe";
 "already there: {0}" = "já existentes: {0}";
+"Another program is using it." = "Outro programa está usando isso.";
 "Aperture" = "Abertura";
 "Appearance" = "Aparência";
 "Archive and Encryption" = "Compactação e Criptografia";
@@ -81,6 +82,7 @@
 "Connecting…" = "Conectando…";
 "Continue" = "Continuar";
 "Continued at {0}" = "Continuando em {0}";
+"Coordinates" = "Coordenadas";
 "Copied: {0}" = "Copiado: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Cole com Ctrl+V.";
 "Copy" = "Copiar";
@@ -227,6 +229,7 @@
 "Invalid name." = "Nome inválido.";
 "Invert Selection" = "Inverter Seleção";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: em Ajustes › Apps › Fotos, na transferência para Mac ou PC, escolha “Manter Originais” e copie de novo.";
+"It does not exist any more." = "Não existe mais.";
 "It is no longer in the Trash." = "Já não está na Lixeira.";
 "Join Lines" = "Unir linhas";
 "Join Parts (.001)" = "Juntar Partes (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Pasta Superior";
 "Parent folder" = "Pasta superior";
 "part of a name or *.jpg" = "parte do nome ou *.jpg";
+"Part {0} is missing. Nothing was joined." = "A parte {0} está faltando. Nada foi unido.";
 "Parts created: {0}" = "Partes criadas: {0}";
 "Password. There is no way to recover it." = "Senha. Não há como recuperá-la.";
 "Password:" = "Senha:";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
 "The copy differs from the original. The original was kept." = "A cópia difere do original. O original foi mantido.";
 "The copy has a different size than the original." = "A cópia tem um tamanho diferente do original.";
+"The disk is full." = "O disco está cheio.";
+"The disk or the server does not answer." = "O disco ou o servidor não responde.";
 "The disk with the photos is not there. Connect it and copying goes on." = "O disco com as fotos não está presente. Conecte-o e a cópia continua.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "O arquivo baixado está danificado ou não vem do autor. Nada foi alterado.";
 "The file may be damaged, or it may need another program." = "O arquivo pode estar danificado ou precisar de outro programa.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Esta cópia não foi instalada pelo pacote, então o sistema não pode substituí-la.";
 "This disk has no Trash." = "Este disco não tem Lixeira.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Este disco não tem Lixeira. Arquivos substituídos não podem ser recuperados.";
+"This disk is read-only." = "Este disco é somente leitura.";
 "This disk is still in use." = "Este disco ainda está em uso.";
 "This folder is empty." = "Esta pasta está vazia.";
 "This is not a SHA-256 list." = "Esta não é uma lista SHA-256.";
 "This is not a text file." = "Este não é um arquivo de texto.";
 "This is not a ZIP archive." = "Este não é um arquivo ZIP.";
+"This name is already there." = "Esse nome já existe.";
 "This text is not correct." = "Este texto contém um erro.";
 "This works on local folders only." = "Isto só funciona em pastas locais.";
 "Tidy Up" = "Organizar";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Quebrar linhas";
 "Wrong password or damaged file." = "Senha errada ou arquivo danificado.";
 "You can now unplug it: {0}" = "Já pode desconectar: {0}";
+"You have no permission for that." = "Você não tem permissão para isso.";
 "You have the newest version, {0}." = "Você tem a versão mais recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Você tem a versão {0}. Pastas, abas, tema e ajustes permanecem.";
 "Zoom" = "Zoom";

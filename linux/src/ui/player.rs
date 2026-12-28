@@ -321,6 +321,14 @@ impl Player {
     // Playing
 
     async fn open(self: Rc<Self>) {
+        // The first time the system lists its codecs, which takes seconds
+        let own = Rc::downgrade(&self);
+        glib::timeout_add_local_once(Duration::from_millis(400), move || {
+            if let Some(player) = own.upgrade().filter(|p| !p.is_failed.get() && p.media().is_none()) {
+                player.message.set_text(t("Opening…"));
+                player.said.set(Instant::now() + Duration::from_secs(60));
+            }
+        });
         let ready = gio::spawn_blocking(playback::prepare).await.unwrap_or(Ok(()));
         // The window may be closed already
         if self.root.root().is_none() {
@@ -353,6 +361,9 @@ impl Player {
         match event {
             Event::Ready | Event::Silent(_) => {
                 let Some(media) = self.media() else { return };
+                if self.message.text() == t("Opening…") {
+                    self.message.set_text("");
+                }
                 let duration = media.duration();
                 self.time.set_range(0.0, duration.max(0.1));
                 self.length.set_text(&clock(duration));
@@ -386,7 +397,9 @@ impl Player {
         let mut why = Vec::new();
         if codec.is_empty() {
             // What the system adds to a missing codec says nothing more
-            why.extend([t("The file may be damaged, or it may need another program."), reason].map(str::to_string));
+            why.push(t("The file may be damaged, or it may need another program.").to_string());
+            // In English and only for experts
+            eprintln!("{}: {reason}", self.path.display());
         } else {
             why.push(tf("The system has no codec for it: {0}.", &[&codec]));
         }

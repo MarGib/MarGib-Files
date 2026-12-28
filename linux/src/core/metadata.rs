@@ -91,6 +91,26 @@ impl Tiff<'_> {
     }
 }
 
+impl Tiff<'_> {
+    /// Where the photo was taken, as maps on the internet read it.
+    fn place(&self, directory: usize) -> Option<String> {
+        let entries: Vec<_> = self.entries(directory).collect();
+        let find = |id: u32| entries.iter().find(|e| e.0 == id).map(|e| e.1);
+        // Degrees, minutes and seconds as three fractions; the entry before them names the half of the globe
+        let degrees = |id: u32, minus: u32, most: f64| {
+            let at = self.number(find(id)? + 8, 4)? as usize;
+            let part = |n: usize| {
+                let (above, below) = (self.number(at + n * 8, 4)?, self.number(at + n * 8 + 4, 4)?);
+                (below > 0).then(|| f64::from(above) / f64::from(below))
+            };
+            let value = part(0)? + part(1)? / 60.0 + part(2)? / 3600.0;
+            let is_minus = self.number(find(id - 1)? + 8, 1)? == minus;
+            (value <= most).then_some(if is_minus { -value } else { value })
+        };
+        Some(format!("{:.6}, {:.6}", degrees(2, u32::from(b'S'), 90.0)?, degrees(4, u32::from(b'W'), 180.0)?))
+    }
+}
+
 fn photo(bytes: &[u8]) -> Vec<(String, String)> {
     let Some(bytes) = find(bytes) else { return Vec::new() };
     let tiff = Tiff { bytes, is_big_first: bytes[0] == b'M' };
@@ -111,10 +131,16 @@ fn photo(bytes: &[u8]) -> Vec<(String, String)> {
     ];
     let one = |(id, name, show): &(u32, &str, fn(f64) -> String)| {
         let text = match tiff.value(entries.iter().find(|e| e.0 == *id)?.1)? {
+            // Cameras write 2026:07:14 12:30:00
+            Value::Text(text) if *id == 0x9003 => text.replacen(':', "-", 2),
             Value::Text(text) => text,
             Value::Number(number) => show(number),
         };
         (!text.is_empty()).then(|| (name.to_string(), text))
     };
-    known.iter().filter_map(one).collect()
+    let place = entries.iter().find(|e| e.0 == 0x8825).and_then(|e| match tiff.value(e.1)? {
+        Value::Number(at) => tiff.place(at as usize),
+        Value::Text(_) => None,
+    });
+    known.iter().filter_map(one).chain(place.map(|p| (t("Coordinates").to_string(), p))).collect()
 }

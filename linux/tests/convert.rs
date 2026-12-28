@@ -116,6 +116,12 @@ fn parts_join_again() {
     assert_eq!(fs::metadata(folder.join("film.mkv.003")).unwrap().len(), 500);
     assert_eq!(parts::join(&folder.join("film.mkv.002"), &p.0.join("back"), &no).unwrap(), 3);
     assert_eq!(fs::read(p.0.join("back")).unwrap(), blob(2500));
+    // The error names what is missing, and no file is made
+    let (part, aside) = (folder.join("film.mkv.002"), p.0.join("aside"));
+    fs::rename(&part, &aside).unwrap();
+    let error = parts::join(&folder.join("film.mkv.001"), &p.0.join("no"), &no).unwrap_err();
+    assert!(error.to_string().contains("film.mkv.002") && !p.0.join("no").exists());
+    fs::rename(&aside, &part).unwrap();
     // An old part is never replaced, and nothing new stays next to it
     fs::remove_file(folder.join("film.mkv.001")).unwrap();
     fs::remove_file(folder.join("film.mkv.003")).unwrap();
@@ -225,20 +231,31 @@ fn photos_tell_about_the_camera() {
     // A TIFF directory made by hand: camera, model, and a directory of a photo with an exposure of 1/250 s, f/2.8, ISO 200
     let mut tiff = b"MM\0*\0\0\0\x08".to_vec();
     let entry = |id: u16, kind: u16, count: u32, value: u32| [&id.to_be_bytes()[..], &kind.to_be_bytes(), &count.to_be_bytes(), &value.to_be_bytes()].concat();
-    tiff.extend(3u16.to_be_bytes());
+    tiff.extend(4u16.to_be_bytes());
     tiff.extend(entry(0x010F, 2, 6, 100));
     tiff.extend(entry(0x0110, 2, 4, u32::from_be_bytes(*b"X1\0\0")));
     tiff.extend(entry(0x8769, 4, 1, 120));
+    tiff.extend(entry(0x8825, 4, 1, 240));
     tiff.resize(100, 0);
     tiff.extend(b"Kamera\0");
     tiff.resize(120, 0);
-    tiff.extend(4u16.to_be_bytes());
+    tiff.extend(5u16.to_be_bytes());
+    tiff.extend(entry(0x9003, 2, 20, 216));
     tiff.extend(entry(0x829A, 5, 1, 200));
     tiff.extend(entry(0x829D, 5, 1, 208));
     tiff.extend(entry(0x8827, 3, 1, 200 << 16));
     tiff.extend(entry(0x920A, 5, 1, 90_000)); // points outside
     tiff.resize(200, 0);
     [1u32, 250, 28, 10].iter().for_each(|n| tiff.extend(n.to_be_bytes()));
+    tiff.extend(b"2026:07:14 12:30:00\0");
+    tiff.resize(240, 0);
+    tiff.extend(4u16.to_be_bytes());
+    tiff.extend(entry(1, 2, 2, u32::from_be_bytes(*b"N\0\0\0")));
+    tiff.extend(entry(2, 5, 3, 300));
+    tiff.extend(entry(3, 2, 2, u32::from_be_bytes(*b"W\0\0\0")));
+    tiff.extend(entry(4, 5, 3, 324));
+    tiff.resize(300, 0);
+    [52u32, 1, 30, 1, 0, 1, 21, 1, 0, 1, 36, 1].iter().for_each(|n| tiff.extend(n.to_be_bytes()));
     let mut jpeg = fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/dot.jpg")).unwrap();
     let mut part = b"\xff\xe1".to_vec();
     part.extend((tiff.len() as u16 + 8).to_be_bytes());
@@ -253,6 +270,8 @@ fn photos_tell_about_the_camera() {
     has("Exposure", "1/250 s");
     has("Aperture", "f/2.8");
     has("ISO", "200");
+    has("Date taken", "2026-07-14 12:30:00");
+    has("Coordinates", "52.500000, -21.010000");
     assert!(!list.iter().any(|(n, _)| n == "Focal length"));
     // Damaged anywhere, it still must not end the program
     for at in (0..jpeg.len()).step_by(3) {

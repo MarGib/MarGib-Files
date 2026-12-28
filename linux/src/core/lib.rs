@@ -92,8 +92,23 @@ impl std::fmt::Display for Error {
     }
 }
 
-/// The words of the system, without the number that Rust adds.
+/// Common errors in the language of the program, others in the words of the system, without the number that Rust adds.
 fn io_text(e: &std::io::Error) -> String {
+    use rustix::io::Errno;
+    let known = match Errno::from_io_error(e) {
+        Some(Errno::NOENT) => "It does not exist any more.",
+        Some(Errno::ACCESS | Errno::PERM) => "You have no permission for that.",
+        Some(Errno::NOSPC | Errno::DQUOT) => "The disk is full.",
+        Some(Errno::ROFS) => "This disk is read-only.",
+        Some(Errno::EXIST | Errno::NOTEMPTY) => "This name is already there.",
+        Some(Errno::NAMETOOLONG) => "The name is too long.",
+        Some(Errno::BUSY | Errno::TXTBSY) => "Another program is using it.",
+        Some(Errno::IO | Errno::NOTCONN | Errno::TIMEDOUT | Errno::NODEV | Errno::STALE | Errno::HOSTUNREACH) => "The disk or the server does not answer.",
+        _ => "",
+    };
+    if !known.is_empty() {
+        return text::t(known).to_string();
+    }
     let text = e.to_string();
     text.rsplit_once(" (os error").map_or(text.clone(), |(words, _)| words.to_string())
 }

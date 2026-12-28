@@ -8,6 +8,8 @@ use std::path::Path;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
+const FILM: &str = "video+audio+deinterlace";
+
 pub enum Event {
     /// The file is open and its first picture is there.
     Ready,
@@ -37,6 +39,10 @@ pub struct Playback {
     is_audio: bool,
     is_ready: Cell<bool>,
     is_over: Cell<bool>,
+    is_on: Cell<bool>,
+    /// Without the graphics card, after it has failed
+    is_software: Cell<bool>,
+    has_text: Cell<bool>,
     speed: Cell<f64>,
     /// A place to go to that still waits, because the way to the previous one is not over
     wanted: Cell<Option<(f64, bool)>>,
@@ -115,7 +121,7 @@ impl Playback {
                 bin.set_property("video-sink", &sink);
             }
             paintable = Some(picture);
-            bin.set_property_from_str("flags", "video+audio+deinterlace");
+            bin.set_property_from_str("flags", FILM);
         }
 
         let playback = Rc::new(Playback {
@@ -127,6 +133,9 @@ impl Playback {
             is_audio,
             is_ready: Cell::new(false),
             is_over: Cell::new(false),
+            is_on: Cell::default(),
+            is_software: Cell::default(),
+            has_text: Cell::default(),
             speed: Cell::new(1.0),
             wanted: Cell::default(),
             seeking: Cell::default(),
@@ -154,7 +163,12 @@ impl Playback {
         }
         match message.view() {
             MessageView::Eos(_) => Some(Event::Ended),
-            MessageView::Error(error) => Some(self.fail(error.error().message().to_string())),
+            MessageView::Error(error) => {
+                if self.can_do_without_card() {
+                    return None;
+                }
+                Some(self.fail(error.error().message().to_string()))
+            }
             MessageView::Element(element) => {
                 let missing = element.structure().filter(|s| s.name() == "missing-plugin")?;
                 let is_sound = missing.get::<gst::Caps>("detail").is_ok_and(|c| c.structure(0).is_some_and(|s| s.name().starts_with("audio/")));
@@ -191,6 +205,25 @@ impl Playback {
         }
     }
 
+    /// A graphics card may refuse a film that the processor can still play. The film goes on from the same place.
+    fn can_do_without_card(&self) -> bool {
+        if self.is_audio || !self.missing.borrow().is_empty() || self.is_software.replace(true) {
+            return false;
+        }
+        let place = self.position();
+        let _ = self.bin.set_state(gst::State::Null);
+        self.set_flags();
+        self.seeking.set(None);
+        self.wanted.set(self.is_ready.get().then_some((place, true)));
+        self.bin.set_state(if self.is_on.get() { gst::State::Playing } else { gst::State::Paused }).is_ok()
+    }
+
+    fn set_flags(&self) {
+        let more = [(self.has_text.get(), "+text"), (self.is_software.get(), "+force-sw-decoders")];
+        let more: String = more.iter().filter(|m| m.0).map(|m| m.1).collect();
+        self.bin.set_property_from_str("flags", &format!("{FILM}{more}"));
+    }
+
     fn fail(&self, reason: String) -> Event {
         self.is_over.set(true);
         let _ = self.bin.set_state(gst::State::Null);
@@ -209,6 +242,7 @@ impl Playback {
 
     pub fn play(&self, on: bool) {
         if !self.is_over.get() {
+            self.is_on.set(on);
             let _ = self.bin.set_state(if on { gst::State::Playing } else { gst::State::Paused });
         }
     }
@@ -286,7 +320,8 @@ impl Playback {
         if let Some(index) = index {
             self.bin.set_property("current-text", index);
         }
-        self.bin.set_property_from_str("flags", if index.is_some() { "video+audio+deinterlace+text" } else { "video+audio+deinterlace" });
+        self.has_text.set(index.is_some());
+        self.set_flags();
     }
 
     pub fn set_inside_look(&self, size: f64, later: f64) {

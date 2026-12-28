@@ -11,6 +11,7 @@
 "All Files in Subfolders" = "Tous les fichiers des sous-dossiers";
 "Already there" = "Déjà en place";
 "already there: {0}" = "déjà présents : {0}";
+"Another program is using it." = "Un autre programme l’utilise.";
 "Aperture" = "Ouverture";
 "Appearance" = "Apparence";
 "Archive and Encryption" = "Archives et chiffrement";
@@ -81,6 +82,7 @@
 "Connecting…" = "Connexion…";
 "Continue" = "Continuer";
 "Continued at {0}" = "Reprise à {0}";
+"Coordinates" = "Coordonnées";
 "Copied: {0}" = "Copié : {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copié : {0}. Collez avec Ctrl+V.";
 "Copy" = "Copier";
@@ -227,6 +229,7 @@
 "Invalid name." = "Nom non valide.";
 "Invert Selection" = "Inverser la sélection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone : dans Réglages › Apps › Photos, pour le transfert vers Mac ou PC, choisissez « Conserver les originaux », puis recopiez.";
+"It does not exist any more." = "L’élément n’existe plus.";
 "It is no longer in the Trash." = "Il n’est plus dans la Corbeille.";
 "Join Lines" = "Joindre les lignes";
 "Join Parts (.001)" = "Assembler les parties (.001)";
@@ -336,6 +339,7 @@
 "Parent Folder" = "Dossier parent";
 "Parent folder" = "Dossier parent";
 "part of a name or *.jpg" = "partie du nom ou *.jpg";
+"Part {0} is missing. Nothing was joined." = "La partie {0} est manquante. Rien n’a été assemblé.";
 "Parts created: {0}" = "Parties créées : {0}";
 "Password. There is no way to recover it." = "Mot de passe. Il est impossible de le récupérer.";
 "Password:" = "Mot de passe :";
@@ -490,6 +494,8 @@
 "The connection ended before the whole file arrived." = "La connexion s’est terminée avant l’arrivée du fichier complet.";
 "The copy differs from the original. The original was kept." = "La copie diffère de l’original. L’original a été conservé.";
 "The copy has a different size than the original." = "La copie n’a pas la même taille que l’original.";
+"The disk is full." = "Le disque est plein.";
+"The disk or the server does not answer." = "Le disque ou le serveur ne répond pas.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Le disque contenant les photos n’est pas là. Connectez-le et la copie reprendra.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Le fichier téléchargé est endommagé ou ne vient pas de l’auteur. Rien n’a été modifié.";
 "The file may be damaged, or it may need another program." = "Le fichier est peut-être endommagé ou nécessite un autre programme.";
@@ -522,11 +528,13 @@
 "This copy was not installed from the package, so the system cannot replace it." = "Cette copie n’a pas été installée depuis le paquet, le système ne peut donc pas la remplacer.";
 "This disk has no Trash." = "Ce disque n’a pas de Corbeille.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Ce disque n’a pas de corbeille. Les fichiers remplacés ne peuvent pas être récupérés.";
+"This disk is read-only." = "Ce disque est en lecture seule.";
 "This disk is still in use." = "Ce disque est encore utilisé.";
 "This folder is empty." = "Ce dossier est vide.";
 "This is not a SHA-256 list." = "Ce n’est pas une liste SHA-256.";
 "This is not a text file." = "Ce n’est pas un fichier texte.";
 "This is not a ZIP archive." = "Ce n’est pas une archive ZIP.";
+"This name is already there." = "Ce nom existe déjà.";
 "This text is not correct." = "Ce texte contient une erreur.";
 "This works on local folders only." = "Cela ne fonctionne qu’avec des dossiers locaux.";
 "Tidy Up" = "Mettre en ordre";
@@ -567,6 +575,7 @@
 "Wrap lines" = "Retour à la ligne";
 "Wrong password or damaged file." = "Mot de passe incorrect ou fichier endommagé.";
 "You can now unplug it: {0}" = "Vous pouvez maintenant débrancher : {0}";
+"You have no permission for that." = "Vous n’avez pas l’autorisation nécessaire.";
 "You have the newest version, {0}." = "Vous avez la dernière version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Vous avez la version {0}. Dossiers, onglets, thème et réglages sont conservés.";
 "Zoom" = "Réduire/agrandir";

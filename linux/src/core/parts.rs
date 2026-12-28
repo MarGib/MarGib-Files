@@ -1,7 +1,9 @@
 //! Large files cut into parts (name.001, name.002, …) and put together again.
 
 use crate::files::write_whole;
-use crate::{Cancel, Result};
+use crate::names::display_name;
+use crate::text::tf;
+use crate::{Cancel, Error, Result};
 use std::fs::File;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -59,20 +61,20 @@ pub fn join(any: &Path, to: &Path, cancel: &Cancel) -> Result<usize> {
     let folder = any.parent().unwrap_or(Path::new("/"));
     let name = any.file_name().unwrap_or_default().to_string_lossy();
     let stem = whole_name(&name).unwrap_or(&name);
-    cancel.expect((1..=MOST as usize).map_while(|n| part(folder, stem, n).metadata().ok()).map(|m| m.len()).sum());
-    let mut count = 0;
-    write_whole(to, |file| {
-        // The first one has to be there
-        let mut next = File::open(part(folder, stem, 1))?;
-        loop {
-            copy(&mut next, file, cancel)?;
-            count += 1;
-            match File::open(part(folder, stem, count + 1)) {
-                Ok(file) => next = file,
-                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-                Err(e) => return Err(e.into()),
-            }
+    let numbers = folder.read_dir()?.flatten().filter_map(|e| {
+        let name = e.file_name().into_string().ok()?;
+        whole_name(&name).filter(|w| *w == stem).and_then(|_| name.rsplit_once('.')?.1.parse::<usize>().ok())
+    });
+    let count = numbers.max().unwrap_or(0);
+    let parts: Vec<PathBuf> = (1..=count).map(|n| part(folder, stem, n)).collect();
+    let mut length = 0;
+    for path in &parts {
+        match path.metadata() {
+            Ok(info) => length += info.len(),
+            Err(_) => return Err(Error::Text(tf("Part {0} is missing. Nothing was joined.", &[&display_name(path)]))),
         }
-    })?;
+    }
+    cancel.expect(length);
+    write_whole(to, |file| parts.iter().try_for_each(|path| copy(&mut File::open(path)?, file, cancel).map(drop)))?;
     Ok(count)
 }
