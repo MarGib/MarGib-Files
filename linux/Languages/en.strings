@@ -33,6 +33,7 @@
 "Allow file transfer" = "Allow file transfer";
 "Already in the folder by name and size, but not verified: {0}" = "Already in the folder by name and size, but not verified: {0}";
 "Already in this folder: {0}." = "Already in this folder: {0}.";
+"already on the server" = "already on the server";
 "Already there" = "Already there";
 "already there: {0}" = "already there: {0}";
 "and {0} more" = "and {0} more";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Cancel transfer";
 "Cancel transfer and quit" = "Cancel transfer and quit";
 "Cancelled" = "Cancelled";
+"Change" = "Change";
 "changed" = "changed";
 "Changed Files" = "Changed Files";
 "changed files: {0}" = "changed files: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Commit ({0})";
 "Commit and Push" = "Commit and Push";
 "Commit {0} of {1}." = "Commit {0} of {1}.";
+"Commits not sent yet: {0}" = "Commits not sent yet: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Commits of {0} that are written anew on top of {1}: {2}";
 "Commits to pull: {0}" = "Commits to pull: {0}";
 "Commits to send: {0}" = "Commits to send: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "Its name leads out of the folder, so it was not copied.";
 "Join Lines" = "Join Lines";
 "Join Parts (.001)" = "Join Parts (.001)";
+"Join with Previous" = "Join with Previous";
+"Joined with Previous" = "Joined with Previous";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
 "Joining…" = "Joining…";
 "Jump to a name" = "Jump to a name";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Latest Commits";
 "Lavender" = "Lavender";
 "Leave one copy in every group." = "Leave one copy in every group.";
+"Leave Out" = "Leave Out";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
 "letters" = "letters";
@@ -645,6 +651,7 @@
 "only on this computer" = "only on this computer";
 "Only spaces differ." = "Only spaces differ.";
 "Only the name has changed." = "Only the name has changed.";
+"Only your commits that are not sent yet. You can always undo it." = "Only your commits that are not sent yet. You can always undo it.";
 "Open" = "Open";
 "Open in another program" = "Open in another program";
 "Open in the Editor" = "Open in the Editor";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Put Aside for Later";
 "Put Aside for Later…" = "Put Aside for Later…";
 "Put Aside|git" = "Put Aside";
+"Put in Order" = "Put in Order";
+"Put Unsent Commits in Order" = "Put Unsent Commits in Order";
 "Putting changes aside…" = "Putting changes aside…";
 "Quick Look" = "Quick Look";
 "Quit" = "Quit";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Revert Safely";
 "Revert Safely…" = "Revert Safely…";
 "Reverted with a new commit." = "Reverted with a new commit.";
+"Reword" = "Reword";
+"Reword…" = "Reword…";
 "Right panel" = "Right panel";
 "Rotate (R, Shift+R)" = "Rotate (R, Shift+R)";
 "Run in Terminal" = "Run in Terminal";
@@ -886,6 +897,7 @@
 "Splitting…" = "Splitting…";
 "Statistics" = "Statistics";
 "Staying on the phone" = "Staying on the phone";
+"stays as it is" = "stays as it is";
 "Stop" = "Stop";
 "Stop Keeping" = "Stop Keeping";
 "Stopped. The other files stay on the phone." = "Stopped. The other files stay on the phone.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "The cable carries data.";
 "The changes are back." = "The changes are back.";
 "The changes are back. They are also still put aside." = "The changes are back. They are also still put aside.";
+"The changes from {0} will be gone from the files." = "The changes from {0} will be gone from the files.";
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "The chosen files need {0}. There is {1} free, and {2} has to stay free.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "The commit is corrected.";
 "The commit “{0}” is being reverted." = "The commit “{0}” is being reverted.";
 "The commit “{0}” is being taken over." = "The commit “{0}” is being taken over.";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "The commits are in order, but the files are not the same as before. Undo brings everything back.";
+"The commits are in order." = "The commits are in order.";
+"The commits of {0} are being put in order." = "The commits of {0} are being put in order.";
 "The commits were taken over." = "The commits were taken over.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "The link leads out of the folder, so it was not copied.";
 "The name is too long." = "The name is too long.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "The new branch begins at {0}. Changes that are not committed go with you.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "The oldest files now, until {0} ({1}). You finish the rest on another disk.";
 "The Other Everywhere" = "The Other Everywhere";
 "The Other|side" = "The Other|side";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "There are no files on the clipboard.";
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
+"There are no unsent commits that can be put in order." = "There are no unsent commits that can be put in order.";
 "There is a link in place of a folder, and nothing is written through it." = "There is a link in place of a folder, and nothing is written through it.";
 "There is no main or master branch in this repository." = "There is no main or master branch in this repository.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "To copy: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "To log in with the browser, a small free program of GitHub is needed. Its name is gh.";
 "To open servers, open Terminal and enter this command:" = "To open servers, open Terminal and enter this command:";
+"together with {0}" = "together with {0}";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
 "Tooltip delay:" = "Tooltip delay:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Waiting for the server…";
 "Wave" = "Wave";
 "What Changed in This File" = "What Changed in This File";
+"What It Will Look Like" = "What It Will Look Like";
 "What to copy" = "What to copy";
 "What to do with the files on the phone" = "What to do with the files on the phone";
 "What you can do" = "What you can do";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
 "{0} has everything from {1} already." = "{0} has everything from {1} already.";
 "{0} has no commits of its own." = "{0} has no commits of its own.";
+"{0} instead of {1}" = "{0} instead of {1}";
 "{0} is being moved onto {1}." = "{0} is being moved onto {1}.";
 "{0} next difference • {1} close" = "{0} next difference • {1} close";
 "{0} of {1}" = "{0} of {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, removed there";
 "{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "“Finish” in the sidebar goes on where it stopped.";
+"“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";

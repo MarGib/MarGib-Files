@@ -33,6 +33,7 @@
 "Allow file transfer" = "파일 전송 허용";
 "Already in the folder by name and size, but not verified: {0}" = "이름과 크기가 같은 파일이 폴더에 이미 있지만 확인되지 않음: {0}";
 "Already in this folder: {0}." = "이 폴더에 이미 있음: {0}.";
+"already on the server" = "이미 서버에 있음";
 "Already there" = "이미 있음";
 "already there: {0}" = "이미 있음: {0}";
 "and {0} more" = "외 {0}개";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "전송 취소";
 "Cancel transfer and quit" = "전송을 취소하고 종료";
 "Cancelled" = "취소됨";
+"Change" = "변경";
 "changed" = "변경됨";
 "Changed Files" = "변경된 파일";
 "changed files: {0}" = "변경된 파일: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "커밋 ({0})";
 "Commit and Push" = "커밋 및 푸시";
 "Commit {0} of {1}." = "커밋 {0}/{1}.";
+"Commits not sent yet: {0}" = "아직 보내지 않은 커밋: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "{1} 위에 새로 쓰는 {0}의 커밋: {2}";
 "Commits to pull: {0}" = "가져올 커밋: {0}";
 "Commits to send: {0}" = "푸시할 커밋: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "이름이 폴더 밖을 가리키므로 복사하지 않았습니다.";
 "Join Lines" = "행 합치기";
 "Join Parts (.001)" = "나눈 파일 합치기 (.001)";
+"Join with Previous" = "이전 커밋과 합치기";
+"Joined with Previous" = "이전 커밋과 합쳐짐";
 "Joined {0} parts: {1}" = "{0}개 조각을 합침: {1}";
 "Joining…" = "합치는 중…";
 "Jump to a name" = "이름으로 이동";
@@ -500,6 +505,7 @@
 "Latest Commits" = "최근 커밋";
 "Lavender" = "라벤더";
 "Leave one copy in every group." = "각 그룹에 사본을 하나는 남겨 두세요.";
+"Leave Out" = "제외";
 "Left panel" = "왼쪽 패널";
 "Lens" = "렌즈";
 "letters" = "문자 키";
@@ -645,6 +651,7 @@
 "only on this computer" = "이 컴퓨터에만 있음";
 "Only spaces differ." = "공백만 다릅니다.";
 "Only the name has changed." = "이름만 변경되었습니다.";
+"Only your commits that are not sent yet. You can always undo it." = "아직 보내지 않은 내 커밋만 표시됩니다. 언제든지 실행 취소할 수 있습니다.";
 "Open" = "열기";
 "Open in another program" = "다른 프로그램에서 열기";
 "Open in the Editor" = "편집기에서 열기";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "나중을 위해 보관";
 "Put Aside for Later…" = "나중을 위해 보관…";
 "Put Aside|git" = "보관됨";
+"Put in Order" = "정리";
+"Put Unsent Commits in Order" = "보내지 않은 커밋 정리";
 "Putting changes aside…" = "변경 사항 보관 중…";
 "Quick Look" = "빠른 보기";
 "Quit" = "종료";
@@ -779,6 +788,8 @@
 "Revert Safely" = "안전하게 되돌리기";
 "Revert Safely…" = "안전하게 되돌리기…";
 "Reverted with a new commit." = "새 커밋으로 되돌렸습니다.";
+"Reword" = "설명 변경";
+"Reword…" = "설명 변경…";
 "Right panel" = "오른쪽 패널";
 "Rotate (R, Shift+R)" = "회전 (R, Shift+R)";
 "Run in Terminal" = "터미널에서 실행";
@@ -886,6 +897,7 @@
 "Splitting…" = "나누는 중…";
 "Statistics" = "통계";
 "Staying on the phone" = "휴대전화에 남음";
+"stays as it is" = "그대로 유지";
 "Stop" = "중단";
 "Stop Keeping" = "관리 중단";
 "Stopped. The other files stay on the phone." = "중단했습니다. 나머지 파일은 휴대전화에 남습니다.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "이 케이블은 데이터를 전송합니다.";
 "The changes are back." = "변경 사항이 돌아왔습니다.";
 "The changes are back. They are also still put aside." = "변경 사항이 돌아왔습니다. 보관한 것도 그대로 남아 있습니다.";
+"The changes from {0} will be gone from the files." = "{0}의 변경 내용이 파일에서 사라집니다.";
 "The checksums differ." = "체크섬이 다릅니다.";
 "The checksums match." = "체크섬이 일치합니다.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "선택한 파일에는 {0}이(가) 필요합니다. 남은 공간은 {1}이고, 그중 {2}은(는) 비워 두어야 합니다.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "커밋을 수정했습니다.";
 "The commit “{0}” is being reverted." = "커밋 “{0}”을(를) 되돌리는 중입니다.";
 "The commit “{0}” is being taken over." = "커밋 “{0}”을(를) 가져오는 중입니다.";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "커밋을 정리했지만 파일이 이전과 같지 않습니다. 실행 취소하면 모두 되돌아갑니다.";
+"The commits are in order." = "커밋을 정리했습니다.";
+"The commits of {0} are being put in order." = "{0}의 커밋을 정리하는 중입니다.";
 "The commits were taken over." = "커밋을 가져왔습니다.";
 "The computer does not fall asleep while files are being copied." = "파일을 복사하는 동안 컴퓨터가 절전 모드로 들어가지 않습니다.";
 "The connection ended before the whole file arrived." = "파일 전체가 도착하기 전에 연결이 끊어졌습니다.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "링크가 폴더 밖을 가리키므로 복사하지 않았습니다.";
 "The name is too long." = "이름이 너무 깁니다.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "새 브랜치는 {0}에서 시작합니다. 커밋하지 않은 변경 사항도 함께 옮겨집니다.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "최신 항목이 맨 위에 있습니다. 커밋을 끌거나 Alt+↑, Alt+↓를 눌러 옮기세요.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "지금은 가장 오래된 파일부터 {0}까지 복사합니다 ({1}). 나머지는 다른 디스크에 마저 복사합니다.";
 "The Other Everywhere" = "모두 상대 것";
 "The Other|side" = "상대 것";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "클립보드에 파일이 없습니다.";
 "There are no photos on this phone." = "이 휴대전화에 사진이 없습니다.";
 "There are no subtitles in this file." = "이 파일에 자막이 없습니다.";
+"There are no unsent commits that can be put in order." = "정리할 수 있는 보내지 않은 커밋이 없습니다.";
 "There is a link in place of a folder, and nothing is written through it." = "폴더 자리에 링크가 있으며, 링크를 통해서는 아무것도 기록하지 않습니다.";
 "There is no main or master branch in this repository." = "이 저장소에는 main 또는 master 브랜치가 없습니다.";
 "There is no preview for this kind of file." = "이 종류의 파일은 미리 볼 수 없습니다.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "복사할 파일: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "브라우저로 로그인하려면 GitHub의 작은 무료 프로그램인 gh가 필요합니다.";
 "To open servers, open Terminal and enter this command:" = "서버를 열려면 터미널을 열고 다음 명령을 입력하세요:";
+"together with {0}" = "{0} 포함";
 "Toolbar Icons" = "도구 막대 아이콘";
 "Toolbar icons:" = "도구 막대 아이콘:";
 "Tooltip delay:" = "도움말 풍선 지연 시간:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "서버를 기다리는 중…";
 "Wave" = "파형";
 "What Changed in This File" = "이 파일의 변경된 내용";
+"What It Will Look Like" = "정리 후 모습";
 "What to copy" = "복사할 항목";
 "What to do with the files on the phone" = "휴대전화의 파일 처리 방법";
 "What you can do" = "할 수 있는 일";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "그사이 {0} 파일이 변경되었습니다. 변경 사항을 확인하고 부분을 다시 선택하세요.";
 "{0} has everything from {1} already." = "{0}에 {1}의 내용이 이미 모두 있습니다.";
 "{0} has no commits of its own." = "{0}에 고유한 커밋이 없습니다.";
+"{0} instead of {1}" = "{1}개에서 {0}개로";
 "{0} is being moved onto {1}." = "{0}을(를) {1} 위로 옮기는 중입니다.";
 "{0} next difference • {1} close" = "{0} 다음 차이점 • {1} 닫기";
 "{0} of {1}" = "{0} / {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, 서버에서 제거됨";
 "{0}: all files of this folder, {1}" = "{0}: 이 폴더의 모든 파일, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "사이드바의 “마저 완료”를 클릭하면 멈춘 곳부터 계속됩니다.";
+"“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}”에 이미 있는 항목:";
 "“{0}” already exists." = "“{0}”이(가) 이미 있습니다.";
 "“{0}” in line {1} does not exist in {2}." = "{1}행의 “{0}”은(는) {2}에 없습니다.";

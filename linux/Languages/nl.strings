@@ -33,6 +33,7 @@
 "Allow file transfer" = "Sta bestandsoverdracht toe";
 "Already in the folder by name and size, but not verified: {0}" = "Volgens naam en grootte al in de map, maar niet gecontroleerd: {0}";
 "Already in this folder: {0}." = "Al in deze map: {0}.";
+"already on the server" = "al op de server";
 "Already there" = "Al aanwezig";
 "already there: {0}" = "al aanwezig: {0}";
 "and {0} more" = "en nog {0}";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Annuleer overdracht";
 "Cancel transfer and quit" = "Annuleer overdracht en stop";
 "Cancelled" = "Geannuleerd";
+"Change" = "Wijzigen";
 "changed" = "gewijzigd";
 "Changed Files" = "Gewijzigde bestanden";
 "changed files: {0}" = "gewijzigde bestanden: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Commit ({0})";
 "Commit and Push" = "Commit en versturen";
 "Commit {0} of {1}." = "Commit {0} van {1}.";
+"Commits not sent yet: {0}" = "Nog niet verzonden commits: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Commits van {0} die bovenop {1} opnieuw worden geschreven: {2}";
 "Commits to pull: {0}" = "Op te halen commits: {0}";
 "Commits to send: {0}" = "Te versturen commits: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "De naam leidt buiten de map, daarom is het niet gekopieerd.";
 "Join Lines" = "Regels samenvoegen";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
+"Join with Previous" = "Samenvoegen met vorige";
+"Joined with Previous" = "Samengevoegd met vorige";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
 "Joining…" = "Samenvoegen…";
 "Jump to a name" = "Naar een naam springen";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Nieuwste commits";
 "Lavender" = "Lavendel";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
+"Leave Out" = "Weglaten";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
 "letters" = "letters";
@@ -645,6 +651,7 @@
 "only on this computer" = "alleen op deze computer";
 "Only spaces differ." = "Alleen spaties verschillen.";
 "Only the name has changed." = "Alleen de naam is gewijzigd.";
+"Only your commits that are not sent yet. You can always undo it." = "Alleen je nog niet verzonden commits. Je kunt het altijd ongedaan maken.";
 "Open" = "Open";
 "Open in another program" = "Openen in een ander programma";
 "Open in the Editor" = "Openen in de editor";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Opzijzetten";
 "Put Aside for Later…" = "Opzijzetten…";
 "Put Aside|git" = "Opzijgezet";
+"Put in Order" = "Ordenen";
+"Put Unsent Commits in Order" = "Niet-verzonden commits ordenen";
 "Putting changes aside…" = "Wijzigingen opzijzetten…";
 "Quick Look" = "Snelle weergave";
 "Quit" = "Afsluiten";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Veilig terugdraaien";
 "Revert Safely…" = "Veilig terugdraaien…";
 "Reverted with a new commit." = "Teruggedraaid met een nieuwe commit.";
+"Reword" = "Beschrijving wijzigen";
+"Reword…" = "Beschrijving wijzigen…";
 "Right panel" = "Rechterpaneel";
 "Rotate (R, Shift+R)" = "Draai (R, Shift+R)";
 "Run in Terminal" = "Voer uit in Terminal";
@@ -886,6 +897,7 @@
 "Splitting…" = "Splitsen…";
 "Statistics" = "Statistieken";
 "Staying on the phone" = "Blijven op de telefoon";
+"stays as it is" = "blijft zoals het is";
 "Stop" = "Stoppen";
 "Stop Keeping" = "Niet meer bewaren";
 "Stopped. The other files stay on the phone." = "Gestopt. De andere bestanden blijven op de telefoon.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "De kabel geeft gegevens door.";
 "The changes are back." = "De wijzigingen zijn terug.";
 "The changes are back. They are also still put aside." = "De wijzigingen zijn terug. Ze liggen ook nog opzij.";
+"The changes from {0} will be gone from the files." = "De wijzigingen van {0} verdwijnen uit de bestanden.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "De gekozen bestanden hebben {0} nodig. Er is {1} vrij en {2} moet vrij blijven.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "De commit is gecorrigeerd.";
 "The commit “{0}” is being reverted." = "De commit “{0}” wordt teruggedraaid.";
 "The commit “{0}” is being taken over." = "De commit “{0}” wordt overgenomen.";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "De commits zijn geordend, maar de bestanden zijn niet meer dezelfde als eerst. Ongedaan maken herstelt alles.";
+"The commits are in order." = "De commits zijn geordend.";
+"The commits of {0} are being put in order." = "De commits van {0} worden geordend.";
 "The commits were taken over." = "De commits zijn overgenomen.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "De koppeling leidt buiten de map, daarom is ze niet gekopieerd.";
 "The name is too long." = "De naam is te lang.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "De nieuwe branch begint bij {0}. Wijzigingen zonder commit gaan mee.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "De nieuwste bovenaan. Sleep een commit om die te verplaatsen, of druk op Alt+↑ en Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Nu de oudste bestanden, tot {0} ({1}). De rest maakt u af op een andere schijf.";
 "The Other Everywhere" = "Overal andere";
 "The Other|side" = "Andere";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";
+"There are no unsent commits that can be put in order." = "Er zijn geen niet-verzonden commits om te ordenen.";
 "There is a link in place of a folder, and nothing is written through it." = "Op de plaats van een map staat een koppeling, en via koppelingen wordt niets geschreven.";
 "There is no main or master branch in this repository." = "Deze repository heeft geen branch main of master.";
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "Te kopiëren: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Om via de browser in te loggen is een klein gratis programma van GitHub nodig. Het heet gh.";
 "To open servers, open Terminal and enter this command:" = "Open de Terminal en voer deze opdracht in om servers te openen:";
+"together with {0}" = "samen met {0}";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Wachten op de server…";
 "Wave" = "Golf";
 "What Changed in This File" = "Wat is er in dit bestand gewijzigd";
+"What It Will Look Like" = "Zo gaat het eruitzien";
 "What to copy" = "Wat kopiëren";
 "What to do with the files on the phone" = "Wat te doen met de bestanden op de telefoon";
 "What you can do" = "Wat u kunt doen";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} is intussen veranderd. Bekijk de wijzigingen en kies de delen opnieuw.";
 "{0} has everything from {1} already." = "{0} heeft alles van {1} al.";
 "{0} has no commits of its own." = "{0} heeft geen eigen commits.";
+"{0} instead of {1}" = "{0} in plaats van {1}";
 "{0} is being moved onto {1}." = "{0} wordt op {1} geplaatst.";
 "{0} next difference • {1} close" = "{0} volgend verschil • {1} sluiten";
 "{0} of {1}" = "{0} van {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, daar verwijderd";
 "{0}: all files of this folder, {1}" = "{0}: alle bestanden in deze map, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "‘Afmaken’ in de zijbalk gaat verder waar het gestopt is.";
+"“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in regel {1} bestaat niet in {2}.";

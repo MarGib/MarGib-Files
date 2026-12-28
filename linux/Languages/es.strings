@@ -33,6 +33,7 @@
 "Allow file transfer" = "Permite la transferencia de archivos";
 "Already in the folder by name and size, but not verified: {0}" = "Ya están en la carpeta por nombre y tamaño, pero sin verificar: {0}";
 "Already in this folder: {0}." = "Ya en esta carpeta: {0}.";
+"already on the server" = "ya en el servidor";
 "Already there" = "Ya existente";
 "already there: {0}" = "ya existentes: {0}";
 "and {0} more" = "y {0} más";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Cancelar transferencia";
 "Cancel transfer and quit" = "Cancelar transferencia y salir";
 "Cancelled" = "Cancelado";
+"Change" = "Cambiar";
 "changed" = "cambiado";
 "Changed Files" = "Archivos cambiados";
 "changed files: {0}" = "archivos cambiados: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Commit ({0})";
 "Commit and Push" = "Commit y enviar";
 "Commit {0} of {1}." = "Commit {0} de {1}.";
+"Commits not sent yet: {0}" = "Commits aún no enviados: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Commits de {0} reescritos encima de {1}: {2}";
 "Commits to pull: {0}" = "Commits por descargar: {0}";
 "Commits to send: {0}" = "Commits por enviar: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "Su nombre lleva fuera de la carpeta, por eso no se copió.";
 "Join Lines" = "Unir líneas";
 "Join Parts (.001)" = "Unir partes (.001)";
+"Join with Previous" = "Unir al anterior";
+"Joined with Previous" = "Unido al anterior";
 "Joined {0} parts: {1}" = "{0} partes unidas: {1}";
 "Joining…" = "Uniendo…";
 "Jump to a name" = "Ir a un nombre";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Últimos commits";
 "Lavender" = "Lavanda";
 "Leave one copy in every group." = "Deja una copia en cada grupo.";
+"Leave Out" = "Omitir";
 "Left panel" = "Panel izquierdo";
 "Lens" = "Objetivo";
 "letters" = "letras";
@@ -645,6 +651,7 @@
 "only on this computer" = "solo en este ordenador";
 "Only spaces differ." = "Solo cambian los espacios.";
 "Only the name has changed." = "Solo ha cambiado el nombre.";
+"Only your commits that are not sent yet. You can always undo it." = "Solo tus commits aún no enviados. Siempre puedes deshacerlo.";
 "Open" = "Abrir";
 "Open in another program" = "Abrir en otro programa";
 "Open in the Editor" = "Abrir en el editor";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Apartar";
 "Put Aside for Later…" = "Apartar…";
 "Put Aside|git" = "Apartados";
+"Put in Order" = "Ordenar";
+"Put Unsent Commits in Order" = "Ordenar los commits no enviados";
 "Putting changes aside…" = "Apartando cambios…";
 "Quick Look" = "Vista rápida";
 "Quit" = "Salir";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Revertir con seguridad";
 "Revert Safely…" = "Revertir con seguridad…";
 "Reverted with a new commit." = "Revertido con un commit nuevo.";
+"Reword" = "Cambiar descripción";
+"Reword…" = "Cambiar descripción…";
 "Right panel" = "Panel derecho";
 "Rotate (R, Shift+R)" = "Girar (R, Mayús+R)";
 "Run in Terminal" = "Ejecutar en Terminal";
@@ -886,6 +897,7 @@
 "Splitting…" = "Dividiendo…";
 "Statistics" = "Estadísticas";
 "Staying on the phone" = "Se quedan en el teléfono";
+"stays as it is" = "queda como está";
 "Stop" = "Detener";
 "Stop Keeping" = "Dejar de guardar";
 "Stopped. The other files stay on the phone." = "Detenido. Los demás archivos se quedan en el teléfono.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "El cable transmite datos.";
 "The changes are back." = "Los cambios han vuelto.";
 "The changes are back. They are also still put aside." = "Los cambios han vuelto. También siguen apartados.";
+"The changes from {0} will be gone from the files." = "Los cambios de {0} desaparecerán de los archivos.";
 "The checksums differ." = "Las sumas son distintas.";
 "The checksums match." = "Las sumas coinciden.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Los archivos elegidos ocupan {0}. Hay {1} libres y {2} deben quedar libres.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "El commit se ha corregido.";
 "The commit “{0}” is being reverted." = "Se está revirtiendo el commit «{0}».";
 "The commit “{0}” is being taken over." = "Se está trayendo el commit «{0}».";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "Los commits están ordenados, pero los archivos no son iguales que antes. «Deshacer» lo recupera todo.";
+"The commits are in order." = "Los commits están ordenados.";
+"The commits of {0} are being put in order." = "Se están ordenando los commits de {0}.";
 "The commits were taken over." = "Se han traído los commits.";
 "The computer does not fall asleep while files are being copied." = "El ordenador no se suspende mientras se copian archivos.";
 "The connection ended before the whole file arrived." = "La conexión terminó antes de que llegara el archivo completo.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "El enlace lleva fuera de la carpeta, por eso no se copió.";
 "The name is too long." = "El nombre es demasiado largo.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "La nueva rama empieza en {0}. Los cambios sin commit van contigo.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Los más nuevos arriba. Arrastra un commit para moverlo o pulsa Alt+↑ y Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Ahora los archivos más antiguos, hasta el {0} ({1}). El resto lo terminas en otro disco.";
 "The Other Everywhere" = "La otra en todo";
 "The Other|side" = "La otra";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "No hay archivos en el portapapeles.";
 "There are no photos on this phone." = "No hay fotos en este teléfono.";
 "There are no subtitles in this file." = "En este archivo no hay subtítulos.";
+"There are no unsent commits that can be put in order." = "No hay commits sin enviar que se puedan ordenar.";
 "There is a link in place of a folder, and nothing is written through it." = "En lugar de una carpeta hay un enlace, y a través de enlaces no se escribe nada.";
 "There is no main or master branch in this repository." = "En este repositorio no hay rama main ni master.";
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "Para copiar: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Para iniciar sesión con el navegador se necesita un pequeño programa gratuito de GitHub. Se llama gh.";
 "To open servers, open Terminal and enter this command:" = "Para abrir servidores, abre el Terminal y escribe esta orden:";
+"together with {0}" = "junto con {0}";
 "Toolbar Icons" = "Iconos de la barra de herramientas";
 "Toolbar icons:" = "Iconos de la barra de herramientas:";
 "Tooltip delay:" = "Retardo de las ayudas:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Esperando al servidor…";
 "Wave" = "Onda";
 "What Changed in This File" = "Qué ha cambiado en este archivo";
+"What It Will Look Like" = "Así quedará";
 "What to copy" = "Qué copiar";
 "What to do with the files on the phone" = "Qué hacer con los archivos del teléfono";
 "What you can do" = "Qué puedes hacer";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} ha cambiado entretanto. Mira los cambios y vuelve a elegir las partes.";
 "{0} has everything from {1} already." = "{0} ya tiene todo de {1}.";
 "{0} has no commits of its own." = "{0} no tiene commits propios.";
+"{0} instead of {1}" = "{0} en vez de {1}";
 "{0} is being moved onto {1}." = "{0} se está moviendo sobre {1}.";
 "{0} next difference • {1} close" = "{0} siguiente diferencia • {1} cerrar";
 "{0} of {1}" = "{0} de {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, eliminada allí";
 "{0}: all files of this folder, {1}" = "{0}: todos los archivos de esta carpeta, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "“Terminar” en la barra lateral continúa donde se detuvo.";
+"“{0}”" = "«{0}»";
 "“{0}” already contains:" = "«{0}» ya contiene:";
 "“{0}” already exists." = "«{0}» ya existe.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” en la línea {1} no existe en {2}.";

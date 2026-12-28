@@ -228,7 +228,14 @@ impl App {
                 let first = tf("The branch {0} has commits that are nowhere else: {1}", &[&branch.name, &only.len()]);
                 format!("{first}\n{}\n\n{}", subjects(&only), t("They go away with it. Undo brings the branch back."))
             };
-            if !dialogs::confirm(&desk.window(&app), title, &message, t("Delete"), true).await {
+            let window = desk.window(&app);
+            // Commits that nobody else has are not deleted by a mere Enter
+            let is_sure = if only.is_empty() {
+                dialogs::confirm(&window, title, &message, t("Delete"), true).await
+            } else {
+                dialogs::confirm_unlikely(&window, title, &message, t("Delete")).await
+            };
+            if !is_sure {
                 return;
             }
             let own = branch.clone();

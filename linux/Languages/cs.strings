@@ -33,6 +33,7 @@
 "Allow file transfer" = "Povolte přenos souborů";
 "Already in the folder by name and size, but not verified: {0}" = "Podle názvu a velikosti už jsou ve složce, ale neověřené: {0}";
 "Already in this folder: {0}." = "Už v této složce: {0}.";
+"already on the server" = "už na serveru";
 "Already there" = "Již na místě";
 "already there: {0}" = "už tu jsou: {0}";
 "and {0} more" = "a dalších {0}";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Zrušit přenos";
 "Cancel transfer and quit" = "Zrušit přenos a ukončit";
 "Cancelled" = "Zrušeno";
+"Change" = "Změnit";
 "changed" = "změněný";
 "Changed Files" = "Změněné soubory";
 "changed files: {0}" = "změněné soubory: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Commit ({0})";
 "Commit and Push" = "Commit a odeslat";
 "Commit {0} of {1}." = "Commit {0} z {1}.";
+"Commits not sent yet: {0}" = "Dosud neodeslané commity: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Commity z {0} přepsané navrch {1}: {2}";
 "Commits to pull: {0}" = "Commity ke stažení: {0}";
 "Commits to send: {0}" = "Commity k odeslání: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "Název vede mimo složku, proto nebyl zkopírován.";
 "Join Lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
+"Join with Previous" = "Spojit s předchozím";
+"Joined with Previous" = "Spojeno s předchozím";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
 "Joining…" = "Spojování…";
 "Jump to a name" = "Přejít na název";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Poslední commity";
 "Lavender" = "Levandule";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
+"Leave Out" = "Vynechat";
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
 "letters" = "písmena";
@@ -645,6 +651,7 @@
 "only on this computer" = "jen v tomto počítači";
 "Only spaces differ." = "Liší se jen mezery.";
 "Only the name has changed." = "Změnil se jen název.";
+"Only your commits that are not sent yet. You can always undo it." = "Jen vaše dosud neodeslané commity. Vždy to lze vrátit.";
 "Open" = "Otevřít";
 "Open in another program" = "Otevřít v jiném programu";
 "Open in the Editor" = "Otevřít v editoru";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Odložit na později";
 "Put Aside for Later…" = "Odložit na později…";
 "Put Aside|git" = "Odložené";
+"Put in Order" = "Uspořádat";
+"Put Unsent Commits in Order" = "Uspořádat neodeslané commity";
 "Putting changes aside…" = "Odkládání změn…";
 "Quick Look" = "Rychlý náhled";
 "Quit" = "Ukončit";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Bezpečně vrátit";
 "Revert Safely…" = "Bezpečně vrátit…";
 "Reverted with a new commit." = "Vráceno novým commitem.";
+"Reword" = "Změnit popis";
+"Reword…" = "Změnit popis…";
 "Right panel" = "Pravý panel";
 "Rotate (R, Shift+R)" = "Otočit (R, Shift+R)";
 "Run in Terminal" = "Spustit v Terminálu";
@@ -886,6 +897,7 @@
 "Splitting…" = "Rozdělování…";
 "Statistics" = "Statistika";
 "Staying on the phone" = "Zůstanou v telefonu";
+"stays as it is" = "zůstává beze změny";
 "Stop" = "Zastavit";
 "Stop Keeping" = "Přestat uchovávat";
 "Stopped. The other files stay on the phone." = "Zastaveno. Ostatní soubory zůstanou v telefonu.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "Kabel přenáší data.";
 "The changes are back." = "Změny jsou zpět.";
 "The changes are back. They are also still put aside." = "Změny jsou zpět. Zůstaly také mezi odloženými.";
+"The changes from {0} will be gone from the files." = "Změny z {0} zmizí ze souborů.";
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Vybrané soubory zaberou {0}. Volných je {1} a {2} musí zůstat volných.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "Commit je opraven.";
 "The commit “{0}” is being reverted." = "Commit „{0}“ se vrací zpět.";
 "The commit “{0}” is being taken over." = "Přebírá se commit „{0}“.";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "Commity jsou uspořádané, ale soubory nejsou stejné jako předtím. Příkaz Zpět vše vrátí.";
+"The commits are in order." = "Commity jsou uspořádané.";
+"The commits of {0} are being put in order." = "Commity větve {0} se uspořádávají.";
 "The commits were taken over." = "Commity byly převzaty.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "Odkaz vede mimo složku, proto nebyl zkopírován.";
 "The name is too long." = "Název je příliš dlouhý.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nová větev začíná u {0}. Necommitnuté změny jdou s vámi.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Nejnovější nahoře. Commit přesunete tažením nebo klávesami Alt+↑ a Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teď nejstarší soubory, do {0} ({1}). Zbytek dokončíte na jiném disku.";
 "The Other Everywhere" = "Všude druhé";
 "The Other|side" = "Druhé";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
+"There are no unsent commits that can be put in order." = "Nejsou tu žádné neodeslané commity k uspořádání.";
 "There is a link in place of a folder, and nothing is written through it." = "Na místě složky je odkaz a přes odkazy se nic nezapisuje.";
 "There is no main or master branch in this repository." = "V tomto repozitáři není větev main ani master.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "Ke zkopírování: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "K přihlášení přes prohlížeč je potřeba malý bezplatný program od GitHubu. Jmenuje se gh.";
 "To open servers, open Terminal and enter this command:" = "Chcete-li otevírat servery, otevřete Terminál a zadejte tento příkaz:";
+"together with {0}" = "společně s {0}";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
 "Tooltip delay:" = "Prodleva popisků:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Čekání na server…";
 "Wave" = "Vlna";
 "What Changed in This File" = "Co se změnilo v tomto souboru";
+"What It Will Look Like" = "Takhle to bude vypadat";
 "What to copy" = "Co zkopírovat";
 "What to do with the files on the phone" = "Co udělat se soubory v telefonu";
 "What you can do" = "Co můžete udělat";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} se mezitím změnil. Prohlédněte si změny a vyberte části znovu.";
 "{0} has everything from {1} already." = "{0} už má vše z {1}.";
 "{0} has no commits of its own." = "{0} nemá vlastní commity.";
+"{0} instead of {1}" = "{0} místo {1}";
 "{0} is being moved onto {1}." = "{0} se přesouvá na {1}.";
 "{0} next difference • {1} close" = "{0} další rozdíl • {1} zavřít";
 "{0} of {1}" = "{0} z {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, tam odstraněna";
 "{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "„Dokončit“ v postranním panelu pokračuje od místa přerušení.";
+"“{0}”" = "„{0}“";
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";

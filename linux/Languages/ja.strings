@@ -33,6 +33,7 @@
 "Allow file transfer" = "ファイル転送を許可";
 "Already in the folder by name and size, but not verified: {0}" = "名前とサイズが同じファイルがフォルダーに既にありますが、未検証です: {0}";
 "Already in this folder: {0}." = "このフォルダーに既にあるファイル: {0}。";
+"already on the server" = "サーバーに送信済み";
 "Already there" = "既存";
 "already there: {0}" = "既存: {0}";
 "and {0} more" = "ほか {0} 件";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "転送をキャンセル";
 "Cancel transfer and quit" = "転送をキャンセルして終了";
 "Cancelled" = "キャンセルしました";
+"Change" = "変更";
 "changed" = "変更あり";
 "Changed Files" = "変更されたファイル";
 "changed files: {0}" = "変更されたファイル: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "コミット ({0})";
 "Commit and Push" = "コミットしてプッシュ";
 "Commit {0} of {1}." = "コミット {0} / {1}。";
+"Commits not sent yet: {0}" = "未送信のコミット: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "{1} の上に書き直す {0} のコミット: {2}";
 "Commits to pull: {0}" = "プルするコミット: {0}";
 "Commits to send: {0}" = "プッシュするコミット: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "名前がフォルダーの外を指しているため、コピーしませんでした。";
 "Join Lines" = "行を連結";
 "Join Parts (.001)" = "分割ファイルを結合 (.001)";
+"Join with Previous" = "前のものと結合";
+"Joined with Previous" = "前のものと結合済み";
 "Joined {0} parts: {1}" = "{0}個の分割ファイルを結合しました: {1}";
 "Joining…" = "結合中…";
 "Jump to a name" = "名前へジャンプ";
@@ -500,6 +505,7 @@
 "Latest Commits" = "最近のコミット";
 "Lavender" = "ラベンダー";
 "Leave one copy in every group." = "各グループに1つはコピーを残してください。";
+"Leave Out" = "外す";
 "Left panel" = "左のパネル";
 "Lens" = "レンズ";
 "letters" = "文字キー";
@@ -645,6 +651,7 @@
 "only on this computer" = "このコンピューターのみ";
 "Only spaces differ." = "違いは空白だけです。";
 "Only the name has changed." = "変更されたのは名前だけです。";
+"Only your commits that are not sent yet. You can always undo it." = "まだ送信していない自分のコミットだけです。いつでも元に戻せます。";
 "Open" = "開く";
 "Open in another program" = "別のプログラムで開く";
 "Open in the Editor" = "エディタで開く";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "あとで使うために退避";
 "Put Aside for Later…" = "あとで使うために退避…";
 "Put Aside|git" = "退避";
+"Put in Order" = "整理";
+"Put Unsent Commits in Order" = "未送信のコミットを整理";
 "Putting changes aside…" = "変更を退避しています…";
 "Quick Look" = "クイックルック";
 "Quit" = "終了";
@@ -779,6 +788,8 @@
 "Revert Safely" = "安全に打ち消す";
 "Revert Safely…" = "安全に打ち消す…";
 "Reverted with a new commit." = "新しいコミットで打ち消しました。";
+"Reword" = "説明を変更";
+"Reword…" = "説明を変更…";
 "Right panel" = "右のパネル";
 "Rotate (R, Shift+R)" = "回転 (R, Shift+R)";
 "Run in Terminal" = "端末で実行";
@@ -886,6 +897,7 @@
 "Splitting…" = "分割中…";
 "Statistics" = "統計";
 "Staying on the phone" = "スマートフォンに残るファイル";
+"stays as it is" = "そのまま";
 "Stop" = "中止";
 "Stop Keeping" = "管理をやめる";
 "Stopped. The other files stay on the phone." = "中止しました。残りのファイルはスマートフォンに残ります。";
@@ -928,6 +940,7 @@
 "The cable carries data." = "このケーブルはデータを転送できます。";
 "The changes are back." = "変更が戻りました。";
 "The changes are back. They are also still put aside." = "変更が戻りました。よけた分もまだ残っています。";
+"The changes from {0} will be gone from the files." = "{0} の変更はファイルからなくなります。";
 "The checksums differ." = "チェックサムが一致しません。";
 "The checksums match." = "チェックサムが一致しました。";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "選択したファイルには{0}が必要です。空き容量は{1}で、そのうち{2}は空けておく必要があります。";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "コミットを修正しました。";
 "The commit “{0}” is being reverted." = "コミット「{0}」を打ち消しています。";
 "The commit “{0}” is being taken over." = "コミット「{0}」を取り込んでいます。";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "コミットを整理しましたが、ファイルが以前と同じではありません。「元に戻す」ですべて戻せます。";
+"The commits are in order." = "コミットを整理しました。";
+"The commits of {0} are being put in order." = "{0} のコミットを整理しています。";
 "The commits were taken over." = "コミットを取り込みました。";
 "The computer does not fall asleep while files are being copied." = "ファイルのコピー中、コンピューターはスリープしません。";
 "The connection ended before the whole file arrived." = "ファイル全体を受信する前に接続が切れました。";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "リンクがフォルダーの外を指しているため、コピーしませんでした。";
 "The name is too long." = "名前が長すぎます。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新しいブランチは{0}から始まります。コミットしていない変更も引き継がれます。";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "新しいものが上です。ドラッグするか、Alt+↑ と Alt+↓ で移動します。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "今は最も古いファイルから{0}までをコピーします（{1}）。残りは別のディスクにコピーできます。";
 "The Other Everywhere" = "すべて相手側";
 "The Other|side" = "相手側";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "クリップボードにファイルがありません。";
 "There are no photos on this phone." = "このスマートフォンに写真はありません。";
 "There are no subtitles in this file." = "このファイルに字幕はありません。";
+"There are no unsent commits that can be put in order." = "整理できる未送信のコミットはありません。";
 "There is a link in place of a folder, and nothing is written through it." = "フォルダーの場所にリンクがあり、リンク経由では何も書き込みません。";
 "There is no main or master branch in this repository." = "このリポジトリにはmainブランチもmasterブランチもありません。";
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "コピーするファイル: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "ブラウザでログインするには、GitHubの小さな無料プログラムghが必要です。";
 "To open servers, open Terminal and enter this command:" = "サーバーを開くには、端末を開いて次のコマンドを入力してください:";
+"together with {0}" = "{0} を含む";
 "Toolbar Icons" = "ツールバーのアイコン";
 "Toolbar icons:" = "ツールバーのアイコン:";
 "Tooltip delay:" = "ヒントを表示するまでの時間:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "サーバーを待っています…";
 "Wave" = "波形";
 "What Changed in This File" = "このファイルの変更点";
+"What It Will Look Like" = "整理後の状態";
 "What to copy" = "コピーする項目";
 "What to do with the files on the phone" = "スマートフォン内のファイルをどうするか";
 "What you can do" = "できること";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0}はその間に変更されました。変更を確認して、もう一度部分を選択してください。";
 "{0} has everything from {1} already." = "{0} には {1} の内容がすべてあります。";
 "{0} has no commits of its own." = "{0} には独自のコミットがありません。";
+"{0} instead of {1}" = "{1} 件から {0} 件に";
 "{0} is being moved onto {1}." = "{0} を {1} の上に移しています。";
 "{0} next difference • {1} close" = "{0} 次の相違点 • {1} 閉じる";
 "{0} of {1}" = "{0} / {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}（サーバー側で削除済み）";
 "{0}: all files of this folder, {1}" = "{0}: このフォルダーのすべてのファイル、{1}";
 "“Finish” in the sidebar goes on where it stopped." = "サイドバーの「続きを完了」で、中断したところから再開します。";
+"“{0}”" = "「{0}」";
 "“{0}” already contains:" = "「{0}」に既に存在する項目:";
 "“{0}” already exists." = "「{0}」は既に存在します。";
 "“{0}” in line {1} does not exist in {2}." = "{1}行目の「{0}」は{2}では表せません。";

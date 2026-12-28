@@ -33,6 +33,7 @@
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in the folder by name and size, but not verified: {0}" = "Уже є в папці за назвою та розміром, але не перевірені: {0}";
 "Already in this folder: {0}." = "Уже в цій папці: {0}.";
+"already on the server" = "уже на сервері";
 "Already there" = "Уже є";
 "already there: {0}" = "уже є: {0}";
 "and {0} more" = "і ще {0}";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Скасувати передавання";
 "Cancel transfer and quit" = "Скасувати передавання і завершити";
 "Cancelled" = "Скасовано";
+"Change" = "Змінити";
 "changed" = "змінений";
 "Changed Files" = "Змінені файли";
 "changed files: {0}" = "змінені файли: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Коміт ({0})";
 "Commit and Push" = "Коміт і надіслати";
 "Commit {0} of {1}." = "Коміт {0} з {1}.";
+"Commits not sent yet: {0}" = "Ще не надіслані коміти: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Коміти з {0}, переписані поверх {1}: {2}";
 "Commits to pull: {0}" = "Коміти до отримання: {0}";
 "Commits to send: {0}" = "Коміти до надсилання: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "Назва веде за межі папки, тому копіювання не виконано.";
 "Join Lines" = "Об’єднати рядки";
 "Join Parts (.001)" = "З’єднати частини (.001)";
+"Join with Previous" = "Об’єднати з попереднім";
+"Joined with Previous" = "Об’єднано з попереднім";
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
 "Joining…" = "З’єднання…";
 "Jump to a name" = "Перейти до назви";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Останні коміти";
 "Lavender" = "Лаванда";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
+"Leave Out" = "Пропустити";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
 "letters" = "літери";
@@ -645,6 +651,7 @@
 "only on this computer" = "лише на цьому комп’ютері";
 "Only spaces differ." = "Відрізняються лише пробіли.";
 "Only the name has changed." = "Змінилася лише назва.";
+"Only your commits that are not sent yet. You can always undo it." = "Лише ваші ще не надіслані коміти. Це завжди можна скасувати.";
 "Open" = "Відкрити";
 "Open in another program" = "Відкрити в іншій програмі";
 "Open in the Editor" = "Відкрити в редакторі";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Відкласти на потім";
 "Put Aside for Later…" = "Відкласти на потім…";
 "Put Aside|git" = "Відкладені";
+"Put in Order" = "Упорядкувати";
+"Put Unsent Commits in Order" = "Упорядкувати ненадіслані коміти";
 "Putting changes aside…" = "Відкладання змін…";
 "Quick Look" = "Швидкий перегляд";
 "Quit" = "Вийти";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Безпечно скасувати";
 "Revert Safely…" = "Безпечно скасувати…";
 "Reverted with a new commit." = "Скасовано новим комітом.";
+"Reword" = "Змінити опис";
+"Reword…" = "Змінити опис…";
 "Right panel" = "Права панель";
 "Rotate (R, Shift+R)" = "Повернути (R, Shift+R)";
 "Run in Terminal" = "Виконати в Терміналі";
@@ -886,6 +897,7 @@
 "Splitting…" = "Розділення…";
 "Statistics" = "Статистика";
 "Staying on the phone" = "Залишаться в телефоні";
+"stays as it is" = "залишається без змін";
 "Stop" = "Зупинити";
 "Stop Keeping" = "Припинити зберігати";
 "Stopped. The other files stay on the phone." = "Зупинено. Решта файлів залишається в телефоні.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "Кабель передає дані.";
 "The changes are back." = "Зміни повернуто.";
 "The changes are back. They are also still put aside." = "Зміни повернулися. Вони також лишилися серед відкладених.";
+"The changes from {0} will be gone from the files." = "Зміни з {0} зникнуть із файлів.";
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "Коміт виправлено.";
 "The commit “{0}” is being reverted." = "Скасовується коміт «{0}».";
 "The commit “{0}” is being taken over." = "Переноситься коміт «{0}».";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "Коміти впорядковано, але файли не такі, як раніше. «Скасувати» поверне все.";
+"The commits are in order." = "Коміти впорядковано.";
+"The commits of {0} are being put in order." = "Коміти гілки {0} впорядковуються.";
 "The commits were taken over." = "Коміти перенесено.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "Посилання веде за межі папки, тому його не скопійовано.";
 "The name is too long." = "Назва задовга.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Нова гілка починається від {0}. Зміни без коміту перейдуть з вами.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Найновіші вгорі. Перетягніть коміт, щоб перемістити його, або натисніть Alt+↑ чи Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Зараз найстаріші файли, до {0} ({1}). Решту завершите на іншому диску.";
 "The Other Everywhere" = "Усюди інше";
 "The Other|side" = "Інше";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
+"There are no unsent commits that can be put in order." = "Немає ненадісланих комітів, які можна впорядкувати.";
 "There is a link in place of a folder, and nothing is written through it." = "На місці папки є посилання, а через посилання нічого не записується.";
 "There is no main or master branch in this repository." = "У цьому репозиторії немає гілки main чи master.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "До копіювання: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Щоб увійти через браузер, потрібна невелика безкоштовна програма GitHub. Вона називається gh.";
 "To open servers, open Terminal and enter this command:" = "Щоб відкривати сервери, відкрийте Термінал і введіть цю команду:";
+"together with {0}" = "разом із {0}";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Очікування сервера…";
 "Wave" = "Хвиля";
 "What Changed in This File" = "Що змінилося в цьому файлі";
+"What It Will Look Like" = "Ось як це виглядатиме";
 "What to copy" = "Що копіювати";
 "What to do with the files on the phone" = "Що зробити з файлами в телефоні";
 "What you can do" = "Що можна зробити";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Файл {0} тим часом змінився. Перегляньте зміни й виберіть частини знову.";
 "{0} has everything from {1} already." = "{0} вже має все з {1}.";
 "{0} has no commits of its own." = "{0} не має власних комітів.";
+"{0} instead of {1}" = "{0} замість {1}";
 "{0} is being moved onto {1}." = "{0} переноситься на {1}.";
 "{0} next difference • {1} close" = "{0} наступна відмінність • {1} закрити";
 "{0} of {1}" = "{0} з {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, там видалено";
 "{0}: all files of this folder, {1}" = "{0}: усі файли цієї папки, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "«Завершити» на бічній панелі продовжить з місця зупинки.";
+"“{0}”" = "«{0}»";
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";

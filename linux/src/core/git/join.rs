@@ -20,7 +20,7 @@ pub struct Standing {
     pub what: Option<Unfinished>,
     /// The names of both sides as the user knows them, not as Git does. Empty for changes that were put aside.
     pub mine: String,
-    /// A branch, or the subject of a commit
+    /// A branch, or the subject of a commit. Empty while commits are put in order
     pub other: String,
     /// Which commit of how many
     pub turn: Option<(u32, u32)>,
@@ -258,7 +258,7 @@ impl Repository {
         Ok(Some(step).filter(|s| begun.as_ref() == Some(&s.before)))
     }
 
-    fn title_of(&self, commit: &str) -> Result<String> {
+    pub fn title_of(&self, commit: &str) -> Result<String> {
         let out = self.ask(["for-each-ref", &format!("--points-at={commit}"), "--format=%(refname)", "refs/heads", "refs/remotes"]).run()?;
         let names = String::from_utf8_lossy(&out).into_owned();
         let name = names.lines().filter(|n| !n.ends_with("/HEAD")).find_map(|n| n.strip_prefix("refs/heads/").or(n.strip_prefix("refs/remotes/")));
@@ -268,7 +268,7 @@ impl Repository {
         }
     }
 
-    fn subject_of(&self, commit: &str) -> Result<String> {
+    pub fn subject_of(&self, commit: &str) -> Result<String> {
         Ok(line(&self.ask(["log", "--max-count=1", "--no-show-signature", "--encoding=UTF-8", "--format=%s", commit, "--"]).run()?))
     }
 
@@ -301,7 +301,7 @@ impl Repository {
         if let Some(step) = self.open_step()?.filter(|_| what.is_some()) {
             standing.is_own = true;
             let name = step.more.lines().next().unwrap_or("");
-            if !name.is_empty() && matches!(what, Some(Unfinished::Merge | Unfinished::Rebase)) {
+            if step.operation == Operation::Tidy || !name.is_empty() && matches!(what, Some(Unfinished::Merge | Unfinished::Rebase)) {
                 standing.other = name.into();
             }
         }

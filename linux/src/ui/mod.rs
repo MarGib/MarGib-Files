@@ -24,6 +24,7 @@ mod gitrows;
 mod gitsetup;
 mod gitshelf;
 mod gitside;
+mod gittidy;
 mod gitwindow;
 mod help;
 mod icons;

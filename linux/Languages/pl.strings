@@ -33,6 +33,7 @@
 "Allow file transfer" = "Zezwól na przesyłanie plików";
 "Already in the folder by name and size, but not verified: {0}" = "Są już w folderze według nazwy i rozmiaru, ale bez sprawdzenia: {0}";
 "Already in this folder: {0}." = "Już w tym folderze: {0}.";
+"already on the server" = "już na serwerze";
 "Already there" = "Już na miejscu";
 "already there: {0}" = "już na miejscu: {0}";
 "and {0} more" = "i {0} więcej";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "Anuluj transfer";
 "Cancel transfer and quit" = "Anuluj transfer i zamknij";
 "Cancelled" = "Anulowano";
+"Change" = "Zmień";
 "changed" = "zmieniony";
 "Changed Files" = "Zmienione pliki";
 "changed files: {0}" = "zmienione pliki: {0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "Zatwierdź ({0})";
 "Commit and Push" = "Zatwierdź i wyślij";
 "Commit {0} of {1}." = "Zatwierdzenie {0} z {1}.";
+"Commits not sent yet: {0}" = "Niewysłane zatwierdzenia: {0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "Zatwierdzenia z {0} przepisane na wierzch {1}: {2}";
 "Commits to pull: {0}" = "Zatwierdzenia do pobrania: {0}";
 "Commits to send: {0}" = "Zatwierdzenia do wysłania: {0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "Jego nazwa prowadzi poza folder, więc nie został skopiowany.";
 "Join Lines" = "Połącz wiersze";
 "Join Parts (.001)" = "Połącz części (.001)";
+"Join with Previous" = "Połącz z poprzednim";
+"Joined with Previous" = "Połączone z poprzednim";
 "Joined {0} parts: {1}" = "Połączono części ({0}): {1}";
 "Joining…" = "Łączę…";
 "Jump to a name" = "Przejdź do nazwy";
@@ -500,6 +505,7 @@
 "Latest Commits" = "Ostatnie zatwierdzenia";
 "Lavender" = "Lawenda";
 "Leave one copy in every group." = "Zostaw jedną kopię w każdej grupie.";
+"Leave Out" = "Pomiń";
 "Left panel" = "Lewy panel";
 "Lens" = "Obiektyw";
 "letters" = "litery";
@@ -645,6 +651,7 @@
 "only on this computer" = "tylko na tym komputerze";
 "Only spaces differ." = "Różnią się tylko odstępy.";
 "Only the name has changed." = "Zmieniła się tylko nazwa.";
+"Only your commits that are not sent yet. You can always undo it." = "Tylko Twoje, jeszcze niewysłane zatwierdzenia. Zawsze można cofnąć.";
 "Open" = "Otwórz";
 "Open in another program" = "Otwórz w innym programie";
 "Open in the Editor" = "Otwórz w edytorze";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "Odłóż na później";
 "Put Aside for Later…" = "Odłóż na później…";
 "Put Aside|git" = "Odłożone";
+"Put in Order" = "Uporządkuj";
+"Put Unsent Commits in Order" = "Uporządkuj niewysłane";
 "Putting changes aside…" = "Odkładanie zmian…";
 "Quick Look" = "Szybki przegląd";
 "Quit" = "Zakończ";
@@ -779,6 +788,8 @@
 "Revert Safely" = "Cofnij bezpiecznie";
 "Revert Safely…" = "Cofnij bezpiecznie…";
 "Reverted with a new commit." = "Cofnięto nowym zatwierdzeniem.";
+"Reword" = "Zmień opis";
+"Reword…" = "Zmień opis…";
 "Right panel" = "Prawy panel";
 "Rotate (R, Shift+R)" = "Obróć (R, Shift+R)";
 "Run in Terminal" = "Uruchom w Terminalu";
@@ -886,6 +897,7 @@
 "Splitting…" = "Dzielę…";
 "Statistics" = "Statystyki";
 "Staying on the phone" = "Zostają w telefonie";
+"stays as it is" = "zostaje bez zmian";
 "Stop" = "Przerwij";
 "Stop Keeping" = "Przestań zapisywać";
 "Stopped. The other files stay on the phone." = "Przerwano. Pozostałe pliki zostają w telefonie.";
@@ -928,6 +940,7 @@
 "The cable carries data." = "Kabel przesyła dane.";
 "The changes are back." = "Zmiany wróciły.";
 "The changes are back. They are also still put aside." = "Zmiany wróciły. Zostały też w odłożonych.";
+"The changes from {0} will be gone from the files." = "Zmiany z {0} znikną z plików.";
 "The checksums differ." = "Sumy są różne.";
 "The checksums match." = "Sumy są zgodne.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Wybrane pliki zajmą {0}. Wolne jest {1}, a {2} musi zostać wolne.";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "Poprawiono zatwierdzenie.";
 "The commit “{0}” is being reverted." = "Trwa cofanie zatwierdzenia „{0}”.";
 "The commit “{0}” is being taken over." = "Trwa przenoszenie zatwierdzenia „{0}”.";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "Zatwierdzenia są uporządkowane, ale pliki nie są takie same jak przedtem. „Cofnij” przywróci wszystko.";
+"The commits are in order." = "Zatwierdzenia są uporządkowane.";
+"The commits of {0} are being put in order." = "Trwa porządkowanie zatwierdzeń gałęzi {0}.";
 "The commits were taken over." = "Zatwierdzenia przeniesione.";
 "The computer does not fall asleep while files are being copied." = "Komputer nie zaśnie, dopóki pliki się kopiują.";
 "The connection ended before the whole file arrived." = "Połączenie zakończyło się, zanim dotarł cały plik.";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "Dowiązanie prowadzi poza folder, więc nie zostało skopiowane.";
 "The name is too long." = "Nazwa jest za długa.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nowa gałąź zaczyna się od {0}. Niezatwierdzone zmiany przejdą razem z Tobą.";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "Najnowsze na górze. Przeciągnij, żeby zmienić kolejność, albo naciśnij Alt+↑ i Alt+↓.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teraz najstarsze pliki, do {0} ({1}). Resztę dokończysz na innym dysku.";
 "The Other Everywhere" = "Wszędzie drugie";
 "The Other|side" = "Drugie";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "W schowku nie ma plików.";
 "There are no photos on this phone." = "W tym telefonie nie ma zdjęć.";
 "There are no subtitles in this file." = "W tym pliku nie ma napisów.";
+"There are no unsent commits that can be put in order." = "Nie ma niewysłanych zatwierdzeń, które można uporządkować.";
 "There is a link in place of a folder, and nothing is written through it." = "W miejscu folderu jest dowiązanie, a przez dowiązania program nic nie zapisuje.";
 "There is no main or master branch in this repository." = "W tym repozytorium nie ma gałęzi main ani master.";
 "There is no preview for this kind of file." = "Dla tego rodzaju pliku nie ma podglądu.";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "Do skopiowania: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Do logowania przez przeglądarkę potrzebny jest mały darmowy program GitHuba. Nazywa się gh.";
 "To open servers, open Terminal and enter this command:" = "Aby otwierać serwery, otwórz Terminal i wpisz to polecenie:";
+"together with {0}" = "razem z {0}";
 "Toolbar Icons" = "Ikony paska narzędzi";
 "Toolbar icons:" = "Ikony paska narzędzi:";
 "Tooltip delay:" = "Opóźnienie podpowiedzi:";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "Czekam na serwer…";
 "Wave" = "Fala";
 "What Changed in This File" = "Co się zmieniło w tym pliku";
+"What It Will Look Like" = "Tak będzie wyglądać";
 "What to copy" = "Co skopiować";
 "What to do with the files on the phone" = "Co zrobić z plikami w telefonie";
 "What you can do" = "Co możesz zrobić";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Plik {0} zmienił się w międzyczasie. Obejrzyj zmiany i wybierz fragmenty ponownie.";
 "{0} has everything from {1} already." = "{0} ma już wszystko z {1}.";
 "{0} has no commits of its own." = "{0} nie ma własnych zatwierdzeń.";
+"{0} instead of {1}" = "{0} zamiast {1}";
 "{0} is being moved onto {1}." = "Trwa przenoszenie {0} na {1}.";
 "{0} next difference • {1} close" = "{0} następna różnica • {1} zamknij";
 "{0} of {1}" = "{0} z {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}, tam usunięta";
 "{0}: all files of this folder, {1}" = "{0}: wszystkie pliki tego folderu, {1}";
 "“Finish” in the sidebar goes on where it stopped." = "„Dokończ” na pasku bocznym ruszy od miejsca przerwania.";
+"“{0}”" = "„{0}”";
 "“{0}” already contains:" = "W „{0}” już są:";
 "“{0}” already exists." = "„{0}” już istnieje.";
 "“{0}” in line {1} does not exist in {2}." = "Znaku „{0}” z wiersza {1} nie ma w {2}.";

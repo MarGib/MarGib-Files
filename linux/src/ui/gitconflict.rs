@@ -394,6 +394,7 @@ impl Conflicts {
         let (mine, other) = (&standing.mine, &standing.other);
         let what = match standing.what {
             Some(Unfinished::Merge) => tf("The branch {0} is being merged into {1}.", &[other, mine]),
+            Some(Unfinished::Rebase) if other.is_empty() => tf("The commits of {0} are being put in order.", &[mine]),
             Some(Unfinished::Rebase) => tf("{0} is being moved onto {1}.", &[mine, other]),
             Some(Unfinished::CherryPick) => tf("The commit “{0}” is being taken over.", &[other]),
             Some(Unfinished::Revert) => tf("The commit “{0}” is being reverted.", &[other]),

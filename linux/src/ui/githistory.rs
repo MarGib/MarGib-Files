@@ -7,7 +7,7 @@ use super::gitrows::{CommitRow, Content, Hit, Line, Mark, Rows, Sort, words};
 use super::gitside::Place;
 use super::gitwindow::{GitWindow, Page};
 use super::menu::{self, Choice, Entry};
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::tools::button;
 use super::versions::{Asked, End};
 use super::{App, dialogs, icon_button, label, set_tip};
@@ -76,6 +76,9 @@ pub struct History {
     from_name: gtk::Label,
     /// The path and the person that the history is limited to
     limits: gtk::Box,
+    /// Shown when there are unsent commits that can be put in order
+    unsent: gtk::Box,
+    unsent_count: gtk::Label,
 
     view: gtk::ListView,
     scroll: gtk::ScrolledWindow,
@@ -156,6 +159,8 @@ impl History {
             from: chosen(&from_name),
             from_name,
             limits: gtk::Box::builder().spacing(6).css_classes(["limits"]).visible(false).build(),
+            unsent: gtk::Box::builder().spacing(8).css_classes(["limits"]).visible(false).build(),
+            unsent_count: label("", "dim"),
             view: gtk::ListView::builder().model(&selection).css_classes(["commits"]).build(),
             scroll: gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build(),
             rows,
@@ -235,6 +240,9 @@ impl History {
         top.append(&self.from);
         self.middle.append(&top);
         self.middle.append(&self.limits);
+        self.unsent_count.set_hexpand(true);
+        self.unsent.append(&self.unsent_count);
+        self.middle.append(&self.unsent);
         self.scroll.set_child(Some(&self.view));
         self.view.update_property(&[gtk::accessible::Property::Label(t("History"))]);
         self.pages.add_child(&self.scroll);
@@ -301,6 +309,14 @@ impl History {
             }
         });
         self.view.set_factory(Some(&factory));
+
+        let own = Rc::downgrade(self);
+        let order = super::tools::button(&format!("{}…", t("Put in Order")), "chip", move || {
+            if let Some(history) = own.upgrade() {
+                history.app.tidy_commits(&history.desk(), &history.repo);
+            }
+        });
+        self.unsent.append(&order);
 
         let own = Rc::downgrade(self);
         self.selection.connect_selection_changed(move |_, _, _| {
@@ -547,8 +563,24 @@ impl History {
         self.limits.set_visible(self.limits.first_child().is_some());
     }
 
+    fn count_unsent(self: &Rc<Self>) {
+        let from = self.filter.borrow().from.clone();
+        let present = self.present.borrow().as_ref().map(|name| format!("refs/heads/{name}"));
+        let is_present = from.as_deref().is_none_or(|f| f == "HEAD" || Some(f) == present.as_deref());
+        let (own, repository) = (self.clone(), self.app.repository(&self.repo).filter(|_| is_present));
+        let number = self.number.get() + 1;
+        spawn(async move {
+            let unsent = background(move || repository.and_then(|r| r.unsent().ok()).unwrap_or_default()).await;
+            if own.number.get() == number {
+                own.unsent_count.set_text(&tf("Commits not sent yet: {0}", &[&unsent.len()]));
+                own.unsent.set_visible(super::gittidy::can_tidy(&unsent));
+            }
+        });
+    }
+
     /// From the beginning, because the repository or the filter has changed. The chosen commit stays chosen.
     fn read_again(self: &Rc<Self>) {
+        self.count_unsent();
         if self.wanted.borrow().is_none() {
             let was = self.shown.borrow().as_ref().map(|c| c.id.clone());
             self.wanted.replace(was);

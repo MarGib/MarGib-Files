@@ -33,6 +33,7 @@
 "Allow file transfer" = "允许传输文件";
 "Already in the folder by name and size, but not verified: {0}" = "文件夹中已有名称和大小相同的文件，但未经验证：{0}";
 "Already in this folder: {0}." = "此文件夹中已有：{0}。";
+"already on the server" = "已在服务器上";
 "Already there" = "已存在";
 "already there: {0}" = "已存在：{0}";
 "and {0} more" = "还有 {0} 个";
@@ -98,6 +99,7 @@
 "Cancel transfer" = "取消传输";
 "Cancel transfer and quit" = "取消传输并退出";
 "Cancelled" = "已取消";
+"Change" = "更改";
 "changed" = "已更改";
 "Changed Files" = "已更改的文件";
 "changed files: {0}" = "已更改的文件：{0}";
@@ -157,6 +159,7 @@
 "Commit ({0})" = "提交 ({0})";
 "Commit and Push" = "提交并推送";
 "Commit {0} of {1}." = "第 {0} 个提交，共 {1} 个。";
+"Commits not sent yet: {0}" = "尚未推送的提交：{0}";
 "Commits of {0} that are written anew on top of {1}: {2}" = "在 {1} 之上重写的 {0} 提交：{2}";
 "Commits to pull: {0}" = "待拉取的提交：{0}";
 "Commits to send: {0}" = "待推送的提交：{0}";
@@ -477,6 +480,8 @@
 "Its name leads out of the folder, so it was not copied." = "名称指向文件夹之外，因此未复制。";
 "Join Lines" = "合并行";
 "Join Parts (.001)" = "合并分卷 (.001)";
+"Join with Previous" = "与上一个合并";
+"Joined with Previous" = "已与上一个合并";
 "Joined {0} parts: {1}" = "已合并 {0} 个分卷：{1}";
 "Joining…" = "正在合并…";
 "Jump to a name" = "跳到名称";
@@ -500,6 +505,7 @@
 "Latest Commits" = "最近的提交";
 "Lavender" = "薰衣草";
 "Leave one copy in every group." = "每组请保留一份。";
+"Leave Out" = "去掉";
 "Left panel" = "左侧面板";
 "Lens" = "镜头";
 "letters" = "字母键";
@@ -645,6 +651,7 @@
 "only on this computer" = "仅在此计算机上";
 "Only spaces differ." = "仅空格不同。";
 "Only the name has changed." = "仅名称有更改。";
+"Only your commits that are not sent yet. You can always undo it." = "仅限你尚未推送的提交。随时可以撤销。";
 "Open" = "打开";
 "Open in another program" = "用其他程序打开";
 "Open in the Editor" = "在编辑器中打开";
@@ -724,6 +731,8 @@
 "Put Aside for Later" = "搁置";
 "Put Aside for Later…" = "搁置…";
 "Put Aside|git" = "已搁置";
+"Put in Order" = "整理";
+"Put Unsent Commits in Order" = "整理未推送的提交";
 "Putting changes aside…" = "正在搁置更改…";
 "Quick Look" = "快速查看";
 "Quit" = "退出";
@@ -779,6 +788,8 @@
 "Revert Safely" = "安全还原";
 "Revert Safely…" = "安全还原…";
 "Reverted with a new commit." = "已用新的提交还原。";
+"Reword" = "修改说明";
+"Reword…" = "修改说明…";
 "Right panel" = "右侧面板";
 "Rotate (R, Shift+R)" = "旋转 (R, Shift+R)";
 "Run in Terminal" = "在终端中运行";
@@ -886,6 +897,7 @@
 "Splitting…" = "正在分割…";
 "Statistics" = "统计信息";
 "Staying on the phone" = "保留在手机上";
+"stays as it is" = "保持不变";
 "Stop" = "停止";
 "Stop Keeping" = "停止管理";
 "Stopped. The other files stay on the phone." = "已停止。其余文件保留在手机上。";
@@ -928,6 +940,7 @@
 "The cable carries data." = "此数据线可以传输数据。";
 "The changes are back." = "更改已取回。";
 "The changes are back. They are also still put aside." = "更改已取回，同时仍保留在搁置中。";
+"The changes from {0} will be gone from the files." = "{0} 的更改将从文件中消失。";
 "The checksums differ." = "校验和不一致。";
 "The checksums match." = "校验和一致。";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "所选文件需要 {0}。可用空间为 {1}，其中 {2} 必须留空。";
@@ -937,6 +950,9 @@
 "The commit is corrected." = "提交已修正。";
 "The commit “{0}” is being reverted." = "正在还原提交“{0}”。";
 "The commit “{0}” is being taken over." = "正在取用提交“{0}”。";
+"The commits are in order, but the files are not the same as before. Undo brings everything back." = "提交已整理好，但文件与之前不同。“撤销”可以恢复一切。";
+"The commits are in order." = "提交已整理好。";
+"The commits of {0} are being put in order." = "正在整理 {0} 的提交。";
 "The commits were taken over." = "已取用这些提交。";
 "The computer does not fall asleep while files are being copied." = "复制文件期间，计算机不会进入睡眠。";
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
@@ -974,6 +990,7 @@
 "The link leads out of the folder, so it was not copied." = "链接指向文件夹之外，因此未复制。";
 "The name is too long." = "名称过长。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新分支从 {0} 开始。未提交的更改会一并带过去。";
+"The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "最新的在最上面。拖动提交即可移动，也可以按 Alt+↑ 和 Alt+↓。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "现在复制最早的文件，直到 {0}（{1}）。其余的可在另一个磁盘上完成。";
 "The Other Everywhere" = "全部采用对方的";
 "The Other|side" = "对方的";
@@ -1034,6 +1051,7 @@
 "There are no files on the clipboard." = "剪贴板中没有文件。";
 "There are no photos on this phone." = "此手机上没有照片。";
 "There are no subtitles in this file." = "此文件中没有字幕。";
+"There are no unsent commits that can be put in order." = "没有可以整理的未推送提交。";
 "There is a link in place of a folder, and nothing is written through it." = "文件夹的位置上是一个链接，程序不会通过链接写入。";
 "There is no main or master branch in this repository." = "此仓库中没有 main 或 master 分支。";
 "There is no preview for this kind of file." = "无法预览此类文件。";
@@ -1103,6 +1121,7 @@
 "To copy: {0}" = "待复制：{0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "要通过浏览器登录，需要 GitHub 的一个免费小程序，名为 gh。";
 "To open servers, open Terminal and enter this command:" = "要打开服务器，请打开终端并输入以下命令：";
+"together with {0}" = "连同 {0}";
 "Toolbar Icons" = "工具栏图标";
 "Toolbar icons:" = "工具栏图标：";
 "Tooltip delay:" = "工具提示延迟：";
@@ -1147,6 +1166,7 @@
 "Waiting for the server…" = "正在等待服务器…";
 "Wave" = "波形";
 "What Changed in This File" = "此文件中的更改";
+"What It Will Look Like" = "整理后的样子";
 "What to copy" = "要复制的内容";
 "What to do with the files on the phone" = "如何处理手机上的文件";
 "What you can do" = "您可以";
@@ -1190,6 +1210,7 @@
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} 在此期间已更改。请查看更改并重新选择部分。";
 "{0} has everything from {1} already." = "{0} 已包含 {1} 的全部内容。";
 "{0} has no commits of its own." = "{0} 没有自己的提交。";
+"{0} instead of {1}" = "{1} 个变为 {0} 个";
 "{0} is being moved onto {1}." = "正在将 {0} 移到 {1} 之上。";
 "{0} next difference • {1} close" = "{0} 下一处差异 • {1} 关闭";
 "{0} of {1}" = "{0} / {1}";
@@ -1202,6 +1223,7 @@
 "{0}, removed there" = "{0}，服务器上已移除";
 "{0}: all files of this folder, {1}" = "{0}：此文件夹中的所有文件，{1}";
 "“Finish” in the sidebar goes on where it stopped." = "单击侧边栏中的“继续完成”可从中断处继续。";
+"“{0}”" = "“{0}”";
 "“{0}” already contains:" = "“{0}”中已包含：";
 "“{0}” already exists." = "“{0}”已存在。";
 "“{0}” in line {1} does not exist in {2}." = "第 {1} 行中的“{0}”在 {2} 中不存在。";
