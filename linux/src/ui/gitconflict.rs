@@ -51,7 +51,6 @@ pub struct Conflicts {
     owner: OnceCell<Weak<GitWindow>>,
     pub strip: gtk::Box,
     words: gtk::Label,
-    solve: gtk::Button,
     abort: gtk::Button,
     pub root: gtk::Box,
     list: gtk::ListBox,
@@ -66,6 +65,9 @@ pub struct Conflicts {
     side_names: [gtk::Label; 2],
     takes: [gtk::Button; 2],
     sides: [CodeView; 2],
+    /// Above and below the file that is shown
+    head: gtk::Box,
+    foot: gtk::Box,
     side_scrolls: [gtk::ScrolledWindow; 2],
     result: CodeView,
     result_scroll: gtk::ScrolledWindow,
@@ -117,7 +119,6 @@ impl Conflicts {
             owner: OnceCell::new(),
             strip: gtk::Box::builder().spacing(10).css_classes(["notice", "warn"]).visible(false).build(),
             words: gtk::Label::builder().xalign(0.0).wrap(true).hexpand(true).build(),
-            solve: make(t("Solve the Conflict"), "button"),
             abort: make(t("Break Off and Return"), "button"),
             root: gtk::Box::builder().spacing(8).vexpand(true).visible(false).build(),
             list: gtk::ListBox::builder().css_classes(["shelf"]).build(),
@@ -130,6 +131,8 @@ impl Conflicts {
             side_names: [name(), name()],
             takes: [make(t("Take Mine"), "button"), make(t("Take the Other"), "button")],
             sides: [mine, other],
+            head: head(),
+            foot: gtk::Box::builder().spacing(8).css_classes(["solvefoot"]).build(),
             side_scrolls: [mine_scroll, other_scroll],
             result,
             result_scroll,
@@ -161,12 +164,10 @@ impl Conflicts {
 
     fn lay_out(self: &Rc<Self>) {
         self.strip.append(&Icon::new("warning", 16));
-        for part in [self.words.upcast_ref::<gtk::Widget>(), self.solve.upcast_ref(), self.abort.upcast_ref()] {
+        for part in [self.words.upcast_ref::<gtk::Widget>(), self.abort.upcast_ref()] {
             self.strip.append(part);
         }
-        for button in [&self.solve, &self.abort] {
-            button.set_valign(gtk::Align::Center);
-        }
+        self.abort.set_valign(gtk::Align::Center);
 
         let left = card();
         left.set_width_request(230);
@@ -180,7 +181,7 @@ impl Conflicts {
 
         let right = card();
         right.set_hexpand(true);
-        let top = head();
+        let top = &self.head;
         self.name.set_ellipsize(pango::EllipsizeMode::Start);
         self.name.set_width_chars(10);
         top.append(&self.name);
@@ -201,7 +202,7 @@ impl Conflicts {
             }
         }));
         top.append(&self.text_tools);
-        right.append(&top);
+        right.append(top);
 
         let sides = gtk::Box::builder().homogeneous(true).vexpand(true).build();
         for n in 0..2 {
@@ -233,14 +234,15 @@ impl Conflicts {
         text.append(&below);
         self.pages.add_child(&text);
         self.pages.add_child(&self.whole);
+        self.pages.add_named(&middle_note(t("Everything is solved. Finish it with the button at the top.")), Some("solved"));
         right.append(&self.pages);
 
-        let foot = gtk::Box::builder().spacing(8).css_classes(["solvefoot"]).build();
+        let foot = &self.foot;
         self.note.set_hexpand(true);
         self.note.set_ellipsize(pango::EllipsizeMode::End);
         foot.append(&self.note);
         foot.append(&self.ready);
-        right.append(&foot);
+        right.append(foot);
         self.root.append(&right);
     }
 
@@ -253,11 +255,6 @@ impl Conflicts {
                 }
             });
         };
-        when(&self.solve, |c| {
-            if let Some(owner) = c.owner() {
-                owner.go_to(Page::Conflicts);
-            }
-        });
         when(&self.abort, |c| c.break_off());
         when(&self.takes[0], |c| c.choose(Choice::Mine));
         when(&self.takes[1], |c| c.choose(Choice::Other));
@@ -363,7 +360,9 @@ impl Conflicts {
         self.list.remove_all();
         for (file, is_done) in self.files.borrow().iter() {
             let row = gtk::Box::builder().spacing(8).build();
-            row.append(&label(if *is_done { "✓" } else { "!" }, if *is_done { "sign good" } else { "sign bad" }));
+            let sign = label(if *is_done { "✓" } else { "!" }, "sign");
+            sign.add_css_class(if *is_done { "good" } else { "bad" });
+            row.append(&sign);
             let name = label(&one_line(&file.path.file_name().unwrap_or_default().to_string_lossy()), "");
             name.set_ellipsize(pango::EllipsizeMode::Middle);
             row.append(&name);
@@ -383,13 +382,10 @@ impl Conflicts {
         self.list.select_row(row.as_ref());
         if row.is_none() {
             self.shown.take();
-            self.pages.set_visible(false);
-            self.text_tools.set_visible(false);
-            self.name.set_text("");
-            self.count.set_text("");
             self.ready.set_sensitive(false);
-            self.note.set_text(t("Everything is solved. Finish it with the button at the top."));
+            self.pages.set_visible_child_name("solved");
         }
+        [&self.head, &self.foot].iter().for_each(|part| part.set_visible(row.is_some()));
     }
 
     fn show_words(&self) {
@@ -411,7 +407,6 @@ impl Conflicts {
         self.words.set_text(&[Some(what), turn, count].into_iter().flatten().collect::<Vec<_>>().join(" "));
         let can = standing.what != Some(Unfinished::Bisect);
         self.abort.set_visible(can);
-        self.solve.set_visible(solved < files.len() && !self.root.is_visible());
         let names = [if standing.mine.is_empty() { t("put aside") } else { mine }, other];
         for (label, name) in self.side_names.iter().zip(names) {
             label.set_text(&one_line(name));
@@ -494,7 +489,6 @@ impl Conflicts {
             own.shown.replace(new);
             own.is_edited.set(false);
             own.name.set_text(&one_line(&file.path.to_string_lossy()));
-            own.pages.set_visible(true);
             match (merged, sides) {
                 (Some(merged), _) => own.show_text(&file, &merged),
                 (None, sides) => own.show_whole(&file, sides.unwrap_or_default()),
@@ -627,14 +621,15 @@ impl Conflicts {
         let spots = self.spots.borrow();
         let Some(spot) = spots.get(self.current.get()) else { return };
         // Some lines above it are seen too
-        self.sides[0].show_line(spot.lines.start.saturating_sub(3));
-        self.sides[1].show_line(spot.lines.start.saturating_sub(3));
+        self.sides.iter().for_each(|side| side.show_from(spot.lines.start.saturating_sub(3)));
         if with_result {
             let buffer = self.result.buffer();
-            let at = buffer.iter_at_mark(&spot.start);
+            let line = buffer.iter_at_mark(&spot.start).line() as usize;
             drop(spots);
-            buffer.place_cursor(&at);
-            self.result.scroll_to_mark(&buffer.get_insert(), 0.0, true, 0.0, 0.2);
+            self.result.show_from(line.saturating_sub(2));
+            if let Some(at) = buffer.iter_at_line(line as i32) {
+                buffer.place_cursor(&at);
+            }
         }
     }
 

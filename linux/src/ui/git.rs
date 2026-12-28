@@ -1143,7 +1143,7 @@ pub fn show_commit_button(button: &gtk::Button, repo: &Repo) {
     button.set_sensitive(count > 0 || matches!(next, Some(Next::Finish(_))));
 }
 
-fn set_face(button: &gtk::Button, symbol: &str, title: &str, is_next: bool) {
+pub fn set_face(button: &gtk::Button, symbol: &str, title: &str, is_next: bool) {
     let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
     line.append(&Icon::new(symbol, 14));
     line.append(&gtk::Label::builder().label(title).ellipsize(gtk::pango::EllipsizeMode::End).build());

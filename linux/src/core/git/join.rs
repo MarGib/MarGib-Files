@@ -160,8 +160,8 @@ impl Repository {
         Ok(parse(&out))
     }
 
-    /// Moves the commits that only the present branch has onto another one. What a server has is never written anew.
-    pub fn rebase(&self, name: &str, onto: &str, aside: bool) -> Result<Unshelved> {
+    /// What a server has is never written anew, and neither is a history in which branches were joined.
+    pub fn may_rebase(&self, onto: &str) -> Result<()> {
         let count = |more: &[&str]| -> Result<u32> {
             let range = format!("{onto}..HEAD");
             let words = ["rev-list", "--count"].into_iter().chain(more.iter().take(1).copied()).chain([range.as_str()]).chain(more.iter().skip(1).copied()).chain(["--"]);
@@ -173,6 +173,12 @@ impl Repository {
         if count(&["--topo-order", "--not", "--remotes"])? < count(&[])? {
             return Err(Problem::Git(Reason::Sent, String::new()));
         }
+        Ok(())
+    }
+
+    /// Moves the commits that only the present branch has onto another one.
+    pub fn rebase(&self, name: &str, onto: &str, aside: bool) -> Result<Unshelved> {
+        self.may_rebase(onto)?;
         let command = ["-c", "rebase.updateRefs=false", "-c", "rebase.autoStash=false", "rebase", "--quiet", "--no-autosquash", "--no-stat", "--empty=drop", onto];
         self.join(Operation::Rebase, name, aside, || self.quiet(&command).run().map(drop))
     }

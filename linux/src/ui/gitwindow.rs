@@ -3,7 +3,7 @@
 use super::columns::Columns;
 use super::diff::{DiffPane, one_line};
 use super::files::{File, Files};
-use super::git::{Desk, Repo, SERVER, ask_author, show_commit_button, show_server_button};
+use super::git::{Desk, Repo, SERVER, ask_author, set_face, show_commit_button, show_server_button};
 use super::gitconflict::Conflicts;
 use super::githistory::History;
 use super::gitshelf::Shelf;
@@ -564,6 +564,7 @@ impl GitWindow {
         show_commit_button(&self.act, &self.repo);
         // Among the changes the button is below the description
         if self.is_solving() {
+            set_face(&self.act, "check", t("Finish"), true);
             self.act.set_sensitive(self.conflicts.is_ready());
         }
         self.act.set_visible(self.page.get() != 0 || self.is_solving() || matches!(self.repo.next(), Some(Next::Finish(_) | Next::Solve)));
@@ -850,7 +851,8 @@ impl GitWindow {
             }
             let is_broken = last.as_ref().is_some_and(|l| l.1 == Way::Broken);
             let was_broken = own.last.replace(last).is_some_and(|l| l.1 == Way::Broken);
-            if is_broken && !was_broken && own.work.borrow().is_none() {
+            let is_unfinished = matches!(own.repo.next(), Some(Next::Solve | Next::Finish(_)));
+            if is_broken && !was_broken && !is_unfinished && own.work.borrow().is_none() {
                 own.say_with(t("The last operation was interrupted."), Some(t("Return to the State Before")), Duration::from_secs(60));
             }
             let files = {

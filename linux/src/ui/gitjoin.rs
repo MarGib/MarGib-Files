@@ -98,7 +98,12 @@ impl App {
             let title = if how == How::Merge { t("Merge Branch") } else { t("Move onto a Branch") };
             let (own, other) = (exact.clone(), exact.clone());
             let look = move |r: &Repository, _: &Cancel| {
-                let commits = if how == How::Merge { r.commits_between("HEAD", &own)? } else { r.commits_between(&own, "HEAD")? };
+                let commits = if how == How::Merge {
+                    r.commits_between("HEAD", &own)?
+                } else {
+                    r.may_rebase(&own)?;
+                    r.commits_between(&own, "HEAD")?
+                };
                 Ok(Forecast { commits, conflicts: r.preview(&own)?, is_clean: r.is_clean()? })
             };
             let Some(forecast) = app.run_git(&desk, &repo, title, None, look).await else { return };
@@ -135,7 +140,8 @@ impl App {
             let exact = format!("refs/remotes/{name}");
             let (ahead, behind) = r.distance(&exact, "HEAD")?;
             let forecast = Forecast { commits: Vec::new(), conflicts: r.preview(&exact)?, is_clean: r.is_clean()? };
-            Ok((name, exact, ahead, behind, r.likes_rebase()?, forecast))
+            let may = r.may_rebase(&exact).is_ok();
+            Ok((name, exact, ahead, behind, may.then_some(r.likes_rebase()?), forecast))
         };
         let Some((name, exact, ahead, behind, on_top, forecast)) = self.run_git(desk, repo, t("Pull"), None, look).await else { return };
         let (window, content) = dialogs::frame(&desk.window(self), t("Pull"), 520);
@@ -149,12 +155,16 @@ impl App {
         note.set_wrap(true);
         note.set_ellipsize(gtk::pango::EllipsizeMode::None);
         note.set_max_width_chars(64);
+        note.set_visible(on_top.is_some());
         content.append(&note);
         let (answer, receiver) = Answer::new(&window);
         let class = |is_first: bool| if is_first { "primary" } else { "button" };
-        let mut list = vec![(t("Cancel"), "button", None), (t("Mine on Top"), class(on_top), Some(How::OnTop)), (t("Merge"), class(!on_top), Some(How::Merge))];
-        if on_top {
-            list.swap(1, 2);
+        let mut list =
+            vec![(t("Cancel"), "button", None), (t("Mine on Top"), class(on_top == Some(true)), Some(How::OnTop)), (t("Merge"), class(on_top != Some(true)), Some(How::Merge))];
+        match on_top {
+            Some(true) => list.swap(1, 2),
+            Some(false) => {}
+            None => drop(list.remove(1)),
         }
         if let Some(last) = dialogs::buttons(&content, &answer, &list).last() {
             last.grab_focus();

@@ -386,6 +386,15 @@ impl CodeView {
         }
     }
 
+    /// Brings a line to the top.
+    pub fn show_from(&self, line: usize) {
+        let buffer = self.buffer();
+        if let Some(at) = buffer.iter_at_line(line as i32) {
+            buffer.place_cursor(&at);
+            self.scroll_to_mark(&buffer.get_insert(), 0.0, true, 0.0, 0.0);
+        }
+    }
+
     /// None for a text without colors.
     pub fn set_language(&self, language: Option<&'static Language>) {
         self.imp().language.set(language);
@@ -655,7 +664,9 @@ impl CodeView {
         }
         let cursor = buffer.iter_at_mark(&buffer.get_insert());
         let (y, height) = self.line_yrange(&cursor);
-        snapshot.append_color(&rgba(c.stripe), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+        if !imp.bands.borrow().iter().any(|b| b.0.contains(&(cursor.line() as usize))) {
+            snapshot.append_color(&rgba(c.stripe), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+        }
 
         let first = self.line_at_y(screen.y()).0.offset();
         let mut last = self.line_at_y(screen.y() + screen.height()).0;
