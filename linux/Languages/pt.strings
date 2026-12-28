@@ -421,6 +421,7 @@
 "Paste" = "Colar";
 "Paste a checksum to compare:" = "Cole uma soma para comparar:";
 "Path copied." = "Caminho copiado.";
+"Pause" = "Pausar";
 "Pause / resume" = "Pausar / continuar";
 "Paused" = "Em pausa";
 "Permissions" = "Permissões";
@@ -489,6 +490,7 @@
 "Report" = "Relatório";
 "Restore Defaults" = "Restaurar padrões";
 "Result" = "Resultado";
+"Resume" = "Continuar";
 "Retry failed" = "Repetir os que falharam";
 "Right panel" = "Painel direito";
 "Rotate (R, Shift+R)" = "Girar (R, Shift+R)";
@@ -588,6 +590,7 @@
 "The checksums differ." = "As somas de verificação são diferentes.";
 "The checksums match." = "As somas de verificação coincidem.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Os arquivos escolhidos ocupam {0}. Há {1} livres e {2} têm de ficar livres.";
+"The chosen folders have no such files from this time." = "As pastas escolhidas não têm arquivos desse tipo desse período.";
 "The computer does not fall asleep while files are being copied." = "O computador não adormece enquanto copia arquivos.";
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
 "The copy differs from the file on the phone." = "A cópia é diferente do arquivo no telefone.";

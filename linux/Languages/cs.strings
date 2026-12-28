@@ -421,6 +421,7 @@
 "Paste" = "Vložit";
 "Paste a checksum to compare:" = "Vložte součet k porovnání:";
 "Path copied." = "Cesta zkopírována.";
+"Pause" = "Pozastavit";
 "Pause / resume" = "Pozastavit / pokračovat";
 "Paused" = "Pozastaveno";
 "Permissions" = "Oprávnění";
@@ -489,6 +490,7 @@
 "Report" = "Zpráva";
 "Restore Defaults" = "Obnovit výchozí";
 "Result" = "Výsledek";
+"Resume" = "Pokračovat";
 "Retry failed" = "Opakovat neúspěšné";
 "Right panel" = "Pravý panel";
 "Rotate (R, Shift+R)" = "Otočit (R, Shift+R)";
@@ -588,6 +590,7 @@
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Vybrané soubory zaberou {0}. Volných je {1} a {2} musí zůstat volných.";
+"The chosen folders have no such files from this time." = "Vybrané složky neobsahují žádné takové soubory z tohoto období.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";

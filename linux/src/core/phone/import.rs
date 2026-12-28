@@ -246,6 +246,10 @@ fn is_full(e: &std::io::Error) -> bool {
     matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded)
 }
 
+fn too_large() -> String {
+    t("This disk does not take files over 4 GB.").into()
+}
+
 fn reason(trouble: Trouble) -> String {
     if let Trouble::File(why) = trouble { why } else { t("The phone did not answer in time.").into() }
 }
@@ -267,8 +271,15 @@ impl Run<'_> {
             waiting.extend(items);
         }
         waiting.extend((0..self.unit_of.len()).filter(|n| self.unit_of[*n] == usize::MAX && self.is_waiting(*n)));
+        // They are not even tried, but the report names them
+        let largest = self.task.disk.room(&self.target).map_or(u64::MAX, |r| r.largest_file);
+        let large: Vec<usize> = waiting.extract_if(.., |n| self.item(*n).size > largest).collect();
+        for n in &large {
+            self.with_disk(|r| Ok(r.task.journal.set(*n, State::Failed(too_large()))?))?;
+        }
         let all = &self.task.journal.files;
-        self.progress = Progress { files: all.len(), files_done: all.len() - waiting.len(), bytes: all.iter().map(|f| f.item.size).sum(), ..Default::default() };
+        let bytes = all.iter().map(|f| f.item.size).sum::<u64>() - large.iter().map(|n| self.item(*n).size).sum::<u64>();
+        self.progress = Progress { files: all.len(), files_done: all.len() - waiting.len(), bytes, ..Default::default() };
         self.progress.bytes_done = self.progress.bytes - waiting.iter().map(|n| self.item(*n).size).sum::<u64>();
         let postponed = self.round(&waiting, true)?;
         if !postponed.is_empty() {
@@ -633,7 +644,7 @@ impl Run<'_> {
         }
         if let Some(room) = self.task.disk.room(&self.target) {
             if item.size > room.largest_file {
-                return Err(Trouble::File(t("This disk does not take files over 4 GB.").to_string()));
+                return Err(Trouble::File(too_large()));
             }
             let have = self.task.journal.files[n].sums.len() as u64 * CHUNK as u64;
             let reserve = if self.is_plain() { 0 } else { room.reserve };

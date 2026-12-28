@@ -855,6 +855,7 @@ fn large_files_do_not_go_to_fat() {
     assert!(matches!(Work::default().run(&line, &Bad { fat: true, ..Default::default() }, &mut journal, &nothing).0, End::Done));
     assert_eq!(verify(&phone, &journal), 1);
     assert!(!phone.reads.lock().unwrap().contains_key("DCIM/film.mp4"));
+    assert!(matches!(&journal.files.iter().find(|f| f.item.size > 5000).unwrap().state, State::Failed(why) if why.contains("4 GB")));
 }
 
 #[test]

@@ -421,6 +421,7 @@
 "Paste" = "Plak";
 "Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
 "Path copied." = "Pad gekopieerd.";
+"Pause" = "Pauzeer";
 "Pause / resume" = "Pauzeer / ga door";
 "Paused" = "Gepauzeerd";
 "Permissions" = "Bevoegdheden";
@@ -489,6 +490,7 @@
 "Report" = "Rapport";
 "Restore Defaults" = "Standaard herstellen";
 "Result" = "Resultaat";
+"Resume" = "Ga door";
 "Retry failed" = "Mislukte opnieuw proberen";
 "Right panel" = "Rechterpaneel";
 "Rotate (R, Shift+R)" = "Draai (R, Shift+R)";
@@ -588,6 +590,7 @@
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "De gekozen bestanden hebben {0} nodig. Er is {1} vrij en {2} moet vrij blijven.";
+"The chosen folders have no such files from this time." = "De gekozen mappen hebben geen zulke bestanden uit deze periode.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The copy differs from the file on the phone." = "De kopie verschilt van het bestand op de telefoon.";

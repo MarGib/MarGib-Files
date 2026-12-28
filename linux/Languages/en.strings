@@ -421,6 +421,7 @@
 "Paste" = "Paste";
 "Paste a checksum to compare:" = "Paste a checksum to compare:";
 "Path copied." = "Path copied.";
+"Pause" = "Pause";
 "Pause / resume" = "Pause / resume";
 "Paused" = "Paused";
 "Permissions" = "Permissions";
@@ -489,6 +490,7 @@
 "Report" = "Report";
 "Restore Defaults" = "Restore Defaults";
 "Result" = "Result";
+"Resume" = "Resume";
 "Retry failed" = "Retry failed";
 "Right panel" = "Right panel";
 "Rotate (R, Shift+R)" = "Rotate (R, Shift+R)";
@@ -588,6 +590,7 @@
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "The chosen files need {0}. There is {1} free, and {2} has to stay free.";
+"The chosen folders have no such files from this time." = "The chosen folders have no such files from this time.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";

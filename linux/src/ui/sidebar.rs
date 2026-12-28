@@ -11,7 +11,7 @@ use margib_core::names::{display_name, is_place, set_places, size_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -40,7 +40,8 @@ pub struct Sidebar {
     list: gtk::Box,
     rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
     disks: RefCell<Vec<Disk>>,
-    volumes: gio::VolumeMonitor,
+    /// Asked for only when the window is on the screen, because the system may take a while to begin with it
+    volumes: OnceCell<gio::VolumeMonitor>,
     /// A phone on the cable that shares nothing
     charging: Cell<Option<Maker>>,
 }
@@ -50,7 +51,7 @@ impl Default for Sidebar {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let root =
             gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(WIDTH).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
-        Sidebar { root, list, rows: Default::default(), disks: Default::default(), volumes: gio::VolumeMonitor::get(), charging: Cell::default() }
+        Sidebar { root, list, rows: Default::default(), disks: RefCell::new(vec![Disk::system()]), volumes: Default::default(), charging: Cell::default() }
     }
 }
 
@@ -128,6 +129,10 @@ impl App {
 }
 
 impl Disk {
+    fn system() -> Self {
+        Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None }
+    }
+
     /// Of a phone
     fn address(&self) -> Option<String> {
         self.volume.as_ref().and_then(phone::address_of)
@@ -212,11 +217,27 @@ impl Sidebar {
 impl App {
     /// Follows sticks, disks and servers that come and go.
     pub fn start_sidebar(self: &Rc<Self>) {
-        let volumes = &self.sidebar.volumes;
+        let (app, frames) = (self.clone(), Cell::new(0));
+        self.window.add_tick_callback(move |_, _| {
+            frames.set(frames.get() + 1);
+            if frames.get() < 2 {
+                return glib::ControlFlow::Continue;
+            }
+            app.watch_disks();
+            glib::ControlFlow::Break
+        });
+    }
+
+    fn volumes(&self) -> &gio::VolumeMonitor {
+        self.sidebar.volumes.get_or_init(gio::VolumeMonitor::get)
+    }
+
+    fn watch_disks(self: &Rc<Self>) {
+        let volumes = self.volumes();
         let app = self.clone();
         let changed = move || {
             app.read_disks();
-            app.phones_changed(&app.sidebar.volumes);
+            app.phones_changed(app.volumes());
         };
         let (a, b, c, d, e) = (changed.clone(), changed.clone(), changed.clone(), changed.clone(), changed.clone());
         volumes.connect_volume_added(move |_, _| a());
@@ -256,9 +277,8 @@ impl App {
 
     /// Asks the disks in the background, because a sleeping one can take seconds to answer.
     fn read_disks(self: &Rc<Self>) {
-        let volumes = &self.sidebar.volumes;
-        let computer = Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None };
-        let mut found = vec![computer];
+        let volumes = self.volumes();
+        let mut found = vec![Disk::system()];
         let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
             let root = mount.as_ref().map(|m| m.root());
             let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(phone::address_of)).unwrap_or_default();
