@@ -1,0 +1,157 @@
+using System.Text;
+using System.Web.Script.Serialization;
+using MarGibFiles.Git;
+
+namespace MarGibFiles.Tests;
+
+/// <summary>What the program reads from Git and from its files. The cases are shared with the versions for macOS and Ubuntu.</summary>
+internal static class GitCaseChecks
+{
+    private static readonly Dictionary<string, object> All =
+        (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(File.ReadAllText("shared/git-cases.json"));
+
+    private static object[] List(object? value) => (object[]?)value ?? new object[0];
+
+    /// <summary>What is not there is null.</summary>
+    private static object? Get(object of, string key) => ((Dictionary<string, object>)of).TryGetValue(key, out var value) ? value : null;
+    private static string Text(object of, string key) => (string)Get(of, key)!;
+    private static bool Is(object of, string key) => Get(of, key) is true;
+
+    private static void Each(string section, Action<object> check)
+    {
+        var cases = List(All[section]);
+        Check.True(cases.Length > 0, "no cases of " + section);
+        foreach (var c in cases) check(c);
+    }
+
+    /// <summary>For cases with an input and one answer.</summary>
+    private static void Pairs(string section, Func<string, object?> answer) => Each(section, c => Check.Same(List(c)[1], answer((string)List(c)[0]), $"{section}: {List(c)[0]}"));
+
+    private static string Shown(GitAddress a) => a.Kind switch { ServerKind.OnlyHere => "none", ServerKind.GitHub => "github:" + a.Name, ServerKind.Server => "server:" + a.Name, _ => "folder:" + a.Name };
+
+    private static string Name(GitReason reason) => reason switch
+    {
+        GitReason.NotOwner => "not owner", GitReason.ServerKey => "server key", GitReason.BothSides => "both sides", GitReason.NoAuthor => "no author", GitReason.NoServer => "no server",
+        _ => reason.ToString().ToLowerInvariant()
+    };
+
+    private static void CheckChanges(List<GitChange> changes, object? cases)
+    {
+        string Line(string path, string sign, string? from, bool a, bool b, bool c) => $"{sign} {path} < {from} {a} {b} {c}";
+        Check.Same(string.Join("\n", List(cases).Select(c => Line(Text(c, "path"), Text(c, "sign"), (string?)Get(c, "from"), Is(c, "untracked"), Is(c, "folder"), Is(c, "partly")))),
+            string.Join("\n", changes.Select(c => Line(c.Path, c.Letter, c.From, c.IsUntracked, c.IsFolder, c.IsPartlyPrepared))));
+    }
+
+    public static void VersionsAndHeads()
+    {
+        Each("version", c =>
+        {
+            var expected = List(List(c)[1]);
+            Check.Same(expected.Length == 0 ? null : new Version((int)expected[0], (int)expected[1]), GitProgram.ParseVersion((string)List(c)[0]), (string)List(c)[0]);
+        });
+        Pairs("head", text => GitHead.Parse(Encoding.UTF8.GetBytes(text)) is var h && h.Branch != null ? "branch:" + h.Branch : h.Commit != null ? "commit:" + h.Commit : "unknown");
+    }
+
+    public static void Settings()
+    {
+        Each("config", c =>
+        {
+            string what = Text(c, "what");
+            var config = GitConfig.Parse(Encoding.UTF8.GetBytes(Text(c, "text")));
+            Check.Same(string.Join("\n", List(Get(c, "unusual"))), string.Join("\n", config.Unusual), what);
+            Check.Same(Is(c, "bare"), config.IsBare, what);
+            Check.Same((string?)Get(c, "worktree"), config.Worktree, what);
+            if (Get(c, "branch") is not string branch) return;
+            Check.Same(Text(c, "server"), Shown(config.AddressFor(branch)), what);
+            Check.Same((string?)Get(c, "upstream"), config.Upstream(branch) is var (remote, name) ? remote + "/" + name : null, what);
+        });
+        Check.True(GitConfig.Parse(new byte[] { 0x5B, 0x61, 0x5D, 0x0A, 0xFF }).Unusual.Count > 0, "a file that is not text is taken as harmless");
+        Check.True(GitConfig.Parse(null).Unusual.Count > 0, "a file that cannot be read is taken as harmless");
+    }
+
+    /// <summary>Git writes every backslash twice, and a drive looks like the name of a server.</summary>
+    public static void FoldersOfWindows()
+    {
+        var config = GitConfig.Parse(Encoding.UTF8.GetBytes("[remote \"origin\"]\n\turl = C:\\\\Users\\\\Alex\\\\server.git\n"));
+        Check.Same(0, config.Unusual.Count);
+        Check.Same(@"folder:C:\Users\Alex\server.git", Shown(config.AddressFor("main")));
+        Check.True(GitConfig.Parse(Encoding.UTF8.GetBytes("[remote \"origin\"]\n\turl = C:\\\\a\\b\n")).Unusual.Count == 1, "a single backslash is taken as harmless");
+        foreach (var (url, shown) in new[] { ("D:/a/b", "folder:D:/a/b"), (@"\\nas\git\a", @"folder:\\nas\git\a"), ("file:///C:/a/b", "folder:C:/a/b"), ("file://nas/a", "folder://nas/a"), (@"..\a", @"folder:..\a") })
+            Check.Same(shown, Shown(GitAddress.From(url)), url);
+    }
+
+    public static void Addresses()
+    {
+        Each("address", c =>
+        {
+            var address = GitAddress.From(Text(c, "url"));
+            Check.Same(Text(c, "shown"), Shown(address), Text(c, "url"));
+            Check.Same((string?)Get(c, "page"), address.Page, Text(c, "url"));
+        });
+        Pairs("plain_address", url => GitAddress.IsPlain(url));
+        Pairs("cleaned", GitAddress.Clean);
+        Each("link", c => Check.Same((string?)Get(c, "link"), GitAddress.From(Text(c, "url")).PageOf(Text(c, "version"), Text(c, "path"), Is(c, "folder"))));
+    }
+
+    public static void StatesOfFiles() => Each("status", c =>
+    {
+        string what = Text(c, "what");
+        var status = GitStatus.Parse(Text(c, "output"));
+        Check.Same((string?)Get(c, "branch"), status.Branch, what);
+        Check.Same((string?)Get(c, "commit"), status.Commit, what);
+        Check.Same((string?)Get(c, "upstream"), status.Upstream, what);
+        Check.Same((int?)Get(c, "ahead"), status.Distance?.Ahead, what);
+        Check.Same((int?)Get(c, "behind"), status.Distance?.Behind, what);
+        CheckChanges(status.Changes, Get(c, "changes"));
+        foreach (var folder in (Dictionary<string, object>?)Get(c, "signs") ?? new())
+        {
+            var signs = status.SignsIn(folder.Key);
+            foreach (var name in (Dictionary<string, object>)folder.Value)
+                Check.Same((string?)name.Value, signs[name.Key] is { } sign ? GitChange.LetterOf(sign) : null, $"{what}: {folder.Key}/{name.Key}");
+        }
+    });
+
+    public static void AnswersOfTheServer()
+    {
+        Pairs("push", output =>
+        {
+            try { return GitRepository.ParsePush(output) switch { true => "sent", false => "nothing", _ => null }; }
+            catch (GitException ex) { return Name(ex.Reason); }
+        });
+        Each("progress", c =>
+        {
+            var found = GitProgress.Parse((string)List(c)[0]);
+            Check.Same((string?)List(c)[1], found?.Step.ToString().ToLowerInvariant(), (string)List(c)[0]);
+            Check.Same((int?)List(c)[2], found?.Percent, (string)List(c)[0]);
+        });
+    }
+
+    public static void Errors()
+    {
+        Pairs("error", text => Name(GitProgram.ReasonOf(text)));
+        Each("endangered", c => Check.Same(string.Join("\n", List(List(c)[1])), string.Join("\n", GitProgram.Endangered((string)List(c)[0]))));
+    }
+
+    public static void DifferencesAndHistory()
+    {
+        Each("diff", c =>
+        {
+            var diff = GitDiff.Parse(Encoding.UTF8.GetBytes(Text(c, "output")));
+            Check.Same(string.Join("\n", List(Get(c, "lines")).Select(l => string.Join("|", List(l)))),
+                string.Join("\n", diff.Lines.Select(l => $"{l.Kind.ToString().ToLowerInvariant()}|{l.Old}|{l.New}|{l.Text}")), Text(c, "what"));
+            Check.Same(Is(c, "binary"), diff.IsBinary, Text(c, "what"));
+        });
+        Each("log", c => Check.Same(
+            string.Join("\n", List(Get(c, "commits")).Select(x => $"{Get(x, "id")} {string.Join(",", List(Get(x, "parents")))} {Get(x, "author")} {Get(x, "time")} {Get(x, "subject")}")),
+            string.Join("\n", GitCommit.Parse(Text(c, "output")).Select(x => $"{x.Id} {string.Join(",", x.Parents)} {x.Author} {x.Time} {x.Subject}"))));
+        Each("files", c => CheckChanges(GitCommit.ParseFiles(Text(c, "output")), Get(c, "changes")));
+    }
+
+    public static void BranchesAndNames()
+    {
+        Each("branches", c => Check.Same(
+            string.Join("\n", List(Get(c, "branches")).Select(b => $"{Get(b, "name")}|{Get(b, "remote")}|{Get(b, "upstream")}|{Get(b, "current")}|{Get(b, "gone")}|{Get(b, "time")}")),
+            string.Join("\n", GitBranch.Parse(Text(c, "output"), List(Get(c, "remotes")).Cast<string>()).Select(b => $"{b.Name}|{b.Remote}|{b.Upstream}|{b.IsCurrent}|{b.IsGone}|{b.Time}"))));
+        Pairs("secret", name => GitRepository.IsSecret(name));
+    }
+}

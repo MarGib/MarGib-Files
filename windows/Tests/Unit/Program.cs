@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace MarGibFiles.Tests;
 
-/// <summary>Runs every public method of the classes whose names end with "Checks", and ends with 1 when any of them fails.</summary>
+/// <summary>Runs every public method of the classes whose names end with "Checks", and ends with 1 when any of them fails. The name of a class, and of one of its methods, limits it to them.</summary>
 internal static class Program
 {
     private static int Main(string[] args)
@@ -10,8 +10,8 @@ internal static class Program
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Length > 1 && args[0] == "sound") { SoundChecks.Describe(args.Skip(1).ToArray()); return 0; }
         int failed = 0, passed = 0;
-        foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Name.EndsWith("Checks", StringComparison.Ordinal)))
-            foreach (var check in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => m.GetParameters().Length == 0))
+        foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Name.EndsWith("Checks", StringComparison.Ordinal) && (args.Length == 0 || t.Name == args[0])))
+            foreach (var check in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => m.GetParameters().Length == 0 && (args.Length < 2 || m.Name == args[1])))
                 try
                 {
                     check.Invoke(null, null);
