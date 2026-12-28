@@ -6,7 +6,7 @@ use super::label;
 use super::panel::Cursor;
 use super::style::spawn;
 use super::table::{Table, column};
-use super::tools::{bottom, button, close_button, field, list_of_problems, wide_frame};
+use super::tools::{bottom, button, cancel_button, field, list_of_problems, wide_frame};
 use gtk::gio;
 use gtk::prelude::*;
 use margib_core::names::display_name;
@@ -70,7 +70,7 @@ pub fn show(app: &Rc<App>) {
             });
         })
     };
-    content.append(&bottom(&note, &[&close_button(&window), &apply]));
+    content.append(&bottom(&note, &[&cancel_button(&window), &apply]));
     let refresh = {
         let (table, note, apply) = (table.clone(), note.clone(), apply.downgrade());
         Rc::new(move || {
