@@ -672,9 +672,21 @@ impl Window {
                 let read = background(move || {
                     let mut new = Vec::new();
                     let result = scan::read(&work_line, is_phone, &work_cancel, &mut |items| new.extend(items.into_iter().filter(|i| !known.contains(&i.path))));
-                    result.is_ok().then_some(new)
+                    result.map(|()| new)
                 });
-                let Some(new) = read.await.filter(|_| !cancel.is_set()) else { return };
+                let read = read.await;
+                if cancel.is_set() {
+                    return;
+                }
+                let new = match read {
+                    Ok(new) => new,
+                    // What was shown may be only a part, so the list begins anew when the phone is back
+                    Err(Trouble::Away(away)) => {
+                        own.away.set(Some(away));
+                        return own.show_guide();
+                    }
+                    Err(_) => return,
+                };
                 if !new.is_empty() {
                     own.found.borrow_mut().extend(new);
                     pauses = LATER.iter();
