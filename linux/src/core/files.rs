@@ -277,3 +277,35 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
     }
     result
 }
+
+/// Replaces the contents of a file. The new ones are written next to it and take its place, owner and
+/// permissions only when they are complete.
+pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
+    // A link stays a link: what it points to is replaced
+    let path = &path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let old = path.metadata().ok();
+    let part = part_path(path);
+    let _ = std::fs::remove_file(&part);
+    let mut file = match new_file(&part, if old.is_some() { 0o600 } else { 0o666 }) {
+        Ok(file) => file,
+        // A file may be open for writing in a folder that is not
+        Err(_) if old.is_some() => return Ok(std::fs::write(path, bytes)?),
+        Err(e) => return Err(e.into()),
+    };
+    let mut write = || -> Result<()> {
+        file.write_all(bytes)?;
+        if let Some(old) = &old {
+            if (old.uid(), old.gid()) != file.metadata().map(|m| (m.uid(), m.gid()))? {
+                let _ = std::os::unix::fs::fchown(&file, Some(old.uid()), Some(old.gid()));
+            }
+            file.set_permissions(PermissionsExt::from_mode(old.mode()))?;
+        }
+        file.sync_all()?;
+        Ok(std::fs::rename(&part, path)?)
+    };
+    let result = write();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    result
+}

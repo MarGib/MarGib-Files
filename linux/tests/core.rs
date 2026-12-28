@@ -325,3 +325,34 @@ fn every_text_is_readable_in_every_theme() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+#[test]
+fn text_keeps_its_encoding_and_line_ends() {
+    use margib_core::textfile::{Encoding, LineEnd, read, save};
+    let place = place("text");
+
+    let file = place.path("a.txt");
+    for encoding in margib_core::textfile::ENCODINGS {
+        for end in [LineEnd::Lf, LineEnd::CrLf] {
+            save(&file, "Zażółć\ngęślą śźń\n", encoding, end).unwrap();
+            let back = read(&file, 1 << 20, None).unwrap();
+            assert_eq!((back.text.as_str(), back.encoding, back.line_end), ("Zażółć\ngęślą śźń\n", encoding, end));
+        }
+    }
+    // The old text stays when the new one does not fit
+    assert!(save(&file, "漢", Encoding::Iso8859_2, LineEnd::Lf).is_err());
+    assert!(read(&file, 1 << 20, None).unwrap().text.starts_with("Zażółć"));
+    // A character cut in half is left out, and permissions and links stay
+    std::fs::write(&file, "aż").unwrap();
+    let cut = read(&file, 2, None).unwrap();
+    assert_eq!((cut.text.as_str(), cut.is_cut), ("a", true));
+    std::fs::set_permissions(&file, PermissionsExt::from_mode(0o750)).unwrap();
+    let link = place.path("link");
+    symlink(&file, &link).unwrap();
+    save(&link, "new", Encoding::Utf8, LineEnd::Lf).unwrap();
+    assert!(link.is_symlink());
+    assert_eq!(file.metadata().unwrap().permissions().mode() & 0o777, 0o750);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "new");
+    std::fs::write(&file, b"a\0b").unwrap();
+    assert!(read(&file, 100, None).is_err());
+}

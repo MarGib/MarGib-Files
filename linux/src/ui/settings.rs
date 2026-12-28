@@ -214,7 +214,9 @@ fn themes(app: &Rc<App>, selected: &str) -> gtk::Box {
             button.set_group(first.as_ref());
             first.get_or_insert_with(|| button.clone());
             if id == selected {
-                button.connect_map(|b| drop(b.grab_focus()));
+                button.connect_map(|b| {
+                    b.grab_focus();
+                });
             }
             let app = app.clone();
             button.connect_toggled(move |button| {
