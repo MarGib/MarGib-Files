@@ -82,14 +82,22 @@ NSString *MGShortcutText(NSMenuItem *item) {
         __block NSString *text;
         [self toast:L(@"Reading the folder…")];
         MGBackground(^{ text = MGFolderSummary(path); }, ^{ MGShowText(self.window, path.lastPathComponent, text); });
-    } else if ([MGPlayer canPlay:it.path]) [MGPlayer open:it.path];
+    } else if ([MGEditor reads:it]) [self read:it];
+    else if ([MGPlayer canPlay:it.path]) [MGPlayer open:it.path];
     else [self togglePreviewPanel];
+}
+
+/// Text opens in our own window, with line numbers and colours. The same key closes it again.
+- (void)read:(MGItem *)it {
+    __weak typeof(self) me = self;
+    if (![MGEditor closeReading:it.path]) [MGEditor open:it.path editing:NO failed:^(NSError *error) { [me togglePreviewPanel]; }];
 }
 
 - (void)quickLook:(id)sender {
     MGItem *it = self.active.cursor;
     BOOL open = QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible;
     if (!open && it && !it->isParent && !it->isRemote && it->isFolder && !it->isPackage) { [self view:sender]; return; }
+    if (!open && it && self.active.targets.count < 2 && [MGEditor reads:it]) { [self read:it]; return; }
     // The panel of macOS cannot jump well, knows no subtitles and waits for the cloud without a word.
     if (!open && it && !it->isParent && !it->isRemote && !it->isFolder && self.active.targets.count < 2 && [MGPlayer canPlay:it.path]) { [MGPlayer open:it.path]; return; }
     if ([self requireLocal:self.active]) [self togglePreviewPanel];
@@ -129,10 +137,8 @@ NSString *MGShortcutText(NSMenuItem *item) {
 - (void)edit:(id)sender {
     MGItem *it = self.localFile;
     if (!it) return;
-    if (it->size > 2 << 20) { [self toast:L(@"Files over 2 MB open in the viewer.")]; [self togglePreviewPanel]; return; }
-    NSError *error;
-    [MGEditor open:it.path error:&error];
-    [self refuse:error];
+    __weak typeof(self) me = self;
+    [MGEditor open:it.path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
 }
 
 - (void)revealInFinder:(id)sender {
@@ -368,7 +374,7 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
 
 - (void)newFile:(id)sender {
     [self create:L(@"New file") value:L(@"new.txt") make:^BOOL(NSString *path, NSError **error) {
-        return [MGFileOps createEmptyFile:path error:error] && (([MGEditor open:path error:error]), YES);
+        return [MGFileOps createEmptyFile:path error:error] && (([MGEditor open:path editing:YES failed:nil]), YES);
     }];
 }
 

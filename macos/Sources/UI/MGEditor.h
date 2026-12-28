@@ -1,9 +1,14 @@
-// The built-in text editor (F4).
+// Text files: first for reading only (Space, F3), and after F4 or the button Edit for writing, in the same window at the same place.
 #import <Cocoa/Cocoa.h>
+#import "MGItem.h"
 
-@interface MGEditor : NSWindowController <NSWindowDelegate, NSTextViewDelegate>
-/// Opens a window, or brings forward the one that already edits this file.
-+ (void)open:(NSString *)path error:(NSError **)error;
+@interface MGEditor : NSWindowController <NSWindowDelegate, NSTextFieldDelegate>
+/// YES when a text window shows more of this file than Quick Look does. Looks into the file.
++ (BOOL)reads:(MGItem *)item;
+/// Opens a window, or brings forward the one that has this file. `failed` is called when it is no text.
++ (void)open:(NSString *)path editing:(BOOL)editing failed:(void (^)(NSError *error))failed;
+/// Closes the window that shows this file for reading. NO when there is none.
++ (BOOL)closeReading:(NSString *)path;
 /// NO when an editor with unsaved text wants to stay open.
 + (BOOL)allSaved;
 @end

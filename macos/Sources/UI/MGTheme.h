@@ -1,6 +1,7 @@
 // Colours and fonts of the window. "System", "Light" and "Dark" use the colours of macOS itself.
 #import <Cocoa/Cocoa.h>
 #import "MGItem.h"
+#import "MGSyntax.h"
 
 /// A paler tone that still follows light and dark. -colorWithAlphaComponent: outside of drawing takes the colour of macOS,
 /// not that of the chosen theme: white on white when the two differ.
@@ -34,6 +35,8 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 /// Quiet text on the coloured rows of a comparison.
 @property (readonly) NSColor *dimOnColor;
 - (NSColor *)colorForKind:(MGKind)kind;
+/// Source code in the text editor.
+- (NSColor *)colorForRole:(MGRole)role;
 + (NSColor *)colorForTag:(MGTag)tag;
 
 /// For explanations and other text of less weight. Darker than the one of macOS, which is too faint for small letters (3.9 : 1).
