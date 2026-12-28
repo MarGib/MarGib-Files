@@ -142,7 +142,9 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 let row = row(Icon::new(symbol, 15).upcast(), &title, "", true);
                 // Only the first menu holds the pointer and the keyboard. Were each submenu to do it too,
                 // closing one with Escape would leave the window without both.
-                let sub = gtk::Popover::builder().autohide(false).has_arrow(false).position(gtk::PositionType::Right).valign(gtk::Align::Start).css_classes(["menu"]).build();
+                let sub = new_popover(gtk::PositionType::Right);
+                sub.set_autohide(false);
+                sub.set_valign(gtk::Align::Start);
                 fill(app, &sub, inside, Rc::default(), close.clone(), None);
                 sub.set_parent(&row.button);
                 let show = {
@@ -241,9 +243,21 @@ fn arrows(list: &gtk::Box, open: Open, beside: Option<Beside>) -> gtk::EventCont
     keys
 }
 
+/// GTK 4.14 forgets the pointer when a popover is hidden, but a late motion event makes it remember the popover again.
+/// Without its surface that would be a crash at the next layout, so it has to forget once more before the surface goes.
+fn new_popover(position: gtk::PositionType) -> gtk::Popover {
+    let popover = gtk::Popover::builder().has_arrow(false).position(position).css_classes(["menu"]).build();
+    popover.connect_unrealize(|popover| {
+        popover.set_sensitive(false);
+        popover.set_sensitive(true);
+    });
+    popover
+}
+
 /// Opens a menu at a widget. It is gone again when it closes.
 pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64)>, entries: Vec<Entry>) -> gtk::Popover {
-    let popover = gtk::Popover::builder().has_arrow(false).position(gtk::PositionType::Bottom).halign(gtk::Align::Start).css_classes(["menu"]).build();
+    let popover = new_popover(gtk::PositionType::Bottom);
+    popover.set_halign(gtk::Align::Start);
     show(app, &popover, entries, Rc::default(), None);
     popover.set_parent(parent);
     if let Some((x, y)) = at {
@@ -301,7 +315,8 @@ impl Default for Bar {
     fn default() -> Self {
         let widget = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         widget.add_css_class("menubar");
-        let popover = gtk::Popover::builder().has_arrow(false).position(gtk::PositionType::Bottom).halign(gtk::Align::Start).css_classes(["menu"]).build();
+        let popover = new_popover(gtk::PositionType::Bottom);
+        popover.set_halign(gtk::Align::Start);
         popover.set_parent(&widget);
         Bar { widget, buttons: Default::default(), popover, now: Default::default(), sub: Default::default() }
     }
