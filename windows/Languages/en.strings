@@ -24,6 +24,7 @@
 "Author and License" = "Author and License";
 "Automatic checking is off." = "Automatic checking is off.";
 "Back" = "Back";
+"Bamboo" = "Bamboo";
 "Bars" = "Bars";
 "Black or white" = "Black or white";
 "Blue" = "Blue";
@@ -158,6 +159,7 @@
 "Find Duplicates (Left + Right)" = "Find Duplicates (Left + Right)";
 "Find:" = "Find:";
 "First {0} results" = "First {0} results";
+"Fjord" = "Fjord";
 "Focal length" = "Focal length";
 "Folder" = "Folder";
 "folder" = "folder";
@@ -208,6 +210,7 @@
 "Language" = "Language";
 "Language:" = "Language:";
 "Larger subtitles" = "Larger subtitles";
+"Lavender" = "Lavender";
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
@@ -341,7 +344,9 @@
 "Rotate (R, Shift+R)" = "Rotate (R, Shift+R)";
 "Run in Terminal" = "Run in Terminal";
 "Safely eject" = "Safely eject";
+"Sakura" = "Sakura";
 "same date" = "same date";
+"Samurai" = "Samurai";
 "Save" = "Save";
 "Save anyway" = "Save anyway";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
@@ -363,6 +368,7 @@
 "Select files or folders first." = "Select files or folders first.";
 "Select one file." = "Select one file.";
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
+"Sepia" = "Sepia";
 "Server:" = "Server:";
 "Settings…" = "Settings…";
 "SFTP opens in a terminal, which asks for the password itself." = "SFTP opens in a terminal, which asks for the password itself.";

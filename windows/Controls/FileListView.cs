@@ -454,7 +454,7 @@ public sealed class FileListView : FrameworkElement
         else
         {
             if (it.IsHidden) dc.PushOpacity(0.55);
-            FileIcons.Draw(dc, it.FileKind, iconX, middle, icon);
+            FileIcons.Draw(dc, it.FileKind, iconX, middle, icon, strong);
             if (it.IsHidden) dc.Pop();
         }
 

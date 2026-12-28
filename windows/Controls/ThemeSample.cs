@@ -11,7 +11,7 @@ namespace MarGibFiles.Controls;
 internal sealed class ThemeSample : FrameworkElement
 {
     private readonly string _id;
-    public ThemeSample(string id) { _id = id; Width = 52; Height = 36; }
+    public ThemeSample(string id) { _id = id; Width = 56; Height = 38; }
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -37,7 +37,7 @@ internal sealed class ThemeSample : FrameworkElement
         for (int i = 0; i < 4; i++)
         {
             var brush = Fill(i == 1 ? accent : Color.FromArgb(140, text.R, text.G, text.B));
-            double y = 6 + i * 7;
+            double y = 7 + i * 7;
             dc.DrawRoundedRectangle(brush, null, new Rect(Side + 5, y, i == 1 ? 28 : 24 - i * 4, 3.5), 1.75, 1.75);
             if (i < 3) dc.DrawEllipse(brush, null, new Point(7, y + 1.75), 2, 2);
         }

@@ -43,7 +43,7 @@ internal sealed class SettingsWindow : Window
     {
         (_read, _apply, _icons) = (read, apply, icons);
         Owner = owner;
-        Width = 660;
+        Width = 760;
         MaxHeight = SystemParameters.WorkArea.Height;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -215,29 +215,31 @@ internal sealed class SettingsWindow : Window
         return box;
     }
 
-    /// <summary>Light themes in one row and dark ones in the next. The name of the chosen one, or of the one pointed at, is above them.</summary>
+    /// <summary>Light themes in one row and dark ones in the next, each with its name.</summary>
     private StackPanel Themes(string selected)
     {
-        var name = Ui.Text(ThemeService.Title(selected), "TextSecondary", 13);
-        var all = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
-        all.Children.Add(Row(T("Theme:"), name));
-        AutomationProperties.SetName(name, ThemeService.Title(selected));
+        var all = new StackPanel { Margin = new Thickness(0, 9, 0, 8) };
+        all.Children.Add(Ui.Text(T("Theme:").TrimEnd(':', ' ', ' '), size: 13));
         foreach (var ids in new[] { new[] { "system" }.Concat(ThemeService.LightIds), ThemeService.DarkIds })
         {
-            var row = new WrapPanel { Margin = new Thickness(-4, 0, 0, 0) };
+            var row = new WrapPanel { Margin = new Thickness(-8, 6, -8, 0) };
             foreach (string id in ids) row.Children.Add(Tile(id));
             all.Children.Add(row);
         }
         return all;
 
-        RadioButton Tile(string id)
+        StackPanel Tile(string id)
         {
-            var tile = new RadioButton { Content = new ThemeSample(id), Tag = "theme-" + id, IsChecked = id == selected, GroupName = "theme", ToolTip = ThemeService.Title(id), Style = (Style)FindResource("ThemeTile") };
+            var tile = new RadioButton { Content = new ThemeSample(id), Tag = "theme-" + id, IsChecked = id == selected, GroupName = "theme", HorizontalAlignment = HorizontalAlignment.Center, Style = (Style)FindResource("ThemeTile") };
             AutomationProperties.SetName(tile, ThemeService.Title(id));
             tile.Checked += (_, _) => Change(s => s.Theme = id);
-            tile.MouseEnter += (_, _) => name.Text = ThemeService.Title(id);
-            tile.MouseLeave += (_, _) => name.Text = ThemeService.Title(selected);
-            return tile;
+            var name = Ui.Text(ThemeService.Title(id), id == selected ? "TextPrimary" : "TextSecondary", 11, bold: id == selected);
+            name.TextAlignment = TextAlignment.Center;
+            var both = new StackPanel { Width = 86, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+            both.Children.Add(tile);
+            both.Children.Add(name);
+            both.MouseLeftButtonUp += (_, _) => tile.IsChecked = true;
+            return both;
         }
     }
 

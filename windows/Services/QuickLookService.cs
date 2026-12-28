@@ -133,7 +133,7 @@ public static class QuickLookService
         }
 
         var about = new StackPanel();
-        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
+        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind, usual: !ThemeService.IsDark)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
         var name = Ui.Text(Path.GetFileName(path), size: 16, bold: true);
         var note = Ui.Note(T("There is no preview for this kind of file."));
         name.TextAlignment = note.TextAlignment = TextAlignment.Center;

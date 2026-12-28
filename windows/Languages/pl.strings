@@ -24,6 +24,7 @@
 "Author and License" = "Autor i licencja";
 "Automatic checking is off." = "Wyłączono automatyczne sprawdzanie.";
 "Back" = "Wstecz";
+"Bamboo" = "Bambus";
 "Bars" = "Słupki";
 "Black or white" = "Czarne lub białe";
 "Blue" = "Niebieska";
@@ -158,6 +159,7 @@
 "Find Duplicates (Left + Right)" = "Znajdź duplikaty (lewy + prawy)";
 "Find:" = "Znajdź:";
 "First {0} results" = "Pierwsze wyniki: {0}";
+"Fjord" = "Fiord";
 "Focal length" = "Ogniskowa";
 "Folder" = "Folder";
 "folder" = "folder";
@@ -208,6 +210,7 @@
 "Language" = "Język (Language)";
 "Language:" = "Język:";
 "Larger subtitles" = "Większe napisy";
+"Lavender" = "Lawenda";
 "Leave one copy in every group." = "Zostaw jedną kopię w każdej grupie.";
 "Left panel" = "Lewy panel";
 "Lens" = "Obiektyw";
@@ -341,7 +344,9 @@
 "Rotate (R, Shift+R)" = "Obróć (R, Shift+R)";
 "Run in Terminal" = "Uruchom w Terminalu";
 "Safely eject" = "Bezpiecznie wysuń";
+"Sakura" = "Sakura";
 "same date" = "ta sama data";
+"Samurai" = "Samuraj";
 "Save" = "Zapisz";
 "Save anyway" = "Zapisz mimo to";
 "Save changes to “{0}”?" = "Zapisać zmiany w „{0}”?";
@@ -363,6 +368,7 @@
 "Select files or folders first." = "Najpierw zaznacz pliki lub foldery.";
 "Select one file." = "Zaznacz jeden plik.";
 "Selected {0} ({1}) · {2}" = "Zaznaczono {0} ({1}) · {2}";
+"Sepia" = "Sepia";
 "Server:" = "Serwer:";
 "Settings…" = "Ustawienia…";
 "SFTP opens in a terminal, which asks for the password itself." = "SFTP otwiera się w terminalu, który sam pyta o hasło.";

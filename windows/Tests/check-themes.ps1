@@ -12,9 +12,10 @@ $contrast = $service.GetMethod('Contrast', $private)
 $ids = $service.GetField('Ids').GetValue($null)
 
 $pairs = New-Object System.Collections.Generic.List[object]
-$surfaces = 'BgPrimary', 'BgCard', 'BgSurface', 'BgSurfaceHover', 'BgInput', 'BgAltRow', 'BgPopup'
+$surfaces = 'BgPrimary', 'BgCard', 'BgSurface', 'BgSurfaceHover', 'ChromeHover', 'BgInput', 'BgAltRow', 'BgTabHover', 'BgPopup'
 foreach ($text in 'TextPrimary', 'TextSecondary', 'TextMuted', 'AccentBlue', 'AccentIndigo', 'AccentGreen', 'AccentAmber', 'AccentRed') { foreach ($surface in $surfaces) { $pairs.Add(@($text, $surface, 4.5)) } }
 foreach ($row in 'CmpUniqueBg', 'CmpNewerBg', 'CmpDiffBg', 'SelectionIdleBg') { foreach ($text in 'TextPrimary', 'TextSecondary') { $pairs.Add(@($text, $row, 4.5)) } }
+foreach ($row in 'BgPrimary', 'BgAltRow', 'BgTabHover') { $pairs.Add(@('TextPrimary', $row, 7)) }
 $pairs.Add(@('SelectionText', 'SelectionBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonHoverBg', 4.5))
 
 $problems = 0
@@ -29,5 +30,5 @@ foreach ($id in $ids) {
     }
     Write-Output ("{0}: {1} pairs, least contrast {2:0.00}" -f $id, $all.Count, $least)
 }
-if ($ids.Count -lt 7) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
+if ($ids.Count -lt 15) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
 if ($problems -gt 0) { exit 1 }

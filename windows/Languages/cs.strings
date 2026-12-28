@@ -24,6 +24,7 @@
 "Author and License" = "Autor a licence";
 "Automatic checking is off." = "Automatická kontrola je vypnutá.";
 "Back" = "Zpět";
+"Bamboo" = "Bambus";
 "Bars" = "Sloupce";
 "Black or white" = "Černé nebo bílé";
 "Blue" = "Modrá";
@@ -158,6 +159,7 @@
 "Find Duplicates (Left + Right)" = "Najít duplikáty (vlevo + vpravo)";
 "Find:" = "Najít:";
 "First {0} results" = "Prvních {0} výsledků";
+"Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
 "Folder" = "Složka";
 "folder" = "složka";
@@ -208,6 +210,7 @@
 "Language" = "Jazyk";
 "Language:" = "Jazyk:";
 "Larger subtitles" = "Větší titulky";
+"Lavender" = "Levandule";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
@@ -341,7 +344,9 @@
 "Rotate (R, Shift+R)" = "Otočit (R, Shift+R)";
 "Run in Terminal" = "Spustit v Terminálu";
 "Safely eject" = "Bezpečně vysunout";
+"Sakura" = "Sakura";
 "same date" = "stejné datum";
+"Samurai" = "Samuraj";
 "Save" = "Uložit";
 "Save anyway" = "Přesto uložit";
 "Save changes to “{0}”?" = "Uložit změny v „{0}“?";
@@ -363,6 +368,7 @@
 "Select files or folders first." = "Nejprve vyberte soubory nebo složky.";
 "Select one file." = "Vyberte jeden soubor.";
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
+"Sepia" = "Sépie";
 "Server:" = "Server:";
 "Settings…" = "Nastavení…";
 "SFTP opens in a terminal, which asks for the password itself." = "SFTP se otevře v terminálu, který se na heslo zeptá sám.";

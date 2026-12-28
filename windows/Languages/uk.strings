@@ -24,6 +24,7 @@
 "Author and License" = "Автор і ліцензія";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
+"Bamboo" = "Бамбук";
 "Bars" = "Смуги";
 "Black or white" = "Чорні або білі";
 "Blue" = "Синій";
@@ -158,6 +159,7 @@
 "Find Duplicates (Left + Right)" = "Знайти дублікати (ліворуч + праворуч)";
 "Find:" = "Знайти:";
 "First {0} results" = "Перші {0} результатів";
+"Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
 "Folder" = "Папка";
 "folder" = "папка";
@@ -208,6 +210,7 @@
 "Language" = "Мова";
 "Language:" = "Мова:";
 "Larger subtitles" = "Більші субтитри";
+"Lavender" = "Лаванда";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
@@ -341,7 +344,9 @@
 "Rotate (R, Shift+R)" = "Повернути (R, Shift+R)";
 "Run in Terminal" = "Виконати в Терміналі";
 "Safely eject" = "Безпечно вийняти";
+"Sakura" = "Сакура";
 "same date" = "та сама дата";
+"Samurai" = "Самурай";
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
@@ -363,6 +368,7 @@
 "Select files or folders first." = "Спочатку виберіть файли або папки.";
 "Select one file." = "Виберіть один файл.";
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
+"Sepia" = "Сепія";
 "Server:" = "Сервер:";
 "Settings…" = "Параметри…";
 "SFTP opens in a terminal, which asks for the password itself." = "SFTP відкривається в терміналі, який сам запитує пароль.";

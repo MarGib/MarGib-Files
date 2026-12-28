@@ -434,7 +434,7 @@ public partial class MainWindow
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };
             key.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center };
-            cap.SetResourceReference(Border.BackgroundProperty, "BgSurfaceHover");
+            cap.SetResourceReference(Border.BackgroundProperty, "ChromeHover");
             var text = new TextBlock { Text = T(title), FontSize = 12.5, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
             row.Children.Add(cap);

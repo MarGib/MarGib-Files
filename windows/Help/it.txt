@@ -231,7 +231,7 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 == L’app
 # settings Impostazioni
 ^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito. La lingua è quella di Windows finché non ne scegli un’altra.
-| [Theme] | Sistema, chiaro, scuro, Dark Ocean, Dracula, Solarized Dark e contrasto elevato.
+| [Theme] | Come Windows; chiari: Chiaro, Samurai, Bambù, Sakura, Seppia, Fiordo, Lavanda; scuri: Scuro, Oceano scuro, Dracula, Solarized Dark, Contrasto elevato, Matrix, Orange.
 | [Language] | Cambia subito tutta l’app, compreso questo aiuto.
 | [Typing filters the list] | Disattivato: la scrittura salta a un nome.
 | [Calculate folder sizes automatically] | Da disattivare con dischi di rete lenti.

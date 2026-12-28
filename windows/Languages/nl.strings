@@ -24,6 +24,7 @@
 "Author and License" = "Auteur en licentie";
 "Automatic checking is off." = "Automatische controle is uit.";
 "Back" = "Terug";
+"Bamboo" = "Bamboe";
 "Bars" = "Balken";
 "Black or white" = "Zwart of wit";
 "Blue" = "Blauw";
@@ -158,6 +159,7 @@
 "Find Duplicates (Left + Right)" = "Zoek duplicaten (links + rechts)";
 "Find:" = "Zoek:";
 "First {0} results" = "Eerste {0} resultaten";
+"Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
 "Folder" = "Map";
 "folder" = "map";
@@ -208,6 +210,7 @@
 "Language" = "Taal";
 "Language:" = "Taal:";
 "Larger subtitles" = "Grotere ondertitels";
+"Lavender" = "Lavendel";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
@@ -341,7 +344,9 @@
 "Rotate (R, Shift+R)" = "Draai (R, Shift+R)";
 "Run in Terminal" = "Voer uit in Terminal";
 "Safely eject" = "Veilig uitwerpen";
+"Sakura" = "Sakura";
 "same date" = "zelfde datum";
+"Samurai" = "Samoerai";
 "Save" = "Bewaar";
 "Save anyway" = "Bewaar toch";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
@@ -363,6 +368,7 @@
 "Select files or folders first." = "Selecteer eerst bestanden of mappen.";
 "Select one file." = "Selecteer één bestand.";
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
+"Sepia" = "Sepia";
 "Server:" = "Server:";
 "Settings…" = "Instellingen…";
 "SFTP opens in a terminal, which asks for the password itself." = "SFTP opent in een terminal, die zelf om het wachtwoord vraagt.";

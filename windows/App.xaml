@@ -7,6 +7,7 @@
         <SolidColorBrush x:Key="BgCard" Color="#111A2E" />
         <SolidColorBrush x:Key="BgSurface" Color="#1B263B" />
         <SolidColorBrush x:Key="BgSurfaceHover" Color="#283750" />
+        <SolidColorBrush x:Key="ChromeHover" Color="#283750" />
         <SolidColorBrush x:Key="BgInput" Color="#0D1526" />
         <SolidColorBrush x:Key="BgAltRow" Color="#141F33" />
         <SolidColorBrush x:Key="BgTabSelected" Color="#1B2A46" />
@@ -639,7 +640,7 @@
                                 </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsHighlighted" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" />
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeHover}" />
                                     </Trigger>
                                     <Trigger Property="IsSubmenuOpen" Value="True">
                                         <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />

@@ -34,16 +34,23 @@ internal static class FileIcons
     };
 
     private static readonly Dictionary<string, Drawing> Cache = new();
-    private static readonly Pen GlyphPen = MakePen();
+    private static readonly Pen GlyphPen = MakePen(Brushes.White);
 
-    public static Drawing Get(string kind)
+    /// <summary>After the theme has changed.</summary>
+    public static void Forget() => Cache.Clear();
+
+    /// <param name="usual">The usual colors, for windows that do not follow the theme.</param>
+    public static Drawing Get(string kind, bool usual = false, bool selected = false)
     {
-        if (Cache.TryGetValue(kind, out var ready)) return ready;
+        var own = usual ? null : Services.ThemeService.KindColor(kind, selected);
+        string key = own == null ? kind : kind + (selected ? "!" : "*");
+        if (Cache.TryGetValue(key, out var ready)) return ready;
         var g = new DrawingGroup();
         using (var dc = g.Open())
         {
             dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, 24, 24)); // the same box whatever the shape is
-            if (kind == "dir") DrawFolder(dc, "#7DD3FC", "#38A3E8", "#5BBCF5");
+            if (own is { } chosen) DrawIn(dc, kind, chosen.Icon, chosen.Drawing);
+            else if (kind == "dir") DrawFolder(dc, "#7DD3FC", "#38A3E8", "#5BBCF5");
             else if (kind == "remote") DrawFolder(dc, "#C4B5FD", "#7C5CE0", "#A78BFA");
             else
             {
@@ -55,17 +62,33 @@ internal static class FileIcons
             }
         }
         g.Freeze();
-        return Cache[kind] = g;
+        return Cache[key] = g;
+    }
+
+    /// <summary>One color for the whole icon, and the background of the list for what is drawn on it.</summary>
+    private static void DrawIn(DrawingContext dc, string kind, Color color, Color drawing)
+    {
+        string own = color.ToString(), light = drawing.ToString();
+        if (kind is "dir" or "remote")
+        {
+            DrawFolder(dc, own, own, Color.FromArgb(190, color.R, color.G, color.B).ToString());
+            return;
+        }
+        var (_, _, stroke, fill) = Kinds.TryGetValue(kind, out var k) ? k : Kinds["other"];
+        dc.DrawGeometry(Solid(own), null, Shape(Page));
+        dc.DrawGeometry(Solid(Color.FromArgb(128, drawing.R, drawing.G, drawing.B).ToString()), null, Shape(Fold));
+        if (stroke.Length > 0) dc.DrawGeometry(null, MakePen(Solid(light)), Shape(stroke));
+        if (fill.Length > 0) dc.DrawGeometry(Solid(light), null, Shape(fill));
     }
 
     /// <summary>Draws the icon into a square with the given left edge and vertical middle.</summary>
-    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size)
+    public static void Draw(DrawingContext dc, string kind, double x, double middle, double size, bool selected = false)
     {
         double s = size / 24;
         var m = new MatrixTransform(s, 0, 0, s, x, middle - size / 2);
         m.Freeze();
         dc.PushTransform(m);
-        dc.DrawDrawing(Get(kind));
+        dc.DrawDrawing(Get(kind, selected: selected));
         dc.Pop();
     }
 
@@ -75,9 +98,9 @@ internal static class FileIcons
         dc.DrawGeometry(Gradient(top, bottom), null, Shape("M2,10 A1.5,1.5 0 0 1 3.5,8.5 H20.5 A1.5,1.5 0 0 1 22,10 V18.5 A2,2 0 0 1 20,20.5 H4 A2,2 0 0 1 2,18.5 Z"));
     }
 
-    private static Pen MakePen()
+    private static Pen MakePen(Brush brush)
     {
-        var p = new Pen(Brushes.White, 1.35) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        var p = new Pen(brush, 1.35) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
         p.Freeze();
         return p;
     }
