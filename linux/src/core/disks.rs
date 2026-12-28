@@ -84,11 +84,14 @@ pub fn same_disk(path: &Path, target: &Path) -> bool {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Space {
     pub total: i64,
+    /// What the user can still write. A part of the disk is kept for the system, so it is less than what is not used.
     pub free: i64,
+    pub used: i64,
 }
 
 /// Nothing for servers that do not tell.
 pub fn space(path: &Path) -> Option<Space> {
     let s = rustix::fs::statvfs(path).ok().filter(|s| s.f_blocks > 0)?;
-    Some(Space { total: (s.f_blocks * s.f_frsize) as i64, free: (s.f_bavail * s.f_frsize) as i64 })
+    let bytes = |blocks: u64| (blocks * s.f_frsize) as i64;
+    Some(Space { total: bytes(s.f_blocks), free: bytes(s.f_bavail), used: bytes(s.f_blocks - s.f_bfree) })
 }

@@ -72,6 +72,9 @@ static COMMANDS: &[Command] = &[
     command("newFolder", |_| "New Folder…", "F7 Ctrl+Shift+N", |a| a.new_folder()),
     command("newFile", |_| "New File…", "Shift+F4", |a| a.new_file()),
     command("openSelected", |_| "Open", "Ctrl+O", |a| a.open_selected(a.active())),
+    command("quickLook", |_| "Quick Look", "Space", |a| a.view_selected(false)).list_only(),
+    command("view", |_| "View", "F3", |a| a.view_selected(false)),
+    command("edit", |_| "Edit Text", "F4", |a| a.view_selected(true)),
     command("copyToOther", |_| "Copy to Other Panel", "F5", |a| a.transfer(false)),
     command("moveToOther", |_| "Move to Other Panel", "F6", |a| a.transfer(true)),
     command("rename", |_| "Rename…", "F2", |a| a.rename()),
@@ -96,6 +99,7 @@ static COMMANDS: &[Command] = &[
     command("invertSelection", |_| "Invert Selection", "", |a| a.list().select_where(|_, _, was| !was)),
     command("focusFilter", |_| "Filter|command", "Ctrl+F", |a| a.open_filter(a.active(), "")),
     // View
+    command("togglePreview", |a| if a.options().preview { "Hide Preview" } else { "Show Preview" }, "Ctrl+Q", |a| a.change(|o| o.preview ^= true)),
     command("toggleSidebar", |a| if a.options().sidebar { "Hide Sidebar" } else { "Show Sidebar" }, "F9 Ctrl+Shift+L", |a| a.change(|o| o.sidebar ^= true)),
     command("toggleCommandLine", |a| if a.options().command_line { "Hide Command Line" } else { "Show Command Line" }, "", |a| a.change(|o| o.command_line ^= true)),
     command("toggleKeyBar", |a| if a.options().key_bar { "Hide Function Keys" } else { "Show Function Keys" }, "", |a| a.change(|o| o.key_bar ^= true)),

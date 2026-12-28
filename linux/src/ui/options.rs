@@ -30,6 +30,21 @@ pub struct Options {
     pub tip_delay: u32,
     pub columns: [f64; 5],
     pub hidden_buttons: Vec<String>,
+    pub code: CodeOptions,
+}
+
+/// How texts are shown in the preview and the editor.
+#[derive(Clone, Copy, PartialEq)]
+pub struct CodeOptions {
+    pub numbers: bool,
+    pub colors: bool,
+    pub wrap: bool,
+    pub spaces: bool,
+    pub size: f64,
+}
+
+impl CodeOptions {
+    pub const SIZE: f64 = 13.0;
 }
 
 impl Options {
@@ -61,6 +76,13 @@ impl Options {
             tip_delay: s.number("tooltipDelay", 1800.0, 100.0, 10_000.0) as u32,
             columns,
             hidden_buttons: text("hiddenButtons", "").split(',').filter(|b| !b.is_empty()).map(str::to_string).collect(),
+            code: CodeOptions {
+                numbers: s.flag("editorNumbers", true),
+                colors: s.flag("editorColors", true),
+                wrap: s.flag("editorWrap", false),
+                spaces: s.flag("editorSpaces", false),
+                size: s.number("editorSize", CodeOptions::SIZE, 8.0, 32.0),
+            },
         };
         if !theme::is_known(&o.theme) {
             o.theme = "system".into();
@@ -88,11 +110,16 @@ impl Options {
             ("commandLine", self.command_line),
             ("keyBar", self.key_bar),
             ("toolbar", self.toolbar),
+            ("editorNumbers", self.code.numbers),
+            ("editorColors", self.code.colors),
+            ("editorWrap", self.code.wrap),
+            ("editorSpaces", self.code.spaces),
         ] {
             s.set_flag(key, value);
         }
         s.set("speedLimit", self.speed_limit.to_string());
         s.set("fontSize", self.font_size.to_string());
+        s.set("editorSize", self.code.size.to_string());
         s.set("tooltipDelay", self.tip_delay.to_string());
         s.set("columns", self.columns.map(|c| c.round().to_string()).join(","));
         s.set("hiddenButtons", self.hidden_buttons.join(","));

@@ -1,0 +1,415 @@
+//! Shows a file large without opening its program: pictures, PDF, text, and what fills a folder.
+
+use super::editor::{Editor, LARGEST};
+use super::pictures::{self, Pdf};
+use super::style::spawn;
+use super::{App, dialogs, icons, label};
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib, graphene};
+use margib_core::Cancel;
+use margib_core::folder::kind_of;
+use margib_core::names::{date_text, date_text_long, display_name, grouped, size_text};
+use margib_core::text::{t, tf};
+use margib_core::textfile;
+use margib_core::theme::Kind;
+use std::cell::{Cell, OnceCell, RefCell};
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+pub struct Viewer {
+    app: Rc<App>,
+    pub window: gtk::Window,
+    path: PathBuf,
+    body: gtk::Box,
+    info: gtk::Label,
+    editor: OnceCell<Rc<Editor>>,
+    closed: Cancel,
+    may_close: Cell<bool>,
+}
+
+/// The bar of the window has a title of its own.
+pub fn set_title(window: &gtk::Window, title: &str) {
+    window.set_title(Some(title));
+    let bar = window.titlebar().and_then(|h| h.first_child()).and_downcast::<gtk::CenterBox>();
+    if let Some(label) = bar.and_then(|b| b.center_widget()).and_downcast::<gtk::Label>() {
+        label.set_text(title);
+    }
+}
+
+impl App {
+    /// Opens the file for reading or, when asked, for editing. The window that only shows a file is used for one at a time.
+    pub fn view_file(self: &Rc<Self>, path: &Path, edit: bool) {
+        let open = self.viewers.borrow().iter().find(|v| v.path == path).cloned();
+        if let Some(viewer) = open {
+            if edit && let Some(editor) = viewer.editor.get().filter(|e| !e.is_editing()) {
+                editor.set_editing(true);
+            }
+            return viewer.window.present();
+        }
+        let old: Vec<_> = self.viewers.borrow().iter().filter(|v| !v.editor.get().is_some_and(|e| e.is_editing())).cloned().collect();
+        old.iter().for_each(|v| v.window.close());
+        Viewer::open(self, path, edit);
+    }
+
+    /// Space, F3 and F4 on the list.
+    pub fn view_selected(self: &Rc<Self>, edit: bool) {
+        let folder = self.list().folder();
+        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
+        match item {
+            Some(item) if !(edit && item.is_folder) => self.view_file(&folder.path_of(item), edit),
+            _ => self.toast(t("Select a file or folder first.")),
+        }
+    }
+}
+
+impl Viewer {
+    fn open(app: &Rc<App>, path: &Path, edit: bool) {
+        let screen = app.screen();
+        let (window, body) = dialogs::frame(&app.window, &display_name(path), 980.min(screen.width() - 60));
+        window.set_default_height(700.min(screen.height() - 90));
+        window.set_resizable(true);
+        window.set_transient_for(None::<&gtk::Window>);
+        window.set_application(app.window.application().as_ref());
+        window.set_size_request(480, 260);
+        window.add_css_class("viewer");
+        body.set_spacing(0);
+        let viewer = Rc::new(Viewer {
+            app: app.clone(),
+            window,
+            path: path.to_path_buf(),
+            body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
+            info: label("", "status"),
+            editor: OnceCell::new(),
+            closed: Cancel::default(),
+            may_close: Cell::new(false),
+        });
+        body.append(&viewer.body);
+        body.append(&viewer.bottom());
+        viewer.describe("");
+        viewer.watch();
+        app.viewers.borrow_mut().push(viewer.clone());
+        let own = viewer.clone();
+        spawn(async move {
+            if own.path.is_dir() {
+                own.show_folder().await;
+            } else {
+                own.show_file(edit).await;
+            }
+        });
+        viewer.window.present();
+    }
+
+    fn bottom(self: &Rc<Self>) -> gtk::Box {
+        let bar = gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build();
+        self.info.set_hexpand(true);
+        bar.append(&self.info);
+        for (title, act) in [("Show in Files", (|v| v.app.reveal_path(&v.path)) as fn(&Viewer)), ("Open", |v| v.app.open_file(&v.path))] {
+            // Space closes the window, so buttons do not take the keyboard
+            let button = gtk::Button::builder().label(t(title)).css_classes(["button"]).focusable(false).build();
+            let own = Rc::downgrade(self);
+            button.connect_clicked(move |_| {
+                if let Some(viewer) = own.upgrade() {
+                    act(&viewer);
+                }
+            });
+            bar.append(&button);
+        }
+        bar
+    }
+
+    /// Size and time below the file; again after it was saved.
+    pub fn describe(&self, more: &str) {
+        if more.is_empty() && !self.info.text().is_empty() && self.editor.get().is_none() {
+            return;
+        }
+        let Ok(file) = self.path.metadata() else { return };
+        use std::os::unix::fs::MetadataExt;
+        let size = if file.is_dir() { String::new() } else { size_text(file.len() as i64) };
+        let parts = [size, more.to_string(), date_text_long(file.mtime())];
+        self.info.set_text(&parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("   •   "));
+    }
+
+    fn watch(self: &Rc<Self>) {
+        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let own = Rc::downgrade(self);
+        keys.connect_key_pressed(move |_, key, code, state| {
+            let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
+            let key = super::commands::plain_key(key, code);
+            let editor = viewer.editor.get();
+            if editor.is_some_and(|e| e.key(key, state)) {
+                return glib::Propagation::Stop;
+            }
+            let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
+            let close = match key {
+                gdk::Key::Escape => true,
+                gdk::Key::w => state.contains(gdk::ModifierType::CONTROL_MASK),
+                gdk::Key::space => plain && !editor.is_some_and(|e| e.is_typing()),
+                _ => false,
+            };
+            if close {
+                viewer.window.close();
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        });
+        self.window.add_controller(keys);
+        let own = self.clone();
+        self.window.connect_close_request(move |_| own.close());
+    }
+
+    fn close(self: &Rc<Self>) -> glib::Propagation {
+        if let Some(editor) = self.editor.get().filter(|e| e.is_changed() && !self.may_close.get()) {
+            let (own, editor) = (self.clone(), editor.clone());
+            spawn(async move {
+                if editor.may_close().await {
+                    own.may_close.set(true);
+                    own.window.close();
+                }
+            });
+            return glib::Propagation::Stop;
+        }
+        self.closed.cancel();
+        let this = self.clone();
+        self.app.viewers.borrow_mut().retain(|v| !Rc::ptr_eq(v, &this));
+        self.app.window.present();
+        glib::Propagation::Proceed
+    }
+
+    pub fn is_changed(&self) -> bool {
+        self.editor.get().is_some_and(|e| e.is_changed())
+    }
+
+    pub fn set_look(&self) {
+        if let Some(editor) = self.editor.get() {
+            editor.set_look();
+        }
+    }
+
+    fn set_body(&self, content: &impl IsA<gtk::Widget>) {
+        while let Some(child) = self.body.first_child() {
+            self.body.remove(&child);
+        }
+        content.set_vexpand(true);
+        self.body.append(content);
+    }
+
+    async fn show_file(self: &Rc<Self>, edit: bool) {
+        let kind = kind_of(&self.path);
+        if kind == Kind::Img && !edit {
+            let (path, largest) = (self.path.clone(), self.app.screen().width() * self.window.scale_factor());
+            let picture = gio::spawn_blocking(move || pictures::load(&path, largest)).await.ok().flatten();
+            if let Some((texture, width, height)) = picture {
+                self.describe(&format!("{width} × {height}"));
+                let picture = gtk::Picture::builder().paintable(&texture).content_fit(gtk::ContentFit::ScaleDown).css_classes(["picture"]).build();
+                return self.set_body(&picture);
+            }
+        }
+        if kind == Kind::Pdf
+            && let Some(pdf) = Pdf::open(self.path.clone()).await
+        {
+            self.describe(&tf("Pages: {0}", &[&pdf.pages]));
+            let pages = pdf_view(pdf);
+            self.set_body(&pages);
+            pages.grab_focus();
+            return;
+        }
+        let path = self.path.clone();
+        let Ok(read) = gio::spawn_blocking(move || textfile::read(&path, LARGEST, None)).await else { return };
+        if self.closed.is_set() {
+            return;
+        }
+        match read {
+            Ok(file) if kind != Kind::Pdf => {
+                if file.is_cut {
+                    self.describe(&tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]));
+                }
+                let editor = Editor::new(&self.app, &self.window, &self.path, file);
+                self.set_body(&editor.root);
+                editor.focus();
+                if edit {
+                    editor.set_editing(true);
+                }
+                let _ = self.editor.set(editor);
+            }
+            Err(e) if !matches!(e, margib_core::Error::Text(_)) => self.show_nothing(&e.to_string()),
+            _ => self.show_nothing(t("There is no preview for this kind of file.")),
+        }
+    }
+
+    fn show_nothing(&self, why: &str) {
+        let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).valign(gtk::Align::Center).halign(gtk::Align::Center).build();
+        about.append(&file_picture(&self.path, 96));
+        about.append(&label(&display_name(&self.path), "big"));
+        about.append(&gtk::Label::builder().label(why).css_classes(["note"]).wrap(true).max_width_chars(60).build());
+        self.set_body(&about);
+    }
+
+    /// Counts everything inside and lists the largest files; the numbers grow while the disk is being read.
+    async fn show_folder(self: &Rc<Self>) {
+        let text = gtk::TextView::builder()
+            .editable(false)
+            .cursor_visible(false)
+            .monospace(true)
+            .left_margin(16)
+            .right_margin(16)
+            .top_margin(12)
+            .bottom_margin(12)
+            .css_classes(["code"])
+            .build();
+        self.set_body(&gtk::ScrolledWindow::builder().child(&text).build());
+        let count = Arc::new(Mutex::new(Contents::default()));
+        let (path, own, stop) = (self.path.clone(), count.clone(), self.closed.clone());
+        let work = gio::spawn_blocking(move || Contents::count(&own, &path, &stop));
+        let done = Rc::new(Cell::new(false));
+        let show = {
+            let (text, count, done) = (text.clone(), count.clone(), done.clone());
+            move || {
+                let mut report = count.lock().map(|c| c.report()).unwrap_or_default();
+                if !done.get() {
+                    report += &format!("\n{}", t("Calculating…"));
+                }
+                text.buffer().set_text(&report);
+            }
+        };
+        show();
+        let (again, over, closed) = (show.clone(), done.clone(), self.closed.clone());
+        glib::timeout_add_local(Duration::from_millis(300), move || {
+            if over.get() || closed.is_set() {
+                return glib::ControlFlow::Break;
+            }
+            again();
+            glib::ControlFlow::Continue
+        });
+        let _ = work.await;
+        done.set(true);
+        show();
+    }
+}
+
+/// The icon of a file as a picture.
+pub fn file_picture(path: &Path, size: i32) -> gtk::Picture {
+    let kind = if path.is_dir() { Kind::Dir } else { kind_of(path) };
+    let snapshot = gtk::Snapshot::new();
+    icons::draw_file(&snapshot, kind, 0.0, 0.0, size as f32, false);
+    let picture = snapshot.to_paintable(Some(&graphene::Size::new(size as f32, size as f32)));
+    gtk::Picture::builder().paintable(&picture.expect("An icon has a size")).can_shrink(false).halign(gtk::Align::Center).build()
+}
+
+/// What fills a folder.
+#[derive(Default)]
+struct Contents {
+    files: i64,
+    folders: i64,
+    bytes: i64,
+    largest: Vec<(i64, i64, String)>,
+}
+
+impl Contents {
+    const SHOWN: usize = 40;
+
+    fn count(all: &Mutex<Contents>, top: &Path, stop: &Cancel) {
+        let mut waiting = vec![top.to_path_buf()];
+        while let Some(folder) = waiting.pop().filter(|_| !stop.is_set()) {
+            let Ok(entries) = std::fs::read_dir(&folder) else { continue };
+            let (mut files, mut folders) = (Vec::new(), 0);
+            for entry in entries.flatten() {
+                use std::os::unix::fs::MetadataExt;
+                match entry.metadata() {
+                    Ok(info) if info.is_dir() => {
+                        folders += 1;
+                        waiting.push(entry.path());
+                    }
+                    Ok(info) => files.push((info.len() as i64, info.mtime(), entry.path())),
+                    Err(_) => {}
+                }
+            }
+            let Ok(mut all) = all.lock() else { return };
+            all.folders += folders;
+            for (size, time, path) in files {
+                all.files += 1;
+                all.bytes += size;
+                if all.largest.len() == Self::SHOWN && all.largest.last().is_some_and(|l| l.0 >= size) {
+                    continue;
+                }
+                let at = all.largest.partition_point(|l| l.0 >= size);
+                all.largest.insert(at, (size, time, path.strip_prefix(top).unwrap_or(&path).to_string_lossy().into_owned()));
+                all.largest.truncate(Self::SHOWN);
+            }
+        }
+    }
+
+    fn report(&self) -> String {
+        let mut text = tf("Files: {0}, folders: {1}, together {2}", &[&grouped(self.files), &grouped(self.folders), &size_text(self.bytes)]);
+        text += &format!("\n\n{}\n", t("The largest files:"));
+        for (size, time, name) in &self.largest {
+            text += &format!("{:>12}   {}   {name}\n", size_text(*size), date_text(*time));
+        }
+        text
+    }
+}
+
+/// Pages one under another. Only those near the screen are drawn and kept in memory.
+fn pdf_view(pdf: Pdf) -> gtk::ScrolledWindow {
+    const GAP: i32 = 12;
+    let pages = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(GAP).margin_top(GAP).margin_bottom(GAP).halign(gtk::Align::Center).build();
+    let scroll = gtk::ScrolledWindow::builder().child(&pages).css_classes(["pages"]).focusable(true).build();
+    // Height to width, known after the first page
+    let shape = Rc::new(Cell::new(1.414));
+    let width = Rc::new(Cell::new(0));
+    let all: Vec<gtk::Picture> = (0..pdf.pages).map(|_| gtk::Picture::builder().css_classes(["page"]).content_fit(gtk::ContentFit::Fill).build()).collect();
+    all.iter().for_each(|p| pages.append(p));
+    let busy = Rc::new(RefCell::new(vec![false; all.len()]));
+    let pdf = Rc::new(pdf);
+    let show = {
+        let (all, scroll) = (Rc::new(all), scroll.downgrade());
+        move || {
+            let Some(scroll) = scroll.upgrade() else { return };
+            let wanted = (scroll.width() - 40).clamp(200, 900);
+            if width.replace(wanted) != wanted {
+                all.iter().for_each(|page| {
+                    let own = page.paintable().map_or(shape.get(), |p| p.intrinsic_height() as f64 / p.intrinsic_width().max(1) as f64);
+                    page.set_size_request(wanted, (wanted as f64 * own) as i32);
+                });
+            }
+            let (top, height) = (scroll.vadjustment().value(), scroll.height() as f64);
+            let mut y = GAP as f64;
+            for (n, page) in all.iter().enumerate() {
+                let own = page.size_request().1 as f64;
+                let near = y < top + 2.0 * height && y + own > top - height;
+                y += own + GAP as f64;
+                if !near {
+                    page.set_paintable(None::<&gdk::Paintable>);
+                    continue;
+                }
+                if page.paintable().is_some() || std::mem::replace(&mut busy.borrow_mut()[n], true) {
+                    continue;
+                }
+                let (pdf, page, busy, shape, all) = (pdf.clone(), page.clone(), busy.clone(), shape.clone(), all.clone());
+                spawn(async move {
+                    let picture = pdf.draw(n as i32, wanted * page.scale_factor()).await;
+                    busy.borrow_mut()[n] = false;
+                    let Some(picture) = picture else { return };
+                    let own = picture.height() as f64 / picture.width() as f64;
+                    page.set_size_request(wanted, (wanted as f64 * own) as i32);
+                    page.set_paintable(Some(&picture));
+                    if n == 0 && (own - shape.replace(own)).abs() > 0.01 {
+                        all.iter().filter(|p| p.paintable().is_none()).for_each(|p| p.set_size_request(wanted, (wanted as f64 * own) as i32));
+                    }
+                });
+            }
+        }
+    };
+    let adjustment = scroll.vadjustment();
+    adjustment.connect_value_changed({
+        let show = show.clone();
+        move |_| show()
+    });
+    // Also when the window gets another size
+    adjustment.connect_changed(move |_| {
+        let show = show.clone();
+        glib::idle_add_local_once(show);
+    });
+    scroll
+}

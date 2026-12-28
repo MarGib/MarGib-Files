@@ -78,7 +78,7 @@ mod imp {
 
     impl WidgetImpl for PathBar {
         fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
-            if orientation == gtk::Orientation::Horizontal { (40, 200, -1, -1) } else { (26, 26, -1, -1) }
+            if orientation == gtk::Orientation::Horizontal { (120, 200, -1, -1) } else { (26, 26, -1, -1) }
         }
 
         fn snapshot(&self, snapshot: &gtk::Snapshot) {

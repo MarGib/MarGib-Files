@@ -15,8 +15,8 @@ separator { background: @border; min-height: 1px; min-width: 1px; }
 
 /* Title bar and menus */
 .titlebar { background: @chrome; border-bottom: 1px solid @border; min-height: 32px; padding: 0; }
-.menubar button { padding: 4px 9px; margin: 0 1px; border-radius: 5px; }
-.menubar button:hover, .menubar button.open { background: @chrome_hover; }
+.menubar > button { padding: 4px 9px; margin: 0 1px; border-radius: 5px; }
+.menubar > button:hover, .menubar > button.open { background: @chrome_hover; }
 .windowbutton, .windowclose { min-width: 42px; min-height: 32px; color: @dim; }
 .windowbutton:hover { background: @chrome_hover; color: @text; }
 .windowclose:hover { background: #dc2626; color: #ffffff; }
@@ -26,8 +26,8 @@ popover.menu > contents { background: @popup; border: 1px solid @control; border
 .menurow icon { color: inherit; }
 .menurow .symbol { margin: 0 9px 0 5px; }
 .menurow .keys { margin-left: 28px; font-size: 12px; color: @dim; }
-.menurow:focus, .menurow:hover, .menurow:active { background: @selection; color: @selection_text; }
-.menurow:focus .keys, .menurow:hover .keys { color: @selection_text; }
+.menurow:focus, .menurow:hover, .menurow:active, .menurow.open { background: @selection; color: @selection_text; }
+.menurow:focus .keys, .menurow:hover .keys, .menurow.open .keys { color: @selection_text; }
 popover.menu separator { margin: 4px 8px; background: @border; }
 
 /* Head and toolbar */
@@ -180,3 +180,34 @@ window.csd .frame, window.csd .dialogbody { border-radius: 0 0 11px 11px; }
 window.solid-csd { box-shadow: none; border: 1px solid @control; border-radius: 0; padding: 0; margin: 0; }
 window.maximized, window.fullscreen, window.tiled { border-radius: 0; box-shadow: none; border: none; }
 window.maximized .titlebar, window.maximized .frame, window.fullscreen .titlebar, window.fullscreen .frame, window.tiled .titlebar, window.tiled .frame { border-radius: 0; }
+
+/* Preview and editor */
+.viewer .dialogbody { padding: 0; }
+textview.code { background: @bg; color: @text; caret-color: @text; font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; }
+textview.code text { background: none; color: @text; }
+textview.code text selection { background: @selection; color: @selection_text; }
+textview.code border { background: @surface; }
+.texttools { background: @chrome; border-bottom: 1px solid @border; padding: 5px 10px; }
+.texttools .button, .texttools .primary { margin-right: 8px; padding: 4px 12px; }
+.toggle { min-width: 30px; min-height: 28px; border-radius: 7px; margin: 0 1px; color: @dim; font-size: 12.5px; }
+.toggle:hover { background: @chrome_hover; }
+.toggle:checked { background: @selection_idle; color: @text; }
+.findbar { background: @surface; border-bottom: 1px solid @border; padding: 7px 10px; }
+.findbar .status { margin-left: 8px; }
+entry.field.wrong { border-color: @bad; }
+.results { background: @bg; border-top: 1px solid @border; }
+.results listview { background: none; color: @text; }
+.results listview > row { padding: 2px 10px; }
+.results listview > row:hover { background: @hover; }
+.result { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
+.textstatus { background: @surface; border-top: 1px solid @border; padding: 3px 12px; min-height: 24px; }
+.statusbutton { font-size: 11px; color: @dim; padding: 2px 7px; border-radius: 5px; }
+.statusbutton:hover { background: @hover; color: @text; }
+.viewbar { background: @chrome; border-top: 1px solid @border; padding: 7px 12px; }
+.viewer .viewbar { border-radius: 0 0 11px 11px; }
+.picture { background: @bg; margin: 12px; }
+.pages { background: @bg; }
+.page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
+.note { color: @dim; }
+.preview { padding: 10px 12px; }
+.previewtext { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 12.5px; }

@@ -1,18 +1,25 @@
 //! The main window.
 
 mod actions;
+mod code;
 mod commands;
 mod dialogs;
+mod editor;
+mod find;
+mod fit;
 mod icons;
 mod list;
 mod menu;
 mod options;
 mod panel;
 mod pathbar;
+mod pictures;
+mod preview;
 mod queue;
 mod settings;
 mod sidebar;
 pub mod style;
+mod viewer;
 
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -42,10 +49,11 @@ pub struct App {
     comparing: Cell<bool>,
 
     title: gtk::Label,
-    toolbar: gtk::Box,
+    toolbar: fit::Fit,
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
     middle: gtk::Paned,
+    preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
     command: gtk::Entry,
@@ -53,6 +61,7 @@ pub struct App {
     toast: gtk::Label,
     toast_number: Cell<u32>,
     settings_window: RefCell<Option<gtk::Window>>,
+    viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
 }
 
 thread_local! {
@@ -88,6 +97,7 @@ impl App {
         let options = Options::load(&settings);
         text::set_language(&options.language);
         style::apply(&options.theme);
+        style::set_code_size(options.code.size);
         transfer::set_speed_limit(options.speed_limit);
 
         let app = Rc::new(App {
@@ -101,9 +111,10 @@ impl App {
             known: Default::default(),
             comparing: Default::default(),
             title: label("", "title"),
-            toolbar: gtk::Box::builder().hexpand(true).halign(gtk::Align::End).build(),
+            toolbar: fit::Fit::new(false),
             tools: Default::default(),
             sidebar: Default::default(),
+            preview: Default::default(),
             middle: gtk::Paned::builder().hexpand(true).vexpand(true).resize_start_child(true).resize_end_child(true).shrink_start_child(false).shrink_end_child(false).build(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
@@ -112,6 +123,7 @@ impl App {
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
             toast_number: Default::default(),
             settings_window: Default::default(),
+            viewers: Default::default(),
         });
         app.build_window();
         app.apply_language();
@@ -131,6 +143,7 @@ impl App {
         let bar = gtk::Box::builder().css_classes(["titlebar"]).build();
         bar.append(&gtk::Image::builder().icon_name(crate::APP_ID).pixel_size(18).margin_start(10).margin_end(6).build());
         self.menus.widget.set_hexpand(true);
+        self.menus.build(self);
         bar.append(&self.menus.widget);
         for (symbol, class, act) in [
             ("minimize", "windowbutton", (|w| w.minimize()) as fn(&gtk::ApplicationWindow)),
@@ -156,6 +169,7 @@ impl App {
         head.append(&side);
         self.title.set_margin_start(10);
         head.append(&self.title);
+        self.toolbar.set_hexpand(true);
         head.append(&self.toolbar);
         for (id, color, gap) in commands::TOOLBAR {
             let Some(command) = commands::find(id) else { continue };
@@ -178,9 +192,13 @@ impl App {
             }
         });
         self.middle.add_controller(double);
-        let body = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+        // In a narrow window both panels need the place of the sidebar
+        let body = fit::Fit::new(true);
+        body.set_vexpand(true);
+        self.sidebar.root.set_margin_end(7);
         body.append(&self.sidebar.root);
         body.append(&self.middle);
+        body.append(&self.preview.root);
 
         self.command_line.append(&label(">_", "prompt"));
         self.command_line.append(&self.command);
@@ -251,11 +269,19 @@ impl App {
             });
             return glib::Propagation::Stop;
         }
+        // Texts with changes ask about them, and the program stays until each has its answer
+        let changed: Vec<_> = self.viewers.borrow().iter().filter(|v| v.is_changed()).cloned().collect();
+        if !changed.is_empty() {
+            changed.iter().for_each(|v| v.window.close());
+            return glib::Propagation::Stop;
+        }
+        let open: Vec<_> = self.viewers.borrow().clone();
         self.save_now();
+        open.iter().for_each(|v| v.window.destroy());
         glib::Propagation::Proceed
     }
 
-    fn screen(&self) -> gdk::Rectangle {
+    pub fn screen(&self) -> gdk::Rectangle {
         let display = gtk::prelude::WidgetExt::display(&self.window);
         let own = self.window.surface().and_then(|s| display.monitor_at_surface(&s));
         let monitor = own.or_else(|| display.monitors().item(0).and_downcast());
@@ -321,6 +347,7 @@ impl App {
             self.options.borrow_mut().columns = now.columns;
         }
         transfer::set_speed_limit(now.speed_limit);
+        style::set_code_size(now.code.size);
         if now.theme != before.theme {
             style::apply(&now.theme);
         }
@@ -329,6 +356,9 @@ impl App {
             self.apply_language();
         }
         self.apply_options();
+        if now.preview != before.preview || now.language != before.language {
+            self.show_preview();
+        }
         if now.default_sort != before.default_sort {
             self.known.borrow_mut().clear();
             (0..2).for_each(|side| self.set_sort(side, now.sort()));
@@ -345,6 +375,7 @@ impl App {
     fn apply_options(self: &Rc<Self>) {
         let o = self.options();
         self.sidebar.root.set_visible(o.sidebar);
+        self.preview.root.set_visible(o.preview);
         self.toolbar.set_visible(o.toolbar);
         self.command_line.set_visible(o.command_line);
         self.key_bar.set_visible(o.key_bar);
@@ -355,8 +386,9 @@ impl App {
         for (id, button, icon) in self.tools.borrow().iter() {
             let (_, color, first) = commands::TOOLBAR.iter().find(|t| t.0 == *id).copied().unwrap_or_default();
             gap |= first;
-            button.set_visible(!o.hidden_buttons.iter().any(|b| b == id));
-            if button.is_visible() {
+            let is_shown = !o.hidden_buttons.iter().any(|b| b == id);
+            button.set_visible(is_shown);
+            if is_shown {
                 button.set_margin_start(if gap && any { 18 } else { 2 });
                 (gap, any) = (false, true);
             }
@@ -365,7 +397,7 @@ impl App {
     }
 
     pub fn apply_language(self: &Rc<Self>) {
-        self.menus.build(self);
+        self.menus.show_names(self);
         self.build_key_bar();
         for (id, button, _) in self.tools.borrow().iter() {
             if let Some(command) = commands::find(id) {
@@ -479,6 +511,7 @@ impl App {
         }
         match key {
             gdk::Key::Return if mods.is_empty() => self.open_selected(side),
+            gdk::Key::space if mods.is_empty() => self.view_selected(false),
             gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),
             gdk::Key::KP_Add => self.select_by_pattern(true),
             gdk::Key::KP_Subtract => self.select_by_pattern(false),

@@ -4,6 +4,7 @@ pub mod disks;
 pub mod files;
 pub mod folder;
 pub mod history;
+pub mod lines;
 pub mod names;
 pub mod sizes;
 pub mod store;

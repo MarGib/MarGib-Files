@@ -322,6 +322,10 @@ fn every_text_is_readable_in_every_theme() {
         for kind in [Kind::Dir, Kind::Exe, Kind::Img, Kind::Pdf, Kind::Doc, Kind::Sheet, Kind::Zip, Kind::Audio, Kind::Video, Kind::Code, Kind::Link] {
             check(format!("{kind:?}"), theme.kind(kind), c.bg, 4.4);
         }
+        for role in margib_core::syntax::ROLES {
+            check(format!("{role:?} on bg"), theme.code(role), c.bg, 4.5);
+            check(format!("{role:?} on the current line"), theme.code(role), c.stripe, 4.5);
+        }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

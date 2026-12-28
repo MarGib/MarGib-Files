@@ -1,5 +1,6 @@
 //! The same themes as on macOS and Windows, and the measure of contrast that keeps every text readable.
 
+use crate::syntax::Role;
 use crate::text::t;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -111,6 +112,26 @@ pub struct Theme {
     pub color: Colors,
     kinds: [Color; KINDS],
 }
+
+/// Colors of programs and settings in the text editor, chosen so that all of them can be told apart:
+/// keyword, string, number, type, function, error.
+const CODE: [(&str, [u32; 6]); 15] = [
+    ("light", [0x9b2393, 0x1c6b2e, 0x9a4a00, 0x1f5fb4, 0x4a4aa8, 0xb3261e]),
+    ("samurai", [0x8c1c24, 0x225238, 0x6a400a, 0x573868, 0x2b3f86, 0x7d2c54]),
+    ("bamboo", [0x1d5436, 0x56482b, 0x763900, 0x22437a, 0x4f3e69, 0x862923]),
+    ("sakura", [0xa33057, 0x2d6546, 0x74503a, 0x35568f, 0x54489c, 0x94410a]),
+    ("sepia", [0x9d4629, 0x46632f, 0x7e500c, 0x2a6260, 0x47558a, 0x8f3b52]),
+    ("fjord", [0x17608c, 0x1e6650, 0x7c4e08, 0x64468f, 0x3a4da0, 0x9c2a34]),
+    ("lavender", [0x6a42b8, 0x276446, 0x824a0c, 0x1a6076, 0x454cae, 0x9e2647]),
+    ("dark", [0xff7ab2, 0x7fd88f, 0xffb55a, 0x6cc7f5, 0xb9a5ff, 0xff8a80]),
+    ("ocean", [0x38bdf8, 0x7ee2a8, 0xfbbf6b, 0xc4b5fd, 0xf9a8d4, 0xff8f8f]),
+    ("dracula", [0xff79c6, 0xf1fa8c, 0xbd93f9, 0x8be9fd, 0x50fa7b, 0xff8a8a]),
+    ("solarized", [0xa5b825, 0x3fbfb2, 0xe08a5a, 0x5fb0e8, 0xd9a92b, 0xf0837f]),
+    ("contrast", [0xffd60a, 0x5cff7a, 0xffa94d, 0x6fd3ff, 0xe0a6ff, 0xff8a80]),
+    ("matrix", [0x00ff41, 0xb6e36a, 0xffb52e, 0x5cc8ff, 0x7ce0a0, 0xff7a6b]),
+    ("orange", [0xff8a1f, 0x9bd45a, 0xc6c94f, 0x6fc3ff, 0xff9e80, 0xff7466]),
+    ("sahara", [0x0c464e, 0x2d481a, 0x6e2a08, 0x253e76, 0x5a2c58, 0x7a2030]),
+];
 
 /// The older themes are a handful of base colors, everything else is mixed from them.
 /// The newer ones have their colors chosen one by one and use them as they are.
@@ -317,6 +338,15 @@ impl Theme {
     /// Texts and unknown files share the color of links.
     pub fn kind(&self, kind: Kind) -> Color {
         self.kinds[(kind as usize).min(KINDS - 1)]
+    }
+
+    /// Color of a part of a program in the text editor.
+    pub fn code(&self, role: Role) -> Color {
+        let own = CODE.iter().find(|c| c.0 == self.id);
+        match (role, own) {
+            (Role::Comment, _) | (_, None) => self.color.dim,
+            (role, Some((_, colors))) => Color::hex(colors[role as usize - 1]),
+        }
     }
 
     /// The same color, clear enough for an icon on the bars of the window.

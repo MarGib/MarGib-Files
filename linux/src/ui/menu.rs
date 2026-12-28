@@ -6,7 +6,7 @@ use super::icons::{Icon, dot};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::text::t;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 pub enum Entry {
@@ -27,11 +27,12 @@ pub struct Choice {
     pub run: Rc<dyn Fn()>,
     /// The menu stays open, for choosing several things
     pub stays: bool,
+    pub keys: &'static str,
 }
 
 impl Choice {
     pub fn new(title: impl Into<String>, is_on: impl Fn() -> bool + 'static, run: impl Fn() + 'static) -> Self {
-        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false }
+        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, keys: "" }
     }
 }
 
@@ -74,10 +75,27 @@ fn row(symbol: gtk::Widget, title: &str, keys: &str, arrow: bool) -> Row {
     Row { button, mark }
 }
 
+/// The submenu that is open now.
+type Open = Rc<RefCell<Option<gtk::Popover>>>;
+
+/// Goes to the menu before (false) or after (true) this one.
+type Beside = Rc<dyn Fn(bool)>;
+
+/// Submenus close before the menu they belong to: Wayland ends programs that do it the other way round.
+fn close_sub(open: &Open) -> bool {
+    let sub = open.take();
+    if let Some(sub) = &sub {
+        if let Some(row) = sub.parent().filter(|_| sub.focus_child().is_some()) {
+            row.grab_focus();
+        }
+        sub.popdown();
+    }
+    sub.is_some()
+}
+
 /// The popover of a menu. `close` ends the whole chain of menus.
-fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dyn Fn()>) {
+fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, close: Rc<dyn Fn()>, beside: Option<Beside>) {
     let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    let open: Rc<RefCell<Option<gtk::Popover>>> = Rc::default();
     let mut line_waits = false;
     for entry in entries {
         if matches!(entry, Entry::Line) {
@@ -108,7 +126,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dy
                     [] => Icon::new(choice.symbol, 15).upcast(),
                     colors => dot(colors, 13).upcast(),
                 };
-                let row = row(symbol, &choice.title, "", false);
+                let row = row(symbol, &choice.title, &commands::show_keys(choice.keys), false);
                 row.mark.set_opacity(if (choice.is_on)() { 1.0 } else { 0.0 });
                 let (close, mark) = (close.clone(), row.mark.clone());
                 row.button.connect_clicked(move |_| {
@@ -122,18 +140,21 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dy
             }
             Entry::Group(symbol, title, inside) => {
                 let row = row(Icon::new(symbol, 15).upcast(), &title, "", true);
-                let sub = gtk::Popover::builder().has_arrow(false).position(gtk::PositionType::Right).valign(gtk::Align::Start).css_classes(["menu"]).build();
-                fill(app, &sub, inside, close.clone());
+                // Only the first menu holds the pointer and the keyboard. Were each submenu to do it too,
+                // closing one with Escape would leave the window without both.
+                let sub = gtk::Popover::builder().autohide(false).has_arrow(false).position(gtk::PositionType::Right).valign(gtk::Align::Start).css_classes(["menu"]).build();
+                fill(app, &sub, inside, Rc::default(), close.clone(), None);
                 sub.set_parent(&row.button);
                 let show = {
                     let (sub, open) = (sub.clone(), open.clone());
                     move || {
-                        let before = open.replace(Some(sub.clone()));
-                        if before.as_ref() != Some(&sub) {
-                            if let Some(before) = before {
-                                before.popdown();
-                            }
+                        if open.borrow().as_ref() != Some(&sub) {
+                            close_sub(&open);
                             sub.popup();
+                            if let Some(row) = sub.parent() {
+                                row.add_css_class("open");
+                            }
+                            open.replace(Some(sub.clone()));
                         }
                     }
                 };
@@ -146,6 +167,9 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dy
                 row.button.connect_clicked(move |_| show());
                 let open = open.clone();
                 sub.connect_closed(move |sub| {
+                    if let Some(row) = sub.parent() {
+                        row.remove_css_class("open");
+                    }
                     if open.borrow().as_ref() == Some(sub) {
                         open.take();
                     }
@@ -159,10 +183,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dy
             let hover = gtk::EventControllerMotion::new();
             let open = open.clone();
             hover.connect_enter(move |_, _, _| {
-                let before = open.take();
-                if let Some(before) = before {
-                    before.popdown();
-                }
+                close_sub(&open);
             });
             row.button.add_controller(hover);
         }
@@ -175,15 +196,15 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, close: Rc<dy
         .max_content_height(app.screen_height() - 70)
         .child(&list)
         .build();
+    scroll.add_controller(arrows(&list, open, beside));
     popover.set_child(Some(&scroll));
-    popover.add_controller(arrows(&list));
 }
 
-/// Up and down go through the rows and start again at the other end; right opens a submenu, left closes it.
-fn arrows(list: &gtk::Box) -> gtk::EventControllerKey {
+/// Up and down go through the rows and start again at the other end; right opens a submenu, left and Escape close it.
+fn arrows(list: &gtk::Box, open: Open, beside: Option<Beside>) -> gtk::EventControllerKey {
     let keys = gtk::EventControllerKey::new();
     let list = list.downgrade();
-    keys.connect_key_pressed(move |keys, key, _, _| {
+    keys.connect_key_pressed(move |_, key, _, _| {
         let Some(list) = list.upgrade() else { return glib::Propagation::Proceed };
         let rows: Vec<gtk::Widget> = std::iter::successors(list.first_child(), |w| w.next_sibling()).filter(|w| w.is::<gtk::Button>()).collect();
         let at = rows.iter().position(|r| r.has_focus());
@@ -193,22 +214,22 @@ fn arrows(list: &gtk::Box) -> gtk::EventControllerKey {
             gdk::Key::Home => 0,
             gdk::Key::End => rows.len() - 1,
             gdk::Key::Right => {
-                let sub = at.and_then(|a| rows[a].last_child()).and_downcast::<gtk::Popover>();
-                if sub.is_some()
-                    && let Some(row) = at.and_then(|a| rows[a].downcast_ref::<gtk::Button>())
-                {
+                let row = at.and_then(|a| rows[a].downcast_ref::<gtk::Button>());
+                if let Some((row, sub)) = row.and_then(|r| Some((r, r.last_child().and_downcast::<gtk::Popover>()?))) {
                     row.emit_clicked();
-                    return glib::Propagation::Stop;
+                    sub.child_focus(gtk::DirectionType::TabForward);
+                } else if let Some(beside) = &beside {
+                    beside(true);
+                } else {
+                    return glib::Propagation::Proceed;
                 }
-                return glib::Propagation::Proceed;
+                return glib::Propagation::Stop;
             }
+            gdk::Key::Left | gdk::Key::Escape if close_sub(&open) => return glib::Propagation::Stop,
             gdk::Key::Left => {
-                let popover = keys.widget().and_downcast::<gtk::Popover>();
-                if let Some(popover) = popover.filter(|p| p.parent().is_some_and(|p| p.has_css_class("menurow"))) {
-                    popover.popdown();
-                    return glib::Propagation::Stop;
-                }
-                return glib::Propagation::Proceed;
+                let Some(beside) = &beside else { return glib::Propagation::Proceed };
+                beside(false);
+                return glib::Propagation::Stop;
             }
             _ => return glib::Propagation::Proceed,
         };
@@ -223,17 +244,7 @@ fn arrows(list: &gtk::Box) -> gtk::EventControllerKey {
 /// Opens a menu at a widget. It is gone again when it closes.
 pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64)>, entries: Vec<Entry>) -> gtk::Popover {
     let popover = gtk::Popover::builder().has_arrow(false).position(gtk::PositionType::Bottom).halign(gtk::Align::Start).css_classes(["menu"]).build();
-    let whole = popover.downgrade();
-    fill(
-        app,
-        &popover,
-        entries,
-        Rc::new(move || {
-            if let Some(p) = whole.upgrade() {
-                p.popdown()
-            }
-        }),
-    );
+    show(app, &popover, entries, Rc::default(), None);
     popover.set_parent(parent);
     if let Some((x, y)) = at {
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
@@ -247,85 +258,100 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
     popover
 }
 
+/// Puts the entries into a menu that opens by itself, not into a submenu.
+fn show(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, beside: Option<Beside>) {
+    let (whole, sub) = (popover.downgrade(), open.clone());
+    let close = move || {
+        close_sub(&sub);
+        if let Some(popover) = whole.upgrade() {
+            popover.popdown();
+        }
+    };
+    fill(app, popover, entries, open, Rc::new(close), beside);
+}
+
 /// The bar with the names of the menus.
 pub struct Bar {
     pub widget: gtk::Box,
-    buttons: RefCell<Vec<gtk::Button>>,
-    open: Rc<RefCell<Option<(usize, gtk::Popover)>>>,
+    /// Names of the menus that have something inside, with their buttons
+    buttons: RefCell<Vec<(&'static str, gtk::Button)>>,
+    /// All menus of the bar use this one. Closing one and opening the next at once would lose the keyboard on Wayland.
+    popover: gtk::Popover,
+    /// The number of the open menu
+    now: Cell<Option<usize>>,
+    sub: Open,
 }
 
 impl Default for Bar {
     fn default() -> Self {
         let widget = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         widget.add_css_class("menubar");
-        Bar { widget, buttons: Default::default(), open: Default::default() }
+        let popover = gtk::Popover::builder().has_arrow(false).position(gtk::PositionType::Bottom).halign(gtk::Align::Start).css_classes(["menu"]).build();
+        popover.set_parent(&widget);
+        Bar { widget, buttons: Default::default(), popover, now: Default::default(), sub: Default::default() }
     }
 }
 
 impl Bar {
-    /// Again after the language has changed.
     pub fn build(&self, app: &Rc<App>) {
-        while let Some(child) = self.widget.first_child() {
-            self.widget.remove(&child);
-        }
-        let buttons: Vec<_> = commands::MENUS.iter().map(|title| gtk::Button::builder().label(t(title)).focusable(false).build()).collect();
-        for (n, button) in buttons.iter().enumerate() {
-            self.widget.append(button);
-            let app = app.clone();
-            button.connect_clicked(move |_| app.menus.open(&app, n));
-        }
-        // While one menu is open, pointing at another name opens that one
-        let motion = gtk::EventControllerMotion::new();
-        motion.connect_motion({
-            let app = app.clone();
-            move |_, x, _| {
-                let bar = &app.menus;
-                let at = bar.buttons.borrow().iter().position(|b| b.compute_bounds(&bar.widget).is_some_and(|r| (x as f32) >= r.x() && (x as f32) < r.x() + r.width()));
-                let now = bar.open.borrow().as_ref().map(|o| o.0);
-                if let (Some(at), Some(now)) = (at, now)
-                    && at != now
-                {
-                    bar.open(&app, at);
-                }
-            }
+        self.show_names(app);
+        let own = app.clone();
+        self.popover.connect_closed(move |_| {
+            close_sub(&own.menus.sub);
+            own.menus.mark(None);
         });
-        self.widget.add_controller(motion);
+    }
+
+    /// Again after the language has changed.
+    pub fn show_names(&self, app: &Rc<App>) {
+        self.buttons.take().iter().for_each(|(_, button)| self.widget.remove(button));
+        let shown = commands::MENUS.into_iter().filter(|name| commands::menu(app, name).iter().any(|e| !matches!(e, Entry::Line)));
+        let buttons: Vec<_> = shown.map(|name| (name, gtk::Button::builder().label(t(name)).focusable(false).build())).collect();
+        for (n, (_, button)) in buttons.iter().enumerate() {
+            self.widget.append(button);
+            let own = app.clone();
+            button.connect_clicked(move |_| own.menus.open(&own, n));
+            // While one menu is open, pointing at another name opens that one. An open menu takes the motion events,
+            // so the look of the button is what tells about the pointer.
+            let own = app.clone();
+            button.connect_state_flags_changed(move |button, _| {
+                if button.state_flags().contains(gtk::StateFlags::PRELIGHT) && own.menus.now.get().is_some_and(|now| now != n) {
+                    let own = own.clone();
+                    glib::idle_add_local_once(move || {
+                        if own.menus.now.get().is_some_and(|now| now != n) {
+                            own.menus.open(&own, n);
+                        }
+                    });
+                }
+            });
+        }
         *self.buttons.borrow_mut() = buttons;
     }
 
     pub fn open(&self, app: &Rc<App>, n: usize) {
-        let before = self.open.take();
-        let again = before.as_ref().is_some_and(|b| b.0 == n);
-        if let Some((_, popover)) = before {
-            popover.popdown();
+        close_sub(&self.sub);
+        if self.now.get() == Some(n) {
+            return self.popover.popdown();
         }
-        if again {
-            return;
-        }
-        let Some(button) = self.buttons.borrow().get(n).cloned() else { return };
-        let popover = popup(app, &button, None, commands::menu(app, commands::MENUS[n]));
-        button.add_css_class("open");
-        let open = self.open.clone();
-        popover.connect_closed(move |popover| {
-            button.remove_css_class("open");
-            if open.borrow().as_ref().is_some_and(|o| o.1 == *popover) {
-                open.take();
-            }
-        });
-        // Left and right go to the menu next to this one
-        let keys = gtk::EventControllerKey::new();
+        let Some((name, button)) = self.buttons.borrow().get(n).cloned() else { return };
         let next = app.clone();
-        keys.connect_key_pressed(move |_, key, _, _| {
-            let count = commands::MENUS.len();
-            let target = match key {
-                gdk::Key::Left => (n + count - 1) % count,
-                gdk::Key::Right => (n + 1) % count,
-                _ => return glib::Propagation::Proceed,
-            };
-            next.menus.open(&next, target);
-            glib::Propagation::Stop
-        });
-        popover.add_controller(keys);
-        *self.open.borrow_mut() = Some((n, popover));
+        let beside = move |forward| {
+            let count = next.menus.buttons.borrow().len();
+            next.menus.open(&next, (n + if forward { 1 } else { count - 1 }) % count);
+        };
+        show(app, &self.popover, commands::menu(app, name), self.sub.clone(), Some(Rc::new(beside)));
+        if let Some(place) = button.compute_bounds(&self.widget) {
+            self.popover.set_pointing_to(Some(&gdk::Rectangle::new(place.x() as i32, place.y() as i32, place.width() as i32, place.height() as i32)));
+        }
+        self.mark(Some(n));
+        self.popover.popup();
+        self.popover.child_focus(gtk::DirectionType::TabForward);
+    }
+
+    fn mark(&self, now: Option<usize>) {
+        self.now.set(now);
+        for (n, (_, button)) in self.buttons.borrow().iter().enumerate() {
+            if now == Some(n) { button.add_css_class("open") } else { button.remove_css_class("open") }
+        }
     }
 }

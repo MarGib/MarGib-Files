@@ -232,8 +232,7 @@ impl App {
         let info = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
         info.append(&label(&disk.name, "name"));
         if let Some(space) = disk.space {
-            let used = space.total - space.free;
-            let part = used as f64 / space.total as f64;
+            let part = space.used as f64 / space.total as f64;
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
             let bar = gtk::ProgressBar::builder().fraction(part).hexpand(true).valign(gtk::Align::Center).build();
             if part >= 0.9 {
@@ -242,7 +241,7 @@ impl App {
             line.append(&bar);
             line.append(&gtk::Label::builder().label(format!("{:.0}%", part * 100.0)).css_classes(["small"]).build());
             info.append(&line);
-            info.append(&label(&format!("{} / {}", size_text(used), size_text(space.total)), "small"));
+            info.append(&label(&format!("{} / {}", size_text(space.used), size_text(space.total)), "small"));
             info.append(&label(&format!("{} {}", size_text(space.free), t("free")), "small"));
         }
         line.append(&info);

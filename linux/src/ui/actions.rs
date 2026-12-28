@@ -371,8 +371,11 @@ impl App {
     pub fn reveal(self: &Rc<Self>) {
         let folder = self.list().folder();
         let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
-        let path = item.map_or_else(|| folder.path.clone(), |i| folder.path_of(i));
-        let app = self.clone();
+        self.reveal_path(&item.map_or_else(|| folder.path.clone(), |i| folder.path_of(i)));
+    }
+
+    pub fn reveal_path(self: &Rc<Self>, path: &Path) {
+        let (app, path) = (self.clone(), path.to_path_buf());
         spawn(async move {
             let shown = async {
                 let bus = gio::bus_get_future(gio::BusType::Session).await?;

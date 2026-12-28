@@ -18,7 +18,7 @@ use std::time::Duration;
 const HEADER: f64 = 28.0;
 const INSET: f64 = 4.0;
 const GAP: f64 = 8.0;
-const MIN_NAME: f64 = 150.0;
+const MIN_NAME: f64 = 130.0;
 const MIN_COLUMN: f64 = 36.0;
 
 struct Column {
@@ -38,7 +38,7 @@ const COLUMNS: [Column; 5] = [
 /// In a narrow panel less important columns give way first.
 const LEAVING: [usize; 4] = [4, 1, 3, 2];
 
-pub const WIDTHS: [f64; 5] = [0.0, 58.0, 86.0, 126.0, 84.0];
+pub const WIDTHS: [f64; 5] = [0.0, 58.0, 80.0, 126.0, 78.0];
 
 pub enum Event {
     /// Other rows are selected, or the cursor has moved

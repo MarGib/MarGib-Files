@@ -1,0 +1,94 @@
+//! A row that never keeps the window wide: children that have no room left are hidden until there is room again.
+
+use gtk::prelude::*;
+use gtk::subclass::prelude::*;
+use gtk::{glib, gsk};
+use std::cell::Cell;
+
+mod imp {
+    use super::*;
+
+    #[derive(Default)]
+    pub struct Fit {
+        /// The first child leaves first, not the last one
+        pub from_start: Cell<bool>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Fit {
+        const NAME: &'static str = "MarGibFit";
+        type Type = super::Fit;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for Fit {
+        fn dispose(&self) {
+            while let Some(child) = self.obj().first_child() {
+                child.unparent();
+            }
+        }
+    }
+
+    impl Fit {
+        fn shown(&self) -> Vec<gtk::Widget> {
+            std::iter::successors(self.obj().first_child(), |w| w.next_sibling()).filter(|w| w.get_visible()).collect()
+        }
+    }
+
+    impl WidgetImpl for Fit {
+        fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
+            let sizes = self.shown().into_iter().map(|w| {
+                let (least, natural, ..) = w.measure(orientation, -1);
+                (w.hexpands(), least, natural)
+            });
+            let (mut least, mut natural) = (0, 0);
+            for (stays, l, n) in sizes {
+                if orientation == gtk::Orientation::Vertical {
+                    (least, natural) = (least.max(l), natural.max(n));
+                } else {
+                    least += if stays { l } else { 0 };
+                    natural += n;
+                }
+            }
+            (least, natural, -1, -1)
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, _: i32) {
+            let mut row: Vec<(gtk::Widget, i32)> =
+                self.shown().into_iter().map(|w| (w.measure(gtk::Orientation::Horizontal, -1), w)).map(|(m, w)| (w.clone(), if w.hexpands() { m.0 } else { m.1 })).collect();
+            let mut room = width - row.iter().map(|r| r.1).sum::<i32>();
+            while room < 0 {
+                let mut leaving = (0..row.len()).filter(|n| !row[*n].0.hexpands());
+                let Some(n) = (if self.from_start.get() { leaving.next() } else { leaving.next_back() }) else { break };
+                let (child, wide) = row.remove(n);
+                child.set_child_visible(false);
+                room += wide;
+            }
+            // What is left goes to the child that grows, or in front of all of them
+            let grows = row.iter().position(|(w, _)| w.hexpands());
+            let mut x = if grows.is_none() { room.max(0) } else { 0 };
+            for (n, (child, wide)) in row.into_iter().enumerate() {
+                let wide = if grows == Some(n) { wide + room.max(0) } else { wide };
+                child.set_child_visible(true);
+                child.allocate(wide, height, -1, Some(gsk::Transform::new().translate(&gtk::graphene::Point::new(x as f32, 0.0))));
+                x += wide;
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct Fit(ObjectSubclass<imp::Fit>) @extends gtk::Widget, @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl Fit {
+    pub fn new(from_start: bool) -> Self {
+        let row: Fit = glib::Object::new();
+        row.imp().from_start.set(from_start);
+        row
+    }
+
+    pub fn append(&self, child: &impl IsA<gtk::Widget>) {
+        child.set_parent(self);
+    }
+}

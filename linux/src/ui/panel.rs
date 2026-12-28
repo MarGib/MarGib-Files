@@ -1,5 +1,6 @@
 //! Opening and refreshing folders in the panels.
 
+use super::fit::Fit;
 use super::list::{Event, FileList, Place};
 use super::pathbar::{Click, PathBar};
 use super::style::spawn;
@@ -173,7 +174,9 @@ impl Panel {
         panel.path_field.set_hexpand(true);
         panel.filter.set_width_chars(14);
         panel.filter.set_max_width_chars(14);
-        let top = gtk::Box::builder().css_classes(["pathline"]).build();
+        // Without much room the name of the folder matters more than the arrows
+        let top = Fit::new(true);
+        top.add_css_class("pathline");
         for part in [
             panel.back.upcast_ref::<gtk::Widget>(),
             panel.forward.upcast_ref(),
@@ -769,6 +772,9 @@ impl App {
             }
         };
         panel.status.set_text(&text);
+        if side == self.active() {
+            self.show_preview();
+        }
         let free = disks::space(&s.folder.path).filter(|_| s.folder.error.is_none() && disks::is_near(&s.folder.path));
         panel.free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
     }

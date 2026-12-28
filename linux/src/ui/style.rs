@@ -22,6 +22,7 @@ pub const ICON_STYLES: [(&str, &str, u32); 9] = [
 
 struct Style {
     provider: gtk::CssProvider,
+    code: gtk::CssProvider,
     theme: RefCell<Rc<Theme>>,
     chosen: RefCell<String>,
     desktop: Option<gio::Settings>,
@@ -30,6 +31,7 @@ struct Style {
 thread_local! {
     static STYLE: Style = Style {
         provider: gtk::CssProvider::new(),
+        code: gtk::CssProvider::new(),
         theme: RefCell::new(Rc::new(Theme::build("light"))),
         chosen: RefCell::new("system".into()),
         desktop: desktop_settings(),
@@ -52,6 +54,7 @@ pub fn start() {
     }
     STYLE.with(|s| {
         gtk::style_context_add_provider_for_display(&display, &s.provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        gtk::style_context_add_provider_for_display(&display, &s.code, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
         if let Some(desktop) = &s.desktop {
             desktop.connect_changed(Some("color-scheme"), |_, _| {
                 if chosen() == "system" {
@@ -102,6 +105,11 @@ fn redraw(widget: &gtk::Widget) {
         redraw(&c);
         child = c.next_sibling();
     }
+}
+
+/// The size of texts in the preview and the editor.
+pub fn set_code_size(size: f64) {
+    STYLE.with(|s| s.code.load_from_string(&format!(".code {{ font-size: {size}px; }}")));
 }
 
 pub fn rgba(color: Color) -> gdk::RGBA {
