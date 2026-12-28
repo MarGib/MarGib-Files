@@ -1,8 +1,10 @@
 //! Phones and cameras as the system shows them (GVfs), and ordinary folders in the same way.
 
+use super::usb;
 use super::{Away, Entry, Phone, Session, Tried, Trouble};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use std::collections::BTreeSet;
 use std::io::Read;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -21,6 +23,8 @@ pub struct Device {
 
 struct Attached {
     root: gio::File,
+    /// What was on the cables when the conversation began
+    cables: Option<BTreeSet<String>>,
 }
 
 struct Stream {
@@ -39,7 +43,7 @@ fn trouble(e: glib::Error) -> Trouble {
 
 impl Phone for Device {
     fn connect(&self, stop: &gio::Cancellable) -> Tried<Box<dyn Session>> {
-        let mut attached = Attached { root: gio::File::for_uri(&self.address) };
+        let mut attached = Attached { root: gio::File::for_uri(&self.address), cables: self.is_phone.then(usb::connections) };
         if !self.is_phone {
             return if attached.root.query_exists(Some(stop)) { Ok(Box::new(attached)) } else { Err(Trouble::Away(Away::Missing)) };
         }
@@ -120,6 +124,18 @@ impl Session for Attached {
             Ok(entries)
         };
         read().map_err(|e| self.sort_out(e, stop))
+    }
+
+    fn stayed(&mut self, stop: &gio::Cancellable) -> Tried<()> {
+        if self.cables.is_none() {
+            return Ok(());
+        }
+        // Its storages are asked from the phone itself. A phone that has gone has none, and one that was away and is
+        // back has another number on the cable.
+        let storages = self.folder("", stop)?;
+        let has_storage = storages.iter().any(|e| e.is_folder);
+        let same_cable = self.cables.as_ref().is_some_and(|before| before.is_subset(&usb::connections()));
+        if has_storage && same_cable { Ok(()) } else { Err(Trouble::Away(Away::Missing)) }
     }
 
     /// Asks for one file only: a folder with thousands of photos takes minutes.

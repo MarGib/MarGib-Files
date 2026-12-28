@@ -109,6 +109,9 @@ pub trait Phone: Send + Sync {
 /// One conversation with the device. It is held by a single thread. `stop` ends a call that does not come back.
 pub trait Session {
     fn folder(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Vec<Entry>>;
+    /// Whether the phone has been here all the time since the conversation began. When it goes away in the middle of
+    /// a list, the system gives the beginning of the list and no error.
+    fn stayed(&mut self, stop: &gio::Cancellable) -> Tried<()>;
     /// The file that is read or deleted under this path. None when there is none.
     fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>>;
     fn open(&mut self, path: &str, at: u64, stop: &gio::Cancellable) -> Tried<Box<dyn Read>>;

@@ -133,6 +133,8 @@ struct Fake {
     shows_nothing: bool,
     /// So many more lists of folders show only every third file
     partly_for: AtomicUsize,
+    /// The phone goes away in the middle of a list of the folder with photos, after so many whole ones, and comes back
+    goes_in_list: AtomicUsize,
 }
 
 impl Fake {
@@ -157,6 +159,7 @@ impl Fake {
             is_iphone: false,
             shows_nothing: false,
             partly_for: AtomicUsize::new(0),
+            goes_in_list: AtomicUsize::new(0),
         })
     }
     fn items(&self) -> Vec<Item> {
@@ -273,7 +276,17 @@ impl Session for Talk {
         // The order is another one after each connection
         let count = entries.len().max(1);
         entries.rotate_left(self.own as usize % count);
+        let is_long = count > 5;
+        if is_long && self.phone.goes_in_list.try_update(SeqCst, SeqCst, |n| n.checked_sub(1)) == Ok(1) {
+            // As the system does it: the beginning of the list, and no error
+            entries.truncate(count / 2);
+            self.phone.session.fetch_add(1, SeqCst);
+        }
         Ok(entries)
+    }
+
+    fn stayed(&mut self, _: &gio::Cancellable) -> Tried<()> {
+        if self.phone.session.load(SeqCst) == self.own { Ok(()) } else { Err(Trouble::Away(Away::Missing)) }
     }
 
     fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>> {
@@ -636,6 +649,37 @@ fn a_list_that_is_not_whole_yet() {
         assert!(matches!(&journal.files[30].state, State::Failed(why) if why.contains("no longer")));
         let _ = fs::remove_dir_all(&place.0);
         fs::create_dir_all(&place.0).unwrap();
+    }
+}
+
+/// The phone goes away while it is telling what it has, and the system hands over a part of the list as if it was whole.
+#[test]
+fn a_list_that_was_broken_off() {
+    let phone = Fake::new(3, small_set(40));
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let read = || {
+        let mut found = Vec::new();
+        scan::read(&line, true, &Cancel::default(), &mut |items| found.extend(items)).map(|()| found.len())
+    };
+    phone.goes_in_list.store(1, SeqCst);
+    assert!(matches!(read(), Err(Trouble::Away(Away::Missing))));
+    assert!(matches!(read(), Ok(40)));
+    phone.goes_in_list.store(1, SeqCst);
+    assert!(matches!(line.ask(Rank::Look, &Cancel::default(), |link| link.folder("Phone/DCIM/Camera")), Err(Trouble::Away(_))));
+
+    // While files are being copied, each time that the list is read
+    for time in 1..=5 {
+        let place = Place::new("broken-off");
+        let mut journal = start(&place, &phone);
+        // One was really deleted, so the list is asked for
+        phone.files.lock().unwrap().remove("Phone/DCIM/Camera/IMG_0030.jpg");
+        phone.goes_in_list.store(time, SeqCst);
+        let (end, checked) = Work::default().run(&line, &Bad::default(), &mut journal, &nothing);
+        assert!(matches!(end, End::Done));
+        assert_eq!(phone.goes_in_list.load(SeqCst), 0);
+        let failed: Vec<&str> = journal.files.iter().filter(|f| matches!(f.state, State::Failed(_))).map(|f| f.item.name()).collect();
+        assert_eq!((failed, checked.len()), (vec!["IMG_0030.jpg"], 39), "{time}");
+        phone.files.lock().unwrap().insert("Phone/DCIM/Camera/IMG_0030.jpg".into(), photo(31, 1000 + 7919 * 30));
     }
 }
 
