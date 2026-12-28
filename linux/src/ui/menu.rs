@@ -362,6 +362,12 @@ impl Bar {
             });
         }
         *self.buttons.borrow_mut() = buttons;
+        app.show_git_tools();
+    }
+
+    /// Shows or hides the name of a menu.
+    pub fn show(&self, name: &str, on: bool) {
+        self.buttons.borrow().iter().filter(|(own, _)| *own == name).for_each(|(_, button)| button.set_visible(on));
     }
 
     pub fn open(&self, app: &Rc<App>, n: usize) {
@@ -372,8 +378,10 @@ impl Bar {
         let Some((name, button)) = self.buttons.borrow().get(n).cloned() else { return };
         let next = app.clone();
         let beside = move |forward| {
-            let count = next.menus.buttons.borrow().len();
-            next.menus.open(&next, (n + if forward { 1 } else { count - 1 }) % count);
+            let shown: Vec<_> = next.menus.buttons.borrow().iter().map(|(_, button)| button.get_visible()).collect();
+            let step = if forward { 1 } else { shown.len() - 1 };
+            let nearest = (1..=shown.len()).map(|by| (n + by * step) % shown.len()).find(|n| shown[*n]);
+            next.menus.open(&next, nearest.unwrap_or(n));
         };
         show(app, &self.popover, commands::menu(app, name), self.sub.clone(), Some(Rc::new(beside)));
         if let Some(place) = button.compute_bounds(&self.widget) {

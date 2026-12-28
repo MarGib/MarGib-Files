@@ -17,6 +17,7 @@ mod fit;
 mod git;
 mod githistory;
 mod gitrows;
+mod gitsetup;
 mod gitside;
 mod gitwindow;
 mod help;
@@ -379,11 +380,20 @@ impl App {
         }
     }
 
+    /// The place of a hidden button stays, so the other ones never move under the pointer.
+    fn show_tool(&self, id: &str, on: bool) {
+        for (_, button, _) in self.tools.borrow().iter().filter(|(own, ..)| *own == id) {
+            button.set_opacity(if on { 1.0 } else { 0.0 });
+            button.set_can_target(on);
+        }
+    }
+
     /// Buttons of commands that cannot be used now are gray.
     fn show_tools(&self) {
         for (id, button, _) in self.tools.borrow().iter() {
             button.set_sensitive(commands::find(id).is_some_and(|c| c.can_run(self)));
         }
+        self.show_git_tools();
     }
 
     /// The title and the marked row of the sidebar follow the active panel.

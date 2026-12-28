@@ -186,7 +186,7 @@ static COMMANDS: &[Command] = &[
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
     command("photosFromPhone", |_| "Photos from a Phone…", "Ctrl+Shift+I", |a| a.import_photos(None)),
     // Git
-    command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(App::can_git),
+    command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(|a| a.repo().is_some()),
     command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::can_git),
     command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::can_git),
     command("gitChanged", |_| "Show Only Changed Files", "", |a| a.show_only_changed()).when(App::can_git),
@@ -197,7 +197,7 @@ static COMMANDS: &[Command] = &[
         .when(|a| a.repo_page().is_some()),
     command("gitLink", |_| "Copy Link to File", "", |a| a.copy_git_link()).when(|a| a.can_git() && a.is_on_github()),
     command("gitRestore", |_| "Restore Last Version…", "", |a| a.restore_selected()).when(App::can_git),
-    command("gitInstall", |_| "How to Install Git…", "", |a| a.explain_install(a.window.upcast_ref())),
+    command("gitInstall", |_| "Install Git…", "", |a| a.offer_git(a.window.upcast_ref())),
     // Network
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),

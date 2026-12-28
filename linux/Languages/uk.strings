@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "Як {0} • лишається на цьому комп’ютері, доки не надішлете";
 "As {0}, {1}" = "Як {0}, {1}";
 "Ask before moving to Trash" = "Запитувати перед переміщенням до Смітника";
+"Asking GitHub for a code…" = "Запит коду в GitHub…";
 "Attr" = "Атр.";
 "Author" = "Автор";
 "Author and License" = "Автор і ліцензія";
@@ -138,6 +139,7 @@
 "Copy Path" = "Копіювати шлях";
 "Copy photos and films…" = "Копіювати фото й відео…";
 "Copy selected" = "Копіювати вибрані";
+"Copy the Code and Open the Browser" = "Скопіювати код і відкрити браузер";
 "Copy to Other Panel" = "Копіювати на іншу панель";
 "Copy to Right Panel →" = "Копіювати на праву панель →";
 "Copy:" = "Копіювання:";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git не дозволяє такої назви. Приберіть пробіли та знаки на зразок ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ще не знає ключа цього сервера або ключ змінився. Перевірте це в терміналі:";
 "Git does not know your name yet." = "Git ще не знає вашого імені.";
+"Git is too old" = "Git застарий";
 "Git will ask for your name first" = "Спершу програма запитає ваше ім’я";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git записує ваше ім’я та адресу пошти в кожен коміт. Їх може прочитати кожен, хто бачить репозиторій.";
 "Git: only on this computer" = "Git: лише на цьому комп’ютері";
 "GitHub cannot be reached. Try again later." = "Не вдалося з’єднатися з GitHub. Спробуйте пізніше.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub не впустив Git. Увійдіть один раз у терміналі:";
+"GitHub did not let Git in" = "GitHub не впустив Git";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub не знає ключа SSH цього комп’ютера. Додайте його на сторінці з ключами й перевірте в терміналі:";
+"GitHub will ask for this code in the browser:" = "GitHub запитає цей код у браузері:";
 "Go" = "Перейти";
 "Go to file" = "Перейти до файлу";
 "Go to Folder…" = "Перейти до папки…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "Історія файлу або теки";
 "History of This File" = "Історія цього файлу";
 "Home" = "Домівка";
-"How to Install Git" = "Як установити Git";
-"How to Install Git…" = "Як установити Git…";
 "I do not trust it" = "Не довіряю";
+"I Have an SSH Key" = "Я маю ключ SSH";
 "I trust it" = "Довіряю";
 "Identifier copied." = "Ідентифікатор скопійовано.";
 "Identifier or Name…" = "Ідентифікатор або назва…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
+"Install and Log In" = "Встановити й увійти";
+"Install Git" = "Встановити Git";
+"Install Git…" = "Встановити Git…";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
+"Installing. The system asks for the password of the administrator." = "Встановлення. Система запитає пароль адміністратора.";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
+"It could not be installed." = "Не вдалося встановити.";
 "It does not exist any more." = "Більше не існує.";
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
@@ -317,6 +326,7 @@
 "Joining…" = "З’єднання…";
 "Keep both" = "Залишити обидва";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
+"Keys on GitHub" = "Ключі на GitHub";
 "Kind" = "Тип";
 "Language" = "Мова";
 "Language:" = "Мова:";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Рядки: {0}";
 "Link copied." = "Посилання скопійовано.";
 "Link copied. It will work after you send your commits." = "Посилання скопійовано. Воно запрацює, коли ви надішлете коміти.";
+"Log In to GitHub…" = "Увійти в GitHub…";
+"Log In with the Browser" = "Увійти через браузер";
+"Logging in did not work." = "Увійти не вдалося.";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
 "Looking for a new version…" = "Пошук нової версії…";
 "lowercase" = "малі літери";
 "MarGib Files Help" = "Довідка MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files тепер має версію {0}.";
 "MarGib Files Settings" = "Параметри MarGib Files";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files використовує Git системи, версії 2.26 або новішої. Установіть його цією командою:";
 "MarGib Files was not updated." = "MarGib Files не оновлено.";
 "MarGib Files {0} is available." = "Доступна версія MarGib Files {0}.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} запуститься, щойно завершиться поточна робота.";
@@ -400,6 +412,7 @@
 "Next difference" = "Наступна відмінність";
 "Next Tab" = "Наступна вкладка";
 "Next|found" = "Наступний";
+"No branches yet" = "Гілок ще немає";
 "no changes" = "без змін";
 "No changes" = "Без змін";
 "No duplicates." = "Дублікатів немає.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Нічого не вибрано";
 "Nothing to redo." = "Немає що повторювати.";
 "Nothing to undo." = "Немає що скасовувати.";
+"Nothing was installed, because the system did not get the password." = "Нічого не встановлено, бо система не отримала пароля.";
 "Now" = "Зараз";
 "Now choose the other commit from its menu." = "Тепер виберіть «Порівняти» в меню іншого коміту.";
 "On the left {0}, on the right {1}" = "Ліворуч {0}, праворуч {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Поміняти версії місцями";
 "Switch" = "Перемкнути";
 "Switch to {0}" = "Перемкнути на {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Перемикання гілки змінює файли в теці. Нічого не губиться: якщо ваші зміни заважають, Git відмовить.";
 "Synchronize folders" = "Синхронізувати папки";
 "Synchronize Folders…" = "Синхронізувати папки…";
 "Syntax Colors" = "Кольори синтаксису";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "Архів пошкоджено.";
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
+"The code did not come. The same can be done in the terminal:" = "Код не надійшов. Те саме можна зробити в терміналі:";
+"The code is copied. Waiting until you finish in the browser…" = "Код скопійовано. Очікування, доки ви завершите в браузері…";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Вміст той самий. Змінилися лише права доступу або кінці рядків.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
@@ -661,6 +676,7 @@
 "The files are identical." = "Файли однакові.";
 "The first {0} are shown." = "Показано перші {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Ідентифікатор коміту або назва гілки чи мітки:";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "Встановлений Git ({0}) застарий. Потрібна версія {1} або новіша.";
 "The largest files:" = "Найбільші файли:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The name is too long." = "Назва задовга.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "Цей диск ще використовується.";
 "This folder belongs to another user, so Git does not open it." = "Ця тека належить іншому користувачеві, тому Git її не відкриває.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ця тека належить іншому користувачеві, тому Git її не відкриває. Якщо ви їй довіряєте, виконайте в терміналі цю команду:";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Ця тека є репозиторієм Git. Щоб показати гілки та зміни, потрібна програма Git. Вона безкоштовна.";
 "This folder is a repository of its own." = "Ця тека — окремий репозиторій.";
 "This folder is empty." = "Ця папка порожня.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Упорядкувати";
 "Title Case" = "Як У Заголовку";
 "To add codecs, open Terminal and enter this command:" = "Щоб додати кодеки, відкрийте Термінал і введіть цю команду:";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Щоб увійти через браузер, потрібна невелика безкоштовна програма GitHub. Вона називається gh.";
 "To open servers, open Terminal and enter this command:" = "Щоб відкривати сервери, відкрийте Термінал і введіть цю команду:";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Слова: {0}";
 "Wrap lines" = "Переносити рядки";
 "Wrong password or damaged file." = "Неправильний пароль або пошкоджений файл.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Можна увійти через браузер. Програма gh збереже вхід і запише в налаштуваннях Git, що допомагає з GitHub.";
 "You can now unplug it: {0}" = "Тепер можна від’єднати: {0}";
 "You have no permission for that." = "У вас немає на це дозволу.";
 "You have the latest version." = "У вас найновіша версія.";

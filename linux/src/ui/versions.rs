@@ -494,7 +494,7 @@ impl Versions {
             }
             gdk::Key::Escape => self.window.close(),
             gdk::Key::F4 => self.edit_file(),
-            gdk::Key::F5 => self.app.refresh_repo(&self.repo()),
+            gdk::Key::F5 => self.app.read_whole_repo(&self.repo()),
             gdk::Key::F6 if self.list.is_visible() && !self.files.view.has_focus() && self.files.view.focus_child().is_none() => {
                 self.files.view.grab_focus();
             }

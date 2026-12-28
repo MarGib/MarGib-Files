@@ -10,6 +10,7 @@ pub mod history;
 pub mod lanes;
 pub mod run;
 pub mod server;
+pub mod setup;
 pub mod status;
 pub mod trust;
 

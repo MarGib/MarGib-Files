@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "As {0} • stays on this computer until you push it";
 "As {0}, {1}" = "As {0}, {1}";
 "Ask before moving to Trash" = "Ask before moving to Trash";
+"Asking GitHub for a code…" = "Asking GitHub for a code…";
 "Attr" = "Attr";
 "Author" = "Author";
 "Author and License" = "Author and License";
@@ -138,6 +139,7 @@
 "Copy Path" = "Copy Path";
 "Copy photos and films…" = "Copy photos and films…";
 "Copy selected" = "Copy selected";
+"Copy the Code and Open the Browser" = "Copy the Code and Open the Browser";
 "Copy to Other Panel" = "Copy to Other Panel";
 "Copy to Right Panel →" = "Copy to Right Panel →";
 "Copy:" = "Copy:";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:";
 "Git does not know your name yet." = "Git does not know your name yet.";
+"Git is too old" = "Git is too old";
 "Git will ask for your name first" = "Your name will be asked for first";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them.";
 "Git: only on this computer" = "Git: only on this computer";
 "GitHub cannot be reached. Try again later." = "GitHub cannot be reached. Try again later.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub did not let Git in. Log in once in the terminal:";
+"GitHub did not let Git in" = "GitHub did not let Git in";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:";
+"GitHub will ask for this code in the browser:" = "GitHub will ask for this code in the browser:";
 "Go" = "Go";
 "Go to file" = "Go to file";
 "Go to Folder…" = "Go to Folder…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "History of File or Folder";
 "History of This File" = "History of This File";
 "Home" = "Home";
-"How to Install Git" = "How to Install Git";
-"How to Install Git…" = "How to Install Git…";
 "I do not trust it" = "I do not trust it";
+"I Have an SSH Key" = "I Have an SSH Key";
 "I trust it" = "I trust it";
 "Identifier copied." = "Identifier copied.";
 "Identifier or Name…" = "Identifier or Name…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
+"Install and Log In" = "Install and Log In";
+"Install Git" = "Install Git";
+"Install Git…" = "Install Git…";
 "Installing MarGib Files {0}…" = "Installing MarGib Files {0}…";
+"Installing. The system asks for the password of the administrator." = "Installing. The system asks for the password of the administrator.";
 "Invalid name." = "Invalid name.";
 "Invert Selection" = "Invert Selection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
+"It could not be installed." = "It could not be installed.";
 "It does not exist any more." = "It does not exist any more.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
 "It stays on this computer until you push it." = "It stays on this computer until you push it.";
@@ -317,6 +326,7 @@
 "Joining…" = "Joining…";
 "Keep both" = "Keep both";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
+"Keys on GitHub" = "Keys on GitHub";
 "Kind" = "Kind";
 "Language" = "Language";
 "Language:" = "Language:";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Lines: {0}";
 "Link copied." = "Link copied.";
 "Link copied. It will work after you send your commits." = "Link copied. It will work after you send your commits.";
+"Log In to GitHub…" = "Log In to GitHub…";
+"Log In with the Browser" = "Log In with the Browser";
+"Logging in did not work." = "Logging in did not work.";
 "Look for new versions by itself" = "Look for new versions by itself";
 "Looking for a new version…" = "Looking for a new version…";
 "lowercase" = "lowercase";
 "MarGib Files Help" = "MarGib Files Help";
 "MarGib Files is now version {0}." = "MarGib Files is now version {0}.";
 "MarGib Files Settings" = "MarGib Files Settings";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:";
 "MarGib Files was not updated." = "MarGib Files was not updated.";
 "MarGib Files {0} is available." = "MarGib Files {0} is available.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} starts as soon as the current work is finished.";
@@ -400,6 +412,7 @@
 "Next difference" = "Next difference";
 "Next Tab" = "Next Tab";
 "Next|found" = "Next";
+"No branches yet" = "No branches yet";
 "no changes" = "no changes";
 "No changes" = "No changes";
 "No duplicates." = "No duplicates.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Nothing selected";
 "Nothing to redo." = "Nothing to redo.";
 "Nothing to undo." = "Nothing to undo.";
+"Nothing was installed, because the system did not get the password." = "Nothing was installed, because the system did not get the password.";
 "Now" = "Now";
 "Now choose the other commit from its menu." = "Now choose Compare in the menu of the other commit.";
 "On the left {0}, on the right {1}" = "On the left {0}, on the right {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Swap the versions";
 "Switch" = "Switch";
 "Switch to {0}" = "Switch to {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses.";
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
 "Syntax Colors" = "Syntax Colors";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "The archive is damaged.";
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
+"The code did not come. The same can be done in the terminal:" = "The code did not come. The same can be done in the terminal:";
+"The code is copied. Waiting until you finish in the browser…" = "The code is copied. Waiting until you finish in the browser…";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
@@ -661,6 +676,7 @@
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
 "The identifier of a commit, or the name of a branch or a tag:" = "The identifier of a commit, or the name of a branch or a tag:";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "The installed Git ({0}) is too old. Version {1} or newer is needed.";
 "The largest files:" = "The largest files:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "The last installation was interrupted. To finish it, open Terminal and enter this command:";
 "The name is too long." = "The name is too long.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "This disk is still in use.";
 "This folder belongs to another user, so Git does not open it." = "This folder belongs to another user, so Git does not open it.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free.";
 "This folder is a repository of its own." = "This folder is a repository of its own.";
 "This folder is empty." = "This folder is empty.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Tidy Up";
 "Title Case" = "Title Case";
 "To add codecs, open Terminal and enter this command:" = "To add codecs, open Terminal and enter this command:";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "To log in with the browser, a small free program of GitHub is needed. Its name is gh.";
 "To open servers, open Terminal and enter this command:" = "To open servers, open Terminal and enter this command:";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Words: {0}";
 "Wrap lines" = "Wrap lines";
 "Wrong password or damaged file." = "Wrong password or damaged file.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub.";
 "You can now unplug it: {0}" = "You can now unplug it: {0}";
 "You have no permission for that." = "You have no permission for that.";
 "You have the latest version." = "You have the latest version.";

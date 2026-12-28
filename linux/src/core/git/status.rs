@@ -212,9 +212,14 @@ impl Repository {
     /// Looks at the whole repository, or only at the given folder of it when that takes too long.
     pub fn status(&self, folder: &Path) -> Result<Status> {
         match self.ask(STATUS).limit(LIMIT).run() {
-            Err(Problem::TooLong) => Ok(Status { is_partial: true, ..Status::parse(&self.ask(STATUS).paths([folder]).limit(LIMIT).run()?) }),
+            Err(Problem::TooLong) => self.status_of(folder),
             answer => Ok(Status::parse(&answer?)),
         }
+    }
+
+    /// Only one folder, for a repository that is known to be slow.
+    pub fn status_of(&self, folder: &Path) -> Result<Status> {
+        Ok(Status { is_partial: true, ..Status::parse(&self.ask(STATUS).paths([folder]).limit(LIMIT).run()?) })
     }
 
     /// Lets Git remember what it has looked at, which makes the next look faster. It writes, so it can run a hook.
@@ -226,12 +231,20 @@ impl Repository {
     pub fn ignored(&self, folder: &Path, names: impl IntoIterator<Item = OsString>) -> Result<HashSet<OsString>> {
         // With a dot in front no name looks like an instruction for Git
         let names = names.into_iter().map(|n| Path::new(".").join(folder).join(n));
-        let answer = self.ask(["check-ignore", "-z", "--stdin"]).not_literal().send_paths(names).limit(LIMIT).answer()?;
-        match answer.code {
-            // One means that there are none
-            0 | 1 => Ok(paths(&answer.out).filter_map(|p| p.file_name().map(OsStr::to_os_string)).collect()),
-            _ => Err(answer.problem()),
-        }
+        let ask = |more: &[&str], names: Vec<PathBuf>| {
+            let arguments = [&["check-ignore", "-z", "--stdin"], more].concat();
+            let answer = self.ask(arguments).not_literal().send_paths(names).limit(LIMIT).answer()?;
+            match answer.code {
+                // One means that there are none
+                0 | 1 => Ok(paths(&answer.out).collect::<Vec<PathBuf>>()),
+                _ => Err(answer.problem()),
+            }
+        };
+        // Files that Git keeps are not ignored even when a pattern fits them. To know them, Git goes through the whole
+        // list of its files for every name, so only the few that fit are asked about in that way.
+        let fitting = ask(&["--no-index"], names.collect())?;
+        let ignored = if fitting.is_empty() { fitting } else { ask(&[], fitting)? };
+        Ok(ignored.iter().filter_map(|p| p.file_name().map(OsStr::to_os_string)).collect())
     }
 
     /// Replaces new folders by the files in them, so that each can be chosen. What stays a folder is a repository of

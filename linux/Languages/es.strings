@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "Como {0} • queda en este ordenador hasta que lo envíes";
 "As {0}, {1}" = "Como {0}, {1}";
 "Ask before moving to Trash" = "Preguntar antes de mover a la Papelera";
+"Asking GitHub for a code…" = "Pidiendo un código a GitHub…";
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor y licencia";
@@ -138,6 +139,7 @@
 "Copy Path" = "Copiar ruta";
 "Copy photos and films…" = "Copiar fotos y vídeos…";
 "Copy selected" = "Copiar selección";
+"Copy the Code and Open the Browser" = "Copiar el código y abrir el navegador";
 "Copy to Other Panel" = "Copiar al otro panel";
 "Copy to Right Panel →" = "Copiar al panel derecho →";
 "Copy:" = "Copia:";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git no permite este nombre. Quita los espacios y signos como ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git aún no conoce la clave de este servidor, o ha cambiado. Compruébala en el terminal:";
 "Git does not know your name yet." = "Git aún no conoce tu nombre.";
+"Git is too old" = "Git es demasiado antiguo";
 "Git will ask for your name first" = "Primero se te pedirá tu nombre";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git escribe tu nombre y tu correo en cada commit. Todos los que vean el repositorio pueden leerlos.";
 "Git: only on this computer" = "Git: solo en este ordenador";
 "GitHub cannot be reached. Try again later." = "No se puede conectar con GitHub. Inténtalo más tarde.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub no dejó entrar a Git. Inicia sesión una vez en el terminal:";
+"GitHub did not let Git in" = "GitHub no dejó entrar a Git";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub no conoce la clave SSH de este ordenador. Añádela en la página de claves y compruébala en el terminal:";
+"GitHub will ask for this code in the browser:" = "GitHub pedirá este código en el navegador:";
 "Go" = "Ir";
 "Go to file" = "Ir al archivo";
 "Go to Folder…" = "Ir a la carpeta…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "Historial del archivo o la carpeta";
 "History of This File" = "Historial de este archivo";
 "Home" = "Inicio";
-"How to Install Git" = "Cómo instalar Git";
-"How to Install Git…" = "Cómo instalar Git…";
 "I do not trust it" = "No confío";
+"I Have an SSH Key" = "Tengo una clave SSH";
 "I trust it" = "Confío";
 "Identifier copied." = "Identificador copiado.";
 "Identifier or Name…" = "Identificador o nombre…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "Solo en la selección";
 "In the list of files" = "En la lista de archivos";
 "In the selection:" = "En la selección:";
+"Install and Log In" = "Instalar e iniciar sesión";
+"Install Git" = "Instalar Git";
+"Install Git…" = "Instalar Git…";
 "Installing MarGib Files {0}…" = "Instalando MarGib Files {0}…";
+"Installing. The system asks for the password of the administrator." = "Instalando. El sistema pide la contraseña del administrador.";
 "Invalid name." = "Nombre no válido.";
 "Invert Selection" = "Invertir selección";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: en Ajustes › Apps › Fotos, para transferir a Mac o PC, elige “Conservar originales” y copia otra vez.";
+"It could not be installed." = "No se pudo instalar.";
 "It does not exist any more." = "Ya no existe.";
 "It is no longer in the Trash." = "Ya no está en la Papelera.";
 "It stays on this computer until you push it." = "Se queda en este equipo hasta que lo envíes.";
@@ -317,6 +326,7 @@
 "Joining…" = "Uniendo…";
 "Keep both" = "Conservar ambos";
 "Keyboard Shortcuts" = "Atajos de teclado";
+"Keys on GitHub" = "Claves en GitHub";
 "Kind" = "Tipo";
 "Language" = "Idioma (Language)";
 "Language:" = "Idioma:";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Líneas: {0}";
 "Link copied." = "Enlace copiado.";
 "Link copied. It will work after you send your commits." = "Enlace copiado. Funcionará cuando envíes tus commits.";
+"Log In to GitHub…" = "Iniciar sesión en GitHub…";
+"Log In with the Browser" = "Iniciar sesión con el navegador";
+"Logging in did not work." = "No se pudo iniciar sesión.";
 "Look for new versions by itself" = "Buscar nuevas versiones por sí solo";
 "Looking for a new version…" = "Buscando una versión nueva…";
 "lowercase" = "minúsculas";
 "MarGib Files Help" = "Ayuda de MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files ya tiene la versión {0}.";
 "MarGib Files Settings" = "Ajustes de MarGib Files";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files usa el Git del sistema, versión 2.26 o posterior. Instálalo con esta orden:";
 "MarGib Files was not updated." = "MarGib Files no se ha actualizado.";
 "MarGib Files {0} is available." = "MarGib Files {0} está disponible.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} se abrirá en cuanto termine el trabajo actual.";
@@ -400,6 +412,7 @@
 "Next difference" = "Siguiente diferencia";
 "Next Tab" = "Pestaña siguiente";
 "Next|found" = "Siguiente";
+"No branches yet" = "Aún no hay ramas";
 "no changes" = "sin cambios";
 "No changes" = "Sin cambios";
 "No duplicates." = "No hay duplicados.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Nada seleccionado";
 "Nothing to redo." = "Nada que rehacer.";
 "Nothing to undo." = "Nada que deshacer.";
+"Nothing was installed, because the system did not get the password." = "No se instaló nada, porque el sistema no recibió la contraseña.";
 "Now" = "Ahora";
 "Now choose the other commit from its menu." = "Ahora elige «Comparar» en el menú del otro commit.";
 "On the left {0}, on the right {1}" = "A la izquierda {0}, a la derecha {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Intercambiar las versiones";
 "Switch" = "Cambiar";
 "Switch to {0}" = "Cambiar a {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Al cambiar de rama cambian los archivos de la carpeta. No se pierde nada: si tus cambios estorban, Git se niega.";
 "Synchronize folders" = "Sincronizar carpetas";
 "Synchronize Folders…" = "Sincronizar carpetas…";
 "Syntax Colors" = "Colores de sintaxis";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "El archivo comprimido está dañado.";
 "The checksums differ." = "Las sumas son distintas.";
 "The checksums match." = "Las sumas coinciden.";
+"The code did not come. The same can be done in the terminal:" = "El código no llegó. Lo mismo se puede hacer en el terminal:";
+"The code is copied. Waiting until you finish in the browser…" = "El código está copiado. Esperando a que termines en el navegador…";
 "The connection ended before the whole file arrived." = "La conexión terminó antes de que llegara el archivo completo.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "El contenido es igual. Solo han cambiado los permisos o los finales de línea.";
 "The copy differs from the original. The original was kept." = "La copia difiere del original. Se ha conservado el original.";
@@ -661,6 +676,7 @@
 "The files are identical." = "Los archivos son idénticos.";
 "The first {0} are shown." = "Se muestran los primeros {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Identificador de un commit, o nombre de una rama o etiqueta:";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "El Git instalado ({0}) es demasiado antiguo. Se necesita la versión {1} o posterior.";
 "The largest files:" = "Los archivos más grandes:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La última instalación se interrumpió. Para terminarla, abre la Terminal y escribe esta orden:";
 "The name is too long." = "El nombre es demasiado largo.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "Este disco todavía está en uso.";
 "This folder belongs to another user, so Git does not open it." = "Esta carpeta pertenece a otro usuario, por eso Git no la abre.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Esta carpeta pertenece a otro usuario, por eso Git no la abre. Si confías en ella, ejecuta esta orden en el terminal:";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Esta carpeta es un repositorio Git. Para mostrar las ramas y los cambios se necesita el programa Git. Es gratuito.";
 "This folder is a repository of its own." = "Esta carpeta es un repositorio aparte.";
 "This folder is empty." = "Esta carpeta está vacía.";
 "This is not a SHA-256 list." = "Esto no es una lista SHA-256.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Ordenar";
 "Title Case" = "Como En Un Título";
 "To add codecs, open Terminal and enter this command:" = "Para añadir códecs, abre la Terminal y escribe esta orden:";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Para iniciar sesión con el navegador se necesita un pequeño programa gratuito de GitHub. Se llama gh.";
 "To open servers, open Terminal and enter this command:" = "Para abrir servidores, abre el Terminal y escribe esta orden:";
 "Toolbar Icons" = "Iconos de la barra de herramientas";
 "Toolbar icons:" = "Iconos de la barra de herramientas:";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Palabras: {0}";
 "Wrap lines" = "Ajustar líneas";
 "Wrong password or damaged file." = "Contraseña incorrecta o archivo dañado.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Puedes iniciar sesión con el navegador. El programa gh guarda la sesión y anota en los ajustes de Git que ayuda con GitHub.";
 "You can now unplug it: {0}" = "Ya puedes desconectar: {0}";
 "You have no permission for that." = "No tienes permiso para eso.";
 "You have the latest version." = "Tienes la última versión.";

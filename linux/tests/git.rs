@@ -763,3 +763,15 @@ fn two_versions_side_by_side() {
     let both = Comparison::new([of(&code), of(&code.replace("int x", "int y"))], "x.c", false);
     assert_ne!(both.lines[21][1].before, Default::default());
 }
+
+#[test]
+fn packages_and_codes_are_read() {
+    use margib_core::git::setup::{login_code, size_of};
+    let list = "Reading package lists...\n'http://archive.ubuntu.com/ubuntu/pool/main/g/git/git_2.43.0-1ubuntu7.3_amd64.deb' git_1%3a2.43.0-1ubuntu7.3_amd64.deb 3679894 MD5Sum:0a\n\
+                'http://archive.ubuntu.com/ubuntu/pool/main/g/git/git-man_all.deb' git-man_all.deb 1100106 SHA512:1b\n";
+    assert_eq!(size_of(list), Some(4_780_000));
+    assert_eq!(size_of("git is already the newest version\n"), None);
+    assert_eq!(login_code("! First copy your one-time code: 7A3F-09BC"), Some("7A3F-09BC"));
+    assert_eq!(login_code("\u{1b}[0;33m!\u{1b}[0m First copy your one-time code: WDJB-MJHT\n"), Some("WDJB-MJHT"));
+    assert!(["one-time code", "https://github.com/login/device", "abcd-1234", "AB-CD"].iter().all(|l| login_code(l).is_none()));
+}

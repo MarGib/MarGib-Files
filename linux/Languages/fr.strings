@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "En tant que {0} • reste sur cet ordinateur jusqu’à l’envoi";
 "As {0}, {1}" = "En tant que {0}, {1}";
 "Ask before moving to Trash" = "Demander avant de placer dans la Corbeille";
+"Asking GitHub for a code…" = "Demande d’un code à GitHub…";
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur et licence";
@@ -138,6 +139,7 @@
 "Copy Path" = "Copier le chemin";
 "Copy photos and films…" = "Copier les photos et vidéos…";
 "Copy selected" = "Copier la sélection";
+"Copy the Code and Open the Browser" = "Copier le code et ouvrir le navigateur";
 "Copy to Other Panel" = "Copier dans l’autre panneau";
 "Copy to Right Panel →" = "Copier dans le panneau droit →";
 "Copy:" = "Copie :";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git n’autorise pas ce nom. Évitez les espaces et les signes tels que ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ne connaît pas encore la clé de ce serveur, ou elle a changé. Vérifiez-la dans le terminal :";
 "Git does not know your name yet." = "Git ne connaît pas encore votre nom.";
+"Git is too old" = "Git est trop ancien";
 "Git will ask for your name first" = "Votre nom sera d’abord demandé";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git inscrit votre nom et votre adresse e-mail dans chaque commit. Toute personne qui voit le dépôt peut les lire.";
 "Git: only on this computer" = "Git : seulement sur cet ordinateur";
 "GitHub cannot be reached. Try again later." = "GitHub est injoignable. Réessayez plus tard.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub a refusé l’accès à Git. Connectez-vous une fois dans le terminal :";
+"GitHub did not let Git in" = "GitHub n’a pas laissé entrer Git";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub ne connaît pas la clé SSH de cet ordinateur. Ajoutez-la sur la page des clés et vérifiez-la dans le terminal :";
+"GitHub will ask for this code in the browser:" = "GitHub demandera ce code dans le navigateur :";
 "Go" = "Aller";
 "Go to file" = "Aller au fichier";
 "Go to Folder…" = "Aller au dossier…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "Historique du fichier ou du dossier";
 "History of This File" = "Historique de ce fichier";
 "Home" = "Départ";
-"How to Install Git" = "Comment installer Git";
-"How to Install Git…" = "Comment installer Git…";
 "I do not trust it" = "Je ne lui fais pas confiance";
+"I Have an SSH Key" = "J’ai une clé SSH";
 "I trust it" = "Je lui fais confiance";
 "Identifier copied." = "Identifiant copié.";
 "Identifier or Name…" = "Identifiant ou nom…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "Dans la sélection uniquement";
 "In the list of files" = "Dans la liste des fichiers";
 "In the selection:" = "Dans la sélection :";
+"Install and Log In" = "Installer et se connecter";
+"Install Git" = "Installer Git";
+"Install Git…" = "Installer Git…";
 "Installing MarGib Files {0}…" = "Installation de MarGib Files {0}…";
+"Installing. The system asks for the password of the administrator." = "Installation en cours. Le système demande le mot de passe de l’administrateur.";
 "Invalid name." = "Nom non valide.";
 "Invert Selection" = "Inverser la sélection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone : dans Réglages › Apps › Photos, pour le transfert vers Mac ou PC, choisissez « Conserver les originaux », puis recopiez.";
+"It could not be installed." = "L’installation a échoué.";
 "It does not exist any more." = "L’élément n’existe plus.";
 "It is no longer in the Trash." = "Il n’est plus dans la Corbeille.";
 "It stays on this computer until you push it." = "Reste sur cet ordinateur jusqu’à l’envoi.";
@@ -317,6 +326,7 @@
 "Joining…" = "Assemblage…";
 "Keep both" = "Garder les deux";
 "Keyboard Shortcuts" = "Raccourcis clavier";
+"Keys on GitHub" = "Clés sur GitHub";
 "Kind" = "Type";
 "Language" = "Langue (Language)";
 "Language:" = "Langue :";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Lignes : {0}";
 "Link copied." = "Lien copié.";
 "Link copied. It will work after you send your commits." = "Lien copié. Il fonctionnera une fois vos commits envoyés.";
+"Log In to GitHub…" = "Se connecter à GitHub…";
+"Log In with the Browser" = "Se connecter avec le navigateur";
+"Logging in did not work." = "La connexion a échoué.";
 "Look for new versions by itself" = "Rechercher seul les nouvelles versions";
 "Looking for a new version…" = "Recherche d’une nouvelle version…";
 "lowercase" = "minuscules";
 "MarGib Files Help" = "Aide MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files est maintenant en version {0}.";
 "MarGib Files Settings" = "Réglages de MarGib Files";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files utilise le Git du système, version 2.26 ou plus récente. Installez-le avec cette commande :";
 "MarGib Files was not updated." = "MarGib Files n’a pas été mis à jour.";
 "MarGib Files {0} is available." = "MarGib Files {0} est disponible.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} démarrera dès que le travail en cours sera terminé.";
@@ -400,6 +412,7 @@
 "Next difference" = "Différence suivante";
 "Next Tab" = "Onglet suivant";
 "Next|found" = "Suivant";
+"No branches yet" = "Pas encore de branches";
 "no changes" = "aucune modification";
 "No changes" = "Aucune modification";
 "No duplicates." = "Aucun doublon.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Aucune sélection";
 "Nothing to redo." = "Rien à rétablir.";
 "Nothing to undo." = "Rien à annuler.";
+"Nothing was installed, because the system did not get the password." = "Rien n’a été installé, car le système n’a pas reçu le mot de passe.";
 "Now" = "Avant";
 "Now choose the other commit from its menu." = "Choisissez maintenant « Comparer » dans le menu de l’autre commit.";
 "On the left {0}, on the right {1}" = "À gauche {0}, à droite {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Inverser les versions";
 "Switch" = "Changer";
 "Switch to {0}" = "Passer à {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Changer de branche change les fichiers du dossier. Rien n’est perdu : si vos modifications gênent, Git refuse.";
 "Synchronize folders" = "Synchroniser les dossiers";
 "Synchronize Folders…" = "Synchroniser les dossiers…";
 "Syntax Colors" = "Couleurs de syntaxe";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "L’archive est endommagée.";
 "The checksums differ." = "Les sommes de contrôle diffèrent.";
 "The checksums match." = "Les sommes de contrôle correspondent.";
+"The code did not come. The same can be done in the terminal:" = "Le code n’est pas arrivé. On peut faire la même chose dans le terminal :";
+"The code is copied. Waiting until you finish in the browser…" = "Le code est copié. En attente de la fin dans le navigateur…";
 "The connection ended before the whole file arrived." = "La connexion s’est terminée avant l’arrivée du fichier complet.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Le contenu est identique. Seuls les droits d’accès ou les fins de ligne ont changé.";
 "The copy differs from the original. The original was kept." = "La copie diffère de l’original. L’original a été conservé.";
@@ -661,6 +676,7 @@
 "The files are identical." = "Les fichiers sont identiques.";
 "The first {0} are shown." = "Les premiers {0} sont affichés.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Identifiant d’un commit, ou nom d’une branche ou d’une étiquette :";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "Le Git installé ({0}) est trop ancien. Il faut la version {1} ou plus récente.";
 "The largest files:" = "Les plus gros fichiers :";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La dernière installation a été interrompue. Pour la terminer, ouvrez le Terminal et saisissez cette commande :";
 "The name is too long." = "Le nom est trop long.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "Ce disque est encore utilisé.";
 "This folder belongs to another user, so Git does not open it." = "Ce dossier appartient à un autre utilisateur, Git ne l’ouvre donc pas.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ce dossier appartient à un autre utilisateur, Git ne l’ouvre donc pas. Si vous lui faites confiance, exécutez cette commande dans le terminal :";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Ce dossier est un dépôt Git. Pour montrer les branches et les modifications, il faut le programme Git. Il est gratuit.";
 "This folder is a repository of its own." = "Ce dossier est un dépôt à part.";
 "This folder is empty." = "Ce dossier est vide.";
 "This is not a SHA-256 list." = "Ce n’est pas une liste SHA-256.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Mettre en ordre";
 "Title Case" = "Comme Dans Un Titre";
 "To add codecs, open Terminal and enter this command:" = "Pour ajouter des codecs, ouvrez le Terminal et saisissez cette commande :";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Pour se connecter avec le navigateur, il faut un petit programme gratuit de GitHub. Il s’appelle gh.";
 "To open servers, open Terminal and enter this command:" = "Pour ouvrir des serveurs, ouvrez le Terminal et saisissez cette commande :";
 "Toolbar Icons" = "Icônes de la barre d’outils";
 "Toolbar icons:" = "Icônes de la barre d’outils :";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Mots : {0}";
 "Wrap lines" = "Retour à la ligne";
 "Wrong password or damaged file." = "Mot de passe incorrect ou fichier endommagé.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Vous pouvez vous connecter avec le navigateur. Le programme gh garde la connexion et note dans les réglages de Git qu’il aide pour GitHub.";
 "You can now unplug it: {0}" = "Vous pouvez maintenant débrancher : {0}";
 "You have no permission for that." = "Vous n’avez pas l’autorisation nécessaire.";
 "You have the latest version." = "Vous avez la dernière version.";

@@ -344,7 +344,7 @@ impl GitWindow {
                     own.history.search.grab_focus();
                 }
                 gdk::Key::F4 => own.edit_file(),
-                gdk::Key::F5 => own.app.refresh_repo(&own.repo),
+                gdk::Key::F5 => own.app.read_whole_repo(&own.repo),
                 gdk::Key::F6 => own.next_part(shift),
                 gdk::Key::Escape if own.work.borrow().is_some() => own.cancel(),
                 gdk::Key::Escape if own.columns.is_open() && own.side.search.text().is_empty() => own.columns.open_left(false),
@@ -748,7 +748,7 @@ impl GitWindow {
         // What was left out stays left out
         self.decided.borrow_mut().retain(|path, _| !committed.contains(path));
         self.say(&tf("Committed files: {0}", &[&count]));
-        self.app.refresh_repo(&self.repo);
+        self.app.read_whole_repo(&self.repo);
         true
     }
 }

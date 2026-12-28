@@ -7,7 +7,7 @@ use super::dialogs::{self, Answer};
 use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::tools::{button, field};
 use super::versions::{Asked, End, Versions};
 use super::{App, label};
@@ -29,9 +29,11 @@ use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Changes that come close together are looked at once.
+/// All of a repository that takes long is looked at only this often, or after a command
+const SLOW: Duration = Duration::from_secs(300);
 const COLLECT: Duration = Duration::from_millis(300);
 /// So many repositories are remembered after their folders were left
 const REMEMBERED: usize = 20;
@@ -46,6 +48,10 @@ pub struct Repo {
     pub refs: RefCell<Rc<Refs>>,
     guard: Cell<Guard>,
     unfinished: Cell<Option<Unfinished>>,
+    /// GitHub did not let Git in the last time
+    refused: Cell<bool>,
+    /// When all of a slow repository was looked at the last time
+    slow_since: Cell<Option<Instant>>,
     /// A look at it is planned, is under way, and is wanted once more
     waits: Cell<bool>,
     runs: Cell<bool>,
@@ -64,6 +70,11 @@ impl Repo {
             Head::Branch(name) | Head::Commit(name) => name.clone(),
             Head::Unknown => self.status.borrow().as_ref().and_then(|s| s.branch.clone()).unwrap_or_else(|| "…".into()),
         }
+    }
+
+    /// Whether logging in with the browser helps after GitHub has refused. It does not help with a key.
+    fn can_log_in(&self, words: &str) -> bool {
+        matches!(self.glance.borrow().address, Address::GitHub(..)) && !words.contains("Permission denied (")
     }
 
     pub fn is_only_here(&self) -> bool {
@@ -146,6 +157,8 @@ pub struct State {
     program: RefCell<Option<git::Git>>,
     /// It was looked for and is not there, or it is too old
     is_missing: Cell<bool>,
+    /// The version of one that is too old
+    old: Cell<Option<(u32, u32)>>,
     pub trusted: Trusted,
     known: RefCell<Vec<Rc<Repo>>>,
     windows: RefCell<Vec<Rc<GitWindow>>>,
@@ -153,7 +166,14 @@ pub struct State {
 
 impl Default for State {
     fn default() -> Self {
-        State { program: Default::default(), is_missing: Default::default(), trusted: Trusted::load("git-trusted.ini"), known: Default::default(), windows: Default::default() }
+        State {
+            program: Default::default(),
+            is_missing: Default::default(),
+            old: Default::default(),
+            trusted: Trusted::load("git-trusted.ini"),
+            known: Default::default(),
+            windows: Default::default(),
+        }
     }
 }
 
@@ -204,12 +224,24 @@ impl App {
     pub fn find_git_program(self: &Rc<Self>) {
         let app = self.clone();
         spawn(async move {
-            let found = gio::spawn_blocking(git::Git::find).await.ok().flatten();
-            app.git.is_missing.set(found.is_none());
-            app.git.program.replace(found);
+            let found = background(git::Git::find).await;
+            app.git.is_missing.set(found.is_err());
+            app.git.old.set(found.as_ref().err().copied().flatten());
+            app.git.program.replace(found.ok());
             (0..2).for_each(|side| app.find_repo(side));
             app.show_tools();
         });
+    }
+
+    /// Outside of repositories nothing of Git is seen.
+    pub fn show_git_tools(&self) {
+        let is_there = self.repo().is_some();
+        self.menus.show("Git", is_there);
+        self.show_tool("gitWindow", is_there);
+    }
+
+    pub fn old_git(&self) -> Option<(u32, u32)> {
+        self.git.old.get()
     }
 
     pub fn has_git(&self) -> bool {
@@ -285,6 +317,8 @@ impl App {
             refs: Default::default(),
             guard: Default::default(),
             unfinished: Default::default(),
+            refused: Default::default(),
+            slow_since: Default::default(),
             waits: Default::default(),
             runs: Default::default(),
             again: Default::default(),
@@ -378,7 +412,9 @@ impl App {
         let Some(repository) = self.repository(repo) else { return };
         let shown = [self.active(), 1 - self.active()].into_iter().find(|side| self.repo_of(*side).is_some_and(|r| Rc::ptr_eq(&r, repo)));
         let folder = shown.map(|side| self.panel(side).git.inside.borrow().clone()).unwrap_or_default();
-        let look = move || (repository.place.glance(), repository.status(&folder), repository.refs(), repository.place.unfinished());
+        let is_slow = repo.slow_since.get().is_some_and(|time| time.elapsed() < SLOW);
+        let look =
+            move || (repository.place.glance(), if is_slow { repository.status_of(&folder) } else { repository.status(&folder) }, repository.refs(), repository.place.unfinished());
         let Ok((glance, status, refs, unfinished)) = gio::spawn_blocking(look).await else { return };
         repo.glance.replace(glance);
         repo.unfinished.set(unfinished);
@@ -388,6 +424,9 @@ impl App {
             _ => Guard::None,
         });
         repo.refs.replace(Rc::new(refs.unwrap_or_default()));
+        if !is_slow {
+            repo.slow_since.set(status.as_ref().is_ok_and(|s| s.is_partial).then(Instant::now));
+        }
         match status {
             Ok(status) => drop(repo.status.replace(Some(Rc::new(status)))),
             Err(_) if repo.guard.get() != Guard::None => drop(repo.status.take()),
@@ -430,7 +469,12 @@ impl App {
     pub fn show_repo(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let repo = self.repo_of(side);
-        panel.path_bar.set_badge(repo.as_ref().map(|r| r.badge()), &repo.as_ref().map(|r| r.tip()).unwrap_or_default());
+        let missing =
+            |own: Badge| Badge { branch: t(if self.old_git().is_some() { "Git is too old" } else { "Install Git" }).into(), is_remote: own.is_remote, ..Badge::default() };
+        self.show_git_tools();
+        let badge = repo.as_ref().map(|r| if self.has_git() { (r.badge(), r.tip()) } else { (missing(r.badge()), String::new()) });
+        let (badge, tip) = badge.unzip();
+        panel.path_bar.set_badge(badge, &tip.unwrap_or_default());
         panel.list.set_versioned(repo.is_some());
         let folder = panel.list.folder();
         let status = repo.as_ref().and_then(|r| r.status.borrow().clone());
@@ -491,7 +535,7 @@ impl App {
     ) -> Option<T> {
         loop {
             let Some(repository) = self.repository(repo) else {
-                self.explain_install(&desk.window(self));
+                self.offer_git(&desk.window(self));
                 return None;
             };
             let cancel = Cancel::default();
@@ -518,6 +562,13 @@ impl App {
                 Ok(Err(Problem::Cancelled)) => {
                     desk.say(self, t("Cancelled"));
                     return None;
+                }
+                Ok(Err(Problem::Git(Reason::Login, words))) if repo.can_log_in(&words) => {
+                    repo.refused.set(true);
+                    if !self.log_in_to_github(&desk.window(self), repo).await {
+                        return None;
+                    }
+                    repo.refused.set(false);
                 }
                 Ok(Err(problem)) => {
                     self.explain(desk, repo, title, problem);
@@ -572,8 +623,15 @@ impl App {
         }
     }
 
+    /// After a command, and when the user asks: all of it, however long that takes.
+    pub fn read_whole_repo(self: &Rc<Self>, repo: &Rc<Repo>) {
+        repo.slow_since.set(None);
+        self.refresh_repo(repo);
+    }
+
     /// After a command that changed the repository, and perhaps its files.
     pub fn repo_changed(self: &Rc<Self>, repo: &Rc<Repo>) {
+        repo.slow_since.set(None);
         self.refresh_repo(repo);
         for side in 0..2 {
             if self.repo_of(side).is_some_and(|r| Rc::ptr_eq(&r, repo)) && !self.panel(side).list.folder().is_list {
@@ -624,7 +682,10 @@ impl App {
                         (t("This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:"), Some(command))
                     }
                     Reason::Busy => (t("Another program is using this repository now. Try again in a moment."), None),
-                    Reason::Login if is_github => (t("GitHub did not let Git in. Log in once in the terminal:"), Some("gh auth login".to_string())),
+                    Reason::Login if is_github => (
+                        t("GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:"),
+                        Some("ssh -T git@github.com".to_string()),
+                    ),
                     Reason::Login => (t("The server did not let Git in. Log in once in the terminal, for example with git fetch."), Some("git fetch".into())),
                     Reason::ServerKey => (t("Git does not know the key of this server yet, or the key has changed. Check it in the terminal:"), Some("git fetch".into())),
                     Reason::Unreachable => (t("The server cannot be reached. Check the connection with the internet."), None),
@@ -635,7 +696,11 @@ impl App {
                     Reason::NoServer => (t("This branch has no server yet."), None),
                     Reason::Unknown => (t("Git could not do it."), None),
                 };
-                let ways = if command.is_some() { vec![terminal] } else { vec![] };
+                let mut ways = if command.is_some() { vec![terminal] } else { vec![] };
+                if reason == Reason::Login && is_github {
+                    let app = self.clone();
+                    ways.push((t("Keys on GitHub"), Box::new(move || app.open_link("https://github.com/settings/keys"))));
+                }
                 (text.to_string(), command, details, ways)
             }
         };
@@ -647,19 +712,12 @@ impl App {
     }
 
     /// Git of the system is needed, and the user installs it.
-    pub fn explain_install(self: &Rc<Self>, parent: &gtk::Window) {
-        const COMMAND: &str = "sudo apt install git";
-        let (one, two) = (self.clone(), self.clone());
-        let ways: Vec<Way> = vec![(t("Check Again"), Box::new(move || one.find_git_program())), (t("Terminal"), Box::new(move || two.terminal(COMMAND)))];
-        tell(parent, t("How to Install Git"), t("MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:"), Some(COMMAND), "", ways);
-    }
-
     // ── The menu of the badge ──
 
     pub fn show_repo_menu(self: &Rc<Self>, side: usize, at: gdk::Rectangle) {
         let Some(repo) = self.repo_of(side) else { return };
         if !self.has_git() {
-            return self.explain_install(self.window.upcast_ref());
+            return self.offer_git(self.window.upcast_ref());
         }
         if repo.guard.get() != Guard::None {
             // The command itself finds out what is wrong, and asks or explains
@@ -672,6 +730,19 @@ impl App {
             return;
         }
         let mut list = vec![Entry::Head(self.repo_head(&repo, &Desk::Main))];
+        if repo.refused.get() {
+            let (app, own) = (self.clone(), repo.clone());
+            let log_in = move || {
+                let (app, repo) = (app.clone(), own.clone());
+                spawn(async move {
+                    if app.log_in_to_github(app.window.upcast_ref(), &repo).await {
+                        repo.refused.set(false);
+                        app.git_fetch(Desk::Main, repo);
+                    }
+                });
+            };
+            list.push(Entry::Choice(Choice { symbol: "person", ..Choice::new(t("Log In to GitHub…"), || false, log_in) }));
+        }
         list.extend(commands::menu(self, "Git").into_iter().filter(|e| !matches!(e, Entry::Command(c) if matches!(c.id, "gitFetch" | "gitPull" | "gitPush"))));
         let place = (f64::from(at.x()), f64::from(at.y() + at.height()));
         menu::popup(self, &self.panel(side).path_bar, Some(place), list);
@@ -737,8 +808,10 @@ impl App {
     // ── Commands ──
 
     pub fn open_git(self: &Rc<Self>) {
-        if let Some(repo) = self.repo() {
-            GitWindow::open(self, &repo, Page::Changes);
+        match self.repo() {
+            Some(repo) if self.has_git() => GitWindow::open(self, &repo, Page::Changes),
+            Some(_) => self.offer_git(self.window.upcast_ref()),
+            None => {}
         }
     }
 
@@ -803,7 +876,7 @@ impl App {
             let fetch = |r: &Repository, cancel: &Cancel| r.fetch(cancel, &mut counter(cancel));
             if app.run_git(&desk, &repo, t("Check Server"), Some(t("Checking the server…")), fetch).await.is_some() {
                 desk.say(&app, t("The server was checked."));
-                app.refresh_repo(&repo);
+                app.read_whole_repo(&repo);
             }
         });
     }
@@ -832,7 +905,7 @@ impl App {
         let Some((sent, target)) = self.run_git(desk, repo, t("Push"), Some(t("Sending changes…")), push).await else { return };
         let place = target.map(|t| format!("{}/{}", t.remote, t.branch)).unwrap_or_default();
         desk.say(self, &if sent == Sent::Nothing { t("The server already has everything.").into() } else { tf("Sent to {0}.", &[&place]) });
-        self.refresh_repo(repo);
+        self.read_whole_repo(repo);
     }
 
     pub fn switch_branch(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, branch: &Branch) {
@@ -1026,7 +1099,7 @@ async fn ask_trust(parent: &gtk::Window, repo: &Repo, found: &[Found]) -> bool {
     receiver.await.is_ok()
 }
 
-fn details_of(text: &str) -> gtk::ScrolledWindow {
+pub fn details_of(text: &str) -> gtk::ScrolledWindow {
     let body = dialogs::text(text);
     body.add_css_class("mono");
     body.set_selectable(true);

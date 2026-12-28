@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 const PLACES: [&str; 2] = ["/usr/bin/git", "/usr/local/bin/git"];
 /// The first version with all options that are used here
-const OLDEST: (u32, u32) = (2, 26);
+pub const OLDEST: (u32, u32) = (2, 26);
 /// How long Git may tidy up after it was asked to stop
 const PATIENCE: Duration = Duration::from_secs(5);
 /// How often the wish to stop is looked at
@@ -31,14 +31,22 @@ pub struct Git {
 }
 
 impl Git {
-    pub fn find() -> Option<Git> {
-        PLACES.iter().find_map(|place| Git::at(Path::new(place)))
+    /// Without one that is new enough, the error is the version of an older one.
+    pub fn find() -> std::result::Result<Git, Option<(u32, u32)>> {
+        let mut old = None;
+        for place in PLACES {
+            match Git::at(Path::new(place)) {
+                Some(git) if git.version >= OLDEST => return Ok(git),
+                Some(git) => old = old.max(Some(git.version)),
+                None => {}
+            }
+        }
+        Err(old)
     }
 
     pub fn at(program: &Path) -> Option<Git> {
         let answer = Command::new(program).arg("--version").current_dir("/").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
-        let version = version(&String::from_utf8_lossy(&answer.stdout)).filter(|v| *v >= OLDEST)?;
-        Some(Git { program: program.into(), version })
+        Some(Git { program: program.into(), version: version(&String::from_utf8_lossy(&answer.stdout))? })
     }
 }
 

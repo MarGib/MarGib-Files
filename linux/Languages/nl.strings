@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "Als {0} • blijft op deze computer tot je het verstuurt";
 "As {0}, {1}" = "Als {0}, {1}";
 "Ask before moving to Trash" = "Vragen voor verplaatsen naar Prullenbak";
+"Asking GitHub for a code…" = "GitHub om een code vragen…";
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur en licentie";
@@ -138,6 +139,7 @@
 "Copy Path" = "Kopieer pad";
 "Copy photos and films…" = "Kopieer foto’s en films…";
 "Copy selected" = "Kopieer selectie";
+"Copy the Code and Open the Browser" = "Code kopiëren en browser openen";
 "Copy to Other Panel" = "Kopieer naar ander paneel";
 "Copy to Right Panel →" = "Kopieer naar rechterpaneel →";
 "Copy:" = "Kopieer:";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git staat deze naam niet toe. Laat spaties en tekens zoals ~ ^ : ? * [ weg.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git kent de sleutel van deze server nog niet, of de sleutel is veranderd. Controleer dit in de terminal:";
 "Git does not know your name yet." = "Git kent je naam nog niet.";
+"Git is too old" = "Git is te oud";
 "Git will ask for your name first" = "Eerst wordt je naam gevraagd";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git schrijft je naam en e-mailadres in elke commit. Iedereen die de repository ziet, kan ze lezen.";
 "Git: only on this computer" = "Git: alleen op deze computer";
 "GitHub cannot be reached. Try again later." = "GitHub is niet bereikbaar. Probeer het later opnieuw.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub liet Git niet binnen. Log één keer in via de terminal:";
+"GitHub did not let Git in" = "GitHub liet Git niet binnen";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub kent de SSH-sleutel van deze computer niet. Voeg hem toe op de pagina met sleutels en controleer hem in de terminal:";
+"GitHub will ask for this code in the browser:" = "GitHub vraagt in de browser om deze code:";
 "Go" = "Ga";
 "Go to file" = "Ga naar bestand";
 "Go to Folder…" = "Ga naar map…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "Geschiedenis van bestand of map";
 "History of This File" = "Geschiedenis van dit bestand";
 "Home" = "Thuismap";
-"How to Install Git" = "Git installeren";
-"How to Install Git…" = "Git installeren…";
 "I do not trust it" = "Ik vertrouw hem niet";
+"I Have an SSH Key" = "Ik heb een SSH-sleutel";
 "I trust it" = "Ik vertrouw hem";
 "Identifier copied." = "ID gekopieerd.";
 "Identifier or Name…" = "ID of naam…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "Alleen in selectie";
 "In the list of files" = "In de bestandenlijst";
 "In the selection:" = "In de selectie:";
+"Install and Log In" = "Installeren en inloggen";
+"Install Git" = "Git installeren";
+"Install Git…" = "Git installeren…";
 "Installing MarGib Files {0}…" = "MarGib Files {0} wordt geïnstalleerd…";
+"Installing. The system asks for the password of the administrator." = "Bezig met installeren. Het systeem vraagt om het wachtwoord van de beheerder.";
 "Invalid name." = "Ongeldige naam.";
 "Invert Selection" = "Keer selectie om";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
+"It could not be installed." = "Installeren is mislukt.";
 "It does not exist any more." = "Het bestaat niet meer.";
 "It is no longer in the Trash." = "Het staat niet meer in de Prullenbak.";
 "It stays on this computer until you push it." = "Blijft op deze computer tot je het verstuurt.";
@@ -317,6 +326,7 @@
 "Joining…" = "Samenvoegen…";
 "Keep both" = "Bewaar beide";
 "Keyboard Shortcuts" = "Toetscombinaties";
+"Keys on GitHub" = "Sleutels op GitHub";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Regels: {0}";
 "Link copied." = "Link gekopieerd.";
 "Link copied. It will work after you send your commits." = "Link gekopieerd. Hij werkt zodra je je commits hebt verstuurd.";
+"Log In to GitHub…" = "Inloggen bij GitHub…";
+"Log In with the Browser" = "Inloggen via de browser";
+"Logging in did not work." = "Inloggen is mislukt.";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "lowercase" = "kleine letters";
 "MarGib Files Help" = "MarGib Files Help";
 "MarGib Files is now version {0}." = "MarGib Files heeft nu versie {0}.";
 "MarGib Files Settings" = "Instellingen van MarGib Files";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files gebruikt de Git van het systeem, versie 2.26 of nieuwer. Installeer hem met deze opdracht:";
 "MarGib Files was not updated." = "MarGib Files is niet bijgewerkt.";
 "MarGib Files {0} is available." = "MarGib Files {0} is beschikbaar.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} opent zodra het huidige werk klaar is.";
@@ -400,6 +412,7 @@
 "Next difference" = "Volgend verschil";
 "Next Tab" = "Volgend tabblad";
 "Next|found" = "Volgende";
+"No branches yet" = "Nog geen branches";
 "no changes" = "geen wijzigingen";
 "No changes" = "Geen wijzigingen";
 "No duplicates." = "Geen duplicaten.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Niets geselecteerd";
 "Nothing to redo." = "Niets om opnieuw te doen.";
 "Nothing to undo." = "Niets om ongedaan te maken.";
+"Nothing was installed, because the system did not get the password." = "Er is niets geïnstalleerd, omdat het systeem geen wachtwoord kreeg.";
 "Now" = "Nu";
 "Now choose the other commit from its menu." = "Kies nu ‘Vergelijken’ in het menu van de andere commit.";
 "On the left {0}, on the right {1}" = "Links {0}, rechts {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Versies omwisselen";
 "Switch" = "Wisselen";
 "Switch to {0}" = "Wisselen naar {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Van branch wisselen verandert de bestanden in de map. Er gaat niets verloren: zitten je wijzigingen in de weg, dan weigert Git.";
 "Synchronize folders" = "Synchroniseer mappen";
 "Synchronize Folders…" = "Synchroniseer mappen…";
 "Syntax Colors" = "Syntaxiskleuren";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "Het archief is beschadigd.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
+"The code did not come. The same can be done in the terminal:" = "De code is niet aangekomen. Hetzelfde kan in de terminal:";
+"The code is copied. Waiting until you finish in the browser…" = "De code is gekopieerd. Wachten tot je klaar bent in de browser…";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "De inhoud is gelijk. Alleen de rechten of de regeleinden zijn gewijzigd.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
@@ -661,6 +676,7 @@
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
 "The identifier of a commit, or the name of a branch or a tag:" = "ID van een commit, of naam van een branch of tag:";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "De geïnstalleerde Git ({0}) is te oud. Versie {1} of nieuwer is nodig.";
 "The largest files:" = "De grootste bestanden:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "De laatste installatie is onderbroken. Open Terminal en voer deze opdracht in om die af te maken:";
 "The name is too long." = "De naam is te lang.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "Dit station is nog in gebruik.";
 "This folder belongs to another user, so Git does not open it." = "Deze map is van een andere gebruiker, dus Git opent hem niet.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Deze map is van een andere gebruiker, dus Git opent hem niet. Als je hem vertrouwt, voer dan deze opdracht uit in de terminal:";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Deze map is een Git-repository. Om branches en wijzigingen te tonen is het programma Git nodig. Het is gratis.";
 "This folder is a repository of its own." = "Deze map is een eigen repository.";
 "This folder is empty." = "Deze map is leeg.";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Opruimen";
 "Title Case" = "Zoals In Een Titel";
 "To add codecs, open Terminal and enter this command:" = "Open Terminal en voer deze opdracht in om codecs toe te voegen:";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Om via de browser in te loggen is een klein gratis programma van GitHub nodig. Het heet gh.";
 "To open servers, open Terminal and enter this command:" = "Open de Terminal en voer deze opdracht in om servers te openen:";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Woorden: {0}";
 "Wrap lines" = "Breek regels af";
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Je kunt via de browser inloggen. Het programma gh bewaart de aanmelding en zet in de instellingen van Git dat het helpt met GitHub.";
 "You can now unplug it: {0}" = "Je kunt dit nu loskoppelen: {0}";
 "You have no permission for that." = "Je hebt daar geen rechten voor.";
 "You have the latest version." = "Je hebt de nieuwste versie.";

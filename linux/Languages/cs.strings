@@ -29,6 +29,7 @@
 "As {0} • stays on this computer until you push it" = "Jako {0} • zůstane v tomto počítači, dokud to neodešlete";
 "As {0}, {1}" = "Jako {0}, {1}";
 "Ask before moving to Trash" = "Zeptat se před přesunem do koše";
+"Asking GitHub for a code…" = "Žádám GitHub o kód…";
 "Attr" = "Atr.";
 "Author" = "Autor";
 "Author and License" = "Autor a licence";
@@ -138,6 +139,7 @@
 "Copy Path" = "Kopírovat cestu";
 "Copy photos and films…" = "Kopírovat fotky a videa…";
 "Copy selected" = "Kopírovat vybrané";
+"Copy the Code and Open the Browser" = "Zkopírovat kód a otevřít prohlížeč";
 "Copy to Other Panel" = "Kopírovat do druhého panelu";
 "Copy to Right Panel →" = "Kopírovat do pravého panelu →";
 "Copy:" = "Kopírování:";
@@ -264,11 +266,14 @@
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git tento název nedovoluje. Vynechte mezery a znaky jako ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ještě nezná klíč tohoto serveru, nebo se klíč změnil. Zkontrolujte to v terminálu:";
 "Git does not know your name yet." = "Git ještě nezná vaše jméno.";
+"Git is too old" = "Git je příliš starý";
 "Git will ask for your name first" = "Nejdříve se program zeptá na vaše jméno";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git zapisuje vaše jméno a e-mail do každého commitu. Přečte si je každý, kdo úložiště vidí.";
 "Git: only on this computer" = "Git: jen v tomto počítači";
 "GitHub cannot be reached. Try again later." = "GitHub není dostupný. Zkuste to později.";
-"GitHub did not let Git in. Log in once in the terminal:" = "GitHub Git nevpustil. Přihlaste se jednou v terminálu:";
+"GitHub did not let Git in" = "GitHub Git nepustil";
+"GitHub does not know the SSH key of this computer. Add it on the page with keys, and check it in the terminal:" = "GitHub nezná klíč SSH tohoto počítače. Přidejte ho na stránce s klíči a ověřte v terminálu:";
+"GitHub will ask for this code in the browser:" = "GitHub se v prohlížeči zeptá na tento kód:";
 "Go" = "Přejít";
 "Go to file" = "Přejít na soubor";
 "Go to Folder…" = "Přejít do složky…";
@@ -293,9 +298,8 @@
 "History of File or Folder" = "Historie souboru nebo složky";
 "History of This File" = "Historie tohoto souboru";
 "Home" = "Domů";
-"How to Install Git" = "Jak nainstalovat Git";
-"How to Install Git…" = "Jak nainstalovat Git…";
 "I do not trust it" = "Nedůvěřuji";
+"I Have an SSH Key" = "Mám klíč SSH";
 "I trust it" = "Důvěřuji";
 "Identifier copied." = "Identifikátor zkopírován.";
 "Identifier or Name…" = "Identifikátor nebo název…";
@@ -304,10 +308,15 @@
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
 "In the selection:" = "Ve výběru:";
+"Install and Log In" = "Nainstalovat a přihlásit";
+"Install Git" = "Nainstalovat Git";
+"Install Git…" = "Nainstalovat Git…";
 "Installing MarGib Files {0}…" = "Instalace MarGib Files {0}…";
+"Installing. The system asks for the password of the administrator." = "Instaluje se. Systém se zeptá na heslo správce.";
 "Invalid name." = "Neplatný název.";
 "Invert Selection" = "Obrátit výběr";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: v Nastavení › Aplikace › Fotky zvolte u přenosu do Macu nebo PC „Ponechat originály“ a zkopírujte znovu.";
+"It could not be installed." = "Instalace se nezdařila.";
 "It does not exist any more." = "Už neexistuje.";
 "It is no longer in the Trash." = "Už to není v koši.";
 "It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
@@ -317,6 +326,7 @@
 "Joining…" = "Spojování…";
 "Keep both" = "Ponechat oba";
 "Keyboard Shortcuts" = "Klávesové zkratky";
+"Keys on GitHub" = "Klíče na GitHubu";
 "Kind" = "Druh";
 "Language" = "Jazyk";
 "Language:" = "Jazyk:";
@@ -340,13 +350,15 @@
 "Lines: {0}" = "Řádky: {0}";
 "Link copied." = "Odkaz zkopírován.";
 "Link copied. It will work after you send your commits." = "Odkaz zkopírován. Bude fungovat, až odešlete své commity.";
+"Log In to GitHub…" = "Přihlásit ke GitHubu…";
+"Log In with the Browser" = "Přihlásit přes prohlížeč";
+"Logging in did not work." = "Přihlášení se nezdařilo.";
 "Look for new versions by itself" = "Sám hledat nové verze";
 "Looking for a new version…" = "Hledání nové verze…";
 "lowercase" = "malá písmena";
 "MarGib Files Help" = "Nápověda MarGib Files";
 "MarGib Files is now version {0}." = "MarGib Files má teď verzi {0}.";
 "MarGib Files Settings" = "Nastavení MarGib Files";
-"MarGib Files uses the Git of the system, version 2.26 or newer. Install it with this command:" = "MarGib Files používá Git systému, verzi 2.26 nebo novější. Nainstalujte jej tímto příkazem:";
 "MarGib Files was not updated." = "MarGib Files nebyl aktualizován.";
 "MarGib Files {0} is available." = "MarGib Files {0} je k dispozici.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} se spustí, jakmile skončí probíhající práce.";
@@ -400,6 +412,7 @@
 "Next difference" = "Další rozdíl";
 "Next Tab" = "Další karta";
 "Next|found" = "Další";
+"No branches yet" = "Zatím žádné větve";
 "no changes" = "beze změn";
 "No changes" = "Beze změn";
 "No duplicates." = "Žádné duplikáty.";
@@ -422,6 +435,7 @@
 "Nothing selected" = "Nic není vybráno";
 "Nothing to redo." = "Není co opakovat.";
 "Nothing to undo." = "Není co vrátit.";
+"Nothing was installed, because the system did not get the password." = "Nic se nenainstalovalo, protože systém nedostal heslo.";
 "Now" = "Nyní";
 "Now choose the other commit from its menu." = "Teď zvolte „Porovnat“ v nabídce druhého commitu.";
 "On the left {0}, on the right {1}" = "Vlevo {0}, vpravo {1}";
@@ -629,7 +643,6 @@
 "Swap the versions" = "Prohodit verze";
 "Switch" = "Přepnout";
 "Switch to {0}" = "Přepnout na {0}";
-"Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Přepnutí větve změní soubory ve složce. Nic se neztratí: pokud vaše změny překážejí, Git odmítne.";
 "Synchronize folders" = "Synchronizovat složky";
 "Synchronize Folders…" = "Synchronizovat složky…";
 "Syntax Colors" = "Barvy syntaxe";
@@ -645,6 +658,8 @@
 "The archive is damaged." = "Archiv je poškozený.";
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
+"The code did not come. The same can be done in the terminal:" = "Kód nepřišel. Totéž lze udělat v terminálu:";
+"The code is copied. Waiting until you finish in the browser…" = "Kód je zkopírovaný. Čekám, až dokončíte přihlášení v prohlížeči…";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Obsah je stejný. Změnila se jen oprávnění nebo konce řádků.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
@@ -661,6 +676,7 @@
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Identifikátor commitu nebo název větve či značky:";
+"The installed Git ({0}) is too old. Version {1} or newer is needed." = "Nainstalovaný Git ({0}) je příliš starý. Je potřeba verze {1} nebo novější.";
 "The largest files:" = "Největší soubory:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Poslední instalace byla přerušena. Dokončíte ji tak, že otevřete Terminál a zadáte tento příkaz:";
 "The name is too long." = "Název je příliš dlouhý.";
@@ -707,6 +723,7 @@
 "This disk is still in use." = "Tento disk se ještě používá.";
 "This folder belongs to another user, so Git does not open it." = "Tato složka patří jinému uživateli, proto ji Git neotevře.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Tato složka patří jinému uživateli, proto ji Git neotevře. Pokud jí důvěřujete, spusťte v terminálu tento příkaz:";
+"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Tato složka je úložiště Git. K zobrazení větví a změn je potřeba program Git. Je zdarma.";
 "This folder is a repository of its own." = "Tato složka je samostatné úložiště.";
 "This folder is empty." = "Tato složka je prázdná.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
@@ -722,6 +739,7 @@
 "Tidy Up" = "Uspořádat";
 "Title Case" = "Jako V Nadpisu";
 "To add codecs, open Terminal and enter this command:" = "Kodeky přidáte tak, že otevřete Terminál a zadáte tento příkaz:";
+"To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "K přihlášení přes prohlížeč je potřeba malý bezplatný program od GitHubu. Jmenuje se gh.";
 "To open servers, open Terminal and enter this command:" = "Chcete-li otevírat servery, otevřete Terminál a zadejte tento příkaz:";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
@@ -761,6 +779,7 @@
 "Words: {0}" = "Slova: {0}";
 "Wrap lines" = "Zalamovat řádky";
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
+"You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Můžete se přihlásit přes prohlížeč. Program gh přihlášení uchová a zapíše do nastavení Gitu, že pomáhá s GitHubem.";
 "You can now unplug it: {0}" = "Teď můžete odpojit: {0}";
 "You have no permission for that." = "K tomu nemáte oprávnění.";
 "You have the latest version." = "Máte nejnovější verzi.";
