@@ -493,6 +493,31 @@ internal static class PhoneChecks
         }
     }
 
+    /// <summary>The content is on the disk, and the names are not yet. What was checked has to survive, and the rest comes again.</summary>
+    public static void APowerFailureTakesNewNames()
+    {
+        using var b = new Bench();
+        for (int i = 0; i < 35; i++) b.Phone.Add($"I/DCIM/Camera/{i}.jpg", 3000 + i);
+        using var stop = new CancellationTokenSource();
+        b.Phone.OnRead = (item, _) => { if (item.Name == "34.jpg") stop.Cancel(); };
+        b.Run(stop.Token);
+        b.Phone.OnRead = null;
+        Check.True(b.Disk.Unsettled.Count > 20, "names that were never written");
+        b.Disk.PowerFails();
+        b.Reload();
+        b.Run().Verify();
+        Check.Same(0, b.Disk.Unsettled.Count, "all names are written before the copies are called checked");
+        b.Disk.PowerFails();
+        b.Verify();
+        Check.True(b.Journal!.Entries.All(e => e.WasReadFromDisk), "Windows allows it without an administrator");
+
+        using var c = new Bench();
+        c.Phone.Add("I/DCIM/Camera/a.jpg", 3000);
+        c.Disk.NeverSettles = true;
+        c.Run().Verify();
+        Check.True(c["I/DCIM/Camera/a.jpg"] is { IsChecked: true, WasReadFromDisk: false }, "nothing is deleted from the phone when it is not known");
+    }
+
     public static void AProtectedDisk()
     {
         using var b = new Bench();

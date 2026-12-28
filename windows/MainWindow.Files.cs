@@ -55,6 +55,7 @@ public partial class MainWindow
             askAboutConflicts ? (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)) : null);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
+        _ = RefreshDrivesAsync();
         if (job == null) return;
         if (job.Errors.Count > 0) ShowErrors(job);
         RemoveJobLater(job);

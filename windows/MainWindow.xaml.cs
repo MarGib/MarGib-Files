@@ -75,7 +75,12 @@ public partial class MainWindow : Window
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
         TransferService.Jobs.CollectionChanged += (_, _) => ShowTaskbarProgress();
-        PhoneTasks.Started += _ => QueueBorder.Visibility = Visibility.Visible;
+        PhoneTasks.Started += async task =>
+        {
+            QueueBorder.Visibility = Visibility.Visible;
+            await task.Ended;
+            await RefreshDrivesAsync();
+        };
         PhoneTasks.PanelTaskEnded += OnPhoneTaskEnded;
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -204,7 +209,7 @@ public partial class MainWindow : Window
 
     private void PathBar_MoreClicked(object? sender, IReadOnlyList<PathPart> parts)
     {
-        var menu = new ContextMenu { PlacementTarget = (UIElement)sender!, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var menu = MenuBelow((UIElement)sender!);
         foreach (var part in parts) AddMenuItem(menu, part.Label, () => OpenPartAsync(ReferenceEquals(sender, LeftBreadcrumbs), part));
         menu.IsOpen = true;
     }
@@ -239,12 +244,23 @@ public partial class MainWindow : Window
         return result;
     }
 
-    private static void AddMenuItem(ItemsControl menu, string text, Func<Task> action, string gesture = "")
+    /// <summary>
+    /// A menu that begins under the left edge of a button. Windows itself puts menus to the left on computers with a touch
+    /// screen that are set for the right hand, and then the menu of one panel would cover the other panel.
+    /// </summary>
+    private static ContextMenu MenuBelow(UIElement button) => new()
+    {
+        PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Custom,
+        CustomPopupPlacementCallback = (_, target, _) => new[] { new System.Windows.Controls.Primitives.CustomPopupPlacement(new Point(0, target.Height), System.Windows.Controls.Primitives.PopupPrimaryAxis.Horizontal) }
+    };
+
+    private static MenuItem AddMenuItem(ItemsControl menu, string text, Func<Task> action, string gesture = "")
     {
         // A single underscore in a name would become an access key
         var mi = new MenuItem { Header = text.Replace("_", "__"), InputGestureText = gesture };
         mi.Click += async (_, _) => await action();
         menu.Items.Add(mi);
+        return mi;
     }
 
     private void RenderTabs(bool isLeft)
@@ -653,14 +669,36 @@ public partial class MainWindow : Window
     private void BtnRightDrive_Click(object sender, RoutedEventArgs e) => ShowDriveMenu(false);
 
     /// <summary>Disks of the computer in one small menu, also when the sidebar is hidden (Alt+F1, Alt+F2).</summary>
-    private void ShowDriveMenu(bool isLeft)
+    private async void ShowDriveMenu(bool isLeft)
     {
         _leftActive = isLeft;
         UpdateActiveBorder();
-        var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftDrive : BtnRightDrive, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        var grid = isLeft ? GridLeft : GridRight;
+        grid.Focus(); // a closed menu gives the keyboard back to where it was
+        var tab = Tab(isLeft);
+        var menu = MenuBelow(isLeft ? BtnLeftDrive : BtnRightDrive);
         foreach (var d in _drives)
-            AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => NavigateAsync(isLeft, d.Root), d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "");
+        {
+            var item = AddMenuItem(menu, d.Label.Length > 0 ? $"{d.Letter}  {d.Label}" : d.Letter, () => Go(d.Root), FreeText(d));
+            item.Tag = d.Root;
+            item.IsChecked = tab is { IsRemote: false, Place: null } && tab.Path.StartsWith(d.Root, StringComparison.OrdinalIgnoreCase);
+        }
+        if (Places.Phones.Any()) menu.Items.Add(new Separator());
+        foreach (var phone in Places.Phones)
+            AddMenuItem(menu, phone.Title, () => Go(PhoneInPanel.PathOf(phone.Serial))).IsChecked = tab.Place == phone;
         menu.IsOpen = true;
+
+        // The menu is there at once with what is known, and the numbers come when the disks answer
+        await RefreshDrivesAsync();
+        foreach (var item in menu.Items.OfType<MenuItem>())
+            if (_drives.FirstOrDefault(d => d.Root == item.Tag as string) is { } now) item.InputGestureText = FreeText(now);
+
+        async Task Go(string path)
+        {
+            await NavigateAsync(isLeft, path);
+            FocusGridRow(grid);
+        }
+        static string FreeText(DriveEntry d) => d.Total > 0 ? T("Free {0}", FileEntryItem.FormatBytes(d.Free)) : "";
     }
 
     private void PanelSplitter_DoubleClick(object sender, MouseButtonEventArgs e) => LeftCol.Width = RightCol.Width = new GridLength(1, GridUnitType.Star);

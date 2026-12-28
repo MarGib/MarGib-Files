@@ -40,6 +40,8 @@ public class PhoneDisk
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool ReadFile(SafeFileHandle file, IntPtr buffer, int size, out int read, IntPtr overlapped);
     [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool FlushFileBuffers(SafeFileHandle file);
+    [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool GetFileSizeEx(SafeFileHandle file, out long size);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern IntPtr VirtualAlloc(IntPtr address, UIntPtr size, uint type, uint protection);
@@ -159,6 +161,27 @@ public class PhoneDisk
         Directory.CreateDirectory(Path.GetDirectoryName(PathOf(place))!);
         WhenFree(() => { File.Move(PathOf(part), PathOf(place)); return 0; });
     }
+
+    /// <summary>
+    /// Makes the disk write also the name of a file. Windows keeps new names in its memory for a while, and shows them from
+    /// there, so reading the file again would not tell that a power failure can still take it away. False when it is not
+    /// known to be written.
+    /// </summary>
+    public virtual bool Settle(string place)
+    {
+        const uint write = 0x40000000, folders = 0x02000000;
+        string folder = Path.GetDirectoryName(PathOf(place))!;
+        // A whole disk may be flushed only by an administrator, and a file and a folder by everybody
+        if (_settled != folder && Flush(folder)) _settled = folder;
+        return Flush(PathOf(place));
+
+        static bool Flush(string path)
+        {
+            using var file = CreateFileW(path, write, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, FileMode.Open, folders, IntPtr.Zero);
+            return !file.IsInvalid && FlushFileBuffers(file);
+        }
+    }
+    private string _settled = "";
 
     public virtual void Delete(string place) => WhenFree(() => { File.Delete(PathOf(place)); return 0; });
 

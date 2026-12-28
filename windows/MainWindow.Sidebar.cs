@@ -53,9 +53,9 @@ public partial class MainWindow
         var before = _drives;
         var found = await Task.Run(() => DriveInfo.GetDrives()
             .Where(d => d.DriveType is DriveType.Fixed or DriveType.Removable or DriveType.Network or DriveType.CDRom or DriveType.Ram)
-            .Select(d => (Drive: d, Task: Task.Run(() => ReadDrive(d)))).ToList());
+            .Select(d => (Drive: d, Task: Reading(d))).ToList());
         await Task.WhenAny(Task.WhenAll(found.Select(x => x.Task)), Task.Delay(1500));
-        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
+        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : before.FirstOrDefault(d => d.Root == x.Drive.Name) ?? new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
 
         if (notify)
         {
@@ -73,6 +73,17 @@ public partial class MainWindow
             ShowDrives(found.Select(x => x.Task.Result));
         }
     }
+
+    /// <summary>A disk that has not answered yet is not asked again meanwhile.</summary>
+    private Task<DriveEntry?> Reading(DriveInfo d)
+    {
+        lock (_reading)
+        {
+            if (!_reading.TryGetValue(d.Name, out var task) || task.IsCompleted) _reading[d.Name] = task = Task.Run(() => ReadDrive(d));
+            return task;
+        }
+    }
+    private readonly Dictionary<string, Task<DriveEntry?>> _reading = new();
 
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
     {

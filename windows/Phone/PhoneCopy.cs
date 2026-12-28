@@ -772,12 +772,13 @@ public sealed class PhoneCopy
         var before = _disk.Look(entries[0].Copy);
         var sums = new List<string>();
         (long Length, bool IsDirect) read = (-1, false);
+        bool isSettled = before != null && _disk.Settle(entries[0].Copy);
         if (before != null)
             try { read = ReadPieces(entries[0].Copy, sums.Add); }
             catch (IOException) when (_disk.IsHere()) { } // a place on the disk that cannot be read
         bool isGood = true;
         foreach (var e in entries)
-            if (read.Length >= 0 && sums.SequenceEqual(e.Pieces) && PhoneJournal.HashOf(sums, read.Length) == e.Hash) _journal.Checked(e, read.Length, before!.LastWriteTime, read.IsDirect);
+            if (read.Length >= 0 && sums.SequenceEqual(e.Pieces) && PhoneJournal.HashOf(sums, read.Length) == e.Hash) _journal.Checked(e, read.Length, before!.LastWriteTime, read.IsDirect && isSettled);
             else
             {
                 _journal.Different(e);

@@ -82,7 +82,7 @@ public sealed class PhoneEntry
     public long CheckedSize;
     public DateTime CheckedTime;
 
-    /// <summary>The disk itself was read, and not what Windows kept in the memory.</summary>
+    /// <summary>The disk itself was read, and not what Windows kept in the memory, and the name is written there too.</summary>
     public bool WasReadFromDisk;
     public bool IsDeleting, IsDeleted;
 

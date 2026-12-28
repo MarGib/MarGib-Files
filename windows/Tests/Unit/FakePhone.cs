@@ -334,7 +334,25 @@ internal sealed class FakeDisk : PhoneDisk
         ((Part)part).File.Flush(true);
     }
 
-    public override void Move(string part, string place) { Check(); base.Move(part, place); }
+    /// <summary>Files whose names are only in the memory; a power failure takes them away.</summary>
+    public readonly HashSet<string> Unsettled = new(StringComparer.OrdinalIgnoreCase);
+    public bool NeverSettles;
+
+    public override void Move(string part, string place) { Check(); base.Move(part, place); Unsettled.Add(place); }
+
+    public override bool Settle(string place)
+    {
+        Check();
+        if (NeverSettles || !base.Settle(place)) return false;
+        Unsettled.Remove(place);
+        return true;
+    }
+
+    public void PowerFails()
+    {
+        foreach (string place in Unsettled) System.IO.File.Delete(PathOf(place));
+        Unsettled.Clear();
+    }
 
     public override bool ReadFromDisk(string place, Action<byte[], int> take)
     {
