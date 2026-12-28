@@ -303,6 +303,7 @@
 "No limit" = "Geen limiet";
 "No program is set for this kind of file." = "Voor dit soort bestand is geen programma ingesteld.";
 "No saved sites yet" = "Nog geen bewaarde servers";
+"No server is connected." = "Er is geen server verbonden.";
 "No sound, the system has no codec for it: {0}" = "Geen geluid, het systeem mist de codec: {0}";
 "No Subtitles" = "Geen ondertitels";
 "None|tag" = "Geen";
@@ -506,6 +507,7 @@
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The same word: {0}" = "Hetzelfde woord: {0}";
+"The server did not accept the user or the password." = "De server heeft de gebruiker of het wachtwoord niet geaccepteerd.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";
 "The system has no codec for it: {0}." = "Het systeem heeft er geen codec voor: {0}.";
@@ -530,6 +532,7 @@
 "Tidy Up" = "Opruimen";
 "Title Case" = "Zoals In Een Titel";
 "To add codecs, open Terminal and enter this command:" = "Open Terminal en voer deze opdracht in om codecs toe te voegen:";
+"To open servers, open Terminal and enter this command:" = "Open de Terminal en voer deze opdracht in om servers te openen:";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";

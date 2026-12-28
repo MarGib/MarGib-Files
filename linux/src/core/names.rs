@@ -4,6 +4,7 @@ use crate::text::t;
 use gtk::glib;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+use std::sync::RwLock;
 
 /// "340.5 KB"
 pub fn size_text(bytes: i64) -> String {
@@ -112,8 +113,33 @@ pub fn strip_diacritics(text: &str) -> String {
     normal.chars().filter(|c| !matches!(c, '\u{300}'..='\u{36f}')).map(|c| if latin(c) { base_letter(c) } else { c }).collect()
 }
 
+static PLACES: RwLock<Vec<(PathBuf, String)>> = RwLock::new(Vec::new());
+
+/// Folders that have better names than those on the disk, such as servers that are attached.
+pub fn set_places(places: Vec<(PathBuf, String)>) {
+    *PLACES.write().unwrap() = places;
+}
+
+pub fn is_place(path: &Path) -> bool {
+    PLACES.read().unwrap().iter().any(|p| p.0 == path)
+}
+
+pub fn add_place(path: PathBuf, name: String) {
+    if !is_place(&path) {
+        PLACES.write().unwrap().push((path, name));
+    }
+}
+
+/// The folder above, unless this one is the top of a server.
+pub fn folder_above(path: &Path) -> Option<&Path> {
+    path.parent().filter(|_| !is_place(path))
+}
+
 /// The name shown for a path: its last part, or the whole path when there is none.
 pub fn display_name(path: &Path) -> String {
+    if let Some((_, name)) = PLACES.read().unwrap().iter().find(|p| p.0 == path) {
+        return name.clone();
+    }
     path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
 }
 

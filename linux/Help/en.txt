@@ -227,7 +227,7 @@ Files encrypted here open in the version for macOS, and the other way round.
 ^joinFiles: | Puts the parts together again. Select the first one, .001.
 
 # servers Servers
-^siteManager: | Saves sites and opens them. FTP and FTPS open in the panel, SFTP in Terminal.
+^siteManager: | Saves sites and opens them. The server opens in the panel like any folder.
 ^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
 ^disconnect: | Ends the connection.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.

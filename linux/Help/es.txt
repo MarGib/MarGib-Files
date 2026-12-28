@@ -227,7 +227,7 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 ^joinFiles: | Vuelve a unir las partes. Selecciona la primera, .001.
 
 # servers Servidores
-^siteManager: | Guarda servidores y los abre. FTP y FTPS se abren en el panel, SFTP en Terminal.
+^siteManager: | Guarda servidores y los abre. El servidor se abre en el panel como cualquier carpeta.
 ^connectSMB: | Abre una carpeta compartida de Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Termina la conexión.
 - {copyToOther:} descarga y sube archivos y carpetas enteras. Los archivos del servidor con el mismo nombre solo se reemplazan tras una pregunta.

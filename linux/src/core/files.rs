@@ -84,17 +84,18 @@ fn copy_bytes(from: &mut File, to: &mut File, size: i64, slow: bool, progress: P
 }
 
 /// Reads the copy again from the disk, not from memory.
-fn verify(from: &mut File, to: &mut File, cancel: &Cancel) -> Result<()> {
+fn verify(from: &Path, to: &mut File, cancel: &Cancel) -> Result<()> {
     to.sync_all()?;
     let _ = rustix::fs::fadvise(&*to, 0, None, Advice::DontNeed);
-    from.rewind()?;
+    // Files on servers cannot always be read twice without being opened again
+    let from = File::open(from)?;
     to.rewind()?;
     let (mut a, mut b) = (Vec::with_capacity(CHUNK), Vec::with_capacity(CHUNK));
     loop {
         cancel.check()?;
         a.clear();
         b.clear();
-        (&*from).take(CHUNK as u64).read_to_end(&mut a)?;
+        (&from).take(CHUNK as u64).read_to_end(&mut a)?;
         (&*to).take(CHUNK as u64).read_to_end(&mut b)?;
         if a != b {
             return fail("The copy differs from the original. The original was kept.");
@@ -155,7 +156,7 @@ pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: P
     let part = part_path(to);
     let _ = std::fs::remove_file(&part);
     let target = new_file(&part, 0o600)?;
-    let result = fill(&mut source, target, to, &info, how, cancel, progress).and_then(|()| {
+    let result = fill(from, &mut source, target, to, &info, how, cancel, progress).and_then(|()| {
         if how.replace {
             return Ok(std::fs::rename(&part, to)?);
         }
@@ -170,13 +171,15 @@ pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: P
     result
 }
 
-fn fill(source: &mut File, mut target: File, to: &Path, info: &std::fs::Metadata, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
+fn fill(from: &Path, source: &mut File, mut target: File, to: &Path, info: &std::fs::Metadata, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
     copy_bytes(source, &mut target, info.size() as i64, !is_built_in(to), progress)?;
-    if target.metadata()?.len() != source.seek(std::io::SeekFrom::End(0))? {
+    // The file may have grown meanwhile
+    let size = source.seek(std::io::SeekFrom::End(0)).or_else(|_| source.metadata().map(|m| m.len()))?;
+    if target.metadata()?.len() != size {
         return fail("The copy has a different size than the original.");
     }
     if how.verify {
-        verify(source, &mut target, cancel)?;
+        verify(from, &mut target, cancel)?;
     }
     keep_attributes(source, &target);
     if rustix::process::geteuid().is_root() {

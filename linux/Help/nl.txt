@@ -227,7 +227,7 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 ^joinFiles: | Voegt de delen weer samen. Selecteer het eerste, .001.
 
 # servers Servers
-^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal.
+^siteManager: | Bewaart servers en opent ze. De server opent in het paneel als een gewone map.
 ^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
 ^disconnect: | Verbreekt de verbinding.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.

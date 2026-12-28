@@ -166,6 +166,10 @@ static COMMANDS: &[Command] = &[
     command("macros", |_| "My Commands…", "", |a| a.show_own_commands()),
     command("folderSizes", |_| "Calculate Folder Sizes", "", |a| a.count_sizes()),
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
+    // Network
+    command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
+    command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
+    command("disconnect", |_| "Disconnect", "", |a| a.disconnect()),
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
     command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", |a| super::help::show(a, Some("keys"))),

@@ -227,7 +227,7 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 ^joinFiles: | Junta as partes de novo. Selecione a primeira, .001.
 
 # servers Servidores
-^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
+^siteManager: | Salva servidores e os abre. O servidor abre no painel como uma pasta qualquer.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.

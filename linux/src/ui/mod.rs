@@ -24,6 +24,7 @@ mod player;
 mod preview;
 mod queue;
 mod search;
+mod servers;
 mod settings;
 mod sidebar;
 pub mod style;

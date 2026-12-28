@@ -10,7 +10,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 pub use margib_core::folder::Sort;
 use margib_core::folder::{By, Folder, SharedFolder, clear_compared, compare};
-use margib_core::names::{Pattern, display_name, size_text};
+use margib_core::names::{Pattern, display_name, folder_above, is_place, size_text};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, disks, sizes};
@@ -400,7 +400,7 @@ impl App {
             self.panel(side).state.borrow_mut().flat = false;
             return self.open(side, Cursor::default());
         }
-        if let Some(up) = path.parent() {
+        if let Some(up) = folder_above(&path) {
             self.navigate_to(side, up, Cursor { name: path.file_name().map(OsString::from), row: None });
         }
     }
@@ -591,11 +591,16 @@ impl App {
             parts.truncate(at + 1);
             parts[at].0 = t("Home").into();
         }
+        // So does a server
+        if let Some(at) = parts.iter().position(|p| is_place(&p.1)) {
+            parts.truncate(at + 1);
+            parts[at].0 = display_name(&parts[at].1);
+        }
         parts.reverse();
         panel.path_bar.show(parts);
         panel.back.set_sensitive(!panel.tab().back.is_empty());
         panel.forward.set_sensitive(!panel.tab().forward.is_empty());
-        panel.up.set_sensitive(path.parent().is_some());
+        panel.up.set_sensitive(folder_above(&path).is_some());
         if let Some(icon) = panel.star.child().and_downcast::<Icon>() {
             icon.set_filled(store::is_bookmark(&path));
         }

@@ -265,3 +265,9 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .fact { padding: 7px 16px 7px 0; border-bottom: 1px solid @border; }
 .fact.meaning { color: @dim; padding-right: 0; }
 .tip { background: @surface; border-left: 3px solid @accent; border-radius: 0 8px 8px 0; padding: 9px 14px; margin: 8px 0 10px; }
+
+/* Servers */
+.sites { background: @bg; color: @text; }
+.sites > row { padding: 7px 11px; }
+.sites > row:hover { background: @hover; }
+.sites > row:selected { background: @selection_idle; color: @text; }

@@ -227,7 +227,7 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 ^joinFiles: | Riunisce le parti. Seleziona la prima, .001.
 
 # servers Server
-^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale.
+^siteManager: | Salva i server e li apre. Il server si apre nel pannello come una cartella qualsiasi.
 ^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
 ^disconnect: | Chiude la connessione.
 - {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.

@@ -1,6 +1,6 @@
 //! Folders: fast reading, the rows of a panel and their order.
 
-use crate::names::sort_key;
+use crate::names::{folder_above, sort_key};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
@@ -386,7 +386,7 @@ impl Folder {
     /// Reads a folder. An error is kept in it, and the way up is there also when nothing can be read.
     pub fn read(path: &Path, hidden: bool, cancel: &Cancel) -> Folder {
         let mut folder = Folder::new(path);
-        if path.parent().is_some() {
+        if folder_above(path).is_some() {
             folder.add_parent();
         }
         if let Err(e) = folder.fill(hidden, cancel) {

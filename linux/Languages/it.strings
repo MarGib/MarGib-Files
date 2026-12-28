@@ -303,6 +303,7 @@
 "No limit" = "Nessun limite";
 "No program is set for this kind of file." = "Nessun programma è impostato per questo tipo di file.";
 "No saved sites yet" = "Nessun server salvato";
+"No server is connected." = "Nessun server è connesso.";
 "No sound, the system has no codec for it: {0}" = "Nessun suono, nel sistema manca il codec: {0}";
 "No Subtitles" = "Nessun sottotitolo";
 "None|tag" = "Nessuno";
@@ -506,6 +507,7 @@
 "The photo is no longer on the phone." = "La foto non è più sul telefono.";
 "The picture of this film cannot be rotated." = "L’immagine di questo film non si può ruotare.";
 "The same word: {0}" = "Stessa parola: {0}";
+"The server did not accept the user or the password." = "Il server non ha accettato l’utente o la password.";
 "The system could not install the new version." = "Il sistema non è riuscito a installare la nuova versione.";
 "The system did not give permission to install the new version." = "Il sistema non ha autorizzato l’installazione della nuova versione.";
 "The system has no codec for it: {0}." = "Nel sistema manca il codec necessario: {0}.";
@@ -530,6 +532,7 @@
 "Tidy Up" = "Riordina";
 "Title Case" = "Come Nei Titoli";
 "To add codecs, open Terminal and enter this command:" = "Per aggiungere i codec, apri il Terminale e inserisci questo comando:";
+"To open servers, open Terminal and enter this command:" = "Per aprire i server, apri il Terminale e inserisci questo comando:";
 "Toolbar Icons" = "Icone della barra strumenti";
 "Toolbar icons:" = "Icone della barra strumenti:";
 "Tooltip delay:" = "Ritardo suggerimenti:";

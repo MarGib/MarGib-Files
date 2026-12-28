@@ -227,7 +227,7 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 ^joinFiles: | Části zase spojí. Vyberte první, .001.
 
 # servers Servery
-^siteManager: | Ukládá servery a otevírá je. FTP a FTPS se otevřou v panelu, SFTP v Terminálu.
+^siteManager: | Ukládá servery a otevírá je. Server se otevře v panelu jako běžná složka.
 ^connectSMB: | Otevře sdílenou složku Windows: `\\server\složka` nebo `smb://server/složka`.
 ^disconnect: | Ukončí připojení.
 - {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.

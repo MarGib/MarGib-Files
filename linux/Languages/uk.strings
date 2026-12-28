@@ -303,6 +303,7 @@
 "No limit" = "Без обмеження";
 "No program is set for this kind of file." = "Для цього типу файлів не вибрано програму.";
 "No saved sites yet" = "Збережених серверів ще немає";
+"No server is connected." = "Немає з’єднання з жодним сервером.";
 "No sound, the system has no codec for it: {0}" = "Без звуку, у системі бракує кодека: {0}";
 "No Subtitles" = "Без субтитрів";
 "None|tag" = "Немає";
@@ -506,6 +507,7 @@
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The same word: {0}" = "Те саме слово: {0}";
+"The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
@@ -530,6 +532,7 @@
 "Tidy Up" = "Упорядкувати";
 "Title Case" = "Як У Заголовку";
 "To add codecs, open Terminal and enter this command:" = "Щоб додати кодеки, відкрийте Термінал і введіть цю команду:";
+"To open servers, open Terminal and enter this command:" = "Щоб відкривати сервери, відкрийте Термінал і введіть цю команду:";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";

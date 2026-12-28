@@ -227,7 +227,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 ^joinFiles: | Rassemble les parties. Sélectionnez la première, .001.
 
 # servers Serveurs
-^siteManager: | Enregistre des serveurs et les ouvre. FTP et FTPS s’ouvrent dans le panneau, SFTP dans Terminal.
+^siteManager: | Enregistre des serveurs et les ouvre. Le serveur s’ouvre dans le panneau comme un dossier ordinaire.
 ^connectSMB: | Ouvre un dossier partagé Windows : `\\server\share` ou `smb://server/share`.
 ^disconnect: | Met fin à la connexion.
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.

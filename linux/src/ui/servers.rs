@@ -1,0 +1,465 @@
+//! Servers: the list of saved ones, and connecting. The system attaches them, so a panel shows them like any folder.
+
+use super::style::spawn;
+use super::tools::field;
+use super::{App, dialogs, label};
+use futures_channel::oneshot;
+use gtk::prelude::*;
+use gtk::{gio, glib};
+use margib_core::names::add_place;
+use margib_core::sites::{self, PROTOCOLS, Site, clean_host, share_address, usual_port};
+use margib_core::text::t;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+/// What the user typed for one connection.
+#[derive(Clone)]
+struct Login {
+    user: String,
+    password: String,
+    keep: bool,
+    is_anonymous: bool,
+}
+
+impl App {
+    pub fn show_sites(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move {
+            if let Some((site, password)) = choose(&app).await {
+                let login = Login { user: site.user.clone(), password, keep: site.keeps_password, is_anonymous: site.is_anonymous() };
+                app.connect_to(&site.uri(), &site.name, Some(login)).await;
+            }
+        });
+    }
+
+    pub fn connect_share(self: &Rc<Self>) {
+        let app = self.clone();
+        spawn(async move {
+            let check = |text: &str| share_address(text).is_none().then(|| t("Enter the server and the share.").to_string());
+            let title = t("Connect to a Windows share");
+            let Some(typed) = dialogs::ask(&app.window, title, t("Enter the server and the share."), "smb://", t("Connect"), 0, check).await else { return };
+            if let Some(address) = share_address(&typed) {
+                app.connect_to(&address, &typed, None).await;
+            }
+        });
+    }
+
+    /// Attaches the server when it is not there yet, and shows its folder in the active panel.
+    async fn connect_to(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>) {
+        let side = self.active();
+        let file = gio::File::for_uri(address);
+        let note = self.show_note(t("Connecting…"));
+        let is_wrong = Rc::new(Cell::new(false));
+        let operation = self.answers(name, login, is_wrong.clone());
+        let result = file.mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&operation)).await;
+        self.hide_note(note);
+        let why = match result {
+            Err(e) if !e.matches(gio::IOErrorEnum::AlreadyMounted) => e,
+            _ => match file.path() {
+                Some(path) => {
+                    let address = address.to_string();
+                    let top = move || gio::File::for_uri(&address).find_enclosing_mount(gio::Cancellable::NONE).ok()?.root().path();
+                    if let Some(root) = gio::spawn_blocking(top).await.ok().flatten() {
+                        add_place(root, name.into());
+                    }
+                    return self.navigate(side, &path);
+                }
+                None => glib::Error::new(gio::IOErrorEnum::NotSupported, ""),
+            },
+        };
+        if is_wrong.get() {
+            return dialogs::info(&self.window, name, t("The server did not accept the user or the password."));
+        }
+        if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
+            return;
+        }
+        // Ubuntu has these packages from the beginning, but they can be removed
+        if why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::NotMounted) {
+            let command = "sudo apt install gvfs-backends gvfs-fuse";
+            return dialogs::info(&self.window, name, &format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:")));
+        }
+        dialogs::info(&self.window, name, why.message());
+    }
+
+    /// Gives the server what was typed, or asks for it, and lets the user decide about unknown servers.
+    fn answers(self: &Rc<Self>, name: &str, login: Option<Login>, is_wrong: Rc<Cell<bool>>) -> gio::MountOperation {
+        let operation = gio::MountOperation::new();
+        let (app, name, is_saved) = (self.clone(), name.to_string(), login.is_some());
+        let (login, tried) = (RefCell::new(login), Cell::new(false));
+        operation.connect_ask_password(move |operation, _, user, _, flags| {
+            // Otherwise the default handler would refuse in the meantime
+            operation.stop_signal_emission_by_name("ask-password");
+            let again = tried.replace(true);
+            if again && is_saved {
+                is_wrong.set(true);
+                return operation.reply(gio::MountOperationResult::Aborted);
+            }
+            let (app, operation, login) = (app.clone(), operation.clone(), login.take());
+            let (name, user) = (name.clone(), user.to_string());
+            spawn(async move {
+                let login = match login {
+                    Some(mut login) => {
+                        if login.password.is_empty() && !login.is_anonymous && flags.contains(gio::AskPasswordFlags::NEED_PASSWORD) {
+                            match dialogs::password(&app.window, &login.user, t("Password:"), t("Connect"), false).await {
+                                Some(typed) => login.password = typed,
+                                None => return operation.reply(gio::MountOperationResult::Aborted),
+                            }
+                        }
+                        login
+                    }
+                    None => match ask_login(&app, &name, &user, again).await {
+                        Some(login) => login,
+                        None => return operation.reply(gio::MountOperationResult::Aborted),
+                    },
+                };
+                // Windows writes a user of a domain in this way
+                let (domain, user) = login.user.split_once('\\').unwrap_or(("", &login.user));
+                if !domain.is_empty() {
+                    operation.set_domain(Some(domain));
+                }
+                operation.set_anonymous(login.is_anonymous && flags.contains(gio::AskPasswordFlags::ANONYMOUS_SUPPORTED));
+                operation.set_username(Some(if login.is_anonymous { "anonymous" } else { user }));
+                operation.set_password(Some(&login.password));
+                operation.set_password_save(if login.keep { gio::PasswordSave::Permanently } else { gio::PasswordSave::Never });
+                operation.reply(gio::MountOperationResult::Handled);
+            });
+        });
+        let app = self.clone();
+        operation.connect_local("ask-question", false, move |values| {
+            let operation = values[0].get::<gio::MountOperation>().ok()?;
+            operation.stop_signal_emission_by_name("ask-question");
+            let question = values[1].get::<String>().unwrap_or_default();
+            let choices = values[2].get::<Vec<String>>().unwrap_or_default();
+            let app = app.clone();
+            spawn(async move {
+                match ask(&app, &question, &choices).await {
+                    Some(choice) => {
+                        operation.set_choice(choice);
+                        operation.reply(gio::MountOperationResult::Handled);
+                    }
+                    None => operation.reply(gio::MountOperationResult::Aborted),
+                }
+            });
+            None
+        });
+        operation
+    }
+
+    /// Leaves the server of the active panel, or the only one there is.
+    pub fn disconnect(self: &Rc<Self>) {
+        match self.server_to_leave() {
+            Some(server) => self.eject(&server),
+            None => self.toast(t("No server is connected.")),
+        }
+    }
+}
+
+/// Who connects to a Windows share. Nobody means a guest.
+async fn ask_login(app: &Rc<App>, name: &str, user: &str, again: bool) -> Option<Login> {
+    let (window, content) = dialogs::frame(&app.window, name, 460);
+    window.set_modal(true);
+    let user = entry(if user == "guest" { "" } else { user });
+    let password = gtk::PasswordEntry::builder().show_peek_icon(true).activates_default(true).css_classes(["field"]).build();
+    let keep = gtk::CheckButton::with_label(t("Remember in the keyring"));
+    content.append(&field(t("User:"), &user));
+    content.append(&titled(t("Password:"), &password));
+    content.append(&keep);
+    if again {
+        content.append(&gtk::Label::builder().label(t("The server did not accept the user or the password.")).css_classes(["problem"]).xalign(0.0).wrap(true).build());
+    }
+    let (answer, receiver) = dialogs::Answer::new(&window);
+    dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Connect"), "primary", Some(()))]);
+    window.present();
+    user.grab_focus();
+    receiver.await.ok()?;
+    let user = user.text().trim().to_string();
+    Some(Login { is_anonymous: user.is_empty(), user, password: password.text().into(), keep: keep.is_active() })
+}
+
+/// A question of the system, such as about a server that it does not know. Its answers are in the order in which it gives them.
+async fn ask(app: &Rc<App>, question: &str, choices: &[String]) -> Option<i32> {
+    let (title, more) = question.split_once('\n').unwrap_or((question, ""));
+    let (window, content) = dialogs::frame(&app.window, title, 620);
+    window.set_modal(true);
+    let body = dialogs::text(more.trim());
+    body.set_selectable(true);
+    body.set_focusable(false);
+    content.append(&body);
+    let (answer, receiver) = dialogs::Answer::new(&window);
+    let list: Vec<_> = choices.iter().enumerate().rev().map(|(n, title)| (title.as_str(), "button", Some(n as i32))).collect();
+    dialogs::buttons(&content, &answer, &list);
+    // Nobody accepts an unknown server by pressing Enter
+    window.set_default_widget(None::<&gtk::Widget>);
+    window.present();
+    receiver.await.ok()
+}
+
+// ── The window with saved servers ──
+
+struct Form {
+    window: gtk::Window,
+    sites: RefCell<Vec<Site>>,
+    list: gtk::ListBox,
+    none: gtk::Label,
+    name: gtk::Entry,
+    protocol: gtk::DropDown,
+    host: gtk::Entry,
+    port: gtk::Entry,
+    user: gtk::Entry,
+    password: gtk::PasswordEntry,
+    keep: gtk::CheckButton,
+    folder: gtk::Entry,
+    warning: gtk::Label,
+    sender: RefCell<Option<oneshot::Sender<(Site, String)>>>,
+}
+
+fn entry(text: &str) -> gtk::Entry {
+    gtk::Entry::builder().text(text).css_classes(["field"]).activates_default(true).hexpand(true).build()
+}
+
+fn titled(title: &str, widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>)) -> gtk::Box {
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    column.append(&label(title, "small"));
+    column.append(widget);
+    widget.update_property(&[gtk::accessible::Property::Label(title)]);
+    column
+}
+
+async fn choose(app: &Rc<App>) -> Option<(Site, String)> {
+    let (window, content) = dialogs::frame(&app.window, t("FTP, FTPS and SFTP sites"), 740);
+    window.set_modal(true);
+    let (sender, receiver) = oneshot::channel();
+    let list = gtk::ListBox::builder().css_classes(["sites"]).build();
+    let form = Rc::new(Form {
+        window: window.clone(),
+        sites: RefCell::new(sites::load()),
+        none: gtk::Label::builder().label(t("No saved sites yet")).css_classes(["note"]).wrap(true).margin_top(20).build(),
+        list,
+        name: entry(""),
+        protocol: gtk::DropDown::from_strings(&PROTOCOLS),
+        host: entry(""),
+        port: entry("22"),
+        user: entry(""),
+        password: gtk::PasswordEntry::builder().show_peek_icon(true).activates_default(true).css_classes(["field"]).build(),
+        keep: gtk::CheckButton::with_label(t("Remember in the keyring")),
+        folder: entry("/"),
+        warning: gtk::Label::builder().label(t("Plain FTP sends passwords unencrypted.")).css_classes(["problem"]).xalign(0.0).wrap(true).build(),
+        sender: RefCell::new(Some(sender)),
+    });
+    form.port.set_max_width_chars(6);
+    form.port.set_width_chars(6);
+
+    let both = gtk::Box::new(gtk::Orientation::Horizontal, 18);
+    both.append(
+        &gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).overflow(gtk::Overflow::Hidden).width_request(210).child(&form.list).css_classes(["box"]).build(),
+    );
+    let fields = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(9).hexpand(true).build();
+    fields.append(&field(t("Name:"), &form.name));
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    line.append(&titled(t("Protocol:"), &form.protocol));
+    line.append(&field(t("Server:"), &form.host));
+    let port = field(t("Port:"), &form.port);
+    port.set_hexpand(false);
+    form.port.set_hexpand(false);
+    line.append(&port);
+    fields.append(&line);
+    fields.append(&field(t("User:"), &form.user));
+    fields.append(&titled(t("Password:"), &form.password));
+    fields.append(&form.keep);
+    fields.append(&field(t("Folder:"), &form.folder));
+    fields.append(&form.warning);
+    both.append(&fields);
+    content.append(&both);
+
+    let line = gtk::Box::builder().spacing(8).halign(gtk::Align::End).margin_top(4).build();
+    let acts: [(_, _, fn(&Rc<Form>)); 4] =
+        [("Remove", "button", |f| f.remove()), ("Save", "button", |f| f.save()), ("Cancel", "button", |f| f.window.close()), ("Connect", "primary", |f| f.connect())];
+    for (title, class, act) in acts {
+        let button = gtk::Button::builder().label(t(title)).css_classes([class]).build();
+        let own = Rc::downgrade(&form);
+        button.connect_clicked(move |_| {
+            if let Some(form) = own.upgrade() {
+                act(&form);
+            }
+        });
+        line.append(&button);
+        if title == "Connect" {
+            window.set_default_widget(Some(&button));
+        }
+    }
+    content.append(&line);
+
+    let own = Rc::downgrade(&form);
+    form.protocol.connect_selected_notify(move |_| {
+        if let Some(form) = own.upgrade() {
+            form.show_protocol();
+        }
+    });
+    let own = Rc::downgrade(&form);
+    form.list.connect_row_selected(move |_, row| {
+        if let (Some(form), Some(row)) = (own.upgrade(), row) {
+            form.fill(row.index() as usize);
+        }
+    });
+    let own = Rc::downgrade(&form);
+    form.list.set_activate_on_single_click(false);
+    form.list.connect_row_activated(move |_, _| {
+        if let Some(form) = own.upgrade() {
+            form.connect();
+        }
+    });
+    let own = form.clone();
+    window.connect_close_request(move |_| {
+        own.sender.take();
+        glib::Propagation::Proceed
+    });
+    form.show_protocol();
+    form.show_list(None);
+    window.present();
+    if form.sites.borrow().is_empty() {
+        form.host.grab_focus();
+    } else if let Some(first) = form.list.row_at_index(0) {
+        form.list.select_row(Some(&first));
+        first.grab_focus();
+    }
+    receiver.await.ok()
+}
+
+impl Form {
+    fn protocol(&self) -> &'static str {
+        PROTOCOLS[(self.protocol.selected() as usize).min(PROTOCOLS.len() - 1)]
+    }
+
+    fn show_protocol(&self) {
+        self.warning.set_opacity(if self.protocol() == "FTP" { 1.0 } else { 0.0 });
+        if matches!(self.port.text().as_str(), "" | "21" | "22") {
+            self.port.set_text(&usual_port(self.protocol()).to_string());
+        }
+    }
+
+    fn show_list(&self, selected: Option<&str>) {
+        self.list.remove_all();
+        // It goes away with the rows
+        self.list.set_placeholder(Some(&self.none));
+        for site in self.sites.borrow().iter() {
+            let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
+            row.append(&label(&site.name, "name"));
+            row.append(&label(&format!("{}  {}", site.protocol, site.host), "small"));
+            self.list.append(&row);
+        }
+        let at = selected.and_then(|name| self.sites.borrow().iter().position(|s| s.name == name));
+        if let Some(row) = at.and_then(|n| self.list.row_at_index(n as i32)) {
+            self.list.select_row(Some(&row));
+        }
+    }
+
+    fn fill(&self, n: usize) {
+        let Some(site) = self.sites.borrow().get(n).cloned() else { return };
+        self.name.set_text(&site.name);
+        self.protocol.set_selected(PROTOCOLS.iter().position(|p| *p == site.protocol).unwrap_or(0) as u32);
+        self.host.set_text(&site.host);
+        self.port.set_text(&site.port.to_string());
+        self.user.set_text(&site.user);
+        self.folder.set_text(&site.folder);
+        // A saved password is taken from the keyring by the system and never shown here
+        self.password.set_text("");
+        self.keep.set_active(site.keeps_password);
+    }
+
+    fn read(&self) -> Option<Site> {
+        let Some(host) = clean_host(&self.host.text()) else {
+            self.host.grab_focus();
+            return None;
+        };
+        let name = self.name.text().trim().to_string();
+        let folder = self.folder.text().trim().to_string();
+        Some(Site {
+            name: if name.is_empty() { host.clone() } else { name },
+            protocol: self.protocol().into(),
+            host,
+            port: self.port.text().trim().parse().ok().filter(|p| *p > 0).unwrap_or(usual_port(self.protocol())),
+            user: self.user.text().trim().into(),
+            folder: if folder.starts_with('/') { folder } else { format!("/{folder}") },
+            keeps_password: self.keep.is_active(),
+        })
+    }
+
+    /// A site with the same name is replaced. A password that shall not be kept any more leaves the keyring.
+    fn put(&self, site: &Site) {
+        let mut sites = self.sites.borrow_mut();
+        let old = sites.iter().position(|s| s.name.to_lowercase() == site.name.to_lowercase()).map(|n| sites.remove(n));
+        if let Some(old) = old.filter(|old| old.keeps_password && (!site.keeps_password || old.address() != site.address())) {
+            forget_password(&old);
+        }
+        sites.push(site.clone());
+        sites.sort_by_key(|s| s.name.to_lowercase());
+        sites::save(&sites);
+    }
+
+    fn save(&self) {
+        if let Some(site) = self.read() {
+            self.put(&site);
+            // It is for the connection, which puts it in the keyring if the user wants that
+            let password = self.password.text();
+            self.show_list(Some(&site.name));
+            self.password.set_text(&password);
+        }
+    }
+
+    fn remove(&self) {
+        let Some(row) = self.list.selected_row() else { return };
+        let site = self.sites.borrow_mut().remove(row.index() as usize);
+        if site.keeps_password {
+            forget_password(&site);
+        }
+        sites::save(&self.sites.borrow());
+        self.show_list(None);
+    }
+
+    fn connect(&self) {
+        let Some(site) = self.read() else { return };
+        let is_known = self.sites.borrow().iter().any(|s| s.name.to_lowercase() == site.name.to_lowercase());
+        if is_known {
+            self.put(&site);
+        }
+        let password = self.password.text().to_string();
+        if !password.is_empty() && site.keeps_password {
+            // Otherwise the old one would be tried first
+            forget_password(&site);
+        }
+        if let Some(sender) = self.sender.take() {
+            let _ = sender.send((site, password));
+        }
+        self.window.close();
+    }
+}
+
+/// Takes the password of a server out of the keyring, where the system keeps it with these attributes.
+fn forget_password(site: &Site) {
+    const KEYRING: &str = "org.freedesktop.secrets";
+    let address = site.address();
+    let scheme = address.split("://").next().unwrap_or_default();
+    let words = std::collections::HashMap::from([
+        ("xdg:schema".to_string(), "org.gnome.keyring.NetworkPassword".to_string()),
+        ("protocol".to_string(), scheme.to_string()),
+        ("server".to_string(), site.host.clone()),
+        ("user".to_string(), site.user.clone()),
+    ]);
+    let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else { return };
+    let call = |path: &str, interface: &str, method: &str, with: Option<&glib::Variant>| {
+        bus.call_sync(Some(KEYRING), path, interface, method, with, None, gio::DBusCallFlags::NONE, 3000, gio::Cancellable::NONE)
+    };
+    let found = call("/org/freedesktop/secrets", "org.freedesktop.Secret.Service", "SearchItems", Some(&(words,).to_variant()));
+    for item in found.iter().flat_map(|f| f.iter()).flat_map(|list| list.iter().collect::<Vec<_>>()) {
+        if let Some(path) = item.str() {
+            let _ = call(path, "org.freedesktop.Secret.Item", "Delete", None);
+        }
+    }
+}
+
+/// The name of a disk, or the one that the user gave to a server.
+pub fn mount_name(sites: &[Site], mount: &gio::Mount) -> String {
+    let address = mount.root().uri();
+    let address = address.trim_end_matches('/');
+    sites.iter().find(|s| s.address() == address).map_or_else(|| mount.name().into(), |s| s.name.clone())
+}

@@ -227,7 +227,7 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 ^joinFiles: | Setzt die Teile wieder zusammen. Wähle den ersten aus, .001.
 
 # servers Server
-^siteManager: | Sichert Server und öffnet sie. FTP und FTPS öffnen sich im Bereich, SFTP im Terminal.
+^siteManager: | Sichert Server und öffnet sie. Der Server öffnet sich im Bereich wie ein gewöhnlicher Ordner.
 ^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
 ^disconnect: | Beendet die Verbindung.
 - {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.

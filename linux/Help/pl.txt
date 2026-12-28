@@ -227,7 +227,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 ^joinFiles: | Składa części z powrotem. Zaznacz pierwszą, .001.
 
 # servers Serwery
-^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
+^siteManager: | Zapisuje serwery i otwiera je. Serwer otwiera się w panelu jak zwykły folder.
 ^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
 ^disconnect: | Kończy połączenie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.

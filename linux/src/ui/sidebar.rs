@@ -3,20 +3,20 @@
 use super::icons::Icon;
 use super::menu::{Choice, Entry};
 use super::style::spawn;
-use super::{App, icon_button, label, set_tip};
+use super::{App, icon_button, label, servers, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, size_text};
-use margib_core::store;
+use margib_core::names::{display_name, is_place, set_places, size_text};
 use margib_core::text::t;
+use margib_core::{sites, store};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 /// A disk, a stick or a server. One that is not attached yet has no path.
 #[derive(Clone)]
-struct Disk {
+pub(super) struct Disk {
     name: String,
     path: Option<PathBuf>,
     symbol: &'static str,
@@ -86,12 +86,12 @@ impl App {
         volumes.connect_mount_changed(move |_, _| c());
         let app = self.clone();
         volumes.connect_mount_added(move |_, mount| {
-            app.toast(&format!("{}: {}", t("Connected"), mount.name()));
+            app.toast(&format!("{}: {}", t("Connected"), servers::mount_name(&sites::load(), mount)));
             d();
         });
         let app = self.clone();
         volumes.connect_mount_removed(move |_, mount| {
-            app.toast(&format!("{}: {}", t("Disconnected"), mount.name()));
+            app.toast(&format!("{}: {}", t("Disconnected"), servers::mount_name(&sites::load(), mount)));
             app.leave(mount.root().path());
             e();
         });
@@ -144,6 +144,15 @@ impl App {
         for mount in volumes.mounts().into_iter().filter(|m| m.volume().is_none() && !m.is_shadowed()) {
             add(mount.name().into(), None, Some(mount.clone()), mount.can_eject());
         }
+        // A server is called as the user has called it
+        let sites = sites::load();
+        for server in found.iter_mut().filter(|d| d.symbol == "network") {
+            if let Some(mount) = &server.mount {
+                server.name = servers::mount_name(&sites, mount);
+            }
+        }
+        set_places(found.iter().filter(|d| d.symbol == "network").filter_map(|d| Some((d.path.clone()?, d.name.clone()))).collect());
+        (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
         let app = self.clone();
         spawn(async move {
             let paths: Vec<_> = found.iter().map(|d| d.path.clone()).collect();
@@ -281,11 +290,20 @@ impl App {
         });
     }
 
-    fn eject(self: &Rc<Self>, disk: &Disk) {
+    /// The server of the active panel, or the only one there is.
+    pub(super) fn server_to_leave(&self) -> Option<Disk> {
+        let path = self.panel(self.active()).path();
+        let disks = self.sidebar.disks.borrow();
+        let servers: Vec<_> = disks.iter().filter(|d| d.symbol == "network").collect();
+        let own = servers.iter().find(|d| d.path.as_ref().is_some_and(|p| path.starts_with(p)));
+        own.or(servers.first().filter(|_| servers.len() == 1)).map(|d| (*d).clone())
+    }
+
+    pub(super) fn eject(self: &Rc<Self>, disk: &Disk) {
         let Some(mount) = disk.mount.clone() else { return };
         // A panel that shows the disk would keep it in use
         self.leave(disk.path.clone());
-        let (app, name) = (self.clone(), disk.name.clone());
+        let (app, name, is_server) = (self.clone(), disk.name.clone(), disk.symbol == "network");
         spawn(async move {
             let ask = gtk::MountOperation::new(Some(&app.window));
             let done = if mount.can_eject() {
@@ -294,6 +312,7 @@ impl App {
                 mount.unmount_with_operation_future(gio::MountUnmountFlags::NONE, Some(&ask)).await
             };
             match done {
+                Ok(()) if is_server => {}
                 Ok(()) => app.toast(&margib_core::text::tf("You can now unplug it: {0}", &[&name])),
                 Err(e) if e.matches(gio::IOErrorEnum::FailedHandled) || e.matches(gio::IOErrorEnum::Cancelled) => {}
                 Err(e) if e.matches(gio::IOErrorEnum::Busy) => app.toast(t("This disk is still in use.")),
