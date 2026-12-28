@@ -306,7 +306,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 
 # problems lifepreserver Vragen en problemen
 **Een map is leeg of kan niet worden gelezen.** macOS beschermt hem.
-^fullAccess: | Vraagt in één keer om alle mappen. Heb je eerder geweigerd, zet de map dan aan in Systeeminstellingen › Privacy en beveiliging › Bestanden en mappen.
+^fullAccess: | Volledige schijftoegang, één schakelaar voor alles, of toestemming map voor map. Heb je eerder geweigerd, zet de map dan aan in Systeeminstellingen › Privacy en beveiliging › Bestanden en mappen.
 **De F-toetsen veranderen het volume of de helderheid.** Houd `fn` ingedrukt, of zet in Systeeminstellingen › Toetsenbord het gebruik van F1, F2 enzovoort als standaardfunctietoetsen aan.
 **Ik heb per ongeluk een bestand vervangen of verwijderd.** Druk op {undo:} of kijk in de prullenmand.
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Foto’s overzetten (PTP)”. Probeer een andere kabel, want sommige laden alleen op.

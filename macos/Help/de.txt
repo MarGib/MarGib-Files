@@ -306,7 +306,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 
 # problems lifepreserver Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** macOS schützt ihn.
-^fullAccess: | Fragt nach allen Ordnern auf einmal. Hast du einmal abgelehnt, schalte den Ordner unter Systemeinstellungen › Datenschutz & Sicherheit › Dateien & Ordner ein.
+^fullAccess: | Festplattenvollzugriff, ein Schalter für alles, oder Erlaubnis Ordner für Ordner. Hast du einmal abgelehnt, schalte den Ordner unter Systemeinstellungen › Datenschutz & Sicherheit › Dateien & Ordner ein.
 **Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `fn` oder schalte unter Systemeinstellungen › Tastatur ein, dass F1, F2 usw. als Standard-Funktionstasten dienen.
 **Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
 **Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.

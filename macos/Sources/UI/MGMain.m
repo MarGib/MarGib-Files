@@ -98,7 +98,13 @@
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
     BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
     [d removeObjectForKey:@"accessAway"];
-    BOOL answered = self.accessAnswered, welcome = !NSClassFromString(@"MGUITests") && (away || !answered) && !MGDirectory.hasFullAccess;
+    BOOL welcome = NO;
+    NSArray<NSString *> *missing;
+    if (!NSClassFromString(@"MGUITests") && !MGDirectory.hasFullAccess) {
+        [self readAccess];
+        missing = self.missingFolders;
+        welcome = away || missing.count;
+    }
 #ifdef MG_UPDATE_TRIAL
     welcome = NO;   // nobody would answer it
 #endif
@@ -122,7 +128,7 @@
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
         _welcoming = YES;
-        [self askForFolders:self.guardedFolders now:away read:nil then:^{   // back to where the user was
+        [self askForFolders:missing.count ? missing : self.guardedFolders now:NO read:nil then:^{   // back to where the user was
             self->_welcoming = NO;
             for (NSString *p in MGDirectory.allowedFolders) {
                 if (!left && ([wantedLeft isEqualToString:p] || [wantedLeft hasPrefix:[p stringByAppendingString:@"/"]])) [self->_left goTo:[MGPlace path:wantedLeft] select:[MGPanel savedFileFor:wantedLeft key:@"left"]];
@@ -154,6 +160,7 @@
 - (void)displayOptionsChanged:(NSNotification *)n { [MGTheme use:MGTheme.current.name]; [self rebuild]; }
 
 - (void)volumesChanged:(NSNotification *)n {
+    [self readAccess];
     [self placesChanged];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])

@@ -625,10 +625,11 @@
 "Click Allow" = "Натисніть «Дозволити»";
 "Allowed" = "Дозволено";
 "Not allowed" = "Не дозволено";
-"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS." = "macOS захищає ці папки й запитує про кожну. Зробіть це зараз за один раз: натисніть кнопку нижче, а потім «Дозволити» в кожному запитанні macOS.";
-"Folders" = "Папки";
-"Full Disk Access, the longer way…" = "Повний доступ до диска, довший шлях…";
-"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on." = "Для всього відразу, також для даних Пошти й Safari. Apple призначає його для програм резервного копіювання й безпеки, тому вмикати його довше.";
+"macOS warns and may ask for your password. MarGib Files then opens again by itself." = "macOS попередить і може запитати пароль. Потім MarGib Files сам відкриється знову.";
+"The most convenient way: you turn it on once in System Settings, and a small window shows what to click. It opens all folders, disks and clouds, also those that you connect later, and the data of Mail and Safari." = "Найзручніший шлях: ви вмикаєте це один раз у Системних параметрах, а маленьке вікно показує, що натиснути. Відкриває всі папки, диски й хмари, також підключені пізніше, і дані програм Mail та Safari.";
+"macOS asks about each of these folders, and you click Allow every time. MarGib Files then sees only what you have allowed." = "macOS запитує про кожну з цих папок, і щоразу ви натискаєте «Дозволити». Тоді MarGib Files бачить лише те, що ви дозволили.";
+"Waiting until MarGib Files is turned on in System Settings. It then opens again by itself." = "Очікування, поки ви ввімкнете MarGib Files у Системних параметрах. Потім програма сама відкриється знову.";
+"Folder by folder" = "Папка за папкою";
 "Allow Folders" = "Дозволити папки";
 "All folders are open to MarGib Files." = "Усі папки відкрито для MarGib Files.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS запитує про папку лише раз. Інші ще можна дозволити: відкрийте Параметри, виберіть MarGib Files і додайте папку там.";
@@ -636,10 +637,7 @@
 "1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Натисніть у списку рядок «Повний доступ до диска», той, що із сірим диском.";
 "2. Click the small + below the next list." = "2. Натисніть маленький + під наступним списком.";
 "3. Drag this icon into the window that opens and click Open." = "3. Перетягніть цю іконку у вікно, що відкриється, і натисніть «Відкрити».";
-"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS попередить і може запитати пароль. Потім натисніть «Відкрити знову» в MarGib Files.";
 "Open Again" = "Відкрити знову";
-"Allow Folders One by One" = "Дозволити папки по одній";
-"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "MarGib Files є в списку в Системних параметрах? Тоді натисніть «Відкрити знову», бо macOS застосовує дозвіл лише під час запуску. Потім папки перевіряться самі.";
 "60 s back (⇧←)" = "60 с назад (⇧←)";
 "60 s forward (⇧→)" = "60 с вперед (⇧→)";
 "Choose a file with subtitles" = "Виберіть файл із субтитрами";

@@ -1190,6 +1190,8 @@ static NSArray<NSString *> *DemoFolders(void) {
 static void TestAccess(void) {
     if (MGDirectory.hasFullAccess) return;
     NSSet *before = MGDirectory.allowedFolders;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
+    [NSFileManager.defaultManager createDirectoryAtPath:DemoFolders()[1] withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableArray *asked = [NSMutableArray array];
     dispatch_semaphore_t answer = dispatch_semaphore_create(0);
     __block BOOL ended = NO;
@@ -1198,7 +1200,9 @@ static void TestAccess(void) {
     UNTIL(Sheet() != nil);
     NSButton *start = ButtonNamed(Sheet().contentView, @"Allow Folders");
     CHECK(start && asked.count == 0);   // nothing is asked before the click
-    CHECK(ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") && !Sheet().preventsApplicationTerminationWhenModal && !app.accessAnswered);
+    CHECK([Sheet().defaultButtonCell.title isEqualToString:@"Open Settings"]);   // the most convenient way is one key away
+    CHECK(!Sheet().preventsApplicationTerminationWhenModal);
+    CHECK([app.missingFolders isEqualToArray:app.guardedFolders]);
     [start performClick:nil];
     for (NSUInteger i = 1; i <= DemoFolders().count; i++) {
         UNTIL(asked.count == i);        // one at a time
@@ -1207,29 +1211,34 @@ static void TestAccess(void) {
     }
     UNTIL(Sheet() == nil && ended);
     CHECK([asked isEqualToArray:DemoFolders()] && [MGDirectory.allowedFolders isEqualToSet:[NSSet setWithArray:DemoFolders()]]);
-    CHECK(![MGDirectory isGuarded:P(DemoFolders()[1], @"a")] && app.accessAnswered);
+    CHECK(![MGDirectory isGuarded:P(DemoFolders()[1], @"a")] && [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"access"][@"answered"] count] == DemoFolders().count);
 
     MGDirectory.allowedFolders = NSSet.set;
     [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path hasSuffix:@"Documents"]; } then:nil];
     UNTIL(Sheet() != nil);
     [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
-    UNTIL(ButtonNamed(Sheet().contentView, @"Open Settings") != nil);
+    UNTIL(!ButtonNamed(Sheet().contentView, @"Allow Folders"));
     CHECK(MGDirectory.allowedFolders.count == DemoFolders().count - 1 && [MGDirectory isGuarded:DemoFolders()[1]]);
     Press(@"Close");
     UNTIL(Sheet() == nil);
-    // To System Settings and back: open again, or go on one by one. A start after that needs no click.
+    // To System Settings: the window stays, looks by itself whether the switch is on, and the folders one by one still work.
     MGDirectory.allowedFolders = NSSet.set;
-    [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
-    UNTIL(Sheet() != nil);
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    [ButtonNamed(Sheet().contentView, @"Full Disk Access, the longer way…") performClick:nil];
-    CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && !ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
-    [ButtonNamed(Sheet().contentView, @"Allow Folders One by One") performClick:nil];
-    CHECK(ButtonNamed(Sheet().contentView, @"Allow Folders") && ![d boolForKey:@"accessAway"]);
-    Press(@"Not Now");
-    UNTIL(Sheet() == nil);
-    [app askForFolders:DemoFolders() now:YES read:^BOOL(NSString *path) { return YES; } then:nil];
-    UNTIL(MGDirectory.allowedFolders.count == DemoFolders().count && Sheet() == nil);
+    for (int way = 0; way < 2; way++) {
+        __block _Atomic int looks = 0;
+        [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) { return ![path isEqualToString:@"/"] || ++looks > (way ? 1000000 : 3); } then:nil];
+        UNTIL(Sheet() != nil);
+        [ButtonNamed(Sheet().contentView, @"Open Settings") performClick:nil];
+        CHECK(ButtonNamed(Sheet().contentView, @"Open Again") && ButtonNamed(Sheet().contentView, @"Allow Folders") && [d boolForKey:@"accessAway"]);
+        UNTIL(looks > 1);
+        CHECK(Sheet() != nil && !MGDirectory.allowedFolders.count);
+        if (way) [ButtonNamed(Sheet().contentView, @"Allow Folders") performClick:nil];
+        UNTIL(Sheet() == nil);
+        CHECK(![d boolForKey:@"accessAway"] && MGDirectory.allowedFolders.count == (way ? DemoFolders().count : 0));
+        int before = looks;
+        Wait(0.2);
+        CHECK(looks <= before + 1);     // and does not look any more
+    }
 
     // Closing works while macOS asks, and is the end of the questions.
     [asked removeAllObjects];
@@ -1242,7 +1251,29 @@ static void TestAccess(void) {
     CHECK(asked.count == 1);
 
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"access"];
-    CHECK(!app.accessAnswered);         // asked again by a build that macOS does not know
+    CHECK([app.missingFolders isEqualToArray:app.guardedFolders]);   // asked again by a build that macOS does not know
+    // The same signature: only what is new is missing, and a refusal is an answer as well.
+    [app askForFolders:app.guardedFolders now:NO read:^BOOL(NSString *path) { return YES; } then:nil];
+    UNTIL(Sheet() != nil);
+    Press(@"Not Now");
+    UNTIL(Sheet() == nil);
+    CHECK(!app.missingFolders.count);
+    NSMutableDictionary *saved = [[d dictionaryForKey:@"access"] mutableCopy];
+    saved[@"folders"] = @[DemoFolders()[0]];
+    [d setObject:saved forKey:@"access"];
+    MGDirectory.allowedFolders = NSSet.set;
+    [app readAccess];
+    CHECK([MGDirectory.allowedFolders isEqualToSet:[NSSet setWithObject:DemoFolders()[0]]]);
+    NSMutableArray *fewer = [saved[@"answered"] mutableCopy];
+    [fewer removeObject:DemoFolders()[1]];
+    saved[@"answered"] = fewer;
+    [d setObject:saved forKey:@"access"];
+    CHECK([app.missingFolders isEqualToArray:@[DemoFolders()[1]]]);
+    saved[@"identity"] = @"another certificate";
+    [d setObject:saved forKey:@"access"];
+    [app readAccess];
+    CHECK(!MGDirectory.allowedFolders.count && app.missingFolders.count == app.guardedFolders.count);
+    [d removeObjectForKey:@"access"];
     MGDirectory.allowedFolders = before;
 }
 
@@ -2705,23 +2736,22 @@ static void TestLanguage(NSString *code) {
         dispatch_semaphore_t stop = dispatch_semaphore_create(0);
         [app askForFolders:DemoFolders() now:NO read:^BOOL(NSString *path) {   // `read` also keeps System Settings closed
             if ([path hasSuffix:@"Downloads"]) dispatch_semaphore_wait(stop, DISPATCH_TIME_FOREVER);
-            return ![path hasSuffix:@"Documents"];
+            return path.length > 1 && ![path hasSuffix:@"Documents"];
         } then:nil];
         UNTIL(Sheet() != nil);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access"]);
-        [ButtonNamed(Sheet().contentView, L(@"Full Disk Access, the longer way…")) performClick:nil];
+        [ButtonNamed(Sheet().contentView, L(@"Open Settings")) performClick:nil];
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access away"]);
         Shot([code stringByAppendingString:@"-access-away"]);
-        [ButtonNamed(Sheet().contentView, L(@"Allow Folders One by One")) performClick:nil];
         [ButtonNamed(Sheet().contentView, L(@"Allow Folders")) performClick:nil];
         Wait(0.3);
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access asking"]);
         Shot([code stringByAppendingString:@"-access"]);
         dispatch_semaphore_signal(stop);
-        UNTIL(ButtonNamed(Sheet().contentView, L(@"Open Settings")) != nil);
+        UNTIL(!ButtonNamed(Sheet().contentView, L(@"Allow Folders")));
         [Sheet() layoutIfNeeded];
         CheckFits(Sheet().contentView, [code stringByAppendingString:@", access refused"]);
         Shot([code stringByAppendingString:@"-access-refused"]);

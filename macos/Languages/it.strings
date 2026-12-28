@@ -625,10 +625,11 @@
 "Click Allow" = "Fai clic su “Consenti”";
 "Allowed" = "Consentito";
 "Not allowed" = "Non consentito";
-"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS." = "macOS protegge queste cartelle e chiede il permesso per ognuna. Fai tutto in una volta: fai clic sul pulsante qui sotto e poi su “Consenti” in ogni richiesta di macOS.";
-"Folders" = "Cartelle";
-"Full Disk Access, the longer way…" = "Accesso completo al disco, più lungo…";
-"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on." = "Per tutto in una volta, anche per i dati di Mail e Safari. Apple lo destina ai software di backup e sicurezza e attivarlo richiede più tempo.";
+"macOS warns and may ask for your password. MarGib Files then opens again by itself." = "macOS avvisa e può chiedere la password. Poi MarGib Files si riavvia da solo.";
+"The most convenient way: you turn it on once in System Settings, and a small window shows what to click. It opens all folders, disks and clouds, also those that you connect later, and the data of Mail and Safari." = "Il modo più comodo: lo attivi una volta sola in Impostazioni di Sistema e una piccola finestra mostra dove fare clic. Apre tutte le cartelle, i dischi e i cloud, anche quelli collegati in seguito, e i dati di Mail e Safari.";
+"macOS asks about each of these folders, and you click Allow every time. MarGib Files then sees only what you have allowed." = "macOS chiede il permesso per ognuna di queste cartelle e ogni volta fai clic su Consenti. MarGib Files vede così solo ciò che hai consentito.";
+"Waiting until MarGib Files is turned on in System Settings. It then opens again by itself." = "In attesa che MarGib Files venga attivato in Impostazioni di Sistema. Poi si riavvia da solo.";
+"Folder by folder" = "Una cartella alla volta";
 "Allow Folders" = "Consenti le cartelle";
 "All folders are open to MarGib Files." = "MarGib Files può aprire tutte le cartelle.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS chiede una sola volta per ogni cartella. Puoi ancora consentire le altre: apri Impostazioni, scegli MarGib Files e aggiungi lì la cartella.";
@@ -636,10 +637,7 @@
 "1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Nell’elenco fai clic sulla riga “Accesso completo al disco”, quella con il disco grigio.";
 "2. Click the small + below the next list." = "2. Fai clic sul piccolo + sotto l’elenco successivo.";
 "3. Drag this icon into the window that opens and click Open." = "3. Trascina questa icona nella finestra che si apre e fai clic su Apri.";
-"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS avvisa e può chiedere la password. Poi fai clic su “Riavvia” in MarGib Files.";
 "Open Again" = "Riavvia";
-"Allow Folders One by One" = "Consenti le cartelle una per una";
-"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "MarGib Files è nell’elenco delle Impostazioni? Fai clic su “Riavvia”, perché macOS applica il permesso solo all’avvio. Le cartelle vengono poi controllate da sole.";
 "60 s back (⇧←)" = "Indietro di 60 s (⇧←)";
 "60 s forward (⇧→)" = "Avanti di 60 s (⇧→)";
 "Choose a file with subtitles" = "Scegli un file di sottotitoli";

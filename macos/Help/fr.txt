@@ -306,7 +306,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 
 # problems lifepreserver Questions et problèmes
 **Un dossier est vide ou illisible.** macOS le protège.
-^fullAccess: | Demande l’accès à tous les dossiers en une fois. Après un refus, activez le dossier dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers.
+^fullAccess: | Accès complet au disque, un seul réglage pour tout, ou autorisation dossier par dossier. Après un refus, activez le dossier dans Réglages Système › Confidentialité et sécurité › Fichiers et dossiers.
 **Les touches F changent le volume ou la luminosité.** Maintenez `fn`, ou activez l’usage standard des touches F1, F2, etc. dans Réglages Système › Clavier.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la corbeille.
 **Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.

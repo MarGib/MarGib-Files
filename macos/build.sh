@@ -64,9 +64,24 @@ build_app() {   # architectures, output folder
     copy_languages "$app/Contents/Resources"
     copy_help "$app/Contents/Resources"
     copy_descriptions "$app/Contents/Resources"
-    # Ad-hoc signature: Apple Silicon does not run unsigned code.
-    codesign --force --sign "${SIGN_IDENTITY:--}" --options runtime "$app"
+    sign_code "$app"
     echo "$app ($1): $(find "$app" -type f -exec stat -f %z {} + | awk '{s+=$1} END {printf "%.0f KB", s/1024}')"
+}
+
+# macOS keeps the permissions for folders as long as the signature is made with the same certificate; an update then asks nothing.
+# The certificate and its key stay outside the repository. SIGN_IDENTITY names another one, such as a Developer ID from Apple.
+# Without any the signature is ad hoc, because Apple Silicon does not run unsigned code.
+SIGN_FOLDER="${SIGN_FOLDER:-$HOME/.margib-files}"
+sign_code() {   # application or disk image
+    local with=(--sign -) keychain="$SIGN_FOLDER/signing.keychain-db"
+    if [ -n "${SIGN_IDENTITY:-}" ]; then
+        with=(--sign "$SIGN_IDENTITY")
+        case "$SIGN_IDENTITY" in "Developer ID"*) with+=(--timestamp) ;; esac
+    elif [ -f "$keychain" ]; then
+        security unlock-keychain -p "$(cat "$SIGN_FOLDER/signing-password")" "$keychain"
+        with=(--keychain "$keychain" --sign "$(/usr/bin/openssl x509 -in "$SIGN_FOLDER/signing-cert.pem" -noout -fingerprint -sha1 | sed 's/.*=//;s/://g')")
+    elif [ "${1##*.}" = dmg ]; then return 0; fi
+    codesign --force "${with[@]}" --options runtime "$1"
 }
 
 # The application replaces itself only with a file that carries this signature. The private key stays outside the repository;
@@ -93,7 +108,7 @@ make_disk() {   # application, image
     [ $status = 0 ] && mkdir -p "$(dirname "$2")" && hdiutil convert -quiet -ov -format ULMO -o "$2" "$work/disk.dmg" || status=1
     rm -rf "$work"
     [ $status = 0 ] || return 1
-    [ -z "${SIGN_IDENTITY:-}" ] || codesign --sign "$SIGN_IDENTITY" "$2"
+    sign_code "$2"
     sign_update "$2"
     echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }

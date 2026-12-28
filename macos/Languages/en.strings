@@ -625,10 +625,11 @@
 "Click Allow" = "Click Allow";
 "Allowed" = "Allowed";
 "Not allowed" = "Not allowed";
-"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS." = "macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS.";
-"Folders" = "Folders";
-"Full Disk Access, the longer way…" = "Full Disk Access, the longer way…";
-"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on." = "For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on.";
+"macOS warns and may ask for your password. MarGib Files then opens again by itself." = "macOS warns and may ask for your password. MarGib Files then opens again by itself.";
+"The most convenient way: you turn it on once in System Settings, and a small window shows what to click. It opens all folders, disks and clouds, also those that you connect later, and the data of Mail and Safari." = "The most convenient way: you turn it on once in System Settings, and a small window shows what to click. It opens all folders, disks and clouds, also those that you connect later, and the data of Mail and Safari.";
+"macOS asks about each of these folders, and you click Allow every time. MarGib Files then sees only what you have allowed." = "macOS asks about each of these folders, and you click Allow every time. MarGib Files then sees only what you have allowed.";
+"Waiting until MarGib Files is turned on in System Settings. It then opens again by itself." = "Waiting until MarGib Files is turned on in System Settings. It then opens again by itself.";
+"Folder by folder" = "Folder by folder";
 "Allow Folders" = "Allow Folders";
 "All folders are open to MarGib Files." = "All folders are open to MarGib Files.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there.";
@@ -636,10 +637,7 @@
 "1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Click the line “Full Disk Access” in the list, the one with the grey disk.";
 "2. Click the small + below the next list." = "2. Click the small + below the next list.";
 "3. Drag this icon into the window that opens and click Open." = "3. Drag this icon into the window that opens and click Open.";
-"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS warns and may ask for your password. Then click Open Again in MarGib Files.";
 "Open Again" = "Open Again";
-"Allow Folders One by One" = "Allow Folders One by One";
-"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves.";
 "60 s back (⇧←)" = "60 s back (⇧←)";
 "60 s forward (⇧→)" = "60 s forward (⇧→)";
 "Choose a file with subtitles" = "Choose a file with subtitles";

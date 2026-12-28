@@ -306,7 +306,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 
 # problems lifepreserver Questions and problems
 **A folder is empty or cannot be read.** macOS protects it.
-^fullAccess: | Asks for all folders in one go. If you refused once, switch the folder on in System Settings › Privacy & Security › Files and Folders.
+^fullAccess: | Full Disk Access, one switch for everything, or permission folder by folder. If you refused once, switch the folder on in System Settings › Privacy & Security › Files and Folders.
 **The F keys change the volume or brightness.** Hold `fn`, or switch on “Use F1, F2, etc. keys as standard function keys” in System Settings › Keyboard.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.

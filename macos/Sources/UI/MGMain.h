@@ -82,6 +82,9 @@ NSString *MGShortcutText(NSMenuItem *item);
 @property NSColor *color;   // nil for black or white, and when each icon has its own
 @property (readonly) NSImage *swatch;
 @end
+/// The program with only this argument tells whether it has Full Disk Access, and ends.
+#define MG_LOOK "--full-access"
+
 NSArray<MGToolColor *> *MGToolColors(void);
 
 /// An icon of the toolbar.
@@ -98,8 +101,11 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)askForFolders:(NSArray<NSString *> *)folders now:(BOOL)now read:(BOOL (^)(NSString *folder))read then:(void (^)(void))then;
 /// The guarded folders of this Mac: Desktop, Documents, Downloads, clouds, other disks.
 @property (readonly) NSArray<NSString *> *guardedFolders;
-/// NO until the user has answered. A build with another signature starts again, because macOS has forgotten the permissions as well.
-@property (readonly) BOOL accessAnswered;
+/// Those of them that nobody has been asked about yet. A build with another signature starts again, because macOS has forgotten
+/// the permissions as well. Finding out asks nothing.
+@property (readonly) NSArray<NSString *> *missingFolders;
+/// Takes over what is allowed, also for disks that have come since then.
+- (void)readAccess;
 - (void)fullAccess:(id)sender;
 - (void)openFolderSettings;
 @end

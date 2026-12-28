@@ -306,7 +306,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 
 # problems lifepreserver Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** O macOS a protege.
-^fullAccess: | Pede acesso a todas as pastas de uma vez. Se você já recusou, ative a pasta em Ajustes do Sistema › Privacidade e Segurança › Arquivos e Pastas.
+^fullAccess: | Acesso Total ao Disco, uma única opção para tudo, ou permissão pasta por pasta. Se você já recusou, ative a pasta em Ajustes do Sistema › Privacidade e Segurança › Arquivos e Pastas.
 **As teclas F mudam o volume ou o brilho.** Segure `fn`, ou ative em Ajustes do Sistema › Teclado o uso de F1, F2 etc. como teclas de função padrão.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe no Lixo.
 **Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.

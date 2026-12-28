@@ -306,7 +306,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 
 # problems lifepreserver Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** macOS ji chrání.
-^fullAccess: | Požádá o všechny složky najednou. Pokud jste už jednou odmítli, zapněte složku v Nastavení systému › Soukromí a zabezpečení › Soubory a složky.
+^fullAccess: | Plný přístup k disku, jeden přepínač pro všechno, nebo povolení složku po složce. Pokud jste už jednou odmítli, zapněte složku v Nastavení systému › Soukromí a zabezpečení › Soubory a složky.
 **Klávesy F mění hlasitost nebo jas.** Držte `fn`, nebo v Nastavení systému › Klávesnice zapněte používání F1, F2 atd. jako standardních funkčních kláves.
 **Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.

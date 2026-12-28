@@ -625,10 +625,11 @@
 "Click Allow" = "Klik op Sta toe";
 "Allowed" = "Toegestaan";
 "Not allowed" = "Niet toegestaan";
-"macOS protects these folders and asks about each of them. Get it done now in one go: click the button below, then click Allow in every question of macOS." = "macOS beschermt deze mappen en vraagt per map om toestemming. Regel het nu in één keer: klik op de knop hieronder en klik daarna bij elke vraag van macOS op Sta toe.";
-"Folders" = "Mappen";
-"Full Disk Access, the longer way…" = "Volledige schijftoegang, de langere weg…";
-"For everything at once, also the data of Mail and Safari. Apple means it for backup and security software and makes it longer to turn on." = "Voor alles tegelijk, ook de gegevens van Mail en Safari. Apple bedoelt dit voor reservekopie- en beveiligingssoftware en maakt het inschakelen omslachtiger.";
+"macOS warns and may ask for your password. MarGib Files then opens again by itself." = "macOS waarschuwt en vraagt misschien om je wachtwoord. Daarna opent MarGib Files vanzelf opnieuw.";
+"The most convenient way: you turn it on once in System Settings, and a small window shows what to click. It opens all folders, disks and clouds, also those that you connect later, and the data of Mail and Safari." = "De handigste manier: je zet het één keer aan in Systeeminstellingen en een klein venster laat zien waar je moet klikken. Het opent alle mappen, schijven en clouds, ook die je later aansluit, en de gegevens van Mail en Safari.";
+"macOS asks about each of these folders, and you click Allow every time. MarGib Files then sees only what you have allowed." = "macOS vraagt naar elk van deze mappen en je klikt telkens op Sta toe. MarGib Files ziet dan alleen wat je hebt toegestaan.";
+"Waiting until MarGib Files is turned on in System Settings. It then opens again by itself." = "Wachten tot MarGib Files is ingeschakeld in Systeeminstellingen. Daarna opent het vanzelf opnieuw.";
+"Folder by folder" = "Map voor map";
 "Allow Folders" = "Sta mappen toe";
 "All folders are open to MarGib Files." = "Alle mappen zijn open voor MarGib Files.";
 "macOS asks about a folder only once. You can still allow the others: Open Settings, choose MarGib Files and add the folder there." = "macOS vraagt maar één keer per map. Je kunt de andere alsnog toestaan: open Instellingen, kies MarGib Files en voeg daar de map toe.";
@@ -636,10 +637,7 @@
 "1. Click the line “Full Disk Access” in the list, the one with the grey disk." = "1. Klik in de lijst op de regel “Volledige schijftoegang”, die met de grijze schijf.";
 "2. Click the small + below the next list." = "2. Klik op de kleine + onder de volgende lijst.";
 "3. Drag this icon into the window that opens and click Open." = "3. Sleep dit symbool naar het venster dat opent en klik op Open.";
-"macOS warns and may ask for your password. Then click Open Again in MarGib Files." = "macOS waarschuwt en vraagt misschien om je wachtwoord. Klik daarna in MarGib Files op Open opnieuw.";
 "Open Again" = "Open opnieuw";
-"Allow Folders One by One" = "Sta mappen één voor één toe";
-"Is MarGib Files in the list in System Settings? Then click Open Again, because macOS applies the permission only at the start. The folders are then checked by themselves." = "Staat MarGib Files in de lijst van Systeeminstellingen? Klik dan op Open opnieuw, want macOS past de toestemming pas bij het openen toe. De mappen worden daarna vanzelf gecontroleerd.";
 "60 s back (⇧←)" = "60 s terug (⇧←)";
 "60 s forward (⇧→)" = "60 s vooruit (⇧→)";
 "Choose a file with subtitles" = "Kies een bestand met ondertitels";

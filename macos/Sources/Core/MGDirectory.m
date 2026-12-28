@@ -234,20 +234,23 @@ static MGItem *ItemFor(const MGEntry *e, int fd, NSString *path, BOOL hidden) {
 /// Iterative walk that holds at most one descriptor at a time, so deep trees cannot exhaust them.
 #pragma mark Folders that macOS guards with a question
 
+static _Atomic BOOL fullAccess;
 + (BOOL)hasFullAccess {
-    static BOOL access;
-    static dispatch_once_t once;   // macOS starts the program again when the switch is changed
-    dispatch_once(&once, ^{
-        // There is no call that tells. These folders open only with full access, and trying puts the program on the list in System Settings.
-        for (NSString *name in @[@"Library/Safari", @"Library/Mail", @"Library/Messages"]) {
-            int fd = open([NSHomeDirectory() stringByAppendingPathComponent:name].fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-            if (fd < 0) continue;
-            close(fd);
-            access = YES;
-            break;
-        }
-    });
-    return access;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ [self lookForFullAccess]; });
+    return fullAccess;
+}
+
++ (BOOL)lookForFullAccess {
+    // There is no call that tells. These folders open only with full access, and trying puts the program on the list in System Settings.
+    for (NSString *name in @[@"Library/Safari", @"Library/Mail", @"Library/Messages"]) {
+        int fd = open([NSHomeDirectory() stringByAppendingPathComponent:name].fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+        if (fd < 0) continue;
+        close(fd);
+        fullAccess = YES;
+        break;
+    }
+    return fullAccess;
 }
 
 static BOOL IsInside(NSString *path, NSString *folder) {

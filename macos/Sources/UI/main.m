@@ -1,8 +1,9 @@
 #import "MGMain.h"
 #import <sys/resource.h>
 
-int main(void) {
+int main(int argc, const char **argv) {
     @autoreleasepool {
+        if (argc == 2 && !strcmp(argv[1], MG_LOOK)) return MGDirectory.hasFullAccess ? 0 : 1;
 #ifdef MG_UPDATE_BROKEN   // ./build.sh test-update: a version that ends before it shows anything
         return 1;
 #endif

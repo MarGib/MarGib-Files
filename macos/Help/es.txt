@@ -306,7 +306,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 
 # problems lifepreserver Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** macOS la protege.
-^fullAccess: | Pide acceso a todas las carpetas de una vez. Si lo rechazaste, activa la carpeta en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
+^fullAccess: | Acceso total al disco, un solo interruptor para todo, o permisos carpeta por carpeta. Si lo rechazaste, activa la carpeta en Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas.
 **Las teclas F cambian el volumen o el brillo.** Mantén `fn` o activa el uso estándar de las teclas F1, F2, etc. en Ajustes del Sistema › Teclado.
 **Un archivo se reemplazó o eliminó por error.** Pulsa {undo:} o mira en la Papelera.
 **El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferir fotos (PTP)”. Prueba otro cable, porque algunos solo cargan.

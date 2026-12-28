@@ -306,7 +306,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 
 # problems lifepreserver Pytania i problemy
 **Folder jest pusty lub nie da się go odczytać.** macOS go chroni.
-^fullAccess: | Pyta o wszystkie foldery za jednym razem. Po wcześniejszej odmowie włącz folder w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery.
+^fullAccess: | Pełny dostęp do dysku, czyli jeden przełącznik na wszystko, albo zgody folder po folderze. Po wcześniejszej odmowie włącz folder w Ustawieniach systemowych › Prywatność i ochrona › Pliki i foldery.
 **Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `fn` albo włącz standardowe działanie klawiszy F1, F2 itd. w Ustawieniach systemowych › Klawiatura.
 **Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.

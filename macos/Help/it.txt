@@ -306,7 +306,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 
 # problems lifepreserver Domande e problemi
 **Una cartella è vuota o non si può leggere.** macOS la protegge.
-^fullAccess: | Chiede l’accesso a tutte le cartelle in una volta. Dopo un rifiuto, attiva la cartella in Impostazioni di Sistema › Privacy e sicurezza › File e cartelle.
+^fullAccess: | Accesso completo al disco, un solo interruttore per tutto, oppure permessi una cartella alla volta. Dopo un rifiuto, attiva la cartella in Impostazioni di Sistema › Privacy e sicurezza › File e cartelle.
 **I tasti F cambiano volume o luminosità.** Tieni premuto `fn`, oppure attiva l’uso standard dei tasti F1, F2 e così via in Impostazioni di Sistema › Tastiera.
 **Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
 **Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
