@@ -1,0 +1,45 @@
+> 🇬🇧 **English** | [🇵🇱 Polski](README.pl.md)
+
+# MarGib Files for Ubuntu
+
+This page is for developers and for those who like details. To use the app, see [download](../README.md#download), [installation](../docs/installation.md#ubuntu), [user guide](../docs/guide.md) and [shortcuts](../docs/shortcuts.md).
+
+The Ubuntu version of MarGib Files, written in Rust with GTK 4. It needs Ubuntu 24.04 or newer on a 64-bit Intel or AMD computer.
+
+![MarGib Files on Ubuntu](screenshots/01-dual-pane.png)
+
+## Installing
+
+Install the package in the terminal, which also brings everything the player and the servers need:
+
+```sh
+sudo apt install ./MarGibFiles-Ubuntu-amd64.deb
+```
+
+New versions are found by the program itself and installed with one click, without a password.
+
+## Building
+
+It needs Ubuntu 24.04 or newer. The Rust compiler in Ubuntu 24.04 is too old, so take the current one from [rustup.rs](https://rustup.rs).
+
+```sh
+sudo apt install build-essential pkg-config libgtk-4-dev libssl-dev libpoppler-glib-dev \
+  libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+cd linux
+cargo test
+cargo run --release
+```
+
+## What is where
+
+| Folder | Contents |
+| --- | --- |
+| `src/core` | Everything that works on files and knows nothing about windows |
+| `src/ui` | Windows, panels, menus |
+| `Languages` | Texts of the program in ten languages |
+| `packaging` | The `.deb` package: `packaging/build-deb.sh` builds it |
+| `tests` | Checks of the work on files, of the languages and of the contrast in every theme |
+
+## License
+
+GPL-3.0, like the whole project. See [LICENSE](../LICENSE).

@@ -4,6 +4,7 @@
 
 - [macOS](#macos): [instalacja](#instalacja-na-macu), [pierwsze uruchomienie](#pierwsze-uruchomienie), [dostęp do folderów](#dostęp-do-folderów), [aktualizacja](#aktualizacja), [usuwanie](#usuwanie)
 - [Windows](#windows): [pierwsze uruchomienie](#pierwsze-uruchomienie-1), [aktualizacja](#aktualizacja-1), [usuwanie](#usuwanie-1)
+- [Ubuntu](#ubuntu): [instalacja](#instalacja-na-ubuntu), [aktualizacja](#aktualizacja-2), [usuwanie](#usuwanie-2)
 - [Sprawdzanie pobranego pliku](#sprawdzanie-pobranego-pliku)
 
 ## macOS
@@ -91,6 +92,44 @@ Jeśli program leży w folderze, w którym nie możesz zapisywać, zamknij go i 
 
 Usuń `MarGibFiles.exe`. Ustawienia są w `%LocalAppData%\MarGibFiles`. Usuń ten folder, jeśli też mają zniknąć. Hasła do serwerów, jeśli jakieś zapisałeś, są w Menedżerze poświadczeń Windows. Własne pliki tłumaczeń leżą w folderze `lang` obok programu.
 
+## Ubuntu
+
+Wymaga Ubuntu 24.04 lub nowszego i 64-bitowego komputera z procesorem Intel lub AMD.
+
+### Instalacja na Ubuntu
+
+1. Pobierz [MarGibFiles-Ubuntu-amd64.deb](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb).
+2. Otwórz Terminal w folderze z plikiem, zwykle Pobrane, i zainstaluj go:
+
+   ```bash
+   cd ~/Pobrane
+   sudo apt install ./MarGibFiles-Ubuntu-amd64.deb
+   ```
+
+3. Otwórz **MarGib Files** z listy aplikacji.
+
+`apt` instaluje też to, czego potrzebują odtwarzacz i serwery: kodeki filmów i muzyki oraz składniki Ubuntu do FTP, SFTP i SMB. Dlatego jest lepszy niż `dpkg`, który instaluje samą aplikację. Znaki `./` przed nazwą są potrzebne. Uwaga na końcu, że pobieranie odbyło się bez „piaskownicy” (unsandboxed), jest niegroźna.
+
+### Aktualizacja
+
+Aplikacja szuka nowej wersji przy uruchomieniu i potem co cztery godziny. Gdy ją znajdzie, nad panelami pojawia się pasek, który czeka na Ciebie. Kliknij **Zaktualizuj i uruchom**: aplikacja pobierze nową wersję, sprawdzi podpis autora, zainstaluje ją **bez pytania o hasło** i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
+
+- Trwające kopiowanie najpierw się kończy.
+- W ten sposób można zainstalować tylko nowszy pakiet podpisany przez autora. Gdy podpis się nie zgadza, nic się nie zmienia.
+- Gdy system instaluje akurat coś innego, aplikacja o tym powie. Spróbuj ponownie za chwilę.
+- Gdy podczas instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
+- Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
+
+Możesz też zaktualizować ręcznie: pobierz nowy pakiet i zainstaluj go tym samym poleceniem.
+
+### Usuwanie
+
+```bash
+sudo apt remove margib-files
+```
+
+Ustawienia są w `~/.config/margib-files` i `~/.local/share/margib-files`. Usuń te foldery, jeśli też mają zniknąć. Hasła do serwerów, jeśli jakieś zapisałeś, są w bazie kluczy Ubuntu.
+
 ## Sprawdzanie pobranego pliku
 
 Każde [wydanie](https://github.com/MarGib/MarGib-Files/releases) podaje sumy SHA-256. Porównaj je ze swoim plikiem:
@@ -102,5 +141,11 @@ shasum -a 256 ~/Downloads/MarGibFiles-macOS.dmg
 ```powershell
 Get-FileHash .\MarGibFiles.exe -Algorithm SHA256
 ```
+
+```bash
+sha256sum ~/Pobrane/MarGibFiles-Ubuntu-amd64.deb
+```
+
+Polecenia są kolejno dla macOS, Windows i Ubuntu.
 
 Dalej: [Instrukcja](guide.pl.md)

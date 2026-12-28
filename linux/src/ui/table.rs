@@ -1,0 +1,192 @@
+//! A table of texts for the windows of tools. Only rows on the screen have widgets, so it may be long.
+
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
+
+pub struct Column {
+    pub title: String,
+    /// 0 takes the room that is left
+    pub width: i32,
+    pub is_number: bool,
+}
+
+pub fn column(title: &str, width: i32) -> Column {
+    Column { title: title.into(), width, is_number: false }
+}
+
+pub fn number(title: &str, width: i32) -> Column {
+    Column { title: title.into(), width, is_number: true }
+}
+
+pub type Row = Vec<String>;
+
+#[derive(Clone)]
+pub struct Table {
+    pub root: gtk::ScrolledWindow,
+    view: gtk::ColumnView,
+    rows: gio::ListStore,
+    selection: gtk::SelectionModel,
+    /// Which color each row has, when not all of them are alike
+    kinds: Rc<RefCell<Vec<&'static str>>>,
+    checked: Rc<RefCell<Vec<bool>>>,
+}
+
+/// Gives a whole row its color. Only for cells on the screen: a row that is still being made belongs to nobody,
+/// and asking for it here would free it.
+fn paint(cell: &gtk::Label, kind: Option<&&'static str>) {
+    if let Some(row) = cell.parent().and_then(|c| c.parent()) {
+        row.set_css_classes(if let Some(kind) = kind.filter(|k| !k.is_empty()) { std::slice::from_ref(kind) } else { &[] });
+    }
+}
+
+impl Table {
+    pub fn new(columns: &[Column], many: bool) -> Self {
+        let rows = gio::ListStore::new::<glib::BoxedAnyObject>();
+        let selection: gtk::SelectionModel = if many { gtk::MultiSelection::new(Some(rows.clone())).upcast() } else { gtk::SingleSelection::new(Some(rows.clone())).upcast() };
+        let view = gtk::ColumnView::builder().model(&selection).hexpand(true).vexpand(true).build();
+        let kinds: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+        for (n, column) in columns.iter().enumerate() {
+            let factory = gtk::SignalListItemFactory::new();
+            let is_number = column.is_number;
+            let of_rows = kinds.clone();
+            factory.connect_setup(move |_, item| {
+                let cell = gtk::Label::builder().xalign(if is_number { 1.0 } else { 0.0 }).ellipsize(gtk::pango::EllipsizeMode::Middle).build();
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                if n == 0 {
+                    let (kinds, item) = (of_rows.clone(), item.downgrade());
+                    cell.connect_map(move |cell| paint(cell, item.upgrade().and_then(|i| kinds.borrow().get(i.position() as usize).copied()).as_ref()));
+                }
+                item.set_child(Some(&cell));
+            });
+            let own = kinds.clone();
+            factory.connect_bind(move |_, item| {
+                let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+                if let (Some(row), Some(cell)) = (item.item().and_downcast::<glib::BoxedAnyObject>(), item.child().and_downcast::<gtk::Label>()) {
+                    cell.set_text(row.borrow::<Row>().get(n).map_or("", String::as_str));
+                    if n == 0 && cell.is_mapped() {
+                        paint(&cell, own.borrow().get(item.position() as usize));
+                    }
+                }
+            });
+            let made = gtk::ColumnViewColumn::builder().title(&column.title).factory(&factory).resizable(true).build();
+            if column.width == 0 {
+                made.set_expand(true);
+            } else {
+                made.set_fixed_width(column.width);
+            }
+            view.append_column(&made);
+        }
+        let root = gtk::ScrolledWindow::builder().child(&view).vexpand(true).css_classes(["box", "rows"]).overflow(gtk::Overflow::Hidden).build();
+        Table { root, view, rows, selection, kinds, checked: Rc::default() }
+    }
+
+    /// Puts a box to check in front of each row; Space changes the ones of the selected rows.
+    pub fn add_checks(&self, checked: Vec<bool>, changed: impl Fn(&[bool]) + 'static) {
+        self.checked.replace(checked);
+        let changed = Rc::new(changed);
+        let factory = gtk::SignalListItemFactory::new();
+        let (state, tell) = (self.checked.clone(), changed.clone());
+        factory.connect_setup(move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let check = gtk::CheckButton::builder().focusable(false).build();
+            let (own, state, tell) = (item.downgrade(), state.clone(), tell.clone());
+            check.connect_toggled(move |check| {
+                let Some(row) = own.upgrade().map(|i| i.position() as usize) else { return };
+                let is_new = state.borrow().get(row).is_some_and(|was| *was != check.is_active());
+                if is_new {
+                    state.borrow_mut()[row] = check.is_active();
+                    tell(&state.borrow());
+                }
+            });
+            item.set_child(Some(&check));
+        });
+        // The boxes that are on the screen now, by their rows
+        let boxes: Rc<RefCell<HashMap<usize, gtk::CheckButton>>> = Rc::default();
+        let (state, shown) = (self.checked.clone(), boxes.clone());
+        factory.connect_bind(move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let row = item.position() as usize;
+            let is_on = state.borrow().get(row) == Some(&true);
+            if let Some(check) = item.child().and_downcast::<gtk::CheckButton>() {
+                check.set_active(is_on);
+                shown.borrow_mut().insert(row, check);
+            }
+        });
+        let shown = boxes.clone();
+        factory.connect_unbind(move |_, item| {
+            if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
+                shown.borrow_mut().remove(&(item.position() as usize));
+            }
+        });
+        self.view.insert_column(0, &gtk::ColumnViewColumn::builder().factory(&factory).fixed_width(34).build());
+        let own = self.clone();
+        self.on_space(move |first| {
+            let on = !own.checked.borrow()[first];
+            let rows = own.selected();
+            rows.iter().for_each(|row| own.checked.borrow_mut()[*row] = on);
+            let visible: Vec<_> = rows.iter().filter_map(|row| boxes.borrow().get(row).cloned()).collect();
+            visible.iter().for_each(|check| check.set_active(on));
+            changed(&own.checked.borrow());
+        });
+    }
+
+    pub fn checked(&self) -> Vec<usize> {
+        self.checked.borrow().iter().enumerate().filter(|(_, on)| **on).map(|(row, _)| row).collect()
+    }
+
+    /// The rows get CSS classes, to be given before the rows themselves.
+    pub fn set_kinds(&self, kinds: Vec<&'static str>) {
+        self.kinds.replace(kinds);
+    }
+
+    /// Selects a row and brings it into view.
+    pub fn show_row(&self, row: usize) {
+        self.view.scroll_to(row as u32, None, gtk::ListScrollFlags::SELECT, None);
+    }
+
+    pub fn add(&self, rows: impl IntoIterator<Item = Row>) {
+        self.splice(self.rows.n_items(), 0, rows);
+    }
+
+    pub fn set(&self, rows: impl IntoIterator<Item = Row>) {
+        self.splice(0, self.rows.n_items(), rows);
+    }
+
+    fn splice(&self, at: u32, removed: u32, rows: impl IntoIterator<Item = Row>) {
+        let new: Vec<_> = rows.into_iter().map(glib::BoxedAnyObject::new).collect();
+        self.rows.splice(at, removed, &new);
+    }
+
+    pub fn selected(&self) -> Vec<usize> {
+        let set = self.selection.selection();
+        (0..set.size()).map(|n| set.nth(n as u32) as usize).collect()
+    }
+
+    /// Enter or a double click on a row.
+    pub fn on_open(&self, run: impl Fn(usize) + 'static) {
+        self.view.connect_activate(move |_, row| run(row as usize));
+    }
+
+    /// Space on a row; the table would only select it.
+    pub fn on_space(&self, run: impl Fn(usize) + 'static) {
+        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let selection = self.selection.downgrade();
+        keys.connect_key_pressed(move |_, key, _, state| {
+            if key != gdk::Key::space || state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK) {
+                return glib::Propagation::Proceed;
+            }
+            if let Some(set) = selection.upgrade().map(|s| s.selection()).filter(|s| !s.is_empty()) {
+                run(set.nth(0) as usize);
+            }
+            glib::Propagation::Stop
+        });
+        self.view.add_controller(keys);
+    }
+
+    pub fn focus(&self) {
+        self.view.grab_focus();
+    }
+}

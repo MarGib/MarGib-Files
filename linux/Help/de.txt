@@ -1,0 +1,278 @@
+== Einstieg
+# start Erste Schritte
+MarGib Files zeigt zwei Ordner nebeneinander. In einem Bereich wählst du Dateien aus, in den anderen kopierst oder bewegst du sie. Alles geht mit der Maus, schneller mit der Tastatur.
+1. Öffne in einem Bereich den Quellordner und im anderen den Zielordner. Ein Doppelklick öffnet einen Ordner, ein Klick auf den Pfad führt wieder nach oben.
+2. Klicke auf eine Datei oder markiere mehrere mit `Ctrl`-Klick.
+3. Drücke `F5` zum Kopieren oder `F6` zum Bewegen.
+4. Etwas ging schief? {undo:} macht es rückgängig.
+Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffnet dieses Fenster jederzeit.
+
+# window Das Fenster
+| Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `Tab` oder ein Klick wechselt den aktiven Bereich.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
+| Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
+| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
+| Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
+| Unterste Zeile | Die häufigsten Befehle mit ihren Tasten, auch zum Anklicken.
+Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
+^toggleSidebar: | Blendet die Orte links ein oder aus.
+^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
+^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
+^switchToolbar: | Blendet die Tasten oben ein oder aus.
+^switchFullScreen: | Nutzt den ganzen Bildschirm.
+^performClose: | Schließt das Fenster.
+
+# buttons Tasten der Symbolleiste
+Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger darüber, um den Namen zu sehen.
+^newFolder: | Erstellt einen Ordner im aktiven Bereich.
+^search: | Sucht Dateien nach Namen oder nach Text im Inhalt.
+^siteManager: | Öffnet einen Server: FTP, FTPS oder SFTP.
+^photosFromPhone: | Kopiert Fotos und Filme von iPhone, Android-Telefon oder Kamera.
+^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
+^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
+^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
+^pack: | Erstellt aus den markierten Dateien ein ZIP-Archiv.
+^unpack: | Entpackt das Archiv in einen neuen Ordner.
+^checksums: | Zeigt SHA-256 und MD5 einer Datei.
+^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
+^toggleHidden: | Zeigt oder verbirgt versteckte Dateien.
+^toggleDark: | Wechselt zwischen hellem und dunklem Design.
+^togglePreview: | Öffnet die Vorschau neben der Liste.
+> Die Farbe der Symbole bestimmst du: schwarz oder weiß, eine Farbe oder jedes eine eigene. Siehe [View|menu] › [Toolbar Icons].
+
+== Mit Dateien arbeiten
+# moving Bewegen durch Ordner
+| `Enter` oder Doppelklick | Öffnet einen Ordner. Eine Datei öffnet sich in ihrem Programm.
+| `Backspace` | Geht einen Ordner nach oben.
+| `Tab` | Wechselt den Bereich.
+| `Home` `End` | Erste und letzte Zeile.
+| `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet.
+^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
+^goBack: | Kehrt zum vorigen Ordner zurück.
+^goForward: | Geht wieder vor.
+^goUp: | Öffnet den übergeordneten Ordner.
+^goHome: | Öffnet deinen Benutzerordner.
+^editPath: | Pfad tippen oder einsetzen und `Enter` drücken.
+^switchPanel: | Macht den anderen Bereich aktiv.
+^sameFolder: | Öffnet diesen Ordner auch im anderen Bereich.
+^leftDisk: | Zeigt alle Laufwerke und Orte für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
+^rightDisk: | Dasselbe für den rechten Bereich.
+^swapPanels: | Der linke Bereich wird zum rechten.
+^newTab: | Ein weiterer Ordner im selben Bereich.
+^nextTab: | Zeigt den nächsten Tab.
+^previousTab: | Zeigt den vorigen Tab.
+^closeTab: | Schließt den Tab.
+^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
+^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
+^revealInFinder: | Zeigt die Datei in Dateien, der Dateiverwaltung von Ubuntu.
+> Der Stern über einem Bereich fügt den Ordner den Lesezeichen hinzu. Du findest sie in der Seitenleiste und unter dem Stern.
+
+# select Auswählen und filtern
+**Einfach lostippen.** Die Liste wird mit jedem Buchstaben kürzer, `Esc` bringt sie zurück. Der Filter versteht auch Muster: `*.jpg`, `>10MB`, `<50KB`. In den Einstellungen kannst du wählen, dass Tippen stattdessen zu einem Namen springt.
+| `Ctrl`-Klick | Nimmt eine Datei hinzu oder heraus.
+| `Shift`-Klick, `Shift+↑` `Shift+↓` | Wählt einen Bereich aus.
+| {mark} | Markiert die Datei und geht eine Zeile nach unten.
+| `+` `−` `*` | Nach Muster auswählen, nach Muster abwählen, umkehren.
+^focusFilter: | Setzt den Cursor in den Filter.
+^selectAll: | Wählt alles aus.
+^selectPattern: | Wählt nach einem Muster aus, etwa `*.jpg`, `photo?.png` oder `>10MB`.
+^deselectPattern: | Nimmt Dateien nach einem Muster aus der Auswahl.
+^invertSelection: | Wählt alles aus, was nicht ausgewählt war.
+> Ist nichts markiert, wirken Befehle auf die Zeile mit dem Cursor.
+
+# copy Kopieren und bewegen
+Übertragungen laufen im Hintergrund, du kannst also weiterarbeiten. Jede zeigt Fortschritt, Tempo, Restzeit und Anzahl der Dateien und hat Tasten für Pause und Abbruch. Ein kleiner Balken erscheint auch in der Taskleiste.
+^copyToOther: | Kopiert die markierten Dateien in den Ordner des anderen Bereichs.
+^moveToOther: | Bewegt sie dorthin.
+^copy: | Merkt sich die Dateien. Du kannst sie hier oder in Dateien einfügen.
+^cut: | Merkt sich die Dateien zum Bewegen.
+^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
+^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
+^copyPath: | Kopiert den Pfad der Datei als Text.
+**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch aus Dateien und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen.
+- Der Computer schläft nicht ein, solange Dateien kopiert werden.
+- Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
+- Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.
+- Beim Bewegen auf ein anderes Volume verschwinden die Originale erst, wenn die Kopien dort sicher gespeichert sind. Fehlender Platz wird vor dem Kopieren gemeldet.
+
+# conflict Wenn eine Datei schon existiert
+Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Größe, und sagt, welche neuer ist.
+| [Keep both] | Die ankommende Datei erhält einen neuen Namen.
+| [Replace] | Die ankommende Datei tritt an die Stelle der alten.
+| [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
+| [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Cancel] | Es wird nichts kopiert.
+> Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
+
+# create Erstellen, umbenennen, löschen
+^newFolder: | Erstellt einen Ordner.
+^newFile: | Erstellt eine leere Textdatei.
+^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt.
+^duplicate: | Erstellt eine Kopie im selben Ordner.
+^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
+^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
+^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
+^redo: | Führt das Zurückgenommene wieder aus.
+
+== Hineinschauen
+# preview Übersicht und Vorschau
+^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt.
+^view: | Zeigt den Text einer Datei, auch einer großen. Ton und Video öffnen sich im Player.
+^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
+^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
+
+# player Player
+{space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
+| {space} | Wiedergabe oder Pause
+| `←` `→` | 10 Sekunden zurück oder vor, mit `Shift` 60 Sekunden
+| `Home` `End` | Anfang, kurz vor dem Ende
+| `0` … `9` | Springt zu 0 bis 90 %
+| `,` `.` | Ein Bild zurück oder vor
+| `↑` `↓` | Lauter, leiser
+| `M` | Ton aus
+| `R` `Shift+R` | Dreht das Bild
+| `C` | Untertitel
+| `G` `H` | Untertitel eine halbe Sekunde früher oder später
+| `F` | Vollbild
+| `Esc` | Schließt den Player
+- **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS und mehr. Die Codecs werden mit der App installiert. Fehlt einer, sagt der Player das, zeigt den Befehl, der ihn hinzufügt, und öffnet den Film mit einem Klick in einem anderen Programm.
+- **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Text lesen und bearbeiten
+{space} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
+^edit: | Schaltet das Bearbeiten ein, im selben Fenster und an derselben Stelle. Die Taste [Edit] tut dasselbe.
+| `Ctrl+S` | Sichert die Änderungen. Kodierung und Zeilenenden der Datei bleiben, wie sie waren.
+| `Ctrl+F` | Sucht, zeigt die Zahl der Treffer und markiert jede Stelle, auch neben dem Rollbalken
+| `Ctrl+H` | Sucht und ersetzt, einzeln oder alle auf einmal
+| `F3` `Shift+F3` | Nächste Stelle, vorherige Stelle
+| `Ctrl+G` | Geht zu einer Zeile
+| `Ctrl+D` `Ctrl+Shift+K` | Dupliziert oder löscht die ausgewählten Zeilen
+| `Alt+↑` `Alt+↓` | Verschiebt die ausgewählten Zeilen
+| `Ctrl+/` | Macht Zeilen zum Kommentar und zurück
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Größerer, kleinerer oder normaler Text
+- **Die Suche** kann Groß- und Kleinschreibung, ganze Wörter und reguläre Ausdrücke beachten, in den ausgewählten Zeilen bleiben und alle Stellen als Liste zeigen. Wähle ein Wort aus, um zu sehen, wie oft es vorkommt.
+- [Tidy Up] sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `Ctrl+Z` nimmt jeden Schritt zurück.
+- Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Taste mit zwei Buchstaben enthält Zeilennummern, Umbruch und Statistik.
+- Dateien bis 50 MB lassen sich bearbeiten, größere öffnen sich zum Lesen. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
+
+== Fotos und Cloud
+# phone Fotos vom Telefon
+1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
+2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
+3. Wähle den Ordner und, wenn du möchtest, [A folder for every month].
+4. Klicke auf [Copy].
+^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
+- Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
+- Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
+- Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
+- Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
+> Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
+
+# cloud Dateien in der Cloud
+Google Drive, Dropbox, OneDrive, Nextcloud und MEGA stehen in der Seitenleiste, wenn ihr Ordner in deinem persönlichen Ordner liegt.
+Das Programm des Dienstes hält diesen Ordner aktuell. MarGib Files arbeitet damit wie mit jedem anderen Ordner.
+
+== Ordnung in den Dateien
+# search Suchen
+^search: | Durchsucht den aktiven Ordner und alles darin.
+- Gib einen Teil des Namens oder ein Muster wie `*.pdf` ein, einen Text aus dem Inhalt oder beides. Text wird in Dateien bis 2 MB gesucht.
+- [Go to file] öffnet den Ordner des Treffers.
+- [Feed to panel] zeigt alle Treffer im Bereich. Dort kannst du sie wie gewöhnliche Dateien kopieren, umbenennen oder löschen.
+- Die Liste endet bei 5000 Treffern.
+
+# compare Vergleichen und synchronisieren
+Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleichem Namen, ist die neuere blau.
+^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern.
+^syncFolders: | Listet auf, was in welche Richtung kopiert wird. Entferne die Häkchen, wo du nicht möchtest, und bestätige.
+^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
+^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
+- Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
+- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+
+# space Duplikate und Ordnergrößen
+^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer.
+^folderSizes: | Trägt die Größen aller Ordner ein. Die Balken zeigen, was am meisten Platz braucht.
+> Um einen ganzen Ordnerbaum zu prüfen, schalte zuerst [All Files in Subfolders] {toggleFlat:} ein.
+
+# renaming Viele Dateien umbenennen
+^multiRename: | Markiere zuerst die Dateien. Die Liste zeigt jeden neuen Namen, bevor sich etwas ändert.
+| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`.
+| [Prefix:] | `Trip_` ergibt `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Ein Zähler: `Trip_[C]_` ergibt `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Für Server und Geräte, die solche Buchstaben nicht mögen.
+Doppelte Namen werden abgelehnt, und {undo:} bringt die alten zurück.
+
+# tags Farbige Tags und Listen
+Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGib Files zeigt diese Markierungen; die Datei selbst ändert sich nicht.
+^exportList: | Sichert die Dateiliste als CSV, Markdown oder reinen Text.
+
+== Werkzeuge und Netzwerk
+# zip ZIP-Archive
+^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
+^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
+^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
+
+# encrypt Verschlüsseln
+^encrypt: | Erstellt eine verschlüsselte Kopie mit der Endung .mgenc. Das Original bleibt, lösche es also selbst, wenn du es nicht mehr möchtest.
+^decrypt: | Fragt nach dem Passwort und stellt die Datei wieder her.
+> Ein vergessenes Passwort kann niemand wiederherstellen. Entschlüssele die Kopie einmal, bevor du das Original löschst.
+Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehrt.
+
+# checksums Prüfsummen und Teilen
+^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen.
+^createManifest: | Schreibt die Prüfsummen der Dateien in eine Liste.
+^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten.
+^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter.
+^joinFiles: | Setzt die Teile wieder zusammen. Wähle den ersten aus, .001.
+
+# servers Server
+^siteManager: | Sichert Server und öffnet sie. Der Server öffnet sich im Bereich wie ein gewöhnlicher Ordner.
+^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
+^disconnect: | Beendet die Verbindung.
+- {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
+- Passwörter werden nur gesichert, wenn du [Remember in the keyring] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
+- Kann die App das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
+
+# commands Befehlszeile
+^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft im Terminal.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
+^macros: | Bewahrt Befehle auf, die du oft brauchst. `{dir}` steht für den aktuellen Ordner, zum Beispiel `tree {dir}`.
+> Befehle laufen mit deinen eigenen Rechten. Füge nur solche hinzu, die du verstehst.
+
+== Die App
+# settings Einstellungen
+^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die von Ubuntu, bis du eine andere wählst.
+| [Theme] | Wie das System; hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel; dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange; dazwischen: Sahara.
+| [Language] | Ändert sofort die ganze App, auch diese Hilfe.
+| [Typing filters the list] | Aus: Tippen springt zu einem Namen.
+| [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.
+| [Ask before moving to Trash] | Anfangs aus, weil {undo:} Dateien zurückholt.
+| [Copying speed limit:] | Lässt anderen Programmen einen Teil eines langsamen Netzes oder Laufwerks.
+^toggleHidden: | Zeigt Dateien, deren Namen mit einem Punkt beginnen.
+^toggleDark: | Wechselt zwischen hellem und dunklem Design.
+
+# keys Alle Tastaturkurzbefehle
+@keys
+
+# updates Neue Versionen
+Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar Stunden. Gibt es eine, erscheint oben eine Taste und wartet, bis du sie anklickst.
+1. Klicke auf [Update and Restart].
+2. Die App lädt die neue Version, prüft die Signatur des Autors, installiert sie ohne Passwortabfrage und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
+- Laufendes Kopieren wird zuerst beendet.
+- Geht etwas schief, bleibt die jetzige Version. Fällt während der Installation der Strom aus, nennt die App beim nächsten Start den Befehl, der sie abschließt.
+^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
+| [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
+
+# problems Fragen und Probleme
+**Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und des Systems sind nur für den Administrator offen.
+**Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `Fn`. Auf vielen Laptops schaltet `Fn+Esc` die Tasten dauerhaft um.
+**Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
+**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
+**Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
+**Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
+**Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.
+
+# about Autor und Lizenz
+@about
+**Lizenz:** GNU General Public License, Version 3. Du darfst die App für jeden Zweck nutzen, ihren Code ansehen, ändern und weitergeben. Gibst du sie weiter, auch verändert, gilt dieselbe Lizenz und der Quellcode gehört dazu. Es gibt keine Garantie.
