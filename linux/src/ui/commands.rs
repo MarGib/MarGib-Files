@@ -167,6 +167,8 @@ static COMMANDS: &[Command] = &[
     command("folderSizes", |_| "Calculate Folder Sizes", "", |a| a.count_sizes()),
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
     // Help
+    command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
+    command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", |a| super::help::show(a, Some("keys"))),
     command("aboutAuthor", |_| "Author and License", "", |a| super::dialogs::about(a)),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),

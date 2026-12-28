@@ -1,5 +1,6 @@
 //! Every text of the program exists in every language, and nothing is left over.
 
+use margib_core::manual::{Line, Piece, pieces, topics};
 use margib_core::text::{LANGUAGES, RESOURCES};
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -56,4 +57,54 @@ fn used_texts_exist() {
     let known: BTreeSet<_> = keys("en").into_iter().map(|(k, _)| k).collect();
     let missing: Vec<_> = used(&code).into_iter().filter(|k| !known.contains(k)).collect();
     assert!(missing.is_empty(), "{missing:#?}");
+}
+
+/// The manual says the same in every language, and names only texts that the program has.
+#[test]
+fn manuals_have_the_same_parts() {
+    fn texts(line: &Line) -> Vec<&'static str> {
+        match line {
+            Line::Text(a) | Line::Tip(a) | Line::Item(_, a) | Line::Command(_, a) => vec![a],
+            Line::Row(a, b) => vec![a, b],
+            Line::AllKeys | Line::About => Vec::new(),
+        }
+    }
+    fn shape(line: &Line) -> String {
+        let special: Vec<_> = texts(line).into_iter().flat_map(pieces).filter(|p| matches!(p, Piece::Label(_) | Piece::KeysOf(_))).map(|p| format!("{p:?}")).collect();
+        let kind = match line {
+            Line::Text(_) => "text",
+            Line::Tip(_) => "tip",
+            Line::Item(mark, _) => mark,
+            Line::Row(..) => "row",
+            Line::Command(id, _) => id,
+            Line::AllKeys => "keys",
+            Line::About => "about",
+        };
+        let mut special = special;
+        special.sort();
+        format!("{kind} {}", special.join(" "))
+    }
+    let known: BTreeSet<_> = keys("en").into_iter().map(|(k, _)| k).collect();
+    let mut english = Vec::new();
+    for (code, _) in LANGUAGES {
+        let text: &'static str = std::fs::read_to_string(format!("Help/{code}.txt")).unwrap().leak();
+        let list = topics(text);
+        for topic in &list {
+            for piece in topic.lines.iter().flat_map(texts).flat_map(pieces) {
+                if let Piece::Label(key) = piece {
+                    assert!(known.contains(key), "{code}, {}: {key}", topic.id);
+                }
+            }
+        }
+        let shapes: Vec<_> = list.iter().map(|t| (t.id, t.lines.iter().map(shape).collect::<Vec<_>>())).collect();
+        if code == "en" {
+            assert!(shapes.len() > 25);
+            english = shapes;
+        } else {
+            for (a, b) in english.iter().zip(&shapes) {
+                assert_eq!(a, b, "{code}");
+            }
+            assert_eq!(english.len(), shapes.len());
+        }
+    }
 }

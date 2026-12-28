@@ -298,11 +298,18 @@ pub async fn conflicts(parent: &impl IsA<gtk::Window>, list: Vec<Conflict>) -> C
 
 pub fn about(app: &Rc<App>) {
     let (window, content) = frame(&app.window, t("Author and License"), 480);
+    content.append(&author(app));
+    window.present();
+}
+
+/// The name, the version, the license and where to find more.
+pub fn author(app: &Rc<App>) -> gtk::Box {
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 16);
     head.append(&gtk::Image::builder().icon_name(crate::APP_ID).pixel_size(72).build());
     let names = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).valign(gtk::Align::Center).build();
     names.append(&label("MarGib Files", "big"));
-    names.append(&label(env!("CARGO_PKG_VERSION"), "small"));
+    names.append(&label(margib_core::update::VERSION, "small"));
     names.append(&label(&format!("{}: Mariusz Gibki", plain("Author")), "name"));
     head.append(&names);
     content.append(&head);
@@ -324,5 +331,5 @@ pub fn about(app: &Rc<App>) {
         button.connect_clicked(move |_| app.open_link(address));
         content.append(&button);
     }
-    window.present();
+    content
 }

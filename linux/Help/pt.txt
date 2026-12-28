@@ -1,0 +1,278 @@
+== Início
+# start Primeiros passos
+O MarGib Files mostra duas pastas lado a lado. Você escolhe arquivos em um painel e copia ou move para o outro. Tudo funciona com o mouse, e mais rápido com o teclado.
+1. Abra a pasta de origem em um painel e a de destino no outro. Um clique duplo abre uma pasta, um clique no caminho volta para cima.
+2. Clique em um arquivo ou marque vários com `Ctrl` e um clique.
+3. Pressione `F5` para copiar ou `F6` para mover.
+4. Algo deu errado? {undo:} desfaz.
+Digite uma palavra no campo de busca à esquerda para achar uma função. {help:} abre esta janela a qualquer momento.
+
+# window A janela
+| Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `Tab` ou um clique muda o painel ativo.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
+| Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
+| Títulos das colunas | Um clique ordena, outro inverte a ordem.
+| Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
+| Fileira de baixo | Os comandos mais comuns com suas teclas. Você pode clicar neles.
+Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
+^toggleSidebar: | Mostra ou oculta os locais à esquerda.
+^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
+^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
+^switchToolbar: | Mostra ou oculta os botões no alto.
+^switchFullScreen: | Usa a tela inteira.
+^performClose: | Fecha a janela.
+
+# buttons Botões da barra
+Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre um botão para ver o nome.
+^newFolder: | Cria uma pasta no painel ativo.
+^search: | Procura arquivos pelo nome ou pelo texto dentro deles.
+^siteManager: | Abre um servidor: FTP, FTPS ou SFTP.
+^photosFromPhone: | Copia fotos e vídeos de um iPhone, um telefone Android ou uma câmera.
+^comparePanels: | Colore o que difere entre as duas pastas. Pressionar de novo encerra.
+^syncFolders: | Lista o que falta ou é mais novo em cada lado e copia o que você confirmar.
+^multiRename: | Muda o nome de todos os arquivos marcados de uma vez.
+^pack: | Cria um arquivo ZIP com os arquivos marcados.
+^unpack: | Descompacta em uma nova pasta.
+^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
+^folderSizes: | Calcula quanto cada pasta ocupa.
+^terminalHere: | Abre o Terminal na pasta atual.
+^toggleHidden: | Mostra ou oculta os arquivos ocultos.
+^toggleDark: | Alterna entre um tema claro e um escuro.
+^togglePreview: | Abre a pré-visualização ao lado da lista.
+> A cor dos ícones é você quem escolhe: preto ou branco, uma só cor, ou cada um com a sua. Veja [View|menu] › [Toolbar Icons].
+
+== Trabalhar com arquivos
+# moving Navegar
+| `Enter` ou clique duplo | Abre uma pasta. Um arquivo abre no programa dele.
+| `Backspace` | Sobe uma pasta.
+| `Tab` | Muda de painel.
+| `Home` `End` | Primeira e última linha.
+| `Esc` | Para de esperar por um disco ou servidor que não responde.
+^openSelected: | Abre a pasta ou o arquivo sob o cursor.
+^goBack: | Volta à pasta anterior.
+^goForward: | Avança de novo.
+^goUp: | Abre a pasta superior.
+^goHome: | Abre a sua pasta de início.
+^editPath: | Digite ou cole um caminho e pressione `Enter`.
+^switchPanel: | Ativa o outro painel.
+^sameFolder: | Abre esta pasta também no outro painel.
+^leftDisk: | Lista os discos e locais para o painel esquerdo, mesmo com a barra lateral oculta.
+^rightDisk: | O mesmo para o painel direito.
+^swapPanels: | O painel esquerdo passa a ser o direito.
+^newTab: | Mais uma pasta no mesmo painel.
+^nextTab: | Mostra a próxima aba.
+^previousTab: | Mostra a aba anterior.
+^closeTab: | Fecha a aba.
+^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
+^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
+^revealInFinder: | Mostra o arquivo em Arquivos, o gerenciador de arquivos do Ubuntu.
+> A estrela acima do painel adiciona a pasta aos favoritos. Eles ficam na barra lateral e sob a estrela.
+
+# select Selecionar e filtrar
+**Basta começar a digitar.** A lista encolhe a cada letra, e `Esc` a traz de volta. O filtro também entende padrões: `*.jpg`, `>10MB`, `<50KB`. Nos ajustes você pode escolher que digitar pule para um nome.
+| `Ctrl` com um clique | Adiciona ou retira um arquivo.
+| `Shift` com um clique, `Shift+↑` `Shift+↓` | Seleciona um intervalo.
+| {mark} | Marca o arquivo e desce uma linha.
+| `+` `−` `*` | Selecionar por padrão, desmarcar por padrão, inverter.
+^focusFilter: | Coloca o cursor no filtro.
+^selectAll: | Seleciona tudo.
+^selectPattern: | Seleciona por um padrão como `*.jpg`, `foto?.png` ou `>10MB`.
+^deselectPattern: | Retira arquivos da seleção por um padrão.
+^invertSelection: | Seleciona tudo o que não estava selecionado.
+> Quando nada está marcado, os comandos agem na linha do cursor.
+
+# copy Copiar e mover
+As transferências correm em segundo plano, então você pode continuar trabalhando. Cada uma mostra o progresso, a velocidade, o tempo restante e o número de arquivos, com botões de pausa e cancelamento. Uma pequena barra aparece também na barra de tarefas.
+^copyToOther: | Copia os arquivos marcados para a pasta do outro painel.
+^moveToOther: | Move para lá.
+^copy: | Memoriza os arquivos. Você pode colá-los aqui ou em Arquivos.
+^cut: | Memoriza os arquivos para movê-los.
+^paste: | Copia para esta pasta os arquivos memorizados.
+^pasteMove: | Move para esta pasta os arquivos memorizados.
+^copyPath: | Copia o caminho do arquivo como texto.
+**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também de Arquivos e para lá. Arrastar copia; segure `Shift` para mover.
+- O computador não adormece enquanto há arquivos sendo copiados.
+- Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
+- O que já foi copiado antes de cancelar fica na pasta de destino.
+- Ao mover arquivos para outro disco, os originais só somem depois que as cópias estão gravadas lá. A falta de espaço é avisada antes da cópia.
+
+# conflict Quando um arquivo já existe
+Uma só janela mostra todos os arquivos que existem nos dois lados, com data e tamanho, e diz qual é mais novo.
+| [Keep both] | O arquivo que chega recebe um novo nome.
+| [Replace] | O arquivo que chega toma o lugar do antigo.
+| [Replace only files that are older] | Os arquivos mais novos ficam como estão.
+| [Skip these] | Estes arquivos não são copiados, todos os outros são.
+| [Cancel] | Nada é copiado.
+> Os arquivos substituídos vão para o Lixo, e {undo:} os traz de volta.
+
+# create Criar, renomear, excluir
+^newFolder: | Cria uma pasta.
+^newFile: | Cria um arquivo de texto vazio.
+^rename: | Muda o nome. A extensão fica fora da seleção.
+^duplicate: | Faz uma cópia na mesma pasta.
+^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
+^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
+^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira.
+^redo: | Faz de novo o que foi desfeito.
+
+== Ver o conteúdo
+# preview Visualização Rápida e prévia
+^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha.
+^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
+^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
+^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
+
+# player Reprodutor
+{space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
+| {space} | Reproduzir ou pausar
+| `←` `→` | 10 segundos para trás ou para a frente, com `Shift` 60 segundos
+| `Home` `End` | Início, perto do fim
+| `0` … `9` | Pula para 0 a 90 %
+| `,` `.` | Um quadro para trás ou para a frente
+| `↑` `↓` | Mais alto, mais baixo
+| `M` | Sem som
+| `R` `Shift+R` | Gira a imagem
+| `C` | Legendas
+| `G` `H` | Legendas meio segundo antes ou depois
+| `F` | Tela cheia
+| `Esc` | Fecha o reprodutor
+- **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS e outros. Os codecs são instalados junto com o aplicativo. Se faltar algum, o reprodutor avisa, mostra o comando que o adiciona e abre o vídeo em outro programa com um clique.
+- **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Ler e editar texto
+{space} ou `F3` em um arquivo de texto ou de código o abre na hora com números de linha e cores da sintaxe de 29 linguagens. `Esc` ou {space} fecha.
+^edit: | Liga a edição, na mesma janela e no mesmo lugar. O botão [Edit] faz o mesmo.
+| `Ctrl+S` | Salva as alterações. A codificação e os fins de linha do arquivo continuam como estavam.
+| `Ctrl+F` | Busca, mostra quantas vezes o texto aparece e marca cada lugar, também ao lado da barra de rolagem
+| `Ctrl+H` | Busca e substitui, um a um ou todos de uma vez
+| `F3` `Shift+F3` | Próximo lugar, lugar anterior
+| `Ctrl+G` | Vai para uma linha
+| `Ctrl+D` `Ctrl+Shift+K` | Duplica ou exclui as linhas selecionadas
+| `Alt+↑` `Alt+↓` | Move as linhas selecionadas
+| `Ctrl+/` | Transforma as linhas em comentário e de volta
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto maior, menor ou normal
+- **A busca** pode diferenciar maiúsculas, procurar palavras inteiras e expressões regulares, ficar nas linhas selecionadas e mostrar todos os lugares em uma lista. Selecione uma palavra para ver quantas vezes ela aparece.
+- [Tidy Up] ordena linhas, remove as repetidas, as vazias e os espaços no fim, muda maiúsculas e minúsculas e formata JSON e XML. `Ctrl+Z` desfaz cada passo.
+- A fileira de baixo mostra o lugar do cursor, a linguagem, a codificação e os fins de linha. Clique nos três últimos para mudá-los. O botão com duas letras tem números de linha, quebra de linhas e estatísticas.
+- Arquivos de até 50 MB podem ser editados, os maiores abrem para leitura. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo.
+
+== Fotos e nuvem
+# phone Fotos de um telefone
+1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
+2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
+3. Escolha a pasta e, se quiser, [A folder for every month].
+4. Clique em [Copy].
+^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
+- As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
+- Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
+- No fim você vê quais arquivos não puderam ser copiados e por quê.
+- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
+> Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
+
+# cloud Arquivos na nuvem
+Google Drive, Dropbox, OneDrive, Nextcloud e MEGA ficam na barra lateral quando a pasta deles está na sua pasta pessoal.
+O programa do serviço mantém essa pasta atualizada. O MarGib Files trabalha com ela como com qualquer outra.
+
+== Ordem nos arquivos
+# search Buscar
+^search: | Busca na pasta ativa e em tudo dentro dela.
+- Digite parte do nome ou um padrão como `*.pdf`, um texto de dentro dos arquivos, ou ambos. O texto é buscado em arquivos de até 2 MB.
+- [Go to file] abre a pasta do resultado.
+- [Feed to panel] coloca todos os resultados no painel. Lá você pode copiar, renomear ou excluir como arquivos comuns.
+- A lista termina em 5000 resultados.
+
+# compare Comparar e sincronizar
+Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome diferem, o mais novo é azul.
+^comparePanels: | Colore as diferenças entre as duas pastas.
+^syncFolders: | Lista o que será copiado e em que direção. Desmarque o que não quiser e confirme.
+^toggleAutoSync: | Repete a verificação a cada 60 segundos e mostra a lista quando algo mudou. Nunca copia por conta própria.
+^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
+- A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para a Lixeira.
+- Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
+
+# space Duplicados e tamanho das pastas
+^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para a Lixeira; sempre fica uma cópia de cada arquivo.
+^folderSizes: | Preenche o tamanho de todas as pastas. As barras mostram o que ocupa mais espaço.
+> Para verificar uma árvore inteira de pastas, ative antes [All Files in Subfolders] {toggleFlat:}.
+
+# renaming Renomear vários arquivos
+^multiRename: | Marque antes os arquivos. A lista mostra cada novo nome antes de qualquer mudança.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`.
+| [Prefix:] | `Trip_` faz `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Um contador: `Trip_[C]_` faz `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Para servidores e aparelhos que não gostam dessas letras.
+Nomes que ficariam repetidos são recusados, e {undo:} traz os nomes antigos de volta.
+
+# tags Etiquetas de cor e listas
+Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files mostra essas etiquetas; o arquivo em si não muda.
+^exportList: | Salva a lista de arquivos como CSV, Markdown ou texto simples.
+
+== Ferramentas e rede
+# zip Arquivos ZIP
+^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
+^unpack: | Descompacta em uma nova pasta com o nome do ZIP.
+^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
+
+# encrypt Criptografia
+^encrypt: | Faz uma cópia criptografada com a extensão .mgenc. O original permanece, então exclua-o você mesmo se não o quiser mais.
+^decrypt: | Pede a senha e restaura o arquivo.
+> Ninguém consegue recuperar uma senha esquecida. Antes de excluir o original, descriptografe a cópia uma vez.
+Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
+
+# checksums Somas de verificação e divisão
+^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download.
+^createManifest: | Escreve as somas de verificação dos arquivos em uma lista.
+^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup.
+^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante.
+^joinFiles: | Junta as partes de novo. Selecione a primeira, .001.
+
+# servers Servidores
+^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
+^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
+^disconnect: | Encerra a conexão.
+- {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
+- As senhas só são salvas se você escolher [Remember in the keyring]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
+- Quando o aplicativo não consegue verificar o certificado de um servidor FTPS, ele mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
+
+# commands Linha de comando
+^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Terminal.
+^terminalHere: | Abre o Terminal na pasta atual.
+^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `tree {dir}`.
+> Os comandos rodam com os seus direitos. Adicione só os que você entende.
+
+== O aplicativo
+# settings Ajustes
+^settings: | Temas, ícones, idioma, tamanho do texto, ordenação e perguntas. As mudanças valem na hora. O idioma é o do Ubuntu até você escolher outro.
+| [Theme] | Como o sistema; claros: Claro, Samurai, Bambu, Sakura, Sépia, Fiorde, Lavanda; escuros: Escuro, Dark Ocean, Dracula, Solarized Dark, Alto Contraste, Matrix, Orange; intermediário: Saara.
+| [Language] | Muda o aplicativo inteiro de uma vez, inclusive esta ajuda.
+| [Typing filters the list] | Desativado: digitar pula para um nome.
+| [Calculate folder sizes automatically] | Desative em discos de rede lentos.
+| [Ask before moving to Trash] | Vem desativado, porque {undo:} traz os arquivos de volta.
+| [Copying speed limit:] | Deixa para outros programas uma parte de uma rede ou de um disco lento.
+^toggleHidden: | Mostra arquivos cujo nome começa com um ponto.
+^toggleDark: | Alterna entre um tema claro e um escuro.
+
+# keys Todos os atalhos de teclado
+@keys
+
+# updates Novas versões
+O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas horas. Quando há uma, um botão no alto avisa e espera até você clicar.
+1. Clique em [Update and Restart].
+2. O aplicativo baixa a nova versão, verifica a assinatura do autor, instala sem pedir senha e abre de novo. Pastas, abas, tema e ajustes permanecem.
+- As cópias em andamento terminam antes.
+- Se algo der errado, a versão atual permanece. Se faltar energia durante a instalação, o aplicativo indica na próxima abertura o comando que a conclui.
+^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
+| [Look for new versions by itself] | A chave fica nos ajustes.
+
+# problems Perguntas e problemas
+**Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do sistema só são abertas ao administrador.
+**As teclas F mudam o volume ou o brilho.** Segure `Fn`. Em muitos notebooks, `Fn+Esc` troca essas teclas de vez.
+**Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe na Lixeira.
+**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
+**Um vídeo não é reproduzido.** Adicione os codecs com o comando que o reprodutor mostra ou use o botão dele que abre o vídeo em outro programa.
+**As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
+**O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.
+
+# about Autor e licença
+@about
+**Licença:** GNU General Public License, versão 3. Você pode usar o aplicativo para qualquer fim, ver o código, alterá-lo e passá-lo adiante. Se o passar adiante, mesmo alterado, vale a mesma licença e o código-fonte vai junto. Não há garantia.

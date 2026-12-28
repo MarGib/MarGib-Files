@@ -10,6 +10,7 @@ mod dialogs;
 mod editor;
 mod find;
 mod fit;
+mod help;
 mod icons;
 mod list;
 mod menu;
@@ -76,6 +77,7 @@ pub struct App {
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
+    help: RefCell<Option<Rc<help::Help>>>,
 }
 
 thread_local! {
@@ -146,6 +148,7 @@ impl App {
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
+            help: Default::default(),
         });
         app.build_window();
         app.apply_language();
@@ -447,6 +450,7 @@ impl App {
         self.queue.apply_language();
         self.show_update();
         self.build_sidebar();
+        help::reopen(self);
     }
 
     fn build_key_bar(self: &Rc<Self>) {

@@ -1,0 +1,278 @@
+== Per iniziare
+# start Primi passi
+MarGib Files mostra due cartelle una accanto all’altra. In un pannello scegli i file e li copi o sposti nell’altro. Tutto funziona con il mouse, e più in fretta con la tastiera.
+1. Apri la cartella di origine in un pannello e quella di destinazione nell’altro. Un doppio clic apre una cartella, un clic sul percorso torna su.
+2. Fai clic su un file, oppure segnane diversi con `Ctrl` clic.
+3. Premi `F5` per copiare o `F6` per spostare.
+4. Qualcosa è andato storto? {undo:} lo annulla.
+Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {help:} apre questa finestra in qualsiasi momento.
+
+# window La finestra
+| Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `Tab` o un clic cambia il pannello attivo.
+| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
+| Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
+| Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
+| Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
+| Riga in basso | I comandi più comuni con i loro tasti. Puoi farci clic.
+Il prossimo avvio apre le stesse schede, cartelle e file, anche dopo un’interruzione di corrente.
+^toggleSidebar: | Mostra o nasconde le posizioni a sinistra.
+^togglePreview: | Mostra o nasconde la colonna con l’immagine o il testo del file attuale.
+^toggleKeyBar: | Mostra o nasconde la riga dei tasti in basso.
+^switchToolbar: | Mostra o nasconde i pulsanti in alto.
+^switchFullScreen: | Usa tutto lo schermo.
+^performClose: | Chiude la finestra.
+
+# buttons Pulsanti della barra strumenti
+Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore sopra un pulsante per vederne il nome.
+^newFolder: | Crea una cartella nel pannello attivo.
+^search: | Cerca file per nome o per il testo che contengono.
+^siteManager: | Apre un server: FTP, FTPS o SFTP.
+^photosFromPhone: | Copia foto e video da un iPhone, un telefono Android o una fotocamera.
+^comparePanels: | Colora le differenze tra le due cartelle. Una seconda pressione termina.
+^syncFolders: | Elenca ciò che manca o è più recente su ogni lato e copia ciò che confermi.
+^multiRename: | Cambia insieme i nomi di tutti i file segnati.
+^pack: | Crea un archivio ZIP dai file segnati.
+^unpack: | Estrae l’archivio in una nuova cartella.
+^checksums: | Mostra SHA-256 e MD5 di un file.
+^folderSizes: | Calcola quanto occupa ogni cartella.
+^terminalHere: | Apre il Terminale nella cartella attuale.
+^toggleHidden: | Mostra o nasconde i file nascosti.
+^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
+^togglePreview: | Apre l’anteprima accanto all’elenco.
+> Il colore delle icone dipende da te: nero o bianco, un solo colore o uno per ciascuna. Vedi [View|menu] › [Toolbar Icons].
+
+== Lavorare con i file
+# moving Spostarsi
+| `Enter` o doppio clic | Apre una cartella. Un file si apre nella sua app.
+| `Backspace` | Sale di una cartella.
+| `Tab` | Cambia pannello.
+| `Home` `End` | Prima e ultima riga.
+| `Esc` | Smette di aspettare un disco o un server che non risponde.
+^openSelected: | Apre la cartella o il file sotto il cursore.
+^goBack: | Torna alla cartella precedente.
+^goForward: | Va di nuovo avanti.
+^goUp: | Apre la cartella superiore.
+^goHome: | Apre la tua cartella Inizio.
+^editPath: | Scrivi o incolla un percorso e premi `Enter`.
+^switchPanel: | Rende attivo l’altro pannello.
+^sameFolder: | Apre questa cartella anche nell’altro pannello.
+^leftDisk: | Elenca dischi e posizioni per il pannello sinistro, anche con la barra laterale nascosta.
+^rightDisk: | Lo stesso per il pannello destro.
+^swapPanels: | Il pannello sinistro diventa quello destro.
+^newTab: | Un’altra cartella nello stesso pannello.
+^nextTab: | Mostra la scheda successiva.
+^previousTab: | Mostra la scheda precedente.
+^closeTab: | Chiude la scheda.
+^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
+^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
+^revealInFinder: | Mostra il file in File, il gestore di file di Ubuntu.
+> La stella sopra un pannello aggiunge la cartella ai preferiti. Li trovi nella barra laterale e sotto la stella.
+
+# select Selezionare e filtrare
+**Inizia semplicemente a scrivere.** L’elenco si accorcia a ogni lettera ed `Esc` lo ripristina. Il filtro capisce anche i modelli: `*.jpg`, `>10MB`, `<50KB`. Nelle impostazioni puoi scegliere che la scrittura salti a un nome.
+| `Ctrl` clic | Aggiunge o toglie un file.
+| `Shift` clic, `Shift+↑` `Shift+↓` | Seleziona un intervallo.
+| {mark} | Segna il file e scende di una riga.
+| `+` `−` `*` | Seleziona per modello, deseleziona per modello, inverti.
+^focusFilter: | Porta il cursore nel filtro.
+^selectAll: | Seleziona tutto.
+^selectPattern: | Seleziona con un modello come `*.jpg`, `photo?.png` o `>10MB`.
+^deselectPattern: | Toglie file dalla selezione con un modello.
+^invertSelection: | Seleziona tutto ciò che non lo era.
+> Se non è segnato nulla, i comandi agiscono sulla riga del cursore.
+
+# copy Copiare e spostare
+I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mostra avanzamento, velocità, tempo rimanente e numero di file, con pulsanti per metterlo in pausa o annullarlo. Una piccola barra appare anche sulla barra delle applicazioni.
+^copyToOther: | Copia i file segnati nella cartella dell’altro pannello.
+^moveToOther: | Li sposta lì.
+^copy: | Ricorda i file. Puoi incollarli qui o in File.
+^cut: | Ricorda i file per spostarli.
+^paste: | Copia in questa cartella i file ricordati.
+^pasteMove: | Sposta in questa cartella i file ricordati.
+^copyPath: | Copia il percorso del file come testo.
+**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche da File e verso di esso. Trascinare copia; tieni premuto `Shift` per spostare.
+- Il computer non va in sospensione mentre copia.
+- I trasferimenti sullo stesso disco esterno o di rete si aspettano, perché così è più veloce.
+- Ciò che è stato copiato prima dell’annullamento resta nella cartella di destinazione.
+- Quando sposti file su un altro disco, gli originali spariscono solo dopo che le copie sono state scritte. Lo spazio insufficiente viene segnalato prima della copia.
+
+# conflict Quando un file esiste già
+Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e dimensione, e dice qual è il più recente.
+| [Keep both] | Il file in arrivo riceve un nuovo nome.
+| [Replace] | Il file in arrivo prende il posto di quello vecchio.
+| [Replace only files that are older] | I file più recenti restano come sono.
+| [Skip these] | Questi file non vengono copiati, tutti gli altri sì.
+| [Cancel] | Non viene copiato nulla.
+> I file sostituiti vanno nel Cestino e {undo:} li riporta indietro.
+
+# create Creare, rinominare, eliminare
+^newFolder: | Crea una cartella.
+^newFile: | Crea un file di testo vuoto.
+^rename: | Cambia il nome. L’estensione resta fuori dalla selezione.
+^duplicate: | Crea una copia nella stessa cartella.
+^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma.
+^deleteForever: | Elimina senza passare dal Cestino. Chiede sempre e non si può annullare.
+^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino.
+^redo: | Ripete ciò che è stato annullato.
+
+== Guardare dentro
+# preview Visualizzazione rapida e anteprima
+^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
+^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
+^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
+^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
+
+# player Lettore
+{space} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
+| {space} | Riproduzione o pausa
+| `←` `→` | 10 secondi indietro o avanti, con `Shift` 60 secondi
+| `Home` `End` | Inizio, quasi alla fine
+| `0` … `9` | Salta da 0 a 90 %
+| `,` `.` | Un fotogramma indietro o avanti
+| `↑` `↓` | Più forte, più piano
+| `M` | Toglie l’audio
+| `R` `Shift+R` | Ruota l’immagine
+| `C` | Sottotitoli
+| `G` `H` | Sottotitoli mezzo secondo prima o dopo
+| `F` | Schermo intero
+| `Esc` | Chiude il lettore
+- **Film:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS e altri. I codec vengono installati insieme all’app. Se ne manca uno, il lettore lo dice, mostra il comando che lo aggiunge e apre il film in un altro programma con un clic.
+- **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Leggere e modificare testo
+{space} o `F3` su un file di testo o di codice lo apre subito con i numeri di riga e i colori della sintassi di 29 linguaggi. `Esc` o {space} lo chiude.
+^edit: | Attiva la modifica, nella stessa finestra e nello stesso punto. Il pulsante [Edit] fa lo stesso.
+| `Ctrl+S` | Salva le modifiche. La codifica e i fine riga del file restano com’erano.
+| `Ctrl+F` | Trova, mostra quante volte compare il testo e segna ogni punto, anche accanto alla barra di scorrimento
+| `Ctrl+H` | Trova e sostituisce, uno alla volta o tutti insieme
+| `F3` `Shift+F3` | Punto successivo, punto precedente
+| `Ctrl+G` | Va a una riga
+| `Ctrl+D` `Ctrl+Shift+K` | Duplica o elimina le righe selezionate
+| `Alt+↑` `Alt+↓` | Sposta le righe selezionate
+| `Ctrl+/` | Trasforma le righe in commento e viceversa
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Testo più grande, più piccolo o normale
+- **La ricerca** può distinguere le maiuscole, cercare parole intere ed espressioni regolari, restare nelle righe selezionate e mostrare tutti i punti in un elenco. Seleziona una parola per vedere quante volte compare.
+- [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `Ctrl+Z` annulla ogni passo.
+- La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. Il pulsante con due lettere contiene numeri di riga, a capo automatico e statistiche.
+- Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
+
+== Foto e cloud
+# phone Foto da un telefono
+1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
+2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
+3. Scegli la cartella e, se vuoi, [A folder for every month].
+4. Fai clic su [Copy].
+^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
+- Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
+- Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
+- Alla fine vedi quali file non è stato possibile copiare e perché.
+- Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
+> Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
+
+# cloud File nel cloud
+Google Drive, Dropbox, OneDrive, Nextcloud e MEGA sono nella barra laterale quando la loro cartella si trova nella tua cartella Home.
+Il programma del servizio tiene aggiornata questa cartella. MarGib Files la usa come qualsiasi altra.
+
+== Ordine nei file
+# search Cercare
+^search: | Cerca nella cartella attiva e in tutto ciò che contiene.
+- Inserisci una parte del nome o un modello come `*.pdf`, un testo contenuto nei file, o entrambi. Il testo viene cercato nei file fino a 2 MB.
+- [Go to file] apre la cartella del risultato.
+- [Feed to panel] mostra tutti i risultati nel pannello. Lì puoi copiarli, rinominarli o eliminarli come file normali.
+- L’elenco si ferma a 5000 risultati.
+
+# compare Confrontare e sincronizzare
+I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, il più recente è blu.
+^comparePanels: | Colora le differenze tra le due cartelle.
+^syncFolders: | Elenca che cosa verrà copiato e in quale direzione. Togli la spunta a ciò che non vuoi, poi conferma.
+^toggleAutoSync: | Ripete il controllo ogni 60 secondi e mostra l’elenco se qualcosa è cambiato. Non copia mai da solo.
+^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello.
+- La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
+- I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
+
+# space Duplicati e dimensioni delle cartelle
+^findDuplicates: | Confronta il contenuto dei file nei due pannelli, non solo i nomi. Le copie in più possono andare nel Cestino; una copia di ogni file resta sempre.
+^folderSizes: | Riempie le dimensioni di tutte le cartelle. Le barre mostrano che cosa occupa più spazio.
+> Per controllare un intero albero di cartelle, attiva prima [All Files in Subfolders] {toggleFlat:}.
+
+# renaming Rinominare molti file
+^multiRename: | Prima segna i file. L’elenco mostra ogni nuovo nome prima che cambi qualcosa.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` trasformano `IMG_12.jpg` in `Rome 12.jpg`.
+| [Prefix:] | `Trip_` dà `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Un contatore: `Trip_[C]_` dà `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Per server e dispositivi che non amano queste lettere.
+I nomi doppi vengono rifiutati e {undo:} riporta quelli vecchi.
+
+# tags Tag colorati ed elenchi
+Fai clic con il tasto destro su un file e scegli un colore. Solo MarGib Files mostra queste etichette; il file non cambia.
+^exportList: | Salva l’elenco dei file come CSV, Markdown o testo semplice.
+
+== Strumenti e rete
+# zip Archivi ZIP
+^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
+^unpack: | Estrae in una nuova cartella con il nome dell’archivio.
+^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
+
+# encrypt Crittografia
+^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
+^decrypt: | Chiede la password e ripristina il file.
+> Nessuno può recuperare una password dimenticata. Prima di eliminare l’originale, decifra una volta la copia.
+I file crittografati qui si aprono nella versione per macOS, e viceversa.
+
+# checksums Checksum e divisione
+^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download.
+^createManifest: | Scrive i checksum dei file in un elenco.
+^verifyManifest: | Controlla in seguito se un file è cambiato o manca. Utile per archivi e dischi di backup.
+^splitFile: | Divide un file grande in parti della dimensione indicata: .001, .002 e così via.
+^joinFiles: | Riunisce le parti. Seleziona la prima, .001.
+
+# servers Server
+^siteManager: | Salva i server e li apre. FTP e FTPS si aprono nel pannello, SFTP in Terminale.
+^connectSMB: | Apre una cartella condivisa di Windows: `\\server\share` o `smb://server/share`.
+^disconnect: | Chiude la connessione.
+- {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
+- Le password vengono salvate solo se scegli [Remember in the keyring]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
+- Se l’app non può verificare il certificato di un server FTPS, l’app ne mostra l’impronta e chiede. La password viene inviata solo dopo il tuo consenso.
+
+# commands Riga di comando
+^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Terminale.
+^terminalHere: | Apre il Terminale nella cartella attuale.
+^macros: | Conserva i comandi che usi spesso. `{dir}` indica la cartella attuale, per esempio `tree {dir}`.
+> I comandi vengono eseguiti con i tuoi permessi. Aggiungi solo quelli che capisci.
+
+== L’app
+# settings Impostazioni
+^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito. La lingua è quella di Ubuntu finché non ne scegli un’altra.
+| [Theme] | Come il sistema; chiari: Chiaro, Samurai, Bambù, Sakura, Seppia, Fiordo, Lavanda; scuri: Scuro, Oceano scuro, Dracula, Solarized Dark, Contrasto elevato, Matrix, Orange; intermedio: Sahara.
+| [Language] | Cambia subito tutta l’app, compreso questo aiuto.
+| [Typing filters the list] | Disattivato: la scrittura salta a un nome.
+| [Calculate folder sizes automatically] | Da disattivare con dischi di rete lenti.
+| [Ask before moving to Trash] | All’inizio è disattivato, perché {undo:} riporta indietro i file.
+| [Copying speed limit:] | Lascia agli altri programmi una parte di una rete o di un disco lento.
+^toggleHidden: | Mostra i file il cui nome inizia con un punto.
+^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
+
+# keys Tutte le abbreviazioni da tastiera
+@keys
+
+# updates Nuove versioni
+L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Quando c’è, un pulsante in alto lo segnala e aspetta il tuo clic.
+1. Fai clic su [Update and Restart].
+2. L’app scarica la nuova versione, controlla la firma dell’autore, la installa senza chiedere la password e si riavvia. Cartelle, schede, tema e impostazioni restano.
+- Le copie in corso vengono prima completate.
+- Se qualcosa va storto, resta la versione attuale. Se manca la corrente durante l’installazione, al prossimo avvio l’app indica il comando che la completa.
+^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
+| [Look for new versions by itself] | L’interruttore è nelle impostazioni.
+
+# problems Domande e problemi
+**Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e del sistema sono aperte solo all’amministratore.
+**I tasti F cambiano volume o luminosità.** Tieni premuto `Fn`. Su molti portatili `Fn+Esc` cambia i tasti in modo permanente.
+**Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
+**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
+**Un film non parte.** Aggiungi i codec con il comando mostrato dal lettore, oppure usa il suo pulsante che apre il film in un’altra app.
+**I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
+**L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.
+
+# about Autore e licenza
+@about
+**Licenza:** GNU General Public License, versione 3. Puoi usare l’app per qualsiasi scopo, guardarne il codice, modificarlo e distribuirlo. Se la distribuisci, anche modificata, vale la stessa licenza e il codice sorgente va incluso. Non c’è alcuna garanzia.

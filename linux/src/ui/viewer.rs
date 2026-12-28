@@ -4,10 +4,12 @@ use super::editor::{Editor, LARGEST};
 use super::pictures::{self, Pdf};
 use super::player::Player;
 use super::style::spawn;
+use super::table::{Column, Table};
 use super::{App, dialogs, icons, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use margib_core::Cancel;
+use margib_core::documents;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, date_text_long, display_name, grouped, size_text};
 use margib_core::text::{t, tf};
@@ -67,6 +69,8 @@ impl App {
     }
 }
 
+type Act = fn(&Rc<Viewer>);
+
 impl Viewer {
     fn open(app: &Rc<App>, path: &Path, edit: bool) {
         let screen = app.screen();
@@ -97,6 +101,13 @@ impl Viewer {
         viewer.watch();
         app.viewers.borrow_mut().push(viewer.clone());
         let own = viewer.clone();
+        let wait = if path.metadata().is_ok_and(|m| m.len() > 16 << 20) { 0 } else { 400 };
+        glib::timeout_add_local_once(Duration::from_millis(wait), move || {
+            if own.body.first_child().is_none() {
+                own.body.append(&gtk::Label::builder().label(t("Opening…")).css_classes(["note"]).vexpand(true).build());
+            }
+        });
+        let own = viewer.clone();
         spawn(async move {
             if own.path.is_dir() {
                 own.show_folder().await;
@@ -110,7 +121,14 @@ impl Viewer {
     fn fill_bar(self: &Rc<Self>) {
         self.info.set_hexpand(true);
         self.bar.append(&self.info);
-        for (title, act) in [("Show in Files", (|v| v.app.reveal_path(&v.path)) as fn(&Viewer)), ("Open", |v| v.app.open_file(&v.path))] {
+        let edit: Act = |v| {
+            if v.editor.get().is_none() {
+                let own = v.clone();
+                spawn(async move { own.show_file(true).await });
+            }
+        };
+        let acts: [(_, Act); 3] = [("Edit Text", edit), ("Show in Files", |v| v.app.reveal_path(&v.path)), ("Open", |v| v.app.open_file(&v.path))];
+        for (title, act) in acts.into_iter().skip(usize::from(!has_look(&self.path))) {
             // Space closes the window, so buttons do not take the keyboard
             let button = gtk::Button::builder().label(t(title)).css_classes(["button"]).focusable(false).build();
             let own = Rc::downgrade(self);
@@ -146,8 +164,12 @@ impl Viewer {
                 return glib::Propagation::Stop;
             }
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
+            if key == gdk::Key::F4 && plain && has_look(&viewer.path) && editor.is_none() {
+                spawn(async move { viewer.show_file(true).await });
+                return glib::Propagation::Stop;
+            }
             let close = match key {
-                gdk::Key::Escape => true,
+                gdk::Key::Escape | gdk::Key::F3 => true,
                 gdk::Key::w => state.contains(gdk::ModifierType::CONTROL_MASK),
                 gdk::Key::space => plain && !editor.is_some_and(|e| e.is_typing()),
                 _ => false,
@@ -228,6 +250,9 @@ impl Viewer {
             let _ = self.player.set(player);
             return;
         }
+        if has_look(&self.path) && !edit && self.show_document().await {
+            return;
+        }
         let path = self.path.clone();
         let Ok(read) = gio::spawn_blocking(move || textfile::read(&path, LARGEST, None)).await else { return };
         if self.closed.is_set() {
@@ -245,11 +270,58 @@ impl Viewer {
                     editor.set_editing(true);
                 }
                 let _ = self.editor.set(editor);
+                // The editor has a button for that of its own
+                if has_look(&self.path)
+                    && let Some(button) = self.info.next_sibling()
+                {
+                    button.set_visible(false);
+                }
             }
             Err(e) if !matches!(e, margib_core::Error::Text(_)) => self.show_nothing(&e.to_string()),
             _ if edit => self.show_nothing(t("This is not a text file.")),
             _ => self.show_nothing(t("There is no preview for this kind of file.")),
         }
+    }
+
+    /// A table of values as a table, and RTF as its text. Editing shows what is really in the file.
+    async fn show_document(self: &Rc<Self>) -> bool {
+        const LARGEST: u64 = 10 << 20;
+        let (path, is_rtf) = (self.path.clone(), ending(&self.path) == "rtf");
+        if is_rtf {
+            let read = move || std::fs::read(&path).ok().and_then(|bytes| documents::rtf(&bytes));
+            let Some(text) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
+            let page = gtk::TextView::builder().editable(false).cursor_visible(false).wrap_mode(gtk::WrapMode::WordChar).css_classes(["document"]).build();
+            page.buffer().set_text(&text);
+            self.set_body(&gtk::ScrolledWindow::builder().child(&page).build());
+            page.grab_focus();
+            return true;
+        }
+        let read = move || textfile::read(&path, LARGEST, None).ok().map(|f| (documents::table(&f.text), f.is_cut));
+        let Some((mut rows, is_cut)) = gio::spawn_blocking(read).await.ok().flatten().filter(|t| t.0.len() > 1) else { return false };
+        let width = rows.iter().map(Vec::len).max().unwrap_or(0).min(MOST_COLUMNS);
+        let head = rows.remove(0);
+        let mut columns: Vec<_> = (0..width)
+            .map(|n| {
+                let title = head.get(n).map_or("", String::as_str);
+                let some = || rows.iter().take(200).filter_map(|r| r.get(n)).filter(|v| !v.is_empty());
+                let letters = some().map(|v| v.chars().count()).chain([title.chars().count()]).max().unwrap_or(0);
+                let is_number = some().next().is_some() && some().all(|v| v.trim().replace([' ', '\u{a0}', ','], "").parse::<f64>().is_ok());
+                Column { title: title.into(), width: (letters as i32 * 8 + 26).clamp(60, 340), is_number }
+            })
+            .collect();
+        // The last one fills the window
+        let total: i32 = columns.iter().map(|c| c.width).sum();
+        if total < self.window.default_width()
+            && let Some(last) = columns.last_mut()
+        {
+            last.width = 0;
+        }
+        self.describe(&if is_cut { tf("The first {0} are shown.", &[&size_text(LARGEST as i64)]) } else { format!("{} × {}", grouped(rows.len() as i64), width) });
+        let table = Table::new(&columns, false);
+        table.set(rows);
+        self.set_body(&table.root);
+        table.focus();
+        true
     }
 
     fn show_nothing(&self, why: &str) {
@@ -300,6 +372,17 @@ impl Viewer {
         done.set(true);
         show();
     }
+}
+
+const MOST_COLUMNS: usize = 60;
+
+fn ending(path: &Path) -> String {
+    path.extension().unwrap_or_default().to_string_lossy().to_lowercase()
+}
+
+/// Files of text that are shown in another way until they are edited.
+fn has_look(path: &Path) -> bool {
+    matches!(ending(path).as_str(), "svg" | "rtf" | "csv" | "tsv")
 }
 
 /// The icon of a file as a picture.

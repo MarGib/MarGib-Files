@@ -2,7 +2,7 @@
 
 use gtk::{gio, glib};
 use std::collections::HashMap;
-use std::sync::RwLock;
+use std::sync::{LazyLock, Mutex, RwLock};
 
 pub const RESOURCES: &str = "/io/github/margib/MarGibFiles/";
 
@@ -78,10 +78,14 @@ pub fn manual() -> &'static str {
     resource(&format!("help/{}.txt", language()))
 }
 
-/// Texts stay for as long as the program runs, because windows hold on to them; there are few languages.
+/// Every text is read once and stays for as long as the program runs, because windows hold on to it.
 pub fn resource(name: &str) -> &'static str {
-    let bytes = gio::resources_lookup_data(&format!("{RESOURCES}{name}"), gio::ResourceLookupFlags::NONE);
-    bytes.map_or("", |b| Box::leak(String::from_utf8_lossy(&b).into_owned().into_boxed_str()))
+    static READ: LazyLock<Mutex<HashMap<String, &'static str>>> = LazyLock::new(Mutex::default);
+    let mut read = READ.lock().unwrap();
+    read.entry(name.to_string()).or_insert_with(|| {
+        let bytes = gio::resources_lookup_data(&format!("{RESOURCES}{name}"), gio::ResourceLookupFlags::NONE);
+        bytes.map_or("", |b| Box::leak(String::from_utf8_lossy(&b).into_owned().into_boxed_str()))
+    })
 }
 
 fn parse(file: &'static str) -> Texts {

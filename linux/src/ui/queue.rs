@@ -2,8 +2,8 @@
 
 use super::icons::Icon;
 use super::{icon_button, label, set_tip};
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 use margib_core::text::t;
 use margib_core::transfer::{Job, State};
 use std::cell::{Cell, RefCell};
@@ -122,6 +122,23 @@ impl Row {
     }
 }
 
+/// The computer does not fall asleep in the middle of a copy.
+fn stay_awake() -> Option<(gtk::Application, u32)> {
+    let application = gio::Application::default().and_downcast::<gtk::Application>()?;
+    let cookie = application.inhibit(application.active_window().as_ref(), gtk::ApplicationInhibitFlags::SUSPEND, Some(t("Transfers")));
+    (cookie != 0).then_some((application, cookie))
+}
+
+/// The bar on the icon in the dock of Ubuntu; other desktops do not listen.
+fn show_on_dock(part: Option<f64>) {
+    let Some(bus) = gio::Application::default().and_then(|a| a.dbus_connection()) else { return };
+    let state = glib::VariantDict::new(None);
+    state.insert("progress", part.unwrap_or(0.0));
+    state.insert("progress-visible", part.is_some());
+    let message = (format!("application://{}.desktop", crate::APP_ID), state).to_variant();
+    let _ = bus.emit_signal(None, "/io/github/margib/MarGibFiles", "com.canonical.Unity.LauncherEntry", "Update", Some(&message));
+}
+
 impl Queue {
     pub fn apply_language(&self) {
         self.title.set_text(t("Transfers"));
@@ -152,11 +169,21 @@ impl Queue {
         if self.ticking.replace(true) {
             return;
         }
-        let (rows, ticking) = (self.rows.clone(), self.ticking.clone());
+        let (rows, ticking, awake) = (self.rows.clone(), self.ticking.clone(), stay_awake());
+        let mut ticks = 0;
         glib::timeout_add_local(Duration::from_millis(100), move || {
             rows.borrow().iter().for_each(Row::update);
-            if rows.borrow().iter().any(|r| !r.job.state().finished) {
+            let parts: Vec<_> = rows.borrow().iter().map(|r| r.job.state()).filter(|s| !s.finished).map(|s| s.part).collect();
+            if !parts.is_empty() {
+                ticks += 1;
+                if ticks % 5 == 0 {
+                    show_on_dock(Some(parts.iter().sum::<f64>() / parts.len() as f64));
+                }
                 return glib::ControlFlow::Continue;
+            }
+            show_on_dock(None);
+            if let Some((application, cookie)) = &awake {
+                application.uninhibit(*cookie);
             }
             ticking.set(false);
             glib::ControlFlow::Break

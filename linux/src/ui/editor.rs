@@ -22,7 +22,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 /// Larger files are shown only in part, and only for reading.
-pub const LARGEST: u64 = 32 << 20;
+pub const LARGEST: u64 = 100 << 20;
+const LARGEST_EDITED: u64 = 50 << 20;
 /// Larger files have no colors, and everything else stays quick.
 const LARGEST_COLORED: usize = 8 << 20;
 /// A line that is longer takes seconds to lay out, so the text is shown without wrapping and colors.
@@ -372,8 +373,8 @@ impl Editor {
 
     /// Never by itself: only F4 and the button get here.
     pub fn set_editing(self: &Rc<Self>, on: bool) {
-        if self.file.borrow().is_cut {
-            return dialogs::info(&self.window, &self.name(), &tf("Files over {0} open only for reading.", &[&size_text(LARGEST as i64)]));
+        if self.path.metadata().is_ok_and(|m| m.len() > LARGEST_EDITED) {
+            return dialogs::info(&self.window, &self.name(), &tf("Files over {0} open only for reading.", &[&size_text(LARGEST_EDITED as i64)]));
         }
         self.editing.set(on);
         self.view.set_editable(on);

@@ -1,0 +1,278 @@
+== Początek
+# start Pierwsze kroki
+MarGib Files pokazuje dwa foldery obok siebie. W jednym panelu wybierasz pliki, do drugiego je kopiujesz lub przenosisz. Wszystko działa myszą, a szybciej z klawiatury.
+1. W jednym panelu otwórz folder źródłowy, w drugim docelowy. Dwuklik otwiera folder, kliknięcie w ścieżkę wraca wyżej.
+2. Kliknij plik albo zaznacz kilka z klawiszem `Ctrl`.
+3. Naciśnij `F5`, aby skopiować, albo `F6`, aby przenieść.
+4. Coś poszło nie tak? {undo:} to cofa.
+Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwiera to okno w każdej chwili.
+
+# window Okno
+| Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `Tab` lub kliknięcie zmienia aktywny panel.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
+| Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
+| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
+| Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
+| Dolny pasek | Najczęstsze polecenia z ich klawiszami. Można je klikać.
+Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
+^toggleSidebar: | Pokazuje lub ukrywa miejsca po lewej.
+^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
+^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
+^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
+^switchFullScreen: | Zajmuje cały ekran.
+^performClose: | Zamyka okno.
+
+# buttons Przyciski na pasku narzędzi
+Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim wskaźnik, aby zobaczyć nazwę.
+^newFolder: | Tworzy folder w aktywnym panelu.
+^search: | Szuka plików po nazwie lub po tekście w środku.
+^siteManager: | Otwiera serwer: FTP, FTPS lub SFTP.
+^photosFromPhone: | Kopiuje zdjęcia i filmy z iPhone'a, telefonu z Androidem lub aparatu.
+^comparePanels: | Oznacza kolorami różnice między dwoma folderami. Drugie naciśnięcie kończy.
+^syncFolders: | Wypisuje, czego brakuje lub co jest nowsze po każdej stronie, i kopiuje to, co potwierdzisz.
+^multiRename: | Zmienia nazwy wszystkich zaznaczonych plików naraz.
+^pack: | Tworzy archiwum ZIP z zaznaczonych plików.
+^unpack: | Rozpakowuje archiwum do nowego folderu.
+^checksums: | Pokazuje SHA-256 i MD5 pliku.
+^folderSizes: | Liczy, ile zajmuje każdy folder.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
+^toggleHidden: | Pokazuje lub chowa ukryte pliki.
+^toggleDark: | Przełącza motyw jasny i ciemny.
+^togglePreview: | Otwiera podgląd obok listy.
+> Kolor ikon zależy od Ciebie: czarne lub białe, jeden kolor albo każda swój. Zobacz [View|menu] › [Toolbar Icons].
+
+== Praca z plikami
+# moving Poruszanie się
+| `Enter` lub dwuklik | Otwiera folder. Plik otwiera się w swoim programie.
+| `Backspace` | Przechodzi folder wyżej.
+| `Tab` | Zmienia panel.
+| `Home` `End` | Pierwszy i ostatni wiersz.
+| `Esc` | Przerywa czekanie na dysk lub serwer, który nie odpowiada.
+^openSelected: | Otwiera folder lub plik pod kursorem.
+^goBack: | Wraca do poprzedniego folderu.
+^goForward: | Idzie znów dalej.
+^goUp: | Otwiera folder wyżej.
+^goHome: | Otwiera Twój folder domowy.
+^editPath: | Wpisz lub wklej ścieżkę i naciśnij `Enter`.
+^switchPanel: | Uaktywnia drugi panel.
+^sameFolder: | Otwiera ten folder także w drugim panelu.
+^leftDisk: | Lista dysków i miejsc dla lewego panelu, także przy schowanym pasku bocznym.
+^rightDisk: | To samo dla prawego panelu.
+^swapPanels: | Lewy panel staje się prawym.
+^newTab: | Kolejny folder w tym samym panelu.
+^nextTab: | Pokazuje następną kartę.
+^previousTab: | Pokazuje poprzednią kartę.
+^closeTab: | Zamyka kartę.
+^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
+^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
+^revealInFinder: | Pokazuje plik w Plikach, menedżerze plików Ubuntu.
+> Gwiazdka nad panelem dodaje folder do zakładek. Są w pasku bocznym i pod gwiazdką.
+
+# select Zaznaczanie i filtrowanie
+**Po prostu zacznij pisać.** Lista skraca się z każdą literą, a `Esc` przywraca ją w całości. Filtr rozumie też wzorce: `*.jpg`, `>10MB`, `<50KB`. W ustawieniach możesz wybrać, że pisanie przeskakuje do nazwy.
+| `Ctrl` i kliknięcie | Dodaje lub odejmuje jeden plik.
+| `Shift` i kliknięcie, `Shift+↑` `Shift+↓` | Zaznacza zakres.
+| {mark} | Zaznacza plik i schodzi wiersz niżej.
+| `+` `−` `*` | Zaznacz według wzorca, odznacz według wzorca, odwróć.
+^focusFilter: | Stawia kursor w filtrze.
+^selectAll: | Zaznacza wszystko.
+^selectPattern: | Zaznacza według wzorca, na przykład `*.jpg`, `photo?.png` lub `>10MB`.
+^deselectPattern: | Odznacza pliki pasujące do wzorca.
+^invertSelection: | Zaznacza wszystko, co nie było zaznaczone.
+> Gdy nic nie jest zaznaczone, polecenia działają na wiersz z kursorem.
+
+# copy Kopiowanie i przenoszenie
+Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje postęp, prędkość, pozostały czas i liczbę plików, ma też przyciski pauzy i anulowania. Mały pasek postępu pojawia się również na pasku zadań.
+^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
+^moveToOther: | Przenosi je tam.
+^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Plikach.
+^cut: | Zapamiętuje pliki do przeniesienia.
+^paste: | Kopiuje zapamiętane pliki do tego folderu.
+^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
+^copyPath: | Kopiuje ścieżkę pliku jako tekst.
+**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Plików i do nich. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść.
+- Komputer nie zasypia podczas kopiowania plików.
+- Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
+- To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.
+- Przy przenoszeniu na inny dysk oryginały znikają dopiero wtedy, gdy kopie są tam bezpiecznie zapisane. Brak miejsca aplikacja zgłasza przed kopiowaniem.
+
+# conflict Gdy plik już istnieje
+Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem, i mówi, który jest nowszy.
+| [Keep both] | Przybywający plik dostaje nową nazwę.
+| [Replace] | Przybywający plik zajmuje miejsce starego.
+| [Replace only files that are older] | Nowsze pliki zostają bez zmian.
+| [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
+| [Cancel] | Nic nie jest kopiowane.
+> Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
+
+# create Tworzenie, nazwy, usuwanie
+^newFolder: | Tworzy folder.
+^newFile: | Tworzy pusty plik tekstowy.
+^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem.
+^duplicate: | Robi kopię w tym samym folderze.
+^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
+^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
+^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
+^redo: | Robi ponownie to, co cofnięto.
+
+== Zaglądanie do środka
+# preview Szybki podgląd i panel podglądu
+^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
+^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
+^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
+^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+
+# player Odtwarzacz
+{space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
+| {space} | Odtwarzanie lub pauza
+| `←` `→` | 10 sekund wstecz lub dalej, z `Shift` 60 sekund
+| `Home` `End` | Początek, blisko końca
+| `0` … `9` | Skok do 0 do 90 %
+| `,` `.` | Jedna klatka wstecz lub dalej
+| `↑` `↓` | Głośniej, ciszej
+| `M` | Wyciszenie
+| `R` `Shift+R` | Obrót obrazu
+| `C` | Napisy
+| `G` `H` | Napisy o pół sekundy wcześniej lub później
+| `F` | Pełny ekran
+| `Esc` | Zamyka odtwarzacz
+- **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS i inne. Kodeki instalują się razem z aplikacją. Gdy któregoś brakuje, odtwarzacz mówi o tym, pokazuje polecenie, które go doda, i jednym kliknięciem otwiera film w innym programie.
+- **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Czytanie i edycja tekstu
+{space} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
+^edit: | Włącza edycję w tym samym oknie i w tym samym miejscu. To samo robi przycisk [Edit].
+| `Ctrl+S` | Zapisuje zmiany. Kodowanie i końce wierszy pliku zostają takie, jakie były.
+| `Ctrl+F` | Szuka, podaje liczbę wystąpień i zaznacza każde miejsce, także przy pasku przewijania
+| `Ctrl+H` | Znajduje i zamienia, po jednym albo wszystkie naraz
+| `F3` `Shift+F3` | Następne miejsce, poprzednie miejsce
+| `Ctrl+G` | Przechodzi do wiersza
+| `Ctrl+D` `Ctrl+Shift+K` | Powiela lub usuwa zaznaczone wiersze
+| `Alt+↑` `Alt+↓` | Przenosi zaznaczone wiersze
+| `Ctrl+/` | Zamienia wiersze w komentarz i z powrotem
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy lub zwykły tekst
+- **Szukanie** może rozróżniać wielkie i małe litery, brać całe słowa i wyrażenia regularne, ograniczyć się do zaznaczonych wierszy i pokazać wszystkie miejsca na liście. Zaznacz słowo, aby zobaczyć, ile razy występuje.
+- [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `Ctrl+Z` cofa każdy krok.
+- Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
+- Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+
+== Zdjęcia i chmura
+# phone Zdjęcia z telefonu
+1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
+2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
+3. Wybierz folder i, jeśli chcesz, [A folder for every month].
+4. Kliknij [Copy].
+^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
+- Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
+- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
+- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
+> Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
+
+# cloud Pliki w chmurze
+Dysk Google, Dropbox, OneDrive, Nextcloud i MEGA są na pasku bocznym, gdy ich folder leży w folderze domowym.
+O aktualność tego folderu dba program danej usługi. MarGib Files pracuje na nim jak na każdym innym.
+
+== Porządek w plikach
+# search Wyszukiwanie
+^search: | Przeszukuje aktywny folder i wszystko, co jest w środku.
+- Wpisz część nazwy lub wzorzec, na przykład `*.pdf`, tekst z wnętrza plików albo jedno i drugie. Tekst jest szukany w plikach do 2 MB.
+- [Go to file] otwiera folder znalezionego pliku.
+- [Feed to panel] pokazuje wszystkie wyniki w panelu. Tam możesz je kopiować, zmieniać im nazwy i usuwać jak zwykłe pliki.
+- Lista kończy się na 5000 wyników.
+
+# compare Porównywanie i synchronizacja
+Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się różnią, nowszy jest niebieski.
+^comparePanels: | Oznacza kolorami różnice między dwoma folderami.
+^syncFolders: | Wypisuje, co zostanie skopiowane i w którą stronę. Odznacz, czego nie chcesz, i potwierdź.
+^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
+^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
+- Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
+- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+
+# space Duplikaty i rozmiary folderów
+^findDuplicates: | Porównuje zawartość plików w obu panelach, a nie tylko nazwy. Zbędne kopie mogą trafić do Kosza; jedna kopia każdego pliku zawsze zostaje.
+^folderSizes: | Uzupełnia rozmiary wszystkich folderów. Paski pokazują, co zajmuje najwięcej.
+> Aby sprawdzić całe drzewo folderów, włącz najpierw [All Files in Subfolders] {toggleFlat:}.
+
+# renaming Zmiana nazw wielu plików
+^multiRename: | Najpierw zaznacz pliki. Lista pokazuje każdą nową nazwę, zanim cokolwiek się zmieni.
+| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`.
+| [Prefix:] | `Trip_` daje `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Licznik: `Trip_[C]_` daje `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Dla serwerów i urządzeń, które nie lubią takich liter.
+Nazwy, które by się powtórzyły, są odrzucane, a {undo:} przywraca stare.
+
+# tags Kolorowe etykiety i listy
+Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarGib Files, a sam plik się nie zmienia.
+^exportList: | Zapisuje listę plików jako CSV, Markdown lub zwykły tekst.
+
+== Narzędzia i sieć
+# zip Archiwa ZIP
+^pack: | Tworzy archiwum w tym samym folderze. Pliki z kilku folderów, na przykład z wyników wyszukiwania, trafiają do jednego archiwum.
+^unpack: | Rozpakowuje do nowego folderu o nazwie archiwum.
+^browseArchive: | Pokazuje zawartość. Wyjmij tylko to, czego potrzebujesz.
+
+# encrypt Szyfrowanie
+^encrypt: | Tworzy zaszyfrowaną kopię z rozszerzeniem .mgenc. Oryginał zostaje, więc usuń go samodzielnie, jeśli już go nie chcesz.
+^decrypt: | Pyta o hasło i odtwarza plik.
+> Zapomnianego hasła nikt nie odzyska. Zanim usuniesz oryginał, odszyfruj raz kopię.
+Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
+
+# checksums Sumy kontrolne i dzielenie
+^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku.
+^createManifest: | Zapisuje sumy kontrolne plików na liście.
+^verifyManifest: | Sprawdza później, czy plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopią zapasową.
+^splitFile: | Dzieli duży plik na części o podanym rozmiarze: .001, .002 i tak dalej.
+^joinFiles: | Składa części z powrotem. Zaznacz pierwszą, .001.
+
+# servers Serwery
+^siteManager: | Zapisuje serwery i otwiera je. FTP i FTPS otwierają się w panelu, SFTP w Terminalu.
+^connectSMB: | Otwiera folder udostępniony w Windows: `\\server\share` lub `smb://server/share`.
+^disconnect: | Kończy połączenie.
+- {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
+- Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the keyring]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
+- Gdy aplikacja nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
+
+# commands Wiersz poleceń
+^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
+^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `tree {dir}`.
+> Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
+
+== Aplikacja
+# settings Ustawienia
+^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu. Język jest taki jak w Ubuntu, dopóki nie wybierzesz innego.
+| [Theme] | Jak w systemie; jasne: Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda; ciemne: Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange; pośredni: Sahara.
+| [Language] | Zmienia od razu całą aplikację, razem z tą pomocą.
+| [Typing filters the list] | Wyłączone: pisanie przeskakuje do nazwy.
+| [Calculate folder sizes automatically] | Wyłącz przy wolnych dyskach sieciowych.
+| [Ask before moving to Trash] | Na początku wyłączone, bo {undo:} przywraca pliki.
+| [Copying speed limit:] | Zostawia część wolnej sieci lub dysku innym programom.
+^toggleHidden: | Pokazuje pliki, których nazwy zaczynają się od kropki.
+^toggleDark: | Przełącza motyw jasny i ciemny.
+
+# keys Wszystkie skróty klawiszowe
+@keys
+
+# updates Nowe wersje
+Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gdy ją znajdzie, u góry pojawia się przycisk, który czeka, aż go klikniesz.
+1. Kliknij [Update and Restart].
+2. Aplikacja pobiera nową wersję, sprawdza podpis autora, instaluje ją bez pytania o hasło i uruchamia się ponownie. Foldery, karty, motyw i ustawienia zostają.
+- Trwające kopiowanie najpierw się kończy.
+- Gdy coś pójdzie nie tak, zostaje obecna wersja. Jeśli w trakcie instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
+^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
+| [Look for new versions by itself] | Przełącznik jest w ustawieniach.
+
+# problems Pytania i problemy
+**Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i systemu są dostępne tylko dla administratora.
+**Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `Fn`. W wielu laptopach `Fn+Esc` przełącza te klawisze na stałe.
+**Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
+**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
+**Film się nie odtwarza.** Dodaj kodeki poleceniem, które pokazuje odtwarzacz, albo użyj przycisku, który otwiera film w innym programie.
+**Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+
+# about Autor i licencja
+@about
+**Licencja:** GNU General Public License, wersja 3. Możesz używać aplikacji w dowolnym celu, zaglądać do jej kodu, zmieniać go i przekazywać dalej. Przy przekazywaniu, także po zmianach, obowiązuje ta sama licencja i trzeba udostępnić kod źródłowy. Nie ma gwarancji.
