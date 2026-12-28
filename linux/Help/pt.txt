@@ -62,7 +62,9 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^newTab: | Mais uma pasta no mesmo painel.
 ^nextTab: | Mostra a próxima aba.
 ^previousTab: | Mostra a aba anterior.
-^closeTab: | Fecha a aba.
+^closeTab: | Fecha a aba. O ✕ na aba e o botão do meio do mouse fazem o mesmo.
+^closeOtherTabs: | Deixa aberta apenas esta aba.
+^reopenTab: | Traz de volta a última aba fechada.
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^revealInFinder: | Mostra o arquivo em Arquivos, o gerenciador de arquivos do Ubuntu.
@@ -158,14 +160,19 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 
 == Fotos e nuvem
 # phone Fotos de um telefone
-1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
-2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
-3. Escolha a pasta e, se quiser, [A folder for every month].
-4. Clique em [Copy].
+1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferência de arquivos”.
+2. Escolha [Photos from a Phone…] ou clique em “Importar fotos” na barra lateral.
+3. Escolha o que copiar, a pasta de destino e [Folder layout].
+4. Clique em [Copy and verify]. Nada desaparece do telefone.
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
+- Clique no telefone na barra lateral para abri-lo no painel como um disco. `Espaço` mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
 - As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
 - Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
-- No fim você vê quais arquivos não puderam ser copiados e por quê.
+- O mesmo vale para o disco com as cópias: conecte-o de novo e a cópia continua sozinha. Depois de uma queda de energia, o aplicativo continua na próxima vez que for aberto e lê de novo tudo o que já tinha copiado.
+- Você pode ocultar a janela ou fechar o programa. A cópia continua onde parou: clique em [Finish] na barra lateral.
+- Depois da cópia, cada arquivo é lido de novo do disco e comparado com o que o telefone enviou. [Show the report] mostra cada arquivo, também os que não puderam ser copiados, e por quê.
+- Depois da cópia, você decide o que acontece com os arquivos do telefone. No início, [Keep on the phone] está sempre escolhido. [Delete files with a verified copy from the phone] mostra quantos arquivos são e pergunta mais uma vez. Os arquivos excluídos não vão para a lixeira do telefone.
+- `F6` copia arquivos do telefone, verifica as cópias e só então pergunta se deve excluí-los. Funciona com telefones Android configurados para “Transferência de arquivos”, e só quando a cópia está em um disco deste computador, não em um servidor nem em uma pasta na nuvem.
 - Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
@@ -295,7 +302,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do sistema só são abertas ao administrador.
 **As teclas F mudam o volume ou o brilho.** Segure `Fn`. Em muitos notebooks, `Fn+Esc` troca essas teclas de vez.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe na Lixeira.
-**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
+**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam.
 **Um vídeo não é reproduzido.** Adicione os codecs com o comando que o reprodutor mostra ou use o botão dele que abre o vídeo em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.

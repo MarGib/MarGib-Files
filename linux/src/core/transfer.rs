@@ -4,11 +4,12 @@ use crate::disks::{disk_of, is_built_in, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{entries, open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{display_name, duration_text, exists, free_name, size_text};
+use crate::names::{display_name, duration_text, exists, free_name, numbered, size_text};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, sizes, store, trash};
+use gtk::glib;
 use rustix::fs::{AtFlags, CWD, Timespec, Timestamps, UTIME_OMIT};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::OsStr;
 use std::fs::Metadata;
 use std::os::unix::ffi::OsStrExt;
@@ -68,6 +69,35 @@ pub struct State {
     pub failed: bool,
 }
 
+/// Something in the list of transfers.
+pub trait Work: Send + Sync {
+    fn title(&self) -> &str;
+    fn state(&self) -> State;
+    fn pause(&self, pause: bool);
+    fn cancel(&self);
+    /// It goes on by itself when the program starts again
+    fn is_resumed_later(&self) -> bool {
+        false
+    }
+}
+
+impl Work for Job {
+    fn title(&self) -> &str {
+        &self.title
+    }
+    fn state(&self) -> State {
+        self.state.lock().unwrap().clone()
+    }
+    fn pause(&self, pause: bool) {
+        self.state.lock().unwrap().paused = pause;
+        self.changed.notify_all();
+    }
+    fn cancel(&self) {
+        self.cancel.cancel();
+        self.changed.notify_all();
+    }
+}
+
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
 pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
 
@@ -92,20 +122,6 @@ impl Job {
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
         Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
-    }
-
-    pub fn state(&self) -> State {
-        self.state.lock().unwrap().clone()
-    }
-
-    pub fn pause(&self, pause: bool) {
-        self.state.lock().unwrap().paused = pause;
-        self.changed.notify_all();
-    }
-
-    pub fn cancel(&self) {
-        self.cancel.cancel();
-        self.changed.notify_all();
     }
 
     fn say(&self, detail: String) {
@@ -173,6 +189,8 @@ struct Task {
     whole: bool,
     /// This job has created the folder
     made: bool,
+    /// A file had this name before the job began, and no other file of the job takes its place
+    meets_old: bool,
 }
 
 struct Run<'a> {
@@ -237,7 +255,7 @@ impl Run<'_> {
 
     fn add(&mut self, from: PathBuf, to: PathBuf, info: Metadata) {
         let size = if info.is_file() { info.len() as i64 } else { 0 };
-        self.tasks.push(Task { from, to, size, info, whole: false, made: false });
+        self.tasks.push(Task { from, to, size, info, whole: false, made: false, meets_old: false });
     }
 
     fn plan(&mut self, source: &Source) -> Result<()> {
@@ -262,6 +280,14 @@ impl Run<'_> {
             return crate::fail("A folder cannot be put inside itself.");
         }
         let first = self.tasks.len();
+        // Two folders that arrive with one name stay apart
+        if is_folder {
+            let is_arriving = |path: &Path| self.tasks.iter().any(|t| t.to.as_os_str().eq_ignore_ascii_case(path));
+            if is_arriving(&to) {
+                let free = numbered(&to).find(|p| !exists(p) && !is_arriving(p));
+                to = free.unwrap_or(to);
+            }
+        }
         // On the same disk a folder that is not there yet only gets a new path
         let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
         self.add(source.from.clone(), to, info);
@@ -321,14 +347,32 @@ impl Run<'_> {
         }
     }
 
-    fn ask(&self) -> Result<Choice> {
-        let Some(ask) = &self.job.ask else { return Ok(Choice::Replace) };
-        let conflict = |t: &Task| {
-            let there = t.to.symlink_metadata().ok()?;
-            Some(Conflict { from: t.from.clone(), to: t.to.clone(), from_size: t.size, to_size: there.len() as i64, from_time: t.info.mtime(), to_time: there.mtime() })
+    fn ask(&mut self) -> Result<Choice> {
+        let mut conflicts = Vec::new();
+        let mut taken: HashMap<glib::GString, Vec<(PathBuf, u64, u64)>> = HashMap::new();
+        for task in self.tasks.iter_mut().filter(|t| !t.info.is_dir()) {
+            let Ok(there) = task.to.symlink_metadata() else { continue };
+            // Files from different folders may get one name; some disks do not tell capital letters either
+            let same = taken.entry(glib::casefold(task.to.to_string_lossy())).or_default();
+            let is_taken = same.iter().any(|(path, disk, number)| *path == task.to || (*disk, *number) == (there.dev(), there.ino()));
+            if is_taken {
+                continue;
+            }
+            same.push((task.to.clone(), there.dev(), there.ino()));
+            task.meets_old = true;
+            conflicts.push(Conflict {
+                from: task.from.clone(),
+                to: task.to.clone(),
+                from_size: task.size,
+                to_size: there.len() as i64,
+                from_time: task.info.mtime(),
+                to_time: there.mtime(),
+            });
+        }
+        let choice = match &self.job.ask {
+            Some(ask) if !conflicts.is_empty() => ask(conflicts),
+            _ => Choice::Replace,
         };
-        let conflicts: Vec<_> = self.tasks.iter().filter(|t| !t.info.is_dir()).filter_map(conflict).collect();
-        let choice = if conflicts.is_empty() { Choice::Replace } else { ask(conflicts) };
         if choice == Choice::Cancel { Err(Error::Cancelled) } else { Ok(choice) }
     }
 
@@ -353,6 +397,8 @@ impl Run<'_> {
         let mut to = task.to.clone();
         let mut replace = false;
         if let Ok(there) = to.symlink_metadata() {
+            // What came during the job was not part of the question, so it stays
+            let choice = if task.meets_old { choice } else { Choice::KeepBoth };
             let older_only = choice == Choice::ReplaceOlder && task.info.mtime() <= there.mtime();
             if choice == Choice::Skip || older_only || (moves && is_same_file(&task.from, &to)) {
                 return Ok(());

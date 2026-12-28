@@ -80,6 +80,7 @@ entry.field.filter { margin: 0 2px 0 4px; }
 .key:hover { background: @chrome_hover; }
 .key .cap { font-size: 11.5px; font-weight: 600; color: @dim; background: @chrome_hover; border-radius: 4px; padding: 1px 6px 2px; }
 .key .name { font-size: 12.5px; }
+.key.off { opacity: .45; }
 
 /* Sidebar */
 .sidebar { padding: 8px 6px; }
@@ -119,6 +120,9 @@ progressbar.full progress { background: @bad; }
 .chip { padding: 2px 8px; font-size: 12px; }
 .step { padding: 2px 11px; }
 .button:hover, .chip:hover, .step:hover { background: @hover; }
+.chip:checked { background: @button; color: @button_text; border-color: @button; }
+.place .warn { color: @warn; font-size: 9px; }
+.chips { padding: 2px 6px 4px; }
 .primary { background: @button; color: @button_text; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }
 .primary:hover { background: @button_hover; }
 .danger { background: #b91c1c; color: #ffffff; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }
@@ -126,6 +130,35 @@ progressbar.full progress { background: @bad; }
 .button:focus-visible, .primary:focus-visible, .danger:focus-visible, .step:focus-visible, .link:focus-visible { outline: 2px solid @accent; outline-offset: 2px; }
 .link { color: @accent; padding: 3px 6px; border-radius: 6px; }
 .link:hover { background: @hover; }
+
+/* Photos from a phone */
+.notice { border: 1px solid @border; border-radius: 8px; padding: 9px 12px; background: @surface; }
+.notice.good { border-color: @good; }
+.notice label { color: @text; }
+.notice.good > icon { color: @good; }
+.notice.warn { border-color: @warn; }
+.notice.warn > icon { color: @warn; }
+.notice.bad { border-color: @bad; }
+.notice.bad > icon { color: @bad; }
+.notice.info > icon { color: @accent; }
+.strong { font-weight: 600; }
+.segments { border: 1px solid @control; border-radius: 6px; }
+.segment { padding: 4px 12px; border-radius: 5px; }
+.segment:hover { background: @hover; }
+.segment:checked { background: @button; color: @button_text; }
+.segment:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+.place-field { background: @input; border: 1px solid @control; border-radius: 6px; padding: 4px 10px; min-height: 22px; }
+.place-field icon { color: @accent; }
+.groups { background: @bg; color: @text; }
+.groups > row { padding: 4px 11px; }
+.groups > row:hover { background: @hover; }
+.steps > .step-row { padding: 10px 12px; }
+.steps > .step-row:not(:first-child) { border-top: 1px solid @border; }
+.ring { min-width: 18px; min-height: 18px; border-radius: 11px; border: 2px solid @muted; }
+.ring.good { border-color: @good; color: @good; }
+.ring.now { border-color: @accent; }
+.ring.now > box { background: @accent; min-width: 8px; min-height: 8px; border-radius: 4px; }
+progressbar.work progress { background: @good; }
 
 /* Dialogs */
 .dialogbar { background: @chrome; border-bottom: 1px solid @border; min-height: 34px; padding: 0 5px; }

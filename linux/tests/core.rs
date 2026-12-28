@@ -408,3 +408,65 @@ fn long_texts_are_compared_well() {
     let differ: Vec<_> = lines(&new).into_iter().filter(|r| r.kind != Kind::Same).map(|r| (r.kind, r.left, r.right)).collect();
     assert_eq!(differ.len(), 3, "{differ:?}");
 }
+
+#[test]
+fn files_of_one_name_from_different_folders_all_stay() {
+    for moves in [false, true] {
+        for choice in [Choice::Replace, Choice::Skip, Choice::ReplaceOlder, Choice::KeepBoth] {
+            let p = place("twice");
+            for (folder, text) in [("a", "1"), ("b", "2"), ("c", "3")] {
+                p.write(&format!("{folder}/x"), text);
+                p.write(&format!("{folder}/y"), text);
+            }
+            // One of the names is taken before
+            p.write("to/y", "old");
+            let from: Vec<PathBuf> = ["a/x", "b/x", "c/x", "a/y", "b/y", "c/y"].iter().map(|f| p.path(f)).collect();
+            assert_eq!(transfer(&from, &p.path("to"), moves, choice), [""; 0]);
+            let mut texts: Vec<String> = fs::read_dir(p.path("to")).unwrap().map(|e| fs::read_to_string(e.unwrap().path()).unwrap()).collect();
+            texts.sort();
+            let mut wanted = vec!["1", "2", "3", "2", "3"];
+            wanted.extend(match choice {
+                Choice::Replace => vec!["1"],
+                Choice::KeepBoth => vec!["1", "old"],
+                // The first one gives way to the old file, as the user has said
+                _ => vec!["old"],
+            });
+            if choice == Choice::ReplaceOlder {
+                // Both files are of the same moment or the new one is younger
+                texts.retain(|t| t != "old" && t != "1");
+                wanted.retain(|t| *t != "old" && *t != "1");
+            }
+            wanted.sort_unstable();
+            assert_eq!(texts, wanted, "{choice:?}, moves: {moves}");
+            assert_eq!(p.read("to/x"), "1");
+        }
+    }
+}
+
+#[test]
+fn folders_of_one_name_from_different_places_stay_apart() {
+    for moves in [false, true] {
+        for has_old in [false, true] {
+            for choice in [Choice::Replace, Choice::Skip, Choice::KeepBoth] {
+                let p = place("twice-folders");
+                for (folder, text) in [("a", "1"), ("b", "2"), ("c", "3")] {
+                    p.write(&format!("{folder}/D/x"), text);
+                }
+                fs::create_dir_all(p.path("to")).unwrap();
+                if has_old {
+                    p.write("to/D/x", "old");
+                }
+                let errors = transfer(&["a/D", "b/D", "c/D"].map(|f| p.path(f)), &p.path("to"), moves, choice);
+                let about = format!("{choice:?}, moves: {moves}, old: {has_old}");
+                assert_eq!(errors, [""; 0], "{about}");
+                // Only the first one joins the folder that was there
+                assert_eq!(p.read("to/D/x"), if has_old && choice != Choice::Replace { "old" } else { "1" }, "{about}");
+                assert_eq!((p.read("to/D (1)/x"), p.read("to/D (2)/x")), ("2".into(), "3".into()), "{about}");
+                if has_old && choice == Choice::KeepBoth {
+                    assert_eq!(p.read("to/D/x (1)"), "1");
+                }
+                assert_eq!(p.path("b/D").exists(), !moves, "{about}");
+            }
+        }
+    }
+}

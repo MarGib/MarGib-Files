@@ -1,6 +1,7 @@
 //! Folders: fast reading, the rows of a panel and their order.
 
 use crate::names::{folder_above, sort_key};
+use crate::place::{self, Place};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
@@ -59,6 +60,8 @@ pub struct Item {
     tag: AtomicU8,
     compared: AtomicU8,
     mark: AtomicU8,
+    /// A copy of it is on a disk, and it was compared
+    pub has_copy: bool,
     pub is_folder: bool,
     pub is_link: bool,
     pub is_hidden: bool,
@@ -102,6 +105,10 @@ pub struct Folder {
     pub items: Vec<Item>,
     /// Files from many folders
     pub is_list: bool,
+    /// What it is a part of, when it is on no disk
+    pub place: Option<Arc<dyn Place>>,
+    /// Trying again after a while may help
+    pub asks_again: bool,
     texts: Vec<u8>,
     places: Vec<PathBuf>,
 }
@@ -135,13 +142,23 @@ impl Folder {
         list
     }
 
+    /// An empty folder of a place that is on no disk.
+    pub fn in_place(path: &Path, has_parent: bool) -> Self {
+        let mut folder = Folder { place: place::of(path), ..Folder::new(path) };
+        if has_parent {
+            folder.add_parent();
+        }
+        folder
+    }
+
     /// The name as it is on the disk. In a list of subfolders it is the path from the folder of the list.
     pub fn raw_name(&self, item: &Item) -> &OsStr {
         OsStr::from_bytes(&self.texts[item.name.start as usize..item.name.end as usize])
     }
 
     pub fn name(&self, item: &Item) -> Cow<'_, str> {
-        self.raw_name(item).to_string_lossy()
+        let name = self.raw_name(item);
+        self.place.as_ref().map_or_else(|| name.to_string_lossy(), |p| p.title(name))
     }
 
     pub fn extension(&self, item: &Item) -> &str {
@@ -192,6 +209,7 @@ impl Folder {
             tag: AtomicU8::new(0),
             compared: AtomicU8::new(0),
             mark: Default::default(),
+            has_copy: false,
             is_folder: false,
             is_link: false,
             is_hidden: base.first() == Some(&b'.'),
@@ -216,9 +234,13 @@ impl Folder {
         self.items.push(item);
     }
 
+    pub fn mark_last_copied(&mut self) {
+        self.items.iter_mut().last().into_iter().for_each(|i| i.has_copy = true);
+    }
+
     /// The same rows, with nothing that a user would see changed.
     pub fn same_as(&self, other: &Folder) -> bool {
-        let row = |f: &Folder, i: &Item| (i.modified, i.mode, i.tag(), i.is_link, if i.is_folder { 0 } else { i.size() }, f.raw_name(i).to_os_string());
+        let row = |f: &Folder, i: &Item| (i.modified, i.mode, i.tag(), i.is_link, i.has_copy, if i.is_folder { 0 } else { i.size() }, f.raw_name(i).to_os_string());
         self.items.len() == other.items.len() && self.error == other.error && {
             let mut names: HashMap<_, _> = self.items.iter().map(|i| (self.raw_name(i), i)).collect();
             other.items.iter().all(|i| names.remove(other.raw_name(i)).is_some_and(|mine| row(self, mine) == row(other, i)))

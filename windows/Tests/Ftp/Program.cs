@@ -1,0 +1,159 @@
+using System.Reflection;
+using System.Text;
+using MarGibFiles.Models;
+using MarGibFiles.Services;
+
+namespace MarGibFiles.Tests;
+
+/// <summary>Copies to a server that stands in this program. Whatever happens on the way, the old file stays until the new one is whole.</summary>
+internal static class Program
+{
+    private const string Old = "the old page";
+    private static readonly string Folder = Path.Combine(Path.GetTempPath(), "margib-ftp-" + System.Diagnostics.Process.GetCurrentProcess().Id);
+    private static readonly string New = new('n', 3_000_000);
+
+    private static int Main()
+    {
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(Path.Combine(Folder, "page.html"), New);
+        int failed = 0, passed = 0;
+        foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            try { check.Invoke(null, null); passed++; }
+            catch (TargetInvocationException ex) { failed++; Console.WriteLine($"error: {check.Name}: {ex.InnerException!.Message}"); }
+        Directory.Delete(Folder, true);
+        Console.WriteLine($"{passed} checks passed, {failed} failed.");
+        return failed == 0 ? 0 : 1;
+    }
+
+    private static TransferJob Send(FtpServer server, string folder = "/", Action<TransferJob>? before = null)
+    {
+        var job = new TransferJob { Title = "x" };
+        before?.Invoke(job);
+        string path = Path.Combine(Folder, "page.html");
+        var item = new FileEntryItem { Name = "page.html", FullPath = path, SizeBytes = new FileInfo(path).Length };
+        RemoteClientService.CopyAsync(new RemoteSite { Protocol = server.Certificate != null ? "FTPS" : "FTP", Host = "127.0.0.1", Port = server.Port, Username = "u", PassiveMode = true }, "p", false, new List<FileEntryItem> { item }, folder, job, _ => true).Wait();
+        return job;
+    }
+
+    private static void Same(string? expected, string? actual, string what)
+    {
+        static string Cut(string? s) => s == null ? "nothing" : s.Length > 200 ? $"{s.Length} letters {s[0]}" : s;
+        if (expected != actual) throw new Exception($"{what}: expected <{Cut(expected)}>, got <{Cut(actual)}>");
+    }
+
+    private static void OnlyThePage(FtpServer server, string text, string what)
+    {
+        Same(text, server.Get("/page.html"), what);
+        Same("/page.html", string.Join(", ", server.Files.Keys), what + ", files on the server");
+    }
+
+    public static void AFileIsReplaced()
+    {
+        using var server = new FtpServer();
+        server.Put("/page.html", Old, "-rwxr-x--x");
+        var job = Send(server);
+        Same("", string.Join(" ", job.Errors), "errors");
+        OnlyThePage(server, New, "the new file");
+        Same("-rwxr-x--x", server.Files["/page.html"].Mode, "rights");
+    }
+
+    public static void ANewFileArrives()
+    {
+        using var server = new FtpServer();
+        Send(server);
+        OnlyThePage(server, New, "the new file");
+    }
+
+    public static void CancelKeepsTheOldFile()
+    {
+        using var server = new FtpServer();
+        server.Put("/page.html", Old);
+        var job = Send(server, before: j => server.OnBytes = n => { if (n > 100_000) j.Cts.Cancel(); });
+        if (!job.IsFailed) throw new Exception("it was not cancelled");
+        OnlyThePage(server, Old, "after Cancel");
+    }
+
+    public static void ABrokenConnectionKeepsTheOldFile()
+    {
+        using var server = new FtpServer { BreaksAfter = 200_000 };
+        server.Put("/page.html", Old);
+        var job = Send(server);
+        if (job.Errors.Count == 0) throw new Exception("no error was told");
+        OnlyThePage(server, Old, "after a lost connection");
+    }
+
+    /// <summary>As the server of Windows does it.</summary>
+    public static void AServerThatDoesNotReplace()
+    {
+        using var server = new FtpServer { RefusesReplacing = true };
+        server.Put("/page.html", Old);
+        var job = Send(server);
+        Same("", string.Join(" ", job.Errors), "errors");
+        OnlyThePage(server, New, "the new file");
+    }
+
+    public static void AServerThatChangesNoNames()
+    {
+        using var server = new FtpServer { RefusesRename = (_, _) => true };
+        server.Put("/page.html", Old);
+        if (Send(server).Errors.Count == 0) throw new Exception("no error was told");
+        OnlyThePage(server, Old, "after a refusal");
+        // The old file was put aside already, and comes back
+        server.RefusesRename = (from, _) => from.EndsWith(".part", StringComparison.Ordinal);
+        if (Send(server).Errors.Count == 0) throw new Exception("no error was told");
+        OnlyThePage(server, Old, "after a refusal in the middle");
+    }
+
+    /// <summary>The certificate is accepted only in the memory of this program.</summary>
+    public static void AServerWithEncryption()
+    {
+        using var server = new FtpServer { Certificate = FtpServer.NewCertificate() };
+        server.Put("/page.html", Old, "-rwxr-x--x");
+        if (Send(server).Errors.Count == 0) throw new Exception("an unknown certificate was accepted");
+        OnlyThePage(server, Old, "with an unknown certificate");
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        typeof(Certificates).GetField("_trusted", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null,
+            new Dictionary<string, string> { ["127.0.0.1:" + server.Port] = BitConverter.ToString(sha.ComputeHash(server.Certificate.GetRawCertData())).Replace('-', ':') });
+        Same("", string.Join(" ", Send(server).Errors), "errors");
+        OnlyThePage(server, New, "the new file");
+        Same("-rwxr-x--x", server.Files["/page.html"].Mode, "rights");
+    }
+
+    public static void AServerThatTakesNoNewNames()
+    {
+        using var server = new FtpServer { RefusesNewNames = true };
+        server.Put("/page.html", Old);
+        var job = Send(server);
+        if (job.Errors.Count == 0) throw new Exception("no error was told");
+        OnlyThePage(server, Old, "after a refusal");
+    }
+
+    public static void AServerThatKeepsItsRights()
+    {
+        using var server = new FtpServer { RefusesModes = true };
+        server.Put("/page.html", Old, "-rwxr-xr-x");
+        var job = Send(server);
+        OnlyThePage(server, New, "the new file");
+        if (job.Errors.Count == 0) throw new Exception("lost rights were not told");
+        server.Put("/page.html", Old);
+        Same("", string.Join(" ", Send(server).Errors), "errors where the rights are the same");
+    }
+
+    public static void ALinkStaysALink()
+    {
+        using var server = new FtpServer();
+        server.Put("/real/page.html", Old, "-rwxr-xr-x");
+        server.Put("/page.html", "", "lrwxrwxrwx", "real/page.html");
+        Same("", string.Join(" ", Send(server).Errors), "errors");
+        Same("/page.html lrwxrwxrwx -> real/page.html, /real/page.html -rwxr-xr-x 3000000", server.Shown, "files on the server");
+    }
+
+    public static void FoldersAndLettersInNames()
+    {
+        using var server = new FtpServer();
+        server.Put("/żółty kot #1/page.html", Old);
+        Same("", string.Join(" ", Send(server, "/żółty kot #1").Errors), "errors");
+        Same(New, server.Get("/żółty kot #1/page.html"), "the new file");
+        Same(1.ToString(), server.Files.Count.ToString(), "files on the server");
+    }
+}

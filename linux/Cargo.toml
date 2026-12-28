@@ -1,6 +1,6 @@
 [package]
 name = "margib-files"
-version = "3.2.1"
+version = "3.2.3"
 edition = "2024"
 rust-version = "1.92"
 license = "GPL-3.0-or-later"
@@ -42,6 +42,8 @@ opt-level = 1
 debug = "line-tables-only"
 
 [profile.release]
+# As fast as 3 in all measured work, and a fifth smaller
+opt-level = "s"
 lto = "fat"
 codegen-units = 1
 panic = "abort"

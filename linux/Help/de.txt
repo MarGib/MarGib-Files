@@ -62,7 +62,9 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^newTab: | Ein weiterer Ordner im selben Bereich.
 ^nextTab: | Zeigt den nächsten Tab.
 ^previousTab: | Zeigt den vorigen Tab.
-^closeTab: | Schließt den Tab.
+^closeTab: | Schließt den Tab. Das ✕ darauf und die mittlere Maustaste tun dasselbe.
+^closeOtherTabs: | Lässt nur diesen Tab offen.
+^reopenTab: | Holt den zuletzt geschlossenen Tab zurück.
 ^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
 ^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
 ^revealInFinder: | Zeigt die Datei in Dateien, der Dateiverwaltung von Ubuntu.
@@ -158,14 +160,19 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 == Fotos und Cloud
 # phone Fotos vom Telefon
-1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
-2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
-3. Wähle den Ordner und, wenn du möchtest, [A folder for every month].
-4. Klicke auf [Copy].
+1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen„Dateiübertragung“ wählen.
+2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf „Fotoimport“.
+3. Wähle, was kopiert wird, den Zielordner und [Folder layout].
+4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
+- Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
-- Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
+- Das gilt auch für das Laufwerk mit den Kopien: Schließe es wieder an, und das Kopieren geht von selbst weiter. Nach einem Stromausfall macht die App beim nächsten Start weiter und liest alles noch einmal, was sie schon kopiert hatte.
+- Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].
+- Nach dem Kopieren wird jede Datei noch einmal vom Laufwerk gelesen und mit dem verglichen, was das Telefon gesendet hat. [Show the report] nennt jede Datei, auch die nicht kopierten, und den Grund.
+- Nach dem Kopieren entscheidest du, was mit den Dateien auf dem Telefon geschieht. Zuerst ist immer [Keep on the phone] gewählt. [Delete files with a verified copy from the phone] zeigt, wie viele Dateien es sind, und fragt noch einmal. Gelöschte Dateien kommen nicht in den Papierkorb des Telefons.
+- `F6` kopiert Dateien vom Telefon, prüft die Kopien und fragt erst dann, ob sie gelöscht werden sollen. Das geht mit Android-Telefonen, die auf „Dateiübertragung“ eingestellt sind, und nur wenn die Kopie auf einem Laufwerk dieses Computers liegt, nicht auf einem Server oder in einem Cloud-Ordner.
 - Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
@@ -295,7 +302,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und des Systems sind nur für den Administrator offen.
 **Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `Fn`. Auf vielen Laptops schaltet `Fn+Esc` die Tasten dauerhaft um.
 **Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
-**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
+**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen„Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.

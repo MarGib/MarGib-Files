@@ -469,10 +469,12 @@
 "The expression is not correct." = "Výraz není správný.";
 "The expression takes too long." = "Výraz trvá příliš dlouho.";
 "The file was changed by another program." = "Soubor změnil jiný program.";
+"The file was replaced, but its permissions on the server may be different now." = "Soubor byl nahrazen, ale jeho oprávnění na serveru teď mohou být jiná.";
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
 "The largest files:" = "Největší soubory:";
 "The new version did not start. The previous version has been restored." = "Nová verze se nespustila. Byla obnovena předchozí.";
+"The old file is on the server under the name {0}." = "Starý soubor je na serveru pod názvem {0}.";
 "The passwords differ." = "Hesla se liší.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen na iCloudu.";
 "The phone is not connected. Plug it in and copying goes on." = "Telefon není připojený. Připojte ho a kopírování bude pokračovat.";

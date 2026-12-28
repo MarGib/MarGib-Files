@@ -279,7 +279,14 @@ pub async fn conflicts(parent: &impl IsA<gtk::Window>, list: Vec<Conflict>) -> C
     let older = gtk::CheckButton::builder().label(t("Replace only files that are older")).build();
     content.append(&older);
     let kept = trash::is_available(&list[0].to);
-    let note = text(t(if kept { "Replaced files go to the Trash, and Ctrl+Z brings them back." } else { "This disk has no Trash. Replaced files cannot be brought back." }));
+    let is_far = !list[0].from.is_absolute();
+    let note = text(t(if kept && is_far {
+        "Replaced files go to the Trash."
+    } else if kept {
+        "Replaced files go to the Trash, and Ctrl+Z brings them back."
+    } else {
+        "This disk has no Trash. Replaced files cannot be brought back."
+    }));
     note.add_css_class("small");
     content.append(&note);
     let (answer, receiver) = Answer::new(&window);

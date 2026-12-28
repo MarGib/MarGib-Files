@@ -1,5 +1,6 @@
 //! Names, sizes, dates and patterns.
 
+use crate::place;
 use crate::text::t;
 use gtk::glib;
 use std::ffi::OsString;
@@ -131,8 +132,11 @@ pub fn add_place(path: PathBuf, name: String) {
 }
 
 /// The folder above, unless this one is the top of a server.
-pub fn folder_above(path: &Path) -> Option<&Path> {
-    path.parent().filter(|_| !is_place(path))
+pub fn folder_above(path: &Path) -> Option<PathBuf> {
+    match place::of(path) {
+        Some(place) => place.above(path),
+        None => path.parent().filter(|_| !is_place(path)).map(Path::to_path_buf),
+    }
 }
 
 /// The name shown for a path: its last part, or the whole path when there is none.
@@ -140,7 +144,21 @@ pub fn display_name(path: &Path) -> String {
     if let Some((_, name)) = PLACES.read().unwrap().iter().find(|p| p.0 == path) {
         return name.clone();
     }
+    if let Some(place) = place::of(path) {
+        let is_top = path == Path::new(place.key());
+        return if is_top { place.name() } else { place.title(path.file_name().unwrap_or_default()).into_owned() };
+    }
     path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
+}
+
+/// A path for people: places have names instead of keys.
+pub fn readable(path: &Path) -> String {
+    if place::of(path).is_none() {
+        return path.display().to_string();
+    }
+    let mut parts: Vec<String> = path.ancestors().filter(|p| !p.as_os_str().is_empty()).map(display_name).collect();
+    parts.reverse();
+    parts.join(" › ")
 }
 
 pub fn exists(path: &Path) -> bool {
@@ -159,26 +177,28 @@ pub fn split_name(name: &str) -> (&str, &str) {
     }
 }
 
-/// "report.pdf" becomes "report (1).pdf", or the next number that is free.
-pub fn free_name(path: &Path) -> PathBuf {
+/// "report.pdf" becomes "report (1).pdf", "report (2).pdf" and so on.
+pub fn numbered(path: &Path) -> impl Iterator<Item = PathBuf> + '_ {
     let name = path.file_name().unwrap_or_default();
-    (1..)
-        .map(|n| {
-            let numbered: OsString = match name.to_str() {
-                Some(text) => {
-                    let (stem, ending) = split_name(text);
-                    format!("{stem} ({n}){ending}").into()
-                }
-                None => {
-                    let mut raw = name.to_os_string();
-                    raw.push(format!(" ({n})"));
-                    raw
-                }
-            };
-            path.with_file_name(numbered)
-        })
-        .find(|p| !exists(p))
-        .unwrap_or_default()
+    (1..).map(move |n: u32| {
+        let numbered: OsString = match name.to_str() {
+            Some(text) => {
+                let (stem, ending) = split_name(text);
+                format!("{stem} ({n}){ending}").into()
+            }
+            None => {
+                let mut raw = name.to_os_string();
+                raw.push(format!(" ({n})"));
+                raw
+            }
+        };
+        path.with_file_name(numbered)
+    })
+}
+
+/// The next number that is free.
+pub fn free_name(path: &Path) -> PathBuf {
+    numbered(path).find(|p| !exists(p)).unwrap_or_default()
 }
 
 /// The path itself when it is free, otherwise the next free name.

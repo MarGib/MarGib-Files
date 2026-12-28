@@ -469,10 +469,12 @@
 "The expression is not correct." = "Вираз неправильний.";
 "The expression takes too long." = "Вираз виконується надто довго.";
 "The file was changed by another program." = "Файл змінила інша програма.";
+"The file was replaced, but its permissions on the server may be different now." = "Файл замінено, але його права на сервері тепер можуть бути іншими.";
 "The files are identical." = "Файли однакові.";
 "The first {0} are shown." = "Показано перші {0}.";
 "The largest files:" = "Найбільші файли:";
 "The new version did not start. The previous version has been restored." = "Нова версія не запустилася. Відновлено попередню.";
+"The old file is on the server under the name {0}." = "Старий файл є на сервері під назвою {0}.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Телефон не має вмісту цього файлу. Оригінал, імовірно, є лише в iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "Телефон не під’єднано. Під’єднайте його, і копіювання продовжиться.";

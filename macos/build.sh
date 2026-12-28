@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.1
+VERSION=3.2.2
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -98,13 +98,18 @@ make_disk() {   # application, image
     echo "  $(basename "$2"): $(($(stat -f %z "$2") / 1024)) KB"
 }
 
-# A local FTP server for both test programs; sets MG_FTP_PORT. Without Python those tests are skipped.
+# A local FTP server for both test programs; sets MG_FTP_PORT, and MG_FTP_CERT for FTPS. Without Python those tests are skipped.
 start_ftp() {
     [ -z "${MG_FTP_PORT:-}" ] || return 0
     command -v python3 >/dev/null || return 0
     port_file=$(mktemp)
-    python3 Tests/ftp_server.py > "$port_file" & server=$!
-    trap 'kill $server 2>/dev/null; rm -f "$port_file"' EXIT
+    # A certificate nobody else trusts, for this run only.
+    /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=127.0.0.1 -keyout "$port_file.pem" -out "$port_file.crt" 2>/dev/null \
+        -config <(printf '[req]\ndistinguished_name=n\nx509_extensions=e\n[n]\n[e]\nsubjectAltName=IP:127.0.0.1\nbasicConstraints=CA:TRUE\n')
+    cat "$port_file.crt" >> "$port_file.pem"
+    python3 Tests/ftp_server.py "$port_file.pem" > "$port_file" & server=$!
+    trap 'kill $server 2>/dev/null; rm -f "$port_file" "$port_file.pem" "$port_file.crt"' EXIT
+    export MG_FTP_CERT="$port_file.crt"
     for _ in $(seq 50); do [ -s "$port_file" ] && break; sleep 0.1; done
     export MG_FTP_PORT=$(cat "$port_file")
 }

@@ -62,7 +62,9 @@ MarGib Files는 두 폴더를 나란히 보여줍니다. 한 패널에서 파일
 ^newTab: | 같은 패널에 다른 폴더를 엽니다.
 ^nextTab: | 다음 탭을 보여줍니다.
 ^previousTab: | 이전 탭을 보여줍니다.
-^closeTab: | 탭을 닫습니다.
+^closeTab: | Closes the tab. The ✕ on it and the middle mouse button do the same.
+^closeOtherTabs: | Leaves only this tab open.
+^reopenTab: | Brings back the tab that was closed last.
 ^refresh: | 폴더를 다시 읽습니다. 보통 변경 사항은 저절로 나타납니다.
 ^toggleFlat: | 모든 하위 폴더의 파일을 한 목록에 보여줍니다. 필터와 함께 쓰면 예를 들어 디스크에서 가장 큰 동영상을 찾을 수 있습니다.
 ^revealInFinder: | Ubuntu의 파일 관리자인 “파일”에서 파일을 보여줍니다.
@@ -158,14 +160,19 @@ MarGib Files는 두 폴더를 나란히 보여줍니다. 한 패널에서 파일
 
 == 사진 및 클라우드
 # phone 휴대전화의 사진
-1. 휴대전화를 케이블로 연결하세요. **iPhone:** 잠금을 해제하고 “신뢰”를 탭하세요. **Android:** USB 알림에서 “사진 전송(PTP)”을 선택하세요.
-2. [Photos from a Phone…]을 선택하거나 사이드바에서 휴대전화를 클릭하세요.
-3. 폴더를 선택하고, 원한다면 [A folder for every month]도 선택하세요.
-4. [Copy]를 클릭하세요.
+1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
+2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
+3. Choose what to copy, the target folder and [Folder layout].
+4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | 휴대전화나 카메라에서 원본을 복사합니다.
+- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
 - 폴더에 이미 있는 사진은 건너뛰므로 언제든지 다시 가져올 수 있습니다.
 - 케이블이 빠지거나 휴대전화가 잠기면 복사가 대기했다가 같은 파일의 중간부터 이어집니다.
-- 끝나면 복사하지 못한 파일과 그 이유를 볼 수 있습니다.
+- The same goes for the disk with the copies: plug it in again and copying goes on by itself. After a power cut the app goes on at its next start and first reads again everything it had copied.
+- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
+- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
+- After copying you decide what happens to the files on the phone. [Keep on the phone] is always chosen at first. [Delete files with a verified copy from the phone] shows how many files there are and asks once more. Deleted files do not go to the Trash of the phone.
+- `F6` copies files from the phone, verifies the copies and only then asks whether to delete them. This works with Android phones set to “File transfer”, and only when the copy is on a disk of this computer, not on a server or in a cloud folder.
 - iPhone은 컴퓨터용으로 사진을 변환합니다. 원본이 필요하면 설정 › 앱 › 사진의 “Mac 또는 PC로 전송”에서 “원본 유지”를 선택하세요. 복사도 더 빠릅니다.
 > iCloud 사진이 켜져 있으면 일부 원본이 iCloud에만 있어 케이블로 읽을 수 없습니다. 먼저 휴대전화에서 다운로드하세요.
 
@@ -295,7 +302,7 @@ Google Drive, Dropbox, OneDrive, Nextcloud, MEGA는 해당 폴더가 홈 폴더�
 **폴더가 비어 있거나 읽을 수 없습니다.** 패널의 메시지에 이유가 나옵니다. 다른 사용자와 시스템의 폴더는 관리자만 열 수 있습니다.
 **F 키를 누르면 음량이나 밝기가 바뀝니다.** `Fn`을 누르고 계세요. 많은 노트북에서 `Fn+Esc`를 누르면 키 동작이 계속 바뀐 상태로 유지됩니다.
 **실수로 파일을 바꾸거나 삭제했습니다.** {undo:}를 누르거나 휴지통을 확인하세요.
-**휴대전화가 보이지 않습니다.** 잠금을 해제하고 “신뢰”를 탭하세요. Android에서는 “사진 전송(PTP)”을 선택하세요. 충전만 되는 케이블도 있으니 다른 케이블을 써 보세요.
+**My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
 **동영상이 재생되지 않습니다.** 재생기에 표시되는 명령으로 코덱을 추가하거나, 재생기의 버튼으로 다른 프로그램에서 여세요.
 **자막이 나타나지 않습니다.** 동영상 옆에 같은 이름으로 두거나 재생기에서 `C`를 누르세요.
 **앱이 데이터를 보내나요?** 아니요. 계정도 추적도 없습니다. GitHub에 새 버전이 있는지만 물어보며, 이 기능도 끌 수 있습니다. 그 밖에는 사용자가 입력한 서버에만 연결합니다.

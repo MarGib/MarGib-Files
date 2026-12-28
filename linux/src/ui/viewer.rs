@@ -1,6 +1,7 @@
 //! Shows a file large without opening its program: pictures, PDF, text, and what fills a folder.
 
 use super::editor::{Editor, LARGEST};
+use super::phone::look::is_fetched;
 use super::pictures::{self, Pdf};
 use super::player::Player;
 use super::style::{background, spawn};
@@ -63,11 +64,21 @@ impl App {
     /// Space, F3 and F4 on the list.
     pub fn view_selected(self: &Rc<Self>, edit: bool) {
         let folder = self.list().folder();
-        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
-        match item {
-            Some(item) if !(edit && item.is_folder) => self.view_file(&folder.path_of(item), edit),
-            _ => self.toast(t("Select a file or folder first.")),
+        let n = self.list().current().filter(|i| !folder.items[*i as usize].is_parent);
+        let Some(n) = n.filter(|i| !(edit && folder.items[*i as usize].is_folder)) else { return self.toast(t("Select a file or folder first.")) };
+        let path = folder.path_of(&folder.items[n as usize]);
+        if path.is_absolute() {
+            return self.view_file(&path, edit);
         }
+        if folder.items[n as usize].is_folder {
+            return self.count_sizes();
+        }
+        let app = self.clone();
+        spawn(async move {
+            if let Some(path) = app.local_file(&folder, n, true).await {
+                app.view_file(&path, false);
+            }
+        });
     }
 }
 
@@ -137,7 +148,7 @@ impl Viewer {
             }
         };
         let acts: [(_, Act); 3] = [("Edit Text", edit), ("Show in Files", |v| v.app.reveal_path(&v.path)), ("Open", |v| v.app.open_file(&v.path))];
-        for (title, act) in acts.into_iter().skip(usize::from(!has_look(&self.path))) {
+        for (title, act) in acts.into_iter().skip(if is_fetched(&self.path) { 2 } else { usize::from(!has_look(&self.path)) }) {
             // Space closes the window, so buttons do not take the keyboard
             let button = gtk::Button::builder().label(t(title)).css_classes(["button"]).focusable(false).build();
             let own = Rc::downgrade(self);
@@ -180,7 +191,7 @@ impl Viewer {
                 return glib::Propagation::Stop;
             }
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
-            if key == gdk::Key::F4 && plain && has_look(&viewer.path) && editor.is_none() {
+            if key == gdk::Key::F4 && plain && has_look(&viewer.path) && !is_fetched(&viewer.path) && editor.is_none() {
                 spawn(async move { viewer.show_file(true).await });
                 return glib::Propagation::Stop;
             }
