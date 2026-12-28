@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the .deb package: packaging/build-deb.sh [version] [folder for the result]
-# Needs: rustup, libgtk-4-dev, dpkg-dev, lintian (optional).
+# Needs: rustup, libgtk-4-dev, python3, dpkg-dev, lintian (optional).
 set -eu
 cd "$(dirname "$0")/.."
 id=io.github.margib.MarGibFiles
@@ -25,6 +25,7 @@ for icon in data/icons/*.png; do
 done
 doc=$root/usr/share/doc/margib-files
 install -Dm644 packaging/copyright "$doc/copyright"
+packaging/licences.py | gzip -9n > "$doc/libraries.gz"
 mkdir -p "$root/usr/share/man/man1"
 gzip -9n < packaging/margib-files.1 > "$root/usr/share/man/man1/margib-files.1.gz"
 printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/MarGib/MarGib-Files/releases\n\n -- Mariusz Gibki <margib@users.noreply.github.com>  %s\n' \

@@ -842,7 +842,9 @@ impl FileList {
             if speed.get().abs() > 20.0 {
                 return glib::ControlFlow::Continue;
             }
-            list.imp().glide.borrow_mut().take().map(std::mem::forget);
+            if let Some(a) = list.imp().glide.borrow_mut().take() {
+                std::mem::forget(a)
+            }
             glib::ControlFlow::Break
         });
         *self.imp().glide.borrow_mut() = Some(id);

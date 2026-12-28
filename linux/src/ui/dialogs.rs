@@ -95,10 +95,10 @@ pub fn buttons<T: Clone + 'static>(content: &gtk::Box, answer: &Rc<Answer<T>>, l
         })
         .collect();
     content.append(&line);
-    if let Some(last) = made.last() {
-        if let Some(window) = answer.window.upgrade() {
-            window.set_default_widget(Some(last));
-        }
+    if let Some(last) = made.last()
+        && let Some(window) = answer.window.upgrade()
+    {
+        window.set_default_widget(Some(last));
     }
     made
 }

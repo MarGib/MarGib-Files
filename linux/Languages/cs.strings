@@ -49,7 +49,6 @@
 "Check for Updates…" = "Vyhledat aktualizace…";
 "Check the internet connection." = "Zkontrolujte připojení k internetu.";
 "Checking MarGib Files {0}…" = "Kontrola MarGib Files {0}…";
-"Checking what is there already…" = "Zjišťování, co už tu je…";
 "Checking…" = "Kontrola…";
 "Checksums" = "Kontrolní součty";
 "Checksums (SHA-256, MD5)…" = "Kontrolní součty (SHA-256, MD5)…";
@@ -78,9 +77,7 @@
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
 "Connect to a Windows Share (SMB)…" = "Připojit ke sdílené složce Windows (SMB)…";
 "Connected" = "Připojeno";
-"Connected: {0}" = "Připojeno: {0}";
 "Connecting…" = "Připojování…";
-"Continue" = "Pokračovat";
 "Continued at {0}" = "Pokračuje se od {0}";
 "Coordinates" = "Souřadnice";
 "Copied: {0}" = "Zkopírováno: {0}";
@@ -129,7 +126,6 @@
 "Documents" = "Dokumenty";
 "Done" = "Hotovo";
 "Don’t save" = "Neukládat";
-"Download: {0}" = "Stahování: {0}";
 "Downloading MarGib Files {0}…" = "Stahování MarGib Files {0}…";
 "Downloads" = "Stažené";
 "Duplicate" = "Duplikovat";
@@ -151,7 +147,6 @@
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
 "Entries: {0}. Target: {1}" = "Položky: {0}. Cíl: {1}";
 "Errors" = "Chyby";
-"Errors: {0}. {1}" = "Chyby: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
 "Everything else has arrived. These files have not:" = "Vše ostatní dorazilo. Tyto soubory ne:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Příklady: *.jpg   foto?.png   >10MB   <50KB";
@@ -164,7 +159,6 @@
 "File" = "Soubor";
 "File list" = "Seznam souborů";
 "Files are still being copied." = "Soubory se ještě kopírují.";
-"Files over 2 MB open in the viewer." = "Soubory nad 2 MB se otevřou v prohlížeči.";
 "Files over {0} open only for reading." = "Soubory nad {0} se otevírají jen pro čtení.";
 "Files that already exist: {0}" = "Soubory, které už existují: {0}";
 "Files with identical content" = "Soubory se shodným obsahem";
@@ -222,10 +216,7 @@
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
 "In the selection:" = "Ve výběru:";
-"In the Trash" = "V koši";
-"Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Nainstalujte balíček „ubuntu-restricted-extras“, nebo soubor otevřete v jiném programu.";
 "Installing MarGib Files {0}…" = "Instalace MarGib Files {0}…";
-"Installing the new version…" = "Instaluje se nová verze…";
 "Invalid name." = "Neplatný název.";
 "Invert Selection" = "Obrátit výběr";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: v Nastavení › Aplikace › Fotky zvolte u přenosu do Macu nebo PC „Ponechat originály“ a zkopírujte znovu.";
@@ -236,7 +227,6 @@
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
 "Joining…" = "Spojování…";
 "Keep both" = "Ponechat oba";
-"Keep copying" = "Pokračovat v kopírování";
 "Keyboard Shortcuts" = "Klávesové zkratky";
 "Kind" = "Druh";
 "Language" = "Jazyk";
@@ -255,7 +245,6 @@
 "Line {0}, column {1}" = "Řádek {0}, sloupec {1}";
 "Lines that differ: {0}" = "Odlišné řádky: {0}";
 "Lines: {0}" = "Řádky: {0}";
-"Link to a folder, skipped." = "Odkaz na složku, přeskočeno.";
 "Look for new versions by itself" = "Sám hledat nové verze";
 "Looking for a new version…" = "Hledání nové verze…";
 "lowercase" = "malá písmena";
@@ -337,7 +326,6 @@
 "Packing…" = "Balení…";
 "Pages: {0}" = "Stránky: {0}";
 "Parent Folder" = "Nadřazená složka";
-"Parent folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
 "Part {0} is missing. Nothing was joined." = "Chybí část {0}. Nic nebylo spojeno.";
 "Parts created: {0}" = "Vytvořené části: {0}";
@@ -465,7 +453,6 @@
 "Spaces to Tabs" = "Mezery na tabulátory";
 "Space|key" = "Mezerník";
 "Speed" = "Rychlost";
-"Split" = "Rozdělit";
 "Split file" = "Rozdělit soubor";
 "Split File…" = "Rozdělit soubor…";
 "Splitting…" = "Rozdělování…";
@@ -475,9 +462,7 @@
 "Subtitles and languages (C)" = "Titulky a jazyky (C)";
 "Subtitles from a file…" = "Titulky ze souboru…";
 "Subtitles shifted by {0} s" = "Titulky posunuty o {0} s";
-"Subtitles: {0}" = "Titulky: {0}";
 "Swap Panels" = "Prohodit panely";
-"Synchronization needs a local folder in both panels." = "Synchronizace vyžaduje v obou panelech místní složku.";
 "Synchronize folders" = "Synchronizovat složky";
 "Synchronize Folders…" = "Synchronizovat složky…";
 "Syntax Colors" = "Barvy syntaxe";
@@ -488,7 +473,6 @@
 "Text size:" = "Velikost textu:";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
 "The archive is damaged." = "Archiv je poškozený.";
-"The certificate of {0} cannot be verified." = "Certifikát serveru {0} nelze ověřit.";
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
@@ -502,16 +486,13 @@
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
-"The installation was cancelled." = "Instalace byla zrušena.";
 "The largest files:" = "Největší soubory:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Poslední instalace byla přerušena. Dokončíte ji tak, že otevřete Terminál a zadáte tento příkaz:";
 "The name is too long." = "Název je příliš dlouhý.";
-"The new version is installed by the system, which may ask for your password." = "Novou verzi nainstaluje systém, který se může zeptat na vaše heslo.";
 "The passwords differ." = "Hesla se liší.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen na iCloudu.";
 "The phone is not connected. Plug it in and copying goes on." = "Telefon není připojený. Připojte ho a kopírování bude pokračovat.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
-"The picture of this film cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
 "The same word: {0}" = "Stejné slovo: {0}";
 "The server did not accept the user or the password." = "Server nepřijal uživatele nebo heslo.";
 "The system could not install the new version." = "Systému se nepodařilo nainstalovat novou verzi.";
@@ -524,7 +505,6 @@
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
-"This computer has no decoder for this file." = "Tento počítač nemá dekodér pro tento soubor.";
 "This copy was not installed from the package, so the system cannot replace it." = "Tato kopie nebyla nainstalována z balíčku, takže ji systém nemůže nahradit.";
 "This disk has no Trash." = "Tento disk nemá koš.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Tento disk nemá koš. Nahrazené soubory nelze vrátit.";
@@ -536,7 +516,6 @@
 "This is not a ZIP archive." = "Toto není archiv ZIP.";
 "This name is already there." = "Tento název už existuje.";
 "This text is not correct." = "Tento text obsahuje chybu.";
-"This works on local folders only." = "Funguje to jen v místních složkách.";
 "Tidy Up" = "Uspořádat";
 "Title Case" = "Jako V Nadpisu";
 "To add codecs, open Terminal and enter this command:" = "Kodeky přidáte tak, že otevřete Terminál a zadáte tento příkaz:";
@@ -544,7 +523,6 @@
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
 "Tooltip delay:" = "Prodleva popisků:";
-"Topics" = "Témata";
 "Transfers" = "Přenosy";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
 "Typing filters the list" = "Psaním se filtruje seznam";
@@ -558,7 +536,6 @@
 "Unpacking failed." = "Rozbalení se nezdařilo.";
 "Unpacking…" = "Rozbalování…";
 "Update and Restart" = "Aktualizovat a restartovat";
-"Upload: {0}" = "Odesílání: {0}";
 "UPPERCASE" = "VELKÁ PÍSMENA";
 "User:" = "Uživatel:";
 "Verify .sha256 Manifest" = "Ověřit seznam .sha256";
@@ -581,10 +558,8 @@
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";
 "{0} - files" = "{0} - soubory";
-"{0} is a link to a folder and was skipped." = "{0} je odkaz na složku a byl přeskočen.";
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
-"{0}, files: {1}" = "{0}, soubory: {1}";
 "{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";

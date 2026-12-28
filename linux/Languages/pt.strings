@@ -49,7 +49,6 @@
 "Check for Updates…" = "Buscar Atualizações…";
 "Check the internet connection." = "Verifique a conexão com a internet.";
 "Checking MarGib Files {0}…" = "Verificando o MarGib Files {0}…";
-"Checking what is there already…" = "Verificando o que já existe…";
 "Checking…" = "Verificando…";
 "Checksums" = "Somas de verificação";
 "Checksums (SHA-256, MD5)…" = "Somas de Verificação (SHA-256, MD5)…";
@@ -78,9 +77,7 @@
 "Connect to a Windows share" = "Conectar a um compartilhamento do Windows";
 "Connect to a Windows Share (SMB)…" = "Conectar a Compartilhamento do Windows (SMB)…";
 "Connected" = "Ligado";
-"Connected: {0}" = "Conectado: {0}";
 "Connecting…" = "Conectando…";
-"Continue" = "Continuar";
 "Continued at {0}" = "Continuando em {0}";
 "Coordinates" = "Coordenadas";
 "Copied: {0}" = "Copiado: {0}";
@@ -129,7 +126,6 @@
 "Documents" = "Documentos";
 "Done" = "Concluído";
 "Don’t save" = "Não salvar";
-"Download: {0}" = "Download: {0}";
 "Downloading MarGib Files {0}…" = "Baixando o MarGib Files {0}…";
 "Downloads" = "Transferências";
 "Duplicate" = "Duplicar";
@@ -151,7 +147,6 @@
 "Enter the server and the share." = "Digite o servidor e a pasta compartilhada.";
 "Entries: {0}. Target: {1}" = "Itens: {0}. Destino: {1}";
 "Errors" = "Erros";
-"Errors: {0}. {1}" = "Erros: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "A cada 60 s os painéis são comparados; a cópia sempre espera a sua decisão.";
 "Everything else has arrived. These files have not:" = "Todo o resto chegou. Estes arquivos não:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Exemplos: *.jpg   foto?.png   >10MB   <50KB";
@@ -164,7 +159,6 @@
 "File" = "Arquivo";
 "File list" = "Lista de arquivos";
 "Files are still being copied." = "Ainda há arquivos sendo copiados.";
-"Files over 2 MB open in the viewer." = "Arquivos com mais de 2 MB abrem no visualizador.";
 "Files over {0} open only for reading." = "Arquivos acima de {0} abrem somente para leitura.";
 "Files that already exist: {0}" = "Arquivos que já existem: {0}";
 "Files with identical content" = "Arquivos com conteúdo idêntico";
@@ -222,10 +216,7 @@
 "In Selection Only" = "Somente na seleção";
 "In the list of files" = "Na lista de arquivos";
 "In the selection:" = "Na seleção:";
-"In the Trash" = "Na Lixeira";
-"Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Instale o pacote “ubuntu-restricted-extras” ou abra o arquivo em outro programa.";
 "Installing MarGib Files {0}…" = "Instalando o MarGib Files {0}…";
-"Installing the new version…" = "Instalando a nova versão…";
 "Invalid name." = "Nome inválido.";
 "Invert Selection" = "Inverter Seleção";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: em Ajustes › Apps › Fotos, na transferência para Mac ou PC, escolha “Manter Originais” e copie de novo.";
@@ -236,7 +227,6 @@
 "Joined {0} parts: {1}" = "{0} partes juntadas: {1}";
 "Joining…" = "Juntando…";
 "Keep both" = "Manter ambos";
-"Keep copying" = "Continuar copiando";
 "Keyboard Shortcuts" = "Atalhos de Teclado";
 "Kind" = "Tipo";
 "Language" = "Idioma";
@@ -255,7 +245,6 @@
 "Line {0}, column {1}" = "Linha {0}, coluna {1}";
 "Lines that differ: {0}" = "Linhas diferentes: {0}";
 "Lines: {0}" = "Linhas: {0}";
-"Link to a folder, skipped." = "Ligação para uma pasta, ignorada.";
 "Look for new versions by itself" = "Buscar novas versões sozinho";
 "Looking for a new version…" = "Buscando uma nova versão…";
 "lowercase" = "minúsculas";
@@ -337,7 +326,6 @@
 "Packing…" = "Compactando…";
 "Pages: {0}" = "Páginas: {0}";
 "Parent Folder" = "Pasta Superior";
-"Parent folder" = "Pasta superior";
 "part of a name or *.jpg" = "parte do nome ou *.jpg";
 "Part {0} is missing. Nothing was joined." = "A parte {0} está faltando. Nada foi unido.";
 "Parts created: {0}" = "Partes criadas: {0}";
@@ -465,7 +453,6 @@
 "Spaces to Tabs" = "Espaços para tabulações";
 "Space|key" = "Espaço";
 "Speed" = "Velocidade";
-"Split" = "Dividir";
 "Split file" = "Dividir arquivo";
 "Split File…" = "Dividir Arquivo…";
 "Splitting…" = "Dividindo…";
@@ -475,9 +462,7 @@
 "Subtitles and languages (C)" = "Legendas e idiomas (C)";
 "Subtitles from a file…" = "Legendas de um arquivo…";
 "Subtitles shifted by {0} s" = "Legendas deslocadas em {0} s";
-"Subtitles: {0}" = "Legendas: {0}";
 "Swap Panels" = "Trocar Painéis";
-"Synchronization needs a local folder in both panels." = "A sincronização precisa de uma pasta local nos dois painéis.";
 "Synchronize folders" = "Sincronizar pastas";
 "Synchronize Folders…" = "Sincronizar Pastas…";
 "Syntax Colors" = "Cores de sintaxe";
@@ -488,7 +473,6 @@
 "Text size:" = "Tamanho do texto:";
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";
 "The archive is damaged." = "O arquivo comprimido está danificado.";
-"The certificate of {0} cannot be verified." = "Não é possível verificar o certificado de {0}.";
 "The checksums differ." = "As somas de verificação são diferentes.";
 "The checksums match." = "As somas de verificação coincidem.";
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
@@ -502,16 +486,13 @@
 "The file was changed by another program." = "O arquivo foi alterado por outro programa.";
 "The files are identical." = "Os arquivos são idênticos.";
 "The first {0} are shown." = "São mostrados os primeiros {0}.";
-"The installation was cancelled." = "A instalação foi cancelada.";
 "The largest files:" = "Os maiores arquivos:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "A última instalação foi interrompida. Para concluí-la, abra o Terminal e digite este comando:";
 "The name is too long." = "O nome é longo demais.";
-"The new version is installed by the system, which may ask for your password." = "O sistema instala a nova versão e pode pedir sua senha.";
 "The passwords differ." = "As senhas são diferentes.";
 "The phone has no content for this file. The original is probably only in iCloud." = "O telefone não tem o conteúdo deste arquivo. O original provavelmente está só no iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "O telefone não está conectado. Conecte-o e a cópia continua.";
 "The photo is no longer on the phone." = "A foto não está mais no telefone.";
-"The picture of this film cannot be rotated." = "A imagem deste filme não pode ser girada.";
 "The same word: {0}" = "A mesma palavra: {0}";
 "The server did not accept the user or the password." = "O servidor não aceitou o usuário ou a senha.";
 "The system could not install the new version." = "O sistema não conseguiu instalar a nova versão.";
@@ -524,7 +505,6 @@
 "There are no photos on this phone." = "Não há fotos neste telefone.";
 "There are no subtitles in this file." = "Não há legendas neste arquivo.";
 "There is no preview for this kind of file." = "Não há pré-visualização para este tipo de arquivo.";
-"This computer has no decoder for this file." = "Este computador não tem um decodificador para este arquivo.";
 "This copy was not installed from the package, so the system cannot replace it." = "Esta cópia não foi instalada pelo pacote, então o sistema não pode substituí-la.";
 "This disk has no Trash." = "Este disco não tem Lixeira.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Este disco não tem Lixeira. Arquivos substituídos não podem ser recuperados.";
@@ -536,7 +516,6 @@
 "This is not a ZIP archive." = "Este não é um arquivo ZIP.";
 "This name is already there." = "Esse nome já existe.";
 "This text is not correct." = "Este texto contém um erro.";
-"This works on local folders only." = "Isto só funciona em pastas locais.";
 "Tidy Up" = "Organizar";
 "Title Case" = "Como Em Um Título";
 "To add codecs, open Terminal and enter this command:" = "Para adicionar codecs, abra o Terminal e digite este comando:";
@@ -544,7 +523,6 @@
 "Toolbar Icons" = "Ícones da Barra de Ferramentas";
 "Toolbar icons:" = "Ícones da barra:";
 "Tooltip delay:" = "Atraso das dicas:";
-"Topics" = "Tópicos";
 "Transfers" = "Transferências";
 "Two files would be named {0}." = "Dois arquivos teriam o nome {0}.";
 "Typing filters the list" = "Digitar filtra a lista";
@@ -558,7 +536,6 @@
 "Unpacking failed." = "Falha ao descompactar.";
 "Unpacking…" = "Descompactando…";
 "Update and Restart" = "Atualizar e Reabrir";
-"Upload: {0}" = "Envio: {0}";
 "UPPERCASE" = "MAIÚSCULAS";
 "User:" = "Usuário:";
 "Verify .sha256 Manifest" = "Verificar Lista .sha256";
@@ -581,10 +558,8 @@
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancela";
 "{0} - files" = "{0} - arquivos";
-"{0} is a link to a folder and was skipped." = "{0} é um link para uma pasta e foi pulado.";
 "{0} of {1}" = "{0} de {1}";
 "{0} of {1} names change" = "Nomes que mudam: {0} de {1}";
-"{0}, files: {1}" = "{0}, arquivos: {1}";
 "{0}: all files of this folder, {1}" = "{0}: todos os arquivos desta pasta, {1}";
 "“{0}” already contains:" = "“{0}” já contém:";
 "“{0}” already exists." = "“{0}” já existe.";

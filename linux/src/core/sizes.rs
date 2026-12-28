@@ -43,7 +43,7 @@ pub fn of_tree(path: &Path, cancel: &Cancel) -> Result<i64> {
     while let Some(at) = folders.pop() {
         cancel.check()?;
         let Ok(mut dir) = open_dir(&at) else { continue };
-        let Ok(this) = dir.fd().and_then(|fd| fstat(fd)) else { continue };
+        let Ok(this) = dir.fd().and_then(fstat) else { continue };
         if *disk.get_or_insert(this.st_dev) != this.st_dev {
             continue;
         }

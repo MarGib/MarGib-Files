@@ -49,7 +49,6 @@
 "Check for Updates…" = "Перевірити оновлення…";
 "Check the internet connection." = "Перевірте з’єднання з інтернетом.";
 "Checking MarGib Files {0}…" = "Перевірка MarGib Files {0}…";
-"Checking what is there already…" = "Перевірка, що вже є…";
 "Checking…" = "Перевірка…";
 "Checksums" = "Контрольні суми";
 "Checksums (SHA-256, MD5)…" = "Контрольні суми (SHA-256, MD5)…";
@@ -78,9 +77,7 @@
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
 "Connect to a Windows Share (SMB)…" = "Під’єднатися до спільної папки Windows (SMB)…";
 "Connected" = "Підключено";
-"Connected: {0}" = "Під’єднано: {0}";
 "Connecting…" = "Під’єднання…";
-"Continue" = "Продовжити";
 "Continued at {0}" = "Продовжено з {0}";
 "Coordinates" = "Координати";
 "Copied: {0}" = "Скопійовано: {0}";
@@ -129,7 +126,6 @@
 "Documents" = "Документи";
 "Done" = "Готово";
 "Don’t save" = "Не зберігати";
-"Download: {0}" = "Завантаження: {0}";
 "Downloading MarGib Files {0}…" = "Завантаження MarGib Files {0}…";
 "Downloads" = "Завантаження";
 "Duplicate" = "Дублювати";
@@ -151,7 +147,6 @@
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
 "Entries: {0}. Target: {1}" = "Елементів: {0}. Куди: {1}";
 "Errors" = "Помилки";
-"Errors: {0}. {1}" = "Помилок: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
 "Everything else has arrived. These files have not:" = "Усе інше скопійовано. Крім цих файлів:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Приклади: *.jpg   фото?.png   >10MB   <50KB";
@@ -164,7 +159,6 @@
 "File" = "Файл";
 "File list" = "Список файлів";
 "Files are still being copied." = "Файли ще копіюються.";
-"Files over 2 MB open in the viewer." = "Файли понад 2 МБ відкриваються в переглядачі.";
 "Files over {0} open only for reading." = "Файли понад {0} відкриваються лише для читання.";
 "Files that already exist: {0}" = "Файли, які вже існують: {0}";
 "Files with identical content" = "Файли з однаковим вмістом";
@@ -222,10 +216,7 @@
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
-"In the Trash" = "У Смітнику";
-"Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Установіть пакунок «ubuntu-restricted-extras» або відкрийте файл в іншій програмі.";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
-"Installing the new version…" = "Встановлення нової версії…";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
@@ -236,7 +227,6 @@
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
 "Joining…" = "З’єднання…";
 "Keep both" = "Залишити обидва";
-"Keep copying" = "Продовжити копіювання";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
 "Kind" = "Тип";
 "Language" = "Мова";
@@ -255,7 +245,6 @@
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
 "Lines that differ: {0}" = "Відмінні рядки: {0}";
 "Lines: {0}" = "Рядки: {0}";
-"Link to a folder, skipped." = "Посилання на папку, пропущено.";
 "Look for new versions by itself" = "Самостійно шукати нові версії";
 "Looking for a new version…" = "Пошук нової версії…";
 "lowercase" = "малі літери";
@@ -337,7 +326,6 @@
 "Packing…" = "Пакування…";
 "Pages: {0}" = "Сторінки: {0}";
 "Parent Folder" = "Папка вище";
-"Parent folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
 "Part {0} is missing. Nothing was joined." = "Бракує частини {0}. Нічого не об’єднано.";
 "Parts created: {0}" = "Створено частин: {0}";
@@ -465,7 +453,6 @@
 "Spaces to Tabs" = "Пробіли на табуляції";
 "Space|key" = "Пробіл";
 "Speed" = "Швидкість";
-"Split" = "Розділити";
 "Split file" = "Розділити файл";
 "Split File…" = "Розділити файл…";
 "Splitting…" = "Розділення…";
@@ -475,9 +462,7 @@
 "Subtitles and languages (C)" = "Субтитри й мови (C)";
 "Subtitles from a file…" = "Субтитри з файлу…";
 "Subtitles shifted by {0} s" = "Субтитри зсунуто на {0} с";
-"Subtitles: {0}" = "Субтитри: {0}";
 "Swap Panels" = "Поміняти панелі місцями";
-"Synchronization needs a local folder in both panels." = "Для синхронізації на обох панелях потрібна локальна папка.";
 "Synchronize folders" = "Синхронізувати папки";
 "Synchronize Folders…" = "Синхронізувати папки…";
 "Syntax Colors" = "Кольори синтаксису";
@@ -488,7 +473,6 @@
 "Text size:" = "Розмір тексту:";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
 "The archive is damaged." = "Архів пошкоджено.";
-"The certificate of {0} cannot be verified." = "Неможливо перевірити сертифікат сервера {0}.";
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
@@ -502,16 +486,13 @@
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The files are identical." = "Файли однакові.";
 "The first {0} are shown." = "Показано перші {0}.";
-"The installation was cancelled." = "Встановлення скасовано.";
 "The largest files:" = "Найбільші файли:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The name is too long." = "Назва задовга.";
-"The new version is installed by the system, which may ask for your password." = "Нову версію встановлює система, яка може запитати ваш пароль.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Телефон не має вмісту цього файлу. Оригінал, імовірно, є лише в iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "Телефон не під’єднано. Під’єднайте його, і копіювання продовжиться.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
-"The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The same word: {0}" = "Те саме слово: {0}";
 "The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
@@ -524,7 +505,6 @@
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
-"This computer has no decoder for this file." = "На цьому комп’ютері немає декодера для цього файлу.";
 "This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";
 "This disk has no Trash." = "Цей диск не має Смітника.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
@@ -536,7 +516,6 @@
 "This is not a ZIP archive." = "Це не архів ZIP.";
 "This name is already there." = "Така назва вже існує.";
 "This text is not correct." = "Цей текст містить помилку.";
-"This works on local folders only." = "Це працює лише в локальних папках.";
 "Tidy Up" = "Упорядкувати";
 "Title Case" = "Як У Заголовку";
 "To add codecs, open Terminal and enter this command:" = "Щоб додати кодеки, відкрийте Термінал і введіть цю команду:";
@@ -544,7 +523,6 @@
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";
-"Topics" = "Теми";
 "Transfers" = "Передавання";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "Typing filters the list" = "Введення фільтрує список";
@@ -558,7 +536,6 @@
 "Unpacking failed." = "Не вдалося розпакувати.";
 "Unpacking…" = "Розпакування…";
 "Update and Restart" = "Оновити й перезапустити";
-"Upload: {0}" = "Надсилання: {0}";
 "UPPERCASE" = "ВЕЛИКІ ЛІТЕРИ";
 "User:" = "Користувач:";
 "Verify .sha256 Manifest" = "Перевірити список .sha256";
@@ -581,10 +558,8 @@
 "Zoom" = "Масштабувати";
 "{0}   Esc cancels" = "{0}   Esc скасовує";
 "{0} - files" = "{0} - файли";
-"{0} is a link to a folder and was skipped." = "{0} — посилання на папку, його пропущено.";
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
-"{0}, files: {1}" = "{0}, файлів: {1}";
 "{0}: all files of this folder, {1}" = "{0}: усі файли цієї папки, {1}";
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";

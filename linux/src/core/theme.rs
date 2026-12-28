@@ -361,8 +361,8 @@ fn exact(p: &Palette, own: &[u32; 13 + KINDS]) -> Theme {
     let [stripe, row_hover, selection, selection_text, selection_idle, border, good, info, warn, bad, unique, newer, different, ..] = own;
     let texts = [text, dim, accent, good, info, warn, bad];
     // A button that is pointed at differs as much as the texts on it allow
-    let pointed = (1..=12).rev().map(|n| surface.mix(text, n as f64 / 100.0));
-    let hover = pointed.clone().find(|b| texts.iter().all(|t| t.contrast(*b) >= TEXT_CONTRAST)).or(pointed.last()).unwrap_or(surface);
+    let mut pointed = (1..=12).rev().map(|n| surface.mix(text, n as f64 / 100.0));
+    let hover = pointed.clone().find(|b| texts.iter().all(|t| t.contrast(*b) >= TEXT_CONTRAST)).or(pointed.next_back()).unwrap_or(surface);
     let color = Colors {
         bg,
         chrome,

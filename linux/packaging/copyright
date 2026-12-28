@@ -16,3 +16,6 @@ License: GPL-3+
  .
  On Debian systems, the full text of the license is in
  /usr/share/common-licenses/GPL-3.
+ .
+ The libraries built into the program and their licenses are listed in
+ /usr/share/doc/margib-files/libraries.gz.

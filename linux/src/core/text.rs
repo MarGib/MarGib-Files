@@ -1,13 +1,14 @@
 //! Texts of the program in ten languages. The key is also the English text; a word after "|" only tells where it is used.
 
+use crate::store::config_path;
 use gtk::{gio, glib};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, RwLock};
 
 pub const RESOURCES: &str = "/io/github/margib/MarGibFiles/";
 
-/// Codes and names of the languages, in the order of the lists.
-pub const LANGUAGES: [(&str, &str); 10] = [
+/// Codes and names of the built-in languages, in the order of the lists.
+const BUILT_IN: [(&str, &str); 10] = [
     ("en", "English"),
     ("pl", "Polski"),
     ("de", "Deutsch"),
@@ -19,6 +20,27 @@ pub const LANGUAGES: [(&str, &str); 10] = [
     ("cs", "Čeština"),
     ("uk", "Українська"),
 ];
+
+/// The built-in languages and those that have a file of their own in ~/.config/margib-files/Languages.
+pub static LANGUAGES: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
+    let mut all = BUILT_IN.to_vec();
+    let files = std::fs::read_dir(config_path(FOLDER)).into_iter().flatten().flatten();
+    let mut codes: Vec<_> = files.filter_map(|f| Some(f.file_name().to_str()?.strip_suffix(".strings")?.to_string())).collect();
+    codes.sort();
+    for code in codes {
+        if all.iter().all(|l| l.0 != code) {
+            let code: &str = Box::leak(code.into_boxed_str());
+            all.push((code, own_texts(code).get("Name of this language").unwrap_or(&code)));
+        }
+    }
+    all
+});
+const FOLDER: &str = "Languages";
+
+/// Texts of the user add a language or win over the built-in ones, without building anything.
+fn own_texts(code: &str) -> Texts {
+    std::fs::read_to_string(config_path(&format!("{FOLDER}/{code}.strings"))).map_or_else(|_| Texts::new(), |file| parse(file.leak()))
+}
 
 type Texts = HashMap<&'static str, &'static str>;
 static CURRENT: RwLock<Option<(&'static str, Texts)>> = RwLock::new(None);
@@ -69,13 +91,14 @@ pub fn system_language() -> &'static str {
 /// An unknown code means the language of the system.
 pub fn set_language(code: &str) {
     let code = LANGUAGES.iter().map(|l| l.0).find(|c| *c == code).unwrap_or_else(system_language);
-    let texts = parse(resource(&format!("{code}.strings")));
+    let mut texts = parse(resource(&format!("{code}.strings")));
+    texts.extend(own_texts(code));
     *CURRENT.write().unwrap() = Some((code, texts));
 }
 
-/// The manual in the current language.
+/// The manual in the current language, or in English.
 pub fn manual() -> &'static str {
-    resource(&format!("help/{}.txt", language()))
+    Some(resource(&format!("help/{}.txt", language()))).filter(|text| !text.is_empty()).unwrap_or_else(|| resource("help/en.txt"))
 }
 
 /// Every text is read once and stays for as long as the program runs, because windows hold on to it.

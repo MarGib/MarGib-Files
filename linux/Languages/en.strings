@@ -49,7 +49,6 @@
 "Check for Updates…" = "Check for Updates…";
 "Check the internet connection." = "Check the internet connection.";
 "Checking MarGib Files {0}…" = "Checking MarGib Files {0}…";
-"Checking what is there already…" = "Checking what is there already…";
 "Checking…" = "Checking…";
 "Checksums" = "Checksums";
 "Checksums (SHA-256, MD5)…" = "Checksums (SHA-256, MD5)…";
@@ -78,9 +77,7 @@
 "Connect to a Windows share" = "Connect to a Windows share";
 "Connect to a Windows Share (SMB)…" = "Connect to a Windows Share (SMB)…";
 "Connected" = "Connected";
-"Connected: {0}" = "Connected: {0}";
 "Connecting…" = "Connecting…";
-"Continue" = "Continue";
 "Continued at {0}" = "Continued at {0}";
 "Coordinates" = "Coordinates";
 "Copied: {0}" = "Copied: {0}";
@@ -129,7 +126,6 @@
 "Documents" = "Documents";
 "Done" = "Done";
 "Don’t save" = "Don’t save";
-"Download: {0}" = "Download: {0}";
 "Downloading MarGib Files {0}…" = "Downloading MarGib Files {0}…";
 "Downloads" = "Downloads";
 "Duplicate" = "Duplicate";
@@ -151,7 +147,6 @@
 "Enter the server and the share." = "Enter the server and the share.";
 "Entries: {0}. Target: {1}" = "Entries: {0}. Target: {1}";
 "Errors" = "Errors";
-"Errors: {0}. {1}" = "Errors: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
 "Everything else has arrived. These files have not:" = "Everything else has arrived. These files have not:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Examples: *.jpg   photo?.png   >10MB   <50KB";
@@ -164,7 +159,6 @@
 "File" = "File";
 "File list" = "File list";
 "Files are still being copied." = "Files are still being copied.";
-"Files over 2 MB open in the viewer." = "Files over 2 MB open in the viewer.";
 "Files over {0} open only for reading." = "Files over {0} open only for reading.";
 "Files that already exist: {0}" = "Files that already exist: {0}";
 "Files with identical content" = "Files with identical content";
@@ -222,10 +216,7 @@
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
-"In the Trash" = "In the Trash";
-"Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Install the package “ubuntu-restricted-extras”, or open the file in another program.";
 "Installing MarGib Files {0}…" = "Installing MarGib Files {0}…";
-"Installing the new version…" = "Installing the new version…";
 "Invalid name." = "Invalid name.";
 "Invert Selection" = "Invert Selection";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
@@ -236,7 +227,6 @@
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
 "Joining…" = "Joining…";
 "Keep both" = "Keep both";
-"Keep copying" = "Keep copying";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
 "Kind" = "Kind";
 "Language" = "Language";
@@ -255,7 +245,6 @@
 "Line {0}, column {1}" = "Line {0}, column {1}";
 "Lines that differ: {0}" = "Lines that differ: {0}";
 "Lines: {0}" = "Lines: {0}";
-"Link to a folder, skipped." = "Link to a folder, skipped.";
 "Look for new versions by itself" = "Look for new versions by itself";
 "Looking for a new version…" = "Looking for a new version…";
 "lowercase" = "lowercase";
@@ -337,7 +326,6 @@
 "Packing…" = "Packing…";
 "Pages: {0}" = "Pages: {0}";
 "Parent Folder" = "Parent Folder";
-"Parent folder" = "Parent folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
 "Parts created: {0}" = "Parts created: {0}";
@@ -465,7 +453,6 @@
 "Spaces to Tabs" = "Spaces to Tabs";
 "Space|key" = "Space";
 "Speed" = "Speed";
-"Split" = "Split";
 "Split file" = "Split file";
 "Split File…" = "Split File…";
 "Splitting…" = "Splitting…";
@@ -475,9 +462,7 @@
 "Subtitles and languages (C)" = "Subtitles and languages (C)";
 "Subtitles from a file…" = "Subtitles from a file…";
 "Subtitles shifted by {0} s" = "Subtitles shifted by {0} s";
-"Subtitles: {0}" = "Subtitles: {0}";
 "Swap Panels" = "Swap Panels";
-"Synchronization needs a local folder in both panels." = "Synchronization needs a local folder in both panels.";
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
 "Syntax Colors" = "Syntax Colors";
@@ -488,7 +473,6 @@
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
 "The archive is damaged." = "The archive is damaged.";
-"The certificate of {0} cannot be verified." = "The certificate of {0} cannot be verified.";
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
@@ -502,16 +486,13 @@
 "The file was changed by another program." = "The file was changed by another program.";
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
-"The installation was cancelled." = "The installation was cancelled.";
 "The largest files:" = "The largest files:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "The last installation was interrupted. To finish it, open Terminal and enter this command:";
 "The name is too long." = "The name is too long.";
-"The new version is installed by the system, which may ask for your password." = "The new version is installed by the system, which may ask for your password.";
 "The passwords differ." = "The passwords differ.";
 "The phone has no content for this file. The original is probably only in iCloud." = "The phone has no content for this file. The original is probably only in iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "The phone is not connected. Plug it in and copying goes on.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";
-"The picture of this film cannot be rotated." = "The picture of this film cannot be rotated.";
 "The same word: {0}" = "The same word: {0}";
 "The server did not accept the user or the password." = "The server did not accept the user or the password.";
 "The system could not install the new version." = "The system could not install the new version.";
@@ -524,7 +505,6 @@
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
-"This computer has no decoder for this file." = "This computer has no decoder for this file.";
 "This copy was not installed from the package, so the system cannot replace it." = "This copy was not installed from the package, so the system cannot replace it.";
 "This disk has no Trash." = "This disk has no Trash.";
 "This disk has no Trash. Replaced files cannot be brought back." = "This disk has no Trash. Replaced files cannot be brought back.";
@@ -536,7 +516,6 @@
 "This is not a ZIP archive." = "This is not a ZIP archive.";
 "This name is already there." = "This name is already there.";
 "This text is not correct." = "This text is not correct.";
-"This works on local folders only." = "This works on local folders only.";
 "Tidy Up" = "Tidy Up";
 "Title Case" = "Title Case";
 "To add codecs, open Terminal and enter this command:" = "To add codecs, open Terminal and enter this command:";
@@ -544,7 +523,6 @@
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
 "Tooltip delay:" = "Tooltip delay:";
-"Topics" = "Topics";
 "Transfers" = "Transfers";
 "Two files would be named {0}." = "Two files would be named {0}.";
 "Typing filters the list" = "Typing filters the list";
@@ -558,7 +536,6 @@
 "Unpacking failed." = "Unpacking failed.";
 "Unpacking…" = "Unpacking…";
 "Update and Restart" = "Update and Restart";
-"Upload: {0}" = "Upload: {0}";
 "UPPERCASE" = "UPPERCASE";
 "User:" = "User:";
 "Verify .sha256 Manifest" = "Verify .sha256 Manifest";
@@ -581,10 +558,8 @@
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
-"{0} is a link to a folder and was skipped." = "{0} is a link to a folder and was skipped.";
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} names change" = "{0} of {1} names change";
-"{0}, files: {1}" = "{0}, files: {1}";
 "{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";

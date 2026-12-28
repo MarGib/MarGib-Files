@@ -94,7 +94,7 @@ static COMMANDS: &[Command] = &[
     command("revealInFinder", |_| "Show in Files", "", |a| a.reveal()),
     command("moveToTrash", |_| "Move to Trash", "F8 Del", |a| a.delete(false)).list_only(),
     command("deleteForever", |_| "Delete Permanently…", "Shift+F8 Shift+Del", |a| a.delete(true)).list_only(),
-    command("settings", |_| "Settings…", "Ctrl+,", |a| super::settings::show(a)),
+    command("settings", |_| "Settings…", "Ctrl+,", super::settings::show),
     command("closeTab", |_| "Close Tab", "Ctrl+W", |a| a.close_tab(a.active(), None)),
     command("performClose", |_| "Close Window", "", |a| a.window.close()),
     // Edit
@@ -156,8 +156,8 @@ static COMMANDS: &[Command] = &[
     command("nextTab", |_| "Next Tab", "Ctrl+Tab", |a| a.step_tab(true)),
     command("previousTab", |_| "Previous Tab", "Ctrl+Shift+Tab", |a| a.step_tab(false)),
     // Commands
-    command("search", |_| "Search Files…", "Ctrl+Shift+F", |a| super::search::show(a)),
-    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M", |a| super::multirename::show(a)),
+    command("search", |_| "Search Files…", "Ctrl+Shift+F", super::search::show),
+    command("multiRename", |_| "Rename Many Files…", "Ctrl+Shift+M", super::multirename::show),
     command("comparePanels", |_| "Compare Panels", "Ctrl+K", |a| a.compare_panels()),
     command("syncFolders", |_| "Synchronize Folders…", "Ctrl+Shift+K", |a| a.synchronize(false)),
     command("toggleAutoSync", |_| "Check for Differences Every 60 s", "", |a| a.toggle_auto_sync()).on(App::is_checking),
@@ -174,7 +174,7 @@ static COMMANDS: &[Command] = &[
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
     command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", |a| super::help::show(a, Some("keys"))),
-    command("aboutAuthor", |_| "Author and License", "", |a| super::dialogs::about(a)),
+    command("aboutAuthor", |_| "Author and License", "", super::dialogs::about),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
     command("github", |_| "MarGib Files — GitHub", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files")),
@@ -400,7 +400,7 @@ fn icon_menu(app: &Rc<App>) -> Entry {
 
 fn language_menu(app: &Rc<App>) -> Entry {
     let entry = |(code, name): (&'static str, &'static str)| Entry::Choice(choice(app, name, move |_| text::language() == code, move |a| a.change(|o| o.language = code.into())));
-    Entry::Group("language", t("Language").into(), text::LANGUAGES.into_iter().map(entry).collect())
+    Entry::Group("language", t("Language").into(), text::LANGUAGES.iter().copied().map(entry).collect())
 }
 
 fn toolbar_menu(app: &Rc<App>) -> Entry {

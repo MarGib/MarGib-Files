@@ -49,7 +49,6 @@
 "Check for Updates…" = "Zoek naar updates…";
 "Check the internet connection." = "Controleer de internetverbinding.";
 "Checking MarGib Files {0}…" = "MarGib Files {0} wordt gecontroleerd…";
-"Checking what is there already…" = "Controleren wat er al is…";
 "Checking…" = "Controleren…";
 "Checksums" = "Controlesommen";
 "Checksums (SHA-256, MD5)…" = "Controlesommen (SHA-256, MD5)…";
@@ -78,9 +77,7 @@
 "Connect to a Windows share" = "Verbind met een Windows-share";
 "Connect to a Windows Share (SMB)…" = "Verbind met Windows-share (SMB)…";
 "Connected" = "Verbonden";
-"Connected: {0}" = "Verbonden: {0}";
 "Connecting…" = "Verbinden…";
-"Continue" = "Ga door";
 "Continued at {0}" = "Hervat bij {0}";
 "Coordinates" = "Coördinaten";
 "Copied: {0}" = "Gekopieerd: {0}";
@@ -129,7 +126,6 @@
 "Documents" = "Documenten";
 "Done" = "Klaar";
 "Don’t save" = "Bewaar niet";
-"Download: {0}" = "Download: {0}";
 "Downloading MarGib Files {0}…" = "MarGib Files {0} wordt gedownload…";
 "Downloads" = "Downloads";
 "Duplicate" = "Dupliceer";
@@ -151,7 +147,6 @@
 "Enter the server and the share." = "Voer de server en de gedeelde map in.";
 "Entries: {0}. Target: {1}" = "Onderdelen: {0}. Doel: {1}";
 "Errors" = "Fouten";
-"Errors: {0}. {1}" = "Fouten: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Elke 60 s worden de panelen vergeleken; kopiëren wacht altijd op jouw beslissing.";
 "Everything else has arrived. These files have not:" = "Al het andere is aangekomen. Deze bestanden niet:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Voorbeelden: *.jpg   foto?.png   >10MB   <50KB";
@@ -164,7 +159,6 @@
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
-"Files over 2 MB open in the viewer." = "Bestanden boven 2 MB openen in de viewer.";
 "Files over {0} open only for reading." = "Bestanden groter dan {0} zijn alleen-lezen.";
 "Files that already exist: {0}" = "Bestanden die al bestaan: {0}";
 "Files with identical content" = "Bestanden met gelijke inhoud";
@@ -222,10 +216,7 @@
 "In Selection Only" = "Alleen in selectie";
 "In the list of files" = "In de bestandenlijst";
 "In the selection:" = "In de selectie:";
-"In the Trash" = "In de Prullenbak";
-"Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Installeer het pakket ‘ubuntu-restricted-extras’ of open het bestand in een ander programma.";
 "Installing MarGib Files {0}…" = "MarGib Files {0} wordt geïnstalleerd…";
-"Installing the new version…" = "De nieuwe versie wordt geïnstalleerd…";
 "Invalid name." = "Ongeldige naam.";
 "Invert Selection" = "Keer selectie om";
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
@@ -236,7 +227,6 @@
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
 "Joining…" = "Samenvoegen…";
 "Keep both" = "Bewaar beide";
-"Keep copying" = "Ga door met kopiëren";
 "Keyboard Shortcuts" = "Toetscombinaties";
 "Kind" = "Soort";
 "Language" = "Taal";
@@ -255,7 +245,6 @@
 "Line {0}, column {1}" = "Regel {0}, kolom {1}";
 "Lines that differ: {0}" = "Verschillende regels: {0}";
 "Lines: {0}" = "Regels: {0}";
-"Link to a folder, skipped." = "Koppeling naar een map, overgeslagen.";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "lowercase" = "kleine letters";
@@ -337,7 +326,6 @@
 "Packing…" = "Inpakken…";
 "Pages: {0}" = "Pagina’s: {0}";
 "Parent Folder" = "Bovenliggende map";
-"Parent folder" = "Bovenliggende map";
 "part of a name or *.jpg" = "deel van een naam of *.jpg";
 "Part {0} is missing. Nothing was joined." = "Deel {0} ontbreekt. Er is niets samengevoegd.";
 "Parts created: {0}" = "Gemaakte delen: {0}";
@@ -465,7 +453,6 @@
 "Spaces to Tabs" = "Spaties naar tabs";
 "Space|key" = "Spatie";
 "Speed" = "Snelheid";
-"Split" = "Splits";
 "Split file" = "Splits bestand";
 "Split File…" = "Splits bestand…";
 "Splitting…" = "Splitsen…";
@@ -475,9 +462,7 @@
 "Subtitles and languages (C)" = "Ondertitels en talen (C)";
 "Subtitles from a file…" = "Ondertitels uit bestand…";
 "Subtitles shifted by {0} s" = "Ondertiteling {0} s verschoven";
-"Subtitles: {0}" = "Ondertitels: {0}";
 "Swap Panels" = "Verwissel panelen";
-"Synchronization needs a local folder in both panels." = "Voor synchroniseren is in beide panelen een lokale map nodig.";
 "Synchronize folders" = "Synchroniseer mappen";
 "Synchronize Folders…" = "Synchroniseer mappen…";
 "Syntax Colors" = "Syntaxiskleuren";
@@ -488,7 +473,6 @@
 "Text size:" = "Tekstgrootte:";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
 "The archive is damaged." = "Het archief is beschadigd.";
-"The certificate of {0} cannot be verified." = "Het certificaat van {0} kan niet worden gecontroleerd.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
@@ -502,16 +486,13 @@
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
-"The installation was cancelled." = "De installatie is geannuleerd.";
 "The largest files:" = "De grootste bestanden:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "De laatste installatie is onderbroken. Open Terminal en voer deze opdracht in om die af te maken:";
 "The name is too long." = "De naam is te lang.";
-"The new version is installed by the system, which may ask for your password." = "Het systeem installeert de nieuwe versie en vraagt mogelijk om je wachtwoord.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "The phone has no content for this file. The original is probably only in iCloud." = "De telefoon heeft geen inhoud voor dit bestand. Het origineel staat waarschijnlijk alleen in iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "De telefoon is niet verbonden. Sluit hem aan en het kopiëren gaat verder.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
-"The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The same word: {0}" = "Hetzelfde woord: {0}";
 "The server did not accept the user or the password." = "De server heeft de gebruiker of het wachtwoord niet geaccepteerd.";
 "The system could not install the new version." = "Het systeem kon de nieuwe versie niet installeren.";
@@ -524,7 +505,6 @@
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
-"This computer has no decoder for this file." = "Deze computer heeft geen decoder voor dit bestand.";
 "This copy was not installed from the package, so the system cannot replace it." = "Deze kopie is niet vanuit het pakket geïnstalleerd, dus het systeem kan die niet vervangen.";
 "This disk has no Trash." = "Dit station heeft geen Prullenbak.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
@@ -536,7 +516,6 @@
 "This is not a ZIP archive." = "Dit is geen ZIP-archief.";
 "This name is already there." = "Deze naam bestaat al.";
 "This text is not correct." = "Deze tekst bevat een fout.";
-"This works on local folders only." = "Dit werkt alleen in lokale mappen.";
 "Tidy Up" = "Opruimen";
 "Title Case" = "Zoals In Een Titel";
 "To add codecs, open Terminal and enter this command:" = "Open Terminal en voer deze opdracht in om codecs toe te voegen:";
@@ -544,7 +523,6 @@
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";
-"Topics" = "Onderwerpen";
 "Transfers" = "Overdrachten";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";
@@ -558,7 +536,6 @@
 "Unpacking failed." = "Uitpakken is mislukt.";
 "Unpacking…" = "Uitpakken…";
 "Update and Restart" = "Werk bij en open opnieuw";
-"Upload: {0}" = "Upload: {0}";
 "UPPERCASE" = "HOOFDLETTERS";
 "User:" = "Gebruiker:";
 "Verify .sha256 Manifest" = "Controleer lijst .sha256";
@@ -581,10 +558,8 @@
 "Zoom" = "Vergroot/verklein";
 "{0}   Esc cancels" = "{0}   Esc annuleert";
 "{0} - files" = "{0} - bestanden";
-"{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} names change" = "Namen die veranderen: {0} van {1}";
-"{0}, files: {1}" = "{0}, bestanden: {1}";
 "{0}: all files of this folder, {1}" = "{0}: alle bestanden in deze map, {1}";
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
