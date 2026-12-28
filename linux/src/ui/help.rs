@@ -256,6 +256,12 @@ impl Help {
                     self.page.append(&item);
                 }
                 Line::AllKeys => {
+                    self.page.append(&label(t("In the list of files"), "group"));
+                    let mut table = None;
+                    for (title, keys) in LIST_KEYS {
+                        let keys: Vec<_> = keys.split(' ').map(|k| cap(&show_keys(k))).collect();
+                        self.add_row(&mut table, &bold(t(title).trim_end_matches('…')), &keys.join("   "));
+                    }
                     for (menu, commands) in self.all_keys() {
                         self.page.append(&label(plain(menu), "group"));
                         let mut table = None;
@@ -323,6 +329,9 @@ impl Help {
 }
 
 // ── Texts ──
+
+/// Keys that work only in the list and are in no menu.
+const LIST_KEYS: [(&str, &str); 4] = [("Mark and go down", "Insert Shift+Space"), ("Select by Pattern…", "+"), ("Deselect by Pattern…", "−"), ("Invert Selection", "*")];
 
 fn all_keys_of(command: &Command) -> Vec<String> {
     command.keys.split(' ').filter(|k| !k.is_empty()).map(show_keys).collect()

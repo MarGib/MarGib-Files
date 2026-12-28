@@ -259,9 +259,14 @@ pub async fn conflicts(parent: &impl IsA<gtk::Window>, list: Vec<Conflict>) -> C
         name.set_tooltip_text(Some(&c.to.to_string_lossy()));
         table.attach(&name, 0, row as i32 + 1, 1, 1);
         // The newer one of the two stands out
-        for (column, size, time, newer) in [(1, c.from_size, c.from_time, c.from_time > c.to_time), (2, c.to_size, c.to_time, c.to_time > c.from_time)] {
-            let cell = label(&format!("{}  {}", date_text(time), size_text(size)), if newer { "newer" } else { "small" });
-            table.attach(&cell, column, row as i32 + 1, 1, 1);
+        let is_same = c.from_time.abs_diff(c.to_time) <= 2;
+        for (column, size, time, other) in [(1, c.from_size, c.from_time, c.to_time), (2, c.to_size, c.to_time, c.from_time)] {
+            let newer = !is_same && time > other;
+            let mut words = format!("{}  {}", date_text(time), size_text(size));
+            if newer || is_same {
+                words = format!("{words} · {}", t(if newer { "Newer" } else { "same date" }).to_lowercase());
+            }
+            table.attach(&label(&words, if newer { "newer" } else { "small" }), column, row as i32 + 1, 1, 1);
         }
     }
     let scroll =

@@ -571,26 +571,25 @@ impl App {
         if typing || !panel.list.has_focus() {
             return false;
         }
+        let is_plain = (mods - Mods::SHIFT_MASK).is_empty();
+        let sign = typed.to_unicode().filter(|c| is_plain && !c.is_control() && *c != ' ');
         match key {
             gdk::Key::Return if mods.is_empty() => self.open_selected(side),
             gdk::Key::space if mods.is_empty() => self.view_selected(false),
             gdk::Key::space if mods == Mods::SHIFT_MASK => panel.list.mark_and_go_down(),
             gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),
-            gdk::Key::KP_Add => self.select_by_pattern(true),
-            gdk::Key::KP_Subtract => self.select_by_pattern(false),
-            gdk::Key::KP_Multiply => panel.list.select_where(|_, _, was| !was),
+            // Also without the numeric keypad, which many laptops do not have
+            _ if sign == Some('+') => self.select_by_pattern(true),
+            _ if sign == Some('-') => self.select_by_pattern(false),
+            _ if sign == Some('*') => panel.list.select_where(|_, _, was| !was),
             gdk::Key::F10 if mods.is_empty() => self.menus.open(self, 0),
             gdk::Key::Menu => self.show_context_menu(side, 40.0, 60.0),
             gdk::Key::Escape if panel.has_filter() => self.close_filter(side),
             gdk::Key::Escape if panel.is_flat() => self.toggle_flat(),
-            _ => {
-                let letter = typed.to_unicode().filter(|c| !c.is_control() && *c != ' ');
-                let plain = (mods - Mods::SHIFT_MASK).is_empty();
-                match letter {
-                    Some(letter) if plain && self.options().typing_filters => self.open_filter(side, letter.encode_utf8(&mut [0; 4])),
-                    _ => return false,
-                }
-            }
+            _ => match sign {
+                Some(letter) if self.options().typing_filters => self.open_filter(side, letter.encode_utf8(&mut [0; 4])),
+                _ => return false,
+            },
         }
         true
     }

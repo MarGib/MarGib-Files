@@ -278,6 +278,8 @@ impl App {
         panel.path_bar.connect(move |click| {
             app.activate(side, true);
             match click {
+                // The name of the folder ends the list of all files inside
+                Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
@@ -611,6 +613,8 @@ impl App {
         }
         if panel.state.borrow().results {
             parts.insert(0, (t("Search results").into(), path.clone()));
+        } else if panel.is_flat() {
+            parts.insert(0, (t("All Files in Subfolders").into(), path.clone()));
         }
         parts.reverse();
         panel.path_bar.show(parts);
@@ -872,11 +876,14 @@ impl App {
             if n == s.tab {
                 button.add_css_class("current");
                 // Once it has its place
-                let (view, own) = (panel.tabs_view.downgrade(), button.downgrade());
-                glib::idle_add_local_once(move || {
-                    if let (Some(view), Some(tab)) = (view.upgrade(), own.upgrade().filter(|t| t.parent().is_some())) {
-                        view.scroll_to(&tab, None);
+                let frames = Cell::new(0);
+                let view = panel.tabs_view.clone();
+                button.add_tick_callback(move |tab, _| {
+                    if frames.replace(frames.get() + 1) == 0 {
+                        return glib::ControlFlow::Continue;
                     }
+                    view.scroll_to(tab, None);
+                    glib::ControlFlow::Break
                 });
             }
             let app = self.clone();
