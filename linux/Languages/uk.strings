@@ -562,6 +562,8 @@
 "The phone has no content for this file. The original is probably only in the cloud." = "Телефон не має вмісту цього файлу. Оригінал, мабуть, лише в хмарі.";
 "The phone is charging but not sharing its files" = "Телефон заряджається, але не надає файлів";
 "The phone sent more than it had promised." = "Телефон надіслав більше, ніж обіцяв.";
+"The phone stopped answering" = "Телефон перестав відповідати";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Телефон перестав відповідати. Від'єднайте кабель, зачекайте 5 секунд і підключіть знову. Нічого не втрачено.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Телефон від'єднано. Підключіть його, і копіювання продовжиться саме.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The program finds photos and videos" = "Програма знайде фото й відео";
@@ -623,6 +625,7 @@
 "Unpacking failed." = "Не вдалося розпакувати.";
 "Unpacking…" = "Розпакування…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Від'єднайте кабель і підключіть знову, найкраще просто до комп'ютера. Деякі кабелі лише заряджають: спробуйте інший.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Від'єднайте кабель, зачекайте 5 секунд і підключіть знову.";
 "Update and Restart" = "Оновити й перезапустити";
 "UPPERCASE" = "ВЕЛИКІ ЛІТЕРИ";
 "Use this disk" = "Використати цей диск";

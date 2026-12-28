@@ -553,12 +553,13 @@ impl Window {
     fn fill_guide(self: &Rc<Self>, maker: Option<Maker>, away: Option<Away>) {
         clear(&self.guide);
         let is_apple = maker == Some(Maker::Apple) || self.source.borrow().as_ref().is_some_and(|s| s.address.contains("Apple") || s.address.starts_with("afc://"));
-        let is_connected = maker.is_some() || matches!(away, Some(Away::Locked | Away::Busy));
+        let is_connected = maker.is_some() || matches!(away, Some(Away::Locked | Away::Busy | Away::Frozen));
         let (title, text) = match (away, is_connected) {
             (Some(Away::Busy), _) => (t("Another program is using the phone"), t("Close the window of the file manager or the photo program that shows the phone.")),
             (Some(Away::Locked), _) if is_apple => {
                 (t("Unlock the iPhone and tap “Trust”"), t("The question comes once for each computer. If you refused, unplug the cable and plug it in again."))
             }
+            (Some(Away::Frozen), _) => (t("The phone stopped answering"), t("Unplug the cable, wait 5 seconds and plug it in again.")),
             (Some(Away::Locked), _) => (t("Unlock the phone and allow access to its files"), ""),
             (_, true) => (t("The phone is charging but not sharing its files"), ""),
             _ => (t("No phone is connected"), t("If it is charging, this cable may not carry data. Try another one.")),
@@ -643,7 +644,7 @@ impl Window {
                     return own.show_guide();
                 }
                 Ok(Err(Trouble::Silent)) => {
-                    own.away.set(Some(Away::Locked));
+                    own.away.set(Some(Away::Frozen));
                     return own.show_guide();
                 }
                 Ok(Err(Trouble::File(why))) => own.reading.set_text(&why),

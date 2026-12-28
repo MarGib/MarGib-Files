@@ -638,7 +638,7 @@ fn a_look_does_not_wait_for_the_whole_film() {
             let line = line.clone();
             *answer.lock().unwrap() = Some(thread::spawn(move || {
                 let start = Instant::now();
-                let bytes = line.ask(Rank::Look, &Cancel::default(), |link| link.read("DCIM/a.jpg", 0, 1 << 20)).unwrap();
+                let bytes = line.ask(Rank::Look, &Cancel::default(), |link| link.read("DCIM/a.jpg", 1 << 20, 0, 1 << 20)).unwrap();
                 (bytes, start.elapsed())
             }));
         }

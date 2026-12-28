@@ -56,6 +56,8 @@ pub enum Away {
     /// It is there and shows nothing: locked, or nobody allowed this computer to read it
     Locked,
     Busy,
+    /// It answers nothing any more, and only a loose cable helps
+    Frozen,
 }
 
 #[derive(Debug)]
@@ -82,6 +84,14 @@ pub trait Phone: Send + Sync {
     fn connect(&self, stop: &gio::Cancellable) -> Tried<Box<dyn Session>>;
     /// Photos are changed on the way to the computer, so their sizes differ from the promised ones
     fn converts(&self) -> bool {
+        false
+    }
+    /// A new number with every connection of the cable, 0 without it. None when nobody watches the cable.
+    fn cable(&self) -> Option<u32> {
+        None
+    }
+    /// Opening a file brings all of it at once, which takes long for a film
+    fn opens_whole(&self) -> bool {
         false
     }
 }

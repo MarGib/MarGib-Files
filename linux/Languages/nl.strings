@@ -562,6 +562,8 @@
 "The phone has no content for this file. The original is probably only in the cloud." = "De telefoon heeft de inhoud van dit bestand niet. Het origineel staat waarschijnlijk alleen in de cloud.";
 "The phone is charging but not sharing its files" = "De telefoon laadt op, maar deelt zijn bestanden niet";
 "The phone sent more than it had promised." = "De telefoon stuurde meer dan aangekondigd.";
+"The phone stopped answering" = "De telefoon antwoordt niet meer";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "De telefoon antwoordt niet meer. Koppel de kabel los, wacht 5 seconden en sluit hem weer aan. Er is niets verloren.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "De telefoon is losgekoppeld. Sluit hem aan en het kopiëren gaat vanzelf verder.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The program finds photos and videos" = "Het programma vindt foto's en video's";
@@ -623,6 +625,7 @@
 "Unpacking failed." = "Uitpakken is mislukt.";
 "Unpacking…" = "Uitpakken…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Koppel de kabel los en sluit hem weer aan, het liefst rechtstreeks op de computer. Sommige kabels laden alleen op: probeer een andere.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Koppel de kabel los, wacht 5 seconden en sluit hem weer aan.";
 "Update and Restart" = "Werk bij en open opnieuw";
 "UPPERCASE" = "HOOFDLETTERS";
 "Use this disk" = "Deze schijf gebruiken";

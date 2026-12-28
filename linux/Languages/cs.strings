@@ -562,6 +562,8 @@
 "The phone has no content for this file. The original is probably only in the cloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen v cloudu.";
 "The phone is charging but not sharing its files" = "Telefon se nabíjí, ale nesdílí soubory";
 "The phone sent more than it had promised." = "Telefon poslal víc, než ohlásil.";
+"The phone stopped answering" = "Telefon přestal odpovídat";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Telefon přestal odpovídat. Odpojte kabel, počkejte 5 sekund a znovu ho připojte. Nic se neztratilo.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Telefon byl odpojen. Připojte ho a kopírování bude samo pokračovat.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
 "The program finds photos and videos" = "Program najde fotky a videa";
@@ -623,6 +625,7 @@
 "Unpacking failed." = "Rozbalení se nezdařilo.";
 "Unpacking…" = "Rozbalování…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Odpojte kabel a znovu ho připojte, nejlépe přímo do počítače. Některé kabely jen nabíjejí: zkuste jiný.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Odpojte kabel, počkejte 5 sekund a znovu ho připojte.";
 "Update and Restart" = "Aktualizovat a restartovat";
 "UPPERCASE" = "VELKÁ PÍSMENA";
 "Use this disk" = "Použít tento disk";

@@ -96,6 +96,7 @@ pub fn away_text(now: Now) -> Option<&'static str> {
     Some(match now {
         Now::Phone(Away::Missing) => t("The phone was disconnected. Plug it in and copying continues by itself."),
         Now::Phone(Away::Locked) => t("Unlock the phone and allow access to its files."),
+        Now::Phone(Away::Frozen) => t("The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost."),
         Now::Phone(Away::Busy) => t("Another program is using the phone. Close it, and copying continues by itself."),
         Now::Disk => t("The disk with the copies is not there. Connect it and copying continues by itself."),
         Now::Copying | Now::Checking | Now::Paused => return None,

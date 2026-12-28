@@ -384,6 +384,7 @@ impl Run<'_> {
             Ok(list) => Ok(list.is_empty().then_some(Away::Locked)),
             Err(Trouble::Away(away)) => Ok(Some(away)),
             Err(Trouble::Cancelled) => Err(Trouble::Cancelled),
+            Err(Trouble::Silent) => Ok(Some(Away::Frozen)),
             Err(_) => Ok(Some(Away::Missing)),
         }
     }
@@ -394,7 +395,12 @@ impl Run<'_> {
         loop {
             self.say(Now::Phone(away));
             pause = pauses.next().unwrap_or(pause);
+            let cable = self.task.line.phone().cable();
             self.sleep(pause)?;
+            // Its driver hangs, so asking again only makes it worse. A new cable connection wakes the work.
+            while away == Away::Frozen && cable.is_some() && self.task.line.phone().cable() == cable {
+                self.sleep(PAUSES[0])?;
+            }
             self.renew()?;
             match self.what_is_missing() {
                 Ok(None) => return Ok(()),
@@ -565,8 +571,8 @@ impl Run<'_> {
         let is_ended = self.task.journal.files[n].length.is_some();
         let whole = self.whole_pieces(n)?.min(self.task.journal.files[n].sums.len() - usize::from(is_ended));
         let Some(last) = whole.checked_sub(1) else { return Ok(0) };
-        let path = self.item(n).path.clone();
-        let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, (last * CHUNK) as u64, CHUNK))?;
+        let (path, size) = (self.item(n).path.clone(), self.item(n).size);
+        let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, size, (last * CHUNK) as u64, CHUNK))?;
         Ok(if self.task.journal.files[n].sums[last] == openssl::sha::sha256(&piece) { whole } else { 0 })
     }
 
@@ -608,8 +614,8 @@ impl Run<'_> {
     /// Gives back how long the file is now.
     fn pieces(&mut self, n: usize, item: &Item, file: &mut File, from: &mut usize, sums: &mut Vec<Sum>) -> Tried<u64> {
         let ask = |at: u64| {
-            let path = item.path.clone();
-            self.task.line.begin(Rank::Copy, move |link| link.read(&path, at, CHUNK))
+            let (path, size) = (item.path.clone(), item.size);
+            self.task.line.begin(Rank::Copy, move |link| link.read(&path, size, at, CHUNK))
         };
         let mut at = (*from * CHUNK) as u64;
         let start = self.progress.bytes_done;
@@ -622,8 +628,8 @@ impl Run<'_> {
             let bytes = next.wait(&self.task.control.cancel)?;
             // The next piece comes while this one is counted and written
             let ask = |at: u64| {
-                let path = item.path.clone();
-                self.task.line.begin(Rank::Copy, move |link| link.read(&path, at, CHUNK))
+                let (path, size) = (item.path.clone(), item.size);
+                self.task.line.begin(Rank::Copy, move |link| link.read(&path, size, at, CHUNK))
             };
             let is_last = bytes.len() < CHUNK;
             let follows = (!is_last).then(|| ask(at + CHUNK as u64));
@@ -653,8 +659,8 @@ impl Run<'_> {
     fn ends_there_again(&self, item: &Item, length: u64) -> Tried<bool> {
         let mut again = 0;
         loop {
-            let path = item.path.clone();
-            let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, again, CHUNK))?;
+            let (path, size) = (item.path.clone(), item.size);
+            let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, size, again, CHUNK))?;
             again += piece.len() as u64;
             if piece.len() < CHUNK || again > length {
                 return Ok(again == length);

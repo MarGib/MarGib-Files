@@ -562,6 +562,8 @@
 "The phone has no content for this file. The original is probably only in the cloud." = "El teléfono no tiene el contenido de este archivo. El original está probablemente solo en la nube.";
 "The phone is charging but not sharing its files" = "El teléfono se carga, pero no comparte sus archivos";
 "The phone sent more than it had promised." = "El teléfono envió más de lo anunciado.";
+"The phone stopped answering" = "El teléfono dejó de responder";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "El teléfono dejó de responder. Desconecte el cable, espere 5 segundos y vuelva a conectarlo. No se ha perdido nada.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "El teléfono se desconectó. Conéctelo y la copia continuará sola.";
 "The photo is no longer on the phone." = "La foto ya no está en el teléfono.";
 "The program finds photos and videos" = "El programa encuentra las fotos y los vídeos";
@@ -623,6 +625,7 @@
 "Unpacking failed." = "Error al extraer.";
 "Unpacking…" = "Extrayendo…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Desconecte el cable y vuelva a conectarlo, mejor directamente al ordenador. Algunos cables solo cargan: pruebe otro.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Desconecte el cable, espere 5 segundos y vuelva a conectarlo.";
 "Update and Restart" = "Actualizar y reiniciar";
 "UPPERCASE" = "MAYÚSCULAS";
 "Use this disk" = "Usar este disco";

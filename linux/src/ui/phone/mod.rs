@@ -15,12 +15,12 @@ use margib_core::phone::target::{Disk, RealDisk};
 use margib_core::phone::task::Task;
 use margib_core::text::t;
 use margib_core::transfer::Work;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 /// A phone, or a folder with photos.
 #[derive(Clone, PartialEq, Debug)]
@@ -43,9 +43,11 @@ pub struct Unfinished {
 
 #[derive(Default)]
 pub struct Phones {
-    lines: RefCell<HashMap<String, (Arc<Line>, Arc<AtomicBool>)>>,
+    lines: RefCell<HashMap<String, (Arc<Line>, Arc<AtomicU32>)>>,
     pub tasks: RefCell<Vec<Arc<Task>>>,
     pub unfinished: RefCell<Vec<Unfinished>>,
+    /// Counts how often a cable was connected or came loose
+    cables: Cell<u32>,
     window: RefCell<Option<Rc<window::Window>>>,
 }
 
@@ -74,9 +76,9 @@ impl App {
     fn line_to(&self, source: &Source) -> Arc<Line> {
         let mut lines = self.phones.lines.borrow_mut();
         let new = || {
-            let is_connected = Arc::new(AtomicBool::new(true));
-            let device = Device { address: source.address.clone(), is_phone: source.is_phone, is_connected: is_connected.clone() };
-            (Arc::new(Line::new(Arc::new(device), Patience::default())), is_connected)
+            let cable = Arc::new(AtomicU32::new(1));
+            let device = Device { address: source.address.clone(), is_phone: source.is_phone, cable: cable.clone() };
+            (Arc::new(Line::new(Arc::new(device), Patience::default())), cable)
         };
         lines.entry(source.address.clone()).or_insert_with(new).0.clone()
     }
@@ -84,8 +86,12 @@ impl App {
     /// Called whenever something was plugged in or out.
     pub fn phones_changed(self: &Rc<Self>, volumes: &gio::VolumeMonitor) {
         let found = phones_in(volumes);
-        for (address, (_, is_connected)) in self.phones.lines.borrow().iter().filter(|l| is_phone(l.0)) {
-            is_connected.store(found.iter().any(|s| s.address == *address), Ordering::Relaxed);
+        for (address, (_, cable)) in self.phones.lines.borrow().iter().filter(|l| is_phone(l.0)) {
+            let is_there = found.iter().any(|s| s.address == *address);
+            if is_there != (cable.load(Ordering::Relaxed) > 0) {
+                self.phones.cables.set(self.phones.cables.get() + 1);
+                cable.store(if is_there { self.phones.cables.get() + 1 } else { 0 }, Ordering::Relaxed);
+            }
         }
         self.phones.tasks.borrow().iter().for_each(|t| t.control.nudge());
         if let Some(window) = self.phones.window.borrow().as_ref() {

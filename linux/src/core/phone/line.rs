@@ -39,11 +39,15 @@ impl Default for Patience {
     }
 }
 
+/// Bytes in a second from a slow device
+const SLOWEST: u64 = 2 << 20;
+
 type Job = Box<dyn FnOnce(&mut Link) + Send>;
 
 struct Running {
     number: u64,
     stop: gio::Cancellable,
+    leave: Cancel,
     beat: Beat,
     is_stopped: bool,
 }
@@ -83,8 +87,13 @@ impl Beat {
     fn now(&self) {
         *self.0.lock().unwrap() = Instant::now();
     }
+    /// Silence is right for so long.
+    fn later(&self, time: Duration) {
+        *self.0.lock().unwrap() = Instant::now() + time;
+    }
+    /// Nothing while silence is still right.
     fn age(&self) -> Duration {
-        self.0.lock().unwrap().elapsed()
+        Instant::now().saturating_duration_since(*self.0.lock().unwrap())
     }
 }
 
@@ -99,7 +108,10 @@ pub struct Link {
     phone: Arc<dyn Phone>,
     session: Option<Box<dyn Session>>,
     stream: Option<Stream>,
+    /// Ends a call that does not come back. The phone may not answer again after it.
     stop: gio::Cancellable,
+    /// Nobody waits any more: the call under way comes to its end, but no other one begins
+    leave: Cancel,
     beat: Beat,
 }
 
@@ -148,11 +160,16 @@ impl Link {
 
     /// A piece of a file; a shorter one only at its end. The next piece goes on in the same stream when nothing
     /// else came between.
-    pub fn read(&mut self, path: &str, at: u64, length: usize) -> Tried<Vec<u8>> {
+    /// `size` is the size of the whole file.
+    pub fn read(&mut self, path: &str, size: u64, at: u64, length: usize) -> Tried<Vec<u8>> {
         let mut stream = match self.stream.take() {
             Some(stream) if stream.path == path && stream.at == at => stream,
             _ => {
+                let (beat, opens_whole) = (self.beat.clone(), self.phone.opens_whole());
                 let (session, stop) = self.session()?;
+                if opens_whole {
+                    beat.later(Duration::from_secs(size / SLOWEST));
+                }
                 Stream { path: path.into(), at, from: session.open(path, at, stop)? }
             }
         };
@@ -162,6 +179,9 @@ impl Link {
             self.beat.now();
             if self.stop.is_cancelled() {
                 return Err(Trouble::Silent);
+            }
+            if self.leave.is_set() {
+                return Err(Trouble::Cancelled);
             }
             let most = buffer.len().min(length - bytes.len());
             match stream.from.read(&mut buffer[..most]) {
@@ -185,7 +205,7 @@ impl Drop for Line {
         queue.is_closed = true;
         queue.jobs.clear();
         if let Some(running) = &queue.running {
-            running.stop.cancel();
+            running.leave.cancel();
         }
         self.0.wake.notify_all();
     }
@@ -200,7 +220,7 @@ pub struct Ticket<T> {
 }
 
 fn serve(shared: &Arc<Shared>, thread: u64) {
-    let mut link = Link { phone: shared.phone.clone(), session: None, stream: None, stop: gio::Cancellable::new(), beat: Beat::new() };
+    let mut link = Link { phone: shared.phone.clone(), session: None, stream: None, stop: gio::Cancellable::new(), leave: Cancel::default(), beat: Beat::new() };
     loop {
         let job = {
             let mut queue = shared.queue();
@@ -213,8 +233,9 @@ fn serve(shared: &Arc<Shared>, thread: u64) {
                         link.renew();
                         link.stop = gio::Cancellable::new();
                     }
+                    link.leave = Cancel::default();
                     link.beat.now();
-                    queue.running = Some(Running { number, stop: link.stop.clone(), beat: link.beat.clone(), is_stopped: false });
+                    queue.running = Some(Running { number, stop: link.stop.clone(), leave: link.leave.clone(), beat: link.beat.clone(), is_stopped: false });
                     break job;
                 }
                 queue = shared.wake.wait(queue).unwrap_or_else(|e| e.into_inner());
@@ -282,7 +303,7 @@ impl<T> Ticket<T> {
             if cancel.is_set() {
                 queue.jobs.remove(&(self.rank, self.number));
                 if let Some(running) = queue.running.as_ref().filter(|r| r.number == self.number) {
-                    running.stop.cancel();
+                    running.leave.cancel();
                 }
                 return Err(Trouble::Cancelled);
             }

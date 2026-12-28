@@ -562,6 +562,8 @@
 "The phone has no content for this file. The original is probably only in the cloud." = "The phone has no content for this file. The original is probably only in the cloud.";
 "The phone is charging but not sharing its files" = "The phone is charging but not sharing its files";
 "The phone sent more than it had promised." = "The phone sent more than it had promised.";
+"The phone stopped answering" = "The phone stopped answering";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "The phone was disconnected. Plug it in and copying continues by itself.";
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";
 "The program finds photos and videos" = "The program finds photos and videos";
@@ -623,6 +625,7 @@
 "Unpacking failed." = "Unpacking failed.";
 "Unpacking…" = "Unpacking…";
 "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Unplug the cable, wait 5 seconds and plug it in again.";
 "Update and Restart" = "Update and Restart";
 "UPPERCASE" = "UPPERCASE";
 "Use this disk" = "Use this disk";

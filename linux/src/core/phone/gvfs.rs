@@ -5,7 +5,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::io::Read;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU32, Ordering};
 
 const WHAT: &str = "standard::name,standard::type,standard::size,time::modified";
 const NO_LINKS: gio::FileQueryInfoFlags = gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS;
@@ -15,8 +15,8 @@ const NO_LINKS: gio::FileQueryInfoFlags = gio::FileQueryInfoFlags::NOFOLLOW_SYML
 pub struct Device {
     pub address: String,
     pub is_phone: bool,
-    /// Whether the phone is on its cable. The window keeps this true or false.
-    pub is_connected: Arc<AtomicBool>,
+    /// A new number with every connection of the cable, 0 without it. The window keeps it.
+    pub cable: Arc<AtomicU32>,
 }
 
 struct Attached {
@@ -43,7 +43,7 @@ impl Phone for Device {
         if !self.is_phone {
             return if attached.root.query_exists(Some(stop)) { Ok(Box::new(attached)) } else { Err(Trouble::Away(Away::Missing)) };
         }
-        if !self.is_connected.load(Ordering::Relaxed) {
+        if self.cable.load(Ordering::Relaxed) == 0 {
             return Err(Trouble::Away(Away::Missing));
         }
         // After the cable was loose, the system has to attach the phone anew
@@ -66,6 +66,14 @@ impl Phone for Device {
 
     fn converts(&self) -> bool {
         self.address.starts_with("gphoto2://") || self.address.starts_with("afc://")
+    }
+
+    fn cable(&self) -> Option<u32> {
+        self.is_phone.then(|| self.cable.load(Ordering::Relaxed))
+    }
+
+    fn opens_whole(&self) -> bool {
+        self.address.starts_with("gphoto2://")
     }
 }
 
