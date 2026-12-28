@@ -329,7 +329,20 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
                     list.push(Entry::Group(symbol, t(title).into(), inside));
                 }
             }
-            list.extend(menu::entries(&["metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "performClose"]));
+            list.extend(menu::entries(&[
+                "metadata",
+                "exportList",
+                "revealInFinder",
+                "-",
+                "moveToTrash",
+                "deleteForever",
+                "-",
+                "settings",
+                "-",
+                "closeTab",
+                "reopenTab",
+                "performClose",
+            ]));
         }
         "Edit|menu" => add(&[
             "undo",
@@ -355,23 +368,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.push(toolbar_menu(app));
             list.extend(menu::entries(&["-", "switchFullScreen"]));
         }
-        "Go|menu" => add(&[
-            "goBack",
-            "goForward",
-            "goUp",
-            "goHome",
-            "editPath",
-            "leftDisk",
-            "rightDisk",
-            "-",
-            "switchPanel",
-            "sameFolder",
-            "swapPanels",
-            "nextTab",
-            "previousTab",
-            "closeOtherTabs",
-            "reopenTab",
-        ]),
+        "Go|menu" => add(&["goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-", "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab"]),
         "Commands" => add(&[
             "search",
             "photosFromPhone",

@@ -301,6 +301,8 @@ impl Session for Talk {
         }
         if let Some(gone) = &self.phone.gone {
             fs::write(gone.join(path.replace('/', "|")), "").unwrap();
+            // Leaves enough time to be killed in the middle, however fast the computer is
+            thread::sleep(Duration::from_millis(4));
             thread::sleep(Duration::from_millis(self.phone.dice.below(6)));
         }
         assert!(self.phone.files.lock().unwrap().remove(path).is_some(), "{path} was deleted twice");

@@ -229,6 +229,9 @@ impl App {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
+                    if !is_folder && app.active() == side {
+                        app.view_selected(true);
+                    }
                 }
                 Err(e) => dialogs::info(&app.window, title, &e.to_string()),
             }
