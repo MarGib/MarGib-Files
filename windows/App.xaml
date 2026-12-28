@@ -29,8 +29,8 @@
         <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B" />
         <SolidColorBrush x:Key="AccentRed" Color="#F87171" />
 
-        <SolidColorBrush x:Key="CmpUniqueBg" Color="#1A3252" />
-        <SolidColorBrush x:Key="CmpNewerBg" Color="#14382A" />
+        <SolidColorBrush x:Key="CmpUniqueBg" Color="#14382A" />
+        <SolidColorBrush x:Key="CmpNewerBg" Color="#1A3252" />
         <SolidColorBrush x:Key="CmpDiffBg" Color="#3E2D12" />
 
         <!-- File-Type Semantic Colors (Dark Mode defaults) -->
@@ -55,122 +55,6 @@
         <SolidColorBrush x:Key="TypeLnkFg" Color="#94A3B8" />
         <SolidColorBrush x:Key="TypeLnkBg" Color="#1E293B" />
 
-        <!-- Crisp Color-Coded File-Type Badge (never clips!) -->
-        <DataTemplate x:Key="FileTypeBadgeTemplate">
-            <Border x:Name="Badge" CornerRadius="4" Padding="4,1" MinWidth="30" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource BgBadge}">
-                <TextBlock x:Name="Glyph" Text="{Binding IconGlyph}" FontSize="8.8" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
-            </Border>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding FileKind}" Value="dir">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeDirBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeDirFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="remote">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeImgBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeImgFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="exe">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeExeBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeExeFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="pdf">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypePdfBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypePdfFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="img">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeImgBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeImgFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="doc">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeDocBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeDocFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="sheet">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeDocBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeDocFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="zip">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeZipBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeZipFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="audio">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeAudioBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeAudioFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="video">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeVideoBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeVideoFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="code">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeCodeBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeCodeFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="text">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeCodeBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeCodeFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="lnk">
-                    <Setter TargetName="Badge" Property="Background" Value="{DynamicResource TypeLnkBg}" />
-                    <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource TypeLnkFg}" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
-        <!-- Semantic Colorized File/Folder Name + User Color Tag dot -->
-        <DataTemplate x:Key="ColorizedNameTemplate">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="{Binding TagDot}" Foreground="{Binding TagDotBrushHex}" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" />
-                <TextBlock x:Name="Txt" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" />
-            </StackPanel>
-            <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding FileKind}" Value="dir">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeDirFg}" />
-                    <Setter TargetName="Txt" Property="FontWeight" Value="SemiBold" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="remote">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeImgFg}" />
-                    <Setter TargetName="Txt" Property="FontWeight" Value="SemiBold" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="exe">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeExeFg}" />
-                    <Setter TargetName="Txt" Property="FontWeight" Value="SemiBold" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="pdf">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypePdfFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="img">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeImgFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="doc">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeDocFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="sheet">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeDocFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="zip">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeZipFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="audio">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeAudioFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="video">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeVideoFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="code">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeCodeFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="text">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeCodeFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding FileKind}" Value="lnk">
-                    <Setter TargetName="Txt" Property="Foreground" Value="{DynamicResource TypeLnkFg}" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
-                    <Setter TargetName="Txt" Property="Foreground" Value="#FFFFFF" />
-                </DataTrigger>
-            </DataTemplate.Triggers>
-        </DataTemplate>
-
         <LinearGradientBrush x:Key="WindowBgGradient" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#070D1A" Offset="0" />
             <GradientStop Color="#0C1528" Offset="0.5" />
@@ -191,9 +75,9 @@
         </Style>
 
         <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#2563EB" />
-            <Setter Property="Foreground" Value="#FFFFFF" />
-            <Setter Property="BorderBrush" Value="#3B82F6" />
+            <Setter Property="Background" Value="{DynamicResource ButtonBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ButtonBg}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="10,5" />
             <Setter Property="FontSize" Value="11.5" />
@@ -207,7 +91,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1D4ED8" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonHoverBg}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
@@ -247,6 +131,28 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SidebarRow" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Margin" Value="0,0,0,1" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="DriveChipButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
             <Setter Property="Padding" Value="7,2" />
             <Setter Property="FontSize" Value="11" />
@@ -271,9 +177,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2563EB" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ButtonBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
@@ -297,8 +203,66 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
-                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
                         </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBlue}" /></Trigger>
+                <Trigger Property="AcceptsReturn" Value="True"><Setter Property="VerticalContentAlignment" Value="Top" /></Trigger>
+                <Trigger Property="TextWrapping" Value="Wrap"><Setter Property="VerticalContentAlignment" Value="Top" /></Trigger>
+                <Trigger Property="VerticalScrollBarVisibility" Value="Auto"><Setter Property="VerticalContentAlignment" Value="Top" /></Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource BgInput}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBlue}" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BorderControl}" BorderThickness="1" CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBlue}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="{DynamicResource BgInput}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderControl}" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBox">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
+                            <ScrollViewer Focusable="False"><ItemsPresenter /></ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}"><ContentPresenter /></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" /></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -331,7 +295,7 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" Margin="8,0,20,0" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <ContentPresenter IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="8,0,20,0" VerticalAlignment="Center" HorizontalAlignment="Left" />
                             <Popup Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
                                 <Border Background="{DynamicResource BgPopup}" BorderBrush="{DynamicResource BorderControl}" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Padding="4" MinWidth="160">
                                     <ScrollViewer MaxHeight="320" SnapsToDevicePixels="True">
@@ -358,8 +322,8 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsHighlighted" Value="True">
-                                            <Setter TargetName="ItemBd" Property="Background" Value="#2563EB" />
-                                            <Setter Property="Foreground" Value="#FFFFFF" />
+                                            <Setter TargetName="ItemBd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -368,6 +332,105 @@
                     </Style>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <Style TargetType="Window">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="Background" Value="{DynamicResource BgPopup}" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource ActionButton}" />
+        <Style TargetType="TextBox" BasedOn="{StaticResource SearchFieldStyle}" />
+        <Style TargetType="ComboBox" BasedOn="{StaticResource DarkComboBoxStyle}" />
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent">
+                            <Border x:Name="Box" Width="17" Height="17" CornerRadius="4.5" BorderThickness="1.3" VerticalAlignment="Center" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource TextMuted}">
+                                <Path x:Name="Mark" Data="M3.5,7.2 L6.3,10 L11.2,4.4" Stroke="{DynamicResource ButtonText}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+                            </Border>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasContent" Value="False"><Setter Property="HorizontalAlignment" Value="Center" /></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBlue}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBlue}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource ButtonBg}" />
+                                <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScrollThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="Bar" Margin="3" CornerRadius="3" Background="{DynamicResource BorderControl}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource TextMuted}" /></Trigger>
+                            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bar" Property="Background" Value="{DynamicResource AccentBlue}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ScrollPage" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="MinWidth" Value="12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Border Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPage}" /></Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPage}" /></Track.IncreaseRepeatButton>
+                                <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" MinHeight="28" /></Track.Thumb>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="Height" Value="12" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Border Background="{TemplateBinding Background}">
+                                    <Track x:Name="PART_Track">
+                                        <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollPage}" /></Track.DecreaseRepeatButton>
+                                        <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollPage}" /></Track.IncreaseRepeatButton>
+                                        <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" MinWidth="28" /></Track.Thumb>
+                                    </Track>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style TargetType="DataGrid">
@@ -406,8 +469,8 @@
                     <Setter Property="Background" Value="{DynamicResource BgTabHover}" />
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#2563EB" />
-                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="Background" Value="{DynamicResource ButtonBg}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -427,7 +490,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Foreground" Value="#FFFFFF" />
+                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -463,18 +526,22 @@
                         <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}" Margin="0,1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                                <TextBlock Grid.Column="1" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource TextMuted}" FontSize="10.5" Margin="18,0,0,0" VerticalAlignment="Center" />
+                                <Path x:Name="Check" Data="M1,5 L4,8 L10,1.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Visibility="Hidden" />
+                                <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                <TextBlock x:Name="Keys" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource TextMuted}" FontSize="11.5" Margin="26,0,0,0" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2563EB" />
-                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                                <Setter TargetName="Keys" Property="Foreground" Value="{DynamicResource ButtonText}" />
                             </Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible" />                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -503,8 +570,8 @@
                                         <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" />
                                     </Trigger>
                                     <Trigger Property="IsSubmenuOpen" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#2563EB" />
-                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -523,7 +590,7 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                                            <ContentPresenter Margin="18,0,0,0" ContentSource="Header" VerticalAlignment="Center" RecognizesAccessKey="True" />
                                             <TextBlock Grid.Column="1" Text="▸" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="14,0,0,0" VerticalAlignment="Center" />
                                         </Grid>
                                     </Border>
@@ -538,8 +605,8 @@
                                 </Grid>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsHighlighted" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#2563EB" />
-                                        <Setter Property="Foreground" Value="#FFFFFF" />
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -550,6 +617,19 @@
         </Style>
 
         <Style TargetType="Separator">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="6,4" />
+            <Setter Property="Background" Value="{DynamicResource BorderSubtle}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{TemplateBinding Background}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Menus look for their separators under this key -->
+        <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
             <Setter Property="Height" Value="1" />
             <Setter Property="Margin" Value="6,4" />
             <Setter Property="Background" Value="{DynamicResource BorderSubtle}" />

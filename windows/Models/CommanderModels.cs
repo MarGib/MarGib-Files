@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -9,27 +10,20 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string FullPath { get; set; } = string.Empty;
+    public string Folder => System.IO.Path.GetDirectoryName(FullPath) ?? "";
     public string Extension { get; set; } = string.Empty;
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }
     public bool IsRemote { get; set; }
+    public bool IsHidden { get; set; }
+    /// <summary>The content is only in the cloud; reading it would download the file.</summary>
+    public bool IsCloudOnly { get; set; }
     public DateTime Modified { get; set; }
     public string AttributesText { get; set; } = string.Empty;
     public string CompareTag { get; set; } = string.Empty; // "", "unique", "newer", "older", "diff"
     public string TagColor { get; set; } = string.Empty; // "", "Red", "Orange", "Green", "Blue", "Purple"
-    public string TagDot => string.IsNullOrEmpty(TagColor) ? "" : "●";
-    public string TagDotBrushHex => TagColor switch
-    {
-        "Red" => "#EF4444",
-        "Orange" => "#F59E0B",
-        "Green" => "#22C55E",
-        "Blue" => "#38BDF8",
-        "Purple" => "#A855F7",
-        _ => "Transparent"
-    };
 
     private string? _cachedFileKind;
-    private string? _cachedIconGlyph;
     private string? _cachedModifiedDisplay;
     private string? _cachedSizeDisplay;
 
@@ -69,7 +63,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         return e switch
         {
             "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" => "exe",
-            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" => "img",
+            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" => "img",
             "pdf" => "pdf",
             "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
             "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" => "sheet",
@@ -83,39 +77,13 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         };
     }
 
-    public string IconGlyph => _cachedIconGlyph ??= FileKind switch
-    {
-        "parent" => "↩",
-        "remote" => "FTP",
-        "dir" => "DIR",
-        "exe" => "EXE",
-        "img" => "IMG",
-        "pdf" => "PDF",
-        "doc" => "DOC",
-        "sheet" => "XLS",
-        "zip" => "ZIP",
-        "audio" => "AUD",
-        "video" => "VID",
-        "code" => "COD",
-        "text" => "TXT",
-        "lnk" => "LNK",
-        _ => "•"
-    };
-
     public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : FormatBytes(SizeBytes);
 
     public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
 
-    public string RowBadgeBg => CompareTag switch
-    {
-        "unique" => "#1E3A5F",
-        "newer" => "#14382A",
-        "diff" => "#3E2D12",
-        _ => "Transparent"
-    };
-
     public static string FormatBytes(long bytes)
     {
+        if (bytes >= 1024L * 1024 * 1024 * 1024) return $"{bytes / (1024.0 * 1024.0 * 1024.0 * 1024.0):0.00} TB";
         if (bytes >= 1024L * 1024 * 1024) return $"{bytes / (1024.0 * 1024.0 * 1024.0):0.00} GB";
         if (bytes >= 1024L * 1024) return $"{bytes / (1024.0 * 1024.0):0.0} MB";
         if (bytes >= 1024L) return $"{bytes / 1024.0:0.0} KB";
@@ -144,20 +112,22 @@ public sealed class TransferJob : INotifyPropertyChanged
     public string Operation { get; set; } = "Copy"; // Copy, Move, Delete, Upload, Download
     public string Title { get; set; } = string.Empty;
     public CancellationTokenSource Cts { get; } = new();
+    /// <summary>Files that could not be transferred, each with the reason.</summary>
+    public List<string> Errors { get; } = new();
     public ManualResetEventSlim PauseEvent { get; } = new(true);
 
     private bool _isPaused;
-    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); OnPropertyChanged(nameof(StatusLine)); } }
-    public string PauseGlyph => IsPaused ? "▶" : "⏸";
+    public bool IsPaused { get => _isPaused; set { _isPaused = value; if (value) PauseEvent.Reset(); else PauseEvent.Set(); OnPropertyChanged(); OnPropertyChanged(nameof(PauseGlyph)); } }
+    public string PauseGlyph => IsPaused ? "\uE768" : "\uE769"; // in Segoe MDL2 Assets
 
     private double _percent;
-    public double Percent { get => _percent; set { _percent = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    public double Percent { get => _percent; set { _percent = value; OnPropertyChanged(); OnPropertyChanged(nameof(PercentText)); } }
 
     private string _speedText = "0 MB/s";
-    public string SpeedText { get => _speedText; set { _speedText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    public string SpeedText { get => _speedText; set { _speedText = value; OnPropertyChanged(); } }
 
-    private string _detailText = "Waiting...";
-    public string DetailText { get => _detailText; set { _detailText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
+    private string _detailText = "…";
+    public string DetailText { get => _detailText; set { _detailText = value; OnPropertyChanged(); } }
 
     private bool _isDone;
     public bool IsDone { get => _isDone; set { _isDone = value; OnPropertyChanged(); } }
@@ -165,7 +135,7 @@ public sealed class TransferJob : INotifyPropertyChanged
     private bool _isFailed;
     public bool IsFailed { get => _isFailed; set { _isFailed = value; OnPropertyChanged(); } }
 
-    public string StatusLine => $"{Percent:0}%  •  {SpeedText}  •  {DetailText}";
+    public string PercentText => $"{Percent / 100:P0}";
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? prop = null)
@@ -182,6 +152,7 @@ public sealed class PanelTabState
         : System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is string n && n.Length > 0
             ? n
             : Path;
+    public string Title => RemoteSite != null ? "🌐 " + RemoteSite.Host : Label;
     public RemoteSite? RemoteSite { get; set; }
     public string? SessionPassword { get; set; }
     public bool IsRemote => RemoteSite != null;

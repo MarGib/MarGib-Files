@@ -5,167 +5,172 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using Button = System.Windows.Controls.Button;
-using KeyEventArgs = System.Windows.Input.KeyEventArgs;
-using MessageBox = System.Windows.MessageBox;
+using MarGibFiles.Controls;
+using static MarGibFiles.Services.LocalizationService;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using Orientation = System.Windows.Controls.Orientation;
 using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Services;
 
+/// <summary>The text editor. It keeps the encoding of the file and never loses changes, neither its own nor those of another program.</summary>
 public static class EditorService
 {
+    private const int LargestFile = 2 * 1024 * 1024;
+
+    /// <summary>True when the file was saved.</summary>
     public static bool OpenEditor(Window owner, string path)
     {
-        if (!File.Exists(path)) return false;
-        bool pl = LocalizationService.CurrentCode == "pl";
-        bool dirty = false;
-        bool savedAny = false;
-
-        string content;
-        Encoding enc = Encoding.UTF8;
+        string name = Path.GetFileName(path), text;
+        Encoding encoding;
+        DateTime onDisk;
         try
         {
-            byte[] bytes = File.ReadAllBytes(path);
-            if (bytes.Length > 2 * 1024 * 1024)
+            if (new FileInfo(path).Length > LargestFile)
             {
-                DialogsService.ShowInfo(owner, "Editor", pl ? "Plik jest większy niż 2 MB — otwieram w Quick Look." : "File exceeds 2 MB — opening in Quick Look.", "ℹ", "#38BDF8");
+                DialogsService.ShowInfo(owner, name, T("Files over 2 MB open in the viewer."));
                 QuickLookService.Show(owner, path);
                 return false;
             }
-            content = enc.GetString(bytes);
+            onDisk = File.GetLastWriteTimeUtc(path);
+            byte[] bytes = File.ReadAllBytes(path);
+            (text, encoding) = TextFiles.Decode(bytes, bytes.Length);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DialogsService.ShowInfo(owner, "Editor", ex.Message, "✕", "#EF4444");
+            DialogsService.ShowInfo(owner, name, ex.Message, "✕", "#EF4444");
             return false;
         }
 
-        var win = new Window
+        bool saved = false;
+        var win = Ui.Dialog(owner, name, 940, 660);
+
+        var body = new TextBox
         {
-            Title = $"{Path.GetFileName(path)} — MarGib Files Editor",
-            Width = 920, Height = 640,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgPrimary")
+            Text = text, AcceptsReturn = true, AcceptsTab = true, BorderThickness = new Thickness(0), Padding = new Thickness(12, 10, 12, 10),
+            FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 13, VerticalContentAlignment = VerticalAlignment.Top,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, IsUndoEnabled = true
         };
+        System.Windows.Automation.AutomationProperties.SetName(body, name);
+        body.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");
 
-        var root = new Grid();
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        var status = Ui.Note("");
+        status.TextWrapping = TextWrapping.NoWrap;
+        status.TextTrimming = TextTrimming.CharacterEllipsis;
+        string original = text;
+        bool unix = text.IndexOf('\n') >= 0 && !text.Contains("\r\n"); // Enter writes the line ends of Windows, which such a file does not use
+        bool IsChanged() => body.Text != original;
 
-        // Toolbar
-        var bar = new Border
+        void ShowStatus()
         {
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgCard"),
-            BorderBrush = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle"),
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Padding = new Thickness(10, 6, 10, 6)
-        };
-        var dock = new DockPanel();
-        var rightTools = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        var tbFind = new TextBox { Width = 160, Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 4, 0), Padding = new Thickness(6, 3, 6, 3) };
-        var btnFind = new Button { Content = pl ? "🔍 Szukaj" : "🔍 Find", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0) };
-        var btnWrap = new Button { Content = pl ? "↩ Zawijanie" : "↩ Wrap", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0) };
-        var btnSave = new Button { Content = pl ? "💾 Zapisz (Ctrl+S)" : "💾 Save (Ctrl+S)", Style = (Style)owner.FindResource("PrimaryButton") };
-        rightTools.Children.Add(tbFind); rightTools.Children.Add(btnFind); rightTools.Children.Add(btnWrap); rightTools.Children.Add(btnSave);
-        DockPanel.SetDock(rightTools, Dock.Right);
-        dock.Children.Add(rightTools);
-        dock.Children.Add(new TextBlock
-        {
-            Text = path, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"),
-            FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 10, 0)
-        });
-        bar.Child = dock;
-        Grid.SetRow(bar, 0);
-        root.Children.Add(bar);
-
-        // Editor body
-        var tb = new TextBox
-        {
-            Text = content,
-            AcceptsReturn = true,
-            AcceptsTab = true,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            FontFamily = new System.Windows.Media.FontFamily("Consolas"),
-            FontSize = 13,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgInput"),
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
-            CaretBrush = (System.Windows.Media.Brush)owner.FindResource("AccentBlue"),
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(12, 10, 12, 10)
-        };
-        Grid.SetRow(tb, 1);
-        root.Children.Add(tb);
-
-        // Status bar
-        var statusBar = new Border
-        {
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgCard"),
-            BorderBrush = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle"),
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(12, 4, 12, 4)
-        };
-        var txtStatus = new TextBlock { FontSize = 11, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary") };
-        statusBar.Child = txtStatus;
-        Grid.SetRow(statusBar, 2);
-        root.Children.Add(statusBar);
-
-        void UpdateStatus()
-        {
-            int lines = tb.LineCount;
-            int idx = tb.CaretIndex;
-            int line = tb.GetLineIndexFromCharacterIndex(idx) + 1;
-            int col = idx - tb.GetCharacterIndexFromLineIndex(Math.Max(0, line - 1)) + 1;
-            txtStatus.Text = $"{(dirty ? "● " : "")}Ln {line}, Col {col}  •  {lines} {(pl ? "wierszy" : "lines")}  •  {tb.Text.Length:N0} {(pl ? "znaków" : "chars")}  •  UTF-8";
-            win.Title = $"{(dirty ? "● " : "")}{Path.GetFileName(path)} — MarGib Files Editor";
+            if (!body.IsLoaded) return; // line numbers are known only after the layout
+            int line = body.GetLineIndexFromCharacterIndex(body.CaretIndex);
+            int column = body.CaretIndex - Math.Max(0, body.GetCharacterIndexFromLineIndex(Math.Max(0, line)));
+            status.Text = T("Line {0}, column {1}", line + 1, column + 1) + "   •   " + T("Lines: {0}", body.LineCount) + "   •   " + TextFiles.NameOf(encoding);
         }
 
-        void Save()
+        bool Save()
         {
             try
             {
-                File.WriteAllText(path, tb.Text, enc);
-                dirty = false; savedAny = true;
-                UpdateStatus();
+                if (File.Exists(path) && File.GetLastWriteTimeUtc(path) != onDisk
+                    && !DialogsService.ShowConfirm(win, T("The file was changed by another program."), T("Saving replaces those changes."), isDanger: true, yes: T("Save anyway"))) return false;
+                encoding = TextFiles.Save(path, unix ? body.Text.Replace("\r\n", "\n") : body.Text, encoding);
+                onDisk = File.GetLastWriteTimeUtc(path);
+                original = body.Text;
+                win.Title = name;
+                ShowStatus();
+                return saved = true;
             }
-            catch (Exception ex) { DialogsService.ShowInfo(win, "Save Error", ex.Message, "✕", "#EF4444"); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                DialogsService.ShowInfo(win, name, ex.Message, "✕", "#EF4444");
+                return false;
+            }
         }
 
-        void FindNext()
+        // ── Finding ──
+
+        var find = Ui.Input(width: 220);
+        System.Windows.Automation.AutomationProperties.SetName(find, T("Find"));
+        var nothing = Ui.Note("");
+        nothing.VerticalAlignment = VerticalAlignment.Center;
+        nothing.Margin = new Thickness(10, 0, 0, 0);
+        void FindNext(bool back)
         {
-            string q = tbFind.Text;
-            if (string.IsNullOrEmpty(q)) return;
-            int start = Math.Min(tb.Text.Length, tb.SelectionStart + tb.SelectionLength);
-            int found = tb.Text.IndexOf(q, start, StringComparison.OrdinalIgnoreCase);
-            if (found < 0) found = tb.Text.IndexOf(q, 0, StringComparison.OrdinalIgnoreCase);
-            if (found >= 0) { tb.Select(found, q.Length); tb.Focus(); }
+            string all = body.Text, what = find.Text;
+            nothing.Text = "";
+            if (what.Length == 0 || all.Length == 0) return;
+            const StringComparison how = StringComparison.CurrentCultureIgnoreCase;
+            int from = back ? body.SelectionStart - 1 : body.SelectionStart + body.SelectionLength;
+            int at = back ? (from >= 0 ? all.LastIndexOf(what, from, how) : -1) : all.IndexOf(what, Math.Min(from, all.Length), how);
+            if (at < 0) at = back ? all.LastIndexOf(what, how) : all.IndexOf(what, how);
+            if (at < 0) { nothing.Text = T("Nothing found"); return; }
+            bool typing = find.IsKeyboardFocused;
+            body.Focus(); // a selection is drawn only in a field that has had the focus
+            body.Select(at, what.Length);
+            body.ScrollToLine(Math.Max(0, body.GetLineIndexFromCharacterIndex(at)));
+            if (typing) find.Focus();
+        }
+        var findRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 8, 12, 8), Visibility = Visibility.Collapsed };
+        findRow.Children.Add(find);
+        findRow.Children.Add(Ui.Button(win, "↑", () => FindNext(true)));
+        findRow.Children.Add(Ui.Button(win, "↓", () => FindNext(false)));
+        foreach (var b in findRow.Children.OfType<System.Windows.Controls.Button>()) b.MinWidth = 36;
+        findRow.Children.Add(nothing);
+
+        void ShowFind()
+        {
+            findRow.Visibility = Visibility.Visible;
+            if (body.SelectionLength > 0 && body.SelectedText.IndexOf('\n') < 0) find.Text = body.SelectedText;
+            win.Dispatcher.BeginInvoke(new Action(() => { find.Focus(); find.SelectAll(); }), System.Windows.Threading.DispatcherPriority.Input);
         }
 
-        tb.TextChanged += (_, _) => { dirty = true; UpdateStatus(); };
-        tb.SelectionChanged += (_, _) => UpdateStatus();
-        btnSave.Click += (_, _) => Save();
-        btnFind.Click += (_, _) => FindNext();
-        btnWrap.Click += (_, _) => tb.TextWrapping = tb.TextWrapping == TextWrapping.Wrap ? TextWrapping.NoWrap : TextWrapping.Wrap;
-        tbFind.KeyDown += (_, e) => { if (e.Key == Key.Enter) FindNext(); };
+        // ── The window ──
 
+        var wrap = new System.Windows.Controls.CheckBox { Content = T("Wrap lines"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        wrap.Click += (_, _) => body.TextWrapping = wrap.IsChecked == true ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        var bottom = new DockPanel { Margin = new Thickness(12, 8, 12, 9) };
+        var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        var saveButton = Ui.Button(win, T("Save"), () => Save(), main: true);
+        saveButton.IsDefault = false; // Enter belongs to the text
+        saveButton.ToolTip = "Ctrl+S";
+        right.Children.Add(wrap);
+        right.Children.Add(Ui.Button(win, T("Find"), ShowFind));
+        right.Children.Add(saveButton);
+        DockPanel.SetDock(right, Dock.Right);
+        bottom.Children.Add(right);
+        status.VerticalAlignment = VerticalAlignment.Center;
+        bottom.Children.Add(status);
+
+        var root = new DockPanel();
+        DockPanel.SetDock(findRow, Dock.Top);
+        DockPanel.SetDock(bottom, Dock.Bottom);
+        root.Children.Add(findRow);
+        root.Children.Add(bottom);
+        root.Children.Add(body);
+        win.Content = root;
+
+        body.TextChanged += (_, _) => { win.Title = IsChanged() ? "● " + name : name; ShowStatus(); };
+        body.SelectionChanged += (_, _) => ShowStatus();
+        find.PreviewKeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; FindNext(Keyboard.Modifiers == ModifierKeys.Shift); } };
         win.PreviewKeyDown += (_, e) =>
         {
-            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { Save(); e.Handled = true; }
-            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { tbFind.Focus(); tbFind.SelectAll(); e.Handled = true; }
-            else if (e.Key == Key.Escape) { win.Close(); e.Handled = true; }
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.S) { e.Handled = true; Save(); }
+            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { e.Handled = true; ShowFind(); }
+            else if (e.Key == Key.F3) { e.Handled = true; FindNext(Keyboard.Modifiers == ModifierKeys.Shift); }
         };
         win.Closing += (_, e) =>
         {
-            if (!dirty) return;
-            if (DialogsService.ShowConfirm(win, "Editor", pl ? "Zapisać niezapisane zmiany?" : "Save unsaved changes?")) Save();
+            if (!IsChanged()) return;
+            switch (DialogsService.AskToSave(win, T("Save changes to “{0}”?", name)))
+            {
+                case true: e.Cancel = !Save(); break;
+                case null: e.Cancel = true; break;
+            }
         };
-
-        UpdateStatus();
-        win.Content = root;
+        win.Loaded += (_, _) => { body.Focus(); body.CaretIndex = 0; ShowStatus(); };
         win.ShowDialog();
-        return savedAny;
+        return saved;
     }
 }

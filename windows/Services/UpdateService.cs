@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -14,15 +17,23 @@ namespace MarGibFiles.Services;
 /// Hardened, zero-dependency GitHub self-updater for MarGib Files (Windows).
 /// Queries /releases?per_page=30, skips drafts/prereleases, requires an attached
 /// MarGibFiles.exe asset, picks the highest version above CurrentVersion,
-/// strictly verifies SHA-256 against GitHub's digest field, waits for active
-/// transfers to finish, keeps a .bak copy until the new .exe launches, and
-/// restores all user settings on restart.
+/// strictly verifies SHA-256 against GitHub's digest field, blocks new file
+/// operations and waits for the running ones, then swaps the .exe in place.
+/// Windows allows renaming a running .exe, so no helper script is needed: the old
+/// version starts the new one, waits until its window works, and only then exits.
+/// The new version deletes the .bak copy. If it does not start, the old one returns.
 /// </summary>
 public static class UpdateService
 {
-    public const string CurrentVersion = "3.2.0";
+    /// <summary>The version in the project file, the only place where it is written.</summary>
+    public static readonly string CurrentVersion = typeof(UpdateService).Assembly.GetName().Version.ToString(3);
     private const string ReleasesListApi = "https://api.github.com/repos/MarGib/MarGib-Files/releases?per_page=30";
     private const string AssetFileName = "MarGibFiles.exe";
+
+    // Contract between versions: every future version must accept this argument and report back.
+    private const string UpdatedFromArg = "--updated-from";
+    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(60);
+    private static string ReadyEventName(int oldPid) => $@"Local\MarGibFiles.Update.{oldPid}";
 
     public sealed class UpdateInfo
     {
@@ -108,55 +119,33 @@ public static class UpdateService
         });
     }
 
+    /// <summary>
+    /// Downloads and verifies the new version, then replaces the running one.
+    /// Returns Ok when the new version is running and this process should exit.
+    /// </summary>
+    /// <param name="waitUntilIdle">Completes when no file operation runs and no dialog is open.</param>
+    /// <param name="savePreferences">Writes the settings to disk before returning.</param>
     public static async Task<(bool Ok, string Message)> DownloadAndApplyAsync(
         UpdateInfo info,
+        Func<Task> waitUntilIdle,
         Action savePreferences,
-        Func<bool>? hasActiveTransfers = null,
         Action<string>? onProgress = null)
     {
         if (string.IsNullOrWhiteSpace(info.DownloadUrl))
-            return (false, "No MarGibFiles.exe release asset URL available.");
+            return (false, T("This release has no file or no checksum for Windows. Nothing was replaced."));
 
         if (string.IsNullOrWhiteSpace(info.ExpectedSha256))
-            return (false, "Release asset is missing a SHA-256 digest on GitHub. Update aborted for safety.");
+            return (false, T("This release has no file or no checksum for Windows. Nothing was replaced."));
 
         string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
         if (string.IsNullOrEmpty(exePath) || !File.Exists(exePath))
             return (false, "Cannot determine running executable path.");
 
-        // Wait for any active file transfers to complete before replacing the executable.
-        if (hasActiveTransfers != null && hasActiveTransfers())
-        {
-            onProgress?.Invoke(UiStrings.Pick(
-                "Waiting for active transfers to finish…",
-                "Oczekiwanie na zakończenie trwającego kopiowania…",
-                "Warte auf laufende Übertragungen…",
-                "En attente de la fin des transferts…",
-                "In attesa della fine dei trasferimenti…",
-                "Esperando a que terminen las transferencias…",
-                "Wachten tot overdrachten klaar zijn…",
-                "A aguardar o fim das transferências…",
-                "Čekání na dokončení přenosů…",
-                "Очікування завершення копіювання…"));
-            while (hasActiveTransfers())
-                await Task.Delay(500);
-        }
-
         string tempNew = exePath + ".new";
-        string backupOld = exePath + ".bak";
+        bool installed = false;
         try
         {
-            onProgress?.Invoke(UiStrings.Pick(
-                $"Downloading v{info.LatestVersion}…",
-                $"Pobieranie v{info.LatestVersion}…",
-                $"Lade v{info.LatestVersion} herunter…",
-                $"Téléchargement v{info.LatestVersion}…",
-                $"Download v{info.LatestVersion}…",
-                $"Descargando v{info.LatestVersion}…",
-                $"Downloaden v{info.LatestVersion}…",
-                $"A transferir v{info.LatestVersion}…",
-                $"Stahování v{info.LatestVersion}…",
-                $"Завантаження v{info.LatestVersion}…"));
+            onProgress?.Invoke(T("Downloading v{0}…", info.LatestVersion));
 
             await Task.Run(() =>
             {
@@ -177,68 +166,147 @@ public static class UpdateService
             // 1. Basic PE check ("MZ" + sensible size)
             var fi = new FileInfo(tempNew);
             if (!fi.Exists || fi.Length < 100_000)
-                throw new InvalidDataException("Downloaded file is too small.");
+                throw new InvalidDataException(NotGenuine);
 
             using (var fs = File.OpenRead(tempNew))
             {
                 int b0 = fs.ReadByte(), b1 = fs.ReadByte();
                 if (b0 != 'M' || b1 != 'Z')
-                    throw new InvalidDataException("Downloaded file is not a valid Windows executable.");
+                    throw new InvalidDataException(NotGenuine);
             }
 
             // 2. Strict SHA-256 verification against GitHub digest field
             string actualSha256 = ComputeSha256Hex(tempNew);
             if (!string.Equals(actualSha256, info.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
-            {
-                try { File.Delete(tempNew); } catch { }
-                return (false, $"SHA-256 mismatch!\nExpected: {info.ExpectedSha256}\nActual:   {actualSha256}\n\nNothing was replaced.");
-            }
+                return (false, NotGenuine + $"\n\nSHA-256: {actualSha256}\n≠ {info.ExpectedSha256}");
 
-            // 3. Persist all user preferences before exiting
+            // 3. No new file operations from here on; let the running ones finish
+            FileWorkGate.Close();
+            await waitUntilIdle();
+
+            // 4. The new version reads the settings at start, so they must be on disk first
             savePreferences();
 
-            // 4. Detached swap script: keep old .exe as .bak until the new .exe starts cleanly; restore on failure!
-            int pid = Process.GetCurrentProcess().Id;
-            string batPath = Path.Combine(Path.GetTempPath(), $"margib_update_{pid}.cmd");
-            string script =
-                "@echo off\r\n" +
-                ":wait\r\n" +
-                $"tasklist /FI \"PID eq {pid}\" 2>NUL | find /I \"{pid}\" >NUL\r\n" +
-                "if not errorlevel 1 (\r\n" +
-                "  timeout /t 1 /nobreak >NUL\r\n" +
-                "  goto wait\r\n" +
-                ")\r\n" +
-                $"if exist \"{backupOld}\" del /F /Q \"{backupOld}\" >NUL 2>&1\r\n" +
-                $"move /Y \"{exePath}\" \"{backupOld}\" >NUL\r\n" +
-                $"move /Y \"{tempNew}\" \"{exePath}\" >NUL\r\n" +
-                $"if errorlevel 1 (\r\n" +
-                $"  move /Y \"{backupOld}\" \"{exePath}\" >NUL 2>&1\r\n" +
-                $"  del \"%~f0\" >NUL 2>&1\r\n" +
-                "  exit /b 1\r\n" +
-                ")\r\n" +
-                $"start \"\" \"{exePath}\"\r\n" +
-                "timeout /t 3 /nobreak >NUL\r\n" +
-                $"if exist \"{exePath}\" del /F /Q \"{backupOld}\" >NUL 2>&1\r\n" +
-                "del \"%~f0\" >NUL 2>&1\r\n";
-
-            File.WriteAllText(batPath, script, System.Text.Encoding.Default);
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "cmd.exe",
-                Arguments = $"/C \"{batPath}\"",
-                WindowStyle = ProcessWindowStyle.Hidden,
-                CreateNoWindow = true,
-                UseShellExecute = false
-            });
-
-            System.Windows.Application.Current.Shutdown();
-            return (true, "Updating...");
+            // 5. Swap the files and keep the old version until the new one reports that it works
+            onProgress?.Invoke(T("Starting v{0}…", info.LatestVersion));
+            installed = await Task.Run(() => SwapAndStart(exePath, tempNew));
+            return installed ? (true, "") : (false, T("The new version did not start. The previous version has been restored."));
         }
         catch (Exception ex)
         {
-            try { if (File.Exists(tempNew)) File.Delete(tempNew); } catch { }
             return (false, ex.Message);
+        }
+        finally
+        {
+            if (!installed)
+            {
+                try { File.Delete(tempNew); } catch { }
+                FileWorkGate.Open();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Called once the main window works: tells the old version it may exit, then removes its .bak copy.
+    /// </summary>
+    public static void ConfirmStarted()
+    {
+        string exePath = Process.GetCurrentProcess().MainModule?.FileName ?? "";
+        if (string.IsNullOrEmpty(exePath)) return;
+
+        string[] args = Environment.GetCommandLineArgs();
+        int idx = Array.IndexOf(args, UpdatedFromArg);
+        int oldPid = idx >= 0 && idx + 1 < args.Length && int.TryParse(args[idx + 1], out int pid) ? pid : 0;
+
+        Task.Run(() =>
+        {
+            Process? old = null;
+            if (oldPid != 0)
+            {
+                try { old = Process.GetProcessById(oldPid); } catch (ArgumentException) { }
+                if (EventWaitHandle.TryOpenExisting(ReadyEventName(oldPid), out var ready))
+                    using (ready) ready.Set();
+            }
+
+            try
+            {
+                using (old) old?.WaitForExit(30_000);
+                string backup = exePath + ".bak";
+                if (File.Exists(backup)) Retry(() => File.Delete(backup));
+            }
+            catch { } // still used by another open window; the next start removes it
+        });
+    }
+
+    private static string NotGenuine => T("The downloaded file is not the one that the author published. Nothing was replaced.");
+
+    private static bool SwapAndStart(string exePath, string newPath)
+    {
+        string backup = exePath + ".bak";
+        if (File.Exists(backup)) Retry(() => File.Delete(backup));
+
+        Retry(() => File.Move(exePath, backup));
+        bool started = false;
+        try
+        {
+            Retry(() => File.Move(newPath, exePath));
+            started = StartAndWaitUntilReady(exePath);
+        }
+        finally
+        {
+            if (!started)
+            {
+                try
+                {
+                    Retry(() => File.Delete(exePath));
+                    Retry(() => File.Move(backup, exePath));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new IOException(T("The previous version could not be put back. It is here: {0}", backup), ex); }
+            }
+        }
+        return started;
+    }
+
+    private static bool StartAndWaitUntilReady(string exePath)
+    {
+        int pid = Process.GetCurrentProcess().Id;
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, ReadyEventName(pid));
+
+        Process? started;
+        try
+        {
+            started = Process.Start(new ProcessStartInfo(exePath, $"{UpdatedFromArg} {pid}")
+            {
+                UseShellExecute = false,
+                WorkingDirectory = Path.GetDirectoryName(exePath)!
+            });
+        }
+        catch (Win32Exception) { return false; } // not a runnable program, or blocked by Windows
+        if (started == null) return false;
+
+        using (started)
+        {
+            var clock = Stopwatch.StartNew();
+            while (clock.Elapsed < StartTimeout)
+            {
+                if (ready.WaitOne(200)) return true;
+                if (started.HasExited) return false;
+            }
+            try { started.Kill(); started.WaitForExit(5000); } catch { }
+            return false;
+        }
+    }
+
+    /// <summary>Antivirus and OneDrive hold fresh files for a moment, so file changes get about 5 seconds.</summary>
+    private static void Retry(Action action)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try { action(); return; }
+            catch (Exception ex) when (attempt < 20 && (ex is IOException or UnauthorizedAccessException))
+            {
+                Thread.Sleep(250);
+            }
         }
     }
 

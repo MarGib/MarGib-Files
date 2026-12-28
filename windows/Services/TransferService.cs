@@ -2,59 +2,59 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.VisualBasic.FileIO;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
+/// <summary>Copying and moving in the background, with progress, pause and undo. One bad file does not stop the rest.</summary>
 public static class TransferService
 {
     public static ObservableCollection<TransferJob> Jobs { get; } = new();
-    public static int BufferSizeKb { get; set; } = 256;
     public static double SpeedLimitMbps { get; set; } = 0; // 0 = unlimited
 
-    private static int _activeTransfers = 0;
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> DriveLocks = new(StringComparer.OrdinalIgnoreCase);
 
     private const uint ES_CONTINUOUS = 0x80000000;
     private const uint ES_SYSTEM_REQUIRED = 0x00000001;
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
-    private static extern uint SetThreadExecutionState(uint esFlags);
+    [DllImport("kernel32.dll")]
+    private static extern uint SetThreadExecutionState(uint flags);
 
-    private static void AcquireSleepGuard()
+    /// <summary>The computer does not fall asleep until the result is disposed, which has to happen on the same thread.</summary>
+    public static IDisposable StayAwake()
     {
-        if (Interlocked.Increment(ref _activeTransfers) == 1)
-        {
-            try { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED); } catch { }
-        }
+        SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED);
+        return new Awake();
     }
 
-    private static void ReleaseSleepGuard()
+    private sealed class Awake : IDisposable
     {
-        if (Interlocked.Decrement(ref _activeTransfers) <= 0)
-        {
-            Interlocked.Exchange(ref _activeTransfers, 0);
-            try { SetThreadExecutionState(ES_CONTINUOUS); } catch { }
-        }
+        public void Dispose() => SetThreadExecutionState(ES_CONTINUOUS);
     }
 
-    private static bool IsSlowDrive(string path)
+    /// <summary>One file or folder to transfer and the exact path it should get.</summary>
+    public sealed class Source
     {
-        try
-        {
-            string? root = Path.GetPathRoot(path);
-            if (string.IsNullOrEmpty(root)) return false;
-            var di = new DriveInfo(root);
-            return di.DriveType == DriveType.Removable || di.DriveType == DriveType.Network || di.DriveType == DriveType.CDRom;
-        }
-        catch { return false; }
+        public Source(string path, string target, bool isDirectory) { Path = path; Target = target; IsDirectory = isDirectory; }
+        public string Path { get; }
+        public string Target { get; }
+        public bool IsDirectory { get; }
+    }
+
+    private sealed class Step
+    {
+        public string From = "", To = "";
+        public long Size;
+        public bool IsFolder;
+        public bool IsWholeTree; // the folder moves as one, its contents are not listed
     }
 
     public static Task RunLocalCopyOrMoveAsync(
@@ -65,266 +65,341 @@ public static class TransferService
         Action onCompleted,
         Func<string, string, (DialogsService.ConflictResolution Action, bool ApplyAll)>? onConflict = null)
     {
-        var valid = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
-        if (valid.Count == 0 || !Directory.Exists(destFolder)) return Task.CompletedTask;
+        var sources = items.Where(i => !i.IsParentEntry && !i.IsRemote)
+            .Select(i => new Source(i.FullPath, Path.Combine(destFolder, Path.GetFileName(i.FullPath.TrimEnd('\\'))), i.IsDirectory)).ToList();
+        return RunAsync(sources, destFolder, isMove, onJobAdded, onCompleted, onConflict);
+    }
 
-        var job = new TransferJob
-        {
-            Operation = isMove ? "Move" : "Copy",
-            Title = $"{(isMove ? "Move" : "Copy")} {valid.Count} item(s) → {Path.GetFileName(destFolder.TrimEnd('\\'))}"
-        };
+    /// <param name="onConflict">Asked for every existing target; without it existing files are replaced through the Recycle Bin.</param>
+    public static Task RunAsync(
+        List<Source> sources,
+        string destFolder,
+        bool isMove,
+        Action<TransferJob> onJobAdded,
+        Action onCompleted,
+        Func<string, string, (DialogsService.ConflictResolution Action, bool ApplyAll)>? onConflict = null)
+    {
+        if (sources.Count == 0) return Task.CompletedTask;
+        string verb = isMove
+            ? T("Move:").TrimEnd(':')
+            : T("Copy:").TrimEnd(':');
+        string what = sources.Count == 1 ? Path.GetFileName(sources[0].Path) : sources.Count.ToString();
+        string where = Path.GetFileName(destFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : destFolder;
+        var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}" };
         onJobAdded(job);
 
-        return Task.Run(() =>
+        // Its own thread: the request to stay awake belongs to a thread, and a long copy should not hold one of the pool
+        return Task.Factory.StartNew(() =>
         {
-            AcquireSleepGuard();
-            SemaphoreSlim? driveGate = null;
-            bool lockTaken = false;
-            var undoAction = new UndoAction { Title = job.Title };
-
-            try
-            {
-                if (IsSlowDrive(destFolder))
-                {
-                    string root = Path.GetPathRoot(destFolder) ?? destFolder;
-                    driveGate = DriveLocks.GetOrAdd(root, _ => new SemaphoreSlim(1, 1));
-                    if (!driveGate.Wait(0))
-                    {
-                        job.DetailText = $"Queued ({root})…";
-                        driveGate.Wait(job.Cts.Token);
-                    }
-                    lockTaken = true;
-                }
-
-                var filePairs = new List<(string Src, string Dst, long Size)>();
-                long totalBytes = 0;
-
-                foreach (var it in valid)
-                {
-                    if (it.IsDirectory)
-                    {
-                        string targetRoot = Path.Combine(destFolder, it.Name);
-                        try
-                        {
-                            foreach (var src in Directory.EnumerateFiles(it.FullPath, "*", System.IO.SearchOption.AllDirectories))
-                            {
-                                string rel = src.Substring(it.FullPath.Length).TrimStart('\\');
-                                long len = 0;
-                                try { len = new FileInfo(src).Length; } catch { }
-                                filePairs.Add((src, Path.Combine(targetRoot, rel), len));
-                                totalBytes += len;
-                            }
-                        }
-                        catch { }
-                    }
-                    else
-                    {
-                        filePairs.Add((it.FullPath, Path.Combine(destFolder, it.Name), it.SizeBytes));
-                        totalBytes += it.SizeBytes;
-                    }
-                }
-
-                if (totalBytes <= 0) totalBytes = 1;
-                long doneBytes = 0;
-                int doneFiles = 0;
-                int totalFiles = filePairs.Count;
-                long lastUiMs = 0;
-                var sw = Stopwatch.StartNew();
-                byte[] buf = new byte[Math.Max(64, BufferSizeKb) * 1024];
-                string destRootFull = Path.GetFullPath(destFolder).TrimEnd('\\') + "\\";
-
-                DialogsService.ConflictResolution? remembered = null;
-
-                foreach (var (src, dst, size) in filePairs)
-                {
-                    if (job.Cts.IsCancellationRequested)
-                    {
-                        job.DetailText = "Cancelled";
-                        job.IsFailed = true;
-                        break;
-                    }
-
-                    string srcFull = Path.GetFullPath(src);
-                    if (destRootFull.StartsWith(srcFull.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    string targetPath = dst;
-                    if (src.Equals(dst, StringComparison.OrdinalIgnoreCase))
-                    {
-                        targetPath = MakeUniqueName(dst);
-                    }
-                    else if (File.Exists(targetPath) && onConflict != null)
-                    {
-                        DialogsService.ConflictResolution choice;
-                        if (remembered.HasValue)
-                        {
-                            choice = remembered.Value;
-                        }
-                        else
-                        {
-                            var res = onConflict(src, targetPath);
-                            choice = res.Action;
-                            if (res.ApplyAll && choice != DialogsService.ConflictResolution.Cancel)
-                                remembered = choice;
-                        }
-
-                        if (choice == DialogsService.ConflictResolution.Cancel)
-                        {
-                            job.Cts.Cancel();
-                            job.DetailText = "Cancelled";
-                            job.IsFailed = true;
-                            break;
-                        }
-                        if (choice == DialogsService.ConflictResolution.Skip)
-                        {
-                            doneBytes += size;
-                            doneFiles++;
-                            UpdateJob(job, doneBytes, totalBytes, doneFiles, totalFiles, sw, Path.GetFileName(src));
-                            continue;
-                        }
-                        if (choice == DialogsService.ConflictResolution.ReplaceOlder)
-                        {
-                            if (File.GetLastWriteTime(src) <= File.GetLastWriteTime(targetPath))
-                            {
-                                doneBytes += size;
-                                doneFiles++;
-                                UpdateJob(job, doneBytes, totalBytes, doneFiles, totalFiles, sw, Path.GetFileName(src));
-                                continue;
-                            }
-                            TrySendToRecycleBin(targetPath);
-                        }
-                        else if (choice == DialogsService.ConflictResolution.KeepBoth)
-                        {
-                            targetPath = MakeUniqueName(dst);
-                        }
-                        else if (choice == DialogsService.ConflictResolution.Replace)
-                        {
-                            TrySendToRecycleBin(targetPath);
-                        }
-                    }
-
-                    if (isMove && string.Equals(Path.GetPathRoot(src), Path.GetPathRoot(targetPath), StringComparison.OrdinalIgnoreCase) && !File.Exists(targetPath))
-                    {
-                        File.Move(src, targetPath);
-                        undoAction.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = src, To = targetPath, IsDirectory = false });
-                        doneBytes += size;
-                        doneFiles++;
-                        UpdateJob(job, doneBytes, totalBytes, doneFiles, totalFiles, sw, Path.GetFileName(src));
-                        continue;
-                    }
-
-                    using (var inStream = new FileStream(src, FileMode.Open, FileAccess.Read, FileShare.Read))
-                    using (var outStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None))
-                    {
-                        int read;
-                        while ((read = inStream.Read(buf, 0, buf.Length)) > 0)
-                        {
-                            job.PauseEvent.Wait(job.Cts.Token);
-                            if (job.Cts.IsCancellationRequested) break;
-                            outStream.Write(buf, 0, read);
-                            doneBytes += read;
-                            if (SpeedLimitMbps > 0)
-                            {
-                                double expectedMs = (doneBytes / (1024.0 * 1024.0)) / SpeedLimitMbps * 1000.0;
-                                double lag = expectedMs - sw.ElapsedMilliseconds;
-                                if (lag > 10) Thread.Sleep((int)Math.Min(250, lag));
-                            }
-                            if (sw.ElapsedMilliseconds - lastUiMs >= 80)
-                            {
-                                lastUiMs = sw.ElapsedMilliseconds;
-                                UpdateJob(job, doneBytes, totalBytes, doneFiles, totalFiles, sw, Path.GetFileName(src));
-                            }
-                        }
-                    }
-
-                    if (job.Cts.IsCancellationRequested)
-                    {
-                        try { if (File.Exists(targetPath)) File.Delete(targetPath); } catch { }
-                        break;
-                    }
-
-                    if (isMove)
-                    {
-                        try { File.Delete(src); } catch { }
-                        undoAction.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = src, To = targetPath, IsDirectory = false });
-                    }
-                    else
-                    {
-                        undoAction.Steps.Add(new UndoStep { Kind = UndoStepKind.Created, To = targetPath, IsDirectory = false });
-                    }
-                    doneFiles++;
-                }
-
-                if (!job.Cts.IsCancellationRequested && isMove)
-                {
-                    foreach (var d in valid.Where(v => v.IsDirectory))
-                    {
-                        try { if (Directory.Exists(d.FullPath) && !Directory.EnumerateFileSystemEntries(d.FullPath).Any()) Directory.Delete(d.FullPath, true); } catch { }
-                    }
-                }
-
-                if (!job.Cts.IsCancellationRequested)
-                {
-                    job.Percent = 100;
-                    job.DetailText = $"Done • {doneFiles}/{totalFiles} ({FileEntryItem.FormatBytes(doneBytes)})";
-                    job.IsDone = true;
-                    if (undoAction.Steps.Count > 0) HistoryService.Record(undoAction);
-                }
-            }
+            using var awake = StayAwake();
+            try { new Runner(job, sources, destFolder, isMove, onConflict).Run(); }
             catch (OperationCanceledException)
             {
-                job.DetailText = "Cancelled";
+                job.DetailText = T("Cancelled");
                 job.IsFailed = true;
             }
             catch (Exception ex)
             {
+                job.Errors.Add(ex.Message);
                 job.DetailText = ex.Message;
                 job.IsFailed = true;
             }
-            finally
+            finally { onCompleted(); }
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+    }
+
+    private sealed class Runner
+    {
+        private readonly TransferJob _job;
+        private readonly List<Source> _sources;
+        private readonly string _dest;
+        private readonly bool _isMove;
+        private readonly Func<string, string, (DialogsService.ConflictResolution Action, bool ApplyAll)>? _onConflict;
+        private readonly UndoAction _undo;
+        private readonly Stopwatch _clock = new();
+        private DialogsService.ConflictResolution? _remembered;
+        private long _total, _done, _lastReport;
+        private int _files, _filesDone;
+
+        public Runner(TransferJob job, List<Source> sources, string dest, bool isMove, Func<string, string, (DialogsService.ConflictResolution, bool)>? onConflict)
+        {
+            _job = job; _sources = sources; _dest = dest; _isMove = isMove; _onConflict = onConflict;
+            _undo = new UndoAction { Title = job.Title };
+        }
+
+        public void Run()
+        {
+            using var turn = WaitForDrive();
+            var steps = new List<Step>();
+            foreach (var s in _sources) Plan(s, steps);
+            _files = steps.Count(s => !s.IsFolder);
+            _total = Math.Max(1, steps.Sum(s => s.Size));
+            CheckSpace(steps);
+
+            _clock.Start();
+            foreach (var step in steps)
             {
-                if (lockTaken && driveGate != null) driveGate.Release();
-                ReleaseSleepGuard();
-                onCompleted();
+                _job.Cts.Token.ThrowIfCancellationRequested();
+                _job.PauseEvent.Wait(_job.Cts.Token);
+                try
+                {
+                    Do(step);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or NotSupportedException or ArgumentException)
+                {
+                    _job.Errors.Add($"{step.From}\n{ex.Message}");
+                }
             }
-        });
-    }
 
-    private static string MakeUniqueName(string path)
-    {
-        string dir = Path.GetDirectoryName(path) ?? "";
-        string stem = Path.GetFileNameWithoutExtension(path);
-        string ext = Path.GetExtension(path);
-        int n = 1;
-        string candidate;
-        do { candidate = Path.Combine(dir, $"{stem} ({n++}){ext}"); } while (File.Exists(candidate));
-        return candidate;
-    }
+            if (_isMove)
+                foreach (var s in _sources.Where(s => s.IsDirectory)) RemoveEmptyFolders(s.Path);
+            if (_undo.Steps.Count > 0) HistoryService.Record(_undo);
 
-    private static void TrySendToRecycleBin(string path)
-    {
-        try
-        {
-            if (File.Exists(path))
-                FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            _job.Percent = 100;
+            string count = $"{_filesDone}/{_files} • {FileEntryItem.FormatBytes(_done)}";
+            _job.SpeedText = "";
+            _job.DetailText = _job.Errors.Count == 0
+                ? $"{T("Done")} • {count}"
+                : $"{T("Errors")}: {_job.Errors.Count} • {count}";
+            _job.IsDone = true;
         }
-        catch { }
+
+        /// <summary>Lists what has to be done before anything is touched.</summary>
+        private void Plan(Source s, List<Step> steps)
+        {
+            if (!s.IsDirectory)
+            {
+                steps.Add(new Step { From = s.Path, To = s.Target, Size = SizeOf(s.Path) });
+                return;
+            }
+
+            string inside = Path.GetFullPath(s.Path).TrimEnd('\\') + "\\";
+            if ((Path.GetFullPath(s.Target).TrimEnd('\\') + "\\").StartsWith(inside, StringComparison.OrdinalIgnoreCase) && !Same(s.Path, s.Target))
+                throw new IOException(T("A folder cannot be put inside itself."));
+
+            string target = s.Target;
+            if (Same(s.Path, target))
+            {
+                if (_isMove) return;
+                target = FreeName(target);
+            }
+            // On the same disk a folder that is not there yet only gets a new path
+            if (_isMove && SameDisk(s.Path, target) && !Directory.Exists(target) && !File.Exists(target))
+            {
+                steps.Add(new Step { From = s.Path, To = target, IsFolder = true, IsWholeTree = true });
+                return;
+            }
+
+            var stack = new Stack<(string From, string To)>();
+            stack.Push((s.Path, target));
+            while (stack.Count > 0)
+            {
+                _job.Cts.Token.ThrowIfCancellationRequested();
+                var (from, to) = stack.Pop();
+                steps.Add(new Step { From = from, To = to, IsFolder = true });
+                List<DirectoryEntry> entries;
+                try { entries = DirectoryReader.Read(from); }
+                catch (Win32Exception ex) { _job.Errors.Add($"{from}\n{ex.Message}"); continue; }
+                foreach (var e in entries)
+                {
+                    string child = Path.Combine(from, e.Name), childTarget = Path.Combine(to, e.Name);
+                    if (e.IsLink && e.IsDirectory)
+                    {
+                        // What a link points to stays where it is; following it could copy the same files without end
+                        _job.Errors.Add($"{child}\n{T("Link to a folder, skipped.")}");
+                    }
+                    else if (e.IsDirectory) stack.Push((child, childTarget));
+                    else steps.Add(new Step { From = child, To = childTarget, Size = e.Size });
+                }
+            }
+        }
+
+        private void CheckSpace(List<Step> steps)
+        {
+            long needed = steps.Where(s => !(_isMove && SameDisk(s.From, s.To))).Sum(s => s.Size);
+            if (needed == 0) return;
+            try
+            {
+                string root = Path.GetPathRoot(_dest) ?? "";
+                if (root.StartsWith(@"\\", StringComparison.Ordinal)) return; // a server does not tell
+                long free = new DriveInfo(root).AvailableFreeSpace;
+                if (needed <= free) return;
+                string need = FileEntryItem.FormatBytes(needed), have = FileEntryItem.FormatBytes(free);
+                throw new InvalidOperationException(T("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", root, need, have));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        }
+
+        private void Do(Step step)
+        {
+            string from = step.From, to = step.To;
+            if (step.IsFolder)
+            {
+                if (step.IsWholeTree)
+                {
+                    SafeCopy.Rename(from, to);
+                    _undo.Steps.Add(new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to, IsDirectory = true });
+                    return;
+                }
+                if (!Directory.Exists(SafeCopy.Long(to)))
+                {
+                    Directory.CreateDirectory(SafeCopy.Long(to));
+                    _undo.Steps.Add(new UndoStep { Kind = UndoStepKind.CreatedFolder, To = to, IsDirectory = true });
+                }
+                return;
+            }
+
+            bool replace = false;
+            if (Same(from, to))
+            {
+                if (_isMove) { Finish(step.Size, from); return; }
+                to = FreeName(to);
+            }
+            else if (File.Exists(SafeCopy.Long(to)))
+            {
+                switch (AskAboutConflict(from, to))
+                {
+                    case DialogsService.ConflictResolution.Cancel:
+                        _job.Cts.Cancel();
+                        throw new OperationCanceledException();
+                    case DialogsService.ConflictResolution.Skip:
+                    case DialogsService.ConflictResolution.ReplaceOlder when File.GetLastWriteTimeUtc(from) <= File.GetLastWriteTimeUtc(to):
+                        Finish(step.Size, from);
+                        return;
+                    case DialogsService.ConflictResolution.KeepBoth: to = FreeName(to); break;
+                    default: replace = true; break;
+                }
+            }
+
+            string name = Path.GetFileName(from);
+            long before = _done;
+            if (_isMove && SameDisk(from, to))
+            {
+                if (replace) SafeCopy.MoveToRecycleBin(to);
+                if (File.Exists(SafeCopy.Long(to))) SafeCopy.Move(from, to, replace: true, null, _job.Cts.Token);
+                else SafeCopy.Rename(from, to);
+            }
+            else
+            {
+                void Progress(long bytes)
+                {
+                    _job.PauseEvent.Wait(_job.Cts.Token);
+                    _done = before + bytes;
+                    Throttle();
+                    Report(name, false);
+                }
+                try
+                {
+                    if (_isMove) SafeCopy.Move(from, to, replace, Progress, _job.Cts.Token);
+                    else SafeCopy.Copy(from, to, replace, verify: false, Progress, _job.Cts.Token);
+                }
+                catch { _done = before; throw; }
+            }
+            _undo.Steps.Add(_isMove
+                ? new UndoStep { Kind = UndoStepKind.Moved, From = from, To = to }
+                : new UndoStep { Kind = UndoStepKind.Created, From = from, To = to });
+            _done = before;
+            Finish(step.Size, from);
+        }
+
+        private DialogsService.ConflictResolution AskAboutConflict(string from, string to)
+        {
+            if (_remembered is { } known) return known;
+            if (_onConflict == null) return DialogsService.ConflictResolution.Replace;
+            _clock.Stop();
+            var (choice, all) = _onConflict(from, to);
+            _clock.Start();
+            if (all && choice != DialogsService.ConflictResolution.Cancel) _remembered = choice;
+            return choice;
+        }
+
+        private void Finish(long size, string path)
+        {
+            _done += size;
+            _filesDone++;
+            Report(Path.GetFileName(path), _filesDone == _files);
+        }
+
+        private void Throttle()
+        {
+            if (SpeedLimitMbps <= 0) return;
+            double lag = _done / (1024.0 * 1024.0) / SpeedLimitMbps * 1000.0 - _clock.ElapsedMilliseconds;
+            if (lag > 10) Thread.Sleep((int)Math.Min(250, lag));
+        }
+
+        private void Report(string name, bool now)
+        {
+            long ms = _clock.ElapsedMilliseconds;
+            if (!now && ms - _lastReport < 100) return;
+            _lastReport = ms;
+            double speed = _done / Math.Max(0.1, _clock.Elapsed.TotalSeconds);
+            string left = "";
+            if (speed > 1024 && _total > _done && ms > 1500)
+            {
+                var t = TimeSpan.FromSeconds((_total - _done) / speed);
+                left = t.TotalHours >= 1 ? $" • {(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $" • {t.Minutes}:{t.Seconds:00}";
+            }
+            _job.Percent = Math.Min(100, _done * 100.0 / _total);
+            _job.SpeedText = $"{speed / (1024.0 * 1024.0):0.0} MB/s";
+            _job.DetailText = $"{_filesDone}/{_files} • {FileEntryItem.FormatBytes(_done)} / {FileEntryItem.FormatBytes(_total)}{left} • {name}";
+        }
+
+        /// <summary>Jobs that write to the same slow disk go one after another, which is faster for all of them.</summary>
+        private IDisposable? WaitForDrive()
+        {
+            string root = Path.GetPathRoot(_dest) ?? "";
+            bool slow = root.StartsWith(@"\\", StringComparison.Ordinal);
+            try { slow |= !slow && new DriveInfo(root).DriveType is DriveType.Removable or DriveType.Network or DriveType.CDRom; }
+            catch (ArgumentException) { }
+            if (!slow) return null;
+            var gate = DriveLocks.GetOrAdd(root, _ => new SemaphoreSlim(1, 1));
+            if (!gate.Wait(0))
+            {
+                _job.DetailText = T("Waiting for") + $" {root}";
+                gate.Wait(_job.Cts.Token);
+            }
+            return new Turn(gate);
+        }
+
+        private sealed class Turn : IDisposable
+        {
+            private readonly SemaphoreSlim _gate;
+            public Turn(SemaphoreSlim gate) => _gate = gate;
+            public void Dispose() => _gate.Release();
+        }
+
+        private static void RemoveEmptyFolders(string folder)
+        {
+            try
+            {
+                if (!Directory.Exists(SafeCopy.Long(folder))) return;
+                foreach (var e in DirectoryReader.TryRead(folder))
+                    if (e.IsDirectory && !e.IsLink) RemoveEmptyFolders(Path.Combine(folder, e.Name));
+                Directory.Delete(SafeCopy.Long(folder), recursive: false); // refuses when something is still inside
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+
+        private static long SizeOf(string path)
+        {
+            try { return new FileInfo(SafeCopy.Long(path)).Length; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
+        }
+
+        private static bool Same(string a, string b) => string.Equals(a.TrimEnd('\\'), b.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+
+        private static bool SameDisk(string a, string b) =>
+            string.Equals(Path.GetPathRoot(a), Path.GetPathRoot(b), StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void UpdateJob(TransferJob job, long done, long total, int doneFiles, int totalFiles, Stopwatch sw, string curName)
+    /// <summary>"report.pdf" becomes "report (1).pdf", or the next number that is free.</summary>
+    public static string FreeName(string path)
     {
-        double sec = Math.Max(0.1, sw.Elapsed.TotalSeconds);
-        double bytesPerSec = done / sec;
-        double mbps = bytesPerSec / (1024.0 * 1024.0);
-        string eta = "";
-        if (bytesPerSec > 1024 && total > done)
+        string folder = Path.GetDirectoryName(path) ?? "", stem = Path.GetFileNameWithoutExtension(path), ext = Path.GetExtension(path);
+        for (int n = 1; ; n++)
         {
-            var rem = TimeSpan.FromSeconds((total - done) / bytesPerSec);
-            eta = rem.TotalHours >= 1 ? $" • ETA {(int)rem.TotalHours}h {rem.Minutes:00}m" : $" • ETA {rem.Minutes:00}:{rem.Seconds:00}";
+            string candidate = Path.Combine(folder, $"{stem} ({n}){ext}");
+            if (!File.Exists(SafeCopy.Long(candidate)) && !Directory.Exists(SafeCopy.Long(candidate))) return candidate;
         }
-        job.Percent = Math.Min(100, (done * 100.0) / total);
-        job.SpeedText = $"{mbps:0.0} MB/s";
-        job.DetailText = $"{doneFiles}/{totalFiles} • {FileEntryItem.FormatBytes(done)} / {FileEntryItem.FormatBytes(total)}{eta} • {curName}";
     }
 }

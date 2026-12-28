@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -8,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
@@ -139,48 +139,6 @@ public static class ProToolsService
         return (ok, fail, missing);
     }
 
-    // #13 Streaming AES-256 Encrypt / Decrypt (.ncenc)
-    public static Task EncryptFileAsync(string src, string dst, string password)
-    {
-        return Task.Run(() =>
-        {
-            byte[] salt = new byte[16];
-            byte[] iv = new byte[16];
-            using (var rng = RandomNumberGenerator.Create()) { rng.GetBytes(salt); rng.GetBytes(iv); }
-            using var kdf = new Rfc2898DeriveBytes(password, salt, 100_000, HashAlgorithmName.SHA256);
-            using var aes = Aes.Create();
-            aes.KeySize = 256;
-            aes.Key = kdf.GetBytes(32);
-            aes.IV = iv;
-            using var outFs = File.Create(dst);
-            outFs.Write(salt, 0, salt.Length);
-            outFs.Write(iv, 0, iv.Length);
-            using var cs = new CryptoStream(outFs, aes.CreateEncryptor(), CryptoStreamMode.Write);
-            using var inFs = File.OpenRead(src);
-            inFs.CopyTo(cs, 1024 * 256);
-        });
-    }
-
-    public static Task DecryptFileAsync(string src, string dst, string password)
-    {
-        return Task.Run(() =>
-        {
-            using var inFs = File.OpenRead(src);
-            byte[] salt = new byte[16];
-            byte[] iv = new byte[16];
-            if (inFs.Read(salt, 0, 16) != 16 || inFs.Read(iv, 0, 16) != 16)
-                throw new InvalidDataException("Invalid .ncenc file.");
-            using var kdf = new Rfc2898DeriveBytes(password, salt, 100_000, HashAlgorithmName.SHA256);
-            using var aes = Aes.Create();
-            aes.KeySize = 256;
-            aes.Key = kdf.GetBytes(32);
-            aes.IV = iv;
-            using var cs = new CryptoStream(inFs, aes.CreateDecryptor(), CryptoStreamMode.Read);
-            using var outFs = File.Create(dst);
-            cs.CopyTo(outFs, 1024 * 256);
-        });
-    }
-
     // #23 Split & Join Large Files (.001, .002, ...)
     public static Task<int> SplitFileAsync(string src, string outDir, int partSizeMb)
     {
@@ -196,7 +154,7 @@ public static class ProToolsService
                 part++;
                 string partPath = Path.Combine(outDir, $"{name}.{part:000}");
                 long left = chunk;
-                using var outFs = File.Create(partPath);
+                using var outFs = new FileStream(partPath, FileMode.CreateNew); // never over an existing part
                 while (left > 0)
                 {
                     int toRead = (int)Math.Min(buf.Length, left);
@@ -210,24 +168,20 @@ public static class ProToolsService
         });
     }
 
-    public static Task<int> JoinFilesAsync(string firstPartPath, string outFile)
+    public static Task<int> JoinFilesAsync(string firstPartPath, string outFile) => Task.Run(() =>
     {
-        return Task.Run(() =>
+        string stem = Regex.Replace(firstPartPath, @"\.\d{3}$", "");
+        int parts = 0;
+        Encryption.WriteWhole(outFile, output =>
         {
-            string basePath = Regex.Replace(firstPartPath, @"\.\d{3}$", "");
-            int parts = 0;
-            using var outFs = File.Create(outFile);
-            for (int i = 1; ; i++)
+            while (File.Exists($"{stem}.{parts + 1:000}"))
             {
-                string p = $"{basePath}.{i:000}";
-                if (!File.Exists(p)) break;
-                using var inFs = File.OpenRead(p);
-                inFs.CopyTo(outFs, 1024 * 256);
-                parts++;
+                using var input = File.OpenRead($"{stem}.{++parts:000}");
+                input.CopyTo(output, 1 << 18);
             }
-            return parts;
         });
-    }
+        return parts;
+    });
 
     // #21 Pattern Selection Matcher (supports *.ext, substring, >10MB, <100KB)
     public static bool MatchesPattern(FileEntryItem item, string pattern)
@@ -237,10 +191,10 @@ public static class ProToolsService
         if (pattern.StartsWith(">") || pattern.StartsWith("<"))
         {
             bool gt = pattern.StartsWith(">");
-            var m = Regex.Match(pattern.Substring(1).Trim(), @"^(\d+(?:\.\d+)?)\s*(B|KB|MB|GB)?$", RegexOptions.IgnoreCase);
+            var m = Regex.Match(pattern.Substring(1).Trim(), @"^(\d+(?:[.,]\d+)?)\s*(B|K|KB|M|MB|G|GB)?$", RegexOptions.IgnoreCase);
             if (!m.Success) return false;
-            double val = double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
-            long mult = m.Groups[2].Value.ToUpperInvariant() switch { "KB" => 1024, "MB" => 1024 * 1024, "GB" => 1024L * 1024 * 1024, _ => 1 };
+            double val = double.Parse(m.Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+            long mult = m.Groups[2].Value.ToUpperInvariant() switch { "K" or "KB" => 1024, "M" or "MB" => 1024 * 1024, "G" or "GB" => 1024L * 1024 * 1024, _ => 1 };
             long threshold = (long)(val * mult);
             return gt ? item.SizeBytes > threshold : item.SizeBytes < threshold;
         }
@@ -271,68 +225,71 @@ public static class ProToolsService
         File.WriteAllText(outPath, sb.ToString(), Encoding.UTF8);
     }
 
-    // #9 Fast Duplicate Finder across two panels (Size -> SHA-256)
-    public static Task<List<FileEntryItem>> FindDuplicatesInPanelsAsync(IEnumerable<FileEntryItem> a, IEnumerable<FileEntryItem> b)
+    /// <summary>Files with the same content in both panels: first by size, then by checksum.</summary>
+    public static Task<List<List<FileEntryItem>>> FindDuplicatesInPanelsAsync(IEnumerable<FileEntryItem> a, IEnumerable<FileEntryItem> b)
     {
+        var all = a.Concat(b).Where(x => !x.IsDirectory && !x.IsRemote && !x.IsCloudOnly && x.SizeBytes > 0).ToList();
         return Task.Run(() =>
         {
-            var all = a.Concat(b).Where(x => !x.IsDirectory && !x.IsParentEntry && !x.IsRemote && File.Exists(x.FullPath))
-                .GroupBy(x => x.FullPath, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-            var dupes = new List<FileEntryItem>();
-            foreach (var sizeGrp in all.GroupBy(x => x.SizeBytes).Where(g => g.Count() > 1 && g.Key > 0))
+            var groups = new List<List<FileEntryItem>>();
+            foreach (var sameSize in all.GroupBy(x => x.FullPath, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).GroupBy(x => x.SizeBytes).Where(g => g.Count() > 1))
             {
-                var byHash = new Dictionary<string, List<FileEntryItem>>();
-                foreach (var it in sizeGrp)
+                var bySum = new Dictionary<string, List<FileEntryItem>>();
+                foreach (var it in sameSize)
                 {
                     try
                     {
-                        using var fs = File.OpenRead(it.FullPath);
+                        using var file = File.OpenRead(it.FullPath);
                         using var sha = SHA256.Create();
-                        string h = BitConverter.ToString(sha.ComputeHash(fs));
-                        if (!byHash.TryGetValue(h, out var l)) { l = new List<FileEntryItem>(); byHash[h] = l; }
-                        l.Add(it);
+                        string sum = BitConverter.ToString(sha.ComputeHash(file));
+                        if (!bySum.TryGetValue(sum, out var same)) bySum[sum] = same = new List<FileEntryItem>();
+                        same.Add(it);
                     }
-                    catch { }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 }
-                foreach (var kv in byHash.Where(k => k.Value.Count > 1))
-                    dupes.AddRange(kv.Value);
+                groups.AddRange(bySum.Values.Where(g => g.Count > 1));
             }
-            return dupes;
+            return groups.OrderByDescending(g => g[0].SizeBytes).ToList();
         });
     }
 
-    // #19 Basic EXIF + File Metadata extractor
-    public static string ReadMetadata(string path)
+    public static List<(string Name, string Value)> ReadMetadata(string path)
     {
-        var sb = new StringBuilder();
-        var fi = new FileInfo(path);
-        sb.AppendLine($"File: {fi.Name}");
-        sb.AppendLine($"Size: {FileEntryItem.FormatBytes(fi.Length)} ({fi.Length:N0} bytes)");
-        sb.AppendLine($"Created: {fi.CreationTime:yyyy-MM-dd HH:mm:ss}");
-        sb.AppendLine($"Modified: {fi.LastWriteTime:yyyy-MM-dd HH:mm:ss}");
-        sb.AppendLine($"Attributes: {fi.Attributes}");
-        string ext = fi.Extension.ToLowerInvariant();
-        if (ext is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".tif" or ".tiff")
+        var file = new FileInfo(path);
+        var list = new List<(string, string)>
         {
-            try
+            (T("Name"), file.Name), (T("Folder"), file.DirectoryName ?? ""), (T("Size"), $"{FileEntryItem.FormatBytes(file.Length)} ({file.Length:N0} B)"),
+            (T("Created"), file.CreationTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Modified"), file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")), (T("Attr"), file.Attributes.ToString())
+        };
+        if (!(file.Extension.ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".tif" or ".tiff" or ".gif" or ".heic" or ".webp")) return list;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var frame = System.Windows.Media.Imaging.BitmapFrame.Create(stream, System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation | System.Windows.Media.Imaging.BitmapCreateOptions.IgnoreColorProfile, System.Windows.Media.Imaging.BitmapCacheOption.None);
+            list.Add((T("Dimensions"), $"{frame.PixelWidth} × {frame.PixelHeight} px, {frame.DpiX:0} dpi"));
+            if (frame.Metadata is not System.Windows.Media.Imaging.BitmapMetadata data) return list;
+
+            object? Tag(int id)
             {
-                using var img = Image.FromFile(path);
-                sb.AppendLine($"\n[IMAGE]");
-                sb.AppendLine($"Dimensions: {img.Width} × {img.Height} px");
-                sb.AppendLine($"DPI: {img.HorizontalResolution:0} × {img.VerticalResolution:0}");
-                foreach (var prop in img.PropertyItems)
-                {
-                    if (prop.Id == 0x9003 || prop.Id == 0x010F || prop.Id == 0x0110)
-                    {
-                        string val = Encoding.ASCII.GetString(prop.Value ?? Array.Empty<byte>()).Trim('\0', ' ');
-                        string label = prop.Id == 0x9003 ? "EXIF DateTaken" : prop.Id == 0x010F ? "Camera Make" : "Camera Model";
-                        sb.AppendLine($"{label}: {val}");
-                    }
-                }
+                foreach (string root in new[] { "/app1/ifd/exif/", "/ifd/exif/", "/app1/ifd/", "/ifd/" })
+                    try { if (data.GetQuery($"{root}{{ushort={id}}}") is { } v) return v; }
+                    catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or IOException) { }
+                return null;
             }
-            catch { }
+            static double? Ratio(object? v) => v is ulong u && (u >> 32) != 0 ? (double)(u & 0xFFFFFFFF) / (u >> 32) : null;
+            void Put(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) list.Add((name, value!.Trim('\0', ' '))); }
+
+            Put(T("Date taken"), Tag(0x9003) as string);
+            Put(T("Camera make"), Tag(0x010F) as string);
+            Put(T("Camera model"), Tag(0x0110) as string);
+            Put(T("Lens"), Tag(0xA434) as string);
+            if (Ratio(Tag(0x829A)) is { } time and > 0) Put(T("Exposure"), time < 1 ? $"1/{1 / time:0} s" : $"{time:0.#} s");
+            if (Ratio(Tag(0x829D)) is { } f and > 0) Put(T("Aperture"), $"f/{f:0.0}");
+            if (Tag(0x8827) is ushort iso) Put("ISO", iso.ToString());
+            if (Ratio(Tag(0x920A)) is { } mm and > 0) Put(T("Focal length"), $"{mm:0.#} mm");
         }
-        return sb.ToString();
+        catch (Exception ex) when (ex is NotSupportedException or IOException or FileFormatException or ArgumentException or OverflowException or System.Runtime.InteropServices.COMException) { } // damaged, or no codec
+        return list;
     }
 
     // #15 Custom Macros (Label|Command)

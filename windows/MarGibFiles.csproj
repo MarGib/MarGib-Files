@@ -12,13 +12,17 @@
     <RootNamespace>MarGibFiles</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationTitle>MarGib Files — Dual-Pane File Manager</ApplicationTitle>
+    <AssemblyTitle>MarGib Files</AssemblyTitle>
+    <Product>MarGib Files</Product>
     <Version>3.2.0</Version>
     <AssemblyVersion>3.2.0.0</AssemblyVersion>
     <FileVersion>3.2.0.0</FileVersion>
     <InformationalVersion>3.2.0</InformationalVersion>
+    <!-- No symbols: the program would carry the folder names of the computer it was built on -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Mariusz Gibki (MarGib)</Authors>
-    <Description>Ultra-lightweight portable dual-pane file manager with tabs, background transfer queue, Quick Look, Compare, Multi-Rename, Checksums, ZIP &amp; FTP/SFTP (built-in .NET Framework 4.8).</Description>
+    <Description>Fast dual-pane file manager</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +31,22 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Resource Include="Assets\app.ico" />
+    <!-- Parts of Windows 10 and later: drawing pages of PDF files. Nothing is copied next to the program. -->
+    <Reference Include="Windows.Data" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Data.winmd" IsWinMDFile="true" Private="false" />
+    <Reference Include="Windows.Foundation" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Foundation.winmd" IsWinMDFile="true" Private="false" />
+    <Reference Include="Windows.Storage" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Storage.winmd" IsWinMDFile="true" Private="false" />
+  </ItemGroup>
+
+  <!-- Languages and manuals travel inside the program as one small archive -->
+  <Target Name="PackTexts" BeforeTargets="PrepareResources;PrepareResourceNames;AssignTargetPaths" Inputs="@(TextFile)" Outputs="$(IntermediateOutputPath)texts.zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)texts" />
+    <Copy SourceFiles="@(TextFile)" DestinationFiles="@(TextFile->'$(IntermediateOutputPath)texts\%(Prefix)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)texts" DestinationFile="$(IntermediateOutputPath)texts.zip" Overwrite="true" />
+  </Target>
+  <ItemGroup>
+    <TextFile Include="Languages\*.strings" />
+    <TextFile Include="Help\*.txt" Prefix="help-" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
   </ItemGroup>
 
 </Project>

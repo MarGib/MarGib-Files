@@ -6,245 +6,184 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using System.Windows.Threading;
+using MarGibFiles.Controls;
+using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
-using CheckBox = System.Windows.Controls.CheckBox;
-using Orientation = System.Windows.Controls.Orientation;
+using ComboBox = System.Windows.Controls.ComboBox;
+using ProgressBar = System.Windows.Controls.ProgressBar;
 
 namespace MarGibFiles.Services;
 
-/// <summary>
-/// Resilient photo & video importer for cameras, SD cards and USB storage.
-/// Supports resume via .part files, skipping existing exact-size files,
-/// full byte-size verification, optional YYYY-MM sorting, and missed-file reports.
-/// </summary>
+/// <summary>The window that copies photos from a phone, a camera or a memory card.</summary>
 public static class PhotoImportService
 {
-    private static readonly HashSet<string> MediaExts = new(StringComparer.OrdinalIgnoreCase)
+    /// <summary>A phone, a disk or a folder in the list of sources.</summary>
+    private sealed class Choice
     {
-        ".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".raw", ".cr2", ".nef", ".arw", ".dng",
-        ".mp4", ".mov", ".m4v", ".3gp", ".avi", ".mkv", ".mts"
-    };
-
-    public sealed class MissedFile
-    {
-        public string Name { get; set; } = "";
-        public string Reason { get; set; } = "";
+        public string Key = "", Title = "";
+        public Func<IPhotoSource> Open = null!;
+        public override string ToString() => Title;
     }
 
-    public static List<string> DetectMediaSources()
+    private static Choice ChoiceOf(PortableDevices.Device d) => new() { Key = d.Id, Title = d.Name, Open = () => new PhonePhotos(d) };
+    private static Choice ChoiceOf(string folder) => new() { Key = folder, Title = folder, Open = () => new FolderPhotos(folder) };
+
+    /// <summary>Phones first, then memory cards and other removable disks; on the card of a camera the folder with photos.</summary>
+    private static List<Choice> FindSources()
     {
-        var results = new List<string>();
-        try
+        var found = PortableDevices.List().Select(ChoiceOf).ToList();
+        foreach (var d in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Removable))
         {
-            foreach (var d in DriveInfo.GetDrives())
-            {
-                if (!d.IsReady) continue;
-                if (d.DriveType == DriveType.Removable)
-                {
-                    string dcim = Path.Combine(d.RootDirectory.FullName, "DCIM");
-                    results.Add(Directory.Exists(dcim) ? dcim : d.RootDirectory.FullName);
-                }
-            }
-        }
-        catch { }
-        return results;
-    }
-
-    public static void ShowImportDialog(Window owner, string defaultDestFolder)
-    {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        var sources = DetectMediaSources();
-
-        var win = new Window
-        {
-            Title = pl ? "Import zdjęć i filmów — MarGib Files" : "Import Photos & Videos — MarGib Files",
-            Width = 560, Height = 360,
-            ResizeMode = ResizeMode.NoResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup"),
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
-            FontFamily = new System.Windows.Media.FontFamily("Segoe UI")
-        };
-
-        var root = new Grid { Margin = new Thickness(18) };
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        var hdr = new TextBlock
-        {
-            Text = pl ? "📷 Odporny import zdjęć i filmów (USB / karta SD / DCIM)" : "📷 Resilient Photo & Video Import (USB / SD / DCIM)",
-            FontSize = 14.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 12)
-        };
-        Grid.SetRow(hdr, 0); root.Children.Add(hdr);
-
-        var srcPanel = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
-        srcPanel.Children.Add(new TextBlock { Text = pl ? "Folder źródłowy (np. karta SD, DCIM, telefon):" : "Source folder (e.g. SD card, DCIM, phone):", FontSize = 11.5, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) });
-        var tbSrc = new System.Windows.Controls.TextBox
-        {
-            Text = sources.FirstOrDefault() ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            Height = 28, Padding = new Thickness(6, 3, 6, 3),
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgInput"),
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
-            BorderBrush = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle")
-        };
-        srcPanel.Children.Add(tbSrc);
-        Grid.SetRow(srcPanel, 1); root.Children.Add(srcPanel);
-
-        var dstPanel = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
-        dstPanel.Children.Add(new TextBlock { Text = pl ? "Folder docelowy:" : "Destination folder:", FontSize = 11.5, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 4) });
-        var tbDst = new System.Windows.Controls.TextBox
-        {
-            Text = defaultDestFolder,
-            Height = 28, Padding = new Thickness(6, 3, 6, 3),
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgInput"),
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
-            BorderBrush = (System.Windows.Media.Brush)owner.FindResource("BorderSubtle")
-        };
-        dstPanel.Children.Add(tbDst);
-        Grid.SetRow(dstPanel, 2); root.Children.Add(dstPanel);
-
-        var chkMonth = new CheckBox
-        {
-            Content = pl ? "Sortuj do podfolderów według miesiąca (YYYY-MM)" : "Organize into month folders (YYYY-MM)",
-            IsChecked = true,
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("TextPrimary"),
-            Margin = new Thickness(0, 0, 0, 10)
-        };
-        Grid.SetRow(chkMonth, 3); root.Children.Add(chkMonth);
-
-        var statusStack = new StackPanel();
-        var txtStatus = new TextBlock { Text = sources.Count > 0 ? (pl ? $"Wykryto nośnik: {sources[0]}" : $"Detected media source: {sources[0]}") : (pl ? "Nie wykryto karty SD/USB — wpisz ścieżkę ręcznie." : "No removable drive detected — enter path manually."), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), Margin = new Thickness(0, 0, 0, 8) };
-        var pb = new System.Windows.Controls.ProgressBar { Height = 10, Minimum = 0, Maximum = 100, Value = 0 };
-        statusStack.Children.Add(txtStatus); statusStack.Children.Add(pb);
-        Grid.SetRow(statusStack, 4); root.Children.Add(statusStack);
-
-        var btnRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
-        var bCancel = new Button { Content = pl ? "Zamknij" : "Close", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(14, 6, 14, 6) };
-        var bStart = new Button { Content = pl ? "Start importu" : "Start Import", Style = (Style)owner.FindResource("PrimaryButton"), Padding = new Thickness(16, 6, 16, 6) };
-        btnRow.Children.Add(bCancel); btnRow.Children.Add(bStart);
-        Grid.SetRow(btnRow, 5); root.Children.Add(btnRow);
-
-        CancellationTokenSource? cts = null;
-        bCancel.Click += (_, _) => { cts?.Cancel(); win.Close(); };
-
-        bStart.Click += async (_, _) =>
-        {
-            string src = tbSrc.Text.Trim();
-            string dst = tbDst.Text.Trim();
-            if (!Directory.Exists(src)) { txtStatus.Text = pl ? "Folder źródłowy nie istnieje." : "Source folder does not exist."; return; }
-            Directory.CreateDirectory(dst);
-            bool byMonth = chkMonth.IsChecked == true;
-            bStart.IsEnabled = false;
-            cts = new CancellationTokenSource();
-            var token = cts.Token;
-
-            var progress = new Progress<(int pct, string msg)>(p => { pb.Value = p.pct; txtStatus.Text = p.msg; });
-            var res = await Task.Run(() => RunImport(src, dst, byMonth, progress, token));
-            bStart.IsEnabled = true;
-            txtStatus.Text = pl
-                ? $"Gotowe! Skopiowano: {res.Copied}, pominięto (już były): {res.Skipped}, błędów: {res.Missed.Count}."
-                : $"Done! Copied: {res.Copied}, skipped (already present): {res.Skipped}, failed: {res.Missed.Count}.";
-            if (res.Missed.Count > 0)
-            {
-                string detail = string.Join("\n", res.Missed.Take(15).Select(m => $"• {m.Name}: {m.Reason}"));
-                DialogsService.ShowInfo(win, pl ? "Pominięte pliki z błędem" : "Failed Files", detail, "⚠", "#F59E0B");
-            }
-        };
-
-        win.Content = root;
-        win.ShowDialog();
-    }
-
-    private static (int Copied, int Skipped, List<MissedFile> Missed) RunImport(
-        string srcRoot, string dstRoot, bool byMonth,
-        IProgress<(int pct, string msg)> progress, CancellationToken ct)
-    {
-        int copied = 0, skipped = 0;
-        var missed = new List<MissedFile>();
-
-        var files = new List<FileInfo>();
-        try
-        {
-            foreach (var f in Directory.EnumerateFiles(srcRoot, "*", SearchOption.AllDirectories))
-            {
-                if (ct.IsCancellationRequested) break;
-                string ext = Path.GetExtension(f);
-                if (!MediaExts.Contains(ext)) continue;
-                try { files.Add(new FileInfo(f)); } catch { }
-            }
-        }
-        catch (Exception ex)
-        {
-            missed.Add(new MissedFile { Name = srcRoot, Reason = ex.Message });
-        }
-
-        int total = Math.Max(1, files.Count);
-        byte[] buf = new byte[256 * 1024];
-
-        for (int i = 0; i < files.Count; i++)
-        {
-            if (ct.IsCancellationRequested) break;
-            var fi = files[i];
-            int pct = (i * 100) / total;
-            progress.Report((pct, $"{i + 1}/{files.Count}: {fi.Name}"));
-
-            string targetDir = byMonth
-                ? Path.Combine(dstRoot, fi.LastWriteTime.ToString("yyyy-MM"))
-                : dstRoot;
-            string targetPath = Path.Combine(targetDir, fi.Name);
-            string partPath = targetPath + ".part";
-
             try
             {
-                Directory.CreateDirectory(targetDir);
-                if (File.Exists(targetPath) && new FileInfo(targetPath).Length == fi.Length)
-                {
-                    skipped++;
-                    continue;
-                }
-
-                long resumeFrom = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
-                if (resumeFrom > fi.Length) resumeFrom = 0;
-
-                using (var inS = new FileStream(fi.FullName, FileMode.Open, FileAccess.Read, FileShare.Read))
-                using (var outS = new FileStream(partPath, resumeFrom > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    if (resumeFrom > 0) inS.Position = resumeFrom;
-                    int read;
-                    while ((read = inS.Read(buf, 0, buf.Length)) > 0)
-                    {
-                        if (ct.IsCancellationRequested) break;
-                        outS.Write(buf, 0, read);
-                    }
-                }
-
-                if (ct.IsCancellationRequested) break;
-
-                long got = new FileInfo(partPath).Length;
-                if (got != fi.Length)
-                {
-                    missed.Add(new MissedFile { Name = fi.Name, Reason = $"Incomplete ({got}/{fi.Length} B)" });
-                    continue;
-                }
-
-                if (File.Exists(targetPath)) File.Delete(targetPath);
-                File.Move(partPath, targetPath);
-                try { File.SetLastWriteTime(targetPath, fi.LastWriteTime); } catch { }
-                copied++;
+                if (!d.IsReady) continue;
+                string photos = Path.Combine(d.RootDirectory.FullName, "DCIM");
+                found.Add(ChoiceOf(Directory.Exists(photos) ? photos : d.RootDirectory.FullName));
             }
-            catch (Exception ex)
-            {
-                missed.Add(new MissedFile { Name = fi.Name, Reason = ex.Message });
-            }
+            catch (IOException) { }
+        }
+        return found;
+    }
+
+    /// <param name="device">The phone that was clicked, if any.</param>
+    public static void ShowImportDialog(Window owner, string folder, string? device = null)
+    {
+        var win = Ui.Dialog(owner, T("Photos from a phone"), 660);
+        var from = new ComboBox { Height = 30 };
+        var to = Ui.Input(folder);
+        var monthly = Ui.Check(T("A folder for every month"), true);
+        var bar = new ProgressBar { Height = 6, Margin = new Thickness(0, 16, 0, 8), Visibility = Visibility.Hidden };
+        var status = Ui.Note("");
+        status.MinHeight = 36;
+        Choice? own = null; // a folder chosen by the user
+        CancellationTokenSource? running = null;
+        IPhotoSource? source = null;
+
+        void Say(string text, string color = "TextSecondary")
+        {
+            status.Text = text;
+            status.SetResourceReference(TextBlock.ForegroundProperty, color);
         }
 
-        progress.Report((100, "100%"));
-        return (copied, skipped, missed);
+        string? AskFolder(string selected)
+        {
+            using var dialog = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = selected, ShowNewFolderButton = true };
+            return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
+        }
+
+        FrameworkElement WithChoice(FrameworkElement field, Action choose)
+        {
+            var row = new DockPanel();
+            var button = new Button { Content = T("Choose…"), Style = (Style)win.FindResource("ActionButton"), Padding = new Thickness(12, 4, 12, 5), Margin = new Thickness(8, 0, 0, 0) };
+            button.Click += (_, _) => choose();
+            DockPanel.SetDock(button, Dock.Right);
+            row.Children.Add(button);
+            row.Children.Add(field);
+            return row;
+        }
+
+        // ── What is connected ──
+
+        bool looking = false;
+        async Task LookAsync()
+        {
+            // A card reader or a phone can take seconds to answer
+            if (looking || running != null || from.IsDropDownOpen) return;
+            looking = true;
+            var found = await Task.Run(FindSources);
+            looking = false;
+            if (running != null || from.IsDropDownOpen) return;
+            if (own != null) found.Add(own);
+            if (!found.Select(c => c.Key).SequenceEqual(from.Items.Cast<Choice>().Select(c => c.Key)))
+            {
+                string? selected = (from.SelectedItem as Choice)?.Key ?? device;
+                from.Items.Clear();
+                foreach (var c in found) from.Items.Add(c);
+                from.SelectedItem = found.FirstOrDefault(c => c.Key == selected) ?? found.FirstOrDefault();
+            }
+            if (bar.Visibility == Visibility.Visible) return; // the result of the last import stays
+            Say(found.Count == 0 ? T("Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message.") : "");
+        }
+        var watch = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        watch.Tick += async (_, _) => await LookAsync();
+
+        // ── Copying ──
+
+        Button start = null!, stop = null!;
+        async void Start()
+        {
+            string target = to.Text.Trim();
+            if (from.SelectedItem is not Choice choice) { from.Focus(); return; }
+            if (target.Length == 0) { to.Focus(); return; }
+            using var work = FileWorkGate.TryEnter();
+            if (work == null) { Say(FileWorkGate.BlockedMessage, "AccentAmber"); return; }
+
+            start.IsEnabled = from.IsEnabled = false;
+            stop.Content = T("Cancel");
+            bar.Visibility = Visibility.Visible;
+            running = new CancellationTokenSource();
+            var token = running.Token;
+            bool byMonth = monthly.IsChecked == true;
+            var progress = new Progress<PhotoImport.Progress>(p =>
+            {
+                if (running == null) return;
+                bar.Value = p.Percent;
+                Say(p.Waiting ?? p.Text, p.Waiting != null ? "AccentAmber" : "TextSecondary");
+            });
+            using var opened = source = choice.Open();
+            try
+            {
+                var r = await Task.Factory.StartNew(() =>
+                {
+                    using var awake = TransferService.StayAwake();
+                    return new PhotoImport(opened, target, byMonth, ((IProgress<PhotoImport.Progress>)progress).Report, token).Run();
+                }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                running = null;
+                string text = r.Copied + r.Skipped + r.Missed.Count == 0 && !r.IsCancelled ? T("There are no photos on this phone.")
+                    : (r.IsCancelled ? T("Cancelled") + ". " : "") + $"{T("Copied: {0}", r.Copied)}, {T("already there: {0}", r.Skipped)}" + (r.Missed.Count > 0 ? $", {T("Not copied: {0}", r.Missed.Count)}" : "");
+                bar.Value = r.IsCancelled ? bar.Value : 100;
+                Say(text, r.Missed.Count > 0 ? "AccentAmber" : "TextPrimary");
+                if (r.Missed.Count > 0 && win.IsVisible)
+                {
+                    string list = string.Join("\n", r.Missed.Take(200).Select(m => $"{m.Name}: {m.Reason}"));
+                    if (opened.MayConvert) list += "\n\n" + T("iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.");
+                    DialogsService.ShowInfo(win, T("Everything else has arrived. These files have not:"), list, "⚠", "#F59E0B");
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { Say(ex.Message, "AccentRed"); }
+            running = null;
+            source = null;
+            start.IsEnabled = from.IsEnabled = true;
+            stop.Content = T("Close");
+        }
+
+        void Cancel()
+        {
+            running?.Cancel();
+            source?.Interrupt();
+        }
+
+        start = Ui.Button(win, T("Copy"), Start, main: true);
+        stop = Ui.Button(win, T("Close"), () => { if (running != null) Cancel(); else win.Close(); });
+        win.Closing += (_, _) => { watch.Stop(); Cancel(); };
+        var hint = Ui.Note(T("Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped."));
+        win.Content = Ui.Rows(null, hint,
+            Ui.Field(T("From where"), WithChoice(from, () =>
+            {
+                if (running != null || AskFolder("") is not { } chosen) return;
+                own = ChoiceOf(chosen);
+                from.Items.Add(own);
+                from.SelectedItem = own;
+                Say("");
+            })),
+            Ui.Field(T("Where to"), WithChoice(to, () => to.Text = AskFolder(to.Text) ?? to.Text)),
+            monthly, bar, status, Ui.Bottom(null, stop, start));
+        win.Loaded += async (_, _) =>
+        {
+            watch.Start();
+            await LookAsync();
+        };
+        win.ShowDialog();
     }
 }

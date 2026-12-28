@@ -8,285 +8,261 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
-using CheckBox = System.Windows.Controls.CheckBox;
-using DataGrid = System.Windows.Controls.DataGrid;
-using MessageBox = System.Windows.MessageBox;
-using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Services;
 
+/// <summary>Bookmarks, searching and synchronizing.</summary>
 public static class PowerFeaturesService
 {
+    // ── Bookmarks ──
+
     private static string BookmarksPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MarGibFiles", "bookmarks.ini");
 
-    public static List<string> LoadBookmarks()
+    private static List<string>? _bookmarks;
+
+    /// <summary>Bookmarks are kept in memory, and a folder on a disk that is away now stays among them.</summary>
+    public static IReadOnlyList<string> LoadBookmarks()
     {
-        try { if (File.Exists(BookmarksPath)) return File.ReadAllLines(BookmarksPath, Encoding.UTF8).Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); } catch { }
-        return new List<string>();
+        if (_bookmarks != null) return _bookmarks;
+        var list = new List<string>();
+        try { if (File.Exists(BookmarksPath)) list = File.ReadAllLines(BookmarksPath, Encoding.UTF8).Where(x => x.Trim().Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList(); }
+        catch (IOException) { }
+        return _bookmarks = list;
     }
 
     public static void ToggleBookmark(string path)
     {
-        if (!Directory.Exists(path)) return;
-        var list = LoadBookmarks();
-        if (list.Any(x => x.Equals(path, StringComparison.OrdinalIgnoreCase)))
-            list.RemoveAll(x => x.Equals(path, StringComparison.OrdinalIgnoreCase));
-        else list.Add(path);
-        try { Directory.CreateDirectory(Path.GetDirectoryName(BookmarksPath)!); File.WriteAllLines(BookmarksPath, list, Encoding.UTF8); } catch { }
+        var list = LoadBookmarks().ToList();
+        if (list.RemoveAll(x => x.Equals(path, StringComparison.OrdinalIgnoreCase)) == 0) list.Add(path);
+        _bookmarks = list;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(BookmarksPath)!);
+            File.WriteAllLines(BookmarksPath, list, Encoding.UTF8);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    // Live Recursive Search Dialog (supports name + optional text content + Feed to Panel!)
-    public static (string? JumpPath, List<FileEntryItem>? FeedItems) ShowSearchDialog(Window owner, string startFolder)
+    // ── Searching ──
+
+    private const int MaxResults = 5000;
+    private const long MaxTextSize = 2 * 1024 * 1024;
+
+    /// <returns>The file to go to, or all results to show in the panel.</returns>
+    public static (string? GoTo, List<FileEntryItem>? Results) ShowSearchDialog(Window owner, string folder)
     {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        string? jumpPath = null;
-        List<FileEntryItem>? feedItems = null;
-        CancellationTokenSource? cts = null;
-
-        var win = new Window
-        {
-            Title = pl ? "Wyszukiwanie plików — MarGib Files" : "Find Files — MarGib Files",
-            Width = 860, Height = 560,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
-        };
-
-        var root = new Grid { Margin = new Thickness(12) };
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        var top1 = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-        top1.Children.Add(new TextBlock { Text = pl ? "FOLDER:" : "IN:", FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = (System.Windows.Media.Brush)owner.FindResource("AccentBlue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
-        var tbFolder = new TextBox { Text = startFolder, Style = (Style)owner.FindResource("SearchFieldStyle") };
-        top1.Children.Add(tbFolder);
-        Grid.SetRow(top1, 0);
-        root.Children.Add(top1);
-
-        var top2 = new WrapPanel { Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Center };
-        top2.Children.Add(new TextBlock { Text = pl ? "Nazwa: " : "Name: ", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center });
-        var tbName = new TextBox { Width = 170, Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 10, 0) };
-        top2.Children.Add(tbName);
-        top2.Children.Add(new TextBlock { Text = pl ? "Treść: " : "Text: ", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center });
-        var tbText = new TextBox { Width = 150, Style = (Style)owner.FindResource("SearchFieldStyle"), Margin = new Thickness(0, 0, 10, 0) };
-        top2.Children.Add(tbText);
-        var btnGo = new Button { Content = pl ? "🔍 Szukaj" : "🔍 Search", Style = (Style)owner.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 6, 0) };
-        var btnStop = new Button { Content = pl ? "⏹ Stop" : "⏹ Stop", Style = (Style)owner.FindResource("ActionButton") };
-        top2.Children.Add(btnGo); top2.Children.Add(btnStop);
-        Grid.SetRow(top2, 1);
-        root.Children.Add(top2);
-
-        var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true };
-        grid.Columns.Add(new DataGridTextColumn { Header = "", Binding = new System.Windows.Data.Binding("IconGlyph"), Width = 28 });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Nazwa" : "Name", Binding = new System.Windows.Data.Binding("Name"), Width = 220 });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Rozmiar" : "Size", Binding = new System.Windows.Data.Binding("SizeDisplay"), Width = 90 });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Pełna ścieżka" : "Full Path", Binding = new System.Windows.Data.Binding("FullPath"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
-        Grid.SetRow(grid, 2);
-        root.Children.Add(grid);
-
-        var bottom = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-        var bBtns = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        var btnJump = new Button { Content = pl ? "↗ Przejdź" : "↗ Go to file", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 6, 0) };
-        var btnFeed = new Button { Content = pl ? "⤓ Wyślij do panelu" : "⤓ Feed to Panel", Style = (Style)owner.FindResource("PrimaryButton") };
-        bBtns.Children.Add(btnJump); bBtns.Children.Add(btnFeed);
-        DockPanel.SetDock(bBtns, Dock.Right);
-        bottom.Children.Add(bBtns);
-        var txtCount = new TextBlock { Text = pl ? "Wpisz frazę i kliknij Szukaj." : "Enter query and click Search.", Foreground = (System.Windows.Media.Brush)owner.FindResource("TextSecondary"), VerticalAlignment = VerticalAlignment.Center, FontSize = 11.5 };
-        bottom.Children.Add(txtCount);
-        Grid.SetRow(bottom, 3);
-        root.Children.Add(bottom);
-
+        string? goTo = null;
+        List<FileEntryItem>? toPanel = null;
+        CancellationTokenSource? running = null;
         var results = new List<FileEntryItem>();
+        var win = Ui.Dialog(owner, T("Search files"), 920, 600);
 
-        async void RunSearch()
+        var name = Ui.Input();
+        var text = Ui.Input();
+        var place = Ui.Input(folder);
+        var fields = new Grid();
+        fields.ColumnDefinitions.Add(new ColumnDefinition());
+        fields.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
+        fields.ColumnDefinitions.Add(new ColumnDefinition());
+        fields.Children.Add(Ui.Field(T("part of a name or *.jpg"), name, 0));
+        var second = Ui.Field(T("text inside files (optional)"), text, 0);
+        Grid.SetColumn(second, 2);
+        fields.Children.Add(second);
+
+        var table = Ui.Table((T("Name"), "Name", 260), (T("Folder"), "Folder", 0), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
+        table.SelectionMode = DataGridSelectionMode.Single;
+        var hint = Ui.Note(T("Search by a part of the name, by the text inside, or by both."));
+        Button go = null!, feed = null!;
+
+        async void Search()
         {
-            cts?.Cancel();
-            cts = new CancellationTokenSource();
-            var ct = cts.Token;
-            string dir = tbFolder.Text.Trim();
-            string nameQ = tbName.Text.Trim();
-            string textQ = tbText.Text.Trim();
-            results.Clear();
-            grid.ItemsSource = null;
-            txtCount.Text = pl ? "Szukanie..." : "Searching...";
+            running?.Cancel();
+            if (name.Text.Trim().Length == 0 && text.Text.Length == 0) { name.Focus(); return; }
+            var mine = running = new CancellationTokenSource();
+            var found = results = new List<FileEntryItem>();
+            table.ItemsSource = null;
+            go.IsEnabled = feed.IsEnabled = false;
+            hint.Text = T("Searching…");
+            string root = place.Text.Trim(), wantedName = name.Text.Trim(), wantedText = text.Text;
 
-            var found = await Task.Run(() =>
+            void Show(bool final)
             {
-                var list = new List<FileEntryItem>();
-                if (!Directory.Exists(dir)) return list;
-                var stack = new Stack<string>();
-                stack.Push(dir);
-                while (stack.Count > 0 && !ct.IsCancellationRequested && list.Count < 1500)
-                {
-                    string cur = stack.Pop();
-                    try
-                    {
-                        foreach (var f in Directory.GetFiles(cur))
-                        {
-                            if (ct.IsCancellationRequested) break;
-                            string fn = Path.GetFileName(f);
-                            if (!string.IsNullOrEmpty(nameQ) && fn.IndexOf(nameQ, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                            if (!string.IsNullOrEmpty(textQ))
-                            {
-                                try
-                                {
-                                    var fiCheck = new FileInfo(f);
-                                    if (fiCheck.Length > 2 * 1024 * 1024) continue;
-                                    if (File.ReadAllText(f, Encoding.UTF8).IndexOf(textQ, StringComparison.OrdinalIgnoreCase) < 0) continue;
-                                }
-                                catch { continue; }
-                            }
-                            var fi = new FileInfo(f);
-                            list.Add(new FileEntryItem
-                            {
-                                Name = fi.Name, FullPath = fi.FullName,
-                                Extension = fi.Extension.TrimStart('.').ToUpperInvariant(),
-                                SizeBytes = fi.Length, Modified = fi.LastWriteTime
-                            });
-                        }
-                        foreach (var sub in Directory.GetDirectories(cur))
-                        {
-                            string sn = Path.GetFileName(sub);
-                            if (sn.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase) || sn.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase)) continue;
-                            stack.Push(sub);
-                        }
-                    }
-                    catch { }
-                }
-                return list;
-            });
+                List<FileEntryItem> now;
+                lock (found) now = found.ToList();
+                int selected = table.SelectedIndex;
+                table.ItemsSource = now;
+                hint.Text = now.Count == 0 ? T(final ? "Nothing found" : "Searching…") : now.Count >= MaxResults ? T("First {0} results", MaxResults) : T("Found: {0}", now.Count) + (final ? "" : "…");
+                feed.IsEnabled = go.IsEnabled = now.Count > 0;
+                if (now.Count > 0) table.SelectedIndex = Math.Max(0, selected);
+            }
 
-            results = found;
-            grid.ItemsSource = results;
-            txtCount.Text = pl ? $"Znaleziono: {results.Count} plik(ów)." : $"Found: {results.Count} file(s).";
+            // Results appear while the search goes on
+            int shown = 0;
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            timer.Tick += (_, _) =>
+            {
+                int count;
+                lock (found) count = found.Count;
+                if (count == shown || !ReferenceEquals(running, mine)) return;
+                shown = count;
+                Show(false);
+            };
+            timer.Start();
+            await Task.Run(() => FindFiles(root, wantedName, wantedText, found, mine.Token));
+            timer.Stop();
+            if (ReferenceEquals(running, mine)) Show(true);
         }
 
-        btnGo.Click += (_, _) => RunSearch();
-        btnStop.Click += (_, _) => cts?.Cancel();
-        tbName.KeyDown += (_, e) => { if (e.Key == Key.Enter) RunSearch(); };
-        tbText.KeyDown += (_, e) => { if (e.Key == Key.Enter) RunSearch(); };
-        grid.MouseDoubleClick += (_, _) => { if (grid.SelectedItem is FileEntryItem it) { jumpPath = Path.GetDirectoryName(it.FullPath); win.DialogResult = true; } };
-        grid.PreviewKeyDown += (_, e) => { if (e.Key == Key.Space && grid.SelectedItem is FileEntryItem it) { QuickLookService.Show(win, it.FullPath); e.Handled = true; } };
-        btnJump.Click += (_, _) => { if (grid.SelectedItem is FileEntryItem it) { jumpPath = Path.GetDirectoryName(it.FullPath); win.DialogResult = true; } };
-        btnFeed.Click += (_, _) => { if (results.Count > 0) { feedItems = results; win.DialogResult = true; } };
-        win.Closed += (_, _) => cts?.Cancel();
-
-        win.Content = root;
-        tbName.Focus();
-        return win.ShowDialog() == true ? (jumpPath, feedItems) : (null, null);
+        void Go()
+        {
+            if (table.SelectedItem is not FileEntryItem it) return;
+            goTo = it.FullPath;
+            win.DialogResult = true;
+        }
+        go = Ui.Button(win, T("Go to file"), Go);
+        feed = Ui.Button(win, T("Feed to panel"), () =>
+        {
+            running?.Cancel();
+            lock (results) toPanel = results.ToList();
+            win.DialogResult = true;
+        });
+        go.IsEnabled = feed.IsEnabled = false;
+        table.MouseDoubleClick += (_, _) => Go();
+        table.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter) { e.Handled = true; Go(); }
+            else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; QuickLookService.Show(win, it.FullPath); }
+        };
+        win.Closed += (_, _) => running?.Cancel();
+        win.Content = Ui.Rows(table, fields, Ui.Field(T("Folder"), place), table, Ui.Bottom(hint, Ui.Close(win), feed, go, Ui.Button(win, T("Search"), Search, main: true)));
+        win.Loaded += (_, _) => name.Focus();
+        win.ShowDialog();
+        return (goTo, toPanel);
     }
 
-    // Visual Sync Directories Dialog (Left ↔ Right mirror preview & execute)
-    public static int ShowSyncDialog(Window owner, string leftDir, string rightDir)
+    /// <summary>Walks a tree of folders with one system call per folder; the text of files is read only when the name fits.</summary>
+    internal static void FindFiles(string root, string name, string text, List<FileEntryItem> found, CancellationToken cancel)
     {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        int copied = 0;
-
-        var rows = new List<SyncRow>();
-        if (Directory.Exists(leftDir) && Directory.Exists(rightDir))
+        bool pattern = name.IndexOfAny(new[] { '*', '?', '<', '>' }) >= 0;
+        var probe = new FileEntryItem();
+        var tags = ProToolsService.LoadTags();
+        var queue = new Queue<string>();
+        queue.Enqueue(root.TrimEnd('\\') + "\\");
+        while (queue.Count > 0)
         {
-            var lFiles = Directory.GetFiles(leftDir).ToDictionary(Path.GetFileName, StringComparer.OrdinalIgnoreCase);
-            var rFiles = Directory.GetFiles(rightDir).ToDictionary(Path.GetFileName, StringComparer.OrdinalIgnoreCase);
-            var allNames = lFiles.Keys.Union(rFiles.Keys, StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToList();
-
-            foreach (var name in allNames)
+            string folder = queue.Dequeue();
+            foreach (var e in DirectoryReader.TryRead(folder))
             {
-                bool hasL = lFiles.TryGetValue(name, out var lp);
-                bool hasR = rFiles.TryGetValue(name, out var rp);
-                if (hasL && !hasR)
-                    rows.Add(new SyncRow { Name = name, Action = "→ L→R", LeftPath = lp!, RightPath = Path.Combine(rightDir, name), IsSelected = true, Note = pl ? "Brak po prawej" : "Missing on right" });
-                else if (!hasL && hasR)
-                    rows.Add(new SyncRow { Name = name, Action = "← R→L", LeftPath = Path.Combine(leftDir, name), RightPath = rp!, IsSelected = true, Note = pl ? "Brak po lewej" : "Missing on left" });
-                else
-                {
-                    var li = new FileInfo(lp!);
-                    var ri = new FileInfo(rp!);
-                    if (Math.Abs((li.LastWriteTime - ri.LastWriteTime).TotalSeconds) > 2 || li.Length != ri.Length)
-                    {
-                        bool lNewer = li.LastWriteTime >= ri.LastWriteTime;
-                        rows.Add(new SyncRow { Name = name, Action = lNewer ? "→ L→R" : "← R→L", LeftPath = lp!, RightPath = rp!, IsSelected = true, Note = lNewer ? (pl ? "Nowszy po lewej" : "Newer on left") : (pl ? "Nowszy po prawej" : "Newer on right") });
-                    }
-                }
+                if (cancel.IsCancellationRequested || found.Count >= MaxResults) return;
+                string path = folder + e.Name;
+                if (e.IsDirectory && !e.IsLink && !e.Name.Equals("$Recycle.Bin", StringComparison.OrdinalIgnoreCase)) queue.Enqueue(path + "\\");
+                probe.Name = e.Name;
+                probe.SizeBytes = e.Size;
+                if (name.Length > 0 && !(pattern ? ProToolsService.MatchesPattern(probe, name) : e.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
+                if (text.Length > 0 && (e.IsDirectory || e.IsCloudOnly || e.Size > MaxTextSize || !Contains(path, text))) continue;
+                var item = FileSystemService.MakeItem(e, path, tags);
+                lock (found) found.Add(item);
             }
         }
+    }
 
+    private static bool Contains(string path, string text)
+    {
+        try
+        {
+            using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var bytes = new byte[file.Length];
+            int count = 0, n;
+            while (count < bytes.Length && (n = file.Read(bytes, count, bytes.Length - count)) > 0) count += n;
+            return TextFiles.Decode(bytes, count).Text.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    // ── Synchronizing ──
+
+    public sealed class SyncRow
+    {
+        public bool IsSelected { get; set; } = true;
+        public string Name { get; set; } = "";
+        public string Direction { get; set; } = "";
+        public string Reason { get; set; } = "";
+        public string SizeDisplay { get; set; } = "";
+        internal TransferService.Source Source = null!;
+    }
+
+    /// <summary>What is missing or older on one of the two sides. Folders that are on both sides are not opened.</summary>
+    internal static List<SyncRow> FindDifferences(string left, string right)
+    {
+        static Dictionary<string, DirectoryEntry> Entries(string folder)
+        {
+            var map = new Dictionary<string, DirectoryEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (var e in DirectoryReader.Read(folder)) if (!e.IsLink && !e.IsHidden) map[e.Name] = e;
+            return map;
+        }
+        var l = Entries(left);
+        var r = Entries(right);
+        var rows = new List<SyncRow>();
+        foreach (string name in l.Keys.Union(r.Keys, StringComparer.OrdinalIgnoreCase).OrderBy(x => x, ProToolsService.NaturalSortComparer.Instance))
+        {
+            bool isLeft = l.TryGetValue(name, out var a), isRight = r.TryGetValue(name, out var b);
+            bool toRight = isLeft;
+            string reason = T("missing on the other side");
+            if (isLeft && isRight)
+            {
+                if (a.IsDirectory || b.IsDirectory) continue;
+                double seconds = (a.Modified - b.Modified).TotalSeconds;
+                if (a.Size == b.Size && Math.Abs(seconds) <= 2) continue; // FAT keeps time in steps of 2 s
+                toRight = seconds >= 0;
+                reason = T("newer, replaces the older");
+            }
+            var from = toRight ? a : b;
+            rows.Add(new SyncRow
+            {
+                Name = name, Reason = reason, Direction = T(toRight ? "→ to right" : "← to left"),
+                SizeDisplay = from.IsDirectory ? T("folder") : FileEntryItem.FormatBytes(from.Size),
+                Source = new TransferService.Source(Path.Combine(toRight ? left : right, name), Path.Combine(toRight ? right : left, name), from.IsDirectory)
+            });
+        }
+        return rows;
+    }
+
+    public static List<TransferService.Source> ShowSyncDialog(Window owner, string left, string right, bool silentWhenSame)
+    {
+        var chosen = new List<TransferService.Source>();
+        string title = T("Synchronize folders");
+        List<SyncRow> rows;
+        try { rows = FindDifferences(left, right); }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            if (!silentWhenSame) DialogsService.ShowInfo(owner, title, ex.Message, "⚠", "#F59E0B");
+            return chosen;
+        }
         if (rows.Count == 0)
         {
-            DialogsService.ShowInfo(owner, "Sync", pl ? "Oba katalogi są w pełni zsynchronizowane!" : "Both folders are already in sync!", "✓", "#22C55E");
-            return 0;
+            if (!silentWhenSame) DialogsService.ShowInfo(owner, title, T(left.Equals(right, StringComparison.OrdinalIgnoreCase) ? "Both panels show the same folder." : "Both folders hold the same files."), "✓", "#22C55E");
+            return chosen;
         }
 
-        var win = new Window
+        var win = Ui.Dialog(owner, title, 860, 540);
+        var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 130), (T("Reason"), "Reason", 230), (T("Size"), "SizeDisplay", 90));
+        var copy = Ui.Button(win, T("Copy selected"), () =>
         {
-            Title = pl ? $"Synchronizacja katalogów ({rows.Count} różnic)" : $"Sync Directories ({rows.Count} differences)",
-            Width = 760, Height = 460,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = (System.Windows.Media.Brush)owner.FindResource("BgPopup")
-        };
-
-        var root = new Grid { Margin = new Thickness(12) };
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        root.Children.Add(new TextBlock
-        {
-            Text = $"{leftDir}   ⇄   {rightDir}", FontSize = 11.5, FontWeight = FontWeights.Bold,
-            Foreground = (System.Windows.Media.Brush)owner.FindResource("AccentBlue"),
-            Margin = new Thickness(0, 0, 0, 8), TextTrimming = TextTrimming.CharacterEllipsis
-        });
-
-        var grid = new DataGrid { ItemsSource = rows, AutoGenerateColumns = false, IsReadOnly = false };
-        grid.Columns.Add(new DataGridCheckBoxColumn { Header = "✓", Binding = new System.Windows.Data.Binding("IsSelected") { UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged }, Width = 38 });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Plik" : "File", Binding = new System.Windows.Data.Binding("Name"), Width = 260, IsReadOnly = true });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Akcja" : "Action", Binding = new System.Windows.Data.Binding("Action"), Width = 90, IsReadOnly = true });
-        grid.Columns.Add(new DataGridTextColumn { Header = pl ? "Powód" : "Reason", Binding = new System.Windows.Data.Binding("Note"), Width = new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true });
-        Grid.SetRow(grid, 1);
-        root.Children.Add(grid);
-
-        var bApply = new Button { Content = pl ? "⇄ Synchronizuj zaznaczone" : "⇄ Sync Selected", Style = (Style)owner.FindResource("PrimaryButton"), HorizontalAlignment = System.Windows.HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
-        bApply.Click += (_, _) =>
-        {
-            foreach (var r in rows.Where(x => x.IsSelected))
-            {
-                try
-                {
-                    string src = r.Action.StartsWith("→") ? r.LeftPath : r.RightPath;
-                    string dst = r.Action.StartsWith("→") ? r.RightPath : r.LeftPath;
-                    if (File.Exists(dst))
-                    {
-                        try { Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(dst, Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin); } catch { }
-                    }
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    File.Copy(src, dst, overwrite: true);
-                    copied++;
-                }
-                catch { }
-            }
+            chosen.AddRange(rows.Where(r => r.IsSelected).Select(r => r.Source));
             win.DialogResult = true;
-        };
-        Grid.SetRow(bApply, 2);
-        root.Children.Add(bApply);
-
-        win.Content = root;
+        }, main: true);
+        Ui.AddCheckColumn(table, "IsSelected", () => copy.IsEnabled = rows.Any(r => r.IsSelected));
+        table.ItemsSource = rows;
+        win.Content = Ui.Rows(table, Ui.Text($"{left}   ⇄   {right}", "TextSecondary"), table,
+            Ui.Bottom(Ui.Note(T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back.")), Ui.Cancel(win), copy));
         win.ShowDialog();
-        return copied;
-    }
-
-    private sealed class SyncRow
-    {
-        public bool IsSelected { get; set; }
-        public string Name { get; set; } = "";
-        public string Action { get; set; } = "";
-        public string LeftPath { get; set; } = "";
-        public string RightPath { get; set; } = "";
-        public string Note { get; set; } = "";
+        return chosen;
     }
 }

@@ -9,100 +9,71 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic.FileIO;
 using MarGibFiles.Models;
+using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
 public static class FileSystemService
 {
-    public static Task<List<FileEntryItem>> ListDirectoryAsync(string path, bool showHidden = false)
-        => Task.Run(() => ListDirectory(path, showHidden));
+    /// <summary>The longest list of files from subfolders.</summary>
+    public const int FlatLimit = 200_000;
 
-    /// <summary>
-    /// Flat / Branch View (Ctrl+B): lists every file under rootPath in one list
-    /// with relative subfolder shown in the Extension/Name context.
-    /// </summary>
-    public static Task<List<FileEntryItem>> ListFlatDirectoryAsync(string rootPath, bool showHidden = false, CancellationToken ct = default)
-        => Task.Run(() =>
-        {
-            var list = new List<FileEntryItem>();
-            if (string.IsNullOrWhiteSpace(rootPath) || !Directory.Exists(rootPath)) return list;
-            string rootNorm = Path.GetFullPath(rootPath).TrimEnd('\\') + "\\";
-            var tags = ProToolsService.LoadTags();
-            var stack = new Stack<string>();
-            stack.Push(rootPath);
-
-            while (stack.Count > 0 && !ct.IsCancellationRequested && list.Count < 25000)
-            {
-                string cur = stack.Pop();
-                try
-                {
-                    foreach (var d in Directory.EnumerateDirectories(cur))
-                    {
-                        if (ct.IsCancellationRequested) break;
-                        try
-                        {
-                            var attrs = File.GetAttributes(d);
-                            if (!showHidden && (attrs & FileAttributes.Hidden) != 0) continue;
-                            stack.Push(d);
-                        }
-                        catch { }
-                    }
-                    foreach (var f in Directory.EnumerateFiles(cur))
-                    {
-                        if (ct.IsCancellationRequested) break;
-                        try
-                        {
-                            var fi = new FileInfo(f);
-                            if (!showHidden && (fi.Attributes & FileAttributes.Hidden) != 0) continue;
-                            string rel = fi.FullName.StartsWith(rootNorm, StringComparison.OrdinalIgnoreCase)
-                                ? fi.FullName.Substring(rootNorm.Length)
-                                : fi.Name;
-                            tags.TryGetValue(fi.FullName, out string? tag);
-                            list.Add(new FileEntryItem
-                            {
-                                Name = rel,
-                                FullPath = fi.FullName,
-                                Extension = fi.Extension.TrimStart('.').ToUpperInvariant(),
-                                IsDirectory = false,
-                                SizeBytes = fi.Length,
-                                Modified = fi.LastWriteTime,
-                                AttributesText = FormatAttrs(fi.Attributes),
-                                TagColor = tag ?? ""
-                            });
-                        }
-                        catch { }
-                    }
-                }
-                catch { }
-            }
-
-            long maxAll = Math.Max(1, list.Select(x => x.SizeBytes).DefaultIfEmpty(1).Max());
-            foreach (var it in list)
-                if (it.SizeBytes > 0) it.SizeRatio = Math.Max(2, (it.SizeBytes * 100.0) / maxAll);
-            return list;
-        }, ct);
-
-    public static string BuildHoverTooltip(FileEntryItem item, bool pl)
+    /// <summary>All files from a folder and its subfolders, named by their path from that folder.</summary>
+    public static List<FileEntryItem> ListFlat(string folder, bool showHidden, Func<bool> cancelled)
     {
-        if (item.IsParentEntry) return pl ? "Wróć do katalogu nadrzędnego (Backspace)" : "Go to parent folder (Backspace)";
-        if (item.IsRemote) return $"{item.Name}\n{item.FullPath}\n{item.SizeDisplay}";
-
-        if (item.IsDirectory)
+        var list = new List<FileEntryItem> { new() { Name = "..", FullPath = folder, IsDirectory = true, IsParentEntry = true } };
+        string root = folder.TrimEnd('\\') + "\\";
+        var tags = ProToolsService.LoadTags();
+        var stack = new Stack<string>();
+        stack.Push(root);
+        long biggest = 1;
+        while (stack.Count > 0 && list.Count < FlatLimit && !cancelled())
         {
-            string counts = "";
-            try
+            string at = stack.Pop();
+            foreach (var e in DirectoryReader.TryRead(at))
             {
-                int dirs = Directory.GetDirectories(item.FullPath).Length;
-                int files = Directory.GetFiles(item.FullPath).Length;
-                counts = pl ? $"\nZawartość: {dirs} folderów, {files} plików" : $"\nContents: {dirs} folders, {files} files";
+                if (e.IsHidden && !showHidden) continue;
+                string full = at + e.Name;
+                if (e.IsDirectory)
+                {
+                    if (!e.IsLink) stack.Push(full + "\\");
+                    continue;
+                }
+                var it = MakeItem(e, full, tags);
+                it.Name = full.Substring(root.Length);
+                if (it.SizeBytes > biggest) biggest = it.SizeBytes;
+                list.Add(it);
             }
-            catch { }
-            return $"[{item.IconGlyph}] {item.Name}{counts}\n{(pl ? "Zmodyfikowano" : "Modified")}: {item.ModifiedDisplay}\n{item.FullPath}\n\n{(pl ? "Enter — otwórz  •  Spacja — podgląd zawartości" : "Enter — open  •  Space — inspect contents")}";
         }
-        return $"[{item.IconGlyph}] {item.Name}\n{(pl ? "Rozmiar" : "Size")}: {item.SizeDisplay} ({item.SizeBytes:N0} B)\n{(pl ? "Zmodyfikowano" : "Modified")}: {item.ModifiedDisplay}\n{(pl ? "Atrybuty" : "Attributes")}: {item.AttributesText}\n{item.FullPath}\n\n{(pl ? "Spacja — Quick Look  •  F4 — edytuj" : "Space — Quick Look  •  F4 — edit")}";
+        SetSizeRatios(list, biggest);
+        return list;
+    }
+
+    public static string BuildHoverTooltip(FileEntryItem item)
+    {
+        if (item.IsParentEntry) return T("Parent folder");
+        var text = new System.Text.StringBuilder(item.Name);
+        if (item.IsDirectory && !item.IsRemote)
+        {
+            var inside = DirectoryReader.TryRead(item.FullPath);
+            int folders = inside.Count(e => e.IsDirectory);
+            text.Append('\n').Append(T("Folders: {0}, files: {1} · {2}", folders, inside.Count - folders, item.SizeBytes > 0 ? item.SizeDisplay : FileEntryItem.FormatBytes(inside.Where(e => !e.IsDirectory).Sum(e => e.Size)) + "+"));
+        }
+        else text.Append('\n').Append(T("Size")).Append(": ").Append(item.SizeDisplay).Append($" ({item.SizeBytes:N0} B)");
+        text.Append('\n').Append(T("Modified")).Append(": ").Append(item.ModifiedDisplay);
+        if (item.IsCloudOnly) text.Append('\n').Append(T("only in the cloud|file"));
+        return text.Append('\n').Append(item.FullPath).ToString();
     }
 
     private static readonly ConcurrentDictionary<string, long> DirSizeCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Forgets the sizes counted inside a folder, so that a refresh counts them again.</summary>
+    public static void ForgetSizesIn(string folder)
+    {
+        string prefix = folder.TrimEnd('\\') + "\\";
+        foreach (var key in DirSizeCache.Keys)
+            if (key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) DirSizeCache.TryRemove(key, out _);
+    }
 
     public static void InvalidateFolderSize(string path)
     {
@@ -116,74 +87,79 @@ public static class FileSystemService
         catch { }
     }
 
-    public static List<FileEntryItem> ListDirectory(string path, bool showHidden = false)
+    /// <summary>
+    /// Lists a folder on a background thread. The parent row always comes first, also when the folder
+    /// cannot be read; then <c>Error</c> says why.
+    /// </summary>
+    public static Task<(List<FileEntryItem> Items, string? Error)> ListDirectoryAsync(string path, bool showHidden, Comparison<FileEntryItem> order)
+        => Task.Run(() =>
+        {
+            var list = new List<FileEntryItem>();
+            string? error = null;
+            try
+            {
+                var parent = Directory.GetParent(path.Length > 3 ? path.TrimEnd('\\') : path);
+                if (parent != null)
+                    list.Add(new FileEntryItem { Name = "..", FullPath = parent.FullName, IsDirectory = true, IsParentEntry = true });
+
+                var tags = ProToolsService.LoadTags();
+                string prefix = path.EndsWith("\\", StringComparison.Ordinal) ? path : path + "\\";
+                long biggest = 1;
+                foreach (var e in DirectoryReader.Read(path))
+                {
+                    if (e.IsHidden && !showHidden) continue;
+                    var it = MakeItem(e, prefix + e.Name, tags);
+                    if (it.SizeBytes > biggest) biggest = it.SizeBytes;
+                    list.Add(it);
+                }
+                SetSizeRatios(list, biggest);
+                list.Sort(order);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                error = ex.Message;
+            }
+            return (list, error);
+        });
+
+    internal static FileEntryItem MakeItem(in DirectoryEntry e, string fullPath, Dictionary<string, string> tags)
     {
-        var list = new List<FileEntryItem>();
-        if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) return list;
-
-        var parent = Directory.GetParent(path);
-        if (parent != null)
+        bool dir = e.IsDirectory;
+        long size = e.Size;
+        if (dir) DirSizeCache.TryGetValue(fullPath, out size);
+        string tag = "";
+        if (tags.Count > 0 && tags.TryGetValue(fullPath, out var found)) tag = found;
+        return new FileEntryItem
         {
-            list.Add(new FileEntryItem
-            {
-                Name = "..",
-                FullPath = parent.FullName,
-                IsDirectory = true,
-                IsParentEntry = true
-            });
-        }
+            Name = e.Name,
+            FullPath = fullPath,
+            Extension = dir ? "" : ExtensionOf(e.Name),
+            IsDirectory = dir,
+            IsHidden = e.IsHidden,
+            IsCloudOnly = e.IsCloudOnly && !dir,
+            SizeBytes = size,
+            Modified = e.Modified,
+            AttributesText = FormatAttrs(e.Attributes),
+            TagColor = tag
+        };
+    }
 
-        try
-        {
-            var tags = ProToolsService.LoadTags();
-            var di = new DirectoryInfo(path);
-            foreach (var d in di.EnumerateDirectories())
-            {
-                if (!showHidden && (d.Attributes & FileAttributes.Hidden) != 0) continue;
-                tags.TryGetValue(d.FullName, out string? tag);
-                DirSizeCache.TryGetValue(d.FullName, out long cachedSize);
-                list.Add(new FileEntryItem
-                {
-                    Name = d.Name,
-                    FullPath = d.FullName,
-                    IsDirectory = true,
-                    SizeBytes = cachedSize,
-                    Modified = d.LastWriteTime,
-                    AttributesText = FormatAttrs(d.Attributes),
-                    TagColor = tag ?? ""
-                });
-            }
+    private static readonly ConcurrentDictionary<string, string> Extensions = new(StringComparer.Ordinal);
 
-            long maxFile = 1;
-            var files = new List<FileEntryItem>();
-            foreach (var f in di.EnumerateFiles())
-            {
-                if (!showHidden && (f.Attributes & FileAttributes.Hidden) != 0) continue;
-                if (f.Length > maxFile) maxFile = f.Length;
-                tags.TryGetValue(f.FullName, out string? tag);
-                files.Add(new FileEntryItem
-                {
-                    Name = f.Name,
-                    FullPath = f.FullName,
-                    Extension = f.Extension.TrimStart('.').ToUpperInvariant(),
-                    IsDirectory = false,
-                    SizeBytes = f.Length,
-                    Modified = f.LastWriteTime,
-                    AttributesText = FormatAttrs(f.Attributes),
-                    TagColor = tag ?? ""
-                });
-            }
+    // The same few extensions repeat thousands of times, so each upper-case text is made once
+    private static string ExtensionOf(string name)
+    {
+        int dot = name.LastIndexOf('.');
+        if (dot < 0 || dot == name.Length - 1) return "";
+        string raw = name.Substring(dot + 1);
+        return raw.Length > 12 ? raw.ToUpperInvariant() : Extensions.GetOrAdd(raw, x => x.ToUpperInvariant());
+    }
 
-            list.AddRange(files);
-        }
-        catch { }
-
-        long maxAll = Math.Max(1, list.Where(x => !x.IsParentEntry).Select(x => x.SizeBytes).DefaultIfEmpty(1).Max());
-        foreach (var it in list)
+    private static void SetSizeRatios(List<FileEntryItem> items, long biggest)
+    {
+        foreach (var it in items)
             if (!it.IsParentEntry && it.SizeBytes > 0)
-                it.SizeRatio = Math.Max(2, (it.SizeBytes * 100.0) / maxAll);
-
-        return list;
+                it.SizeRatio = it.SizeBytes * 100.0 / biggest;
     }
 
     private static string FormatAttrs(FileAttributes a)
@@ -208,7 +184,7 @@ public static class FileSystemService
                 return cached.Text;
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
-            string txt = $"{FileEntryItem.FormatBytes(d.AvailableFreeSpace)} / {FileEntryItem.FormatBytes(d.TotalSize)}";
+            string txt = FileEntryItem.FormatBytes(d.AvailableFreeSpace);
             DriveFreeCache[root] = (txt, DateTime.UtcNow);
             return txt;
         }
@@ -250,6 +226,16 @@ public static class FileSystemService
 
         return Task.Run(() =>
         {
+            // Reading whole trees must not slow down the copying or browsing that goes on meanwhile
+            var thread = Thread.CurrentThread;
+            var usual = thread.Priority;
+            thread.Priority = ThreadPriority.BelowNormal;
+            try { Calculate(); }
+            finally { thread.Priority = usual; }
+        }, ct);
+
+        void Calculate()
+        {
             long maxBytes = Math.Max(1, entries.Where(x => !x.IsParentEntry).Select(x => x.SizeBytes).DefaultIfEmpty(1).Max());
             bool anyUpdated = false;
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -266,31 +252,16 @@ public static class FileSystemService
                 }
 
                 long sum = 0;
-                int visited = 0;
                 var stack = new Stack<string>();
-                stack.Push(d.FullPath);
-                while (stack.Count > 0 && !ct.IsCancellationRequested && visited < 8000)
+                stack.Push(d.FullPath + "\\");
+                while (stack.Count > 0 && !ct.IsCancellationRequested)
                 {
                     string cur = stack.Pop();
-                    visited++;
-                    try
+                    foreach (var e in DirectoryReader.TryRead(cur))
                     {
-                        var di = new DirectoryInfo(cur);
-                        foreach (var fi in di.EnumerateFiles())
-                        {
-                            if (ct.IsCancellationRequested) break;
-                            sum += fi.Length;
-                        }
-                        if (ct.IsCancellationRequested) break;
-                        foreach (var sub in di.EnumerateDirectories())
-                        {
-                            if (ct.IsCancellationRequested) break;
-                            string subName = sub.Name;
-                            if (subName == ".git" || subName == "node_modules") continue;
-                            stack.Push(sub.FullName);
-                        }
+                        if (!e.IsDirectory) sum += e.Size;
+                        else if (!e.IsLink) stack.Push(cur + e.Name + "\\");
                     }
-                    catch { }
                 }
 
                 if (ct.IsCancellationRequested) break;
@@ -311,10 +282,17 @@ public static class FileSystemService
             {
                 foreach (var it in entries)
                     if (!it.IsParentEntry && it.SizeBytes > 0)
-                        it.SizeRatio = Math.Max(2, (it.SizeBytes * 100.0) / maxBytes);
+                        it.SizeRatio = it.SizeBytes * 100.0 / maxBytes;
                 onBatchUpdated?.Invoke();
             }
-        }, ct);
+        }
+    }
+
+    private static Dictionary<string, FileEntryItem> ByName(List<FileEntryItem> items)
+    {
+        var map = new Dictionary<string, FileEntryItem>(StringComparer.OrdinalIgnoreCase);
+        foreach (var it in items) if (!it.IsParentEntry) map[it.Name] = it;
+        return map;
     }
 
     public static (int UniqueLeft, int UniqueRight, int Different) ComparePanels(List<FileEntryItem> left, List<FileEntryItem> right)
@@ -322,8 +300,8 @@ public static class FileSystemService
         foreach (var it in left) it.CompareTag = "";
         foreach (var it in right) it.CompareTag = "";
 
-        var lMap = left.Where(x => !x.IsParentEntry).ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
-        var rMap = right.Where(x => !x.IsParentEntry).ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+        var lMap = ByName(left);
+        var rMap = ByName(right);
 
         int uL = 0, uR = 0, diff = 0;
         foreach (var kv in lMap)
@@ -332,7 +310,8 @@ public static class FileSystemService
             else if (!kv.Value.IsDirectory && !r.IsDirectory && (kv.Value.SizeBytes != r.SizeBytes || Math.Abs((kv.Value.Modified - r.Modified).TotalSeconds) > 2))
             {
                 if (kv.Value.Modified > r.Modified) { kv.Value.CompareTag = "newer"; r.CompareTag = "diff"; }
-                else { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
+                else if (kv.Value.Modified < r.Modified) { r.CompareTag = "newer"; kv.Value.CompareTag = "diff"; }
+                else kv.Value.CompareTag = r.CompareTag = "diff"; // the same time, another content
                 diff++;
             }
         }
@@ -343,28 +322,46 @@ public static class FileSystemService
         return (uL, uR, diff);
     }
 
-    public static (int Deleted, int Failed) DeleteItems(IEnumerable<FileEntryItem> items, bool permanent)
+    public static bool HasRecycleBin(string path)
     {
-        int del = 0, fail = 0;
+        try
+        {
+            string root = Path.GetPathRoot(path) ?? "";
+            return !root.StartsWith(@"\\", StringComparison.Ordinal) && new DriveInfo(root).DriveType == DriveType.Fixed;
+        }
+        catch (ArgumentException) { return false; }
+    }
+
+    public static (List<FileEntryItem> Deleted, List<string> Errors) DeleteItems(IEnumerable<FileEntryItem> items, bool forever)
+    {
+        var deleted = new List<FileEntryItem>();
+        var errors = new List<string>();
         foreach (var it in items.Where(i => !i.IsParentEntry && !i.IsRemote))
         {
             try
             {
-                if (it.IsDirectory)
-                {
-                    if (permanent) Directory.Delete(it.FullPath, true);
-                    else FileSystem.DeleteDirectory(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                }
-                else
-                {
-                    if (permanent) File.Delete(it.FullPath);
-                    else FileSystem.DeleteFile(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-                }
-                del++;
+                if (forever) DeleteForever(it.FullPath, it.IsDirectory);
+                else if (it.IsDirectory) FileSystem.DeleteDirectory(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                else FileSystem.DeleteFile(it.FullPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                deleted.Add(it);
             }
-            catch { fail++; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or ArgumentException or NotSupportedException)
+            {
+                errors.Add($"{it.FullPath}\n{ex.Message}");
+            }
         }
-        return (del, fail);
+        return (deleted, errors);
+    }
+
+    private static void DeleteForever(string path, bool isFolder)
+    {
+        string full = SafeCopy.Long(path);
+        var attributes = File.GetAttributes(full);
+        // A link is removed itself; what it points to belongs to another place
+        if (isFolder && (attributes & FileAttributes.ReparsePoint) == 0)
+            foreach (var e in DirectoryReader.Read(path)) DeleteForever(Path.Combine(path, e.Name), e.IsDirectory);
+        if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(full, attributes & ~FileAttributes.ReadOnly);
+        if (isFolder) Directory.Delete(full, recursive: false); else File.Delete(full);
     }
 
     public static Task<(string Sha256, string Md5)> ComputeHashesAsync(string path)
@@ -381,49 +378,4 @@ public static class FileSystemService
         });
     }
 
-    public static Task PackToZipAsync(IEnumerable<FileEntryItem> items, string destZip)
-    {
-        var list = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
-        return Task.Run(() =>
-        {
-            if (File.Exists(destZip)) File.Delete(destZip);
-            using var zip = ZipFile.Open(destZip, ZipArchiveMode.Create);
-            foreach (var it in list)
-            {
-                if (it.IsDirectory)
-                {
-                    string baseDir = Path.GetDirectoryName(it.FullPath) ?? it.FullPath;
-                    foreach (var f in Directory.GetFiles(it.FullPath, "*", System.IO.SearchOption.AllDirectories))
-                    {
-                        string entry = f.Substring(baseDir.Length).TrimStart('\\').Replace('\\', '/');
-                        zip.CreateEntryFromFile(f, entry, CompressionLevel.Optimal);
-                    }
-                }
-                else
-                {
-                    zip.CreateEntryFromFile(it.FullPath, it.Name, CompressionLevel.Optimal);
-                }
-            }
-        });
-    }
-
-    public static Task UnpackZipAsync(string zipPath, string destDir)
-    {
-        return Task.Run(() =>
-        {
-            Directory.CreateDirectory(destDir);
-            string fullRoot = Path.GetFullPath(destDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            using var zip = ZipFile.OpenRead(zipPath);
-            foreach (var entry in zip.Entries)
-            {
-                if (string.IsNullOrEmpty(entry.Name)) continue;
-                string outPath = Path.GetFullPath(Path.Combine(destDir, entry.FullName.Replace('/', '\\')));
-                // Prevent Zip-Slip path traversal outside destination folder
-                if (!outPath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
-                entry.ExtractToFile(outPath, overwrite: true);
-            }
-        });
-    }
 }

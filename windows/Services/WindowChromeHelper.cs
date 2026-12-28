@@ -15,8 +15,12 @@ public static class WindowChromeHelper
     private const int WM_GETMINMAXINFO = 0x0024;
     private const int WM_DEVICECHANGE = 0x0219;
     private const int DBT_DEVICEARRIVAL = 0x8000;
+    private const int DBT_DEVNODES_CHANGED = 7;
     private const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
     private const int MONITOR_DEFAULTTONEAREST = 0x00000002;
+
+    /// <summary>A maximized window then covers the taskbar as well.</summary>
+    public static bool FullScreen { get; set; }
 
     public static void AttachWorkAreaFix(Window window)
     {
@@ -29,7 +33,7 @@ public static class WindowChromeHelper
         };
     }
 
-    public static void AttachDeviceChangeHook(Window window, Action onDriveChanged)
+    public static void AttachDeviceChangeHook(Window window, Action onDriveChanged, Action onOtherDeviceChanged)
     {
         if (window == null || onDriveChanged == null) return;
         window.SourceInitialized += (_, _) =>
@@ -43,6 +47,8 @@ public static class WindowChromeHelper
                     int evt = wParam.ToInt32();
                     if (evt == DBT_DEVICEARRIVAL || evt == DBT_DEVICEREMOVECOMPLETE)
                         onDriveChanged();
+                    else if (evt == DBT_DEVNODES_CHANGED)
+                        onOtherDeviceChanged();
                 }
                 return IntPtr.Zero;
             });
@@ -61,7 +67,7 @@ public static class WindowChromeHelper
                 info.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
                 if (GetMonitorInfo(monitor, info))
                 {
-                    RECT rcWork = info.rcWork;
+                    RECT rcWork = FullScreen ? info.rcMonitor : info.rcWork;
                     RECT rcMonitor = info.rcMonitor;
                     mmi.ptMaxPosition.x = Math.Abs(rcWork.left - rcMonitor.left);
                     mmi.ptMaxPosition.y = Math.Abs(rcWork.top - rcMonitor.top);
