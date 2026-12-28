@@ -898,7 +898,7 @@ static time_t DayBegins(time_t date, int more) {
 - (NSArray<NSView *> *)whatNext:(int64_t)bytes {
     MGImport *i = _import;
     if (i.erase || i.end != MGImportDone || !i.verified) return @[];
-    if (!i.source.mayDelete) return @[Notice(MGTheme.current.info, @"iphone", L(@"The files stay on the phone."), MGWhyItStays(MGFactRoute), nil)];
+    if (!i.source.mayDelete) return @[Notice(MGTheme.current.info, @"iphone", L(@"The files stay on the phone."), L(@"This version deletes nothing from a phone. You can delete them on the phone itself."), nil)];
     NSStackView *list = MGColumn(@[]);
     list.spacing = 3;
     NSButton *(^choice)(NSString *, NSString *) = ^(NSString *title, NSString *text) {

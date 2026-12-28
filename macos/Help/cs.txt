@@ -184,8 +184,6 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
 - Okno můžete skrýt nebo program zavřít. Kopírování pokračuje tam, kde se zastavilo: klikněte na [Finish] v bočním panelu.
 - Po zkopírování se každý soubor znovu přečte z disku a porovná s tím, co telefon poslal. [Show the report] ukáže každý soubor, i ty, které se nepodařilo zkopírovat, a proč.
-- Po zkopírování rozhodnete, co bude se soubory v telefonu. Na začátku je vždy zvoleno [Keep on the phone]. [Delete files with a verified copy from the phone] ukáže, kolik souborů to je, a zeptá se ještě jednou. Smazané soubory nejdou do koše telefonu.
-- `F6` zkopíruje soubory z telefonu, ověří kopie a teprve potom se zeptá, zda je smazat. Funguje to s telefony s Androidem, které to dovolují, a jen tehdy, když je kopie na disku tohoto počítače, ne na serveru nebo ve složce cloudu.
 - iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC.
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 

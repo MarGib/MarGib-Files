@@ -184,8 +184,6 @@ One window shows all files that exist on both sides, with date and size, and say
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
 - You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
 - After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
-- After copying you decide what happens to the files on the phone. [Keep on the phone] is always chosen at first. [Delete files with a verified copy from the phone] shows how many files there are and asks once more. Deleted files do not go to the Trash of the phone.
-- `F6` copies files from the phone, verifies the copies and only then asks whether to delete them. This works with Android phones that allow it, and only when the copy is on a disk of this computer, not on a server or in a cloud folder.
 - An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 

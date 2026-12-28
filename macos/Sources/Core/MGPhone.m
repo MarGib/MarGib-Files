@@ -45,6 +45,9 @@ static const double Patience = 45;
 
 static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block(); else dispatch_async(dispatch_get_main_queue(), block); }
 
+/// Deleting works with every phone that was invented for the tests. It stays off until it was tried with files made for that on a real one.
+static const BOOL Deletes = NO;
+
 - (void)attach:(ICCameraDevice *)device {
     _device = device;
     device.delegate = self;
@@ -180,7 +183,7 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
         // Nobody has tried yet what an iPhone does with the other files of a photo, so its files stay.
         NSString *kind = device.productKind.lowercaseString;
         BOOL apple = device.usbVendorID == 0x05ac || [kind hasPrefix:@"ip"];
-        self.mayDelete = !apple && [device.capabilities containsObject:ICCameraDeviceCanDeleteOneFile];
+        self.mayDelete = Deletes && !apple && [device.capabilities containsObject:ICCameraDeviceCanDeleteOneFile];
         self.photos = photos;
         self.state = MGPhoneReady;
     }];
