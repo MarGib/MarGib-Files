@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{ErrorKind, Read, Result};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::SeqCst};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -104,6 +104,12 @@ struct Fake {
     dice: Dice,
     troubles: Mutex<Troubles>,
     away_for: AtomicUsize,
+    /// No call comes back while this is set
+    is_frozen: AtomicBool,
+    /// The number of the cable connection, when somebody watches it
+    cable: AtomicU32,
+    /// Calls that were broken off
+    broken_off: AtomicUsize,
     /// Grows with every new conversation; the old ones are dead
     session: AtomicU64,
     calls: AtomicUsize,
@@ -122,6 +128,9 @@ impl Fake {
             dice: Dice(AtomicU64::new(seed)),
             troubles: Mutex::default(),
             away_for: AtomicUsize::new(0),
+            is_frozen: AtomicBool::new(false),
+            cable: AtomicU32::new(0),
+            broken_off: AtomicUsize::new(0),
             session: AtomicU64::new(0),
             calls: AtomicUsize::new(0),
             at_once: AtomicUsize::new(0),
@@ -168,6 +177,9 @@ impl Phone for Phoned {
     fn converts(&self) -> bool {
         self.0.converts
     }
+    fn cable(&self) -> Option<u32> {
+        Some(self.0.cable.load(SeqCst)).filter(|n| *n > 0)
+    }
 }
 
 struct Talk {
@@ -181,7 +193,7 @@ impl Talk {
         let phone = &self.phone;
         phone.calls.fetch_add(1, SeqCst);
         let troubles = *phone.troubles.lock().unwrap();
-        if phone.dice.one_in(troubles.silent) {
+        if phone.is_frozen.load(SeqCst) || phone.dice.one_in(troubles.silent) {
             let start = Instant::now();
             while !stop.is_cancelled() {
                 assert!(start.elapsed() < Duration::from_secs(20), "nobody stopped a silent call");
@@ -281,6 +293,9 @@ struct Stream {
 impl Read for Stream {
     fn read(&mut self, buffer: &mut [u8]) -> Result<usize> {
         let is_dead = self.phone.session.load(SeqCst) != self.own;
+        if self.stop.is_cancelled() {
+            self.phone.broken_off.fetch_add(1, SeqCst);
+        }
         if is_dead || self.stop.is_cancelled() || self.breaks.is_some_and(|b| self.at >= b) {
             if !is_dead && self.breaks.is_some() {
                 self.phone.session.fetch_add(1, SeqCst);
@@ -623,6 +638,40 @@ fn pausing_and_stopping() {
     assert!(matches!(work.run(&line, &Bad::default(), &mut journal, &tell).0, End::Cancelled));
     let mut journal = Journal::open(&journal.path).unwrap();
     assert!(matches!(Work::default().run(&line, &Bad::default(), &mut journal, &nothing).0, End::Done));
+    assert_eq!(verify(&phone, &journal), 0);
+    // Breaking off a read would hang the driver of the phone
+    assert_eq!(phone.broken_off.load(SeqCst), 0);
+}
+
+#[test]
+fn a_phone_that_hangs_waits_for_its_cable() {
+    let place = Place::new("hang");
+    let phone = Fake::new(5, mixed_set());
+    phone.cable.store(1, SeqCst);
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let mut journal = start(&place, &phone);
+    let work = Work::default();
+    let (control, told, helper) = (work.control.clone(), AtomicUsize::new(0), Mutex::new(None));
+    let tell = |p: &Progress| {
+        if told.fetch_add(1, SeqCst) == 10 {
+            phone.is_frozen.store(true, SeqCst);
+        }
+        let mut helper = helper.lock().unwrap();
+        if p.now == Now::Phone(Away::Frozen) && helper.is_none() {
+            let (phone, control) = (phone.clone(), control.clone());
+            *helper = Some(thread::spawn(move || {
+                thread::sleep(Duration::from_millis(300));
+                let calls = phone.calls.load(SeqCst);
+                thread::sleep(Duration::from_millis(700));
+                assert_eq!(phone.calls.load(SeqCst), calls, "a phone that hangs is not asked again");
+                phone.is_frozen.store(false, SeqCst);
+                phone.cable.store(2, SeqCst);
+                control.nudge();
+            }));
+        }
+    };
+    assert!(matches!(work.run(&line, &Bad::default(), &mut journal, &tell).0, End::Done));
+    helper.lock().unwrap().take().expect("the state was shown").join().unwrap();
     assert_eq!(verify(&phone, &journal), 0);
 }
 

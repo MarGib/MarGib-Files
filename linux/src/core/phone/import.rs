@@ -217,6 +217,10 @@ fn is_full(e: &std::io::Error) -> bool {
     matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded)
 }
 
+fn reason(trouble: Trouble) -> String {
+    if let Trouble::File(why) = trouble { why } else { t("The phone did not answer in time.").into() }
+}
+
 impl Run<'_> {
     fn everything(&mut self) -> Result<(), End> {
         self.wait_for_disk()?;
@@ -466,9 +470,8 @@ impl Run<'_> {
                 Err(Trouble::Target(e)) if e.kind() == ErrorKind::ReadOnlyFilesystem && self.has_disk() => return Err(End::Disk(e)),
                 Err(Trouble::Target(_)) if !self.has_disk() => continue,
                 Err(Trouble::Target(e)) => crate::Error::from(e).to_string(),
-                Err(Trouble::Silent) => t("The phone did not answer in time.").to_string(),
-                Err(Trouble::File(why)) => match self.what_is_missing() {
-                    Ok(None) => why,
+                Err(trouble @ (Trouble::Silent | Trouble::File(_))) => match self.what_is_missing() {
+                    Ok(None) => reason(trouble),
                     // The file is not to blame
                     Ok(Some(away)) => {
                         lost += 1;
@@ -476,7 +479,7 @@ impl Run<'_> {
                         if lost < MOST_LOST {
                             continue;
                         }
-                        why
+                        reason(trouble)
                     }
                     Err(_) => return Err(End::Cancelled),
                 },
