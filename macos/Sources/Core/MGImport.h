@@ -39,6 +39,9 @@ typedef NS_ENUM(NSInteger, MGPhoneState) {
 - (NSData *)read:(MGPhoto *)photo at:(int64_t)offset length:(int64_t)length error:(NSError **)error;
 /// The other way to get a file: whole, written by the system.
 - (BOOL)fetch:(MGPhoto *)photo to:(NSString *)path progress:(void (^)(int64_t bytes))progress error:(NSError **)error;
+@optional
+/// A small picture that the phone has ready.
+- (NSData *)pictureOf:(MGPhoto *)photo;
 @end
 
 /// What to tell the user while copying waits; nil when ready.

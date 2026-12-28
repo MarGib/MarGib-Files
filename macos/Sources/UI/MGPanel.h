@@ -2,6 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import "MGDirectory.h"
 #import "MGRemote.h"
+#import "MGSpace.h"
 #import "MGTools.h"
 
 @class MGPanel;
@@ -9,7 +10,7 @@
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
 
-/// Where a panel can be: a local folder, a folder on a server, or a list of found files.
+/// Where a panel can be: a local folder, a folder on a server or on a phone, or a list of found files.
 @interface MGPlace : NSObject
 @property (copy) NSString *path;
 @property MGSite *site;
@@ -20,6 +21,10 @@ NSString *MGDisplayName(NSString *path);
 @property (copy) NSString *cursor;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
+/// What the path leads into when it is not on a disk, such as a phone.
+@property (readonly) id<MGSpace> space;
+/// The list holds files of many folders.
+@property (readonly) BOOL isSpread;
 @end
 
 @protocol MGPanelOwner <NSObject>

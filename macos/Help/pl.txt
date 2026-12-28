@@ -174,10 +174,12 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 # phone iphone.gen2 Zdjęcia z telefonu
 !phone
 1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
-2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
+2. Wybierz [Photos from a Phone…] albo kliknij „Import zdjęć” w pasku bocznym.
 3. Wybierz, co skopiować, folder docelowy i [Folder layout].
 4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
+- Mac pokazuje z telefonu tylko zdjęcia i filmy. Telefon z Androidem pokazuje je po wybraniu „Przesyłanie zdjęć (PTP)”.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
 - Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.

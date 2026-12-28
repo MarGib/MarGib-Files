@@ -787,7 +787,8 @@ static time_t DayBegins(time_t date, int more) {
 
 - (void)showImport {
     MGImport *i = _import;
-    if (i.end != MGImportRunning && i.finished) { [self showEnd]; return; }
+    // Not before the work is put away: whoever closes the window at the result must not see it come back.
+    if (i.finished && ![MGPhoneWork.shared.running containsObject:i]) { [self showEnd]; return; }
     BOOL paused = i.state == MGJobPaused, checking = i.checking;
     NSString *problem = paused ? nil : i.problem;
     NSString *page = [NSString stringWithFormat:@"work %d %d %@", paused, checking, problem];

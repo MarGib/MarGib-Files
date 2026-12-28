@@ -1,8 +1,10 @@
 #import "MGMain.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
+#import "MGFetched.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
 #import "MGUI.h"
@@ -107,6 +109,10 @@
         for (NSString *p in paths) [result addObject:welcome && [MGDirectory isGuarded:p] ? home : p];
         return result;
     };
+    [MGSpaces kind:@"phone:" made:^id<MGSpace>(NSString *key) {
+        NSString *phone = [MGPhoneSpace identityOf:key];
+        return [[MGPhoneSpace alloc] initWithSource:[MGPhones.shared phone:phone name:[NSUserDefaults.standardUserDefaults dictionaryForKey:@"phoneNames"][phone] ?: L(@"Phone")]];
+    }];
     [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
                   right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
@@ -164,7 +170,14 @@
         MGMain *app = me;
         if (!app) return;
         app->_sidebar.phones = MGPhones.shared.phones;
-        if (arrived) [MGPhoneWork.shared lookAround];
+        if (arrived) {
+            [MGPhoneWork.shared lookAround];
+            // A folder of this phone can be opened again before the phone is there, and then it needs a name.
+            NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+            NSMutableDictionary *names = [[d dictionaryForKey:@"phoneNames"] mutableCopy] ?: [NSMutableDictionary dictionary];
+            names[arrived.identity] = arrived.name;
+            [d setObject:names forKey:@"phoneNames"];
+        }
         if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:MGTheme.current.good busy:NO];
     };
     [MGPhones.shared start];
@@ -211,10 +224,10 @@
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGFetched.shared forget]; [MGUpdate.shared finish]; }
 
 - (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
-    return [_sidebar disksMenuFor:panel.place.isLocalFolder ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
+    return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
 }
 - (void)leftDisk:(id)sender { [_left showDisks]; }
 - (void)rightDisk:(id)sender { [_right showDisks]; }
@@ -518,7 +531,7 @@ static void Fill(NSView *box, NSView *view) {
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
-    [_sidebar showPath:_active.place.isLocalFolder ? path : nil];
+    [_sidebar showPath:_active.place.isLocalFolder || _active.place.space ? path : nil];
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
@@ -532,7 +545,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;
     if (!_preview.hidden) [_preview show:panel.cursor];
-    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) [QLPreviewPanel.sharedPreviewPanel reloadData];
+    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookOn] : [QLPreviewPanel.sharedPreviewPanel reloadData];
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {

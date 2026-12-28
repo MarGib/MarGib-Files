@@ -1,6 +1,7 @@
 #import "MGPhoneWindow.h"
 #import "MGLocalization.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
 
 @implementation MGPhoneWork {
     NSMutableArray<MGImport *> *_running;
@@ -61,7 +62,9 @@
         [app.history record:i.action];
         [app reloadBoth];
         [self lookAround];
-        if (i.end != MGImportStopped) [MGPhoneWindow follow:i];   // hours may have passed, so the result does not just vanish
+        // Copying from a panel is work like any other; only when something went wrong there is a word about it.
+        BOOL quiet = i.journal.order.layout == MGLayoutBelow && i.end == MGImportDone && !i.failed.count;
+        if (i.end != MGImportStopped && !quiet) [MGPhoneWindow follow:i];   // hours may have passed, so the result does not just vanish
     }];
     [_running addObject:import];
     [self.app.queue add:import];
@@ -110,4 +113,47 @@
 @implementation MGMain (Phone)
 - (void)photosFromPhone:(id)sender { [self photosFrom:nil]; }
 - (void)photosFrom:(id<MGPhotoSource>)phone { [MGPhoneWindow show:phone]; }
+
+- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder {
+    MGPhoneSpace *space = (MGPhoneSpace *)self.active.place.space;
+    for (MGItem *it in items) if ([space isAlbum:it.path]) { [self photosFrom:space.source]; return; }   // for everything there is a window that sorts
+    MGOrder *order = [MGOrder new];
+    order.layout = MGLayoutBelow;
+    order.base = [space inside:self.active.path];
+    __block NSArray<MGPhoto *> *photos = nil;
+    NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
+    NSMutableDictionary<NSNumber *, NSArray<MGItem *> *> *taken = [NSMutableDictionary dictionary];   // by number of the photo
+    __block int64_t needed = 0, free = 0;
+    MGBackground(^{
+        photos = [space photosOf:items];
+        [MGDirectory spaceAt:folder free:&free];
+        NSUInteger n = 0;
+        for (MGPhoto *p in photos) {
+            needed += MAX(0, p->size);
+            MGItem *old = [MGItem itemAtPath:[[folder stringByAppendingPathComponent:[order folderFor:p taken:0 film:NO]] stringByAppendingPathComponent:MGSafeName(p->name)]];
+            if (old && !old->isFolder) {
+                MGItem *new = [MGItem itemWithName:p->name directory:space.key folder:NO];
+                new->isRemote = YES;
+                new->size = MAX(0, p->size);
+                new->sizeKnown = YES;
+                new->modified = p->date;
+                [pairs addObject:taken[@(n)] = @[new, old]];
+            }
+            n++;
+        }
+    }, ^{
+        if (!photos.count) { [self toast:L(@"There are no photos on this phone.")]; return; }
+        if (free > 0 && needed > free) { MGAlert(self.window, [NSString stringWithFormat:L(@"Not enough space: %@ needed, %@ free."), MGFormatBytes(needed), MGFormatBytes(free)], nil); return; }
+        void (^start)(MGConflict) = ^(MGConflict conflict) {
+            NSArray<MGPhoto *> *chosen = photos;
+            if (conflict != MGConflictKeepBoth) chosen = [photos objectsAtIndexes:[photos indexesOfObjectsPassingTest:^BOOL(MGPhoto *p, NSUInteger n, BOOL *stop) {
+                NSArray<MGItem *> *pair = taken[@(n)];
+                return !pair || conflict == MGConflictReplace || (conflict == MGConflictReplaceOlder && pair[0]->modified > pair[1]->modified);
+            }]];
+            order.replaces = conflict == MGConflictReplace || conflict == MGConflictReplaceOlder;
+            if (chosen.count) [MGPhoneWork.shared copy:chosen from:space.source to:folder order:order then:^(MGImport *import) {}];
+        };
+        if (pairs.count) [self askAbout:pairs in:folder then:start]; else start(MGConflictKeepBoth);
+    });
+}
 @end

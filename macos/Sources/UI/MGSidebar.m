@@ -4,12 +4,13 @@
 #import "MGLocalization.h"
 #import "MGPanel.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
 #import "MGVisuals.h"
 
 @interface MGSpot : NSObject {
 @public
     NSString *title, *symbol, *path;   // a heading has only a title, a disk no symbol
-    BOOL disk, ejectable, bookmark, asked;
+    BOOL disk, ejectable, bookmark, asked, imports;
     MGDisk kind;
     int64_t size, free;
     id<MGPhotoSource> phone;
@@ -21,7 +22,7 @@
 @property (readonly) NSString *usedText, *freeText;
 @end
 @implementation MGSpot
-- (BOOL)isHeading { return !path && !phone && !unfinished; }
+- (BOOL)isHeading { return !path && !imports && !unfinished; }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
 - (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
@@ -122,7 +123,7 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 
     spots = [NSMutableArray array];
     for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
-        MGSpot *s = Spot(path.lastPathComponent, @"star.fill", path);
+        MGSpot *s = Spot([MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"star.fill", path);
         s->bookmark = YES;
         [spots addObject:s];
     }
@@ -143,9 +144,11 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
     section(L(@"Cloud"), spots);
 
-    spots = [NSMutableArray array];
+    MGSpot *import = Spot(L(@"Photo Import"), @"square.and.arrow.down.on.square", nil);
+    import->imports = YES;
+    spots = [NSMutableArray arrayWithObject:import];
     for (id<MGPhotoSource> phone in _phones) {
-        MGSpot *s = Spot(phone.name, nil, nil);
+        MGSpot *s = Spot(phone.name, nil, [MGPhoneSpace keyOf:phone.identity]);
         s->phone = phone;
         [spots addObject:s];
     }
@@ -194,6 +197,8 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
 }
 
+static NSImage *PhoneIcon(MGSpot *s, CGFloat side) { return MGPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((MGPhone *)s->phone).isCamera, side); }
+
 static BOOL IsInside(NSString *path, NSString *folder) {
     return [path isEqualToString:folder] || [folder isEqualToString:@"/"] || [path hasPrefix:[folder stringByAppendingString:@"/"]];
 }
@@ -211,6 +216,15 @@ static BOOL IsInside(NSString *path, NSString *folder) {
         item.representedObject = s;
         MGMenuImage(item, MGDiskIcon(s->kind, 18));
         if (path && IsInside(path, s->path) && s->path.length > (present ? ((MGSpot *)present.representedObject)->path.length : 0)) present = item;
+    }
+    if (_phones.count) [menu addItem:NSMenuItem.separatorItem];
+    for (MGSpot *s in _spots) {
+        if (!s->phone) continue;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, PhoneIcon(s, 18));
+        if (path && IsInside(path, s->path)) present = item;
     }
     present.state = NSControlStateValueOn;
     _disks = menu;
@@ -231,6 +245,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     CGFloat names = 0, numbers = 0;
     for (NSMenuItem *item in menu.itemArray) {
         MGSpot *s = item.representedObject;
+        if (!s) continue;   // the line above the phones
         names = MAX(names, [s->title sizeWithAttributes:font].width);
         numbers = MAX(numbers, [s.freeText sizeWithAttributes:font].width);   // room for it also before the first answer
     }
@@ -238,6 +253,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
     style.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentRight location:ceil(names + numbers) + 32 options:@{}]];
     for (NSMenuItem *item in menu.itemArray) {
         MGSpot *s = item.representedObject;
+        if (!s) continue;
         NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:s->title attributes:font];
         if (s->size) [text appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\t" stringByAppendingString:s.freeText] attributes:@{ NSFontAttributeName: menu.font, NSForegroundColorAttributeName: item == bright ? NSColor.selectedMenuItemTextColor : NSColor.secondaryLabelColor }]];
         [text addAttribute:NSParagraphStyleAttributeName value:style range:NSMakeRange(0, text.length)];
@@ -259,7 +275,7 @@ static BOOL IsInside(NSString *path, NSString *folder) {
 
 - (void)clicked:(id)sender {
     NSInteger row = _table.clickedRow;
-    if (row >= 0 && _spots[row]->phone) self.phoneChosen(_spots[row]->phone);
+    if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
     else if (row >= 0 && _spots[row]->unfinished) self.finishChosen(_spots[row]->unfinished.unsignedIntegerValue);
     else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
@@ -297,9 +313,9 @@ static BOOL IsInside(NSString *path, NSString *folder) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    cell.toolTip = s->imports ? L(@"Copy photos and films…") : s->phone ? s->title : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
-    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? MGPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((MGPhone *)s->phone).isCamera, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
+    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
@@ -357,7 +373,7 @@ static NSArray<NSString *> *DroppedPaths(id<NSDraggingInfo> info) {
 static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand)) != 0; }
 
 - (NSDragOperation)tableView:(NSTableView *)t validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
-    if (operation != NSTableViewDropOn || row < 0 || row >= (NSInteger)_spots.count || !_spots[row]->path) return NSDragOperationNone;
+    if (operation != NSTableViewDropOn || row < 0 || row >= (NSInteger)_spots.count || !_spots[row]->path || _spots[row]->phone) return NSDragOperationNone;
     for (NSString *path in DroppedPaths(info)) if ([path.stringByDeletingLastPathComponent isEqualToString:_spots[row]->path]) return NSDragOperationNone;
     return WantsMove() ? NSDragOperationMove : NSDragOperationCopy;
 }
@@ -382,7 +398,8 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         return item;
     };
     if (_spots[row]->unfinished) return;
-    if (_spots[row]->phone) { add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:)); return; }
+    if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
+    if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
     if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));

@@ -174,10 +174,12 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 # phone iphone.gen2 Foto’s van een telefoon
 !phone
 1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
-2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
+2. Kies [Photos from a Phone…] of klik op “Foto-import” in de navigatiekolom.
 3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
 4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
+- Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
+- Een Mac toont van een telefoon alleen foto’s en films. Een Android-telefoon toont ze zodra je “Foto’s overzetten (PTP)” kiest.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
 - Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.

@@ -1,4 +1,5 @@
 #import "MGImport.h"
+#import "MGLine.h"
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGHistory.h"
@@ -167,12 +168,14 @@ static BOOL IsFull(NSError *e) { return [e.domain isEqualToString:NSPOSIXErrorDo
     t->length = length;
     t->came = dispatch_semaphore_create(0);
     id<MGPhotoSource> source = _source;
+    MGLine *line = [MGLine to:source];
     dispatch_async(_phone, ^{
         @autoreleasepool {
             NSMutableData *all = nil;
             for (int64_t have = 0; have < length;) {
-                NSError *e = nil;
-                NSData *data = [source read:p at:at + have length:length - have error:&e];
+                __block NSError *e = nil;
+                __block NSData *data = nil;
+                [line rank:MGRankCopy unless:nil ask:^{ NSError *why = nil; data = [source read:p at:at + have length:length - have error:&why]; e = why; }];
                 if (!data.length || (int64_t)data.length > length - have) { t->error = e ?: MGError(data.length ? L(@"The phone sent more than it had promised.") : L(@"The phone did not send the file.")); break; }
                 have += data.length;
                 if (have == length && !all) t->data = data;
@@ -305,7 +308,11 @@ static NSData *SumOf(const void *bytes, size_t length) {
     __block NSError *e = nil;
     int64_t done = _done;
     dispatch_async(_phone, ^{
-        ok = [self->_source fetch:p to:part progress:^(int64_t bytes) { [self show:done + (p->size > 0 ? MIN(bytes, p->size) : 0)]; } error:&e];
+        [[MGLine to:self->_source] rank:MGRankCopy unless:nil ask:^{
+            NSError *why = nil;
+            ok = [self->_source fetch:p to:part progress:^(int64_t bytes) { [self show:done + (p->size > 0 ? MIN(bytes, p->size) : 0)]; } error:&why];
+            e = why;
+        }];
         dispatch_semaphore_signal(came);
     });
     dispatch_semaphore_wait(came, DISPATCH_TIME_FOREVER);   // to its end: a phone that is interrupted here may fall silent

@@ -302,6 +302,19 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
     reply->error = error;
     dispatch_semaphore_signal(reply->arrived);
 }
+
+- (NSData *)pictureOf:(MGPhoto *)photo {
+    MGReply *reply = [MGReply new];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        ICCameraFile *file = [self fileOf:photo];
+        if (!file) { dispatch_semaphore_signal(reply->arrived); return; }
+        [file requestThumbnailDataWithOptions:nil completion:^(NSData *data, NSError *error) {
+            reply->data = data;
+            dispatch_semaphore_signal(reply->arrived);
+        }];
+    });
+    return [self wait:reply] ? reply->data : nil;
+}
 @end
 
 @interface MGPhones () <ICDeviceBrowserDelegate>
