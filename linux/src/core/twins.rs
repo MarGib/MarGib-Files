@@ -17,6 +17,7 @@ pub struct Difference {
     pub replaces: bool,
     /// None for a folder
     pub size: Option<i64>,
+    pub modified: i64,
     pub source: Source,
 }
 
@@ -63,6 +64,7 @@ pub fn differences(left: &Path, right: &Path, hidden: bool, cancel: &Cancel) -> 
             to_right,
             replaces,
             size: (!from.is_folder).then(|| from.size()),
+            modified: from.modified,
             source: Source { from: here.join(name), to: there.join(name) },
         });
     }

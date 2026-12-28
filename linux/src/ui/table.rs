@@ -1,7 +1,9 @@
 //! A table of texts for the windows of tools. Only rows on the screen have widgets, so it may be long.
 
+use super::icons::Icon;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::theme::Kind;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -81,6 +83,29 @@ impl Table {
         }
         let root = gtk::ScrolledWindow::builder().child(&view).vexpand(true).css_classes(["box", "rows"]).overflow(gtk::Overflow::Hidden).build();
         Table { root, view, rows, selection, kinds, checked: Rc::default() }
+    }
+
+    /// Puts the icon of its file in front of each row, before the boxes are added.
+    pub fn add_icons(&self, kind: impl Fn(usize) -> Option<Kind> + 'static) {
+        let factory = gtk::SignalListItemFactory::new();
+        factory.connect_setup(|_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            let icon = Icon::new("", 18);
+            let own = icon.downgrade();
+            item.connect_selected_notify(move |item| {
+                if let Some((icon, (kind, _))) = own.upgrade().and_then(|i| Some((i.clone(), i.file()?))) {
+                    icon.set_file(kind, item.is_selected());
+                }
+            });
+            item.set_child(Some(&icon));
+        });
+        factory.connect_bind(move |_, item| {
+            let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
+            if let (Some(icon), Some(kind)) = (item.child().and_downcast::<Icon>(), kind(item.position() as usize)) {
+                icon.set_file(kind, item.is_selected());
+            }
+        });
+        self.view.insert_column(0, &gtk::ColumnViewColumn::builder().factory(&factory).fixed_width(34).build());
     }
 
     /// Puts a box to check in front of each row; Space changes the ones of the selected rows.

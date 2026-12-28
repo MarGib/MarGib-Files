@@ -69,6 +69,8 @@ entry.field:focus-within { border-color: @accent; }
 entry.field selection { background: @selection; color: @selection_text; }
 entry.field.filter { margin: 0 2px 0 4px; }
 .dialogbody entry.field { min-height: 30px; }
+/* As high as a field in a window */
+.button.beside { min-height: 22px; }
 .mono, .prompt { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
 .commandline { margin-top: 6px; }
 .prompt { color: @accent; font-weight: bold; margin: 0 8px 0 4px; }

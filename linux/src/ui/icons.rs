@@ -241,6 +241,8 @@ mod imp {
         pub fill: Cell<&'static str>,
         pub size: Cell<i32>,
         pub color: Cell<Option<gdk::RGBA>>,
+        /// A file instead of a symbol, and if its row is selected
+        pub file: Cell<Option<(Kind, bool)>>,
     }
 
     #[glib::object_subclass]
@@ -265,6 +267,9 @@ mod imp {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let widget = self.obj();
             let size = self.size.get() as f32;
+            if let Some((kind, selected)) = self.file.get() {
+                return draw_file(snapshot, kind, (widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0, size, selected);
+            }
             let color = self.color.get().unwrap_or_else(|| widget.color());
             snapshot.translate(&graphene::Point::new((widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0));
             snapshot.scale(size / 24.0, size / 24.0);
@@ -302,6 +307,16 @@ impl Icon {
     pub fn set_filled(&self, filled: bool) {
         self.imp().fill.set(if filled { self.imp().data.get() } else { "" });
         self.queue_draw();
+    }
+
+    /// Shows the picture of a file instead of a symbol.
+    pub fn set_file(&self, kind: Kind, selected: bool) {
+        self.imp().file.set(Some((kind, selected)));
+        self.queue_draw();
+    }
+
+    pub fn file(&self) -> Option<(Kind, bool)> {
+        self.imp().file.get()
     }
 
     pub fn set_color(&self, color: Option<gdk::RGBA>) {

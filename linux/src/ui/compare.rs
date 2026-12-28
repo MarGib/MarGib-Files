@@ -8,8 +8,10 @@ use super::{App, dialogs, label};
 use gtk::glib;
 use gtk::prelude::*;
 use margib_core::diff::{self, Kind, Row};
+use margib_core::folder::kind_of;
 use margib_core::names::{date_text, display_name, size_text};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind as FileKind;
 use margib_core::transfer::Source;
 use margib_core::twins::{self, Difference, Twin};
 use margib_core::{Error, textfile, trash};
@@ -101,20 +103,23 @@ impl App {
     }
 
     fn show_differences(self: &Rc<Self>, left: &Path, right: &Path, list: Vec<Difference>, skipped: &str) {
-        let (window, content) = wide_frame(self, t("Synchronize folders"), 860, 540);
+        let (window, content) = wide_frame(self, t("Synchronize folders"), 920, 600);
         window.set_modal(true);
         let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
         paths.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         content.append(&paths);
-        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 120), column(t("Reason"), 210), number(t("Size"), 90)], true);
+        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 200), number(t("Size"), 85), column(t("Modified"), 135)], true);
         table.set(list.iter().map(|d| {
             vec![
                 d.name.clone(),
                 t(if d.to_right { "→ to right" } else { "← to left" }).into(),
                 t(if d.replaces { "newer, replaces the older" } else { "missing on the other side" }).into(),
                 d.size.map_or_else(|| t("folder").to_string(), size_text),
+                date_text(d.modified),
             ]
         }));
+        let kinds: Vec<FileKind> = list.iter().map(|d| if d.size.is_none() { FileKind::Dir } else { kind_of(&d.source.from) }).collect();
+        table.add_icons(move |row| kinds.get(row).copied());
         content.append(&table.root);
         if !skipped.is_empty() {
             content.append(&label(skipped, "small"));
@@ -237,7 +242,7 @@ impl App {
     }
 
     fn show_duplicates(self: &Rc<Self>, title: &str, groups: Vec<Vec<Twin>>) {
-        let (window, content) = wide_frame(self, title, 900, 560);
+        let (window, content) = wide_frame(self, title, 920, 600);
         window.set_modal(true);
         let table = Table::new(&[number(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 130)], true);
         // The first one of each group stays, unless the user says otherwise
@@ -247,6 +252,8 @@ impl App {
             let folder = f.path.parent().unwrap_or(&f.path).display().to_string();
             vec![(group + 1).to_string(), display_name(&f.path), folder, size_text(f.size), date_text(f.modified)]
         }));
+        let own = twins.clone();
+        table.add_icons(move |row| own.get(row).map(|(_, f)| kind_of(&f.path)));
         content.append(&table.root);
         let note = label("", "small");
         let remove = {
@@ -271,7 +278,7 @@ impl App {
                 twins.iter().zip(checked).for_each(|((group, _), on)| stays[*group] |= !on);
                 let is_safe = !stays.contains(&false);
                 let size: i64 = twins.iter().zip(checked).filter(|(_, on)| **on).map(|((_, f), _)| f.size).sum();
-                note.set_text(&if is_safe { size_text(size) } else { t("Leave one copy in every group.").to_string() });
+                note.set_text(&if is_safe { tf("Will be freed: {0}", &[&size_text(size)]) } else { t("Leave one copy in every group.").to_string() });
                 note.set_css_classes(&[if is_safe { "small" } else { "problem" }]);
                 remove.set_sensitive(is_safe && checked.contains(&true));
             }

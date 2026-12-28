@@ -358,7 +358,7 @@ fn kind_of_extension(extension: &str) -> Kind {
         "mp4" | "mkv" | "avi" | "mov" | "webm" | "wmv" | "m4v" | "3gp" | "mts" | "m2ts" | "mpg" | "mpeg" | "ogv" => Kind::Video,
         "c" | "cc" | "cs" | "py" | "js" | "ts" | "jsx" | "tsx" | "json" | "xml" | "html" | "css" | "sql" | "yml" | "yaml" | "cpp" | "h" | "hpp" | "java" | "go" | "rs" | "rb"
         | "php" | "lua" | "pl" | "vue" | "kt" | "swift" | "m" => Kind::Code,
-        "txt" | "md" | "ini" | "log" | "cfg" | "conf" | "env" | "toml" => Kind::Text,
+        "txt" | "md" | "ini" | "log" | "cfg" | "conf" | "env" | "toml" | "srt" | "vtt" | "ass" | "ssa" | "sub" => Kind::Text,
         "lnk" | "url" | "desktop" => Kind::Link,
         _ => Kind::Other,
     }
