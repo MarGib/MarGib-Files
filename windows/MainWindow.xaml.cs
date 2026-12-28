@@ -74,6 +74,7 @@ public partial class MainWindow : Window
             if (_autoSyncEnabled) _autoSyncTimer.Start();
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
+        TransferService.Jobs.CollectionChanged += (_, _) => ShowTaskbarProgress();
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
@@ -134,6 +135,9 @@ public partial class MainWindow : Window
             _ = RefreshDrivesAsync();
 
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
+            var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
+            again.Tick += (_, _) => { if (_checkUpdates && _pendingUpdate == null) _ = CheckUpdatesSilentlyAsync(); };
+            again.Start();
         };
     }
 
@@ -667,6 +671,24 @@ public partial class MainWindow : Window
 
 
     private enum UpdateStage { None, Preparing, Starting, Done }
+
+    private DispatcherTimer? _taskbarTimer;
+
+    /// <summary>The button of the program on the taskbar shows how far all transfers are together.</summary>
+    private void ShowTaskbarProgress()
+    {
+        TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
+        if (_taskbarTimer == null)
+        {
+            _taskbarTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            _taskbarTimer.Tick += (_, _) => ShowTaskbarProgress();
+        }
+        var working = TransferService.Jobs.Where(j => !j.IsDone && !j.IsFailed).ToList();
+        _taskbarTimer.IsEnabled = working.Count > 0;
+        TaskbarItemInfo.ProgressState = working.Count == 0 ? System.Windows.Shell.TaskbarItemProgressState.None
+            : working.All(j => j.IsPaused) ? System.Windows.Shell.TaskbarItemProgressState.Paused : System.Windows.Shell.TaskbarItemProgressState.Normal;
+        if (working.Count > 0) TaskbarItemInfo.ProgressValue = working.Average(j => j.Percent) / 100;
+    }
 
     private UpdateStage _updateStage;
     private UpdateService.UpdateInfo? _pendingUpdate;

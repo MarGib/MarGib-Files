@@ -125,7 +125,7 @@ public sealed class TransferJob : INotifyPropertyChanged
     private string _speedText = "0 MB/s";
     public string SpeedText { get => _speedText; set { _speedText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
 
-    private string _detailText = "Waiting...";
+    private string _detailText = "…";
     public string DetailText { get => _detailText; set { _detailText = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusLine)); } }
 
     private bool _isDone;

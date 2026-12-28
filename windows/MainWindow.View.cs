@@ -277,7 +277,7 @@ public partial class MainWindow
         _toolbarIconStyle = Text("toolbarIcons", "color") is var icons && IconStyles.Any(s => s.Id == icons) ? icons : "color";
         _defaultSort = Text("defaultSort", _defaultSort);
         _showHidden = Flag("hidden", false);
-        _confirmDelete = Flag("confirmDelete", true);
+        _confirmDelete = Flag("confirmDelete", false);
         _foldersFirst = Flag("foldersFirst", false);
         _typingFilters = Flag("typingFilters", true);
         _autoSizes = Flag("autoSizes", true);

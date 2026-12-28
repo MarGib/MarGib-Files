@@ -418,6 +418,7 @@ public partial class MainWindow
     {
         string? share = DialogsService.PromptText(this, T("Connect to a Windows share"), T("Enter the server and the share."), @"\\");
         share = share?.Trim().Replace('/', '\\');
+        if (share != null && share.StartsWith("smb:", StringComparison.OrdinalIgnoreCase)) share = share.Substring(4); // the way addresses are written on a Mac
         if (string.IsNullOrEmpty(share) || share!.Trim('\\').Length == 0) return;
         await NavigateAsync(_leftActive, share.StartsWith(@"\\", StringComparison.Ordinal) ? share : @"\\" + share.TrimStart('\\'));
     }
