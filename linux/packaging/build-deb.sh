@@ -39,7 +39,7 @@ mkdir -p "$work/debian" "$root/DEBIAN"
 printf 'Source: margib-files\n\nPackage: margib-files\nArchitecture: %s\n' "$arch" > "$work/debian/control"
 needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" "$root/usr/libexec/margib-files/install-update" | sed 's/^shlibs:Depends=//')
 # Codecs of the player: files of films, H.264 and HEVC, AAC, WMV, subtitles, and the picture in the window. The system gets
-# them by itself, but everything else works without them.
+# them by itself, but everything else works without them. Photos of an iPhone (HEIC) need the two packages for HEIF.
 codecs=$(printf ', gstreamer1.0-%s' plugins-base plugins-good plugins-bad plugins-ugly libav gl x)
 cat > "$root/DEBIAN/control" <<END
 Package: margib-files
@@ -48,7 +48,7 @@ Architecture: $arch
 Maintainer: Mariusz Gibki <margib@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $needs, pkexec, polkitd
-Recommends: gvfs, gvfs-backends, gvfs-fuse$codecs
+Recommends: gvfs, gvfs-backends, gvfs-fuse$codecs, heif-gdk-pixbuf, libheif-plugin-libde265
 Section: utils
 Priority: optional
 Homepage: https://github.com/MarGib/MarGib-Files
