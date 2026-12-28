@@ -13,6 +13,7 @@
 "All files" = "Všechny soubory";
 "All files are intact." = "Všechny soubory jsou v pořádku.";
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
+"All photos and videos" = "Všechny fotky a videa";
 "Allow file transfer" = "Povolte přenos souborů";
 "Already in this folder: {0}." = "Už v této složce: {0}.";
 "Already there" = "Již na místě";
@@ -69,6 +70,7 @@
 "Clear finished" = "Vymazat dokončené";
 "Click: active panel • Alt+click: opposite panel" = "Klik: aktivní panel • Alt+klik: druhý panel";
 "Close" = "Zavřít";
+"Close Other Tabs" = "Zavřít ostatní karty";
 "Close Tab" = "Zavřít kartu";
 "Close the window of the file manager or the photo program that shows the phone." = "Zavřete okno správce souborů nebo programu na fotky, který ukazuje telefon.";
 "Close Window" = "Zavřít okno";
@@ -87,6 +89,7 @@
 "Comparison off." = "Porovnání vypnuto.";
 "Connect" = "Připojit";
 "Connect the phone with a cable" = "Připojte telefon kabelem";
+"Connect the phone “{0}”. This folder then opens by itself." = "Připojte telefon „{0}“. Tato složka se pak otevře sama.";
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
 "Connect to a Windows Share (SMB)…" = "Připojit ke sdílené složce Windows (SMB)…";
 "Connected" = "Připojeno";
@@ -181,9 +184,13 @@
 "Ext" = "Příp.";
 "Extensions stay as they are." = "Přípony zůstávají beze změny.";
 "Feed to panel" = "Poslat do panelu";
+"Fetch" = "Načíst";
+"Fetching from the phone…" = "Načítání z telefonu…";
 "File" = "Soubor";
 "File list" = "Seznam souborů";
 "Files are still being copied." = "Soubory se ještě kopírují.";
+"Files on the phone cannot be changed from here. Copy them to the computer first." = "Soubory v telefonu odsud nelze měnit. Nejdřív je zkopírujte do počítače.";
+"Files on the phone cannot be deleted from here." = "Soubory v telefonu odsud nelze mazat.";
 "Files over {0} open only for reading." = "Soubory nad {0} se otevírají jen pro čtení.";
 "Files that already exist: {0}" = "Soubory, které už existují: {0}";
 "Files with identical content" = "Soubory se shodným obsahem";
@@ -339,6 +346,7 @@
 "No server is connected." = "Žádný server není připojen.";
 "No sound, the system has no codec for it: {0}" = "Bez zvuku, v systému chybí kodek: {0}";
 "No Subtitles" = "Bez titulků";
+"No tab was closed yet." = "Zatím nebyla zavřena žádná karta.";
 "None|tag" = "Žádná";
 "Not copied" = "Nezkopírováno";
 "Not copied: {0}" = "Nezkopírováno: {0}";
@@ -434,12 +442,14 @@
 "Renamed: {0}" = "Přejmenováno: {0}";
 "Rename|many" = "Přejmenovat";
 "Rename…" = "Přejmenovat…";
+"Reopen Closed Tab" = "Znovu otevřít zavřenou kartu";
 "Repeat the password" = "Zopakujte heslo";
 "Replace" = "Nahradit";
 "Replace All" = "Nahradit vše";
 "Replace only files that are older" = "Nahradit jen starší soubory";
 "Replace with:" = "Nahradit za:";
 "Replaced files go to the Trash, and Ctrl+Z brings them back." = "Nahrazené soubory jdou do koše a Ctrl+Z je vrátí.";
+"Replaced files go to the Trash." = "Nahrazené soubory půjdou do koše.";
 "Replaced: {0}" = "Nahrazeno: {0}";
 "Report" = "Zpráva";
 "Result" = "Výsledek";
@@ -593,12 +603,15 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "Tento disk nemá koš. Nahrazené soubory nelze vrátit.";
 "This disk is read-only." = "Tento disk je jen pro čtení.";
 "This disk is still in use." = "Tento disk se ještě používá.";
+"This file has {0} and has to be fetched from the phone first." = "Tento soubor má {0} a nejdřív se musí načíst z telefonu.";
+"This file has {0}. Copy it to the computer first (F5)." = "Tento soubor má {0}. Nejdřív ho zkopírujte do počítače (F5).";
 "This folder is empty." = "Tato složka je prázdná.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
 "This is not a ZIP archive." = "Toto není archiv ZIP.";
 "This name is already there." = "Tento název už existuje.";
 "This text is not correct." = "Tento text obsahuje chybu.";
+"This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";
 "Tidy Up" = "Uspořádat";
 "Title Case" = "Jako V Nadpisu";

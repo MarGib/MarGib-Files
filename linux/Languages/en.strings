@@ -13,6 +13,7 @@
 "All files" = "All files";
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
+"All photos and videos" = "All photos and videos";
 "Allow file transfer" = "Allow file transfer";
 "Already in this folder: {0}." = "Already in this folder: {0}.";
 "Already there" = "Already there";
@@ -69,6 +70,7 @@
 "Clear finished" = "Clear finished";
 "Click: active panel • Alt+click: opposite panel" = "Click: active panel • Alt+click: opposite panel";
 "Close" = "Close";
+"Close Other Tabs" = "Close Other Tabs";
 "Close Tab" = "Close Tab";
 "Close the window of the file manager or the photo program that shows the phone." = "Close the window of the file manager or the photo program that shows the phone.";
 "Close Window" = "Close Window";
@@ -87,6 +89,7 @@
 "Comparison off." = "Comparison off.";
 "Connect" = "Connect";
 "Connect the phone with a cable" = "Connect the phone with a cable";
+"Connect the phone “{0}”. This folder then opens by itself." = "Connect the phone “{0}”. This folder then opens by itself.";
 "Connect to a Windows share" = "Connect to a Windows share";
 "Connect to a Windows Share (SMB)…" = "Connect to a Windows Share (SMB)…";
 "Connected" = "Connected";
@@ -181,9 +184,13 @@
 "Ext" = "Ext";
 "Extensions stay as they are." = "Extensions stay as they are.";
 "Feed to panel" = "Feed to panel";
+"Fetch" = "Fetch";
+"Fetching from the phone…" = "Fetching from the phone…";
 "File" = "File";
 "File list" = "File list";
 "Files are still being copied." = "Files are still being copied.";
+"Files on the phone cannot be changed from here. Copy them to the computer first." = "Files on the phone cannot be changed from here. Copy them to the computer first.";
+"Files on the phone cannot be deleted from here." = "Files on the phone cannot be deleted from here.";
 "Files over {0} open only for reading." = "Files over {0} open only for reading.";
 "Files that already exist: {0}" = "Files that already exist: {0}";
 "Files with identical content" = "Files with identical content";
@@ -339,6 +346,7 @@
 "No server is connected." = "No server is connected.";
 "No sound, the system has no codec for it: {0}" = "No sound, the system has no codec for it: {0}";
 "No Subtitles" = "No Subtitles";
+"No tab was closed yet." = "No tab was closed yet.";
 "None|tag" = "None";
 "Not copied" = "Not copied";
 "Not copied: {0}" = "Not copied: {0}";
@@ -434,12 +442,14 @@
 "Renamed: {0}" = "Renamed: {0}";
 "Rename|many" = "Rename";
 "Rename…" = "Rename…";
+"Reopen Closed Tab" = "Reopen Closed Tab";
 "Repeat the password" = "Repeat the password";
 "Replace" = "Replace";
 "Replace All" = "Replace All";
 "Replace only files that are older" = "Replace only files that are older";
 "Replace with:" = "Replace with:";
 "Replaced files go to the Trash, and Ctrl+Z brings them back." = "Replaced files go to the Trash, and Ctrl+Z brings them back.";
+"Replaced files go to the Trash." = "Replaced files go to the Trash.";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
 "Result" = "Result";
@@ -593,12 +603,15 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "This disk has no Trash. Replaced files cannot be brought back.";
 "This disk is read-only." = "This disk is read-only.";
 "This disk is still in use." = "This disk is still in use.";
+"This file has {0} and has to be fetched from the phone first." = "This file has {0} and has to be fetched from the phone first.";
+"This file has {0}. Copy it to the computer first (F5)." = "This file has {0}. Copy it to the computer first (F5).";
 "This folder is empty." = "This folder is empty.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
 "This is not a ZIP archive." = "This is not a ZIP archive.";
 "This name is already there." = "This name is already there.";
 "This text is not correct." = "This text is not correct.";
+"This works only with files on the computer. Copy them from the phone first (F5)." = "This works only with files on the computer. Copy them from the phone first (F5).";
 "This year" = "This year";
 "Tidy Up" = "Tidy Up";
 "Title Case" = "Title Case";

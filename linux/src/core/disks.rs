@@ -70,6 +70,9 @@ fn last_mount<'a>(mounts: &'a [Mount], path: &Path) -> Option<&'a Mount> {
 /// Not a server or a phone. A link on the way may lead to one; links are read one by one, and only on disks in this computer.
 pub fn is_near(path: &Path) -> bool {
     const MOST_LINKS: usize = 40;
+    if !path.is_absolute() {
+        return false;
+    }
     let mounts = mounts();
     let is_far = |path: &Path| last_mount(&mounts, path).is_none_or(Mount::is_away);
     let mut rest: Vec<OsString> = path.components().rev().map(|c| c.as_os_str().to_os_string()).collect();

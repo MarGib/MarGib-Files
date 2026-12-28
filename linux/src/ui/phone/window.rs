@@ -218,7 +218,7 @@ impl Window {
                 Folders::Month => "Month",
                 Folders::Year => "Year",
                 Folders::AsOnPhone => "As on the phone",
-                Folders::None => "No folders",
+                Folders::None | Folders::Below => "No folders",
             })
         };
         let this = Rc::new(Window {
@@ -498,7 +498,7 @@ impl Window {
     fn order(&self) -> Order {
         let folders = FOLDERS.get(self.folders.selected() as usize).map_or(Folders::default(), |f| f.0);
         let apart = (self.apart.selected() == 1).then(|| (t("Photos").to_string(), t("Videos").to_string()));
-        Order { folders, apart, no_date: t("No date").into() }
+        Order { folders, apart, no_date: t("No date").into(), ..Default::default() }
     }
 
     fn choose_folder(self: &Rc<Self>, is_source: bool) {

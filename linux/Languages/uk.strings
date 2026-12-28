@@ -13,6 +13,7 @@
 "All files" = "Усі файли";
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
+"All photos and videos" = "Усі фото й відео";
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in this folder: {0}." = "Уже в цій папці: {0}.";
 "Already there" = "Уже є";
@@ -69,6 +70,7 @@
 "Clear finished" = "Прибрати завершені";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
 "Close" = "Закрити";
+"Close Other Tabs" = "Закрити інші вкладки";
 "Close Tab" = "Закрити вкладку";
 "Close the window of the file manager or the photo program that shows the phone." = "Закрийте вікно файлового менеджера або програми для фото, яке показує телефон.";
 "Close Window" = "Закрити вікно";
@@ -87,6 +89,7 @@
 "Comparison off." = "Порівняння вимкнено.";
 "Connect" = "Під’єднатися";
 "Connect the phone with a cable" = "Під’єднайте телефон кабелем";
+"Connect the phone “{0}”. This folder then opens by itself." = "Під’єднайте телефон «{0}». Ця папка тоді відкриється сама.";
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
 "Connect to a Windows Share (SMB)…" = "Під’єднатися до спільної папки Windows (SMB)…";
 "Connected" = "Підключено";
@@ -181,9 +184,13 @@
 "Ext" = "Розш.";
 "Extensions stay as they are." = "Розширення залишаються без змін.";
 "Feed to panel" = "Вивести на панель";
+"Fetch" = "Отримати";
+"Fetching from the phone…" = "Отримання з телефона…";
 "File" = "Файл";
 "File list" = "Список файлів";
 "Files are still being copied." = "Файли ще копіюються.";
+"Files on the phone cannot be changed from here. Copy them to the computer first." = "Файли в телефоні не можна змінювати звідси. Спочатку скопіюйте їх на комп’ютер.";
+"Files on the phone cannot be deleted from here." = "Файли в телефоні не можна видаляти звідси.";
 "Files over {0} open only for reading." = "Файли понад {0} відкриваються лише для читання.";
 "Files that already exist: {0}" = "Файли, які вже існують: {0}";
 "Files with identical content" = "Файли з однаковим вмістом";
@@ -339,6 +346,7 @@
 "No server is connected." = "Немає з’єднання з жодним сервером.";
 "No sound, the system has no codec for it: {0}" = "Без звуку, у системі бракує кодека: {0}";
 "No Subtitles" = "Без субтитрів";
+"No tab was closed yet." = "Ще не закрито жодної вкладки.";
 "None|tag" = "Немає";
 "Not copied" = "Не скопійовано";
 "Not copied: {0}" = "Не скопійовано: {0}";
@@ -434,12 +442,14 @@
 "Renamed: {0}" = "Перейменовано: {0}";
 "Rename|many" = "Перейменувати";
 "Rename…" = "Перейменувати…";
+"Reopen Closed Tab" = "Відновити закриту вкладку";
 "Repeat the password" = "Повторіть пароль";
 "Replace" = "Замінити";
 "Replace All" = "Замінити все";
 "Replace only files that are older" = "Замінювати лише старіші файли";
 "Replace with:" = "Замінити на:";
 "Replaced files go to the Trash, and Ctrl+Z brings them back." = "Замінені файли потрапляють до Смітника, а Ctrl+Z їх повертає.";
+"Replaced files go to the Trash." = "Замінені файли потраплять до Кошика.";
 "Replaced: {0}" = "Замінено: {0}";
 "Report" = "Звіт";
 "Result" = "Результат";
@@ -593,12 +603,15 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
 "This disk is read-only." = "Цей диск лише для читання.";
 "This disk is still in use." = "Цей диск ще використовується.";
+"This file has {0} and has to be fetched from the phone first." = "Цей файл має {0}, і спочатку його треба отримати з телефона.";
+"This file has {0}. Copy it to the computer first (F5)." = "Цей файл має {0}. Спочатку скопіюйте його на комп’ютер (F5).";
 "This folder is empty." = "Ця папка порожня.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
 "This is not a ZIP archive." = "Це не архів ZIP.";
 "This name is already there." = "Така назва вже існує.";
 "This text is not correct." = "Цей текст містить помилку.";
+"This works only with files on the computer. Copy them from the phone first (F5)." = "Це працює лише з файлами на комп’ютері. Спочатку скопіюйте їх із телефона (F5).";
 "This year" = "Цей рік";
 "Tidy Up" = "Упорядкувати";
 "Title Case" = "Як У Заголовку";

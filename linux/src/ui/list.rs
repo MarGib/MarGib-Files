@@ -668,6 +668,11 @@ impl FileList {
             text_width -= 14.0;
             pen.block(Color::hex(TAGS[item.tag() as usize].1), text_x + text_width + 5.0, middle - 4.0, 8.0, 8.0, 4.0);
         }
+        if item.has_copy {
+            text_width -= 16.0;
+            let x = text_x + text_width + 4.0;
+            pen.lines(if strong { side } else { c.good }, 1.6, &[(x, middle), (x + 3.5, middle + 3.5), (x + 10.0, middle - 4.0)]);
+        }
         pen.text(&s.folder.name(item), text_x, middle, text_width, main, false);
         if item.is_parent {
             return;
@@ -677,7 +682,9 @@ impl FileList {
         cell(1, s.folder.extension(item));
         cell(2, &if size >= 0 { size_text(size) } else { String::new() });
         cell(3, &date_text(item.modified));
-        cell(4, &mode_text(item.mode));
+        if s.folder.place.is_none() {
+            cell(4, &mode_text(item.mode));
+        }
         let part = size as f64 / s.biggest as f64;
         if columns[2].1 > 0.0 && part >= 0.03 {
             let wide = ((columns[2].1 - GAP * 2.0) * part).max(3.0);

@@ -62,7 +62,9 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^newTab: | Kolejny folder w tym samym panelu.
 ^nextTab: | Pokazuje następną kartę.
 ^previousTab: | Pokazuje poprzednią kartę.
-^closeTab: | Zamyka kartę.
+^closeTab: | Zamyka kartę. To samo robi ✕ na karcie i środkowy przycisk myszy.
+^closeOtherTabs: | Zostawia otwartą tylko tę kartę.
+^reopenTab: | Przywraca kartę zamkniętą jako ostatnią.
 ^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
 ^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
 ^revealInFinder: | Pokazuje plik w Plikach, menedżerze plików Ubuntu.
@@ -159,10 +161,11 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu
 1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie plików”.
-2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
+2. Wybierz [Photos from a Phone…] albo kliknij „Import zdjęć” w pasku bocznym.
 3. Wybierz, co skopiować, folder docelowy i [Folder layout].
 4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
 - Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.

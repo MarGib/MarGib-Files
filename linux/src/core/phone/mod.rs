@@ -11,6 +11,7 @@ pub mod import;
 pub mod journal;
 pub mod line;
 pub mod order;
+pub mod place;
 pub mod plan;
 pub mod scan;
 pub mod target;

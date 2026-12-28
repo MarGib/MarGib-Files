@@ -113,6 +113,10 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 let title = if let Entry::Renamed(_, title) = entry { t(title) } else { command.title(app) };
                 let row = row(Icon::new(command.symbol(), 15).upcast(), title, &commands::show_keys(command.first_key()), false);
                 row.mark.set_opacity(if command.is_on(app) { 1.0 } else { 0.0 });
+                if let Some(why) = command.refusal(app) {
+                    row.button.set_sensitive(false);
+                    row.button.set_tooltip_text(Some(why));
+                }
                 let (app, close) = (app.clone(), close.clone());
                 row.button.connect_clicked(move |_| {
                     close();

@@ -78,6 +78,7 @@ entry.field.filter { margin: 0 2px 0 4px; }
 .key:hover { background: @chrome_hover; }
 .key .cap { font-size: 11.5px; font-weight: 600; color: @dim; background: @chrome_hover; border-radius: 4px; padding: 1px 6px 2px; }
 .key .name { font-size: 12.5px; }
+.key.off { opacity: .45; }
 
 /* Sidebar */
 .sidebar { padding: 8px 6px; }

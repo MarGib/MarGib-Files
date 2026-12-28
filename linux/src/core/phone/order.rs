@@ -16,8 +16,11 @@ pub enum Folders {
     Year,
     AsOnPhone,
     None,
+    /// As on the phone, from the folder in `base` on; for files copied from a panel
+    Below,
 }
 
+/// Those that the window offers, with their names in the journal
 pub const FOLDERS: [(Folders, &str); 5] =
     [(Folders::YearAndMonth, "year-month"), (Folders::Month, "month"), (Folders::Year, "year"), (Folders::AsOnPhone, "phone"), (Folders::None, "none")];
 
@@ -29,11 +32,17 @@ pub struct Order {
     pub apart: Option<(String, String)>,
     /// For files without a date that can be believed
     pub no_date: String,
+    pub base: String,
+    /// Files with a taken name that go to the Trash when the new one is here, as the user has said
+    pub replaces: bool,
 }
 
 impl Order {
     /// For the journal: the work goes on in the same order.
     pub fn to_text(&self) -> String {
+        if self.folders == Folders::Below {
+            return ["below", &self.base, if self.replaces { "replace" } else { "" }].join("\t");
+        }
         let folders = FOLDERS.iter().find(|f| f.0 == self.folders).map_or("", |f| f.1);
         let (photos, films) = self.apart.as_ref().map_or(("", ""), |(p, f)| (p, f));
         [folders, &self.no_date, photos, films].join("\t")
@@ -41,11 +50,19 @@ impl Order {
 
     pub fn from_text(text: &str) -> Self {
         let mut words = text.split('\t');
+        if let Some(rest) = text.strip_prefix("below\t") {
+            let (base, replaces) = rest.split_once('\t').unwrap_or((rest, ""));
+            return Order::below(base, replaces == "replace");
+        }
         let folders = words.next().and_then(|w| FOLDERS.iter().find(|f| f.1 == w)).map(|f| f.0).unwrap_or_default();
         let mut word = || words.next().unwrap_or_default().to_string();
         let no_date = word();
         let apart = Some((word(), word())).filter(|(p, f)| !p.is_empty() && !f.is_empty());
-        Order { folders, apart, no_date }
+        Order { folders, apart, no_date, ..Default::default() }
+    }
+
+    pub fn below(base: &str, replaces: bool) -> Self {
+        Order { folders: Folders::Below, base: base.into(), replaces, ..Default::default() }
     }
 
     /// The folder of a copy. `date` is known only when the whole file is here.
@@ -59,8 +76,11 @@ impl Order {
             Folders::Month => &["%Y-%m"],
             Folders::Year => &["%Y"],
             Folders::None => return path,
-            Folders::AsOnPhone => {
-                path.extend(item.folder().split('/').filter(|n| !n.is_empty()).map(safe_name));
+            // All photos together have no folders
+            Folders::Below if self.base == super::place::MEDIA => return path,
+            Folders::AsOnPhone | Folders::Below => {
+                let folder = item.folder();
+                path.extend(folder.strip_prefix(&self.base).unwrap_or(folder).split('/').filter(|n| !n.is_empty()).map(safe_name));
                 return path;
             }
         };
@@ -110,7 +130,7 @@ mod tests {
     fn folders_and_names() {
         let item = Item { path: "Internal storage/DCIM/Camera/../a:b.jpg".into(), size: 1, modified: 0 };
         let july = glib::DateTime::from_local(2026, 7, 14, 10, 0, 0.0).unwrap().to_unix();
-        let order = |folders| Order { folders, apart: None, no_date: "No date".into() };
+        let order = |folders| Order { folders, no_date: "No date".into(), ..Default::default() };
         for (folders, path) in [(Folders::YearAndMonth, "2026/2026-07"), (Folders::Month, "2026-07"), (Folders::Year, "2026"), (Folders::None, "")] {
             assert_eq!(order(folders).folder(&item, Some(july), false), PathBuf::from(path));
         }
@@ -119,6 +139,9 @@ mod tests {
         let apart = Order { apart: Some(("Photos".into(), "Videos".into())), ..order(Folders::Year) };
         assert_eq!(apart.folder(&item, Some(july), true), PathBuf::from("Videos/2026"));
         assert_eq!(Order::from_text(&apart.to_text()), apart);
+        let below = Order::below("Internal storage/DCIM", true);
+        assert_eq!(below.folder(&item, None, false), PathBuf::from("Camera/_"));
+        assert_eq!(Order::from_text(&below.to_text()), below);
         assert_eq!(["a:b.jpg", "..", "x. ", "\u{1}"].map(safe_name), ["a_b.jpg", "_", "x", "_"]);
     }
 }

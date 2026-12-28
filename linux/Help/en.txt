@@ -62,7 +62,9 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newTab: | Another folder in the same panel.
 ^nextTab: | Shows the next tab.
 ^previousTab: | Shows the previous tab.
-^closeTab: | Closes the tab.
+^closeTab: | Closes the tab. The ✕ on it and the middle mouse button do the same.
+^closeOtherTabs: | Leaves only this tab open.
+^reopenTab: | Brings back the tab that was closed last.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
 ^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
 ^revealInFinder: | Shows the file in Files, the file manager of Ubuntu.
@@ -159,10 +161,11 @@ One window shows all files that exist on both sides, with date and size, and say
 == Photos and cloud
 # phone Photos from a phone
 1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
-2. Choose [Photos from a Phone…] or click the phone in the sidebar.
+2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
 3. Choose what to copy, the target folder and [Folder layout].
 4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
+- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
 - You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.

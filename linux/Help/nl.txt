@@ -62,7 +62,9 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^newTab: | Nog een map in hetzelfde paneel.
 ^nextTab: | Toont het volgende tabblad.
 ^previousTab: | Toont het vorige tabblad.
-^closeTab: | Sluit het tabblad.
+^closeTab: | Sluit het tabblad. De ✕ erop en de middelste muisknop doen hetzelfde.
+^closeOtherTabs: | Laat alleen dit tabblad open.
+^reopenTab: | Haalt het laatst gesloten tabblad terug.
 ^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
 ^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
 ^revealInFinder: | Toont het bestand in Bestanden, het bestandsbeheer van Ubuntu.
@@ -159,10 +161,11 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 == Foto’s en cloud
 # phone Foto’s van een telefoon
 1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Bestandsoverdracht”.
-2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
+2. Kies [Photos from a Phone…] of klik op “Foto-import” in de navigatiekolom.
 3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
 4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
+- Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
 - Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.

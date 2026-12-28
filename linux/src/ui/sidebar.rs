@@ -9,7 +9,7 @@ use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
 use margib_core::names::{display_name, is_place, set_places, size_text};
 use margib_core::text::{t, tf};
-use margib_core::{sites, store};
+use margib_core::{Cancel, place, sites, store};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -41,6 +41,20 @@ impl Default for Sidebar {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(204).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
         Sidebar { root, list, rows: Default::default(), disks: Default::default(), volumes: gio::VolumeMonitor::get() }
+    }
+}
+
+impl Disk {
+    /// Of a phone
+    fn address(&self) -> Option<String> {
+        self.volume.as_ref().and_then(phone::address_of)
+    }
+}
+
+pub fn space_of(path: &Path) -> Option<Space> {
+    match place::of(path) {
+        Some(place) => place.space(path, &Cancel::default()),
+        None => disks::space(path),
     }
 }
 
@@ -138,11 +152,12 @@ impl App {
             let root = mount.as_ref().map(|m| m.root());
             let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(phone::address_of)).unwrap_or_default();
             let away = root.as_ref().is_some_and(|r| !r.is_native());
-            let path = root.and_then(|r| r.path());
-            if mount.is_some() && path.is_none() && !phone::is_phone(&address) || found.iter().any(|d| path.is_some() && d.path == path) {
+            let is_phone = phone::is_phone(&address);
+            let path = if is_phone { Some(self.phone_folder(&name, &address)) } else { root.and_then(|r| r.path()) };
+            if mount.is_some() && path.is_none() || found.iter().any(|d| path.is_some() && d.path == path) {
                 return;
             }
-            let symbol = if phone::is_phone(&address) {
+            let symbol = if is_phone {
                 PHONE
             } else if away {
                 "network"
@@ -171,8 +186,9 @@ impl App {
         (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
         let app = self.clone();
         spawn(async move {
-            let paths: Vec<_> = found.iter().map(|d| d.path.clone()).collect();
-            let spaces = gio::spawn_blocking(move || paths.into_iter().map(|p| disks::space(&p?)).collect::<Vec<_>>()).await.unwrap_or_default();
+            // A phone is asked only when the system has already opened it
+            let paths: Vec<_> = found.iter().map(|d| d.path.clone().filter(|_| d.symbol != PHONE || d.mount.is_some())).collect();
+            let spaces = gio::spawn_blocking(move || paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>()).await.unwrap_or_default();
             found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
             *app.sidebar.disks.borrow_mut() = found;
             app.build_sidebar();
@@ -221,11 +237,11 @@ impl App {
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
         bar.heading(t("Phones"));
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&Icon::new(PHONE, 17));
+        line.append(&label(t("Photo Import"), "name"));
+        self.row(&line, t("Copy photos and films…"), |app, _| app.import_photos(None));
         phones.iter().for_each(|d| self.disk_row(d));
-        if phones.is_empty() {
-            let name = t("Photo Import").into();
-            self.disk_row(&Disk { name, path: None, symbol: PHONE, volume: None, mount: None, space: None });
-        }
         let waiting = self.phones.unfinished.borrow().clone();
         for unfinished in waiting.into_iter().filter(|u| u.is_stopped) {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
@@ -321,11 +337,10 @@ impl App {
             line.append(&eject);
         }
         let own = disk.clone();
-        let tip = t(if disk.symbol == PHONE { "Copy photos and films…" } else { "Click: active panel • Alt+click: opposite panel" });
-        let row = self.row(&line, tip, move |app, side| app.open_disk(side, &own));
+        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), move |app, side| app.open_disk(side, &own));
         let own = disk.clone();
         self.add_menu(&row, move |app| app.disk_menu(&own));
-        if let Some(path) = disk.path.as_ref().filter(|_| disk.symbol != PHONE) {
+        if let Some(path) = &disk.path {
             let own = path.clone();
             self.accept_files(&row, move |_, _| Some(own.clone()));
             self.sidebar.rows.borrow_mut().push((row, path.clone()));
@@ -333,7 +348,7 @@ impl App {
     }
 
     /// The menu of the right mouse button.
-    fn add_menu(self: &Rc<Self>, row: &gtk::Button, entries: impl Fn(&Rc<App>) -> Vec<Entry> + 'static) {
+    pub fn add_menu(self: &Rc<Self>, row: &gtk::Button, entries: impl Fn(&Rc<App>) -> Vec<Entry> + 'static) {
         let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
         let (app, own) = (self.clone(), row.downgrade());
         click.connect_pressed(move |_, _, x, y| {
@@ -361,12 +376,11 @@ impl App {
 
     fn disk_menu(self: &Rc<Self>, disk: &Disk) -> Vec<Entry> {
         let own = disk.clone();
-        let mut entries = if disk.symbol == PHONE {
-            let app = self.clone();
-            vec![Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and films…"), || false, move || app.open_disk(app.active(), &own)) })]
-        } else {
-            self.places_to_open(move |app, side| app.open_disk(side, &own))
-        };
+        let mut entries = self.places_to_open(move |app, side| app.open_disk(side, &own));
+        if disk.symbol == PHONE {
+            let (app, own) = (self.clone(), disk.address());
+            entries.push(Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and films…"), || false, move || app.import_photos(own.as_deref())) }));
+        }
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
             let (app, own) = (self.clone(), disk.clone());
             entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t("Eject"), || false, move || app.eject(&own)) }));
@@ -376,9 +390,6 @@ impl App {
 
     /// Attaches the disk first when it is not attached yet.
     fn open_disk(self: &Rc<Self>, side: usize, disk: &Disk) {
-        if disk.symbol == PHONE {
-            return self.import_photos(disk.volume.as_ref().and_then(phone::address_of).as_deref());
-        }
         if let Some(path) = &disk.path {
             return self.navigate(side, path);
         }

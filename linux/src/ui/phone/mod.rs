@@ -1,5 +1,6 @@
 //! Phones and cameras: which ones are there, the only way to each of them, and the copying that goes on.
 
+pub mod look;
 mod report;
 mod window;
 
@@ -7,17 +8,20 @@ use super::App;
 use super::style::{background, spawn};
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use margib_core::phone::Item;
 use margib_core::phone::gvfs::Device;
 use margib_core::phone::journal::{self, Head, Journal};
 use margib_core::phone::line::{Line, Patience};
+use margib_core::phone::place::PhonePlace;
 use margib_core::phone::target::{Disk, RealDisk};
 use margib_core::phone::task::Task;
+use margib_core::phone::{self, Item};
+use margib_core::place::{self, Place};
+use margib_core::store::Settings;
 use margib_core::text::t;
 use margib_core::transfer::Work;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -44,11 +48,13 @@ pub struct Unfinished {
 #[derive(Default)]
 pub struct Phones {
     lines: RefCell<HashMap<String, (Arc<Line>, Arc<AtomicU32>)>>,
+    places: RefCell<Vec<Arc<PhonePlace>>>,
     pub tasks: RefCell<Vec<Arc<Task>>>,
     pub unfinished: RefCell<Vec<Unfinished>>,
     /// Counts how often a cable was connected or came loose
     cables: Cell<u32>,
     window: RefCell<Option<Rc<window::Window>>>,
+    pub fetched: RefCell<look::Fetched>,
 }
 
 /// The address of a phone or a camera, as the system offers it.
@@ -71,28 +77,68 @@ fn phones_in(volumes: &gio::VolumeMonitor) -> Vec<Source> {
     found
 }
 
-impl App {
+impl Phones {
     /// Everybody who wants something from a phone goes through the same line.
     fn line_to(&self, source: &Source) -> Arc<Line> {
-        let mut lines = self.phones.lines.borrow_mut();
-        let new = || {
-            let cable = Arc::new(AtomicU32::new(1));
-            let device = Device { address: source.address.clone(), is_phone: source.is_phone, cable: cable.clone() };
-            (Arc::new(Line::new(Arc::new(device), Patience::default())), cable)
-        };
-        lines.entry(source.address.clone()).or_insert_with(new).0.clone()
+        if let Some((line, _)) = self.lines.borrow().get(&source.address) {
+            return line.clone();
+        }
+        let cable = Arc::new(AtomicU32::new(1));
+        let device = Device { address: source.address.clone(), is_phone: source.is_phone, cable: cable.clone() };
+        let line = Arc::new(Line::new(Arc::new(device), Patience::default()));
+        self.lines.borrow_mut().insert(source.address.clone(), (line.clone(), cable));
+        if source.is_phone {
+            let place = Arc::new(PhonePlace::new(&source.address, &source.title, line.clone()));
+            place::add(place.clone());
+            self.places.borrow_mut().push(place);
+        }
+        line
+    }
+
+    /// The phone that a path of a panel leads into.
+    fn place(&self, path: &Path) -> Option<Arc<PhonePlace>> {
+        self.places.borrow().iter().find(|p| path.starts_with(p.key())).cloned()
+    }
+
+    /// Phones that were opened before keep their tabs, also while they are not here.
+    pub fn restore(&self, settings: &Settings) {
+        for (key, title) in settings.text("phones").unwrap_or("").split('|').filter_map(|p| p.split_once('\t')) {
+            if let Some(address) = phone::place::address_of(key) {
+                self.line_to(&Source { title: title.into(), address: address.clone(), is_phone: true });
+                self.lines.borrow()[&address].1.store(0, Ordering::Relaxed);
+            }
+        }
+    }
+
+    pub fn save(&self, settings: &mut Settings) {
+        settings.set("phones", self.places.borrow().iter().map(|p| format!("{}\t{}", p.key(), p.name().replace(['|', '\t'], " "))).collect::<Vec<_>>().join("|"));
+    }
+}
+
+impl App {
+    fn line_to(&self, source: &Source) -> Arc<Line> {
+        self.phones.line_to(source)
+    }
+
+    /// The top folder of a phone.
+    pub fn phone_folder(&self, title: &str, address: &str) -> PathBuf {
+        self.line_to(&Source { title: title.into(), address: address.into(), is_phone: true });
+        phone::place::key_of(address).into()
     }
 
     /// Called whenever something was plugged in or out.
     pub fn phones_changed(self: &Rc<Self>, volumes: &gio::VolumeMonitor) {
         let found = phones_in(volumes);
+        let mut changed = Vec::new();
         for (address, (_, cable)) in self.phones.lines.borrow().iter().filter(|l| is_phone(l.0)) {
             let is_there = found.iter().any(|s| s.address == *address);
             if is_there != (cable.load(Ordering::Relaxed) > 0) {
                 self.phones.cables.set(self.phones.cables.get() + 1);
                 cable.store(if is_there { self.phones.cables.get() + 1 } else { 0 }, Ordering::Relaxed);
+                changed.push(phone::place::key_of(address));
             }
         }
+        (0..2).filter(|side| changed.iter().any(|key| self.panel(*side).path().starts_with(key))).for_each(|side| self.reload(side));
         self.phones.tasks.borrow().iter().for_each(|t| t.control.nudge());
         if let Some(window) = self.phones.window.borrow().as_ref() {
             window.look_around();
@@ -149,6 +195,7 @@ impl App {
             background(move || work.run(journal())).await;
             app.phones.tasks.borrow_mut().retain(|t| !Arc::ptr_eq(t, &task));
             let is_failed = task.state().failed;
+            app.tell_end(&task);
             app.queue.remove_later(task, is_failed);
             app.read_unfinished().await;
             app.refresh_both(app.active(), Default::default()).await;
@@ -176,6 +223,7 @@ impl App {
 
     /// After the start of the program, when the windows are there.
     pub fn start_phones(self: &Rc<Self>) {
+        gio::spawn_blocking(look::forget_fetched);
         let app = self.clone();
         glib::timeout_add_seconds_local_once(2, move || {
             spawn(async move {

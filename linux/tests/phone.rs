@@ -7,8 +7,10 @@ use margib_core::phone::import::{Control, End, Import, Now, Progress};
 use margib_core::phone::journal::{self, CHUNK, Head, History, Journal, State};
 use margib_core::phone::line::{Line, Patience, Rank};
 use margib_core::phone::order::{Folders, Order};
+use margib_core::phone::place::{MEDIA, PhonePlace};
 use margib_core::phone::target::{Disk, RealDisk, Room};
 use margib_core::phone::{Away, Entry, Item, Phone, Session, Tried, Trouble, scan};
+use margib_core::place::Place as _;
 use margib_core::{Cancel, phone};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
@@ -381,7 +383,7 @@ struct Work {
 
 impl Default for Work {
     fn default() -> Self {
-        let order = Order { folders: Folders::YearAndMonth, apart: None, no_date: "No date".into() };
+        let order = Order { folders: Folders::YearAndMonth, no_date: "No date".into(), ..Default::default() };
         Work { order, keeps_repeated: false, control: Control::default(), history: Vec::new() }
     }
 }
@@ -730,6 +732,82 @@ fn the_list_of_a_phone() {
 }
 
 /// The program is killed at any moment, again and again, until a run comes to the end.
+#[test]
+fn a_phone_in_a_panel() {
+    let fake = Fake::new(8, mixed_set());
+    let line = Arc::new(Line::new(Arc::new(Phoned(fake.clone())), PATIENCE));
+    let phone = PhonePlace::new("mtp://Pixel_9/", "Pixel 9", line);
+    let top = PathBuf::from(phone.key());
+    assert_eq!(phone.address(), "mtp://Pixel_9/");
+    let read = |path: &Path| phone.read(path, false, &Cancel::default(), &|_| {});
+    // The only storage is not a step of its own
+    let folder = read(&top);
+    assert_eq!(folder.error, None);
+    let mut rows: Vec<PathBuf> = folder.items.iter().map(|i| folder.path_of(i)).collect();
+    rows.sort();
+    assert_eq!(rows, [top.join(MEDIA), top.join("Phone/DCIM"), top.join("Phone/Pictures")]);
+    assert_eq!((phone.above(&top.join("Phone/DCIM")), phone.above(&top)), (Some(top.clone()), None));
+    let camera = read(&top.join("Phone/DCIM/Camera"));
+    assert_eq!(camera.items.iter().filter(|i| !i.is_parent).count(), 36);
+    assert_eq!(phone.size(&top.join("Phone/Pictures"), &Cancel::default()).unwrap(), 5000 + 1000 + 7919 * 4);
+    // All photos and films, read once for each connection
+    fake.cable.store(3, SeqCst);
+    assert_eq!(read(&top.join(MEDIA)).items.iter().filter(|i| !i.is_folder).count(), 38);
+    let calls = fake.calls.load(SeqCst);
+    read(&top.join(MEDIA));
+    assert_eq!(fake.calls.load(SeqCst), calls);
+    fake.cable.store(4, SeqCst);
+    read(&top.join(MEDIA));
+    assert!(fake.calls.load(SeqCst) > calls);
+    // A film of several pieces arrives as it is, also while the cable is being unplugged later
+    let n = camera.items.iter().position(|i| camera.path_of(i).ends_with("VID_4.mp4")).unwrap() as u32;
+    let mut bytes = Vec::new();
+    let mut each = |_, from: &mut dyn Read| Ok(from.read_to_end(&mut bytes).map(drop)?);
+    phone.contents(&camera, &[n], &Cancel::default(), &mut each).unwrap();
+    assert!(bytes == bytes_of(&photo(104, 3 * CHUNK as u64 + 12_345)));
+    fake.away_for.store(1000, SeqCst);
+    fake.session.fetch_add(1, SeqCst);
+    assert!(read(&top.join("Phone/DCIM")).error.unwrap().contains("Pixel 9"));
+}
+
+#[test]
+fn copying_from_a_panel() {
+    let place = Place::new("panel");
+    let mut files = small_set(4);
+    files.push(("Phone/DCIM/Camera/empty.txt".into(), photo(9, 0)));
+    files.push(("Phone/DCIM/Trip/IMG_0000.jpg".into(), photo(50, 700)));
+    files.push(("Phone/DCIM/Trip/same.jpg".into(), photo(1, 1000)));
+    let fake = Fake::new(9, files);
+    let line = Line::new(Arc::new(Phoned(fake.clone())), PATIENCE);
+    let copies = place.0.join("copies");
+    let run = |base: &str, replaces, name: &str| {
+        let mut journal = start(&place, &fake);
+        journal.head.target = copies.join(name);
+        let work = Work { order: Order::below(base, replaces), keeps_repeated: true, ..Default::default() };
+        let (end, checked) = work.run(&line, &Bad::default(), &mut journal, &nothing);
+        assert!(matches!(end, End::Done), "{end:?}");
+        assert_eq!((checked.len(), verify(&fake, &journal)), (7, 0));
+        journal
+    };
+    // Folders as on the phone, the same content twice and an empty file
+    run("Phone/DCIM", false, "a");
+    let trip = fs::read(copies.join("a/Trip/IMG_0000.jpg")).unwrap();
+    assert_eq!((trip.len(), count_files(&copies.join("a"))), (700, 7));
+    assert_eq!(fs::read(copies.join("a/Trip/same.jpg")).unwrap(), fs::read(copies.join("a/Camera/IMG_0000.jpg")).unwrap());
+    assert_eq!(fs::metadata(copies.join("a/Camera/empty.txt")).unwrap().len(), 0);
+    // What is there stays, and the new ones get numbers
+    run("Phone/DCIM", false, "a");
+    assert_eq!((fs::read(copies.join("a/Trip/IMG_0000.jpg")).unwrap(), count_files(&copies.join("a"))), (trip.clone(), 14));
+    assert!(copies.join("a/Trip/IMG_0000 (1).jpg").exists());
+    // All photos together: two files with one name do not replace each other
+    fs::create_dir_all(copies.join("b")).unwrap();
+    fs::write(copies.join("b/IMG_0000.jpg"), "old").unwrap();
+    run(MEDIA, true, "b");
+    assert_eq!(count_files(&copies.join("b")), 7);
+    assert_ne!(fs::read(copies.join("b/IMG_0000.jpg")).unwrap(), b"old");
+    assert!(copies.join("b/IMG_0000 (1).jpg").exists());
+}
+
 #[test]
 fn killed_two_hundred_times() {
     if std::env::var_os("MARGIB_KILLED").is_some() {

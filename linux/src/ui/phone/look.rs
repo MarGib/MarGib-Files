@@ -1,0 +1,226 @@
+//! Files of a phone for work that needs them on this computer: looking at them, opening them, copying them with F5.
+
+use super::{App, PhonePlace, Source, is_phone, report};
+use crate::ui::dialogs;
+use crate::ui::style::{background, spawn};
+use gtk::glib;
+use gtk::prelude::*;
+use margib_core::disks::space;
+use margib_core::folder::{SharedFolder, kind_of};
+use margib_core::names::{display_name, exists, size_text};
+use margib_core::phone::import::End;
+use margib_core::phone::order::{Order, safe_name};
+use margib_core::phone::place::MEDIA;
+use margib_core::phone::task::memo;
+use margib_core::phone::{Item, Trouble};
+use margib_core::place::{self, Place};
+use margib_core::text::{t, tf};
+use margib_core::transfer::{Choice, Conflict};
+use margib_core::{Cancel, Error, Result};
+use std::collections::VecDeque;
+use std::fs::{self, File};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::{Duration, SystemTime};
+
+/// Larger files are copied with F5
+const LARGEST: i64 = 500 << 20;
+
+/// Files that were already looked at. They are gone when the program ends.
+#[derive(Default)]
+pub struct Fetched {
+    /// The path on the phone with its time and size, and the copy; the oldest one first
+    files: VecDeque<((PathBuf, i64, i64), PathBuf)>,
+    /// The file that is fetched for the preview
+    preview: Cancel,
+    number: u32,
+}
+
+fn cache() -> PathBuf {
+    glib::user_cache_dir().join("margib-files/phone")
+}
+
+/// Whether a file is only a copy for looking at, so changing it would change nothing on the phone.
+pub fn is_fetched(path: &Path) -> bool {
+    path.starts_with(cache())
+}
+
+pub fn forget_fetched() {
+    let _ = fs::remove_dir_all(cache());
+}
+
+fn fetch(place: &dyn Place, folder: &SharedFolder, item: u32, to: &Path, cancel: &Cancel) -> Result<()> {
+    if let Some(folder) = to.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    let part = to.with_extension("part");
+    let result = place.contents(folder, &[item], cancel, &mut |_, from| {
+        let mut out = File::create(&part)?;
+        let mut buffer = vec![0; 1 << 20];
+        loop {
+            cancel.check()?;
+            let n = from.read(&mut buffer)?;
+            if n == 0 {
+                let modified = folder.items[item as usize].modified.max(0) as u64;
+                out.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(modified))?;
+                return Ok(fs::rename(&part, to)?);
+            }
+            out.write_all(&buffer[..n])?;
+            cancel.advance(n);
+        }
+    });
+    if result.is_err() {
+        let _ = fs::remove_file(part);
+    }
+    if cancel.is_set() { Err(Error::Cancelled) } else { result }
+}
+
+/// What F5 is going to do.
+struct Plan {
+    items: Vec<Item>,
+    folders: Vec<PathBuf>,
+    conflicts: Vec<(usize, Conflict)>,
+}
+
+fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, cancel: &Cancel) -> Result<Plan> {
+    let (items, folders) = phone.collect(paths, cancel).map_err(|e| if matches!(e, Trouble::Cancelled) { Error::Cancelled } else { Error::Text(phone.why(e)) })?;
+    let needed: u64 = items.iter().map(|i| i.size).sum();
+    if let Some(space) = space(target).filter(|s| (s.free as u64) < needed) {
+        let values: [&dyn std::fmt::Display; 3] = [&display_name(target), &size_text(needed as i64), &size_text(space.free)];
+        return Err(Error::Text(tf("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", &values)));
+    }
+    let conflict = |(n, item): (usize, &Item)| {
+        let to = target.join(order.folder(item, None, false)).join(safe_name(item.name()));
+        let old = to.symlink_metadata().ok().filter(|m| m.is_file())?;
+        use std::os::unix::fs::MetadataExt;
+        let from = Path::new(phone.key()).join(&item.path);
+        Some((n, Conflict { from, to, from_size: item.size as i64, to_size: old.len() as i64, from_time: item.modified, to_time: old.mtime() }))
+    };
+    let conflicts = items.iter().enumerate().filter_map(conflict).collect();
+    let folders = folders.iter().map(|f| target.join(order.folder(&Item { path: format!("{f}/"), size: 0, modified: 0 }, None, false))).collect();
+    Ok(Plan { items, folders, conflicts })
+}
+
+impl App {
+    /// The current file of the list as a file of this computer. One from a phone is fetched first.
+    pub async fn local_file(self: &Rc<Self>, folder: &SharedFolder, n: u32, is_asked: bool) -> Option<PathBuf> {
+        let item = &folder.items[n as usize];
+        let path = folder.path_of(item);
+        let Some(place) = place::of(&path) else { return Some(path) };
+        let size = item.size().max(0);
+        let key = (path.clone(), size, item.modified);
+        self.phones.fetched.borrow().preview.cancel();
+        let known = self.phones.fetched.borrow().files.iter().find(|f| f.0 == key).map(|f| f.1.clone());
+        if known.as_ref().is_some_and(|k| exists(k)) {
+            return known;
+        }
+        let name = display_name(&path);
+        if !place.is_quick(size, kind_of(&path)) {
+            if !is_asked {
+                return None;
+            }
+            if size > LARGEST {
+                dialogs::info(&self.window, &name, &tf("This file has {0}. Copy it to the computer first (F5).", &[&size_text(size)]));
+                return None;
+            }
+            let question = tf("This file has {0} and has to be fetched from the phone first.", &[&size_text(size)]);
+            if !dialogs::confirm(&self.window, &name, &question, t("Fetch"), false).await {
+                return None;
+            }
+        }
+        let (to, old) = {
+            let mut fetched = self.phones.fetched.borrow_mut();
+            fetched.number += 1;
+            let mut left = LARGEST - size;
+            let kept = fetched
+                .files
+                .iter()
+                .rev()
+                .take_while(|f| {
+                    left -= f.0.1;
+                    left >= 0
+                })
+                .count();
+            let old = fetched.files.len() - kept;
+            let old: Vec<PathBuf> = fetched.files.drain(..old).map(|f| f.1).collect();
+            (cache().join(fetched.number.to_string()).join(safe_name(&name)), old)
+        };
+        let (own, folder) = (to.clone(), folder.clone());
+        let run = move |cancel: &Cancel| {
+            old.iter().filter_map(|p| p.parent()).for_each(|p| drop(fs::remove_dir_all(p)));
+            fetch(&*place, &folder, n, &own, cancel)
+        };
+        let is_here = if is_asked {
+            self.work(&name, t("Fetching from the phone…"), move |cancel| {
+                cancel.expect(size as u64);
+                run(cancel)
+            })
+            .await
+            .is_some()
+        } else {
+            let cancel = Cancel::default();
+            self.phones.fetched.borrow_mut().preview = cancel.clone();
+            background(move || run(&cancel)).await.is_ok()
+        };
+        is_here.then(|| {
+            self.phones.fetched.borrow_mut().files.push_back((key, to.clone()));
+            to
+        })
+    }
+
+    /// F5 on a phone: names and folders stay as they are, and existing files are asked about first.
+    pub fn copy_from_place(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf) {
+        let Some(phone) = paths.first().and_then(|p| self.phones.place(p)) else { return };
+        let address = phone.address();
+        if paths.contains(&Path::new(phone.key()).join(MEDIA)) {
+            // For all photos there is a window that sorts them
+            return self.import_photos(Some(&address));
+        }
+        let app = self.clone();
+        let base = self.panel(self.active()).path();
+        let base = phone.inside(&base).unwrap_or_else(|| MEDIA.into());
+        spawn(async move {
+            let mut order = Order::below(&base, false);
+            let (own, planned, to, name) = (phone.clone(), order.clone(), target.clone(), phone.name());
+            let run = move |cancel: &Cancel| plan(&own, &paths, &planned, &to, cancel);
+            let Some(Plan { mut items, folders, conflicts }) = app.work(&name, t("Reading…"), run).await else { return };
+            if !conflicts.is_empty() {
+                let choice = dialogs::conflicts(&app.window, conflicts.iter().map(|c| c.1.clone()).collect()).await;
+                let skipped = |c: &Conflict| choice == Choice::Skip || choice == Choice::ReplaceOlder && c.from_time <= c.to_time;
+                match choice {
+                    Choice::Cancel => return,
+                    Choice::KeepBoth => {}
+                    _ => {
+                        order.replaces = choice != Choice::Skip;
+                        conflicts.iter().rev().filter(|c| skipped(&c.1)).for_each(|c| drop(items.remove(c.0)));
+                    }
+                }
+            }
+            let made = background(move || folders.iter().try_for_each(fs::create_dir_all)).await;
+            if let Err(e) = made {
+                return dialogs::info(&app.window, &name, &Error::from(e).to_string());
+            }
+            if items.is_empty() {
+                return app.refresh_both(app.active(), Default::default()).await;
+            }
+            let source = Source { title: name, is_phone: is_phone(&address), address };
+            app.copy_from_phone(&source, target, items, memo(&order, true));
+        });
+    }
+
+    /// The window for photos shows its results itself; after F5 only problems are worth a word.
+    pub(super) fn tell_end(self: &Rc<Self>, task: &Arc<margib_core::phone::task::Task>) {
+        let Some(outcome) = task.outcome() else { return };
+        if !outcome.journal.head.memo.starts_with("below\t") {
+            return;
+        }
+        match outcome.end {
+            End::Cancelled => {}
+            End::Done if outcome.failed().next().is_some() => report::show(self.window.upcast_ref(), &outcome, true),
+            End::Done => {}
+            _ => dialogs::info(&self.window, &task.title, &outcome.text()),
+        }
+    }
+}

@@ -4,7 +4,7 @@ use super::choice::{Kind, Units, kind_of};
 use super::erase::Checked;
 use super::journal::{CHUNK, History, Journal, Known, State, Sum};
 use super::line::{Line, Rank};
-use super::order::{Order, date_of, is_film, safe_name};
+use super::order::{Folders, Order, date_of, is_film, safe_name};
 use super::target::{Disk, part_folder};
 use super::there::{Stamp, There, key, known_in, stamp_of};
 use super::{Away, Item, Tried, Trouble, date};
@@ -12,6 +12,7 @@ use crate::Cancel;
 use crate::files::rename_new;
 use crate::names::split_name;
 use crate::text::t;
+use crate::trash;
 use rustix::io::Errno;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
@@ -255,6 +256,11 @@ impl Run<'_> {
         self.with_disk(|r| Ok(r.task.journal.finish()?))
     }
 
+    /// Copied from a panel: what was asked for is copied, wherever else it may be.
+    fn is_plain(&self) -> bool {
+        self.task.order.folders == Folders::Below
+    }
+
     fn item(&self, n: usize) -> &Item {
         &self.task.journal.files[n].item
     }
@@ -284,7 +290,9 @@ impl Run<'_> {
     // ── What is there ──
 
     fn look_around(&mut self) {
-        self.there = There::read(&self.target, &self.task.control.cancel);
+        if !self.is_plain() {
+            self.there = There::read(&self.target, &self.task.control.cancel);
+        }
         // The file was written down just before it got its name; now it is clear whether it did
         for n in 0..self.task.journal.files.len() {
             let file = &self.task.journal.files[n];
@@ -498,6 +506,7 @@ impl Run<'_> {
         let item = self.item(n).clone();
         let has_begun = !self.task.journal.files[n].sums.is_empty();
         if !has_begun
+            && !self.is_plain()
             && let Some(path) = self.find(&item)
             && let Some(place) = self.place_of(&path)
         {
@@ -515,7 +524,8 @@ impl Run<'_> {
                 return Err(Trouble::File(t("This disk does not take files over 4 GB.").to_string()));
             }
             let have = self.task.journal.files[n].sums.len() as u64 * CHUNK as u64;
-            if room.free < room.reserve.saturating_add(item.size.saturating_sub(have)) {
+            let reserve = if self.is_plain() { 0 } else { room.reserve };
+            if room.free < reserve.saturating_add(item.size.saturating_sub(have)) {
                 return Err(Trouble::Target(ErrorKind::StorageFull.into()));
             }
         }
@@ -600,7 +610,9 @@ impl Run<'_> {
         let result = self.pieces(n, &item, &mut file, &mut from, &mut sums);
         let sent = result.as_ref().ok().copied();
         let is_whole = match sent {
-            Some(0) => return Err(Trouble::File(t("The phone has no content for this file. The original is probably only in the cloud.").to_string())),
+            Some(0) if item.size > 0 || !self.is_plain() => {
+                return Err(Trouble::File(t("The phone has no content for this file. The original is probably only in the cloud.").to_string()));
+            }
             Some(length) => length == item.size || self.task.line.phone().converts() && self.ends_there_again(&item, length)?,
             None => false,
         };
@@ -688,6 +700,7 @@ impl Run<'_> {
         }
         let unit = self.unit_of[n];
         let folder = match self.unit_folders.get(&unit) {
+            _ if self.is_plain() => self.task.order.folder(&item, None, false),
             Some(folder) => folder.clone(),
             None => {
                 let content = date::of_content(&mut File::open(&part)?);
@@ -705,6 +718,11 @@ impl Run<'_> {
             let name = if number == 0 { name.clone() } else { format!("{stem} ({number}){ending}") };
             let path = self.target.join(&folder).join(&name);
             let Some(place) = self.place_of(&path) else { return Err(Trouble::File(t("The name is too long.").to_string())) };
+            if number == 0 && self.may_replace(&path) {
+                self.task.journal.set(n, State::Copied(place))?;
+                self.replace(&part, &path)?;
+                break;
+            }
             if self.is_taken(&folder, &name) {
                 let same = !self.task.keeps_repeated && stamp_of(&path).is_some_and(|s| s.0 == length);
                 if same && self.same_pieces(&path, &self.task.journal.files[n].sums)? == self.task.journal.files[n].sums.len() {
@@ -724,6 +742,24 @@ impl Run<'_> {
             }
         }
         self.remember(n);
+        Ok(())
+    }
+
+    /// Only what was there when the user was asked, and never a file of this task.
+    fn may_replace(&self, path: &Path) -> bool {
+        use std::os::unix::fs::MetadataExt;
+        let is_old = |m: fs::Metadata| m.is_file() && m.ctime() <= self.task.journal.head.started;
+        self.task.order.replaces && !self.used.contains(path) && path.symlink_metadata().is_ok_and(is_old)
+    }
+
+    /// The old file goes to the Trash when there is one, and comes back when the new one cannot take its place.
+    fn replace(&self, part: &Path, path: &Path) -> Tried<()> {
+        let bin = if trash::is_available(path) { Some(trash::put(path).map_err(|e| Trouble::File(e.to_string()))?) } else { None };
+        fs::rename(part, path).inspect_err(|_| {
+            if let Some(bin) = &bin {
+                let _ = trash::restore(bin, path);
+            }
+        })?;
         Ok(())
     }
 

@@ -46,6 +46,7 @@ type Job = Box<dyn FnOnce(&mut Link) + Send>;
 
 struct Running {
     number: u64,
+    rank: Rank,
     stop: gio::Cancellable,
     leave: Cancel,
     beat: Beat,
@@ -61,6 +62,9 @@ struct Queue {
     running: Option<Running>,
     lost: HashSet<u64>,
     is_closed: bool,
+    has_thread: bool,
+    /// Looking at files waits so long while others are being copied
+    rests_until: Option<Instant>,
 }
 
 struct Shared {
@@ -228,14 +232,14 @@ fn serve(shared: &Arc<Shared>, thread: u64) {
                 if queue.is_closed || queue.thread != thread {
                     return;
                 }
-                if let Some(((_, number), job)) = queue.jobs.pop_first() {
+                if let Some(((rank, number), job)) = queue.jobs.pop_first() {
                     if link.stop.is_cancelled() {
                         link.renew();
                         link.stop = gio::Cancellable::new();
                     }
                     link.leave = Cancel::default();
                     link.beat.now();
-                    queue.running = Some(Running { number, stop: link.stop.clone(), leave: link.leave.clone(), beat: link.beat.clone(), is_stopped: false });
+                    queue.running = Some(Running { number, rank, stop: link.stop.clone(), leave: link.leave.clone(), beat: link.beat.clone(), is_stopped: false });
                     break job;
                 }
                 queue = shared.wake.wait(queue).unwrap_or_else(|e| e.into_inner());
@@ -253,8 +257,6 @@ fn serve(shared: &Arc<Shared>, thread: u64) {
 impl Line {
     pub fn new(phone: Arc<dyn Phone>, patience: Patience) -> Self {
         let shared = Arc::new(Shared { phone, patience, queue: Mutex::default(), wake: Condvar::new() });
-        let own = shared.clone();
-        thread::spawn(move || serve(&own, 0));
         Line(shared)
     }
 
@@ -278,8 +280,36 @@ impl Line {
             let _ = sender.send(result);
         };
         queue.jobs.insert((rank, number), Box::new(job));
+        if !std::mem::replace(&mut queue.has_thread, true) {
+            let own = self.0.clone();
+            thread::spawn(move || serve(&own, 0));
+        }
         self.0.wake.notify_all();
         Ticket { shared: self.0.clone(), number, rank, answer }
+    }
+
+    /// For files that someone looks at. While others are being copied, it takes a fifth of the time at most.
+    pub fn look<T: Send + 'static>(&self, cancel: &Cancel, job: impl FnOnce(&mut Link) -> Tried<T> + Send + 'static) -> Tried<T> {
+        while let Some(rest) = self.rest() {
+            if cancel.is_set() {
+                return Err(Trouble::Cancelled);
+            }
+            thread::sleep(rest.min(Duration::from_millis(50)));
+        }
+        let timed = move |link: &mut Link| {
+            let start = Instant::now();
+            Ok((job(link)?, start.elapsed()))
+        };
+        let (result, time) = self.ask(Rank::Look, cancel, timed)?;
+        self.0.queue().rests_until = Some(Instant::now() + 4 * time);
+        Ok(result)
+    }
+
+    fn rest(&self) -> Option<Duration> {
+        let queue = self.0.queue();
+        let ranks = queue.jobs.keys().map(|k| k.0).chain(queue.running.iter().map(|r| r.rank));
+        let is_copying = ranks.into_iter().any(|r| r == Rank::Copy);
+        queue.rests_until.filter(|_| is_copying)?.checked_duration_since(Instant::now())
     }
 
     pub fn ask<T: Send + 'static>(&self, rank: Rank, cancel: &Cancel, job: impl FnOnce(&mut Link) -> Tried<T> + Send + 'static) -> Tried<T> {

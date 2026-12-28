@@ -115,6 +115,7 @@ impl App {
 
     /// Called when the program has ended.
     pub fn finish() {
+        phone::look::forget_fetched();
         APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
     }
 
@@ -126,6 +127,8 @@ impl App {
         style::set_code_size(options.code.size);
         transfer::set_speed_limit(options.speed_limit);
 
+        let phones = phone::Phones::default();
+        phones.restore(&settings);
         let app = Rc::new(App {
             window: gtk::ApplicationWindow::builder().application(application).icon_name(crate::APP_ID).build(),
             menus: Default::default(),
@@ -150,7 +153,7 @@ impl App {
             toast_number: Default::default(),
             works: Default::default(),
             updates: Default::default(),
-            phones: Default::default(),
+            phones,
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
@@ -364,6 +367,7 @@ impl App {
         self.title.set_text(&name);
         self.window.set_title(Some(&format!("{name} — MarGib Files")));
         self.sidebar.mark(&path);
+        self.show_refusals();
     }
 
     // ── Settings ──
@@ -474,6 +478,23 @@ impl App {
             button.connect_clicked(move |_| command.run(&app));
             self.key_bar.append(&button);
         }
+        self.show_refusals();
+    }
+
+    /// Function keys that do nothing here are dimmed, and say why.
+    fn show_refusals(&self) {
+        let mut button = self.key_bar.first_child();
+        for command in commands::KEY_BAR.iter().filter_map(|(id, _)| commands::find(id)) {
+            let Some(own) = button else { return };
+            let why = command.refusal(self);
+            if why.is_some() {
+                own.add_css_class("off")
+            } else {
+                own.remove_css_class("off")
+            }
+            own.set_tooltip_text(why);
+            button = own.next_sibling();
+        }
     }
 
     /// Written a moment later, so many changes in a row are one file.
@@ -489,6 +510,7 @@ impl App {
         let mut s = self.settings.borrow_mut();
         self.options().save(&mut s);
         self.panels.iter().for_each(|p| p.save(&mut s));
+        self.phones.save(&mut s);
         s.set_flag("maximized", self.window.is_maximized());
         if !self.window.is_maximized() && !self.window.is_fullscreen() && self.window.is_mapped() {
             let (width, height) = self.window.default_size();

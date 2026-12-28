@@ -62,7 +62,9 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^newTab: | Un’altra cartella nello stesso pannello.
 ^nextTab: | Mostra la scheda successiva.
 ^previousTab: | Mostra la scheda precedente.
-^closeTab: | Chiude la scheda.
+^closeTab: | Chiude la scheda. Lo stesso fanno la ✕ sulla scheda e il tasto centrale del mouse.
+^closeOtherTabs: | Lascia aperta solo questa scheda.
+^reopenTab: | Riapre l’ultima scheda chiusa.
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^revealInFinder: | Mostra il file in File, il gestore di file di Ubuntu.
@@ -159,10 +161,11 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 == Foto e cloud
 # phone Foto da un telefono
 1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento file”.
-2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
+2. Scegli [Photos from a Phone…] o fai clic su “Importa foto” nella barra laterale.
 3. Scegli che cosa copiare, la cartella di destinazione e [Folder layout].
 4. Fai clic su [Copy and verify]. Dal telefono non sparisce nulla.
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
+- Fai clic sul telefono nella barra laterale per aprirlo nel pannello come un disco. `Spazio` mostra un file e `F5` lo copia nell’altro pannello. Un segno di spunta verde in “Tutte le foto e i video” significa che la copia è ancora sul computer.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
 - Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
 - Puoi nascondere la finestra o chiudere il programma. La copia riprende da dove si era fermata: fai clic su [Finish] nella barra laterale.

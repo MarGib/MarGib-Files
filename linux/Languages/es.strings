@@ -13,6 +13,7 @@
 "All files" = "Todos los archivos";
 "All files are intact." = "Todos los archivos están intactos.";
 "All Files in Subfolders" = "Todos los archivos de las subcarpetas";
+"All photos and videos" = "Todas las fotos y vídeos";
 "Allow file transfer" = "Permite la transferencia de archivos";
 "Already in this folder: {0}." = "Ya en esta carpeta: {0}.";
 "Already there" = "Ya existente";
@@ -69,6 +70,7 @@
 "Clear finished" = "Borrar terminados";
 "Click: active panel • Alt+click: opposite panel" = "Clic: panel activo • Alt+clic: otro panel";
 "Close" = "Cerrar";
+"Close Other Tabs" = "Cerrar las otras pestañas";
 "Close Tab" = "Cerrar pestaña";
 "Close the window of the file manager or the photo program that shows the phone." = "Cierra la ventana del gestor de archivos o del programa de fotos que muestra el teléfono.";
 "Close Window" = "Cerrar ventana";
@@ -87,6 +89,7 @@
 "Comparison off." = "Comparación desactivada.";
 "Connect" = "Conectar";
 "Connect the phone with a cable" = "Conecta el teléfono con un cable";
+"Connect the phone “{0}”. This folder then opens by itself." = "Conecta el teléfono «{0}». Esta carpeta se abrirá sola.";
 "Connect to a Windows share" = "Conectar a un recurso de Windows";
 "Connect to a Windows Share (SMB)…" = "Conectar a un recurso de Windows (SMB)…";
 "Connected" = "Conectado";
@@ -181,9 +184,13 @@
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Las extensiones no cambian.";
 "Feed to panel" = "Mostrar en el panel";
+"Fetch" = "Obtener";
+"Fetching from the phone…" = "Obteniendo del teléfono…";
 "File" = "Archivo";
 "File list" = "Lista de archivos";
 "Files are still being copied." = "Todavía se están copiando archivos.";
+"Files on the phone cannot be changed from here. Copy them to the computer first." = "Los archivos del teléfono no se pueden cambiar desde aquí. Cópialos primero al ordenador.";
+"Files on the phone cannot be deleted from here." = "Los archivos del teléfono no se pueden eliminar desde aquí.";
 "Files over {0} open only for reading." = "Los archivos de más de {0} se abren solo para lectura.";
 "Files that already exist: {0}" = "Archivos que ya existen: {0}";
 "Files with identical content" = "Archivos con contenido idéntico";
@@ -339,6 +346,7 @@
 "No server is connected." = "No hay ningún servidor conectado.";
 "No sound, the system has no codec for it: {0}" = "Sin sonido, al sistema le falta el códec: {0}";
 "No Subtitles" = "Sin subtítulos";
+"No tab was closed yet." = "Todavía no se ha cerrado ninguna pestaña.";
 "None|tag" = "Ninguna";
 "Not copied" = "No copiado";
 "Not copied: {0}" = "Sin copiar: {0}";
@@ -434,12 +442,14 @@
 "Renamed: {0}" = "Renombrados: {0}";
 "Rename|many" = "Renombrar";
 "Rename…" = "Renombrar…";
+"Reopen Closed Tab" = "Reabrir la pestaña cerrada";
 "Repeat the password" = "Repite la contraseña";
 "Replace" = "Reemplazar";
 "Replace All" = "Reemplazar todo";
 "Replace only files that are older" = "Reemplazar solo los archivos más antiguos";
 "Replace with:" = "Reemplazar por:";
 "Replaced files go to the Trash, and Ctrl+Z brings them back." = "Los archivos reemplazados van a la Papelera y Ctrl+Z los recupera.";
+"Replaced files go to the Trash." = "Los archivos reemplazados van a la Papelera.";
 "Replaced: {0}" = "Reemplazados: {0}";
 "Report" = "Informe";
 "Result" = "Resultado";
@@ -593,12 +603,15 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "Este disco no tiene Papelera. Los archivos reemplazados no se pueden recuperar.";
 "This disk is read-only." = "Este disco es de solo lectura.";
 "This disk is still in use." = "Este disco todavía está en uso.";
+"This file has {0} and has to be fetched from the phone first." = "Este archivo ocupa {0} y antes hay que obtenerlo del teléfono.";
+"This file has {0}. Copy it to the computer first (F5)." = "Este archivo ocupa {0}. Cópialo primero al ordenador (F5).";
 "This folder is empty." = "Esta carpeta está vacía.";
 "This is not a SHA-256 list." = "Esto no es una lista SHA-256.";
 "This is not a text file." = "Esto no es un archivo de texto.";
 "This is not a ZIP archive." = "Esto no es un archivo ZIP.";
 "This name is already there." = "Ese nombre ya existe.";
 "This text is not correct." = "Este texto contiene un error.";
+"This works only with files on the computer. Copy them from the phone first (F5)." = "Esto solo funciona con archivos del ordenador. Cópialos primero del teléfono (F5).";
 "This year" = "Este año";
 "Tidy Up" = "Ordenar";
 "Title Case" = "Como En Un Título";

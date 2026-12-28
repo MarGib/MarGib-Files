@@ -4,7 +4,7 @@ use crate::disks::{disk_of, is_built_in, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{entries, open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{display_name, duration_text, exists, free_name, size_text};
+use crate::names::{display_name, duration_text, exists, free_name, numbered, size_text};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, sizes, store, trash};
 use gtk::glib;
@@ -280,6 +280,14 @@ impl Run<'_> {
             return crate::fail("A folder cannot be put inside itself.");
         }
         let first = self.tasks.len();
+        // Two folders that arrive with one name stay apart
+        if is_folder {
+            let is_arriving = |path: &Path| self.tasks.iter().any(|t| t.to.as_os_str().eq_ignore_ascii_case(path));
+            if is_arriving(&to) {
+                let free = numbered(&to).find(|p| !exists(p) && !is_arriving(p));
+                to = free.unwrap_or(to);
+            }
+        }
         // On the same disk a folder that is not there yet only gets a new path
         let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
         self.add(source.from.clone(), to, info);

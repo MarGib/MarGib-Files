@@ -62,7 +62,9 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^newTab: | Ein weiterer Ordner im selben Bereich.
 ^nextTab: | Zeigt den nächsten Tab.
 ^previousTab: | Zeigt den vorigen Tab.
-^closeTab: | Schließt den Tab.
+^closeTab: | Schließt den Tab. Das ✕ darauf und die mittlere Maustaste tun dasselbe.
+^closeOtherTabs: | Lässt nur diesen Tab offen.
+^reopenTab: | Holt den zuletzt geschlossenen Tab zurück.
 ^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
 ^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
 ^revealInFinder: | Zeigt die Datei in Dateien, der Dateiverwaltung von Ubuntu.
@@ -159,10 +161,11 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 == Fotos und Cloud
 # phone Fotos vom Telefon
 1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen„Dateiübertragung“ wählen.
-2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
+2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf „Fotoimport“.
 3. Wähle, was kopiert wird, den Zielordner und [Folder layout].
 4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
+- Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
 - Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].

@@ -13,6 +13,7 @@
 "All files" = "Alle bestanden";
 "All files are intact." = "Alle bestanden zijn in orde.";
 "All Files in Subfolders" = "Alle bestanden in submappen";
+"All photos and videos" = "Alle foto’s en video’s";
 "Allow file transfer" = "Sta bestandsoverdracht toe";
 "Already in this folder: {0}." = "Al in deze map: {0}.";
 "Already there" = "Al aanwezig";
@@ -69,6 +70,7 @@
 "Clear finished" = "Wis voltooide";
 "Click: active panel • Alt+click: opposite panel" = "Klik: actief paneel • Alt+klik: ander paneel";
 "Close" = "Sluit";
+"Close Other Tabs" = "Andere tabbladen sluiten";
 "Close Tab" = "Sluit tabblad";
 "Close the window of the file manager or the photo program that shows the phone." = "Sluit het venster van het bestandsbeheer of het fotoprogramma dat de telefoon toont.";
 "Close Window" = "Sluit venster";
@@ -87,6 +89,7 @@
 "Comparison off." = "Vergelijking uit.";
 "Connect" = "Verbind";
 "Connect the phone with a cable" = "Sluit de telefoon aan met een kabel";
+"Connect the phone “{0}”. This folder then opens by itself." = "Sluit de telefoon “{0}” aan. Deze map gaat dan vanzelf open.";
 "Connect to a Windows share" = "Verbind met een Windows-share";
 "Connect to a Windows Share (SMB)…" = "Verbind met Windows-share (SMB)…";
 "Connected" = "Verbonden";
@@ -181,9 +184,13 @@
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Extensies blijven ongewijzigd.";
 "Feed to panel" = "Zet in paneel";
+"Fetch" = "Ophalen";
+"Fetching from the phone…" = "Ophalen van de telefoon…";
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
+"Files on the phone cannot be changed from here. Copy them to the computer first." = "Bestanden op de telefoon kunnen hier niet worden gewijzigd. Kopieer ze eerst naar de computer.";
+"Files on the phone cannot be deleted from here." = "Bestanden op de telefoon kunnen hier niet worden verwijderd.";
 "Files over {0} open only for reading." = "Bestanden groter dan {0} zijn alleen-lezen.";
 "Files that already exist: {0}" = "Bestanden die al bestaan: {0}";
 "Files with identical content" = "Bestanden met gelijke inhoud";
@@ -339,6 +346,7 @@
 "No server is connected." = "Er is geen server verbonden.";
 "No sound, the system has no codec for it: {0}" = "Geen geluid, het systeem mist de codec: {0}";
 "No Subtitles" = "Geen ondertitels";
+"No tab was closed yet." = "Er is nog geen tabblad gesloten.";
 "None|tag" = "Geen";
 "Not copied" = "Niet gekopieerd";
 "Not copied: {0}" = "Niet gekopieerd: {0}";
@@ -434,12 +442,14 @@
 "Renamed: {0}" = "Hernoemd: {0}";
 "Rename|many" = "Hernoem";
 "Rename…" = "Hernoem…";
+"Reopen Closed Tab" = "Gesloten tabblad heropenen";
 "Repeat the password" = "Herhaal het wachtwoord";
 "Replace" = "Vervang";
 "Replace All" = "Alles vervangen";
 "Replace only files that are older" = "Vervang alleen oudere bestanden";
 "Replace with:" = "Vervang door:";
 "Replaced files go to the Trash, and Ctrl+Z brings them back." = "Vervangen bestanden gaan naar de Prullenbak; Ctrl+Z haalt ze terug.";
+"Replaced files go to the Trash." = "Vervangen bestanden gaan naar de Prullenbak.";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Rapport";
 "Result" = "Resultaat";
@@ -593,12 +603,15 @@
 "This disk has no Trash. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
 "This disk is read-only." = "Deze schijf is alleen-lezen.";
 "This disk is still in use." = "Dit station is nog in gebruik.";
+"This file has {0} and has to be fetched from the phone first." = "Dit bestand is {0} en moet eerst van de telefoon worden opgehaald.";
+"This file has {0}. Copy it to the computer first (F5)." = "Dit bestand is {0}. Kopieer het eerst naar de computer (F5).";
 "This folder is empty." = "Deze map is leeg.";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
 "This is not a text file." = "Dit is geen tekstbestand.";
 "This is not a ZIP archive." = "Dit is geen ZIP-archief.";
 "This name is already there." = "Deze naam bestaat al.";
 "This text is not correct." = "Deze tekst bevat een fout.";
+"This works only with files on the computer. Copy them from the phone first (F5)." = "Dit werkt alleen met bestanden op de computer. Kopieer ze eerst van de telefoon (F5).";
 "This year" = "Dit jaar";
 "Tidy Up" = "Opruimen";
 "Title Case" = "Zoals In Een Titel";

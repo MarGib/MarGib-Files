@@ -7,6 +7,7 @@ use super::style::{self, ICON_STYLES, rgba};
 use gtk::gdk;
 use gtk::prelude::*;
 use margib_core::folder::By;
+use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
 use margib_core::text::{self, plain, t};
 use margib_core::theme::{self, Color, Theme};
@@ -29,7 +30,28 @@ impl Command {
         t((self.title)(app))
     }
     pub fn run(&self, app: &Rc<App>) {
-        (self.run)(app);
+        match self.refusal(app) {
+            Some(why) => app.toast(why),
+            None => (self.run)(app),
+        }
+    }
+    /// Why it cannot be done where the panels are now.
+    pub fn refusal(&self, app: &App) -> Option<&'static str> {
+        let refuses = |side: usize, wish| place::of(&app.panel(side).path()).and_then(|p| p.refuses(wish));
+        let (own, other) = (app.active(), 1 - app.active());
+        match self.id {
+            "copyToOther" => refuses(other, Wish::Write),
+            "moveToOther" => refuses(own, Wish::Move).or_else(|| refuses(other, Wish::Write)),
+            "newFolder" => refuses(own, Wish::NewFolder),
+            "newFile" | "edit" | "paste" | "pasteMove" => refuses(own, Wish::Write),
+            "rename" | "multiRename" => refuses(own, Wish::Rename),
+            "moveToTrash" | "deleteForever" => refuses(own, Wish::Delete),
+            "syncFolders" | "toggleAutoSync" | "diffFiles" | "findDuplicates" => refuses(own, Wish::RealPath).or_else(|| refuses(other, Wish::RealPath)),
+            "duplicate" | "pack" | "unpack" | "browseArchive" | "splitFile" | "joinFiles" | "encrypt" | "decrypt" | "metadata" | "exportList" | "checksums" | "createManifest"
+            | "verifyManifest" | "revealInFinder" | "cut" | "copy" | "copyPath" | "toggleFlat" | "search" | "terminalHere" | "macros" => refuses(own, Wish::RealPath),
+            "reopenTab" if !app.panel(own).has_closed_tab() => Some(t("No tab was closed yet.")),
+            _ => None,
+        }
     }
     pub fn is_on(&self, app: &App) -> bool {
         self.is_on.is_some_and(|f| f(app))
@@ -96,6 +118,8 @@ static COMMANDS: &[Command] = &[
     command("deleteForever", |_| "Delete Permanently…", "Shift+F8 Shift+Del", |a| a.delete(true)).list_only(),
     command("settings", |_| "Settings…", "Ctrl+,", super::settings::show),
     command("closeTab", |_| "Close Tab", "Ctrl+W", |a| a.close_tab(a.active(), None)),
+    command("closeOtherTabs", |_| "Close Other Tabs", "", |a| a.close_other_tabs(a.active(), None)),
+    command("reopenTab", |_| "Reopen Closed Tab", "Ctrl+Shift+T", |a| a.reopen_tab(a.active())),
     command("performClose", |_| "Close Window", "", |a| a.window.close()),
     // Edit
     command("undo", |_| "Undo", "Ctrl+Z", |a| a.undo(margib_core::history::Direction::Undo)).list_only(),
@@ -134,7 +158,7 @@ static COMMANDS: &[Command] = &[
             a.change(|o| o.theme = next.into());
         },
     ),
-    command("refresh", |_| "Refresh", "Ctrl+R Ctrl+F5", |a| a.reload(a.active())),
+    command("refresh", |_| "Refresh", "Ctrl+R Ctrl+F5", |a| a.refresh()),
     command("switchToolbar", |a| if a.options().toolbar { "Hide Toolbar" } else { "Show Toolbar" }, "", |a| a.change(|o| o.toolbar ^= true)),
     command(
         "switchFullScreen",
@@ -300,7 +324,23 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             list.push(toolbar_menu(app));
             list.extend(menu::entries(&["-", "switchFullScreen"]));
         }
-        "Go|menu" => add(&["goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-", "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab"]),
+        "Go|menu" => add(&[
+            "goBack",
+            "goForward",
+            "goUp",
+            "goHome",
+            "editPath",
+            "leftDisk",
+            "rightDisk",
+            "-",
+            "switchPanel",
+            "sameFolder",
+            "swapPanels",
+            "nextTab",
+            "previousTab",
+            "closeOtherTabs",
+            "reopenTab",
+        ]),
         "Commands" => add(&[
             "search",
             "photosFromPhone",
