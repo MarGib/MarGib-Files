@@ -28,6 +28,8 @@
 #import <dlfcn.h>
 #import <objc/runtime.h>
 #import <sys/sysctl.h>
+#import <sys/resource.h>
+#import <mach/mach.h>
 #import <sys/time.h>
 #import <sys/xattr.h>
 
@@ -692,6 +694,20 @@ static void Feel(const char *name, int turns, void (^prepare)(int), void (^act)(
     printf("%-34s%7.1f ms, worst %7.1f, longest block %7.1f\n", name, all[all.count / 2].doubleValue, all.lastObject.doubleValue, worstStall);
 }
 
+/// What the program needs while nobody touches it, a few seconds after the start.
+static void MeasureRest(void) {
+    Wait(5);
+    struct rusage before, after;
+    getrusage(RUSAGE_SELF, &before);
+    Wait(10);
+    getrusage(RUSAGE_SELF, &after);
+    task_vm_info_data_t info;
+    mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+    task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&info, &count);
+    double (^of)(struct rusage) = ^(struct rusage r) { return r.ru_utime.tv_sec + r.ru_stime.tv_sec + (r.ru_utime.tv_usec + r.ru_stime.tv_usec) / 1e6; };
+    printf("at rest                       %.1f MB, %.2f %% of a processor\n", info.phys_footprint / 1048576.0, (of(after) - of(before)) * 10);
+}
+
 /// What the hand feels in everyday folders.
 static void MeasureFeel(void) {
     WatchStalls();
@@ -760,6 +776,21 @@ static void MeasureFeel(void) {
     __block NSUInteger found = 0;
     printf("%-34s%7.1f ms\n", "find a name among 20 000", Milliseconds(^{ [MGTools search:top name:@"777" text:@"" limit:NSUIntegerMax cancelled:nil found:^(NSArray *b) { found += b.count; }]; }));
     CHECK(found > 0);
+    // The window while thousands of small files are copied
+    [app.right go:right];
+    [now go:top];
+    Wait(1);
+    NSTableView *names = Find(now, ^BOOL(NSView *v) { return [v isKindOfClass:NSTableView.class]; });
+    [names selectRowIndexes:[NSIndexSet indexSetWithIndex:[now.items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:@"many"]; }]] byExtendingSelection:NO];
+    [app.window makeFirstResponder:names];
+    NSString *copy = P(app.right.path, @"many");
+    __block CFAbsoluteTime looked = 0;
+    Feel("copy 20 000 small files", 1, nil, ^(int i) { Send(@"copyToOther:"); }, ^BOOL(int i) {
+        if (CFAbsoluteTimeGetCurrent() - looked < 0.1) return NO;
+        looked = CFAbsoluteTimeGetCurrent();
+        struct stat s;
+        return !stat(copy.fileSystemRepresentation, &s) && s.st_nlink > 20000;
+    });
 }
 
 /// Numbers for a release, next to the tools of macOS doing the same.
@@ -3365,6 +3396,7 @@ static void RunTests(NSString *domain) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
+        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"rest"]) { MeasureRest(); exit(0); }
         MeasureFeel();
         if (![NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

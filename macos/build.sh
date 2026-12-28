@@ -6,7 +6,7 @@
 #   ./build.sh test      run all tests (test-core, test-phone, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh test-themes   can every text of every window be read, in all themes
-#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work
+#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
