@@ -1,6 +1,7 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
 #import "MGCode.h"
+#import "MGDiffView.h"
 #import "MGEditor.h"
 #import "MGPanel.h"
 #import "MGTabs.h"
@@ -264,8 +265,20 @@ static void TestFiles(void) {
     UNTIL(Shows(app.left, @"packed.zip"));
     Select(app.left, @[@"packed.zip"]);
     Send(@"unpack:");
-    UNTIL(Shows(app.left, @"packed"));
-    CHECK(Exists(P(left, @"packed/Photos/IMG_1.jpg")));
+    UNTIL(Shows(app.right, @"packed"));   // like a copy
+    CHECK(Exists(P(right, @"packed/Photos/IMG_1.jpg")));
+    // Several entries at once, and none of the others.
+    Select(app.left, @[@"packed.zip"]);
+    Send(@"browseArchive:");
+    UNTIL(Sheet() != nil);
+    MGGrid *entries = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    [entries.table selectRowIndexes:[entries.rows indexesOfObjectsPassingTest:^BOOL(NSArray *row, NSUInteger i, BOOL *stop) { return [@[@"Photos/IMG_1.jpg", @"renamed.txt"] containsObject:row[0]]; }] byExtendingSelection:NO];
+    CHECK(entries.table.numberOfSelectedRows == 2);
+    Press(@"Unpack selected");
+    UNTIL(Exists(P(right, @"Photos/IMG_1.jpg")) && Exists(P(right, @"renamed.txt")));
+    CHECK([NSFileManager.defaultManager contentsOfDirectoryAtPath:P(right, @"Photos") error:nil].count == 1);
+    for (NSString *n in @[@"packed", @"Photos", @"renamed.txt"]) [NSFileManager.defaultManager removeItemAtPath:P(right, n) error:nil];
+    UNTIL(!Shows(app.right, @"packed") && !Shows(app.right, @"renamed.txt"));
     // Files of several folders, out of one list, become one archive in the folder that holds them all.
     [app.left goTo:({ MGPlace *p = [MGPlace path:left]; p.found = @[[MGItem itemAtPath:P(left, @"Photos/IMG_1.jpg")], [MGItem itemAtPath:P(left, @"renamed.txt")]]; p; }) select:nil];
     UNTIL(app.left.place.found && Shows(app.left, @"renamed.txt") && Shows(app.left, @"IMG_1.jpg"));
@@ -2448,6 +2461,15 @@ static void TestServer(void) {
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
     Press(@"Cancel");
+    // "Skip these" sends only what is not there yet.
+    [@"new" writeToFile:P(left, @"extra.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(Shows(app.left, @"extra.txt"));
+    Select(app.left, @[@"Photos", @"extra.txt"]);
+    Send(@"copyToOther:");
+    UNTIL(Sheet() != nil);
+    Press(@"Skip these");
+    UNTIL(Shows(app.right, @"extra.txt") && !app.queue.busy);
+    [NSFileManager.defaultManager removeItemAtPath:P(left, @"extra.txt") error:nil];
     [app.left go:P(left, @"Fresh")];
     UNTIL([app.left.path hasSuffix:@"Fresh"]);
     Select(app.right, @[@"Photos"]);
@@ -2477,11 +2499,32 @@ static void TestServer(void) {
     CHECK([kept isEqual:@{ @"one.example": @"first" }]);
     CHECK(grid.rows.count == 1 && ![[[NSUserDefaults.standardUserDefaults arrayForKey:@"sites"] description] containsString:@"first"]);
     secret.stringValue = @"";
-    grid.opened(0);
+    [grid.table deselectAll:nil];
+    [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];   // one click fills the form
     UNTIL([secret.stringValue isEqualToString:@"first"] && remember.state);
     [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
     [ButtonNamed(Sheet().contentView, @"Remove") performClick:nil];
     CHECK(!kept.count && !grid.rows.count);
+    // A double click connects; without a password it asks for it first.
+    [((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })) selectItemWithTitle:@"FTP"];
+    Type(0, @"Here"); Type(1, @"127.0.0.1"); Type(2, port); Type(3, @"user");
+    secret.stringValue = @"";
+    remember.state = NO;
+    [ButtonNamed(Sheet().contentView, @"Save") performClick:nil];
+    CHECK(grid.rows.count == 1);
+    grid.opened(0);
+    CHECK(Sheet() && secret.currentEditor != nil);
+    secret.stringValue = @"p\"a\\ss";
+    grid.opened(0);
+    UNTIL(!Sheet() && app.active.place.site && Shows(app.active, @"tone.wav"));
+    Send(@"disconnect:");
+    UNTIL(!app.active.place.site);
+    Send(@"siteManager:");
+    UNTIL(Sheet() != nil);
+    CHECK([((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })).titleOfSelectedItem isEqualToString:@"FTPS"]);
+    grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+    [ButtonNamed(Sheet().contentView, @"Remove") performClick:nil];
     Press(@"Close");
     method_setImplementation(keep, keeps); method_setImplementation(forget, forgets); method_setImplementation(get, gets);
     [app.right go:right];
@@ -2489,6 +2532,10 @@ static void TestServer(void) {
     UNTIL([app.right.path isEqualToString:right] && [app.left.path isEqualToString:left]);
     [app.left focusList];
 }
+
+@interface MGMain (Quietly)
+- (void)syncQuietly:(BOOL)quietly;
+@end
 
 /// The middle button. AppKit makes such an event only for a real mouse.
 @interface MGMiddleClick : NSEvent
@@ -2498,6 +2545,19 @@ static void TestServer(void) {
 - (NSPoint)locationInWindow { return self.at; }
 - (NSInteger)buttonNumber { return 2; }
 - (NSEventType)type { return NSEventTypeOtherMouseUp; }
+@end
+
+/// Files over a view, without a mouse.
+@interface MGPretendDrag : NSObject
+@property NSPasteboard *board;
+@property NSPoint at;
+@property NSInteger number;
+@end
+@implementation MGPretendDrag
+- (NSPasteboard *)draggingPasteboard { return self.board; }
+- (NSPoint)draggingLocation { return self.at; }
+- (NSInteger)draggingSequenceNumber { return self.number; }
+- (NSDragOperation)draggingSourceOperationMask { return NSDragOperationEvery; }
 @end
 
 /// Tabs with the mouse: a click opens, the cross and the middle button close, the menu brings the last one back.
@@ -2559,6 +2619,23 @@ static void TestTabs(NSString *folder) {
     NSString *third = tabs.titles[2];
     [spoken[2] accessibilityPerformPress];
     UNTIL([panel.path.lastPathComponent isEqualToString:third]);
+    // Files let go over a tab go to its folder; Shift or Command moves them. Its own files stay.
+    [@"drop" writeToFile:P(folder, @"dropped.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    MGPretendDrag *drag = [MGPretendDrag new];
+    drag.board = [NSPasteboard pasteboardWithUniqueName];
+    [drag.board writeObjects:@[[NSURL fileURLWithPath:P(folder, @"dropped.txt")]]];
+    NSInteger to = [tabs.titles indexOfObject:@"one"];
+    NSRect target = name(to);
+    drag.at = [tabs convertPoint:NSMakePoint(NSMidX(target), NSMidY(target)) toView:nil];
+    CHECK([tabs draggingUpdated:(id)drag] == NSDragOperationCopy);
+    CHECK([tabs performDragOperation:(id)drag]);
+    UNTIL(Exists(P(folder, @"one/dropped.txt")) && !app.queue.busy && Exists(P(folder, @"dropped.txt")));
+    [drag.board clearContents];
+    [drag.board writeObjects:@[[NSURL fileURLWithPath:P(folder, @"one/dropped.txt")]]];
+    drag.number = 2;
+    CHECK([tabs draggingUpdated:(id)drag] == NSDragOperationNone);
+    [tabs draggingExited:(id)drag];
+    [NSFileManager.defaultManager removeItemAtPath:P(folder, @"dropped.txt") error:nil];
     // Very many of them: nothing lies over anything else.
     for (int i = 0; i < 26; i++) [panel newTab:P(folder, names[i % 4])];
     [app.window layoutIfNeeded];
@@ -2569,6 +2646,272 @@ static void TestTabs(NSString *folder) {
     ShotOf(app.window, @"tabs-many");
     [panel closeTabsExcept:0];
     CHECK(panel.tabCount == 1);
+}
+
+static NSString *Asked(NSString *action, NSUInteger field) {
+    Send(action);
+    if (!Until(^BOOL { return Sheet() != nil; })) return nil;
+    __block NSUInteger n = 0;
+    NSTextField *f = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && ((NSTextField *)v).editable && n++ == field; });
+    NSString *value = f.stringValue;
+    Press(@"Cancel");
+    return value;
+}
+
+/// What a new user finds, as the table for the three systems says.
+static void TestStartValues(void) {
+    NSDictionary *table = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:@"../shared/start-values.json"] ?: NSData.data options:0 error:nil];
+    CHECK([table[@"values"] count] >= 40);
+    NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+    NSDictionary *start = [d volatileDomainForName:NSRegistrationDomain];
+    [app.left go:left];
+    [app.left focusList];
+    UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"notes.txt"));
+    Select(app.left, @[@"notes.txt"]);
+    // What is not kept in a setting, as the program shows it.
+    NSMutableArray *places = [NSMutableArray array];
+    for (NSString *e in @[@"home", @"desktop", @"downloads", @"documents", @"pictures", @"music", @"videos", @"applications"]) [places addObject:e];
+    NSMutableArray *keys = [NSMutableArray array];
+    NSDictionary *ids = @{ @"Rename": @"rename", @"View": @"view", @"Edit": @"edit", @"Copy": @"copyToOther", @"Move": @"moveToOther", @"New Folder": @"newFolder", @"Delete": @"moveToTrash", @"Sidebar": @"toggleSidebar", @"Quick Look": @"quickLook" };
+    Find(app.window.contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:MGKeyButton.class]) [keys addObject:ids[v.accessibilityLabel] ?: v.accessibilityLabel ?: @""]; return NO; });
+    NSString *newFile = Asked(@"newFile:", 0), *newFolder = Asked(@"newFolder:", 0), *pattern = Asked(@"selectPattern:", 0);
+    Select(app.left, @[@"notes.txt"]);
+    NSString *part = Asked(@"splitFile:", 0);
+    Send(@"siteManager:");
+    UNTIL(Sheet() != nil);
+    NSString *protocol = ((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })).titleOfSelectedItem;
+    Press(@"Close");
+    NSSize size = MGMain.startSize;
+    [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Downloads") withIntermediateDirectories:YES attributes:nil error:nil];
+    NSDictionary *seen = @{
+        @"toolbarShown": @(app.window.toolbar.visible), @"sidebarShown": @(app.showsSidebar), @"windowWidth": @(size.width), @"windowHeight": @(size.height),
+        @"leftFolder": [[MGMain startFolder:NO] isEqualToString:NSHomeDirectory()] ? @"home" : @"", @"rightFolder": [[MGMain startFolder:YES] hasSuffix:@"/Downloads"] ? @"downloads" : @"",
+        @"activePanel": [d boolForKey:@"rightActive"] ? @"right" : @"left", @"tabsPerPanel": @1, @"newFileName": newFile ?: @"", @"newFolderName": newFolder ?: @"",
+        @"selectPattern": pattern ?: @"", @"splitSizeMB": @(part.integerValue), @"serverProtocol": protocol ?: @"", @"playerSpeed": @1, @"sidebarPlaces": places, @"keyBar": keys,
+    };
+    for (NSDictionary *v in table[@"values"]) {
+        NSString *name = v[@"id"];
+        if ([v[@"since"] compare:@MG_VERSION options:NSNumericSearch] == NSOrderedDescending) continue;
+        id want = v[@"perSystem"][@"macos"] ?: v[@"value"], stored = v[@"stored"][@"macos"], is;
+        if ([stored isKindOfClass:NSDictionary.class]) {
+            is = start[stored[@"key"]];
+            want = stored[@"value"] ?: want;
+            if ([want isEqual:@"MGSortModified"]) want = @(MGSortModified);
+        } else is = seen[name];
+        if ([name isEqualToString:@"newFileName"]) want = [want[@"text"] stringByAppendingString:want[@"extension"]];
+        if ([name isEqualToString:@"newFolderName"]) want = want[@"text"];
+        if (![is isEqual:want]) printf("%s is %s, not %s\n", name.UTF8String, [is description].UTF8String, [want description].UTF8String);
+        CHECK(is && [is isEqual:want]);
+    }
+    // Every choice of the table is there, and "Save" writes nothing that was not changed.
+    Send(@"settings:");
+    UNTIL(Settings() != nil);
+    NSMutableSet *titles = [NSMutableSet set];
+    Find(Settings().contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSPopUpButton.class]) [titles addObject:[((NSPopUpButton *)v).itemTitles componentsJoinedByString:@"|"]]; return NO; });
+    CHECK([titles containsObject:@"No limit|1 MB/s|5 MB/s|10 MB/s|25 MB/s|50 MB/s|100 MB/s|200 MB/s"] && [titles containsObject:@"Date, newest first|Date, oldest first|Name|Ext|Size"]);
+    CloseSettings();
+    // An older version: only the look with which it started changes, and only once.
+    NSString *suite = @"com.margib.files.test-start";
+    NSUserDefaults *old = [[NSUserDefaults alloc] initWithSuiteName:suite];
+    for (NSArray *c in @[@[@"neutral", @"-"], @[@"accent", @"accent"]]) {
+        [old removePersistentDomainForName:suite];
+        [old setObject:c[0] forKey:@"toolbarColor"];
+        [MGMain takeNewStart:old];
+        NSDictionary *now = [old persistentDomainForName:suite];
+        CHECK([now[@"toolbarColor"] ?: @"-" isEqual:c[1]] && [now[@"startValues"] isEqual:@1]);
+        [old setObject:@"neutral" forKey:@"toolbarColor"];
+        [MGMain takeNewStart:old];
+        CHECK([[old persistentDomainForName:suite][@"toolbarColor"] isEqual:@"neutral"]);
+    }
+    [old removePersistentDomainForName:suite];
+}
+
+/// The window of checksums: one file, many files, and a sum that is pasted. And the table of metadata.
+static void TestSums(NSString *a) {
+    NSString *same = @"0967115f2813a3541eaef77de9d9d5773f1c0c04314b0bbfe4ff3b3b1c55b5d5";
+    [app.left reload];
+    UNTIL(Shows(app.left, @"one.txt") && Shows(app.left, @"two.txt"));
+    Select(app.left, @[@"one.txt"]);
+    Send(@"checksums:");
+    UNTIL(Sheet() != nil);
+    CHECK([AllTexts(Sheet()) containsString:same] && [AllTexts(Sheet()) containsString:@"51037a4a37730f52c8732586d3aaa316"]);
+    Type(0, [NSString stringWithFormat:@"  %@\n", same.uppercaseString]);
+    CHECK([AllTexts(Sheet()) containsString:@"The checksums match."]);
+    Type(0, @"0967");
+    CHECK([AllTexts(Sheet()) containsString:@"The checksums differ."]);
+    Type(0, @"");
+    CHECK(![AllTexts(Sheet()) containsString:@"The checksums"]);
+    Shot(@"sums-one");
+    Press(@"Close");
+    Select(app.left, @[@"one.txt", @"two.txt", @"deep"]);
+    Send(@"checksums:");
+    UNTIL(Sheet() != nil);
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    CHECK(grid.rows.count == 2);
+    Type(0, @"51037a4a37730f52c8732586d3aaa316");
+    CHECK([AllTexts(Sheet()) containsString:@"The checksums match. one.txt"] && [grid.rows[grid.table.selectedRow][0] isEqualToString:@"one.txt"]);
+    Shot(@"sums-many");
+    Press(@"Close");
+    Select(app.left, @[@"one.txt"]);
+    Send(@"metadata:");
+    UNTIL(Sheet() != nil);
+    CHECK([AllTexts(Sheet()) containsString:@"one.txt"] && [AllTexts(Sheet()) containsString:@"4 B"] && [AllTexts(Sheet()) containsString:@"-rw"]);
+    Press(@"Close");
+}
+
+/// Two texts side by side, from one difference to the next and around.
+static void TestDifferences(NSString *a, NSString *b) {
+    NSMutableString *l = [NSMutableString string], *r = [NSMutableString string];
+    for (int i = 0; i < 400; i++) {
+        [l appendFormat:@"    int value_%d = %d;\n", i, i];
+        if (i == 20 || i == 200) [r appendFormat:@"    long value_%d = %d;\n", i, i + 1]; else if (i != 300) [r appendFormat:@"    int value_%d = %d;\n", i, i];
+    }
+    [l writeToFile:P(a, @"long.c") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [r writeToFile:P(b, @"long.c") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    UNTIL(Shows(app.left, @"long.c") && Shows(app.right, @"long.c"));
+    Select(app.right, @[@"long.c"]);
+    Select(app.left, @[@"long.c"]);
+    Send(@"diffFiles:");
+    UNTIL(Sheet() != nil);
+    MGDiffView *diff = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
+    UNTIL(diff.places == 3 && diff.place == 0);
+    CHECK([AllTexts(Sheet()) containsString:@"Lines that differ: 3"]);
+    Shot(@"diff");
+    for (NSNumber *place in @[@1, @2, @0]) { [ButtonNamed(Sheet().contentView, @"Next difference") performClick:nil]; CHECK(diff.place == place.integerValue); }
+    [ButtonNamed(Sheet().contentView, @"Previous difference") performClick:nil];
+    CHECK(diff.place == 2);
+    Press(@"Close");
+    for (NSString *folder in @[a, b]) [NSFileManager.defaultManager removeItemAtPath:P(folder, @"long.c") error:nil];
+}
+
+/// Of one date but another size: shown, and not checked. Hidden files are counted. The check every minute says things once.
+static void TestSync(NSString *a, NSString *b, NSString *(^said)(void)) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *l = P(a, @"SyncL"), *r = P(b, @"SyncR");
+    for (NSString *folder in @[l, r]) [fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    void (^put)(NSString *, NSString *, NSTimeInterval) = ^(NSString *path, NSString *text, NSTimeInterval ago) {
+        [text writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSince1970:1700000000 - ago] } ofItemAtPath:path error:nil];
+    };
+    put(P(l, @"odd.txt"), @"12345", 0); put(P(r, @"odd.txt"), @"1", 0);
+    put(P(l, @"newer.txt"), @"new", 0); put(P(r, @"newer.txt"), @"old", 500);
+    put(P(l, @"same.txt"), @"x", 0); put(P(r, @"same.txt"), @"x", 0);
+    put(P(l, @".hidden"), @"1", 0); put(P(l, @".both"), @"1", 0); put(P(r, @".both"), @"1", 0);
+    [app.left go:l]; [app.right go:r];
+    UNTIL(Shows(app.left, @"odd.txt") && Shows(app.right, @"odd.txt"));
+    Send(@"syncFolders:");
+    UNTIL(Sheet() != nil);
+    MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+    NSUInteger odd = [grid.rows indexOfObjectPassingTest:^BOOL(NSArray *row, NSUInteger i, BOOL *stop) { return [row[0] isEqualToString:@"odd.txt"]; }];
+    CHECK(grid.rows.count == 2 && odd != NSNotFound && [grid.rows[odd][2] isEqualToString:@"same date, other size"] && grid.checked.count == 1 && ![grid.checked containsIndex:odd]);
+    CHECK([AllTexts(Sheet()) containsString:@"Hidden files that differ and were skipped: 1"] && ![AllTexts(Sheet()) containsString:@"no Trash"]);
+    Shot(@"sync-odd");
+    Press(@"Cancel");
+    // By itself it does not show the same again, but something new.
+    [app syncQuietly:YES];
+    Wait(0.5);
+    CHECK(!Sheet());
+    put(P(r, @"fresh.txt"), @"1", 0);
+    [app syncQuietly:YES];
+    UNTIL(Sheet() != nil);
+    Press(@"Copy selected");
+    UNTIL(Exists(P(l, @"fresh.txt")) && !app.queue.busy);
+    CHECK([[NSString stringWithContentsOfFile:P(r, @"newer.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"new"] && [[NSString stringWithContentsOfFile:P(r, @"odd.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"1"]);
+    [fm removeItemAtPath:P(r, @"odd.txt") error:nil]; [fm removeItemAtPath:P(l, @"odd.txt") error:nil];
+    Send(@"syncFolders:");
+    UNTIL([said() isEqualToString:@"Hidden files that differ and were skipped: 1"]);
+    CHECK(!Sheet());
+    [fm removeItemAtPath:P(l, @".hidden") error:nil];
+    Send(@"syncFolders:");
+    UNTIL([said() isEqualToString:@"Both folders hold the same files."]);
+    [app.right go:b]; [app.left go:a];
+    UNTIL(Shows(app.left, @"SyncL") && Shows(app.right, @"SyncR"));
+    [fm removeItemAtPath:l error:nil]; [fm removeItemAtPath:r error:nil];
+    UNTIL(!Shows(app.left, @"SyncL") && !Shows(app.right, @"SyncR"));
+    [app.left focusList];
+}
+
+/// The keys of Windows and Linux, what a copy into the same folder makes, and files that a disk without a Trash keeps.
+static void TestHabits(NSString *a) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    MGPanel *panel = app.left;
+    [panel go:a];
+    UNTIL([panel.path isEqualToString:a] && Shows(panel, @"one.txt"));
+    [panel focusList];
+    // Escape goes back from the list of all subfolders.
+    Key('b', NSEventModifierFlagControl);
+    UNTIL(panel.place.flat && Shows(panel, @"three.txt"));
+    Key(27, 0);
+    UNTIL(!panel.place.flat && !Shows(panel, @"three.txt"));
+    Key('2', NSEventModifierFlagControl);
+    CHECK(panel.sortKey == MGSortExtension);
+    Key('1', NSEventModifierFlagControl);
+    CHECK(panel.sortKey == MGSortName);
+    NSInteger tabs = panel.tabCount;
+    Key('t', NSEventModifierFlagControl);
+    UNTIL(panel.tabCount == tabs + 1);
+    Key('w', NSEventModifierFlagControl);
+    UNTIL(panel.tabCount == tabs);
+    Key('t', NSEventModifierFlagControl | NSEventModifierFlagShift);
+    UNTIL(panel.tabCount == tabs + 1);
+    [panel closeTabsExcept:0];
+    for (NSArray *k in @[@[@"m", @YES, @"Rename many files"], @[@"f", @YES, @"Search files"], @[@"i", @NO, @"one.txt"]]) {
+        [panel go:a];
+        Select(panel, @[@"one.txt"]);
+        Key([k[0] characterAtIndex:0], NSEventModifierFlagControl | ([k[1] boolValue] ? NSEventModifierFlagShift : 0));
+        UNTIL([Sheet().title isEqualToString:k[2]]);
+        Press([k[0] isEqualToString:@"m"] ? @"Cancel" : @"Close");
+    }
+    Key('m', NSEventModifierFlagControl);   // without Shift it does nothing
+    CHECK(!Sheet());
+    // One click beside the names of the path opens the field.
+    [panel go:@"/usr"];
+    UNTIL([panel.path isEqualToString:@"/usr"] && Shows(panel, @"lib"));
+    MGPathBar *path = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGPathBar.class]; });
+    [app.window layoutIfNeeded];
+    NSPoint at = [path convertPoint:NSMakePoint(NSMaxX(path.bounds) - 3, NSMidY(path.bounds)) toView:nil];
+    CHECK([app.window.contentView.superview hitTest:at] == path);
+    // Straight to the view: a window that is not in front would take the click for itself.
+    [path mouseUp:[NSEvent mouseEventWithType:NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:app.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]];
+    CHECK([app.window.firstResponder isKindOfClass:NSText.class] && [((NSText *)app.window.firstResponder).string isEqualToString:@"/usr"]);
+    [panel go:a];
+    UNTIL([panel.path isEqualToString:a] && Shows(panel, @"one.txt"));
+    [panel focusList];
+    // Into the same folder: a copy with a number.
+    [app transfer:@[P(a, @"one.txt")] to:a move:NO];
+    UNTIL(Exists(P(a, @"one (1).txt")) && !app.queue.busy);
+    // A new file does not hide behind one that is there.
+    CHECK([Asked(@"newFile:", 0) isEqualToString:@"New file.txt"]);
+    [@"" writeToFile:P(a, @"New file.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    CHECK([Asked(@"newFile:", 0) isEqualToString:@"New file (1).txt"]);
+    // Copies of what a search has found lie beside each original.
+    MGPlace *found = [MGPlace path:a];
+    found.found = @[[MGItem itemAtPath:P(a, @"one.txt")], [MGItem itemAtPath:P(a, @"deep/er/three.txt")]];
+    [panel goTo:found select:nil];
+    UNTIL(panel.place.found && Shows(panel, @"three.txt"));
+    [panel selectMatching:^BOOL(MGItem *it) { return YES; }];
+    Send(@"duplicate:");
+    UNTIL(Exists(P(a, @"deep/er/three (1).txt")) && Exists(P(a, @"one (2).txt")));
+    [fm removeItemAtPath:P(a, @"deep/er/three (1).txt") error:nil];
+    [panel go:a];
+    UNTIL(!panel.place.found && Shows(panel, @"one (2).txt"));
+    // A disk without a Trash: a question, and only a yes deletes.
+    Method trash = class_getClassMethod(MGFileOps.class, @selector(trash:error:)), has = class_getClassMethod(MGFileOps.class, @selector(hasTrash:));
+    IMP trashes = method_setImplementation(trash, imp_implementationWithBlock(^NSString *(id me, NSString *p, NSError **e) { if (e) *e = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFeatureUnsupportedError userInfo:nil]; return nil; }));
+    IMP hases = method_setImplementation(has, imp_implementationWithBlock(^BOOL(id me, NSString *p) { return NO; }));
+    for (NSString *answer in @[@"Cancel", @"Delete"]) {
+        [panel focusList];
+        Select(panel, @[@"one (1).txt", @"one (2).txt"]);
+        Send(@"moveToTrash:");
+        UNTIL(Sheet() != nil && ButtonNamed(Sheet().contentView, answer));
+        CHECK(Exists(P(a, @"one (1).txt")) && [AllTexts(Sheet()) containsString:@"Trash"]);
+        Press(answer);
+        UNTIL(!Sheet());
+    }
+    UNTIL(!Exists(P(a, @"one (1).txt")) && !Exists(P(a, @"one (2).txt")));
+    method_setImplementation(trash, trashes); method_setImplementation(has, hases);
+    [fm removeItemAtPath:P(a, @"New file.txt") error:nil];
+    UNTIL(!Shows(panel, @"New file.txt"));
 }
 
 /// The commands that no other test uses, each with its effect.
@@ -2692,20 +3035,22 @@ static void TestOtherCommands(void) {
     Send(@"splitFile:");
     Type(0, @"1");
     [((NSButton *)[Sheet() defaultButtonCell].controlView) performClick:nil];
-    UNTIL(Shows(app.left, @"whole.bin.003"));
+    UNTIL(Shows(app.right, @"whole.bin.003"));   // the parts are in the other panel
+    for (NSString *n in @[@"001", @"002", @"003"]) [fm moveItemAtPath:P(b, [@"whole.bin." stringByAppendingString:n]) toPath:P(a, [@"whole.bin." stringByAppendingString:n]) error:nil];
+    UNTIL(Shows(app.left, @"whole.bin.003") && !Shows(app.right, @"whole.bin.001"));
     [fm removeItemAtPath:P(a, @"whole.bin") error:nil];
     UNTIL(!Shows(app.left, @"whole.bin"));
     Select(app.left, @[@"whole.bin.001"]);
     Send(@"joinFiles:");
-    UNTIL([[NSData dataWithContentsOfFile:P(a, @"whole.bin")] isEqualToData:whole]);
-    [fm removeItemAtPath:P(a, @"whole.bin") error:nil];
+    UNTIL([[NSData dataWithContentsOfFile:P(b, @"whole.bin")] isEqualToData:whole]);
+    [fm removeItemAtPath:P(b, @"whole.bin") error:nil];
     [fm removeItemAtPath:P(a, @"whole.bin.002") error:nil];
     UNTIL(!Shows(app.left, @"whole.bin") && !Shows(app.left, @"whole.bin.002"));
     Select(app.left, @[@"whole.bin.001"]);
     Send(@"joinFiles:");
     UNTIL([said containsString:@"whole.bin.002"] || Sheet() != nil);
     if (Sheet()) { CHECK(Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue containsString:@"whole.bin.002"]; }) != nil); Press(@"OK"); }
-    CHECK(!Exists(P(a, @"whole.bin")));
+    CHECK(!Exists(P(a, @"whole.bin")) && !Exists(P(b, @"whole.bin")));
     for (NSString *part in @[@"001", @"003"]) [fm removeItemAtPath:P(a, [@"whole.bin." stringByAppendingString:part]) error:nil];
     Select(app.left, @[@"two.txt"]);
     Send(@"encrypt:");
@@ -2731,10 +3076,16 @@ static void TestOtherCommands(void) {
         Send(@"verifyManifest:");
         UNTIL(Sheet() != nil);
         CHECK(Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue isEqualToString:answer]; }) != nil);
-        Press(@"OK");
+        if ([answer hasPrefix:@"Some"]) {   // which ones they are
+            MGGrid *names = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+            CHECK(([names.rows isEqual:@[@[@"one.txt", @"changed"], @[@"fresh.txt", @"missing"]]]));
+        }
+        Press([answer hasPrefix:@"Some"] ? @"Close" : @"OK");
         write(P(a, @"one.txt"), @"SAME");
+        [fm removeItemAtPath:P(a, @"fresh.txt") error:nil];
     }
     write(P(a, @"one.txt"), @"same");
+    TestSums(a);
 
     // Comparing.
     [app.left reload];
@@ -2743,17 +3094,28 @@ static void TestOtherCommands(void) {
     Select(app.left, @[@"two.txt"]);
     Send(@"diffFiles:");
     UNTIL(Sheet() != nil);
+    MGDiffView *diff = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
+    UNTIL(diff.places == 1 && diff.place == 0);
+    CHECK(diff.sideBySide && diff.removed == 1 && diff.added == 1 && [AllTexts(Sheet()) containsString:@"Lines that differ: 1"]);
     Press(@"Close");
+    TestDifferences(a, b);
+    TestSync(a, b, ^NSString * { return said; });
     Send(@"findDuplicates:");
     UNTIL(Sheet() != nil);
     MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
-    CHECK(grid.rows.count == 3 && grid.checked.count == 2);   // one.txt here, one.txt and copy.txt there; the first one stays
+    CHECK(grid.rows.count == 3 && grid.checked.count == 2 && [grid.rows[0] count] == 5);   // one.txt here, one.txt and copy.txt there; the first one stays
+    CHECK([AllTexts(Sheet()) containsString:@"Will be freed: 8 B"] && ButtonNamed(Sheet().contentView, @"Move checked to Trash").enabled);
+    [grid.checked addIndexesInRange:NSMakeRange(0, 3)];
+    grid.checkChanged();
+    CHECK([AllTexts(Sheet()) containsString:@"Leave one copy"] && !ButtonNamed(Sheet().contentView, @"Move checked to Trash").enabled);
     Press(@"Close");
     Send(@"toggleAutoSync:");
     CHECK([app valueForKey:@"autoSync"] != nil);
     Send(@"toggleAutoSync:");
     CHECK([app valueForKey:@"autoSync"] == nil && [said isEqualToString:@"Automatic checking is off."]);
 
+    TestHabits(a);
+    at(a, b);
     // The list of files, in the place that the panel of macOS would name.
     Method ask = class_getInstanceMethod(NSSavePanel.class, @selector(beginSheetModalForWindow:completionHandler:)), url = class_getInstanceMethod(NSSavePanel.class, @selector(URL));
     IMP asks = method_setImplementation(ask, imp_implementationWithBlock(^(id me, NSWindow *w, void (^then)(NSModalResponse)) { then(NSModalResponseOK); }));
@@ -2886,7 +3248,7 @@ static void ReadTexts(NSView *v, NSBitmapImageRep *picture, NSMutableSet<NSStrin
         place = [b.cell titleRectForBounds:place];
     } else if ([v isKindOfClass:NSSegmentedControl.class] && ((NSControl *)v).enabled) text = [((NSSegmentedControl *)v) labelForSegment:0];
     else if ([v isKindOfClass:NSTableHeaderView.class]) text = @"column titles";
-    if (!text.length) return;
+    if (![text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet].length) return;
     place = NSIntersectionRect(place, v.visibleRect);
     if (place.size.width < 6 || place.size.height < 6) return;
     NSRect r = [v convertRect:place toView:nil];
@@ -2970,7 +3332,7 @@ static void CheckFitsInside(NSView *v, NSString *where) {
         for (NSInteger row = 0; row < MIN(t.numberOfRows, 40); row++)
             for (NSInteger column = 0; column < t.numberOfColumns; column++) {
                 NSTextField *f = [t viewAtColumn:column row:row makeIfNecessary:YES];
-                if (![f isKindOfClass:NSTextField.class] || [f.stringValue containsString:@"/"]) continue;
+                if (![f isKindOfClass:NSTextField.class] || [f.stringValue containsString:@"/"] || f.stringValue.length == 64) continue;   // a path or a checksum may be shortened
                 [f.superview layoutSubtreeIfNeeded];
                 checks++;
                 if (f.cell.cellSize.width > f.frame.size.width + 1) { failures++; printf("CUT %s: “%s” needs %.0f, has %.0f\n", where.UTF8String, f.stringValue.UTF8String, f.cell.cellSize.width, f.frame.size.width); }
@@ -3195,12 +3557,18 @@ static void TestLanguage(NSString *code) {
     [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-1e5] } ofItemAtPath:P(right, @"notes.txt") error:nil];
     [MGArchive pack:@[P(left, @"Photos")] to:P(left, @"photos.zip") error:nil];
     WriteTone(P(left, @"tone.wav"));
+    // Everything that these windows can say: a file of the same date but another size, a hidden one, texts that differ.
+    [@"one\ntwo\nthree\n" writeToFile:P(left, @"aaa.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [@"one\n2\nthree\n" writeToFile:P(right, @"aaa.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [@"." writeToFile:P(left, @".hidden") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    for (NSString *folder in @[left, right]) [fm setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:-2e5] } ofItemAtPath:P(folder, @"aaa.txt") error:nil];
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
         @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
         @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],
+        @[@[@"aaa.txt"], @"diffFiles:", @"Close"], @[@[@"aaa.txt"], @"checksums:", @"Close"], @[@[@"aaa.txt", @"zażółć.txt"], @"checksums:", @"Close"], @[@[@"aaa.txt"], @"metadata:", @"Close"], @[@[], @"findDuplicates:", @"Close"],
     ];
     MGLanguage.current = code;
     NSString *theme = NSProcessInfo.processInfo.environment[@"MG_READ"];
@@ -3316,6 +3684,7 @@ static void TestLanguage(NSString *code) {
         for (NSMenuItem *item in menu.itemArray) CHECK(item.separatorItem || item.title.length > 1);
     Drop(reader);
     for (NSArray *d in dialogs) {
+        if ([d[1] isEqualToString:@"diffFiles:"]) Select(app.right, d[0]);
         [d[0] count] ? Select(app.left, d[0]) : [app.left focusList];
         Send(d[1]);
         UNTIL(Sheet() != nil);
@@ -3464,6 +3833,7 @@ static void RunTests(NSString *domain) {
         TestServer();   // sends what the player has made
     }
     if (!part || part == 4) {
+        TestStartValues();
         TestOtherCommands();
     }
     EmptyTrash();

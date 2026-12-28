@@ -141,6 +141,7 @@ static void DemoSites(void) {
 }
 
 static void WindowShots(NSString *theme);
+static void CompareShots(void);
 
 static void TakeScreenshots(void) {
     LookLikeDemo();
@@ -151,6 +152,7 @@ static void TakeScreenshots(void) {
     [d setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
     if (windows) { DemoSites(); for (NSString *theme in [windows componentsSeparatedByString:@","]) WindowShots(theme); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
@@ -370,6 +372,56 @@ static void WindowShots(NSString *theme) {
     Send(@"help:");
     shot(WindowTitled(@"MarGib Files Help"));
     [WindowTitled(@"MarGib Files Help") performClose:nil];
+}
+
+/// The windows that are compared with those of Windows and Ubuntu, with their sizes in points.
+static void CompareShots(void) {
+    MGLanguage.current = @"pl";
+    DemoSites();
+    app.showsCommandLine = YES;
+    for (NSArray *look in @[@[@"Light", @"light"], @[@"Dark Ocean", @"ocean"]]) {
+        Look(look[0]);
+        __block int number = 0;
+        void (^shot)(NSWindow *, NSString *) = ^(NSWindow *w, NSString *name) {
+            ShotOf(w, [NSString stringWithFormat:@"mac-%@-%d-%@", look[1], ++number, name]);
+            printf("size %s %.0f × %.0f\n", name.UTF8String, w.frame.size.width, w.frame.size.height);
+        };
+        void (^sheet)(NSString *, NSString *) = ^(NSString *command, NSString *name) { Send(command); UNTIL(Sheet() != nil); shot(Sheet(), name); CloseSheet(); };
+        Select(app.left, @[@"Report 2026.pdf"]);
+        shot(app.window, @"okno");
+        Send(@"settings:");
+        shot(Settings(), @"ustawienia");
+        CloseSettings();
+        Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+        sheet(@"copyToOther:", @"konflikty");
+        [app.left focusList];
+        Send(@"search:");
+        Type(0, @"*.jpg");
+        [ButtonNamed(Sheet().contentView, L(@"Search")) performClick:nil];
+        MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+        UNTIL(grid.rows.count >= 9);
+        shot(Sheet(), @"szukanie");
+        CloseSheet();
+        [app.left go:P(left, @"Trip")];
+        UNTIL([app.left.path hasSuffix:@"Trip"] && app.left.items.count > 8);
+        [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];
+        Send(@"multiRename:");
+        Type(0, @"DSC_"); Type(2, @"Alps_[C]_");
+        shot(Sheet(), @"wiele-nazw");
+        CloseSheet();
+        [app.left go:left];
+        UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"Notes.md"));
+        [app.left focusList];
+        sheet(@"syncFolders:", @"synchronizacja");
+        sheet(@"findDuplicates:", @"duplikaty");
+        Send(@"siteManager:");
+        UNTIL(Sheet() != nil);
+        grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+        [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+        shot(Sheet(), @"serwery");
+        CloseSheet();
+    }
+    MGLanguage.current = @"en";
 }
 
 #pragma mark Pictures of the manual

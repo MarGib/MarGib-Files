@@ -88,6 +88,7 @@ static void AddOption(NSMutableString *config, NSString *key, NSString *value) {
     AddOption(config, @"user", [NSString stringWithFormat:@"%@:%@", site.user ?: @"", site.password ?: @""]);
     AddOption(config, @"connect-timeout", @"10");
     AddOption(config, @"proto", @"=ftp,ftps");
+    if (MGJob.speedLimit > 0) AddOption(config, @"limit-rate", [NSString stringWithFormat:@"%.0f", MGJob.speedLimit]);
     return config;
 }
 

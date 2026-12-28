@@ -33,6 +33,12 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 - (void)cancel;
 /// For the thread that does the work. Blocks while paused; NO once the job has been cancelled.
 - (BOOL)proceed;
+/// Megabytes a second for all copying together, 0 for no limit. A change also works on what is being copied now.
++ (void)limitSpeed:(double)megabytes;
+/// In bytes a second.
+@property (class, readonly) double speedLimit;
+/// Called after these bytes, waits as long as the limit asks for.
+- (void)pace:(int64_t)bytes;
 - (void)report:(NSError *)error;
 /// `detail` is for a job without errors.
 - (void)endWithDetail:(NSString *)detail;
@@ -43,7 +49,7 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 + (NSArray<NSString *> *)conflictsOf:(NSArray<NSString *> *)paths in:(NSString *)folder;
 /// Starts immediately, or after other jobs on the same external or network disk. `completion` runs on the main thread, also after an error or cancel.
 + (MGJob *)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move
-           conflict:(MGConflict)conflict bufferKB:(NSInteger)bufferKB completion:(void (^)(MGJob *job))completion;
+           conflict:(MGConflict)conflict completion:(void (^)(MGJob *job))completion;
 /// Undoes an action, or does it again. `done` holds the steps that worked, `failed` the others.
 + (MGJob *)perform:(MGAction *)action undo:(BOOL)undo completion:(void (^)(MGJob *job, MGAction *done, MGAction *failed))completion;
 @end

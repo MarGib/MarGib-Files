@@ -2,6 +2,22 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.4
+
+### macOS
+
+- **The same habits as on Windows and Ubuntu.** The shortcuts with Ctrl work on a Mac as well, `⌃1` to `⌃6` sort, `Esc` leaves the list of all subfolders, a click beside the path lets you type one, and files can be dropped on a tab.
+- **Two texts side by side.** Comparing shows both files with their differences marked down to the word, and buttons lead from one to the next.
+- **Checksums of many files at once.** Paste a sum and the app says whether it fits, and to which file. A check of a list names every file that changed or is missing.
+- **Synchronizing says what it leaves out:** files with the same date but another size are listed without a tick, and hidden files that differ are counted.
+- A speed limit for copying, on disks, servers and from a phone.
+- Unpacked, split and joined files appear in the other panel. Several entries of a ZIP can be taken out together.
+- On a disk without a Trash the app asks before it deletes for good.
+- Search can start in another folder, and `Space` previews a result. `N` and `B` go to the next and the previous file in Quick Look and in the player.
+- A click on a saved server shows its data, a double click connects. "Skip these" also works when files are sent to a server.
+- Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. Synchronizing and search results are listed by name.
+- New installations start with a larger window and with sound at 85 %. Whatever you have set stays as it is.
+
 ## 3.2.3
 
 ### macOS

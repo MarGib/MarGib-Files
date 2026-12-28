@@ -38,15 +38,17 @@ static NSString *Close(void) { return L(@"Close"); }
 
 - (void)search:(id)sender {
     if (![self requireLocal:self.active]) return;
-    NSString *folder = self.active.path;
+    __block NSString *folder = self.active.path;
+    MGPathLabel *place = [MGPathLabel path:folder prefix:nil];
     NSTextField *name = MGField(@"", L(@"part of a name or *.jpg"), 180);
     NSTextField *text = MGField(@"", L(@"text inside files (optional)"), 180);
-    NSTextField *status = [MGPathLabel path:folder prefix:nil];
+    NSTextField *status = MGLabel(@" ", MGTheme.quiet);
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@200, @300, @70, @145] checkable:NO];
     NSMutableArray<MGItem *> *found = [NSMutableArray array];
     grid.icon = ^(NSInteger row) { return MGIconFor(found[row]); };
     [grid hint:@"magnifyingglass" text:L(@"Search by a part of the name, by the text inside, or by both.")];
     enum { Limit = 5000 };
+    NSArray *(^Row)(MGItem *) = ^(MGItem *it) { return @[it->name, it->directory, it.sizeText, it.modifiedText]; };
     __block NSUInteger ticket = 0;
     __block __weak NSWindow *sheet;
 
@@ -54,17 +56,19 @@ static NSString *Close(void) { return L(@"Close"); }
         NSUInteger mine = ++ticket;
         [found removeAllObjects];
         grid.rows = @[];
+        status.stringValue = @" ";
         NSString *n = name.stringValue, *t = text.stringValue;
         if (!n.length && !t.length) return;
         status.stringValue = L(@"Searching…");
         NSMutableArray *rows = [NSMutableArray array];
+        NSString *where = folder;
         MGBackground(^{
-            [MGTools search:folder name:n text:t limit:Limit cancelled:^BOOL { return ticket != mine; } found:^(NSArray<MGItem *> *batch) {
+            [MGTools search:where name:n text:t limit:Limit cancelled:^BOOL { return ticket != mine; } found:^(NSArray<MGItem *> *batch) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (ticket != mine) return;
                     for (MGItem *it in batch) {
                         [found addObject:it];
-                        [rows addObject:@[it->name, it->directory, it.sizeText, it.modifiedText]];
+                        [rows addObject:Row(it)];
                     }
                     grid.rows = rows;
                     status.stringValue = [NSString stringWithFormat:L(@"Found: %lu"), rows.count];
@@ -73,6 +77,15 @@ static NSString *Close(void) { return L(@"Close"); }
         }, ^{
             if (ticket != mine) return;
             [grid hint:@"magnifyingglass" text:L(@"Nothing found")];
+            if (grid.table.selectedRow < 0) {   // folder by folder and by name, unless a row is already chosen
+                [found sortUsingComparator:^(MGItem *a, MGItem *b) {
+                    NSComparisonResult folders = [a->directory localizedStandardCompare:b->directory];
+                    return folders ?: [a->name localizedStandardCompare:b->name];
+                }];
+                [rows removeAllObjects];
+                for (MGItem *it in found) [rows addObject:Row(it)];
+                grid.rows = rows;
+            }
             status.stringValue = [NSString stringWithFormat:rows.count >= Limit ? L(@"First %lu results") : L(@"Found: %lu"), rows.count];
         });
     };
@@ -85,9 +98,23 @@ static NSString *Close(void) { return L(@"Close"); }
         [self.active focusList];
     };
     grid.opened = go;
+    grid.looked = ^(NSInteger row) { [self preview:found[row]]; };
+    MGButton *choose = [MGButton title:L(@"Choose…") run:^{
+        NSOpenPanel *panel = [NSOpenPanel openPanel];
+        panel.canChooseFiles = NO;
+        panel.canChooseDirectories = YES;
+        panel.directoryURL = [NSURL fileURLWithPath:folder];
+        [panel beginSheetModalForWindow:sheet completionHandler:^(NSModalResponse answer) {
+            if (answer != NSModalResponseOK) return;
+            folder = panel.URL.path;
+            place.path = folder;
+            start();
+        }];
+    }];
+    choose.accessibilityLabel = L(@"Choose a folder…");
     NSStackView *fields = MGRow(@[name, text]);
     fields.distribution = NSStackViewDistributionFillEqually;
-    sheet = MGSheet(self.window, @"magnifyingglass", L(@"Search files"), MGColumn(@[fields, status, grid]), NSMakeSize(780, 480), @[
+    sheet = MGSheet(self.window, @"magnifyingglass", L(@"Search files"), MGColumn(@[MGRow(@[MGLabel(L(@"Folder:"), nil), place, choose]), fields, grid, status]), NSMakeSize(780, 480), @[
         [MGButton title:L(@"Search") run:start],
         [MGButton title:L(@"Go to file") run:^{ go(grid.table.selectedRow); }],
         [MGButton title:L(@"Feed to panel") run:^{
@@ -98,7 +125,7 @@ static NSString *Close(void) { return L(@"Close"); }
             [self.active goTo:place select:nil];
             [self.active focusList];
         }],
-        [MGButton title:Close() run:close]]);
+        [MGButton title:Close() run:^{ close(); [self preview:nil]; }]]);
     [sheet makeFirstResponder:name];
 }
 
@@ -210,44 +237,76 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     BOOL hidden = [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"];
     __block NSError *error;
     __block NSArray<MGItem *> *l, *r;
-    __block NSUInteger different = 0;
+    __block NSUInteger skipped = 0;
     // A server or a sleeping disk may take its time, above all in the comparison every minute.
     MGBackground(^{
         NSError *e;
-        l = [MGDirectory list:left showHidden:hidden error:&e];
-        if (!e) r = [MGDirectory list:right showHidden:hidden error:&e];
+        l = [MGDirectory list:left showHidden:YES error:&e];
+        if (!e) r = [MGDirectory list:right showHidden:YES error:&e];
         error = e;
+        if (e) return;
         NSUInteger a, b, c;
-        if (!e) { [MGDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c]; different = a + b + c; }
+        [MGDirectory compare:l with:r uniqueLeft:&a uniqueRight:&b different:&c];
+        if (hidden) return;
+        // Hidden files that are not shown are only counted, and only those that differ.
+        NSMutableSet *names = [NSMutableSet set];
+        NSArray *(^shown)(NSArray<MGItem *> *) = ^(NSArray<MGItem *> *all) {
+            return [all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGItem *it, NSDictionary *bindings) {
+                if (!(it->attributes & MGAttrHidden)) return YES;
+                if (it->compare != MGCompareNone) [names addObject:it->name.lowercaseString];
+                return NO;
+            }]];
+        };
+        l = shown(l);
+        r = shown(r);
+        skipped = names.count;
     }, ^{
         if (error) { if (!quietly) MGShowError(self.window, error); return; }
         if (quietly && self.window.attachedSheet) return;
-        [self showSync:l with:r from:left to:right different:different quietly:quietly];
+        [self showSync:l with:r from:left to:right hidden:skipped quietly:quietly];
     });
 }
 
-- (void)showSync:(NSArray<MGItem *> *)l with:(NSArray<MGItem *> *)r from:(NSString *)left to:(NSString *)right different:(NSUInteger)different quietly:(BOOL)quietly {
-    if (!different) { if (!quietly) [self toast:L(@"Both folders hold the same files.")]; return; }
+- (void)showSync:(NSArray<MGItem *> *)l with:(NSArray<MGItem *> *)r from:(NSString *)left to:(NSString *)right hidden:(NSUInteger)hidden quietly:(BOOL)quietly {
+    NSString *skipped = hidden ? [NSString stringWithFormat:L(@"Hidden files that differ and were skipped: %lu"), hidden] : nil;
 
     NSMutableArray<MGItem *> *items = [NSMutableArray array];
     NSMutableArray *rows = [NSMutableArray array];
-    for (NSArray<MGItem *> *side in @[l, r])
-        for (MGItem *it in side) {
-            if (it->compare != MGCompareUnique && it->compare != MGCompareNewer) continue;
-            [items addObject:it];
-            [rows addObject:@[it->name, side == l ? L(@"→ to right") : L(@"← to left"),
-                              it->compare == MGCompareUnique ? L(@"missing on the other side") : L(@"newer, replaces the older"),
-                              it.sizeText, it.modifiedText]];
-        }
-    // Same time but different size: nobody can tell which one is right, so it is only reported.
+    NSMutableIndexSet *checked = [NSMutableIndexSet indexSet];
+    NSMutableSet *unsure = [NSMutableSet set];
+    for (MGItem *it in r) if (it->compare == MGCompareDifferent) [unsure addObject:it->name.lowercaseString];
+    NSSet<MGItem *> *ours = [NSSet setWithArray:l];
+    // Both sides in one list by name, so that a file that is here and there stands together.
+    for (MGItem *it in [[l arrayByAddingObjectsFromArray:r] sortedArrayWithOptions:NSSortStable usingComparator:^(MGItem *a, MGItem *b) { return [a->name localizedStandardCompare:b->name]; }]) {
+        BOOL toRight = [ours containsObject:it];
+        // Of the same date but another size: nobody can tell which one is right. It is shown once and the user decides.
+        BOOL odd = toRight && it->compare == MGCompareDifferent && [unsure containsObject:it->name.lowercaseString];
+        if (it->compare != MGCompareUnique && it->compare != MGCompareNewer && !odd) continue;
+        if (!odd) [checked addIndex:items.count];
+        [items addObject:it];
+        [rows addObject:@[it->name, toRight ? L(@"→ to right") : L(@"← to left"),
+                          it->compare == MGCompareUnique ? L(@"missing on the other side") : odd ? L(@"same date, other size") : L(@"newer, replaces the older"),
+                          it.sizeText, it.modifiedText]];
+    }
+    if (!items.count) { if (!quietly) [self toast:skipped ?: L(@"Both folders hold the same files.")]; return; }
+    // The check every minute says the same thing only once.
+    NSString *state = [NSString stringWithFormat:@"%@\n%@\n%@", left, right, rows];
+    if (quietly && [state isEqualToString:self.syncShown]) return;
+    self.syncShown = state;
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Direction"), L(@"Reason"), L(@"Size"), L(@"Modified")]
                                             widths:@[@220, @90, @190, @70, @145] checkable:YES];
     grid.icon = ^(NSInteger row) { return MGIconFor(items[row]); };
-    [grid.checked addIndexesInRange:NSMakeRange(0, items.count)];
+    [grid.checked addIndexes:checked];
     grid.rows = rows;
+    // What is replaced goes to the Trash, unless a disk has none.
+    BOOL trash = YES;
+    for (NSString *folder in @[left, right]) trash &= [MGFileOps hasTrash:folder];
+    NSMutableArray *views = [@[[MGPathLabel path:left prefix:@"◀  "], [MGPathLabel path:right prefix:@"▶  "], grid] mutableCopy];
+    if (skipped) [views addObject:MGNote(skipped)];
+    if (!trash) [views addObject:MGNote(L(@"One of the disks has no Trash. Replaced files are deleted for good."))];
     __block __weak NSWindow *sheet;
     sheet = MGSheet(self.window, @"arrow.triangle.2.circlepath", L(@"Synchronize folders"),
-        MGColumn(@[[MGPathLabel path:left prefix:@"◀  "], [MGPathLabel path:right prefix:@"▶  "], grid]), NSMakeSize(760, 440), @[
+        MGColumn(views), NSMakeSize(760, 440), @[
         [MGButton title:L(@"Copy selected") run:^{
             NSMutableArray *toRight = [NSMutableArray array], *toLeft = [NSMutableArray array];
             [grid.checked enumerateIndexesUsingBlock:^(NSUInteger i, BOOL *stop) { [[l containsObject:items[i]] ? toRight : toLeft addObject:items[i].path]; }];
@@ -284,29 +343,40 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         if (!groups.count) { [self toast:L(@"No duplicates.")]; return; }
         NSMutableArray<MGItem *> *items = [NSMutableArray array];
         NSMutableArray *rows = [NSMutableArray array];
-        MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Group"), L(@"Name"), L(@"Folder"), L(@"Size")] widths:@[@50, @220, @300, @70] checkable:YES];
+        MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Group"), L(@"Name"), L(@"Folder"), L(@"Size"), L(@"Modified")] widths:@[@50, @220, @300, @70, @145] checkable:YES];
         [groups enumerateObjectsUsingBlock:^(NSArray<MGItem *> *group, NSUInteger g, BOOL *stop) {
             for (MGItem *it in group) {
                 if (it != group[0]) [grid.checked addIndex:items.count];   // the first copy stays
                 [items addObject:it];
-                [rows addObject:@[@(g + 1).stringValue, it->name, it->directory, it.sizeText]];
+                [rows addObject:@[@(g + 1).stringValue, it->name, it->directory, it.sizeText, it.modifiedText]];
             }
         }];
         grid.icon = ^(NSInteger row) { return MGIconFor(items[row]); };
         grid.rows = rows;
+        grid.looked = ^(NSInteger row) { [self preview:items[row]]; };
+        NSTextField *sum = MGLabel(@"", nil);
         __block __weak NSWindow *sheet;
-        sheet = MGSheet(self.window, @"doc.on.doc", L(@"Files with identical content"), grid, NSMakeSize(740, 420), @[
-            [MGButton title:L(@"Move checked to Trash") run:^{
+        MGButton *remove = [MGButton title:L(@"Move checked to Trash") run:^{
                 NSArray *chosen = [[items objectsAtIndexes:grid.checked] valueForKey:@"path"];
-                for (NSArray *group in groups) {   // never all copies of a file
-                    BOOL keeps = NO;
-                    for (MGItem *it in group) keeps |= ![chosen containsObject:it.path];
-                    if (!keeps) { MGAlert(sheet, L(@"Leave one copy in every group."), nil); return; }
-                }
+                // Nothing here is deleted for good.
+                for (NSString *path in chosen) if (![MGFileOps hasTrash:path]) { MGAlert(sheet, L(@"This disk has no Trash."), nil); return; }
                 MGEndSheet(sheet);
                 dispatch_async(dispatch_get_main_queue(), ^{ [self deletePaths:chosen permanently:NO]; });
-            }],
-            [MGButton title:Close() run:^{ MGEndSheet(sheet); }]]);
+            }];
+        NSIndexSet *checks = grid.checked;
+        grid.checkChanged = ^{
+            __block int64_t freed = 0;
+            [checks enumerateIndexesUsingBlock:^(NSUInteger row, BOOL *stop) { freed += items[row]->size; }];
+            NSUInteger row = 0;
+            BOOL safe = YES;   // one copy stays in every group
+            for (NSArray *group in groups) { safe &= ![checks containsIndexesInRange:NSMakeRange(row, group.count)]; row += group.count; }
+            sum.stringValue = safe ? [NSString stringWithFormat:L(@"Will be freed: %@"), MGFormatBytes(freed)] : L(@"Leave one copy in every group.");
+            sum.textColor = safe ? MGTheme.quiet : [MGTheme.current ink:MGTheme.current.bad];
+            remove.enabled = safe && checks.count;
+        };
+        grid.checkChanged();
+        sheet = MGSheet(self.window, @"doc.on.doc", L(@"Files with identical content"), MGColumn(@[grid, sum]), NSMakeSize(820, 440), @[remove,
+            [MGButton title:Close() run:^{ MGEndSheet(sheet); [self preview:nil]; }]]);
     });
 }
 
@@ -322,20 +392,21 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     NSMutableArray *rows = [NSMutableArray array];
     for (MGArchiveEntry *e in entries) [rows addObject:@[e.name, e.isFolder ? @"" : MGFormatBytes(e.size), e.isFolder ? @"" : MGFormatBytes(e.packedSize)]];
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Size"), L(@"Packed")] widths:@[@440, @90, @90] checkable:NO];
+    grid.table.allowsMultipleSelection = YES;
     grid.icon = ^(NSInteger row) { return MGIconFor([MGItem itemWithName:entries[row].name.lastPathComponent directory:@"" folder:entries[row].isFolder]); };
     grid.rows = rows;
     __block __weak NSWindow *sheet;
-    void (^extract)(NSString *, NSString *) = ^(NSString *entry, NSString *folder) {
+    void (^extract)(NSArray<NSString *> *, NSString *) = ^(NSArray<NSString *> *chosen, NSString *folder) {
         MGEndSheet(sheet);
         [self run:L(@"Unpacking…") work:^NSString *(NSError **e) {
-            return [MGArchive unpack:path entry:entry to:folder error:e] ? [NSString stringWithFormat:L(@"Unpacked to: %@"), folder] : nil;
+            return [MGArchive unpack:path entries:chosen to:folder error:e] ? [NSString stringWithFormat:L(@"Unpacked to: %@"), folder] : nil;
         }];
     };
     sheet = MGSheet(self.window, @"archivebox", it->name, MGColumn(@[[MGPathLabel path:target prefix:[NSString stringWithFormat:L(@"Entries: %lu. Target: %@"), entries.count, @""]], grid]),
         NSMakeSize(700, 440), @[
         [MGButton title:L(@"Unpack selected") run:^{
-            NSInteger row = grid.table.selectedRow;
-            if (row >= 0) extract(entries[row].name, target); else NSBeep();
+            NSIndexSet *rows = grid.table.selectedRowIndexes;
+            if (rows.count) extract([[entries objectsAtIndexes:rows] valueForKey:@"name"], target); else NSBeep();
         }],
         [MGButton title:L(@"Unpack all") run:^{ extract(nil, [MGFileOps freePathFor:[target stringByAppendingPathComponent:it->name.stringByDeletingPathExtension]]); }],
         [MGButton title:Close() run:^{ MGEndSheet(sheet); }]]);
@@ -359,7 +430,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     NSButton *remember = MGCheckbox(L(@"Remember in the Keychain"), NO);
     remember.toolTip = L(@"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission.");
     NSPopUpButton *protocol = [NSPopUpButton new];
-    [protocol addItemsWithTitles:@[@"FTP", @"FTPS", @"SFTP"]];
+    [protocol addItemsWithTitles:@[@"FTPS", @"FTP", @"SFTP"]];   // the first one is encrypted
     MGFieldWatcher *watcher = [MGFieldWatcher new];
     MGBlock suit = ^{   // SFTP asks in Terminal
         password.enabled = remember.enabled = ![protocol.titleOfSelectedItem isEqualToString:@"SFTP"];
@@ -395,7 +466,8 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         show();
     };
     __block NSUInteger asked = 0;
-    grid.opened = ^(NSInteger row) {
+    grid.selected = ^(NSInteger row) {
+        if (row < 0 || row >= (NSInteger)sites.count) return;
         MGSite *s = sites[row];
         NSUInteger mine = ++asked;
         password.stringValue = @"";
@@ -409,25 +481,35 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         user.stringValue = s.user ?: @"";
         path.stringValue = s.path ?: @"/";
         suit();
-        if (!s.remembers) [password.window makeFirstResponder:password];
     };
     NSGridView *form = MGForm(@[@[MGLabel(L(@"Name:"), nil), name], @[MGLabel(L(@"Protocol:"), nil), protocol],
         @[MGLabel(L(@"Server:"), nil), host], @[MGLabel(L(@"Port:"), nil), port], @[MGLabel(L(@"User:"), nil), user],
         @[MGLabel(L(@"Password:"), nil), password], @[NSGridCell.emptyContentView, remember], @[MGLabel(L(@"Folder:"), nil), path]]);
-    NSTextField *note = MGNote(L(@"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted."));
+    NSTextField *note = MGNote(L(@"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted."));
     __block __weak NSWindow *sheet;
+    void (^connect)(MGSite *) = ^(MGSite *s) {
+        MGEndSheet(sheet);
+        if (s.isSFTP) { [MGRemote openSFTP:s]; return; }
+        MGPlace *place = [MGPlace path:s.path];
+        place.site = s;
+        [self.active goTo:place select:nil];
+        [self.active focusList];
+    };
+    grid.opened = ^(NSInteger row) {
+        MGSite *s = sites[row];
+        // Without its password there is nothing to connect with, unless the user has just typed it.
+        if (!s.isSFTP && s.user.length && !s.remembers && !password.stringValue.length) { [sheet makeFirstResponder:password]; return; }
+        if (!s.remembers) { s.password = password.stringValue; connect(s); return; }
+        __block NSString *kept;
+        MGBackground(^{ kept = s.keptPassword; }, ^{ s.password = kept ?: @""; if (sheet) connect(s); });
+    };
     sheet = MGSheet(self.window, @"network", L(@"FTP, FTPS and SFTP sites"), MGColumn(@[grid, form, note]), NSMakeSize(620, 550), @[
         [MGButton title:L(@"Connect") run:^{
             (void)watcher;
             MGSite *s = entered();
             if (!s) return;
             if (s.remembers) save(s);
-            MGEndSheet(sheet);
-            if (s.isSFTP) { [MGRemote openSFTP:s]; return; }
-            MGPlace *place = [MGPlace path:s.path];
-            place.site = s;
-            [self.active goTo:place select:nil];
-            [self.active focusList];
+            connect(s);
         }],
         [MGButton title:L(@"Save") run:^{
             MGSite *s = entered();
@@ -499,7 +581,14 @@ static void Redraw(NSView *view) {
         [p selectItemAtIndex:selected == NSNotFound ? 0 : selected];
         return p;
     };
-    NSArray<NSNumber *> *buffers = @[@64, @256, @1024, @4096], *delays = @[@200, @400, @800, @1500], *sorts = @[@(MGSortModified), @(MGSortName), @(MGSortExtension), @(MGSortSize), @(MGSortKind)];
+    NSArray<NSNumber *> *limits = @[@0, @1, @5, @10, @25, @50, @100, @200], *delays = @[@200, @400, @800, @1500];
+    // Newest and oldest first are two choices with one key.
+    NSMutableArray<NSNumber *> *sorts = [@[@(MGSortModified), @(MGSortModified), @(MGSortName), @(MGSortExtension), @(MGSortSize)] mutableCopy];
+    NSMutableArray<NSString *> *orders = [@[L(@"Date, newest first"), L(@"Date, oldest first"), L(@"Name"), L(@"Ext"), L(@"Size")] mutableCopy];
+    NSInteger sorted = [d integerForKey:@"sortKey"];
+    if (sorted == MGSortKind) { [sorts addObject:@(MGSortKind)]; [orders addObject:L(@"Kind")]; }   // chosen in an older version
+    NSMutableArray *limitNames = [NSMutableArray array];
+    for (NSNumber *n in limits) [limitNames addObject:n.integerValue ? [NSString stringWithFormat:@"%@ MB/s", n] : L(@"No limit")];
     NSArray *codes = MGLanguage.codes;
     NSMutableArray *languageNames = [NSMutableArray array];
     for (NSString *c in codes) [languageNames addObject:[MGLanguage nameOf:c]];
@@ -507,9 +596,9 @@ static void Redraw(NSView *view) {
     NSArray<MGToolColor *> *toolColors = MGToolColors();
     NSPopUpButton *icons = popup([toolColors valueForKey:@"title"], [[toolColors valueForKey:@"name"] indexOfObject:[d stringForKey:@"toolbarColor"] ?: @""]);
     for (NSUInteger i = 0; i < toolColors.count; i++) [icons itemAtIndex:i].image = toolColors[i].swatch;
-    NSPopUpButton *sort = popup(@[L(@"Date, newest first"), L(@"Name"), L(@"Ext"), L(@"Size"), L(@"Kind")], [sorts indexOfObject:@([d integerForKey:@"sortKey"])]);
-    NSPopUpButton *buffer = popup(@[@"64 KB", @"256 KB", @"1 MB", @"4 MB"], [buffers indexOfObject:@([d integerForKey:@"bufferKB"])]);
-    NSPopUpButton *delay = popup(@[@"0.2 s", @"0.4 s", @"0.8 s", @"1.5 s"], [delays indexOfObject:@([d integerForKey:@"NSInitialToolTipDelay"])]);
+    NSPopUpButton *sort = popup(orders, sorted == MGSortModified && [d boolForKey:@"sortOldest"] ? 1 : (NSInteger)[sorts indexOfObject:@(sorted)]);
+    NSPopUpButton *limit = popup(limitNames, [limits indexOfObject:@([d integerForKey:@"speedLimit"])]);
+    NSPopUpButton *delay = popup(@[MGDecimal(@"0.2 s"), MGDecimal(@"0.4 s"), MGDecimal(@"0.8 s"), MGDecimal(@"1.5 s")], [delays indexOfObject:@([d integerForKey:@"NSInitialToolTipDelay"])]);
     NSStepper *stepper = [NSStepper new];
     stepper.minValue = 10;
     stepper.maxValue = 20;
@@ -524,7 +613,7 @@ static void Redraw(NSView *view) {
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]])]);
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copying speed limit:"), limit], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]])]);
     enum { Margin = 20, Width = 560 };
     cards.spacing = 16;
     cards.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
@@ -571,21 +660,21 @@ static void Redraw(NSView *view) {
         BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:MGLanguage.current];
         BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state || [d boolForKey:@"foldersFirst"] != folders.state;
         BOOL columns = [d boolForKey:@"attributes"] != attributes.state;
-        [d setDouble:stepper.doubleValue forKey:@"fontSize"];
-        BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
-        [d setObject:sorts[sort.indexOfSelectedItem] forKey:@"sortKey"];
+        // Only what the user has changed is saved, so that better start values of a later version reach the rest.
+        BOOL (^keep)(NSString *, id) = ^BOOL(NSString *key, id value) {
+            if ([[d objectForKey:key] ?: @NO isEqual:value]) return NO;
+            [d setObject:value forKey:key];
+            return YES;
+        };
+        keep(@"fontSize", @(stepper.doubleValue));
+        BOOL oldest = keep(@"sortOldest", @(sort.indexOfSelectedItem == 1)), order = keep(@"sortKey", sorts[sort.indexOfSelectedItem]) || oldest;
         if (order) { [me.left forgetOrder]; [me.right forgetOrder]; }
-        [d setObject:toolColors[icons.indexOfSelectedItem].name forKey:@"toolbarColor"];
+        keep(@"toolbarColor", toolColors[icons.indexOfSelectedItem].name);
         [me recolorToolbar];
-        [d setObject:buffers[buffer.indexOfSelectedItem] forKey:@"bufferKB"];
-        [d setObject:delays[delay.indexOfSelectedItem] forKey:@"NSInitialToolTipDelay"];
-        [d setBool:hidden.state forKey:@"showHidden"];
-        [d setBool:confirm.state forKey:@"confirmDelete"];
-        [d setBool:updates.state forKey:@"updates"];
-        [d setBool:sizes.state forKey:@"autoSizes"];
-        [d setBool:typing.state forKey:@"typeToFilter"];
-        [d setBool:folders.state forKey:@"foldersFirst"];
-        [d setBool:attributes.state forKey:@"attributes"];
+        if (keep(@"speedLimit", limits[limit.indexOfSelectedItem])) [MGJob limitSpeed:[d doubleForKey:@"speedLimit"]];
+        keep(@"NSInitialToolTipDelay", delays[delay.indexOfSelectedItem]);
+        [@{ @"showHidden": hidden, @"confirmDelete": confirm, @"updates": updates, @"autoSizes": sizes, @"typeToFilter": typing, @"foldersFirst": folders, @"attributes": attributes }
+            enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSSwitch *s, BOOL *stop) { keep(key, s.state ? @YES : @NO); }];
         if (columns) { [me.left fitColumns]; [me.right fitColumns]; }
         if (words) MGLanguage.current = code;
         if (words || letters) [me rebuild]; else if (list) [me reloadBoth];
@@ -596,7 +685,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes, updates]) {
+    for (NSControl *c in @[language, icons, stepper, sort, limit, delay, hidden, confirm, sizes, typing, folders, attributes, updates]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

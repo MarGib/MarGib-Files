@@ -103,6 +103,10 @@ void MGBackground(MGBlock work, MGBlock done);
 /// 140 unless there is little room.
 @property (nonatomic) CGFloat leastHeight;
 @property (copy) void (^opened)(NSInteger row);
+/// Another row is selected; -1 for none.
+@property (copy) void (^selected)(NSInteger row);
+/// The space key.
+@property (copy) void (^looked)(NSInteger row);
 @property (copy) NSColor *(^color)(NSInteger row);
 /// A picture before each row; set it before the rows.
 @property (nonatomic, copy) NSImage *(^icon)(NSInteger row);

@@ -180,13 +180,11 @@
 "Download: %@" = "Pobieranie: %@";
 "Upload: %@" = "Wysyłanie: %@";
 "Replace files on the server?" = "Zastąpić pliki na serwerze?";
-"Open the folder of the file first." = "Najpierw otwórz folder pliku.";
 "Copied: %@" = "Skopiowano: %@";
 "Cut. Paste moves the files." = "Wycięto. Wklejenie przeniesie pliki.";
 "There are no files on the clipboard." = "W schowku nie ma plików.";
 "Path copied." = "Skopiowano ścieżkę.";
 "New file" = "Nowy plik";
-"new.txt" = "nowy.txt";
 "New folder" = "Nowy folder";
 "Deleted: %@" = "Usunięto: %@";
 "Moved to Trash: %@" = "W Koszu: %@";
@@ -243,7 +241,6 @@
 "Keys" = "Klawisze";
 "Keyboard shortcuts" = "Skróty klawiszowe";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Na MacBooku przytrzymaj fn dla F1–F12, chyba że Ustawienia systemowe › Klawiatura mówią inaczej.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "Skróty Ctrl z wersji Windows (Ctrl+H, Q, F, R, D, T, W) też działają w panelach.";
 "Dragging copies; hold Shift or ⌘ to move." = "Przeciąganie kopiuje; z Shift lub ⌘ przenosi.";
 
 /* Dialogs */
@@ -300,7 +297,6 @@
 "User:" = "Użytkownik:";
 "Password:" = "Hasło:";
 "Folder:" = "Folder:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dwuklik na zapisanym serwerze wypełnia formularz. SFTP otwiera się w Terminalu. Zwykły FTP wysyła hasła bez szyfrowania.";
 "Remember in the Keychain" = "Zapamiętaj w Pęku kluczy";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS przechowuje hasło zaszyfrowane. Po aktualizacji MarGib Files może zapytać o zgodę.";
 "FTP, FTPS and SFTP sites" = "Serwery FTP, FTPS i SFTP";
@@ -320,7 +316,6 @@
 "Language:" = "Język:";
 "Text size:" = "Wielkość tekstu:";
 "Sort new folders by:" = "Sortuj foldery według:";
-"Copy buffer:" = "Bufor kopiowania:";
 "Tooltip delay:" = "Opóźnienie podpowiedzi:";
 
 /* Text editor */
@@ -461,7 +456,6 @@
 "Missing: %@. Nothing was joined." = "Brakuje: %@. Niczego nie połączono.";
 "Created" = "Utworzono";
 "Permissions" = "Uprawnienia";
-"IMAGE" = "OBRAZ";
 "Dimensions" = "Wymiary";
 "Color profile" = "Profil kolorów";
 "Date taken" = "Data wykonania";
@@ -877,3 +871,32 @@
 "What to do with the files on the phone" = "Co zrobić z plikami w telefonie";
 "You have one copy now." = "Masz teraz jedną kopię.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Ta wersja niczego nie usuwa z telefonu. Możesz je usunąć w samym telefonie.";
+
+/* The same on every system */
+"Changes of the file" = "Zmiany w pliku";
+"Choose a folder…" = "Wybierz folder…";
+"Copying speed limit:" = "Limit prędkości kopiowania:";
+"Date, oldest first" = "Data, najstarsze najpierw";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dwuklik na zapisanym serwerze łączy z nim. SFTP otwiera się w Terminalu. Zwykły FTP wysyła hasła bez szyfrowania.";
+"Hidden files that differ and were skipped: %lu" = "Pominięte ukryte, które się różnią: %lu";
+"Lines that differ: %lu" = "Różne wiersze: %lu";
+"Next difference" = "Następna różnica";
+"No limit" = "Bez limitu";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Jeden z dysków nie ma Kosza. Zastąpione pliki są usuwane na zawsze.";
+"Paste a checksum to compare:" = "Wklej sumę do porównania:";
+"Previous difference" = "Poprzednia różnica";
+"Show equal lines: %lu" = "Pokaż jednakowe wiersze: %lu";
+"Sort by: %@" = "Sortuj według: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "Skróty Ctrl z wersji Windows też działają w panelach.";
+"The checksums differ." = "Sumy są różne.";
+"The checksums match." = "Sumy są zgodne.";
+"The files are long, so only their beginning is compared." = "Pliki są długie, więc porównany jest tylko ich początek.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "Tekst jest taki sam. Różni się tylko kodowanie albo końce wierszy.";
+"This disk has no Trash." = "Ten dysk nie ma Kosza.";
+"Will be freed: %@" = "Zwolni się: %@";
+"added|line" = "dodany";
+"changed|file" = "zmieniony";
+"further on: line %lu" = "dalej: wiersz %lu";
+"missing|file" = "brakujący";
+"removed|line" = "usunięty";
+"same date, other size" = "ta sama data, inny rozmiar";

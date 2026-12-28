@@ -481,12 +481,22 @@ void MGBackground(MGBlock work, MGBlock done) {
 
 #pragma mark Grid
 
+@interface MGGridTable : NSTableView
+@end
+@implementation MGGridTable
+- (void)keyDown:(NSEvent *)event {
+    MGGrid *grid = (MGGrid *)self.dataSource;
+    if (grid.looked && [event.charactersIgnoringModifiers isEqualToString:@" "]) { if (self.selectedRow >= 0) grid.looked(self.selectedRow); }
+    else [super keyDown:event];
+}
+@end
+
 @implementation MGGrid { NSLayoutConstraint *_least, *_leastHeight; MGHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
     _checked = [NSMutableIndexSet indexSet];
-    _table = [NSTableView new];
+    _table = [MGGridTable new];
     if (checkable) {
         NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@"check"];
         c.title = @"";
@@ -587,6 +597,7 @@ void MGBackground(MGBlock work, MGBlock done) {
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
+- (void)tableViewSelectionDidChange:(NSNotification *)n { if (self.selected) self.selected(_table.selectedRow); }
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 
 - (void)check:(NSButton *)sender {

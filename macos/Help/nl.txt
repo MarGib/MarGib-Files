@@ -12,8 +12,8 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 !window
 | Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `⇥` of een klik wisselt van paneel.
 | Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `⌥` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
-| Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
-| Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
+| Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken. Klik ernaast om zelf een pad te typen.
+| Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om. `⌃1` … `⌃6` doen hetzelfde met het toetsenbord.
 | Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.
 | Onderste rij | De meest gebruikte opdrachten met hun toetsen. Je kunt erop klikken.
 De volgende keer openen dezelfde tabbladen, mappen en bestanden, zelfs na een stroomstoring.
@@ -53,7 +53,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 | `⌫` | Gaat één map omhoog.
 | `⇥` | Wisselt van paneel.
 | `Home` `End` | Eerste en laatste rij.
-| `Esc` | Stopt met wachten op een schijf of server die niet antwoordt.
+| `Esc` | Stopt met wachten op een schijf of server die niet antwoordt. Verlaat ook de lijst van alle submappen.
 ^openSelected: | Opent de map of het bestand onder de cursor.
 ^goBack: | Gaat terug naar de vorige map.
 ^goForward: | Gaat weer vooruit.
@@ -100,7 +100,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
 ^copyPath: | Kopieert het pad van het bestand als tekst.
-**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Finder. Slepen kopieert; houd `⇧` of `⌘` ingedrukt om te verplaatsen.
+**Met de muis:** sleep bestanden naar het andere paneel, een map, een tabblad of de navigatiekolom, ook vanuit en naar Finder. Slepen kopieert; houd `⇧` of `⌘` ingedrukt om te verplaatsen. Houd de bestanden even boven een tabblad en het opent.
 - De Mac gaat niet in de sluimerstand zolang er wordt gekopieerd.
 - Overdrachten op dezelfde externe schijf of netwerkschijf wachten op elkaar, want dat is sneller.
 - Wat voor het annuleren al was gekopieerd, blijft in de doelmap staan.
@@ -119,16 +119,16 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 # create square.and.pencil Aanmaken, hernoemen, wissen
 ^newFolder: | Maakt een map.
 ^newFile: | Maakt een leeg tekstbestand.
-^rename: | Wijzigt de naam. De extensie blijft buiten de selectie.
+^rename: | Wijzigt de naam. De extensie blijft buiten de selectie. Bij meerdere gemarkeerde bestanden wijzigt het alle namen tegelijk.
 ^duplicate: | Maakt een kopie in dezelfde map.
-^moveToTrash: | Verplaatst bestanden naar de prullenmand. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
+^moveToTrash: | Verplaatst bestanden naar de prullenmand. In de instellingen kun je kiezen dat er eerst wordt gevraagd. Op een schijf zonder prullenmand vraagt het voordat het definitief verwijdert.
 ^deleteForever: | Verwijdert zonder prullenmand. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
 ^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de prullenmand ongedaan.
 ^redo: | Doet opnieuw wat ongedaan was gemaakt.
 
 == Bekijken
 # preview eye Snelle weergave en voorvertoning
-^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave.
+^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
@@ -143,6 +143,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `,` `.` | Eén beeld terug of vooruit
 | `↑` `↓` | Harder, zachter
 | `M` | Geluid uit
+| `N` `B` | Volgend bestand, vorig bestand
 | `R` `⇧R` | Draait het beeld
 | `C` | Ondertitels en geluidssporen
 | `G` `H` | Ondertitels een halve seconde eerder of later
@@ -196,7 +197,7 @@ Om ruimte te besparen staan sommige bestanden alleen op de server. Ze hebben een
 !search
 ^search: | Doorzoekt de actieve map en alles daarin.
 - Voer een deel van de naam of een patroon zoals `*.pdf` in, een tekst uit de bestanden, of beide. Tekst wordt gezocht in bestanden tot 2 MB.
-- [Go to file] opent de map van het resultaat.
+- [Go to file] opent de map van het resultaat. `Spatie` toont het zonder de lijst te verlaten.
 - [Feed to panel] zet alle resultaten in het paneel. Daar kun je ze kopiëren, hernoemen of verwijderen als gewone bestanden.
 - De lijst stopt bij 5000 resultaten.
 
@@ -206,19 +207,21 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^comparePanels: | Kleurt de verschillen tussen de twee mappen.
 ^syncFolders: | Toont wat er wordt gekopieerd en in welke richting. Vink uit wat je niet wilt en bevestig.
 ^toggleAutoSync: | Herhaalt de controle elke 60 seconden en toont de lijst als er iets is veranderd. Er wordt nooit vanzelf gekopieerd.
-^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
+^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel. Knoppen brengen je van het ene verschil naar het volgende.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de prullenmand.
 - Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+- Bestanden met dezelfde datum maar een andere grootte staan zonder vinkje in de lijst, omdat niet bekend is welk het juiste is.
+- Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster meldt hoeveel ervan verschillen.
 
 # space chart.pie Duplicaten en mapgroottes
-^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de prullenmand; van elk bestand blijft altijd één exemplaar over.
+^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de prullenmand; van elk bestand blijft altijd één exemplaar over. Het venster toont hoeveel ruimte dat vrijmaakt.
 ^folderSizes: | Vult de grootte van alle mappen in. De balken tonen wat de meeste ruimte inneemt.
 > Wil je een hele mappenboom controleren, zet dan eerst [All Files in Subfolders] {toggleFlat:} aan.
 
 # renaming character.cursor.ibeam Veel bestanden hernoemen
 !rename
 ^multiRename: | Markeer eerst de bestanden. De lijst toont elke nieuwe naam voordat er iets verandert.
-| [Find:] / [Replace with:] | `IMG_` en `Rome ` maken `Rome 12.jpg` van `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` en `Rome ` maken `Rome 12.jpg` van `IMG_12.jpg`. Hoofdletters en kleine letters gelden als gelijk.
 | [Prefix:] | `Trip_` maakt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Een teller: `Trip_[C]_` maakt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Voor servers en apparaten die zulke letters niet verdragen.
@@ -231,7 +234,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels
 == Gereedschap en netwerk
 # zip archivebox ZIP-archieven
 ^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
-^unpack: | Pakt uit in een nieuwe map met de naam van het archief.
+^unpack: | Pakt uit in het andere paneel, in een nieuwe map met de naam van het archief.
 ^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
 
 # encrypt lock Versleuteling
@@ -241,15 +244,15 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels
 Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 
 # checksums checkmark.seal Controlesommen en splitsen
-^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren.
+^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren. Bij meerdere gemarkeerde bestanden toont het een lijst. Plak een controlesom en het zegt bij welk bestand die hoort.
 ^createManifest: | Schrijft de controlesommen van de bestanden in een lijst.
-^verifyManifest: | Controleert later of een bestand is veranderd of ontbreekt. Handig voor archieven en reservekopieën.
-^splitFile: | Knipt een groot bestand in delen van de opgegeven grootte: .001, .002 enzovoort.
+^verifyManifest: | Controleert later of een bestand is veranderd of ontbreekt. Handig voor archieven en reservekopieën. Het noemt ze allemaal.
+^splitFile: | Knipt een groot bestand in delen van de opgegeven grootte: .001, .002 enzovoort. De delen verschijnen in het andere paneel.
 ^joinFiles: | Voegt de delen weer samen. Selecteer het eerste, .001.
 
 # servers network Servers
 !servers
-^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal.
+^siteManager: | Bewaart servers en opent ze. FTP en FTPS openen in het paneel, SFTP in Terminal. Eén klik toont de gegevens van een site, dubbelklikken maakt verbinding.
 ^connectSMB: | Opent een gedeelde map van Windows: `\\server\map` of `smb://server/map`.
 ^disconnect: | Verbreekt de verbinding.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
@@ -270,13 +273,13 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 | [Typing filters the list] | Uit: typen springt naar een naam.
 | [Calculate folder sizes automatically] | Zet dit uit bij trage netwerkschijven.
 | [Ask before moving to Trash] | Eerst uit, omdat {undo:} bestanden terughaalt.
-| [Copy buffer] | 1 MB past bij de meeste schijven.
+| [Copying speed limit:] | Laat ruimte voor anderen op een trage schijf of netwerk. In het begin geen limiet.
 ^toggleHidden: | Toont bestanden die macOS verbergt.
 ^toggleDark: | Wisselt tussen een licht en een donker thema.
 
 # keys keyboard Alle toetscombinaties
 @keys
-De gewoonten van de Windows-versie werken ook: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` en `⌃W`.
+De sneltoetsen van de Windows-versie werken ook, met `⌃` als Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Dezelfde lijst in een klein venster met een zoekveld.
 
 # updates arrow.down.app Nieuwe versies

@@ -180,13 +180,11 @@
 "Download: %@" = "Stahování: %@";
 "Upload: %@" = "Odesílání: %@";
 "Replace files on the server?" = "Nahradit soubory na serveru?";
-"Open the folder of the file first." = "Nejprve otevřete složku souboru.";
 "Copied: %@" = "Zkopírováno: %@";
 "Cut. Paste moves the files." = "Vyjmuto. Vložením se soubory přesunou.";
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
 "Path copied." = "Cesta zkopírována.";
 "New file" = "Nový soubor";
-"new.txt" = "nový.txt";
 "New folder" = "Nová složka";
 "Deleted: %@" = "Smazáno: %@";
 "Moved to Trash: %@" = "Přesunuto do koše: %@";
@@ -243,7 +241,6 @@
 "Keys" = "Klávesy";
 "Keyboard shortcuts" = "Klávesové zkratky";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Na MacBooku držte pro F1–F12 klávesu fn, pokud není v Nastavení systému › Klávesnice zvoleno jinak.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "V panelech fungují i zkratky s Ctrl z verze pro Windows (Ctrl+H, Q, F, R, D, T, W).";
 "Dragging copies; hold Shift or ⌘ to move." = "Přetažením se kopíruje; pro přesun držte Shift nebo ⌘.";
 
 /* Dialogs */
@@ -300,7 +297,6 @@
 "User:" = "Uživatel:";
 "Password:" = "Heslo:";
 "Folder:" = "Složka:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dvojitým kliknutím na uložený server se vyplní formulář. SFTP se otevře v Terminálu. Prosté FTP posílá hesla nešifrovaně.";
 "Remember in the Keychain" = "Zapamatovat v Klíčence";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS uchovává heslo zašifrované. Po aktualizaci MarGib Files se může zeptat na povolení.";
 "FTP, FTPS and SFTP sites" = "Servery FTP, FTPS a SFTP";
@@ -320,7 +316,6 @@
 "Language:" = "Jazyk:";
 "Text size:" = "Velikost textu:";
 "Sort new folders by:" = "Řadit nové složky podle:";
-"Copy buffer:" = "Vyrovnávací paměť:";
 "Tooltip delay:" = "Prodleva popisků:";
 
 /* Text editor */
@@ -461,7 +456,6 @@
 "Missing: %@. Nothing was joined." = "Chybí: %@. Nic nebylo spojeno.";
 "Created" = "Vytvořeno";
 "Permissions" = "Oprávnění";
-"IMAGE" = "OBRÁZEK";
 "Dimensions" = "Rozměry";
 "Color profile" = "Barevný profil";
 "Date taken" = "Datum pořízení";
@@ -877,3 +871,32 @@
 "What to do with the files on the phone" = "Co udělat se soubory v telefonu";
 "You have one copy now." = "Teď máte jednu kopii.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Tato verze z telefonu nic nemaže. Soubory můžete smazat přímo v telefonu.";
+
+/* The same on every system */
+"Changes of the file" = "Změny v souboru";
+"Choose a folder…" = "Vybrat složku…";
+"Copying speed limit:" = "Omezení rychlosti kopírování:";
+"Date, oldest first" = "Datum, nejstarší nejdřív";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dvojklik na uložený server se k němu připojí. SFTP se otevře v Terminálu. Prosté FTP posílá hesla nešifrovaně.";
+"Hidden files that differ and were skipped: %lu" = "Přeskočené skryté soubory, které se liší: %lu";
+"Lines that differ: %lu" = "Odlišné řádky: %lu";
+"Next difference" = "Další rozdíl";
+"No limit" = "Bez omezení";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Jeden z disků nemá Koš. Nahrazené soubory se smažou natrvalo.";
+"Paste a checksum to compare:" = "Vložte součet k porovnání:";
+"Previous difference" = "Předchozí rozdíl";
+"Show equal lines: %lu" = "Zobrazit stejné řádky: %lu";
+"Sort by: %@" = "Seřadit podle: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "V panelech fungují i zkratky s Ctrl z verze pro Windows.";
+"The checksums differ." = "Kontrolní součty se liší.";
+"The checksums match." = "Kontrolní součty souhlasí.";
+"The files are long, so only their beginning is compared." = "Soubory jsou dlouhé, proto se porovnává jen jejich začátek.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "Text je stejný. Liší se jen kódování nebo konce řádků.";
+"This disk has no Trash." = "Tento disk nemá Koš.";
+"Will be freed: %@" = "Uvolní se: %@";
+"added|line" = "přidaný";
+"changed|file" = "změněný";
+"further on: line %lu" = "dále: řádek %lu";
+"missing|file" = "chybí";
+"removed|line" = "odebraný";
+"same date, other size" = "stejné datum, jiná velikost";

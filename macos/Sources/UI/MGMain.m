@@ -7,6 +7,7 @@
 #import "MGFetched.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
+#import "MGPlayer.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGUpdate.h"
@@ -39,6 +40,8 @@
 - (NSColor *)dividerColor { return NSColor.clearColor; }
 @end
 
+enum { ToastWidth = 460 };
+
 @implementation MGMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
@@ -61,10 +64,25 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
-        @"NSInitialToolTipDelay": @400,
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
+    [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
+    [MGJob limitSpeed:[NSUserDefaults.standardUserDefaults doubleForKey:@"speedLimit"]];
     return self;
+}
+
+/// Once: who still has the look with which an older version started gets the look of today. Whatever else was chosen stays.
++ (void)takeNewStart:(NSUserDefaults *)d {
+    if ([d integerForKey:@"startValues"] >= 1) return;
+    [d setInteger:1 forKey:@"startValues"];
+    if ([[d stringForKey:@"toolbarColor"] isEqualToString:@"neutral"]) [d removeObjectForKey:@"toolbarColor"];
+}
+
++ (NSSize)startSize { return NSMakeSize(1380, 840); }
++ (NSString *)startFolder:(BOOL)onRight {
+    NSString *downloads = [NSHomeDirectory() stringByAppendingPathComponent:@"Downloads"];
+    return onRight && [MGFileOps exists:downloads] ? downloads : NSHomeDirectory();
 }
 
 - (MGPanel *)other { return _active == _left ? _right : _left; }
@@ -82,6 +100,10 @@
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
     __weak MGMain *me = self;
+    MGPlayer.beside = ^NSString *(NSString *path, NSInteger by) {
+        BOOL (^plays)(MGItem *) = ^BOOL(MGItem *it) { return !it->isFolder && !it->isRemote && [MGPlayer canPlay:it.path]; };
+        return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
+    };
     window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
     _window = window;
     _window.title = @"MarGib Files";
@@ -91,11 +113,15 @@
     _window.contentMinSize = NSMakeSize(760, 420);
     _window.titlebarAppearsTransparent = YES;   // lets the colour of the theme reach the top
     _window.toolbarStyle = NSWindowToolbarStyleUnified;
-    if (![_window setFrameUsingName:@"main"]) [_window center];
+    if (![_window setFrameUsingName:@"main"]) {
+        NSSize room = [_window contentRectForFrameRect:(NSScreen.mainScreen ?: NSScreen.screens.firstObject).visibleFrame].size;
+        [_window setContentSize:NSMakeSize(MIN(MGMain.startSize.width, room.width), MIN(MGMain.startSize.height, room.height))];
+        [_window center];
+    }
     _window.frameAutosaveName = @"main";
 
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSString *home = NSHomeDirectory();
+    NSString *home = [MGMain startFolder:NO], *downloads = [MGMain startFolder:YES];
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
     BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
@@ -114,7 +140,7 @@
         return [[MGPhoneSpace alloc] initWithSource:[MGPhones.shared phone:phone name:[NSUserDefaults.standardUserDefaults dictionaryForKey:@"phoneNames"][phone] ?: L(@"Phone")]];
     }];
     [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
-                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
+                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[downloads])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
             rightActive:[d boolForKey:@"rightActive"]];
     [_window makeKeyAndOrderFront:nil];
@@ -124,7 +150,7 @@
         NSString *(^saved)(NSString *) = ^NSString *(NSString *side) {
             NSArray<NSString *> *tabs = [d stringArrayForKey:[side stringByAppendingString:@"Tabs"]];
             NSUInteger i = (NSUInteger)[d integerForKey:[side stringByAppendingString:@"Tab"]];
-            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
+            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? downloads : home;
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
         _welcoming = YES;
@@ -428,8 +454,8 @@
         [all.topAnchor constraintEqualToAnchor:content.safeAreaLayoutGuide.topAnchor], [all.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
         [message.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:14], [message.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
         [message.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:11], [message.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-11],
-        [_toastBox.centerXAnchor constraintEqualToAnchor:content.centerXAnchor], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
-        [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor multiplier:0.8]]];
+        [_toastBox.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
+        [_toastBox.widthAnchor constraintLessThanOrEqualToConstant:ToastWidth], [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor constant:-40]]];
     NSRect frame = _window.frame;
     [self arrange:content];
     [_window setFrame:frame display:NO];
@@ -582,7 +608,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)toast:(NSString *)text { [self toast:text symbol:@"info.circle.fill" color:MGTheme.current.accent busy:NO]; }
 
 - (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy {
-    _toast.preferredMaxLayoutWidth = _toastBox.superview.bounds.size.width * 0.8 - 160;
+    _toast.preferredMaxLayoutWidth = MIN(ToastWidth, _toastBox.superview.bounds.size.width - 40) - 56 - (busy ? 100 : 0);
     _toast.stringValue = text;
     _toastIcon.image = MGSymbol(symbol, nil);
     _toastIcon.contentTintColor = color;

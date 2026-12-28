@@ -168,6 +168,35 @@ static MGTheme *current;
     return self;
 }
 
+- (NSColor *)mix:(NSColor *)color part:(CGFloat)part {
+    NSColor *ground = [self.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    // Channel by channel in sRGB, as on Windows and Linux: blendedColorWithFraction: mixes in a space of its own.
+    NSColor *other = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    part *= other.alphaComponent;
+    double (^between)(double, double) = ^(double a, double b) { return a + (b - a) * part; };
+    return [NSColor colorWithSRGBRed:between(ground.redComponent, other.redComponent) green:between(ground.greenComponent, other.greenComponent) blue:between(ground.blueComponent, other.blueComponent) alpha:1];
+}
+
+- (NSColor *)mark:(NSColor *)color part:(CGFloat)part {
+    double text = MGLuminance([self.text colorUsingColorSpace:NSColorSpace.sRGBColorSpace]);
+    for (;; part -= 0.02) {
+        NSColor *mixed = [self mix:color part:part];
+        double under = MGLuminance(mixed);
+        if (part < 0.12 || (MAX(text, under) + 0.05) / (MIN(text, under) + 0.05) >= 4.6) return mixed;
+    }
+}
+
+- (NSColor *)ink:(NSColor *)color {
+    if (_selection) return color;
+    int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;
+    static const uint32_t deeps[] = { 0x1B7433, 0x0A58CA, 0xA34700, 0xC0201A }, lights[] = { 0x4CD97B, 0x7DB8FF, 0xFFB340, 0xFF9088 };
+    NSColor *deep = RGB(deeps[i]), *light = RGB(lights[i]);
+    if (_dark) return light;
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        return [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua] ? light : deep;
+    }];
+}
+
 - (NSColor *)colorForRole:(MGRole)role {
     if (role == MGRolePlain) return self.text;
     if (role == MGRoleComment) return self.dim;

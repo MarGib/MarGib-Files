@@ -180,13 +180,11 @@
 "Download: %@" = "Download: %@";
 "Upload: %@" = "Upload: %@";
 "Replace files on the server?" = "Bestanden op de server vervangen?";
-"Open the folder of the file first." = "Open eerst de map van het bestand.";
 "Copied: %@" = "Gekopieerd: %@";
 "Cut. Paste moves the files." = "Geknipt. Plakken verplaatst de bestanden.";
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
 "Path copied." = "Pad gekopieerd.";
 "New file" = "Nieuw bestand";
-"new.txt" = "nieuw.txt";
 "New folder" = "Nieuwe map";
 "Deleted: %@" = "Verwijderd: %@";
 "Moved to Trash: %@" = "Naar prullenmand: %@";
@@ -243,7 +241,6 @@
 "Keys" = "Toetsen";
 "Keyboard shortcuts" = "Toetscombinaties";
 "On a MacBook hold fn for F1–F12, unless System Settings › Keyboard says otherwise." = "Houd op een MacBook fn ingedrukt voor F1–F12, tenzij Systeeminstellingen › Toetsenbord anders is ingesteld.";
-"The Ctrl shortcuts of the Windows version (Ctrl+H, Q, F, R, D, T, W) work in the panels too." = "De Ctrl-combinaties van de Windows-versie (Ctrl+H, Q, F, R, D, T, W) werken ook in de panelen.";
 "Dragging copies; hold Shift or ⌘ to move." = "Slepen kopieert; houd Shift of ⌘ ingedrukt om te verplaatsen.";
 
 /* Dialogs */
@@ -300,7 +297,6 @@
 "User:" = "Gebruiker:";
 "Password:" = "Wachtwoord:";
 "Folder:" = "Map:";
-"Double-click a saved site to fill the form. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dubbelklik op een bewaarde server om het formulier in te vullen. SFTP opent in Terminal. Gewoon FTP verstuurt wachtwoorden onversleuteld.";
 "Remember in the Keychain" = "Bewaar in de sleutelhanger";
 "macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission." = "macOS bewaart het wachtwoord versleuteld. Na een update van MarGib Files kan het om toestemming vragen.";
 "FTP, FTPS and SFTP sites" = "FTP-, FTPS- en SFTP-servers";
@@ -320,7 +316,6 @@
 "Language:" = "Taal:";
 "Text size:" = "Tekstgrootte:";
 "Sort new folders by:" = "Sorteer nieuwe mappen op:";
-"Copy buffer:" = "Kopieerbuffer:";
 "Tooltip delay:" = "Vertraging van tips:";
 
 /* Text editor */
@@ -461,7 +456,6 @@
 "Missing: %@. Nothing was joined." = "Ontbreekt: %@. Er is niets samengevoegd.";
 "Created" = "Aangemaakt";
 "Permissions" = "Bevoegdheden";
-"IMAGE" = "AFBEELDING";
 "Dimensions" = "Afmetingen";
 "Color profile" = "Kleurprofiel";
 "Date taken" = "Opnamedatum";
@@ -877,3 +871,32 @@
 "What to do with the files on the phone" = "Wat te doen met de bestanden op de telefoon";
 "You have one copy now." = "Je hebt nu één kopie.";
 "This version deletes nothing from a phone. You can delete them on the phone itself." = "Deze versie verwijdert niets van de telefoon. Je kunt ze op de telefoon zelf verwijderen.";
+
+/* The same on every system */
+"Changes of the file" = "Wijzigingen in het bestand";
+"Choose a folder…" = "Map kiezen…";
+"Copying speed limit:" = "Snelheidslimiet bij kopiëren:";
+"Date, oldest first" = "Datum, oudste eerst";
+"Double-click a saved site to connect. SFTP opens in Terminal. Plain FTP sends passwords unencrypted." = "Dubbelklik op een bewaarde server om te verbinden. SFTP opent in Terminal. Gewoon FTP verstuurt wachtwoorden onversleuteld.";
+"Hidden files that differ and were skipped: %lu" = "Overgeslagen verborgen bestanden die verschillen: %lu";
+"Lines that differ: %lu" = "Verschillende regels: %lu";
+"Next difference" = "Volgend verschil";
+"No limit" = "Geen limiet";
+"One of the disks has no Trash. Replaced files are deleted for good." = "Een van de schijven heeft geen prullenmand. Vervangen bestanden worden voorgoed verwijderd.";
+"Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
+"Previous difference" = "Vorige verschil";
+"Show equal lines: %lu" = "Toon gelijke regels: %lu";
+"Sort by: %@" = "Sorteer op: %@";
+"The Ctrl shortcuts of the Windows version work in the panels too." = "De Ctrl-combinaties van de Windows-versie werken ook in de panelen.";
+"The checksums differ." = "De controlesommen verschillen.";
+"The checksums match." = "De controlesommen komen overeen.";
+"The files are long, so only their beginning is compared." = "De bestanden zijn lang, daarom wordt alleen het begin vergeleken.";
+"The text is the same. Only its encoding or the ends of its lines differ." = "De tekst is gelijk. Alleen de codering of de regeleinden verschillen.";
+"This disk has no Trash." = "Deze schijf heeft geen prullenmand.";
+"Will be freed: %@" = "Komt vrij: %@";
+"added|line" = "toegevoegd";
+"changed|file" = "gewijzigd";
+"further on: line %lu" = "verder: regel %lu";
+"missing|file" = "ontbreekt";
+"removed|line" = "verwijderd";
+"same date, other size" = "zelfde datum, andere grootte";

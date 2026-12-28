@@ -80,7 +80,7 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
     style.alignment = NSTextAlignmentCenter;
     for (NSUInteger i = 0; i < _titles.count; i++) {
         NSRect r = [self rectOfTab:i], cross = [self crossOfTab:i];
-        BOOL open = (NSInteger)i == _selected, pointed = (NSInteger)i == _pointed;
+        BOOL open = (NSInteger)i == _selected, pointed = (NSInteger)i == _pointed || (NSInteger)i == _waiting;
         NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(r, 0.5, 0.5) xRadius:6 yRadius:6];
         [MGFade(theme.text, open ? 0.13 : pointed ? 0.08 : 0.04) setFill];
         [shape fill];
@@ -90,7 +90,7 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
         CGFloat side = cross.size.width ? Cross + 6 : 4, high = ceil([_titles[i] sizeWithAttributes:look].height);
         [_titles[i] drawInRect:NSMakeRect(NSMinX(r) + side, floor((Height - high) / 2), r.size.width - 2 * side, high) withAttributes:look];
         if (!cross.size.width) continue;
-        if (pointed && _onCross) {
+        if ((NSInteger)i == _pointed && _onCross) {
             [MGFade(theme.text, _pressed == (NSInteger)i ? 0.28 : 0.16) setFill];
             [[NSBezierPath bezierPathWithRoundedRect:cross xRadius:4 yRadius:4] fill];
         }
@@ -144,20 +144,27 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
     return tab < 0 ? nil : self.menuFor(tab);
 }
 
-#pragma mark Files held over a tab open it
+#pragma mark Files let go over a tab go to its folder, and held over it they open it
 
 - (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)info {
     NSPoint p = [self convertPoint:info.draggingLocation fromView:nil];
     NSInteger tab = -1;
     for (NSUInteger i = 0; i < _titles.count; i++) if (NSPointInRect(p, [self rectOfTab:i])) tab = i;
-    if (tab == _waiting) return NSDragOperationNone;
+    NSDragOperation what = tab < 0 ? NSDragOperationNone : self.dropped(tab, info, NO);
+    if (tab == _waiting) return what;
     _waiting = tab;
+    self.needsDisplay = YES;
     [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(openWaiting) object:nil];
     if (tab >= 0 && tab != _selected) [self performSelector:@selector(openWaiting) withObject:nil afterDelay:0.5 inModes:@[NSRunLoopCommonModes]];
-    return NSDragOperationNone;
+    return what;
+}
+- (BOOL)performDragOperation:(id<NSDraggingInfo>)info {
+    NSInteger tab = _waiting;
+    [self draggingExited:info];
+    return tab >= 0 && self.dropped(tab, info, YES) != NSDragOperationNone;
 }
 - (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)info { return [self draggingUpdated:info]; }
-- (void)draggingExited:(id<NSDraggingInfo>)info { _waiting = -1; [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(openWaiting) object:nil]; }
+- (void)draggingExited:(id<NSDraggingInfo>)info { _waiting = -1; self.needsDisplay = YES; [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(openWaiting) object:nil]; }
 - (void)openWaiting { if (_waiting >= 0 && _waiting < (NSInteger)_titles.count) self.chosen(_waiting); }
 
 #pragma mark VoiceOver

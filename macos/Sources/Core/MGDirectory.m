@@ -344,9 +344,9 @@ static NSSet<NSString *> *allowed;
         [rest removeObjectForKey:key];
         // Two seconds of tolerance: FAT volumes store modification times no finer than that.
         if (l->isFolder || r->isFolder || (l->size == r->size && labs(l->modified - r->modified) <= 2)) continue;
-        BOOL leftNewer = l->modified > r->modified;
-        l->compare = leftNewer ? MGCompareNewer : MGCompareDifferent;
-        r->compare = leftNewer ? MGCompareDifferent : MGCompareNewer;
+        BOOL same = labs(l->modified - r->modified) <= 2, leftNewer = l->modified > r->modified;   // of one date neither is newer
+        l->compare = leftNewer && !same ? MGCompareNewer : MGCompareDifferent;
+        r->compare = leftNewer || same ? MGCompareDifferent : MGCompareNewer;
         changed++;
     }
     for (MGItem *r in rest.allValues) r->compare = MGCompareUnique;

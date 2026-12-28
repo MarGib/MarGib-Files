@@ -1,11 +1,12 @@
 #import "MGItem.h"
+#import "MGLocalization.h"
 #import <CoreServices/CoreServices.h>
 #import <sys/stat.h>
 
 NSString *MGFormatBytes(int64_t b) {
-    if (b >= 1LL << 30) return [NSString stringWithFormat:@"%.2f GB", b / 1073741824.0];
-    if (b >= 1LL << 20) return [NSString stringWithFormat:@"%.1f MB", b / 1048576.0];
-    if (b >= 1LL << 10) return [NSString stringWithFormat:@"%.1f KB", b / 1024.0];
+    if (b >= 1LL << 30) return MGDecimal([NSString stringWithFormat:@"%.2f GB", b / 1073741824.0]);
+    if (b >= 1LL << 20) return MGDecimal([NSString stringWithFormat:@"%.1f MB", b / 1048576.0]);
+    if (b >= 1LL << 10) return MGDecimal([NSString stringWithFormat:@"%.1f KB", b / 1024.0]);
     return [NSString stringWithFormat:@"%lld B", b];
 }
 
@@ -14,7 +15,7 @@ NSString *MGFormatSpace(int64_t bytes, int64_t whole) {
     int unit = 0;
     double size = (whole ?: bytes) / 1024.0, n = bytes / 1024.0;
     while (size >= 1000 && unit < 4) { size /= 1024; n /= 1024; unit++; }   // never four digits
-    NSString *text = [NSString stringWithFormat:size < 99.5 ? @"%.1f" : @"%.0f", n];
+    NSString *text = MGDecimal([NSString stringWithFormat:size < 99.5 ? @"%.1f" : @"%.0f", n]);
     return whole ? text : [NSString stringWithFormat:@"%@ %@", text, units[unit]];
 }
 

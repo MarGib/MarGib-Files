@@ -14,6 +14,6 @@
 /// Packs files and folders, also from different folders: side by side, or with their folders when two share a name.
 /// Does not overwrite `zip`.
 + (BOOL)pack:(NSArray<NSString *> *)paths to:(NSString *)zip error:(NSError **)error;
-/// Unpacks everything, or only `entry`, without leaving `folder` whatever the archive says.
-+ (BOOL)unpack:(NSString *)zip entry:(NSString *)entry to:(NSString *)folder error:(NSError **)error;
+/// Unpacks everything, or only `entries`, without leaving `folder` whatever the archive says.
++ (BOOL)unpack:(NSString *)zip entries:(NSArray<NSString *> *)entries to:(NSString *)folder error:(NSError **)error;
 @end

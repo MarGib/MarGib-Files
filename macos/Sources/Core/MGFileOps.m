@@ -194,17 +194,24 @@ static BOOL IsRefusal(NSError *e) {
     return nil;
 }
 
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
-    NSUInteger removed = 0;
++ (BOOL)hasTrash:(NSString *)path {
+    NSError *error;
+    return [NSFileManager.defaultManager URLForDirectory:NSTrashDirectory inDomain:NSUserDomainMask appropriateForURL:[NSURL fileURLWithPath:path] create:NO error:&error]
+        || error.code != NSFeatureUnsupportedError;
+}
+
++ (NSArray<NSString *> *)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
+    NSMutableArray *homeless = [NSMutableArray array];
     NSError *first = nil;
     for (NSString *path in paths) {
         NSError *e = nil;
         NSString *trash = permanently ? nil : [self trash:path error:&e];
         if (trash) [action trashed:path to:trash];
-        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) removed++;
+        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) continue;
+        if (!permanently && [e.domain isEqualToString:NSCocoaErrorDomain] && e.code == NSFeatureUnsupportedError) [homeless addObject:path];
         else first = first ?: e;
     }
     if (error) *error = first;
-    return removed;
+    return homeless;
 }
 @end
