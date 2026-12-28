@@ -20,6 +20,8 @@
 "New Folder…" = "Nowy folder…";
 "New Tab" = "Nowa karta";
 "Close Tab" = "Zamknij kartę";
+"Close Other Tabs" = "Zamknij pozostałe karty";
+"Reopen Closed Tab" = "Przywróć zamkniętą kartę";
 "Open" = "Otwórz";
 "View" = "Podgląd";
 "Quick Look" = "Szybki przegląd";
@@ -147,6 +149,7 @@
 "marked" = "zaznaczony";
 "Bookmarks" = "Zakładki";
 "New tab (⌘T)" = "Nowa karta (⌘T)";
+"Close tab (⌘W)" = "Zamknij kartę (⌘W)";
 "Back (⌘[)" = "Wstecz (⌘[)";
 "Forward (⌘])" = "Dalej (⌘])";
 "Filter" = "Filtr";

@@ -66,7 +66,8 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^newTab: | Další složka ve stejném panelu.
 ^nextTab: | Zobrazí další kartu.
 ^previousTab: | Zobrazí předchozí kartu.
-^closeTab: | Zavře kartu.
+^closeTab: | Zavře kartu. Udělá to i křížek na ní nebo prostřední tlačítko myši. Poslední karta zůstane.
+^reopenTab: | Otevře naposledy zavřenou kartu tam, kde byla. Také pravým tlačítkem na kartě.
 ^refresh: | Znovu načte složku. Změny se obvykle objeví samy.
 ^toggleFlat: | Zobrazí všechny soubory ze všech podsložek v jednom seznamu. S filtrem tak najdete třeba největší film na disku.
 ^openPackage: | Otevře aplikaci nebo jiný balíček jako složku.
@@ -106,7 +107,7 @@ Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje prů
 # conflict questionmark.folder Když soubor už existuje
 !conflict
 Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a velikostí, a řekne, který je novější.
-| [Keep both] | Příchozí soubor dostane nový název.
+| [Keep both] | Příchozí soubor dostane nový název, například „zpráva (1).pdf“.
 | [Replace] | Příchozí soubor nahradí ten starý.
 | [Replace only files that are older] | Novější soubory zůstanou, jak jsou.
 | [Skip these] | Tyto soubory se nezkopírují, všechny ostatní ano.

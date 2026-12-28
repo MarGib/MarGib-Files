@@ -20,6 +20,8 @@
 "New Folder…" = "Nieuwe map…";
 "New Tab" = "Nieuw tabblad";
 "Close Tab" = "Sluit tabblad";
+"Close Other Tabs" = "Sluit andere tabbladen";
+"Reopen Closed Tab" = "Open gesloten tabblad opnieuw";
 "Open" = "Open";
 "View" = "Bekijken";
 "Quick Look" = "Snelle weergave";
@@ -147,6 +149,7 @@
 "marked" = "gemarkeerd";
 "Bookmarks" = "Bladwijzers";
 "New tab (⌘T)" = "Nieuw tabblad (⌘T)";
+"Close tab (⌘W)" = "Sluit tabblad (⌘W)";
 "Back (⌘[)" = "Terug (⌘[)";
 "Forward (⌘])" = "Vooruit (⌘])";
 "Filter" = "Filter";

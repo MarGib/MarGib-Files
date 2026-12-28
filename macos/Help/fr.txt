@@ -66,7 +66,8 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^newTab: | Un autre dossier dans le même panneau.
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
-^closeTab: | Ferme l’onglet.
+^closeTab: | Ferme l’onglet. La croix sur l’onglet et le bouton central de la souris font de même. Le dernier reste.
+^reopenTab: | Rouvre à sa place le dernier onglet fermé. Aussi avec un clic droit sur un onglet.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^openPackage: | Ouvre une application ou un autre paquet comme un dossier.
@@ -106,7 +107,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 # conflict questionmark.folder Quand un fichier existe déjà
 !conflict
 Une seule fenêtre montre tous les fichiers présents des deux côtés, avec date et taille, et indique le plus récent.
-| [Keep both] | Le fichier qui arrive reçoit un nouveau nom.
+| [Keep both] | Le fichier qui arrive reçoit un nouveau nom, par exemple « rapport (1).pdf ».
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
 | [Replace only files that are older] | Les fichiers plus récents restent tels quels.
 | [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.

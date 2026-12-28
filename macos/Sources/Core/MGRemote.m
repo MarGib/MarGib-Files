@@ -225,7 +225,7 @@ static time_t ParseDate(NSString *text, BOOL windows) {
             if (!listed) for (MGItem *it in [self list:folder on:site error:nil]) [names addObject:plain(it->name)];
             listed = YES;
             for (NSString *p in paths) [names addObject:plain(p)];
-            top = [MGFileOps freePathFor:top taken:^BOOL(NSString *p) { return [names containsObject:plain(p)]; }];
+            top = [MGFileOps freePathFor:top like:path taken:^BOOL(NSString *p) { return [names containsObject:plain(p)]; }];
         }
         [names addObject:plain(top)];
         char *start[] = { (char *)path.fileSystemRepresentation, NULL };

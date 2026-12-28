@@ -66,7 +66,8 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^newTab: | Otra carpeta en el mismo panel.
 ^nextTab: | Muestra la pestaña siguiente.
 ^previousTab: | Muestra la pestaña anterior.
-^closeTab: | Cierra la pestaña.
+^closeTab: | Cierra la pestaña. También la cruz que hay en ella y el botón central del ratón. La última se queda.
+^reopenTab: | Abre la última pestaña cerrada donde estaba. También con el botón derecho sobre una pestaña.
 ^refresh: | Vuelve a leer la carpeta. Normalmente los cambios aparecen solos.
 ^toggleFlat: | Muestra en una sola lista todos los archivos de todas las subcarpetas. Junto con el filtro encuentra, por ejemplo, la película más grande de un disco.
 ^openPackage: | Abre una app u otro paquete como si fuera una carpeta.
@@ -106,7 +107,7 @@ Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada un
 # conflict questionmark.folder Cuando un archivo ya existe
 !conflict
 Una sola ventana muestra todos los archivos que están en ambos lados, con fecha y tamaño, e indica cuál es más reciente.
-| [Keep both] | El archivo que llega recibe un nombre nuevo.
+| [Keep both] | El archivo que llega recibe un nombre nuevo, por ejemplo «informe (1).pdf».
 | [Replace] | El archivo que llega ocupa el lugar del antiguo.
 | [Replace only files that are older] | Los archivos más recientes se quedan como están.
 | [Skip these] | Estos archivos no se copian, los demás sí.

@@ -66,7 +66,8 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^newTab: | Mais uma pasta no mesmo painel.
 ^nextTab: | Mostra a próxima aba.
 ^previousTab: | Mostra a aba anterior.
-^closeTab: | Fecha a aba.
+^closeTab: | Fecha a aba. A cruz nela e o botão do meio do mouse também fazem isso. A última fica.
+^reopenTab: | Abre a última aba fechada onde ela estava. Também com o botão direito em uma aba.
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^openPackage: | Abre um aplicativo ou outro pacote como uma pasta.
@@ -106,7 +107,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 # conflict questionmark.folder Quando um arquivo já existe
 !conflict
 Uma só janela mostra todos os arquivos que existem nos dois lados, com data e tamanho, e diz qual é mais novo.
-| [Keep both] | O arquivo que chega recebe um novo nome.
+| [Keep both] | O arquivo que chega recebe um novo nome, por exemplo “relatório (1).pdf”.
 | [Replace] | O arquivo que chega toma o lugar do antigo.
 | [Replace only files that are older] | Os arquivos mais novos ficam como estão.
 | [Skip these] | Estes arquivos não são copiados, todos os outros são.

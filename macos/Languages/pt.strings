@@ -20,6 +20,8 @@
 "New Folder…" = "Nova Pasta…";
 "New Tab" = "Nova Aba";
 "Close Tab" = "Fechar Aba";
+"Close Other Tabs" = "Fechar Outras Abas";
+"Reopen Closed Tab" = "Reabrir Aba Fechada";
 "Open" = "Abrir";
 "View" = "Ver";
 "Quick Look" = "Visualização Rápida";
@@ -147,6 +149,7 @@
 "marked" = "marcado";
 "Bookmarks" = "Favoritos";
 "New tab (⌘T)" = "Nova aba (⌘T)";
+"Close tab (⌘W)" = "Fechar aba (⌘W)";
 "Back (⌘[)" = "Voltar (⌘[)";
 "Forward (⌘])" = "Avançar (⌘])";
 "Filter" = "Filtro";

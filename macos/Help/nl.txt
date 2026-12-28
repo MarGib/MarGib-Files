@@ -66,7 +66,8 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^newTab: | Nog een map in hetzelfde paneel.
 ^nextTab: | Toont het volgende tabblad.
 ^previousTab: | Toont het vorige tabblad.
-^closeTab: | Sluit het tabblad.
+^closeTab: | Sluit het tabblad. Dat doen ook het kruisje erop en de middelste muisknop. Het laatste blijft.
+^reopenTab: | Opent het laatst gesloten tabblad op zijn oude plek. Ook met de rechtermuisknop op een tabblad.
 ^refresh: | Leest de map opnieuw. Meestal verschijnen wijzigingen vanzelf.
 ^toggleFlat: | Toont alle bestanden uit alle submappen in één lijst. Samen met het filter vind je zo bijvoorbeeld de grootste film op een schijf.
 ^openPackage: | Opent een programma of een ander pakket als een map.
@@ -106,7 +107,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 # conflict questionmark.folder Als een bestand al bestaat
 !conflict
 Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en grootte, en zegt welk nieuwer is.
-| [Keep both] | Het inkomende bestand krijgt een nieuwe naam.
+| [Keep both] | Het inkomende bestand krijgt een nieuwe naam, bijvoorbeeld ‘verslag (1).pdf’.
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
 | [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
 | [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.

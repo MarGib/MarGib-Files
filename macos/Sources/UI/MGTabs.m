@@ -2,7 +2,7 @@
 #import "MGLocalization.h"
 #import "MGTheme.h"
 
-enum { Height = 24, Gap = 3, Cross = 16, Widest = 220 };
+enum { Height = 24, Gap = 3, Cross = 16, Widest = 220, Least = 90 };
 
 /// One tab for VoiceOver.
 @interface MGSpokenTab : NSAccessibilityElement
@@ -49,12 +49,14 @@ enum { Height = 24, Gap = 3, Cross = 16, Widest = 220 };
     }
 }
 
+/// All of one width. When there are many, the open one keeps room for its name and its cross.
 - (NSRect)rectOfTab:(NSInteger)tab {
-    CGFloat width = MIN(Widest, (self.bounds.size.width + Gap) / MAX(1, _titles.count));
-    return NSMakeRect(tab * width, 0, width - Gap, Height);
+    CGFloat all = self.bounds.size.width + Gap, count = MAX(1, _titles.count), width = MIN(Widest, all / count), open = width;
+    if (width < Least && count > 1) { open = MAX(width, MIN(Least, all / 3)); width = (all - open) / (count - 1); }
+    return NSMakeRect(tab * width + (tab > _selected ? open - width : 0), 0, (tab == _selected ? open : width) - Gap, Height);
 }
 
-/// Too narrow for a name and a cross: only the tab that is open keeps its cross.
+/// Where there is no room for a name and a cross, the name matters more.
 - (NSRect)crossOfTab:(NSInteger)tab {
     NSRect r = [self rectOfTab:tab];
     if (r.size.width < 3 * Cross && tab != _selected) return NSMakeRect(NSMaxX(r), 0, 0, 0);

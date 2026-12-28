@@ -20,6 +20,8 @@
 "New Folder…" = "Neuer Ordner …";
 "New Tab" = "Neuer Tab";
 "Close Tab" = "Tab schließen";
+"Close Other Tabs" = "Andere Tabs schließen";
+"Reopen Closed Tab" = "Geschlossenen Tab wieder öffnen";
 "Open" = "Öffnen";
 "View" = "Ansehen";
 "Quick Look" = "Übersicht";
@@ -147,6 +149,7 @@
 "marked" = "markiert";
 "Bookmarks" = "Lesezeichen";
 "New tab (⌘T)" = "Neuer Tab (⌘T)";
+"Close tab (⌘W)" = "Tab schließen (⌘W)";
 "Back (⌘[)" = "Zurück (⌘[)";
 "Forward (⌘])" = "Vorwärts (⌘])";
 "Filter" = "Filter";

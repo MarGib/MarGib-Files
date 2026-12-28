@@ -3,6 +3,7 @@
 #import "MGCode.h"
 #import "MGEditor.h"
 #import "MGPanel.h"
+#import "MGTabs.h"
 #import "MGPlayer.h"
 #import "MGRemote.h"
 #import <AVFoundation/AVFoundation.h>
@@ -206,7 +207,7 @@ static void TestFiles(void) {
     MGGrid *both = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     CHECK(both.rows.count == 1 && [both.rows[0][3] isEqualToString:@"same date"]);
     Press(@"Keep both");
-    UNTIL(Shows(app.right, @"notes_copy.txt"));
+    UNTIL(Shows(app.right, @"notes (1).txt"));
 
     Select(app.left, @[@"move me.bin"]);
     Send(@"moveToOther:");
@@ -231,17 +232,17 @@ static void TestFiles(void) {
 
     Select(app.left, @[@"renamed.txt"]);
     Send(@"duplicate:");
-    UNTIL(Shows(app.left, @"renamed_copy.txt"));
-    Select(app.left, @[@"renamed_copy.txt"]);
+    UNTIL(Shows(app.left, @"renamed (1).txt"));
+    Select(app.left, @[@"renamed (1).txt"]);
     Send(@"deleteForever:");
     UNTIL(Sheet() != nil);
     NSButton *destroy = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:@"Delete"]; });
     CHECK(!destroy.keyEquivalent.length);   // Return destroys nothing
     Press(@"Cancel");
-    CHECK(Exists(P(left, @"renamed_copy.txt")));
+    CHECK(Exists(P(left, @"renamed (1).txt")));
     Send(@"deleteForever:");
     Press(@"Delete");
-    UNTIL(!Shows(app.left, @"renamed_copy.txt"));
+    UNTIL(!Shows(app.left, @"renamed (1).txt"));
 
     // Another program changes the folder.
     [@"x" writeToFile:P(left, @"outside.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
@@ -611,8 +612,8 @@ static void TestCursor(void) {
     // A copy in the same folder is selected.
     pick( @[file(10)]);
     Send(@"duplicate:");
-    UNTIL(Shows(app.left, @"f10_copy.md"));
-    UNTIL(at(@"f10_copy.md") && typing());
+    UNTIL(Shows(app.left, @"f10 (1).md"));
+    UNTIL(at(@"f10 (1).md") && typing());
 
     // Another program adds a file above: the cursor stays on its file.
     pick( @[file(35)]);
@@ -1937,6 +1938,7 @@ static void TestPlayer(void) {
 static void TestServer(void) {
     NSString *port = NSProcessInfo.processInfo.environment[@"MG_FTP_PORT"];
     if (!port.length) { puts("skipped: no FTP server"); return; }
+    [NSFileManager.defaultManager createDirectoryAtPath:P(left, @"Fresh") withIntermediateDirectories:YES attributes:nil error:nil];
     MGSite *site = [MGSite new];
     site.name = @"Test"; site.protocol = @"FTP"; site.host = @"127.0.0.1"; site.port = port.integerValue; site.user = @"user"; site.password = @"p\"a\\ss";
     MGPlace *place = [MGPlace path:@"/"];
@@ -2008,6 +2010,87 @@ static void TestServer(void) {
     [app.left focusList];
 }
 
+/// The middle button. AppKit makes such an event only for a real mouse.
+@interface MGMiddleClick : NSEvent
+@property NSPoint at;
+@end
+@implementation MGMiddleClick
+- (NSPoint)locationInWindow { return self.at; }
+- (NSInteger)buttonNumber { return 2; }
+- (NSEventType)type { return NSEventTypeOtherMouseUp; }
+@end
+
+/// Tabs with the mouse: a click opens, the cross and the middle button close, the menu brings the last one back.
+static void TestTabs(NSString *folder) {
+    MGPanel *panel = app.left;
+    MGTabs *tabs = Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGTabs.class]; });
+    NSArray *names = @[@"one", @"two", @"three", @"four"];
+    for (NSString *n in names) [NSFileManager.defaultManager createDirectoryAtPath:P(folder, n) withIntermediateDirectories:YES attributes:nil error:nil];
+    CHECK(tabs.hiddenOrHasHiddenAncestor);
+    [panel go:P(folder, @"one")];
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"one"]);
+    for (NSString *n in @[@"two", @"three", @"four"]) [panel newTab:P(folder, n)];
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"four"]);
+    [app.window layoutIfNeeded];
+    NSString *(^all)(void) = ^{ return [[tabs.titles componentsJoinedByString:@" "] stringByAppendingFormat:@" %ld", (long)tabs.selected]; };
+    CHECK(!tabs.hidden && [all() isEqualToString:@"one two three four 3"]);
+    void (^mouse)(NSEventType, NSRect) = ^(NSEventType type, NSRect at) {
+        NSEvent *e = [NSEvent mouseEventWithType:type location:[tabs convertPoint:NSMakePoint(NSMidX(at), NSMidY(at)) toView:nil] modifierFlags:0
+                                       timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:tabs.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1];
+        if (type == NSEventTypeOtherMouseUp) { MGMiddleClick *middle = [MGMiddleClick new]; middle.at = e.locationInWindow; [tabs otherMouseUp:middle]; return; }
+        [tabs.window sendEvent:e];
+    };
+    void (^click)(NSRect) = ^(NSRect at) { mouse(NSEventTypeLeftMouseDown, at); mouse(NSEventTypeLeftMouseUp, at); };
+    NSRect (^name)(NSInteger) = ^(NSInteger i) { NSRect r = [tabs rectOfTab:i]; r.size.width = 40; return r; };
+    ShotOf(app.window, @"tabs");
+    click(name(1));
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"two"] && tabs.selected == 1);
+    // One that is not open goes away without a change in the list; the one that is open gives its place to the next.
+    click([tabs crossOfTab:0]);
+    CHECK([all() isEqualToString:@"two three four 0"] && [panel.path.lastPathComponent isEqualToString:@"two"]);
+    click([tabs crossOfTab:0]);
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"three"]);
+    CHECK([all() isEqualToString:@"three four 0"]);
+    // Let go somewhere else, the cross does nothing.
+    mouse(NSEventTypeLeftMouseDown, [tabs crossOfTab:1]); mouse(NSEventTypeLeftMouseUp, name(0));
+    CHECK(panel.tabCount == 2);
+    // Back again, each where it was.
+    Send(@"reopenTab:");
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"two"]);
+    Send(@"reopenTab:");
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"one"]);
+    CHECK([all() isEqualToString:@"one two three four 0"]);
+    mouse(NSEventTypeOtherMouseUp, name(3));
+    CHECK([all() isEqualToString:@"one two three 0"]);
+    // The menu
+    NSMenu *menu = tabs.menuFor(1);
+    CHECK(menu.numberOfItems == 4 && menu.itemArray[3].enabled);
+    [menu performActionForItemAtIndex:1];
+    UNTIL([panel.path.lastPathComponent isEqualToString:@"two"]);
+    CHECK(panel.tabCount == 1 && tabs.hidden);
+    [panel closeTab];   // the last one stays
+    CHECK(panel.tabCount == 1);
+    for (int i = 0; i < 3; i++) Send(@"reopenTab:");
+    UNTIL(!tabs.hidden && panel.tabCount == 4);
+    CHECK([[tabs.titles sortedArrayUsingSelector:@selector(compare:)] isEqual:[names sortedArrayUsingSelector:@selector(compare:)]]);
+    // VoiceOver
+    NSArray *spoken = tabs.accessibilityChildren;
+    CHECK(spoken.count == 4 && [[spoken[2] accessibilityLabel] isEqualToString:tabs.titles[2]]);
+    NSString *third = tabs.titles[2];
+    [spoken[2] accessibilityPerformPress];
+    UNTIL([panel.path.lastPathComponent isEqualToString:third]);
+    // Very many of them: nothing lies over anything else.
+    for (int i = 0; i < 26; i++) [panel newTab:P(folder, names[i % 4])];
+    [app.window layoutIfNeeded];
+    for (NSInteger i = 0; i < 30; i++) {
+        NSRect r = [tabs rectOfTab:i], cross = [tabs crossOfTab:i];
+        CHECK(NSMaxX(r) <= NSWidth(tabs.bounds) + 0.5 && (!cross.size.width || NSContainsRect(NSInsetRect(r, -0.5, 0), cross)) && (!i || NSMinX(r) >= NSMaxX([tabs rectOfTab:i - 1])));
+    }
+    ShotOf(app.window, @"tabs-many");
+    [panel closeTabsExcept:0];
+    CHECK(panel.tabCount == 1);
+}
+
 /// The commands that no other test uses, each with its effect.
 static void TestOtherCommands(void) {
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -2056,6 +2139,7 @@ static void TestOtherCommands(void) {
     Send(@"nextTab:");
     Send(@"closeTab:");
     CHECK(app.left.tabCount == 1);
+    TestTabs(a);
     at(a, b);
     Send(@"editPath:");
     NSText *typed = (NSText *)app.window.firstResponder;
@@ -2868,34 +2952,44 @@ static void RunTests(NSString *domain) {
         CHECK(![keys containsObject:key]);
         [keys addObject:key];
     }
-    TestNavigation();
-    Shot(@"after-navigation");
-    TestFiles();
-    Shot(@"after-files");
-    TestUndoAndFilter();
-    TestCursor();
-    TestPathBar();
-    TestArrivals();
-    TestSidebar();
-    TestContrast();
-    TestIcons();
-    TestDialogs();
-    TestSticks();
-    TestToolbar();
-    TestAccessGuide();
-    TestAccess();
-    TestClicksActivate();
-    TestPhotos();
-    TestEditor();
-    TestSession();
-    TestInstall();
-    TestUpdate();
-    TestPlayer();
-    TestFilm();
-    TestMatroska();
-    TestServer();
-    TestOtherCommands();
-    TestTools();
+    // Groups that do not need each other, so that build.sh can run them at the same time. Within one the order matters.
+    NSInteger part = NSProcessInfo.processInfo.environment[@"MG_PART"].integerValue;   // 0 is everything
+    if (!part || part == 1) {
+        TestNavigation();
+        Shot(@"after-navigation");
+        TestFiles();
+        Shot(@"after-files");
+        TestUndoAndFilter();
+        TestCursor();
+        TestPathBar();
+        TestArrivals();
+        TestSidebar();
+        TestContrast();
+        TestIcons();
+        TestDialogs();
+        TestSticks();
+        TestToolbar();
+        TestTools();
+    }
+    if (!part || part == 2) {
+        TestAccessGuide();
+        TestAccess();
+        TestClicksActivate();
+        TestPhotos();
+        TestEditor();
+        TestSession();
+        TestInstall();
+        TestUpdate();
+    }
+    if (!part || part == 3) {
+        TestPlayer();
+        TestFilm();
+        TestMatroska();
+        TestServer();   // sends what the player has made
+    }
+    if (!part || part == 4) {
+        TestOtherCommands();
+    }
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

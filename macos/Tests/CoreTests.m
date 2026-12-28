@@ -159,7 +159,7 @@ static void TestCopy(void) {
     EQUAL(Read(@"c/dst/src/one.txt"), @"one");
     Transfer(@[@"c/src/one.txt"], @"c/dst/src", NO, MGConflictKeepBoth);
     EQUAL(Read(@"c/dst/src/one.txt"), @"one");
-    EQUAL(Read(@"c/dst/src/one_copy.txt"), @"newer");
+    EQUAL(Read(@"c/dst/src/one (1).txt"), @"newer");
     Write(@"c/dst/src/extra.txt", @"stays");
     Transfer(@[@"c/src"], @"c/dst", NO, MGConflictReplace);
     EQUAL(Read(@"c/dst/src/one.txt"), @"newer");
@@ -179,7 +179,7 @@ static void TestCopy(void) {
 
     // Into the same folder makes a copy, into itself is refused.
     Transfer(@[@"c/src/one.txt"], @"c/src", NO, MGConflictReplace);
-    EQUAL(Read(@"c/src/one_copy.txt"), @"newer");
+    EQUAL(Read(@"c/src/one (1).txt"), @"newer");
     EQUAL(@(Transfer(@[@"c/src"], @"c/src/sub", NO, MGConflictReplace).state), @(MGJobFailed));
     CHECK(![MGFileOps exists:P(@"c/src/sub/src")]);
     symlink("src/sub", P(@"c/alias").fileSystemRepresentation);
@@ -203,7 +203,7 @@ static void TestCopy(void) {
     Write(@"c/pair/1/photos/a.txt", @"first"); Write(@"c/pair/2/photos/a.txt", @"second"); Write(@"c/pair/to/photos/a.txt", @"before");
     Transfer(@[@"c/pair/1/photos", @"c/pair/2/photos"], @"c/pair/to", NO, MGConflictReplace);
     EQUAL(Read(@"c/pair/to/photos/a.txt"), @"first");
-    EQUAL(Read(@"c/pair/to/photos_copy/a.txt"), @"second");
+    EQUAL(Read(@"c/pair/to/photos (1)/a.txt"), @"second");
 
     // A file never replaces a folder; a hard link to the source is left alone.
     MakeFolder(@"c/clash/one.txt");
@@ -415,7 +415,16 @@ static void TestFileOps(void) {
     CHECK([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"o") error:nil] containsObject:@"A.txt"]);
     CHECK([MGFileOps validateName:@"a/b"] && [MGFileOps validateName:@".."] && [MGFileOps validateName:@""] && ![MGFileOps validateName:@"ok.txt"]);
     CHECK(![MGFileOps createEmptyFile:P(@"o/b.txt") error:nil]);
-    EQUAL([MGFileOps freePathFor:P(@"o/b.txt")], P(@"o/b_copy.txt"));
+    EQUAL([MGFileOps freePathFor:P(@"o/b.txt")], P(@"o/b (1).txt"));
+    Write(@"o/b (1).txt", @"taken"); Write(@"o/b (3).txt", @"taken"); Write(@"o/.hidden", @"");
+    MakeFolder(@"o/Version 1.2");
+    EQUAL([MGFileOps freePathFor:P(@"o/b.txt")], P(@"o/b (2).txt"));
+    EQUAL([MGFileOps freePathFor:P(@"o/.hidden")], P(@"o/.hidden (1)"));
+    EQUAL([MGFileOps freePathFor:P(@"o/Version 1.2")], P(@"o/Version 1.2 (1)"));
+    MakeFolder(@"o/Thing.app");
+    EQUAL([MGFileOps freePathFor:P(@"o/Thing.app")], P(@"o/Thing (1).app"));
+    rmdir(P(@"o/Thing.app").fileSystemRepresentation);
+    unlink(P(@"o/b (1).txt").fileSystemRepresentation); unlink(P(@"o/b (3).txt").fileSystemRepresentation); unlink(P(@"o/.hidden").fileSystemRepresentation); rmdir(P(@"o/Version 1.2").fileSystemRepresentation);
     Write(@"o/keep/inside.txt", @"inside");
     symlink("keep", P(@"o/link").fileSystemRepresentation);
     EQUAL(@([MGFileOps remove:@[P(@"o/link"), P(@"o/none")] permanently:YES action:nil error:&error]), @1);
@@ -664,9 +673,9 @@ static void TestRemote(void) {
     download(@[remote(@"/tree/deep", YES), remote(@"/tree/deep", YES)], P(@"f/in"));
     EQUAL(@([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'deep'"]].count), @2);
     // Two files with one name, from different folders: both arrive.
-    Write(@"f/pair1/same.txt", @"1"); Write(@"f/pair2/Same.txt", @"22"); Write(@"f/three/same.txt", @"333"); Write(@"f/three/same_copy.txt", @"4444");
+    Write(@"f/pair1/same.txt", @"1"); Write(@"f/pair2/Same.txt", @"22"); Write(@"f/three/same.txt", @"333"); Write(@"f/three/same (1).txt", @"4444");
     EQUAL(upload(@[P(@"f/pair1"), P(@"f/pair2")], @"/").detail, @"Done");
-    EQUAL(upload(@[P(@"f/pair1/same.txt"), P(@"f/pair2/Same.txt"), P(@"f/three/same.txt"), P(@"f/three/same_copy.txt")], @"/pair1").detail, @"Done");
+    EQUAL(upload(@[P(@"f/pair1/same.txt"), P(@"f/pair2/Same.txt"), P(@"f/three/same.txt"), P(@"f/three/same (1).txt")], @"/pair1").detail, @"Done");
     NSMutableArray *sizes = [NSMutableArray array];
     for (MGItem *i in [MGRemote list:@"/pair1" on:site error:nil]) if (!i->isParent) [sizes addObject:@(i->size)];
     EQUAL([sizes sortedArrayUsingSelector:@selector(compare:)], (@[@1, @2, @3, @4]));

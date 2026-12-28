@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.2
+VERSION=3.2.3
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -217,6 +217,26 @@ run_languages() {
     return $status
 }
 
+run_parts() {   # the window tests in four groups at the same time, each with its own files, settings and name
+    local status=0 jobs=() part name demo
+    build_test_app
+    start_ftp
+    for part in 1 2 3 4; do
+        name="ui-tests-part-$part"
+        (
+            demo=$(make_demo)
+            cp build/ui-tests "build/$name"
+            code=0
+            CFFIXED_USER_HOME="$demo/home" MG_PART=$part MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
+                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || code=$?
+            rm -rf "$demo" "build/$name"
+            defaults delete "$name" 2>/dev/null || true
+            exit $code
+        ) & jobs+=($!)
+    done
+    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    return $status
+}
 run_interface() {
     local demo
     build_test_app
@@ -332,7 +352,7 @@ case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
     test) run_core; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
-    test-ui) run_interface ;;
+    test-ui) if [ -n "${MG_ONLY:-}" ]; then run_interface; else run_parts; fi ;;
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;

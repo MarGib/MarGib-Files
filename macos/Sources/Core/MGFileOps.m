@@ -46,12 +46,17 @@ NSError *MGPosixError(int code, NSString *path) {
     }
 }
 
-+ (NSString *)freePathFor:(NSString *)path { return [self freePathFor:path taken:^BOOL(NSString *p) { return [self exists:p]; }]; }
-+ (NSString *)freePathFor:(NSString *)path taken:(BOOL (^)(NSString *))taken {
++ (NSString *)freePathFor:(NSString *)path {
+    return [self freePathFor:path like:path taken:^BOOL(NSString *p) { return [self exists:p]; }];
+}
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *))taken {
     if (!taken(path)) return path;
-    NSString *stem = path.stringByDeletingPathExtension, *ext = path.pathExtension;
+    // The name of a folder has no ending, "Version 1.2" becomes "Version 1.2 (1)", but an application is one too and has.
+    NSNumber *package;
+    if ([self isFolder:item]) [[NSURL fileURLWithPath:item isDirectory:YES] getResourceValue:&package forKey:NSURLIsPackageKey error:nil];
+    NSString *ext = package && !package.boolValue ? @"" : path.pathExtension, *stem = ext.length ? path.stringByDeletingPathExtension : path;
     for (int i = 1;; i++) {
-        NSString *s = [stem stringByAppendingString:i == 1 ? @"_copy" : [NSString stringWithFormat:@"_copy%d", i]];
+        NSString *s = [stem stringByAppendingFormat:@" (%d)", i];
         if (ext.length) s = [s stringByAppendingPathExtension:ext];
         if (!taken(s)) return s;
     }

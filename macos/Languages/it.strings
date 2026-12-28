@@ -20,6 +20,8 @@
 "New Folder…" = "Nuova cartella…";
 "New Tab" = "Nuova scheda";
 "Close Tab" = "Chiudi scheda";
+"Close Other Tabs" = "Chiudi le altre schede";
+"Reopen Closed Tab" = "Riapri scheda chiusa";
 "Open" = "Apri";
 "View" = "Visualizza";
 "Quick Look" = "Vista rapida";
@@ -147,6 +149,7 @@
 "marked" = "contrassegnato";
 "Bookmarks" = "Preferiti";
 "New tab (⌘T)" = "Nuova scheda (⌘T)";
+"Close tab (⌘W)" = "Chiudi scheda (⌘W)";
 "Back (⌘[)" = "Indietro (⌘[)";
 "Forward (⌘])" = "Avanti (⌘])";
 "Filter" = "Filtro";

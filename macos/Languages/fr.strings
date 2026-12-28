@@ -20,6 +20,8 @@
 "New Folder…" = "Nouveau dossier…";
 "New Tab" = "Nouvel onglet";
 "Close Tab" = "Fermer l’onglet";
+"Close Other Tabs" = "Fermer les autres onglets";
+"Reopen Closed Tab" = "Rouvrir l’onglet fermé";
 "Open" = "Ouvrir";
 "View" = "Voir";
 "Quick Look" = "Coup d’œil";
@@ -147,6 +149,7 @@
 "marked" = "marqué";
 "Bookmarks" = "Signets";
 "New tab (⌘T)" = "Nouvel onglet (⌘T)";
+"Close tab (⌘W)" = "Fermer l’onglet (⌘W)";
 "Back (⌘[)" = "Précédent (⌘[)";
 "Forward (⌘])" = "Suivant (⌘])";
 "Filter" = "Filtre";

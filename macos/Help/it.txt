@@ -66,7 +66,8 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^newTab: | Un’altra cartella nello stesso pannello.
 ^nextTab: | Mostra la scheda successiva.
 ^previousTab: | Mostra la scheda precedente.
-^closeTab: | Chiude la scheda.
+^closeTab: | Chiude la scheda. Lo fanno anche la croce sulla scheda e il pulsante centrale del mouse. L’ultima resta.
+^reopenTab: | Riapre al suo posto l’ultima scheda chiusa. Anche con il clic destro su una scheda.
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^openPackage: | Apre un’app o un altro pacchetto come una cartella.
@@ -106,7 +107,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 # conflict questionmark.folder Quando un file esiste già
 !conflict
 Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e dimensione, e dice qual è il più recente.
-| [Keep both] | Il file in arrivo riceve un nuovo nome.
+| [Keep both] | Il file in arrivo riceve un nuovo nome, per esempio “rapporto (1).pdf”.
 | [Replace] | Il file in arrivo prende il posto di quello vecchio.
 | [Replace only files that are older] | I file più recenti restano come sono.
 | [Skip these] | Questi file non vengono copiati, tutti gli altri sì.

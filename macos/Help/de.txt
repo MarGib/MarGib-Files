@@ -66,7 +66,8 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^newTab: | Ein weiterer Ordner im selben Bereich.
 ^nextTab: | Zeigt den nächsten Tab.
 ^previousTab: | Zeigt den vorigen Tab.
-^closeTab: | Schließt den Tab.
+^closeTab: | Schließt den Tab. Das macht auch das Kreuz darauf oder die mittlere Maustaste. Der letzte Tab bleibt.
+^reopenTab: | Öffnet den zuletzt geschlossenen Tab an seiner Stelle. Auch mit der rechten Maustaste auf einem Tab.
 ^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
 ^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
 ^openPackage: | Öffnet eine App oder ein anderes Paket wie einen Ordner.
@@ -106,7 +107,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 # conflict questionmark.folder Wenn eine Datei schon existiert
 !conflict
 Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Größe, und sagt, welche neuer ist.
-| [Keep both] | Die ankommende Datei erhält einen neuen Namen.
+| [Keep both] | Die ankommende Datei erhält einen neuen Namen, zum Beispiel „Bericht (1).pdf“.
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
 | [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
 | [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
