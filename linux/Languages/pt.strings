@@ -2,7 +2,7 @@
 
 "+ {0} more" = "+ mais {0}";
 "A disk that you connect now appears here by itself." = "Um disco conectado agora aparece aqui sozinho.";
-"A file with this name has appeared in the meantime." = "Entretanto apareceu um ficheiro com este nome.";
+"A file with this name has appeared in the meantime." = "Enquanto isso, apareceu um arquivo com este nome.";
 "A folder cannot be put inside itself." = "Uma pasta não pode ser colocada dentro de si própria.";
 "A name cannot contain “/”." = "Um nome não pode conter “/”.";
 "about {0} h {1} min" = "cerca de {0} h {1} min";
@@ -475,7 +475,7 @@
 "Select an .mgenc file." = "Selecione um arquivo .mgenc.";
 "Select by pattern" = "Selecionar por padrão";
 "Select by Pattern…" = "Selecionar por Padrão…";
-"Select files or folders first." = "Selecione primeiro ficheiros ou pastas.";
+"Select files or folders first." = "Selecione primeiro arquivos ou pastas.";
 "Select one file." = "Selecione um arquivo.";
 "Selected {0} ({1}) · {2}" = "Selecionados {0} ({1}) · {2}";
 "Selected: {0}" = "Selecionados: {0}";
