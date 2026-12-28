@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "El teléfono no respondió a tiempo.";
 "The phone did not delete it." = "El teléfono no lo eliminó.";
 "The phone disconnects at this file." = "El teléfono se desconecta con este archivo.";
+"The phone does not show this file at the moment." = "El teléfono no muestra este archivo en este momento.";
 "The phone has no content for this file. The original is probably only in the cloud." = "El teléfono no tiene el contenido de este archivo. El original está probablemente solo en la nube.";
 "The phone has two files with this name." = "El teléfono tiene dos archivos con este nombre.";
 "The phone is charging but not sharing its files" = "El teléfono se carga, pero no comparte sus archivos";
+"The phone is still preparing its list of photos. Copying continues by itself." = "El teléfono todavía está preparando su lista de fotos. La copia continúa sola.";
 "The phone refused several files one after another, so the program stopped." = "El teléfono rechazó varios archivos seguidos, así que el programa se detuvo.";
 "The phone sent more than it had promised." = "El teléfono envió más de lo anunciado.";
 "The phone stopped answering" = "El teléfono dejó de responder";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "No hay fotos en este teléfono.";
 "There are no subtitles in this file." = "En este archivo no hay subtítulos.";
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
+"These files have no copy. The list says which ones and why." = "Estos archivos no tienen copia. La lista dice cuáles son y por qué.";
 "They stay on the phone." = "Se quedan en el teléfono.";
 "This cannot be undone." = "Esto no se puede deshacer.";
 "This copy was not installed from the package, so the system cannot replace it." = "Esta copia no se instaló desde el paquete, así que el sistema no puede reemplazarla.";

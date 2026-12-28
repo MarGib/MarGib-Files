@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "Le téléphone n’a pas répondu à temps.";
 "The phone did not delete it." = "Le téléphone ne l’a pas supprimé.";
 "The phone disconnects at this file." = "Le téléphone se déconnecte sur ce fichier.";
+"The phone does not show this file at the moment." = "Le téléphone n’affiche pas ce fichier pour le moment.";
 "The phone has no content for this file. The original is probably only in the cloud." = "Le téléphone n’a pas le contenu de ce fichier. L’original est sans doute seulement dans le nuage.";
 "The phone has two files with this name." = "Le téléphone a deux fichiers portant ce nom.";
 "The phone is charging but not sharing its files" = "Le téléphone se charge mais ne partage pas ses fichiers";
+"The phone is still preparing its list of photos. Copying continues by itself." = "Le téléphone prépare encore sa liste de photos. La copie reprendra d’elle-même.";
 "The phone refused several files one after another, so the program stopped." = "Le téléphone a refusé plusieurs fichiers de suite, le programme s’est donc arrêté.";
 "The phone sent more than it had promised." = "Le téléphone a envoyé plus qu’annoncé.";
 "The phone stopped answering" = "Le téléphone ne répond plus";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "Il n’y a pas de photos sur ce téléphone.";
 "There are no subtitles in this file." = "Il n’y a pas de sous-titres dans ce fichier.";
 "There is no preview for this kind of file." = "Il n’y a pas d’aperçu pour ce type de fichier.";
+"These files have no copy. The list says which ones and why." = "Ces fichiers n’ont pas de copie. La liste indique lesquels et pourquoi.";
 "They stay on the phone." = "Ils restent sur le téléphone.";
 "This cannot be undone." = "Cette action est irréversible.";
 "This copy was not installed from the package, so the system cannot replace it." = "Cette copie n’a pas été installée depuis le paquet, le système ne peut donc pas la remplacer.";

@@ -9,7 +9,7 @@ use gtk::prelude::*;
 use margib_core::names::{grouped, size_text};
 use margib_core::phone::choice::{Kind, kind_of};
 use margib_core::phone::erase::{Erase, Erased, Plan};
-use margib_core::phone::import::End;
+use margib_core::phone::import::{End, PAUSES};
 use margib_core::phone::journal::{self, Journal};
 use margib_core::phone::target::RealDisk;
 use margib_core::phone::task::Outcome;
@@ -105,7 +105,7 @@ impl App {
         let plan = self
             .work(&head.phone_name, t("Reading the list of the phone…"), move |cancel| {
                 let mut journal = Journal::open(&known.journal.path).ok_or_else(missing)?;
-                let mut erase = Erase { line: &own, disk: &RealDisk, journal: &mut journal, checked: &known.checked, cancel, tell: &|_, _| {} };
+                let mut erase = Erase { line: &own, disk: &RealDisk, journal: &mut journal, checked: &known.checked, cancel, pauses: &PAUSES, tell: &|_, _| {} };
                 erase.plan().map_err(|e| Error::Text(place.why(e)))
             })
             .await?;
@@ -130,7 +130,7 @@ impl App {
                     cancel.advance(done.saturating_sub(own.done.swap(done, Relaxed)));
                     own.all.store(all, Relaxed);
                 };
-                let erased: Erased = Erase { line: &line, disk: &RealDisk, journal: &mut journal, checked: &known.checked, cancel, tell: &tell }.run(&consent);
+                let erased: Erased = Erase { line: &line, disk: &RealDisk, journal: &mut journal, checked: &known.checked, cancel, pauses: &PAUSES, tell: &tell }.run(&consent);
                 Ok(Arc::new(Outcome { end: End::Done, checked: known.checked.clone(), journal, erased: Some(erased) }))
             })
             .await;

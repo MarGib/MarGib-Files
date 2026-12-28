@@ -5,9 +5,10 @@ use super::erase::Checked;
 use super::journal::{CHUNK, History, Journal, Known, State, Sum};
 use super::line::{Line, Rank};
 use super::order::{Folders, Order, date_of, is_film, safe_name};
+use super::settled;
 use super::target::{Disk, part_folder, target_of};
 use super::there::{Stamp, There, key, known_in, stamp_of};
-use super::{Away, Item, Tried, Trouble, date};
+use super::{Away, Entry, Item, Tried, Trouble, date};
 use crate::Cancel;
 use crate::files::rename_new;
 use crate::names::split_name;
@@ -19,7 +20,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 
 /// How often the data is confirmed by the disk
 const CONFIRMED: usize = 64 << 20;
@@ -93,6 +94,15 @@ impl Control {
         self.check()
     }
 
+    /// The whole time, whatever is plugged in meanwhile.
+    fn sleep_all(&self, pause: Duration) -> Tried<()> {
+        let start = Instant::now();
+        while let Some(left) = pause.checked_sub(start.elapsed()).filter(|l| !l.is_zero()) {
+            self.sleep(left)?;
+        }
+        self.check()
+    }
+
     fn sleep(&self, pause: Duration) -> Tried<()> {
         let wishes = self.wishes.0.lock().unwrap();
         let is_waiting = |w: &mut Wishes| !w.is_nudged && !self.cancel.is_set();
@@ -109,6 +119,8 @@ pub enum Now {
     Checking,
     Paused,
     Phone(Away),
+    /// The phone is there, but does not show all of its files yet
+    Listing,
     /// The disk with the copies is not there
     Disk,
 }
@@ -177,6 +189,15 @@ struct Run<'a> {
     checked: HashMap<usize, (Stamp, String)>,
     /// All of their bytes came in this run
     fresh: HashSet<usize>,
+    /// Files that are not in the settled list of their folder
+    gone: HashMap<String, HashSet<String>>,
+}
+
+/// Why a file was given up for now.
+struct Refused {
+    why: String,
+    /// The phone does not show it, which may be true only for a while
+    is_absent: bool,
 }
 
 impl Import<'_> {
@@ -201,6 +222,7 @@ impl Import<'_> {
             progress: Progress::default(),
             checked: HashMap::new(),
             fresh: HashSet::new(),
+            gone: HashMap::new(),
             task: self,
         };
         for (unit, items) in run.units.iter().enumerate() {
@@ -446,11 +468,57 @@ impl Run<'_> {
             }
             self.renew()?;
             match self.what_is_missing() {
-                Ok(None) => return Ok(()),
+                Ok(None) => {
+                    // Its list begins anew too
+                    self.gone.clear();
+                    return Ok(());
+                }
                 Ok(Some(still)) => away = still,
                 Err(_) => return Err(End::Cancelled),
             }
         }
+    }
+
+    /// The phone does not show the file now. After a loose cable that may be true for many files, and only for a while.
+    fn is_absent(&self, n: usize) -> bool {
+        let path = self.item(n).path.clone();
+        matches!(self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.look(&path)), Ok(None))
+    }
+
+    /// Whether the file is missing also in the whole list of its folder. Waits until the phone has it ready.
+    fn is_gone(&mut self, n: usize) -> Result<bool, End> {
+        let folder = self.item(n).folder().to_string();
+        for _ in 0..MOST_LOST {
+            if let Some(gone) = self.gone.get(&folder) {
+                return Ok(gone.contains(self.item(n).name()));
+            }
+            self.say(Now::Listing);
+            let wanted = (0..self.task.journal.files.len()).filter(|i| self.is_waiting(*i) && self.item(*i).folder() == folder);
+            let mut wanted: HashSet<String> = wanted.map(|i| self.item(i).name().to_string()).collect();
+            let is_whole = |list: &[Entry]| list.iter().filter(|e| wanted.contains(&e.name)).count() >= wanted.len();
+            let control = self.task.control;
+            let away = match settled::entries(self.task.line, &control.cancel, &folder, &is_whole, self.task.pauses, &|p| control.sleep_all(p)) {
+                Ok(list) => {
+                    let seen: HashSet<&str> = list.iter().flatten().map(|e| e.name.as_str()).collect();
+                    wanted.retain(|n| !seen.contains(n.as_str()));
+                    // A phone that was locked meanwhile shows nothing
+                    let away = self.what_is_missing();
+                    if matches!(away, Ok(None)) {
+                        self.gone.insert(folder.clone(), wanted);
+                    }
+                    away
+                }
+                Err(Trouble::Away(away)) => Ok(Some(away)),
+                Err(Trouble::Cancelled) => return Err(End::Cancelled),
+                Err(_) => self.what_is_missing(),
+            };
+            match away {
+                Ok(Some(away)) => self.wait_for_phone(away)?,
+                Ok(None) => {}
+                Err(_) => return Err(End::Cancelled),
+            }
+        }
+        Ok(false)
     }
 
     /// Gives back what did not work and may be tried again.
@@ -460,14 +528,14 @@ impl Run<'_> {
         for n in files {
             let before = self.progress.bytes_done;
             let size = self.item(*n).size;
-            let result = self.patiently(*n)?;
-            if let Err(why) = result {
-                in_a_row += 1;
+            let result = self.patiently(*n, is_first)?;
+            if let Err(Refused { why, is_absent }) = result {
+                in_a_row += usize::from(!is_absent);
                 self.with_disk(|r| Ok(r.task.journal.set(*n, State::Failed(why.clone()))?))?;
                 postponed.push(*n);
                 self.progress.postponed = postponed.len();
                 // Three different files are not to blame, but the phone
-                if in_a_row % ATTEMPTS == 0 {
+                if in_a_row % ATTEMPTS == 0 && !is_absent {
                     self.renew()?;
                     self.sleep(self.task.pauses[1.min(self.task.pauses.len() - 1)])?;
                 }
@@ -482,8 +550,9 @@ impl Run<'_> {
         Ok(postponed)
     }
 
-    /// One file, with as much patience as the cable needs. The inner error is the reason why it was given up.
-    fn patiently(&mut self, n: usize) -> Result<Result<(), String>, End> {
+    /// One file, with as much patience as the cable needs. In the first round a file that the phone does not show is
+    /// only put off.
+    fn patiently(&mut self, n: usize, is_first: bool) -> Result<Result<(), Refused>, End> {
         let (mut attempts, mut lost) = (0, 0);
         let start = self.progress.bytes_done;
         loop {
@@ -510,6 +579,15 @@ impl Run<'_> {
                 Err(Trouble::Target(_)) if !self.has_disk() => continue,
                 Err(Trouble::Target(e)) => crate::Error::from(e).to_string(),
                 Err(trouble @ (Trouble::Silent | Trouble::File(_))) => match self.what_is_missing() {
+                    Ok(None) if matches!(trouble, Trouble::File(_)) && self.is_absent(n) => {
+                        if is_first {
+                            return Ok(Err(Refused { why: t("The phone does not show this file at the moment.").into(), is_absent: true }));
+                        }
+                        if self.is_gone(n)? {
+                            return Ok(Err(Refused { why: t("The photo is no longer on the phone.").into(), is_absent: true }));
+                        }
+                        reason(trouble)
+                    }
                     Ok(None) => reason(trouble),
                     // The file is not to blame
                     Ok(Some(away)) => {
@@ -525,7 +603,7 @@ impl Run<'_> {
             };
             attempts += 1;
             if attempts >= ATTEMPTS || lost >= MOST_LOST {
-                return Ok(Err(why));
+                return Ok(Err(Refused { why, is_absent: false }));
             }
             self.sleep(self.task.pauses[(attempts - 1).min(self.task.pauses.len() - 1)])?;
         }
@@ -861,7 +939,7 @@ impl Run<'_> {
         (self.progress.files_done, self.progress.bytes_done) = (0, 0);
         for (place, files) in bad {
             self.put_aside(&place, &files)?;
-            let failed = self.round(&files, true)?;
+            let failed = self.round(&files, false)?;
             self.settle()?;
             for n in files.iter().filter(|n| !failed.contains(n)) {
                 let Some(place) = self.task.journal.files[*n].state.place().map(str::to_string) else { continue };

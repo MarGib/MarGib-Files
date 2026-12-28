@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "De telefoon antwoordde niet op tijd.";
 "The phone did not delete it." = "De telefoon heeft het niet verwijderd.";
 "The phone disconnects at this file." = "De telefoon verbreekt de verbinding bij dit bestand.";
+"The phone does not show this file at the moment." = "De telefoon toont dit bestand op dit moment niet.";
 "The phone has no content for this file. The original is probably only in the cloud." = "De telefoon heeft de inhoud van dit bestand niet. Het origineel staat waarschijnlijk alleen in de cloud.";
 "The phone has two files with this name." = "De telefoon heeft twee bestanden met deze naam.";
 "The phone is charging but not sharing its files" = "De telefoon laadt op, maar deelt zijn bestanden niet";
+"The phone is still preparing its list of photos. Copying continues by itself." = "De telefoon stelt de lijst met foto’s nog samen. Het kopiëren gaat vanzelf verder.";
 "The phone refused several files one after another, so the program stopped." = "De telefoon weigerde meerdere bestanden achter elkaar, dus het programma is gestopt.";
 "The phone sent more than it had promised." = "De telefoon stuurde meer dan aangekondigd.";
 "The phone stopped answering" = "De telefoon antwoordt niet meer";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
+"These files have no copy. The list says which ones and why." = "Van deze bestanden is er geen kopie. De lijst zegt welke het zijn en waarom.";
 "They stay on the phone." = "Ze blijven op de telefoon.";
 "This cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
 "This copy was not installed from the package, so the system cannot replace it." = "Deze kopie is niet vanuit het pakket geïnstalleerd, dus het systeem kan die niet vervangen.";

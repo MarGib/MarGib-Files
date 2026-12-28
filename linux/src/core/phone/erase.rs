@@ -6,16 +6,18 @@
 use super::choice::Units;
 use super::journal::{Journal, Known, State};
 use super::line::{Line, Link, Rank};
+use super::settled;
 use super::target::Disk;
 use super::there::{Stamp, stamp_of};
-use super::{Away, Item, Tried, Trouble};
+use super::{Away, Entry, Item, Tried, Trouble};
 use crate::Cancel;
 use crate::names::grouped;
 use crate::text::{t, tf};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::File;
 use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 /// Everything that has to be known and true. What is not known stays None, and that is a refusal.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -173,6 +175,8 @@ pub struct Erase<'a> {
     pub journal: &'a mut Journal,
     pub checked: &'a [Checked],
     pub cancel: &'a Cancel,
+    /// While the phone still prepares its list
+    pub pauses: &'a [Duration],
     /// Files done, and all of them
     pub tell: &'a dyn Fn(usize, usize),
 }
@@ -182,6 +186,9 @@ type Group<'a> = Vec<(usize, &'a Checked)>;
 type Staying = Vec<(Item, Refusal)>;
 
 enum Answer {
+    /// The phone has said that it did it
+    Deleted,
+    /// The phone does not show it any more
     Gone,
     Stays(Refusal),
 }
@@ -263,7 +270,7 @@ fn delete(link: &mut Link, questions: &mut [Question]) -> Tried<Vec<Answer>> {
     for question in &*questions {
         let is_refused = answers.iter().any(|a| matches!(a, Answer::Stays(_)));
         answers.push(match if is_refused { Err(Trouble::File(String::new())) } else { link.delete(&question.item.path) } {
-            Ok(()) => Answer::Gone,
+            Ok(()) => Answer::Deleted,
             Err(Trouble::File(_)) if is_refused => Answer::Stays(Refusal::Unit),
             Err(Trouble::File(_)) => match link.look(&question.item.path)? {
                 Some(_) => Answer::Stays(Refusal::Phone),
@@ -278,7 +285,7 @@ fn delete(link: &mut Link, questions: &mut [Question]) -> Tried<Vec<Answer>> {
 impl<'a> Erase<'a> {
     /// Reads the list of the phone and tells which files may go.
     pub fn plan(&mut self) -> Tried<Plan> {
-        self.settle(self.cancel)?;
+        self.settle(None)?;
         let (groups, staying) = self.groups(None)?;
         Ok(Plan { ready: groups.iter().flatten().map(|(_, c)| c.item.clone()).collect(), staying })
     }
@@ -286,10 +293,11 @@ impl<'a> Erase<'a> {
     /// Deletes what the user has just confirmed. The list is read anew, because the question may have waited for hours.
     pub fn run(mut self, consent: &HashSet<Item>) -> Erased {
         let (mut staying, mut sent) = (Vec::new(), Vec::new());
-        let end = self.everything(consent, &mut staying, &mut sent).err().unwrap_or(End::Done);
+        let mut sure = HashSet::new();
+        let end = self.everything(consent, &mut staying, &mut sent, &mut sure).err().unwrap_or(End::Done);
         // A phone that hangs is not asked again. Otherwise this only reads, so it may not be stopped.
         if !matches!(end, End::Phone(Away::Frozen)) {
-            let _ = self.settle(&Cancel::default());
+            let _ = self.settle(Some(&sure)).and_then(|()| self.settle(None));
         }
         let mut erased = Erased { end, deleted: Vec::new(), staying, unknown: 0 };
         for n in sent {
@@ -303,8 +311,8 @@ impl<'a> Erase<'a> {
         erased
     }
 
-    fn everything(&mut self, consent: &HashSet<Item>, staying: &mut Staying, sent: &mut Vec<usize>) -> Result<(), End> {
-        self.settle(self.cancel).map_err(end_of)?;
+    fn everything(&mut self, consent: &HashSet<Item>, staying: &mut Staying, sent: &mut Vec<usize>, sure: &mut HashSet<usize>) -> Result<(), End> {
+        self.settle(None).map_err(end_of)?;
         let (groups, refused) = self.groups(Some(consent)).map_err(end_of)?;
         staying.extend(refused);
         let all = groups.iter().map(Vec::len).sum();
@@ -328,9 +336,15 @@ impl<'a> Erase<'a> {
             let answers = self.line.ask(Rank::Copy, &Cancel::default(), move |link| delete(link, &mut questions)).map_err(end_of)?;
             let mut kept = Vec::new();
             for (answer, ((n, checked), (_, state))) in answers.iter().zip(group.iter().zip(before)) {
-                if let Answer::Stays(refusal) = answer {
-                    kept.push((*n, state));
-                    staying.push((checked.item.clone(), *refusal));
+                match answer {
+                    Answer::Deleted => {
+                        sure.insert(*n);
+                    }
+                    Answer::Gone => {}
+                    Answer::Stays(refusal) => {
+                        kept.push((*n, state));
+                        staying.push((checked.item.clone(), *refusal));
+                    }
                 }
             }
             sent.retain(|n| !kept.iter().any(|k| k.0 == *n));
@@ -389,7 +403,7 @@ impl<'a> Erase<'a> {
             (is_kept && file.item == c.item).then_some((c.item.path.as_str(), (n, c)))
         });
         let mut still: HashMap<&str, (usize, &'a Checked)> = still.collect();
-        let (seen, _) = self.list(still.values().map(|(_, c)| c.item.folder().to_string()).collect(), self.cancel)?;
+        let (seen, _) = self.list(still.values().map(|(_, c)| (&c.item, consent.is_none_or(|a| a.contains(&c.item)))), self.cancel)?;
         let mut count: HashMap<&str, usize> = HashMap::with_capacity(seen.len());
         seen.iter().for_each(|i| *count.entry(&i.path).or_default() += 1);
         let units = Units::of(&seen).units;
@@ -427,37 +441,58 @@ impl<'a> Erase<'a> {
         Ok((groups, staying))
     }
 
-    /// The files in some folders as the phone shows them now, and the folders that could not be read.
-    fn list(&self, folders: BTreeSet<String>, cancel: &Cancel) -> Tried<(Vec<Item>, HashSet<String>)> {
+    /// The files in the folders of some files as the phone shows them now, and the folders that could not be read.
+    /// For files with the mark it waits until they are there, or until the list grows no more.
+    fn list<'b>(&self, files: impl Iterator<Item = (&'b Item, bool)>, cancel: &Cancel) -> Tried<(Vec<Item>, HashSet<String>)> {
         let (mut items, mut unread) = (Vec::new(), HashSet::new());
+        let mut folders: BTreeMap<&str, HashSet<&str>> = BTreeMap::new();
+        for (item, is_awaited) in files {
+            let names = folders.entry(item.folder()).or_default();
+            if is_awaited {
+                names.insert(item.name());
+            }
+        }
         if folders.is_empty() {
             return Ok((items, unread));
         }
-        for folder in folders {
-            let own = folder.clone();
-            match self.line.ask(Rank::Copy, cancel, move |link| link.folder(&own)) {
-                Ok(entries) => items.extend(entries.into_iter().filter(|e| !e.is_folder).map(|e| {
-                    let path = if folder.is_empty() { e.name } else { format!("{folder}/{}", e.name) };
-                    Item { path, size: e.size, modified: e.modified }
-                })),
-                Err(Trouble::File(_)) => drop(unread.insert(folder)),
-                Err(other) => return Err(other),
+        let sleep = |pause: Duration| {
+            let start = Instant::now();
+            while start.elapsed() < pause && !cancel.is_set() {
+                std::thread::sleep(pause.min(Duration::from_millis(100)));
             }
+            if cancel.is_set() { Err(Trouble::Cancelled) } else { Ok(()) }
+        };
+        for (folder, names) in folders {
+            let is_whole = |list: &[Entry]| list.iter().filter(|e| names.contains(e.name.as_str())).count() >= names.len();
+            let Some(entries) = settled::entries(self.line, cancel, folder, &is_whole, self.pauses, &sleep)? else {
+                unread.insert(folder.to_string());
+                continue;
+            };
+            items.extend(entries.into_iter().filter(|e| !e.is_folder).map(|e| {
+                let path = if folder.is_empty() { e.name } else { format!("{folder}/{}", e.name) };
+                Item { path, size: e.size, modified: e.modified }
+            }));
         }
         self.line.ask(Rank::Copy, cancel, is_open)?;
         Ok((items, unread))
     }
 
     /// What became of files whose deleting was begun: the list tells it, and nothing is deleted again for it.
-    fn settle(&mut self, cancel: &Cancel) -> Tried<()> {
+    /// With `sure`, the files that the phone has said to be deleted, one look is enough. For all others the whole
+    /// list has to be there first, because a phone that was just connected shows only a part of it.
+    fn settle(&mut self, sure: Option<&HashSet<usize>>) -> Tried<()> {
         let begun = |s: &State| if let State::Deleting(place) = s { Some(place.clone()) } else { None };
         let open: Vec<(usize, String)> = self.journal.files.iter().enumerate().filter_map(|(n, f)| Some((n, begun(&f.state)?))).collect();
-        let folder = |n: usize| self.journal.files[n].item.folder();
-        let (seen, unread) = self.list(open.iter().map(|(n, _)| folder(*n).to_string()).collect(), cancel)?;
+        let item = |n: usize| &self.journal.files[n].item;
+        // One look only reads, so it may not be stopped
+        let never = Cancel::default();
+        let cancel = if sure.is_some() { &never } else { self.cancel };
+        let (seen, unread) = self.list(open.iter().map(|(n, _)| (item(*n), sure.is_none())), cancel)?;
         let seen: HashSet<&str> = seen.iter().map(|i| i.path.as_str()).collect();
-        let is_there = |n: usize| seen.contains(self.journal.files[n].item.path.as_str());
-        let states = open.into_iter().filter(|(n, _)| !unread.contains(folder(*n)));
-        let states = states.map(|(n, place)| (n, if is_there(n) { State::Found(place) } else { State::Deleted(place) })).collect();
+        let states = open.into_iter().filter(|(n, _)| !unread.contains(item(*n).folder())).filter_map(|(n, place)| {
+            if seen.contains(item(n).path.as_str()) { Some((n, State::Found(place))) } else { sure.is_none_or(|s| s.contains(&n)).then_some((n, State::Deleted(place))) }
+        });
+        let states = states.collect();
         self.journal.set_all(states).map_err(Trouble::Target)
     }
 }

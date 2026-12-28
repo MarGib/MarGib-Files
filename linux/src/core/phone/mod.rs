@@ -14,6 +14,7 @@ pub mod order;
 pub mod place;
 pub mod plan;
 pub mod scan;
+mod settled;
 pub mod target;
 pub mod task;
 pub mod there;

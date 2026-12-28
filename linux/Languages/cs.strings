@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "Telefon neodpověděl včas.";
 "The phone did not delete it." = "Telefon ho nesmazal.";
 "The phone disconnects at this file." = "Telefon se u tohoto souboru odpojuje.";
+"The phone does not show this file at the moment." = "Telefon tento soubor momentálně nezobrazuje.";
 "The phone has no content for this file. The original is probably only in the cloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen v cloudu.";
 "The phone has two files with this name." = "V telefonu jsou dva soubory s tímto názvem.";
 "The phone is charging but not sharing its files" = "Telefon se nabíjí, ale nesdílí soubory";
+"The phone is still preparing its list of photos. Copying continues by itself." = "Telefon ještě připravuje seznam fotek. Kopírování bude pokračovat samo.";
 "The phone refused several files one after another, so the program stopped." = "Telefon odmítl několik souborů za sebou, takže program přestal.";
 "The phone sent more than it had promised." = "Telefon poslal víc, než ohlásil.";
 "The phone stopped answering" = "Telefon přestal odpovídat";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
+"These files have no copy. The list says which ones and why." = "Tyto soubory nemají kopii. Seznam uvádí, které to jsou a proč.";
 "They stay on the phone." = "Zůstávají v telefonu.";
 "This cannot be undone." = "Tohle nejde vrátit zpět.";
 "This copy was not installed from the package, so the system cannot replace it." = "Tato kopie nebyla nainstalována z balíčku, takže ji systém nemůže nahradit.";

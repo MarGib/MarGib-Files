@@ -131,6 +131,8 @@ struct Fake {
     gone: Option<PathBuf>,
     is_iphone: bool,
     shows_nothing: bool,
+    /// So many more lists of folders show only every third file
+    partly_for: AtomicUsize,
 }
 
 impl Fake {
@@ -154,6 +156,7 @@ impl Fake {
             gone: None,
             is_iphone: false,
             shows_nothing: false,
+            partly_for: AtomicUsize::new(0),
         })
     }
     fn items(&self) -> Vec<Item> {
@@ -161,6 +164,10 @@ impl Fake {
     }
     fn set(&self, troubles: Troubles) {
         *self.troubles.lock().unwrap() = troubles;
+    }
+    /// A phone that has just been connected does not have all of its files yet.
+    fn is_hidden(&self, path: &str) -> bool {
+        self.partly_for.load(SeqCst) > 0 && !path.bytes().map(usize::from).sum::<usize>().is_multiple_of(3)
     }
     fn is_cable_out(&self) -> bool {
         let out = self.dice.one_in(self.troubles.lock().unwrap().cable);
@@ -246,12 +253,18 @@ impl Session for Talk {
         let start = if path.is_empty() { String::new() } else { format!("{path}/") };
         let mut entries: Vec<Entry> = Vec::new();
         for (path, p) in files.range(start.clone()..).take_while(|(p, _)| p.starts_with(&start)) {
+            if self.phone.is_hidden(path) {
+                continue;
+            }
             let rest = &path[start.len()..];
             match rest.split_once('/') {
                 Some((folder, _)) if entries.last().is_some_and(|e| e.name == folder) => {}
                 Some((folder, _)) => entries.push(Entry { name: folder.into(), is_folder: true, size: 0, modified: 0 }),
                 None => entries.push(Entry { name: rest.into(), is_folder: false, size: p.promised, modified: p.modified }),
             }
+        }
+        if !path.is_empty() {
+            let _ = self.phone.partly_for.try_update(SeqCst, SeqCst, |n| n.checked_sub(1));
         }
         // Its storage stays when all files are gone
         if path.is_empty() && entries.is_empty() && !self.phone.shows_nothing {
@@ -266,7 +279,8 @@ impl Session for Talk {
     fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>> {
         self.call(stop)?;
         let name = path.rsplit('/').next().unwrap().to_string();
-        let found = self.phone.files.lock().unwrap().get(path).map(|p| Entry { name, is_folder: false, size: p.promised, modified: p.modified });
+        let found =
+            self.phone.files.lock().unwrap().get(path).filter(|_| !self.phone.is_hidden(path)).map(|p| Entry { name, is_folder: false, size: p.promised, modified: p.modified });
         if let Some(after) = &mut *self.phone.after_look.lock().unwrap() {
             after(&self.phone, path);
         }
@@ -278,7 +292,7 @@ impl Session for Talk {
         if let Some(before) = &mut *self.phone.before_read.lock().unwrap() {
             before(&self.phone, path);
         }
-        let photo = self.phone.files.lock().unwrap().get(path).cloned().ok_or(Trouble::File("not found".into()))?;
+        let photo = self.phone.files.lock().unwrap().get(path).cloned().filter(|_| !self.phone.is_hidden(path)).ok_or(Trouble::File("not found".into()))?;
         let troubles = *self.phone.troubles.lock().unwrap();
         // At the first, the middle and the last byte of a piece and of the file, and anywhere
         let cut = |chance: u64| {
@@ -590,6 +604,60 @@ fn wrong_sizes_and_changes_are_named() {
     assert_eq!(failed, [0, 1, 2, 3, 4, 10]);
     phone.files.lock().unwrap().insert("Phone/DCIM/Camera/IMG_0010.jpg".into(), photo(1, 1));
     assert_eq!(verify(&phone, &journal), 6);
+}
+
+/// After a loose cable the phone shows only some of its files, and the others are not deleted for that.
+#[test]
+fn a_list_that_is_not_whole_yet() {
+    let place = Place::new("partly");
+    for seen_after in [1, 3] {
+        let phone = Fake::new(3, small_set(40));
+        let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+        let mut journal = start(&place, &phone);
+        let mut reads = 0;
+        *phone.before_read.lock().unwrap() = Some(Box::new(move |phone, _| {
+            reads += 1;
+            if reads == 10 {
+                phone.session.fetch_add(1, SeqCst);
+                phone.partly_for.store(seen_after, SeqCst);
+                // One was really deleted meanwhile
+                phone.files.lock().unwrap().remove("Phone/DCIM/Camera/IMG_0030.jpg");
+            }
+        }));
+        let was_told = AtomicBool::new(false);
+        let tell = |p: &Progress| {
+            was_told.fetch_or(p.now == Now::Listing, SeqCst);
+        };
+        let (end, checked) = Work::default().run(&line, &Bad::default(), &mut journal, &tell);
+        assert!(matches!(end, End::Done) && was_told.load(SeqCst));
+        assert_eq!(phone.partly_for.load(SeqCst), 0);
+        let failed: Vec<&str> = journal.files.iter().filter(|f| matches!(f.state, State::Failed(_))).map(|f| f.item.name()).collect();
+        assert_eq!((failed, checked.len()), (vec!["IMG_0030.jpg"], 39));
+        assert!(matches!(&journal.files[30].state, State::Failed(why) if why.contains("no longer")));
+        let _ = fs::remove_dir_all(&place.0);
+        fs::create_dir_all(&place.0).unwrap();
+    }
+}
+
+/// A file that the phone did not hear to delete is not called deleted because of a list that is not whole.
+#[test]
+fn a_list_that_is_not_whole_after_deleting() {
+    let place = Place::new("partly-deleted");
+    let phone = Fake::new(1, small_set(20));
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let disk = Bad::default();
+    let (mut journal, checked) = copied(&place, &phone, &line, &disk);
+    // The program was killed before the phone was asked
+    let begun = (0..20).map(|n| (n, State::Deleting(journal.files[n].state.place().unwrap().into()))).collect();
+    journal.set_all(begun).unwrap();
+    phone.partly_for.store(3, SeqCst);
+    let first = plan(&line, &disk, &mut journal, &checked);
+    assert_eq!((first.ready.len(), first.staying.len()), (20, 0));
+    assert!(journal.files.iter().all(|f| matches!(f.state, State::Found(_))));
+    // What was confirmed is waited for as well
+    phone.partly_for.store(3, SeqCst);
+    let erased = delete(&line, &disk, &mut journal, &checked, &first.ready);
+    assert_eq!((erased.deleted.len(), erased.staying.len(), erased.unknown), (20, 0, 0));
 }
 
 #[test]
@@ -967,13 +1035,13 @@ fn copied(place: &Place, phone: &Fake, line: &Line, disk: &Bad) -> (Journal, Vec
 }
 
 fn plan(line: &Line, disk: &dyn Disk, journal: &mut Journal, checked: &[Checked]) -> Plan {
-    Erase { line, disk, journal, checked, cancel: &Cancel::default(), tell: &|_, _| {} }.plan().unwrap()
+    Erase { line, disk, journal, checked, cancel: &Cancel::default(), pauses: &PAUSES, tell: &|_, _| {} }.plan().unwrap()
 }
 
 /// The user confirms all that was offered.
 fn delete(line: &Line, disk: &dyn Disk, journal: &mut Journal, checked: &[Checked], agreed: &[Item]) -> Erased {
     let agreed: HashSet<Item> = agreed.iter().cloned().collect();
-    Erase { line, disk, journal, checked, cancel: &Cancel::default(), tell: &|_, _| {} }.run(&agreed)
+    Erase { line, disk, journal, checked, cancel: &Cancel::default(), pauses: &PAUSES, tell: &|_, _| {} }.run(&agreed)
 }
 
 /// The only thing that counts: what the phone has lost is on the disk, exactly.
@@ -1066,7 +1134,7 @@ fn stays_when_anything_is_not_right() {
     all(self::plan(&Line::new(Arc::new(Phoned(iphone)), PATIENCE), &Bad::default(), &mut journal, &checked), Refusal::Route);
     let locked = Line::new(Arc::new(Phoned(Arc::new(Fake { shows_nothing: true, ..Arc::into_inner(Fake::new(1, [])).unwrap() }))), PATIENCE);
     let cancel = Cancel::default();
-    let result = Erase { line: &locked, disk: &Bad::default(), journal: &mut journal, checked: &checked, cancel: &cancel, tell: &|_, _| {} }.plan();
+    let result = Erase { line: &locked, disk: &Bad::default(), journal: &mut journal, checked: &checked, cancel: &cancel, pauses: &PAUSES, tell: &|_, _| {} }.plan();
     assert!(matches!(result, Err(Trouble::Away(Away::Locked))));
     assert!(phone.deleted.lock().unwrap().is_empty());
 }
@@ -1143,7 +1211,9 @@ fn a_phone_that_breaks_while_deleting() {
             rounds += 1;
             assert!(rounds < 400, "seed {seed}");
             let cancel = Cancel::default();
-            let Ok(plan) = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, tell: &|_, _| {} }.plan() else { continue };
+            let Ok(plan) = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, pauses: &PAUSES, tell: &|_, _| {} }.plan() else {
+                continue;
+            };
             let deleted = phone.deleted.lock().unwrap().len();
             let erased = delete(&line, &disk, &mut journal, &checked, &plan.ready);
             let now = phone.deleted.lock().unwrap().len() - deleted;
@@ -1178,7 +1248,7 @@ fn stops_at_the_first_trouble() {
         }
     };
     let consent: HashSet<Item> = agreed.iter().cloned().collect();
-    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &Cancel::default(), tell: &tell }.run(&consent);
+    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &Cancel::default(), pauses: &PAUSES, tell: &tell }.run(&consent);
     assert!(matches!(erased.end, erase::End::Disk));
     assert_eq!(erased.deleted.len(), 4);
     disk.taken_out.store(0, SeqCst);
@@ -1189,7 +1259,7 @@ fn stops_at_the_first_trouble() {
             cancel.cancel()
         }
     };
-    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, tell: &tell }.run(&consent);
+    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, pauses: &PAUSES, tell: &tell }.run(&consent);
     assert!(matches!(erased.end, erase::End::Cancelled));
     assert_eq!((erased.deleted.len(), erased.unknown), (6, 0));
     // Another photo takes the place of one just before its turn

@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "The phone did not answer in time.";
 "The phone did not delete it." = "The phone did not delete it.";
 "The phone disconnects at this file." = "The phone disconnects at this file.";
+"The phone does not show this file at the moment." = "The phone does not show this file at the moment.";
 "The phone has no content for this file. The original is probably only in the cloud." = "The phone has no content for this file. The original is probably only in the cloud.";
 "The phone has two files with this name." = "The phone has two files with this name.";
 "The phone is charging but not sharing its files" = "The phone is charging but not sharing its files";
+"The phone is still preparing its list of photos. Copying continues by itself." = "The phone is still preparing its list of photos. Copying continues by itself.";
 "The phone refused several files one after another, so the program stopped." = "The phone refused several files one after another, so the program stopped.";
 "The phone sent more than it had promised." = "The phone sent more than it had promised.";
 "The phone stopped answering" = "The phone stopped answering";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
+"These files have no copy. The list says which ones and why." = "These files have no copy. The list says which ones and why.";
 "They stay on the phone." = "They stay on the phone.";
 "This cannot be undone." = "This cannot be undone.";
 "This copy was not installed from the package, so the system cannot replace it." = "This copy was not installed from the package, so the system cannot replace it.";

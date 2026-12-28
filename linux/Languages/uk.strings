@@ -608,9 +608,11 @@
 "The phone did not answer in time." = "Телефон не відповів вчасно.";
 "The phone did not delete it." = "Телефон його не видалив.";
 "The phone disconnects at this file." = "Телефон від’єднується на цьому файлі.";
+"The phone does not show this file at the moment." = "Телефон зараз не показує цей файл.";
 "The phone has no content for this file. The original is probably only in the cloud." = "Телефон не має вмісту цього файлу. Оригінал, мабуть, лише в хмарі.";
 "The phone has two files with this name." = "У телефоні є два файли з такою назвою.";
 "The phone is charging but not sharing its files" = "Телефон заряджається, але не надає файлів";
+"The phone is still preparing its list of photos. Copying continues by itself." = "Телефон ще готує список фотографій. Копіювання продовжиться саме.";
 "The phone refused several files one after another, so the program stopped." = "Телефон відмовив кільком файлам поспіль, тому програма зупинилася.";
 "The phone sent more than it had promised." = "Телефон надіслав більше, ніж обіцяв.";
 "The phone stopped answering" = "Телефон перестав відповідати";
@@ -637,6 +639,7 @@
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
+"These files have no copy. The list says which ones and why." = "Ці файли не мають копії. Список показує, які саме і чому.";
 "They stay on the phone." = "Вони залишаються в телефоні.";
 "This cannot be undone." = "Це не можна скасувати.";
 "This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";

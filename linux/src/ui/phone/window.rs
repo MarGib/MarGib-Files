@@ -16,6 +16,7 @@ use margib_core::phone::choice::{Dates, Kinds};
 use margib_core::phone::erase::Refusal;
 use margib_core::phone::import::{End, Now};
 use margib_core::phone::journal::{self, History};
+use margib_core::phone::line::Line;
 use margib_core::phone::order::{FOLDERS, Folders, Order};
 use margib_core::phone::plan::{self, Phoned, Place, Plan, Wish};
 use margib_core::phone::scan::{self, Group};
@@ -36,6 +37,8 @@ use std::time::Duration;
 
 const WIDTH: i32 = 640;
 const DAY: i64 = 86_400;
+/// When the list of a phone is read again
+const LATER: [Duration; 2] = [Duration::from_secs(3), Duration::from_secs(15)];
 const KINDS: [(Kinds, &str, &str); 3] = [(Kinds::All, "all", "Photos and videos"), (Kinds::Photos, "photos", "Photos only"), (Kinds::Films, "films", "Videos only")];
 
 #[derive(Clone, Copy, PartialEq)]
@@ -656,18 +659,50 @@ impl Window {
                 Ok(Err(_)) | Err(_) => return,
                 Ok(Ok(())) => own.reading.set_text(if own.found.borrow().is_empty() { t("There are no photos on this phone.") } else { "" }),
             }
-            let items = own.found.borrow().clone();
-            let converts = line.phone().converts();
-            let phone = background(move || Phoned::new(items, converts)).await;
-            if cancel.is_set() {
+            if !own.take_list(&line, &cancel).await {
                 return;
             }
-            *own.phone.borrow_mut() = Arc::new(phone);
-            own.is_read.set(true);
-            own.show_groups();
-            own.show_periods();
-            own.count();
+            // Just after it was connected, a phone shows only a part of its files. The list is read again until
+            // nothing new comes; meanwhile everything can be chosen.
+            let mut pauses = LATER.iter();
+            while let Some(pause) = pauses.next() {
+                glib::timeout_future(*pause).await;
+                let known: HashSet<String> = own.found.borrow().iter().map(|i| i.path.clone()).collect();
+                let (work_line, work_cancel) = (line.clone(), cancel.clone());
+                let read = background(move || {
+                    let mut new = Vec::new();
+                    let result = scan::read(&work_line, is_phone, &work_cancel, &mut |items| new.extend(items.into_iter().filter(|i| !known.contains(&i.path))));
+                    result.is_ok().then_some(new)
+                });
+                let Some(new) = read.await.filter(|_| !cancel.is_set()) else { return };
+                if !new.is_empty() {
+                    own.found.borrow_mut().extend(new);
+                    pauses = LATER.iter();
+                    if !own.take_list(&line, &cancel).await {
+                        return;
+                    }
+                }
+            }
         });
+    }
+
+    /// Shows what was found so far. False when it is not wanted any more.
+    async fn take_list(self: &Rc<Self>, line: &Arc<Line>, cancel: &Cancel) -> bool {
+        let items = self.found.borrow().clone();
+        let converts = line.phone().converts();
+        let phone = background(move || Phoned::new(items, converts)).await;
+        if cancel.is_set() {
+            return false;
+        }
+        *self.phone.borrow_mut() = Arc::new(phone);
+        self.is_read.set(true);
+        if !self.found.borrow().is_empty() {
+            self.reading.set_text("");
+        }
+        self.show_groups();
+        self.show_periods();
+        self.count();
+        true
     }
 
     fn show_groups(self: &Rc<Self>) {
@@ -733,8 +768,10 @@ impl Window {
             Period::Between => t("From … to …").into(),
         };
         let titles: Vec<String> = periods.iter().map(title).collect();
+        let chosen = periods.iter().position(|p| *p == self.period_now()).unwrap_or(0);
         self.is_filling.set(true);
         self.period.set_model(Some(&gtk::StringList::new(&titles.iter().map(String::as_str).collect::<Vec<_>>())));
+        self.period.set_selected(chosen as u32);
         *self.periods.borrow_mut() = periods;
         self.is_filling.set(false);
     }
@@ -978,6 +1015,8 @@ impl Window {
 
     /// Shows a task instead of the choices.
     pub fn follow(self: &Rc<Self>, task: Arc<Task>) {
+        // The phone is needed for the files now
+        self.looks.borrow().cancel();
         *self.task.borrow_mut() = Some(task.clone());
         self.turn_to("work");
         clear(&self.work);
@@ -1080,7 +1119,7 @@ impl Window {
             End::Full | End::Disk(_) | End::BadDisk => self.ended.append(&notice("bad", "warning", &outcome.text(), &place)),
         }
         if failed > 0 {
-            let row = notice("warn", "warning", &tf("Not copied: {0}", &[&failed]), t("They stay on the phone."));
+            let row = notice("warn", "warning", &tf("Not copied: {0}", &[&grouped(failed as i64)]), t("These files have no copy. The list says which ones and why."));
             let (own, result) = (self.clone(), outcome.clone());
             row.append(&button(t("Show the list"), "link", move || report::show(&own.window, &result, true)));
             self.ended.append(&row);
