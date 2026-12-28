@@ -907,6 +907,9 @@ static void TestSidebar(void) {
     method_setImplementation(space, real);
     [Sidebar() measure];
     UNTIL(![texts()[3] isEqualToString:@"Free 1.5 GB"]);
+    [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];
+    CHECK(app.left.targets.count > 0);
+    for (NSString *action in @[@"cut:", @"copy:", @"paste:"]) CHECK([[app menuForPanel:app.left] indexOfItemWithTarget:nil andAction:NSSelectorFromString(action)] > 0);
     // The list of disks above a panel: the present one is marked, the numbers are fresh, the panel gets the keyboard.
     NSMenu *menu = [app disksMenuForPanel:app.right];
     CHECK(menu.numberOfItems > 0 && [menu.itemArray[0].title hasPrefix:MGDisplayName(@"/")]);
@@ -969,11 +972,11 @@ static void TestSidebar(void) {
     UNTIL(app.showsSidebar);
     Wait(0.6);
     CHECK(app.showsSidebar);   // also after the first animation has ended
+    CHECK(app.showsCommandLine);   // from the first start
+    Send(@"toggleCommandLine:");
     CHECK(!app.showsCommandLine);
     Send(@"toggleCommandLine:");
     CHECK(app.showsCommandLine);
-    Send(@"toggleCommandLine:");
-    CHECK(!app.showsCommandLine);
 }
 
 /// Contrast of two colours as WCAG 2 defines it, 1...21.

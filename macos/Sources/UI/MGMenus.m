@@ -295,6 +295,10 @@ static void AddTags(NSMenu *menu) {
         Add(m, L(@"Quick Look"), @"quickLook:", @"", 0);
         Add(m, L(@"Edit Text"), @"edit:", @"", 0);
         Line(m);
+        Add(m, L(@"Cut"), @"cut:", @"", 0);
+        Add(m, L(@"Copy"), @"copy:", @"", 0);
+        Add(m, L(@"Paste"), @"paste:", @"", 0);
+        Line(m);
         Add(m, right ? L(@"Copy to Right Panel →") : L(@"← Copy to Left Panel"), @"copyToOther:", @"", 0);
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
         Line(m);

@@ -601,7 +601,7 @@
 "%@ is a link to a folder and was skipped." = "%@ is een koppeling naar een map en is overgeslagen.";
 "%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again." = "%@: op de server kan dit bestand niet veilig worden vervangen, dus het oude is gebleven zoals het was. Verwijder het daar eerst en verstuur het nieuwe dan opnieuw.";
 "%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@." = "%@: de server reageerde niet meer tijdens het vervangen van het bestand. Het oude staat daar misschien onder de naam %@.";
-"The phone did not send the file." = "De telefoon heeft het bestand niet gestuurd.";
+"The phone did not send the file." = "De telefoon stuurde het bestand niet.";
 "The phone did not send the whole file." = "De telefoon heeft niet het hele bestand gestuurd.";
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "files: %@, %@" = "bestanden: %@, %@";

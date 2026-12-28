@@ -113,7 +113,7 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     };
     NSString *home = NSHomeDirectory();
     NSMutableArray<MGSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house.fill", home)];
-    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures"]) {
+    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures", @"Music", @"Movies"]) {
         NSString *path = [home stringByAppendingPathComponent:e];
         if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], MGFolderSymbol(home, e), path)];
     }
