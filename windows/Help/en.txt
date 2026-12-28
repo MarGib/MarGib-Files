@@ -254,7 +254,7 @@ Files encrypted here open in the version for macOS, and the other way round.
 == The app
 # settings Settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of Windows until you choose another.
-| [Theme] | Like Windows; light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender; dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange; in between: Sahara.
+| [Theme] | Like the system; light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender; dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange; in between: Sahara.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.

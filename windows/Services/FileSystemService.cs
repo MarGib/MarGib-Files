@@ -126,7 +126,7 @@ public static class FileSystemService
     {
         bool dir = e.IsDirectory;
         long size = e.Size;
-        if (dir) DirSizeCache.TryGetValue(fullPath, out size);
+        if (dir && !DirSizeCache.TryGetValue(fullPath, out size)) size = -1;
         string tag = "";
         if (tags.Count > 0 && tags.TryGetValue(fullPath, out var found)) tag = found;
         return new FileEntryItem
@@ -146,13 +146,13 @@ public static class FileSystemService
 
     private static readonly ConcurrentDictionary<string, string> Extensions = new(StringComparer.Ordinal);
 
-    // The same few extensions repeat thousands of times, so each upper-case text is made once
+    // The same few extensions repeat thousands of times, so each lower-case text is made once
     private static string ExtensionOf(string name)
     {
         int dot = name.LastIndexOf('.');
         if (dot < 0 || dot == name.Length - 1) return "";
         string raw = name.Substring(dot + 1);
-        return raw.Length > 12 ? raw.ToUpperInvariant() : Extensions.GetOrAdd(raw, x => x.ToUpperInvariant());
+        return raw.Length > 12 ? raw.ToLowerInvariant() : Extensions.GetOrAdd(raw, x => x.ToLowerInvariant());
     }
 
     private static void SetSizeRatios(List<FileEntryItem> items, long biggest)

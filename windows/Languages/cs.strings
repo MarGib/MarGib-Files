@@ -332,7 +332,7 @@
 "Letters and spaces" = "Písmena a mezery";
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
-"Like Windows" = "Jako Windows";
+"Like the system" = "Jako systém";
 "Line number, from 1 to {0}:" = "Číslo řádku od 1 do {0}:";
 "Line numbers" = "Čísla řádků";
 "Line {0}, column {1}" = "Řádek {0}, sloupec {1}";
@@ -784,6 +784,7 @@
 "{0} is a link to a folder and was skipped." = "{0} je odkaz na složku a byl přeskočen.";
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
+"Extensions stay as they are." = "Přípony zůstávají beze změny.";
 "{0} short" = "Chybí {0}";
 "{0}, files: {1}" = "{0}, soubory: {1}";
 "“Continue” goes on where it stopped." = "„Pokračovat“ naváže tam, kde kopírování skončilo.";

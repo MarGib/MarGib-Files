@@ -152,7 +152,7 @@ internal sealed partial class PhoneInPanel : IPlace
             if (files == null) return (new(), T("This folder is no longer on the phone."));
             var items = files.Select(ItemOf).ToList();
             if (Above(path) is { } above) items.Insert(0, Parent(above.Path));
-            else items.Insert(0, new FileEntryItem { Name = T("All photos and films"), FullPath = $"{_id}/{Media}", IsRemote = true, IsDirectory = true, IsFirst = true });
+            else items.Insert(0, new FileEntryItem { Name = T("All photos and films"), FullPath = $"{_id}/{Media}", IsRemote = true, IsDirectory = true, SizeBytes = -1, IsFirst = true });
             return (items, "");
         }
         catch (OperationCanceledException) { return (new(), ""); } // the panel shows something else already
@@ -166,8 +166,8 @@ internal sealed partial class PhoneInPanel : IPlace
 
     private FileEntryItem ItemOf(PhoneFile f) => new()
     {
-        Name = f.Name, FullPath = $"{_id}/{f.Path}", IsRemote = true, IsDirectory = f.IsFolder, SizeBytes = f.Size, Modified = f.Modified, IsHidden = f.Name.StartsWith(".", StringComparison.Ordinal),
-        Extension = f.IsFolder ? "" : Path.GetExtension(PhonePlace.SafeName(f.Name)).TrimStart('.').ToUpperInvariant(), Handle = f
+        Name = f.Name, FullPath = $"{_id}/{f.Path}", IsRemote = true, IsDirectory = f.IsFolder, SizeBytes = f.IsFolder ? -1 : f.Size, Modified = f.Modified, IsHidden = f.Name.StartsWith(".", StringComparison.Ordinal),
+        Extension = f.IsFolder ? "" : Path.GetExtension(PhonePlace.SafeName(f.Name)).TrimStart('.').ToLowerInvariant(), Handle = f
     };
 
     private Task<List<FileEntryItem>> ListMediaAsync(string path, Action<int> found, CancellationToken cancel) => Task.Run(() =>

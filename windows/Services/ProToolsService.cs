@@ -216,7 +216,7 @@ public static class ProToolsService
         if (format == "csv")
         {
             sb.AppendLine("Name,Ext,SizeBytes,Modified,Path");
-            foreach (var i in list) sb.AppendLine($"\"{i.Name.Replace("\"", "\"\"")}\",{i.Extension},{i.SizeBytes},{i.ModifiedDisplay},\"{i.FullPath.Replace("\"", "\"\"")}\"");
+            foreach (var i in list) sb.AppendLine($"\"{i.Name.Replace("\"", "\"\"")}\",{i.Extension},{Math.Max(0, i.SizeBytes)},{i.ModifiedDisplay},\"{i.FullPath.Replace("\"", "\"\"")}\"");
         }
         else if (format == "md")
         {

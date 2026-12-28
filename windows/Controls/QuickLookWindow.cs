@@ -129,7 +129,7 @@ internal sealed class QuickLookWindow : Window
         bool isFolder = Directory.Exists(path);
         var file = new FileInfo(path);
         string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
-        string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension.TrimStart('.').ToUpperInvariant() }.FileKind;
+        string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension }.FileKind;
         if (isFull && kind != "video") before!.FullScreen(false);
         Leave();
         (_path, _kind, Title, _closed) = (path, kind, name, new CancellationTokenSource());

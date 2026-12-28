@@ -204,7 +204,17 @@ public static class DialogsService
         string? password = null;
         var win = Ui.Dialog(owner, T("FTP, FTPS and SFTP sites"), 740);
 
-        var list = new ListBox { DisplayMemberPath = "Name", Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
+        var site = new FrameworkElementFactory(typeof(StackPanel));
+        foreach (var (property, size, strength) in new[] { (nameof(RemoteSite.Name), 12.0, 1.0), (nameof(RemoteSite.Address), 11.0, 0.8) })
+        {
+            var text = new FrameworkElementFactory(typeof(TextBlock));
+            text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(property));
+            text.SetValue(TextBlock.FontSizeProperty, size);
+            text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            text.SetValue(UIElement.OpacityProperty, strength);
+            site.AppendChild(text);
+        }
+        var list = new ListBox { ItemTemplate = new DataTemplate { VisualTree = site }, Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
         var name = Ui.Input();
         var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, StartValues.Protocol);
         var host = Ui.Input();
@@ -397,7 +407,7 @@ public static class DialogsService
             table.ItemsSource = plan.Select(p => new KeyValuePair<string, string>(Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName)).ToList();
             var changes = plan.Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
             string? problem = FindRenameProblem(changes);
-            note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count);
+            note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count) + ". " + T("Extensions stay as they are.");
             note.SetResourceReference(TextBlock.ForegroundProperty, problem != null ? "AccentRed" : "TextSecondary");
             apply.IsEnabled = problem == null && changes.Count > 0;
         }

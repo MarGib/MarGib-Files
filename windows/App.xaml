@@ -300,8 +300,8 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgSurfaceHover}" /></Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ButtonBg}" />
-                                <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectionBg}" />
+                                <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -658,8 +658,8 @@
                     <Setter Property="Background" Value="{DynamicResource BgTabHover}" />
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource ButtonBg}" />
-                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                    <Setter Property="Background" Value="{DynamicResource SelectionBg}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -679,7 +679,7 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource ButtonText}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SelectionText}" />
                 </Trigger>
             </Style.Triggers>
         </Style>

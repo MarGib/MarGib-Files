@@ -332,7 +332,7 @@
 "Letters and spaces" = "Buchstaben und Leerzeichen";
 "Light" = "Hell";
 "Light / dark" = "Hell / dunkel";
-"Like Windows" = "Wie Windows";
+"Like the system" = "Wie das System";
 "Line number, from 1 to {0}:" = "Zeilennummer von 1 bis {0}:";
 "Line numbers" = "Zeilennummern";
 "Line {0}, column {1}" = "Zeile {0}, Spalte {1}";
@@ -784,6 +784,7 @@
 "{0} is a link to a folder and was skipped." = "{0} ist eine Verknüpfung zu einem Ordner und wurde übersprungen.";
 "{0} of {1}" = "{0} von {1}";
 "{0} of {1} names change" = "{0} von {1} Namen werden geändert";
+"Extensions stay as they are." = "Endungen bleiben unverändert.";
 "{0} short" = "Es fehlen {0}";
 "{0}, files: {1}" = "{0}, Dateien: {1}";
 "“Continue” goes on where it stopped." = "„Weiter“ macht dort weiter, wo aufgehört wurde.";

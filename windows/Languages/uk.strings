@@ -332,7 +332,7 @@
 "Letters and spaces" = "Літери й пробіли";
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
-"Like Windows" = "Як у Windows";
+"Like the system" = "Як у системі";
 "Line number, from 1 to {0}:" = "Номер рядка, від 1 до {0}:";
 "Line numbers" = "Номери рядків";
 "Line {0}, column {1}" = "Рядок {0}, стовпець {1}";
@@ -784,6 +784,7 @@
 "{0} is a link to a folder and was skipped." = "{0} — посилання на папку, його пропущено.";
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
+"Extensions stay as they are." = "Розширення залишаються без змін.";
 "{0} short" = "Бракує {0}";
 "{0}, files: {1}" = "{0}, файлів: {1}";
 "“Continue” goes on where it stopped." = "«Продовжити» почне з місця, де все зупинилося.";

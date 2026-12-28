@@ -254,7 +254,7 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 == De app
 # settings Instellingen
 ^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen. De taal is die van Windows, tot je een andere kiest.
-| [Theme] | Zoals Windows; licht: Licht, Samoerai, Bamboe, Sakura, Sepia, Fjord, Lavendel; donker: Donker, Dark Ocean, Dracula, Solarized Dark, Hoog contrast, Matrix, Orange; ertussenin: Sahara.
+| [Theme] | Zoals het systeem; licht: Licht, Samoerai, Bamboe, Sakura, Sepia, Fjord, Lavendel; donker: Donker, Dark Ocean, Dracula, Solarized Dark, Hoog contrast, Matrix, Orange; ertussenin: Sahara.
 | [Language] | Verandert meteen de hele app, ook deze help.
 | [Typing filters the list] | Uit: typen springt naar een naam.
 | [Calculate folder sizes automatically] | Zet dit uit bij trage netwerkschijven.

@@ -485,14 +485,14 @@ public partial class MainWindow : Window
         {
             if (it.IsParentEntry) { all--; continue; }
             if (it.IsDirectory) folders++; else files++;
-            total += it.SizeBytes;
+            total += Math.Max(0, it.SizeBytes);
             if (!grid.IsSelected(it)) continue;
             selected++;
-            chosen += it.SizeBytes;
+            chosen += Math.Max(0, it.SizeBytes);
         }
         string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
         if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
-        if (selected > 0) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
+        if (selected > 1) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
         (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;

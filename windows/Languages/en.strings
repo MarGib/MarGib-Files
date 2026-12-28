@@ -332,7 +332,7 @@
 "Letters and spaces" = "Letters and spaces";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
-"Like Windows" = "Like Windows";
+"Like the system" = "Like the system";
 "Line number, from 1 to {0}:" = "Line number, from 1 to {0}:";
 "Line numbers" = "Line numbers";
 "Line {0}, column {1}" = "Line {0}, column {1}";
@@ -784,6 +784,7 @@
 "{0} is a link to a folder and was skipped." = "{0} is a link to a folder and was skipped.";
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} names change" = "{0} of {1} names change";
+"Extensions stay as they are." = "Extensions stay as they are.";
 "{0} short" = "{0} short";
 "{0}, files: {1}" = "{0}, files: {1}";
 "“Continue” goes on where it stopped." = "“Continue” goes on where it stopped.";

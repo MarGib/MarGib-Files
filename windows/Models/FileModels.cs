@@ -35,6 +35,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     private string? _cachedSizeDisplay;
 
     private long _sizeBytes;
+    /// <summary>Below zero for a folder whose size is not counted yet.</summary>
     public long SizeBytes
     {
         get => _sizeBytes;
@@ -69,22 +70,22 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         string e = (Extension ?? "").TrimStart('.').ToLowerInvariant();
         return e switch
         {
-            "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" => "exe",
-            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" => "img",
+            "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" or "sh" or "bash" or "run" or "appimage" or "deb" or "rpm" or "snap" or "flatpak" or "flatpakref" or "bin" or "apk" => "exe",
+            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" or "xcf" or "raw" or "cr2" or "cr3" or "nef" or "arw" or "dng" => "img",
             "pdf" => "pdf",
             "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
-            "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" => "sheet",
-            "zip" or "rar" or "7z" or "tar" or "gz" or "bz2" or "xz" or "iso" or "dmg" => "zip",
-            "mp3" or "flac" or "wav" or "ogg" or "m4a" or "aac" or "wma" => "audio",
-            "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" or "3gp" => "video",
-            "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "java" or "go" or "rs" => "code",
-            "txt" or "md" or "ini" or "log" or "cfg" or "conf" or "env" => "text",
-            "lnk" or "url" => "lnk",
+            "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" or "odp" => "sheet",
+            "zip" or "rar" or "7z" or "tar" or "gz" or "bz2" or "xz" or "zst" or "tgz" or "txz" or "iso" or "dmg" => "zip",
+            "mp3" or "flac" or "wav" or "ogg" or "oga" or "opus" or "m4a" or "aac" or "wma" => "audio",
+            "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" or "3gp" or "mts" or "m2ts" or "mpg" or "mpeg" or "ogv" => "video",
+            "c" or "cc" or "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "hpp" or "java" or "go" or "rs" or "rb" or "php" or "lua" or "pl" or "vue" or "kt" or "swift" or "m" => "code",
+            "txt" or "md" or "ini" or "log" or "cfg" or "conf" or "env" or "toml" => "text",
+            "lnk" or "url" or "desktop" => "lnk",
             _ => "other"
         };
     }
 
-    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : SizeBytes < 0 ? "" : FormatBytes(SizeBytes);
+    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry || SizeBytes < 0 ? "" : FormatBytes(SizeBytes);
 
     public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
 
@@ -111,6 +112,8 @@ public sealed class RemoteSite
     public string Username { get; set; } = string.Empty;
     public string RemotePath { get; set; } = "/";
     public bool PassiveMode { get; set; } = true;
+    public string Address => $"{Protocol}  {Host}";
+    public override string ToString() => Name; // for screen readers and for finding by typing
 }
 
 public sealed class TransferJob : INotifyPropertyChanged

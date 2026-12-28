@@ -29,10 +29,10 @@ public partial class MainWindow
             return;
         }
 
-        string path = item.FullPath, kind = item.FileKind, ext = item.Extension.ToLowerInvariant();
+        string path = item.FullPath, kind = item.FileKind, ext = item.Extension;
         TxtPreviewTitle.Text = item.Name;
         TxtPreviewTitle.ToolTip = path;
-        var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.IsDirectory && item.SizeBytes <= 0 ? "" : item.SizeDisplay, "", "", item.ModifiedDisplay };
+        var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.SizeDisplay, "", "", item.ModifiedDisplay };
         ShowFacts(facts);
         if (ActiveTab.Place is { } place)
         {

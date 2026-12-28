@@ -332,7 +332,7 @@
 "Letters and spaces" = "Letters en spaties";
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
-"Like Windows" = "Zoals Windows";
+"Like the system" = "Zoals het systeem";
 "Line number, from 1 to {0}:" = "Regelnummer, van 1 tot {0}:";
 "Line numbers" = "Regelnummers";
 "Line {0}, column {1}" = "Regel {0}, kolom {1}";
@@ -784,6 +784,7 @@
 "{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} names change" = "Namen die veranderen: {0} van {1}";
+"Extensions stay as they are." = "Extensies blijven ongewijzigd.";
 "{0} short" = "{0} te weinig";
 "{0}, files: {1}" = "{0}, bestanden: {1}";
 "“Continue” goes on where it stopped." = "“Ga door” gaat verder waar het stopte.";

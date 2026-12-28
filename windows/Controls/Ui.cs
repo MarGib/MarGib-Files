@@ -148,7 +148,14 @@ internal static class Ui
         var grid = new DataGrid { IsReadOnly = true, Margin = new Thickness(0, 10, 0, 0), EnableRowVirtualization = true };
         VirtualizingPanel.SetVirtualizationMode(grid, VirtualizationMode.Recycling);
         foreach (var (title, property, width) in columns)
-            grid.Columns.Add(new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true });
+        {
+            var column = new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true };
+            grid.Columns.Add(column);
+            if (property is not ("Size" or "SizeText" or "SizeDisplay" or "Packed")) continue;
+            // Numbers are compared more easily when they end in one line
+            column.ElementStyle = new Style(typeof(TextBlock), column.ElementStyle) { Setters = { new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right) } };
+            column.HeaderStyle = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), (Style)grid.FindResource(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader))) { Setters = { new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right) } };
+        }
         return grid;
     }
 
