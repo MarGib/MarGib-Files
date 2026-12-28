@@ -82,7 +82,12 @@ public static class LocalizationService
     {
         CurrentCode = code;
         var texts = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (ReadPacked($"{code}.strings") is { } packed) Parse(packed, texts);
+        // Built in are only the texts, a line each, in the order of the keys, which all languages share
+        if (ReadPacked(code) is { } packed)
+        {
+            string[] keys = ReadPacked("keys")!.Split('\n'), lines = packed.Split('\n');
+            for (int i = 0; i < keys.Length; i++) texts[Unescape(keys[i])] = Unescape(lines[i]);
+        }
         string own = Path.Combine(LangFolder, code + ".strings");
         try { if (File.Exists(own)) Parse(File.ReadAllText(own, Encoding.UTF8), texts); }
         catch (IOException) { }
