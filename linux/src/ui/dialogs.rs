@@ -22,15 +22,18 @@ pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::W
     set_tip(&close, t("Close"));
     bar.set_end_widget(Some(&close));
     window.set_titlebar(Some(&gtk::WindowHandle::builder().child(&bar).build()));
-    let own = window.clone();
-    close.connect_clicked(move |_| own.close());
-    let keys = gtk::EventControllerKey::new();
-    let own = window.clone();
-    keys.connect_key_pressed(move |_, key, _, _| {
-        if key != gdk::Key::Escape {
-            return glib::Propagation::Proceed;
+    // Weak, because a window that its own buttons keep is never freed
+    let own = window.downgrade();
+    close.connect_clicked(move |_| {
+        if let Some(window) = own.upgrade() {
+            window.close();
         }
-        own.close();
+    });
+    let keys = gtk::EventControllerKey::new();
+    let own = window.downgrade();
+    keys.connect_key_pressed(move |_, key, _, _| {
+        let Some(window) = own.upgrade().filter(|_| key == gdk::Key::Escape) else { return glib::Propagation::Proceed };
+        window.close();
         glib::Propagation::Stop
     });
     window.add_controller(keys);
@@ -46,13 +49,13 @@ pub fn text(text: &str) -> gtk::Label {
 /// One question at a time: the answer is given once, by a button or by closing the window.
 pub struct Answer<T> {
     sender: RefCell<Option<oneshot::Sender<T>>>,
-    window: gtk::Window,
+    window: glib::WeakRef<gtk::Window>,
 }
 
 impl<T: 'static> Answer<T> {
     pub fn new(window: &gtk::Window) -> (Rc<Self>, oneshot::Receiver<T>) {
         let (sender, receiver) = oneshot::channel();
-        let answer = Rc::new(Answer { sender: RefCell::new(Some(sender)), window: window.clone() });
+        let answer = Rc::new(Answer { sender: RefCell::new(Some(sender)), window: window.downgrade() });
         let own = answer.clone();
         window.connect_close_request(move |_| {
             own.sender.take();
@@ -65,7 +68,9 @@ impl<T: 'static> Answer<T> {
         if let Some(sender) = self.sender.take() {
             let _ = sender.send(value);
         }
-        self.window.close();
+        if let Some(window) = self.window.upgrade() {
+            window.close();
+        }
     }
 }
 
