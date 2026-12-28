@@ -462,7 +462,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (void)symbol:(NSString *)symbol text:(NSString *)text { _image.image = MGSymbol(symbol, nil); _text.stringValue = text; }
 @end
 
-/// One theme of the picker.
+/// One theme of the picker. The themes are one stop for the Tab key, as radio buttons are: the chosen one. The arrows choose another.
 @interface MGSwatch : MGButton
 @property MGTheme *theme;
 @end
@@ -472,6 +472,16 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (NSEdgeInsets)alignmentRectInsets { return NSEdgeInsetsZero; }
 - (NSRect)focusRingMaskBounds { return self.bounds; }
 - (void)drawFocusRingMask { [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:9 yRadius:9] fill]; }
+- (BOOL)canBecomeKeyView { return self.state && super.canBecomeKeyView; }
+- (id)accessibilityValue { return @(self.state); }
+- (void)keyDown:(NSEvent *)event {
+    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
+    NSInteger step = key == NSRightArrowFunctionKey || key == NSDownArrowFunctionKey ? 1 : key == NSLeftArrowFunctionKey || key == NSUpArrowFunctionKey ? -1 : 0;
+    if (!step) { [super keyDown:event]; return; }
+    NSArray<NSView *> *all = ((NSStackView *)self.superview).arrangedSubviews;
+    NSInteger next = (NSInteger)[all indexOfObject:self] + step;
+    if (next >= 0 && next < (NSInteger)all.count) [(MGSwatch *)all[next] performClick:nil];
+}
 
 static void DrawWindow(MGTheme *theme, NSRect r) {
     [theme.background set];
@@ -511,6 +521,8 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     if (!(self = [super initWithFrame:frame])) return nil;
     self.distribution = NSStackViewDistributionEqualSpacing;
     self.spacing = 2;
+    self.accessibilityElement = YES;
+    self.accessibilityRole = NSAccessibilityRadioGroupRole;
     NSArray *names = MGTheme.names, *titles = MGTheme.titles;
     __weak MGThemePicker *me = self;
     for (NSUInteger i = 0; i < names.count; i++) {
@@ -526,6 +538,13 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
 }
 - (void)setSelected:(NSString *)selected {
     _selected = [selected copy];
-    for (MGSwatch *s in self.arrangedSubviews) { s.state = [s.theme.name isEqualToString:selected]; s.needsDisplay = YES; }
+    MGSwatch *chosen = nil;
+    for (MGSwatch *s in self.arrangedSubviews) {
+        s.state = [s.theme.name isEqualToString:selected];
+        s.needsDisplay = YES;
+        if (s.state) chosen = s;
+    }
+    NSResponder *focus = self.window.firstResponder;   // goes along, so that never two themes are marked
+    if (chosen && focus != chosen && [focus isKindOfClass:MGSwatch.class]) [self.window makeFirstResponder:chosen];
 }
 @end
