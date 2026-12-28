@@ -45,6 +45,8 @@ Używam macOS, Windows i Linuksa, i na każdym z nich praca z plikami wyglądał
 
 Na Macu lubiłem to, że spacja od razu pokazuje zawartość pliku. W Windows i Ubuntu nie ma tego od razu w systemie. Menedżerów plików jest dużo, ale nie znalazłem takiego, który miałby wszystko, czego potrzebowałem.
 
+A potem przychodzi dzień porządków. Pliki leżą na wielu komputerach z różnymi systemami, a wśród nich setki filmów z telefonu o nazwach, z których nic nie wynika. Chciałem zajrzeć do każdego spacją, zamknąć okno, nadać porządną nazwę i iść dalej, zwykle bez dodatkowego odtwarzacza i na każdym komputerze tak samo.
+
 Dlatego powstał MarGib Files. Na wszystkich trzech systemach wygląda i działa podobnie i ma te same główne skróty: `F5` kopiuje, `Spacja` pokazuje plik, a tam, gdzie Mac ma `⌘`, pozostałe mają zwykle `Ctrl`. Kto zna go na jednym komputerze, siada do każdego innego i wie, co robić. Na Windows nie trzeba go nawet instalować, wystarczy uruchomić jeden plik. I jest darmowy, dla każdego.
 
 *Mariusz Gibki*
