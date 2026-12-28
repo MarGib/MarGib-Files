@@ -9,7 +9,7 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 
 # window A janela
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `Tab` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
 | Títulos das colunas | Um clique ordena, outro inverte a ordem.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
@@ -27,7 +27,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^newFolder: | Cria uma pasta no painel ativo.
 ^search: | Procura arquivos pelo nome ou pelo texto dentro deles.
 ^siteManager: | Abre um servidor: FTP, FTPS ou SFTP.
-^photosFromPhone: | Copia fotos e vídeos de um cartão de memória, uma câmera ou um telefone.
+^photosFromPhone: | Copia fotos e vídeos de um iPhone, um telefone Android ou uma câmera.
 ^comparePanels: | Colore o que difere entre as duas pastas. Pressionar de novo encerra.
 ^syncFolders: | Lista o que falta ou é mais novo em cada lado e copia o que você confirmar.
 ^multiRename: | Muda o nome de todos os arquivos marcados de uma vez.
@@ -146,15 +146,16 @@ A fileira de baixo mostra linha, coluna e codificação, e tem os botões [Wrap 
 
 == Fotos e nuvem
 # phone Fotos de um telefone
-1. Insira o cartão de memória ou conecte a câmera ou o telefone. Funciona tudo o que o Windows mostra como disco com letra.
-2. Escolha [Photos from a Phone…].
+1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
+2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
 3. Escolha a pasta e, se quiser, [A folder for every month].
 4. Clique em [Copy].
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
 - As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
-- Uma importação interrompida continua de onde parou quando você a inicia de novo.
+- Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
 - No fim você vê quais arquivos não puderam ser copiados e por quê.
-> Um iPhone e a maioria dos telefones Android não recebem letra no Windows. Abra-os no Explorador, copie as fotos para uma pasta e escolha aqui essa pasta.
+- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
+> Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
 iCloud Drive, Google Drive, Dropbox e OneDrive aparecem na barra lateral quando estão configurados neste computador.
@@ -255,7 +256,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.
 **As teclas F mudam o volume ou o brilho.** Segure `Fn`. Em muitos notebooks, `Fn+Esc` troca essas teclas de vez.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe na Lixeira.
-**Meu telefone não aparece.** O Windows só dá letra a alguns telefones. Copie antes as fotos no Explorador e depois escolha essa pasta em [Photos from a Phone…].
+**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.

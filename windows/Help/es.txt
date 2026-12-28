@@ -9,7 +9,7 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 
 # window La ventana
 | Dos paneles | El activo tiene un borde de color. Los comandos actúan sobre él y las copias van al otro. `Tab` o un clic cambia el panel activo.
-| Barra lateral | Lugares, marcadores, carpetas en la nube y discos. Un clic abre un lugar en el panel activo, `Alt` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre. `F9` la oculta y la muestra.
+| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `Alt` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre. `F9` la oculta y la muestra.
 | Encima de un panel | Atrás, adelante, arriba, la ruta, el filtro, una estrella para los marcadores y + para una pestaña nueva. Se puede hacer clic en cada parte de la ruta.
 | Títulos de las columnas | Un clic ordena, otro invierte el orden.
 | Debajo de un panel | Número y tamaño de los archivos, tamaño de la selección y espacio libre.
@@ -27,7 +27,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^newFolder: | Crea una carpeta en el panel activo.
 ^search: | Busca archivos por nombre o por el texto que contienen.
 ^siteManager: | Abre un servidor: FTP, FTPS o SFTP.
-^photosFromPhone: | Copia fotos y vídeos de una tarjeta de memoria, una cámara o un teléfono.
+^photosFromPhone: | Copia fotos y vídeos de un iPhone, un teléfono Android o una cámara.
 ^comparePanels: | Colorea las diferencias entre las dos carpetas. Otra pulsación lo termina.
 ^syncFolders: | Enumera lo que falta o es más reciente en cada lado y copia lo que confirmes.
 ^multiRename: | Cambia de una vez los nombres de todos los archivos marcados.
@@ -146,15 +146,16 @@ La fila inferior muestra línea, columna y codificación, y tiene los botones [W
 
 == Fotos y nube
 # phone Fotos de un teléfono
-1. Inserta la tarjeta de memoria o conecta la cámara o el teléfono. Sirve todo lo que Windows muestra como disco con letra.
-2. Elige [Photos from a Phone…].
+1. Conecta el teléfono con un cable. **iPhone:** desbloquéalo y toca “Confiar”. **Android:** en el aviso de USB elige “Transferir fotos (PTP)”.
+2. Elige [Photos from a Phone…] o haz clic en el teléfono de la barra lateral.
 3. Elige la carpeta y, si quieres, [A folder for every month].
 4. Haz clic en [Copy].
 ^photosFromPhone: | Copia los originales de un teléfono o una cámara.
 - Las fotos que ya están en la carpeta se omiten, así que puedes repetir la importación cuando quieras.
-- Una importación interrumpida sigue donde se detuvo cuando la vuelves a iniciar.
+- Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
 - Al final ves qué archivos no se pudieron copiar y por qué.
-> Un iPhone y la mayoría de los teléfonos Android no tienen letra en Windows. Ábrelos en el Explorador, copia las fotos a una carpeta y elige aquí esa carpeta.
+- Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC.
+> Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
 # cloud Archivos en la nube
 iCloud Drive, Google Drive, Dropbox y OneDrive están en la barra lateral si los usas en este equipo.
@@ -255,7 +256,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **Una carpeta está vacía o no se puede leer.** El mensaje del panel dice por qué. Las carpetas de otros usuarios y del propio Windows solo están abiertas a los administradores.
 **Las teclas F cambian el volumen o el brillo.** Mantén `Fn`. En muchos portátiles, `Fn+Esc` cambia estas teclas de forma permanente.
 **Un archivo se reemplazó o eliminó por error.** Pulsa {undo:} o mira en la Papelera.
-**El teléfono no aparece.** Windows solo da letra a algunos teléfonos. Copia antes las fotos en el Explorador y luego elige esa carpeta en [Photos from a Phone…].
+**El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferir fotos (PTP)”. Prueba otro cable, porque algunos solo cargan.
 **Una película no se reproduce.** Usa el botón del reproductor que la abre en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
 **¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques.

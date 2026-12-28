@@ -49,7 +49,6 @@
 "Checksums" = "Controlesommen";
 "Checksums (SHA-256, MD5)…" = "Controlesommen (SHA-256, MD5)…";
 "Choose a file with subtitles" = "Kies een bestand met ondertitels";
-"Choose the folder with photos." = "Kies de map met foto’s.";
 "Choose…" = "Kies…";
 "Clear finished" = "Wis voltooide";
 "Click: active panel • Alt+click: opposite panel" = "Klik: actief paneel • Alt+klik: ander paneel";
@@ -67,6 +66,7 @@
 "Comparing contents…" = "Inhoud wordt vergeleken…";
 "Comparison off." = "Vergelijking uit.";
 "Connect" = "Verbind";
+"Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message." = "Verbind de telefoon met een kabel. iPhone: ontgrendel hem en tik op “Vertrouw”. Android: kies “Foto’s overzetten (PTP)” in de USB-melding.";
 "Connect to a Windows share" = "Verbind met een Windows-share";
 "Connect to a Windows Share (SMB)…" = "Verbind met Windows-share (SMB)…";
 "Connected" = "Verbonden";
@@ -76,6 +76,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copy" = "Kopieer";
 "Copy Path" = "Kopieer pad";
+"Copy photos and films…" = "Kopieer foto’s en films…";
 "Copy selected" = "Kopieer selectie";
 "Copy through a local folder." = "Kopieer via een lokale map.";
 "Copy to Other Panel" = "Kopieer naar ander paneel";
@@ -192,6 +193,7 @@
 "Home" = "Thuismap";
 "In the Recycle Bin" = "In de Prullenbak";
 "Invert Selection" = "Keer selectie om";
+"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
 "Issued to" = "Uitgegeven aan";
 "It is no longer in the Recycle Bin." = "Het staat niet meer in de Prullenbak.";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
@@ -288,9 +290,10 @@
 "Paste" = "Plak";
 "Paste a checksum to compare:" = "Plak een controlesom om te vergelijken:";
 "Path copied." = "Pad gekopieerd.";
-"Photo Import" = "Foto-import";
+"Phones" = "Telefoons";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
+"Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Foto’s die al in de map staan, worden overgeslagen. Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het verder waar het was gestopt.";
 "Pictures" = "Afbeeldingen";
 "Places" = "Locaties";
 "Plain FTP sends passwords unencrypted." = "Gewone FTP verstuurt wachtwoorden onversleuteld.";
@@ -401,17 +404,22 @@
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";
+"The disk with the photos is not there. Connect it and copying goes on." = "De schijf met de foto’s is er niet. Sluit hem aan en het kopiëren gaat verder.";
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
 "The largest files:" = "De grootste bestanden:";
 "The new version did not start. The previous version has been restored." = "De nieuwe versie is niet gestart. De vorige is hersteld.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
+"The phone has no content for this file. The original is probably only in iCloud." = "De telefoon heeft geen inhoud voor dit bestand. Het origineel staat waarschijnlijk alleen in iCloud.";
+"The phone is not connected. Plug it in and copying goes on." = "De telefoon is niet verbonden. Sluit hem aan en het kopiëren gaat verder.";
+"The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The server refused the user name or the password." = "De server weigerde de gebruikersnaam of het wachtwoord.";
 "Theme" = "Thema";
 "Theme:" = "Thema:";
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
+"There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
 "This disk has no Recycle Bin." = "Dit station heeft geen Prullenbak.";
@@ -423,7 +431,6 @@
 "This works on local folders only." = "Dit werkt alleen in lokale mappen.";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
-"Tools" = "Hulpmiddelen";
 "Tooltip delay:" = "Vertraging van tips:";
 "Transfers" = "Overdrachten";
 "Trust this certificate" = "Dit certificaat vertrouwen";
@@ -431,6 +438,7 @@
 "Typing filters the list" = "Typen filtert de lijst";
 "Undo" = "Herstel";
 "Unknown certificate" = "Onbekend certificaat";
+"Unlock the phone and tap “Trust” if it asks." = "Ontgrendel de telefoon en tik op “Vertrouw” als daarom wordt gevraagd.";
 "Unpack" = "Pak uit";
 "Unpack all" = "Pak alles uit";
 "Unpack selected" = "Pak selectie uit";
@@ -452,7 +460,6 @@
 "Where to" = "Waarheen";
 "Windows cannot play this file by itself." = "Windows kan dit bestand niet zelf afspelen.";
 "Windows cannot verify the certificate of {0}." = "Windows kan het certificaat van {0} niet controleren.";
-"Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped." = "Werkt met geheugenkaarten, camera’s en telefoons die als station met een letter verschijnen. Foto’s die er al zijn worden overgeslagen en een onderbroken kopie gaat verder waar die stopte.";
 "Wrap lines" = "Breek regels af";
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";

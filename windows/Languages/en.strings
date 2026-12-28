@@ -49,7 +49,6 @@
 "Checksums" = "Checksums";
 "Checksums (SHA-256, MD5)…" = "Checksums (SHA-256, MD5)…";
 "Choose a file with subtitles" = "Choose a file with subtitles";
-"Choose the folder with photos." = "Choose the folder with photos.";
 "Choose…" = "Choose…";
 "Clear finished" = "Clear finished";
 "Click: active panel • Alt+click: opposite panel" = "Click: active panel • Alt+click: opposite panel";
@@ -67,6 +66,7 @@
 "Comparing contents…" = "Comparing contents…";
 "Comparison off." = "Comparison off.";
 "Connect" = "Connect";
+"Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message." = "Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message.";
 "Connect to a Windows share" = "Connect to a Windows share";
 "Connect to a Windows Share (SMB)…" = "Connect to a Windows Share (SMB)…";
 "Connected" = "Connected";
@@ -76,6 +76,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copy" = "Copy";
 "Copy Path" = "Copy Path";
+"Copy photos and films…" = "Copy photos and films…";
 "Copy selected" = "Copy selected";
 "Copy through a local folder." = "Copy through a local folder.";
 "Copy to Other Panel" = "Copy to Other Panel";
@@ -192,6 +193,7 @@
 "Home" = "Home";
 "In the Recycle Bin" = "In the Recycle Bin";
 "Invert Selection" = "Invert Selection";
+"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
 "Issued to" = "Issued to";
 "It is no longer in the Recycle Bin." = "It is no longer in the Recycle Bin.";
 "Join Parts (.001)" = "Join Parts (.001)";
@@ -288,9 +290,10 @@
 "Paste" = "Paste";
 "Paste a checksum to compare:" = "Paste a checksum to compare:";
 "Path copied." = "Path copied.";
-"Photo Import" = "Photo Import";
+"Phones" = "Phones";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
+"Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped.";
 "Pictures" = "Pictures";
 "Places" = "Places";
 "Plain FTP sends passwords unencrypted." = "Plain FTP sends passwords unencrypted.";
@@ -401,17 +404,22 @@
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
+"The disk with the photos is not there. Connect it and copying goes on." = "The disk with the photos is not there. Connect it and copying goes on.";
 "The file was changed by another program." = "The file was changed by another program.";
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
 "The largest files:" = "The largest files:";
 "The new version did not start. The previous version has been restored." = "The new version did not start. The previous version has been restored.";
 "The passwords differ." = "The passwords differ.";
+"The phone has no content for this file. The original is probably only in iCloud." = "The phone has no content for this file. The original is probably only in iCloud.";
+"The phone is not connected. Plug it in and copying goes on." = "The phone is not connected. Plug it in and copying goes on.";
+"The photo is no longer on the phone." = "The photo is no longer on the phone.";
 "The picture of this film cannot be rotated." = "The picture of this film cannot be rotated.";
 "The server refused the user name or the password." = "The server refused the user name or the password.";
 "Theme" = "Theme";
 "Theme:" = "Theme:";
 "There are no files on the clipboard." = "There are no files on the clipboard.";
+"There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "This disk has no Recycle Bin." = "This disk has no Recycle Bin.";
@@ -423,7 +431,6 @@
 "This works on local folders only." = "This works on local folders only.";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
-"Tools" = "Tools";
 "Tooltip delay:" = "Tooltip delay:";
 "Transfers" = "Transfers";
 "Trust this certificate" = "Trust this certificate";
@@ -431,6 +438,7 @@
 "Typing filters the list" = "Typing filters the list";
 "Undo" = "Undo";
 "Unknown certificate" = "Unknown certificate";
+"Unlock the phone and tap “Trust” if it asks." = "Unlock the phone and tap “Trust” if it asks.";
 "Unpack" = "Unpack";
 "Unpack all" = "Unpack all";
 "Unpack selected" = "Unpack selected";
@@ -452,7 +460,6 @@
 "Where to" = "Where to";
 "Windows cannot play this file by itself." = "Windows cannot play this file by itself.";
 "Windows cannot verify the certificate of {0}." = "Windows cannot verify the certificate of {0}.";
-"Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped." = "Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped.";
 "Wrap lines" = "Wrap lines";
 "Wrong password or damaged file." = "Wrong password or damaged file.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";

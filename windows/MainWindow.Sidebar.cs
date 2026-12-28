@@ -72,6 +72,21 @@ public partial class MainWindow
         }
     }
 
+    private List<PortableDevices.Device> _phones = new();
+    private int _phoneLook;
+
+    /// <summary>Phones and cameras without a letter. Windows announces every device many times, so only the last one counts.</summary>
+    private async Task RefreshPhonesAsync()
+    {
+        int look = ++_phoneLook;
+        await Task.Delay(700);
+        if (look != _phoneLook) return;
+        var found = await Task.Run(PortableDevices.List);
+        if (look != _phoneLook || found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id))) return;
+        _phones = found;
+        BuildSidebar();
+    }
+
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
     {
         _drives = drives.Where(d => d != null).Select(d => d!).ToList();
@@ -123,11 +138,17 @@ public partial class MainWindow
         AddHeading(T("Disks"));
         foreach (var d in _drives) AddDrive(d);
 
-        AddHeading(T("Tools"));
-        var import = MakeRow(RowContent(IconPhone, T("Photo Import")), "Ctrl+Shift+I");
-        import.Click += BtnPhotoImport_Click;
-        SidebarStack.Children.Add(import);
+        AddHeading(T("Phones"));
+        foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
+        if (_phones.Count == 0) AddPhoneRow(T("Copy photos and films…"), null);
         MarkSidebar();
+    }
+
+    private void AddPhoneRow(string name, string? device)
+    {
+        var row = MakeRow(RowContent(IconPhone, name), T("Copy photos and films…"));
+        row.Click += async (_, _) => await ImportPhotosAsync(device);
+        SidebarStack.Children.Add(row);
     }
 
     private void AddHeading(string text)

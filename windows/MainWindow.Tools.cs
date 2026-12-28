@@ -359,11 +359,13 @@ public partial class MainWindow
         ToastBorder.Visibility = Visibility.Collapsed;
     }
 
-    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e)
+    private async void BtnPhotoImport_Click(object sender, RoutedEventArgs e) => await ImportPhotosAsync(null);
+
+    private async Task ImportPhotosAsync(string? device)
     {
         bool isLeft = ActiveTab.IsRemote ? !_leftActive : _leftActive;
         if (Tab(isLeft).IsRemote) { ShowToast(T("This works on local folders only.")); return; }
-        PhotoImportService.ShowImportDialog(this, Tab(isLeft).Path);
+        PhotoImportService.ShowImportDialog(this, Tab(isLeft).Path, device);
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 

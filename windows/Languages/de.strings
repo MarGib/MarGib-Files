@@ -49,7 +49,6 @@
 "Checksums" = "Prüfsummen";
 "Checksums (SHA-256, MD5)…" = "Prüfsummen (SHA-256, MD5) …";
 "Choose a file with subtitles" = "Wähle eine Untertiteldatei";
-"Choose the folder with photos." = "Wähle den Ordner mit den Fotos.";
 "Choose…" = "Wählen …";
 "Clear finished" = "Fertige entfernen";
 "Click: active panel • Alt+click: opposite panel" = "Klick: aktives Panel • Alt+Klick: anderes Panel";
@@ -67,6 +66,7 @@
 "Comparing contents…" = "Inhalte werden verglichen …";
 "Comparison off." = "Vergleich ausgeschaltet.";
 "Connect" = "Verbinden";
+"Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message." = "Telefon per Kabel anschließen. iPhone: entsperren und auf „Vertrauen“ tippen. Android: in der USB-Meldung „Fotos übertragen (PTP)“ wählen.";
 "Connect to a Windows share" = "Mit Windows-Freigabe verbinden";
 "Connect to a Windows Share (SMB)…" = "Mit Windows-Freigabe verbinden (SMB) …";
 "Connected" = "Verbunden";
@@ -76,6 +76,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Kopiert: {0}. Einfügen mit Strg+V.";
 "Copy" = "Kopieren";
 "Copy Path" = "Pfad kopieren";
+"Copy photos and films…" = "Fotos und Filme kopieren …";
 "Copy selected" = "Auswahl kopieren";
 "Copy through a local folder." = "Über einen lokalen Ordner kopieren.";
 "Copy to Other Panel" = "In den anderen Bereich kopieren";
@@ -192,6 +193,7 @@
 "Home" = "Benutzerordner";
 "In the Recycle Bin" = "Im Papierkorb";
 "Invert Selection" = "Auswahl umkehren";
+"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: Wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“ und kopiere noch einmal.";
 "Issued to" = "Ausgestellt für";
 "It is no longer in the Recycle Bin." = "Es ist nicht mehr im Papierkorb.";
 "Join Parts (.001)" = "Teile zusammenfügen (.001)";
@@ -288,9 +290,10 @@
 "Paste" = "Einsetzen";
 "Paste a checksum to compare:" = "Prüfsumme zum Vergleichen einfügen:";
 "Path copied." = "Pfad kopiert.";
-"Photo Import" = "Fotoimport";
+"Phones" = "Telefone";
 "Photos from a phone" = "Fotos vom Telefon";
 "Photos from a Phone…" = "Fotos vom Telefon …";
+"Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Fotos, die schon im Ordner sind, werden übersprungen. Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht an derselben Stelle weiter.";
 "Pictures" = "Bilder";
 "Places" = "Orte";
 "Plain FTP sends passwords unencrypted." = "Einfaches FTP überträgt Passwörter unverschlüsselt.";
@@ -401,17 +404,22 @@
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
 "The copy differs from the original. The original was kept." = "Die Kopie weicht vom Original ab. Das Original wurde behalten.";
 "The copy has a different size than the original." = "Die Kopie hat eine andere Größe als das Original.";
+"The disk with the photos is not there. Connect it and copying goes on." = "Das Laufwerk mit den Fotos fehlt. Schließe es an, dann geht das Kopieren weiter.";
 "The file was changed by another program." = "Die Datei wurde von einem anderen Programm geändert.";
 "The files are identical." = "Die Dateien sind identisch.";
 "The first {0} are shown." = "Die ersten {0} werden angezeigt.";
 "The largest files:" = "Die größten Dateien:";
 "The new version did not start. The previous version has been restored." = "Die neue Version ist nicht gestartet. Die vorherige wurde wiederhergestellt.";
 "The passwords differ." = "Die Passwörter stimmen nicht überein.";
+"The phone has no content for this file. The original is probably only in iCloud." = "Das Telefon hat keinen Inhalt für diese Datei. Das Original liegt vermutlich nur in iCloud.";
+"The phone is not connected. Plug it in and copying goes on." = "Das Telefon ist nicht verbunden. Anschließen, dann geht es weiter.";
+"The photo is no longer on the phone." = "Das Foto ist nicht mehr auf dem Telefon.";
 "The picture of this film cannot be rotated." = "Das Bild dieses Films lässt sich nicht drehen.";
 "The server refused the user name or the password." = "Der Server hat Benutzername oder Passwort abgelehnt.";
 "Theme" = "Farbschema";
 "Theme:" = "Farbschema:";
 "There are no files on the clipboard." = "In der Zwischenablage sind keine Dateien.";
+"There are no photos on this phone." = "Auf diesem Telefon sind keine Fotos.";
 "There are no subtitles in this file." = "In dieser Datei sind keine Untertitel.";
 "There is no preview for this kind of file." = "Für diese Art von Datei gibt es keine Vorschau.";
 "This disk has no Recycle Bin." = "Dieses Laufwerk hat keinen Papierkorb.";
@@ -423,7 +431,6 @@
 "This works on local folders only." = "Das funktioniert nur mit lokalen Ordnern.";
 "Toolbar Icons" = "Symbole der Symbolleiste";
 "Toolbar icons:" = "Symbole der Symbolleiste:";
-"Tools" = "Werkzeuge";
 "Tooltip delay:" = "Verzögerung für Tipps:";
 "Transfers" = "Übertragungen";
 "Trust this certificate" = "Diesem Zertifikat vertrauen";
@@ -431,6 +438,7 @@
 "Typing filters the list" = "Tippen filtert die Liste";
 "Undo" = "Widerrufen";
 "Unknown certificate" = "Unbekanntes Zertifikat";
+"Unlock the phone and tap “Trust” if it asks." = "Telefon entsperren und bei Nachfrage auf „Vertrauen“ tippen.";
 "Unpack" = "Entpacken";
 "Unpack all" = "Alles entpacken";
 "Unpack selected" = "Auswahl entpacken";
@@ -452,7 +460,6 @@
 "Where to" = "Wohin";
 "Windows cannot play this file by itself." = "Windows kann diese Datei nicht selbst abspielen.";
 "Windows cannot verify the certificate of {0}." = "Windows kann das Zertifikat von {0} nicht überprüfen.";
-"Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped." = "Für Speicherkarten, Kameras und Telefone, die als Laufwerk mit Buchstaben erscheinen. Bereits vorhandene Fotos werden übersprungen, ein unterbrochenes Kopieren geht an derselben Stelle weiter.";
 "Wrap lines" = "Zeilen umbrechen";
 "Wrong password or damaged file." = "Falsches Passwort oder beschädigte Datei.";
 "You have the newest version, {0}." = "Du hast die neueste Version, {0}.";

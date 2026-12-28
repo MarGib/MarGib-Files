@@ -9,7 +9,7 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 
 # window La fenêtre
 | Deux panneaux | Le panneau actif a un bord coloré. Les commandes agissent sur lui et la copie va vers l’autre. `Tab` ou un clic change de panneau.
-| Barre latérale | Lieux, signets, dossiers cloud et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche.
+| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche.
 | Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable.
 | Titres des colonnes | Un clic trie, un deuxième inverse l’ordre.
 | Sous un panneau | Nombre et taille des fichiers, taille de la sélection et espace libre.
@@ -27,7 +27,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^newFolder: | Crée un dossier dans le panneau actif.
 ^search: | Cherche des fichiers par nom ou par le texte qu’ils contiennent.
 ^siteManager: | Ouvre un serveur : FTP, FTPS ou SFTP.
-^photosFromPhone: | Copie photos et films d’une carte mémoire, d’un appareil photo ou d’un téléphone.
+^photosFromPhone: | Copie photos et films d’un iPhone, d’un téléphone Android ou d’un appareil photo.
 ^comparePanels: | Colore les différences entre les deux dossiers. Une deuxième pression y met fin.
 ^syncFolders: | Liste ce qui manque ou est plus récent de chaque côté et copie ce que vous confirmez.
 ^multiRename: | Change d’un coup les noms de tous les fichiers marqués.
@@ -146,15 +146,16 @@ La ligne du bas indique la ligne, la colonne et l’encodage, avec les boutons [
 
 == Photos et cloud
 # phone Photos d’un téléphone
-1. Insérez la carte mémoire, ou connectez l’appareil photo ou le téléphone. Tout ce que Windows montre comme un disque avec une lettre fonctionne.
-2. Choisissez [Photos from a Phone…].
+1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
+2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
 3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
 4. Cliquez sur [Copy].
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
-- Une importation interrompue reprend là où elle s’est arrêtée quand vous la relancez.
+- Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
 - À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
-> Un iPhone et la plupart des téléphones Android n’ont pas de lettre dans Windows. Ouvrez-les dans l’Explorateur, copiez les photos dans un dossier et choisissez ici ce dossier.
+- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
+> Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud Fichiers dans le cloud
 iCloud Drive, Google Drive, Dropbox et OneDrive figurent dans la barre latérale s’ils sont configurés sur cet ordinateur.
@@ -255,7 +256,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et de Windows lui-même ne sont ouverts qu’aux administrateurs.
 **Les touches F changent le volume ou la luminosité.** Maintenez `Fn`. Sur beaucoup de portables, `Fn+Esc` bascule ces touches durablement.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la Corbeille.
-**Le téléphone n’apparaît pas.** Windows ne donne une lettre qu’à certains téléphones. Copiez d’abord les photos dans l’Explorateur, puis choisissez ce dossier dans [Photos from a Phone…].
+**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.

@@ -9,7 +9,7 @@ Type a word into the search field on the left to find a function. {help:} opens 
 
 # window The window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `Tab` or a click changes the active panel.
-| Sidebar | Places, bookmarks, cloud folders and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
 | Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
 | Column headers | A click sorts, a second click turns the order around.
 | Below a panel | The number and size of the files, the size of the selection and the free space.
@@ -27,7 +27,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newFolder: | Creates a folder in the active panel.
 ^search: | Looks for files by name or by the text inside.
 ^siteManager: | Opens a server: FTP, FTPS or SFTP.
-^photosFromPhone: | Copies photos and films from a memory card, a camera or a phone.
+^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
@@ -146,15 +146,16 @@ The bottom row shows line, column and encoding, and has the buttons [Wrap lines]
 
 == Photos and cloud
 # phone Photos from a phone
-1. Insert the memory card, or connect the camera or phone. Everything that Windows shows as a disk with a letter works.
-2. Choose [Photos from a Phone…].
+1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
+2. Choose [Photos from a Phone…] or click the phone in the sidebar.
 3. Choose the folder and, if you like, [A folder for every month].
 4. Click [Copy].
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
-- An interrupted import goes on where it stopped when you start it again.
+- If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
 - At the end you see which files could not be copied and why.
-> An iPhone, and most phones with Android, have no letter in Windows. Open them in Explorer, copy the photos to a folder and choose that folder here.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
+> With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud Files in the cloud
 iCloud Drive, Google Drive, Dropbox and OneDrive are in the sidebar when they are set up on this computer.
@@ -255,7 +256,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of Windows itself are open only to administrators.
 **The F keys change the volume or brightness.** Hold `Fn`. On many laptops `Fn+Esc` switches the keys over for good.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Recycle Bin.
-**My phone is not there.** Windows gives a letter only to some phones. Copy the photos in Explorer first, then choose that folder in [Photos from a Phone…].
+**My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
 **A film does not play.** Use the button of the player that opens it in another program.
 **Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.

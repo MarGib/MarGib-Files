@@ -9,7 +9,7 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 
 # window Okno
 | Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `Tab` lub kliknięcie zmienia aktywny panel.
-| Pasek boczny | Miejsca, zakładki, foldery w chmurze i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
 | Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
 | Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
 | Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
@@ -27,7 +27,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^newFolder: | Tworzy folder w aktywnym panelu.
 ^search: | Szuka plików po nazwie lub po tekście w środku.
 ^siteManager: | Otwiera serwer: FTP, FTPS lub SFTP.
-^photosFromPhone: | Kopiuje zdjęcia i filmy z karty pamięci, aparatu lub telefonu.
+^photosFromPhone: | Kopiuje zdjęcia i filmy z iPhone'a, telefonu z Androidem lub aparatu.
 ^comparePanels: | Oznacza kolorami różnice między dwoma folderami. Drugie naciśnięcie kończy.
 ^syncFolders: | Wypisuje, czego brakuje lub co jest nowsze po każdej stronie, i kopiuje to, co potwierdzisz.
 ^multiRename: | Zmienia nazwy wszystkich zaznaczonych plików naraz.
@@ -146,15 +146,16 @@ Dolny pasek pokazuje wiersz, kolumnę i kodowanie oraz ma przyciski [Wrap lines]
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu
-1. Włóż kartę pamięci albo podłącz aparat lub telefon. Działa wszystko, co Windows pokazuje jako dysk z literą.
-2. Wybierz [Photos from a Phone…].
+1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
+2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
 3. Wybierz folder i, jeśli chcesz, [A folder for every month].
 4. Kliknij [Copy].
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
-- Przerwany import po ponownym uruchomieniu rusza od miejsca, w którym stanął.
+- Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
 - Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
-> iPhone i większość telefonów z Androidem nie dostają w Windows litery. Otwórz je w Eksploratorze, skopiuj zdjęcia do folderu i wybierz tutaj ten folder.
+- iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
+> Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
 # cloud Pliki w chmurze
 iCloud Drive, Google Drive, Dropbox i OneDrive są w pasku bocznym, jeśli działają na tym komputerze.
@@ -255,7 +256,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i samego Windows są dostępne tylko dla administratorów.
 **Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `Fn`. W wielu laptopach `Fn+Esc` przełącza te klawisze na stałe.
 **Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
-**Nie widać telefonu.** Windows przydziela literę tylko niektórym telefonom. Najpierw skopiuj zdjęcia w Eksploratorze, a potem wybierz ten folder w [Photos from a Phone…].
+**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Użyj przycisku w odtwarzaczu, który otwiera go w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
 **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.

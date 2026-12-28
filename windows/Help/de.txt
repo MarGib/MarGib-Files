@@ -9,7 +9,7 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 
 # window Das Fenster
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `Tab` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
 | Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
@@ -27,7 +27,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^newFolder: | Erstellt einen Ordner im aktiven Bereich.
 ^search: | Sucht Dateien nach Namen oder nach Text im Inhalt.
 ^siteManager: | Öffnet einen Server: FTP, FTPS oder SFTP.
-^photosFromPhone: | Kopiert Fotos und Filme von Speicherkarte, Kamera oder Telefon.
+^photosFromPhone: | Kopiert Fotos und Filme von iPhone, Android-Telefon oder Kamera.
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern. Ein zweiter Druck beendet das.
 ^syncFolders: | Listet auf, was auf jeder Seite fehlt oder neuer ist, und kopiert, was du bestätigst.
 ^multiRename: | Ändert die Namen aller markierten Dateien auf einmal.
@@ -146,15 +146,16 @@ Die unterste Zeile zeigt Zeile, Spalte und Kodierung und hat die Tasten [Wrap li
 
 == Fotos und Cloud
 # phone Fotos vom Telefon
-1. Lege die Speicherkarte ein oder schließe Kamera oder Telefon an. Es funktioniert alles, was Windows als Laufwerk mit Buchstaben zeigt.
-2. Wähle [Photos from a Phone…].
+1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
+2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
 3. Wähle den Ordner und, wenn du möchtest, [A folder for every month].
 4. Klicke auf [Copy].
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
-- Ein unterbrochener Import geht beim nächsten Start dort weiter, wo er aufgehört hat.
+- Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
 - Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
-> Ein iPhone und die meisten Android-Telefone bekommen in Windows keinen Buchstaben. Öffne sie im Explorer, kopiere die Fotos in einen Ordner und wähle hier diesen Ordner.
+- Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
+> Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud Dateien in der Cloud
 iCloud Drive, Google Drive, Dropbox und OneDrive stehen in der Seitenleiste, wenn sie auf diesem Computer eingerichtet sind.
@@ -255,7 +256,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und von Windows selbst sind nur für Administratoren offen.
 **Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `Fn`. Auf vielen Laptops schaltet `Fn+Esc` die Tasten dauerhaft um.
 **Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
-**Das Telefon fehlt.** Windows gibt nur manchen Telefonen einen Buchstaben. Kopiere die Fotos zuerst im Explorer und wähle dann diesen Ordner in [Photos from a Phone…].
+**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Nutze die Taste im Player, die ihn in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.

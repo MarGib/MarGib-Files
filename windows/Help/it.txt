@@ -9,7 +9,7 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 
 # window La finestra
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `Tab` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
+| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
 | Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
 | Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
@@ -27,7 +27,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^newFolder: | Crea una cartella nel pannello attivo.
 ^search: | Cerca file per nome o per il testo che contengono.
 ^siteManager: | Apre un server: FTP, FTPS o SFTP.
-^photosFromPhone: | Copia foto e video da una scheda di memoria, una fotocamera o un telefono.
+^photosFromPhone: | Copia foto e video da un iPhone, un telefono Android o una fotocamera.
 ^comparePanels: | Colora le differenze tra le due cartelle. Una seconda pressione termina.
 ^syncFolders: | Elenca ciò che manca o è più recente su ogni lato e copia ciò che confermi.
 ^multiRename: | Cambia insieme i nomi di tutti i file segnati.
@@ -146,15 +146,16 @@ La riga in basso mostra riga, colonna e codifica e ha i pulsanti [Wrap lines], [
 
 == Foto e cloud
 # phone Foto da un telefono
-1. Inserisci la scheda di memoria oppure collega la fotocamera o il telefono. Funziona tutto ciò che Windows mostra come disco con una lettera.
-2. Scegli [Photos from a Phone…].
+1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
+2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
 3. Scegli la cartella e, se vuoi, [A folder for every month].
 4. Fai clic su [Copy].
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
-- Un’importazione interrotta riprende da dove si era fermata quando la riavvii.
+- Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
 - Alla fine vedi quali file non è stato possibile copiare e perché.
-> Un iPhone e la maggior parte dei telefoni Android non hanno una lettera in Windows. Aprili in Esplora file, copia le foto in una cartella e scegli qui quella cartella.
+- Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
+> Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
 # cloud File nel cloud
 iCloud Drive, Google Drive, Dropbox e OneDrive sono nella barra laterale se li usi su questo computer.
@@ -255,7 +256,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e di Windows stesso sono aperte solo agli amministratori.
 **I tasti F cambiano volume o luminosità.** Tieni premuto `Fn`. Su molti portatili `Fn+Esc` cambia i tasti in modo permanente.
 **Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
-**Il telefono non compare.** Windows assegna una lettera solo ad alcuni telefoni. Copia prima le foto in Esplora file, poi scegli quella cartella in [Photos from a Phone…].
+**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
 **L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.

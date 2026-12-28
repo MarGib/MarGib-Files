@@ -9,7 +9,7 @@ Typ een woord in het zoekveld links om een functie te vinden. {help:} opent dit 
 
 # window Het venster
 | Twee panelen | Het actieve heeft een gekleurde rand. Opdrachten werken daarin en kopiëren gaat naar het andere. `Tab` of een klik wisselt van paneel.
-| Navigatiekolom | Locaties, bladwijzers, cloudmappen en schijven. Een klik opent een locatie in het actieve paneel, `Alt` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
+| Navigatiekolom | Locaties, bladwijzers, cloudmappen, telefoons en schijven. Een klik opent een locatie in het actieve paneel, `Alt` met een klik in het andere. De knop naast een externe schijf werpt die uit. Onder een schijf zie je hoeveel er in gebruik is, ook in procenten, en hoeveel er vrij is. `F9` verbergt en toont hem.
 | Boven een paneel | Terug, vooruit, omhoog, het pad, het filter, een ster voor bladwijzers en + voor een nieuw tabblad. Op elk deel van het pad kun je klikken.
 | Kolomkoppen | Een klik sorteert, een tweede klik keert de volgorde om.
 | Onder een paneel | Het aantal en de grootte van de bestanden, de grootte van de selectie en de vrije ruimte.
@@ -27,7 +27,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^newFolder: | Maakt een map in het actieve paneel.
 ^search: | Zoekt bestanden op naam of op de tekst erin.
 ^siteManager: | Opent een server: FTP, FTPS of SFTP.
-^photosFromPhone: | Kopieert foto’s en films van een geheugenkaart, camera of telefoon.
+^photosFromPhone: | Kopieert foto’s en films van een iPhone, een Android-telefoon of een camera.
 ^comparePanels: | Kleurt wat er verschilt tussen de twee mappen. Nog een keer drukken stopt dat.
 ^syncFolders: | Toont wat er aan elke kant ontbreekt of nieuwer is en kopieert wat je bevestigt.
 ^multiRename: | Wijzigt de namen van alle gemarkeerde bestanden tegelijk.
@@ -146,15 +146,16 @@ De onderste rij toont regel, kolom en codering en heeft de knoppen [Wrap lines],
 
 == Foto’s en cloud
 # phone Foto’s van een telefoon
-1. Plaats de geheugenkaart of sluit de camera of telefoon aan. Alles wat Windows als schijf met een letter toont, werkt.
-2. Kies [Photos from a Phone…].
+1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
+2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
 3. Kies de map en eventueel [A folder for every month].
 4. Klik op [Copy].
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
-- Een onderbroken import gaat verder waar hij stopte als je hem opnieuw start.
+- Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
 - Aan het eind zie je welke bestanden niet konden worden gekopieerd en waarom.
-> Een iPhone en de meeste Android-telefoons krijgen in Windows geen letter. Open ze in Verkenner, kopieer de foto’s naar een map en kies hier die map.
+- Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc.
+> Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
 # cloud Bestanden in de cloud
 iCloud Drive, Google Drive, Dropbox en OneDrive staan in de navigatiekolom als ze op deze computer zijn ingesteld.
@@ -255,7 +256,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van Windows zelf zijn alleen open voor beheerders.
 **De F-toetsen veranderen het volume of de helderheid.** Houd `Fn` ingedrukt. Op veel laptops zet `Fn+Esc` de toetsen blijvend om.
 **Ik heb per ongeluk een bestand vervangen of verwijderd.** Druk op {undo:} of kijk in de Prullenbak.
-**Mijn telefoon staat er niet.** Windows geeft maar sommige telefoons een letter. Kopieer de foto’s eerst in Verkenner en kies daarna die map in [Photos from a Phone…].
+**Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Foto’s overzetten (PTP)”. Probeer een andere kabel, want sommige laden alleen op.
 **Een film speelt niet af.** Gebruik de knop in de speler die hem in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
 **Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.

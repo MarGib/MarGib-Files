@@ -49,7 +49,6 @@
 "Checksums" = "Kontrolní součty";
 "Checksums (SHA-256, MD5)…" = "Kontrolní součty (SHA-256, MD5)…";
 "Choose a file with subtitles" = "Vyberte soubor s titulky";
-"Choose the folder with photos." = "Vyberte složku s fotkami.";
 "Choose…" = "Vybrat…";
 "Clear finished" = "Vymazat dokončené";
 "Click: active panel • Alt+click: opposite panel" = "Klik: aktivní panel • Alt+klik: druhý panel";
@@ -67,6 +66,7 @@
 "Comparing contents…" = "Porovnávání obsahu…";
 "Comparison off." = "Porovnání vypnuto.";
 "Connect" = "Připojit";
+"Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message." = "Připojte telefon kabelem. iPhone: odemkněte ho a klepněte na „Důvěřovat“. Android: ve zprávě o USB zvolte „Přenos fotek (PTP)“.";
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
 "Connect to a Windows Share (SMB)…" = "Připojit ke sdílené složce Windows (SMB)…";
 "Connected" = "Připojeno";
@@ -76,6 +76,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copy" = "Kopírovat";
 "Copy Path" = "Kopírovat cestu";
+"Copy photos and films…" = "Kopírovat fotky a videa…";
 "Copy selected" = "Kopírovat vybrané";
 "Copy through a local folder." = "Kopírujte přes místní složku.";
 "Copy to Other Panel" = "Kopírovat do druhého panelu";
@@ -192,6 +193,7 @@
 "Home" = "Domů";
 "In the Recycle Bin" = "V koši";
 "Invert Selection" = "Obrátit výběr";
+"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: v Nastavení › Aplikace › Fotky zvolte u přenosu do Macu nebo PC „Ponechat originály“ a zkopírujte znovu.";
 "Issued to" = "Vydán pro";
 "It is no longer in the Recycle Bin." = "Už to není v koši.";
 "Join Parts (.001)" = "Spojit části (.001)";
@@ -288,9 +290,10 @@
 "Paste" = "Vložit";
 "Paste a checksum to compare:" = "Vložte součet k porovnání:";
 "Path copied." = "Cesta zkopírována.";
-"Photo Import" = "Import fotek";
+"Phones" = "Telefony";
 "Photos from a phone" = "Fotky z telefonu";
 "Photos from a Phone…" = "Fotky z telefonu…";
+"Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "Fotky, které už ve složce jsou, se přeskočí. Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje tam, kde skončilo.";
 "Pictures" = "Obrázky";
 "Places" = "Místa";
 "Plain FTP sends passwords unencrypted." = "Obyčejné FTP posílá hesla nešifrovaně.";
@@ -401,17 +404,22 @@
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";
+"The disk with the photos is not there. Connect it and copying goes on." = "Disk s fotkami není připojen. Připojte ho a kopírování bude pokračovat.";
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
 "The largest files:" = "Největší soubory:";
 "The new version did not start. The previous version has been restored." = "Nová verze se nespustila. Byla obnovena předchozí.";
 "The passwords differ." = "Hesla se liší.";
+"The phone has no content for this file. The original is probably only in iCloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen na iCloudu.";
+"The phone is not connected. Plug it in and copying goes on." = "Telefon není připojený. Připojte ho a kopírování bude pokračovat.";
+"The photo is no longer on the phone." = "Fotka už v telefonu není.";
 "The picture of this film cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
 "The server refused the user name or the password." = "Server odmítl jméno nebo heslo.";
 "Theme" = "Motiv";
 "Theme:" = "Motiv:";
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
+"There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "This disk has no Recycle Bin." = "Tento disk nemá koš.";
@@ -423,7 +431,6 @@
 "This works on local folders only." = "Funguje to jen v místních složkách.";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
-"Tools" = "Nástroje";
 "Tooltip delay:" = "Prodleva popisků:";
 "Transfers" = "Přenosy";
 "Trust this certificate" = "Důvěřovat tomuto certifikátu";
@@ -431,6 +438,7 @@
 "Typing filters the list" = "Psaním se filtruje seznam";
 "Undo" = "Zpět";
 "Unknown certificate" = "Neznámý certifikát";
+"Unlock the phone and tap “Trust” if it asks." = "Odemkněte telefon a klepněte na „Důvěřovat“, pokud se zeptá.";
 "Unpack" = "Rozbalit";
 "Unpack all" = "Rozbalit vše";
 "Unpack selected" = "Rozbalit vybrané";
@@ -452,7 +460,6 @@
 "Where to" = "Kam";
 "Windows cannot play this file by itself." = "Windows tento soubor samy přehrát neumějí.";
 "Windows cannot verify the certificate of {0}." = "Windows nemohou ověřit certifikát serveru {0}.";
-"Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped." = "Funguje s paměťovými kartami, fotoaparáty a telefony, které se zobrazují jako disk s písmenem. Fotky, které už ve složce jsou, se přeskočí a přerušené kopírování pokračuje tam, kde skončilo.";
 "Wrap lines" = "Zalamovat řádky";
 "Wrong password or damaged file." = "Špatné heslo nebo poškozený soubor.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";

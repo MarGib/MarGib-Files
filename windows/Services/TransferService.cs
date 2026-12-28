@@ -28,6 +28,18 @@ public static class TransferService
     [DllImport("kernel32.dll")]
     private static extern uint SetThreadExecutionState(uint flags);
 
+    /// <summary>The computer does not fall asleep until the result is disposed, which has to happen on the same thread.</summary>
+    public static IDisposable StayAwake()
+    {
+        SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED);
+        return new Awake();
+    }
+
+    private sealed class Awake : IDisposable
+    {
+        public void Dispose() => SetThreadExecutionState(ES_CONTINUOUS);
+    }
+
     /// <summary>One file or folder to transfer and the exact path it should get.</summary>
     public sealed class Source
     {
@@ -79,7 +91,7 @@ public static class TransferService
         // Its own thread: the request to stay awake belongs to a thread, and a long copy should not hold one of the pool
         return Task.Factory.StartNew(() =>
         {
-            SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED);
+            using var awake = StayAwake();
             try { new Runner(job, sources, destFolder, isMove, onConflict).Run(); }
             catch (OperationCanceledException)
             {
@@ -92,11 +104,7 @@ public static class TransferService
                 job.DetailText = ex.Message;
                 job.IsFailed = true;
             }
-            finally
-            {
-                SetThreadExecutionState(ES_CONTINUOUS);
-                onCompleted();
-            }
+            finally { onCompleted(); }
         }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 

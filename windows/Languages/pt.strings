@@ -49,7 +49,6 @@
 "Checksums" = "Somas de verificação";
 "Checksums (SHA-256, MD5)…" = "Somas de Verificação (SHA-256, MD5)…";
 "Choose a file with subtitles" = "Escolha um arquivo de legendas";
-"Choose the folder with photos." = "Escolha a pasta com as fotos.";
 "Choose…" = "Escolher…";
 "Clear finished" = "Limpar concluídas";
 "Click: active panel • Alt+click: opposite panel" = "Clique: painel ativo • Alt+clique: outro painel";
@@ -67,6 +66,7 @@
 "Comparing contents…" = "Comparando o conteúdo…";
 "Comparison off." = "Comparação desativada.";
 "Connect" = "Conectar";
+"Connect the phone with a cable. iPhone: unlock it and tap “Trust”. Android: choose “Transfer photos (PTP)” in the USB message." = "Conecte o telefone com um cabo. iPhone: desbloqueie-o e toque em “Confiar”. Android: escolha “Transferir fotos (PTP)” na mensagem sobre USB.";
 "Connect to a Windows share" = "Conectar a um compartilhamento do Windows";
 "Connect to a Windows Share (SMB)…" = "Conectar a Compartilhamento do Windows (SMB)…";
 "Connected" = "Ligado";
@@ -76,6 +76,7 @@
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Cole com Ctrl+V.";
 "Copy" = "Copiar";
 "Copy Path" = "Copiar Caminho";
+"Copy photos and films…" = "Copiar fotos e vídeos…";
 "Copy selected" = "Copiar selecionados";
 "Copy through a local folder." = "Copie por meio de uma pasta local.";
 "Copy to Other Panel" = "Copiar para o Outro Painel";
@@ -192,6 +193,7 @@
 "Home" = "Início";
 "In the Recycle Bin" = "Na Reciclagem";
 "Invert Selection" = "Inverter Seleção";
+"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: em Ajustes › Apps › Fotos, na transferência para Mac ou PC, escolha “Manter Originais” e copie de novo.";
 "Issued to" = "Emitido para";
 "It is no longer in the Recycle Bin." = "Já não está na Reciclagem.";
 "Join Parts (.001)" = "Juntar Partes (.001)";
@@ -288,9 +290,10 @@
 "Paste" = "Colar";
 "Paste a checksum to compare:" = "Cole uma soma para comparar:";
 "Path copied." = "Caminho copiado.";
-"Photo Import" = "Importar fotos";
+"Phones" = "Telefones";
 "Photos from a phone" = "Fotos de um telefone";
 "Photos from a Phone…" = "Fotos de um Telefone…";
+"Photos that are already in the folder are skipped. If the cable comes loose or the phone locks itself, copying waits and goes on where it stopped." = "As fotos que já estão na pasta são puladas. Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua de onde parou.";
 "Pictures" = "Imagens";
 "Places" = "Locais";
 "Plain FTP sends passwords unencrypted." = "O FTP comum envia as senhas sem criptografia.";
@@ -401,17 +404,22 @@
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
 "The copy differs from the original. The original was kept." = "A cópia difere do original. O original foi mantido.";
 "The copy has a different size than the original." = "A cópia tem um tamanho diferente do original.";
+"The disk with the photos is not there. Connect it and copying goes on." = "O disco com as fotos não está presente. Conecte-o e a cópia continua.";
 "The file was changed by another program." = "O arquivo foi alterado por outro programa.";
 "The files are identical." = "Os arquivos são idênticos.";
 "The first {0} are shown." = "São mostrados os primeiros {0}.";
 "The largest files:" = "Os maiores arquivos:";
 "The new version did not start. The previous version has been restored." = "A nova versão não arrancou. A anterior foi reposta.";
 "The passwords differ." = "As senhas são diferentes.";
+"The phone has no content for this file. The original is probably only in iCloud." = "O telefone não tem o conteúdo deste arquivo. O original provavelmente está só no iCloud.";
+"The phone is not connected. Plug it in and copying goes on." = "O telefone não está conectado. Conecte-o e a cópia continua.";
+"The photo is no longer on the phone." = "A foto não está mais no telefone.";
 "The picture of this film cannot be rotated." = "A imagem deste filme não pode ser girada.";
 "The server refused the user name or the password." = "O servidor recusou o usuário ou a senha.";
 "Theme" = "Tema";
 "Theme:" = "Tema:";
 "There are no files on the clipboard." = "Não há arquivos na área de transferência.";
+"There are no photos on this phone." = "Não há fotos neste telefone.";
 "There are no subtitles in this file." = "Não há legendas neste arquivo.";
 "There is no preview for this kind of file." = "Não há pré-visualização para este tipo de arquivo.";
 "This disk has no Recycle Bin." = "Este disco não tem Reciclagem.";
@@ -423,7 +431,6 @@
 "This works on local folders only." = "Isto só funciona em pastas locais.";
 "Toolbar Icons" = "Ícones da Barra de Ferramentas";
 "Toolbar icons:" = "Ícones da barra:";
-"Tools" = "Ferramentas";
 "Tooltip delay:" = "Atraso das dicas:";
 "Transfers" = "Transferências";
 "Trust this certificate" = "Confiar neste certificado";
@@ -431,6 +438,7 @@
 "Typing filters the list" = "Digitar filtra a lista";
 "Undo" = "Desfazer";
 "Unknown certificate" = "Certificado desconhecido";
+"Unlock the phone and tap “Trust” if it asks." = "Desbloqueie o telefone e toque em “Confiar” se ele perguntar.";
 "Unpack" = "Descompactar";
 "Unpack all" = "Descompactar tudo";
 "Unpack selected" = "Descompactar selecionados";
@@ -452,7 +460,6 @@
 "Where to" = "Destino";
 "Windows cannot play this file by itself." = "O Windows não consegue reproduzir este arquivo sozinho.";
 "Windows cannot verify the certificate of {0}." = "O Windows não consegue verificar o certificado de {0}.";
-"Works with memory cards, cameras and phones that appear as a disk with a letter. Photos that are already in the folder are skipped, and an interrupted copy goes on where it stopped." = "Funciona com cartões de memória, câmeras e telefones que aparecem como um disco com letra. As fotos que já estão na pasta são puladas e uma cópia interrompida continua de onde parou.";
 "Wrap lines" = "Quebrar linhas";
 "Wrong password or damaged file." = "Senha errada ou arquivo danificado.";
 "You have the newest version, {0}." = "Você tem a versão mais recente, {0}.";

@@ -9,7 +9,7 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 
 # window Okno
 | Dva panely | Aktivní má barevný okraj. Příkazy pracují v něm a kopíruje se do druhého. `Tab` nebo kliknutí aktivní panel změní.
-| Boční panel | Místa, záložky, cloudové složky a disky. Kliknutí otevře místo v aktivním panelu, `Alt` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí.
+| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `Alt` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí.
 | Nad panelem | Zpět, vpřed, nahoru, cesta, filtr, hvězdička pro záložky a + pro novou kartu. Na každou část cesty lze kliknout.
 | Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí.
 | Pod panelem | Počet a velikost souborů, velikost výběru a volné místo.
@@ -27,7 +27,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^newFolder: | Vytvoří složku v aktivním panelu.
 ^search: | Hledá soubory podle názvu nebo textu uvnitř.
 ^siteManager: | Otevře server: FTP, FTPS nebo SFTP.
-^photosFromPhone: | Kopíruje fotky a videa z paměťové karty, fotoaparátu nebo telefonu.
+^photosFromPhone: | Kopíruje fotky a videa z iPhonu, telefonu s Androidem nebo fotoaparátu.
 ^comparePanels: | Obarví, čím se obě složky liší. Druhé stisknutí to ukončí.
 ^syncFolders: | Vypíše, co na které straně chybí nebo je novější, a zkopíruje, co potvrdíte.
 ^multiRename: | Změní názvy všech označených souborů najednou.
@@ -146,15 +146,16 @@ Spodní řádek ukazuje řádek, sloupec a kódování a má tlačítka [Wrap li
 
 == Fotky a cloud
 # phone Fotky z telefonu
-1. Vložte paměťovou kartu nebo připojte fotoaparát či telefon. Funguje vše, co Windows ukazují jako disk s písmenem.
-2. Zvolte [Photos from a Phone…].
+1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos fotek (PTP)“.
+2. Zvolte [Photos from a Phone…] nebo klikněte na telefon v bočním panelu.
 3. Vyberte složku a případně [A folder for every month].
 4. Klikněte na [Copy].
 ^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
 - Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
-- Přerušený import po novém spuštění pokračuje tam, kde skončil.
+- Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
 - Na konci uvidíte, které soubory se nepodařilo zkopírovat a proč.
-> iPhone a většina telefonů s Androidem nemají ve Windows písmeno. Otevřete je v Průzkumníku, zkopírujte fotky do složky a tu zde vyberte.
+- iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC.
+> Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud Soubory v cloudu
 iCloud Drive, Google Drive, Dropbox a OneDrive jsou v bočním panelu, pokud je máte na tomto počítači nastavené.
@@ -255,7 +256,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a samotných Windows jsou přístupné jen správcům.
 **Klávesy F mění hlasitost nebo jas.** Držte `Fn`. Na mnoha noteboocích je `Fn+Esc` přepne natrvalo.
 **Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
-**Telefon není vidět.** Windows přidělují písmeno jen některým telefonům. Nejprve zkopírujte fotky v Průzkumníku a pak tuto složku vyberte v [Photos from a Phone…].
+**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
 **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.

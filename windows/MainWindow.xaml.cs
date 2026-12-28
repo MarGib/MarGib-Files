@@ -98,7 +98,7 @@ public partial class MainWindow : Window
         LanguageChanged += ApplyLanguage;
 
         WindowChromeHelper.AttachWorkAreaFix(this);
-        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true));
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
         Closing += (_, e) =>
         {
             // The old version must stay alive until the new one works, so that it can bring itself back
@@ -133,6 +133,7 @@ public partial class MainWindow : Window
             FocusGridRow(GridLeft);
 
             _ = RefreshDrivesAsync();
+            _ = RefreshPhonesAsync();
 
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
