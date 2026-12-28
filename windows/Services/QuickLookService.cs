@@ -178,7 +178,7 @@ public static class QuickLookService
         var box = new TextBox
         {
             Text = text, IsReadOnly = true, IsUndoEnabled = false, BorderThickness = new Thickness(0), Padding = new Thickness(14, 10, 14, 10), VerticalContentAlignment = VerticalAlignment.Top,
-            FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5,
+            FontFamily = ProgramFonts.Code, FontSize = 12.5,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
         };
         box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");

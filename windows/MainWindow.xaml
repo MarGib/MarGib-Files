@@ -12,7 +12,7 @@
         PreviewKeyDown="Window_PreviewKeyDown"
         Foreground="{DynamicResource TextPrimary}"
         Background="{DynamicResource WindowBgGradient}"
-        FontFamily="Segoe UI">
+        FontFamily="{DynamicResource TextFont}">
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
@@ -377,7 +377,7 @@
                         <TextBlock x:Name="TxtPreviewTitle" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
                         <Grid Grid.Row="1">
                             <Image x:Name="ImgLivePreview" Stretch="Uniform" Visibility="Collapsed" />
-                            <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="Consolas" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
+                            <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="{DynamicResource CodeFont}" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
                         </Grid>
                         <TextBlock x:Name="TxtPreviewMeta" Grid.Row="2" Text="" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" />
                     </Grid>
@@ -450,8 +450,8 @@
             <!-- Command line and the row of function keys -->
             <StackPanel Grid.Row="4">
                 <DockPanel x:Name="CommandLine" Margin="0,6,0,0">
-                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="Consolas" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
-                    <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
+                    <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="{DynamicResource CodeFont}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
+                    <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="{DynamicResource CodeFont}" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
                 </DockPanel>
                 <UniformGrid x:Name="KeyBar" Rows="1" Margin="0,6,0,0" />
             </StackPanel>

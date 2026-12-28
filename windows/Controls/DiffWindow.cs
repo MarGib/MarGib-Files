@@ -103,7 +103,7 @@ internal sealed class DiffWindow : Window
         var area = SystemParameters.WorkArea;
         (MinWidth, MinHeight) = (760, 460);
         (Width, Height) = (Math.Min(1240, area.Width), Math.Min(760, area.Height));
-        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        SetResourceReference(FontFamilyProperty, "TextFont");
         SetResourceReference(BackgroundProperty, "BgCard");
         SetResourceReference(ForegroundProperty, "TextPrimary");
         ThemeService.UseDialogColors(this);

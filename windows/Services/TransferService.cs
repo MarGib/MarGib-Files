@@ -81,8 +81,8 @@ public static class TransferService
     {
         if (sources.Count == 0) return Task.CompletedTask;
         string verb = isMove
-            ? T("Move:").TrimEnd(':')
-            : T("Copy:").TrimEnd(':');
+            ? Bare(T("Move:"))
+            : Bare(T("Copy:"));
         string what = sources.Count == 1 ? Path.GetFileName(sources[0].Path) : sources.Count.ToString();
         string where = Path.GetFileName(destFolder.TrimEnd('\\')) is { Length: > 0 } n ? n : destFolder;
         var job = new TransferJob { Operation = isMove ? "Move" : "Copy", Title = $"{verb}: {what} → {where}" };

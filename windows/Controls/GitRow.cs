@@ -12,7 +12,6 @@ using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Binding = System.Windows.Data.Binding;
 using Brush = System.Windows.Media.Brush;
-using FontFamily = System.Windows.Media.FontFamily;
 using ListBox = System.Windows.Controls.ListBox;
 using Pen = System.Windows.Media.Pen;
 using Point = System.Windows.Point;
@@ -39,7 +38,8 @@ internal sealed class GitChoice
 internal sealed class GitRow : FrameworkElement
 {
     private const double FontSize = 12.5, Small = 11.5, Box = 15;
-    private static TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
     private static readonly Geometry Check = Geometry.Parse("M3.6,7.8 L6.4,10.6 L11.6,4.6");
 
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register("IsSelected", typeof(bool), typeof(GitRow), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -98,9 +98,6 @@ internal sealed class GitRow : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         double dip = VisualTreeHelper.GetDpi(this).PixelsPerDip, width = ActualWidth, middle = ActualHeight / 2;
-        var family = new FontFamily("Segoe UI");
-        _regular ??= new TextPainter(family, FontWeights.Normal);
-        _semibold ??= new TextPainter(family, FontWeights.SemiBold);
         dc.DrawRectangle(System.Windows.Media.Brushes.Transparent, null, new Rect(0, 0, width, ActualHeight));
         switch (DataContext)
         {
@@ -112,11 +109,11 @@ internal sealed class GitRow : FrameworkElement
             case GitReferenceRow row: DrawReference(dc, row, width, middle, dip); break;
             case GitGroupRow group:
                 GitShapes.Draw(dc, group.IsFolded ? GitShapes.Unfold : GitShapes.Fold, -3, middle, 13, Color("TextSecondary"));
-                _regular.Draw(dc, group.Title, 14, middle, width - 50, Small + 0.5, Color("TextSecondary"), dip);
-                _regular.Draw(dc, group.Count.ToString(), width - 40, middle, 40, Small, Color("TextSecondary"), dip, alignRight: true);
+                Regular.Draw(dc, group.Title, 14, middle, width - 50, Small + 0.5, Color("TextSecondary"), dip);
+                Regular.Draw(dc, group.Count.ToString(), width - 40, middle, 40, Small, Color("TextSecondary"), dip, alignRight: true);
                 break;
-            case GitMoreRow more: _regular.Draw(dc, more.Title, 22, middle, width - 22, FontSize, Color("AccentBlue"), dip); break;
-            case GitVersion version: _regular.Draw(dc, version.Title, 0, middle, width, FontSize, Color("TextPrimary"), dip); break;
+            case GitMoreRow more: Regular.Draw(dc, more.Title, 22, middle, width - 22, FontSize, Color("AccentBlue"), dip); break;
+            case GitVersion version: Regular.Draw(dc, version.Title, 0, middle, width, FontSize, Color("TextPrimary"), dip); break;
         }
     }
 
@@ -131,12 +128,12 @@ internal sealed class GitRow : FrameworkElement
         foreach (var (text, key, isBold) in new[] { (b.Kind == GitReferenceKind.Tag || way.Length > 0 ? "" : b.Person.Initials, ThemeService.LaneColors[b.Person.Color], true), (way, "AccentBlue", true), (b.IsGone ? T("deleted on the server|Git") : "", "AccentAmber", false) })
         {
             if (text.Length == 0) continue;
-            double wide = Math.Min((isBold ? _semibold : _regular)!.Measure(text, Small, dip), width * 0.45);
-            (isBold ? _semibold : _regular)!.Draw(dc, text, right - wide, middle, wide + 1, Small, Color(key), dip);
+            double wide = Math.Min((isBold ? Semibold : Regular)!.Measure(text, Small, dip), width * 0.45);
+            (isBold ? Semibold : Regular)!.Draw(dc, text, right - wide, middle, wide + 1, Small, Color(key), dip);
             right -= wide + 8;
         }
         const double left = 22;
-        var painter = b.IsCurrent ? _semibold! : _regular!;
+        var painter = b.IsCurrent ? Semibold : Regular;
         if (!(bool)GetValue(IsSelectedProperty))
             foreach (var (start, length) in row.Found)
             {
@@ -160,29 +157,29 @@ internal sealed class GitRow : FrameworkElement
 
     private void DrawFile(DrawingContext dc, GitChange change, double x, double width, double middle, double dip, string note)
     {
-        _semibold!.Draw(dc, change.Letter, x, middle, 16, FontSize, Color(GitService.ColorOf(change.Sign)), dip);
+        Semibold.Draw(dc, change.Letter, x, middle, 16, FontSize, Color(GitService.ColorOf(change.Sign)), dip);
         x += 20;
         int slash = change.Path.LastIndexOf('/');
         string name = change.Path.Substring(slash + 1), folder = slash < 0 ? "" : change.Path.Substring(0, slash);
         if (change.From != null) folder = "← " + change.From;
         if (note.Length > 0)
         {
-            double wide = Math.Min(_regular!.Measure(note, Small, dip), Math.Max(0, width - x) * 0.55);
-            _regular.Draw(dc, note, width - wide, middle, wide + 1, Small, Color("AccentAmber"), dip);
+            double wide = Math.Min(Regular.Measure(note, Small, dip), Math.Max(0, width - x) * 0.55);
+            Regular.Draw(dc, note, width - wide, middle, wide + 1, Small, Color("AccentAmber"), dip);
             width -= wide + 10;
         }
         foreach (var (count, sign, key) in new[] { (change.Removed, "−", "AccentRed"), (change.Added, "+", "AccentGreen") })
         {
             if (count is not > 0) continue;
             string number = sign + count;
-            double wide = _regular!.Measure(number, Small, dip);
-            _regular.Draw(dc, number, width - wide, middle, wide + 1, Small, Color(key), dip);
+            double wide = Regular.Measure(number, Small, dip);
+            Regular.Draw(dc, number, width - wide, middle, wide + 1, Small, Color(key), dip);
             width -= wide + 9;
         }
-        double nameWidth = Math.Min(_regular!.Measure(name, FontSize, dip), Math.Max(0, width - x));
-        _regular.Draw(dc, name, x, middle, nameWidth + 1, FontSize, Color("TextPrimary"), dip);
+        double nameWidth = Math.Min(Regular.Measure(name, FontSize, dip), Math.Max(0, width - x));
+        Regular.Draw(dc, name, x, middle, nameWidth + 1, FontSize, Color("TextPrimary"), dip);
         x += nameWidth + 10;
-        if (folder.Length > 0 && width - x > 24) _regular.Draw(dc, folder, x, middle, width - x, Small, Color("TextSecondary"), dip);
+        if (folder.Length > 0 && width - x > 24) Regular.Draw(dc, folder, x, middle, width - x, Small, Color("TextSecondary"), dip);
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)

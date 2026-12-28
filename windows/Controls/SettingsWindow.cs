@@ -50,7 +50,7 @@ internal sealed class SettingsWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         SetResourceReference(BackgroundProperty, "BgPopup");
         SetResourceReference(ForegroundProperty, "TextPrimary");
-        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        SetResourceReference(FontFamilyProperty, "TextFont");
         ShowInTaskbar = false;
         ThemeService.UseDialogColors(this);
         Build();
@@ -165,7 +165,7 @@ internal sealed class SettingsWindow : Window
 
     private static DockPanel Row(string label, FrameworkElement control)
     {
-        string name = label.TrimEnd(':', ' ', ' ');
+        string name = Bare(label);
         if (AutomationProperties.GetName(control).Length == 0) AutomationProperties.SetName(control, name);
         var row = new DockPanel { MinHeight = 38, Background = Brushes.Transparent };
         control.VerticalAlignment = VerticalAlignment.Center;
@@ -233,7 +233,7 @@ internal sealed class SettingsWindow : Window
     private StackPanel Themes(string selected)
     {
         var all = new StackPanel { Margin = new Thickness(0, 9, 0, 8) };
-        all.Children.Add(Ui.Text(T("Theme:").TrimEnd(':', ' ', ' '), size: 13));
+        all.Children.Add(Ui.Text(Bare(T("Theme:")), size: 13));
         foreach (var ids in new[] { new[] { "system" }.Concat(ThemeService.LightIds), ThemeService.DarkIds.Concat(ThemeService.MiddleIds) })
         {
             var row = new WrapPanel { Margin = new Thickness(-8, 6, -8, 0) };
@@ -268,7 +268,7 @@ internal sealed class SettingsWindow : Window
         foreach (int step in new[] { -1, 1 })
         {
             var button = new System.Windows.Controls.Primitives.RepeatButton { Content = step < 0 ? "−" : "+", Tag = step < 0 ? "smaller" : "larger", Style = (Style)FindResource("StepButton") };
-            AutomationProperties.SetName(button, T("Text size:").TrimEnd(':', ' ', ' ') + (step < 0 ? " −" : " +"));
+            AutomationProperties.SetName(button, Bare(T("Text size:")) + (step < 0 ? " −" : " +"));
             button.Click += (_, _) =>
             {
                 size = Math.Max(Smallest, Math.Min(Largest, step < 0 ? Math.Ceiling(size) - 1 : Math.Floor(size) + 1));

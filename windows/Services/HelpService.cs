@@ -281,7 +281,7 @@ public static class HelpService
             {
                 case '`': result.Add(KeyCap(m.Value.Trim('`'))); break;
                 case '*': result.Add(new Run(m.Value.Substring(2, m.Value.Length - 4)) { FontWeight = FontWeights.SemiBold }); break;
-                case '[': result.Add(new Run(T(inner).TrimEnd('…', ':')) { FontWeight = FontWeights.SemiBold }); break;
+                case '[': result.Add(new Run(Bare(T(inner))) { FontWeight = FontWeights.SemiBold }); break;
                 default: result.Add(KeyCap(MainWindow.ShowKeys(inner switch { "mark" => "Insert", "space" => "Space", _ => owner.FindCommand(inner)?.KeyText ?? "" }))); break;
             }
         }

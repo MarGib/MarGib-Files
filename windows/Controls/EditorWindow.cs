@@ -57,7 +57,7 @@ internal sealed class EditorWindow : Window
         var area = SystemParameters.WorkArea;
         (Owner, Title, WindowStartupLocation, ShowInTaskbar) = (owner, _name, WindowStartupLocation.CenterOwner, false);
         (Width, Height, MinWidth, MinHeight) = (Math.Min(area.Width, 1040), Math.Min(area.Height, 720), 720, 360);
-        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        SetResourceReference(FontFamilyProperty, "TextFont");
         SetResourceReference(BackgroundProperty, "BgPrimary");
         SetResourceReference(ForegroundProperty, "TextPrimary");
         ThemeService.UseDialogColors(this);
@@ -556,7 +556,7 @@ internal sealed class EditorWindow : Window
         _findBar.SetResourceReference(Border.BackgroundProperty, "BgCard");
         _findBar.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
         AutomationProperties.SetName(_find, T("Find"));
-        AutomationProperties.SetName(_replace, T("Replace with:").TrimEnd(':', ' ', ' '));
+        AutomationProperties.SetName(_replace, Bare(T("Replace with:")));
         foreach (var (button, sign, tip) in new[] { (_case, "Aa", T("Match case")), (_words, "|ab|", T("Whole words")), (_pattern, ".*", T("Regular expression")) })
         {
             (button.Content, button.ToolTip, button.Focusable) = (sign, tip, false);
@@ -736,7 +736,7 @@ internal sealed class EditorWindow : Window
     {
         _resultsBox.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
         _resultsBox.SetResourceReference(Border.BackgroundProperty, "BgPrimary");
-        _results.FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas");
+        _results.SetResourceReference(System.Windows.Controls.Control.FontFamilyProperty, "CodeFont");
         _results.FontSize = 12;
         _results.Margin = new Thickness(6);
         AutomationProperties.SetName(_results, T("Find All"));

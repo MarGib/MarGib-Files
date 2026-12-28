@@ -72,7 +72,8 @@ internal sealed class GitLogRowView : FrameworkElement
 {
     private const double Step = 16, Tall = 28, FontSize = 12.5, Small = 11.5;
     private const int MostLanes = 12, MostNames = 3, LeastForPeople = 430;
-    private static readonly TextPainter Regular = new(new FontFamily("Segoe UI"), FontWeights.Normal), Bold = new(new FontFamily("Segoe UI"), FontWeights.SemiBold);
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Bold => ProgramFonts.Semibold;
 
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register("IsSelected", typeof(bool), typeof(GitLogRowView), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 

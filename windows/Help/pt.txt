@@ -55,7 +55,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^goHome: | Abre a sua pasta de início.
 ^editPath: | Digite ou cole um caminho e pressione `Enter`.
 ^switchPanel: | Ativa o outro painel.
-^sameFolder: | Abre esta pasta também no outro painel.
+^sameFolder: | Abre esta pasta também no outro painel. O botão no fim do caminho faz o mesmo.
 ^leftDisk: | Lista os discos e locais para o painel esquerdo, mesmo com a barra lateral oculta.
 ^rightDisk: | O mesmo para o painel direito.
 ^swapPanels: | O painel esquerdo passa a ser o direito.
@@ -244,9 +244,9 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 # git Repositórios Git
 Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do caminho: o número de arquivos alterados, ↑ commits a enviar e ↓ a baixar. Clique nele para mudar de branch ou criar um novo. Os arquivos alterados têm um sinal colorido na lista: verde é novo, âmbar alterado, violeta renomeado, vermelho excluído ou em conflito.
-^gitWindow: | Escolha os arquivos, descreva o que mudou e pressione [Commit|Git]. `Ctrl+Enter` faz o mesmo. O histórico e os branches também estão lá.
-^gitDiff: | As linhas removidas são vermelhas, as adicionadas, verdes.
-^gitHistory: | Quem mudou, quando e por quê.
+^gitWindow: | Escolha os arquivos, descreva o que mudou e pressione [Commit|Git]. `Ctrl+Enter` faz o mesmo. À esquerda ficam o histórico, os branches com uma busca e as tags.
+^gitDiff: | As duas versões lado a lado ou em uma coluna. `Enter` vai para a próxima diferença, `F4` edita o arquivo.
+^gitHistory: | Os commits com um gráfico dos branches. A busca encontra descrições, pessoas e texto alterado.
 ^gitOnlyChanged: | Oculta tudo o que não mudou desde o último commit.
 ^gitFetch: | Pergunta o que há de novo lá. Seus arquivos não mudam.
 ^gitPull: | Traz os novos commits para este computador.
@@ -254,14 +254,18 @@ Quando uma pasta pertence a um repositório Git, o branch aparece ao lado do cam
 ^gitOpenPage: | Abre a página no navegador.
 ^gitCopyLink: | O endereço exatamente desta versão, para dar a outra pessoa.
 ^gitRestore: | Volta ao último commit. O arquivo atual vai para a Lixeira.
+| `Ctrl+1` `Ctrl+2` | Alterações e histórico na janela do Git.
+| `Ctrl+F` `Ctrl+Shift+F` | Buscar no histórico, buscar um branch.
+| `F6` | A próxima parte da janela.
+- Um clique em um branch mostra o histórico dele, um clique duplo muda para ele. O botão direito em um commit, branch ou tag oferece mais: comparar, um novo branch ou tag, um patch.
 - Um commit fica neste computador até você enviá-lo.
 - Arquivos que podem conter uma senha e arquivos muito grandes só são escolhidos quando você os marca.
 - Se houver alterações diferentes no servidor e neste computador, nada muda. O aplicativo mostra o comando que as une.
-- É o Git que entra no servidor. O aplicativo não pede essa senha nem a guarda.
+- É o Git que entra no servidor, no GitHub pelo navegador. O aplicativo não pede essa senha nem a guarda.
 - Alguns repositórios trazem programas próprios que o Git executaria. O aplicativo os mostra e pergunta antes. As pastas em que você confia estão nas configurações.
 | [Show Git in folders] | O branch ao lado do caminho e os sinais na lista.
 | [Dim files that Git ignores] | Os arquivos que não pertencem ao repositório ficam mais claros.
-> O aplicativo usa o Git instalado no Windows, versão 2.26 ou mais recente. Se ele faltar, o menu [Git] mostra como instalá-lo. Ele nunca sobrescreve o histórico no servidor e nunca descarta alterações.
+> O aplicativo usa o Git instalado no Windows, versão 2.26 ou mais recente. Se ele faltar, um clique no branch ajuda a instalá-lo. Ele nunca sobrescreve o histórico no servidor e nunca descarta alterações.
 
 == O aplicativo
 # settings Ajustes

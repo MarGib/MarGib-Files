@@ -55,7 +55,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^goHome: | Opens your home folder.
 ^editPath: | Type or paste a path and press `Enter`.
 ^switchPanel: | Makes the other panel active.
-^sameFolder: | Opens this folder in the other panel as well.
+^sameFolder: | Opens this folder in the other panel as well. The button at the end of the path does the same.
 ^leftDisk: | Lists all disks and places for the left panel, also when the sidebar is hidden.
 ^rightDisk: | The same for the right panel.
 ^swapPanels: | The left panel becomes the right one.
@@ -244,9 +244,9 @@ Files encrypted here open in the version for macOS, and the other way round.
 
 # git Git repositories
 When a folder belongs to a Git repository, its branch appears beside the path: the number of changed files, ↑ commits to push and ↓ commits to pull. Click it to change the branch or make a new one. Changed files have a colored sign in the list: green is new, amber changed, violet renamed, red deleted or in conflict.
-^gitWindow: | Choose files, describe what you have changed and press [Commit|Git]. `Ctrl+Enter` does the same. The history and the branches are there too.
-^gitDiff: | Removed lines are red, added lines green.
-^gitHistory: | Who changed it, when and why.
+^gitWindow: | Choose files, describe what you have changed and press [Commit|Git]. `Ctrl+Enter` does the same. On the left are the history, the branches with a search, and the tags.
+^gitDiff: | Both versions side by side or in one column. `Enter` goes to the next difference, `F4` edits the file.
+^gitHistory: | Commits with a graph of the branches. The search looks for words, people and changed text.
 ^gitOnlyChanged: | Hides everything that has not changed since the last commit.
 ^gitFetch: | Asks what is new there. Your files do not change.
 ^gitPull: | Brings the new commits to this computer.
@@ -254,14 +254,18 @@ When a folder belongs to a Git repository, its branch appears beside the path: t
 ^gitOpenPage: | Opens the page in your browser.
 ^gitCopyLink: | The address of exactly this version, to give to somebody else.
 ^gitRestore: | Goes back to the last commit. The present file goes to the Recycle Bin.
+| `Ctrl+1` `Ctrl+2` | Changes and history in the Git window.
+| `Ctrl+F` `Ctrl+Shift+F` | Search in the history, search for a branch.
+| `F6` | The next part of the window.
+- A click on a branch shows its history, a double-click changes to it. A right-click on a commit, a branch or a tag offers more: comparing, a new branch or tag, a patch.
 - A commit stays on this computer until you push it.
 - Files that may hold a password and very large files are not chosen until you tick them.
 - When there are different changes on the server and on this computer, nothing is changed. The app shows the command that merges them.
-- Git itself logs in to the server. The app does not ask for that password and does not keep it.
+- Git itself logs in to the server, to GitHub with a browser. The app does not ask for that password and does not keep it.
 - Some repositories bring programs of their own that Git would run. The app shows them and asks first. The folders you trust are listed in the settings.
 | [Show Git in folders] | The branch beside the path and the signs in the list.
 | [Dim files that Git ignores] | Files that do not belong to the repository are paler.
-> The app uses the Git installed in Windows, version 2.26 or newer. Without it, the [Git] menu shows how to install it. It never overwrites history on the server and never throws changes away.
+> The app uses the Git installed in Windows, version 2.26 or newer. Without it, a click on the branch helps to install it. It never overwrites history on the server and never throws changes away.
 
 == The app
 # settings Settings

@@ -55,7 +55,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^goHome: | Opent je thuismap.
 ^editPath: | Typ of plak een pad en druk op `Enter`.
 ^switchPanel: | Maakt het andere paneel actief.
-^sameFolder: | Opent deze map ook in het andere paneel.
+^sameFolder: | Opent deze map ook in het andere paneel. De knop aan het einde van het pad doet hetzelfde.
 ^leftDisk: | Toont alle schijven en locaties voor het linkerpaneel, ook als de navigatiekolom verborgen is.
 ^rightDisk: | Hetzelfde voor het rechterpaneel.
 ^swapPanels: | Het linkerpaneel wordt het rechter.
@@ -244,9 +244,9 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 # git Git-repository’s
 Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aantal gewijzigde bestanden, ↑ commits om te sturen en ↓ om op te halen. Klik erop om van branch te wisselen of een nieuwe te maken. Gewijzigde bestanden hebben in de lijst een gekleurd teken: groen is nieuw, amber gewijzigd, violet hernoemd, rood verwijderd of in conflict.
-^gitWindow: | Kies bestanden, beschrijf wat er is gewijzigd en druk op [Commit|Git]. `Ctrl+Enter` doet hetzelfde. De geschiedenis en de branches staan daar ook.
-^gitDiff: | Verwijderde regels zijn rood, toegevoegde groen.
-^gitHistory: | Wie het heeft gewijzigd, wanneer en waarom.
+^gitWindow: | Kies bestanden, beschrijf wat er is gewijzigd en druk op [Commit|Git]. `Ctrl+Enter` doet hetzelfde. Links staan de geschiedenis, de branches met een zoekveld en de tags.
+^gitDiff: | Beide versies naast elkaar of in één kolom. `Enter` gaat naar het volgende verschil, `F4` bewerkt het bestand.
+^gitHistory: | Commits met een grafiek van de branches. Zoeken vindt beschrijvingen, personen en gewijzigde tekst.
 ^gitOnlyChanged: | Verbergt alles wat sinds de laatste commit niet is gewijzigd.
 ^gitFetch: | Vraagt wat daar nieuw is. Je bestanden veranderen niet.
 ^gitPull: | Haalt de nieuwe commits naar deze computer.
@@ -254,14 +254,18 @@ Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aan
 ^gitOpenPage: | Opent de pagina in de browser.
 ^gitCopyLink: | Het adres van precies deze versie, om aan iemand anders te geven.
 ^gitRestore: | Gaat terug naar de laatste commit. Het huidige bestand gaat naar de Prullenbak.
+| `Ctrl+1` `Ctrl+2` | Wijzigingen en geschiedenis in het Git-venster.
+| `Ctrl+F` `Ctrl+Shift+F` | Zoeken in de geschiedenis, een branch zoeken.
+| `F6` | Het volgende deel van het venster.
+- Een klik op een branch toont de geschiedenis ervan, een dubbelklik wisselt ernaar. Rechtsklikken op een commit, branch of tag biedt meer: vergelijken, een nieuwe branch of tag, een patch.
 - Een commit blijft op deze computer totdat je hem stuurt.
 - Bestanden die een wachtwoord kunnen bevatten en heel grote bestanden zijn pas gekozen als je ze aanvinkt.
 - Zijn er verschillende wijzigingen op de server en op deze computer, dan verandert er niets. De app toont de opdracht die ze samenvoegt.
-- Git meldt zich zelf aan bij de server. De app vraagt niet om dat wachtwoord en bewaart het niet.
+- Git meldt zich zelf aan bij de server, bij GitHub in de browser. De app vraagt niet om dat wachtwoord en bewaart het niet.
 - Sommige repository’s hebben eigen programma’s die Git zou starten. De app toont ze en vraagt het eerst. De mappen die je vertrouwt staan in de instellingen.
 | [Show Git in folders] | De branch naast het pad en de tekens in de lijst.
 | [Dim files that Git ignores] | Bestanden die niet bij de repository horen zijn bleker.
-> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan toont het menu [Git] hoe je hem installeert. De app overschrijft nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
+> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan helpt een klik op de branch bij het installeren. De app overschrijft nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
 
 == De app
 # settings Instellingen

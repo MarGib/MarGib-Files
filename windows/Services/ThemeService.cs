@@ -226,7 +226,7 @@ public static class ThemeService
     /// <summary>Colors every window's title bar and follows Windows when the "system" theme is chosen.</summary>
     public static void Start()
     {
-        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => ColorTitleBar((Window)s)));
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => { ColorTitleBar((Window)s); Controls.ProgramFonts.Speak((Window)s); }));
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
             if (e.Category == UserPreferenceCategory.General && Current == "system")

@@ -66,7 +66,7 @@ internal static class Ui
     {
         var note = Note(label);
         note.Margin = new Thickness(1, 0, 0, 4);
-        System.Windows.Automation.AutomationProperties.SetName(field, label.TrimEnd(':', ' '));
+        System.Windows.Automation.AutomationProperties.SetName(field, Bare(label));
         var s = new StackPanel { Margin = new Thickness(0, top, 0, 0) };
         s.Children.Add(note);
         s.Children.Add(field);
@@ -260,10 +260,9 @@ internal static class Ui
     /// <summary>The time in few signs: the hour of today and yesterday, the day of this year, or the whole date.</summary>
     public static string When(DateTime time)
     {
-        var culture = System.Globalization.CultureInfo.GetCultureInfo(CurrentCode);
         string hour = time.ToString("HH:mm");
         if (time.Date == DateTime.Today) return T("today {0}", hour);
         if (time.Date == DateTime.Today.AddDays(-1)) return T("yesterday {0}", hour);
-        return time.Year == DateTime.Today.Year ? $"{time.ToString("d MMM", culture)} {hour}" : time.ToString("yyyy-MM-dd");
+        return time.Year == DateTime.Today.Year ? $"{time.ToString(CurrentCode is "ja" or "zh-Hans" or "ko" ? "m" : "d MMM", Culture)} {hour}" : time.ToString("yyyy-MM-dd");
     }
 }

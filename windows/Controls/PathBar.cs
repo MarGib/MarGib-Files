@@ -8,7 +8,6 @@ using System.Windows.Media;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Cursors = System.Windows.Input.Cursors;
-using FontFamily = System.Windows.Media.FontFamily;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using Point = System.Windows.Point;
 
@@ -31,7 +30,8 @@ public sealed class PathBar : FrameworkElement
 {
     private const double FontSize = 12.5, Pad = 5, Arrow = 12;
     private static readonly PathPart More = new("…", "");
-    private static TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
 
     private IReadOnlyList<PathPart> _parts = Array.Empty<PathPart>();
     private int _first;
@@ -69,17 +69,14 @@ public sealed class PathBar : FrameworkElement
 
     private double MeasureParts(double dip)
     {
-        var family = new FontFamily("Segoe UI");
-        _regular ??= new TextPainter(family, FontWeights.Normal);
-        _semibold ??= new TextPainter(family, FontWeights.SemiBold);
         double total = 0;
         for (int i = 0; i < _parts.Count; i++)
         {
             bool last = i == _parts.Count - 1;
-            _parts[i].Width = (last ? _semibold : _regular).Measure(_parts[i].Label, FontSize, dip) + Pad * 2 + (last ? 0 : Arrow);
+            _parts[i].Width = (last ? Semibold : Regular).Measure(_parts[i].Label, FontSize, dip) + Pad * 2 + (last ? 0 : Arrow);
             total += _parts[i].Width;
         }
-        More.Width = _regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
+        More.Width = Regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
         return total;
     }
 
@@ -108,10 +105,10 @@ public sealed class PathBar : FrameworkElement
         part.Place = new Rect(x, 0, Math.Max(0, textWidth), ActualHeight);
         bool hover = ReferenceEquals(part, _hover);
         if (hover) dc.DrawRoundedRectangle(Color("BgSurfaceHover"), null, new Rect(x, middle - 11, Math.Max(0, textWidth), 22), 5, 5);
-        (last ? _semibold! : _regular!).Draw(dc, part.Label, x + Pad, middle, textWidth - Pad * 2 + 1, FontSize, Color(last || hover ? "TextPrimary" : "TextSecondary"), dip);
+        (last ? Semibold : Regular).Draw(dc, part.Label, x + Pad, middle, textWidth - Pad * 2 + 1, FontSize, Color(last || hover ? "TextPrimary" : "TextSecondary"), dip);
         x += textWidth;
         if (last) return x;
-        _regular!.Draw(dc, "›", x + 3, middle, Arrow, FontSize, Color("TextMuted"), dip);
+        Regular.Draw(dc, "›", x + 3, middle, Arrow, FontSize, Color("TextMuted"), dip);
         return x + Arrow;
     }
 

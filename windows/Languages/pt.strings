@@ -2,7 +2,7 @@
 
 "+ {0} more" = "+ mais {0}";
 "A branch cannot have this name." = "Um branch não pode ter esse nome.";
-"A file with this name has appeared in the meantime." = "Entretanto apareceu um ficheiro com este nome.";
+"A file with this name has appeared in the meantime." = "Nesse meio-tempo apareceu um arquivo com este nome.";
 "A folder cannot be put inside itself." = "Uma pasta não pode ser colocada dentro de si própria.";
 "A folder for every month" = "Uma pasta para cada mês";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Um nome não pode conter \\ / : * ? \" < > | nem terminar com um ponto.";
@@ -176,7 +176,7 @@
 "Don’t save" = "Não salvar";
 "Download the Installer" = "Baixar o instalador";
 "Download: {0}" = "Download: {0}";
-"Downloading v{0}…" = "A transferir v{0}…";
+"Downloading v{0}…" = "Baixando v{0}…";
 "Downloads" = "Transferências";
 "Duplicate" = "Duplicar";
 "E-mail:" = "E-mail:";
@@ -529,7 +529,7 @@
 "Select an .mgenc file." = "Selecione um arquivo .mgenc.";
 "Select by pattern" = "Selecionar por padrão";
 "Select by Pattern…" = "Selecionar por Padrão…";
-"Select files or folders first." = "Selecione primeiro ficheiros ou pastas.";
+"Select files or folders first." = "Selecione primeiro arquivos ou pastas.";
 "Select one file." = "Selecione um arquivo.";
 "Selected {0} ({1}) · {2}" = "Selecionados {0} ({1}) · {2}";
 "Selected: {0}" = "Selecionado: {0}";
@@ -652,7 +652,7 @@
 "These files have changes that would be lost. Commit them first:" = "Estes arquivos têm alterações que se perderiam. Faça um commit primeiro:";
 "This branch has no server to work with." = "Este branch não tem servidor.";
 "This disk has no Recycle Bin." = "Este disco não tem Reciclagem.";
-"This file is only in the cloud. Open it to download it." = "Este ficheiro está só na nuvem. Abra-o para o transferir.";
+"This file is only in the cloud. Open it to download it." = "Este arquivo está só na nuvem. Abra-o para baixá-lo.";
 "This file is too large for colors." = "Este arquivo é grande demais para cores.";
 "This file is too large to be compared: {0}" = "Este arquivo é grande demais para comparar: {0}";
 "This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Esta pasta pertence a outro usuário do computador, por isso o Git não a abre. Se confiar nela, digite em um terminal:";

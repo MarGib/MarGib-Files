@@ -13,7 +13,6 @@ using MarGibFiles.Models;
 using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 using Cursors = System.Windows.Input.Cursors;
-using FontFamily = System.Windows.Media.FontFamily;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
 using Pen = System.Windows.Media.Pen;
@@ -72,7 +71,8 @@ public sealed class FileListView : FrameworkElement
     private string _sortKey = "";
     private bool _sortDescending;
     private bool _isActivePanel;
-    private TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
     private double _dip = 1;
 
     public FileListView()
@@ -377,13 +377,6 @@ public sealed class FileListView : FrameworkElement
         double width = ActualWidth, height = ActualHeight;
         if (width < 20 || height < HeaderHeight) return;
         _dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        if (_regular == null)
-        {
-            var family = new FontFamily("Segoe UI");
-            _regular = new TextPainter(family, FontWeights.Normal);
-            _semibold = new TextPainter(family, FontWeights.SemiBold);
-        }
-
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, width, height)); // catches the mouse everywhere
         LayoutColumns(ListWidth);
         DrawHeader(dc);
@@ -393,12 +386,12 @@ public sealed class FileListView : FrameworkElement
         var (first, last) = VisibleRows;
         for (int i = first; i <= last; i++) DrawRow(dc, i, Math.Round((HeaderHeight + i * rh - _offset) * _dip) / _dip, rh);
         if (Message.Length > 0)
-            _regular.Draw(dc, Message, Inset + TextGap, HeaderHeight + rh * (_items.Count + 1), width - 24, FontSize, Theme("TextSecondary"), _dip);
+            Regular.Draw(dc, Message, Inset + TextGap, HeaderHeight + rh * (_items.Count + 1), width - 24, FontSize, Theme("TextSecondary"), _dip);
         if (_busy.Length > 0)
         {
-            double w = Math.Min(width - 24, _regular.Measure(_busy, FontSize, _dip) + 32), y = HeaderHeight + rh * 1.5;
+            double w = Math.Min(width - 24, Regular.Measure(_busy, FontSize, _dip) + 32), y = HeaderHeight + rh * 1.5;
             dc.DrawRoundedRectangle(Theme("BgPopup"), Line("AccentBlue"), new Rect((width - w) / 2, y, w, rh + 8), 8, 8);
-            _regular.Draw(dc, _busy, (width - w) / 2 + 16, y + rh / 2 + 4, w - 32, FontSize, Theme("TextPrimary"), _dip);
+            Regular.Draw(dc, _busy, (width - w) / 2 + 16, y + rh / 2 + 4, w - 32, FontSize, Theme("TextPrimary"), _dip);
         }
         dc.Pop();
     }
@@ -412,7 +405,7 @@ public sealed class FileListView : FrameworkElement
             if (c.ActualWidth <= 0) continue;
             bool sorted = c.SortKey == _sortKey;
             double arrow = sorted ? 12 : 0;
-            _semibold!.Draw(dc, c.Header, c.X + TextGap, middle, c.ActualWidth - TextGap * 2 - arrow, 11.5, Theme(sorted ? "TextPrimary" : "TextSecondary"), _dip, c.AlignRight);
+            Semibold.Draw(dc, c.Header, c.X + TextGap, middle, c.ActualWidth - TextGap * 2 - arrow, 11.5, Theme(sorted ? "TextPrimary" : "TextSecondary"), _dip, c.AlignRight);
             if (sorted)
             {
                 double x = c.X + c.ActualWidth - TextGap - 7, d = _sortDescending ? 1.8 : -1.8;
@@ -489,7 +482,7 @@ public sealed class FileListView : FrameworkElement
             dc.DrawGeometry(null, Line(strong ? "SelectionText" : "AccentBlue", 1.3), Cloud);
             dc.Pop();
         }
-        _regular!.Draw(dc, it.Name, textX, middle, textWidth, size, main, _dip);
+        Regular.Draw(dc, it.Name, textX, middle, textWidth, size, main, _dip);
 
         DrawCell(dc, 1, it.Extension, middle, side);
         DrawCell(dc, 2, it.SizeDisplay, middle, side);
@@ -509,13 +502,13 @@ public sealed class FileListView : FrameworkElement
     {
         var brush = Theme(strong ? "SelectionText" : Services.GitService.ColorOf(sign));
         if (sign == Git.GitSign.Inside) dc.DrawEllipse(brush, null, new Point(x + 6, middle), 2.6, 2.6);
-        else _semibold!.Draw(dc, Git.GitChange.LetterOf(sign), x, middle, 14, size, brush, _dip);
+        else Semibold.Draw(dc, Git.GitChange.LetterOf(sign), x, middle, 14, size, brush, _dip);
     }
 
     private void DrawCell(DrawingContext dc, int column, string text, double middle, Brush brush)
     {
         var c = Columns[column];
-        if (c.ActualWidth > 0) _regular!.Draw(dc, text, c.X + TextGap, middle, c.ActualWidth - TextGap * 2, FontSize - 0.5, brush, _dip, c.AlignRight);
+        if (c.ActualWidth > 0) Regular.Draw(dc, text, c.X + TextGap, middle, c.ActualWidth - TextGap * 2, FontSize - 0.5, brush, _dip, c.AlignRight);
     }
 
     private static readonly Geometry Cloud = Geometry.Parse("M3.2,9.5 H10 A2.6,2.6 0 0 0 10.4,4.4 A3.6,3.6 0 0 0 3.6,3.9 A2.9,2.9 0 0 0 3.2,9.5 Z");

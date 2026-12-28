@@ -209,7 +209,7 @@ internal sealed class CodeView : FrameworkElement
             dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
             var next = DiffAt(line + 1);
             string words = l.Hidden != null ? LocalizationService.T("Show {0} unchanged lines", l.Hidden.Count) : LocalizationService.T("line {0}|Git", next?.New ?? next?.Old ?? 0);
-            var text = new FormattedText("\u22EF  " + words, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, new Typeface("Segoe UI"), _size - 1, Theme("TextSecondary"), _dip);
+            var text = new FormattedText("\u22EF  " + words, LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, new Typeface(ProgramFonts.Text, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), _size - 1, Theme("TextSecondary"), _dip);
             dc.DrawText(text, new Point(_gutter, y + (_row - text.Height) / 2));
             return;
         }
@@ -671,7 +671,7 @@ internal sealed class CodeView : FrameworkElement
             int next = i + 1;
             while (next < to && CellsOf(s, next, cells + w) == 0) next++;
             string sign = char.IsControl(s[i]) ? ((char)(0x2400 + (s[i] < ' ' ? s[i] : 0x21))).ToString() : s.Substring(i, next - i);
-            var text = new FormattedText(sign, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, _typeface, _size, brush, _dip);
+            var text = new FormattedText(sign, LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, _typeface, _size, brush, _dip);
             dc.DrawText(text, new Point(XOf(cells) + Math.Max(0, (Math.Max(1, w) * _cell - text.Width) / 2), Snap(y + (_row - text.Height) / 2)));
             cells += w;
             i = next;

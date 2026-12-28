@@ -102,7 +102,7 @@ internal sealed class GitWindow : Window
         var area = SystemParameters.WorkArea;
         (MinWidth, MinHeight) = (900, 560);
         (Width, Height) = (Math.Min(GitOptions.WindowWidth, area.Width), Math.Min(GitOptions.WindowHeight, area.Height));
-        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
+        SetResourceReference(FontFamilyProperty, "TextFont");
         SetResourceReference(BackgroundProperty, "BgCard");
         SetResourceReference(ForegroundProperty, "TextPrimary");
         ThemeService.UseDialogColors(this);

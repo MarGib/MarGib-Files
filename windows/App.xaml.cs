@@ -9,6 +9,7 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         AppDomain.CurrentDomain.ProcessExit += (_, _) => EndWithoutPdf();
+        Controls.ProgramFonts.Start();
         Services.ThemeService.Start();
         Services.ThemeService.Apply("ocean");
         base.OnStartup(e);

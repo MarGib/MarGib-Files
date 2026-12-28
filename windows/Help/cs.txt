@@ -55,7 +55,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^goHome: | Otevře vaši domovskou složku.
 ^editPath: | Napište nebo vložte cestu a stiskněte `Enter`.
 ^switchPanel: | Aktivuje druhý panel.
-^sameFolder: | Otevře tuto složku i v druhém panelu.
+^sameFolder: | Otevře tuto složku i v druhém panelu. Totéž udělá tlačítko na konci cesty.
 ^leftDisk: | Vypíše disky a místa pro levý panel, i když je boční panel skrytý.
 ^rightDisk: | Totéž pro pravý panel.
 ^swapPanels: | Z levého panelu bude pravý.
@@ -244,9 +244,9 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 
 # git Repozitáře Git
 Když složka patří do repozitáře Git, je vedle cesty vidět její větev: počet změněných souborů, ↑ commity k odeslání a ↓ ke stažení. Kliknutím větev změníte nebo vytvoříte novou. Změněné soubory mají v seznamu barevnou značku: zelená je nový, jantarová změněný, fialová přejmenovaný, červená odstraněný nebo v konfliktu.
-^gitWindow: | Vyberte soubory, popište, co se změnilo, a stiskněte [Commit|Git]. Totéž udělá `Ctrl+Enter`. Je tam i historie a větve.
-^gitDiff: | Odebrané řádky jsou červené, přidané zelené.
-^gitHistory: | Kdo to změnil, kdy a proč.
+^gitWindow: | Vyberte soubory, popište, co se změnilo, a stiskněte [Commit|Git]. Totéž udělá `Ctrl+Enter`. Vlevo jsou historie, větve s hledáním a značky.
+^gitDiff: | Obě verze vedle sebe nebo v jednom sloupci. `Enter` přejde na další rozdíl, `F4` otevře soubor k úpravě.
+^gitHistory: | Commity s grafem větví. Hledání najde popisy, lidi i změněný text.
 ^gitOnlyChanged: | Skryje vše, co se od posledního commitu nezměnilo.
 ^gitFetch: | Zeptá se, co je tam nového. Vaše soubory se nezmění.
 ^gitPull: | Přenese nové commity do tohoto počítače.
@@ -254,14 +254,18 @@ Když složka patří do repozitáře Git, je vedle cesty vidět její větev: p
 ^gitOpenPage: | Otevře stránku v prohlížeči.
 ^gitCopyLink: | Adresa přesně této verze, kterou můžete někomu dát.
 ^gitRestore: | Vrátí se k poslednímu commitu. Současný soubor se přesune do koše.
+| `Ctrl+1` `Ctrl+2` | Změny a historie v okně Gitu.
+| `Ctrl+F` `Ctrl+Shift+F` | Hledání v historii, hledání větve.
+| `F6` | Další část okna.
+- Kliknutí na větev ukáže její historii, dvojité kliknutí na ni přejde. Pravé tlačítko na commitu, větvi nebo značce nabídne víc: porovnání, novou větev nebo značku, záplatu.
 - Commit zůstává v tomto počítači, dokud ho neodešlete.
 - Soubory, které mohou obsahovat heslo, a velmi velké soubory nejsou vybrány, dokud je nezaškrtnete.
 - Když jsou na serveru a v tomto počítači různé změny, nic se nezmění. Aplikace ukáže příkaz, který je sloučí.
-- K serveru se přihlašuje sám Git. Aplikace se na toto heslo neptá a neukládá ho.
+- K serveru se přihlašuje sám Git, ke GitHubu v prohlížeči. Aplikace se na toto heslo neptá a neukládá ho.
 - Některé repozitáře mají vlastní programy, které by Git spustil. Aplikace je ukáže a nejdřív se zeptá. Složky, kterým důvěřujete, jsou v nastavení.
 | [Show Git in folders] | Větev vedle cesty a značky v seznamu.
 | [Dim files that Git ignores] | Soubory, které do repozitáře nepatří, jsou bledší.
-> Aplikace používá Git nainstalovaný ve Windows, verzi 2.26 nebo novější. Když chybí, nabídka [Git] ukáže, jak ho nainstalovat. Nikdy nepřepisuje historii na serveru a nikdy nezahazuje změny.
+> Aplikace používá Git nainstalovaný ve Windows, verzi 2.26 nebo novější. Když chybí, kliknutí na větev pomůže s instalací. Nikdy nepřepisuje historii na serveru a nikdy nezahazuje změny.
 
 == Aplikace
 # settings Nastavení

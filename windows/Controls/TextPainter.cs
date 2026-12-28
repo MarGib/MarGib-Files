@@ -30,7 +30,7 @@ internal sealed class TextPainter
     public double Measure(string text, double size, double dip)
     {
         if (_glyphs == null || !TryMap(text, out _, out var advances))
-            return new FormattedText(text, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, _typeface, size, Brushes.Black, dip).WidthIncludingTrailingWhitespace;
+            return new FormattedText(text, Services.LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, _typeface, size, Brushes.Black, dip).WidthIncludingTrailingWhitespace;
         double width = 0;
         foreach (double a in advances) width += a * size;
         return width;
@@ -43,7 +43,7 @@ internal sealed class TextPainter
 
         if (_glyphs == null || !TryMap(text, out var indices, out var advances))
         {
-            var ft = new FormattedText(text, CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, _typeface, size, brush, dip)
+            var ft = new FormattedText(text, Services.LocalizationService.Culture, System.Windows.FlowDirection.LeftToRight, _typeface, size, brush, dip)
             {
                 MaxTextWidth = maxWidth,
                 MaxLineCount = 1,

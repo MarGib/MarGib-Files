@@ -11,7 +11,6 @@ using MarGibFiles.Git;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Brush = System.Windows.Media.Brush;
-using FontFamily = System.Windows.Media.FontFamily;
 using Panel = System.Windows.Controls.Panel;
 using Pen = System.Windows.Media.Pen;
 using Point = System.Windows.Point;
@@ -54,7 +53,8 @@ internal sealed class GitBadge : FrameworkElement
 {
     private const double Tall = 24, Pad = 9, Gap = 6, Icon = 14, FontSize = 12;
     private const int ShortestName = 8;
-    private static TextPainter? _regular, _semibold;
+    private static TextPainter Regular => ProgramFonts.Regular;
+    private static TextPainter Semibold => ProgramFonts.Semibold;
     private GitState? _state;
     private string _name = "";
     private int _count, _ahead, _behind;
@@ -152,10 +152,7 @@ internal sealed class GitBadge : FrameworkElement
             parts.Add(new Part { Shape = _place, Color = main });
         }
         else if (_place == GitShapes.Shield || _place == GitShapes.Lock) parts.Add(new Part { Shape = _place, Color = main });
-        var family = new FontFamily("Segoe UI");
-        _regular ??= new TextPainter(family, FontWeights.Normal);
-        _semibold ??= new TextPainter(family, FontWeights.SemiBold);
-        foreach (var p in parts) p.Width = p.IsLine ? 1 : p.IsDot ? 8 : p.Shape != null ? Icon : (p.IsBold ? _semibold : _regular).Measure(p.Text!, FontSize, dip);
+        foreach (var p in parts) p.Width = p.IsLine ? 1 : p.IsDot ? 8 : p.Shape != null ? Icon : (p.IsBold ? Semibold : Regular).Measure(p.Text!, FontSize, dip);
         return parts;
     }
 
@@ -190,7 +187,7 @@ internal sealed class GitBadge : FrameworkElement
             {
                 GitShapes.Draw(dc, p.Shape, x - 1, middle, 16, brush);
             }
-            else (p.IsBold ? _semibold! : _regular!).Draw(dc, p.Text!, x, middle, p.Width + 1, FontSize, brush, dip);
+            else (p.IsBold ? Semibold : Regular).Draw(dc, p.Text!, x, middle, p.Width + 1, FontSize, brush, dip);
             x += p.Width + Gap;
         }
     }

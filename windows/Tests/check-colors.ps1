@@ -28,6 +28,7 @@ $color = '#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|\bBrushes\.(?!Transparent)\w+|\bCo
 $files = Get-ChildItem $root -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' }
 $names = @{}
 foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$root\Services\ThemeService.cs"), '\["(\w+)"\]')) { $names[$m.Groups[1].Value] = $true }
+$names['TextFont'] = $names['CodeFont'] = $true # set in ProgramFonts.cs
 foreach ($file in $files) {
     $path = $file.FullName.Substring($root.Length + 1)
     $number = 0

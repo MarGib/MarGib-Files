@@ -360,7 +360,7 @@
         <Style TargetType="Window">
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="Background" Value="{DynamicResource BgPopup}" />
-            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontFamily" Value="{DynamicResource TextFont}" />
             <Setter Property="ShowInTaskbar" Value="False" />
         </Style>
         <Style TargetType="Button" BasedOn="{StaticResource ActionButton}" />

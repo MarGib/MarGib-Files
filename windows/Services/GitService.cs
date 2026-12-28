@@ -277,7 +277,7 @@ public static class GitService
         var win = Ui.Dialog(owner, T("Programs of this repository"), 600);
         const int most = 12;
         var list = Ui.Text(string.Join("\n", found.Take(most).Select(f => (f.Hook != null ? "hook: " : "") + f.What + (f.Within != null ? "   (" + f.Within + ")" : ""))) + (found.Count > most ? "\n…" : ""));
-        list.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        list.FontFamily = ProgramFonts.Code;
         list.Margin = new Thickness(48, 12, 0, 0);
         var trust = Ui.Button(win, T("Trust"), () => { result = true; win.Close(); });
         var cancel = Ui.Button(win, T("Do Not Trust"), win.Close, main: true);
@@ -365,7 +365,7 @@ public static class GitService
     private static TextBox Details(string words) => new()
     {
         Text = words, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 180, Margin = new Thickness(48, 12, 0, 0), Visibility = Visibility.Collapsed, FontSize = 12,
-        FontFamily = new System.Windows.Media.FontFamily("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        FontFamily = ProgramFonts.Code, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
     };
 
     /// <summary>A command to be copied, never run by the program itself.</summary>
@@ -378,7 +378,7 @@ public static class GitService
         row.Children.Add(copy);
         var box = Ui.Input(command);
         box.IsReadOnly = true;
-        box.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        box.FontFamily = ProgramFonts.Code;
         row.Children.Add(box);
         return row;
     }

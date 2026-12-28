@@ -55,7 +55,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^goHome: | Abre tu carpeta de inicio.
 ^editPath: | Escribe o pega una ruta y pulsa `Enter`.
 ^switchPanel: | Activa el otro panel.
-^sameFolder: | Abre esta carpeta también en el otro panel.
+^sameFolder: | Abre esta carpeta también en el otro panel. El botón al final de la ruta hace lo mismo.
 ^leftDisk: | Muestra los discos y lugares para el panel izquierdo, también con la barra lateral oculta.
 ^rightDisk: | Lo mismo para el panel derecho.
 ^swapPanels: | El panel izquierdo pasa a ser el derecho.
@@ -244,9 +244,9 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # git Repositorios Git
 Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ruta: el número de archivos cambiados, ↑ commits por enviar y ↓ por traer. Haz clic en ella para cambiar de rama o crear una nueva. Los archivos cambiados tienen una marca de color en la lista: verde es nuevo, ámbar cambiado, violeta con otro nombre, rojo eliminado o en conflicto.
-^gitWindow: | Elige los archivos, describe qué ha cambiado y pulsa [Commit|Git]. `Ctrl+Enter` hace lo mismo. Allí están también el historial y las ramas.
-^gitDiff: | Las líneas quitadas son rojas y las añadidas, verdes.
-^gitHistory: | Quién lo cambió, cuándo y por qué.
+^gitWindow: | Elige los archivos, describe qué ha cambiado y pulsa [Commit|Git]. `Ctrl+Enter` hace lo mismo. A la izquierda están el historial, las ramas con un buscador y las etiquetas.
+^gitDiff: | Las dos versiones lado a lado o en una columna. `Enter` va a la diferencia siguiente, `F4` edita el archivo.
+^gitHistory: | Los commits con un gráfico de las ramas. La búsqueda encuentra descripciones, personas y texto cambiado.
 ^gitOnlyChanged: | Oculta todo lo que no ha cambiado desde el último commit.
 ^gitFetch: | Pregunta qué hay de nuevo allí. Tus archivos no cambian.
 ^gitPull: | Trae los commits nuevos a este ordenador.
@@ -254,14 +254,18 @@ Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ru
 ^gitOpenPage: | Abre la página en el navegador.
 ^gitCopyLink: | La dirección de esta versión exacta, para dársela a otra persona.
 ^gitRestore: | Vuelve al último commit. El archivo actual va a la Papelera.
+| `Ctrl+1` `Ctrl+2` | Cambios e historial en la ventana de Git.
+| `Ctrl+F` `Ctrl+Shift+F` | Buscar en el historial, buscar una rama.
+| `F6` | La parte siguiente de la ventana.
+- Un clic en una rama muestra su historial, un doble clic cambia a ella. El botón derecho sobre un commit, una rama o una etiqueta ofrece más: comparar, una rama o etiqueta nueva, un parche.
 - Un commit se queda en este ordenador hasta que lo envíes.
 - Los archivos que pueden contener una contraseña y los muy grandes no se eligen hasta que los marques.
 - Si hay cambios distintos en el servidor y en este ordenador, no se modifica nada. La app muestra la orden que los une.
-- Es Git quien inicia sesión en el servidor. La app no pide esa contraseña ni la guarda.
+- Es Git quien inicia sesión en el servidor, en GitHub con el navegador. La app no pide esa contraseña ni la guarda.
 - Algunos repositorios traen programas propios que Git ejecutaría. La app los muestra y pregunta antes. Las carpetas de confianza están en los ajustes.
 | [Show Git in folders] | La rama junto a la ruta y las marcas en la lista.
 | [Dim files that Git ignores] | Los archivos que no pertenecen al repositorio se ven más pálidos.
-> La app usa el Git instalado en Windows, versión 2.26 o posterior. Si falta, el menú [Git] muestra cómo instalarlo. Nunca sobrescribe el historial del servidor ni descarta cambios.
+> La app usa el Git instalado en Windows, versión 2.26 o posterior. Si falta, un clic en la rama ayuda a instalarlo. Nunca sobrescribe el historial del servidor ni descarta cambios.
 
 == La app
 # settings Ajustes

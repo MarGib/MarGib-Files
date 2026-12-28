@@ -91,7 +91,7 @@ public static class DialogsService
         bool result = false;
         var win = Ui.Dialog(owner, T("Unknown certificate"), 600);
         var details = Ui.Text($"{T("Issued to")}: {certificate.Subject}\n{T("Valid until")}: {certificate.Expires:d}\nSHA-256:\n{certificate.Fingerprint}");
-        details.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        details.FontFamily = ProgramFonts.Code;
         details.Margin = new Thickness(48, 12, 0, 0);
         var trust = Ui.Button(win, T("Trust this certificate"), () => { result = true; win.Close(); });
         var cancel = Ui.Cancel(win);
@@ -468,7 +468,7 @@ public static class DialogsService
     public static void ShowHashesDialog(Window owner, string fileName, string sha256, string md5)
     {
         var win = Ui.Dialog(owner, $"{T("Checksums")} — {fileName}", 640);
-        TextBox Line(string value) => new() { Text = value, IsReadOnly = true, FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 12.5, Padding = new Thickness(6, 5, 6, 5) };
+        TextBox Line(string value) => new() { Text = value, IsReadOnly = true, FontFamily = ProgramFonts.Code, FontSize = 12.5, Padding = new Thickness(6, 5, 6, 5) };
         var sha = Line(sha256);
         var expected = Ui.Input();
         var result = Ui.Note("");
