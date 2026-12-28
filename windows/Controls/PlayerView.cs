@@ -200,7 +200,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private static string KindTitle => _kind switch { SpectrumView.Kind.Bars => T("Bars"), SpectrumView.Kind.Wave => T("Wave"), _ => T("Both|spectrum") };
 
-    private static string Clock(double seconds)
+    internal static string Clock(double seconds)
     {
         var t = TimeSpan.FromSeconds(Math.Max(0, seconds));
         return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";

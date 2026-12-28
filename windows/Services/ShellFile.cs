@@ -20,15 +20,23 @@ internal static class ShellFile
         return SHGetFileInfo(name, 0x80, out var info, Marshal.SizeOf<FileInfoOfShell>(), 0x410) != IntPtr.Zero ? info.TypeName : ending;
     }
 
-    /// <summary>A frame of a film as Explorer shows it, or null.</summary>
-    public static BitmapSource? Frame(string path, int size)
+    /// <summary>A frame of a film as Explorer shows it, or null, and what Windows knows about the film.</summary>
+    public static BitmapSource? Frame(string path, int size, out string dimensions, out string duration)
     {
+        dimensions = duration = "";
         IntPtr bitmap = IntPtr.Zero;
         object? item = null;
         try
         {
             var id = typeof(IShellItemImageFactory).GUID;
             SHCreateItemFromParsingName(path, IntPtr.Zero, ref id, out item);
+            if (item is IShellItem2 about)
+            {
+                uint Fact(int number) => about.GetUInt32(new FactOfShell("64440491-4C8B-11D1-8B70-080036B11A03", number), out uint value) == 0 ? value : 0;
+                var (width, height) = (Fact(3), Fact(4));
+                if (width > 0 && height > 0) dimensions = Fact(99) is 90 or 270 ? $"{height} × {width}" : $"{width} × {height}"; // films of phones are often turned
+                if (about.GetUInt64(new FactOfShell("64440490-4C8B-11D1-8B70-080036B11A03", 3), out ulong ticks) == 0 && ticks > 0) duration = Controls.PlayerView.Clock(ticks / 1e7);
+            }
             if (((IShellItemImageFactory)item).GetImage(new SizeOfImage { Width = size, Height = size }, 0x9, out bitmap) != 0) return null; // a picture of the content and never an icon, also a larger one
             var picture = Imaging.CreateBitmapSourceFromHBitmap(bitmap, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
             picture.Freeze();
@@ -59,6 +67,24 @@ internal static class ShellFile
     private interface IShellItemImageFactory
     {
         [PreserveSig] int GetImage(SizeOfImage size, int flags, out IntPtr bitmap);
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)]
+    private sealed class FactOfShell
+    {
+        public Guid Group;
+        public int Number;
+        public FactOfShell(string group, int number) { Group = new Guid(group); Number = number; }
+    }
+
+    [ComImport, Guid("7e9fb0d3-919f-4307-ab2e-9b1860310c93"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IShellItem2
+    {
+        void BindToHandler(); void GetParent(); void GetDisplayName(); void GetAttributes(); void Compare(); // the order matters, these are not used
+        void GetPropertyStore(); void GetPropertyStoreWithCreateObject(); void GetPropertyStoreForKeys(); void GetPropertyDescriptionList(); void Update(); void GetProperty();
+        void GetCLSID(); void GetFileTime(); void GetInt32(); void GetString();
+        [PreserveSig] int GetUInt32([In] FactOfShell key, out uint value);
+        [PreserveSig] int GetUInt64([In] FactOfShell key, out ulong value);
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

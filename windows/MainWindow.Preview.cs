@@ -24,7 +24,7 @@ public partial class MainWindow
         if (item == null || item.IsParentEntry || item.IsRemote && ActiveTab.Place == null)
         {
             TxtPreviewTitle.Text = "";
-            ShowFacts(new string[5]);
+            ShowFacts(new string[6]);
             ShowPreview(null, T("Nothing selected"));
             return;
         }
@@ -32,7 +32,7 @@ public partial class MainWindow
         string path = item.FullPath, kind = item.FileKind, ext = item.Extension;
         TxtPreviewTitle.Text = item.Name;
         TxtPreviewTitle.ToolTip = path;
-        var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.SizeDisplay, "", "", item.ModifiedDisplay };
+        var facts = new[] { item.IsDirectory ? T("folder") : ShellFile.Kind(item.Name), item.SizeDisplay, "", "", "", item.ModifiedDisplay };
         ShowFacts(facts);
         if (ActiveTab.Place is { } place)
         {
@@ -56,12 +56,12 @@ public partial class MainWindow
         string? text = item.IsCloudOnly ? T("This file is only in the cloud. Open it to download it.") : null;
         await Task.Run(() =>
         {
-            try { facts[3] = (item.IsDirectory ? Directory.GetCreationTime(path) : File.GetCreationTime(path)).ToString("yyyy-MM-dd HH:mm"); }
+            try { facts[4] = (item.IsDirectory ? Directory.GetCreationTime(path) : File.GetCreationTime(path)).ToString("yyyy-MM-dd HH:mm"); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
             if (item.IsDirectory || text != null) return;
             if (kind == "img" && ext != "svg") image = Pictures.Load(path, 560, out facts[2]);
             else if (kind == "pdf") image = PdfFile.Open(path)?.Draw(0, 560);
-            else if (kind == "video" && !IsFar(path)) image = ShellFile.Frame(path, 560);
+            else if (kind == "video" && !IsFar(path)) image = ShellFile.Frame(path, 560, out facts[2], out facts[3]);
             else if (kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg") text = ReadTextStart(path);
         });
         if (load != _previewLoad) return;
@@ -80,7 +80,7 @@ public partial class MainWindow
     /// <summary>A small table. What is not known takes no line.</summary>
     private void ShowFacts(string[] facts)
     {
-        string[] names = { "Kind", "Size", "Dimensions", "Created", "Modified" };
+        string[] names = { "Kind", "Size", "Dimensions", "Duration", "Created", "Modified" };
         for (int row = 0; row < names.Length; row++)
         {
             if (PreviewFacts.Children.Count <= row * 2)
