@@ -185,6 +185,26 @@ static void TestCopy(void) {
     symlink("src/sub", P(@"c/alias").fileSystemRepresentation);
     EQUAL(@(Transfer(@[@"c/src"], @"c/alias", YES, MGConflictReplace).state), @(MGJobFailed));
 
+    // Two files with one name that arrive together both stay, whatever the answer is about a file that was there before.
+    for (NSNumber *move in @[@NO, @YES]) for (NSNumber *there in @[@NO, @YES]) for (NSNumber *answer in @[@(MGConflictReplace), @(MGConflictSkip), @(MGConflictReplaceOlder), @(MGConflictKeepBoth)]) {
+        NSString *f = [NSString stringWithFormat:@"c/two/%@%@%@", move, there, answer], *(^in)(NSString *) = ^(NSString *name) { return [f stringByAppendingPathComponent:name]; };
+        Write(in(@"1/report.txt"), @"first"); Write(in(@"2/Report.txt"), @"second"); Write(in(@"3/report.txt"), @"third");
+        MakeFolder(in(@"to"));
+        if (there.boolValue) { Write(in(@"to/report.txt"), @"before"); SetDate(in(@"to/report.txt"), 1400000000); }
+        EQUAL(@(Transfer(@[in(@"1/report.txt"), in(@"2/Report.txt"), in(@"3/report.txt")], in(@"to"), move.boolValue, answer.integerValue).state), @(MGJobDone));
+        NSMutableArray *all = [NSMutableArray array];
+        for (NSString *n in [NSFileManager.defaultManager contentsOfDirectoryAtPath:P(in(@"to")) error:nil]) [all addObject:Read([in(@"to") stringByAppendingPathComponent:n])];
+        [all sortUsingSelector:@selector(compare:)];
+        BOOL skipped = there.boolValue && answer.integerValue == MGConflictSkip, both = there.boolValue && answer.integerValue == MGConflictKeepBoth;
+        EQUAL(all, skipped ? @[@"before"] : both ? (@[@"before", @"first", @"second", @"third"]) : (@[@"first", @"second", @"third"]));
+        CHECK([MGFileOps exists:P(in(@"1/report.txt"))] == (!move.boolValue || skipped));
+    }
+    // Folders too.
+    Write(@"c/pair/1/photos/a.txt", @"first"); Write(@"c/pair/2/photos/a.txt", @"second"); Write(@"c/pair/to/photos/a.txt", @"before");
+    Transfer(@[@"c/pair/1/photos", @"c/pair/2/photos"], @"c/pair/to", NO, MGConflictReplace);
+    EQUAL(Read(@"c/pair/to/photos/a.txt"), @"first");
+    EQUAL(Read(@"c/pair/to/photos_copy/a.txt"), @"second");
+
     // A file never replaces a folder; a hard link to the source is left alone.
     MakeFolder(@"c/clash/one.txt");
     Write(@"c/clash/one.txt/keep", @"keep");
@@ -643,6 +663,13 @@ static void TestRemote(void) {
     // The same folder again lands beside the first one.
     download(@[remote(@"/tree/deep", YES), remote(@"/tree/deep", YES)], P(@"f/in"));
     EQUAL(@([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'deep'"]].count), @2);
+    // Two files with one name, from different folders: both arrive.
+    Write(@"f/pair1/same.txt", @"1"); Write(@"f/pair2/Same.txt", @"22"); Write(@"f/three/same.txt", @"333"); Write(@"f/three/same_copy.txt", @"4444");
+    EQUAL(upload(@[P(@"f/pair1"), P(@"f/pair2")], @"/").detail, @"Done");
+    EQUAL(upload(@[P(@"f/pair1/same.txt"), P(@"f/pair2/Same.txt"), P(@"f/three/same.txt"), P(@"f/three/same_copy.txt")], @"/pair1").detail, @"Done");
+    NSMutableArray *sizes = [NSMutableArray array];
+    for (MGItem *i in [MGRemote list:@"/pair1" on:site error:nil]) if (!i->isParent) [sizes addObject:@(i->size)];
+    EQUAL([sizes sortedArrayUsingSelector:@selector(compare:)], (@[@1, @2, @3, @4]));
     // Whatever happens on the way, the file that was there before stays, or the new one is there as a whole.
     MakeFolder(@"f/new");
     [[NSMutableData dataWithLength:20 << 20] writeToFile:P(@"f/new/a.bin") atomically:NO];

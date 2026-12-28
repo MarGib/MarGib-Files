@@ -214,8 +214,20 @@ static time_t ParseDate(NSString *text, BOOL windows) {
 
 + (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(MGSite *)site job:(MGJob *)job {
     NSMutableArray<MGRemoteFile *> *files = [NSMutableArray array];
+    // Of two files with one name, from different folders, the second would replace the first.
+    NSMutableSet<NSString *> *names = [NSMutableSet set];
+    NSString *(^plain)(NSString *) = ^(NSString *p) { return p.lastPathComponent.precomposedStringWithCanonicalMapping.lowercaseString; };
+    __block BOOL listed = NO;
     for (NSString *path in paths) {
-        size_t skip = strlen(path.stringByDeletingLastPathComponent.fileSystemRepresentation);
+        size_t skip = strlen(path.fileSystemRepresentation);
+        NSString *top = [folder stringByAppendingPathComponent:path.lastPathComponent];
+        if ([names containsObject:plain(top)]) {
+            if (!listed) for (MGItem *it in [self list:folder on:site error:nil]) [names addObject:plain(it->name)];
+            listed = YES;
+            for (NSString *p in paths) [names addObject:plain(p)];
+            top = [MGFileOps freePathFor:top taken:^BOOL(NSString *p) { return [names containsObject:plain(p)]; }];
+        }
+        [names addObject:plain(top)];
         char *start[] = { (char *)path.fileSystemRepresentation, NULL };
         FTS *walk = fts_open(start, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
         if (!walk) { [job report:MGPosixError(errno, path)]; continue; }
@@ -235,7 +247,7 @@ static time_t ParseDate(NSString *text, BOOL windows) {
             }
             if (!empty && !S_ISREG(st.st_mode)) continue;
             MGRemoteFile *f = [MGRemoteFile new];
-            f->remote = [folder stringByAppendingPathComponent:[NSFileManager.defaultManager stringWithFileSystemRepresentation:e->fts_path + skip + (skip > 1) length:e->fts_pathlen - skip - (skip > 1)]].precomposedStringWithCanonicalMapping;
+            f->remote = [top stringByAppendingString:[NSFileManager.defaultManager stringWithFileSystemRepresentation:e->fts_path + skip length:e->fts_pathlen - skip]].precomposedStringWithCanonicalMapping;
             // The settings of curl have one line each.
             if ([f->remote rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].length) { [job report:MGError([NSString stringWithFormat:@"%@: %@", local.lastPathComponent, L(@"Invalid name.")])]; continue; }
             if (empty) f->remote = [f->remote stringByAppendingString:@"/"];
