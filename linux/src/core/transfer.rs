@@ -223,7 +223,7 @@ impl Run<'_> {
                 Err(Error::Cancelled) => return Err(Error::Cancelled),
                 Err(e) => {
                     self.errors.push(with_path(&task.from, e));
-                    self.lost += task.size;
+                    self.lost += (before + task.size - self.done).clamp(0, task.size);
                 }
                 Ok(()) => self.files_done += !task.info.is_dir() as usize,
             }
