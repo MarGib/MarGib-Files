@@ -476,11 +476,8 @@ impl App {
         let (app, own) = (self.clone(), row.downgrade());
         click.connect_pressed(move |_, _, x, y| {
             if let Some(row) = own.upgrade() {
-                // The explanation of the row would cover the menu
-                row.set_has_tooltip(false);
                 let app = app.clone();
                 menu::popup(&app, &row, Some((x, y)), entries(&app)).connect_closed(move |_| {
-                    row.set_has_tooltip(true);
                     app.list().grab_focus();
                 });
             }

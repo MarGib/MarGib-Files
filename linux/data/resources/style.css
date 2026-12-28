@@ -223,6 +223,7 @@ scrollbar trough { background: none; border: none; box-shadow: none; }
 scrollbar slider { background: @control; border: 3px solid transparent; background-clip: padding-box; border-radius: 8px; min-width: 6px; min-height: 6px; margin: 0; }
 scrollbar.vertical slider { min-height: 30px; }
 scrollbar.horizontal slider { min-width: 30px; }
+popover scrollbar.vertical slider { min-height: 12px; }
 scrollbar slider:hover, scrollbar slider:active { background-color: @muted; }
 
 /* The frame of a window. A maximized one has no corners. */

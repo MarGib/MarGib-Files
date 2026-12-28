@@ -9,9 +9,9 @@ Scrivi una parola nel campo di ricerca a sinistra per trovare una funzione. {hel
 
 # window La finestra
 | Due pannelli | Quello attivo ha un bordo colorato. I comandi agiscono su di esso e la copia va nell’altro. `Tab` o un clic cambia il pannello attivo.
-| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra.
+| Barra laterale | Posizioni, preferiti, cartelle cloud, telefoni e dischi. Un clic apre una posizione nel pannello attivo, `Alt` clic nell’altro. Il pulsante accanto a un disco esterno lo espelle. Sotto un disco vedi quanto spazio è in uso, anche in percentuale, e quanto è libero. `F9` la nasconde e la mostra. Trascina il bordo per cambiare la larghezza; un doppio clic ripristina quella normale.
 | Sopra un pannello | Indietro, avanti, su, il percorso, il filtro, una stella per i preferiti e + per una nuova scheda. Ogni parte del percorso si può premere.
-| Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine.
+| Titoli delle colonne | Un clic ordina, un secondo inverte l’ordine. `Ctrl+1` … `Ctrl+6` fanno lo stesso dalla tastiera.
 | Sotto un pannello | Numero e dimensione dei file, dimensione della selezione e spazio libero.
 | Riga in basso | I comandi più comuni con i loro tasti. Puoi farci clic.
 Il prossimo avvio apre le stesse schede, cartelle e file, anche dopo un’interruzione di corrente.
@@ -19,6 +19,7 @@ Il prossimo avvio apre le stesse schede, cartelle e file, anche dopo un’interr
 ^togglePreview: | Mostra o nasconde la colonna con l’immagine o il testo del file attuale.
 ^toggleKeyBar: | Mostra o nasconde la riga dei tasti in basso.
 ^switchToolbar: | Mostra o nasconde i pulsanti in alto.
+^customizeToolbar: | Sceglie i pulsanti e il loro ordine. Si apre anche con un clic destro sulla barra.
 ^switchFullScreen: | Usa tutto lo schermo.
 ^performClose: | Chiude la finestra.
 
@@ -92,7 +93,7 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 ^paste: | Copia in questa cartella i file ricordati.
 ^pasteMove: | Sposta in questa cartella i file ricordati.
 ^copyPath: | Copia il percorso del file come testo.
-**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche da File e verso di esso. Trascinare copia; tieni premuto `Shift` per spostare.
+**Con il mouse:** trascina i file nell’altro pannello, su una cartella, una scheda o la barra laterale, anche da File e verso di esso. Trascinare copia; tieni premuto `Shift` per spostare. Tieni i file per un momento sopra una scheda e si apre.
 - Il computer non va in sospensione mentre copia.
 - I trasferimenti sullo stesso disco esterno o di rete si aspettano, perché così è più veloce.
 - Ciò che è stato copiato prima dell’annullamento resta nella cartella di destinazione.
@@ -110,19 +111,20 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 # create Creare, rinominare, eliminare
 ^newFolder: | Crea una cartella.
 ^newFile: | Crea un file di testo vuoto.
-^rename: | Cambia il nome. L’estensione resta fuori dalla selezione.
+^rename: | Cambia il nome. L’estensione resta fuori dalla selezione. Con più file selezionati cambia tutti i nomi insieme.
 ^duplicate: | Crea una copia nella stessa cartella.
 ^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma.
 ^deleteForever: | Elimina senza passare dal Cestino. Chiede sempre e non si può annullare.
-^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino.
+^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino. Anche compressione ed estrazione: ciò che hanno creato va nel Cestino.
 ^redo: | Ripete ciò che è stato annullato.
 
 == Guardare dentro
 # preview Visualizzazione rapida e anteprima
 ^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
-^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
+^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date. Un film mostra uno dei suoi fotogrammi.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
+- `N` e `B` passano al file successivo e al precedente nella stessa finestra. Lo fanno anche `Ctrl+→` `Ctrl+←` e, con le immagini, le sole frecce.
 
 # player Lettore
 {space} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
@@ -137,7 +139,9 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `C` | Sottotitoli
 | `G` `H` | Sottotitoli mezzo secondo prima o dopo
 | `F` | Schermo intero
+| `N` `B` | File successivo, file precedente
 | `Esc` | Chiude il lettore
+- Tieni il puntatore sulla barra del tempo per vedere l’immagine in quel punto.
 - **Film:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS e altri. I codec vengono installati insieme all’app. Se ne manca uno, il lettore lo dice, mostra il comando che lo aggiunge e apre il film in un altro programma con un clic.
 - **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,6 +199,7 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 ^toggleAutoSync: | Ripete il controllo ogni 60 secondi e mostra l’elenco se qualcosa è cambiato. Non copia mai da solo.
 ^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello.
 - La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
+- I file nascosti vengono saltati finché i pannelli non li mostrano. La finestra dice quanti di loro sono diversi.
 - I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
 
 # space Duplicati e dimensioni delle cartelle
@@ -204,7 +209,7 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 
 # renaming Rinominare molti file
 ^multiRename: | Prima segna i file. L’elenco mostra ogni nuovo nome prima che cambi qualcosa.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` trasformano `IMG_12.jpg` in `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` trasformano `IMG_12.jpg` in `Rome 12.jpg`. Maiuscole e minuscole valgono allo stesso modo.
 | [Prefix:] | `Trip_` dà `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un contatore: `Trip_[C]_` dà `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Per server e dispositivi che non amano queste lettere.
@@ -227,7 +232,7 @@ Fai clic con il tasto destro su un file e scegli un colore. Solo MarGib Files mo
 I file crittografati qui si aprono nella versione per macOS, e viceversa.
 
 # checksums Checksum e divisione
-^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download.
+^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download. Con più file selezionati mostra un elenco; incolla una somma e trova il file corrispondente.
 ^createManifest: | Scrive i checksum dei file in un elenco.
 ^verifyManifest: | Controlla in seguito se un file è cambiato o manca. Utile per archivi e dischi di backup.
 ^splitFile: | Divide un file grande in parti della dimensione indicata: .001, .002 e così via.
@@ -260,6 +265,7 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 ^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
 
 # keys Tutte le abbreviazioni da tastiera
+^shortcuts: | Lo stesso elenco in una finestra a parte, con la ricerca.
 @keys
 
 # updates Nuove versioni
