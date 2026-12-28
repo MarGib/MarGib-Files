@@ -15,7 +15,8 @@
     <Reference Include="System.Web.Extensions" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\FileParts.cs;..\..\Services\TextFiles.cs" LinkBase="Services" />
-    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />
+    <None Include="..\..\..\shared\syntax.json;..\..\..\shared\syntax-tests.json;..\..\..\shared\phone-delete-cases.json" LinkBase="shared" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

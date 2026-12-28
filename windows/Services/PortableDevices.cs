@@ -90,13 +90,13 @@ internal static class PortableDevices
     public sealed class Connection : IDisposable
     {
         private static readonly PropertyKey
-            ObjectName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 4), ContentType = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 7),
+            ObjectId = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 2), ObjectName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 4), ContentType = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 7),
             ObjectSize = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 11), FileName = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 12),
             Created = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 18), Modified = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 19), Authored = new("EF6B490D-5CD8-437A-AFFC-DA8B60EE4A3C", 20),
             ClientName = new("204D9F0C-2292-4080-9F42-40664E70F859", 2), ClientVersion = new("204D9F0C-2292-4080-9F42-40664E70F859", 3), DesiredAccess = new("204D9F0C-2292-4080-9F42-40664E70F859", 9),
             WholeFile = new("E81E79BE-34F0-41BF-B53F-F1A06AE87842", 0);
 
-        private static readonly Guid Folder = new("27E2E392-A111-48E0-AB0C-E17705A05F85"), Storage = new("99ED0160-17FF-4C44-9D98-1D7A6F941921");
+        private static readonly Guid Folder = new("27E2E392-A111-48E0-AB0C-E17705A05F85"), Storage = new("99ED0160-17FF-4C44-9D98-1D7A6F941921"), AllFormats = new("C1F62EB2-4BB3-479C-9CFA-05B5F3A57B22");
         private const int GenericRead = unchecked((int)0x80000000);
 
         public const string Root = "DEVICE";
@@ -122,7 +122,7 @@ internal static class PortableDevices
                 _content.Properties(out _properties);
                 _content.Transfer(out _resources);
                 _wanted = (IPortableDeviceKeyCollection)new PortableDeviceKeyCollectionClass();
-                foreach (var key in new[] { ObjectName, ContentType, ObjectSize, FileName, Created, Modified, Authored }) _wanted.Add(key);
+                foreach (var key in new[] { ObjectId, ObjectName, ContentType, ObjectSize, FileName, Created, Modified, Authored }) _wanted.Add(key);
             }
             catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
         }
@@ -152,20 +152,74 @@ internal static class PortableDevices
             IPortableDeviceValues values;
             try { _properties.GetValues(id, _wanted, out values); }
             catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
+            try { return EntryOf(values, id); }
+            finally { Release(values); }
+        }
+
+        private static Entry EntryOf(IPortableDeviceValues values, string id)
+        {
+            string Text(PropertyKey key) => values.GetStringValue(key, out var text) >= 0 ? TakeString(text) : "";
+            string name = Text(FileName);
+            bool typed = values.GetGuidValue(ContentType, out var type) >= 0;
+            return new Entry
+            {
+                Id = id.Length > 0 ? id : Text(ObjectId), Name = name.Length > 0 ? name : Text(ObjectName),
+                IsFolder = typed && (type == Folder || type == Storage),
+                Size = values.GetUnsignedLargeIntegerValue(ObjectSize, out ulong size) >= 0 ? (long)size : 0,
+                Modified = new[] { Modified, Created, Authored }.Select(k => DateOf(values, k)).FirstOrDefault(d => d > DateTime.MinValue)
+            };
+        }
+
+        /// <summary>
+        /// The same as <see cref="Read"/>, with one question for the whole folder instead of one for each file. Null when the
+        /// device does not know such questions.
+        /// </summary>
+        public List<Entry>? ReadAtOnce(string folder, Action<int> found)
+        {
+            if (_properties is not IPortableDevicePropertiesBulk bulk) return null;
+            var answer = new BulkAnswer(folder, found);
             try
             {
-                string Text(PropertyKey key) => values.GetStringValue(key, out var text) >= 0 ? TakeString(text) : "";
-                string name = Text(FileName);
-                bool typed = values.GetGuidValue(ContentType, out var type) >= 0;
-                return new Entry
-                {
-                    Id = id, Name = name.Length > 0 ? name : Text(ObjectName),
-                    IsFolder = typed && (type == Folder || type == Storage),
-                    Size = values.GetUnsignedLargeIntegerValue(ObjectSize, out ulong size) >= 0 ? (long)size : 0,
-                    Modified = new[] { Modified, Created, Authored }.Select(k => DateOf(values, k)).FirstOrDefault(d => d > DateTime.MinValue)
-                };
+                bulk.QueueGetValuesByObjectFormat(AllFormats, folder, 1, _wanted, answer, out var question);
+                bulk.Start(question);
+                answer.Ended.WaitOne();
             }
-            finally { Release(values); }
+            catch (Exception ex) when (IsDeviceError(ex)) { return null; }
+            return answer.Code >= 0 ? answer.Entries : null;
+        }
+
+        private sealed class BulkAnswer : IPortableDevicePropertiesBulkCallback
+        {
+            private readonly string _folder;
+            private readonly Action<int> _found;
+            public readonly List<Entry> Entries = new();
+            public readonly ManualResetEvent Ended = new(false);
+            public int Code;
+
+            public BulkAnswer(string folder, Action<int> found) { _folder = folder; _found = found; }
+
+            public int OnStart(in Guid question) => 0;
+
+            public int OnProgress(in Guid question, IPortableDeviceValuesCollection results)
+            {
+                results.GetCount(out uint count);
+                for (uint i = 0; i < count; i++)
+                {
+                    results.GetAt(i, out var values);
+                    var entry = EntryOf(values, "");
+                    Release(values);
+                    if (entry.Id != _folder) Entries.Add(entry); // the folder itself is in the answer too
+                }
+                _found(Entries.Count);
+                return 0;
+            }
+
+            public int OnEnd(in Guid question, int code)
+            {
+                Code = code;
+                Ended.Set();
+                return 0;
+            }
         }
 
         private static DateTime DateOf(IPortableDeviceValues values, PropertyKey key)
@@ -210,6 +264,97 @@ internal static class PortableDevices
                 return new DeviceStream(stream, Math.Max(1 << 16, Math.Min(block, 1 << 22)));
             }
             catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
+        }
+
+        // ── A part of a file: the way of Android ──
+
+        private const uint GetPartialObject64 = 0x95C1, IsFine = 0x2001;
+        private bool? _givesParts;
+
+        /// <summary>
+        /// Android gives any part of a file in one short question. Reading a stream and leaving it in the middle would make
+        /// the device send all the rest first, and nothing else could be asked for minutes.
+        /// </summary>
+        public bool GivesParts
+        {
+            get
+            {
+                if (_givesParts is { } known) return known;
+                try
+                {
+                    var answer = Ask(11);
+                    _givesParts = false;
+                    if (answer.GetIPortableDevicePropVariantCollectionValue(new PropertyKey(Mtp, 1005), out var codes) < 0) return false;
+                    codes.GetCount(out uint count);
+                    for (uint i = 0; i < count; i++)
+                    {
+                        codes.GetAt(i, out var code);
+                        if ((uint)code.Value == GetPartialObject64) _givesParts = true;
+                    }
+                }
+                catch (IOException) { _givesParts = false; }
+                return _givesParts == true;
+            }
+        }
+
+        /// <summary>Reads at most <paramref name="count"/> bytes from a place of a file, and fewer only at its end.</summary>
+        public int ReadPart(string id, long from, byte[] bytes, int offset, int count)
+        {
+            var numbers = (IPortableDevicePropVariantCollection)new PortableDevicePropVariantCollectionClass();
+            foreach (uint n in new[] { Convert.ToUInt32(id.Substring(1), 16), (uint)from, (uint)(from >> 32), (uint)count }) numbers.Add(new PropVariant { Type = 19, Value = n });
+            var begun = Ask(13, v =>
+            {
+                v.SetUnsignedIntegerValue(new PropertyKey(Mtp, 1001), GetPartialObject64);
+                v.SetIPortableDevicePropVariantCollectionValue(new PropertyKey(Mtp, 1002), numbers);
+            });
+            if (begun.GetStringValue(new PropertyKey(Mtp, 1006), out var text) < 0) throw new IOException("MTP");
+            string context = TakeString(text);
+            begun.GetUnsignedLargeIntegerValue(new PropertyKey(Mtp, 1007), out ulong total);
+            int read = 0, wanted = (int)Math.Min(total, (ulong)count);
+            try
+            {
+                var space = new byte[Math.Min(1 << 20, Math.Max(1, wanted))];
+                while (read < wanted)
+                {
+                    int part = Math.Min(space.Length, wanted - read);
+                    var answer = Ask(15, v =>
+                    {
+                        v.SetStringValue(new PropertyKey(Mtp, 1006), context);
+                        v.SetUnsignedIntegerValue(new PropertyKey(Mtp, 1008), (uint)part);
+                        v.SetBufferValue(new PropertyKey(Mtp, 1012), space, (uint)part);
+                    });
+                    answer.GetUnsignedIntegerValue(new PropertyKey(Mtp, 1009), out uint got);
+                    if (answer.GetBufferValue(new PropertyKey(Mtp, 1012), out var memory, out uint size) < 0) break;
+                    int n = (int)Math.Min(got, Math.Min(size, (uint)part));
+                    Marshal.Copy(memory, bytes, offset + read, n);
+                    Marshal.FreeCoTaskMem(memory);
+                    if (n == 0) break;
+                    read += n;
+                }
+            }
+            finally
+            {
+                var end = Ask(17, v => v.SetStringValue(new PropertyKey(Mtp, 1006), context));
+                if (end.GetUnsignedIntegerValue(new PropertyKey(Mtp, 1003), out uint code) >= 0 && code != IsFine) throw new IOException($"MTP 0x{code:X4}");
+            }
+            return read;
+        }
+
+        private const string Mtp = "4D545058-1A2E-4106-A357-771E0819FC56", Common = "F0422A9C-5DC8-4440-B5BD-5DF28835658A";
+
+        private IPortableDeviceValues Ask(uint command, Action<IPortableDeviceValues>? fill = null)
+        {
+            try
+            {
+                var question = (IPortableDeviceValues)new PortableDeviceValuesClass();
+                question.SetGuidValue(new PropertyKey(Common, 1001), new Guid(Mtp));
+                question.SetUnsignedIntegerValue(new PropertyKey(Common, 1002), command);
+                fill?.Invoke(question);
+                _device.SendCommand(0, question, out var answer);
+                if (answer.GetErrorValue(new PropertyKey(Common, 1003), out int code) >= 0 && code < 0) throw new IOException(Marshal.GetExceptionForHR(code)?.Message, code);
+                return answer;
+            }
+            catch (Exception ex) when (IsDeviceError(ex) && ex is not IOException) { throw new IOException(ex.Message, ex.HResult); }
         }
 
         /// <summary>Ends a call that is waiting for the device. The only method that may be used at the same time as another.</summary>
@@ -340,6 +485,41 @@ internal static class PortableDevices
         void GetValues([MarshalAs(UnmanagedType.LPWStr)] string id, IPortableDeviceKeyCollection keys, out IPortableDeviceValues values);
     }
 
+    [ComImport, Guid("08A99E2F-6D6D-4B80-AF5A-BAF2BCBE4CB9")] internal class PortableDevicePropVariantCollectionClass { }
+
+    [ComImport, Guid("89B2E422-4F1B-4316-BCEF-A44AFEA83EB3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IPortableDevicePropVariantCollection
+    {
+        void GetCount(out uint count);
+        void GetAt(uint index, out PropVariant value);
+        void Add(in PropVariant value);
+    }
+
+    [ComImport, Guid("482B05C0-4056-44ED-9E0F-5E23B009DA93"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IPortableDevicePropertiesBulk
+    {
+        void QueueGetValuesByObjectList([MarshalAs(UnmanagedType.IUnknown)] object ids, IPortableDeviceKeyCollection keys, IPortableDevicePropertiesBulkCallback callback, out Guid question);
+        void QueueGetValuesByObjectFormat(in Guid format, [MarshalAs(UnmanagedType.LPWStr)] string parent, uint depth, IPortableDeviceKeyCollection keys, IPortableDevicePropertiesBulkCallback callback, out Guid question);
+        void QueueSetValuesByObjectList([MarshalAs(UnmanagedType.IUnknown)] object values, IPortableDevicePropertiesBulkCallback callback, out Guid question);
+        void Start(in Guid question);
+        void Cancel(in Guid question);
+    }
+
+    [ComImport, Guid("9DEACB80-11E8-40E3-A9F3-F557986A7845"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IPortableDevicePropertiesBulkCallback
+    {
+        [PreserveSig] int OnStart(in Guid question);
+        [PreserveSig] int OnProgress(in Guid question, IPortableDeviceValuesCollection results);
+        [PreserveSig] int OnEnd(in Guid question, int code);
+    }
+
+    [ComImport, Guid("6E3F2D79-4E07-48C4-8208-D8C2E5AF4A99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    internal interface IPortableDeviceValuesCollection
+    {
+        void GetCount(out uint count);
+        void GetAt(uint index, out IPortableDeviceValues values);
+    }
+
     [ComImport, Guid("FD8878AC-D841-4D17-891C-E6829CDB6934"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IPortableDeviceResources
     {
@@ -385,5 +565,11 @@ internal static class PortableDevices
         [PreserveSig] int GetIUnknownValue(in PropertyKey key, out IntPtr value);
         void SetGuidValue(in PropertyKey key, in Guid value);
         [PreserveSig] int GetGuidValue(in PropertyKey key, out Guid value);
+        void SetBufferValue(in PropertyKey key, [MarshalAs(UnmanagedType.LPArray)] byte[] value, uint size);
+        [PreserveSig] int GetBufferValue(in PropertyKey key, out IntPtr value, out uint size);
+        void SetIPortableDeviceValuesValue(in PropertyKey key, IPortableDeviceValues value);
+        [PreserveSig] int GetIPortableDeviceValuesValue(in PropertyKey key, out IPortableDeviceValues value);
+        void SetIPortableDevicePropVariantCollectionValue(in PropertyKey key, IPortableDevicePropVariantCollection value);
+        [PreserveSig] int GetIPortableDevicePropVariantCollectionValue(in PropertyKey key, out IPortableDevicePropVariantCollection value);
     }
 }
