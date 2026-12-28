@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -375,7 +376,7 @@ public static class DialogsService
             {
                 string old = Path.GetFileName(it.FullPath.TrimEnd('\\'));
                 string stem = it.IsDirectory ? old : Path.GetFileNameWithoutExtension(old), ext = it.IsDirectory ? "" : Path.GetExtension(old);
-                if (find.Text.Length > 0) stem = stem.Replace(find.Text, replace.Text);
+                if (find.Text.Length > 0) stem = Regex.Replace(stem, Regex.Escape(find.Text), _ => replace.Text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 stem = prefix.Text.Replace("[C]", (number++).ToString(new string('0', digits))) + stem;
                 if (strip.IsChecked == true) stem = ProToolsService.StripDiacritics(stem);
                 return (it, stem + ext);
@@ -481,7 +482,41 @@ public static class DialogsService
             result.SetResourceReference(TextBlock.ForegroundProperty, same ? "AccentGreen" : "AccentRed");
         };
         win.Content = Ui.Rows(null, Ui.Field("SHA-256", sha, 0), Ui.Field("MD5", Line(md5)), Ui.Field(T("Paste a checksum to compare:"), expected), result,
-            Ui.Bottom(null, Ui.Button(win, T("Copy") + " SHA-256", () => { try { System.Windows.Clipboard.SetText(sha256); } catch (System.Runtime.InteropServices.ExternalException) { } }), Ui.Button(win, T("Close"), win.Close, main: true)));
+            Ui.Bottom(null, CopySums(win, sha256), Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.ShowDialog();
+    }
+
+    private static Button CopySums(Window win, string text) => Ui.Button(win, T("Copy") + " SHA-256", () => { try { System.Windows.Clipboard.SetText(text); } catch (System.Runtime.InteropServices.ExternalException) { } });
+
+    public sealed class FileSums
+    {
+        public string Name { get; set; } = "";
+        /// <summary>Or why the file could not be read.</summary>
+        public string Sha256 { get; set; } = "";
+        public string Md5 { get; set; } = "";
+    }
+
+    /// <summary>The sums of many files. A pasted sum finds the file that it belongs to.</summary>
+    public static void ShowHashesDialog(Window owner, IReadOnlyList<FileSums> files)
+    {
+        var win = Ui.Dialog(owner, T("Checksums"), 1080, 480);
+        var table = Ui.Table((T("Name"), nameof(FileSums.Name), 0), ("SHA-256", nameof(FileSums.Sha256), 500), ("MD5", nameof(FileSums.Md5), 260));
+        foreach (var column in table.Columns.Skip(1).Cast<DataGridTextColumn>()) (column.FontFamily, column.FontSize) = (new System.Windows.Media.FontFamily("Consolas"), 12);
+        table.ItemsSource = files;
+        var expected = Ui.Input();
+        var result = Ui.Note("");
+        expected.TextChanged += (_, _) =>
+        {
+            string e = expected.Text.Trim();
+            var found = e.Length == 0 ? null : files.FirstOrDefault(f => f.Md5.Length > 0 && (e.Equals(f.Sha256, StringComparison.OrdinalIgnoreCase) || e.Equals(f.Md5, StringComparison.OrdinalIgnoreCase)));
+            result.Text = e.Length == 0 ? "" : found != null ? $"{T("The checksums match.")} {found.Name}" : T("The checksums differ.");
+            result.SetResourceReference(TextBlock.ForegroundProperty, found != null ? "AccentGreen" : "AccentRed");
+            table.SelectedItem = found;
+            if (found != null) table.ScrollIntoView(found);
+        };
+        win.Content = Ui.Rows(table, table, Ui.Field(T("Paste a checksum to compare:"), expected),
+            Ui.Bottom(result, CopySums(win, string.Concat(files.Where(f => f.Md5.Length > 0).Select(f => $"{f.Sha256}  {f.Name}\r\n"))), Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.Loaded += (_, _) => expected.Focus();
         win.ShowDialog();
     }
 }

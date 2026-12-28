@@ -133,10 +133,10 @@ internal sealed class EditorView : DockPanel
             _buttons.Children.Add(b);
         }
         Add(T("Find"), () => ShowFind(false), "Ctrl+F");
-        Add(T("View|menu"), () => Open(ViewMenu()), "");
+        Add("Aa", () => Open(ViewMenu()), T("View|menu"));
         if (_edits)
         {
-            Add(T("Text"), () => Open(TextMenu()), "");
+            Add(T("Tidy Up"), () => Open(TextMenu()), "");
             Add(T("Save"), () => Save(), "Ctrl+S", true);
         }
         else

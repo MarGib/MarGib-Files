@@ -281,6 +281,7 @@
 "Help" = "Ajuda";
 "Hidden files are not shown." = "Os arquivos ocultos não estão visíveis.";
 "Hidden files are shown." = "Os arquivos ocultos estão visíveis.";
+"Hidden files that differ and were skipped: {0}" = "Arquivos ocultos diferentes e ignorados: {0}";
 "Hide Command Line" = "Ocultar Linha de Comando";
 "Hide Function Keys" = "Ocultar Teclas de Função";
 "Hide Hidden Files" = "Não Mostrar Arquivos Ocultos";
@@ -604,7 +605,6 @@
 "Tabs to spaces" = "Tabulações em espaços";
 "Taken" = "Tirada em";
 "Terminal Here" = "Terminal aqui";
-"Text" = "Texto";
 "text inside files (optional)" = "texto dentro dos arquivos (opcional)";
 "Text size:" = "Tamanho do texto:";
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";
@@ -706,6 +706,7 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Esta versão não tem arquivo ou soma de verificação para Windows. Nada foi substituído.";
 "This works on local folders only." = "Isto só funciona em pastas locais.";
 "This year" = "Este ano";
+"Tidy Up" = "Organizar";
 "To copy: {0}" = "A copiar: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Para liberar o telefone aqui, escolha “Transferência de arquivos” na mensagem de USB.";
 "Toolbar Icons" = "Ícones da Barra de Ferramentas";

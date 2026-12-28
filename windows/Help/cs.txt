@@ -114,7 +114,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 ^duplicate: | Vytvoří kopii ve stejné složce.
 ^moveToTrash: | Přesune soubory do koše. V nastavení můžete zvolit, aby se předem ptal.
 ^deleteForever: | Smaže bez koše. Vždy se zeptá a nelze to vrátit.
-^undo: | Vrátí kopírování, přesun, přejmenování, nové soubory a složky i koš.
+^undo: | Vrátí kopírování, přesun, přejmenování, nové soubory a složky i koš. Také zabalení a rozbalení: co při nich vzniklo, jde do koše.
 ^redo: | Znovu provede, co bylo vráceno.
 
 == Pohled dovnitř
@@ -158,7 +158,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Větší, menší, běžný text.
 Hledání může rozlišovat velikost písmen, celá slova nebo regulární výraz. Vybrané slovo ukáže svá další místa a jejich počet.
 
-[View|menu] přepíná čísla řádků, barvy, zalamování a značky mezer a konců řádků. [Text] seřadí řádky, odstraní opakované a prázdné, změní velikost písmen, převede tabulátory na mezery, uspořádá JSON a XML a spočítá znaky a slova.
+**Aa** přepíná čísla řádků, barvy, zalamování a značky mezer a konců řádků. [Tidy Up] seřadí řádky, odstraní opakované a prázdné, změní velikost písmen, převede tabulátory na mezery, uspořádá JSON a XML a spočítá znaky a slova.
 
 Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změníte. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program nebo když některé písmeno v kódování neexistuje. Soubory nad 50 MB lze jen prohlížet a ukáže se prvních 100 MB.
 
@@ -197,6 +197,7 @@ Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem
 ^toggleAutoSync: | Opakuje kontrolu každých 60 sekund a ukáže seznam, když se něco změnilo. Sám nikdy nekopíruje.
 ^diffFiles: | Ukáže rozdíly mezi dvěma textovými soubory. Vyberte po jednom v každém panelu.
 - Synchronizace nikdy nemaže soubory. Starší soubory, které se nahradí, jdou do koše.
+- Skryté soubory se vynechají, dokud je panely nezobrazují. Okno uvede, kolik z nich se liší.
 - Soubory v podsložce, která je na obou stranách, se neporovnávají. Otevřete tuto podsložku v obou panelech.
 
 # space Duplikáty a velikosti složek
@@ -229,7 +230,7 @@ Klikněte na soubor pravým tlačítkem a vyberte barvu. Tyto štítky ukazuje j
 Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 
 # checksums Kontrolní součty a dělení
-^checksums: | Ukáže SHA-256 a MD5, například pro kontrolu staženého souboru.
+^checksums: | Ukáže SHA-256 a MD5, například pro kontrolu staženého souboru. U více vybraných souborů ukáže seznam; vložte součet a najde soubor, ke kterému patří.
 ^createManifest: | Zapíše kontrolní součty souborů do seznamu.
 ^verifyManifest: | Později ověří, zda se některý soubor nezměnil nebo nechybí. Hodí se pro archivy a zálohy.
 ^splitFile: | Rozřeže velký soubor na části zadané velikosti: .001, .002 a tak dále.

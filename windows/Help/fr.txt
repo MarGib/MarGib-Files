@@ -114,7 +114,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^duplicate: | Crée une copie dans le même dossier.
 ^moveToTrash: | Place les fichiers dans la Corbeille. Dans les réglages, vous pouvez demander une confirmation.
 ^deleteForever: | Supprime sans passer par la Corbeille. Une question est toujours posée et c’est irréversible.
-^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille.
+^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille. La compression et l’extraction aussi : ce qu’elles ont créé va à la Corbeille.
 ^redo: | Refait ce qui a été annulé.
 
 == Voir le contenu
@@ -158,7 +158,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texte plus grand, plus petit, normal.
 La recherche peut respecter la casse, les mots entiers ou une expression régulière. Un mot sélectionné montre ses autres endroits et leur nombre.
 
-[View|menu] active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Text] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
+**Aa** active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Tidy Up] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
 
 La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 50 Mo peuvent seulement être consultés, et les 100 premiers Mo sont affichés.
 
@@ -197,6 +197,7 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^toggleAutoSync: | Répète la vérification toutes les 60 secondes et affiche la liste si quelque chose a changé. Ne copie jamais seul.
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la Corbeille.
+- Les fichiers cachés sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
 - Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
 
 # space Doublons et taille des dossiers
@@ -229,7 +230,7 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversement.
 
 # checksums Sommes de contrôle et découpage
-^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement.
+^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement. Avec plusieurs fichiers sélectionnés, une liste s’affiche ; collez une somme et elle trouve le fichier correspondant.
 ^createManifest: | Écrit les sommes de contrôle des fichiers dans une liste.
 ^verifyManifest: | Vérifie plus tard si un fichier a changé ou manque. Utile pour les archives et les disques de sauvegarde.
 ^splitFile: | Découpe un gros fichier en parties de la taille indiquée : .001, .002 et ainsi de suite.

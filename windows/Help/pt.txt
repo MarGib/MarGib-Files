@@ -114,7 +114,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^duplicate: | Faz uma cópia na mesma pasta.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
-^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira.
+^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira. Também compactar e extrair: o que foi criado vai para a Lixeira.
 ^redo: | Faz de novo o que foi desfeito.
 
 == Ver o conteúdo
@@ -158,7 +158,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto maior, menor, normal.
 A busca pode diferenciar maiúsculas, palavras inteiras ou uma expressão regular. Uma palavra selecionada mostra seus outros lugares e quantos são.
 
-[View|menu] liga números de linha, cores, quebra de linha e as marcas de espaços e fins de linha. [Text] ordena linhas, remove as repetidas e as vazias, muda maiúsculas e minúsculas, troca tabulações por espaços, formata JSON e XML e conta caracteres e palavras.
+**Aa** liga números de linha, cores, quebra de linha e as marcas de espaços e fins de linha. [Tidy Up] ordena linhas, remove as repetidas e as vazias, muda maiúsculas e minúsculas, troca tabulações por espaços, formata JSON e XML e conta caracteres e palavras.
 
 A fileira de baixo mostra a linguagem, a codificação e os fins de linha; clique para mudar. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo ou quando uma letra não existe na codificação. Arquivos com mais de 50 MB só podem ser visualizados, e os primeiros 100 MB aparecem.
 
@@ -197,6 +197,7 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 ^toggleAutoSync: | Repete a verificação a cada 60 segundos e mostra a lista quando algo mudou. Nunca copia por conta própria.
 ^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
 - A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para a Lixeira.
+- Os arquivos ocultos são ignorados enquanto os painéis não os mostram. A janela diz quantos deles são diferentes.
 - Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
 
 # space Duplicados e tamanho das pastas
@@ -229,7 +230,7 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 # checksums Somas de verificação e divisão
-^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download.
+^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download. Com vários arquivos selecionados, mostra uma lista; cole uma soma e ela encontra o arquivo correspondente.
 ^createManifest: | Escreve as somas de verificação dos arquivos em uma lista.
 ^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup.
 ^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante.

@@ -281,6 +281,7 @@
 "Help" = "Довідка";
 "Hidden files are not shown." = "Приховані файли не показано.";
 "Hidden files are shown." = "Приховані файли показано.";
+"Hidden files that differ and were skipped: {0}" = "Пропущені приховані файли, які відрізняються: {0}";
 "Hide Command Line" = "Сховати командний рядок";
 "Hide Function Keys" = "Сховати функціональні клавіші";
 "Hide Hidden Files" = "Не показувати приховані файли";
@@ -604,7 +605,6 @@
 "Tabs to spaces" = "Табуляції на пробіли";
 "Taken" = "Знято";
 "Terminal Here" = "Термінал тут";
-"Text" = "Текст";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
@@ -706,6 +706,7 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Цей випуск не має файлу або контрольної суми для Windows. Нічого не замінено.";
 "This works on local folders only." = "Це працює лише в локальних папках.";
 "This year" = "Цей рік";
+"Tidy Up" = "Упорядкувати";
 "To copy: {0}" = "Скопіювати: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Щоб звільнити телефон тут, виберіть «Передавання файлів» у його повідомленні про USB.";
 "Toolbar Icons" = "Іконки панелі інструментів";

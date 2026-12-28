@@ -114,7 +114,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
-^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
+^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück. Auch Packen und Entpacken: Was dabei entstand, kommt in den Papierkorb.
 ^redo: | Führt das Zurückgenommene wieder aus.
 
 == Hineinschauen
@@ -158,7 +158,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Größerer, kleinerer, normaler Text.
 Die Suche kann Groß- und Kleinschreibung, ganze Wörter oder einen regulären Ausdruck beachten. Ein ausgewähltes Wort zeigt seine anderen Stellen und deren Anzahl.
 
-[View|menu] schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Text] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
+**Aa** schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Tidy Up] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
 
 Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert sie. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat oder ein Buchstabe in der Kodierung fehlt. Dateien über 50 MB lassen sich nur ansehen, gezeigt werden die ersten 100 MB.
 
@@ -197,6 +197,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
+- Versteckte Dateien bleiben außen vor, solange die Bereiche sie nicht zeigen. Das Fenster nennt, wie viele davon sich unterscheiden.
 - Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
 
 # space Duplikate und Ordnergrößen
@@ -229,7 +230,7 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehrt.
 
 # checksums Prüfsummen und Teilen
-^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen.
+^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen. Bei mehreren ausgewählten Dateien erscheint eine Liste; füg eine Summe ein, um die passende Datei zu finden.
 ^createManifest: | Schreibt die Prüfsummen der Dateien in eine Liste.
 ^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten.
 ^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter.

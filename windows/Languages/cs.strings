@@ -281,6 +281,7 @@
 "Help" = "Nápověda";
 "Hidden files are not shown." = "Skryté soubory nejsou zobrazeny.";
 "Hidden files are shown." = "Skryté soubory jsou zobrazeny.";
+"Hidden files that differ and were skipped: {0}" = "Přeskočené skryté soubory, které se liší: {0}";
 "Hide Command Line" = "Skrýt příkazový řádek";
 "Hide Function Keys" = "Skrýt funkční klávesy";
 "Hide Hidden Files" = "Nezobrazovat skryté soubory";
@@ -604,7 +605,6 @@
 "Tabs to spaces" = "Tabulátory na mezery";
 "Taken" = "Pořízeno";
 "Terminal Here" = "Terminal zde";
-"Text" = "Text";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
@@ -706,6 +706,7 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Toto vydání nemá soubor nebo kontrolní součet pro Windows. Nic nebylo nahrazeno.";
 "This works on local folders only." = "Funguje to jen v místních složkách.";
 "This year" = "Letos";
+"Tidy Up" = "Uspořádat";
 "To copy: {0}" = "Ke zkopírování: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Chcete-li tu uvolnit telefon, zvolte v jeho zprávě o USB „Přenos souborů“.";
 "Toolbar Icons" = "Ikony panelu nástrojů";

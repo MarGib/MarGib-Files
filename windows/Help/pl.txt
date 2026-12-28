@@ -114,7 +114,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^duplicate: | Robi kopię w tym samym folderze.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
-^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
+^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz. Także pakowanie i rozpakowanie: to, co powstało, trafia do Kosza.
 ^redo: | Robi ponownie to, co cofnięto.
 
 == Zaglądanie do środka
@@ -158,7 +158,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy, zwykły tekst.
 Szukanie może uwzględniać wielkość liter, całe słowa albo wyrażenie regularne. Zaznaczone słowo pokazuje swoje pozostałe miejsca i ich liczbę.
 
-[View|menu] przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Text] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
+**Aa** przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Tidy Up] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
 
 Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 50 MB można tylko przeglądać, widać z nich pierwsze 100 MB.
 
@@ -197,6 +197,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
+- Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
 - Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
 
 # space Duplikaty i rozmiary folderów
@@ -229,7 +230,7 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 
 # checksums Sumy kontrolne i dzielenie
-^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku.
+^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku. Przy wielu zaznaczonych plikach pokazuje listę; wklej sumę, a znajdzie plik, do którego pasuje.
 ^createManifest: | Zapisuje sumy kontrolne plików na liście.
 ^verifyManifest: | Sprawdza później, czy plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopią zapasową.
 ^splitFile: | Dzieli duży plik na części o podanym rozmiarze: .001, .002 i tak dalej.

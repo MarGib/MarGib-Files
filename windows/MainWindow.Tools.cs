@@ -92,6 +92,22 @@ public partial class MainWindow
 
     private async void BtnHash_Click(object sender, RoutedEventArgs e)
     {
+        var files = GetSelectedItems(ActiveGrid).Where(i => !i.IsDirectory && !i.IsRemote).ToList();
+        if (files.Count > 1)
+        {
+            await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
+            {
+                var sums = new List<DialogsService.FileSums>();
+                foreach (var f in files)
+                {
+                    try { var (sha, md5) = await FileSystemService.ComputeHashesAsync(f.FullPath); sums.Add(new() { Name = f.Name, Sha256 = sha, Md5 = md5 }); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { sums.Add(new() { Name = f.Name, Sha256 = ex.Message }); }
+                }
+                DialogsService.ShowHashesDialog(this, sums);
+                return "";
+            });
+            return;
+        }
         if (!OneLocalFile(out var item)) return;
         await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
         {
@@ -115,9 +131,11 @@ public partial class MainWindow
         await WorkAsync(T("Checksums"), T("Checking…"), async () =>
         {
             var (ok, changed, missing) = await ProToolsService.VerifySha256ManifestAsync(item.FullPath);
-            if (ok + changed + missing == 0) throw new InvalidDataException(T("This is not a SHA-256 list."));
-            bool good = changed + missing == 0;
-            DialogsService.ShowInfo(this, T(good ? "All files are intact." : "Some files differ."), T("Correct: {0}\nChanged: {1}\nMissing: {2}", ok, changed, missing), good ? "✓" : "⚠", good ? "#22C55E" : "#F59E0B");
+            if (ok + changed.Count + missing.Count == 0) throw new InvalidDataException(T("This is not a SHA-256 list."));
+            var wrong = changed.Concat(missing).ToList();
+            bool good = wrong.Count == 0;
+            string names = string.Join("\n", wrong.Take(10)) + (wrong.Count > 10 ? "\n" + T("+ {0} more", wrong.Count - 10) : "");
+            DialogsService.ShowInfo(this, T(good ? "All files are intact." : "Some files differ."), T("Correct: {0}\nChanged: {1}\nMissing: {2}", ok, changed.Count, missing.Count) + (good ? "" : "\n\n" + names), good ? "✓" : "⚠", good ? "#22C55E" : "#F59E0B");
             return "";
         });
     }
@@ -310,7 +328,7 @@ public partial class MainWindow
     private async Task SynchronizeAsync(bool automatic)
     {
         string left = Tab(true).Path, right = Tab(false).Path;
-        var chosen = PowerFeaturesService.ShowSyncDialog(this, left, right, silentWhenSame: automatic);
+        var chosen = PowerFeaturesService.ShowSyncDialog(this, left, right, _showHidden, automatic);
         if (chosen.Count == 0) return;
         bool toRight = chosen[0].Target.StartsWith(right.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         await RunTransferAsync(chosen, toRight ? right : left, isMove: false, askAboutConflicts: false);

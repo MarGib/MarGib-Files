@@ -114,7 +114,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^duplicate: | Maakt een kopie in dezelfde map.
 ^moveToTrash: | Verplaatst bestanden naar de Prullenbak. In de instellingen kun je kiezen dat er eerst wordt gevraagd.
 ^deleteForever: | Verwijdert zonder Prullenbak. Er wordt altijd gevraagd en het kan niet ongedaan worden gemaakt.
-^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan.
+^undo: | Maakt kopiëren, verplaatsen, hernoemen, nieuwe bestanden en mappen en de Prullenbak ongedaan. Ook inpakken en uitpakken: wat daarbij ontstond, gaat naar de Prullenbak.
 ^redo: | Doet opnieuw wat ongedaan was gemaakt.
 
 == Bekijken
@@ -158,7 +158,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Grotere, kleinere, normale tekst.
 Zoeken kan letten op hoofdletters, hele woorden of een reguliere expressie. Een geselecteerd woord toont zijn andere plekken en hun aantal.
 
-[View|menu] schakelt regelnummers, kleuren, regelafbreking en de tekens voor spaties en regeleinden. [Text] sorteert regels, verwijdert herhaalde en lege, wijzigt hoofdletters, maakt van tabs spaties, maakt JSON en XML op en telt tekens en woorden.
+**Aa** schakelt regelnummers, kleuren, regelafbreking en de tekens voor spaties en regeleinden. [Tidy Up] sorteert regels, verwijdert herhaalde en lege, wijzigt hoofdletters, maakt van tabs spaties, maakt JSON en XML op en telt tekens en woorden.
 
 De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijzigen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd of als een letter niet in de codering bestaat. Bestanden boven 50 MB kunnen alleen worden bekeken, en de eerste 100 MB worden getoond.
 
@@ -197,6 +197,7 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^toggleAutoSync: | Herhaalt de controle elke 60 seconden en toont de lijst als er iets is veranderd. Er wordt nooit vanzelf gekopieerd.
 ^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de Prullenbak.
+- Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster zegt hoeveel ervan verschillen.
 - Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
 
 # space Duplicaten en mapgroottes
@@ -229,7 +230,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Alleen MarGib File
 Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 # checksums Controlesommen en splitsen
-^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren.
+^checksums: | Toont SHA-256 en MD5, bijvoorbeeld om een download te controleren. Bij meerdere geselecteerde bestanden verschijnt een lijst; plak een controlesom en het bijbehorende bestand wordt gevonden.
 ^createManifest: | Schrijft de controlesommen van de bestanden in een lijst.
 ^verifyManifest: | Controleert later of een bestand is veranderd of ontbreekt. Handig voor archieven en reservekopieën.
 ^splitFile: | Knipt een groot bestand in delen van de opgegeven grootte: .001, .002 enzovoort.

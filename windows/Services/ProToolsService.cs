@@ -112,7 +112,7 @@ public static class ProToolsService
         foreach (var f in files)
         {
             if (f.Equals(outFile, StringComparison.OrdinalIgnoreCase)) continue;
-            var (sha, _) = await FileSystemService.ComputeHashesAsync(f);
+            string sha = await FileSystemService.Sha256Async(f);
             sb.AppendLine($"{sha}  {Path.GetFileName(f)}");
             count++;
         }
@@ -120,23 +120,28 @@ public static class ProToolsService
         return count;
     }
 
-    public static async Task<(int Ok, int Failed, int Missing)> VerifySha256ManifestAsync(string manifestPath)
+    /// <summary>How many files agree with the list, and the names of those that do not.</summary>
+    public static async Task<(int Correct, List<string> Changed, List<string> Missing)> VerifySha256ManifestAsync(string manifestPath)
     {
-        int ok = 0, fail = 0, missing = 0;
+        int correct = 0;
+        var (changed, missing) = (new List<string>(), new List<string>());
         string dir = Path.GetDirectoryName(manifestPath) ?? ".";
-        foreach (var raw in File.ReadAllLines(manifestPath, Encoding.UTF8))
+        foreach (var raw in File.ReadLines(manifestPath, Encoding.UTF8))
         {
-            var line = raw.Trim();
-            if (line.Length < 66) continue;
-            string expected = line.Substring(0, 64).ToLowerInvariant();
-            string name = line.Substring(64).Trim().TrimStart('*');
-            string full = Path.Combine(dir, name);
-            if (!File.Exists(full)) { missing++; continue; }
-            var (actual, _) = await FileSystemService.ComputeHashesAsync(full);
-            if (actual.Equals(expected, StringComparison.OrdinalIgnoreCase)) ok++;
-            else fail++;
+            var line = System.Text.RegularExpressions.Regex.Match(raw, @"^([0-9A-Fa-f]{64}) [ *]?(.+)$");
+            if (!line.Success) continue;
+            string name = line.Groups[2].Value.Replace('/', '\\'), full;
+            try { full = Path.Combine(dir, name); }
+            catch (ArgumentException) { missing.Add(name); continue; } // a name from another system that cannot be here
+            if (!File.Exists(full)) { missing.Add(name); continue; }
+            try
+            {
+                if (await FileSystemService.Sha256Async(full) == line.Groups[1].Value.ToLowerInvariant()) correct++;
+                else changed.Add(name);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { changed.Add(name); }
         }
-        return (ok, fail, missing);
+        return (correct, changed, missing);
     }
 
     // #23 Split & Join Large Files (.001, .002, ...)

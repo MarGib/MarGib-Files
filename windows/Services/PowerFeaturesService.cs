@@ -198,13 +198,17 @@ public static class PowerFeaturesService
         internal TransferService.Source Source = null!;
     }
 
-    /// <summary>What is missing or older on one of the two sides. Folders that are on both sides are not opened.</summary>
-    internal static List<SyncRow> FindDifferences(string left, string right)
+    /// <summary>
+    /// What is missing or older on one of the two sides, and how many hidden files that differ were left out. Folders that
+    /// are on both sides are not opened.
+    /// </summary>
+    internal static (List<SyncRow> Rows, int Skipped) FindDifferences(string left, string right, bool withHidden)
     {
+        int skipped = 0;
         static Dictionary<string, DirectoryEntry> Entries(string folder)
         {
             var map = new Dictionary<string, DirectoryEntry>(StringComparer.OrdinalIgnoreCase);
-            foreach (var e in DirectoryReader.Read(folder)) if (!e.IsLink && !e.IsHidden) map[e.Name] = e;
+            foreach (var e in DirectoryReader.Read(folder)) if (!e.IsLink && !(e.IsHidden && (e.Attributes & FileAttributes.System) != 0)) map[e.Name] = e; // Windows keeps its own there
             return map;
         }
         var l = Entries(left);
@@ -223,6 +227,7 @@ public static class PowerFeaturesService
                 toRight = seconds >= 0;
                 reason = T("newer, replaces the older");
             }
+            if (!withHidden && (isLeft && a.IsHidden || isRight && b.IsHidden)) { skipped++; continue; }
             var from = toRight ? a : b;
             rows.Add(new SyncRow
             {
@@ -231,25 +236,33 @@ public static class PowerFeaturesService
                 Source = new TransferService.Source(Path.Combine(toRight ? left : right, name), Path.Combine(toRight ? right : left, name), from.IsDirectory)
             });
         }
-        return rows;
+        return (rows, skipped);
     }
 
-    public static List<TransferService.Source> ShowSyncDialog(Window owner, string left, string right, bool silentWhenSame)
+    /// <summary>What the automatic check has shown last. The same differences are not shown every minute.</summary>
+    private static string _told = "";
+
+    public static List<TransferService.Source> ShowSyncDialog(Window owner, string left, string right, bool withHidden, bool automatic)
     {
         var chosen = new List<TransferService.Source>();
         string title = T("Synchronize folders");
         List<SyncRow> rows;
-        try { rows = FindDifferences(left, right); }
+        int skipped;
+        try { (rows, skipped) = FindDifferences(left, right, withHidden); }
         catch (System.ComponentModel.Win32Exception ex)
         {
-            if (!silentWhenSame) DialogsService.ShowInfo(owner, title, ex.Message, "⚠", "#F59E0B");
+            if (!automatic) DialogsService.ShowInfo(owner, title, ex.Message, "⚠", "#F59E0B");
             return chosen;
         }
         if (rows.Count == 0)
         {
-            if (!silentWhenSame) DialogsService.ShowInfo(owner, title, T(left.Equals(right, StringComparison.OrdinalIgnoreCase) ? "Both panels show the same folder." : "Both folders hold the same files."), "✓", "#22C55E");
+            _told = "";
+            if (!automatic) DialogsService.ShowInfo(owner, title, T(left.Equals(right, StringComparison.OrdinalIgnoreCase) ? "Both panels show the same folder." : "Both folders hold the same files.") + (skipped > 0 ? "\n" + T("Hidden files that differ and were skipped: {0}", skipped) : ""), "✓", "#22C55E");
             return chosen;
         }
+        string found = string.Join("\n", rows.Select(r => $"{r.Source.Target}|{r.SizeDisplay}").Prepend($"{left}|{right}"));
+        if (automatic && found == _told) return chosen;
+        _told = found;
 
         var win = Ui.Dialog(owner, title, 860, 540);
         var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 130), (T("Reason"), "Reason", 230), (T("Size"), "SizeDisplay", 90));
@@ -261,7 +274,7 @@ public static class PowerFeaturesService
         Ui.AddCheckColumn(table, "IsSelected", () => copy.IsEnabled = rows.Any(r => r.IsSelected));
         table.ItemsSource = rows;
         win.Content = Ui.Rows(table, Ui.Text($"{left}   ⇄   {right}", "TextSecondary"), table,
-            Ui.Bottom(Ui.Note(T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back.")), Ui.Cancel(win), copy));
+            Ui.Bottom(Ui.Note(T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back.") + (skipped > 0 ? "\n" + T("Hidden files that differ and were skipped: {0}", skipped) : "")), Ui.Cancel(win), copy));
         win.ShowDialog();
         return chosen;
     }

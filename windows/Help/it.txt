@@ -114,7 +114,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 ^duplicate: | Crea una copia nella stessa cartella.
 ^moveToTrash: | Sposta i file nel Cestino. Nelle impostazioni puoi scegliere che prima chieda conferma.
 ^deleteForever: | Elimina senza passare dal Cestino. Chiede sempre e non si può annullare.
-^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino.
+^undo: | Annulla copie, spostamenti, cambi di nome, nuovi file e cartelle, e il Cestino. Anche compressione ed estrazione: ciò che hanno creato va nel Cestino.
 ^redo: | Ripete ciò che è stato annullato.
 
 == Guardare dentro
@@ -158,7 +158,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Testo più grande, più piccolo, normale.
 La ricerca può distinguere maiuscole e minuscole, parole intere o un’espressione regolare. Una parola selezionata mostra gli altri punti in cui si trova e quanti sono.
 
-[View|menu] attiva numeri di riga, colori, a capo automatico e i segni di spazi e fine riga. [Text] ordina le righe, toglie quelle ripetute e vuote, cambia maiuscole e minuscole, trasforma le tabulazioni in spazi, formatta JSON e XML e conta caratteri e parole.
+**Aa** attiva numeri di riga, colori, a capo automatico e i segni di spazi e fine riga. [Tidy Up] ordina le righe, toglie quelle ripetute e vuote, cambia maiuscole e minuscole, trasforma le tabulazioni in spazi, formatta JSON e XML e conta caratteri e parole.
 
 La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file o se una lettera non esiste nella codifica. I file oltre 50 MB si possono solo visualizzare e se ne vedono i primi 100 MB.
 
@@ -197,6 +197,7 @@ I file verdi esistono solo su un lato. Se file con lo stesso nome differiscono, 
 ^toggleAutoSync: | Ripete il controllo ogni 60 secondi e mostra l’elenco se qualcosa è cambiato. Non copia mai da solo.
 ^diffFiles: | Mostra le differenze tra due file di testo. Selezionane uno in ogni pannello.
 - La sincronizzazione non elimina mai file. I file più vecchi sostituiti vanno nel Cestino.
+- I file nascosti vengono saltati finché i pannelli non li mostrano. La finestra dice quanti di loro sono diversi.
 - I file dentro una sottocartella presente su entrambi i lati non vengono confrontati. Apri quella sottocartella in entrambi i pannelli.
 
 # space Duplicati e dimensioni delle cartelle
@@ -229,7 +230,7 @@ Fai clic con il tasto destro su un file e scegli un colore. Solo MarGib Files mo
 I file crittografati qui si aprono nella versione per macOS, e viceversa.
 
 # checksums Checksum e divisione
-^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download.
+^checksums: | Mostra SHA-256 e MD5, per esempio per controllare un download. Con più file selezionati mostra un elenco; incolla una somma e trova il file corrispondente.
 ^createManifest: | Scrive i checksum dei file in un elenco.
 ^verifyManifest: | Controlla in seguito se un file è cambiato o manca. Utile per archivi e dischi di backup.
 ^splitFile: | Divide un file grande in parti della dimensione indicata: .001, .002 e così via.

@@ -281,6 +281,7 @@
 "Help" = "Help";
 "Hidden files are not shown." = "Hidden files are not shown.";
 "Hidden files are shown." = "Hidden files are shown.";
+"Hidden files that differ and were skipped: {0}" = "Hidden files that differ and were skipped: {0}";
 "Hide Command Line" = "Hide Command Line";
 "Hide Function Keys" = "Hide Function Keys";
 "Hide Hidden Files" = "Hide Hidden Files";
@@ -604,7 +605,6 @@
 "Tabs to spaces" = "Tabs to spaces";
 "Taken" = "Taken";
 "Terminal Here" = "Terminal Here";
-"Text" = "Text";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
@@ -706,6 +706,7 @@
 "This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
 "This works on local folders only." = "This works on local folders only.";
 "This year" = "This year";
+"Tidy Up" = "Tidy Up";
 "To copy: {0}" = "To copy: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "To free the phone here, choose “File transfer” in its USB message.";
 "Toolbar Icons" = "Toolbar Icons";

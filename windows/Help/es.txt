@@ -114,7 +114,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^duplicate: | Crea una copia en la misma carpeta.
 ^moveToTrash: | Traslada archivos a la Papelera. En los ajustes puedes elegir que pregunte antes.
 ^deleteForever: | Elimina sin pasar por la Papelera. Siempre pregunta y no se puede deshacer.
-^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera.
+^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera. También comprimir y extraer: lo que crearon va a la Papelera.
 ^redo: | Repite lo que se deshizo.
 
 == Ver el contenido
@@ -158,7 +158,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto más grande, más pequeño, normal.
 La búsqueda puede distinguir mayúsculas, palabras completas o una expresión regular. Una palabra seleccionada muestra sus otros sitios y cuántos son.
 
-[View|menu] activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Text] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
+**Aa** activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Tidy Up] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
 
 La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 50 MB solo se pueden ver, y se muestran los primeros 100 MB.
 
@@ -197,6 +197,7 @@ Los archivos verdes solo existen en un lado. Si archivos con el mismo nombre son
 ^toggleAutoSync: | Repite la comprobación cada 60 segundos y muestra la lista si algo ha cambiado. Nunca copia por su cuenta.
 ^diffFiles: | Muestra las diferencias entre dos archivos de texto. Selecciona uno en cada panel.
 - La sincronización nunca elimina archivos. Los archivos antiguos reemplazados van a la Papelera.
+- Los archivos ocultos se omiten mientras los paneles no los muestren. La ventana indica cuántos de ellos son distintos.
 - Los archivos de una subcarpeta que existe en ambos lados no se comparan. Abre esa subcarpeta en los dos paneles.
 
 # space Duplicados y tamaño de las carpetas
@@ -229,7 +230,7 @@ Haz clic derecho en un archivo y elige un color. Solo MarGib Files muestra estas
 Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # checksums Sumas de comprobación y división
-^checksums: | Muestra SHA-256 y MD5, por ejemplo para comprobar una descarga.
+^checksums: | Muestra SHA-256 y MD5, por ejemplo para comprobar una descarga. Con varios archivos seleccionados muestra una lista; pega una suma y encuentra el archivo que le corresponde.
 ^createManifest: | Escribe las sumas de comprobación de los archivos en una lista.
 ^verifyManifest: | Comprueba más tarde si un archivo ha cambiado o falta. Útil para archivos históricos y discos de copia de seguridad.
 ^splitFile: | Divide un archivo grande en partes del tamaño indicado: .001, .002 y así sucesivamente.

@@ -368,14 +368,28 @@ public static class FileSystemService
     {
         return Task.Run(() =>
         {
-            using var fs = File.OpenRead(path);
+            using var fs = File.OpenRead(SafeCopy.Long(path));
             using var sha = SHA256.Create();
-            string s256 = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
-            fs.Position = 0;
             using var md5 = MD5.Create();
-            string m5 = BitConverter.ToString(md5.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
-            return (s256, m5);
+            var buffer = new byte[1 << 18];
+            for (int n; (n = fs.Read(buffer, 0, buffer.Length)) > 0;)
+            {
+                sha.TransformBlock(buffer, 0, n, null, 0);
+                md5.TransformBlock(buffer, 0, n, null, 0);
+            }
+            sha.TransformFinalBlock(buffer, 0, 0);
+            md5.TransformFinalBlock(buffer, 0, 0);
+            return (Hex(sha.Hash), Hex(md5.Hash));
         });
     }
+
+    public static Task<string> Sha256Async(string path) => Task.Run(() =>
+    {
+        using var fs = File.OpenRead(SafeCopy.Long(path));
+        using var sha = SHA256.Create();
+        return Hex(sha.ComputeHash(fs));
+    });
+
+    private static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "").ToLowerInvariant();
 
 }
