@@ -1,0 +1,107 @@
+//! Where copies go: folders by date or as on the phone, and names that are safe on the computer.
+
+use super::Item;
+use super::choice::{Kind, kind_of};
+use super::date;
+use gtk::glib;
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Folders {
+    /// 2026/2026-07
+    #[default]
+    YearAndMonth,
+    /// 2026-07
+    Month,
+    Year,
+    AsOnPhone,
+    None,
+}
+
+pub const FOLDERS: [(Folders, &str); 5] =
+    [(Folders::YearAndMonth, "year-month"), (Folders::Month, "month"), (Folders::Year, "year"), (Folders::AsOnPhone, "phone"), (Folders::None, "none")];
+
+/// The order in the folder with the copies. The names of its folders are chosen once, in the language of that day.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct Order {
+    pub folders: Folders,
+    /// Names of the folders for photos and for films, when they are kept apart
+    pub apart: Option<(String, String)>,
+    /// For files without a date that can be believed
+    pub no_date: String,
+}
+
+impl Order {
+    /// The folder of a copy. `date` is known only when the whole file is here.
+    pub fn folder(&self, item: &Item, date: Option<i64>, belongs_to_film: bool) -> PathBuf {
+        let mut path = PathBuf::new();
+        if let Some((photos, films)) = &self.apart {
+            path.push(if belongs_to_film { films } else { photos });
+        }
+        let formats: &[&str] = match self.folders {
+            Folders::YearAndMonth => &["%Y", "%Y-%m"],
+            Folders::Month => &["%Y-%m"],
+            Folders::Year => &["%Y"],
+            Folders::None => return path,
+            Folders::AsOnPhone => {
+                path.extend(item.folder().split('/').filter(|n| !n.is_empty()).map(safe_name));
+                return path;
+            }
+        };
+        match date.and_then(|d| glib::DateTime::from_unix_local(d).ok()) {
+            Some(date) => path.extend(formats.iter().filter_map(|f| date.format(f).ok())),
+            None => path.push(&self.no_date),
+        }
+        path
+    }
+
+    /// A folder that was used before keeps its order: the older version made only months.
+    pub fn found_in(target: &Path) -> Option<Folders> {
+        let is_month = |n: &str| n.len() == 7 && n.as_bytes()[4] == b'-' && n[..4].parse::<u32>().is_ok() && n[5..].parse::<u32>().is_ok();
+        let is_year = |n: &str| n.len() == 4 && n.parse::<u32>().is_ok_and(|y| (1990..2200).contains(&y));
+        let names: Vec<String> = std::fs::read_dir(target).ok()?.flatten().filter_map(|e| e.file_name().into_string().ok()).collect();
+        if names.iter().any(|n| n.is_ascii() && is_month(n)) {
+            return Some(Folders::Month);
+        }
+        let year = names.iter().find(|n| is_year(n))?;
+        let has_months = std::fs::read_dir(target.join(year)).ok()?.flatten().any(|e| e.file_name().to_str().is_some_and(|n| n.is_ascii() && is_month(n)));
+        Some(if has_months { Folders::YearAndMonth } else { Folders::Year })
+    }
+}
+
+/// The first date that can be believed: written by the camera, in the name, of the file.
+pub fn date_of(item: &Item, content: Option<i64>) -> Option<i64> {
+    content.or_else(|| date::of_name(item.name())).or_else(|| Some(item.modified).filter(|d| date::is_likely(*d)))
+}
+
+/// A name from another device is only a name, never a way to another folder. Disks for Windows know fewer signs.
+pub fn safe_name(name: &str) -> String {
+    let name: String = name.chars().map(|c| if c.is_control() || matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '_' } else { c }).collect();
+    let name = name.trim_end_matches(['.', ' ']);
+    if name.is_empty() { "_".into() } else { name.into() }
+}
+
+/// Whether a file is a film by itself. What belongs to a photo goes with the photo.
+pub fn is_film(item: &Item, unit: &[&Item]) -> bool {
+    kind_of(item.name()) != Some(Kind::Photo) && !unit.iter().any(|i| kind_of(i.name()) == Some(Kind::Photo))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn folders_and_names() {
+        let item = Item { path: "Internal storage/DCIM/Camera/../a:b.jpg".into(), size: 1, modified: 0 };
+        let july = glib::DateTime::from_local(2026, 7, 14, 10, 0, 0.0).unwrap().to_unix();
+        let order = |folders| Order { folders, apart: None, no_date: "No date".into() };
+        for (folders, path) in [(Folders::YearAndMonth, "2026/2026-07"), (Folders::Month, "2026-07"), (Folders::Year, "2026"), (Folders::None, "")] {
+            assert_eq!(order(folders).folder(&item, Some(july), false), PathBuf::from(path));
+        }
+        assert_eq!(order(Folders::Year).folder(&item, None, false), PathBuf::from("No date"));
+        assert_eq!(order(Folders::AsOnPhone).folder(&item, None, false), PathBuf::from("Internal storage/DCIM/Camera/_"));
+        let apart = Order { apart: Some(("Photos".into(), "Videos".into())), ..order(Folders::Year) };
+        assert_eq!(apart.folder(&item, Some(july), true), PathBuf::from("Videos/2026"));
+        assert_eq!(["a:b.jpg", "..", "x. ", "\u{1}"].map(safe_name), ["a_b.jpg", "_", "x", "_"]);
+    }
+}

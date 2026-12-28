@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 pub struct Mount {
     pub point: PathBuf,
+    /// The device, or the address of a server
+    pub source: PathBuf,
     pub kind: String,
     pub read_only: bool,
 }
@@ -29,9 +31,16 @@ fn mount(line: &[u8]) -> Option<Mount> {
     let mut words = line.split(|b| *b == b' ');
     let point = words.nth(4)?;
     let options = words.next()?;
-    let kind = words.skip_while(|w| *w != b"-").nth(1)?;
-    let mut path = Vec::with_capacity(point.len());
-    let mut rest = point;
+    let mut words = words.skip_while(|w| *w != b"-").skip(1);
+    let (kind, source) = (words.next()?, words.next()?);
+    let read_only = options.split(|b| *b == b',').any(|o| o == b"ro");
+    Some(Mount { point: unescaped(point), source: unescaped(source), kind: String::from_utf8_lossy(kind).into_owned(), read_only })
+}
+
+/// The kernel writes a space in a path as `\040`.
+fn unescaped(text: &[u8]) -> PathBuf {
+    let mut path = Vec::with_capacity(text.len());
+    let mut rest = text;
     while let Some((first, after)) = rest.split_first() {
         let code = after.get(..3).and_then(|c| u8::from_str_radix(std::str::from_utf8(c).ok()?, 8).ok());
         match (first, code) {
@@ -45,7 +54,7 @@ fn mount(line: &[u8]) -> Option<Mount> {
             }
         }
     }
-    Some(Mount { point: OsString::from_vec(path).into(), kind: String::from_utf8_lossy(kind).into_owned(), read_only: options.split(|b| *b == b',').any(|o| o == b"ro") })
+    OsString::from_vec(path).into()
 }
 
 /// The disk that holds a path. Asks only the kernel, so a server that does not answer cannot stop it.

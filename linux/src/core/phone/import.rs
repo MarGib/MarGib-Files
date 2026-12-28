@@ -1,0 +1,889 @@
+//! Copies files from the phone, goes on after every interruption, and reads the copies again.
+
+use super::choice::{Kind, Units, kind_of};
+use super::erase::Checked;
+use super::journal::{CHUNK, History, Journal, Known, State, Sum};
+use super::line::{Line, Rank};
+use super::order::{Order, date_of, is_film, safe_name};
+use super::target::{Disk, part_folder};
+use super::{Away, Item, Tried, Trouble, date};
+use crate::Cancel;
+use crate::files::rename_new;
+use crate::names::split_name;
+use crate::text::t;
+use gtk::glib;
+use rustix::io::Errno;
+use std::collections::{HashMap, HashSet};
+use std::fs::{self, File, OpenOptions};
+use std::io::{ErrorKind, Seek, SeekFrom};
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, SystemTime};
+
+/// How often the data is confirmed by the disk
+const CONFIRMED: usize = 64 << 20;
+const ATTEMPTS: usize = 3;
+/// A file that takes the phone down with it every time
+const MOST_LOST: usize = 5;
+const MOST_READ: usize = 3;
+/// The last one repeats without end
+pub const PAUSES: [Duration; 5] = [Duration::from_secs(2), Duration::from_secs(5), Duration::from_secs(15), Duration::from_secs(30), Duration::from_secs(60)];
+
+#[derive(Default)]
+struct Wishes {
+    is_paused: bool,
+    is_nudged: bool,
+}
+
+/// How the window speaks to the work.
+#[derive(Clone, Default)]
+pub struct Control {
+    pub cancel: Cancel,
+    wishes: Arc<(Mutex<Wishes>, Condvar)>,
+}
+
+impl Control {
+    fn wish(&self, change: impl FnOnce(&mut Wishes)) {
+        change(&mut self.wishes.0.lock().unwrap());
+        self.wishes.1.notify_all();
+    }
+
+    pub fn pause(&self, is_paused: bool) {
+        self.wish(|w| w.is_paused = is_paused);
+    }
+
+    pub fn is_paused(&self) -> bool {
+        self.wishes.0.lock().unwrap().is_paused
+    }
+
+    /// Something was plugged in, so waiting may be over.
+    pub fn nudge(&self) {
+        self.wish(|w| w.is_nudged = true);
+    }
+
+    pub fn stop(&self) {
+        self.cancel.cancel();
+        self.wishes.1.notify_all();
+    }
+
+    fn check(&self) -> Tried<()> {
+        if self.cancel.is_set() { Err(Trouble::Cancelled) } else { Ok(()) }
+    }
+
+    /// Stays here while the work is paused.
+    fn gate(&self, tell: impl FnOnce()) -> Tried<()> {
+        let mut wishes = self.wishes.0.lock().unwrap();
+        if wishes.is_paused {
+            tell();
+        }
+        while wishes.is_paused && !self.cancel.is_set() {
+            wishes = self.wishes.1.wait(wishes).unwrap();
+        }
+        self.check()
+    }
+
+    fn sleep(&self, pause: Duration) -> Tried<()> {
+        let wishes = self.wishes.0.lock().unwrap();
+        let is_waiting = |w: &mut Wishes| !w.is_nudged && !self.cancel.is_set();
+        let (mut wishes, _) = self.wishes.1.wait_timeout_while(wishes, pause, is_waiting).unwrap();
+        wishes.is_nudged = false;
+        self.check()
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Now {
+    #[default]
+    Copying,
+    Checking,
+    Paused,
+    Phone(Away),
+    /// The disk with the copies is not there
+    Disk,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Progress {
+    pub now: Now,
+    pub files: usize,
+    pub files_done: usize,
+    pub bytes: u64,
+    pub bytes_done: u64,
+    pub name: String,
+}
+
+#[derive(Debug)]
+pub enum End {
+    Done,
+    Cancelled,
+    Full,
+    /// The disk cannot be used: read-only, or it refuses again and again
+    Disk(std::io::Error),
+    /// Twice it gave back something else than was written
+    BadDisk,
+}
+
+pub struct Import<'a> {
+    pub line: &'a Line,
+    pub disk: &'a dyn Disk,
+    pub journal: &'a mut Journal,
+    pub history: &'a History,
+    /// Earlier tasks with copies in the same folder
+    pub earlier: &'a [Journal],
+    pub order: &'a Order,
+    pub keeps_repeated: bool,
+    /// Without the second reading nothing can be deleted
+    pub checks: bool,
+    pub control: &'a Control,
+    pub tell: &'a dyn Fn(&Progress),
+    pub pauses: &'a [Duration],
+}
+
+type Stamp = (u64, i64, i64);
+
+pub fn stamp_of(path: &Path) -> Option<Stamp> {
+    let data = path.symlink_metadata().ok().filter(|d| d.is_file())?;
+    Some((data.len(), data.mtime(), data.mtime_nsec()))
+}
+
+struct Run<'a> {
+    task: Import<'a>,
+    target: PathBuf,
+    parts: PathBuf,
+    /// Begins the names of unfinished files, so that two tasks do not mix
+    own: String,
+    /// Files in the folder by their names
+    there: HashMap<String, Vec<(PathBuf, Stamp)>>,
+    sizes: HashMap<u64, Vec<PathBuf>>,
+    used: HashSet<PathBuf>,
+    /// Names that are taken, for every folder that was needed so far
+    names: HashMap<PathBuf, HashSet<String>>,
+    /// Content that is already in the folder
+    prints: HashMap<Sum, String>,
+    unit_of: Vec<usize>,
+    units: Vec<Vec<usize>>,
+    unit_folders: HashMap<usize, PathBuf>,
+    progress: Progress,
+    checked: HashMap<usize, Stamp>,
+}
+
+impl Import<'_> {
+    /// Gives back also the copies that were read again and are the same as what the phone sent.
+    pub fn run(self) -> (End, Vec<Checked>) {
+        let target = self.journal.head.target.clone();
+        let own = self.journal.path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        let items: Vec<Item> = self.journal.files.iter().map(|f| f.item.clone()).collect();
+        let mut run = Run {
+            parts: part_folder(&target),
+            target,
+            own,
+            there: HashMap::new(),
+            sizes: HashMap::new(),
+            used: HashSet::new(),
+            names: HashMap::new(),
+            prints: HashMap::new(),
+            unit_of: vec![usize::MAX; items.len()],
+            units: Units::of(&items).units.into_iter().map(|u| u.items).collect(),
+            unit_folders: HashMap::new(),
+            progress: Progress::default(),
+            checked: HashMap::new(),
+            task: self,
+        };
+        for (unit, items) in run.units.iter().enumerate() {
+            items.iter().for_each(|i| run.unit_of[*i] = unit);
+        }
+        let end = match run.everything() {
+            Ok(()) => End::Done,
+            Err(end) => end,
+        };
+        let known = |(n, stamp): (&usize, &Stamp)| {
+            let file = &run.task.journal.files[*n];
+            let copy = Known { volume: run.task.journal.head.volume.clone(), path: run.target.join(file.state.place()?), sums: file.sums.clone(), length: file.length? };
+            Some(Checked { item: file.item.clone(), copy, stamp: *stamp })
+        };
+        let checked = run.checked.iter().filter_map(known).collect();
+        (end, checked)
+    }
+}
+
+/// Disks of other systems see `É` and `é`, or two ways to write `é`, as one name.
+fn key(name: &str) -> String {
+    if name.is_ascii() { name.to_ascii_lowercase() } else { glib::normalize(glib::casefold(name), glib::NormalizeMode::DefaultCompose).into() }
+}
+
+fn is_full(e: &std::io::Error) -> bool {
+    matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded)
+}
+
+/// `a (2).jpg` is a copy of `a.jpg`.
+fn without_number(name: &str) -> Option<String> {
+    let (stem, ending) = split_name(name);
+    let (start, number) = stem.strip_suffix(')')?.rsplit_once(" (")?;
+    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then(|| format!("{start}{ending}"))
+}
+
+/// The clock of a phone may be in another time zone.
+fn is_same_time(a: i64, b: i64) -> bool {
+    let apart = a.abs_diff(b);
+    apart <= 2 || apart <= 14 * 3600 && matches!(apart % 900, 0..=2 | 898..)
+}
+
+impl Run<'_> {
+    fn everything(&mut self) -> Result<(), End> {
+        self.wait_for_disk()?;
+        self.with_disk(|r| Ok(fs::create_dir_all(&r.parts)?))?;
+        self.look_around();
+        // The photo goes first, because its date is the date of the whole unit
+        let rank = |n: &usize| match kind_of(self.item(*n).name()) {
+            Some(Kind::Photo) => 0,
+            Some(Kind::Film) => 1,
+            _ => 2,
+        };
+        let mut waiting: Vec<usize> = Vec::new();
+        for unit in &self.units {
+            let mut items: Vec<usize> = unit.iter().copied().filter(|n| self.is_waiting(*n)).collect();
+            items.sort_by_key(rank);
+            waiting.extend(items);
+        }
+        waiting.extend((0..self.unit_of.len()).filter(|n| self.unit_of[*n] == usize::MAX && self.is_waiting(*n)));
+        let all = &self.task.journal.files;
+        self.progress = Progress { files: all.len(), files_done: all.len() - waiting.len(), bytes: all.iter().map(|f| f.item.size).sum(), ..Default::default() };
+        self.progress.bytes_done = self.progress.bytes - waiting.iter().map(|n| self.item(*n).size).sum::<u64>();
+        let postponed = self.round(&waiting, true)?;
+        if !postponed.is_empty() {
+            self.renew()?;
+            self.round(&postponed, false)?;
+        }
+        if self.task.checks {
+            self.check_all()?;
+        }
+        let _ = fs::remove_dir_all(self.parts.join("bad"));
+        self.remove_parts();
+        self.with_disk(|r| Ok(r.task.journal.finish()?))
+    }
+
+    fn item(&self, n: usize) -> &Item {
+        &self.task.journal.files[n].item
+    }
+
+    fn is_waiting(&self, n: usize) -> bool {
+        matches!(self.task.journal.files[n].state, State::Waiting | State::Failed(_))
+    }
+
+    fn part(&self, n: usize) -> PathBuf {
+        self.parts.join(format!("{}-{n}", self.own))
+    }
+
+    fn remove_parts(&self) {
+        for entry in fs::read_dir(&self.parts).into_iter().flatten().flatten() {
+            if entry.file_name().to_string_lossy().strip_prefix(&self.own).is_some_and(|n| n.starts_with('-')) {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+        // Goes only when no other task needs it
+        let _ = fs::remove_dir(&self.parts);
+    }
+
+    fn say(&self, now: Now) {
+        (self.task.tell)(&Progress { now, ..self.progress.clone() });
+    }
+
+    // ── What is there ──
+
+    fn look_around(&mut self) {
+        let mut waiting = vec![(self.target.clone(), 0)];
+        while let Some((folder, depth)) = waiting.pop() {
+            for entry in fs::read_dir(&folder).into_iter().flatten().flatten() {
+                let (Ok(kind), Ok(name)) = (entry.file_type(), entry.file_name().into_string()) else { continue };
+                if kind.is_dir() && !name.starts_with('.') && depth < 32 {
+                    waiting.push((entry.path(), depth + 1));
+                } else if let Some(stamp) = (kind.is_file() && kind_of(&name).is_some()).then(|| stamp_of(&entry.path())).flatten() {
+                    if let Some(plain) = without_number(&name) {
+                        self.there.entry(key(&plain)).or_default().push((entry.path(), stamp));
+                    }
+                    self.there.entry(key(&name)).or_default().push((entry.path(), stamp));
+                    self.sizes.entry(stamp.0).or_default().push(entry.path());
+                }
+            }
+        }
+        // The file was written down just before it got its name; now it is clear whether it did
+        for n in 0..self.task.journal.files.len() {
+            let file = &self.task.journal.files[n];
+            let Some(place) = file.state.place() else { continue };
+            let is_kept = matches!(file.state, State::Deleting(_) | State::Deleted(_));
+            let stamp = stamp_of(&self.target.join(place));
+            let is_whole = stamp.is_some_and(|s| file.length.is_none_or(|l| l == s.0));
+            if is_kept || is_whole && !(matches!(file.state, State::Copied(_)) && self.part(n).exists()) {
+                self.remember(n);
+            } else {
+                self.task.journal.files[n].state = State::Waiting;
+            }
+        }
+        for journal in self.task.earlier.iter().filter(|j| j.head.volume == self.task.journal.head.volume) {
+            for file in &journal.files {
+                let path = file.state.place().map(|p| journal.head.target.join(p));
+                if let (Some(path), Some(print)) = (path, file.print())
+                    && let Some(place) = path.strip_prefix(&self.target).ok().and_then(Path::to_str)
+                {
+                    self.prints.entry(print).or_insert_with(|| place.into());
+                }
+            }
+        }
+    }
+
+    fn remember(&mut self, n: usize) {
+        let file = &self.task.journal.files[n];
+        let Some(place) = file.state.place() else { return };
+        self.used.insert(self.target.join(place));
+        if let Some(print) = file.print() {
+            self.prints.entry(print).or_insert_with(|| place.into());
+        }
+        if !matches!(file.state, State::Same(_)) && self.unit_of[n] != usize::MAX {
+            let folder = Path::new(place).parent().unwrap_or(Path::new("")).to_path_buf();
+            self.unit_folders.entry(self.unit_of[n]).or_insert(folder);
+        }
+    }
+
+    /// A file that is probably the same: its name and size say so. The date must fit too, unless the name holds
+    /// it, because cameras use names again and some photos always have the same size.
+    fn find(&self, item: &Item) -> Option<PathBuf> {
+        let is_free = |path: &Path| !self.used.contains(path);
+        let has_date = date::of_name(item.name()).is_some();
+        let known = self.task.history.copies(item).iter().filter(|k| k.volume == self.task.journal.head.volume && k.path.starts_with(&self.target));
+        if let Some(known) = known.into_iter().find(|k| is_free(&k.path) && stamp_of(&k.path).is_some_and(|s| s.0 == k.length)) {
+            return Some(known.path.clone());
+        }
+        let candidates = self.there.get(&key(&safe_name(item.name())))?;
+        let same_time = |s: &Stamp| item.modified > 0 && is_same_time(s.1, item.modified);
+        let fits = |s: &Stamp| s.0 == item.size && (same_time(s) || has_date) || self.task.line.phone().converts() && same_time(s);
+        let mut free = candidates.iter().filter(|(p, s)| is_free(p) && fits(s) && stamp_of(p) == Some(*s)).collect::<Vec<_>>();
+        free.sort_by_key(|(_, s)| (s.0 != item.size, !same_time(s)));
+        free.first().map(|(path, _)| path.clone())
+    }
+
+    fn place_of(&self, path: &Path) -> Option<String> {
+        path.strip_prefix(&self.target).ok()?.to_str().map(str::to_string)
+    }
+
+    // ── Patience ──
+
+    fn has_disk(&self) -> bool {
+        self.task.disk.volume(&self.target).as_ref() == Some(&self.task.journal.head.volume)
+    }
+
+    fn wait_for_disk(&mut self) -> Result<(), End> {
+        let mut pauses = self.task.pauses.iter().copied();
+        let mut pause = Duration::from_millis(1);
+        while !self.has_disk() {
+            self.say(Now::Disk);
+            pause = pauses.next().unwrap_or(pause);
+            self.sleep(pause)?;
+        }
+        Ok(())
+    }
+
+    fn sleep(&self, pause: Duration) -> Result<(), End> {
+        self.task.control.sleep(pause).map_err(|_| End::Cancelled)
+    }
+
+    /// For work that needs only the disk.
+    fn with_disk<T>(&mut self, mut work: impl FnMut(&mut Self) -> Tried<T>) -> Result<T, End> {
+        for attempt in 1.. {
+            match work(self) {
+                Ok(done) => return Ok(done),
+                Err(Trouble::Target(e)) if is_full(&e) => return Err(End::Full),
+                Err(Trouble::Target(_)) if !self.has_disk() => self.wait_for_disk()?,
+                Err(Trouble::Target(e)) if attempt >= ATTEMPTS => return Err(End::Disk(e)),
+                Err(Trouble::Target(_)) => self.sleep(self.task.pauses[0])?,
+                Err(_) => return Err(End::Cancelled),
+            }
+        }
+        unreachable!("the loop ends only with a result")
+    }
+
+    fn renew(&self) -> Result<(), End> {
+        let renewed = self.task.line.ask(Rank::Check, &self.task.control.cancel, |link| {
+            link.renew();
+            Ok(())
+        });
+        if matches!(renewed, Err(Trouble::Cancelled)) { Err(End::Cancelled) } else { Ok(()) }
+    }
+
+    /// None when the phone shows its folders.
+    fn what_is_missing(&self) -> Tried<Option<Away>> {
+        match self.task.line.ask(Rank::Check, &self.task.control.cancel, |link| link.folder("")) {
+            // A locked phone is there, but shows nothing
+            Ok(list) => Ok(list.is_empty().then_some(Away::Locked)),
+            Err(Trouble::Away(away)) => Ok(Some(away)),
+            Err(Trouble::Cancelled) => Err(Trouble::Cancelled),
+            Err(_) => Ok(Some(Away::Missing)),
+        }
+    }
+
+    fn wait_for_phone(&mut self, mut away: Away) -> Result<(), End> {
+        let mut pauses = self.task.pauses.iter().copied();
+        let mut pause = Duration::from_millis(1);
+        loop {
+            self.say(Now::Phone(away));
+            pause = pauses.next().unwrap_or(pause);
+            self.sleep(pause)?;
+            self.renew()?;
+            match self.what_is_missing() {
+                Ok(None) => return Ok(()),
+                Ok(Some(still)) => away = still,
+                Err(_) => return Err(End::Cancelled),
+            }
+        }
+    }
+
+    /// Gives back what did not work and may be tried again.
+    fn round(&mut self, files: &[usize], is_first: bool) -> Result<Vec<usize>, End> {
+        let mut postponed = Vec::new();
+        let mut in_a_row = 0;
+        for n in files {
+            let before = self.progress.bytes_done;
+            let size = self.item(*n).size;
+            let result = self.patiently(*n)?;
+            if let Err(why) = result {
+                in_a_row += 1;
+                self.with_disk(|r| Ok(r.task.journal.set(*n, State::Failed(why.clone()))?))?;
+                postponed.push(*n);
+                // Three different files are not to blame, but the phone
+                if in_a_row % ATTEMPTS == 0 {
+                    self.renew()?;
+                    self.sleep(self.task.pauses[1.min(self.task.pauses.len() - 1)])?;
+                }
+                self.progress.bytes_done = before + if is_first { 0 } else { size };
+                self.progress.files_done += usize::from(!is_first);
+            } else {
+                in_a_row = 0;
+                self.progress.bytes_done = before + size;
+                self.progress.files_done += 1;
+            }
+        }
+        Ok(postponed)
+    }
+
+    /// One file, with as much patience as the cable needs. The inner error is the reason why it was given up.
+    fn patiently(&mut self, n: usize) -> Result<Result<(), String>, End> {
+        let (mut attempts, mut lost) = (0, 0);
+        let start = self.progress.bytes_done;
+        loop {
+            self.progress.bytes_done = start;
+            self.progress.name = self.item(n).name().to_string();
+            let had = self.task.journal.files[n].sums.len();
+            let result = self.wait_for_disk().map(|()| self.one(n, attempts + lost > 0))?;
+            if self.task.journal.files[n].sums.len() > had {
+                (attempts, lost) = (0, 0);
+            }
+            let why = match result {
+                Ok(()) => return Ok(Ok(())),
+                Err(Trouble::Cancelled) => return Err(End::Cancelled),
+                Err(Trouble::Away(away)) => {
+                    lost += 1;
+                    self.wait_for_phone(away)?;
+                    if lost < MOST_LOST {
+                        continue;
+                    }
+                    t("The phone disconnects at this file.").to_string()
+                }
+                Err(Trouble::Target(e)) if is_full(&e) => return Err(End::Full),
+                Err(Trouble::Target(e)) if e.kind() == ErrorKind::ReadOnlyFilesystem && self.has_disk() => return Err(End::Disk(e)),
+                Err(Trouble::Target(_)) if !self.has_disk() => continue,
+                Err(Trouble::Target(e)) => crate::Error::from(e).to_string(),
+                Err(Trouble::Silent) => t("The phone did not answer in time.").to_string(),
+                Err(Trouble::File(why)) => match self.what_is_missing() {
+                    Ok(None) => why,
+                    // The file is not to blame
+                    Ok(Some(away)) => {
+                        lost += 1;
+                        self.wait_for_phone(away)?;
+                        if lost < MOST_LOST {
+                            continue;
+                        }
+                        why
+                    }
+                    Err(_) => return Err(End::Cancelled),
+                },
+            };
+            attempts += 1;
+            if attempts >= ATTEMPTS || lost >= MOST_LOST {
+                return Ok(Err(why));
+            }
+            self.sleep(self.task.pauses[(attempts - 1).min(self.task.pauses.len() - 1)])?;
+        }
+    }
+
+    // ── One file ──
+
+    fn one(&mut self, n: usize, is_again: bool) -> Tried<()> {
+        let item = self.item(n).clone();
+        let has_begun = !self.task.journal.files[n].sums.is_empty();
+        if !has_begun
+            && let Some(path) = self.find(&item)
+            && let Some(place) = self.place_of(&path)
+        {
+            // What an earlier journal knows about the copy stays true
+            let known = self.task.history.copies(&item).iter().find(|k| k.path == path && k.volume == self.task.journal.head.volume).cloned();
+            if let Some(known) = known {
+                self.task.journal.add_sums(n, 0, &known.sums, Some(known.length))?;
+            }
+            self.task.journal.set(n, State::Found(place))?;
+            self.remember(n);
+            return Ok(());
+        }
+        if let Some(room) = self.task.disk.room(&self.target) {
+            if item.size > room.largest_file {
+                return Err(Trouble::File(t("This disk does not take files over 4 GB.").to_string()));
+            }
+            let have = self.task.journal.files[n].sums.len() as u64 * CHUNK as u64;
+            if room.free < room.reserve.saturating_add(item.size.saturating_sub(have)) {
+                return Err(Trouble::Target(ErrorKind::StorageFull.into()));
+            }
+        }
+        if has_begun || is_again {
+            self.look_again(n)?;
+        }
+        if self.task.journal.files[n].length.is_none() || self.whole_pieces(n)? < self.task.journal.files[n].sums.len() {
+            let begin = self.where_to_go_on(n)?;
+            self.download(n, begin)?;
+        }
+        self.finish(n)
+    }
+
+    /// The phone may have another file under this path after a while.
+    fn look_again(&mut self, n: usize) -> Tried<()> {
+        let path = self.item(n).path.clone();
+        let own = path.clone();
+        let found = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.look(&own))?;
+        let item = self.item(n);
+        match found.iter().find(|e| e.size == item.size && e.modified == item.modified).or(found.first()) {
+            None => Err(Trouble::File(t("The photo is no longer on the phone.").to_string())),
+            Some(e) if e.size != item.size || e.modified != item.modified => {
+                let now = Item { path, size: e.size, modified: e.modified };
+                self.progress.bytes = self.progress.bytes + now.size - item.size;
+                Ok(self.task.journal.change(n, now)?)
+            }
+            Some(_) => Ok(()),
+        }
+    }
+
+    /// How many pieces of the unfinished file are what the phone sent.
+    fn whole_pieces(&self, n: usize) -> Tried<usize> {
+        let sums = &self.task.journal.files[n].sums;
+        let part = self.part(n);
+        if sums.is_empty() || !part.exists() {
+            return Ok(0);
+        }
+        Ok(self.same_pieces(&part, sums)?)
+    }
+
+    fn same_pieces(&self, path: &Path, sums: &[Sum]) -> std::io::Result<usize> {
+        let mut same = 0;
+        let mut compare = |piece: &[u8]| {
+            let is_same = sums.get(same) == Some(&openssl::sha::sha256(piece));
+            same += usize::from(is_same);
+            is_same && !self.task.control.cancel.is_set()
+        };
+        self.task.disk.read_again(path, CHUNK, &mut compare)?;
+        Ok(same)
+    }
+
+    /// The number of the piece from which the copy goes on. The one before it is asked for again: when it differs,
+    /// the phone has another file now.
+    fn where_to_go_on(&mut self, n: usize) -> Tried<usize> {
+        // The last piece of a whole file is shorter, so it cannot be gone on from
+        let is_ended = self.task.journal.files[n].length.is_some();
+        let whole = self.whole_pieces(n)?.min(self.task.journal.files[n].sums.len() - usize::from(is_ended));
+        let Some(last) = whole.checked_sub(1) else { return Ok(0) };
+        let path = self.item(n).path.clone();
+        let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, (last * CHUNK) as u64, CHUNK))?;
+        Ok(if self.task.journal.files[n].sums[last] == openssl::sha::sha256(&piece) { whole } else { 0 })
+    }
+
+    fn confirm(&mut self, n: usize, file: &File, from: &mut usize, sums: &mut Vec<Sum>, length: Option<u64>) -> Tried<()> {
+        // A file that ends with a whole piece may have only its length left to write down
+        if !sums.is_empty() || length.is_some() {
+            self.task.disk.sync(file)?;
+            self.task.journal.add_sums(n, *from, sums, length)?;
+            *from += sums.len();
+            sums.clear();
+        }
+        Ok(())
+    }
+
+    fn download(&mut self, n: usize, begin: usize) -> Tried<()> {
+        let item = self.item(n).clone();
+        let mut file = OpenOptions::new().write(true).create(true).truncate(false).open(self.part(n))?;
+        file.set_len((begin * CHUNK) as u64)?;
+        file.seek(SeekFrom::Start((begin * CHUNK) as u64))?;
+        // Sums that the disk has not confirmed yet, and where they begin
+        let (mut sums, mut from) = (Vec::new(), begin);
+        let result = self.pieces(n, &item, &mut file, &mut from, &mut sums);
+        let sent = result.as_ref().ok().copied();
+        let is_whole = match sent {
+            Some(0) => return Err(Trouble::File(t("The phone has no content for this file. The original is probably only in the cloud.").to_string())),
+            Some(length) => length == item.size || self.task.line.phone().converts() && self.ends_there_again(&item, length)?,
+            None => false,
+        };
+        if let Some(length) = sent.filter(|_| !is_whole) {
+            // The end came too early, so the last piece is not a whole one
+            sums.truncate((length / CHUNK as u64) as usize - from);
+        }
+        // What came before the trouble does not have to come again
+        self.confirm(n, &file, &mut from, &mut sums, sent.filter(|_| is_whole))?;
+        result?;
+        if is_whole { Ok(()) } else { Err(Trouble::File(t("The connection ended before the whole file arrived.").to_string())) }
+    }
+
+    /// Gives back how long the file is now.
+    fn pieces(&mut self, n: usize, item: &Item, file: &mut File, from: &mut usize, sums: &mut Vec<Sum>) -> Tried<u64> {
+        let ask = |at: u64| {
+            let path = item.path.clone();
+            self.task.line.begin(Rank::Copy, move |link| link.read(&path, at, CHUNK))
+        };
+        let mut at = (*from * CHUNK) as u64;
+        let start = self.progress.bytes_done;
+        let mut next = ask(at);
+        loop {
+            self.progress.bytes_done = start + at.min(item.size);
+            self.say(Now::Copying);
+            self.task.control.gate(|| self.say(Now::Paused))?;
+            let bytes = next.wait(&self.task.control.cancel)?;
+            // The next piece comes while this one is counted and written
+            let ask = |at: u64| {
+                let path = item.path.clone();
+                self.task.line.begin(Rank::Copy, move |link| link.read(&path, at, CHUNK))
+            };
+            let is_last = bytes.len() < CHUNK;
+            let follows = (!is_last).then(|| ask(at + CHUNK as u64));
+            if at + bytes.len() as u64 > item.size && !self.task.line.phone().converts() {
+                return Err(Trouble::File(t("The phone sent more than it had promised.").to_string()));
+            }
+            if !bytes.is_empty() {
+                sums.push(openssl::sha::sha256(&bytes));
+                if let Err(e) = self.task.disk.write(file, &bytes) {
+                    sums.pop();
+                    return Err(e.into());
+                }
+                at += bytes.len() as u64;
+            }
+            match follows {
+                Some(follows) => next = follows,
+                None => return Ok(at),
+            }
+            if sums.len() * CHUNK >= CONFIRMED {
+                self.confirm(n, file, from, sums, None)?;
+            }
+        }
+    }
+
+    /// An iPhone that converts photos for computers names the size before the conversion. Such a file is whole when
+    /// a second reading ends at the same place.
+    fn ends_there_again(&self, item: &Item, length: u64) -> Tried<bool> {
+        let mut again = 0;
+        loop {
+            let path = item.path.clone();
+            let piece = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.read(&path, again, CHUNK))?;
+            again += piece.len() as u64;
+            if piece.len() < CHUNK || again > length {
+                return Ok(again == length);
+            }
+        }
+    }
+
+    // ── Its place ──
+
+    fn finish(&mut self, n: usize) -> Tried<()> {
+        let part = self.part(n);
+        let item = self.item(n).clone();
+        let (Some(print), Some(length)) = (self.task.journal.files[n].print(), self.task.journal.files[n].length) else {
+            return Err(Trouble::File(String::new()));
+        };
+        if !self.task.keeps_repeated
+            && let Some(place) = self.repeated(n, &print, length)?
+        {
+            self.task.journal.set(n, State::Same(place))?;
+            fs::remove_file(&part)?;
+            return Ok(());
+        }
+        let unit = self.unit_of[n];
+        let folder = match self.unit_folders.get(&unit) {
+            Some(folder) => folder.clone(),
+            None => {
+                let content = date::of_content(&mut File::open(&part)?);
+                let all: Vec<&Item> = self.units.get(unit).into_iter().flatten().map(|i| self.item(*i)).collect();
+                self.task.order.folder(&item, date_of(&item, content), is_film(&item, &all))
+            }
+        };
+        if item.modified > 0 {
+            File::options().write(true).open(&part)?.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(item.modified as u64))?;
+        }
+        fs::create_dir_all(self.target.join(&folder))?;
+        let name = safe_name(item.name());
+        let (stem, ending) = split_name(&name);
+        for number in 0.. {
+            let name = if number == 0 { name.clone() } else { format!("{stem} ({number}){ending}") };
+            let path = self.target.join(&folder).join(&name);
+            let Some(place) = self.place_of(&path) else { return Err(Trouble::File(t("The name is too long.").to_string())) };
+            if self.is_taken(&folder, &name) {
+                let same = !self.task.keeps_repeated && stamp_of(&path).is_some_and(|s| s.0 == length);
+                if same && self.same_pieces(&path, &self.task.journal.files[n].sums)? == self.task.journal.files[n].sums.len() {
+                    self.task.journal.set(n, State::Found(place))?;
+                    fs::remove_file(&part)?;
+                    break;
+                }
+                continue;
+            }
+            self.task.journal.set(n, State::Copied(place))?;
+            let renamed = rename_new(&part, &path);
+            self.names.entry(folder.clone()).or_default().insert(key(&name));
+            match renamed {
+                Err(Errno::EXIST) => {}
+                Err(e) => return Err(Trouble::Target(e.into())),
+                Ok(()) => break,
+            }
+        }
+        self.remember(n);
+        Ok(())
+    }
+
+    /// The place of another file with the same content.
+    fn repeated(&self, n: usize, print: &Sum, length: u64) -> Tried<Option<String>> {
+        if let Some(place) = self.prints.get(print).filter(|p| stamp_of(&self.target.join(p)).is_some_and(|s| s.0 == length)) {
+            return Ok(Some(place.clone()));
+        }
+        // Copies that no journal knows. Some cameras make all their photos equally large, so only a few are read.
+        let sums = &self.task.journal.files[n].sums;
+        for path in self.sizes.get(&length).into_iter().flatten().take(MOST_READ) {
+            if self.same_pieces(path, sums).is_ok_and(|same| same == sums.len()) && stamp_of(path).is_some_and(|s| s.0 == length) {
+                return Ok(self.place_of(path));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Some disks do not tell capital letters, so names are compared without them everywhere.
+    fn is_taken(&mut self, folder: &Path, name: &str) -> bool {
+        let path = self.target.join(folder);
+        let names = self.names.entry(folder.to_path_buf()).or_insert_with(|| {
+            let entries = fs::read_dir(&path).into_iter().flatten().flatten();
+            entries.map(|e| key(&e.file_name().to_string_lossy())).collect()
+        });
+        names.contains(&key(name)) || path.join(name).symlink_metadata().is_ok()
+    }
+
+    // ── The second reading ──
+
+    /// Begins after everything is copied: a memory stick that claims to be larger than it is writes the end over
+    /// the beginning.
+    fn check_all(&mut self) -> Result<(), End> {
+        let mut places: HashMap<String, Vec<usize>> = HashMap::new();
+        for (n, file) in self.task.journal.files.iter().enumerate() {
+            let is_known = file.length.is_some() && !matches!(file.state, State::Deleting(_) | State::Deleted(_));
+            if let Some(place) = file.state.place().filter(|_| is_known) {
+                places.entry(place.into()).or_default().push(n);
+            }
+        }
+        let mut places: Vec<(String, Vec<usize>)> = places.into_iter().collect();
+        places.sort();
+        let size = |files: &[usize]| self.task.journal.files[files[0]].length.unwrap_or(0);
+        let progress = Progress { now: Now::Checking, files: places.len(), bytes: places.iter().map(|p| size(&p.1)).sum(), ..Default::default() };
+        let copying = std::mem::replace(&mut self.progress, progress);
+        let mut bad = Vec::new();
+        for (place, files) in places {
+            self.progress.name = Path::new(&place).file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let before = self.progress.bytes_done;
+            if !self.is_good(&place, &files)? {
+                bad.push((place, files.clone()));
+            }
+            self.progress.bytes_done = before + self.task.journal.files[files[0]].length.unwrap_or(0);
+            self.progress.files_done += 1;
+        }
+        self.progress = Progress { files: bad.len(), bytes: bad.iter().map(|b| self.item(b.1[0]).size).sum(), ..copying };
+        (self.progress.files_done, self.progress.bytes_done) = (0, 0);
+        for (place, files) in bad {
+            self.put_aside(&place, &files)?;
+            let failed = self.round(&files, true)?;
+            for n in files.iter().filter(|n| !failed.contains(n)) {
+                let Some(place) = self.task.journal.files[*n].state.place().map(str::to_string) else { continue };
+                if !self.is_good(&place, &[*n])? {
+                    return Err(End::BadDisk);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether the disk holds what the phone sent.
+    fn is_good(&mut self, place: &str, files: &[usize]) -> Result<bool, End> {
+        let n = files[0];
+        let path = self.target.join(place);
+        loop {
+            self.say(Now::Checking);
+            self.task.control.gate(|| self.say(Now::Paused)).map_err(|_| End::Cancelled)?;
+            let sums = &self.task.journal.files[n].sums;
+            let before = stamp_of(&path);
+            let start = self.progress.bytes_done;
+            let mut progress = self.progress.clone();
+            progress.now = Now::Checking;
+            let mut same = 0;
+            let mut compare = |piece: &[u8]| {
+                let is_same = sums.get(same) == Some(&openssl::sha::sha256(piece));
+                same += usize::from(is_same);
+                progress.bytes_done = start + (same * CHUNK) as u64;
+                (self.task.tell)(&progress);
+                is_same && !self.task.control.cancel.is_set() && !self.task.control.is_paused()
+            };
+            let result = self.task.disk.read_again(&path, CHUNK, &mut compare);
+            let is_all = same == sums.len();
+            if self.task.control.cancel.is_set() {
+                return Err(End::Cancelled);
+            }
+            if !self.has_disk() {
+                self.wait_for_disk()?;
+                continue;
+            }
+            if self.task.control.is_paused() && !is_all {
+                continue;
+            }
+            let after = stamp_of(&path);
+            let is_good = result.is_ok() && is_all && before == after && after.is_some_and(|s| Some(s.0) == self.task.journal.files[n].length);
+            if let Some(stamp) = after.filter(|_| is_good) {
+                self.checked.extend(files.iter().map(|n| (*n, stamp)));
+            }
+            return Ok(is_good);
+        }
+    }
+
+    /// A copy that the disk damaged makes room for a new one. A file that somebody changed since stays.
+    fn put_aside(&mut self, place: &str, files: &[usize]) -> Result<(), End> {
+        let path = self.target.join(place);
+        let is_own = files.iter().any(|n| {
+            let file = &self.task.journal.files[*n];
+            matches!(file.state, State::Copied(_))
+                && stamp_of(&path).is_some_and(|s| Some(s.0) == file.length && (file.item.modified == 0 || s.1.abs_diff(file.item.modified) <= 2))
+        });
+        self.prints.retain(|_, p| p != place);
+        self.used.insert(path.clone());
+        if is_own {
+            let aside = self.parts.join("bad");
+            let number = files[0];
+            self.with_disk(|r| {
+                fs::create_dir_all(&aside)?;
+                fs::rename(&path, aside.join(format!("{}-{number}", r.own)))?;
+                Ok(())
+            })?;
+            let (folder, name) = place.rsplit_once('/').unwrap_or(("", place));
+            if let Some(names) = self.names.get_mut(Path::new(folder)) {
+                names.remove(&key(name));
+            }
+        }
+        for n in files {
+            let item = self.item(*n).clone();
+            self.with_disk(|r| Ok(r.task.journal.change(*n, item.clone())?))?;
+        }
+        Ok(())
+    }
+}
