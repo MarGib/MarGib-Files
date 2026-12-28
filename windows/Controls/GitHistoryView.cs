@@ -117,9 +117,9 @@ internal sealed class GitLogRowView : FrameworkElement
         }
         double right = width - 10;
         string time = Ui.When(commit.Date);
-        double timeWidth = Math.Min(118, Regular.Measure(time, Small, dip));
+        double timeColumn = width < LeastForPeople ? 100 : 118, timeWidth = Math.Min(timeColumn, Regular.Measure(time, Small, dip));
         Regular.Draw(dc, time, right - timeWidth, middle, timeWidth + 1, Small, Color("TextSecondary"), dip);
-        right -= 118;
+        right -= timeColumn;
         if (width >= LeastForPeople)
         {
             var person = commit.Person;

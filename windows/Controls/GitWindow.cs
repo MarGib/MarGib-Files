@@ -455,7 +455,8 @@ internal sealed class GitWindow : Window
         _changesList.Children.Add(_files);
 
         _restore = _changesView.Add(this, T("Restore…"), async () => await GitService.RestoreAsync(this, _state, Selected));
-        _edit = _changesView.Add(this, T("Edit") + "  F4", EditFile);
+        _edit = _changesView.Add(this, T("Edit"), EditFile);
+        _edit.ToolTip = "F4";
         _changesView.SideBySideWanted += OpenDiff;
         ShowChoice();
     }
