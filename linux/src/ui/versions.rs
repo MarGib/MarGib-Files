@@ -926,7 +926,11 @@ impl Versions {
         let blocks = self.blocks.borrow();
         let now = self.current.get().min(blocks.len().saturating_sub(1));
         self.current.set(now);
-        self.place.set_text(&if blocks.is_empty() { String::new() } else { tf("Difference {0} of {1}", &[&(now + 1), &blocks.len()]) });
+        let (short, whole) =
+            if blocks.is_empty() { Default::default() } else { (format!("{} / {}", now + 1, blocks.len()), tf("Difference {0} of {1}", &[&(now + 1), &blocks.len()])) };
+        self.place.set_text(&short);
+        self.place.set_tooltip_text(Some(&whole).filter(|w| !w.is_empty()).map(String::as_str));
+        self.place.update_property(&[gtk::accessible::Property::Label(&whole)]);
         let current = blocks.get(now).cloned().unwrap_or(0..0);
         self.sides.iter().chain([&self.one]).for_each(|v| v.set_current(current.clone()));
         self.moves.iter().for_each(|m| m.set_visible(self.files.current().is_some()));

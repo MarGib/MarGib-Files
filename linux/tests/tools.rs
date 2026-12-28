@@ -92,6 +92,34 @@ fn archive_keeps_folders_of_equal_names() {
     assert_eq!(names, ["a/x.txt", "b/x.txt", "y.txt"]);
 }
 
+/// Names from an old program for Windows: Polish letters in code page 852, one name in Unicode that is not marked.
+#[test]
+fn archive_without_unicode_shows_its_letters() {
+    margib_core::text::set_language("pl");
+    let p = Place::new("old");
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    let options = zip::write::SimpleFileOptions::default().system(zip::System::Dos);
+    for name in ["za1234.txt", "zdj56cia/7lub.txt", "89.txt"] {
+        zip.start_file(name, options).unwrap();
+        zip.write_all(b"text").unwrap();
+    }
+    let mut bytes = zip.finish().unwrap().into_inner();
+    for (plain, raw) in [(&b"za1234"[..], &b"za\xbe\xa2\x88\x86"[..]), (b"zdj56cia/7lub", b"zdj\xa9\x5fcia\\\x98lub"), (b"89.txt", "ł.txt".as_bytes())] {
+        let places: Vec<_> = (0..bytes.len() - plain.len()).filter(|at| bytes[*at..].starts_with(plain)).collect();
+        assert_eq!(places.len(), 2);
+        places.into_iter().for_each(|at| bytes[at..at + raw.len()].copy_from_slice(raw));
+    }
+    let path = p.0.join("old.zip");
+    fs::write(&path, bytes).unwrap();
+    let mut zip = Archive::open(&path).unwrap();
+    let mut names: Vec<_> = zip.entries().into_iter().map(|e| e.name).collect();
+    names.sort();
+    assert_eq!(names, ["zażółć.txt", "zdję_cia/ślub.txt", "ł.txt"]);
+    let out = p.0.join("out");
+    assert!(zip.unpack(&out, None, &Cancel::default()).unwrap().is_empty());
+    assert!(names.iter().all(|n| fs::read(out.join(n)).unwrap() == b"text"));
+}
+
 #[test]
 fn harmful_archive_stays_in_its_folder() {
     let p = Place::new("bad");

@@ -2,6 +2,7 @@
 
 pub mod archive;
 pub mod checksums;
+pub mod codepage;
 pub mod crypt;
 pub mod diff;
 pub mod disks;

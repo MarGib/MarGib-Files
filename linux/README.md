@@ -32,7 +32,7 @@ cargo run --release
 | --- | --- |
 | `src/core` | Everything that works on files and knows nothing about windows |
 | `src/ui` | Windows, panels, menus |
-| `Languages` | Texts of the program in ten languages |
+| `Languages` | Texts of the program in thirteen languages |
 | `packaging` | The `.deb` package: `packaging/build-deb.sh` builds it |
 | `tests` | Checks of the work on files, of the languages and of the contrast in every theme |
 

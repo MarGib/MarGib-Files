@@ -1,4 +1,4 @@
-//! Texts of the program in ten languages. The key is also the English text; a word after "|" only tells where it is used.
+//! Texts of the program in thirteen languages. The key is also the English text; a word after "|" only tells where it is used.
 
 use crate::store::config_path;
 use gtk::{gio, glib};
@@ -8,7 +8,7 @@ use std::sync::{LazyLock, Mutex, RwLock};
 pub const RESOURCES: &str = "/io/github/margib/MarGibFiles/";
 
 /// Codes and names of the built-in languages, in the order of the lists.
-const BUILT_IN: [(&str, &str); 10] = [
+const BUILT_IN: [(&str, &str); 13] = [
     ("en", "English"),
     ("pl", "Polski"),
     ("de", "Deutsch"),
@@ -19,6 +19,9 @@ const BUILT_IN: [(&str, &str); 10] = [
     ("pt", "Português (Brasil)"),
     ("cs", "Čeština"),
     ("uk", "Українська"),
+    ("ja", "日本語"),
+    ("zh-Hans", "简体中文"),
+    ("ko", "한국어"),
 ];
 
 /// The built-in languages and those that have a file of their own in ~/.config/margib-files/Languages.
@@ -75,7 +78,7 @@ pub fn tf(key: &'static str, values: &[&dyn std::fmt::Display]) -> String {
 
 /// A label without its colon or ellipsis.
 pub fn plain(key: &'static str) -> &'static str {
-    t(key).trim_end_matches([':', '…', ' ', '\u{a0}'])
+    t(key).trim_end_matches([':', '：', '…', ' ', '\u{a0}'])
 }
 
 pub fn language() -> &'static str {
@@ -84,8 +87,15 @@ pub fn language() -> &'static str {
 
 /// The first language of the user that the program knows.
 pub fn system_language() -> &'static str {
-    let known = |name: glib::GString| LANGUAGES.iter().map(|l| l.0).find(|code| name.split(['_', '.', '@']).next() == Some(code));
-    glib::language_names().into_iter().find_map(known).unwrap_or("en")
+    glib::language_names().iter().find_map(|name| known_language(name)).unwrap_or("en")
+}
+
+/// "de_AT.UTF-8" is "de". Chinese is written in two ways and only the simplified one is here; whoever uses
+/// the traditional one gets the next language of the list.
+fn known_language(name: &str) -> Option<&'static str> {
+    let name = name.split(['.', '@']).next()?;
+    let code = if matches!(name, "zh_CN" | "zh_SG") { "zh-Hans" } else { name.split('_').next()? };
+    LANGUAGES.iter().map(|l| l.0).find(|l| *l == code)
 }
 
 /// An unknown code means the language of the system.
@@ -148,4 +158,20 @@ fn quoted(line: &'static str) -> Option<(&'static str, &'static str)> {
         }
     }
     Some((Box::leak(text.into_boxed_str()), &line[end + 1..]))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::known_language;
+
+    #[test]
+    fn languages_of_the_system() {
+        for (name, code) in [("ja_JP.UTF-8", "ja"), ("ko", "ko"), ("de_AT.UTF-8", "de"), ("zh_CN.UTF-8", "zh-Hans"), ("zh_SG", "zh-Hans")] {
+            assert_eq!(known_language(name), Some(code), "{name}");
+        }
+        // After "zh_TW" the system also gives a plain "zh"
+        for name in ["zh_TW.UTF-8", "zh_HK", "zh", "C", "tr_TR"] {
+            assert_eq!(known_language(name), None, "{name}");
+        }
+    }
 }

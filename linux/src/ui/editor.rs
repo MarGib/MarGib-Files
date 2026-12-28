@@ -136,7 +136,7 @@ impl Editor {
             bar: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["findbar"]).spacing(6).visible(false).build(),
             replace_row: gtk::Box::builder().spacing(4).visible(false).build(),
             find: field(t("Find")),
-            with: field(t("Replace with:").trim_end_matches([':', ' ', '\u{A0}'])),
+            with: field(t("Replace with:").trim_end_matches([':', '：', ' ', '\u{A0}'])),
             count: label("", "status"),
             same_case: toggle("Aa", t("Match Case")),
             whole_words: toggle("ab|", t("Whole Words")),
