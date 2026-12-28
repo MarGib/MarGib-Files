@@ -131,6 +131,16 @@ impl App {
         });
     }
 
+    pub fn open_git_of_past(self: &Rc<Self>) {
+        let Some(seen) = self.seen() else { return };
+        let app = self.clone();
+        spawn(async move {
+            if let Some(repo) = app.repo_in(&seen.root).await {
+                GitWindow::open(&app, &repo, Page::Changes);
+            }
+        });
+    }
+
     pub fn show_past_history(self: &Rc<Self>, seen: Seen) {
         let Some((path, is_file)) = self.past_item() else { return };
         let app = self.clone();

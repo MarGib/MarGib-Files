@@ -374,7 +374,7 @@ impl Theme {
 
     /// Of a version of the past
     pub fn past(&self) -> Color {
-        self.lane(4).readable(self.color.bg, 4.5)
+        Color::hex(0x7c3aed).readable(self.color.bg, 4.5)
     }
 
     /// The same color, clear enough for an icon on the bars of the window.

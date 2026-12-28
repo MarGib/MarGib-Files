@@ -226,7 +226,7 @@ static COMMANDS: &[Command] = &[
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
     command("photosFromPhone", |_| "Photos from a Phone…", "Ctrl+Shift+I", |a| a.import_photos(None)),
     // Git
-    command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(|a| a.repo().is_some()),
+    command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(|a| a.repo().is_some() || a.seen().is_some()),
     command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::has_history),
     command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::has_history),
     command("gitPast", |_| "This Folder from the Past…", "", |a| a.choose_version(None)).when(App::has_history),
@@ -431,7 +431,7 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     }
     list.extend(menu::entries(&["cut", "copy", "paste", "-", "rename", "duplicate"]));
     list.push(tag_menu(app));
-    if app.can_git() {
+    if app.has_history() {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
     }
     list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash"]));

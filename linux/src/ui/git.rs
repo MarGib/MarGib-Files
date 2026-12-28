@@ -236,7 +236,7 @@ impl App {
 
     /// Outside of repositories nothing of Git is seen.
     pub fn show_git_tools(&self) {
-        let is_there = self.repo().is_some();
+        let is_there = self.repo().is_some() || self.seen().is_some();
         self.menus.show("Git", is_there);
         self.show_tool("gitWindow", is_there);
     }
@@ -821,7 +821,7 @@ impl App {
         match self.repo() {
             Some(repo) if self.has_git() => GitWindow::open(self, &repo, Page::Changes),
             Some(_) => self.offer_git(self.window.upcast_ref()),
-            None => {}
+            None => self.open_git_of_past(),
         }
     }
 

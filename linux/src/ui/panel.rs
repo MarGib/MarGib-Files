@@ -810,6 +810,7 @@ impl App {
         }
         if self.repo_of(side).is_none() {
             panel.path_bar.set_badge(self.past_badge(side), "");
+            self.show_git_tools();
         }
         self.show_tabs(side);
         if side == self.active() {
