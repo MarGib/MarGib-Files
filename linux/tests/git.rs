@@ -6,6 +6,7 @@ use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
 use margib_core::git::status::{Sign, Status};
 use margib_core::git::trust::Trusted;
+use margib_core::git::undo::{Operation, Way};
 use margib_core::git::{Glance, Head, Repository, Unfinished, address::Address, find};
 use margib_core::{Cancel, Error, trash};
 use std::ffi::{OsStr, OsString};
@@ -774,4 +775,124 @@ fn packages_and_codes_are_read() {
     assert_eq!(login_code("! First copy your one-time code: 7A3F-09BC"), Some("7A3F-09BC"));
     assert_eq!(login_code("\u{1b}[0;33m!\u{1b}[0m First copy your one-time code: WDJB-MJHT\n"), Some("WDJB-MJHT"));
     assert!(["one-time code", "https://github.com/login/device", "abcd-1234", "AB-CD"].iter().all(|l| login_code(l).is_none()));
+}
+
+/// Everything that a step back may not change: files, what is prepared, branches.
+fn everything(f: &Folder, name: &str) -> String {
+    let mut files: Vec<_> = fs::read_dir(f.0.join(name)).unwrap().flatten().filter(|e| e.path().is_file()).map(|e| (e.file_name(), fs::read(e.path()).unwrap())).collect();
+    files.sort();
+    let refs = f.git(name, &["for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags", "refs/remotes"]);
+    format!("{files:?}\n{refs}\n{}", f.git(name, &["status", "--porcelain=v2", "--branch"]))
+}
+
+fn forget_the_rest(f: &Folder, name: &str) {
+    f.git(name, &["reflog", "expire", "--expire=now", "--all"]);
+    f.git(name, &["gc", "-q", "--prune=now"]);
+}
+
+#[test]
+fn a_commit_is_taken_back() {
+    let f = Folder::new("undo-commit");
+    let one = f.repository("one");
+    assert_eq!(one.last_step().unwrap(), None);
+    f.write("one/a.txt", "changed\n");
+    f.write("one/ż.txt", "new\n");
+    f.write("one/other.txt", "prepared by another program\n");
+    f.git("one", &["add", "other.txt"]);
+    let before = everything(&f, "one");
+    let chosen: Vec<_> = status(&one).changes.into_iter().filter(|c| c.path != Path::new("other.txt")).collect();
+    one.commit("Zażółć\n\nMore words", &chosen).unwrap();
+    let step = one.last_step().unwrap().unwrap();
+    assert_eq!((step.operation, step.reference.as_str(), one.way_back(&step).unwrap()), (Operation::Commit, "refs/heads/main", Way::Free));
+    forget_the_rest(&f, "one");
+    assert_eq!(one.undo(&step).unwrap().as_deref(), Some("Zażółć\n\nMore words"));
+    assert_eq!(everything(&f, "one"), before);
+    assert_eq!(one.last_step().unwrap(), None);
+    // Only the last one, and only once
+    assert!(one.undo(&step).is_err());
+
+    // A hook that refuses leaves nothing behind
+    f.program("one/.git/hooks/pre-commit", "exit 1");
+    let Err(Problem::NotTrusted(hooks)) = one.commit("No", &chosen) else { panic!() };
+    one.trust(&hooks).unwrap();
+    assert!(one.commit("No", &chosen).is_err());
+    assert_eq!((one.last_step().unwrap(), everything(&f, "one")), (None, before));
+    fs::remove_file(f.0.join("one/.git/hooks/pre-commit")).unwrap();
+
+    // Another program went on, so nothing is taken back
+    one.commit("Again", &chosen).unwrap();
+    f.git("one", &["commit", "-q", "--allow-empty", "-m", "By hand"]);
+    let step = one.last_step().unwrap().unwrap();
+    assert_eq!(one.way_back(&step).unwrap(), Way::Changed);
+    let before = everything(&f, "one");
+    assert!(one.undo(&step).is_err());
+    assert_eq!(everything(&f, "one"), before);
+    // The history of the user shows nothing of all this
+    assert_eq!(commits(&one, "", false).len(), 3);
+    assert!(!f.git("one", &["log", "--format=%an"]).contains("MarGib"));
+}
+
+#[test]
+fn getting_from_a_server_is_taken_back() {
+    let f = Folder::new("undo-pull");
+    let one = f.repository("one");
+    let cancel = Cancel::default();
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("server.git", &["symbolic-ref", "HEAD", "refs/heads/main"]);
+    f.git("one", &["remote", "add", "origin", "../server.git"]);
+    one.push(&cancel, &mut |_| ()).unwrap();
+    f.git("", &["clone", "-q", "server.git", "two"]);
+    f.author("two");
+    let two = f.open("two");
+    f.write("one/b.txt", "b\n");
+    one.commit("More", &status(&one).changes).unwrap();
+    let sent = one.last_step().unwrap().unwrap();
+    assert_eq!(one.way_back(&sent).unwrap(), Way::Free);
+    one.push(&cancel, &mut |_| ()).unwrap();
+    assert_eq!(one.way_back(&sent).unwrap(), Way::Sent);
+    assert!(one.undo(&sent).is_err());
+
+    // Work that is not recorded yet stays
+    f.write("two/a.txt", "not recorded\n");
+    two.fetch(&cancel, &mut |_| ()).unwrap();
+    let before = everything(&f, "two");
+    two.pull(&cancel, &mut |_| ()).unwrap();
+    let step = two.last_step().unwrap().unwrap();
+    assert_eq!((step.operation, two.way_back(&step).unwrap()), (Operation::Pull, Way::Free));
+    assert_eq!(two.undo(&step).unwrap(), None);
+    assert_eq!(everything(&f, "two"), before);
+    // With nothing new there is nothing to take back
+    two.pull(&cancel, &mut |_| ()).unwrap();
+    two.pull(&cancel, &mut |_| ()).unwrap();
+    assert_eq!(two.steps().unwrap().len(), 1);
+    // A file that would be lost: Git refuses and nothing changes
+    f.write("two/b.txt", "worked on\n");
+    let step = two.last_step().unwrap().unwrap();
+    let before = everything(&f, "two");
+    assert!(two.undo(&step).is_err());
+    assert_eq!((everything(&f, "two"), two.last_step().unwrap()), (before, Some(step)));
+    // Nothing of it goes to the server
+    two.push(&cancel, &mut |_| ()).unwrap();
+    assert!(!f.git("server.git", &["for-each-ref"]).contains("margib"));
+}
+
+#[test]
+fn the_chain_stays_short() {
+    let f = Folder::new("undo-chain");
+    let one = f.repository("one");
+    for n in 0..45 {
+        f.write("one/a.txt", &format!("{n}\n"));
+        one.commit(&format!("Change {n}"), &status(&one).changes).unwrap();
+    }
+    let steps = one.steps().unwrap();
+    assert_eq!(steps.len(), 20);
+    let kept: usize = f.git("one", &["rev-list", "--count", "--first-parent", "refs/margib/undo"]).parse().unwrap();
+    assert!((20..=41).contains(&kept), "{kept}");
+    forget_the_rest(&f, "one");
+    for n in (25..45).rev() {
+        let step = one.last_step().unwrap().unwrap();
+        assert_eq!(one.undo(&step).unwrap(), Some(format!("Change {n}")));
+    }
+    assert_eq!(fs::read_to_string(f.0.join("one/a.txt")).unwrap(), "44\n");
+    assert_eq!(commits(&one, "", false).len(), 26);
 }

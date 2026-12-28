@@ -13,6 +13,7 @@ pub mod server;
 pub mod setup;
 pub mod status;
 pub mod trust;
+pub mod undo;
 
 pub use run::{Access, Git, Problem, Reason, Result};
 

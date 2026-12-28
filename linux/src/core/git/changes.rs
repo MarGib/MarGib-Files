@@ -3,6 +3,7 @@
 use super::Repository;
 use super::run::{Problem, Reason, Result};
 use super::status::{Change, Sign};
+use super::undo::Operation;
 use crate::{diff, trash};
 use std::ffi::OsString;
 use std::io::Read;
@@ -250,7 +251,8 @@ impl Repository {
         let message = format!("--message={message}");
         let own_name = ["-c", "user.useConfigOnly=true"];
         let command = ["commit", "--quiet", "--only", "--cleanup=whitespace", &message];
-        let done = self.act(own_name.iter().chain(&command).chain(&FROM_INPUT)).send_paths(changes.iter().flat_map(Change::paths)).run();
+        let commit = || self.act(own_name.iter().chain(&command).chain(&FROM_INPUT)).send_paths(changes.iter().flat_map(Change::paths)).run();
+        let done = self.recorded(Operation::Commit, "", commit);
         if done.is_err() && !new.is_empty() {
             let _ = forget();
         }

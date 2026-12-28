@@ -205,6 +205,7 @@ pub struct Call<'a> {
     limit: Option<Duration>,
     most: usize,
     is_literal: bool,
+    is_own: bool,
     cancel: Option<&'a Cancel>,
     on_progress: Option<OnProgress<'a>>,
 }
@@ -220,7 +221,19 @@ enum Event {
 impl<'a> Call<'a> {
     pub fn new<S: AsRef<OsStr>>(repository: &'a Repository, folder: &Path, access: Access, arguments: impl IntoIterator<Item = S>) -> Self {
         let arguments = arguments.into_iter().map(|a| a.as_ref().to_os_string()).collect();
-        Call { repository, folder: folder.into(), access, arguments, input: Vec::new(), limit: None, most: usize::MAX, is_literal: true, cancel: None, on_progress: None }
+        Call {
+            repository,
+            folder: folder.into(),
+            access,
+            arguments,
+            input: Vec::new(),
+            limit: None,
+            most: usize::MAX,
+            is_literal: true,
+            is_own: false,
+            cancel: None,
+            on_progress: None,
+        }
     }
 
     /// Adds `--` and paths, from the folder of the repository.
@@ -237,6 +250,17 @@ impl<'a> Call<'a> {
             self.input.extend(path.as_ref().as_os_str().as_bytes());
             self.input.push(0);
         }
+        self
+    }
+
+    pub fn send(mut self, bytes: &[u8]) -> Self {
+        self.input.extend_from_slice(bytes);
+        self
+    }
+
+    /// Written under the name of this program and not of the user.
+    pub fn as_program(mut self) -> Self {
+        self.is_own = true;
         self
     }
 
@@ -310,6 +334,11 @@ impl<'a> Call<'a> {
         command.env("GIT_TERMINAL_PROMPT", "0").env("LANGUAGE", "en").current_dir(&self.folder);
         // Git must not go on to a repository above, whose settings nobody has looked at
         command.env("GIT_CEILING_DIRECTORIES", self.folder.parent().unwrap_or(Path::new("/")));
+        if self.is_own {
+            for who in ["AUTHOR", "COMMITTER"] {
+                command.env(format!("GIT_{who}_NAME"), "MarGib Files").env(format!("GIT_{who}_EMAIL"), "margib-files@localhost");
+            }
+        }
         if self.access == Access::Look {
             // Git itself takes ż and Ż for one letter only where the language of the system knows them
             command.env("LC_ALL", "C.UTF-8");

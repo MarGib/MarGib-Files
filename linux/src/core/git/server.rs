@@ -3,6 +3,7 @@
 use super::Repository;
 use super::address::cleaned;
 use super::run::{Problem, Progress, Reason, Result, reason};
+use super::undo::Operation;
 use crate::Cancel;
 
 /// Where the present branch is sent to.
@@ -63,7 +64,7 @@ impl Repository {
             return Err(Problem::Cancelled);
         }
         // From here on it is not stopped, so files are never left half changed
-        self.act(["merge", "--quiet", "--ff-only", "--no-stat", "@{upstream}"]).run().map(drop)
+        self.recorded(Operation::Pull, "", || self.act(["merge", "--quiet", "--ff-only", "--no-stat", "@{upstream}"]).run().map(drop))
     }
 
     /// Sends commits of the present branch. What the server has and this computer has not is never overwritten.
