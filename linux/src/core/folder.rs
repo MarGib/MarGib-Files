@@ -130,6 +130,22 @@ pub struct Sort {
     pub folders_first: bool,
 }
 
+const LETTERS: [(By, &str); 6] = [(By::Name, "n"), (By::Extension, "e"), (By::Size, "s"), (By::Modified, "m"), (By::Kind, "k"), (By::Mode, "a")];
+
+impl Sort {
+    /// As the settings have it: a letter, and a minus when the order is descending.
+    pub fn write(self) -> String {
+        let letter = LETTERS.iter().find(|l| l.0 == self.by).map_or("", |l| l.1);
+        letter.to_string() + if self.descending { "-" } else { "" }
+    }
+
+    pub fn read(text: &str, folders_first: bool) -> Option<Sort> {
+        let letter = text.trim_end_matches('-');
+        let by = LETTERS.iter().find(|l| l.1 == letter)?.0;
+        Some(Sort { by, descending: letter != text, folders_first })
+    }
+}
+
 impl Folder {
     fn new(path: &Path) -> Self {
         Folder { path: path.to_path_buf(), ..Default::default() }

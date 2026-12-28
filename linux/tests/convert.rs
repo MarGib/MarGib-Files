@@ -190,11 +190,14 @@ fn folders_side_by_side() {
     // A link and a file of the same name have nothing to do with each other
     std::os::unix::fs::symlink("same", p.0.join("l/mix")).unwrap();
     p.write("r/mix", "");
-    let list = twins::differences(&p.0.join("l"), &p.0.join("r"), &Cancel::default()).unwrap();
+    let (all, skipped) = twins::differences(&p.0.join("l"), &p.0.join("r"), true, &Cancel::default()).unwrap();
+    assert!(skipped == 0 && all.iter().any(|d| d.name == ".hidden"));
+    let (list, skipped) = twins::differences(&p.0.join("l"), &p.0.join("r"), false, &Cancel::default()).unwrap();
+    assert_eq!(skipped, 1);
     let short: Vec<_> = list.iter().map(|d| format!("{}{}{}", if d.to_right { ">" } else { "<" }, d.name, if d.replaces { "!" } else { "" })).collect();
     assert_eq!(short, [">file9", ">file10", "<folder", ">new!", "<old!", "<Only"]);
     assert!(list[2].size.is_none() && list[2].source.from == p.0.join("r/folder") && list[2].source.to == p.0.join("l/folder"));
-    assert!(twins::differences(&p.0.join("l"), &p.0.join("nothing"), &Cancel::default()).is_err());
+    assert!(twins::differences(&p.0.join("l"), &p.0.join("nothing"), false, &Cancel::default()).is_err());
 }
 
 #[test]

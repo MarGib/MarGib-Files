@@ -9,9 +9,9 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 
 # window Das Fenster
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `Tab` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein. Zieh an ihrem Rand, um die Breite zu ändern; ein Doppelklick stellt die übliche wieder her.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
-| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
+| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um. `Ctrl+1` … `Ctrl+6` tun dasselbe mit der Tastatur.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
 | Unterste Zeile | Die häufigsten Befehle mit ihren Tasten, auch zum Anklicken.
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
@@ -19,6 +19,7 @@ Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem
 ^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
 ^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
 ^switchToolbar: | Blendet die Tasten oben ein oder aus.
+^customizeToolbar: | Wählt die Schaltflächen und ihre Reihenfolge. Auch ein Rechtsklick auf die Leiste öffnet das Fenster.
 ^switchFullScreen: | Nutzt den ganzen Bildschirm.
 ^performClose: | Schließt das Fenster.
 
@@ -92,7 +93,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
 ^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
 ^copyPath: | Kopiert den Pfad der Datei als Text.
-**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch aus Dateien und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen.
+**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch aus Dateien und dorthin. Ziehen kopiert; halte `Shift`, um zu bewegen. Halt die Dateien kurz über einen Tab, und er öffnet sich.
 - Der Computer schläft nicht ein, solange Dateien kopiert werden.
 - Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
 - Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.
@@ -110,19 +111,20 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # create Erstellen, umbenennen, löschen
 ^newFolder: | Erstellt einen Ordner.
 ^newFile: | Erstellt eine leere Textdatei.
-^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt.
+^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren ausgewählten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
-^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
+^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück. Auch Packen und Entpacken: Was dabei entstand, kommt in den Papierkorb.
 ^redo: | Führt das Zurückgenommene wieder aus.
 
 == Hineinschauen
 # preview Übersicht und Vorschau
 ^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt.
 ^view: | Zeigt den Text einer Datei, auch einer großen. Ton und Video öffnen sich im Player.
-^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
+^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten. Ein Film zeigt eines seiner Bilder.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
+- `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -137,7 +139,9 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `C` | Untertitel
 | `G` `H` | Untertitel eine halbe Sekunde früher oder später
 | `F` | Vollbild
+| `N` `B` | Nächste Datei, vorige Datei
 | `Esc` | Schließt den Player
+- Halt den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS und mehr. Die Codecs werden mit der App installiert. Fehlt einer, sagt der Player das, zeigt den Befehl, der ihn hinzufügt, und öffnet den Film mit einem Klick in einem anderen Programm.
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,6 +199,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
+- Versteckte Dateien bleiben außen vor, solange die Bereiche sie nicht zeigen. Das Fenster nennt, wie viele davon sich unterscheiden.
 - Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
 
 # space Duplikate und Ordnergrößen
@@ -204,7 +209,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 
 # renaming Viele Dateien umbenennen
 ^multiRename: | Markiere zuerst die Dateien. Die Liste zeigt jeden neuen Namen, bevor sich etwas ändert.
-| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`. Groß- und Kleinschreibung spielt keine Rolle.
 | [Prefix:] | `Trip_` ergibt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Ein Zähler: `Trip_[C]_` ergibt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Für Server und Geräte, die solche Buchstaben nicht mögen.
@@ -227,7 +232,7 @@ Klicke mit der rechten Maustaste auf eine Datei und wähle eine Farbe. Nur MarGi
 Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehrt.
 
 # checksums Prüfsummen und Teilen
-^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen.
+^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen. Bei mehreren ausgewählten Dateien erscheint eine Liste; füg eine Summe ein, um die passende Datei zu finden.
 ^createManifest: | Schreibt die Prüfsummen der Dateien in eine Liste.
 ^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten.
 ^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter.
@@ -287,6 +292,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 
 # keys Alle Tastaturkurzbefehle
+^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
 
 # updates Neue Versionen

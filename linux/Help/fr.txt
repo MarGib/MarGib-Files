@@ -9,9 +9,9 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 
 # window La fenêtre
 | Deux panneaux | Le panneau actif a un bord coloré. Les commandes agissent sur lui et la copie va vers l’autre. `Tab` ou un clic change de panneau.
-| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche.
+| Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `Alt` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche. Faites glisser son bord pour changer la largeur ; un double-clic rétablit la largeur habituelle.
 | Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable.
-| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre.
+| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre. `Ctrl+1` … `Ctrl+6` font la même chose au clavier.
 | Sous un panneau | Nombre et taille des fichiers, taille de la sélection et espace libre.
 | Ligne du bas | Les commandes les plus courantes avec leurs touches. Vous pouvez cliquer dessus.
 Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers, même après une coupure de courant.
@@ -19,6 +19,7 @@ Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers,
 ^togglePreview: | Affiche ou masque la colonne avec l’image ou le texte du fichier actuel.
 ^toggleKeyBar: | Affiche ou masque la ligne de touches en bas.
 ^switchToolbar: | Affiche ou masque les boutons en haut.
+^customizeToolbar: | Choisit les boutons et leur ordre. Un clic droit sur la barre l’ouvre aussi.
 ^switchFullScreen: | Utilise tout l’écran.
 ^performClose: | Ferme la fenêtre.
 
@@ -92,7 +93,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
 ^copyPath: | Copie le chemin du fichier sous forme de texte.
-**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis Fichiers et vers lui. Glisser copie ; maintenez `Shift` pour déplacer.
+**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis Fichiers et vers lui. Glisser copie ; maintenez `Shift` pour déplacer. Maintenez les fichiers un instant au-dessus d’un onglet et il s’ouvre.
 - L’ordinateur ne se met pas en veille pendant la copie.
 - Les transferts sur le même disque externe ou réseau s’attendent, car c’est plus rapide.
 - Ce qui a été copié avant l’annulation reste dans le dossier cible.
@@ -110,19 +111,20 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 # create Créer, renommer, supprimer
 ^newFolder: | Crée un dossier.
 ^newFile: | Crée un fichier texte vide.
-^rename: | Change le nom. L’extension reste hors de la sélection.
+^rename: | Change le nom. L’extension reste hors de la sélection. Avec plusieurs fichiers sélectionnés, tous les noms changent à la fois.
 ^duplicate: | Crée une copie dans le même dossier.
 ^moveToTrash: | Place les fichiers dans la Corbeille. Dans les réglages, vous pouvez demander une confirmation.
 ^deleteForever: | Supprime sans passer par la Corbeille. Une question est toujours posée et c’est irréversible.
-^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille.
+^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la Corbeille. La compression et l’extraction aussi : ce qu’elles ont créé va à la Corbeille.
 ^redo: | Refait ce qui a été annulé.
 
 == Voir le contenu
 # preview Coup d’œil et aperçu
 ^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme.
 ^view: | Affiche le texte d’un fichier, même gros. Le son et la vidéo s’ouvrent dans le lecteur.
-^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
+^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates. Un film montre une de ses images.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
+- `N` et `B` passent au fichier suivant et au précédent dans la même fenêtre. `Ctrl+→` `Ctrl+←` aussi, et pour les images les flèches seules.
 
 # player Lecteur
 {space} ou `F3` sur un fichier audio ou vidéo ouvre le lecteur. Il reprend là où vous vous étiez arrêté la dernière fois.
@@ -137,7 +139,9 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `C` | Sous-titres
 | `G` `H` | Sous-titres une demi-seconde plus tôt ou plus tard
 | `F` | Plein écran
+| `N` `B` | Fichier suivant, fichier précédent
 | `Esc` | Ferme le lecteur
+- Placez le pointeur sur la barre de temps pour voir l’image à cet instant.
 - **Films :** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS et d’autres. Les codecs sont installés avec l’application. S’il en manque un, le lecteur le signale, montre la commande qui l’ajoute et ouvre le film dans un autre programme en un clic.
 - **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,6 +199,7 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^toggleAutoSync: | Répète la vérification toutes les 60 secondes et affiche la liste si quelque chose a changé. Ne copie jamais seul.
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la Corbeille.
+- Les fichiers cachés sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
 - Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
 
 # space Doublons et taille des dossiers
@@ -204,7 +209,7 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 
 # renaming Renommer plusieurs fichiers
 ^multiRename: | Marquez d’abord les fichiers. La liste montre chaque nouveau nom avant tout changement.
-| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`. Les majuscules et les minuscules comptent comme identiques.
 | [Prefix:] | `Trip_` donne `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un compteur : `Trip_[C]_` donne `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Pour les serveurs et appareils qui n’aiment pas ces lettres.
@@ -227,7 +232,7 @@ Cliquez avec le bouton droit sur un fichier et choisissez une couleur. Seul MarG
 Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversement.
 
 # checksums Sommes de contrôle et découpage
-^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement.
+^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement. Avec plusieurs fichiers sélectionnés, une liste s’affiche ; collez une somme et elle trouve le fichier correspondant.
 ^createManifest: | Écrit les sommes de contrôle des fichiers dans une liste.
 ^verifyManifest: | Vérifie plus tard si un fichier a changé ou manque. Utile pour les archives et les disques de sauvegarde.
 ^splitFile: | Découpe un gros fichier en parties de la taille indiquée : .001, .002 et ainsi de suite.
@@ -287,6 +292,7 @@ Quand le dossier appartient à un dépôt Git, le chemin montre sa branche, par 
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 
 # keys Tous les raccourcis clavier
+^shortcuts: | La même liste dans sa propre fenêtre, avec une recherche.
 @keys
 
 # updates Nouvelles versions

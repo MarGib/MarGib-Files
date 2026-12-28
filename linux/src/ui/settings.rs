@@ -90,14 +90,20 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
         ],
     ));
     let limits = [0, 1, 5, 10, 25, 50, 100, 200].map(|n| (n.to_string(), if n == 0 { t("No limit").to_string() } else { format!("{n} MB/s") }));
-    let delays = [400, 800, 1800, 3000].map(|n| (n.to_string(), format!("{:.1} s", n as f64 / 1000.0)));
+    let mut delays = vec![200, 400, 800, 1500];
+    // One chosen in an older version stays
+    if !delays.contains(&now.tip_delay) {
+        delays.push(now.tip_delay);
+        delays.sort_unstable();
+    }
+    let delays: Vec<_> = delays.into_iter().map(|n| (n.to_string(), format!("{:.1} s", n as f64 / 1000.0))).collect();
     cards.append(&card(
         "Operations",
         &[
             switch(app, "Ask before moving to Trash", now.confirm_delete, |o, on| o.confirm_delete = on),
             row("Copying speed limit:", &choices(limits.to_vec(), &now.speed_limit.to_string(), |o, v| o.speed_limit = v.parse().unwrap_or(0.0))),
             switch(app, "Look for new versions by itself", now.check_updates, |o, on| o.check_updates = on),
-            row("Tooltip delay:", &choices(delays.to_vec(), &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(1800))),
+            row("Tooltip delay:", &choices(delays, &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(400))),
         ],
     ));
     let mut git =

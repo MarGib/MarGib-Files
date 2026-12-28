@@ -20,11 +20,11 @@ pub struct Difference {
     pub source: Source,
 }
 
-/// What is missing or older on one of the two sides. Folders that are on both sides are not opened;
-/// hidden files and links are left alone.
-pub fn differences(left: &Path, right: &Path, cancel: &Cancel) -> Result<Vec<Difference>> {
+/// What is missing or older on one of the two sides. Folders that are on both sides are not opened, and links are left
+/// alone. Without `hidden`, hidden files are only counted: the second result says how many of them differ.
+pub fn differences(left: &Path, right: &Path, hidden: bool, cancel: &Cancel) -> Result<(Vec<Difference>, usize)> {
     let read = |path: &Path| {
-        let folder = Folder::read(path, false, cancel);
+        let folder = Folder::read(path, true, cancel);
         match &folder.error {
             Some(error) => Err(Error::Text(error.clone())),
             None => Ok(folder),
@@ -41,7 +41,7 @@ pub fn differences(left: &Path, right: &Path, cancel: &Cancel) -> Result<Vec<Dif
             names.entry((key, name)).or_default()[side] = Some(item);
         }
     }
-    let mut list = Vec::new();
+    let (mut list, mut skipped) = (Vec::new(), 0);
     for ((_, name), sides) in names {
         let (from, to_right, replaces) = match sides {
             [Some(a), Some(b)] if a.is_folder || b.is_folder || same_time_and_size(a.modified, a.size(), b.modified, b.size()) => continue,
@@ -53,6 +53,10 @@ pub fn differences(left: &Path, right: &Path, cancel: &Cancel) -> Result<Vec<Dif
             [None, Some(b)] => (b, false, false),
             [None, None] => continue,
         };
+        if from.is_hidden && !hidden {
+            skipped += 1;
+            continue;
+        }
         let (here, there) = if to_right { (left, right) } else { (right, left) };
         list.push(Difference {
             name: name.to_string_lossy().into_owned(),
@@ -62,7 +66,7 @@ pub fn differences(left: &Path, right: &Path, cancel: &Cancel) -> Result<Vec<Dif
             source: Source { from: here.join(name), to: there.join(name) },
         });
     }
-    Ok(list)
+    Ok((list, skipped))
 }
 
 pub struct Twin {

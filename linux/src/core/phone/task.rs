@@ -100,6 +100,7 @@ pub fn away_text(now: Now) -> Option<&'static str> {
         Now::Phone(Away::Locked) => t("Unlock the phone and allow access to its files."),
         Now::Phone(Away::Frozen) => t("The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost."),
         Now::Phone(Away::Busy) => t("Another program is using the phone. Close it, and copying continues by itself."),
+        Now::Listing => t("The phone is still preparing its list of photos. Copying continues by itself."),
         Now::Disk => t("The disk with the copies is not there. Connect it and copying continues by itself."),
         Now::Copying | Now::Checking | Now::Paused => return None,
     })
@@ -234,7 +235,7 @@ impl Work for Task {
         if let Some(outcome) = &inside.outcome {
             state.finished = true;
             state.failed = !matches!(outcome.end, End::Done) || outcome.failed().next().is_some();
-            state.detail = outcome.text();
+            state.detail = outcome.whole_text();
         }
         state
     }
@@ -254,7 +255,15 @@ impl Work for Task {
 }
 
 impl Outcome {
-    /// One sentence for the list of transfers.
+    /// For the list of transfers: also what was not copied.
+    pub fn whole_text(&self) -> String {
+        match self.failed().count() {
+            0 => self.text(),
+            failed => format!("{}. {}", self.text().trim_end_matches('.'), tf("Not copied: {0}", &[&grouped(failed as i64)])),
+        }
+    }
+
+    /// One sentence about the end.
     pub fn text(&self) -> String {
         if let Some(erased) = &self.erased {
             let bytes: u64 = erased.deleted.iter().map(|i| i.size).sum();

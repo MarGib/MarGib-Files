@@ -299,6 +299,7 @@ scrollbar trough { background: none; border: none; box-shadow: none; }
 scrollbar slider { background: @control; border: 3px solid transparent; background-clip: padding-box; border-radius: 8px; min-width: 6px; min-height: 6px; margin: 0; }
 scrollbar.vertical slider { min-height: 30px; }
 scrollbar.horizontal slider { min-width: 30px; }
+popover scrollbar.vertical slider { min-height: 12px; }
 scrollbar slider:hover, scrollbar slider:active { background-color: @muted; }
 
 /* The frame of a window. A maximized one has no corners. */
@@ -339,6 +340,8 @@ textview.paper, textview.paper text { background: white; color: black; caret-col
 .page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
 .note { color: @dim; }
 .preview { padding: 10px 12px; }
+.preview .filename { font-size: 13px; font-weight: 600; }
+.preview .value { font-size: 11px; }
 .previewtext { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 12.5px; }
 
 /* The player for films and music */
@@ -348,6 +351,11 @@ textview.paper, textview.paper text { background: white; color: black; caret-col
 .deck { background: @surface; border-top: 1px solid @border; padding: 8px 16px 10px; }
 .film > .deck { background: alpha(@surface, 0.96); }
 .deck .button, .deck .primary { padding: 5px 10px; min-width: 20px; min-height: 20px; font-size: 12px; }
+.arranged { padding: 0 6px; border-radius: 6px; }
+.arranged:hover { background: @hover; }
+.arranged .handle { color: @dim; font-size: 13px; }
+.still { background: @popup; border: 1px solid @border; border-radius: 8px; padding: 5px; margin-bottom: 6px; }
+.film .still .clock { color: @text; }
 .clock { font-size: 12px; font-feature-settings: "tnum"; }
 .say { font-size: 13px; }
 .subtitles { color: #ffffff; font-weight: 600; text-shadow: 0 1px 6px #000000, 0 0 3px #000000, 0 0 2px #000000; }

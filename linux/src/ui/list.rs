@@ -7,13 +7,13 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, mode_text};
-use margib_core::names::{date_text, size_text};
+use margib_core::names::{date_text, size_text, strip_diacritics};
 use margib_core::store::TAGS;
 use margib_core::text::t;
 use margib_core::theme::Color;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const HEADER: f64 = 28.0;
 const INSET: f64 = 4.0;
@@ -22,6 +22,8 @@ const GAP: f64 = 8.0;
 const MARK: f64 = 18.0;
 const MIN_NAME: f64 = 130.0;
 const MIN_COLUMN: f64 = 36.0;
+/// Letters typed with shorter breaks are one word
+const TYPING: Duration = Duration::from_millis(1000);
 
 struct Column {
     by: By,
@@ -84,6 +86,8 @@ pub struct State {
     tip_delay: Duration,
     /// The folder is in a Git repository, so names leave room for its signs
     versioned: bool,
+    /// The beginning of a name that is being typed, and when its last letter came
+    typed: Option<(String, Instant)>,
 }
 
 impl Default for State {
@@ -105,8 +109,9 @@ impl Default for State {
             font_size: 12.0,
             widths: WIDTHS,
             attributes: true,
-            tip_delay: Duration::from_millis(1800),
             versioned: false,
+            tip_delay: Duration::from_millis(400),
+            typed: None,
         }
     }
 }
@@ -509,6 +514,53 @@ impl FileList {
         }
         self.scroll_to(target);
         self.tell(Event::Selection);
+    }
+
+    /// Moves the cursor to the next or the previous file, past the folders. What is marked stays marked.
+    pub fn step(&self, forward: bool) -> Option<u32> {
+        let found = self.change(|s| {
+            let is_file = |row: &usize| s.item(*row).is_some_and(|i| !i.is_folder && !i.is_parent);
+            let now = s.focus?;
+            let row = if forward { (now + 1..s.rows.len()).find(is_file) } else { (0..now).rev().find(is_file) }?;
+            if s.marking || s.count > 1 {
+                s.focus = Some(row);
+            } else {
+                s.select_only(row);
+            }
+            Some((row, s.rows[row]))
+        });
+        let (row, item) = found?;
+        self.scroll_to(row);
+        self.tell(Event::Selection);
+        Some(item)
+    }
+
+    /// Goes to the next name that begins with the letters typed in a row. The same letter again goes on to the next one.
+    pub fn jump_to(&self, letter: char) {
+        let target = self.change(|s| {
+            let small = strip_diacritics(&letter.to_lowercase().to_string());
+            let typed = s.typed.take().filter(|t| t.1.elapsed() < TYPING).map(|t| t.0).unwrap_or_default();
+            let is_repeated = typed == small;
+            let typed = if is_repeated { typed } else { typed + &small };
+            let length = typed.chars().count();
+            // A longer beginning may still fit the row where the cursor is
+            let first = s.focus.unwrap_or(0) + usize::from(length == 1);
+            let begins = |row: &usize| {
+                let item = &s.folder.items[s.rows[*row] as usize];
+                !item.is_parent && strip_diacritics(&s.folder.name(item).chars().take(length).collect::<String>()).to_lowercase() == typed
+            };
+            let count = s.rows.len();
+            let found = (first..count).chain(0..first.min(count)).find(begins);
+            s.typed = Some((typed, Instant::now()));
+            if let Some(row) = found {
+                s.select_only(row);
+            }
+            found
+        });
+        if let Some(row) = target {
+            self.scroll_to(row);
+            self.tell(Event::Selection);
+        }
     }
 
     /// Selects exactly the items for which the answer is yes.

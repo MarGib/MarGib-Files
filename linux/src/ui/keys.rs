@@ -13,8 +13,12 @@ thread_local! {
 
 pub fn first(run: impl Fn(gdk::Key, u32, gdk::ModifierType) -> glib::Propagation + 'static) -> gtk::EventControllerKey {
     let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
-    keys.connect_key_pressed(move |_, key, code, state| if COMPOSES.get() { glib::Propagation::Proceed } else { run(key, code, state) });
+    listen(&keys, run);
     keys
+}
+
+pub fn listen(keys: &gtk::EventControllerKey, run: impl Fn(gdk::Key, u32, gdk::ModifierType) -> glib::Propagation + 'static) {
+    keys.connect_key_pressed(move |_, key, code, state| if COMPOSES.get() { glib::Propagation::Proceed } else { run(key, code, state) });
 }
 
 /// Follows the field that has the focus in a window.

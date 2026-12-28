@@ -283,12 +283,12 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
         let y = y - rise(app, parent.upcast_ref(), &popover, y);
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
     }
-    // A hint of what is under the menu would cover it
-    let (parent, has_hint) = (parent.clone().upcast::<gtk::Widget>(), parent.has_tooltip());
+    // The explanation of the widget would cover the menu
+    let explains = parent.has_tooltip();
     parent.set_has_tooltip(false);
-    let app = app.clone();
+    let (app, parent) = (app.clone(), parent.clone());
     popover.connect_closed(move |popover| {
-        parent.set_has_tooltip(has_hint);
+        parent.set_has_tooltip(explains);
         // The row that was clicked still has to do its work
         let (app, popover) = (app.clone(), popover.clone());
         glib::idle_add_local_once(move || {

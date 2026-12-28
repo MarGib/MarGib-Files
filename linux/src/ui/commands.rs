@@ -10,7 +10,7 @@ use gtk::prelude::*;
 use margib_core::folder::By;
 use margib_core::place::{self, Wish};
 use margib_core::store::TAGS;
-use margib_core::text::{self, plain, t};
+use margib_core::text::{self, t};
 use margib_core::theme::{self, Color, Theme};
 use std::rc::Rc;
 
@@ -71,8 +71,15 @@ impl Command {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "gitInstall" => "gitWindow",
+            // In a menu of their own, where all would have the same one
+            "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
         }
+    }
+    /// For a list where nothing tells what menu it is in.
+    pub fn whole_title(&self, app: &App) -> String {
+        let title = self.title(app).trim_end_matches('…');
+        if self.id.starts_with("sort") { format!("{}: {title}", t("Sort by")) } else { title.to_string() }
     }
     /// For a tooltip: the name with the first shortcut.
     pub fn tip(&self, app: &App) -> String {
@@ -117,7 +124,8 @@ static COMMANDS: &[Command] = &[
     command("edit", |_| "Edit Text", "F4", |a| a.view_selected(true)),
     command("copyToOther", |_| "Copy to Other Panel", "F5", |a| a.transfer(false)),
     command("moveToOther", |_| "Move to Other Panel", "F6", |a| a.transfer(true)),
-    command("rename", |_| "Rename…", "F2", |a| a.rename()),
+    // One name in its own window, many by one rule
+    command("rename", |_| "Rename…", "F2", |a| if a.list().selected().len() > 1 { super::multirename::show(a) } else { a.rename() }),
     command("duplicate", |_| "Duplicate", "Ctrl+D", |a| a.duplicate()),
     command("pack", |_| "Pack to ZIP…", "", |a| a.pack()),
     command("unpack", |_| "Unpack", "", |a| a.unpack()),
@@ -155,7 +163,7 @@ static COMMANDS: &[Command] = &[
     // View
     command("togglePreview", |a| if a.options().preview { "Hide Preview" } else { "Show Preview" }, "Ctrl+Q", |a| a.change(|o| o.preview ^= true)),
     command("toggleSidebar", |a| if a.options().sidebar { "Hide Sidebar" } else { "Show Sidebar" }, "F9 Ctrl+Shift+L", |a| a.change(|o| o.sidebar ^= true)),
-    command("toggleCommandLine", |a| if a.options().command_line { "Hide Command Line" } else { "Show Command Line" }, "", |a| a.change(|o| o.command_line ^= true)),
+    command("toggleCommandLine", |a| if a.options().command_line { "Hide Command Line" } else { "Show Command Line" }, "Ctrl+F9", |a| a.change(|o| o.command_line ^= true)),
     command("toggleKeyBar", |a| if a.options().key_bar { "Hide Function Keys" } else { "Show Function Keys" }, "", |a| a.change(|o| o.key_bar ^= true)),
     command(
         "toggleHidden",
@@ -177,13 +185,20 @@ static COMMANDS: &[Command] = &[
         },
     ),
     command("refresh", |_| "Refresh", "Ctrl+R Ctrl+F5", |a| a.refresh()),
-    command("switchToolbar", |a| if a.options().toolbar { "Hide Toolbar" } else { "Show Toolbar" }, "", |a| a.change(|o| o.toolbar ^= true)),
+    command("customizeToolbar", |_| "Customize Toolbar…", "", super::toolbar::customize),
+    command("switchToolbar", |a| if a.options().toolbar { "Hide Toolbar" } else { "Show Toolbar" }, "Ctrl+Shift+F9", |a| a.change(|o| o.toolbar ^= true)),
     command(
         "switchFullScreen",
         |a| if a.window.is_fullscreen() { "Exit Full Screen" } else { "Enter Full Screen" },
         "F11",
         |a| a.window.set_fullscreened(!a.window.is_fullscreen()),
     ),
+    command("sortName", |_| "Name", "Ctrl+1", |a| a.sort_by(a.active(), By::Name)).list_only().on(|a| a.is_sorted(By::Name)),
+    command("sortExt", |_| "Ext", "Ctrl+2", |a| a.sort_by(a.active(), By::Extension)).list_only().on(|a| a.is_sorted(By::Extension)),
+    command("sortSize", |_| "Size", "Ctrl+3", |a| a.sort_by(a.active(), By::Size)).list_only().on(|a| a.is_sorted(By::Size)),
+    command("sortModified", |_| "Modified", "Ctrl+4", |a| a.sort_by(a.active(), By::Modified)).list_only().on(|a| a.is_sorted(By::Modified)),
+    command("sortKind", |_| "Kind", "Ctrl+5", |a| a.sort_by(a.active(), By::Kind)).list_only().on(|a| a.is_sorted(By::Kind)),
+    command("sortMode", |_| "Attr", "Ctrl+6", |a| a.sort_by(a.active(), By::Mode)).list_only().on(|a| a.is_sorted(By::Mode)),
     // Go
     command("goBack", |_| "Back", "Alt+←", |a| a.go_back(a.active())),
     command("goForward", |_| "Forward", "Alt+→", |a| a.go_forward(a.active())),
@@ -228,7 +243,7 @@ static COMMANDS: &[Command] = &[
     command("disconnect", |_| "Disconnect", "", |a| a.disconnect()),
     // Help
     command("help", |_| "MarGib Files Help", "F1", |a| super::help::show(a, None)),
-    command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", |a| super::help::show(a, Some("keys"))),
+    command("shortcuts", |_| "Keyboard Shortcuts", "Shift+F1", super::shortcuts::show),
     command("aboutAuthor", |_| "Author and License", "", super::dialogs::about),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
     command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
@@ -296,6 +311,11 @@ pub fn plain_key(key: gdk::Key, code: u32) -> gdk::Key {
         gdk::Key::KP_Insert => gdk::Key::Insert,
         key => key.to_lower(),
     };
+    // Letters with accents, where a French keyboard has digits
+    const DIGITS: [gdk::Key; 6] = [gdk::Key::_1, gdk::Key::_2, gdk::Key::_3, gdk::Key::_4, gdk::Key::_5, gdk::Key::_6];
+    if let Some(digit) = code.checked_sub(10).and_then(|n| DIGITS.get(n as usize)).filter(|_| !key.to_unicode().is_some_and(|c| c.is_ascii_alphanumeric())) {
+        return *digit;
+    }
     let foreign = key.to_unicode().is_some_and(|c| !c.is_ascii());
     let map = foreign.then(|| gdk::Display::default()?.map_keycode(code)).flatten();
     let latin = map.into_iter().flatten().find(|(k, value)| k.level() == 0 && value.to_unicode().is_some_and(|c| c.is_ascii_alphanumeric()));
@@ -363,10 +383,9 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
         ]),
         "View|menu" => {
             add(&["toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-", "toggleFlat"]);
-            list.extend([sort_menu(app), Entry::Line, theme_menu(app), icon_menu(app), language_menu(app), Entry::Line]);
-            list.extend(menu::entries(&["refresh", "-", "switchToolbar"]));
-            list.push(toolbar_menu(app));
-            list.extend(menu::entries(&["-", "switchFullScreen"]));
+            let by = menu::entries(&["sortName", "sortExt", "sortSize", "sortModified", "sortKind", "sortMode"]);
+            list.extend([Entry::Group("sort", t("Sort by").into(), by), Entry::Line, theme_menu(app), icon_menu(app), language_menu(app), Entry::Line]);
+            list.extend(menu::entries(&["refresh", "-", "switchToolbar", "customizeToolbar", "-", "switchFullScreen"]));
         }
         "Go|menu" => add(&["goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-", "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab"]),
         "Commands" => add(&[
@@ -431,12 +450,6 @@ fn tag_menu(app: &Rc<App>) -> Entry {
     Entry::Group("tags", t("Color tag").into(), (1..TAGS.len()).chain([0]).map(tag).collect())
 }
 
-fn sort_menu(app: &Rc<App>) -> Entry {
-    let by = [("Name", By::Name), ("Ext", By::Extension), ("Size", By::Size), ("Modified", By::Modified), ("Kind", By::Kind), ("Attr", By::Mode)];
-    let entry = |(title, by)| Entry::Choice(choice(app, t(title), move |a| a.panel(a.active()).sort().by == by, move |a| a.sort_by(a.active(), by)));
-    Entry::Group("sort", t("Sort by").into(), by.into_iter().map(entry).collect())
-}
-
 fn theme_menu(app: &Rc<App>) -> Entry {
     let mut list = menu::entries(&["toggleDark"]);
     for group in theme::GROUPS {
@@ -480,25 +493,9 @@ fn language_menu(app: &Rc<App>) -> Entry {
     Entry::Group("language", t("Language").into(), text::LANGUAGES.iter().copied().map(entry).collect())
 }
 
-fn toolbar_menu(app: &Rc<App>) -> Entry {
-    let entry = |(id, _, _): &(&'static str, u32, bool)| {
-        let (command, id) = (find(id)?, *id);
-        let is_on = move |a: &Rc<App>| !a.options().hidden_buttons.iter().any(|b| b == id);
-        let run = move |a: &Rc<App>| {
-            a.change(|o| match o.hidden_buttons.iter().position(|b| b == id) {
-                Some(at) => drop(o.hidden_buttons.remove(at)),
-                None => o.hidden_buttons.push(id.into()),
-            })
-        };
-        let item = choice(app, command.title(app).trim_end_matches('…'), is_on, run);
-        Some(Entry::Choice(Choice { symbol: command.symbol(), stays: true, ..item }))
-    };
-    Entry::Group("toolbar", plain("Customize Toolbar…").into(), TOOLBAR.iter().filter_map(entry).collect())
-}
-
 // ── Toolbar and function keys ──
 
-/// Commands with their own colors; a gap before the first one of a group.
+/// Commands with their own colors, in their first order; a new group begins where it is true.
 pub const TOOLBAR: [(&str, u32, bool); 16] = [
     ("newFolder", 0x4ade80, false),
     ("search", 0x38bdf8, false),
@@ -524,7 +521,7 @@ pub fn own_color(id: &str) -> u32 {
 }
 
 /// The row at the bottom of the window.
-pub const KEY_BAR: [(&str, &str); 8] = [
+pub const KEY_BAR: [(&str, &str); 9] = [
     ("rename", "Rename"),
     ("view", "View"),
     ("edit", "Edit"),
@@ -532,6 +529,7 @@ pub const KEY_BAR: [(&str, &str); 8] = [
     ("moveToOther", "Move"),
     ("newFolder", "New Folder"),
     ("moveToTrash", "Delete"),
+    ("toggleSidebar", "Sidebar"),
     ("quickLook", "Quick Look"),
 ];
 
@@ -544,7 +542,7 @@ mod tests {
     fn commands_have_keys_and_symbols() {
         let mut seen = Vec::new();
         for c in COMMANDS {
-            assert!(has_symbol(c.symbol()), "{} has no symbol", c.id);
+            assert!(c.symbol().is_empty() || has_symbol(c.symbol()), "{} has no symbol", c.id);
             for keys in c.keys.split(' ').filter(|k| !k.is_empty()) {
                 let parsed = parse_keys(keys).unwrap_or_else(|| panic!("{}: {keys}", c.id));
                 assert!(!seen.contains(&parsed), "{keys} is used twice");

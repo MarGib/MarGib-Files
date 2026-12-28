@@ -9,9 +9,9 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 
 # window Okno
 | Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `Tab` lub kliknięcie zmienia aktywny panel.
-| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje. Przeciągnij jego krawędź, aby zmienić szerokość; dwuklik przywraca zwykłą.
 | Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
-| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
+| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność. `Ctrl+1` … `Ctrl+6` robią to samo z klawiatury.
 | Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 | Dolny pasek | Najczęstsze polecenia z ich klawiszami. Można je klikać.
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
@@ -19,6 +19,7 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku p
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
+^customizeToolbar: | Wybiera przyciski i ich kolejność. Otwiera to też prawy przycisk myszy na pasku.
 ^switchFullScreen: | Zajmuje cały ekran.
 ^performClose: | Zamyka okno.
 
@@ -92,7 +93,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
 ^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
 ^copyPath: | Kopiuje ścieżkę pliku jako tekst.
-**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Plików i do nich. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść.
+**Myszą:** przeciągnij pliki do drugiego panelu, na folder, kartę lub pasek boczny, także z Plików i do nich. Przeciąganie kopiuje; przytrzymaj `Shift`, aby przenieść. Przytrzymaj pliki chwilę nad kartą, a się otworzy.
 - Komputer nie zasypia podczas kopiowania plików.
 - Transfery na tym samym dysku zewnętrznym lub sieciowym czekają na siebie, bo tak jest szybciej.
 - To, co skopiowało się przed anulowaniem, zostaje w folderze docelowym.
@@ -110,19 +111,20 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 # create Tworzenie, nazwy, usuwanie
 ^newFolder: | Tworzy folder.
 ^newFile: | Tworzy pusty plik tekstowy.
-^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem.
+^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
-^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz.
+^undo: | Cofa kopiowanie, przenoszenie, zmianę nazwy, nowe pliki i foldery oraz Kosz. Także pakowanie i rozpakowanie: to, co powstało, trafia do Kosza.
 ^redo: | Robi ponownie to, co cofnięto.
 
 == Zaglądanie do środka
 # preview Szybki podgląd i panel podglądu
 ^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
 ^view: | Pokazuje tekst pliku, także dużego. Dźwięk i wideo otwierają się w odtwarzaczu.
-^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
+^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty. Film pokazuje jedną ze swoich klatek.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+- `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -137,7 +139,9 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `C` | Napisy
 | `G` `H` | Napisy o pół sekundy wcześniej lub później
 | `F` | Pełny ekran
+| `N` `B` | Następny plik, poprzedni plik
 | `Esc` | Zamyka odtwarzacz
+- Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS i inne. Kodeki instalują się razem z aplikacją. Gdy któregoś brakuje, odtwarzacz mówi o tym, pokazuje polecenie, które go doda, i jednym kliknięciem otwiera film w innym programie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,6 +199,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^toggleAutoSync: | Powtarza sprawdzanie co 60 sekund i pokazuje listę, gdy coś się zmieni. Nigdy nie kopiuje samo.
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
+- Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
 - Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
 
 # space Duplikaty i rozmiary folderów
@@ -204,7 +209,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 
 # renaming Zmiana nazw wielu plików
 ^multiRename: | Najpierw zaznacz pliki. Lista pokazuje każdą nową nazwę, zanim cokolwiek się zmieni.
-| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`. Wielkie i małe litery są traktowane tak samo.
 | [Prefix:] | `Trip_` daje `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Licznik: `Trip_[C]_` daje `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Dla serwerów i urządzeń, które nie lubią takich liter.
@@ -227,7 +232,7 @@ Kliknij plik prawym przyciskiem i wybierz kolor. Te etykiety widać tylko w MarG
 Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 
 # checksums Sumy kontrolne i dzielenie
-^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku.
+^checksums: | Pokazuje SHA-256 i MD5, na przykład do sprawdzenia pobranego pliku. Przy wielu zaznaczonych plikach pokazuje listę; wklej sumę, a znajdzie plik, do którego pasuje.
 ^createManifest: | Zapisuje sumy kontrolne plików na liście.
 ^verifyManifest: | Sprawdza później, czy plik się zmienił lub zniknął. Dobre dla archiwów i dysków z kopią zapasową.
 ^splitFile: | Dzieli duży plik na części o podanym rozmiarze: .001, .002 i tak dalej.
@@ -287,6 +292,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 
 # keys Wszystkie skróty klawiszowe
+^shortcuts: | Ta sama lista w osobnym oknie z wyszukiwaniem.
 @keys
 
 # updates Nowe wersje

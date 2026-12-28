@@ -1,6 +1,7 @@
 //! The player for films and music, with its buttons, keys and subtitles.
 
 use super::bars::{Bars, Shape};
+use super::frames::Still;
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::playback::{self, Event, Playback};
@@ -8,6 +9,7 @@ use super::style::{background, spawn};
 use super::{App, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
+use margib_core::disks;
 use margib_core::names::display_name;
 use margib_core::positions;
 use margib_core::subtitles::{EXTENSIONS, Subtitles, beside};
@@ -69,6 +71,8 @@ pub struct Player {
     /// Beside the message that a film goes on where it stopped
     again: gtk::Button,
     words: gtk::Label,
+    /// The film under the pointer on the time slider
+    still: Still,
     bars: Option<Bars>,
     media: RefCell<Option<Rc<Playback>>>,
     is_playing: Cell<bool>,
@@ -89,7 +93,7 @@ pub struct Player {
     awake: Cell<u32>,
 }
 
-fn clock(seconds: f64) -> String {
+pub(super) fn clock(seconds: f64) -> String {
     let all = seconds.max(0.0) as u64;
     let (hours, minutes, seconds) = (all / 3600, all / 60 % 60, all % 60);
     if hours > 0 { format!("{hours}:{minutes:02}:{seconds:02}") } else { format!("{minutes}:{seconds:02}") }
@@ -163,6 +167,7 @@ impl Player {
                 .can_target(false)
                 .visible(false)
                 .build(),
+            still: Still::new(),
             bars: is_audio.then(|| Bars::new(habits().shape)),
             media: RefCell::default(),
             is_playing: Cell::new(true),
@@ -251,6 +256,8 @@ impl Player {
             player.stage.set_child(Some(bars));
         } else {
             player.stage.add_overlay(&player.words);
+            player.stage.add_overlay(&player.still.root);
+            player.show_stills();
         }
         player.show_playing();
         player.show_habits();
@@ -258,6 +265,30 @@ impl Player {
         let own = player.clone();
         spawn(async move { own.open().await });
         player
+    }
+
+    fn show_stills(self: &Rc<Self>) {
+        let over = gtk::EventControllerMotion::new();
+        let own = Rc::downgrade(self);
+        // A server would have to send large parts of the film for each picture
+        let is_near = disks::is_near(&self.path);
+        over.connect_motion(move |_, x, y| {
+            let Some((player, media)) = own.upgrade().and_then(|p| p.media().map(|m| (p, m))) else { return };
+            let trough = player.time.range_rect();
+            let part = ((x - f64::from(trough.x())) / f64::from(trough.width().max(1))).clamp(0.0, 1.0);
+            let Some(place) = player.time.compute_point(&player.stage, &gtk::graphene::Point::new(x as f32, y as f32)) else { return };
+            if is_near {
+                player.still.root.set_margin_bottom(if player.is_full.get() { player.deck.height() } else { 0 });
+                player.still.show(&player.path, part * media.duration(), f64::from(place.x()), player.stage.width());
+            }
+        });
+        let own = Rc::downgrade(self);
+        over.connect_leave(move |_| {
+            if let Some(player) = own.upgrade() {
+                player.still.hide();
+            }
+        });
+        self.time.add_controller(over);
     }
 
     fn on(self: &Rc<Self>, button: &gtk::Button, act: fn(&Rc<Self>)) {
@@ -635,7 +666,7 @@ impl Player {
     }
 
     /// In full screen the buttons lie on the picture and leave when the mouse rests.
-    fn show_full(&self, on: bool) {
+    pub fn show_full(&self, on: bool) {
         if self.is_full.replace(on) == on {
             return;
         }
@@ -854,6 +885,7 @@ impl Player {
         if let Some(media) = self.media() {
             positions::set(&self.path, media.position(), media.duration());
         }
+        self.still.hide();
         self.is_failed.set(true);
         self.set_playing(false);
         self.media.borrow_mut().take();

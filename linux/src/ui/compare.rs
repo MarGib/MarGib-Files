@@ -72,15 +72,17 @@ impl App {
         self.checking.is_shown.set(true);
         spawn(async move {
             let (l, r) = (left.clone(), right.clone());
-            let list = if by_itself {
-                gtk::gio::spawn_blocking(move || twins::differences(&l, &r, &Default::default())).await.ok().and_then(Result::ok)
+            let hidden = app.options().hidden;
+            let found = if by_itself {
+                gtk::gio::spawn_blocking(move || twins::differences(&l, &r, hidden, &Default::default())).await.ok().and_then(Result::ok)
             } else {
-                app.work(title, t("Comparing contents…"), move |cancel| twins::differences(&l, &r, cancel)).await
+                app.work(title, t("Comparing contents…"), move |cancel| twins::differences(&l, &r, hidden, cancel)).await
             };
-            let list = list.unwrap_or_else(|| {
+            let (list, skipped) = found.unwrap_or_else(|| {
                 app.checking.is_shown.set(false);
-                Vec::new()
+                Default::default()
             });
+            let skipped = if skipped > 0 { tf("Hidden files that differ and were skipped: {0}", &[&skipped]) } else { String::new() };
             if !app.checking.is_shown.get() {
                 return;
             }
@@ -89,16 +91,16 @@ impl App {
             if list.is_empty() || by_itself && (is_known || !app.window.is_active()) {
                 app.checking.is_shown.set(false);
                 if !by_itself {
-                    dialogs::info(&app.window, title, t("Both folders hold the same files."));
+                    dialogs::info(&app.window, title, format!("{}\n{skipped}", t("Both folders hold the same files.")).trim_end());
                 }
                 return;
             }
             app.checking.last.replace(targets);
-            app.show_differences(&left, &right, list);
+            app.show_differences(&left, &right, list, &skipped);
         });
     }
 
-    fn show_differences(self: &Rc<Self>, left: &Path, right: &Path, list: Vec<Difference>) {
+    fn show_differences(self: &Rc<Self>, left: &Path, right: &Path, list: Vec<Difference>, skipped: &str) {
         let (window, content) = wide_frame(self, t("Synchronize folders"), 860, 540);
         window.set_modal(true);
         let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
@@ -114,6 +116,9 @@ impl App {
             ]
         }));
         content.append(&table.root);
+        if !skipped.is_empty() {
+            content.append(&label(skipped, "small"));
+        }
 
         let replaces: Vec<&Difference> = list.iter().filter(|d| d.replaces).collect();
         let is_kept = replaces.iter().all(|d| trash::is_available(&d.source.to));
