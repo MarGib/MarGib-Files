@@ -435,7 +435,10 @@ impl App {
 
     /// The terminal of the system in the folder of the active panel, with a command or without.
     pub fn terminal(self: &Rc<Self>, command: &str) {
-        let folder = self.panel(self.active()).path();
+        self.terminal_in(&self.panel(self.active()).path(), command);
+    }
+
+    pub fn terminal_in(self: &Rc<Self>, folder: &Path, command: &str) {
         // After the command the shell stays open, so its output can be read
         let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
         let mut candidates: Vec<Vec<&str>> = vec![
@@ -452,7 +455,7 @@ impl App {
             line.extend(["sh", "-c", &script]);
             let words: Vec<&std::ffi::OsStr> = line.iter().map(|w| w.as_ref()).collect();
             let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
-            launcher.set_cwd(&folder);
+            launcher.set_cwd(folder);
             if launcher.spawn(&words).is_ok() {
                 return;
             }

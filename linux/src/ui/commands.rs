@@ -2,6 +2,7 @@
 //! and the manual are all made from it, so a name or a shortcut is changed in one place.
 
 use super::App;
+use super::git::Desk;
 use super::menu::{self, Choice, Entry};
 use super::style::{self, ICON_STYLES, rgba};
 use gtk::gdk;
@@ -75,6 +76,10 @@ impl Command {
         self.can_run = Some(can_run);
         self
     }
+}
+
+fn has_server(app: &App) -> bool {
+    app.can_git() && app.repo().is_some_and(|r| !r.is_only_here())
 }
 
 /// Alt+F1 and Alt+F2 belong to the system here, so disks have Ctrl.
@@ -179,6 +184,19 @@ static COMMANDS: &[Command] = &[
     command("folderSizes", |_| "Calculate Folder Sizes", "", |a| a.count_sizes()),
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
     command("photosFromPhone", |_| "Photos from a Phone…", "Ctrl+Shift+I", |a| a.import_photos(None)),
+    // Git
+    command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(App::can_git),
+    command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::can_git),
+    command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::can_git),
+    command("gitChanged", |_| "Show Only Changed Files", "", |a| a.show_only_changed()).when(App::can_git),
+    command("gitFetch", |_| "Check Server", "", |a| a.repo().into_iter().for_each(|r| a.git_fetch(Desk::Main, r))).when(has_server),
+    command("gitPull", |_| "Pull", "", |a| a.repo().into_iter().for_each(|r| a.git_pull(Desk::Main, r))).when(has_server),
+    command("gitPush", |_| "Push", "", |a| a.repo().into_iter().for_each(|r| a.git_push(Desk::Main, r))).when(has_server),
+    command("gitWeb", |a| if a.is_on_github() || a.repo_page().is_none() { "Open on GitHub" } else { "Open Repository Page" }, "", |a| a.open_repo_page())
+        .when(|a| a.repo_page().is_some()),
+    command("gitLink", |_| "Copy Link to File", "", |a| a.copy_git_link()).when(|a| a.can_git() && a.is_on_github()),
+    command("gitRestore", |_| "Restore Last Version…", "", |a| a.restore_selected()).when(App::can_git),
+    command("gitInstall", |_| "How to Install Git…", "", |a| a.explain_install(a.window.upcast_ref())),
     // Network
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
@@ -267,7 +285,7 @@ pub fn for_key(key: gdk::Key, mods: Mods, typing: bool) -> Option<&'static Comma
 
 // ── Menus ──
 
-pub const MENUS: [&str; 7] = ["File", "Edit|menu", "View|menu", "Go|menu", "Commands", "Network|menu", "Help"];
+pub const MENUS: [&str; 8] = ["File", "Edit|menu", "View|menu", "Go|menu", "Commands", "Git", "Network|menu", "Help"];
 
 pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
     let mut list = Vec::new();
@@ -328,6 +346,12 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "terminalHere",
             "macros",
         ]),
+        "Git" if !app.has_git() => add(&["gitInstall"]),
+        "Git" => {
+            add(&["gitWindow", "gitDiff", "gitHistory", "gitChanged", "-", "gitFetch", "gitPull", "gitPush"]);
+            list.push(app.branch_menu());
+            list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere"]));
+        }
         "Network|menu" => add(&["siteManager", "connectSMB", "-", "disconnect"]),
         _ => add(&["help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),
     }
@@ -348,6 +372,9 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     }
     list.extend(menu::entries(&["cut", "copy", "paste", "-", "rename", "duplicate"]));
     list.push(tag_menu(app));
+    if app.can_git() {
+        list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));
+    }
     list.extend(menu::entries(&["-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash"]));
     list
 }
@@ -434,7 +461,7 @@ fn toolbar_menu(app: &Rc<App>) -> Entry {
 // ── Toolbar and function keys ──
 
 /// Commands with their own colors; a gap before the first one of a group.
-pub const TOOLBAR: [(&str, u32, bool); 15] = [
+pub const TOOLBAR: [(&str, u32, bool); 16] = [
     ("newFolder", 0x4ade80, false),
     ("search", 0x38bdf8, false),
     ("siteManager", 0x22d3ee, false),
@@ -450,6 +477,7 @@ pub const TOOLBAR: [(&str, u32, bool); 15] = [
     ("toggleHidden", 0xfacc15, false),
     ("toggleDark", 0xfde047, false),
     ("togglePreview", 0x818cf8, false),
+    ("gitWindow", 0xf0573d, true),
 ];
 
 /// The row at the bottom of the window.

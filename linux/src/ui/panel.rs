@@ -1,7 +1,7 @@
 //! Opening and refreshing folders in the panels.
 
 use super::fit::Fit;
-use super::list::{Event, FileList, Place};
+use super::list::{Event, FileList, Place, sign_name};
 use super::pathbar::{Click, PathBar};
 use super::style::spawn;
 use super::{App, commands, icon_button, label, menu, set_tip};
@@ -46,7 +46,8 @@ struct State {
     /// The place on the screen: its path, and whether it shows all files from subfolders
     shown: Option<(PathBuf, bool)>,
     flat: bool,
-    results: bool,
+    /// The name of a list of found files, when one is shown in place of the folder
+    results: Option<&'static str>,
     /// Grows with every opening, so late answers are recognized
     load: u64,
     waiting: bool,
@@ -69,13 +70,14 @@ pub struct Panel {
     find: gtk::Button,
     star: gtk::Button,
     new_tab: gtk::Button,
-    path_bar: PathBar,
+    pub path_bar: PathBar,
     path_field: gtk::Entry,
     pub filter: gtk::Entry,
     pub list: FileList,
     status: gtk::Label,
     free: gtk::Label,
     state: RefCell<State>,
+    pub git: super::git::Link,
 }
 
 /// A folder seen before: its rows and where the cursor was.
@@ -150,7 +152,7 @@ impl Panel {
             message: String::new(),
             shown: None,
             flat: false,
-            results: false,
+            results: None,
             load: 0,
             waiting: false,
             reading: Cancel::default(),
@@ -179,6 +181,7 @@ impl Panel {
             status: label("", "status"),
             free: label("", "status"),
             state: RefCell::new(state),
+            git: Default::default(),
         };
         panel.path_field.set_hexpand(true);
         panel.filter.set_width_chars(14);
@@ -281,7 +284,7 @@ impl App {
                 // The name of the folder ends the list of all files inside
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
-                Click::Branch(_) => {}
+                Click::Branch(place) => app.show_repo_menu(side, place),
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
                     let entry = |(name, path): (String, PathBuf)| {
@@ -460,7 +463,7 @@ impl App {
             if s.shown.as_ref().is_some_and(|(shown, _)| *shown != path) {
                 s.flat = false;
             }
-            let is_new = s.results || s.shown.as_ref() != Some(&(path.clone(), s.flat));
+            let is_new = s.results.is_some() || s.shown.as_ref() != Some(&(path.clone(), s.flat));
             (path, s.flat, is_new, s.load, s.reading.clone())
         };
         if is_new {
@@ -527,6 +530,7 @@ impl App {
             panel.list.go_to(cursor.name.as_deref(), panel.list.cursor(), None);
         }
         self.show_footer(side);
+        self.find_repo(side);
         if flat {
             panel.state.borrow_mut().monitor = None;
             return;
@@ -549,7 +553,7 @@ impl App {
     }
 
     /// Files found by searching, in place of the folder. Going up or refreshing brings the folder back.
-    pub fn show_results(self: &Rc<Self>, side: usize, list: Folder) {
+    pub fn show_results(self: &Rc<Self>, side: usize, list: Folder, name: &'static str) {
         self.cancel_opening(side);
         self.remember_place(side);
         let panel = self.panel(side);
@@ -564,7 +568,7 @@ impl App {
         }
         let order = list.order(sort);
         self.show_folder(side, &path, false, SharedFolder::new(list), order, sort, true);
-        panel.state.borrow_mut().results = true;
+        panel.state.borrow_mut().results = Some(name);
         panel.list.go_to(None, 0, None);
         self.show_head(side);
         self.show_footer(side);
@@ -583,7 +587,7 @@ impl App {
             };
             (s.folder, s.order, s.sort) = (folder, order, sort);
             s.shown = Some((path.to_path_buf(), flat));
-            s.results = false;
+            s.results = None;
         }
         if is_new {
             panel.filter.set_visible(false);
@@ -592,6 +596,7 @@ impl App {
         if self.comparing.get() {
             self.compare_now();
         }
+        self.guess_repo(side, path);
         self.show_rows(side);
         self.show_head(side);
     }
@@ -612,8 +617,9 @@ impl App {
             parts.truncate(at + 1);
             parts[at].0 = display_name(&parts[at].1);
         }
-        if panel.state.borrow().results {
-            parts.insert(0, (t("Search results").into(), path.clone()));
+        let results = panel.state.borrow().results;
+        if let Some(name) = results {
+            parts.insert(0, (t(name).into(), path.clone()));
         } else if panel.is_flat() {
             parts.insert(0, (t("All Files in Subfolders").into(), path.clone()));
         }
@@ -661,7 +667,7 @@ impl App {
     fn remember_place(&self, side: usize) {
         let panel = self.panel(side);
         let state = panel.state.borrow();
-        if let Some((path, false)) = state.shown.as_ref().filter(|_| !state.results)
+        if let Some((path, false)) = state.shown.as_ref().filter(|_| state.results.is_none())
             && let Some(known) = self.known.borrow_mut().folders.get_mut(path)
         {
             known.place = panel.list.place();
@@ -740,7 +746,7 @@ impl App {
             let ready = {
                 let mut s = app.panel(side).state.borrow_mut();
                 s.refresh_waits = false;
-                s.monitor.is_some() && !s.waiting && !s.results
+                s.monitor.is_some() && !s.waiting && s.results.is_none()
             };
             if ready {
                 app.reload(side);
@@ -824,7 +830,8 @@ impl App {
                 tf("Folders: {0}, files: {1} · {2}", &[&folders, &files, &total])
             }
         };
-        panel.status.set_text(&text);
+        let git = self.git_footer(side).map(|git| format!(" · {git}")).unwrap_or_default();
+        panel.status.set_text(&(text + &git));
         if side == self.active() {
             self.show_preview();
         }
@@ -844,6 +851,10 @@ impl App {
         }
         lines.push(format!("{}: {}", t("Modified"), margib_core::names::date_text_long(item.modified)));
         lines.push(format!("{}: {}", t("Permissions"), margib_core::folder::mode_text(item.mode)));
+        let sign = sign_name(item.mark());
+        if !sign.is_empty() {
+            lines.push(format!("Git: {}", t(sign)));
+        }
         if item.is_link
             && disks::is_near(&folder.path)
             && let Ok(target) = std::fs::read_link(folder.path_of(item))

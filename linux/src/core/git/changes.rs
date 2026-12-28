@@ -236,10 +236,11 @@ impl Repository {
         done.map(drop)
     }
 
-    /// Whether Git knows who records.
-    pub fn has_author(&self) -> Result<bool> {
+    /// The name of the one who records, or nothing when Git does not know it.
+    pub fn author(&self) -> Result<Option<String>> {
         let answer = self.ask(["-c", "user.useConfigOnly=true", "var", "GIT_AUTHOR_IDENT"]).answer()?;
-        Ok(answer.code == 0)
+        let name = String::from_utf8_lossy(&answer.out).split(" <").next().unwrap_or_default().to_string();
+        Ok((answer.code == 0).then_some(name))
     }
 
     /// Only for this repository.

@@ -284,6 +284,18 @@ glib::wrapper! {
 }
 
 /// The letter and the color of a sign.
+pub fn sign_name(mark: Mark) -> &'static str {
+    match mark {
+        Mark::None => "",
+        Mark::Changed => "changed",
+        Mark::New => "new|file",
+        Mark::Renamed => "renamed",
+        Mark::Conflict => "conflict",
+        Mark::Inside => "changes inside",
+        Mark::Ignored => "ignored",
+    }
+}
+
 pub fn sign_of(mark: Mark, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
     match mark {
         Mark::None | Mark::Ignored => None,

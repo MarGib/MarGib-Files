@@ -30,6 +30,10 @@ pub struct Options {
     pub tip_delay: u32,
     pub columns: [f64; 5],
     pub hidden_buttons: Vec<String>,
+    /// The branch above the list and the signs in it
+    pub git: bool,
+    /// Names that Git ignores are pale
+    pub git_ignored: bool,
     pub code: CodeOptions,
 }
 
@@ -76,6 +80,8 @@ impl Options {
             tip_delay: s.number("tooltipDelay", 1800.0, 100.0, 10_000.0) as u32,
             columns,
             hidden_buttons: text("hiddenButtons", "").split(',').filter(|b| !b.is_empty()).map(str::to_string).collect(),
+            git: s.flag("git", true),
+            git_ignored: s.flag("gitIgnored", true),
             code: CodeOptions {
                 numbers: s.flag("editorNumbers", true),
                 colors: s.flag("editorColors", true),
@@ -110,6 +116,8 @@ impl Options {
             ("commandLine", self.command_line),
             ("keyBar", self.key_bar),
             ("toolbar", self.toolbar),
+            ("git", self.git),
+            ("gitIgnored", self.git_ignored),
             ("editorNumbers", self.code.numbers),
             ("editorColors", self.code.colors),
             ("editorWrap", self.code.wrap),

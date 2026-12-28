@@ -11,6 +11,8 @@ use std::rc::Rc;
 
 pub enum Entry {
     Line,
+    /// Something of another form above the rows
+    Head(gtk::Widget),
     Command(&'static Command),
     /// A command under another name
     Renamed(&'static Command, &'static str),
@@ -102,13 +104,17 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
             line_waits = list.first_child().is_some();
             continue;
         }
+        if let Entry::Head(head) = &entry {
+            list.append(head);
+            continue;
+        }
         if std::mem::take(&mut line_waits) {
             list.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         }
         let none = Icon::new("", 15).upcast::<gtk::Widget>();
         let is_group = matches!(entry, Entry::Group(..));
         let row = match entry {
-            Entry::Line => continue,
+            Entry::Line | Entry::Head(_) => continue,
             Entry::Command(command) | Entry::Renamed(command, _) => {
                 let title = if let Entry::Renamed(_, title) = entry { t(title) } else { command.title(app) };
                 let row = row(Icon::new(command.symbol(), 15).upcast(), title, &commands::show_keys(command.first_key()), false);

@@ -6,8 +6,9 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, gsk, pango};
+use margib_core::git::changes::Kind;
 use margib_core::syntax::{Language, ROLES, Role, State, color};
-use margib_core::theme::Color;
+use margib_core::theme::{Color, Theme};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ops::Range;
 
@@ -21,6 +22,29 @@ struct Line {
     end: State,
     known: bool,
     painted: bool,
+}
+
+/// What a line of a comparison is, and its numbers before and after.
+#[derive(Clone, Copy)]
+pub struct Row {
+    pub kind: Kind,
+    pub old: Option<usize>,
+    pub new: Option<usize>,
+}
+
+/// Behind a line that was added, removed or left out; as strong as the texts on it allow.
+fn tint(theme: &Theme, kind: Kind) -> Option<Color> {
+    let c = &theme.color;
+    let color = match kind {
+        Kind::Same => return None,
+        Kind::Gap => return Some(c.stripe),
+        Kind::Added => c.good,
+        Kind::Removed => c.bad,
+    };
+    let mut strengths = (4..=if theme.dark { 26 } else { 18 }).rev().map(|n| c.bg.mix(color, f64::from(n) / 100.0));
+    let is_clear = |back: &Color| c.text.contrast(*back) >= 4.5 && c.dim.contrast(*back) >= 4.5 && ROLES.iter().all(|r| theme.code(*r).contrast(*back) >= 4.5);
+    let weakest = c.bg.mix(color, 0.08);
+    Some(strengths.find(is_clear).unwrap_or(weakest))
 }
 
 mod imp {
@@ -38,6 +62,7 @@ mod imp {
         pub(super) same_words: RefCell<Vec<Span>>,
         pub(super) brackets: RefCell<Vec<Span>>,
         pub(super) spaces: Cell<bool>,
+        pub(super) rows: RefCell<Option<Vec<Row>>>,
         pub(super) scroll: RefCell<Option<(gtk::Adjustment, glib::SignalHandlerId)>>,
     }
 
@@ -131,6 +156,10 @@ impl Default for CodeView {
     }
 }
 
+/// Left of the numbers of a comparison, and the room for its signs.
+const ROW_GAP: i32 = 12;
+const SIGN_WIDTH: i32 = 24;
+
 const OPENING: &str = "([{";
 const CLOSING: &str = ")]}";
 
@@ -214,6 +243,14 @@ impl CodeView {
         self.set_wrap_mode(if o.wrap { gtk::WrapMode::WordChar } else { gtk::WrapMode::None });
         self.imp().spaces.set(o.spaces);
         self.set_gutter(gtk::TextWindowType::Left, o.numbers.then_some(&self.imp().numbers));
+        self.queue_draw();
+    }
+
+    /// The text shows a comparison: each line has two numbers, a sign and a color.
+    pub fn set_rows(&self, rows: Vec<Row>) {
+        self.imp().rows.replace(Some(rows));
+        self.set_gutter(gtk::TextWindowType::Left, Some(&self.imp().numbers));
+        self.imp().numbers.queue_resize();
         self.queue_draw();
     }
 
@@ -426,6 +463,16 @@ impl CodeView {
         let c = &theme.color;
         let buffer = self.buffer();
         let screen = self.visible_rect();
+        if let Some(rows) = imp.rows.borrow().as_ref() {
+            for line in self.visible_lines() {
+                let fill = rows.get(line as usize).and_then(|r| tint(&theme, r.kind));
+                if let (Some(fill), Some(at)) = (fill, buffer.iter_at_line(line)) {
+                    let (y, height) = self.line_yrange(&at);
+                    snapshot.append_color(&rgba(fill), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+                }
+            }
+            return;
+        }
         let cursor = buffer.iter_at_mark(&buffer.get_insert());
         let (y, height) = self.line_yrange(&cursor);
         snapshot.append_color(&rgba(c.stripe), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
@@ -494,11 +541,54 @@ impl CodeView {
     // ── Numbers of lines ──
 
     fn numbers_width(&self) -> i32 {
+        if let Some(rows) = self.imp().rows.borrow().as_ref() {
+            let last = rows.iter().rev().find_map(|r| r.old.max(r.new)).unwrap_or(0);
+            return 2 * (self.width_of_number(last) + ROW_GAP) + SIGN_WIDTH;
+        }
         let digits = self.buffer().line_count().to_string().len().max(3);
         self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22
     }
 
+    fn width_of_number(&self, number: usize) -> i32 {
+        self.create_pango_layout(Some(&"0".repeat(number.to_string().len().max(3)))).pixel_size().0
+    }
+
+    fn draw_rows(&self, snapshot: &gtk::Snapshot, rows: &[Row]) {
+        let theme = theme();
+        let c = &theme.color;
+        let layout = self.create_pango_layout(None);
+        let width = self.imp().numbers.width() as f32;
+        let column = (width - SIGN_WIDTH as f32) / 2.0;
+        let buffer = self.buffer();
+        for line in self.visible_lines() {
+            let (Some(at), Some(row)) = (buffer.iter_at_line(line), rows.get(line as usize)) else { break };
+            let (top, height) = self.line_yrange(&at);
+            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1 as f32;
+            let back = tint(&theme, row.kind).unwrap_or(c.bg);
+            snapshot.append_color(&rgba(back), &graphene::Rect::new(0.0, y, width, height as f32));
+            let sign = match row.kind {
+                Kind::Added => Some(("+", c.good.readable(back, 4.5))),
+                Kind::Removed => Some(("−", c.bad.readable(back, 4.5))),
+                Kind::Same | Kind::Gap => None,
+            };
+            let number = |n: Option<usize>| n.map(|n| (n.to_string(), c.dim)).unwrap_or_else(|| (String::new(), c.dim));
+            let sign = sign.map_or_else(|| (String::new(), c.dim), |(s, color)| (s.to_string(), color));
+            for (right, (text, color)) in [(column, number(row.old)), (2.0 * column, number(row.new)), (width - 4.0, sign)] {
+                if !text.is_empty() {
+                    layout.set_text(&text);
+                    snapshot.save();
+                    snapshot.translate(&graphene::Point::new(right - layout.pixel_size().0 as f32, y));
+                    snapshot.append_layout(&layout, &rgba(color));
+                    snapshot.restore();
+                }
+            }
+        }
+    }
+
     fn draw_numbers(&self, snapshot: &gtk::Snapshot) {
+        if let Some(rows) = self.imp().rows.borrow().as_ref() {
+            return self.draw_rows(snapshot, rows);
+        }
         let theme = theme();
         let c = &theme.color;
         let width = self.imp().numbers.width() as f32;

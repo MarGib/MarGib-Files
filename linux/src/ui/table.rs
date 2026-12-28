@@ -165,6 +165,10 @@ impl Table {
         (0..set.size()).map(|n| set.nth(n as u32) as usize).collect()
     }
 
+    pub fn on_select(&self, run: impl Fn() + 'static) {
+        self.selection.connect_selection_changed(move |_, _, _| run());
+    }
+
     /// Enter or a double click on a row.
     pub fn on_open(&self, run: impl Fn(usize) + 'static) {
         self.view.connect_activate(move |_, row| run(row as usize));

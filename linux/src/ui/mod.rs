@@ -8,9 +8,13 @@ mod commands;
 mod compare;
 mod convert;
 mod dialogs;
+mod diff;
 mod editor;
+mod files;
 mod find;
 mod fit;
+mod git;
+mod gitwindow;
 mod help;
 mod icons;
 mod list;
@@ -83,6 +87,7 @@ pub struct App {
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
     help: RefCell<Option<Rc<help::Help>>>,
+    git: git::State,
 }
 
 thread_local! {
@@ -155,6 +160,7 @@ impl App {
             settings_window: Default::default(),
             viewers: Default::default(),
             help: Default::default(),
+            git: Default::default(),
         });
         app.build_window();
         app.apply_language();
@@ -167,6 +173,7 @@ impl App {
         app.activate(0, true);
         app.start_sidebar();
         app.start_updates();
+        app.find_git_program();
         app
     }
 
@@ -262,6 +269,12 @@ impl App {
         overlay.add_overlay(&self.toast);
         self.window.set_child(Some(&overlay));
         self.place_window();
+        let app = self.clone();
+        self.window.connect_is_active_notify(move |window| {
+            if window.is_active() {
+                app.refresh_repos();
+            }
+        });
     }
 
     /// The window gets its last size, but never one that does not fit on the screen.
@@ -358,8 +371,16 @@ impl App {
             self.panels[side].list.grab_focus();
         }
         self.show_place();
+        self.show_tools();
         if is_other {
             self.show_preview();
+        }
+    }
+
+    /// Buttons of commands that cannot be used now are gray.
+    fn show_tools(&self) {
+        for (id, button, _) in self.tools.borrow().iter() {
+            button.set_sensitive(commands::find(id).is_some_and(|c| c.can_run(self)));
         }
     }
 
@@ -409,6 +430,9 @@ impl App {
             (0..2).for_each(|side| self.set_sort(side, now.sort()));
         } else if now.folders_first != before.folders_first {
             (0..2).for_each(|side| self.set_sort(side, panel::Sort { folders_first: now.folders_first, ..self.panels[side].sort() }));
+        }
+        if now.git != before.git || now.git_ignored != before.git_ignored {
+            (0..2).for_each(|side| self.find_repo(side));
         }
         if now.hidden != before.hidden || now.auto_sizes != before.auto_sizes {
             (0..2).for_each(|side| self.reload(side));

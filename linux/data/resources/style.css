@@ -156,6 +156,48 @@ progressbar.full progress { background: @bad; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
 checkbutton check:checked { background: @button; border-color: @button; }
 
+/* Git */
+.repohead { padding: 7px 12px 9px; }
+.repohead .small { font-size: 12px; }
+.repotitle { font-size: 14px; font-weight: 600; }
+.segments { background: @surface; border: 1px solid @control; border-radius: 8px; padding: 2px; }
+.segment { padding: 4px 14px; border-radius: 6px; }
+.segment:hover { background: @hover; }
+.segment:checked { background: @button; color: @button_text; font-weight: 600; }
+.segment:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+window.git .dialogbody { padding: 10px 12px 8px; }
+window.git paned > separator { min-width: 8px; }
+.dim { color: @dim; font-size: 12.5px; }
+.pick { padding: 8px 12px 6px; min-height: 24px; }
+.files { background: none; color: @text; padding: 0 5px 4px; }
+.files > row { padding: 5px 8px; border-radius: 6px; outline: none; }
+.files > row:hover { background: @hover; }
+.files > row:selected { background: @selection; color: @selection_text; }
+.files > row:selected label { color: @selection_text; }
+.files .dim { font-size: 11.5px; }
+.sign { font-weight: 700; font-size: 12.5px; }
+.sign.warn { color: @warn; }
+.sign.good, .added { color: @good; }
+.sign.info { color: @info; }
+.sign.bad, .removed { color: @bad; }
+.added, .removed { font-weight: 600; }
+.describe { padding: 10px 10px 10px; }
+.messagebox { border: 1px solid @control; border-radius: 6px; background: @input; }
+.messagebox:focus-within { border-color: @accent; }
+.message { background: none; color: @text; padding: 7px 9px; font-size: 13px; caret-color: @accent; }
+.message text { background: none; color: @text; }
+.message text selection { background: @selection; color: @selection_text; }
+.hint { color: @dim; padding: 8px 10px; }
+.diffhead { padding: 7px 10px; border-bottom: 1px solid @border; min-height: 32px; }
+.diffname { font-weight: 600; }
+.diffnote { padding: 6px 12px; color: @warn; font-size: 12px; border-bottom: 1px solid @border; }
+.words { padding: 9px 12px; }
+.words selection { background: @selection; color: @selection_text; }
+.details { padding: 8px 10px; }
+.gitfoot { min-height: 28px; }
+.gitfoot .sign { font-size: 11px; }
+.gitfoot .button { padding: 2px 10px; }
+
 /* Settings */
 .settings { padding: 0; }
 .cards { padding: 4px 20px 18px; }

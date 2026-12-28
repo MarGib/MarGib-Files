@@ -446,6 +446,18 @@ impl Folder {
         }
     }
 
+    /// Chosen files from many folders in one list, by their paths from the folder. Those that are missing are left out.
+    pub fn of_files<P: AsRef<Path>>(path: &Path, files: impl IntoIterator<Item = P>) -> Folder {
+        let mut list = Folder::new_list(path);
+        for file in files {
+            if let Ok(info) = look(rustix::fs::CWD, &path.join(&file)) {
+                list.add(path, file.as_ref().as_os_str(), &info);
+            }
+        }
+        list.add_tags();
+        list
+    }
+
     /// All files of a folder and its subfolders in one list. Links to folders are neither followed nor listed.
     pub fn read_flat(path: &Path, hidden: bool, cancel: &Cancel) -> Folder {
         let mut list = Folder::new_list(path);

@@ -219,6 +219,6 @@ impl Search {
         self.running.borrow().cancel();
         let list = search::as_folder(&self.root.borrow(), &self.found.borrow().lock().unwrap());
         self.close();
-        self.app.show_results(self.side, list);
+        self.app.show_results(self.side, list, "Search results");
     }
 }

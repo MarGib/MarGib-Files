@@ -377,12 +377,12 @@ fn an_author_is_needed() {
     f.write("r/a", "x");
     assert!(r.log(Path::new(""), false, 0).unwrap().is_empty());
     let changes = status(&r).changes;
-    assert!(!r.has_author().unwrap());
+    assert_eq!(r.author().unwrap(), None);
     assert_eq!(why(r.commit("x", &changes)), Reason::NoAuthor);
     assert_eq!(listed(&status(&r)), "N a");
     assert!(status(&r).changes[0].is_untracked);
     r.set_author("Zażółć Gęślą", "z@example.org").unwrap();
-    assert!(r.has_author().unwrap());
+    assert_eq!(r.author().unwrap().as_deref(), Some("Zażółć Gęślą"));
     r.commit("x", &changes).unwrap();
 }
 
