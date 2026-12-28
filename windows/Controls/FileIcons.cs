@@ -39,10 +39,9 @@ internal static class FileIcons
     /// <summary>After the theme has changed.</summary>
     public static void Forget() => Cache.Clear();
 
-    /// <param name="usual">The usual colors, for windows that do not follow the theme.</param>
-    public static Drawing Get(string kind, bool usual = false, bool selected = false)
+    public static Drawing Get(string kind, bool selected = false)
     {
-        var own = usual ? null : Services.ThemeService.KindColor(kind, selected);
+        var own = Services.ThemeService.KindColor(kind, selected);
         string key = own == null ? kind : kind + (selected ? "!" : "*");
         if (Cache.TryGetValue(key, out var ready)) return ready;
         var g = new DrawingGroup();

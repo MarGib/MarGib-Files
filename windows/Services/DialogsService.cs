@@ -61,8 +61,9 @@ public static class DialogsService
         var main = Ui.Button(win, yes ?? T(isDanger ? "Delete" : "Continue"), () => { result = true; win.Close(); }, main: true);
         if (isDanger)
         {
-            main.Background = main.BorderBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0x1E, 0x1E));
-            main.Foreground = System.Windows.Media.Brushes.White;
+            main.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "DangerBg");
+            main.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
+            main.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
         }
         win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, Ui.Cancel(win), main));
         win.ShowDialog();

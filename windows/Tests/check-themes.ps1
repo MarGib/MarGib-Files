@@ -16,7 +16,7 @@ $surfaces = 'BgPrimary', 'BgCard', 'BgSurface', 'BgSurfaceHover', 'ChromeHover',
 foreach ($text in 'TextPrimary', 'TextSecondary', 'TextMuted', 'AccentBlue', 'AccentIndigo', 'AccentGreen', 'AccentAmber', 'AccentRed') { foreach ($surface in $surfaces) { $pairs.Add(@($text, $surface, 4.5)) } }
 foreach ($row in 'CmpUniqueBg', 'CmpNewerBg', 'CmpDiffBg', 'SelectionIdleBg') { foreach ($text in 'TextPrimary', 'TextSecondary') { $pairs.Add(@($text, $row, 4.5)) } }
 foreach ($row in 'BgPrimary', 'BgAltRow', 'BgTabHover') { $pairs.Add(@('TextPrimary', $row, 7)) }
-$pairs.Add(@('SelectionText', 'SelectionBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonHoverBg', 4.5))
+$pairs.Add(@('SelectionText', 'SelectionBg', 4.5)); $pairs.Add(@('DangerText', 'DangerBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonBg', 4.5)); $pairs.Add(@('ButtonText', 'ButtonHoverBg', 4.5))
 
 $problems = 0
 foreach ($id in $ids) {

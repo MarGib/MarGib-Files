@@ -11,9 +11,8 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
     public enum Kind { Bars, Wave, Both }
 
     private const int Count = 56;
-    private static readonly System.Windows.Media.Brush[] Colors = MakeColors();
-    private static readonly System.Windows.Media.Brush Cap = Frozen(new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, 248, 250, 252)));
-    private static readonly System.Windows.Media.Pen Line = MakeLine();
+    private readonly System.Windows.Media.Brush[] _colors = MakeColors();
+    private readonly System.Windows.Media.Pen _line = MakeLine();
 
     private readonly WasapiLoopbackService _sound = new();
     private readonly float[] _wave = new float[128], _levels = new float[Count];
@@ -41,12 +40,13 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
     {
         double width = ActualWidth, height = ActualHeight, step = width / Count;
         if (width < 1 || height < 8) return;
+        var top = (System.Windows.Media.Brush)FindResource("TextPrimary");
         if (Shown != Kind.Wave)
             for (int i = 0; i < Count; i++)
             {
                 double bar = 4 + _heights[i] * (height - 8), cap = 4 + _caps[i] * (height - 8);
-                dc.DrawRoundedRectangle(Colors[i], null, new Rect(i * step + 1, height - bar, Math.Max(1, step - 2), bar), 1.5, 1.5);
-                dc.DrawRectangle(Cap, null, new Rect(i * step + 1, height - cap - 3, Math.Max(1, step - 2), 2));
+                dc.DrawRoundedRectangle(_colors[i], null, new Rect(i * step + 1, height - bar, Math.Max(1, step - 2), bar), 1.5, 1.5);
+                dc.DrawRectangle(top, null, new Rect(i * step + 1, height - cap - 3, Math.Max(1, step - 2), 2));
             }
         if (Shown == Kind.Bars) return;
         var shape = new StreamGeometry();
@@ -57,12 +57,20 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
                 if (i == 0) g.BeginFigure(point, false, false); else g.LineTo(point, true, true);
             }
         shape.Freeze();
-        dc.DrawGeometry(null, Line, shape);
+        dc.DrawGeometry(null, _line, shape);
     }
 
     public void Dispose() => _sound.Dispose();
 
     private static T Frozen<T>(T item) where T : Freezable { item.Freeze(); return item; }
+
+    /// <summary>From 0 to 1: a rainbow, or the way from one color of the theme to another.</summary>
+    private static System.Windows.Media.Color ColorAt(double place)
+    {
+        if (ThemeService.BarColors() is not { } own) return ThemeService.OnBackground(Hue(place * 300));
+        byte Part(byte from, byte to) => (byte)(from + (to - from) * place);
+        return System.Windows.Media.Color.FromRgb(Part(own.From.R, own.To.R), Part(own.From.G, own.To.G), Part(own.From.B, own.To.B));
+    }
 
     private static System.Windows.Media.Color Hue(double h)
     {
@@ -75,7 +83,7 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
         var all = new System.Windows.Media.Brush[Count];
         for (int i = 0; i < Count; i++)
         {
-            var c = Hue(i * 300.0 / Count);
+            var c = ColorAt((double)i / Count);
             all[i] = Frozen(new LinearGradientBrush(c, System.Windows.Media.Color.FromArgb(150, c.R, c.G, c.B), 90));
         }
         return all;
@@ -84,7 +92,7 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
     private static System.Windows.Media.Pen MakeLine()
     {
         var brush = new LinearGradientBrush { StartPoint = new System.Windows.Point(0, 0.5), EndPoint = new System.Windows.Point(1, 0.5) };
-        for (int i = 0; i <= 6; i++) brush.GradientStops.Add(new GradientStop(Hue(i * 50), i / 6.0));
+        for (int i = 0; i <= 6; i++) brush.GradientStops.Add(new GradientStop(ColorAt(i / 6.0), i / 6.0));
         return Frozen(new System.Windows.Media.Pen(Frozen(brush), 2.2) { LineJoin = PenLineJoin.Round });
     }
 }

@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using SystemColors = System.Windows.SystemColors;
 using Microsoft.Win32;
 using static MarGibFiles.Services.LocalizationService;
 using Color = System.Windows.Media.Color;
@@ -203,6 +204,13 @@ public static class ThemeService
         foreach (var pair in Build(p)) res[pair.Key] = Frozen(new SolidColorBrush(pair.Value));
         res["WindowBgGradient"] = Frozen(new SolidColorBrush(p.Chrome));
         res["CardBgGradient"] = Frozen(new SolidColorBrush(p.Background));
+        // Parts drawn by Windows itself, such as the corner between two scroll bars, take the colors of the theme too
+        foreach (var (key, name) in new (ResourceKey, string)[]
+        {
+            (SystemColors.ControlBrushKey, "BgPrimary"), (SystemColors.WindowBrushKey, "BgPrimary"), (SystemColors.ControlTextBrushKey, "TextPrimary"), (SystemColors.WindowTextBrushKey, "TextPrimary"),
+            (SystemColors.GrayTextBrushKey, "TextSecondary"), (SystemColors.HighlightBrushKey, "SelectionBg"), (SystemColors.HighlightTextBrushKey, "SelectionText"),
+            (SystemColors.InactiveSelectionHighlightBrushKey, "SelectionIdleBg"), (SystemColors.InactiveSelectionHighlightTextBrushKey, "TextPrimary"), (SystemColors.HotTrackBrushKey, "AccentBlue")
+        }) res[key] = res[name];
 
         foreach (Window w in System.Windows.Application.Current.Windows) ColorTitleBar(w);
         Changed?.Invoke();
@@ -260,7 +268,7 @@ public static class ThemeService
         {
             ["BgPrimary"] = p.Background, ["BgPopup"] = p.Background, ["BgCard"] = p.Chrome, ["BgSurface"] = p.Surface, ["BgBadge"] = p.Surface,
             ["BgSurfaceHover"] = pointed, ["BgTabSelected"] = pointed, ["BgTabHover"] = Own("Hover"), ["BgAltRow"] = Own("Stripe"),
-            ["BgInput"] = p.Dark ? Mix(p.Background, Colors.Black, 0.18) : Colors.White,
+            ["BgInput"] = p.Background,
             // On the darker bars of light themes a lighter color stands out, and texts on it are even clearer
             ["ChromeHover"] = p.Dark ? pointed : Mix(p.Chrome, Colors.White, 0.45),
             ["BorderSubtle"] = Own("Border"), ["BorderControl"] = Own("Border"), ["BorderHover"] = p.Accent, ["GridLineBrush"] = Mix(p.Background, Own("Border"), 0.5),
@@ -269,6 +277,7 @@ public static class ThemeService
             ["SelectionBg"] = Own("Selection"), ["SelectionText"] = Own("SelectionText"), ["SelectionIdleBg"] = Own("SelectionIdle"),
             ["SizeBar"] = Mix(p.Background, p.Accent, 0.6),
             ["ButtonBg"] = Own("Selection"), ["ButtonHoverBg"] = Mix(Own("Selection"), p.Dark ? Colors.White : Colors.Black, 0.14), ["ButtonText"] = Own("SelectionText"),
+            ["DangerBg"] = Own("Bad"), ["DangerText"] = p.Dark ? Colors.Black : Colors.White,
             ["CmpUniqueBg"] = Own("CmpUnique"), ["CmpNewerBg"] = Own("CmpNewer"), ["CmpDiffBg"] = Own("CmpDiff")
         };
         foreach (string kind in KindColors.Keys)
@@ -344,6 +353,8 @@ public static class ThemeService
             ["ButtonBg"] = Hex(strong ? "#FFD60A" : "#2563EB"),
             ["ButtonHoverBg"] = Hex(strong ? "#FFE45C" : "#1D4ED8"),
             ["ButtonText"] = strong ? Colors.Black : Colors.White,
+            ["DangerBg"] = Hex("#C81E1E"),
+            ["DangerText"] = Colors.White,
             ["CmpUniqueBg"] = Tint("#22C55E", p.Dark ? 0.22 : 0.18),
             ["CmpNewerBg"] = Tint("#3B82F6", p.Dark ? 0.30 : 0.20),
             ["CmpDiffBg"] = Tint("#F59E0B", p.Dark ? 0.22 : 0.20)
@@ -360,11 +371,24 @@ public static class ThemeService
         return c;
     }
 
-    /// <summary>Quick Look stays dark in every theme, as pictures and films look best that way.</summary>
-    public static void UseDarkColors(Window window)
+    /// <summary>A dialog has the background of the lists, so its text fields take the color of buttons to stand out.</summary>
+    public static void UseDialogColors(Window window)
     {
-        foreach (var pair in Build(Find(IsDark ? Current : "ocean"))) window.Resources[pair.Key] = Frozen(new SolidColorBrush(pair.Value));
+        void Use()
+        {
+            var p = Find(Current);
+            if (p.Exact != null) window.Resources["BgInput"] = Frozen(new SolidColorBrush(p.Surface)); else window.Resources.Remove("BgInput");
+        }
+        Use();
+        Changed += Use;
+        window.Closed += (_, _) => Changed -= Use;
     }
+
+    /// <summary>The usual color, or a deeper one where it would be hard to see on the background of the lists.</summary>
+    internal static Color OnBackground(Color color) => Readable(color, Find(Current).Background, 2.4);
+
+    /// <summary>Two colors for moving bars in themes that choose their colors; the others have a rainbow.</summary>
+    internal static (Color From, Color To)? BarColors() => Find(Current) is { Exact: { } exact } p ? (p.Accent, Hex(exact["Info"])) : null;
 
     /// <summary>The same color, deepened or lightened until an icon of it is clearly visible on the window background.</summary>
     public static System.Windows.Media.Brush IconBrush(System.Windows.Media.Brush brush) =>

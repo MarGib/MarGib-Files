@@ -52,7 +52,7 @@ public static class EditorService
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, IsUndoEnabled = true
         };
         System.Windows.Automation.AutomationProperties.SetName(body, name);
-        body.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");
+        body.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgPrimary");
 
         var status = Ui.Note("");
         status.TextWrapping = TextWrapping.NoWrap;

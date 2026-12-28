@@ -52,6 +52,7 @@ internal sealed class SettingsWindow : Window
         SetResourceReference(ForegroundProperty, "TextPrimary");
         FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
         ShowInTaskbar = false;
+        ThemeService.UseDialogColors(this);
         Build();
 
         PreviewKeyDown += (_, e) =>

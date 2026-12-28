@@ -37,9 +37,10 @@
     <Reference Include="Windows.Storage" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Storage.winmd" IsWinMDFile="true" Private="false" />
   </ItemGroup>
 
-  <!-- A manual that names a command or a text which does not exist stops the build -->
-  <Target Name="CheckTexts" BeforeTargets="PackTexts" Inputs="@(TextFile);MainWindow.Commands.cs;Tests/check-texts.ps1" Outputs="$(IntermediateOutputPath)texts.checked">
+  <!-- A manual that names a command or a text which does not exist stops the build, and so does a color outside the themes -->
+  <Target Name="CheckTexts" BeforeTargets="PackTexts" Inputs="@(TextFile);@(Compile);@(Page);@(ApplicationDefinition);Tests/check-texts.ps1;Tests/check-colors.ps1" Outputs="$(IntermediateOutputPath)texts.checked">
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-texts.ps1&quot;" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-colors.ps1&quot;" />
     <MakeDir Directories="$(IntermediateOutputPath)" />
     <Touch Files="$(IntermediateOutputPath)texts.checked" AlwaysCreate="true" />
   </Target>

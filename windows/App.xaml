@@ -8,6 +8,8 @@
         <SolidColorBrush x:Key="BgSurface" Color="#1B263B" />
         <SolidColorBrush x:Key="BgSurfaceHover" Color="#283750" />
         <SolidColorBrush x:Key="ChromeHover" Color="#283750" />
+        <SolidColorBrush x:Key="DangerBg" Color="#C81E1E" />
+        <SolidColorBrush x:Key="DangerText" Color="#FFFFFF" />
         <SolidColorBrush x:Key="BgInput" Color="#0D1526" />
         <SolidColorBrush x:Key="BgAltRow" Color="#141F33" />
         <SolidColorBrush x:Key="BgTabSelected" Color="#1B2A46" />
@@ -199,6 +201,7 @@
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="CaretBrush" Value="{DynamicResource AccentBlue}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBlue}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -221,6 +224,7 @@
             <Setter Property="Background" Value="{DynamicResource BgInput}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
             <Setter Property="CaretBrush" Value="{DynamicResource AccentBlue}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBlue}" />
             <Setter Property="Padding" Value="6,4" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -374,6 +378,49 @@
             </Setter>
         </Style>
 
+        <!-- The frame of what is reached with Tab -->
+        <Style x:Key="{x:Static SystemParameters.FocusVisualStyleKey}">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate><Rectangle Margin="-2" RadiusX="8" RadiusY="8" StrokeThickness="1.6" Stroke="{DynamicResource AccentBlue}" SnapsToDevicePixels="True" /></ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ScrollPage" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Border Height="4" CornerRadius="2" Margin="7,0" VerticalAlignment="Center" Background="{DynamicResource SelectionIdleBg}" BorderBrush="{DynamicResource BorderControl}" BorderThickness="0.6" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="4" CornerRadius="2" Margin="7,0,-7,0" VerticalAlignment="Center" Background="{DynamicResource AccentBlue}" /></Grid></ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource ScrollPage}" /></Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14" Focusable="False">
+                                        <Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Fill="{DynamicResource AccentBlue}" Stroke="{DynamicResource BgCard}" StrokeThickness="2" /></ControlTemplate></Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Parts of the settings window -->
         <Style x:Key="SwitchStyle" TargetType="CheckBox">
             <Setter Property="Cursor" Value="Hand" />
@@ -456,12 +503,6 @@
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="ScrollPage" TargetType="RepeatButton">
-            <Setter Property="Focusable" Value="False" />
-            <Setter Property="Template">
-                <Setter.Value><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate></Setter.Value>
             </Setter>
         </Style>
         <Style TargetType="ScrollBar">
