@@ -605,6 +605,23 @@ static void TestPartOfList(void) {
         CheckCopies(phone, i, __LINE__);
         CHECK(i.end == MGImportDone && !i.failed.count && i.doneFiles == 200, @"%lu failed", i.failed.count);
     }
+    // The cable slips out while the list is read: it ends without an error, and a moment later the phone is gone. Again and again.
+    for (int times = 1; times <= 4; times++) {
+        MGFakePhone *phone = PhoneWith(200, 0);
+        __weak MGFakePhone *weak = phone;
+        __block int torn = 0;
+        void (^tear)(void) = ^{
+            MGFakePhone *me = weak;
+            if (torn++ >= times) { me->hides = 0; return; }
+            me->hides = 150;
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC), dispatch_get_global_queue(0, 0), ^{ [weak become:MGPhoneAway for:0.02]; });
+        };
+        phone->onRead = ^(int n, MGPhoto *p, int64_t at) { if (n == 30) tear(); };
+        phone->onReconnect = tear;
+        MGImport *i = Import(phone, [NSString stringWithFormat:@"torn%d", times], nil, nil);
+        CheckCopies(phone, i, __LINE__);
+        CHECK(i.end == MGImportDone && !i.failed.count && i.verified == 200, @"%d times: %lu failed, %lu verified", times, i.failed.count, i.verified);
+    }
     // One photo was really deleted: that is soon clear, and all others are copied.
     MGFakePhone *phone = PhoneWith(100, 0);
     __weak MGFakePhone *weak = phone;

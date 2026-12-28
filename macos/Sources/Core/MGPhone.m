@@ -176,6 +176,7 @@ static const BOOL Deletes = NO;
     NSArray<ICCameraItem *> *items = device.mediaFiles;
     int turn = ++_reading;
     [self take:items from:0 turn:turn add:add done:^{
+        if (!device.hasOpenSession) return;   // it went away meanwhile, and the list may be torn off
         self->_files = files;
         @synchronized (self) { self->_paths = paths; }
         self.found = photos.count;

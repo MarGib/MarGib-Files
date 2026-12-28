@@ -240,6 +240,9 @@ static NSData *SumOf(const void *bytes, size_t length) {
             if (![self rest:MIN(0.2, patience / 4)]) return MGCancelled;
         }
         if ([_source at:path].count) return MGGood;
+        // A cable that slips out in the middle of the list ends it without an error. Then the phone is gone a moment later.
+        if (![self rest:MIN(1, patience)]) return MGCancelled;
+        if ([self phoneState] != MGPhoneReady || _source.photos != now) return MGPhoneFailed;
         same = now.count == before.count ? same + 1 : 0;
         _settled = now;
     }

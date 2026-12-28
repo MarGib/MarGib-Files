@@ -549,7 +549,11 @@ static MGPhoneWindow *window;
     [_free setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     MGButton *choose = [MGButton title:L(@"Choose…") run:^{ [me chooseFolder]; }];
     NSView *row = MGRow(@[place, _free, choose]);
-    [row.widthAnchor constraintGreaterThanOrEqualToConstant:360].active = YES;
+    // The path has no width of its own. Without these it is anybody's guess, and sometimes the button ended outside the window.
+    NSLayoutConstraint *wide = [place.widthAnchor constraintEqualToConstant:1000];
+    wide.priority = 50;
+    [NSLayoutConstraint activateConstraints:@[wide, [row.widthAnchor constraintGreaterThanOrEqualToConstant:360],
+        [place.leadingAnchor constraintEqualToAnchor:row.leadingAnchor], [choose.trailingAnchor constraintEqualToAnchor:row.trailingAnchor]]];
     _layouts = [NSPopUpButton new];
     NSArray *titles = @[[L(@"Year and month") stringByAppendingString:@" (2026 › 2026-07)"], [L(@"Month") stringByAppendingString:@" (2026-07)"], L(@"Year"), L(@"As on the phone"), L(@"No folders")];
     for (NSUInteger i = 0; i < titles.count; i++) { [_layouts addItemWithTitle:titles[i]]; _layouts.lastItem.tag = i; }
