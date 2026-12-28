@@ -25,46 +25,46 @@ Chroni go macOS. Otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 macOS łączy zgodę z podpisem aplikacji, a bez płatnego certyfikatu podpis zmienia się z każdą wersją. Kliknij jeszcze raz **Pozwól**, a gdy pytanie się nie pojawi, otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 
 **Co oznacza mała chmurka przy pliku?**
-Plik jest tylko w iCloud, żeby oszczędzać miejsce na Macu. Pobierze się, gdy go otworzysz.
+Plik jest tylko w chmurze, na przykład w iCloud lub OneDrive, żeby oszczędzać miejsce na komputerze. Pobierze się, gdy go otworzysz lub skopiujesz.
 
 **Zastąpiłem plik przez pomyłkę.**
-Naciśnij `⌘Z` albo `Ctrl+Z`. Stary plik jest też w Koszu. **Synchronizacji** na Windows nie da się cofnąć, więc starego pliku szukaj w Koszu. Dyski sieciowe i niektóre dyski USB nie mają Kosza.
+Naciśnij `⌘Z` albo `Ctrl+Z`. Stary plik jest też w Koszu. Dyski sieciowe i niektóre dyski USB nie mają Kosza.
 
-**Klawisze F zmieniają na Macu głośność lub jasność.**
-Przytrzymaj `fn` albo włącz **Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Klawisze funkcyjne → Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych**.
+**Klawisze F zmieniają głośność lub jasność.**
+Przytrzymaj `fn`. Na wielu laptopach z Windows `Fn+Esc` przełącza klawisze na stałe. Na Macu możesz włączyć **Ustawienia systemowe → Klawiatura → Skróty klawiszowe → Klawisze funkcyjne → Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych**.
 
 ## Telefon i odtwarzacz
 
 **Mojego iPhone'a nie ma na liście.**
 Odblokuj go, podłącz kabel i stuknij **Zaufaj**. Spróbuj innego kabla, bo niektóre tylko ładują.
 
-**Mojego telefonu z Androidem nie ma na liście (macOS).**
+**Mojego telefonu z Androidem nie ma na liście.**
 Rozwiń powiadomienia, stuknij to o USB i wybierz **Przesyłanie zdjęć (PTP)**.
 
 **Część zdjęć się nie skopiowała.**
 Lista na końcu podaje powód. Przy włączonych Zdjęciach iCloud i opcji **Optymalizuj pamięć iPhone'a** oryginał może być tylko w iCloud. Najpierw pobierz go w telefonie albo weź z iCloud.
 
 **Film się nie odtwarza.**
-Aplikacja korzysta z dekoderów systemu. Na Macu większość filmów DivX i Xvid, dźwięk DTS, VP8 i WMV wymagają innego programu, a odtwarzacz proponuje jego otwarcie. Na Windows brakujący kodek, na przykład HEVC, można dodać z Microsoft Store.
+Aplikacja korzysta z dekoderów systemu. Na Macu większość filmów DivX i Xvid, dźwięk DTS, VP8 i WMV wymagają innego programu, a na Windows może brakować kodeka, na przykład HEVC, który jest w Microsoft Store. Odtwarzacz proponuje wtedy otwarcie filmu w innym programie.
 
 **Nie widać napisów.**
-Umieść je w tym samym folderze, z nazwą jak film: `Film.mkv` i `Film.srt`. Na Macu `C` pozwala wybrać plik samodzielnie.
+Umieść je w tym samym folderze, z nazwą jak film: `Film.mkv` i `Film.srt`. `C` pozwala wybrać plik samodzielnie.
 
 ## Sieć
 
 **Czy mogę przenosić pliki na serwer i z serwera?**
 Kopiowanie działa, przenoszenie nie. Skopiuj pliki, sprawdź je, a potem usuń oryginały.
 
-**Dlaczego FTP pomija całe foldery?**
-Transfery FTP obejmują tylko pliki. Spakuj najpierw folder do ZIP.
+**Windows pisze, że nie zna certyfikatu mojego serwera.**
+Aplikacja pokazuje odcisk certyfikatu i wysyła hasło dopiero wtedy, gdy go zaakceptujesz. Porównaj odcisk z tym, który podaje właściciel serwera.
 
 **Gdzie są zapisane moje hasła?**
-Nigdzie. Wpisujesz hasło przy każdym połączeniu.
+Nigdzie, chyba że sam tak wybierzesz. Wtedy są w Pęku kluczy na Macu i w Menedżerze poświadczeń na Windows, nigdy w plikach aplikacji.
 
 ## Pozostałe
 
 **Czy aplikacja wysyła jakieś dane?**
-Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz. Na Macu to pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
+Nie. Nie ma telemetrii ani konta. Aplikacja pyta GitHuba, czy jest nowa wersja, a poza tym łączy się tylko z serwerami, które wpiszesz. To pytanie wyłączysz w ustawieniach: **Sam szuka nowych wersji**.
 
 **Czy działa na Linuksie?**
 Nie. Są wersje na macOS i Windows.
@@ -73,7 +73,7 @@ Nie. Są wersje na macOS i Windows.
 Aplikacja sama o niej powie i zaktualizuje się po Twoim kliknięciu. [Jak to działa](installation.pl.md#aktualizacja). Żeby dostać też e-mail, wybierz na GitHubie **Watch → Custom → Releases**.
 
 **Aktualizacja się nie udała.**
-Obecna wersja zostaje, więc możesz pracować dalej. Na Macu aplikacja musi być w folderze, w którym możesz zapisywać, zwykle w Aplikacjach. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
+Obecna wersja zostaje, więc możesz pracować dalej. Aplikacja musi być w folderze, w którym możesz zapisywać, na Macu zwykle w Aplikacjach. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
 
 **Znalazłem błąd.**
 [Zgłoś go](https://github.com/MarGib/MarGib-Files/issues/new/choose), po polsku lub angielsku.

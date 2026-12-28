@@ -17,16 +17,20 @@ Written natively for each system, with no bundled libraries.
 
 [**Download**](#download) · [**User guide**](docs/guide.md) · [**Shortcuts**](docs/shortcuts.md) · [**Questions**](docs/faq.md) · [**Changes**](CHANGELOG.md)
 
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg"><img src="docs/images/download-macos.svg" height="56" alt="Download for macOS"></a>
+&nbsp;
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe"><img src="docs/images/download-windows.svg" height="56" alt="Download for Windows"></a>
+
 <img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files on macOS: two panels, filtering, preview and transfers">
 
 </div>
 
 ## Download
 
-| System | File | Size | Installation |
-|---|---|---|---|
-| **macOS 13 or newer**<br>Apple Silicon and Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | about 2 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
-| **Windows 10 or 11** | [**⬇ MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | about 0.4 MB | None, [one portable file](docs/installation.md#windows) |
+| System | File | Installation |
+|---|---|---|
+| **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
+| **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>0.8 MB | None, [one portable file](docs/installation.md#windows) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so both systems warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
@@ -34,75 +38,94 @@ Written natively for each system, with no bundled libraries.
 ## Why MarGib Files
 
 - **Everything next to each other.** Source on the left, target on the right. One key copies, one key moves.
-- **Fast.** On an Apple M5 a folder with 100,000 files opens in about 0.13 s, and filtering it takes 0.01 to 0.04 s. [How it was measured](macos/README.md#speed-and-size)
-- **Small.** Both downloads together take less than 2.5 MB, because each version uses what its system already contains.
-- **Careful with your files.** Undo, a side-by-side view of conflicts, replaced files in the Trash or Recycle Bin.
+- **Fast.** A folder with 20,000 files opens in 10 ms on a Mac and in 65 ms on Windows. [How it was measured](#speed)
+- **Small.** Both downloads together take less than 3 MB, because each version uses what its system already contains.
+- **Careful with your files.** A copy gets its final name only when it is complete. Replaced files go to the Trash or Recycle Bin, and undo brings them back.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
+![MarGib Files on Windows: two panels, filtering, comparing, renaming, films and themes](windows/screenshots/preview.gif)
+
 ## What it can do
 
-| | |
+| Area | What you get |
 |---|---|
-| **Panels** | Tabs, history, clickable path, bookmarks, sidebar with disks and places, instant filter, all files from subfolders in one list |
+| **Panels** | Tabs, history, clickable path, bookmarks, sidebar with places, cloud folders, phones and disks, instant filter, all files from subfolders in one list |
 | **Transfers** | Background queue with speed, time left, pause and cancel. The computer stays awake until the copy is done |
-| **Photos** | Originals from an iPhone, an Android phone or a camera on a Mac, from memory cards and USB disks on Windows. Interrupted copies continue |
-| **Looking inside** | Quick Look, preview pane, text editor, audio and video player with subtitles |
+| **Photos** | Originals from an iPhone, an Android phone or a camera over the cable. Interrupted copies continue |
+| **Looking inside** | Quick Look for pictures, PDF and text, preview pane, text editor, audio and video player with subtitles |
 | **Finding** | Search by name and by text inside files, duplicates, folder sizes |
 | **Order** | Compare and synchronize folders, compare text files, rename many files with a live preview, color tags |
-| **Archives and safety** | ZIP, AES-256 encryption, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
-| **Network** | FTP and FTPS in a panel, SFTP, Windows shares (SMB) |
+| **Archives and safety** | ZIP, AES-256 encryption shared by both systems, splitting and joining, SHA-256 and MD5 checksums, metadata and EXIF |
+| **Network** | FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares (SMB) |
 | **Help and updates** | A manual inside the app, opened with `F1`. New versions are found by themselves and installed when you click |
-| **Your way** | Themes, keyboard shortcuts for everything common, your own commands, 10 languages |
+| **Your way** | Seven themes, keyboard shortcuts for everything common, your own commands, 10 languages |
 
-The two versions are separate native programs, so some details differ. The [user guide](docs/guide.md) describes every function and marks what works only on one system.
+Both versions are separate native programs with the same menus and functions. The few differences are marked in the [user guide](docs/guide.md).
 
 ## A closer look
 
 ### Transfers that tell you what happens
 
-Speed, current file, files done and left, remaining time. Pause and continue whenever you like.
+Speed, current file, files done and left, remaining time. Pause and continue whenever you like. **On both systems; the picture shows Windows.**
 
-![Transfer queue](macos/screenshots/03-transfers.png)
+![Transfer queue on Windows](windows/screenshots/03-transfers.png)
 
 ### No guessing when a file already exists
 
-Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip.
+Both files are shown side by side with date and size. Keep both, replace, replace only older ones, or skip. **On both systems;** the Mac shows all conflicts in one window, Windows asks file by file or once for all.
 
-<img src="macos/screenshots/12-conflict.png" width="620" alt="Conflict window">
+<img src="macos/screenshots/12-conflict.png" width="620" alt="Conflict window on macOS">
 
 ### Photos from a phone, down to the last file
 
-A loose cable or a locked phone only pauses the copy. It continues from the same place, checks the size of every file and lists what could not be copied, with the reason.
+A loose cable or a locked phone only pauses the copy. It continues from the same place, checks the size of every file and lists what could not be copied, with the reason. **On both systems.**
 
-<img src="macos/screenshots/07-phone.png" width="620" alt="Photos from a phone">
+<img src="windows/screenshots/07-phone.png" width="620" alt="Photos from a phone on Windows">
 
 ### A player that finds the subtitles
 
-On a Mac it plays MP4, MOV, MKV, WebM and some AVI files, resumes where you stopped and finds subtitles in the folder.
+It resumes where you stopped and loads subtitles that lie next to the film. **On both systems;** the Mac also reads subtitles and sound tracks from inside MKV files.
 
-![Player](macos/screenshots/09-player.png)
+![Player on macOS](macos/screenshots/09-player.png)
 
 ### A manual that is always at hand
 
-`F1` opens every function, button and shortcut, with pictures and a search field.
+`F1` opens every function, button and shortcut, with a search field, in ten languages. **On both systems.**
 
-<img src="macos/screenshots/24-help.png" width="720" alt="MarGib Files Help">
+<img src="windows/screenshots/24-help.png" width="720" alt="MarGib Files Help on Windows">
+
+### Seven themes, light and dark
+
+The contrast of text is at least 4.5 : 1 in every one of them. **On both systems.**
+
+![Themes on macOS](macos/screenshots/23-themes.png)
 
 <details>
-<summary><b>More pictures: comparing, renaming, searching, themes</b></summary>
+<summary><b>More pictures: both systems side by side</b></summary>
 
-| | |
+| macOS | Windows |
 |---|---|
-| ![Comparing folders](macos/screenshots/02-compare.png)<br>Comparing two folders | ![Renaming many files](macos/screenshots/05-multi-rename.png)<br>Renaming many files |
-| ![Searching](macos/screenshots/10-search.png)<br>Searching by name and text | ![Synchronizing](macos/screenshots/11-sync.png)<br>Synchronizing folders |
-| ![Light theme](macos/screenshots/04-light-preview.png)<br>Light theme with the preview pane | ![Themes](macos/screenshots/23-themes.png)<br>Themes |
+| ![Two panels on macOS](macos/screenshots/01-dual-pane.png)<br>Two panels | ![Two panels on Windows](windows/screenshots/01-dual-pane.png)<br>Two panels |
+| ![Comparing folders on macOS](macos/screenshots/02-compare.png)<br>Comparing two folders | ![Comparing folders on Windows](windows/screenshots/02-compare.png)<br>Comparing two folders |
+| ![Light theme on macOS](macos/screenshots/04-light-preview.png)<br>Light theme with the preview pane | ![Light theme on Windows](windows/screenshots/04-light-preview.png)<br>Light theme with the preview pane |
+| ![Renaming on macOS](macos/screenshots/05-multi-rename.png)<br>Renaming many files | ![Renaming on Windows](windows/screenshots/05-multi-rename.png)<br>Renaming many files |
+| ![Searching on macOS](macos/screenshots/10-search.png)<br>Searching by name and text | ![Searching on Windows](windows/screenshots/10-search.png)<br>Searching by name and text |
+| ![Synchronizing on macOS](macos/screenshots/11-sync.png)<br>Synchronizing folders | ![Synchronizing on Windows](windows/screenshots/11-sync.png)<br>Synchronizing folders |
 
 </details>
 
-### On Windows
+## Speed
 
-![MarGib Files on Windows](windows/screenshots/preview.gif)
+Median time from the command to the finished list.
+
+| | macOS | Windows |
+|---|---|---|
+| Start of the app | 0.26 s | 1.1 s |
+| Folder with 300 files (Windows: 120) | 9 ms | 9 ms |
+| Folder with 20,000 files | 10 ms | 65 ms |
+
+The Mac has an Apple M5. The two computers differ, so the columns do not compare the systems. [More about the Mac](macos/README.md#speed-and-size), [more about Windows](windows/README.md#speed)
 
 ## First steps
 
@@ -134,7 +157,7 @@ On most Macs the F keys need `fn`. [All shortcuts](docs/shortcuts.md)
 
 English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian.
 
-The macOS version is complete in all ten, including its manual. The Windows version is in English and Polish. In the other eight languages it has the sidebar, menu titles, some commands, main buttons and columns; the rest appears in English. [How to add or correct a translation](CONTRIBUTING.md#translations)
+Both versions are complete in all ten, including the manual. [How to add or correct a translation](CONTRIBUTING.md#translations)
 
 ## Report a problem or an idea
 

@@ -78,13 +78,18 @@ Program nie ma płatnego certyfikatu, dlatego SmartScreen może pokazać okno **
 
 ### Aktualizacja
 
-Program szuka nowej wersji przy każdym uruchomieniu. Gdy ją znajdzie, na górze okna pojawia się przycisk z jej numerem. Kliknij go i potwierdź: program poczeka na koniec kopiowania, pobierze nowy plik, porówna jego sumę SHA-256 z podaną na GitHubie, podmieni się i uruchomi ponownie z Twoimi ustawieniami. Gdy suma się nie zgadza, nic się nie zmienia. Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…**
+Program szuka nowej wersji przy uruchomieniu i potem co sześć godzin. Gdy ją znajdzie, informuje o tym przycisk na górze okna, który czeka na Ciebie. Kliknij go i wybierz **Zaktualizuj i uruchom**: program pobierze nowy plik, porówna jego sumę SHA-256 z podaną na GitHubie i otworzy się ponownie z tymi samymi folderami, kartami, motywem i ustawieniami.
+
+- Trwające kopiowanie najpierw się kończy.
+- Gdy suma się nie zgadza, nic się nie zmienia.
+- Gdy nowa wersja się nie uruchomi, wraca poprzednia.
+- Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 
 Jeśli program leży w folderze, w którym nie możesz zapisywać, zamknij go i podmień plik ręcznie.
 
 ### Usuwanie
 
-Usuń `MarGibFiles.exe`. Ustawienia są w `%LocalAppData%\MarGibFiles`. Usuń ten folder, jeśli też mają zniknąć.
+Usuń `MarGibFiles.exe`. Ustawienia są w `%LocalAppData%\MarGibFiles`. Usuń ten folder, jeśli też mają zniknąć. Hasła do serwerów, jeśli jakieś zapisałeś, są w Menedżerze poświadczeń Windows. Własne pliki tłumaczeń leżą w folderze `lang` obok programu.
 
 ## Sprawdzanie pobranego pliku
 
