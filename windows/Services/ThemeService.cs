@@ -57,7 +57,10 @@ public static class ThemeService
         ["Lnk"] = ("#64748B", "#94A3B8")
     };
 
-    public static readonly string[] Ids = { "system", "light", "dark", "ocean", "dracula", "solarized", "contrast" };
+    /// <summary>In the order of the lists: like Windows, then the light ones, then the dark ones.</summary>
+    public static readonly string[] LightIds = Palettes.Where(p => !p.Dark).Select(p => p.Id).ToArray();
+    public static readonly string[] DarkIds = Palettes.Where(p => p.Dark).Select(p => p.Id).ToArray();
+    public static readonly string[] Ids = new[] { "system" }.Concat(LightIds).Concat(DarkIds).ToArray();
 
     /// <summary>The chosen theme, which may be "system".</summary>
     public static string Current { get; private set; } = "ocean";
@@ -101,13 +104,13 @@ public static class ThemeService
         Changed?.Invoke();
     }
 
-    /// <summary>Switches between the light theme and the last dark one.</summary>
+    /// <summary>Switches between the last light theme and the last dark one.</summary>
     public static void Toggle()
     {
-        if (IsDark) { _lastDark = Current == "system" ? "ocean" : Current; Apply("light"); }
-        else Apply(_lastDark);
+        if (Current != "system") { if (IsDark) _lastDark = Current; else _lastLight = Current; }
+        Apply(IsDark ? _lastLight : _lastDark);
     }
-    private static string _lastDark = "ocean";
+    private static string _lastDark = "ocean", _lastLight = "light";
 
     private static Palette Find(string id)
     {

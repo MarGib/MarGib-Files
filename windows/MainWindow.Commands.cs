@@ -321,7 +321,11 @@ public partial class MainWindow
     private MenuItem ThemeMenu()
     {
         var menu = Group("theme", "Theme", "toggleDark", "-");
-        foreach (string id in ThemeService.Ids) menu.Items.Add(Choice(ThemeService.Title(id), () => ThemeService.Current == id, () => { ThemeService.Apply(id); SavePreferences(); }, Symbols.Dot(ThemeService.Swatch(id))));
+        foreach (string id in ThemeService.Ids)
+        {
+            if (id == ThemeService.LightIds[0] || id == ThemeService.DarkIds[0]) menu.Items.Add(new Separator());
+            menu.Items.Add(Choice(ThemeService.Title(id), () => ThemeService.Current == id, () => { ThemeService.Apply(id); SavePreferences(); }, Symbols.Dot(ThemeService.Swatch(id))));
+        }
         return menu;
     }
 

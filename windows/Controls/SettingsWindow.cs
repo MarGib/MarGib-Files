@@ -91,7 +91,7 @@ internal sealed class SettingsWindow : Window
 
         var cards = new StackPanel { Margin = new Thickness(20, 14, 20, 20) };
         cards.Children.Add(Card(T("Appearance"),
-            Row(T("Theme:"), Themes(now.Theme)),
+            Themes(now.Theme),
             Row(T("Toolbar icons:"), IconColors(now.Icons)),
             Row(T("Language:"), Choice("language", SupportedLanguages.Select(l => (l.Code, l.DisplayName)), now.Language, (s, v) => s.Language = v)),
             Row(T("Text size:"), TextSize(now.FontSize))));
@@ -215,17 +215,30 @@ internal sealed class SettingsWindow : Window
         return box;
     }
 
+    /// <summary>Light themes in one row and dark ones in the next. The name of the chosen one, or of the one pointed at, is above them.</summary>
     private StackPanel Themes(string selected)
     {
-        var all = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        foreach (string id in ThemeService.Ids)
+        var name = Ui.Text(ThemeService.Title(selected), "TextSecondary", 13);
+        var all = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+        all.Children.Add(Row(T("Theme:"), name));
+        AutomationProperties.SetName(name, ThemeService.Title(selected));
+        foreach (var ids in new[] { new[] { "system" }.Concat(ThemeService.LightIds), ThemeService.DarkIds })
+        {
+            var row = new WrapPanel { Margin = new Thickness(-4, 0, 0, 0) };
+            foreach (string id in ids) row.Children.Add(Tile(id));
+            all.Children.Add(row);
+        }
+        return all;
+
+        RadioButton Tile(string id)
         {
             var tile = new RadioButton { Content = new ThemeSample(id), Tag = "theme-" + id, IsChecked = id == selected, GroupName = "theme", ToolTip = ThemeService.Title(id), Style = (Style)FindResource("ThemeTile") };
             AutomationProperties.SetName(tile, ThemeService.Title(id));
             tile.Checked += (_, _) => Change(s => s.Theme = id);
-            all.Children.Add(tile);
+            tile.MouseEnter += (_, _) => name.Text = ThemeService.Title(id);
+            tile.MouseLeave += (_, _) => name.Text = ThemeService.Title(selected);
+            return tile;
         }
-        return all;
     }
 
     private StackPanel TextSize(double size)

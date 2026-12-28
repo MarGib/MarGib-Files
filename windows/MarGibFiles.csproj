@@ -44,6 +44,12 @@
     <Touch Files="$(IntermediateOutputPath)texts.checked" AlwaysCreate="true" />
   </Target>
 
+  <!-- Text that is hard to read in any theme stops the build -->
+  <Target Name="CheckThemes" AfterTargets="Build" Inputs="@(IntermediateAssembly)" Outputs="$(IntermediateOutputPath)themes.checked">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/Tests/check-themes.ps1&quot; &quot;@(IntermediateAssembly->'%(FullPath)')&quot;" />
+    <Touch Files="$(IntermediateOutputPath)themes.checked" AlwaysCreate="true" />
+  </Target>
+
   <!-- Languages and manuals travel inside the program as one small archive -->
   <Target Name="PackTexts" BeforeTargets="PrepareResources;PrepareResourceNames;AssignTargetPaths" Inputs="@(TextFile)" Outputs="$(IntermediateOutputPath)texts.zip">
     <RemoveDir Directories="$(IntermediateOutputPath)texts" />
