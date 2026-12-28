@@ -1,8 +1,14 @@
-"""A minimal FTP server for the tests: one user, passive mode, files kept in memory. Prints its port."""
+"""A minimal FTP server for the tests: one user, passive mode, files kept in memory. Prints its port.
+
+Some folders behave like servers that are not so kind: in /slow files arrive slowly, in /broken the connection ends in the middle
+of a large file, in /full there is no room for one, /fixed renames nothing, /careful does not rename to a name that is taken,
+/strange does not give a new file another name, and /strict takes no hidden files."""
 import posixpath, socketserver, socket
 
 FILES = {}
-FOLDERS = {"/"}
+FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict"}
+KIND = set(FOLDERS)   # not listed
+MODES = {}
 LOGINS = [0]   # a file named "logins" tells how many there were
 
 
@@ -11,16 +17,16 @@ class Handler(socketserver.StreamRequestHandler):
         self.wfile.write((text + "\r\n").encode())
 
     def listing(self, folder):
-        for path in sorted(FOLDERS - {"/"}):
+        for path in sorted(FOLDERS - KIND):
             if posixpath.dirname(path) == folder:
                 yield f"drwxr-xr-x 2 u g 0 Jan 1 2024 {posixpath.basename(path)}"
         for path, content in FILES.items():
             if posixpath.dirname(path) == folder:
-                yield f"-rw-r--r-- 1 u g {len(content)} Jan 1 2024 {posixpath.basename(path)}"
+                yield f"-{MODES.get(path, 'rw-r--r--')} 1 u g {len(content)} Jan 1 2024 {posixpath.basename(path)}"
 
     def handle(self):
         self.say("220 ready")
-        user = listener = None
+        user = listener = source = None
         here = "/"
         for raw in self.rfile:
             command, _, arg = raw.decode().rstrip("\r\n").partition(" ")
@@ -51,26 +57,52 @@ class Handler(socketserver.StreamRequestHandler):
                 self.say("257 made")
             elif command == "DELE":
                 self.say("250 ok" if FILES.pop(path, None) is not None else "550 missing")
+            elif command == "RNFR":
+                source = path
+                self.say("350 to?" if path in FILES and posixpath.dirname(path) != "/fixed" else "550 no")
+            elif command == "RNTO":
+                folder = posixpath.dirname(path)
+                if source not in FILES or arg.startswith("refused") or folder == "/careful" and path in FILES or folder == "/strange" and source.endswith(".part"):
+                    self.say("550 no")
+                    continue
+                FILES[path] = FILES.pop(source)
+                MODES[path] = MODES.pop(source, "rw-r--r--")
+                self.say("250 ok")
+            elif command == "SITE":
+                mode, _, name = arg.removeprefix("CHMOD ").partition(" ")
+                bits = int(mode, 8)
+                MODES[posixpath.normpath(posixpath.join(here, name))] = "".join(c if bits >> 8 - i & 1 else "-" for i, c in enumerate("rwxrwxrwx"))
+                self.say("200 ok")
             elif command == "EPSV":
                 listener = socket.create_server(("127.0.0.1", 0))
                 self.say(f"229 ok (|||{listener.getsockname()[1]}|)")
             elif command in ("LIST", "RETR", "STOR"):
                 if arg == "logins":
                     FILES[path] = str(LOGINS[0]).encode()
-                if command == "RETR" and path not in FILES or arg.startswith("refused"):
+                if command == "RETR" and path not in FILES or arg.startswith("refused") or command == "STOR" and path.startswith("/strict/."):
                     self.say("550 missing")
                     continue
                 self.say("150 go")
                 data = listener.accept()[0]
                 if command == "STOR":
                     FILES[path] = b""
-                    with data.makefile("rb") as source:
-                        while part := source.read1(65536):
+                    folder = posixpath.dirname(path)
+                    with data.makefile("rb") as incoming:
+                        while part := incoming.read1(65536):
                             if path not in FILES:   # deleted meanwhile
                                 break
                             FILES[path] += part
-                            if arg.startswith("slow"):
+                            if path.startswith("/slow/"):
                                 __import__("time").sleep(0.05)
+                            if folder in ("/broken", "/full") and len(FILES[path]) > 100000:
+                                break
+                    if folder == "/broken" and len(FILES[path]) > 100000:
+                        self.connection.shutdown(socket.SHUT_RDWR)
+                        return data.close()
+                    if folder == "/full" and len(FILES[path]) > 100000:
+                        data.close()
+                        self.say("552 no room")
+                        continue
                 elif command == "RETR":
                     data.sendall(FILES[path])
                 else:
@@ -86,6 +118,9 @@ class Handler(socketserver.StreamRequestHandler):
 
 class Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
+
+    def handle_error(self, request, address):
+        pass   # a cancelled transfer ends like that
 
 
 with Server(("127.0.0.1", 0), Handler) as server:
