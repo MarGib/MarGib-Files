@@ -249,7 +249,7 @@ internal sealed class SettingsWindow : Window
             tile.Checked += (_, _) => Change(s => s.Theme = id);
             var name = Ui.Text(ThemeService.Title(id), id == selected ? "TextPrimary" : "TextSecondary", 11, bold: id == selected);
             name.TextAlignment = TextAlignment.Center;
-            var both = new StackPanel { Width = 86, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+            var both = new StackPanel { Width = 84, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
             both.Children.Add(tile);
             both.Children.Add(name);
             both.MouseLeftButtonUp += (_, _) => tile.IsChecked = true;
