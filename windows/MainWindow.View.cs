@@ -249,7 +249,7 @@ public partial class MainWindow
     };
 
     /// <summary>Applies only what has changed, so a click in the settings never reads folders without need.</summary>
-    private async void ApplySetup(AppSetup s)
+    private void ApplySetup(AppSetup s)
     {
         var before = ReadSetup();
         if (s == before) return;
@@ -275,7 +275,8 @@ public partial class MainWindow
         if (s.DefaultSort != before.DefaultSort) RestoreDefaultSort();
         else if (s.FoldersFirst != before.FoldersFirst) { SortPanel(true); SortPanel(false); }
         SavePreferences();
-        if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+        // Not awaited: an async method would bring back the way of writing numbers of the language before
+        if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) _ = Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
 
     private static string SettingsPath => Path.Combine(

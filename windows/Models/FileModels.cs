@@ -32,7 +32,6 @@ public sealed class FileEntryItem : INotifyPropertyChanged
 
     private string? _cachedFileKind;
     private string? _cachedModifiedDisplay;
-    private string? _cachedSizeDisplay;
 
     private long _sizeBytes;
     /// <summary>Below zero for a folder whose size is not counted yet.</summary>
@@ -43,7 +42,6 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         {
             if (_sizeBytes == value) return;
             _sizeBytes = value;
-            _cachedSizeDisplay = null;
             OnPropertyChanged();
             OnPropertyChanged(nameof(SizeDisplay));
         }
@@ -89,7 +87,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         };
     }
 
-    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry || SizeBytes < 0 ? "" : FormatBytes(SizeBytes);
+    public string SizeDisplay => IsParentEntry || SizeBytes < 0 ? "" : FormatBytes(SizeBytes);
 
     public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
 
