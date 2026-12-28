@@ -45,7 +45,7 @@ I use macOS, Windows and Linux, and on each of them I had to work with files in 
 
 On the Mac I liked how the space bar shows a file at once. Windows and Ubuntu do not have that out of the box. There are many file managers, but I did not find one that had everything I needed.
 
-So I wrote MarGib Files. It looks and works alike on all three systems, with the same main shortcuts: `F5` copies, `Space` shows a file, and where the Mac has `⌘`, the others usually have `Ctrl`. If you know it on one computer, you can sit down at any other and know what to do. On Windows you do not even install it, you just run one file. And it is free, for everyone.
+That is why I built MarGib Files. It looks and works alike on all three systems, with the same main shortcuts: `F5` copies, `Space` shows a file, and where the Mac has `⌘`, the others usually have `Ctrl`. If you know it on one computer, you can sit down at any other and know what to do. On Windows you do not even install it, you just run one file. And it is free, for everyone.
 
 *Mariusz Gibki*
 
