@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "Назва не може містити «/».";
 "A repository of its own" = "Окремий репозиторій";
 "A second one on another disk protects you when this disk breaks." = "Друга на іншому диску захистить, якщо цей зламається.";
+"A version from the past can only be read." = "Версію з минулого можна лише читати.";
 "about {0} h {1} min" = "близько {0} год {1} хв";
 "about {0} min" = "близько {0} хв";
 "Add" = "Додати";
@@ -23,6 +24,7 @@
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
 "All photos and videos" = "Усі фото й відео";
+"All Versions…" = "Усі версії…";
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in the folder by name and size, but not verified: {0}" = "Уже є в папці за назвою та розміром, але не перевірені: {0}";
 "Already in this folder: {0}." = "Уже в цій папці: {0}.";
@@ -281,6 +283,7 @@
 "Exposure" = "Витримка";
 "Ext" = "Розш.";
 "Extensions stay as they are." = "Розширення залишаються без змін.";
+"F5 copies the old version to the other panel." = "F5 копіює стару версію в іншу панель.";
 "Feed to panel" = "Вивести на панель";
 "Fetch" = "Отримати";
 "Fetching from the phone…" = "Отримання з телефона…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git уже зберігає цей файл, тож саме ігнорування нічого не змінить. Чи має Git припинити його зберігати? Файл залишиться на диску, а наступний коміт прибере його з репозиторію.";
 "Git could not do it." = "Git не зміг цього зробити.";
 "Git did not answer in time." = "Git не відповів вчасно.";
+"Git did not answer." = "Git не відповів.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git не дозволяє такої назви. Приберіть пробіли та знаки на зразок ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ще не знає ключа цього сервера або ключ змінився. Перевірте це в терміналі:";
 "Git does not know your name yet." = "Git ще не знає вашого імені.";
+"Git does not write files with this name." = "Git не записує файли з такою назвою.";
 "Git is too old" = "Git застарий";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git спершу потребує вашої згоди в цьому репозиторії. Відкрийте його папку та будь-яку команду з меню Git.";
 "Git will ask for your name first" = "Спершу програма запитає ваше ім’я";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git записує ваше ім’я та адресу пошти в кожен коміт. Їх може прочитати кожен, хто бачить репозиторій.";
 "Git: only on this computer" = "Git: лише на цьому комп’ютері";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
 "It was not among the confirmed files." = "Його не було серед підтверджених файлів.";
+"Its name leads out of the folder, so it was not copied." = "Назва веде за межі папки, тому копіювання не виконано.";
 "Join Lines" = "Об’єднати рядки";
 "Join Parts (.001)" = "З’єднати частини (.001)";
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "Швидкий перегляд";
 "Quit" = "Вийти";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
+"Read only" = "Лише для читання";
 "Reading the list of the phone…" = "Читання списку телефону…";
 "Reading the list: {0} files" = "Читання списку, файлів: {0}";
 "Reading…" = "Читання…";
@@ -695,6 +703,7 @@
 "Sakura" = "Сакура";
 "Same as another file" = "Такий самий, як інший файл";
 "same date" = "та сама дата";
+"Same text with other line ends: {0}" = "Той самий текст з іншими кінцями рядків: {0}";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "Коміт виправлено.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The content is not in this repository." = "Вмісту немає в цьому репозиторії.";
+"The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Вміст той самий. Змінилися лише права доступу або кінці рядків.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
@@ -855,6 +866,7 @@
 "The largest files:" = "Найбільші файли:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The last operation was interrupted." = "Останню операцію було перервано.";
+"The link leads out of the folder, so it was not copied." = "Посилання веде за межі папки, тому його не скопійовано.";
 "The name is too long." = "Назва задовга.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Нова гілка починається від {0}. Зміни без коміту перейдуть з вами.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Зараз найстаріші файли, до {0} ({1}). Решту завершите на іншому диску.";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The program reads the files from the disk again and compares them with the phone." = "Програма ще раз прочитає файли з диска й порівняє їх із телефоном.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Запитання з’являється раз для кожного комп’ютера. Якщо ви відмовили, від’єднайте кабель і підключіть знову.";
+"The repository of this version is not there any more." = "Репозиторію цієї версії тут більше немає.";
+"The same text with other line ends" = "Той самий текст, інші кінці рядків";
 "The same word: {0}" = "Те саме слово: {0}";
 "The server already has everything." = "Сервер уже має все.";
 "The server cannot be reached. Check the connection with the internet." = "Не вдалося з’єднатися із сервером. Перевірте з’єднання з інтернетом.";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
+"There is a link in place of a folder, and nothing is written through it." = "На місці папки є посилання, а через посилання нічого не записується.";
 "There is no main or master branch in this repository." = "У цьому репозиторії немає гілки main чи master.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "There is no such file" = "Такого файлу немає";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Цей файл має {0}. Спочатку скопіюйте його на комп’ютер (F5).";
 "This folder belongs to another user, so Git does not open it." = "Ця тека належить іншому користувачеві, тому Git її не відкриває.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ця тека належить іншому користувачеві, тому Git її не відкриває. Якщо ви їй довіряєте, виконайте в терміналі цю команду:";
+"This Folder from the Past" = "Ця папка з минулого";
+"This Folder from the Past…" = "Ця папка з минулого…";
+"This folder has no earlier versions." = "Ця папка не має попередніх версій.";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Ця тека є репозиторієм Git. Щоб показати гілки та зміни, потрібна програма Git. Вона безкоштовна.";
+"This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is a repository of its own." = "Ця тека — окремий репозиторій.";
 "This folder is empty." = "Ця папка порожня.";
+"This folder was not in this version." = "Цієї папки не було в цій версії.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
 "This is not a text file. Size before: {0}, now: {1}." = "Це не текстовий файл. Розмір до: {0}, тепер: {1}.";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Цей репозиторій має власні програми або налаштування, які Git запустить чи використає. Дозволяйте це, лише якщо знаєте, звідки ця тека.";
 "This repository has its own programs. Click to decide whether you trust it." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити, чи довіряєте ви йому.";
 "This text is not correct." = "Цей текст містить помилку.";
+"This version is not in the repository any more." = "Цієї версії більше немає в репозиторії.";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "Цієї версії більше немає в репозиторії. Папку показано такою, якою вона є зараз: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "Це працює лише з файлами на диску. Спершу скопіюйте їх (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Це працює лише з файлами на комп’ютері. Спочатку скопіюйте їх із телефона (F5).";
 "This year" = "Цей рік";
 "Tidy Up" = "Упорядкувати";

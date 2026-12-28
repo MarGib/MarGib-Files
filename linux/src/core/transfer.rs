@@ -5,6 +5,7 @@ use crate::files::{self, Copy, is_same_file};
 use crate::folder::{entries, open_dir, with_path};
 use crate::history::{self, Step};
 use crate::names::{display_name, duration_text, exists, free_name, numbered, size_text};
+use crate::place::Place;
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, sizes, store, trash};
 use gtk::glib;
@@ -16,8 +17,10 @@ use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
-use std::sync::{Condvar, LazyLock, Mutex};
+use std::sync::{Arc, Condvar, LazyLock, Mutex};
 use std::time::{Duration, Instant};
+
+mod bring;
 
 /// In KB/s, 0 means no limit. Works at once, also for jobs under way.
 static SPEED_LIMIT: AtomicU32 = AtomicU32::new(0);
@@ -108,6 +111,8 @@ pub struct Job {
     pub target: PathBuf,
     pub cancel: Cancel,
     ask: Option<Ask>,
+    /// Where the files come from when they are on no disk
+    place: Option<Arc<dyn Place>>,
     state: Mutex<State>,
     changed: Condvar,
 }
@@ -121,7 +126,12 @@ impl Job {
         };
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
-        Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
+        Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, place: None, state: Mutex::new(state), changed: Condvar::new() }
+    }
+
+    /// Copies files out of a place.
+    pub fn from_place(place: Arc<dyn Place>, sources: Vec<Source>, target: &Path, ask: Option<Ask>) -> Self {
+        Job { place: Some(place), ..Job::new(sources, target, false, ask) }
     }
 
     fn say(&self, detail: String) {
@@ -211,6 +221,18 @@ struct Run<'a> {
 
 impl Run<'_> {
     fn everything(&mut self) -> Result<String> {
+        let result = if let Some(place) = &self.job.place { self.bring(&**place) } else { self.copy() };
+        // When the job says that it is done, a stick can be pulled out
+        if !is_built_in(&self.job.target)
+            && let Ok(folder) = std::fs::File::open(&self.job.target)
+        {
+            let _ = rustix::fs::syncfs(&folder);
+        }
+        result?;
+        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done - self.lost)))
+    }
+
+    fn copy(&mut self) -> Result<()> {
         for source in &self.job.sources {
             self.plan(source)?;
         }
@@ -222,14 +244,7 @@ impl Run<'_> {
         let mut tasks = std::mem::take(&mut self.tasks);
         let result = self.work(&mut tasks, choice);
         self.finish_folders(&tasks);
-        // When the job says that it is done, a stick can be pulled out
-        if !is_built_in(&self.job.target)
-            && let Ok(folder) = std::fs::File::open(&self.job.target)
-        {
-            let _ = rustix::fs::syncfs(&folder);
-        }
-        result?;
-        Ok(format!("{}/{} • {}", self.files_done, self.files, size_text(self.done - self.lost)))
+        result
     }
 
     fn work(&mut self, tasks: &mut [Task], choice: Choice) -> Result<()> {
@@ -338,6 +353,10 @@ impl Run<'_> {
             last = Some((folder, free));
             needed += if free { 0 } else { task.size };
         }
+        self.check_room(needed)
+    }
+
+    fn check_room(&self, needed: i64) -> Result<()> {
         match space(&self.job.target) {
             Some(space) if needed > space.free => {
                 let values: [&dyn std::fmt::Display; 3] = [&self.job.target.display(), &size_text(needed), &size_text(space.free)];
@@ -369,6 +388,10 @@ impl Run<'_> {
                 to_time: there.mtime(),
             });
         }
+        self.choose(conflicts)
+    }
+
+    fn choose(&self, conflicts: Vec<Conflict>) -> Result<Choice> {
         let choice = match &self.job.ask {
             Some(ask) if !conflicts.is_empty() => ask(conflicts),
             _ => Choice::Replace,
@@ -394,14 +417,31 @@ impl Run<'_> {
 
     fn do_file(&mut self, task: &Task, choice: Choice) -> Result<()> {
         let moves = self.job.moves;
-        let mut to = task.to.clone();
+        if moves && is_same_file(&task.from, &task.to) {
+            return Ok(());
+        }
+        let landed = self.land(&task.to, task.info.mtime(), task.meets_old, choice, |run, to, replace| run.put(&task.from, to, replace))?;
+        let Some(to) = landed else { return Ok(()) };
+        if moves {
+            store::move_tags(&task.from, &to);
+            self.undo.push(Step::Moved { from: task.from.clone(), to });
+        } else {
+            self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
+        }
+        Ok(())
+    }
+
+    /// Finds the name under which a file arrives, puts aside what it replaces, and lets `put` write it there. Nothing
+    /// when the file is left out.
+    fn land(&mut self, to: &Path, modified: i64, meets_old: bool, choice: Choice, put: impl FnOnce(&mut Self, &Path, bool) -> Result<()>) -> Result<Option<PathBuf>> {
+        let mut to = to.to_path_buf();
         let mut replace = false;
         if let Ok(there) = to.symlink_metadata() {
             // What came during the job was not part of the question, so it stays
-            let choice = if task.meets_old { choice } else { Choice::KeepBoth };
-            let older_only = choice == Choice::ReplaceOlder && task.info.mtime() <= there.mtime();
-            if choice == Choice::Skip || older_only || (moves && is_same_file(&task.from, &to)) {
-                return Ok(());
+            let choice = if meets_old { choice } else { Choice::KeepBoth };
+            let older_only = choice == Choice::ReplaceOlder && modified <= there.mtime();
+            if choice == Choice::Skip || older_only {
+                return Ok(None);
             }
             if choice == Choice::KeepBoth || there.is_dir() {
                 to = free_name(&to);
@@ -416,20 +456,14 @@ impl Run<'_> {
             self.undo.push(Step::Trashed { from: to.clone(), bin });
             replace = false;
         }
-        if let Err(e) = self.put(&task.from, &to, replace) {
+        if let Err(e) = put(self, &to, replace) {
             // What was put aside comes back
             if kept.is_some_and(|bin| trash::restore(&bin, &to).is_ok()) {
                 self.undo.pop();
             }
             return Err(e);
         }
-        if moves {
-            store::move_tags(&task.from, &to);
-            self.undo.push(Step::Moved { from: task.from.clone(), to });
-        } else {
-            self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
-        }
-        Ok(())
+        Ok(Some(to))
     }
 
     fn put(&mut self, from: &Path, to: &Path, replace: bool) -> Result<()> {

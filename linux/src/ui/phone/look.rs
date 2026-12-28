@@ -15,7 +15,7 @@ use margib_core::phone::task::memo;
 use margib_core::phone::{Item, Trouble};
 use margib_core::place::{self, Place};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict};
+use margib_core::transfer::{Choice, Conflict, Job};
 use margib_core::{Cancel, Error, Result};
 use std::collections::VecDeque;
 use std::fs::{self, File};
@@ -116,7 +116,7 @@ impl App {
         if known.as_ref().is_some_and(|k| exists(k)) {
             return known;
         }
-        let name = display_name(&path);
+        let (name, is_near) = (display_name(&path), place.is_near());
         if !place.is_quick(size, kind_of(&path)) {
             if !is_asked {
                 return None;
@@ -153,7 +153,8 @@ impl App {
             fetch(&*place, &folder, n, &own, cancel)
         };
         let is_here = if is_asked {
-            self.work(&name, t("Fetching from the phone…"), move |cancel| {
+            let note = if is_near { t("Reading…") } else { t("Fetching from the phone…") };
+            self.work(&name, note, move |cancel| {
                 cancel.expect(size as u64);
                 run(cancel)
             })
@@ -173,7 +174,14 @@ impl App {
     /// F5 on a phone: names and folders stay as they are, and existing files are asked about first.
     /// F6 does the same, and asks at the end whether the files may go.
     pub fn copy_from_place(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
-        let Some(phone) = paths.first().and_then(|p| self.phones.place(p)) else { return };
+        let Some(first) = paths.first() else { return };
+        let Some(phone) = self.phones.place(first) else {
+            if let Some(place) = place::of(first) {
+                let sources = paths.into_iter().filter_map(|from| Some(margib_core::transfer::Source { to: target.join(from.file_name()?), from })).collect();
+                self.run_job(false, move |ask| Job::from_place(place, sources, &target, Some(ask)));
+            }
+            return;
+        };
         let address = phone.address();
         if paths.contains(&Path::new(phone.key()).join(MEDIA)) {
             // For all photos there is a window that sorts them

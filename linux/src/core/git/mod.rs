@@ -10,6 +10,7 @@ pub mod guard;
 pub mod history;
 pub mod lanes;
 pub mod parts;
+pub mod past;
 pub mod run;
 pub mod server;
 pub mod setup;

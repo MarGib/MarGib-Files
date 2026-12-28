@@ -372,6 +372,11 @@ impl Theme {
         self.code(ROLES[n % ROLES.len()])
     }
 
+    /// Of a version of the past
+    pub fn past(&self) -> Color {
+        self.lane(4).readable(self.color.bg, 4.5)
+    }
+
     /// The same color, clear enough for an icon on the bars of the window.
     pub fn icon(&self, color: Color) -> Color {
         color.readable(self.color.chrome, 3.2)

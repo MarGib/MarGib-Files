@@ -1,7 +1,7 @@
 //! Folders: fast reading, the rows of a panel and their order.
 
-use crate::names::{folder_above, sort_key};
-use crate::place::{self, Place};
+use crate::names::{folder_above, readable, sort_key};
+use crate::place::{self, Likeness, Place};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
@@ -28,6 +28,8 @@ pub enum Compared {
     OnlyHere,
     Newer,
     Different,
+    /// The same text, but with other line ends
+    LineEnds,
 }
 
 /// What Git says about a file.
@@ -89,7 +91,7 @@ impl Item {
         self.mark.store(mark as u8, Relaxed);
     }
     pub fn compared(&self) -> Compared {
-        [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different][self.compared.load(Relaxed) as usize]
+        [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different, Compared::LineEnds][self.compared.load(Relaxed) as usize]
     }
     pub fn set_compared(&self, compared: Compared) {
         self.compared.store(compared as u8, Relaxed);
@@ -248,6 +250,11 @@ impl Folder {
         item.place = self.places.len() as u32;
         describe(&mut item, &self.texts, info);
         self.items.push(item);
+    }
+
+    /// Something that is only named, because what is in it is elsewhere.
+    pub fn fade_last(&mut self) {
+        self.items.iter_mut().last().into_iter().for_each(|i| i.is_hidden = true);
     }
 
     pub fn mark_last_copied(&mut self) {
@@ -540,6 +547,8 @@ pub struct Differences {
     pub only_left: usize,
     pub only_right: usize,
     pub different: usize,
+    /// Files that only their content tells apart, by their numbers
+    pub open: Vec<(u32, u32)>,
 }
 
 /// Marks what differs between two folders.
@@ -547,13 +556,20 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
     clear_compared(left);
     clear_compared(right);
     let mut count = Differences::default();
-    let mut there: HashMap<&OsStr, &Item> = right.items.iter().filter(|i| !i.is_parent).map(|i| (right.raw_name(i), i)).collect();
-    for a in left.items.iter().filter(|i| !i.is_parent) {
-        let Some(b) = there.remove(left.raw_name(a)) else {
+    let mut there: HashMap<&OsStr, (usize, &Item)> = right.items.iter().enumerate().filter(|(_, i)| !i.is_parent).map(|(n, i)| (right.raw_name(i), (n, i))).collect();
+    let has_mark = |folder: &Folder, item: &Item| folder.place.as_ref().is_some_and(|p| p.mark_of(&folder.path_of(item)).is_some());
+    let is_on_disk = |folder: &Folder| folder.place.is_none();
+    for (n, a) in left.items.iter().enumerate().filter(|(_, i)| !i.is_parent) {
+        let Some((m, b)) = there.remove(left.raw_name(a)) else {
             a.set_compared(Compared::OnlyHere);
             count.only_left += 1;
             continue;
         };
+        let marks = [has_mark(left, a), has_mark(right, b)];
+        if !a.is_folder && !b.is_folder && (marks[0] || is_on_disk(left)) && (marks[1] || is_on_disk(right)) && marks != [false; 2] {
+            count.open.push((n as u32, m as u32));
+            continue;
+        }
         if a.is_folder || b.is_folder || same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
             continue;
         }
@@ -562,9 +578,23 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
         mark(b, a);
         count.different += 1;
     }
-    there.values().for_each(|i| i.set_compared(Compared::OnlyHere));
+    there.values().for_each(|(_, i)| i.set_compared(Compared::OnlyHere));
     count.only_right = there.len();
     count
+}
+
+/// Compares the files that `compare` has left open by what is in them. A file that cannot be read counts as different.
+pub fn compare_contents(left: &Folder, right: &Folder, open: &[(u32, u32)], cancel: &Cancel) -> Vec<Likeness> {
+    let look = |(a, b): &(u32, u32)| {
+        let [a, b] = [left.path_of(&left.items[*a as usize]), right.path_of(&right.items[*b as usize])];
+        let mark = |folder: &Folder, path: &Path| folder.place.as_ref().and_then(|p| p.mark_of(path));
+        match (mark(left, &a), mark(right, &b)) {
+            (Some(x), Some(y)) => Ok(if x == y { Likeness::Same } else { Likeness::Different }),
+            (Some(_), None) => left.place.as_ref().map_or(Ok(Likeness::Different), |p| p.compare(&a, &b, cancel)),
+            _ => right.place.as_ref().map_or(Ok(Likeness::Different), |p| p.compare(&b, &a, cancel)),
+        }
+    };
+    open.iter().take_while(|_| !cancel.is_set()).map(|pair| look(pair).unwrap_or(Likeness::Different)).collect()
 }
 
 pub fn clear_compared(folder: &Folder) {
@@ -592,5 +622,5 @@ pub type SharedFolder = Arc<Folder>;
 
 /// For errors that belong to a file: its path and the reason.
 pub fn with_path(path: &Path, error: Error) -> String {
-    format!("{}\n{error}", path.display())
+    format!("{}\n{error}", readable(path))
 }

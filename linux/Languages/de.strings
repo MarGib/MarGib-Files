@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "Ein Name darf kein „/“ enthalten.";
 "A repository of its own" = "Ein eigenes Repository";
 "A second one on another disk protects you when this disk breaks." = "Eine zweite auf einem anderen Datenträger schützt dich, wenn dieser kaputtgeht.";
+"A version from the past can only be read." = "Eine frühere Version kann man nur lesen.";
 "about {0} h {1} min" = "etwa {0} Std. {1} Min.";
 "about {0} min" = "etwa {0} Min.";
 "Add" = "Hinzufügen";
@@ -23,6 +24,7 @@
 "All files are intact." = "Alle Dateien sind unverändert.";
 "All Files in Subfolders" = "Alle Dateien der Unterordner";
 "All photos and videos" = "Alle Fotos und Videos";
+"All Versions…" = "Alle Versionen…";
 "Allow file transfer" = "Dateiübertragung erlauben";
 "Already in the folder by name and size, but not verified: {0}" = "Nach Name und Größe schon im Ordner, aber nicht geprüft: {0}";
 "Already in this folder: {0}." = "Schon in diesem Ordner: {0}.";
@@ -281,6 +283,7 @@
 "Exposure" = "Belichtung";
 "Ext" = "Typ";
 "Extensions stay as they are." = "Endungen bleiben unverändert.";
+"F5 copies the old version to the other panel." = "F5 kopiert die alte Version in den anderen Bereich.";
 "Feed to panel" = "Im Bereich zeigen";
 "Fetch" = "Holen";
 "Fetching from the phone…" = "Vom Telefon holen…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git verwaltet diese Datei schon, Ignorieren allein ändert also nichts. Soll Git sie nicht mehr verwalten? Die Datei bleibt auf der Festplatte, und der nächste Commit entfernt sie aus dem Repository.";
 "Git could not do it." = "Git konnte das nicht ausführen.";
 "Git did not answer in time." = "Git hat nicht rechtzeitig geantwortet.";
+"Git did not answer." = "Git hat nicht geantwortet.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git erlaubt diesen Namen nicht. Lassen Sie Leerzeichen und Zeichen wie ~ ^ : ? * [ weg.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git kennt den Schlüssel dieses Servers noch nicht, oder er hat sich geändert. Prüfen Sie ihn im Terminal:";
 "Git does not know your name yet." = "Git kennt Ihren Namen noch nicht.";
+"Git does not write files with this name." = "Git schreibt keine Dateien mit diesem Namen.";
 "Git is too old" = "Git ist zu alt";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git braucht in diesem Repository zuerst deine Zustimmung. Öffne seinen Ordner und einen beliebigen Befehl im Menü Git.";
 "Git will ask for your name first" = "Zuerst wird nach Ihrem Namen gefragt";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git schreibt Ihren Namen und Ihre E-Mail-Adresse in jeden Commit. Alle, die das Repository sehen, können sie lesen.";
 "Git: only on this computer" = "Git: nur auf diesem Computer";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "Es ist nicht mehr im Papierkorb.";
 "It stays on this computer until you push it." = "Bleibt auf diesem Computer, bis Sie es senden.";
 "It was not among the confirmed files." = "Sie war nicht unter den bestätigten Dateien.";
+"Its name leads out of the folder, so it was not copied." = "Der Name führt aus dem Ordner hinaus, darum wurde nicht kopiert.";
 "Join Lines" = "Zeilen verbinden";
 "Join Parts (.001)" = "Teile zusammenfügen (.001)";
 "Joined {0} parts: {1}" = "{0} Teile zusammengefügt: {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "Übersicht";
 "Quit" = "Beenden";
 "Quitting cancels the transfer. Files copied so far stay." = "Beim Beenden wird die Übertragung abgebrochen. Bereits kopierte Dateien bleiben erhalten.";
+"Read only" = "Nur lesen";
 "Reading the list of the phone…" = "Liste des Telefons wird gelesen…";
 "Reading the list: {0} files" = "Liste wird gelesen, Dateien: {0}";
 "Reading…" = "Wird gelesen…";
@@ -695,6 +703,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Gleich wie eine andere Datei";
 "same date" = "gleiches Datum";
+"Same text with other line ends: {0}" = "Gleicher Text mit anderen Zeilenenden: {0}";
 "Samurai" = "Samurai";
 "Save" = "Sichern";
 "Save anyway" = "Trotzdem sichern";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "Der Commit ist korrigiert.";
 "The computer does not fall asleep while files are being copied." = "Der Computer schläft nicht ein, solange kopiert wird.";
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
+"The content is not in this repository." = "Der Inhalt ist nicht in diesem Repository.";
+"The content is on the LFS server and not in the repository." = "Der Inhalt liegt auf dem LFS-Server und nicht im Repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Der Inhalt ist gleich. Nur die Zugriffsrechte oder die Zeilenenden haben sich geändert.";
 "The copy differs from the file on the phone." = "Die Kopie unterscheidet sich von der Datei auf dem Telefon.";
 "The copy differs from the original. The original was kept." = "Die Kopie weicht vom Original ab. Das Original wurde behalten.";
@@ -855,6 +866,7 @@
 "The largest files:" = "Die größten Dateien:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Die letzte Installation wurde unterbrochen. Um sie abzuschließen, öffne das Terminal und gib diesen Befehl ein:";
 "The last operation was interrupted." = "Der letzte Vorgang wurde unterbrochen.";
+"The link leads out of the folder, so it was not copied." = "Der Link führt aus dem Ordner hinaus, darum wurde er nicht kopiert.";
 "The name is too long." = "Der Name ist zu lang.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Der neue Branch beginnt bei {0}. Änderungen ohne Commit nehmen Sie mit.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Jetzt die ältesten Dateien, bis {0} ({1}). Den Rest kopierst du auf ein anderes Laufwerk.";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "Das Programm findet Fotos und Videos";
 "The program reads the files from the disk again and compares them with the phone." = "Das Programm liest die Dateien noch einmal vom Laufwerk und vergleicht sie mit dem Telefon.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Die Frage kommt einmal je Computer. Wenn du abgelehnt hast, ziehe das Kabel ab und stecke es wieder ein.";
+"The repository of this version is not there any more." = "Das Repository dieser Version ist nicht mehr da.";
+"The same text with other line ends" = "Gleicher Text, andere Zeilenenden";
 "The same word: {0}" = "Gleiches Wort: {0}";
 "The server already has everything." = "Der Server hat schon alles.";
 "The server cannot be reached. Check the connection with the internet." = "Der Server ist nicht erreichbar. Prüfen Sie die Internetverbindung.";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "In der Zwischenablage sind keine Dateien.";
 "There are no photos on this phone." = "Auf diesem Telefon sind keine Fotos.";
 "There are no subtitles in this file." = "In dieser Datei sind keine Untertitel.";
+"There is a link in place of a folder, and nothing is written through it." = "Anstelle eines Ordners ist dort ein Link, und durch Links wird nichts geschrieben.";
 "There is no main or master branch in this repository." = "In diesem Repository gibt es keinen Branch main oder master.";
 "There is no preview for this kind of file." = "Für diese Art von Datei gibt es keine Vorschau.";
 "There is no such file" = "Diese Datei gibt es nicht";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Diese Datei hat {0}. Kopiere sie zuerst auf den Computer (F5).";
 "This folder belongs to another user, so Git does not open it." = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht. Wenn Sie ihm vertrauen, führen Sie diesen Befehl im Terminal aus:";
+"This Folder from the Past" = "Dieser Ordner von früher";
+"This Folder from the Past…" = "Dieser Ordner von früher…";
+"This folder has no earlier versions." = "Dieser Ordner hat keine früheren Versionen.";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Dieser Ordner ist ein Git-Repository. Um Branches und Änderungen zu zeigen, wird das Programm Git gebraucht. Es ist kostenlos.";
+"This folder is a repository of its own, so its files are not in this version." = "Dieser Ordner ist ein eigenes Repository, seine Dateien sind nicht in dieser Version.";
 "This folder is a repository of its own." = "Dieser Ordner ist ein eigenes Repository.";
 "This folder is empty." = "Dieser Ordner ist leer.";
+"This folder was not in this version." = "Diesen Ordner gab es in dieser Version nicht.";
 "This is not a SHA-256 list." = "Das ist keine SHA-256-Liste.";
 "This is not a text file." = "Das ist keine Textdatei.";
 "This is not a text file. Size before: {0}, now: {1}." = "Das ist keine Textdatei. Größe vorher: {0}, jetzt: {1}.";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Dieses Repository hat eigene Programme oder Einstellungen, die Git ausführt oder verwendet. Erlauben Sie das nur, wenn Sie wissen, woher der Ordner stammt.";
 "This repository has its own programs. Click to decide whether you trust it." = "Dieses Repository hat eigene Programme. Klicken Sie, um zu entscheiden, ob Sie ihm vertrauen.";
 "This text is not correct." = "Dieser Text ist fehlerhaft.";
+"This version is not in the repository any more." = "Diese Version ist nicht mehr im Repository.";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "Diese Version ist nicht mehr im Repository. Der Ordner wird so gezeigt, wie er jetzt ist: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "Das geht nur mit Dateien auf einem Laufwerk. Kopiere sie zuerst (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Das geht nur mit Dateien auf dem Computer. Kopiere sie zuerst vom Telefon (F5).";
 "This year" = "Dieses Jahr";
 "Tidy Up" = "Aufräumen";

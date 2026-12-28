@@ -1103,6 +1103,16 @@ impl History {
                 }
             }),
         ));
+        let (id, day) = (commit.id.clone(), super::past::day(commit.time));
+        list.push(entry(
+            "otherRight",
+            t("Open in the Other Panel").into(),
+            Box::new(move |h| {
+                let filter = h.filter.borrow();
+                let folder = if filter.is_file { filter.path.parent().unwrap_or(&filter.path) } else { &filter.path };
+                h.app.open_version(&h.repo, &id, &day, folder);
+            }),
+        ));
         list.push(Entry::Line);
         let id = commit.id.clone();
         let short_name = name.clone();

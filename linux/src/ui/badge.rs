@@ -38,6 +38,8 @@ pub struct Badge {
     /// On a server, not only on this computer
     pub is_remote: bool,
     pub guard: Guard,
+    /// A version of the past, which has only its identifier
+    pub is_past: bool,
 }
 
 enum Part {
@@ -70,7 +72,7 @@ fn shorten(name: &str, most: usize) -> String {
 impl Badge {
     fn parts(&self, step: Step) -> Vec<Part> {
         let c = &theme().color;
-        let name_color = c.accent.readable(self.background(false), 4.5);
+        let name_color = self.color().readable(self.background(false), 4.5);
         let quiet = c.dim.readable(self.background(false), 4.5);
         let warn = c.warn.readable(self.background(false), 4.5);
         let mut parts = vec![Part::Symbol("gitWindow", name_color)];
@@ -100,15 +102,21 @@ impl Badge {
                 parts.push(Part::Text(format!("{arrow}{count}"), false, name_color));
             }
         }
-        if step < Step::NoPlace {
+        if self.is_past {
+            parts.push(Part::Symbol("gitHistory", name_color));
+        } else if step < Step::NoPlace {
             parts.push(Part::Symbol(if self.is_remote { "cloud" } else { "computer" }, quiet));
         }
         parts
     }
 
+    fn color(&self) -> Color {
+        if self.is_past { theme().past() } else { theme().color.accent }
+    }
+
     fn background(&self, hover: bool) -> Color {
         let c = &theme().color;
-        c.bg.mix(c.accent, if hover { 0.2 } else { 0.1 })
+        c.bg.mix(self.color(), if hover { 0.2 } else { 0.1 })
     }
 
     /// The width and the number of the fullest form that fits.
@@ -135,7 +143,7 @@ impl Badge {
         snapshot.push_rounded_clip(&shape);
         snapshot.append_color(&rgba(self.background(hover)), &area);
         snapshot.pop();
-        let line = rgba(c.bg.mix(c.accent, 0.45));
+        let line = rgba(c.bg.mix(self.color(), 0.45));
         snapshot.append_border(&shape, &[1.0; 4], &[line; 4]);
         let mut x = x + SIDE;
         for part in self.parts(STEPS[step]) {

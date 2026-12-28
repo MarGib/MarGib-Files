@@ -119,7 +119,7 @@ pub(crate) fn rename_new(from: &Path, to: &Path) -> rustix::io::Result<()> {
 }
 
 /// A temporary name next to the target. The longest names leave no room for more letters.
-fn part_path(to: &Path) -> PathBuf {
+pub(crate) fn part_path(to: &Path) -> PathBuf {
     let mut name = to.file_name().unwrap_or_default().to_os_string();
     name.push(PART);
     if name.len() > 255 {

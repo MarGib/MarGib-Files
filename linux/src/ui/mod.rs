@@ -31,6 +31,7 @@ mod menu;
 mod multirename;
 mod options;
 mod panel;
+mod past;
 mod pathbar;
 mod phone;
 mod pictures;
@@ -56,6 +57,7 @@ use gtk::prelude::*;
 use gtk::{gdk, glib};
 use icons::Icon;
 use list::FileList;
+use margib_core::Cancel;
 use margib_core::store::Settings;
 use margib_core::text::{self, plain, t};
 use margib_core::transfer;
@@ -78,6 +80,8 @@ pub struct App {
     save_waits: Cell<bool>,
     known: RefCell<panel::Known>,
     comparing: Cell<bool>,
+    /// Contents that are being compared for the panels
+    contents: RefCell<Cancel>,
 
     title: gtk::Label,
     toolbar: fit::Fit,
@@ -160,6 +164,7 @@ impl App {
             save_waits: Default::default(),
             known: Default::default(),
             comparing: Default::default(),
+            contents: Default::default(),
             title: label("", "title"),
             toolbar: fit::Fit::new(false),
             tips: RefCell::default(),

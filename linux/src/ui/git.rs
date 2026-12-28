@@ -97,6 +97,7 @@ impl Repo {
             behind: behind as usize,
             is_remote: matches!(self.glance.borrow().address, Address::GitHub(..) | Address::Server(..)),
             guard: self.guard.get(),
+            is_past: false,
         }
     }
 
@@ -298,7 +299,7 @@ impl App {
         });
     }
 
-    fn repo_at(self: &Rc<Self>, place: Place, glance: Glance) -> Rc<Repo> {
+    pub fn repo_at(self: &Rc<Self>, place: Place, glance: Glance) -> Rc<Repo> {
         let mut known = self.git.known.borrow_mut();
         if let Some(at) = known.iter().position(|r| r.place == place) {
             // The latest one is the last one
@@ -724,7 +725,8 @@ impl App {
     // ── The menu of the badge ──
 
     pub fn show_repo_menu(self: &Rc<Self>, side: usize, at: gdk::Rectangle) {
-        let Some(repo) = self.repo_of(side) else { return };
+        let place = (f64::from(at.x()), f64::from(at.y() + at.height()));
+        let Some(repo) = self.repo_of(side) else { return self.choose_version(Some(place)) };
         if !self.has_git() {
             return self.offer_git(self.window.upcast_ref());
         }
@@ -753,7 +755,6 @@ impl App {
             list.push(Entry::Choice(Choice { symbol: "person", ..Choice::new(t("Log In to GitHub…"), || false, log_in) }));
         }
         list.extend(commands::menu(self, "Git").into_iter().filter(|e| !matches!(e, Entry::Command(c) if matches!(c.id, "gitFetch" | "gitPull" | "gitPush"))));
-        let place = (f64::from(at.x()), f64::from(at.y() + at.height()));
         menu::popup(self, &self.panel(side).path_bar, Some(place), list);
     }
 
@@ -835,6 +836,9 @@ impl App {
     }
 
     pub fn show_git_diff(self: &Rc<Self>) {
+        if let Some(seen) = self.seen() {
+            return self.compare_past(seen);
+        }
         let Some((repo, path, is_file)) = self.git_item() else { return };
         let folder = self.list().folder();
         let selected: Vec<_> = self.list().selected().into_iter().filter_map(|i| repo.place.relative(&folder.path_of(&folder.items[i as usize]))).collect();
@@ -856,6 +860,9 @@ impl App {
     }
 
     pub fn show_git_history(self: &Rc<Self>) {
+        if let Some(seen) = self.seen() {
+            return self.show_past_history(seen);
+        }
         if let Some((repo, path, is_file)) = self.git_item() {
             GitWindow::open(self, &repo, Page::History(path, is_file));
         }

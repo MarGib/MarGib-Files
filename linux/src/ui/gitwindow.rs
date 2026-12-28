@@ -601,6 +601,7 @@ impl GitWindow {
                     w.app.new_branch(&Desk::Window(w.clone()), &w.repo, Some((branch.last.id.clone(), branch.name.clone())));
                 }
             }));
+            list.push(entry("otherRight", t("Open in the Other Panel"), GitWindow::open_place));
         } else {
             list.push(entry("gitHistory", t("Show in History"), |w, p| {
                 if let Place::Tag(tag) = p {
@@ -614,6 +615,7 @@ impl GitWindow {
                     w.app.compare_versions(&w.repo, Asked { before, after: End::disk(), paths: Vec::new(), file: None, note: String::new() });
                 }
             }));
+            list.push(entry("otherRight", t("Open in the Other Panel"), GitWindow::open_place));
         }
         list.push(Entry::Line);
         list.push(entry("copy", t("Copy Name"), |w, p| {
@@ -627,6 +629,15 @@ impl GitWindow {
             list.push(Entry::Choice(Choice { symbol: "siteManager", ..Choice::new(t("Open on GitHub"), || false, move || app.open_link(&address)) }));
         }
         menu::popup(&self.app, widget, Some(at), list);
+    }
+
+    /// All files as they were there, next to those of today.
+    fn open_place(self: &Rc<Self>, place: &Place) {
+        let last = match place {
+            Place::Branch(branch) => &branch.last,
+            Place::Tag(tag) => &tag.last,
+        };
+        self.app.open_version(&self.repo, &last.id, place.name(), Path::new(""));
     }
 
     // ── Notes ──

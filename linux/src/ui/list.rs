@@ -726,8 +726,8 @@ impl FileList {
             Compared::OnlyHere => Some(c.unique),
             Compared::Newer => Some(c.newer),
             Compared::Different => Some(c.different),
-            Compared::Same if s.hover == Some(row) => Some(c.row_hover),
-            Compared::Same => (row % 2 == 1).then_some(c.stripe),
+            Compared::Same | Compared::LineEnds if s.hover == Some(row) => Some(c.row_hover),
+            Compared::Same | Compared::LineEnds => (row % 2 == 1).then_some(c.stripe),
         };
         if let Some(fill) = fill {
             pen.block(fill, INSET, y, width, height, 5.0);

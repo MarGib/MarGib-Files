@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "名称不能包含“/”。";
 "A repository of its own" = "独立的仓库";
 "A second one on another disk protects you when this disk breaks." = "在另一个磁盘上再存一份，可在此磁盘损坏时保护您的文件。";
+"A version from the past can only be read." = "过去的版本只能读取。";
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
@@ -23,6 +24,7 @@
 "All files are intact." = "所有文件均完好。";
 "All Files in Subfolders" = "子文件夹中的所有文件";
 "All photos and videos" = "所有照片和视频";
+"All Versions…" = "所有版本…";
 "Allow file transfer" = "允许传输文件";
 "Already in the folder by name and size, but not verified: {0}" = "文件夹中已有名称和大小相同的文件，但未经验证：{0}";
 "Already in this folder: {0}." = "此文件夹中已有：{0}。";
@@ -281,6 +283,7 @@
 "Exposure" = "曝光";
 "Ext" = "扩展名";
 "Extensions stay as they are." = "扩展名保持不变。";
+"F5 copies the old version to the other panel." = "F5 将旧版本复制到另一个面板。";
 "Feed to panel" = "在面板中显示";
 "Fetch" = "获取";
 "Fetching from the phone…" = "正在从手机获取…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git 已在管理此文件，仅忽略不会有任何变化。要让 Git 停止管理它吗？文件会留在磁盘上，下一次提交会将其从仓库中移除。";
 "Git could not do it." = "Git 无法完成此操作。";
 "Git did not answer in time." = "Git 未在规定时间内响应。";
+"Git did not answer." = "Git 没有响应。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git 不允许此名称。请去掉空格和 ~ ^ : ? * [ 等符号。";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git 尚不认识此服务器的密钥，或密钥已更改。请在终端中核对：";
 "Git does not know your name yet." = "Git 尚不知道您的姓名。";
+"Git does not write files with this name." = "Git 不会写入此名称的文件。";
 "Git is too old" = "Git 版本过旧";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git 需要先获得您对此仓库的同意。请打开其文件夹并选择 Git 菜单中的任一命令。";
 "Git will ask for your name first" = "会先询问您的姓名";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git 会将您的姓名和电子邮件地址写入每次提交。能看到此仓库的人都能读到。";
 "Git: only on this computer" = "Git：仅在此计算机上";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "它已不在回收站中。";
 "It stays on this computer until you push it." = "推送前仅保留在此计算机上。";
 "It was not among the confirmed files." = "它不在您确认删除的文件之中。";
+"Its name leads out of the folder, so it was not copied." = "名称指向文件夹之外，因此未复制。";
 "Join Lines" = "合并行";
 "Join Parts (.001)" = "合并分卷 (.001)";
 "Joined {0} parts: {1}" = "已合并 {0} 个分卷：{1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "快速查看";
 "Quit" = "退出";
 "Quitting cancels the transfer. Files copied so far stay." = "退出会取消传输。已复制的文件会保留。";
+"Read only" = "只读";
 "Reading the list of the phone…" = "正在读取手机的文件列表…";
 "Reading the list: {0} files" = "正在读取列表：{0} 个文件";
 "Reading…" = "正在读取…";
@@ -695,6 +703,7 @@
 "Sakura" = "樱花";
 "Same as another file" = "与另一个文件相同";
 "same date" = "日期相同";
+"Same text with other line ends: {0}" = "文本相同但换行符不同：{0}";
 "Samurai" = "武士";
 "Save" = "保存";
 "Save anyway" = "仍然保存";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "提交已修正。";
 "The computer does not fall asleep while files are being copied." = "复制文件期间，计算机不会进入睡眠。";
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
+"The content is not in this repository." = "内容不在此仓库中。";
+"The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容相同。仅权限或换行符有更改。";
 "The copy differs from the file on the phone." = "副本与手机上的文件不同。";
 "The copy differs from the original. The original was kept." = "副本与原文件不同。原文件已保留。";
@@ -855,6 +866,7 @@
 "The largest files:" = "最大的文件：";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "上次安装被中断。要完成安装，请打开终端并输入以下命令：";
 "The last operation was interrupted." = "上一次操作被中断。";
+"The link leads out of the folder, so it was not copied." = "链接指向文件夹之外，因此未复制。";
 "The name is too long." = "名称过长。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新分支从 {0} 开始。未提交的更改会一并带过去。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "现在复制最早的文件，直到 {0}（{1}）。其余的可在另一个磁盘上完成。";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "程序会查找照片和视频";
 "The program reads the files from the disk again and compares them with the phone." = "程序会从磁盘重新读取文件，并与手机上的进行比较。";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "每台计算机只会询问一次。如果您拒绝了，请拔下数据线后重新插入。";
+"The repository of this version is not there any more." = "此版本的仓库已不存在。";
+"The same text with other line ends" = "文本相同，换行符不同";
 "The same word: {0}" = "相同的词：{0}";
 "The server already has everything." = "服务器上已有全部内容。";
 "The server cannot be reached. Check the connection with the internet." = "无法连接服务器。请检查网络连接。";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "剪贴板中没有文件。";
 "There are no photos on this phone." = "此手机上没有照片。";
 "There are no subtitles in this file." = "此文件中没有字幕。";
+"There is a link in place of a folder, and nothing is written through it." = "文件夹的位置上是一个链接，程序不会通过链接写入。";
 "There is no main or master branch in this repository." = "此仓库中没有 main 或 master 分支。";
 "There is no preview for this kind of file." = "无法预览此类文件。";
 "There is no such file" = "没有此文件";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "此文件大小为 {0}。请先将其复制到计算机 (F5)。";
 "This folder belongs to another user, so Git does not open it." = "此文件夹属于其他用户，因此 Git 不会打开它。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "此文件夹属于其他用户，因此 Git 不会打开它。如果您信任它，请在终端中运行以下命令：";
+"This Folder from the Past" = "此文件夹的过去版本";
+"This Folder from the Past…" = "此文件夹的过去版本…";
+"This folder has no earlier versions." = "此文件夹没有更早的版本。";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "此文件夹是 Git 仓库。要显示分支和更改，需要安装 Git 程序。它是免费的。";
+"This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
 "This folder is a repository of its own." = "此文件夹本身是一个仓库。";
 "This folder is empty." = "此文件夹为空。";
+"This folder was not in this version." = "此版本中没有这个文件夹。";
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";
 "This is not a text file." = "这不是文本文件。";
 "This is not a text file. Size before: {0}, now: {1}." = "这不是文本文件。原大小：{0}，现大小：{1}。";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "此仓库自带程序或设置，Git 会运行或使用它们。仅当您知道此文件夹的来源时才允许。";
 "This repository has its own programs. Click to decide whether you trust it." = "此仓库自带程序。点击以决定是否信任它。";
 "This text is not correct." = "此文本不正确。";
+"This version is not in the repository any more." = "此版本已不在仓库中。";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "此版本已不在仓库中。文件夹按当前状态显示：{0}";
+"This works only with files on a disk. Copy them first (F5)." = "仅适用于磁盘上的文件。请先复制 (F5)。";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "此功能仅适用于计算机上的文件。请先从手机复制 (F5)。";
 "This year" = "今年";
 "Tidy Up" = "整理";

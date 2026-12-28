@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "A name cannot contain “/”.";
 "A repository of its own" = "A repository of its own";
 "A second one on another disk protects you when this disk breaks." = "A second one on another disk protects you when this disk breaks.";
+"A version from the past can only be read." = "A version from the past can only be read.";
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
@@ -23,6 +24,7 @@
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
 "All photos and videos" = "All photos and videos";
+"All Versions…" = "All Versions…";
 "Allow file transfer" = "Allow file transfer";
 "Already in the folder by name and size, but not verified: {0}" = "Already in the folder by name and size, but not verified: {0}";
 "Already in this folder: {0}." = "Already in this folder: {0}.";
@@ -281,6 +283,7 @@
 "Exposure" = "Exposure";
 "Ext" = "Ext";
 "Extensions stay as they are." = "Extensions stay as they are.";
+"F5 copies the old version to the other panel." = "F5 copies the old version to the other panel.";
 "Feed to panel" = "Feed to panel";
 "Fetch" = "Fetch";
 "Fetching from the phone…" = "Fetching from the phone…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository.";
 "Git could not do it." = "Git could not do it.";
 "Git did not answer in time." = "Git did not answer in time.";
+"Git did not answer." = "Git did not answer.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:";
 "Git does not know your name yet." = "Git does not know your name yet.";
+"Git does not write files with this name." = "Git does not write files with this name.";
 "Git is too old" = "Git is too old";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git needs your consent in this repository first. Open its folder and any command from the Git menu.";
 "Git will ask for your name first" = "Your name will be asked for first";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them.";
 "Git: only on this computer" = "Git: only on this computer";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "It is no longer in the Trash.";
 "It stays on this computer until you push it." = "It stays on this computer until you push it.";
 "It was not among the confirmed files." = "It was not among the confirmed files.";
+"Its name leads out of the folder, so it was not copied." = "Its name leads out of the folder, so it was not copied.";
 "Join Lines" = "Join Lines";
 "Join Parts (.001)" = "Join Parts (.001)";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "Quick Look";
 "Quit" = "Quit";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
+"Read only" = "Read only";
 "Reading the list of the phone…" = "Reading the list of the phone…";
 "Reading the list: {0} files" = "Reading the list: {0} files";
 "Reading…" = "Reading…";
@@ -695,6 +703,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Same as another file";
 "same date" = "same date";
+"Same text with other line ends: {0}" = "Same text with other line ends: {0}";
 "Samurai" = "Samurai";
 "Save" = "Save";
 "Save anyway" = "Save anyway";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "The commit is corrected.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The content is not in this repository." = "The content is not in this repository.";
+"The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
@@ -855,6 +866,7 @@
 "The largest files:" = "The largest files:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "The last installation was interrupted. To finish it, open Terminal and enter this command:";
 "The last operation was interrupted." = "The last operation was interrupted.";
+"The link leads out of the folder, so it was not copied." = "The link leads out of the folder, so it was not copied.";
 "The name is too long." = "The name is too long.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "The new branch begins at {0}. Changes that are not committed go with you.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "The oldest files now, until {0} ({1}). You finish the rest on another disk.";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "The program finds photos and videos";
 "The program reads the files from the disk again and compares them with the phone." = "The program reads the files from the disk again and compares them with the phone.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "The question comes once for each computer. If you refused, unplug the cable and plug it in again.";
+"The repository of this version is not there any more." = "The repository of this version is not there any more.";
+"The same text with other line ends" = "The same text with other line ends";
 "The same word: {0}" = "The same word: {0}";
 "The server already has everything." = "The server already has everything.";
 "The server cannot be reached. Check the connection with the internet." = "The server cannot be reached. Check the connection with the internet.";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "There are no files on the clipboard.";
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";
+"There is a link in place of a folder, and nothing is written through it." = "There is a link in place of a folder, and nothing is written through it.";
 "There is no main or master branch in this repository." = "There is no main or master branch in this repository.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "There is no such file" = "There is no such file";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "This file has {0}. Copy it to the computer first (F5).";
 "This folder belongs to another user, so Git does not open it." = "This folder belongs to another user, so Git does not open it.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:";
+"This Folder from the Past" = "This Folder from the Past";
+"This Folder from the Past…" = "This Folder from the Past…";
+"This folder has no earlier versions." = "This folder has no earlier versions.";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free.";
+"This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
 "This folder is a repository of its own." = "This folder is a repository of its own.";
 "This folder is empty." = "This folder is empty.";
+"This folder was not in this version." = "This folder was not in this version.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
 "This is not a text file. Size before: {0}, now: {1}." = "This is not a text file. Size before: {0}, now: {1}.";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from.";
 "This repository has its own programs. Click to decide whether you trust it." = "This repository has its own programs. Click to decide whether you trust it.";
 "This text is not correct." = "This text is not correct.";
+"This version is not in the repository any more." = "This version is not in the repository any more.";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "This version is not in the repository any more. The folder is shown as it is now: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "This works only with files on a disk. Copy them first (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "This works only with files on the computer. Copy them from the phone first (F5).";
 "This year" = "This year";
 "Tidy Up" = "Tidy Up";

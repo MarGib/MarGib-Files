@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "Un nombre no puede contener «/».";
 "A repository of its own" = "Un repositorio propio";
 "A second one on another disk protects you when this disk breaks." = "Otra en otro disco te protege si este se estropea.";
+"A version from the past can only be read." = "Una versión del pasado solo se puede leer.";
 "about {0} h {1} min" = "unas {0} h {1} min";
 "about {0} min" = "unos {0} min";
 "Add" = "Añadir";
@@ -23,6 +24,7 @@
 "All files are intact." = "Todos los archivos están intactos.";
 "All Files in Subfolders" = "Todos los archivos de las subcarpetas";
 "All photos and videos" = "Todas las fotos y vídeos";
+"All Versions…" = "Todas las versiones…";
 "Allow file transfer" = "Permite la transferencia de archivos";
 "Already in the folder by name and size, but not verified: {0}" = "Ya están en la carpeta por nombre y tamaño, pero sin verificar: {0}";
 "Already in this folder: {0}." = "Ya en esta carpeta: {0}.";
@@ -281,6 +283,7 @@
 "Exposure" = "Exposición";
 "Ext" = "Ext.";
 "Extensions stay as they are." = "Las extensiones no cambian.";
+"F5 copies the old version to the other panel." = "F5 copia la versión antigua al otro panel.";
 "Feed to panel" = "Mostrar en el panel";
 "Fetch" = "Obtener";
 "Fetching from the phone…" = "Obteniendo del teléfono…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git ya guarda este archivo, así que ignorarlo no cambia nada. ¿Debe Git dejar de guardarlo? El archivo se queda en el disco y el próximo commit lo quita del repositorio.";
 "Git could not do it." = "Git no pudo hacerlo.";
 "Git did not answer in time." = "Git no respondió a tiempo.";
+"Git did not answer." = "Git no respondió.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git no permite este nombre. Quita los espacios y signos como ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git aún no conoce la clave de este servidor, o ha cambiado. Compruébala en el terminal:";
 "Git does not know your name yet." = "Git aún no conoce tu nombre.";
+"Git does not write files with this name." = "Git no escribe archivos con este nombre.";
 "Git is too old" = "Git es demasiado antiguo";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git necesita antes tu permiso en este repositorio. Abre su carpeta y cualquier comando del menú Git.";
 "Git will ask for your name first" = "Primero se te pedirá tu nombre";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git escribe tu nombre y tu correo en cada commit. Todos los que vean el repositorio pueden leerlos.";
 "Git: only on this computer" = "Git: solo en este ordenador";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "Ya no está en la Papelera.";
 "It stays on this computer until you push it." = "Se queda en este equipo hasta que lo envíes.";
 "It was not among the confirmed files." = "No estaba entre los archivos confirmados.";
+"Its name leads out of the folder, so it was not copied." = "Su nombre lleva fuera de la carpeta, por eso no se copió.";
 "Join Lines" = "Unir líneas";
 "Join Parts (.001)" = "Unir partes (.001)";
 "Joined {0} parts: {1}" = "{0} partes unidas: {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "Vista rápida";
 "Quit" = "Salir";
 "Quitting cancels the transfer. Files copied so far stay." = "Al salir se cancela la transferencia. Los archivos ya copiados se conservan.";
+"Read only" = "Solo lectura";
 "Reading the list of the phone…" = "Leyendo la lista del teléfono…";
 "Reading the list: {0} files" = "Leyendo la lista, archivos: {0}";
 "Reading…" = "Leyendo…";
@@ -695,6 +703,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Igual que otro archivo";
 "same date" = "misma fecha";
+"Same text with other line ends: {0}" = "Mismo texto con otros finales de línea: {0}";
 "Samurai" = "Samurái";
 "Save" = "Guardar";
 "Save anyway" = "Guardar igualmente";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "El commit se ha corregido.";
 "The computer does not fall asleep while files are being copied." = "El ordenador no se suspende mientras se copian archivos.";
 "The connection ended before the whole file arrived." = "La conexión terminó antes de que llegara el archivo completo.";
+"The content is not in this repository." = "El contenido no está en este repositorio.";
+"The content is on the LFS server and not in the repository." = "El contenido está en el servidor LFS y no en el repositorio.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "El contenido es igual. Solo han cambiado los permisos o los finales de línea.";
 "The copy differs from the file on the phone." = "La copia es distinta del archivo del teléfono.";
 "The copy differs from the original. The original was kept." = "La copia difiere del original. Se ha conservado el original.";
@@ -855,6 +866,7 @@
 "The largest files:" = "Los archivos más grandes:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La última instalación se interrumpió. Para terminarla, abre la Terminal y escribe esta orden:";
 "The last operation was interrupted." = "La última operación se interrumpió.";
+"The link leads out of the folder, so it was not copied." = "El enlace lleva fuera de la carpeta, por eso no se copió.";
 "The name is too long." = "El nombre es demasiado largo.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "La nueva rama empieza en {0}. Los cambios sin commit van contigo.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Ahora los archivos más antiguos, hasta el {0} ({1}). El resto lo terminas en otro disco.";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "El programa encuentra las fotos y los vídeos";
 "The program reads the files from the disk again and compares them with the phone." = "El programa vuelve a leer los archivos del disco y los compara con el teléfono.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "La pregunta aparece una vez por ordenador. Si la rechazaste, desconecta el cable y vuelve a conectarlo.";
+"The repository of this version is not there any more." = "El repositorio de esta versión ya no está.";
+"The same text with other line ends" = "Mismo texto, otros finales de línea";
 "The same word: {0}" = "La misma palabra: {0}";
 "The server already has everything." = "El servidor ya lo tiene todo.";
 "The server cannot be reached. Check the connection with the internet." = "No se puede acceder al servidor. Comprueba la conexión a internet.";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "No hay archivos en el portapapeles.";
 "There are no photos on this phone." = "No hay fotos en este teléfono.";
 "There are no subtitles in this file." = "En este archivo no hay subtítulos.";
+"There is a link in place of a folder, and nothing is written through it." = "En lugar de una carpeta hay un enlace, y a través de enlaces no se escribe nada.";
 "There is no main or master branch in this repository." = "En este repositorio no hay rama main ni master.";
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
 "There is no such file" = "No existe este archivo";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Este archivo ocupa {0}. Cópialo primero al ordenador (F5).";
 "This folder belongs to another user, so Git does not open it." = "Esta carpeta pertenece a otro usuario, por eso Git no la abre.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Esta carpeta pertenece a otro usuario, por eso Git no la abre. Si confías en ella, ejecuta esta orden en el terminal:";
+"This Folder from the Past" = "Esta carpeta en el pasado";
+"This Folder from the Past…" = "Esta carpeta en el pasado…";
+"This folder has no earlier versions." = "Esta carpeta no tiene versiones anteriores.";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Esta carpeta es un repositorio Git. Para mostrar las ramas y los cambios se necesita el programa Git. Es gratuito.";
+"This folder is a repository of its own, so its files are not in this version." = "Esta carpeta es un repositorio propio, por eso sus archivos no están en esta versión.";
 "This folder is a repository of its own." = "Esta carpeta es un repositorio aparte.";
 "This folder is empty." = "Esta carpeta está vacía.";
+"This folder was not in this version." = "Esta carpeta no estaba en esta versión.";
 "This is not a SHA-256 list." = "Esto no es una lista SHA-256.";
 "This is not a text file." = "Esto no es un archivo de texto.";
 "This is not a text file. Size before: {0}, now: {1}." = "No es un archivo de texto. Tamaño antes: {0}, ahora: {1}.";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Este repositorio tiene programas o ajustes propios, que Git ejecutará o usará. Permítelo solo si sabes de dónde viene la carpeta.";
 "This repository has its own programs. Click to decide whether you trust it." = "Este repositorio tiene programas propios. Haz clic para decidir si confías en él.";
 "This text is not correct." = "Este texto contiene un error.";
+"This version is not in the repository any more." = "Esta versión ya no está en el repositorio.";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "Esta versión ya no está en el repositorio. La carpeta se muestra como está ahora: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "Esto solo funciona con archivos en un disco. Cópialos antes (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Esto solo funciona con archivos del ordenador. Cópialos primero del teléfono (F5).";
 "This year" = "Este año";
 "Tidy Up" = "Ordenar";

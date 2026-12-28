@@ -10,12 +10,13 @@ use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 pub use margib_core::folder::Sort;
-use margib_core::folder::{By, Folder, Item, SharedFolder, clear_compared, compare};
+use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
 use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text};
+use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::{Cancel, disks, place, sizes};
+use margib_core::{Cancel, disks, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -88,6 +89,9 @@ pub struct Panel {
     /// Above all photos of a phone: what to show
     chips: [gtk::ToggleButton; 4],
     chips_bar: gtk::Box,
+    /// About a version of the past
+    note_bar: gtk::Box,
+    note: [gtk::Label; 2],
     pub list: FileList,
     status: gtk::Label,
     free: gtk::Label,
@@ -210,6 +214,8 @@ impl Panel {
             filter: field("filter"),
             chips: CHIPS.map(|_| gtk::ToggleButton::builder().css_classes(["chip"]).focusable(false).build()),
             chips_bar: gtk::Box::builder().css_classes(["chips"]).spacing(6).visible(false).build(),
+            note_bar: gtk::Box::builder().css_classes(["past"]).spacing(8).visible(false).build(),
+            note: ["strong", ""].map(|class| label("", class)),
             list: Default::default(),
             status: label("", "status"),
             free: label("", "status"),
@@ -242,7 +248,14 @@ impl Panel {
         let tabs = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::External).vscrollbar_policy(gtk::PolicyType::Never).child(&panel.tabs_view).build();
         panel.tabs_bar.bind_property("visible", &tabs, "visible").sync_create().build();
         panel.chips.iter().for_each(|c| panel.chips_bar.append(c));
-        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.chips_bar.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+        panel.note_bar.append(&Icon::new("gitHistory", 15));
+        // The author and the date stay readable next to a long subject
+        panel.note[0].set_max_width_chars(40);
+        for part in &panel.note {
+            part.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            panel.note_bar.append(part);
+        }
+        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.chips_bar.upcast_ref(), panel.note_bar.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
             panel.root.append(part);
         }
         panel
@@ -598,6 +611,7 @@ impl App {
         let before = panel.state.borrow().folder.clone();
         let own = path.clone();
         let source = place::of(&path);
+        let of_past = source.clone();
         let done = Arc::new(AtomicUsize::new(0));
         if source.as_ref().is_some_and(|p| p.is_media(&path)) {
             self.tell_count(side, load, done.clone());
@@ -618,6 +632,11 @@ impl App {
         }
         panel.state.borrow_mut().waiting = false;
         panel.list.set_busy("");
+        if folder.error.is_some()
+            && let Some(now) = of_past.and_then(|p| p.instead(&path))
+        {
+            return self.leave_past(side, now);
+        }
 
         if !shown || !same {
             // The list may have been sorted while the disk was being read
@@ -671,6 +690,17 @@ impl App {
         if is_new {
             self.save_soon();
         }
+    }
+
+    /// The version is gone, for example after its branch was deleted long ago.
+    fn leave_past(self: &Rc<Self>, side: usize, path: PathBuf) {
+        self.toast(&tf("This version is not in the repository any more. The folder is shown as it is now: {0}", &[&path.display()]));
+        {
+            let mut state = self.panel(side).state.borrow_mut();
+            let n = state.tab;
+            state.tabs[n].path = path;
+        }
+        self.open(side, Cursor::default());
     }
 
     /// How many files were found, because a list of thousands takes a phone a while.
@@ -730,7 +760,7 @@ impl App {
             panel.chips_bar.set_visible(place::of(path).is_some_and(|p| p.is_media(path)));
         }
         if self.comparing.get() {
-            self.compare_now();
+            self.compare_now(false);
         }
         self.guess_repo(side, path);
         self.show_rows(side);
@@ -770,6 +800,16 @@ impl App {
         panel.up.set_sensitive(folder_above(&path).is_some());
         if let Some(icon) = panel.star.child().and_downcast::<Icon>() {
             icon.set_filled(store::is_bookmark(&path));
+        }
+        let note = place::of(&path).and_then(|p| p.note());
+        panel.note_bar.set_visible(note.is_some());
+        if let Some((first, rest)) = note {
+            panel.note[0].set_text(&first);
+            panel.note[1].set_text(&rest);
+            panel.note_bar.set_tooltip_text(Some(&format!("{first}\n{rest}")));
+        }
+        if self.repo_of(side).is_none() {
+            panel.path_bar.set_badge(self.past_badge(side), "");
         }
         self.show_tabs(side);
         if side == self.active() {
@@ -987,8 +1027,9 @@ impl App {
                 tf("Folders: {0}, files: {1} · {2}", &[&folders, &files, &total])
             }
         };
-        let git = self.git_footer(side).map(|git| format!(" · {git}")).unwrap_or_default();
-        panel.status.set_text(&(text + &git));
+        let is_fixed = s.folder.place.as_ref().is_some_and(|p| p.refuses(Wish::Write).is_some() && p.refuses(Wish::Delete).is_some());
+        let more = if is_fixed { Some(t("Read only").to_string()) } else { self.git_footer(side) };
+        panel.status.set_text(&(text + &more.map(|more| format!(" · {more}")).unwrap_or_default()));
         if side == self.active() {
             self.show_preview();
         }
@@ -1006,6 +1047,9 @@ impl App {
         if folder.place.is_some() {
             if item.has_copy {
                 lines.push(t("Copied and verified").into());
+            }
+            if item.compared() == Compared::LineEnds {
+                lines.push(t("The same text with other line ends").into());
             }
             return lines.join("\n");
         }
@@ -1273,27 +1317,68 @@ impl App {
         self.comparing.set(!self.comparing.get());
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
         if !self.comparing.get() {
+            self.contents.borrow().cancel();
             folders.iter().for_each(|f| clear_compared(f));
             self.toast(t("Comparison off."));
         } else if folders[0].path == folders[1].path {
             self.comparing.set(false);
             self.toast(t("Both panels show the same folder."));
         } else {
-            let d = compare(&folders[0], &folders[1]);
-            let same = d == Default::default();
-            self.toast(&if same {
-                t("Both panels hold the same files.").to_string()
-            } else {
-                tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different])
-            });
+            self.compare_now(true);
         }
         (0..2).for_each(|side| self.panel(side).list.refresh());
     }
 
-    fn compare_now(&self) {
+    /// Dates and sizes at once, and contents in the background where a version of the past has no dates of its own.
+    fn compare_now(self: &Rc<Self>, tells: bool) {
+        self.contents.borrow().cancel();
         let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
-        compare(&folders[0], &folders[1]);
+        let mut found = compare(&folders[0], &folders[1]);
         (0..2).for_each(|side| self.panel(side).list.refresh());
+        if found.open.is_empty() {
+            if tells {
+                self.tell_differences(&found, 0);
+            }
+            return;
+        }
+        let cancel = Cancel::default();
+        self.contents.replace(cancel.clone());
+        let (app, open) = (self.clone(), std::mem::take(&mut found.open));
+        spawn(async move {
+            let (own, pairs, stop) = (folders.clone(), open.clone(), cancel.clone());
+            let likeness = background(move || compare_contents(&own[0], &own[1], &pairs, &stop)).await;
+            if cancel.is_set() {
+                return;
+            }
+            let mut line_ends = 0;
+            for ((a, b), like) in open.into_iter().zip(likeness) {
+                let state = match like {
+                    Likeness::Same => continue,
+                    Likeness::LineEnds => Compared::LineEnds,
+                    Likeness::Different => Compared::Different,
+                };
+                found.different += usize::from(like == Likeness::Different);
+                line_ends += usize::from(like == Likeness::LineEnds);
+                folders[0].items[a as usize].set_compared(state);
+                folders[1].items[b as usize].set_compared(state);
+            }
+            (0..2).for_each(|side| app.panel(side).list.refresh());
+            if tells {
+                app.tell_differences(&found, line_ends);
+            }
+        });
+    }
+
+    fn tell_differences(self: &Rc<Self>, d: &Differences, line_ends: usize) {
+        let mut text = if *d == Differences::default() {
+            t("Both panels hold the same files.").to_string()
+        } else {
+            tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different])
+        };
+        if line_ends > 0 {
+            text += &format!("\n{}", tf("Same text with other line ends: {0}", &[&line_ends]));
+        }
+        self.toast(&text);
     }
 
     // ── Bookmarks and disks ──

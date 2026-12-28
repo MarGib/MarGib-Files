@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
 "A repository of its own" = "独立したリポジトリ";
 "A second one on another disk protects you when this disk breaks." = "別のディスクに2つ目のコピーがあれば、このディスクが壊れても安心です。";
+"A version from the past can only be read." = "過去のバージョンは読み取り専用です。";
 "about {0} h {1} min" = "約{0}時間{1}分";
 "about {0} min" = "約{0}分";
 "Add" = "追加";
@@ -23,6 +24,7 @@
 "All files are intact." = "すべてのファイルに問題はありません。";
 "All Files in Subfolders" = "サブフォルダー内のすべてのファイル";
 "All photos and videos" = "すべての写真とビデオ";
+"All Versions…" = "すべてのバージョン…";
 "Allow file transfer" = "ファイル転送を許可";
 "Already in the folder by name and size, but not verified: {0}" = "名前とサイズが同じファイルがフォルダーに既にありますが、未検証です: {0}";
 "Already in this folder: {0}." = "このフォルダーに既にあるファイル: {0}。";
@@ -281,6 +283,7 @@
 "Exposure" = "露出";
 "Ext" = "拡張子";
 "Extensions stay as they are." = "拡張子は変わりません。";
+"F5 copies the old version to the other panel." = "F5 で古いバージョンを反対側のパネルにコピーします。";
 "Feed to panel" = "パネルに表示";
 "Fetch" = "取得";
 "Fetching from the phone…" = "スマートフォンから取得中…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "このファイルはすでにGitで管理されているため、無視するだけでは何も変わりません。Gitでの管理をやめますか？ファイルはディスクに残り、次のコミットでリポジトリから削除されます。";
 "Git could not do it." = "Gitで実行できませんでした。";
 "Git did not answer in time." = "Gitから時間内に応答がありませんでした。";
+"Git did not answer." = "Git が応答しませんでした。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Gitではこの名前を使えません。空白や ~ ^ : ? * [ などの記号を除いてください。";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Gitがこのサーバーの鍵をまだ知らないか、鍵が変更されています。端末で確認してください:";
 "Git does not know your name yet." = "Gitにまだ名前が設定されていません。";
+"Git does not write files with this name." = "Git はこの名前のファイルを書き込みません。";
 "Git is too old" = "Gitのバージョンが古すぎます";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "このリポジトリでは、まず Git の使用許可が必要です。フォルダーを開き、Git メニューのコマンドを選んでください。";
 "Git will ask for your name first" = "先に名前の入力を求められます";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Gitは名前とメールアドレスをすべてのコミットに記録します。リポジトリを見る人は誰でも読むことができます。";
 "Git: only on this computer" = "Git: このコンピューターのみ";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "ゴミ箱にはもうありません。";
 "It stays on this computer until you push it." = "プッシュするまでこのコンピューターに残ります。";
 "It was not among the confirmed files." = "削除を承認したファイルに含まれていません。";
+"Its name leads out of the folder, so it was not copied." = "名前がフォルダーの外を指しているため、コピーしませんでした。";
 "Join Lines" = "行を連結";
 "Join Parts (.001)" = "分割ファイルを結合 (.001)";
 "Joined {0} parts: {1}" = "{0}個の分割ファイルを結合しました: {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "クイックルック";
 "Quit" = "終了";
 "Quitting cancels the transfer. Files copied so far stay." = "終了すると転送がキャンセルされます。コピー済みのファイルは残ります。";
+"Read only" = "読み取り専用";
 "Reading the list of the phone…" = "スマートフォンの一覧を読み込み中…";
 "Reading the list: {0} files" = "一覧を読み込み中: {0}ファイル";
 "Reading…" = "読み込み中…";
@@ -695,6 +703,7 @@
 "Sakura" = "桜";
 "Same as another file" = "別のファイルと同じ";
 "same date" = "同じ日付";
+"Same text with other line ends: {0}" = "改行コードだけが違う同じテキスト: {0}";
 "Samurai" = "侍";
 "Save" = "保存";
 "Save anyway" = "このまま保存";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "コミットを修正しました。";
 "The computer does not fall asleep while files are being copied." = "ファイルのコピー中、コンピューターはスリープしません。";
 "The connection ended before the whole file arrived." = "ファイル全体を受信する前に接続が切れました。";
+"The content is not in this repository." = "内容がこのリポジトリにありません。";
+"The content is on the LFS server and not in the repository." = "内容はリポジトリではなく LFS サーバーにあります。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容は同じです。アクセス権または改行コードだけが変わりました。";
 "The copy differs from the file on the phone." = "コピーがスマートフォン内のファイルと異なります。";
 "The copy differs from the original. The original was kept." = "コピーが元のファイルと異なります。元のファイルは残してあります。";
@@ -855,6 +866,7 @@
 "The largest files:" = "最も大きいファイル:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "前回のインストールが中断されました。完了するには、端末を開いて次のコマンドを入力してください:";
 "The last operation was interrupted." = "前回の操作は中断されました。";
+"The link leads out of the folder, so it was not copied." = "リンクがフォルダーの外を指しているため、コピーしませんでした。";
 "The name is too long." = "名前が長すぎます。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新しいブランチは{0}から始まります。コミットしていない変更も引き継がれます。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "今は最も古いファイルから{0}までをコピーします（{1}）。残りは別のディスクにコピーできます。";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "プログラムが写真とビデオを見つけます";
 "The program reads the files from the disk again and compares them with the phone." = "プログラムがディスクからファイルを読み直し、スマートフォンの内容と比較します。";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "確認はコンピューターごとに1回だけ表示されます。拒否した場合は、ケーブルを抜いてもう一度差し込んでください。";
+"The repository of this version is not there any more." = "このバージョンのリポジトリはもうありません。";
+"The same text with other line ends" = "同じテキスト、改行コードのみ異なる";
 "The same word: {0}" = "同じ単語: {0}";
 "The server already has everything." = "サーバーは既に最新です。";
 "The server cannot be reached. Check the connection with the internet." = "サーバーに接続できません。インターネット接続を確認してください。";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "クリップボードにファイルがありません。";
 "There are no photos on this phone." = "このスマートフォンに写真はありません。";
 "There are no subtitles in this file." = "このファイルに字幕はありません。";
+"There is a link in place of a folder, and nothing is written through it." = "フォルダーの場所にリンクがあり、リンク経由では何も書き込みません。";
 "There is no main or master branch in this repository." = "このリポジトリにはmainブランチもmasterブランチもありません。";
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
 "There is no such file" = "このファイルはありません";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "このファイルは{0}あります。先にコンピューターにコピーしてください（F5）。";
 "This folder belongs to another user, so Git does not open it." = "このフォルダーは別のユーザーのものなので、Gitは開きません。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "このフォルダーは別のユーザーのものなので、Gitは開きません。信頼する場合は、端末で次のコマンドを実行してください:";
+"This Folder from the Past" = "このフォルダーの過去の状態";
+"This Folder from the Past…" = "このフォルダーの過去の状態…";
+"This folder has no earlier versions." = "このフォルダーに以前のバージョンはありません。";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "このフォルダーはGitリポジトリです。ブランチと変更を表示するには、無料のプログラムGitが必要です。";
+"This folder is a repository of its own, so its files are not in this version." = "このフォルダーは別のリポジトリなので、ファイルはこのバージョンに含まれていません。";
 "This folder is a repository of its own." = "このフォルダーは独立したリポジトリです。";
 "This folder is empty." = "このフォルダーは空です。";
+"This folder was not in this version." = "このバージョンにはこのフォルダーがありませんでした。";
 "This is not a SHA-256 list." = "SHA-256の一覧ではありません。";
 "This is not a text file." = "テキストファイルではありません。";
 "This is not a text file. Size before: {0}, now: {1}." = "テキストファイルではありません。以前のサイズ: {0}、現在: {1}。";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "このリポジトリには、Gitが実行または使用する独自のプログラムや設定があります。フォルダーの入手元がわかっている場合だけ許可してください。";
 "This repository has its own programs. Click to decide whether you trust it." = "このリポジトリには独自のプログラムがあります。クリックして信頼するかどうかを決めてください。";
 "This text is not correct." = "テキストが正しくありません。";
+"This version is not in the repository any more." = "このバージョンはもうリポジトリにありません。";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "このバージョンはもうリポジトリにありません。フォルダーは現在の状態で表示しています: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "ディスク上のファイルでのみ使えます。先にコピーしてください (F5)。";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "この機能はコンピューター上のファイルでのみ使えます。先にスマートフォンからコピーしてください（F5）。";
 "This year" = "今年";
 "Tidy Up" = "整理";

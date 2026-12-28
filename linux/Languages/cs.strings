@@ -8,6 +8,7 @@
 "A name cannot contain “/”." = "Název nesmí obsahovat „/“.";
 "A repository of its own" = "Samostatný repozitář";
 "A second one on another disk protects you when this disk breaks." = "Druhá na jiném disku vás ochrání, když se tenhle pokazí.";
+"A version from the past can only be read." = "Verzi z minulosti lze jen číst.";
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
@@ -23,6 +24,7 @@
 "All files are intact." = "Všechny soubory jsou v pořádku.";
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
 "All photos and videos" = "Všechny fotky a videa";
+"All Versions…" = "Všechny verze…";
 "Allow file transfer" = "Povolte přenos souborů";
 "Already in the folder by name and size, but not verified: {0}" = "Podle názvu a velikosti už jsou ve složce, ale neověřené: {0}";
 "Already in this folder: {0}." = "Už v této složce: {0}.";
@@ -281,6 +283,7 @@
 "Exposure" = "Expozice";
 "Ext" = "Příp.";
 "Extensions stay as they are." = "Přípony zůstávají beze změny.";
+"F5 copies the old version to the other panel." = "F5 zkopíruje starou verzi do druhého panelu.";
 "Feed to panel" = "Poslat do panelu";
 "Fetch" = "Načíst";
 "Fetching from the phone…" = "Načítání z telefonu…";
@@ -344,10 +347,13 @@
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git už tento soubor uchovává, takže samotné ignorování nic nezmění. Má ho Git přestat uchovávat? Soubor zůstane na disku a příští commit ho odebere z repozitáře.";
 "Git could not do it." = "Gitu se to nepodařilo.";
 "Git did not answer in time." = "Git neodpověděl včas.";
+"Git did not answer." = "Git neodpověděl.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git tento název nedovoluje. Vynechte mezery a znaky jako ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ještě nezná klíč tohoto serveru, nebo se klíč změnil. Zkontrolujte to v terminálu:";
 "Git does not know your name yet." = "Git ještě nezná vaše jméno.";
+"Git does not write files with this name." = "Git soubory s tímto názvem nezapisuje.";
 "Git is too old" = "Git je příliš starý";
+"Git needs your consent in this repository first. Open its folder and any command from the Git menu." = "Git v tomto repozitáři nejprve potřebuje váš souhlas. Otevřete jeho složku a libovolný příkaz z nabídky Git.";
 "Git will ask for your name first" = "Nejdříve se program zeptá na vaše jméno";
 "Git writes your name and e-mail address into every commit. Everyone who sees the repository can read them." = "Git zapisuje vaše jméno a e-mail do každého commitu. Přečte si je každý, kdo úložiště vidí.";
 "Git: only on this computer" = "Git: jen v tomto počítači";
@@ -415,6 +421,7 @@
 "It is no longer in the Trash." = "Už to není v koši.";
 "It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
 "It was not among the confirmed files." = "Nebyl mezi potvrzenými soubory.";
+"Its name leads out of the folder, so it was not copied." = "Název vede mimo složku, proto nebyl zkopírován.";
 "Join Lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
@@ -642,6 +649,7 @@
 "Quick Look" = "Rychlý náhled";
 "Quit" = "Ukončit";
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
+"Read only" = "Jen pro čtení";
 "Reading the list of the phone…" = "Čtení seznamu telefonu…";
 "Reading the list: {0} files" = "Čtení seznamu, souborů: {0}";
 "Reading…" = "Čtení…";
@@ -695,6 +703,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Stejný jako jiný soubor";
 "same date" = "stejné datum";
+"Same text with other line ends: {0}" = "Stejný text s jinými konci řádků: {0}";
 "Samurai" = "Samuraj";
 "Save" = "Uložit";
 "Save anyway" = "Přesto uložit";
@@ -827,6 +836,8 @@
 "The commit is corrected." = "Commit je opraven.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
+"The content is not in this repository." = "Obsah v tomto repozitáři není.";
+"The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Obsah je stejný. Změnila se jen oprávnění nebo konce řádků.";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
@@ -855,6 +866,7 @@
 "The largest files:" = "Největší soubory:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Poslední instalace byla přerušena. Dokončíte ji tak, že otevřete Terminál a zadáte tento příkaz:";
 "The last operation was interrupted." = "Poslední operace byla přerušena.";
+"The link leads out of the folder, so it was not copied." = "Odkaz vede mimo složku, proto nebyl zkopírován.";
 "The name is too long." = "Název je příliš dlouhý.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nová větev začíná u {0}. Necommitnuté změny jdou s vámi.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teď nejstarší soubory, do {0} ({1}). Zbytek dokončíte na jiném disku.";
@@ -877,6 +889,8 @@
 "The program finds photos and videos" = "Program najde fotky a videa";
 "The program reads the files from the disk again and compares them with the phone." = "Program soubory z disku znovu přečte a porovná je s telefonem.";
 "The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Otázka přijde jednou pro každý počítač. Pokud jste odmítli, odpojte kabel a znovu ho připojte.";
+"The repository of this version is not there any more." = "Repozitář této verze už zde není.";
+"The same text with other line ends" = "Stejný text, jiné konce řádků";
 "The same word: {0}" = "Stejné slovo: {0}";
 "The server already has everything." = "Server už má všechno.";
 "The server cannot be reached. Check the connection with the internet." = "Server není dostupný. Zkontrolujte připojení k internetu.";
@@ -904,6 +918,7 @@
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
+"There is a link in place of a folder, and nothing is written through it." = "Na místě složky je odkaz a přes odkazy se nic nezapisuje.";
 "There is no main or master branch in this repository." = "V tomto repozitáři není větev main ani master.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no such file" = "Tento soubor zde není";
@@ -930,9 +945,14 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Tento soubor má {0}. Nejdřív ho zkopírujte do počítače (F5).";
 "This folder belongs to another user, so Git does not open it." = "Tato složka patří jinému uživateli, proto ji Git neotevře.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Tato složka patří jinému uživateli, proto ji Git neotevře. Pokud jí důvěřujete, spusťte v terminálu tento příkaz:";
+"This Folder from the Past" = "Tato složka z minulosti";
+"This Folder from the Past…" = "Tato složka z minulosti…";
+"This folder has no earlier versions." = "Tato složka nemá dřívější verze.";
 "This folder is a Git repository. To show branches and changes, the program Git is needed. It is free." = "Tato složka je úložiště Git. K zobrazení větví a změn je potřeba program Git. Je zdarma.";
+"This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";
 "This folder is a repository of its own." = "Tato složka je samostatné úložiště.";
 "This folder is empty." = "Tato složka je prázdná.";
+"This folder was not in this version." = "Tato složka v této verzi nebyla.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
 "This is not a text file. Size before: {0}, now: {1}." = "Toto není textový soubor. Velikost předtím: {0}, teď: {1}.";
@@ -944,6 +964,9 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Toto úložiště má vlastní programy nebo nastavení, které Git spustí nebo použije. Povolte to, jen pokud víte, odkud složka pochází.";
 "This repository has its own programs. Click to decide whether you trust it." = "Toto úložiště má vlastní programy. Klikněte a rozhodněte, zda mu důvěřujete.";
 "This text is not correct." = "Tento text obsahuje chybu.";
+"This version is not in the repository any more." = "Tato verze už v repozitáři není.";
+"This version is not in the repository any more. The folder is shown as it is now: {0}" = "Tato verze už v repozitáři není. Složka je zobrazena v nynějším stavu: {0}";
+"This works only with files on a disk. Copy them first (F5)." = "To funguje jen se soubory na disku. Nejprve je zkopírujte (F5).";
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";
 "Tidy Up" = "Uspořádat";

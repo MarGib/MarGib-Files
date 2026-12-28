@@ -123,6 +123,9 @@ pub enum Look {
     Changed,
 }
 
+/// What `parse` reads
+pub(super) const FIELDS: &str = "--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s";
+
 /// The text as a pattern that means only itself.
 fn quoted(text: &str) -> String {
     text.chars().flat_map(|c| "\\.[]{}()*+?^$|".contains(c).then_some('\\').into_iter().chain([c])).collect()
@@ -174,7 +177,7 @@ impl Repository {
 
     /// Reads while it is wanted, and stops when it is dropped.
     pub fn log(&self, filter: &Filter) -> Result<Log> {
-        let stream = self.walk(filter, &["--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%s"])?;
+        let stream = self.walk(filter, &[FIELDS])?;
         let lanes = if filter.has_graph() { Some(Lanes::new(&self.present()?.unwrap_or_default())) } else { None };
         Ok(Log { stream, lanes })
     }

@@ -1,9 +1,11 @@
 //! Work with real repositories. Every one is made by the test itself in a temporary folder.
 
+use margib_core::folder::{compare, compare_contents};
 use margib_core::git::changes::{Doubt, Kind};
 use margib_core::git::guard::{ending, pattern, without_comments};
 use margib_core::git::history::{Commit, Filter, Look};
 use margib_core::git::parts::{Chosen, Last};
+use margib_core::git::past;
 use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
 use margib_core::git::shelf::Unshelved;
@@ -11,11 +13,13 @@ use margib_core::git::status::{Sign, Status};
 use margib_core::git::trust::Trusted;
 use margib_core::git::undo::{Operation, Way};
 use margib_core::git::{Glance, Head, Repository, Unfinished, address::Address, find};
+use margib_core::place::{self, Likeness};
+use margib_core::transfer::{Choice, Job, Source};
 use margib_core::{Cancel, Error, trash};
 use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::io::Write;
-use std::os::unix::fs::symlink;
+use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -1203,4 +1207,121 @@ fn a_branch_is_changed_with_changes_put_aside() {
     let gone = margib_core::git::branches::Branch { name: "gone".into(), ..other };
     assert!(r.shelve_and_switch(&gone).is_err());
     assert_eq!((fs::read_to_string(f.0.join("r/a.txt")).unwrap().as_str(), r.shelved().unwrap().len()), ("again\n", 1));
+}
+
+/// A tree with entries that no `git add` would make: mode, object and name of each.
+fn tree(f: &Folder, name: &str, entries: &[(&str, &str, &str)]) -> String {
+    let lines: String = entries.iter().map(|(mode, id, name)| format!("{mode} {} {id}\t{name}\0", if *mode == "040000" { "tree" } else { "blob" })).collect();
+    let mut git = Command::new(GIT).args(["mktree", "-z"]).current_dir(f.0.join(name)).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    git.stdin.take().unwrap().write_all(lines.as_bytes()).unwrap();
+    String::from_utf8(git.wait_with_output().unwrap().stdout).unwrap().trim().into()
+}
+
+fn blob(f: &Folder, name: &str, content: &str) -> String {
+    let file = f.write("content", content);
+    f.git(name, &["hash-object", "-w", "--no-filters", &file.to_string_lossy()])
+}
+
+fn names(folder: &margib_core::folder::Folder) -> Vec<String> {
+    let mut names: Vec<String> = folder.items.iter().filter(|i| !i.is_parent).map(|i| folder.name(i).into_owned()).collect();
+    names.sort();
+    names
+}
+
+/// Brings files of a version to a folder, and gives back what could not be brought.
+fn bring(from: &[&Path], to: &Path, choice: Choice) -> Vec<String> {
+    let sources = from.iter().map(|p| Source { from: p.to_path_buf(), to: to.join(p.file_name().unwrap()) }).collect();
+    Job::from_place(place::of(from[0]).unwrap(), sources, to, Some(Box::new(move |_| choice))).run()
+}
+
+#[test]
+fn a_folder_from_the_past() {
+    let f = Folder::new("past");
+    let r = f.repository("one");
+    f.write("one/posts/ż ó.md", "old\n");
+    f.write("one/posts/deep/x.txt", "x");
+    f.write("one/run.sh", "#!/bin/sh\n");
+    Command::new("chmod").arg("+x").arg(f.0.join("one/run.sh")).status().unwrap();
+    symlink("posts/ż ó.md", f.0.join("one/link")).unwrap();
+    f.write("one/lfs.bin", "version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 5\n");
+    f.git("one", &["add", "."]);
+    f.git("one", &["commit", "-qm", "Second"]);
+    let id = r.present().unwrap().unwrap();
+    let time = commits(&r, "", false)[0].time;
+    fs::remove_dir_all(f.0.join("one/posts")).unwrap();
+    f.write("one/a.txt", "one\r\ntwo\r\nthree\r\n");
+    let top = past::path(&r.place.root, &id, "v 1/x", Path::new(""));
+    let cancel = Cancel::default();
+    let version = place::of(&top).unwrap();
+    let list = version.read(&top, true, &cancel, &|_| {});
+    assert_eq!((names(&list), &list.error), (["a.txt", "lfs.bin", "link", "posts", "run.sh"].map(String::from).to_vec(), &None));
+    assert!(list.items.iter().filter(|i| !i.is_folder && !i.is_parent).all(|i| i.modified == time));
+    assert_eq!(version.name(), "one @ v 1/x");
+    let posts = version.read(&top.join("posts"), true, &cancel, &|_| {});
+    assert_eq!(names(&posts), ["deep", "ż ó.md"]);
+    assert_eq!(names(&version.read(&top, false, &cancel, &|_| {})).len(), 5);
+    assert_eq!(version.size(&top.join("posts"), &cancel).unwrap(), 5);
+    assert_eq!(past::seen(&top.join("posts")).unwrap().inside, Path::new("posts"));
+    assert_eq!((version.above(&top), version.above(&top.join("posts"))), (Some(r.place.root.clone()), Some(top.clone())));
+    // What is not there is said, and stays an error of this folder only
+    assert!(version.read(&top.join("none"), true, &cancel, &|_| {}).error.is_some() && version.instead(&top.join("posts")).is_none());
+
+    let to = f.0.join("to");
+    fs::create_dir(&to).unwrap();
+    let items: Vec<PathBuf> = ["posts", "run.sh", "link", "lfs.bin"].iter().map(|n| top.join(n)).collect();
+    let errors = bring(&items.iter().map(PathBuf::as_path).collect::<Vec<_>>(), &to, Choice::Cancel);
+    assert!(errors.len() == 1 && errors[0].contains("LFS"), "{errors:?}");
+    assert_eq!((fs::read_to_string(to.join("posts/ż ó.md")).unwrap(), fs::read_to_string(to.join("posts/deep/x.txt")).unwrap()), ("old\n".into(), "x".into()));
+    assert_eq!(fs::read_link(to.join("link")).unwrap(), Path::new("posts/ż ó.md"));
+    let run = fs::metadata(to.join("run.sh")).unwrap();
+    assert!(run.permissions().mode() & 0o111 != 0 && run.mtime() == time);
+    // What is there is asked about, and nothing is lost
+    f.write("to/run.sh", "mine");
+    assert_eq!(bring(&[&top.join("run.sh")], &to, Choice::KeepBoth), Vec::<String>::new());
+    assert_eq!(fs::read_to_string(to.join("run.sh")).unwrap(), "mine");
+    assert_eq!(names(&margib_core::folder::Folder::read(&to, true, &cancel)), ["link", "posts", "run (1).sh", "run.sh"]);
+
+    // Files are the same by what is in them, whatever their dates
+    let now = margib_core::folder::Folder::read(&f.0.join("one"), true, &cancel);
+    let found = compare(&list, &now);
+    assert_eq!((found.only_left, found.only_right, found.different, found.open.len()), (1, 1, 0, 4));
+    let likeness = compare_contents(&list, &now, &found.open, &cancel);
+    assert_eq!((likeness.iter().filter(|l| **l == Likeness::Same).count(), likeness.iter().filter(|l| **l == Likeness::LineEnds).count()), (3, 1));
+
+    // The branch goes on, and the version stays; when it is gone, the folder of today is offered
+    let gone = past::path(&r.place.root, &"0".repeat(40), "x", Path::new("posts"));
+    let version = place::of(&gone).unwrap();
+    assert!(version.read(&gone, true, &cancel, &|_| {}).error.is_some());
+    assert_eq!(version.instead(&gone), Some(r.place.root.join("posts")));
+}
+
+#[test]
+fn nothing_leaves_the_folder() {
+    let f = Folder::new("traps");
+    let r = f.repository("one");
+    let (bad, good, away) = (blob(&f, "one", "bad"), blob(&f, "one", "good"), blob(&f, "one", "../../outside"));
+    let inner = tree(&f, "one", &[("100644", &bad, "caught.txt")]);
+    let hooks = tree(&f, "one", &[("100755", &bad, "config")]);
+    let below = tree(&f, "one", &[("040000", &inner, "..")]);
+    let whole = tree(&f, "one", &[("040000", &hooks, ".git"), ("040000", &inner, ".."), ("120000", &away, "away"), ("100644", &good, "good.txt"), ("040000", &below, "sub")]);
+    let id = f.git("one", &["commit-tree", &whole, "-m", "Trap"]);
+    let top = past::path(&r.place.root, &id, "trap", Path::new(""));
+    let cancel = Cancel::default();
+    let version = place::of(&top).unwrap();
+    assert_eq!(names(&version.read(&top, true, &cancel, &|_| {})), ["away", "good.txt", "sub"]);
+    fs::create_dir_all(f.0.join("deep/to")).unwrap();
+    let errors = bring(&[&top.join("sub"), &top.join("away"), &top.join("good.txt"), &top.join(".git")], &f.0.join("deep/to"), Choice::Replace);
+    assert_eq!(names(&margib_core::folder::Folder::read(&f.0.join("deep/to"), true, &cancel)), ["good.txt", "sub"], "{errors:?}");
+    assert_eq!(fs::read_dir(f.0.join("deep")).unwrap().count(), 1);
+    assert!(errors.len() == 3, "{errors:?}");
+    // A link in the way of a folder is not followed
+    fs::create_dir(f.0.join("outside")).unwrap();
+    fs::remove_dir_all(f.0.join("deep/to/sub")).unwrap();
+    symlink(f.0.join("outside"), f.0.join("deep/to/posts")).unwrap();
+    f.write("one/posts/x.txt", "x");
+    f.git("one", &["add", "."]);
+    f.git("one", &["commit", "-qm", "Posts"]);
+    let top = past::path(&r.place.root, &r.present().unwrap().unwrap(), "now", Path::new(""));
+    assert!(!bring(&[&top.join("posts")], &f.0.join("deep/to"), Choice::Replace).is_empty());
+    assert_eq!(fs::read_dir(f.0.join("outside")).unwrap().count(), 0);
 }

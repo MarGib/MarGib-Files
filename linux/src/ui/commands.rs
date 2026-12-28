@@ -71,6 +71,7 @@ impl Command {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
             "gitInstall" => "gitWindow",
+            "gitPast" => "gitHistory",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
@@ -226,8 +227,9 @@ static COMMANDS: &[Command] = &[
     command("photosFromPhone", |_| "Photos from a Phone…", "Ctrl+Shift+I", |a| a.import_photos(None)),
     // Git
     command("gitWindow", |_| "Changes and Commit…", "Ctrl+G", |a| a.open_git()).when(|a| a.repo().is_some()),
-    command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::can_git),
-    command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::can_git),
+    command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::has_history),
+    command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::has_history),
+    command("gitPast", |_| "This Folder from the Past…", "", |a| a.choose_version(None)).when(App::has_history),
     command("gitChanged", |_| "Show Only Changed Files", "", |a| a.show_only_changed()).when(App::can_git),
     command("gitFetch", |_| "Check Server", "", |a| a.repo().into_iter().for_each(|r| a.git_fetch(Desk::Main, r))).when(has_server),
     command("gitPull", |_| "Pull", "", |a| a.repo().into_iter().for_each(|r| a.git_pull(Desk::Main, r))).when(has_server),
@@ -405,7 +407,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
         ]),
         "Git" if !app.has_git() => add(&["gitInstall"]),
         "Git" => {
-            add(&["gitWindow", "gitDiff", "gitHistory", "gitChanged", "-", "gitFetch", "gitPull", "gitPush"]);
+            add(&["gitWindow", "gitDiff", "gitHistory", "gitPast", "gitChanged", "-", "gitFetch", "gitPull", "gitPush"]);
             list.push(app.branch_menu());
             list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere"]));
         }

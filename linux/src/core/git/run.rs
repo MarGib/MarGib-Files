@@ -319,6 +319,9 @@ impl<'a> Call<'a> {
             self.check_top()?;
         }
         let mut child = self.command().spawn()?;
+        if let Some(mut pipe) = child.stdin.take() {
+            std::thread::spawn(move || pipe.write_all(&self.input));
+        }
         let (tell, err_ended) = channel();
         let err = child.stderr.take().map(|pipe| gather(pipe, 1 << 20, tell, false)).unwrap_or_default();
         let out = BufReader::with_capacity(1 << 16, child.stdout.take().ok_or(Problem::Cancelled)?);
@@ -513,6 +516,11 @@ impl Stopper {
 }
 
 impl Stream {
+    /// The output as it is, for commands that tell how long each part will be.
+    pub fn raw(&mut self) -> &mut impl BufRead {
+        &mut self.out
+    }
+
     pub fn stopper(&self) -> Stopper {
         Stopper(self.child.clone())
     }

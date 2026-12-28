@@ -11,7 +11,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict, Job, Source};
+use margib_core::transfer::{Ask, Choice, Conflict, Job, Source};
 use margib_core::{Cancel, files, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -61,6 +61,10 @@ impl App {
     /// Puts a job into the queue. Problems with single files are shown together at the end.
     /// Without questions existing files are replaced through the Trash.
     pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
+        self.run_job(moves, move |ask| Job::new(sources, &target, moves, asks.then_some(ask)));
+    }
+
+    pub fn run_job(self: &Rc<Self>, moves: bool, make: impl FnOnce(Ask) -> Job + 'static) {
         let app = self.clone();
         let (side, row) = (self.active(), self.list().cursor());
         let window = glib::SendWeakRef::from(self.window.downgrade());
@@ -79,7 +83,7 @@ impl App {
             receiver.recv().unwrap_or(Choice::Cancel)
         };
         spawn(async move {
-            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
+            let job = Arc::new(make(Box::new(ask)));
             app.queue.add(job.clone());
             let work = job.clone();
             let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();

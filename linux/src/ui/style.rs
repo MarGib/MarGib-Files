@@ -88,7 +88,8 @@ pub fn apply(id: &str) {
     STYLE.with(|s| {
         let mut css: String = theme.color.named().iter().map(|(name, color)| format!("@define-color {name} {};\n", color.css())).collect();
         let c = &theme.color;
-        let mixed = [("picked", c.line(c.accent)), ("found", c.found())].map(|(name, color)| (name.to_string(), color));
+        let mixed =
+            [("picked", c.line(c.accent)), ("found", c.found()), ("past", theme.past()), ("past_bg", c.bg.mix(theme.past(), 0.12))].map(|(name, color)| (name.to_string(), color));
         for (name, color) in mixed.into_iter().chain((0..6).map(|n| (format!("lane{n}"), theme.lane(n)))) {
             css += &format!("@define-color {name} {};\n", color.css());
         }
