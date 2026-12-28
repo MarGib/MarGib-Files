@@ -290,7 +290,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 - Když se cokoli nepovede, zůstane současná verze.
 ^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
 | [Look for new versions by itself] | Přepínač je v nastavení.
-> Po aktualizaci se macOS znovu zeptá na složky. Povolení je vázané na podpis aplikace a ten se s každou verzí mění.
+> Od verze 3.2.3 zůstává přístup ke složkám po aktualizaci zachován. Po přechodu ze starší verze se na ně macOS zeptá ještě jednou.
 
 # problems lifepreserver Otázky a problémy
 **Složka je prázdná nebo ji nelze číst.** macOS ji chrání.

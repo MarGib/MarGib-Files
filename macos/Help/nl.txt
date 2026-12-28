@@ -290,7 +290,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 - Als er iets misgaat, blijft de huidige versie staan.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.
-> Na een update vraagt macOS opnieuw om toegang tot mappen. De toestemming hoort bij de handtekening van de app, en die verandert met elke versie.
+> Vanaf versie 3.2.3 blijft de toegang tot je mappen bij een update behouden. Na de overstap van een oudere versie vraagt macOS er nog één keer om.
 
 # problems lifepreserver Vragen en problemen
 **Een map is leeg of kan niet worden gelezen.** macOS beschermt hem.

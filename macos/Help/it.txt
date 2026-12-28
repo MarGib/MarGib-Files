@@ -290,7 +290,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 - Se qualcosa va storto, resta la versione attuale.
 ^checkForUpdates: | Cerca subito. Si trova anche nel menu Aiuto.
 | [Look for new versions by itself] | L’interruttore è nelle impostazioni.
-> Dopo un aggiornamento macOS chiede di nuovo l’accesso alle cartelle. Il permesso è legato alla firma dell’app, che cambia a ogni versione.
+> Dalla versione 3.2.3 un aggiornamento mantiene l’accesso alle cartelle. Dopo il passaggio da una versione precedente macOS lo chiede ancora una volta.
 
 # problems lifepreserver Domande e problemi
 **Una cartella è vuota o non si può leggere.** macOS la protegge.

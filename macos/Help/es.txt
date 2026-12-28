@@ -290,7 +290,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 - Si algo sale mal, se queda la versión actual.
 ^checkForUpdates: | Busca al momento. También está en el menú Ayuda.
 | [Look for new versions by itself] | El interruptor está en los ajustes.
-> Después de una actualización, macOS vuelve a preguntar por las carpetas. El permiso va unido a la firma de la app, que cambia con cada versión.
+> Desde la versión 3.2.3, una actualización conserva el acceso a las carpetas. Al pasar desde una versión anterior, macOS vuelve a preguntar una vez más.
 
 # problems lifepreserver Preguntas y problemas
 **Una carpeta está vacía o no se puede leer.** macOS la protege.

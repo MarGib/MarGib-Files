@@ -290,7 +290,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 - Gdy coś pójdzie nie tak, zostaje obecna wersja.
 ^checkForUpdates: | Sprawdza od razu. Jest też w menu Pomoc.
 | [Look for new versions by itself] | Przełącznik jest w ustawieniach.
-> Po aktualizacji macOS znowu pyta o foldery. Zgoda jest przypisana do podpisu aplikacji, a on zmienia się z każdą wersją.
+> Od wersji 3.2.3 aktualizacja zachowuje dostęp do folderów. Po przejściu ze starszej wersji macOS zapyta o nie jeszcze raz.
 
 # problems lifepreserver Pytania i problemy
 **Folder jest pusty lub nie da się go odczytać.** macOS go chroni.

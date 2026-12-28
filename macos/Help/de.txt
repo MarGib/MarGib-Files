@@ -290,7 +290,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Geht etwas schief, bleibt die jetzige Version.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
-> Nach einem Update fragt macOS wieder nach den Ordnern. Die Erlaubnis gehört zur Signatur der App, und die ändert sich mit jeder Version.
+> Ab Version 3.2.3 bleibt der Zugriff auf die Ordner beim Update erhalten. Nach dem Update von einer älteren Version fragt macOS noch einmal danach.
 
 # problems lifepreserver Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** macOS schützt ihn.

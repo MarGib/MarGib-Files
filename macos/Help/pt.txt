@@ -290,7 +290,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 - Se algo der errado, a versão atual permanece.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.
-> Depois de uma atualização, o macOS pergunta de novo sobre as pastas. A permissão está ligada à assinatura do aplicativo, que muda a cada versão.
+> A partir da versão 3.2.3, uma atualização mantém o acesso às pastas. Ao passar de uma versão mais antiga, o macOS pergunta mais uma vez.
 
 # problems lifepreserver Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** O macOS a protege.

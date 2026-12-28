@@ -290,7 +290,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - En cas de problème, la version actuelle reste en place.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
-> Après une mise à jour, macOS redemande l’accès aux dossiers. L’autorisation est liée à la signature de l’app, qui change à chaque version.
+> À partir de la version 3.2.3, une mise à jour conserve l’accès aux dossiers. Après le passage depuis une version plus ancienne, macOS le redemande une dernière fois.
 
 # problems lifepreserver Questions et problèmes
 **Un dossier est vide ou illisible.** macOS le protège.

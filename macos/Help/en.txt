@@ -290,7 +290,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 - If anything goes wrong, the present version stays.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.
-> After an update macOS asks about folders again. The permission belongs to the signature of the app, which changes with each version.
+> From version 3.2.3 on, an update keeps the access to your folders. After an update from an older version macOS asks about them once more.
 
 # problems lifepreserver Questions and problems
 **A folder is empty or cannot be read.** macOS protects it.
