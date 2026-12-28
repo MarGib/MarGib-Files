@@ -329,10 +329,11 @@ public partial class MainWindow : Window
             if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
             await RefreshPanelAsync(isLeft);
         };
-        tab.DragEnter += (_, _) => held.Start();
+        // The preview events, because the others end where the files are accepted
+        tab.PreviewDragEnter += (_, _) => held.Start();
         // Also told when the pointer goes over to the text inside
-        tab.DragLeave += (_, e) => { if (tab.InputHitTest(e.GetPosition(tab)) == null) held.Stop(); };
-        tab.Drop += (_, _) => held.Stop();
+        tab.PreviewDragLeave += (_, e) => { if (tab.InputHitTest(e.GetPosition(tab)) == null) held.Stop(); };
+        tab.PreviewDrop += (_, _) => held.Stop();
         tab.Unloaded += (_, _) => held.Stop();
     }
 
