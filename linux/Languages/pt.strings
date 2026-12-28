@@ -660,10 +660,10 @@
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancela";
 "{0} - files" = "{0} - arquivos";
-"{0} files have a verified copy" = "Ficheiros com cópia verificada: {0}";
+"{0} files have a verified copy" = "Arquivos com cópia verificada: {0}";
 "{0} free, everything fits" = "{0} livres, cabe tudo";
 "{0} of {1}" = "{0} de {1}";
-"{0} of {1} files, {2} of {3}" = "Ficheiros: {0} de {1}, {2} de {3}";
+"{0} of {1} files, {2} of {3}" = "Arquivos: {0} de {1}, {2} de {3}";
 "{0} of {1} names change" = "Nomes que mudam: {0} de {1}";
 "{0} short" = "Faltam {0}";
 "{0} stays free on the disk." = "Ficam {0} livres no disco.";
