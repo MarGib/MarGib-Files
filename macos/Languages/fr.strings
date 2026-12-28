@@ -696,6 +696,8 @@
 "All files" = "Tous les fichiers";
 "Allow photos to be transferred" = "Autorisez le transfert des photos";
 "Already in this folder: %@." = "Déjà dans ce dossier : %@.";
+"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself." = "Un autre programme le lit peut-être, ou il est verrouillé. Fermez ce programme et déverrouillez le téléphone. La liste apparaît alors d’elle-même.";
+"The phone shows no files now" = "Le téléphone n’affiche aucun fichier pour l’instant";
 "Another program is using the phone" = "Un autre programme utilise le téléphone";
 "Another program is using the phone. Close it, and copying continues by itself." = "Un autre programme utilise le téléphone. Fermez-le et la copie reprendra toute seule.";
 "As on the phone" = "Comme sur le téléphone";

@@ -485,6 +485,7 @@ static MGPhoneWindow *window;
     NSString *title = L(@"No phone is connected"), *text = L(@"If it is charging, this cable may not carry data. Try another one.");
     switch (state) {
         case MGPhoneBusy: title = L(@"Another program is using the phone"); text = L(@"Close the program that shows the phone, for example Photos or Image Capture."); break;
+        case MGPhoneEmpty: title = L(@"The phone shows no files now"); text = L(@"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself."); break;
         case MGPhoneLocked: title = apple ? L(@"Unlock the iPhone and tap “Trust”") : L(@"Unlock the phone and allow access to its files");
             text = apple ? L(@"The question comes once for each computer. If you refused, unplug the cable and plug it in again.") : @""; break;
         case MGPhoneSilent: case MGPhoneStuck: title = L(@"The phone stopped answering"); text = L(@"Unplug the cable, wait 5 seconds and plug it in again."); break;

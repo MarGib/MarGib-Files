@@ -696,6 +696,8 @@
 "All files" = "All files";
 "Allow photos to be transferred" = "Allow photos to be transferred";
 "Already in this folder: %@." = "Already in this folder: %@.";
+"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself." = "Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself.";
+"The phone shows no files now" = "The phone shows no files now";
 "Another program is using the phone" = "Another program is using the phone";
 "Another program is using the phone. Close it, and copying continues by itself." = "Another program is using the phone. Close it, and copying continues by itself.";
 "As on the phone" = "As on the phone";

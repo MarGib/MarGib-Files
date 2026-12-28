@@ -74,8 +74,8 @@ NSString *MGWhyItStays(MGFact against) {
         MGPhoneState state = _source.state;
         NSArray<MGPhoto *> *photos = state == MGPhoneReady ? _source.photos : nil;
         if (photos && (photos != before || !photos.count)) {
-            // A phone that shows nothing at all is locked, unless this work has emptied it.
-            if (!photos.count && (!_photos || _gone < _photos.count)) { _trouble = MGPhoneMessage(MGPhoneLocked); return NO; }
+            // A phone that shows nothing at all is locked or busy, unless this work has emptied it.
+            if (!photos.count && (!_photos || _gone < _photos.count)) { _trouble = MGPhoneMessage(MGPhoneEmpty); return NO; }
             _photos = photos;
             return YES;
         }

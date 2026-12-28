@@ -696,6 +696,8 @@
 "All files" = "Усі файли";
 "Allow photos to be transferred" = "Дозвольте передавання фото";
 "Already in this folder: %@." = "Уже в цій папці: %@.";
+"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself." = "Можливо, його читає інша програма або він заблокований. Закрийте ту програму й розблокуйте телефон. Список тоді з’явиться сам.";
+"The phone shows no files now" = "Телефон зараз не показує файлів";
 "Another program is using the phone" = "Телефон використовує інша програма";
 "Another program is using the phone. Close it, and copying continues by itself." = "Телефон використовує інша програма. Закрийте її, і копіювання продовжиться саме.";
 "As on the phone" = "Як у телефоні";

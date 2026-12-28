@@ -25,7 +25,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 ### macOS
 
 - **Photos from a phone have a window of their own.** Choose folders, dates and the target, and see at once whether everything fits. Every copy is read again from the disk and compared with what the phone sent, and a report lists each file, also those that could not be copied.
-- **Copying from a phone goes on after any interruption:** a pulled cable, a missing disk, a closed program or a power cut. A phone that comes back and shows only a part of its files is asked again. This version deletes nothing from a phone.
+- **Copying from a phone goes on after any interruption:** a pulled cable, a missing disk, a closed program or a power cut. A phone that comes back and shows only a part of its files is asked again. An empty list, which some phones give while another program reads from them, is never taken for "no photos": the app says so and asks again. This version deletes nothing from a phone.
 - **A phone opens in a panel like a disk**, with all photos and films in one list, filters, Quick Look and `F5`.
 - **A disk button in every panel** lists the disks with their free space, also with `⌥F1` and `⌥F2`.
 - Tabs close with a cross, the middle button or a menu, and a closed tab opens again.

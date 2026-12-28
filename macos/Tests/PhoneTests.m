@@ -5,8 +5,10 @@
 #import "MGHistory.h"
 #import "MGImport.h"
 #import "MGLine.h"
+#import "MGPhone.h"
 #import "MGPhoneSpace.h"
 #import "MGLocalization.h"
+#import <ImageCaptureCore/ImageCaptureCore.h>
 #import <ImageIO/ImageIO.h>
 #import <copyfile.h>
 #import <mach/mach.h>
@@ -1154,7 +1156,7 @@ static void TestErasing(void) {
     locked = phone;
     phone->onReconnect = ^{ locked->list = [NSMutableArray array]; };
     all = phone->list;
-    CHECK(![e plan] && [e.text isEqualToString:MGPhoneMessage(MGPhoneLocked)], @"%@", e.text);
+    CHECK(![e plan] && [e.text isEqualToString:MGPhoneMessage(MGPhoneEmpty)], @"%@", e.text);
     phone->list = all;
     phone->onReconnect = nil;
     // The photo was replaced by another one: told by the list
@@ -1415,6 +1417,118 @@ static void TestLine(void) {
     CHECK(share > 0.05 && share < 0.23, @"looking took %.0f %%", share * 100);
 }
 
+#pragma mark The system's side of a phone
+
+@interface MGFakeFolder : ICCameraFolder { @public NSString *title; } @end
+@implementation MGFakeFolder
+- (NSString *)name { return title; }
+- (ICCameraFolder *)parentFolder { return nil; }
+@end
+@interface MGFakeFile : ICCameraFile { @public NSString *title; MGFakeFolder *folder; } @end
+@implementation MGFakeFile
+- (NSString *)name { return title; }
+- (NSString *)originalFilename { return title; }
+- (ICCameraFolder *)parentFolder { return folder; }
+- (off_t)fileSize { return [title hasPrefix:@"."] ? 0 : 1000; }
+- (NSDate *)fileModificationDate { return [NSDate dateWithTimeIntervalSince1970:1750000000]; }
+- (NSArray *)sidecarFiles { return nil; }
+@end
+/// Gives the next of its lists at every new session.
+@interface MGFakeDevice : NSObject {
+@public
+    NSArray<NSArray<NSString *> *> *lists;
+    int sessions, closed;
+}
+@property (weak) id delegate;
+@property BOOL hasOpenSession;
+@property NSArray *mediaFiles;
+@end
+@implementation MGFakeDevice
+- (NSString *)name { return @"Galaxy"; }
+- (NSString *)productKind { return @"Camera Phone"; }
+- (NSString *)systemSymbolName { return @"iphone"; }
+- (BOOL)isAccessRestrictedAppleDevice { return NO; }
+- (BOOL)iCloudPhotosEnabled { return NO; }
+- (int)usbVendorID { return 0x04e8; }
+- (NSArray *)capabilities { return @[]; }
+- (NSUInteger)contentCatalogPercentCompleted { return 0; }
+- (void)requestOpenSession {
+    NSMutableArray *files = [NSMutableArray array];
+    for (NSString *path in lists[MIN((NSUInteger)sessions, lists.count - 1)]) {
+        MGFakeFile *f = [MGFakeFile alloc];
+        f->folder = [MGFakeFolder alloc];
+        f->folder->title = path.stringByDeletingLastPathComponent;
+        f->title = path.lastPathComponent;
+        [files addObject:f];
+    }
+    sessions++;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.hasOpenSession = YES;
+        self.mediaFiles = files;
+        [self.delegate device:(id)self didOpenSessionWithError:nil];
+        [self.delegate deviceDidBecomeReadyWithCompleteContentCatalog:(id)self];
+    });
+}
+- (void)requestCloseSession { closed++; dispatch_async(dispatch_get_main_queue(), ^{ self.hasOpenSession = NO; [self.delegate device:(id)self didCloseSessionWithError:nil]; }); }
+@end
+@interface MGPhone (Tests)
+- (void)attach:(ICCameraDevice *)device;
+- (void)detach;
+@end
+
+/// The states that a phone with these lists goes through, one letter each: Listing, Empty, Ready with the number of its files.
+static NSString *StatesOf(MGPhone *phone, MGFakeDevice *device, NSArray *lists, NSUInteger wanted) {
+    device->lists = lists;
+    device->sessions = 0;
+    if (phone.state == MGPhoneAway) [phone attach:(id)device];
+    NSMutableArray *seen = [NSMutableArray array];
+    double end = CFAbsoluteTimeGetCurrent() + 5;
+    while (CFAbsoluteTimeGetCurrent() < end) {
+        MGPhoneState state = phone.state;
+        NSString *now = state == MGPhoneReady ? [NSString stringWithFormat:@"R%lu", phone.photos.count] : state == MGPhoneEmpty ? @"E" : state == MGPhoneListing ? @"L" : @"?";
+        if (![seen.lastObject isEqualToString:now]) [seen addObject:now];
+        if ((NSUInteger)device->sessions >= wanted && (state == MGPhoneReady || ![lists.lastObject count])) break;
+        [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.0005]];
+    }
+    return [seen componentsJoinedByString:@" "];
+}
+
+/// While another program reads from the phone, its list comes empty and without an error.
+static void TestEmptyList(void) {
+    NSArray *two = @[@"A/1.jpg", @"A/2.jpg", @"B/3.jpg"], *half = @[@"A/1.jpg", @"A/2.jpg"];
+    MGPhone *phone = [MGPhone new];
+    MGFakeDevice *device = [MGFakeDevice new];
+    [phone open];
+    NSString *states = StatesOf(phone, device, @[@[], @[], two], 3);
+    CHECK([states isEqualToString:@"L E R3"], @"%@", states);
+    CHECK(device->closed == 2, @"the session is given back while the program waits: %d", device->closed);
+    // The same later: what was there is not gone.
+    [phone reconnect];
+    states = StatesOf(phone, device, @[@[], two], 2);
+    CHECK([states isEqualToString:@"L E R3"], @"%@", states);
+    // One folder came without its files
+    [phone reconnect];
+    states = StatesOf(phone, device, @[half, two], 2);
+    CHECK([states isEqualToString:@"L E R3"], @"%@", states);
+    // Every time: somebody has deleted them on the phone.
+    [phone reconnect];
+    states = StatesOf(phone, device, @[half], 4);
+    CHECK([states isEqualToString:@"L E R2"] && device->sessions == 4, @"%@, %d", states, device->sessions);
+    [phone reconnect];
+    states = StatesOf(phone, device, @[half], 1);
+    CHECK([states isEqualToString:@"L R2"], @"%@", states);
+    // Nothing at all is never believed, however often it comes.
+    [phone reconnect];
+    states = StatesOf(phone, device, @[@[]], 7);
+    CHECK([states isEqualToString:@"L E"] && phone.state == MGPhoneEmpty, @"%@", states);
+    CHECK([MGPhoneMessage(phone.state) containsString:@"no files now"], @"%@", MGPhoneMessage(phone.state));
+    // Films that a camera has only begun are no files, and a folder with nothing else is not a list.
+    states = StatesOf(phone, device, @[@[@"A/.temp-123.mp4"], @[@"A/.temp-123.mp4", @"A/1.jpg", @"A/2.jpg"]], 2);
+    CHECK([states isEqualToString:@"E R2"], @"%@", states);
+    [phone detach];
+    CHECK(phone.state == MGPhoneAway);
+}
+
 static double Megabytes(void) {
     task_vm_info_data_t info;
     mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
@@ -1447,7 +1561,7 @@ int main(int count, const char **arguments) {
         else {
             MGLanguage.current = @"en";
             const char *only = getenv("MG_ONLY");
-            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing, TestPartOfList };
+            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing, TestPartOfList, TestEmptyList };
             const int all = sizeof tests / sizeof *tests;
             for (int i = 0; i < all; i++) if (!only || atoi(only) == i) tests[i]();
             if (!only || atoi(only) == all) TestKilling(arguments[0]);
