@@ -251,6 +251,7 @@
 "Minify {0}" = "Verklein {0}";
 "Minimize" = "Minimaliseer";
 "missing on the other side" = "ontbreekt aan de andere kant";
+"Missing: {0}. Nothing was joined." = "Ontbreekt: {0}. Er is niets samengevoegd.";
 "Modified" = "Gewijzigd";
 "Move" = "Verplaats";
 "Move checked to Recycle Bin" = "Aangevinkte naar Prullenbak";
