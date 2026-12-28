@@ -1295,7 +1295,7 @@ static void EachErasePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString
 
 /// Every page of the window that copies from a phone.
 static void EachPhonePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString *name)) {
-    for (NSNumber *state in @[@(MGPhoneAway), @(MGPhoneLocked), @(MGPhoneSilent), @(MGPhoneBusy), @(MGPhoneListing)]) {
+    for (NSNumber *state in @[@(MGPhoneAway), @(MGPhoneLocked), @(MGPhoneSilent), @(MGPhoneBusy), @(MGPhoneEmpty), @(MGPhoneListing)]) {
         phone->now = state.integerValue;
         [app photosFrom:phone];
         UNTIL(PhoneWindow() != nil);

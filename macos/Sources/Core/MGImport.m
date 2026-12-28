@@ -12,6 +12,7 @@ NSString *MGPhoneMessage(MGPhoneState state) {
         case MGPhoneAway: return L(@"The phone was disconnected. Plug it in and copying continues by itself.");
         case MGPhoneLocked: return L(@"Unlock the phone and allow access to its files.");
         case MGPhoneBusy: return L(@"Another program is using the phone. Close it, and copying continues by itself.");
+        case MGPhoneEmpty: return [NSString stringWithFormat:@"%@. %@", L(@"The phone shows no files now"), L(@"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself.")];
         case MGPhoneSilent:
         case MGPhoneStuck: return L(@"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost.");
         case MGPhoneListing: return L(@"Reading the list of photos…");
@@ -121,10 +122,10 @@ typedef NS_ENUM(NSInteger, MGTried) {
     return NO;
 }
 
-/// A locked phone sometimes says that it is ready, and has nothing.
+/// A phone that is locked or read by another program sometimes says that it is ready, and has nothing.
 - (MGPhoneState)phoneState {
     MGPhoneState state = _source.state;
-    return state == MGPhoneReady && !_source.photos.count && _copies.count ? MGPhoneLocked : state;
+    return state == MGPhoneReady && !_source.photos.count && _copies.count ? MGPhoneEmpty : state;
 }
 
 /// As long as it takes. NO when cancelled.

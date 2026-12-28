@@ -707,6 +707,8 @@
 "All files" = "Alle bestanden";
 "Allow photos to be transferred" = "Sta het overzetten van foto’s toe";
 "Already in this folder: %@." = "Al in deze map: %@.";
+"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself." = "Misschien leest een ander programma ervan, of hij is vergrendeld. Sluit dat programma en ontgrendel de telefoon. De lijst verschijnt dan vanzelf.";
+"The phone shows no files now" = "De telefoon toont nu geen bestanden";
 "Another program is using the phone" = "Een ander programma gebruikt de telefoon";
 "Another program is using the phone. Close it, and copying continues by itself." = "Een ander programma gebruikt de telefoon. Sluit het en het kopiëren gaat vanzelf verder.";
 "As on the phone" = "Zoals op de telefoon";

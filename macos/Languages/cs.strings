@@ -707,6 +707,8 @@
 "All files" = "Všechny soubory";
 "Allow photos to be transferred" = "Povolte přenos fotek";
 "Already in this folder: %@." = "Už v této složce: %@.";
+"Another program may be reading it, or it is locked. Close that program and unlock the phone. The list then comes by itself." = "Možná ho čte jiný program, nebo je zamčený. Zavřete ten program a odemkněte telefon. Seznam se pak objeví sám.";
+"The phone shows no files now" = "Telefon teď neukazuje žádné soubory";
 "Another program is using the phone" = "Telefon používá jiný program";
 "Another program is using the phone. Close it, and copying continues by itself." = "Telefon používá jiný program. Zavřete ho a kopírování bude samo pokračovat.";
 "As on the phone" = "Jako v telefonu";

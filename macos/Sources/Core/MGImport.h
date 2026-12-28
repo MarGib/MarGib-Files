@@ -10,6 +10,7 @@ typedef NS_ENUM(NSInteger, MGPhoneState) {
     MGPhoneSilent,    // connected and does not answer
     MGPhoneBusy,      // another program has it
     MGPhoneStuck,     // only a new connection of the cable helps
+    MGPhoneEmpty,     // shows nothing, or no longer what it had: another program reads it, or it is locked
     MGPhoneListing,   // says what it has
     MGPhoneReady,
 };

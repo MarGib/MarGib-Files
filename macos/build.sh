@@ -153,11 +153,11 @@ run_phone() {
     mkdir -p build
     local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
     [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
-    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem,MGLine,MGSpace,MGPhoneSpace,MGErase}.m Tests/PhoneTests.m \
-        -framework Cocoa -framework ImageIO -o $out
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/{MGPhoto,MGPlan,MGCopyDisk,MGJournal,MGImport,MGFileOps,MGHistory,MGLocalization,MGTransfer,MGDirectory,MGItem,MGLine,MGSpace,MGPhoneSpace,MGErase,MGPhone}.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
-    for part in {0..17}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
+    for part in {0..18}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
     for part in "${pids[@]}"; do wait "$part" || failed=1; done
     return $failed
 }

@@ -35,6 +35,8 @@
     int _adding;                                        // counts the news about files that came later
     BOOL _listed;                                       // the phone said that its list is complete
     int _reading;                                       // counts the lists, only the last one is of use
+    NSCountedSet<NSString *> *_had;                     // folders with files in the last list that was believed; nil before the first
+    int _doubts;                                        // lists in a row that were not believed
     MGReply *_download;
     _Atomic(int64_t) _most;                             // one answer brings no more than this; 0 when that is not known
     _Atomic(int) _silences;                             // calls in a row that did not come back
@@ -82,7 +84,7 @@ static const BOOL Deletes = NO;
 
 - (void)reconnect {
     OnMain(^{
-        if (!self->_device || (self.state != MGPhoneReady && self.state != MGPhoneSilent)) return;
+        if (!self->_device || (self.state != MGPhoneReady && self.state != MGPhoneSilent && self.state != MGPhoneEmpty)) return;
         self.state = MGPhoneListing;
         self->_files = nil;
         self->_listed = NO;
@@ -96,7 +98,7 @@ static const BOOL Deletes = NO;
 - (void)begin {
     if (!_device || !_users || self.state == MGPhoneStuck) return;
     if (_device.accessRestrictedAppleDevice) { self.state = MGPhoneLocked; [self beginLater]; return; }
-    if (self.state != MGPhoneSilent) self.state = MGPhoneListing;
+    if (self.state != MGPhoneSilent && !_doubts) self.state = MGPhoneListing;
     // The originals. By default phones turn HEIC and HEVC into JPEG and H.264 while copying, which is slow, loses quality
     // and is what most often makes long copies break off.
     if ([_device.capabilities containsObject:ICCameraDeviceSupportsHEIF]) _device.mediaPresentation = ICMediaPresentationOriginalAssets;
@@ -106,13 +108,16 @@ static const BOOL Deletes = NO;
     __weak MGPhone *me = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * Patience * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         MGPhone *phone = me;
-        if (phone && phone->_device == asked && phone->_users && !asked.hasOpenSession && phone.state == MGPhoneListing) phone.state = MGPhoneStuck;
+        if (phone && phone->_device == asked && phone->_users && !asked.hasOpenSession && (phone.state == MGPhoneListing || phone.state == MGPhoneEmpty)) phone.state = MGPhoneStuck;
     });
 }
 
 - (void)beginLater {
+    // Another program is left in peace for longer and longer.
+    static const double Pauses[] = { 2, 5, 15, 30 };
+    double pause = Pauses[MIN(MAX(_doubts, 1), 4) - 1] * MGImport.patience;
     __weak MGPhone *me = self;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(pause * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         MGPhone *phone = me;
         if (phone && phone->_device && !phone->_device.hasOpenSession && phone.state != MGPhoneReady) [phone begin];
     });
@@ -121,7 +126,7 @@ static const BOOL Deletes = NO;
 - (void)device:(ICDevice *)device didOpenSessionWithError:(NSError *)error {
     if (device != _device) return;
     if (!error || error.code == ICReturnConnectionSessionAlreadyOpen) {
-        if (self.state != MGPhoneReady) self.state = MGPhoneListing;
+        if (self.state != MGPhoneReady && !_doubts) self.state = MGPhoneListing;
         if (error && _device.contentCatalogPercentCompleted >= 100) [self deviceDidBecomeReadyWithCompleteContentCatalog:_device];
         return;
     }
@@ -163,7 +168,7 @@ static const BOOL Deletes = NO;
         [seen addObject:item];
         ICCameraFile *file = (ICCameraFile *)item;
         NSString *own = clean(file.name ?: file.originalFilename), *name = clean(file.originalFilename ?: file.name);
-        if (!own.length || [name hasPrefix:@"."]) return;
+        if (!own.length || [name hasPrefix:@"."] || [own hasPrefix:@"."]) return;   // also ".temp-….mp4", with which a camera begins a film
         // PTP tells sizes in 32 bits: the largest number means "larger than that".
         MGPhoto *p = [MGPhoto path:[folderOf(item) stringByAppendingPathComponent:own] size:file.fileSize == UINT32_MAX || file.fileSize < 0 ? MGUnknownSize : file.fileSize
                               date:(time_t)(file.fileModificationDate ?: file.modificationDate ?: file.creationDate).timeIntervalSince1970];
@@ -177,6 +182,18 @@ static const BOOL Deletes = NO;
     int turn = ++_reading;
     [self take:items from:0 turn:turn add:add done:^{
         if (!device.hasOpenSession) return;   // it went away meanwhile, and the list may be torn off
+        NSCountedSet<NSString *> *has = [NSCountedSet set];
+        for (MGPhoto *p in photos) [has addObject:p.folder];
+        if ([self doubts:has]) {
+            self->_doubts++;
+            self->_listed = NO;
+            self->_files = nil;
+            self.state = MGPhoneEmpty;
+            [device requestCloseSession];   // the next one begins after a pause and brings a new list
+            return;
+        }
+        self->_doubts = 0;
+        self->_had = has;
         self->_files = files;
         @synchronized (self) { self->_paths = paths; }
         self.found = photos.count;
@@ -188,6 +205,15 @@ static const BOOL Deletes = NO;
         self.photos = photos;
         self.state = MGPhoneReady;
     }];
+}
+
+/// While another program reads from a phone, some phones give an empty list, and no error. So a phone without any files is never believed,
+/// except when this program has deleted the last one. A folder that has lost all its files is, when it stays so: they may have been deleted.
+- (BOOL)doubts:(NSCountedSet<NSString *> *)has {
+    if (!has.count) return !_had || _had.count;
+    if (_doubts >= 3) return NO;
+    for (NSString *folder in _had) if (![has containsObject:folder]) return YES;
+    return NO;
 }
 
 /// Fifty thousand files take a moment, and the window must not wait: a few milliseconds of work, then it is the turn of the others.
@@ -333,6 +359,7 @@ static const BOOL Deletes = NO;
         if (!file || !self.mayDelete) { reply->error = MGError(L(@"The photo is no longer on the phone.")); dispatch_semaphore_signal(reply->arrived); return; }
         [self->_device requestDeleteFiles:@[file] deleteFailed:^(NSDictionary *failed) {} completion:^(NSDictionary<ICDeleteResult, NSArray<ICCameraItem *> *> *result, NSError *e) {
             reply->error = e ?: [result[ICDeleteSuccessful] containsObject:file] ? nil : MGError(L(@"The phone did not delete it."));
+            if (!reply->error) [self->_had removeObject:photo.folder];
             dispatch_semaphore_signal(reply->arrived);
         }];
     });
