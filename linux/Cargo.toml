@@ -42,6 +42,8 @@ opt-level = 1
 debug = "line-tables-only"
 
 [profile.release]
+# As fast as 3 in all measured work, and a fifth smaller
+opt-level = "s"
 lto = "fat"
 codegen-units = 1
 panic = "abort"
