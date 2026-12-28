@@ -31,11 +31,13 @@ pub struct Choice {
     pub stays: bool,
     pub can: bool,
     pub keys: &'static str,
+    /// Stands at the right end of the row. It can get another text while the menu is open.
+    pub note: Option<gtk::Label>,
 }
 
 impl Choice {
     pub fn new(title: impl Into<String>, is_on: impl Fn() -> bool + 'static, run: impl Fn() + 'static) -> Self {
-        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "" }
+        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "", note: None }
     }
 }
 
@@ -141,6 +143,10 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 let row = row(symbol, &choice.title, &commands::show_keys(choice.keys), false);
                 row.mark.set_opacity(if (choice.is_on)() { 1.0 } else { 0.0 });
                 row.button.set_sensitive(choice.can);
+                if let (Some(note), Some(line)) = (&choice.note, row.button.child().and_downcast::<gtk::Box>()) {
+                    note.add_css_class("keys");
+                    line.append(note);
+                }
                 let (close, mark) = (close.clone(), row.mark.clone());
                 row.button.connect_clicked(move |_| {
                     if !choice.stays {
@@ -280,11 +286,18 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
     // A hint of what is under the menu would cover it
     let (parent, has_hint) = (parent.clone().upcast::<gtk::Widget>(), parent.has_tooltip());
     parent.set_has_tooltip(false);
+    let app = app.clone();
     popover.connect_closed(move |popover| {
         parent.set_has_tooltip(has_hint);
         // The row that was clicked still has to do its work
-        let popover = popover.clone();
-        glib::idle_add_local_once(move || popover.unparent());
+        let (app, popover) = (app.clone(), popover.clone());
+        glib::idle_add_local_once(move || {
+            // Otherwise the keyboard would go from the chosen row to any field of the window
+            if gtk::prelude::GtkWindowExt::focus(&app.window).is_some_and(|f| f.is_ancestor(&popover)) {
+                app.panel(app.active()).list.grab_focus();
+            }
+            popover.unparent();
+        });
     });
     popover.popup();
     popover

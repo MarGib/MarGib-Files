@@ -92,6 +92,8 @@ impl App {
             };
             if app.preview.load.get() == load {
                 let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
+                // Lines of a file stay as they are
+                app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });
                 app.preview.show(picture.as_ref(), text);
             }
