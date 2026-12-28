@@ -251,6 +251,7 @@
 "Minify {0}" = "Réduire {0}";
 "Minimize" = "Placer dans le Dock";
 "missing on the other side" = "absent de l’autre côté";
+"Missing: {0}. Nothing was joined." = "Manquant : {0}. Rien n’a été assemblé.";
 "Modified" = "Modifié";
 "Move" = "Déplacer";
 "Move checked to Recycle Bin" = "Cochés vers la Corbeille";

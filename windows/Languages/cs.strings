@@ -251,6 +251,7 @@
 "Minify {0}" = "Zmenšit {0}";
 "Minimize" = "Minimalizovat";
 "missing on the other side" = "chybí na druhé straně";
+"Missing: {0}. Nothing was joined." = "Chybí: {0}. Nic nebylo spojeno.";
 "Modified" = "Změněno";
 "Move" = "Přesunout";
 "Move checked to Recycle Bin" = "Zaškrtnuté do koše";

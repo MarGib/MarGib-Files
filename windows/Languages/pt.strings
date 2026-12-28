@@ -251,6 +251,7 @@
 "Minify {0}" = "Minimizar {0}";
 "Minimize" = "Minimizar";
 "missing on the other side" = "falta no outro lado";
+"Missing: {0}. Nothing was joined." = "Faltando: {0}. Nada foi unido.";
 "Modified" = "Modificado";
 "Move" = "Mover";
 "Move checked to Recycle Bin" = "Marcados para a Lixeira";

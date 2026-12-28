@@ -61,7 +61,7 @@ internal sealed class FileListPeer : FrameworkElementAutomationPeer, ISelectionP
             {
                 _later.Stop();
                 _children = DescribeRows();
-                InvalidatePeer();
+                ResetChildrenCache(); // a list that was asked about while it was empty would stay empty
                 if (_focusPending) ReportFocus();
             };
         }

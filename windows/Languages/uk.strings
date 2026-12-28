@@ -251,6 +251,7 @@
 "Minify {0}" = "Стиснути {0}";
 "Minimize" = "Мінімізувати";
 "missing on the other side" = "немає з іншого боку";
+"Missing: {0}. Nothing was joined." = "Бракує: {0}. Нічого не об’єднано.";
 "Modified" = "Змінено";
 "Move" = "Перемістити";
 "Move checked to Recycle Bin" = "Позначені до Кошика";
