@@ -311,7 +311,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Přidejte kodeky příkazem, který ukazuje přehrávač, nebo použijte jeho tlačítko, které film otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
-**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte, a k serverům vašich repozitářů Git.
 
 # about Autor a licence
 @about

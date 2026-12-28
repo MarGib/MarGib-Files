@@ -311,7 +311,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op.
 **Een film speelt niet af.** Voeg de codecs toe met de opdracht die de speler toont, of gebruik zijn knop die de film in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
-**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.
+**Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert en met die van je Git-repository’s.
 
 # about Auteur en licentie
 @about

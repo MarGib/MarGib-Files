@@ -17,7 +17,9 @@ use std::rc::Rc;
 pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::Window, gtk::Box) {
     let window = gtk::Window::builder().transient_for(parent).title(title).default_width(width).resizable(false).css_classes(["dialog"]).build();
     let bar = gtk::CenterBox::builder().css_classes(["dialogbar"]).build();
-    bar.set_center_widget(Some(&label(title, "dialogtitle")));
+    let name = label(title, "dialogtitle");
+    window.bind_property("title", &name, "label").build();
+    bar.set_center_widget(Some(&name));
     let close = icon_button("close", 15, "small");
     set_tip(&close, t("Close"));
     bar.set_end_widget(Some(&close));

@@ -311,7 +311,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Dodaj kodeki poleceniem, które pokazuje odtwarzacz, albo użyj przycisku, który otwiera film w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
-**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.
+**Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz, i z serwerami Twoich repozytoriów Git.
 
 # about Autor i licencja
 @about

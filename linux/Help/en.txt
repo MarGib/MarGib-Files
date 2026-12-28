@@ -311,7 +311,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
 **A film does not play.** Add the codecs with the command that the player shows, or use its button that opens the film in another program.
 **Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
-**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
+**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter and to those of your Git repositories.
 
 # about Author and license
 @about

@@ -305,6 +305,11 @@ impl Panel {
         self.path_bar.parent().inspect(|way| way.set_visible(on));
     }
 
+    /// There is a sentence in place of the list.
+    pub fn is_empty(&self) -> bool {
+        !self.state.borrow().message.is_empty()
+    }
+
     pub fn apply_language(&self, app: &App) {
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
         for (button, id) in [
@@ -323,6 +328,11 @@ impl Panel {
         set_tip(&self.star, t("Bookmarks"));
         self.chips.iter().zip(CHIPS).for_each(|(chip, title)| chip.set_label(t(title)));
         self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
+        let mut state = self.state.borrow_mut();
+        if state.results.is_none() && state.folder.error.is_none() && !state.message.is_empty() {
+            state.message = t("This folder is empty.").to_string();
+        }
+        drop(state);
         self.list.queue_draw();
     }
 }
@@ -768,7 +778,7 @@ impl App {
     }
 
     /// Rows in order, without those that the filter hides.
-    fn show_rows(self: &Rc<Self>, side: usize) {
+    pub fn show_rows(self: &Rc<Self>, side: usize) {
         let panel = self.panel(side);
         let s = panel.state.borrow();
         let text = panel.filter.text();

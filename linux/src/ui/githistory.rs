@@ -391,7 +391,7 @@ impl History {
             match key {
                 gdk::Key::Return | gdk::Key::KP_Enter if state.contains(gdk::ModifierType::SHIFT_MASK) => history.go(Step::Previous),
                 gdk::Key::Escape if !history.search.text().is_empty() => history.search.set_text(""),
-                gdk::Key::Down | gdk::Key::KP_Down => drop(history.view.grab_focus()),
+                gdk::Key::Down | gdk::Key::KP_Down => drop(history.focus()),
                 _ => return glib::Propagation::Proceed,
             }
             glib::Propagation::Stop
@@ -1154,6 +1154,10 @@ impl History {
     }
 
     pub fn focus(&self) -> bool {
+        // A list that was filled anew would begin at its first row
+        if let Some(row) = self.chosen().first() {
+            self.view.scroll_to(*row, gtk::ListScrollFlags::FOCUS, None);
+        }
         self.view.grab_focus()
     }
 
