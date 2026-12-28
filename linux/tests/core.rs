@@ -360,3 +360,18 @@ fn text_keeps_its_encoding_and_line_ends() {
     std::fs::write(&file, b"a\0b").unwrap();
     assert!(read(&file, 100, None).is_err());
 }
+
+#[test]
+fn a_link_to_a_server_is_a_server() {
+    use margib_core::disks::is_near;
+    let p = place("links");
+    p.write("folder/file", "1");
+    let link = |target: &str, name: &str| std::os::unix::fs::symlink(target, p.at.join(name)).unwrap();
+    link("folder", "near");
+    link("/run/user/1000/gvfs/sftp:host=example.org", "server");
+    link("server", "second");
+    link("loop", "loop");
+    assert!(is_near(&p.at.join("folder/file")) && is_near(&p.at.join("near/file")) && is_near(&p.at.join("near/../not there")));
+    assert!(!is_near(&p.at.join("server/file")) && !is_near(&p.at.join("second")) && !is_near(&p.at.join("near/../second/file")));
+    assert!(is_near(&p.at.join("loop")));
+}
