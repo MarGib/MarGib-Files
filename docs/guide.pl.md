@@ -411,6 +411,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 | Kolumna z atrybutami | Pokazuje uprawnienia (`rwx`), bo Linux nie ma atrybutów takich jak Windows |
 | FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Hasła są w bazie kluczy, a certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu |
 | Filmy i muzyka | Kodeki są pakietami systemu i instalują się razem z aplikacją |
+| Zdjęcia z iPhone'a (HEIC) | Też potrzebują dwóch pakietów systemu, które od wersji 3.2.2 instalują się razem z aplikacją |
 | Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka albo prosi, by spróbować ponownie |
 | Pliki tylko w chmurze | Nie istnieją, bo na Ubuntu nie ma takich programów iCloud i OneDrive |
 

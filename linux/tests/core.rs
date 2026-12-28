@@ -375,3 +375,37 @@ fn a_link_to_a_server_is_a_server() {
     assert!(!is_near(&p.at.join("server/file")) && !is_near(&p.at.join("second")) && !is_near(&p.at.join("near/../second/file")));
     assert!(is_near(&p.at.join("loop")));
 }
+
+#[test]
+fn files_of_one_name_from_different_folders_all_stay() {
+    for moves in [false, true] {
+        for choice in [Choice::Replace, Choice::Skip, Choice::ReplaceOlder, Choice::KeepBoth] {
+            let p = place("twice");
+            for (folder, text) in [("a", "1"), ("b", "2"), ("c", "3")] {
+                p.write(&format!("{folder}/x"), text);
+                p.write(&format!("{folder}/y"), text);
+            }
+            // One of the names is taken before
+            p.write("to/y", "old");
+            let from: Vec<PathBuf> = ["a/x", "b/x", "c/x", "a/y", "b/y", "c/y"].iter().map(|f| p.path(f)).collect();
+            assert_eq!(transfer(&from, &p.path("to"), moves, choice), [""; 0]);
+            let mut texts: Vec<String> = fs::read_dir(p.path("to")).unwrap().map(|e| fs::read_to_string(e.unwrap().path()).unwrap()).collect();
+            texts.sort();
+            let mut wanted = vec!["1", "2", "3", "2", "3"];
+            wanted.extend(match choice {
+                Choice::Replace => vec!["1"],
+                Choice::KeepBoth => vec!["1", "old"],
+                // The first one gives way to the old file, as the user has said
+                _ => vec!["old"],
+            });
+            if choice == Choice::ReplaceOlder {
+                // Both files are of the same moment or the new one is younger
+                texts.retain(|t| t != "old" && t != "1");
+                wanted.retain(|t| *t != "old" && *t != "1");
+            }
+            wanted.sort_unstable();
+            assert_eq!(texts, wanted, "{choice:?}, moves: {moves}");
+            assert_eq!(p.read("to/x"), "1");
+        }
+    }
+}
