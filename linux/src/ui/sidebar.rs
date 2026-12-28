@@ -233,8 +233,7 @@ impl App {
             bar.heading(t("Bookmarks"));
             bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
         }
-        let clouds: Vec<PathBuf> =
-            ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"].iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
+        let clouds: Vec<PathBuf> = disks::CLOUDS.iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
         if !clouds.is_empty() {
             bar.heading(t("Cloud"));
             clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));

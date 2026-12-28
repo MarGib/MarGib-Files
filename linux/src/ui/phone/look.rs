@@ -171,7 +171,8 @@ impl App {
     }
 
     /// F5 on a phone: names and folders stay as they are, and existing files are asked about first.
-    pub fn copy_from_place(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf) {
+    /// F6 does the same, and asks at the end whether the files may go.
+    pub fn copy_from_place(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
         let Some(phone) = paths.first().and_then(|p| self.phones.place(p)) else { return };
         let address = phone.address();
         if paths.contains(&Path::new(phone.key()).join(MEDIA)) {
@@ -182,6 +183,12 @@ impl App {
         let base = self.panel(self.active()).path();
         let base = phone.inside(&base).unwrap_or_else(|| MEDIA.into());
         spawn(async move {
+            if moves {
+                let text = t("The files disappear from the phone only after their copies are verified and you confirm it.");
+                if !dialogs::confirm(&app.window, t("Move"), text, t("Copy and verify"), false).await {
+                    return;
+                }
+            }
             let mut order = Order::below(&base, false);
             let (own, planned, to, name) = (phone.clone(), order.clone(), target.clone(), phone.name());
             let run = move |cancel: &Cancel| plan(&own, &paths, &planned, &to, cancel);
@@ -206,15 +213,24 @@ impl App {
                 return app.refresh_both(app.active(), Default::default()).await;
             }
             let source = Source { title: name, is_phone: is_phone(&address), address };
-            app.copy_from_phone(&source, target, items, memo(&order, true));
+            let task = app.copy_from_phone(&source, target, items, memo(&order, true));
+            if moves {
+                app.phones.moves.borrow_mut().push(task);
+            }
         });
     }
 
     /// The window for photos shows its results itself; after F5 only problems are worth a word.
-    pub(super) fn tell_end(self: &Rc<Self>, task: &Arc<margib_core::phone::task::Task>) {
+    pub(super) async fn tell_end(self: &Rc<Self>, task: &Arc<margib_core::phone::task::Task>) {
         let Some(outcome) = task.outcome() else { return };
+        // Only in this run of the program: a wish to delete is never remembered
+        let is_move = self.phones.moves.borrow().iter().any(|m| Arc::ptr_eq(m, task));
+        self.phones.moves.borrow_mut().retain(|m| !Arc::ptr_eq(m, task));
         if !outcome.journal.head.memo.starts_with("below\t") {
             return;
+        }
+        if is_move && matches!(outcome.end, End::Done) && !outcome.checked.is_empty() {
+            self.finish_move(&outcome).await;
         }
         match outcome.end {
             End::Cancelled => {}

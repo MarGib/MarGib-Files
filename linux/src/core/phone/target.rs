@@ -26,6 +26,8 @@ pub struct Room {
 pub trait Disk: Sync {
     /// The disk itself, not the place where it is attached. None when it is not there.
     fn volume(&self, path: &Path) -> Option<String>;
+    /// Changes when the disk was taken out. None when nobody can tell what is really stored: a server, a cloud.
+    fn attached(&self, path: &Path) -> Option<String>;
     fn room(&self, path: &Path) -> Option<Room>;
     fn write(&self, file: &mut File, bytes: &[u8]) -> Result<()>;
     /// Only what this has confirmed may be written into the journal.
@@ -52,6 +54,17 @@ fn volume_of(path: &Path) -> Option<String> {
 impl Disk for RealDisk {
     fn volume(&self, path: &Path) -> Option<String> {
         volume_of(existing(path)?)
+    }
+
+    fn attached(&self, path: &Path) -> Option<String> {
+        let path = path.canonicalize().ok()?;
+        if !disks::is_near(&path) || disks::is_cloud(&path) {
+            return None;
+        }
+        let disk = rustix::fs::stat(&disks::mount_of(&path)?.source).ok()?.st_rdev;
+        let about = format!("/sys/dev/block/{}:{}", rustix::fs::major(disk), rustix::fs::minor(disk));
+        // The system counts every disk that is plugged in. A partition has the number of its disk.
+        [format!("{about}/diskseq"), format!("{about}/../diskseq")].iter().find_map(|p| std::fs::read_to_string(p).ok())
     }
 
     fn room(&self, path: &Path) -> Option<Room> {

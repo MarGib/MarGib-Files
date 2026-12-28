@@ -2,7 +2,7 @@
 
 use gtk::gio;
 use gtk::prelude::*;
-use margib_core::phone::erase::Checked;
+use margib_core::phone::erase::{self, Checked, Erase, Erased, Plan, Refusal};
 use margib_core::phone::import::{Control, End, Import, Now, Progress};
 use margib_core::phone::journal::{self, CHUNK, Head, History, Journal, State};
 use margib_core::phone::line::{Line, Patience, Rank};
@@ -12,7 +12,7 @@ use margib_core::phone::target::{Disk, RealDisk, Room};
 use margib_core::phone::{Away, Entry, Item, Phone, Session, Tried, Trouble, scan};
 use margib_core::place::Place as _;
 use margib_core::{Cancel, phone};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs::{self, File};
 use std::io::{ErrorKind, Read, Result};
 use std::path::{Path, PathBuf};
@@ -99,6 +99,10 @@ struct Troubles {
     error: u64,
     /// Asked to connect, it is locked
     locked: u64,
+    /// It does not want to delete a file
+    refuses: u64,
+    /// The cable goes just after a file was deleted, so nobody hears about it
+    unheard: u64,
 }
 
 struct Fake {
@@ -121,6 +125,12 @@ struct Fake {
     /// Called with the path before a read
     before_read: Mutex<Option<Box<dyn FnMut(&Fake, &str) + Send>>>,
     deleted: Mutex<Vec<String>>,
+    /// Called with the path when a file was looked at for the last time
+    after_look: Mutex<Option<Box<dyn FnMut(&Fake, &str) + Send>>>,
+    /// Remembers deleted files for a phone that lives longer than the program
+    gone: Option<PathBuf>,
+    is_iphone: bool,
+    shows_nothing: bool,
 }
 
 impl Fake {
@@ -140,6 +150,10 @@ impl Fake {
             reads: Mutex::default(),
             before_read: Mutex::new(None),
             deleted: Mutex::default(),
+            after_look: Mutex::new(None),
+            gone: None,
+            is_iphone: false,
+            shows_nothing: false,
         })
     }
     fn items(&self) -> Vec<Item> {
@@ -178,6 +192,9 @@ impl Phone for Phoned {
     }
     fn converts(&self) -> bool {
         self.0.converts
+    }
+    fn may_delete(&self) -> bool {
+        !self.0.is_iphone
     }
     fn cable(&self) -> Option<u32> {
         Some(self.0.cable.load(SeqCst)).filter(|n| *n > 0)
@@ -236,17 +253,24 @@ impl Session for Talk {
                 None => entries.push(Entry { name: rest.into(), is_folder: false, size: p.promised, modified: p.modified }),
             }
         }
+        // Its storage stays when all files are gone
+        if path.is_empty() && entries.is_empty() && !self.phone.shows_nothing {
+            entries.push(Entry { name: "Phone".into(), is_folder: true, size: 0, modified: 0 });
+        }
         // The order is another one after each connection
         let count = entries.len().max(1);
         entries.rotate_left(self.own as usize % count);
         Ok(entries)
     }
 
-    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Vec<Entry>> {
+    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>> {
         self.call(stop)?;
-        let files = self.phone.files.lock().unwrap();
         let name = path.rsplit('/').next().unwrap().to_string();
-        Ok(files.get(path).map(|p| Entry { name, is_folder: false, size: p.promised, modified: p.modified }).into_iter().collect())
+        let found = self.phone.files.lock().unwrap().get(path).map(|p| Entry { name, is_folder: false, size: p.promised, modified: p.modified });
+        if let Some(after) = &mut *self.phone.after_look.lock().unwrap() {
+            after(&self.phone, path);
+        }
+        Ok(found)
     }
 
     fn open(&mut self, path: &str, at: u64, stop: &gio::Cancellable) -> Tried<Box<dyn Read>> {
@@ -271,8 +295,20 @@ impl Session for Talk {
 
     fn delete(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<()> {
         self.call(stop)?;
-        self.phone.files.lock().unwrap().remove(path);
+        let troubles = *self.phone.troubles.lock().unwrap();
+        if self.phone.dice.one_in(troubles.refuses) {
+            return Err(Trouble::File("refused".into()));
+        }
+        if let Some(gone) = &self.phone.gone {
+            fs::write(gone.join(path.replace('/', "|")), "").unwrap();
+            thread::sleep(Duration::from_millis(self.phone.dice.below(6)));
+        }
+        assert!(self.phone.files.lock().unwrap().remove(path).is_some(), "{path} was deleted twice");
         self.phone.deleted.lock().unwrap().push(path.into());
+        if self.phone.dice.one_in(troubles.unheard) {
+            self.phone.session.fetch_add(1, SeqCst);
+            return Err(Trouble::Away(Away::Missing));
+        }
         Ok(())
     }
 
@@ -325,6 +361,9 @@ struct Bad {
     lies: AtomicUsize,
     fat: bool,
     fails: AtomicUsize,
+    /// How many times it was taken out, or a cloud
+    taken_out: AtomicUsize,
+    is_cloud: bool,
 }
 
 impl Disk for Bad {
@@ -335,6 +374,9 @@ impl Disk for Bad {
             return self.other.load(SeqCst).then(|| "other".into());
         }
         Some("disk".into())
+    }
+    fn attached(&self, _: &Path) -> Option<String> {
+        (!self.is_cloud).then(|| format!("disk {}", self.taken_out.load(SeqCst)))
     }
     fn room(&self, path: &Path) -> Option<Room> {
         let free = self.free.as_ref().map_or(u64::MAX / 2, |f| f.load(SeqCst));
@@ -494,7 +536,7 @@ fn a_breaking_phone_gives_whole_files() {
         phone.set(match seed % 4 {
             0 => Troubles { cable: 4, ..Default::default() },
             1 => Troubles { early: 4, error: 12, ..Default::default() },
-            2 => Troubles { cable: 12, early: 12, error: 20, locked: 6, silent: 60, stuck: 0 },
+            2 => Troubles { cable: 12, early: 12, error: 20, locked: 6, silent: 60, stuck: 0, ..Default::default() },
             _ => Troubles { cable: 9, stuck: 80, silent: 80, ..Default::default() },
         });
         let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
@@ -806,6 +848,318 @@ fn copying_from_a_panel() {
     assert_eq!(count_files(&copies.join("b")), 7);
     assert_ne!(fs::read(copies.join("b/IMG_0000.jpg")).unwrap(), b"old");
     assert!(copies.join("b/IMG_0000 (1).jpg").exists());
+}
+
+// ── Deleting ──
+
+/// Copies everything and reads it again.
+fn copied(place: &Place, phone: &Fake, line: &Line, disk: &Bad) -> (Journal, Vec<Checked>) {
+    let mut journal = start(place, phone);
+    let (end, checked) = Work::default().run(line, disk, &mut journal, &nothing);
+    assert!(matches!(end, End::Done), "{end:?}");
+    assert_eq!(checked.len(), journal.files.len());
+    (journal, checked)
+}
+
+fn plan(line: &Line, disk: &dyn Disk, journal: &mut Journal, checked: &[Checked]) -> Plan {
+    Erase { line, disk, journal, checked, cancel: &Cancel::default(), tell: &|_, _| {} }.plan().unwrap()
+}
+
+/// The user confirms all that was offered.
+fn delete(line: &Line, disk: &dyn Disk, journal: &mut Journal, checked: &[Checked], agreed: &[Item]) -> Erased {
+    let agreed: HashSet<Item> = agreed.iter().cloned().collect();
+    Erase { line, disk, journal, checked, cancel: &Cancel::default(), tell: &|_, _| {} }.run(&agreed)
+}
+
+/// The only thing that counts: what the phone has lost is on the disk, exactly.
+fn nothing_is_lost(before: &BTreeMap<String, Photo>, phone: &Fake, journal: &Journal) -> usize {
+    let files = phone.files.lock().unwrap();
+    let mut gone = 0;
+    for (path, photo) in before.iter().filter(|(p, _)| !files.contains_key(*p)) {
+        let file = journal.files.iter().find(|f| f.item.path == *path).unwrap();
+        let copy = fs::read(journal.head.target.join(file.state.place().unwrap())).unwrap();
+        assert!(copy == bytes_of(photo), "{path} is lost");
+        gone += 1;
+    }
+    gone
+}
+
+fn reasons(staying: &[(Item, Refusal)]) -> BTreeMap<&str, Refusal> {
+    staying.iter().map(|(i, r)| (i.name(), *r)).collect()
+}
+
+#[test]
+fn deletes_only_what_was_confirmed() {
+    let place = Place::new("delete");
+    let phone = Fake::new(1, mixed_set());
+    let before = phone.files.lock().unwrap().clone();
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let disk = Bad::default();
+    let (mut journal, checked) = copied(&place, &phone, &line, &disk);
+    let plan = plan(&line, &disk, &mut journal, &checked);
+    assert_eq!((plan.ready.len(), plan.staying.len()), (before.len(), 0));
+    assert!(phone.deleted.lock().unwrap().is_empty(), "a plan deletes nothing");
+    // Nobody agreed
+    let erased = delete(&line, &disk, &mut journal, &checked, &[]);
+    assert_eq!((erased.deleted.len(), erased.staying.len()), (0, before.len()));
+    assert!(erased.staying.iter().all(|s| s.1 == Refusal::NoConsent));
+    // To five of them
+    let erased = delete(&line, &disk, &mut journal, &checked, &plan.ready[..5]);
+    assert!(matches!(erased.end, erase::End::Done));
+    assert_eq!((erased.deleted, erased.staying.len()), (plan.ready[..5].to_vec(), before.len() - 5));
+    let erased = delete(&line, &disk, &mut journal, &checked, &plan.ready);
+    assert_eq!((erased.deleted.len(), erased.staying.len(), erased.unknown), (before.len() - 5, 0, 0));
+    assert_eq!(nothing_is_lost(&before, &phone, &journal), before.len());
+    // The journal tells it later too
+    let read = Journal::open(&journal.path).unwrap();
+    assert!(read.files.iter().all(|f| matches!(f.state, State::Deleted(_))));
+}
+
+#[test]
+fn stays_when_anything_is_not_right() {
+    let names = ["a.jpg", "b.jpg", "c.jpg", "d.jpg", "live.heic", "live.mov", "new.jpg", "text.pdf"];
+    let files = names.iter().enumerate().map(|(i, n)| (format!("Phone/DCIM/{n}"), photo(i as u64 + 1, 200_000 + i as u64)));
+    let place = Place::new("stays");
+    let phone = Fake::new(1, files);
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let disk = Bad::default();
+    let (mut journal, checked) = copied(&place, &phone, &line, &disk);
+    let copy = |name: &str| checked.iter().find(|c| c.item.name() == name).unwrap().copy.path.clone();
+    let before = phone.files.lock().unwrap().clone();
+
+    fs::write(copy("a.jpg"), bytes_of(&photo(9, 200_000))).unwrap();
+    fs::remove_file(copy("b.jpg")).unwrap();
+    {
+        let mut files = phone.files.lock().unwrap();
+        files.insert("Phone/DCIM/c.jpg".into(), photo(3, 200_003));
+        files.remove("Phone/DCIM/d.jpg");
+        // A part that came after the copying
+        files.insert("Phone/DCIM/new.xmp".into(), photo(50, 50));
+    }
+    fs::remove_file(copy("live.mov")).unwrap();
+    let plan = plan(&line, &disk, &mut journal, &checked);
+    let why = reasons(&plan.staying);
+    assert_eq!(plan.ready.iter().map(Item::name).collect::<Vec<_>>(), ["text.pdf"]);
+    let expected = [
+        ("a.jpg", Refusal::CopyChanged),
+        ("b.jpg", Refusal::CopyChanged),
+        ("c.jpg", Refusal::PhoneChanged),
+        ("d.jpg", Refusal::PhoneChanged),
+        ("live.heic", Refusal::Unit),
+        ("live.mov", Refusal::CopyChanged),
+        ("new.jpg", Refusal::Unit),
+    ];
+    assert_eq!(why, expected.into_iter().collect());
+
+    // Whole tasks: an iPhone, a cloud, a disk that was taken out for a moment, a list that shows nothing
+    let cloud = Bad { is_cloud: true, ..Default::default() };
+    let all = |plan: Plan, refusal: Refusal| assert!(plan.ready.is_empty() && plan.staying.iter().any(|s| s.1 == refusal), "{refusal:?} {plan:?}");
+    all(self::plan(&line, &cloud, &mut journal, &checked), Refusal::Target);
+    disk.taken_out.store(1, SeqCst);
+    all(self::plan(&line, &disk, &mut journal, &checked), Refusal::DiskAway);
+    let iphone = Arc::new(Fake { is_iphone: true, files: Mutex::new(before), ..Arc::into_inner(Fake::new(1, [])).unwrap() });
+    all(self::plan(&Line::new(Arc::new(Phoned(iphone)), PATIENCE), &Bad::default(), &mut journal, &checked), Refusal::Route);
+    let locked = Line::new(Arc::new(Phoned(Arc::new(Fake { shows_nothing: true, ..Arc::into_inner(Fake::new(1, [])).unwrap() }))), PATIENCE);
+    let cancel = Cancel::default();
+    let result = Erase { line: &locked, disk: &Bad::default(), journal: &mut journal, checked: &checked, cancel: &cancel, tell: &|_, _| {} }.plan();
+    assert!(matches!(result, Err(Trouble::Away(Away::Locked))));
+    assert!(phone.deleted.lock().unwrap().is_empty());
+}
+
+#[test]
+fn an_older_copy_is_compared_with_the_phone() {
+    let place = Place::new("older");
+    let phone = Fake::new(1, small_set(6));
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let disk = Bad::default();
+    let (first, _) = copied(&place, &phone, &line, &disk);
+    // Another content with the same name, size and date
+    phone.files.lock().unwrap().get_mut("Phone/DCIM/Camera/IMG_0003.jpg").unwrap().content = 999;
+    let mut again = start(&place, &phone);
+    let work = Work { history: vec![Journal::open(&first.path).unwrap()], ..Default::default() };
+    let (_, checked) = work.run(&line, &disk, &mut again, &nothing);
+    assert_eq!(checked.iter().filter(|c| c.is_fresh).count(), 0);
+    let agreed = plan(&line, &disk, &mut again, &checked).ready;
+    let erased = delete(&line, &disk, &mut again, &checked, &agreed);
+    assert_eq!(erased.deleted.len(), 5);
+    assert_eq!(reasons(&erased.staying), [("IMG_0003.jpg", Refusal::Different)].into_iter().collect());
+}
+
+/// The copy of one photo was deleted, and another one with the same name and size got its place.
+#[test]
+fn a_place_that_belongs_to_another_photo_now() {
+    let place = Place::new("taken");
+    let (first, second) = ("Phone/DCIM/IMG_1.jpg".to_string(), "Phone/Pictures/IMG_1.jpg".to_string());
+    let same = |content| Photo { modified: JULY, ..photo(content, 5000) };
+    let old = Fake::new(1, [(second.clone(), same(2))]);
+    let line = Line::new(Arc::new(Phoned(old.clone())), PATIENCE);
+    let (before, _) = copied(&place, &old, &line, &Bad::default());
+    fs::remove_dir_all(place.0.join("copies")).unwrap();
+
+    let phone = Fake::new(1, [(first, same(1)), (second, same(2))]);
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let mut journal = start(&place, &phone);
+    let work = Work { history: vec![Journal::open(&before.path).unwrap()], ..Default::default() };
+    let (_, checked) = work.run(&line, &Bad::default(), &mut journal, &nothing);
+    assert_eq!((verify(&phone, &journal), checked.len(), count_files(&place.0.join("copies"))), (0, 2, 2));
+
+    // Even when a journal already says so, the second reading finds it out
+    let mut journal = start(&place, &phone);
+    let known = |n: usize| (before.files[0].sums.clone(), checked.iter().find(|c| c.item == journal.files[n].item).unwrap().copy.sums.clone());
+    let ((wrong, right), copy) = (known(0), checked.iter().find(|c| c.item == journal.files[0].item).unwrap().copy.path.clone());
+    let at = copy.strip_prefix(place.0.join("copies")).unwrap().to_str().unwrap().to_string();
+    for (n, sums) in [(0, right), (1, wrong)] {
+        journal.add_sums(n, 0, &sums, Some(5000)).unwrap();
+        journal.set(n, State::Found(at.clone())).unwrap();
+    }
+    let (end, checked) = Work::default().run(&line, &Bad::default(), &mut journal, &nothing);
+    assert!(matches!(end, End::Done), "{end:?}");
+    assert_eq!((verify(&phone, &journal), checked.len()), (0, 2));
+}
+
+#[test]
+fn a_phone_that_breaks_while_deleting() {
+    for seed in 0..60 {
+        let place = Place::new(&format!("erase-{seed}"));
+        let films = (0..10).map(|i| (format!("Phone/DCIM/Camera/IMG_{i:04}.mov"), photo(300 + i, 90_000)));
+        let phone = Fake::new(seed, small_set(40).into_iter().chain(films));
+        let before = phone.files.lock().unwrap().clone();
+        let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+        let disk = Bad::default();
+        let (mut journal, checked) = copied(&place, &phone, &line, &disk);
+        phone.set(match seed % 4 {
+            0 => Troubles { refuses: 5, ..Default::default() },
+            1 => Troubles { unheard: 8, ..Default::default() },
+            2 => Troubles { cable: 25, error: 25, unheard: 12, refuses: 12, ..Default::default() },
+            _ => Troubles { locked: 2, cable: 15, silent: 90, ..Default::default() },
+        });
+        let mut rounds = 0;
+        while !phone.files.lock().unwrap().is_empty() {
+            rounds += 1;
+            assert!(rounds < 400, "seed {seed}");
+            let cancel = Cancel::default();
+            let Ok(plan) = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, tell: &|_, _| {} }.plan() else { continue };
+            let deleted = phone.deleted.lock().unwrap().len();
+            let erased = delete(&line, &disk, &mut journal, &checked, &plan.ready);
+            let now = phone.deleted.lock().unwrap().len() - deleted;
+            // Said is only what is true, and what is not known is called so
+            assert!(erased.deleted.len() <= now && now <= erased.deleted.len() + erased.unknown, "seed {seed}: {now} {erased:?}");
+            nothing_is_lost(&before, &phone, &journal);
+            journal = Journal::open(&journal.path).unwrap();
+        }
+        assert_eq!(nothing_is_lost(&before, &phone, &journal), before.len());
+    }
+}
+
+#[test]
+fn stops_at_the_first_trouble() {
+    let place = Place::new("stops");
+    let phone = Fake::new(1, small_set(30));
+    let before = phone.files.lock().unwrap().clone();
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let disk = Bad::default();
+    let (mut journal, checked) = copied(&place, &phone, &line, &disk);
+    let agreed = plan(&line, &disk, &mut journal, &checked).ready;
+    // It wants nothing at all
+    phone.set(Troubles { refuses: 1, ..Default::default() });
+    let erased = delete(&line, &disk, &mut journal, &checked, &agreed);
+    assert!(matches!(erased.end, erase::End::Refused));
+    assert_eq!((erased.deleted.len(), erased.staying.len()), (0, 3));
+    phone.set(Troubles::default());
+    // The disk is taken out in the middle, and put back at once
+    let tell = |done: usize, _: usize| {
+        if done == 4 {
+            disk.taken_out.fetch_add(1, SeqCst);
+        }
+    };
+    let consent: HashSet<Item> = agreed.iter().cloned().collect();
+    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &Cancel::default(), tell: &tell }.run(&consent);
+    assert!(matches!(erased.end, erase::End::Disk));
+    assert_eq!(erased.deleted.len(), 4);
+    disk.taken_out.store(0, SeqCst);
+    // Stopped by the user
+    let cancel = Cancel::default();
+    let tell = |done: usize, _: usize| {
+        if done == 6 {
+            cancel.cancel()
+        }
+    };
+    let erased = Erase { line: &line, disk: &disk, journal: &mut journal, checked: &checked, cancel: &cancel, tell: &tell }.run(&consent);
+    assert!(matches!(erased.end, erase::End::Cancelled));
+    assert_eq!((erased.deleted.len(), erased.unknown), (6, 0));
+    // Another photo takes the place of one just before its turn
+    let mut looks = 0;
+    *phone.after_look.lock().unwrap() = Some(Box::new(move |phone, _| {
+        looks += 1;
+        if looks == 3 {
+            let mut files = phone.files.lock().unwrap();
+            let path = files.keys().nth(5).unwrap().clone();
+            files.insert(path, photo(5000, 77));
+        }
+    }));
+    let erased = delete(&line, &disk, &mut journal, &checked, &agreed);
+    assert_eq!((erased.deleted.len(), reasons(&erased.staying).into_values().collect::<Vec<_>>()), (19, vec![Refusal::PhoneChanged]));
+    assert_eq!(nothing_is_lost(&before, &phone, &journal), 29);
+}
+
+/// Killed at any moment, also between the deleting and its line in the journal.
+#[test]
+fn killed_while_deleting() {
+    if std::env::var_os("MARGIB_ERASED").is_some() {
+        return;
+    }
+    let place = Place::new("killed-erase");
+    fs::create_dir_all(place.0.join("gone")).unwrap();
+    let phone = Fake::new(1, small_set(200));
+    let before = phone.files.lock().unwrap().clone();
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let (journal, _) = copied(&place, &phone, &line, &Bad::default());
+    let dice = Dice(AtomicU64::new(3));
+    // Kills before the first file was deleted say nothing
+    let (mut killed, mut idle, mut left) = (0, 0, before.len());
+    while left > 0 {
+        let program = std::env::current_exe().unwrap();
+        let mut child = std::process::Command::new(program)
+            .args(["--exact", "child_that_deletes", "--nocapture"])
+            .env("MARGIB_ERASED", &place.0)
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        thread::sleep(Duration::from_millis(50 + dice.below(150) + 40 * idle));
+        let is_done = child.try_wait().unwrap().is_some();
+        let _ = child.kill();
+        assert!(!is_done || child.wait().unwrap().success());
+        let _ = child.wait();
+        for entry in fs::read_dir(place.0.join("gone")).unwrap().flatten() {
+            phone.files.lock().unwrap().remove(&entry.file_name().to_string_lossy().replace('|', "/"));
+        }
+        nothing_is_lost(&before, &phone, &Journal::open(&journal.path).unwrap());
+        let now = phone.files.lock().unwrap().len();
+        (killed, idle) = if now < left { (killed + usize::from(!is_done), idle) } else { (killed, idle + 1) };
+        assert!(idle < 100);
+        left = now;
+    }
+    assert!(killed > 5, "{killed} killed");
+    // The list of the phone tells about the last ones
+    let mut journal = Journal::open(&journal.path).unwrap();
+    plan(&line, &Bad::default(), &mut journal, &[]);
+    assert!(journal.files.iter().all(|f| matches!(f.state, State::Deleted(_))));
+}
+
+#[test]
+fn child_that_deletes() {
+    let Some(folder) = std::env::var_os("MARGIB_ERASED") else { return };
+    let place = std::mem::ManuallyDrop::new(Place(folder.into()));
+    let gone = place.0.join("gone");
+    let mut phone = Arc::into_inner(Fake::new(1, small_set(200))).unwrap();
+    phone.files.lock().unwrap().retain(|path, _| !gone.join(path.replace('/', "|")).exists());
+    phone.gone = Some(gone);
+    let line = Line::new(Arc::new(Phoned(Arc::new(phone))), PATIENCE);
+    let mut journal = journal::all(&place.0.join("journal")).pop().unwrap();
+    // After every start the copies are read again
+    let (_, checked) = Work::default().run(&line, &Bad::default(), &mut journal, &nothing);
+    let agreed = plan(&line, &Bad::default(), &mut journal, &checked).ready;
+    delete(&line, &Bad::default(), &mut journal, &checked, &agreed);
 }
 
 #[test]

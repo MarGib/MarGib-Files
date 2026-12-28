@@ -72,6 +72,11 @@ impl Phone for Device {
         self.is_phone.then(|| self.cable.load(Ordering::Relaxed))
     }
 
+    /// Only Android. Photos of an iPhone may be in the cloud of its owner, and would disappear from there too.
+    fn may_delete(&self) -> bool {
+        self.is_phone && self.address.starts_with("mtp://")
+    }
+
     fn opens_whole(&self) -> bool {
         self.address.starts_with("gphoto2://")
     }
@@ -117,13 +122,12 @@ impl Session for Attached {
         read().map_err(|e| self.sort_out(e, stop))
     }
 
-    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Vec<Entry>> {
-        // The list of the folder tells also about two files with the same name
-        let (folder, name) = path.rsplit_once('/').unwrap_or(("", path));
+    /// Asks for one file only: a folder with thousands of photos takes minutes.
+    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>> {
         match self.file(path).query_info(WHAT, NO_LINKS, Some(stop)) {
-            Ok(_) => Ok(self.folder(folder, stop)?.into_iter().filter(|e| e.name == name).collect()),
+            Ok(info) => Ok(Some(entry(&info))),
             Err(e) if e.matches(gio::IOErrorEnum::NotFound) => match self.sort_out(e, stop) {
-                Trouble::File(_) => Ok(Vec::new()),
+                Trouble::File(_) => Ok(None),
                 other => Err(other),
             },
             Err(e) => Err(self.sort_out(e, stop)),

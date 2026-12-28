@@ -9,12 +9,12 @@ use margib_core::phone::journal::{Record, State};
 use margib_core::phone::task::Outcome;
 use margib_core::text::t;
 use std::cell::RefCell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
 /// The kinds of rows, in the order of the filter
-const KINDS: [&str; 6] = ["Copied and verified", "Copied", "Already there", "Same as another file", "Not copied", "Deleted from the phone"];
+const KINDS: [&str; 7] = ["Copied and verified", "Copied", "Already there", "Same as another file", "Not copied", "Deleted from the phone", "Staying on the phone"];
 
 fn kind_of(file: &Record, is_checked: bool) -> (usize, String) {
     match &file.state {
@@ -35,9 +35,13 @@ struct Line {
 }
 
 fn lines(outcome: &Outcome) -> Vec<Line> {
+    let staying: HashMap<&str, &str> = outcome.erased.iter().flat_map(|e| &e.staying).map(|(i, why)| (i.path.as_str(), why.text())).collect();
     let checked: HashSet<&str> = outcome.checked.iter().map(|c| c.item.path.as_str()).collect();
     let line = |file: &Record| {
-        let (kind, more) = kind_of(file, checked.contains(file.item.path.as_str()));
+        let (kind, more) = match staying.get(file.item.path.as_str()) {
+            Some(why) => (6, why.to_string()),
+            None => kind_of(file, checked.contains(file.item.path.as_str())),
+        };
         Line { kind, path: file.item.path.clone(), size: file.item.size, more }
     };
     outcome.journal.files.iter().map(line).collect()

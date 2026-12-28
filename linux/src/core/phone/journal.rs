@@ -135,6 +135,19 @@ fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64)
 }
 
+fn line_of(n: usize, state: &State) -> Object {
+    let (kind, key, value) = match state {
+        State::Waiting => ("waiting", "why", ""),
+        State::Copied(to) => ("copied", "to", to.as_str()),
+        State::Found(to) => ("found", "to", to.as_str()),
+        State::Same(to) => ("same", "to", to.as_str()),
+        State::Deleting(to) => ("deleting", "to", to.as_str()),
+        State::Deleted(to) => ("deleted", "to", to.as_str()),
+        State::Failed(why) => ("failed", "why", why.as_str()),
+    };
+    object([("k", text(kind)), ("n", number(n as i64)), (key, text(value))])
+}
+
 impl Journal {
     /// For work that could not even begin.
     pub(super) fn empty() -> Self {
@@ -315,17 +328,19 @@ impl Journal {
     }
 
     pub fn set(&mut self, n: usize, state: State) -> Result<()> {
-        let (kind, key, value) = match &state {
-            State::Waiting => ("waiting", "why", ""),
-            State::Copied(to) => ("copied", "to", to.as_str()),
-            State::Found(to) => ("found", "to", to.as_str()),
-            State::Same(to) => ("same", "to", to.as_str()),
-            State::Deleting(to) => ("deleting", "to", to.as_str()),
-            State::Deleted(to) => ("deleted", "to", to.as_str()),
-            State::Failed(why) => ("failed", "why", why.as_str()),
-        };
-        self.add(&[object([("k", text(kind)), ("n", number(n as i64)), (key, text(value))])])?;
-        self.files[n].state = state;
+        self.set_all(vec![(n, state)])
+    }
+
+    /// Several files at once, because the disk confirms every call.
+    pub fn set_all(&mut self, states: Vec<(usize, State)>) -> Result<()> {
+        if states.is_empty() {
+            return Ok(());
+        }
+        let lines: Vec<Object> = states.iter().map(|(n, state)| line_of(*n, state)).collect();
+        self.add(&lines)?;
+        for (n, state) in states {
+            self.files[n].state = state;
+        }
         Ok(())
     }
 

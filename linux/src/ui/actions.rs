@@ -50,7 +50,7 @@ impl App {
 
     fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
         if paths.first().is_some_and(|p| !p.is_absolute()) {
-            return self.copy_from_place(paths, target);
+            return self.copy_from_place(paths, target, moves);
         }
         let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
         if !sources.is_empty() {

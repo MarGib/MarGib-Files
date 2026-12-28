@@ -164,6 +164,8 @@ struct Run<'a> {
     used: HashSet<PathBuf>,
     /// Copies whose content turned out to be different
     bad: HashSet<PathBuf>,
+    /// Their files come from the phone again, whatever else looks like them
+    anew: HashSet<usize>,
     /// Names that are taken, for every folder that was needed so far
     names: HashMap<PathBuf, HashSet<String>>,
     /// Content that is already in the folder
@@ -172,7 +174,9 @@ struct Run<'a> {
     units: Vec<Vec<usize>>,
     unit_folders: HashMap<usize, PathBuf>,
     progress: Progress,
-    checked: HashMap<usize, Stamp>,
+    checked: HashMap<usize, (Stamp, String)>,
+    /// All of their bytes came in this run
+    fresh: HashSet<usize>,
 }
 
 impl Import<'_> {
@@ -188,6 +192,7 @@ impl Import<'_> {
             there: There::default(),
             used: HashSet::new(),
             bad: HashSet::new(),
+            anew: HashSet::new(),
             names: HashMap::new(),
             prints: HashMap::new(),
             unit_of: vec![usize::MAX; items.len()],
@@ -195,6 +200,7 @@ impl Import<'_> {
             unit_folders: HashMap::new(),
             progress: Progress::default(),
             checked: HashMap::new(),
+            fresh: HashSet::new(),
             task: self,
         };
         for (unit, items) in run.units.iter().enumerate() {
@@ -204,10 +210,10 @@ impl Import<'_> {
             Ok(()) => End::Done,
             Err(end) => end,
         };
-        let known = |(n, stamp): (&usize, &Stamp)| {
+        let known = |(n, (stamp, attached)): (&usize, &(Stamp, String))| {
             let file = &run.task.journal.files[*n];
             let copy = Known { volume: run.task.journal.head.volume.clone(), path: run.target.join(file.state.place()?), sums: file.sums.clone(), length: file.length? };
-            Some(Checked { item: file.item.clone(), copy, stamp: *stamp })
+            Some(Checked { item: file.item.clone(), copy, stamp: *stamp, attached: attached.clone(), is_fresh: run.fresh.contains(n) })
         };
         let checked = run.checked.iter().filter_map(known).collect();
         (end, checked)
@@ -334,7 +340,10 @@ impl Run<'_> {
     /// A copy from an earlier task, or a file that is probably the same.
     fn find(&self, item: &Item) -> Option<PathBuf> {
         let mut known = known_in(self.task.history.copies(item), &self.task.journal.head.volume, &self.target);
-        if let Some(known) = known.find(|k| !self.bad.contains(&k.path) && stamp_of(&k.path).is_some_and(|s| s.0 == k.length)) {
+        // Its copy may be gone, and a file of this task may have its place
+        let is_own =
+            |k: &Known| !self.used.contains(&k.path) || self.task.journal.files.iter().any(|f| f.sums == k.sums && f.state.place().is_some_and(|p| self.target.join(p) == k.path));
+        if let Some(known) = known.find(|k| !self.bad.contains(&k.path) && stamp_of(&k.path).is_some_and(|s| s.0 == k.length) && is_own(k)) {
             return Some(known.path.clone());
         }
         let (path, stamp) = self.there.find(item, self.task.line.phone().converts(), &self.used)?;
@@ -507,6 +516,7 @@ impl Run<'_> {
         let has_begun = !self.task.journal.files[n].sums.is_empty();
         if !has_begun
             && !self.is_plain()
+            && !self.anew.contains(&n)
             && let Some(path) = self.find(&item)
             && let Some(place) = self.place_of(&path)
         {
@@ -545,7 +555,7 @@ impl Run<'_> {
         let own = path.clone();
         let found = self.task.line.ask(Rank::Copy, &self.task.control.cancel, move |link| link.look(&own))?;
         let item = self.item(n);
-        match found.iter().find(|e| e.size == item.size && e.modified == item.modified).or(found.first()) {
+        match found {
             None => Err(Trouble::File(t("The photo is no longer on the phone.").to_string())),
             Some(e) if e.size != item.size || e.modified != item.modified => {
                 let now = Item { path, size: e.size, modified: e.modified };
@@ -623,6 +633,9 @@ impl Run<'_> {
         // What came before the trouble does not have to come again
         self.confirm(n, &file, &mut from, &mut sums, sent.filter(|_| is_whole))?;
         result?;
+        if is_whole && begin == 0 {
+            self.fresh.insert(n);
+        }
         if is_whole { Ok(()) } else { Err(Trouble::File(t("The connection ended before the whole file arrived.").to_string())) }
     }
 
@@ -793,14 +806,15 @@ impl Run<'_> {
     /// Begins after everything is copied: a memory stick that claims to be larger than it is writes the end over
     /// the beginning.
     fn check_all(&mut self) -> Result<(), End> {
-        let mut places: HashMap<String, Vec<usize>> = HashMap::new();
+        // Files with one copy are read once, unless the journals know different sums for them
+        let mut places: HashMap<(String, Option<Sum>), Vec<usize>> = HashMap::new();
         for (n, file) in self.task.journal.files.iter().enumerate() {
             let is_known = file.length.is_some() && !matches!(file.state, State::Deleting(_) | State::Deleted(_));
             if let Some(place) = file.state.place().filter(|_| is_known) {
-                places.entry(place.into()).or_default().push(n);
+                places.entry((place.into(), file.print())).or_default().push(n);
             }
         }
-        let mut places: Vec<(String, Vec<usize>)> = places.into_iter().collect();
+        let mut places: Vec<(String, Vec<usize>)> = places.into_iter().map(|((place, _), files)| (place, files)).collect();
         places.sort();
         let size = |files: &[usize]| self.task.journal.files[files[0]].length.unwrap_or(0);
         (self.task.tell)(&self.progress);
@@ -844,6 +858,7 @@ impl Run<'_> {
             let sums = &self.task.journal.files[n].sums;
             let length = self.task.journal.files[n].length.unwrap_or(0);
             let before = stamp_of(&path);
+            let attached = self.task.disk.attached(&path).unwrap_or_default();
             let start = self.progress.bytes_done;
             let mut progress = self.progress.clone();
             progress.now = Now::Checking;
@@ -874,7 +889,7 @@ impl Run<'_> {
             let after = stamp_of(&path);
             let is_good = result.is_ok() && is_all && before == after && after.is_some_and(|s| Some(s.0) == self.task.journal.files[n].length);
             if let Some(stamp) = after.filter(|_| is_good) {
-                self.checked.extend(files.iter().map(|n| (*n, stamp)));
+                self.checked.extend(files.iter().map(|f| (*f, (stamp, attached.clone()))));
             }
             return Ok(is_good);
         }
@@ -905,6 +920,7 @@ impl Run<'_> {
             }
         }
         for n in files {
+            self.anew.insert(*n);
             let item = self.item(*n).clone();
             self.with_disk(|r| Ok(r.task.journal.change(*n, item.clone())?))?;
         }

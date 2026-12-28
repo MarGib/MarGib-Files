@@ -581,7 +581,14 @@ impl FileList {
             self.draw_row(&pen, &s, &columns, c, row, y);
         }
         if !s.message.is_empty() {
-            pen.text(&s.message, INSET + GAP, HEADER + row_height * (s.rows.len() + 1) as f64, width - 24.0, c.dim, false);
+            // A whole sentence, also in a narrow panel
+            pen.layout.set_height(-6);
+            pen.layout.set_text(&s.message);
+            pen.layout.set_width(((width - 24.0) * pango::SCALE as f64) as i32);
+            let (height, lines) = (pen.layout.pixel_size().1 as f64, pen.layout.line_count().max(1) as f64);
+            let middle = HEADER + row_height * (s.rows.len() + 1) as f64 + (height - height / lines) / 2.0;
+            pen.text(&s.message, INSET + GAP, middle, width - 24.0, c.dim, false);
+            pen.layout.set_height(-1);
         }
         if !s.busy.is_empty() {
             pen.layout.set_text(&s.busy);

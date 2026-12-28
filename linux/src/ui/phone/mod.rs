@@ -1,5 +1,6 @@
 //! Phones and cameras: which ones are there, the only way to each of them, and the copying that goes on.
 
+mod erase;
 pub mod look;
 mod report;
 mod window;
@@ -50,6 +51,8 @@ pub struct Phones {
     lines: RefCell<HashMap<String, (Arc<Line>, Arc<AtomicU32>)>>,
     places: RefCell<Vec<Arc<PhonePlace>>>,
     pub tasks: RefCell<Vec<Arc<Task>>>,
+    /// Tasks of F6
+    moves: RefCell<Vec<Arc<Task>>>,
     pub unfinished: RefCell<Vec<Unfinished>>,
     /// Counts how often a cable was connected or came loose
     cables: Cell<u32>,
@@ -195,10 +198,10 @@ impl App {
             background(move || work.run(journal())).await;
             app.phones.tasks.borrow_mut().retain(|t| !Arc::ptr_eq(t, &task));
             let is_failed = task.state().failed;
-            app.tell_end(&task);
-            app.queue.remove_later(task, is_failed);
+            app.queue.remove_later(task.clone(), is_failed);
             app.read_unfinished().await;
             app.refresh_both(app.active(), Default::default()).await;
+            app.tell_end(&task).await;
         });
     }
 

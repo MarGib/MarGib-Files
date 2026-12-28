@@ -91,6 +91,10 @@ pub trait Phone: Send + Sync {
     fn cable(&self) -> Option<u32> {
         None
     }
+    /// A single file can be deleted, and nothing else goes with it
+    fn may_delete(&self) -> bool {
+        false
+    }
     /// Opening a file brings all of it at once, which takes long for a film
     fn opens_whole(&self) -> bool {
         false
@@ -100,8 +104,8 @@ pub trait Phone: Send + Sync {
 /// One conversation with the device. It is held by a single thread. `stop` ends a call that does not come back.
 pub trait Session {
     fn folder(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Vec<Entry>>;
-    /// All entries with this path; there may be more than one
-    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Vec<Entry>>;
+    /// The file that is read or deleted under this path. None when there is none.
+    fn look(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<Option<Entry>>;
     fn open(&mut self, path: &str, at: u64, stop: &gio::Cancellable) -> Tried<Box<dyn Read>>;
     fn delete(&mut self, path: &str, stop: &gio::Cancellable) -> Tried<()>;
     /// Free and all bytes of the storage with the path

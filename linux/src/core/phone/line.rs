@@ -144,7 +144,7 @@ impl Link {
         session.folder(path, stop)
     }
 
-    pub fn look(&mut self, path: &str) -> Tried<Vec<Entry>> {
+    pub fn look(&mut self, path: &str) -> Tried<Option<Entry>> {
         self.stream = None;
         let (session, stop) = self.session()?;
         session.look(path, stop)

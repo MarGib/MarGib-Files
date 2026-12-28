@@ -170,6 +170,8 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
 - Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].
 - Nach dem Kopieren wird jede Datei noch einmal vom Laufwerk gelesen und mit dem verglichen, was das Telefon gesendet hat. [Show the report] nennt jede Datei, auch die nicht kopierten, und den Grund.
+- Nach dem Kopieren entscheidest du, was mit den Dateien auf dem Telefon geschieht. Zuerst ist immer [Keep on the phone] gewählt. [Delete files with a verified copy from the phone] zeigt, wie viele Dateien es sind, und fragt noch einmal. Gelöschte Dateien kommen nicht in den Papierkorb des Telefons.
+- `F6` kopiert Dateien vom Telefon, prüft die Kopien und fragt erst dann, ob sie gelöscht werden sollen. Das geht mit Android-Telefonen, die auf „Dateiübertragung“ eingestellt sind, und nur wenn die Kopie auf einem Laufwerk dieses Computers liegt, nicht auf einem Server oder in einem Cloud-Ordner.
 - Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 

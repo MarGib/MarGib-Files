@@ -1,6 +1,6 @@
 //! The window that copies photos: it leads to the cable, lets choose, shows the work and its result.
 
-use super::{Kept, Source, address_of, group_title, is_phone, keep, kept, phones_in, report};
+use super::{Kept, Source, address_of, erase, group_title, is_phone, keep, kept, phones_in, report};
 use crate::ui::dialogs::{self, frame};
 use crate::ui::icons::Icon;
 use crate::ui::servers::titled;
@@ -13,6 +13,7 @@ use margib_core::Cancel;
 use margib_core::disks;
 use margib_core::names::{date_text, display_name, exists, grouped, size_text};
 use margib_core::phone::choice::{Dates, Kinds};
+use margib_core::phone::erase::Refusal;
 use margib_core::phone::import::{End, Now};
 use margib_core::phone::journal::{self, History};
 use margib_core::phone::order::{FOLDERS, Folders, Order};
@@ -30,6 +31,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 
 const WIDTH: i32 = 640;
@@ -94,6 +96,8 @@ pub struct Window {
     work: gtk::Box,
     task: RefCell<Option<Arc<Task>>>,
     ended: gtk::Box,
+    /// The next choice is for a second copy, so what is on another disk counts too
+    is_second: Cell<bool>,
 }
 
 fn column(spacing: i32) -> gtk::Box {
@@ -117,7 +121,7 @@ fn wrapped(text: &str, class: &str) -> gtk::Label {
 }
 
 /// A colored field with a symbol, a sentence and an explanation.
-fn notice(class: &str, symbol: &str, title: &str, text: &str) -> gtk::Box {
+pub fn notice(class: &str, symbol: &str, title: &str, text: &str) -> gtk::Box {
     let root = line(12);
     root.set_css_classes(&["notice", class]);
     let icon = Icon::new(symbol, 20);
@@ -263,6 +267,7 @@ impl Window {
             work: column(12),
             task: RefCell::default(),
             ended: column(12),
+            is_second: Cell::default(),
         });
         this.build(&content);
         let own = this.clone();
@@ -484,7 +489,7 @@ impl Window {
         self.kinds[kind].set_active(true);
         self.period.set_selected(0);
         self.between.set_visible(false);
-        self.also_here.set_active(false);
+        self.also_here.set_active(self.is_second.take());
         *self.target.borrow_mut() = if kept.target.is_empty() { plan::usual_target(&pictures(), t("From phone"), &source.title) } else { kept.target.clone().into() };
         self.show_order(&Order::from_text(&kept.order));
         self.is_filling.set(false);
@@ -1059,7 +1064,12 @@ impl Window {
         let place = place_text(&outcome.journal.head.target);
         let bytes: u64 = outcome.checked.iter().map(|c| c.item.size).sum();
         let failed = outcome.failed().count();
+        if let Some(erased) = &outcome.erased {
+            let class = if erased.is_whole() { ("good", "check") } else { ("warn", "warning") };
+            self.ended.append(&notice(class.0, class.1, &outcome.text(), &erased.text()));
+        }
         match &outcome.end {
+            End::Done if outcome.erased.is_some() => {}
             End::Done if !outcome.checked.is_empty() => {
                 let title = format!("{} ({})", outcome.text(), size_text(bytes as i64));
                 self.ended.append(&notice("good", "check", &title, &tf("Each was read again from the disk and is identical to what the phone sent: {0}", &[&place])));
@@ -1075,8 +1085,14 @@ impl Window {
             row.append(&button(t("Show the list"), "link", move || report::show(&own.window, &result, true)));
             self.ended.append(&row);
         }
+        let guessed = outcome.journal.files.iter().filter(|f| f.length.is_none() && f.state.place().is_some()).count();
+        if guessed > 0 && !outcome.checked.is_empty() && outcome.erased.is_none() {
+            let text = tf("Already in the folder by name and size, but not verified: {0}", &[&grouped(guessed as i64)]);
+            self.ended.append(&notice("info", "copy", &text, t("They stay on the phone.")));
+        }
+        let deletes = self.ask_what_next(task, outcome);
         self.turn_to("ended");
-        self.note.set_text("");
+        self.note.set_text(outcome.erased.as_ref().and_then(|_| erase::safely_out(outcome)).unwrap_or(""));
         let mut buttons = Vec::new();
         if failed > 0 || !matches!(outcome.end, End::Done | End::BadDisk) {
             let (own, result) = (self.clone(), outcome.clone());
@@ -1087,9 +1103,91 @@ impl Window {
         if !outcome.journal.files.is_empty() {
             buttons.push(button(t("Show the report"), "button", move || report::show(&own.window, &result, false)));
         }
-        let own = self.clone();
-        buttons.push(button(t("Done"), "primary", move || own.window.close()));
+        if outcome.erased.as_ref().is_some_and(|e| !matches!(e.end, margib_core::phone::erase::End::Done)) {
+            let (own, result) = (self.clone(), outcome.clone());
+            buttons.push(button(t("Verify the copies again"), "button", move || own.go_on(&result)));
+        }
+        let (own, result, chosen) = (self.clone(), outcome.clone(), deletes.clone());
+        let done = button(t("Done"), "primary", move || if chosen.as_ref().is_some_and(|c| c.is_active()) { own.free(&result) } else { own.window.close() });
+        if let Some(deletes) = deletes {
+            let done = done.clone();
+            deletes.connect_toggled(move |d| done.set_label(t(if d.is_active() { "Continue…" } else { "Done" })));
+        }
+        buttons.push(done);
         self.set_buttons(buttons);
+    }
+
+    /// Everything stays, unless the user chooses the other line. The choice is new every time.
+    fn ask_what_next(self: &Rc<Self>, task: &Task, outcome: &Arc<Outcome>) -> Option<gtk::CheckButton> {
+        let head = &outcome.journal.head;
+        if outcome.erased.is_some() || outcome.checked.is_empty() || !matches!(outcome.end, End::Done) || !is_phone(&head.phone) {
+            return None;
+        }
+        if !task.line.phone().may_delete() {
+            self.ended.append(&notice("info", "photosFromPhone", t("The files stay on the phone."), Refusal::Route.text()));
+            return None;
+        }
+        let bytes: u64 = outcome.checked.iter().map(|c| c.item.size).sum();
+        let list = column(0);
+        list.set_css_classes(&["box", "steps"]);
+        let choice = |title: &str, text: &str| {
+            let texts = column(2);
+            texts.append(&wrapped(title, "strong"));
+            texts.append(&wrapped(text, "note"));
+            texts.set_margin_start(8);
+            let choice = gtk::CheckButton::builder().css_classes(["step-row"]).build();
+            choice.set_child(Some(&texts));
+            list.append(&choice);
+            choice
+        };
+        let keeps = choice(t("Keep on the phone"), t("Nothing changes. You can come back to this choice at any time."));
+        let deletes =
+            choice(t("Delete files with a verified copy from the phone"), &tf("Frees {0}. The program asks once more before it deletes anything.", &[&size_text(bytes as i64)]));
+        deletes.set_group(Some(&keeps));
+        keeps.set_active(true);
+        self.ended.append(&titled(t("What to do with the files on the phone"), &list));
+
+        let second = notice("info", "disk", t("You have one copy now."), t("Before you clear the phone, make a second one on another disk. Disks break too."));
+        let (own, phone) = (self.clone(), head.phone.clone());
+        second.append(&button(t("Make a second copy…"), "button", move || own.copy_again(&phone)));
+        second.set_visible(false);
+        self.ended.append(&second);
+        let result = outcome.clone();
+        spawn(async move { second.set_visible(!background(move || erase::has_second_copy(&result)).await) });
+        Some(deletes)
+    }
+
+    /// The same files to another disk.
+    fn copy_again(self: &Rc<Self>, phone: &str) {
+        self.task.take();
+        self.source.take();
+        self.is_second.set(true);
+        self.list_sources(Some(phone.to_string()));
+        self.choose_folder(false);
+    }
+
+    fn free(self: &Rc<Self>, outcome: &Arc<Outcome>) {
+        let (own, outcome, count) = (self.clone(), outcome.clone(), Arc::new(erase::Count::default()));
+        self.buttons.set_sensitive(false);
+        spawn(async move {
+            let (bar, shown) = (gtk::ProgressBar::builder().css_classes(["work"]).visible(false).build(), count.clone());
+            own.ended.append(&bar);
+            let weak = bar.downgrade();
+            glib::timeout_add_local(Duration::from_millis(100), move || {
+                let Some(bar) = weak.upgrade().filter(|b| b.parent().is_some()) else { return glib::ControlFlow::Break };
+                let (done, all) = (shown.done.load(Relaxed), shown.all.load(Relaxed));
+                bar.set_visible(all > 0);
+                bar.set_fraction(done as f64 / all.max(1) as f64);
+                glib::ControlFlow::Continue
+            });
+            let result = own.app.free_phone(&own.window, &outcome, count).await;
+            own.ended.remove(&bar);
+            own.buttons.set_sensitive(true);
+            let task = own.task.borrow().clone();
+            if let (Some(result), Some(task)) = (result, task) {
+                own.show_result(&task, &result);
+            }
+        });
     }
 
     fn go_on(self: &Rc<Self>, outcome: &Outcome) {

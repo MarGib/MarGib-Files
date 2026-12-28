@@ -190,6 +190,11 @@ impl PhonePlace {
         Ok((items, inner))
     }
 
+    /// Files were deleted, so the list has to be read anew.
+    pub fn forget_media(&self) {
+        *self.media.lock().unwrap() = None;
+    }
+
     pub fn why(&self, trouble: Trouble) -> String {
         why(trouble, &self.name)
     }
@@ -244,7 +249,9 @@ impl Place for PhonePlace {
     fn refuses(&self, wish: Wish) -> Option<&'static str> {
         Some(match wish {
             Wish::Write | Wish::Rename | Wish::NewFolder => t("Files on the phone cannot be changed from here. Copy them to the computer first."),
-            Wish::Move | Wish::Delete => t("Files on the phone cannot be deleted from here."),
+            Wish::Move if self.line.phone().may_delete() => return None,
+            Wish::Move => super::erase::Refusal::Route.text(),
+            Wish::Delete => t("Files on the phone cannot be deleted from here."),
             Wish::RealPath => t("This works only with files on the computer. Copy them from the phone first (F5)."),
         })
     }

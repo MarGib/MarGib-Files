@@ -1,6 +1,6 @@
 //! One copying of a phone from its beginning to the report, for the window and for the list of transfers.
 
-use super::erase::Checked;
+use super::erase::{Checked, Erased};
 use super::import::{Control, End, Import, Now, PAUSES, Progress};
 use super::journal::{self, History, Journal};
 use super::line::Line;
@@ -66,6 +66,8 @@ pub struct Outcome {
     pub end: End,
     pub checked: Vec<Checked>,
     pub journal: Journal,
+    /// What was deleted from the phone afterwards
+    pub erased: Option<Erased>,
 }
 
 #[derive(Default)]
@@ -196,7 +198,7 @@ impl Task {
 
     fn end(&self, end: End, checked: Vec<Checked>, journal: Option<Journal>) {
         let journal = journal.unwrap_or_else(Journal::empty);
-        self.inside.lock().unwrap().outcome = Some(Arc::new(Outcome { end, checked, journal }));
+        self.inside.lock().unwrap().outcome = Some(Arc::new(Outcome { end, checked, journal, erased: None }));
     }
 
     /// Goes on after the next start of the program.
@@ -254,6 +256,10 @@ impl Work for Task {
 impl Outcome {
     /// One sentence for the list of transfers.
     pub fn text(&self) -> String {
+        if let Some(erased) = &self.erased {
+            let bytes: u64 = erased.deleted.iter().map(|i| i.size).sum();
+            return tf("Deleted from the phone: {0} ({1} freed)", &[&grouped(erased.deleted.len() as i64), &size_text(bytes as i64)]);
+        }
         match &self.end {
             End::Done if self.checked.is_empty() => t("Copied, but not verified.").into(),
             End::Done => tf("{0} files have a verified copy", &[&grouped(self.checked.len() as i64)]),
