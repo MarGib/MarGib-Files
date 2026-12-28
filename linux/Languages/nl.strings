@@ -10,6 +10,7 @@
 "a very large file" = "een heel groot bestand";
 "Add" = "Voeg toe";
 "After" = "Straks";
+"After: {0}" = "Erna: {0}";
 "All Branches" = "Alle branches";
 "All Branches…" = "Alle branches…";
 "All files are intact." = "Alle bestanden zijn in orde.";
@@ -35,6 +36,7 @@
 "Back" = "Terug";
 "Bamboo" = "Bamboe";
 "Bars" = "Balken";
+"Before: {0}" = "Ervoor: {0}";
 "Black or white" = "Zwart of wit";
 "Blue" = "Blauw";
 "Blue|icons" = "Blauw";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Beide panelen tonen dezelfde map.";
 "Both|spectrum" = "Beide";
 "Branch" = "Branch";
+"Branch on the server: {0}" = "Branch op de server: {0}";
 "Branch: {0}" = "Branch: {0}";
 "Branches" = "Branches";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
@@ -63,6 +66,7 @@
 "Changed Files" = "Gewijzigde bestanden";
 "changed files: {0}" = "gewijzigde bestanden: {0}";
 "Changed in Git: {0}" = "Gewijzigd in Git: {0}";
+"Changed Text" = "Gewijzigde tekst";
 "Changes" = "Wijzigingen";
 "Changes and Commit…" = "Wijzigingen en commit…";
 "changes inside" = "wijzigingen erin";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Created" = "Aangemaakt";
 "Current Branch" = "Huidige branch";
+"Current branch: {0}" = "Huidige branch: {0}";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
 "Cut" = "Knip";
 "Cut: {0}. Paste with Ctrl+V." = "Geknipt: {0}. Plak met Ctrl+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Verwijderen…";
 "Describe the changes" = "Beschrijf de wijzigingen";
 "Description" = "Beschrijving";
+"Description and Author" = "Beschrijving en auteur";
 "Deselect" = "Deselecteer";
 "Deselect by pattern" = "Deselecteer op patroon";
 "Deselect by Pattern…" = "Deselecteer op patroon…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "Ik vertrouw hem niet";
 "I trust it" = "Ik vertrouw hem";
 "Identifier copied." = "ID gekopieerd.";
+"Identifier, Branch or Tag" = "ID, branch of tag";
 "ignored" = "genegeerd";
 "In Selection Only" = "Alleen in selectie";
 "In the list of files" = "In de bestandenlijst";
@@ -374,6 +381,7 @@
 "Next" = "Volgende";
 "Next difference" = "Volgend verschil";
 "Next Tab" = "Volgend tabblad";
+"Next|found" = "Volgende";
 "no changes" = "geen wijzigingen";
 "No changes" = "Geen wijzigingen";
 "No duplicates." = "Geen duplicaten.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Niet gekopieerd: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
 "Not enough space: {0} needed, {1} free." = "Te weinig ruimte: {0} nodig, {1} vrij.";
+"not sent yet" = "nog niet verstuurd";
 "Nothing found" = "Niets gevonden";
 "Nothing has changed here since the last commit." = "Sinds de laatste commit is hier niets gewijzigd.";
 "Nothing here has an earlier version to go back to." = "Hier is geen eerdere versie om naar terug te gaan.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Niets om opnieuw te doen.";
 "Nothing to undo." = "Niets om ongedaan te maken.";
 "Now" = "Nu";
+"On the Server" = "Op de server";
+"On This Computer" = "Op deze computer";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
 "only on the server ({0})" = "alleen op de server ({0})";
 "Only on this computer" = "Alleen op deze computer";
@@ -596,6 +607,7 @@
 "System disk" = "Systeemschijf";
 "Tabs to Spaces" = "Tabs naar spaties";
 "Tag: {0}" = "Tag: {0}";
+"Tags|git" = "Tags";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
@@ -645,6 +657,7 @@
 "Theme:" = "Thema:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Op de server en op deze computer staan verschillende wijzigingen. Ze moeten in de terminal worden samengevoegd:";
 "There are no commits here yet." = "Er zijn hier nog geen commits.";
+"There are no commits yet." = "Er zijn nog geen commits.";
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
 "There are no photos on this phone." = "Er staan geen foto’s op deze telefoon.";
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";

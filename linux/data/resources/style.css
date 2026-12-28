@@ -184,6 +184,7 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .refs > row > box.more { color: @dim; }
 .refs > row:hover { background: @row_hover; }
 .refs > row:selected { background: @picked; box-shadow: inset 3px 0 @accent; }
+.refs > row:selected label { color: @text; }
 .refs > row:focus-visible { outline: 1.5px solid @accent; outline-offset: -1.5px; }
 .refs .trail { font-size: 11px; font-weight: 700; }
 .commits { background: none; color: @text; padding: 0 5px 4px; font-size: 12.5px; }

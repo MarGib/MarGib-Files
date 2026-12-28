@@ -10,6 +10,7 @@
 "a very large file" = "eine sehr große Datei";
 "Add" = "Hinzufügen";
 "After" = "Nachher";
+"After: {0}" = "Danach: {0}";
 "All Branches" = "Alle Branches";
 "All Branches…" = "Alle Branches…";
 "All files are intact." = "Alle Dateien sind unverändert.";
@@ -35,6 +36,7 @@
 "Back" = "Zurück";
 "Bamboo" = "Bambus";
 "Bars" = "Balken";
+"Before: {0}" = "Davor: {0}";
 "Black or white" = "Schwarz oder weiß";
 "Blue" = "Blau";
 "Blue|icons" = "Blau";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Beide Bereiche zeigen denselben Ordner.";
 "Both|spectrum" = "Beide";
 "Branch" = "Branch";
+"Branch on the server: {0}" = "Branch auf dem Server: {0}";
 "Branch: {0}" = "Branch: {0}";
 "Branches" = "Branches";
 "Browse Inside ZIP…" = "ZIP-Inhalt anzeigen …";
@@ -63,6 +66,7 @@
 "Changed Files" = "Geänderte Dateien";
 "changed files: {0}" = "geänderte Dateien: {0}";
 "Changed in Git: {0}" = "In Git geändert: {0}";
+"Changed Text" = "Geänderter Text";
 "Changes" = "Änderungen";
 "Changes and Commit…" = "Änderungen und Commit…";
 "changes inside" = "Änderungen darin";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = ".sha256-Liste erstellen";
 "Created" = "Erstellt";
 "Current Branch" = "Aktueller Branch";
+"Current branch: {0}" = "Aktueller Branch: {0}";
 "Customize Toolbar…" = "Symbolleiste anpassen …";
 "Cut" = "Ausschneiden";
 "Cut: {0}. Paste with Ctrl+V." = "Ausgeschnitten: {0}. Einfügen mit Strg+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Wird gelöscht…";
 "Describe the changes" = "Änderungen beschreiben";
 "Description" = "Beschreibung";
+"Description and Author" = "Beschreibung und Autor";
 "Deselect" = "Abwählen";
 "Deselect by pattern" = "Auswahl nach Muster aufheben";
 "Deselect by Pattern…" = "Auswahl nach Muster aufheben…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "Ich vertraue ihm nicht";
 "I trust it" = "Ich vertraue ihm";
 "Identifier copied." = "Kennung kopiert.";
+"Identifier, Branch or Tag" = "Kennung, Branch oder Tag";
 "ignored" = "ignoriert";
 "In Selection Only" = "Nur in der Auswahl";
 "In the list of files" = "In der Dateiliste";
@@ -374,6 +381,7 @@
 "Next" = "Nächster";
 "Next difference" = "Nächster Unterschied";
 "Next Tab" = "Nächster Tab";
+"Next|found" = "Nächster";
 "no changes" = "keine Änderungen";
 "No changes" = "Keine Änderungen";
 "No duplicates." = "Keine Duplikate.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Nicht kopiert: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Zu wenig Platz auf {0}: {1} nötig, {2} frei. Es wurde nichts kopiert.";
 "Not enough space: {0} needed, {1} free." = "Zu wenig Platz: {0} nötig, {1} frei.";
+"not sent yet" = "noch nicht gesendet";
 "Nothing found" = "Nichts gefunden";
 "Nothing has changed here since the last commit." = "Seit dem letzten Commit hat sich hier nichts geändert.";
 "Nothing here has an earlier version to go back to." = "Hier gibt es keine frühere Version, zu der man zurückkehren kann.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Nichts zu wiederholen.";
 "Nothing to undo." = "Nichts rückgängig zu machen.";
 "Now" = "Jetzt";
+"On the Server" = "Auf dem Server";
+"On This Computer" = "Auf diesem Computer";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Nur links: {0} · nur rechts: {1} (grün) · verschieden: {2} (blau ist neuer)";
 "only on the server ({0})" = "nur auf dem Server ({0})";
 "Only on this computer" = "Nur auf diesem Computer";
@@ -596,6 +607,7 @@
 "System disk" = "Systemlaufwerk";
 "Tabs to Spaces" = "Tabulatoren in Leerzeichen";
 "Tag: {0}" = "Tag: {0}";
+"Tags|git" = "Tags";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier öffnen";
 "text inside files (optional)" = "Text in Dateien (optional)";
@@ -645,6 +657,7 @@
 "Theme:" = "Farbschema:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Auf dem Server und auf diesem Computer sind unterschiedliche Änderungen. Sie müssen im Terminal zusammengeführt werden:";
 "There are no commits here yet." = "Hier gibt es noch keine Commits.";
+"There are no commits yet." = "Es gibt noch keine Commits.";
 "There are no files on the clipboard." = "In der Zwischenablage sind keine Dateien.";
 "There are no photos on this phone." = "Auf diesem Telefon sind keine Fotos.";
 "There are no subtitles in this file." = "In dieser Datei sind keine Untertitel.";

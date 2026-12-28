@@ -10,6 +10,7 @@
 "a very large file" = "a very large file";
 "Add" = "Add";
 "After" = "After";
+"After: {0}" = "After: {0}";
 "All Branches" = "All Branches";
 "All Branches…" = "All Branches…";
 "All files are intact." = "All files are intact.";
@@ -35,6 +36,7 @@
 "Back" = "Back";
 "Bamboo" = "Bamboo";
 "Bars" = "Bars";
+"Before: {0}" = "Before: {0}";
 "Black or white" = "Black or white";
 "Blue" = "Blue";
 "Blue|icons" = "Blue";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Both panels show the same folder.";
 "Both|spectrum" = "Both";
 "Branch" = "Branch";
+"Branch on the server: {0}" = "Branch on the server: {0}";
 "Branch: {0}" = "Branch: {0}";
 "Branches" = "Branches";
 "Browse Inside ZIP…" = "Browse Inside ZIP…";
@@ -63,6 +66,7 @@
 "Changed Files" = "Changed Files";
 "changed files: {0}" = "changed files: {0}";
 "Changed in Git: {0}" = "Changed in Git: {0}";
+"Changed Text" = "Changed Text";
 "Changes" = "Changes";
 "Changes and Commit…" = "Changes and Commit…";
 "changes inside" = "changes inside";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "Created" = "Created";
 "Current Branch" = "Current Branch";
+"Current branch: {0}" = "Current branch: {0}";
 "Customize Toolbar…" = "Customize Toolbar…";
 "Cut" = "Cut";
 "Cut: {0}. Paste with Ctrl+V." = "Cut: {0}. Paste with Ctrl+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Deleting…";
 "Describe the changes" = "Describe the changes";
 "Description" = "Description";
+"Description and Author" = "Description and Author";
 "Deselect" = "Deselect";
 "Deselect by pattern" = "Deselect by pattern";
 "Deselect by Pattern…" = "Deselect by Pattern…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "I do not trust it";
 "I trust it" = "I trust it";
 "Identifier copied." = "Identifier copied.";
+"Identifier, Branch or Tag" = "Identifier, Branch or Tag";
 "ignored" = "ignored";
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
@@ -374,6 +381,7 @@
 "Next" = "Next";
 "Next difference" = "Next difference";
 "Next Tab" = "Next Tab";
+"Next|found" = "Next";
 "no changes" = "no changes";
 "No changes" = "No changes";
 "No duplicates." = "No duplicates.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
+"not sent yet" = "not sent yet";
 "Nothing found" = "Nothing found";
 "Nothing has changed here since the last commit." = "Nothing has changed here since the last commit.";
 "Nothing here has an earlier version to go back to." = "Nothing here has an earlier version to go back to.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Nothing to redo.";
 "Nothing to undo." = "Nothing to undo.";
 "Now" = "Now";
+"On the Server" = "On the Server";
+"On This Computer" = "On This Computer";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "only on the server ({0})" = "only on the server ({0})";
 "Only on this computer" = "Only on this computer";
@@ -596,6 +607,7 @@
 "System disk" = "System disk";
 "Tabs to Spaces" = "Tabs to Spaces";
 "Tag: {0}" = "Tag: {0}";
+"Tags|git" = "Tags";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal Here";
 "text inside files (optional)" = "text inside files (optional)";
@@ -645,6 +657,7 @@
 "Theme:" = "Theme:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "There are different changes on the server and on this computer. They have to be merged in the terminal:";
 "There are no commits here yet." = "There are no commits here yet.";
+"There are no commits yet." = "There are no commits yet.";
 "There are no files on the clipboard." = "There are no files on the clipboard.";
 "There are no photos on this phone." = "There are no photos on this phone.";
 "There are no subtitles in this file." = "There are no subtitles in this file.";

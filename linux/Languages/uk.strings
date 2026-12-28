@@ -10,6 +10,7 @@
 "a very large file" = "дуже великий файл";
 "Add" = "Додати";
 "After" = "Після";
+"After: {0}" = "Наступні: {0}";
 "All Branches" = "Усі гілки";
 "All Branches…" = "Усі гілки…";
 "All files are intact." = "Усі файли цілі.";
@@ -35,6 +36,7 @@
 "Back" = "Назад";
 "Bamboo" = "Бамбук";
 "Bars" = "Смуги";
+"Before: {0}" = "Попередні: {0}";
 "Black or white" = "Чорні або білі";
 "Blue" = "Синій";
 "Blue|icons" = "Сині";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Обидві панелі показують ту саму папку.";
 "Both|spectrum" = "Обидва";
 "Branch" = "Гілка";
+"Branch on the server: {0}" = "Гілка на сервері: {0}";
 "Branch: {0}" = "Гілка: {0}";
 "Branches" = "Гілки";
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
@@ -63,6 +66,7 @@
 "Changed Files" = "Змінені файли";
 "changed files: {0}" = "змінені файли: {0}";
 "Changed in Git: {0}" = "Змінено в Git: {0}";
+"Changed Text" = "Змінений текст";
 "Changes" = "Зміни";
 "Changes and Commit…" = "Зміни та коміт…";
 "changes inside" = "зміни всередині";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Created" = "Створено";
 "Current Branch" = "Поточна гілка";
+"Current branch: {0}" = "Поточна гілка: {0}";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
 "Cut" = "Вирізати";
 "Cut: {0}. Paste with Ctrl+V." = "Вирізано: {0}. Вставте через Ctrl+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Видалення…";
 "Describe the changes" = "Опишіть зміни";
 "Description" = "Опис";
+"Description and Author" = "Опис і автор";
 "Deselect" = "Скасувати вибір";
 "Deselect by pattern" = "Скасувати вибір за шаблоном";
 "Deselect by Pattern…" = "Скасувати вибір за шаблоном…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "Не довіряю";
 "I trust it" = "Довіряю";
 "Identifier copied." = "Ідентифікатор скопійовано.";
+"Identifier, Branch or Tag" = "Ідентифікатор, гілка або тег";
 "ignored" = "ігнорований";
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
@@ -374,6 +381,7 @@
 "Next" = "Наступний";
 "Next difference" = "Наступна відмінність";
 "Next Tab" = "Наступна вкладка";
+"Next|found" = "Наступний";
 "no changes" = "без змін";
 "No changes" = "Без змін";
 "No duplicates." = "Дублікатів немає.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Не скопійовано: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
+"not sent yet" = "ще не надіслано";
 "Nothing found" = "Нічого не знайдено";
 "Nothing has changed here since the last commit." = "Від останнього коміту тут нічого не змінилося.";
 "Nothing here has an earlier version to go back to." = "Тут немає попередньої версії, до якої можна повернутися.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Немає що повторювати.";
 "Nothing to undo." = "Немає що скасовувати.";
 "Now" = "Зараз";
+"On the Server" = "На сервері";
+"On This Computer" = "На цьому комп’ютері";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
 "only on the server ({0})" = "лише на сервері ({0})";
 "Only on this computer" = "Лише на цьому комп’ютері";
@@ -596,6 +607,7 @@
 "System disk" = "Системний диск";
 "Tabs to Spaces" = "Табуляції на пробіли";
 "Tag: {0}" = "Тег: {0}";
+"Tags|git" = "Теги";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
@@ -645,6 +657,7 @@
 "Theme:" = "Тема:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "На сервері та на цьому комп’ютері різні зміни. Їх треба об’єднати в терміналі:";
 "There are no commits here yet." = "Тут ще немає комітів.";
+"There are no commits yet." = "Комітів ще немає.";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";

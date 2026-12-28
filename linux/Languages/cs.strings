@@ -10,6 +10,7 @@
 "a very large file" = "velmi velký soubor";
 "Add" = "Přidat";
 "After" = "Potom";
+"After: {0}" = "Následující: {0}";
 "All Branches" = "Všechny větve";
 "All Branches…" = "Všechny větve…";
 "All files are intact." = "Všechny soubory jsou v pořádku.";
@@ -35,6 +36,7 @@
 "Back" = "Zpět";
 "Bamboo" = "Bambus";
 "Bars" = "Sloupce";
+"Before: {0}" = "Předchozí: {0}";
 "Black or white" = "Černé nebo bílé";
 "Blue" = "Modrá";
 "Blue|icons" = "Modré";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Oba panely zobrazují stejnou složku.";
 "Both|spectrum" = "Obojí";
 "Branch" = "Větev";
+"Branch on the server: {0}" = "Větev na serveru: {0}";
 "Branch: {0}" = "Větev: {0}";
 "Branches" = "Větve";
 "Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
@@ -63,6 +66,7 @@
 "Changed Files" = "Změněné soubory";
 "changed files: {0}" = "změněné soubory: {0}";
 "Changed in Git: {0}" = "Změněno v Gitu: {0}";
+"Changed Text" = "Změněný text";
 "Changes" = "Změny";
 "Changes and Commit…" = "Změny a commit…";
 "changes inside" = "změny uvnitř";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "Created" = "Vytvořeno";
 "Current Branch" = "Aktuální větev";
+"Current branch: {0}" = "Aktuální větev: {0}";
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
 "Cut" = "Vyjmout";
 "Cut: {0}. Paste with Ctrl+V." = "Vyjmuto: {0}. Vložte pomocí Ctrl+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Mazání…";
 "Describe the changes" = "Popište změny";
 "Description" = "Popis";
+"Description and Author" = "Popis a autor";
 "Deselect" = "Zrušit výběr";
 "Deselect by pattern" = "Zrušit výběr podle vzoru";
 "Deselect by Pattern…" = "Zrušit výběr podle vzoru…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "Nedůvěřuji";
 "I trust it" = "Důvěřuji";
 "Identifier copied." = "Identifikátor zkopírován.";
+"Identifier, Branch or Tag" = "Identifikátor, větev nebo značka";
 "ignored" = "ignorovaný";
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
@@ -374,6 +381,7 @@
 "Next" = "Další";
 "Next difference" = "Další rozdíl";
 "Next Tab" = "Další karta";
+"Next|found" = "Další";
 "no changes" = "beze změn";
 "No changes" = "Beze změn";
 "No duplicates." = "Žádné duplikáty.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Nezkopírováno: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "Not enough space: {0} needed, {1} free." = "Málo místa: potřeba {0}, volno {1}.";
+"not sent yet" = "zatím neodesláno";
 "Nothing found" = "Nic nenalezeno";
 "Nothing has changed here since the last commit." = "Od posledního commitu se tu nic nezměnilo.";
 "Nothing here has an earlier version to go back to." = "Nic zde nemá dřívější verzi, ke které by se dalo vrátit.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Není co opakovat.";
 "Nothing to undo." = "Není co vrátit.";
 "Now" = "Nyní";
+"On the Server" = "Na serveru";
+"On This Computer" = "V tomto počítači";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
 "only on the server ({0})" = "jen na serveru ({0})";
 "Only on this computer" = "Jen v tomto počítači";
@@ -596,6 +607,7 @@
 "System disk" = "Systémový disk";
 "Tabs to Spaces" = "Tabulátory na mezery";
 "Tag: {0}" = "Značka: {0}";
+"Tags|git" = "Značky";
 "Terminal" = "Terminál";
 "Terminal Here" = "Terminal zde";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
@@ -645,6 +657,7 @@
 "Theme:" = "Motiv:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Na serveru a v tomto počítači jsou různé změny. Je třeba je sloučit v terminálu:";
 "There are no commits here yet." = "Zatím tu nejsou žádné commity.";
+"There are no commits yet." = "Zatím tu nejsou žádné commity.";
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
 "There are no photos on this phone." = "V tomto telefonu nejsou žádné fotky.";
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";

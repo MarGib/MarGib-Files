@@ -10,6 +10,7 @@
 "a very large file" = "un archivo muy grande";
 "Add" = "Añadir";
 "After" = "Después";
+"After: {0}" = "Después: {0}";
 "All Branches" = "Todas las ramas";
 "All Branches…" = "Todas las ramas…";
 "All files are intact." = "Todos los archivos están intactos.";
@@ -35,6 +36,7 @@
 "Back" = "Atrás";
 "Bamboo" = "Bambú";
 "Bars" = "Barras";
+"Before: {0}" = "Antes: {0}";
 "Black or white" = "Negro o blanco";
 "Blue" = "Azul";
 "Blue|icons" = "Azul";
@@ -45,6 +47,7 @@
 "Both panels show the same folder." = "Los dos paneles muestran la misma carpeta.";
 "Both|spectrum" = "Ambos";
 "Branch" = "Rama";
+"Branch on the server: {0}" = "Rama en el servidor: {0}";
 "Branch: {0}" = "Rama: {0}";
 "Branches" = "Ramas";
 "Browse Inside ZIP…" = "Explorar ZIP…";
@@ -63,6 +66,7 @@
 "Changed Files" = "Archivos cambiados";
 "changed files: {0}" = "archivos cambiados: {0}";
 "Changed in Git: {0}" = "Cambiados en Git: {0}";
+"Changed Text" = "Texto cambiado";
 "Changes" = "Cambios";
 "Changes and Commit…" = "Cambios y commit…";
 "changes inside" = "cambios dentro";
@@ -132,6 +136,7 @@
 "Create .sha256 Manifest" = "Crear lista .sha256";
 "Created" = "Creado";
 "Current Branch" = "Rama actual";
+"Current branch: {0}" = "Rama actual: {0}";
 "Customize Toolbar…" = "Personalizar barra de herramientas…";
 "Cut" = "Cortar";
 "Cut: {0}. Paste with Ctrl+V." = "Cortados: {0}. Pega con Ctrl+V.";
@@ -154,6 +159,7 @@
 "Deleting…" = "Eliminando…";
 "Describe the changes" = "Describe los cambios";
 "Description" = "Descripción";
+"Description and Author" = "Descripción y autor";
 "Deselect" = "Deseleccionar";
 "Deselect by pattern" = "Deseleccionar por patrón";
 "Deselect by Pattern…" = "Deseleccionar por patrón…";
@@ -278,6 +284,7 @@
 "I do not trust it" = "No confío";
 "I trust it" = "Confío";
 "Identifier copied." = "Identificador copiado.";
+"Identifier, Branch or Tag" = "Identificador, rama o etiqueta";
 "ignored" = "ignorado";
 "In Selection Only" = "Solo en la selección";
 "In the list of files" = "En la lista de archivos";
@@ -374,6 +381,7 @@
 "Next" = "Siguiente";
 "Next difference" = "Siguiente diferencia";
 "Next Tab" = "Pestaña siguiente";
+"Next|found" = "Siguiente";
 "no changes" = "sin cambios";
 "No changes" = "Sin cambios";
 "No duplicates." = "No hay duplicados.";
@@ -388,6 +396,7 @@
 "Not copied: {0}" = "Sin copiar: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "No hay espacio suficiente en {0}: se necesitan {1} y hay {2} libres. No se ha copiado nada.";
 "Not enough space: {0} needed, {1} free." = "Espacio insuficiente: se necesitan {0}, libres {1}.";
+"not sent yet" = "aún sin enviar";
 "Nothing found" = "Sin resultados";
 "Nothing has changed here since the last commit." = "Aquí no ha cambiado nada desde el último commit.";
 "Nothing here has an earlier version to go back to." = "Aquí nada tiene una versión anterior a la que volver.";
@@ -396,6 +405,8 @@
 "Nothing to redo." = "Nada que rehacer.";
 "Nothing to undo." = "Nada que deshacer.";
 "Now" = "Ahora";
+"On the Server" = "En el servidor";
+"On This Computer" = "En este equipo";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a la izquierda: {0} · a la derecha: {1} (verde) · distintos: {2} (azul = más reciente)";
 "only on the server ({0})" = "solo en el servidor ({0})";
 "Only on this computer" = "Solo en este ordenador";
@@ -596,6 +607,7 @@
 "System disk" = "Disco del sistema";
 "Tabs to Spaces" = "Tabulaciones a espacios";
 "Tag: {0}" = "Etiqueta: {0}";
+"Tags|git" = "Etiquetas";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal aquí";
 "text inside files (optional)" = "texto en los archivos (opcional)";
@@ -645,6 +657,7 @@
 "Theme:" = "Tema:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "El servidor y este ordenador tienen cambios distintos. Hay que fusionarlos en el terminal:";
 "There are no commits here yet." = "Aquí aún no hay commits.";
+"There are no commits yet." = "Aún no hay commits.";
 "There are no files on the clipboard." = "No hay archivos en el portapapeles.";
 "There are no photos on this phone." = "No hay fotos en este teléfono.";
 "There are no subtitles in this file." = "En este archivo no hay subtítulos.";
