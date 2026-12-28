@@ -110,7 +110,7 @@ The window shows both files with their dates and sizes and says which one is new
 ^newFile: | Creates an empty text file.
 ^rename: | Changes the name. The extension stays outside the selection.
 ^duplicate: | Makes a copy in the same folder.
-^moveToRecycle Bin: | Moves files to the Recycle Bin. In the settings you can choose that it asks first.
+^moveToTrash: | Moves files to the Recycle Bin. In the settings you can choose that it asks first.
 ^deleteForever: | Deletes without the Recycle Bin. It always asks, and it cannot be undone.
 ^undo: | Takes back copying, moving, renaming, new files and folders, and the Recycle Bin.
 ^redo: | Does again what was undone.
