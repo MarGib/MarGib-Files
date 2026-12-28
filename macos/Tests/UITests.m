@@ -1261,8 +1261,32 @@ static void TestDialogs(void) {
     CHECK(!Sheet() && !(Settings().styleMask & (NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)));
     MGThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGThemePicker.class]; });
     CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == MGTheme.names.count);
+    // Only the chosen theme can have the focus, also right after opening. The arrows and a click take it along.
+    BOOL (^oneStop)(void) = ^BOOL {
+        BOOL keys = [Labelled(Settings().contentView, NSSwitch.class, @"Show hidden files") canBecomeKeyView];
+        for (NSButton *b in picker.arrangedSubviews) if (b.canBecomeKeyView != (b.state && keys) || [b.accessibilityValue boolValue] != (b.state != 0)) return NO;
+        return YES;
+    };
+    CHECK(oneStop());
+    NSResponder *first = Settings().firstResponder;
+    CHECK(![picker.arrangedSubviews containsObject:(NSView *)first] || ((NSButton *)first).state);
     [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
-    CHECK([MGTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil);
+    CHECK([MGTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil && oneStop());
+    if ([Settings() makeFirstResponder:picker.arrangedSubviews[4]] && Settings().firstResponder == picker.arrangedSubviews[4]) {
+        void (^press)(unichar) = ^(unichar key) {
+            NSString *s = [NSString stringWithCharacters:&key length:1];
+            [Settings().firstResponder keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:Settings().windowNumber
+                                                                 context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
+        };
+        press(NSLeftArrowFunctionKey);
+        CHECK(Settings().firstResponder == picker.arrangedSubviews[3] && [MGTheme.current.name isEqualToString:MGTheme.names[3]] && oneStop());
+        press(NSRightArrowFunctionKey);
+        CHECK(Settings().firstResponder == picker.arrangedSubviews[4] && [MGTheme.current.name isEqualToString:@"Dracula"]);
+        [(NSButton *)picker.arrangedSubviews[0] performClick:nil];
+        press(NSLeftArrowFunctionKey);   // nothing before the first one
+        CHECK(Settings().firstResponder == picker.arrangedSubviews[0] && [picker.selected isEqualToString:MGTheme.names[0]]);
+        [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+    }
     Shot(@"settings-live");
     [(NSButton *)picker.arrangedSubviews[[MGTheme.names indexOfObject:before]] performClick:nil];
     CHECK([MGTheme.current.name isEqualToString:before]);
