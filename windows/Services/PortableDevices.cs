@@ -22,6 +22,11 @@ internal static class PortableDevices
         public string Name { get; }
     }
 
+    private static readonly Dictionary<string, DateTime> Seen = new();
+
+    /// <summary>How long the program has known that this device is connected.</summary>
+    public static TimeSpan SeenFor(string id) { lock (Seen) return Seen.TryGetValue(id, out var since) ? DateTime.UtcNow - since : TimeSpan.Zero; }
+
     /// <summary>The devices that are connected now, without memory sticks and disks, which have a letter. May take a moment.</summary>
     public static List<Device> List()
     {
@@ -40,6 +45,11 @@ internal static class PortableDevices
             {
                 if (id.IndexOf("wpdbusenum", StringComparison.OrdinalIgnoreCase) >= 0 || id.IndexOf("usbstor", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 found.Add(new Device(id, NameOf(manager, id)));
+            }
+            lock (Seen)
+            {
+                foreach (string gone in Seen.Keys.Except(found.Select(d => d.Id)).ToList()) Seen.Remove(gone);
+                foreach (var d in found) if (!Seen.ContainsKey(d.Id)) Seen[d.Id] = DateTime.UtcNow;
             }
         }
         catch (Exception ex) when (IsDeviceError(ex)) { } // editions of Windows without media features do not have this part

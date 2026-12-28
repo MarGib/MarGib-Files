@@ -649,6 +649,7 @@
 "The phone did not answer." = "Il telefono non ha risposto.";
 "The phone did not send the file to the end." = "Il telefono non ha inviato il file fino alla fine.";
 "The phone does not answer now. Unlock it and refresh the panel." = "Il telefono ora non risponde. Sbloccalo e aggiorna il pannello.";
+"The phone does not show this file any more. “Retry failed” looks for it again." = "Il telefono non mostra più questo file. «Riprova i non riusciti» lo cerca di nuovo.";
 "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone." = "Il telefono ha guadagnato meno spazio. I file nel cestino della sua galleria lo occupano ancora: svuotalo sul telefono.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Il telefono non ha il contenuto di questo file. L’originale è probabilmente solo in iCloud.";
 "The phone has several files with this name." = "Il telefono ha più file con questo nome.";
@@ -661,7 +662,6 @@
 "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself." = "Il telefono si è scollegato o bloccato, quindi l’eliminazione si è fermata. Non riprende da sola.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Il telefono si è scollegato. Ricollegalo e la copia riprende da sola.";
 "The phone was not connected." = "Il telefono non era collegato.";
-"The photo is no longer on the phone." = "La foto non è più sul telefono.";
 "The picture of this film cannot be rotated." = "L’immagine di questo film non si può ruotare.";
 "The previous version could not be put back. It is here: {0}" = "Non è stato possibile ripristinare la versione precedente. Si trova qui: {0}";
 "The program finds photos and films" = "Il programma trova foto e filmati";

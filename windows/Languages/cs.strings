@@ -649,6 +649,7 @@
 "The phone did not answer." = "Telefon neodpověděl.";
 "The phone did not send the file to the end." = "Telefon neposlal soubor až do konce.";
 "The phone does not answer now. Unlock it and refresh the panel." = "Telefon teď neodpovídá. Odemkněte ho a obnovte panel.";
+"The phone does not show this file any more. “Retry failed” looks for it again." = "Telefon už tento soubor neukazuje. „Zopakovat neúspěšné“ ho hledá znovu.";
 "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone." = "V telefonu přibylo méně místa. Soubory v koši galerie ho stále zabírají: vysypte ho v telefonu.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Telefon nemá obsah tohoto souboru. Originál je nejspíš jen na iCloudu.";
 "The phone has several files with this name." = "V telefonu je více souborů s tímto názvem.";
@@ -661,7 +662,6 @@
 "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself." = "Telefon se odpojil nebo zamkl, takže se mazání zastavilo. Samo pokračovat nebude.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Telefon se odpojil. Připojte ho a kopírování bude samo pokračovat.";
 "The phone was not connected." = "Telefon nebyl připojený.";
-"The photo is no longer on the phone." = "Fotka už v telefonu není.";
 "The picture of this film cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
 "The previous version could not be put back. It is here: {0}" = "Předchozí verzi se nepodařilo vrátit. Je zde: {0}";
 "The program finds photos and films" = "Program najde fotky a filmy";

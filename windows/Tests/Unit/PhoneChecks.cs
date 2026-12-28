@@ -231,6 +231,20 @@ internal static class PhoneChecks
         Check.Same(PhoneCopyState.Copied, b["I/DCIM/Camera/a.jpg"].State);
     }
 
+    /// <summary>The cable was out for a moment, and at first the phone gives only a part of its list.</summary>
+    public static void AListThatGrows()
+    {
+        foreach (var shows in new[] { new[] { 1 }, new[] { 0, 3, 3, 3, 7 }, new[] { 5, 5, 5, 5, 5, 5, 5, 5, 5 } })
+        {
+            using var b = new Bench();
+            for (int i = 0; i < 40; i++) b.Phone.Add($"I/DCIM/Camera/{i}.jpg", 1000 + i);
+            b.Phone.Faults.Add(("I/DCIM/Camera/7.jpg", 5, Fault.Cut));
+            foreach (int n in shows) b.Phone.Shows.Enqueue(n);
+            b.Run().Verify();
+            Check.Same(0, b.Phone.Shows.Count, "short lists");
+        }
+    }
+
     public static void OneBadFileDoesNotStopTheOthers()
     {
         using var b = new Bench();

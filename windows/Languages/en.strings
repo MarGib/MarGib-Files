@@ -649,6 +649,7 @@
 "The phone did not answer." = "The phone did not answer.";
 "The phone did not send the file to the end." = "The phone did not send the file to the end.";
 "The phone does not answer now. Unlock it and refresh the panel." = "The phone does not answer now. Unlock it and refresh the panel.";
+"The phone does not show this file any more. “Retry failed” looks for it again." = "The phone does not show this file any more. “Retry failed” looks for it again.";
 "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone." = "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone.";
 "The phone has no content for this file. The original is probably only in iCloud." = "The phone has no content for this file. The original is probably only in iCloud.";
 "The phone has several files with this name." = "The phone has several files with this name.";
@@ -661,7 +662,6 @@
 "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself." = "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "The phone was disconnected. Plug it in and copying continues by itself.";
 "The phone was not connected." = "The phone was not connected.";
-"The photo is no longer on the phone." = "The photo is no longer on the phone.";
 "The picture of this film cannot be rotated." = "The picture of this film cannot be rotated.";
 "The previous version could not be put back. It is here: {0}" = "The previous version could not be put back. It is here: {0}";
 "The program finds photos and films" = "The program finds photos and films";

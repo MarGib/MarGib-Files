@@ -649,6 +649,7 @@
 "The phone did not answer." = "De telefoon antwoordde niet.";
 "The phone did not send the file to the end." = "De telefoon stuurde het bestand niet tot het einde.";
 "The phone does not answer now. Unlock it and refresh the panel." = "De telefoon antwoordt nu niet. Ontgrendel hem en vernieuw het paneel.";
+"The phone does not show this file any more. “Retry failed” looks for it again." = "De telefoon toont dit bestand niet meer. ‘Probeer mislukte opnieuw’ zoekt het nog eens.";
 "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone." = "De telefoon heeft minder ruimte erbij gekregen. Bestanden in de prullenbak van de galerij nemen nog ruimte in: leeg die op de telefoon.";
 "The phone has no content for this file. The original is probably only in iCloud." = "De telefoon heeft geen inhoud voor dit bestand. Het origineel staat waarschijnlijk alleen in iCloud.";
 "The phone has several files with this name." = "De telefoon heeft meerdere bestanden met deze naam.";
@@ -661,7 +662,6 @@
 "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself." = "De telefoon raakte los of vergrendelde zich, dus het verwijderen is gestopt. Het gaat niet vanzelf verder.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "De telefoon raakte los. Sluit hem aan en het kopiëren gaat vanzelf verder.";
 "The phone was not connected." = "De telefoon was niet aangesloten.";
-"The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The previous version could not be put back. It is here: {0}" = "De vorige versie kon niet worden teruggezet. Ze staat hier: {0}";
 "The program finds photos and films" = "Het programma vindt foto’s en films";
