@@ -39,7 +39,7 @@ fn used(code: &str) -> BTreeSet<String> {
 fn languages_have_the_same_keys() {
     let english: Vec<_> = keys("en").into_iter().map(|(k, _)| k).collect();
     assert!(english.len() > 400 && !RESOURCES.is_empty());
-    for (code, _) in LANGUAGES {
+    for (code, _) in LANGUAGES.iter().copied() {
         let list = keys(code);
         assert_eq!(list.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>(), english, "{code}");
         for (key, text) in list {
@@ -86,7 +86,7 @@ fn manuals_have_the_same_parts() {
     }
     let known: BTreeSet<_> = keys("en").into_iter().map(|(k, _)| k).collect();
     let mut english = Vec::new();
-    for (code, _) in LANGUAGES {
+    for (code, _) in LANGUAGES.iter().copied() {
         let text: &'static str = std::fs::read_to_string(format!("Help/{code}.txt")).unwrap().leak();
         let list = topics(text);
         for topic in &list {
