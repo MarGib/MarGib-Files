@@ -89,6 +89,10 @@ fn manuals_have_the_same_parts() {
     for (code, _) in LANGUAGES.iter().copied() {
         let text: &'static str = std::fs::read_to_string(format!("Help/{code}.txt")).unwrap().leak();
         let list = topics(text);
+        // The Help promises only what the program does
+        assert_eq!(text.matches("@deletes ").count(), 2, "{code}");
+        let speaks_of_it = |l: &Line| texts(l).iter().any(|t| t.contains("@deletes") || t.contains("[Delete files with a verified copy from the phone]"));
+        assert_eq!(list.iter().flat_map(|t| &t.lines).filter(|l| speaks_of_it(l)).count(), usize::from(margib_core::phone::DELETES), "{code}");
         for topic in &list {
             for piece in topic.lines.iter().flat_map(texts).flat_map(pieces) {
                 if let Piece::Label(key) = piece {

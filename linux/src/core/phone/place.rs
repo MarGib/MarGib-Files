@@ -250,8 +250,8 @@ impl Place for PhonePlace {
         Some(match wish {
             Wish::Write | Wish::Rename | Wish::NewFolder => t("Files on the phone cannot be changed from here. Copy them to the computer first."),
             Wish::Move if self.line.phone().may_delete() => return None,
-            Wish::Move => super::erase::Refusal::Route.text(),
-            Wish::Delete => t("Files on the phone cannot be deleted from here."),
+            Wish::Move if super::DELETES => super::erase::Refusal::Route.text(),
+            Wish::Move | Wish::Delete => t("Files on the phone cannot be deleted from here."),
             Wish::RealPath => t("This works only with files on the computer. Copy them from the phone first (F5)."),
         })
     }

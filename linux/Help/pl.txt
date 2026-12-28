@@ -171,8 +171,8 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - Tak samo jest z dyskiem na kopie: podłącz go ponownie, a kopiowanie ruszy dalej samo. Po zaniku prądu program wznawia pracę przy następnym uruchomieniu i na nowo odczytuje wszystko, co już skopiował.
 - Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.
 - Po skopiowaniu każdy plik jest jeszcze raz czytany z dysku i porównywany z tym, co wysłał telefon. [Show the report] pokazuje każdy plik, także te, których nie udało się skopiować, i dlaczego.
-- Po skopiowaniu decydujesz, co z plikami w telefonie. Na początku zawsze zaznaczone jest [Keep on the phone]. [Delete files with a verified copy from the phone] pokazuje, ile jest plików, i pyta jeszcze raz. Usunięte pliki nie trafiają do kosza telefonu.
-- `F6` kopiuje pliki z telefonu, sprawdza kopie i dopiero wtedy pyta, czy je usunąć. Działa z telefonami z Androidem ustawionymi na „Przesyłanie plików” i tylko wtedy, gdy kopia jest na dysku tego komputera, a nie na serwerze lub w folderze chmury.
+@deletes - Po skopiowaniu decydujesz, co z plikami w telefonie. Na początku zawsze zaznaczone jest [Keep on the phone]. [Delete files with a verified copy from the phone] pokazuje, ile jest plików, i pyta jeszcze raz. Usunięte pliki nie trafiają do kosza telefonu.
+@deletes - `F6` kopiuje pliki z telefonu, sprawdza kopie i dopiero wtedy pyta, czy je usunąć. Działa z telefonami z Androidem ustawionymi na „Przesyłanie plików” i tylko wtedy, gdy kopia jest na dysku tego komputera, a nie na serwerze lub w folderze chmury.
 - iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 

@@ -171,8 +171,8 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 - Lo stesso vale per il disco con le copie: ricollegalo e la copia prosegue da sola. Dopo un’interruzione di corrente l’app riprende al prossimo avvio e rilegge tutto ciò che aveva già copiato.
 - Puoi nascondere la finestra o chiudere il programma. La copia riprende da dove si era fermata: fai clic su [Finish] nella barra laterale.
 - Dopo la copia ogni file viene riletto dal disco e confrontato con ciò che ha inviato il telefono. [Show the report] elenca ogni file, anche quelli non copiati, e il motivo.
-- Dopo la copia decidi che cosa fare dei file sul telefono. All’inizio è sempre scelto [Keep on the phone]. [Delete files with a verified copy from the phone] mostra quanti sono i file e chiede ancora una volta. I file eliminati non vanno nel cestino del telefono.
-- `F6` copia i file dal telefono, verifica le copie e solo allora chiede se eliminarli. Funziona con i telefoni Android impostati su “Trasferimento file” e solo quando la copia è su un disco di questo computer, non su un server o in una cartella cloud.
+@deletes - Dopo la copia decidi che cosa fare dei file sul telefono. All’inizio è sempre scelto [Keep on the phone]. [Delete files with a verified copy from the phone] mostra quanti sono i file e chiede ancora una volta. I file eliminati non vanno nel cestino del telefono.
+@deletes - `F6` copia i file dal telefono, verifica le copie e solo allora chiede se eliminarli. Funziona con i telefoni Android impostati su “Trasferimento file” e solo quando la copia è su un disco di questo computer, non su un server o in una cartella cloud.
 - Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
