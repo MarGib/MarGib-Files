@@ -4,7 +4,7 @@
 //! and the user has to be asked again. Whether the last file is gone is then told by the list of the phone.
 
 use super::choice::Units;
-use super::journal::{Journal, Known, State};
+use super::journal::{Journal, Known, Record, State};
 use super::line::{Line, Link, Rank};
 use super::settled;
 use super::target::Disk;
@@ -468,6 +468,11 @@ impl<'a> Erase<'a> {
                 unread.insert(folder.to_string());
                 continue;
             };
+            // A folder that shows nothing, although others were left in it, tells nothing about its files
+            let is_left = |f: &Record| f.item.folder() == folder && matches!(f.state, State::Copied(_) | State::Same(_) | State::Found(_));
+            if entries.is_empty() && self.journal.files.iter().any(is_left) {
+                unread.insert(folder.to_string());
+            }
             items.extend(entries.into_iter().filter(|e| !e.is_folder).map(|e| {
                 let path = if folder.is_empty() { e.name } else { format!("{folder}/{}", e.name) };
                 Item { path, size: e.size, modified: e.modified }
