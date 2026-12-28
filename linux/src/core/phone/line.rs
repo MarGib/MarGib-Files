@@ -141,13 +141,19 @@ impl Link {
     pub fn folder(&mut self, path: &str) -> Tried<Vec<Entry>> {
         self.stream = None;
         let (session, stop) = self.session()?;
-        session.folder(path, stop)
+        let entries = session.folder(path, stop)?;
+        session.stayed(stop)?;
+        Ok(entries)
     }
 
     pub fn look(&mut self, path: &str) -> Tried<Option<Entry>> {
         self.stream = None;
         let (session, stop) = self.session()?;
-        session.look(path, stop)
+        let found = session.look(path, stop)?;
+        if found.is_none() {
+            session.stayed(stop)?;
+        }
+        Ok(found)
     }
 
     pub fn delete(&mut self, path: &str) -> Tried<()> {
