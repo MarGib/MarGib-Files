@@ -1,0 +1,377 @@
+//! Checks of the work on files, on folders made for each test.
+
+use margib_core::folder::{By, Compared, Folder, Sort, compare, kind_of, mode_text};
+use margib_core::history::{self, Direction, Step};
+use margib_core::names::*;
+use margib_core::theme::{self, Color, Kind, Theme};
+use margib_core::transfer::{Choice, Job, Source};
+use margib_core::{Cancel, files, sizes, trash};
+use std::fs;
+use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, Once};
+
+/// Undo is one list for the whole program, so tests that use files go one after another.
+static ORDER: Mutex<()> = Mutex::new(());
+
+struct Place {
+    at: PathBuf,
+    _order: MutexGuard<'static, ()>,
+}
+
+fn place(name: &str) -> Place {
+    static HOME: Once = Once::new();
+    let order = ORDER.lock().unwrap_or_else(|e| e.into_inner());
+    let base = std::env::temp_dir().join(format!("margib-test-{}", std::process::id()));
+    HOME.call_once(|| {
+        // SAFETY: the first thing that any test does, before a second thread could read the environment
+        #[allow(unsafe_code)]
+        unsafe {
+            std::env::set_var("HOME", &base);
+            std::env::set_var("XDG_DATA_HOME", base.join("data"));
+            std::env::set_var("XDG_CONFIG_HOME", base.join("config"));
+        }
+    });
+    let at = base.join(name);
+    let _ = fs::remove_dir_all(&at);
+    fs::create_dir_all(&at).unwrap();
+    Place { at, _order: order }
+}
+
+impl Place {
+    fn path(&self, name: &str) -> PathBuf {
+        self.at.join(name)
+    }
+    fn write(&self, name: &str, text: &str) -> PathBuf {
+        let path = self.path(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, text).unwrap();
+        path
+    }
+    fn read(&self, name: &str) -> String {
+        fs::read_to_string(self.path(name)).unwrap_or_else(|e| format!("{name}: {e}"))
+    }
+}
+
+impl Drop for Place {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.at);
+    }
+}
+
+fn names(folder: &Folder, by: By, descending: bool) -> Vec<String> {
+    folder.order(Sort { by, descending, folders_first: true }).iter().map(|i| folder.name(&folder.items[*i as usize]).into_owned()).collect()
+}
+
+fn transfer(from: &[PathBuf], target: &Path, moves: bool, choice: Choice) -> Vec<String> {
+    let sources = from.iter().map(|f| Source { from: f.clone(), to: target.join(f.file_name().unwrap()) }).collect();
+    Job::new(sources, target, moves, Some(Box::new(move |_| choice))).run()
+}
+
+fn key(name: &str) -> Vec<u8> {
+    let mut key = Vec::new();
+    sort_key(name, &mut key);
+    key
+}
+
+#[test]
+fn names_sort_like_people_expect() {
+    let sorted = ["1.txt", "02.txt", "2a.txt", "10.txt", "a", "A2", "a10", "ab", "ą", "b", "łoś", "lz", "z", "żaba"];
+    for pair in ["1.txt", "2a.txt", "10.txt", "a", "a2", "a10", "ab", "ą", "b", "z", "żaba"].windows(2) {
+        assert!(key(pair[0]) < key(pair[1]), "{pair:?}");
+    }
+    assert!(sorted.iter().all(|n| !key(n).is_empty()));
+    assert_eq!(key("ABC"), key("abc"));
+}
+
+#[test]
+fn sizes_and_names_are_written_well() {
+    assert_eq!(size_text(999), "999 B");
+    assert_eq!(size_text(348_672), "340.5 KB");
+    assert_eq!(size_text(3 << 30), "3.00 GB");
+    assert_eq!(grouped(1_234_567), "1\u{a0}234\u{a0}567");
+    assert_eq!(duration_text(3723.4), "1:02:03");
+    assert_eq!(split_name("a.tar.gz"), ("a", ".tar.gz"));
+    assert_eq!(split_name(".bashrc"), (".bashrc", ""));
+    assert_eq!(strip_diacritics("Zażółć gęślą jaźń, Їжак"), "Zazolc gesla jazn, Їжак");
+    assert!(name_problem("a/b").is_some() && name_problem("..").is_some() && name_problem("ok").is_none());
+}
+
+#[test]
+fn patterns_match() {
+    let fits = |pattern: &str, name: &str, size| Pattern::new(pattern, false).matches(name, size);
+    assert!(fits("*.JPG", "photo.jpg", 0) && !fits("*.jpg", "photo.jpg.txt", 0));
+    assert!(fits("a*b*c", "aXbXbXc", 0) && fits("?.txt", "ż.txt", 0) && !fits("?.txt", "ab.txt", 0));
+    assert!(fits(">10MB", "x", 11 << 20) && !fits(">10MB", "x", 9 << 20) && fits("<1,5 KB", "x", 1000));
+    assert!(Pattern::new("ŻÓ", true).matches("dużó", 0) && !Pattern::new("", true).matches("x", 0));
+}
+
+#[test]
+fn a_folder_is_read_and_sorted() {
+    let p = place("read");
+    for (name, text) in [("b2.txt", "22"), ("b10.txt", "4444"), ("a.zip", "1"), (".hidden", ""), ("Dir/inside.txt", "123456")] {
+        p.write(name, text);
+    }
+    symlink("Dir", p.path("link")).unwrap();
+    symlink("nowhere", p.path("broken")).unwrap();
+    let folder = Folder::read(&p.at, false, &Cancel::default());
+    assert!(folder.error.is_none());
+    assert_eq!(names(&folder, By::Name, false), ["..", "Dir", "link", "a.zip", "b2.txt", "b10.txt", "broken"]);
+    assert_eq!(names(&folder, By::Size, true)[..1], [".."]);
+    assert_eq!(names(&folder, By::Name, true), ["..", "link", "Dir", "broken", "b10.txt", "b2.txt", "a.zip"]);
+    let item = &folder.items[folder.find("a.zip".as_ref()).unwrap()];
+    assert_eq!((item.kind, item.size(), folder.extension(item)), (Kind::Zip, 1, "zip"));
+    assert_eq!(Folder::read(&p.at, true, &Cancel::default()).items.len(), 8);
+    assert!(folder.same_as(&Folder::read(&p.at, false, &Cancel::default())));
+
+    let flat = Folder::read_flat(&p.at, false, &Cancel::default());
+    let inside = &flat.items[flat.find("Dir/inside.txt".as_ref()).unwrap()];
+    assert_eq!(flat.path_of(inside), p.path("Dir/inside.txt"));
+
+    assert!(Folder::read(&p.path("nothing"), false, &Cancel::default()).error.is_some());
+    assert_eq!(sizes::of_tree(&p.at, &Cancel::default()).unwrap(), 13);
+    assert_eq!(mode_text(0o4754), "rwsr-xr--");
+    assert_eq!(kind_of(Path::new("x.MKV")), Kind::Video);
+}
+
+#[test]
+fn copying_keeps_everything_and_can_be_undone() {
+    let p = place("copy");
+    let file = p.write("from/tree/deep/file.txt", "text");
+    fs::set_permissions(&file, fs::Permissions::from_mode(0o640)).unwrap();
+    symlink("deep/file.txt", p.path("from/tree/link")).unwrap();
+    fs::create_dir(p.path("to")).unwrap();
+    assert_eq!(transfer(&[p.path("from/tree")], &p.path("to"), false, Choice::Cancel), [""; 0]);
+    let copy = p.path("to/tree/deep/file.txt");
+    let (a, b) = (file.metadata().unwrap(), copy.metadata().unwrap());
+    assert_eq!((p.read("to/tree/deep/file.txt").as_str(), b.mode() & 0o777, a.mtime_nsec()), ("text", 0o640, b.mtime_nsec()));
+    assert_eq!(fs::read_link(p.path("to/tree/link")).unwrap(), Path::new("deep/file.txt"));
+    assert!(history::run(Direction::Undo).1);
+    assert!(!exists(&p.path("to/tree")) && exists(&file));
+    assert!(history::run(Direction::Redo).1);
+    assert_eq!(p.read("to/tree/deep/file.txt"), "text");
+}
+
+#[test]
+fn conflicts_follow_the_choice() {
+    let p = place("conflicts");
+    let source = [p.write("from/a.txt", "new")];
+    let to = p.path("to");
+    let reset = || p.write("to/a.txt", "old");
+    reset();
+    transfer(&source, &to, false, Choice::Skip);
+    assert_eq!(p.read("to/a.txt"), "old");
+    transfer(&source, &to, false, Choice::KeepBoth);
+    assert_eq!((p.read("to/a.txt"), p.read("to/a (1).txt")), ("old".into(), "new".into()));
+    transfer(&source, &to, false, Choice::ReplaceOlder); // the target is newer
+    assert_eq!(p.read("to/a.txt"), "old");
+    transfer(&source, &to, false, Choice::Replace);
+    assert_eq!(p.read("to/a.txt"), "new");
+    history::run(Direction::Undo);
+    assert_eq!(p.read("to/a.txt"), "old");
+    transfer(&source, &to, true, Choice::Replace);
+    assert!(!exists(&source[0]));
+    history::run(Direction::Undo);
+    assert_eq!((p.read("from/a.txt"), p.read("to/a.txt")), ("new".into(), "old".into()));
+}
+
+#[test]
+fn moving_merges_folders() {
+    let p = place("move");
+    p.write("from/d/1.txt", "1");
+    p.write("from/d/sub/2.txt", "2");
+    p.write("to/d/3.txt", "3");
+    p.write("from/whole/x", "x");
+    assert_eq!(transfer(&[p.path("from/d"), p.path("from/whole")], &p.path("to"), true, Choice::Replace), [""; 0]);
+    assert_eq!((p.read("to/d/1.txt"), p.read("to/d/sub/2.txt"), p.read("to/d/3.txt")), ("1".into(), "2".into(), "3".into()));
+    assert!(!exists(&p.path("from/d")) && !exists(&p.path("from/whole")));
+    history::run(Direction::Undo);
+    assert_eq!((p.read("from/d/sub/2.txt"), p.read("from/whole/x")), ("2".into(), "x".into()));
+}
+
+#[test]
+fn a_folder_does_not_go_into_itself() {
+    let p = place("itself");
+    p.write("d/x", "x");
+    fs::create_dir(p.path("d/in")).unwrap();
+    assert_eq!(transfer(&[p.path("d")], &p.path("d/in"), true, Choice::Replace).len(), 1);
+    assert_eq!(p.read("d/x"), "x");
+    // A copy next to the original gets a free name
+    transfer(&[p.path("d/x")], &p.path("d"), false, Choice::Replace);
+    assert_eq!(p.read("d/x (1)"), "x");
+}
+
+#[test]
+fn another_disk_gets_a_checked_copy() {
+    let shm = Path::new("/dev/shm");
+    let p = place("disks");
+    if margib_core::disks::disk_of(shm) == margib_core::disks::disk_of(&p.at) {
+        return;
+    }
+    let there = shm.join(format!("margib-test-{}", std::process::id()));
+    fs::create_dir_all(&there).unwrap();
+    let big = "0123456789".repeat(300_000);
+    let file = p.write("big", &big);
+    let errors = transfer(std::slice::from_ref(&file), &there, true, Choice::Replace);
+    let copied = fs::read_to_string(there.join("big"));
+    let gone = !exists(&file);
+    fs::remove_dir_all(&there).unwrap();
+    assert!(errors.is_empty() && gone && copied.unwrap() == big, "{errors:?}");
+}
+
+#[test]
+fn the_trash_gives_back() {
+    let p = place("trash");
+    let odd = p.write("ż ółć%.txt", "1");
+    let first = trash::put(&odd).unwrap();
+    p.write("ż ółć%.txt", "2");
+    let second = trash::put(&odd).unwrap();
+    assert!(first != second && !exists(&odd));
+    let note = first.ancestors().nth(2).unwrap().join("info/ż ółć%.txt.trashinfo");
+    let text = fs::read_to_string(&note).unwrap();
+    assert!(text.contains("%C5%BC%20") && text.contains("%25.txt") && text.contains("DeletionDate=20"), "{text}");
+    trash::restore(&first, &odd).unwrap();
+    assert_eq!(p.read("ż ółć%.txt"), "1");
+    assert!(!exists(&note) && trash::restore(&second, &odd).is_err());
+}
+
+#[test]
+fn deleting_does_not_follow_links() {
+    let p = place("delete");
+    p.write("keep/x", "x");
+    p.write("tree/a/b/c", "c");
+    symlink(p.path("keep"), p.path("tree/a/link")).unwrap();
+    files::delete(&p.path("tree"), &Cancel::default()).unwrap();
+    assert!(!exists(&p.path("tree")) && p.read("keep/x") == "x");
+    let cancel = Cancel::default();
+    cancel.cancel();
+    assert!(files::delete(&p.path("keep"), &cancel).is_err() && p.read("keep/x") == "x");
+}
+
+#[test]
+fn a_new_file_can_be_undone() {
+    let p = place("new");
+    let path = p.path("n.txt");
+    files::make_empty_file(&path).unwrap();
+    history::record("New", vec![Step::created(path.clone(), false)]);
+    history::run(Direction::Undo);
+    assert!(!exists(&path));
+    history::run(Direction::Redo);
+    assert!(exists(&path) && files::make_empty_file(&path).is_err());
+}
+
+#[test]
+fn a_failed_result_leaves_nothing() {
+    let p = place("whole");
+    let path = p.path("r");
+    assert!(files::write_whole(&path, |_| margib_core::fail("Cancelled")).is_err());
+    assert_eq!(fs::read_dir(&p.at).unwrap().count(), 0);
+}
+
+#[test]
+fn folders_are_compared() {
+    let p = place("compare");
+    p.write("l/same", "1");
+    files::copy_file(&p.path("l/same"), &p.path("same"), files::Copy::default(), &Cancel::default(), &mut |_| Ok(())).unwrap();
+    fs::create_dir(p.path("r")).unwrap();
+    fs::rename(p.path("same"), p.path("r/same")).unwrap();
+    p.write("l/only", "1");
+    p.write("l/differs", "1");
+    p.write("r/differs", "22");
+    let (l, r) = (Folder::read(&p.path("l"), false, &Cancel::default()), Folder::read(&p.path("r"), false, &Cancel::default()));
+    let d = compare(&l, &r);
+    assert_eq!((d.only_left, d.only_right, d.different), (1, 0, 1));
+    assert_eq!(l.items[l.find("only".as_ref()).unwrap()].compared(), Compared::OnlyHere);
+}
+
+#[test]
+fn every_text_is_readable_in_every_theme() {
+    let mut bad = Vec::new();
+    for id in theme::GROUPS.iter().copied().flatten().filter(|id| **id != "system") {
+        let theme = Theme::build(id);
+        assert_eq!(theme.id, *id);
+        let c = &theme.color;
+        let mut check = |what: String, text: Color, on: Color, least: f64| {
+            if text.contrast(on) < least {
+                bad.push(format!("{id}: {what} {:.2}", text.contrast(on)));
+            }
+        };
+        let grounds = [
+            ("bg", c.bg),
+            ("chrome", c.chrome),
+            ("surface", c.surface),
+            ("stripe", c.stripe),
+            ("input", c.input),
+            ("popup", c.popup),
+            ("row_hover", c.row_hover),
+            ("hover", c.hover),
+        ];
+        for (name, on) in grounds {
+            for (what, color) in [("text", c.text), ("dim", c.dim), ("muted", c.muted), ("accent", c.accent), ("good", c.good), ("info", c.info), ("warn", c.warn), ("bad", c.bad)]
+            {
+                check(format!("{what} on {name}"), color, on, 4.5);
+            }
+        }
+        check("selection".into(), c.selection_text, c.selection, 4.5);
+        check("button".into(), c.button_text, c.button, 4.5);
+        check("button_hover".into(), c.button_text, c.button_hover, 4.5);
+        for on in [c.selection_idle, c.unique, c.newer, c.different] {
+            check("text on marks".into(), c.text, on, 4.5);
+            check("dim on marks".into(), c.dim, on, 4.5);
+        }
+        for kind in [Kind::Dir, Kind::Exe, Kind::Img, Kind::Pdf, Kind::Doc, Kind::Sheet, Kind::Zip, Kind::Audio, Kind::Video, Kind::Code, Kind::Link] {
+            check(format!("{kind:?}"), theme.kind(kind), c.bg, 4.4);
+        }
+        for role in margib_core::syntax::ROLES {
+            check(format!("{role:?} on bg"), theme.code(role), c.bg, 4.5);
+            check(format!("{role:?} on the current line"), theme.code(role), c.stripe, 4.5);
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn text_keeps_its_encoding_and_line_ends() {
+    use margib_core::textfile::{Encoding, LineEnd, read, save};
+    let place = place("text");
+
+    let file = place.path("a.txt");
+    for encoding in margib_core::textfile::ENCODINGS {
+        for end in [LineEnd::Lf, LineEnd::CrLf] {
+            save(&file, "Zażółć\ngęślą śźń\n", encoding, end).unwrap();
+            let back = read(&file, 1 << 20, None).unwrap();
+            assert_eq!((back.text.as_str(), back.encoding, back.line_end), ("Zażółć\ngęślą śźń\n", encoding, end));
+        }
+    }
+    // The old text stays when the new one does not fit
+    assert!(save(&file, "漢", Encoding::Iso8859_2, LineEnd::Lf).is_err());
+    assert!(read(&file, 1 << 20, None).unwrap().text.starts_with("Zażółć"));
+    // A character cut in half is left out, and permissions and links stay
+    std::fs::write(&file, "aż").unwrap();
+    let cut = read(&file, 2, None).unwrap();
+    assert_eq!((cut.text.as_str(), cut.is_cut), ("a", true));
+    std::fs::set_permissions(&file, PermissionsExt::from_mode(0o750)).unwrap();
+    let link = place.path("link");
+    symlink(&file, &link).unwrap();
+    save(&link, "new", Encoding::Utf8, LineEnd::Lf).unwrap();
+    assert!(link.is_symlink());
+    assert_eq!(file.metadata().unwrap().permissions().mode() & 0o777, 0o750);
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "new");
+    std::fs::write(&file, b"a\0b").unwrap();
+    assert!(read(&file, 100, None).is_err());
+}
+
+#[test]
+fn a_link_to_a_server_is_a_server() {
+    use margib_core::disks::is_near;
+    let p = place("links");
+    p.write("folder/file", "1");
+    let link = |target: &str, name: &str| std::os::unix::fs::symlink(target, p.at.join(name)).unwrap();
+    link("folder", "near");
+    link("/run/user/1000/gvfs/sftp:host=example.org", "server");
+    link("server", "second");
+    link("loop", "loop");
+    assert!(is_near(&p.at.join("folder/file")) && is_near(&p.at.join("near/file")) && is_near(&p.at.join("near/../not there")));
+    assert!(!is_near(&p.at.join("server/file")) && !is_near(&p.at.join("second")) && !is_near(&p.at.join("near/../second/file")));
+    assert!(is_near(&p.at.join("loop")));
+}

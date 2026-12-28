@@ -1,0 +1,84 @@
+//! Pictures and pages of PDF files, read in the background and no larger than they are shown.
+
+use futures_channel::oneshot;
+use gtk::prelude::*;
+use gtk::{cairo, gdk, gdk_pixbuf, glib};
+use std::path::{Path, PathBuf};
+use std::sync::mpsc;
+
+/// The picture as the camera was held, with its full size. None when it is damaged or nothing on this computer reads it.
+pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
+    let size = gdk_pixbuf::Pixbuf::file_info(path);
+    let picture = match size {
+        Some((_, width, height)) if width > largest || height > largest => gdk_pixbuf::Pixbuf::from_file_at_scale(path, largest, largest, true),
+        _ => gdk_pixbuf::Pixbuf::from_file(path),
+    };
+    let picture = picture.ok()?;
+    let turned = picture.apply_embedded_orientation().unwrap_or_else(|| picture.clone());
+    let (_, width, height) = size.unwrap_or((gdk_pixbuf::Pixbuf::formats().into_iter().next()?, picture.width(), picture.height()));
+    let is_on_side = (turned.width() > turned.height()) != (picture.width() > picture.height());
+    let format = if turned.has_alpha() { gdk::MemoryFormat::R8g8b8a8 } else { gdk::MemoryFormat::R8g8b8 };
+    let texture = gdk::MemoryTexture::new(turned.width(), turned.height(), format, &turned.read_pixel_bytes(), turned.rowstride() as usize);
+    let (width, height) = if is_on_side { (height, width) } else { (width, height) };
+    Some((texture.upcast(), width, height))
+}
+
+struct Request {
+    page: i32,
+    width: i32,
+    answer: oneshot::Sender<Option<gdk::Texture>>,
+}
+
+/// An open PDF file. It lives in a thread of its own, because a large page takes a while to draw.
+pub struct Pdf {
+    pub pages: i32,
+    requests: mpsc::Sender<Request>,
+}
+
+impl Pdf {
+    /// None when the file is damaged or needs a password.
+    pub async fn open(path: PathBuf) -> Option<Pdf> {
+        let (requests, receiver) = mpsc::channel::<Request>();
+        let (opened, count) = oneshot::channel();
+        std::thread::spawn(move || {
+            let uri = glib::filename_to_uri(&path, None).unwrap_or_default();
+            let Ok(document) = poppler::Document::from_file(&uri, None) else { return };
+            if opened.send(document.n_pages()).is_err() {
+                return;
+            }
+            while let Ok(request) = receiver.recv() {
+                // Nobody waits any more for a page that has left the screen
+                if !request.answer.is_canceled() {
+                    let _ = request.answer.send(draw(&document, request.page, request.width));
+                }
+            }
+        });
+        Some(Pdf { pages: count.await.ok().filter(|n| *n > 0)?, requests })
+    }
+
+    pub async fn draw(&self, page: i32, width: i32) -> Option<gdk::Texture> {
+        let (answer, picture) = oneshot::channel();
+        self.requests.send(Request { page, width, answer }).ok()?;
+        picture.await.ok()?
+    }
+}
+
+fn draw(document: &poppler::Document, page: i32, width: i32) -> Option<gdk::Texture> {
+    let page = document.page(page)?;
+    let (wide, high) = page.size();
+    let scale = width as f64 / wide;
+    let height = (high * scale).round().clamp(1.0, 16_000.0) as i32;
+    let mut surface = cairo::ImageSurface::create(cairo::Format::Rgb24, width, height).ok()?;
+    {
+        let context = cairo::Context::new(&surface).ok()?;
+        context.set_source_rgb(1.0, 1.0, 1.0);
+        context.paint().ok()?;
+        context.scale(scale, scale);
+        page.render(&context);
+    }
+    let row = surface.stride() as usize;
+    let bytes = glib::Bytes::from(&*surface.data().ok()?);
+    // Cairo writes whole numbers in the order of the processor
+    let format = if cfg!(target_endian = "little") { gdk::MemoryFormat::B8g8r8x8 } else { gdk::MemoryFormat::X8r8g8b8 };
+    Some(gdk::MemoryTexture::new(width, height, format, &bytes, row).upcast())
+}

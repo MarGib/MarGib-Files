@@ -17,6 +17,6 @@ body:
     id: system
     attributes:
       label: System
-      options: [Both / Oba, macOS, Windows]
+      options: [All / Wszystkie, macOS, Windows, Ubuntu]
     validations:
       required: true

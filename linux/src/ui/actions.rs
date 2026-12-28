@@ -1,0 +1,519 @@
+//! Creating, renaming, copying, moving and deleting files, and everything handed to other programs.
+
+use super::App;
+use super::dialogs;
+use super::panel::Cursor;
+use super::style::{background, spawn};
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
+use margib_core::disks::is_near;
+use margib_core::history::{self, Direction, Step};
+use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
+use margib_core::text::{t, tf};
+use margib_core::transfer::{Choice, Conflict, Job, Source};
+use margib_core::{Cancel, files, sizes, store, trash};
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::sync::{Arc, mpsc};
+use std::time::Duration;
+
+const GNOME_FILES: &str = "x-special/gnome-copied-files";
+
+fn already_exists(name: &str) -> String {
+    tf("“{0}” already exists.", &[&name])
+}
+
+impl App {
+    /// Paths of the selected files; tells the user when there are none.
+    pub fn selected_paths(self: &Rc<Self>) -> Vec<PathBuf> {
+        let folder = self.list().folder();
+        let paths: Vec<_> = self.list().selected().into_iter().map(|i| folder.path_of(&folder.items[i as usize])).collect();
+        if paths.is_empty() {
+            self.toast(t("Select files or folders first."));
+        }
+        paths
+    }
+
+    /// The other panel often shows the same folder, or the one above it.
+    pub async fn refresh_both(self: &Rc<Self>, side: usize, cursor: Cursor) {
+        self.open_now(side, cursor).await;
+        self.open_now(1 - side, Cursor::default()).await;
+    }
+
+    // ── Copy and move ──
+
+    pub fn transfer(self: &Rc<Self>, moves: bool) {
+        let target = self.panel(1 - self.active()).path();
+        self.put_files(self.selected_paths(), target, moves);
+    }
+
+    fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
+        let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
+        if !sources.is_empty() {
+            self.run_transfer(sources, target, moves, true);
+        }
+    }
+
+    /// Puts a job into the queue. Problems with single files are shown together at the end.
+    /// Without questions existing files are replaced through the Trash.
+    pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
+        let app = self.clone();
+        let (side, row) = (self.active(), self.list().cursor());
+        let window = glib::SendWeakRef::from(self.window.downgrade());
+        let ask = move |list: Vec<Conflict>| {
+            let (sender, receiver) = mpsc::channel();
+            let window = window.clone();
+            glib::MainContext::default().invoke(move || {
+                spawn(async move {
+                    let choice = match window.upgrade() {
+                        Some(window) => dialogs::conflicts(&window, list).await,
+                        None => Choice::Cancel,
+                    };
+                    let _ = sender.send(choice);
+                });
+            });
+            receiver.recv().unwrap_or(Choice::Cancel)
+        };
+        spawn(async move {
+            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
+            app.queue.add(job.clone());
+            let work = job.clone();
+            let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
+            if !errors.is_empty() {
+                const SHOWN: usize = 12;
+                let mut text = errors.iter().take(SHOWN).cloned().collect::<Vec<_>>().join("\n\n");
+                if errors.len() > SHOWN {
+                    text += &format!("\n\n{}", tf("+ {0} more", &[&(errors.len() - SHOWN)]));
+                }
+                dialogs::info(&app.window, &job.title, &text);
+            }
+            app.queue.remove_later(job, !errors.is_empty());
+            app.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
+        });
+    }
+
+    // ── Drag and drop, also with other programs ──
+
+    pub fn connect_drops(self: &Rc<Self>, side: usize) {
+        let list = &self.panel(side).list;
+        let source = gtk::DragSource::builder().actions(gdk::DragAction::COPY | gdk::DragAction::MOVE).build();
+        let app = self.clone();
+        source.connect_prepare(move |_, _, _| {
+            let list = &app.panel(side).list;
+            if !list.may_drag() {
+                return None;
+            }
+            let folder = list.folder();
+            let paths: Vec<_> = list.selected().into_iter().map(|i| folder.path_of(&folder.items[i as usize])).collect();
+            (!paths.is_empty()).then(|| file_content(&paths, false))
+        });
+        list.add_controller(source);
+
+        let app = self.clone();
+        self.accept_files(list, move |x, y| {
+            let panel = app.panel(side);
+            let folder = panel.list.folder();
+            let below = panel.list.item_at(x, y).map(|i| &folder.items[i as usize]).filter(|i| i.is_folder);
+            Some(below.map_or_else(|| panel.path(), |i| folder.path_of(i)))
+        });
+    }
+
+    /// Files let go over the widget go to the folder that belongs to this place.
+    pub fn accept_files(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, target: impl Fn(f64, f64) -> Option<PathBuf> + 'static) {
+        let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY | gdk::DragAction::MOVE);
+        drop.connect_motion(|drop, _, _| if is_shift(drop) { gdk::DragAction::MOVE } else { gdk::DragAction::COPY });
+        let app = self.clone();
+        drop.connect_drop(move |drop, value, x, y| {
+            let (Ok(files), Some(target)) = (value.get::<gdk::FileList>(), target(x, y)) else { return false };
+            // Letting go over the same folder is a slip of the hand, not a wish for a second copy
+            let paths: Vec<_> = files.files().iter().filter_map(|f| f.path()).filter(|p| p.parent() != Some(&target) && *p != target).collect();
+            app.put_files(paths, target, is_shift(drop));
+            true
+        });
+        widget.add_controller(drop);
+    }
+
+    // ── Clipboard, shared with other programs ──
+
+    pub fn copy_to_clipboard(self: &Rc<Self>, cut: bool) {
+        let paths = self.selected_paths();
+        if paths.is_empty() {
+            return;
+        }
+        let done = self.window.clipboard().set_content(Some(&file_content(&paths, cut)));
+        self.toast(&match done {
+            Ok(()) if cut => tf("Cut: {0}. Paste with Ctrl+V.", &[&paths.len()]),
+            Ok(()) => tf("Copied: {0}. Paste with Ctrl+V.", &[&paths.len()]),
+            Err(e) => e.to_string(),
+        });
+    }
+
+    pub fn paste(self: &Rc<Self>, moves: bool) {
+        let app = self.clone();
+        spawn(async move {
+            let clipboard = app.window.clipboard();
+            let mut cut = false;
+            let mut paths = Vec::new();
+            if clipboard.formats().contain_mime_type(GNOME_FILES)
+                && let Ok((stream, _)) = clipboard.read_future(&[GNOME_FILES], glib::Priority::DEFAULT).await
+            {
+                let text = read_all(stream).await;
+                let mut lines = text.lines();
+                cut = lines.next() == Some("cut");
+                paths = lines.filter_map(|l| gio::File::for_uri(l).path()).collect();
+            }
+            if paths.is_empty()
+                && let Ok(value) = clipboard.read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT).await
+                && let Ok(list) = value.get::<gdk::FileList>()
+            {
+                paths = list.files().iter().filter_map(|f| f.path()).collect();
+            }
+            if paths.is_empty() {
+                return app.toast(t("There are no files on the clipboard."));
+            }
+            if cut {
+                // What was cut can be pasted only once
+                let _ = clipboard.set_content(None::<&gdk::ContentProvider>);
+            }
+            app.put_files(paths, app.panel(app.active()).path(), cut || moves);
+        });
+    }
+
+    pub fn copy_path(self: &Rc<Self>) {
+        let paths = self.selected_paths();
+        if !paths.is_empty() {
+            let text = paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n");
+            self.window.clipboard().set_text(&text);
+            self.toast(t("Path copied."));
+        }
+    }
+
+    // ── New, rename, duplicate, delete ──
+
+    /// Asks for a name that is valid and free in the folder.
+    async fn ask_name(self: &Rc<Self>, title: &str, prompt: &str, suggestion: &str, yes: &str, select: i32, folder: PathBuf, own: Option<PathBuf>) -> Option<String> {
+        let (near, listed) = (is_near(&folder), self.list().folder());
+        let check = move |name: &str| {
+            if let Some(problem) = name_problem(name) {
+                return Some(problem.to_string());
+            }
+            let path = folder.join(name);
+            let taken = if near {
+                exists(&path) && !own.as_ref().is_some_and(|own| files::is_same_file(own, &path))
+            } else {
+                // A server is not asked after every letter
+                own.as_ref() != Some(&path) && listed.items.iter().any(|i| !i.is_parent && listed.path_of(i) == path)
+            };
+            taken.then(|| already_exists(name))
+        };
+        dialogs::ask(&self.window, title, prompt, suggestion, yes, select, check).await
+    }
+
+    fn create(self: &Rc<Self>, title: &'static str, suggestion: String, is_folder: bool) {
+        let app = self.clone();
+        spawn(async move {
+            let (side, folder) = (app.active(), app.panel(app.active()).path());
+            let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
+            let path = folder.join(&name);
+            let new = path.clone();
+            match background(move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
+                Ok(()) => {
+                    history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
+                    app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
+                }
+                Err(e) => dialogs::info(&app.window, title, &e.to_string()),
+            }
+        });
+    }
+
+    pub fn new_folder(self: &Rc<Self>) {
+        self.create(t("New folder"), t("New folder").into(), true);
+    }
+
+    pub fn new_file(self: &Rc<Self>) {
+        self.create(t("New file"), format!("{}.txt", t("New file")), false);
+    }
+
+    /// The file under the cursor, for commands that work on one.
+    fn current_path(self: &Rc<Self>) -> Option<PathBuf> {
+        let folder = self.list().folder();
+        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
+        if item.is_none() {
+            self.toast(t("Select a file or folder first."));
+        }
+        item.map(|i| folder.path_of(i))
+    }
+
+    pub fn rename(self: &Rc<Self>) {
+        let Some(path) = self.current_path() else { return };
+        let folder = self.list().folder();
+        let is_folder = self.list().current().is_some_and(|i| folder.items[i as usize].is_folder);
+        let app = self.clone();
+        spawn(async move {
+            let (side, old) = (app.active(), display_name(&path));
+            let folder = path.parent().unwrap_or(&path).to_path_buf();
+            // The ending of a file is seldom what someone wants to change
+            let stem = if is_folder { old.chars().count() } else { margib_core::names::split_name(&old).0.chars().count() };
+            let Some(name) = app.ask_name(t("Rename"), t("Name:"), &old, t("Rename"), stem as i32, folder.clone(), Some(path.clone())).await else { return };
+            if name == old {
+                return;
+            }
+            let to = folder.join(&name);
+            let (own, new) = (path.clone(), to.clone());
+            match background(move || files::rename(&own, &new)).await {
+                Ok(()) => {
+                    store::move_tags(&path, &to);
+                    sizes::forget_in(&path);
+                    history::record(format!("{}: {old}", t("Rename")), vec![Step::Moved { from: path, to }]);
+                    app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
+                }
+                Err(e) => dialogs::info(&app.window, t("Rename"), &e.to_string()),
+            }
+        });
+    }
+
+    pub fn duplicate(self: &Rc<Self>) {
+        let paths = self.selected_paths();
+        let target = self.panel(self.active()).path();
+        // From a list of many folders each copy stays next to its original
+        if paths.is_empty() {
+            return;
+        }
+        let app = self.clone();
+        spawn(async move {
+            let sources = background(move || paths.into_iter().map(|from| Source { to: free_path(from.clone()), from }).collect()).await;
+            app.run_transfer(sources, target, false, true);
+        });
+    }
+
+    pub fn delete(self: &Rc<Self>, forever: bool) {
+        let paths = self.selected_paths();
+        let Some(first) = paths.first() else { return };
+        let what = if paths.len() == 1 { display_name(first) } else { paths.len().to_string() };
+        let app = self.clone();
+        let row = self.list().cursor();
+        spawn(async move {
+            let (paths, has_trash) = background(move || {
+                // Servers have none, and they are not asked
+                let has_trash = paths.iter().all(|p| is_near(p) && trash::is_available(p));
+                (paths, has_trash)
+            })
+            .await;
+            let forever = forever || !has_trash;
+            let ask = forever || app.options().confirm_delete;
+            if ask {
+                let (title, question) = if forever {
+                    (t("Delete Permanently…").trim_end_matches('…'), tf("Delete permanently: {0}?\nThis cannot be undone.", &[&what]))
+                } else {
+                    (t("Move to Trash"), tf("Move to the Trash: {0}?", &[&what]))
+                };
+                if !dialogs::confirm(&app.window, title, &question, if forever { t("Delete") } else { title }, forever).await {
+                    return;
+                }
+            }
+            app.delete_now(paths, forever, Some(row)).await;
+        });
+    }
+
+    /// Deletes without a question; a move to the Trash can be undone.
+    pub async fn delete_now(self: &Rc<Self>, paths: Vec<PathBuf>, forever: bool, row: Option<usize>) {
+        let side = self.active();
+        let what = if paths.len() == 1 { display_name(&paths[0]) } else { paths.len().to_string() };
+        let title = format!("{}: {what}", t(if forever { "Delete" } else { "Move to Trash" }));
+        // The note stays as long as it takes
+        let note = forever.then(|| self.show_note(t("Deleting…")));
+        if let Some(number) = note.filter(|_| paths.first().is_some_and(|p| !is_near(p))) {
+            let app = Rc::downgrade(self);
+            glib::timeout_add_local_once(Duration::from_secs(3), move || {
+                if let Some(app) = app.upgrade() {
+                    app.change_note(number, &format!("{} {}", t("Deleting…"), t("Waiting for the server…")));
+                }
+            });
+        }
+        let work = gio::spawn_blocking(move || {
+            let (mut steps, mut errors) = (Vec::new(), Vec::new());
+            for path in paths {
+                let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
+                sizes::forget(&path);
+                sizes::forget_in(&path);
+                if let Err(e) = result {
+                    errors.push(margib_core::folder::with_path(&path, e));
+                }
+            }
+            history::record(title, steps);
+            errors
+        });
+        let errors = work.await.unwrap_or_default();
+        self.refresh_both(side, Cursor { name: None, row }).await;
+        note.into_iter().for_each(|n| self.hide_note(n));
+        if errors.is_empty() {
+            self.toast(&if forever { format!("{}: {what}", t("Deleted")) } else { tf("Moved to Trash: {0}", &[&what]) });
+        } else {
+            dialogs::info(&self.window, t("Delete"), &super::tools::list_of_problems(&errors));
+        }
+    }
+
+    pub fn undo(self: &Rc<Self>, direction: Direction) {
+        let app = self.clone();
+        spawn(async move {
+            let Ok((message, changed)) = gio::spawn_blocking(move || history::run(direction)).await else { return };
+            app.toast(&message);
+            if changed {
+                app.refresh_both(app.active(), Cursor::default()).await;
+            }
+        });
+    }
+
+    // ── Selection and tags ──
+
+    pub fn select_by_pattern(self: &Rc<Self>, on: bool) {
+        let app = self.clone();
+        spawn(async move {
+            let title = t(if on { "Select by pattern" } else { "Deselect by pattern" });
+            let yes = t(if on { "Select" } else { "Deselect" });
+            let Some(text) = dialogs::ask(&app.window, title, t("Examples: *.jpg   photo?.png   >10MB   <50KB"), "*.*", yes, -1, |_| None).await else { return };
+            // People who come from other programs mean every file by this
+            let pattern = Pattern::new(if text == "*.*" { "*" } else { &text }, false);
+            app.list().select_where(|folder, item, was| if pattern.matches(&folder.name(item), item.size()) { on } else { was });
+            app.list().grab_focus();
+        });
+    }
+
+    pub fn set_tag(self: &Rc<Self>, tag: u8) {
+        let paths = self.selected_paths();
+        if paths.is_empty() {
+            return;
+        }
+        let folder = self.list().folder();
+        self.list().selected().into_iter().for_each(|i| folder.items[i as usize].set_tag(tag));
+        store::set_tags(paths, tag);
+        self.list().refresh();
+        self.reload(1 - self.active());
+    }
+
+    // ── Other programs ──
+
+    pub fn open_file(self: &Rc<Self>, path: &Path) {
+        self.open_address(&gio::File::for_path(path).uri());
+    }
+
+    pub fn open_link(self: &Rc<Self>, address: &str) {
+        self.open_address(address);
+    }
+
+    fn open_address(self: &Rc<Self>, address: &str) {
+        let (app, address) = (self.clone(), address.to_string());
+        let context = gtk::prelude::WidgetExt::display(&self.window).app_launch_context();
+        spawn(async move {
+            if let Err(e) = gio::AppInfo::launch_default_for_uri_future(&address, Some(&context)).await {
+                app.toast(&if e.matches(gio::IOErrorEnum::NotSupported) { t("No program is set for this kind of file.").to_string() } else { e.message().to_string() });
+            }
+        });
+    }
+
+    /// The file manager of the system, with the file marked in it.
+    pub fn reveal(self: &Rc<Self>) {
+        let folder = self.list().folder();
+        let item = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent);
+        self.reveal_path(&item.map_or_else(|| folder.path.clone(), |i| folder.path_of(i)));
+    }
+
+    pub fn reveal_path(self: &Rc<Self>, path: &Path) {
+        let (app, path) = (self.clone(), path.to_path_buf());
+        spawn(async move {
+            let shown = async {
+                let bus = gio::bus_get_future(gio::BusType::Session).await?;
+                let what = (vec![gio::File::for_path(&path).uri().to_string()], String::new()).to_variant();
+                bus.call_future(
+                    Some("org.freedesktop.FileManager1"),
+                    "/org/freedesktop/FileManager1",
+                    "org.freedesktop.FileManager1",
+                    "ShowItems",
+                    Some(&what),
+                    None,
+                    gio::DBusCallFlags::NONE,
+                    5000,
+                )
+                .await
+            };
+            if shown.await.is_err() {
+                app.open_file(path.parent().unwrap_or(&path));
+            }
+        });
+    }
+
+    /// The terminal of the system in the folder of the active panel, with a command or without.
+    pub fn terminal(self: &Rc<Self>, command: &str) {
+        let folder = self.panel(self.active()).path();
+        // After the command the shell stays open, so its output can be read
+        let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
+        let start = move || {
+            let mut candidates: Vec<Vec<&str>> = vec![
+                vec!["xdg-terminal-exec"],
+                vec!["gnome-terminal", "--"],
+                vec!["ptyxis", "--"],
+                vec!["kgx", "--"],
+                vec!["konsole", "-e"],
+                vec!["x-terminal-emulator", "-e"],
+                vec!["xterm", "-e"],
+            ];
+            candidates.retain(|c| glib::find_program_in_path(c[0]).is_some());
+            for mut line in candidates {
+                line.extend(["sh", "-c", &script]);
+                let words: Vec<&std::ffi::OsStr> = line.iter().map(|w| w.as_ref()).collect();
+                let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
+                launcher.set_cwd(&folder);
+                if launcher.spawn(&words).is_ok() {
+                    return true;
+                }
+            }
+            false
+        };
+        let app = self.clone();
+        spawn(async move {
+            // A new program begins only when it is in its folder, and a silent server lets it wait
+            if !background(start).await {
+                app.toast(t("No program is set for this kind of file."));
+            }
+        });
+    }
+
+    /// The line at the bottom: "cd folder" goes there, anything else runs in a terminal.
+    pub fn run_command(self: &Rc<Self>, text: &str) {
+        match text.strip_prefix("cd").filter(|rest| rest.is_empty() || rest.starts_with(' ')) {
+            Some(folder) => {
+                self.navigate(self.active(), &self.full_path(self.active(), folder));
+                self.list().grab_focus();
+            }
+            None if !text.is_empty() => self.terminal(text),
+            None => {}
+        }
+    }
+}
+
+fn is_shift(drop: &gtk::DropTarget) -> bool {
+    let keyboard = drop.widget().and_then(|w| gtk::prelude::WidgetExt::display(&w).default_seat()).and_then(|s| s.keyboard());
+    keyboard.is_some_and(|k| k.modifier_state().contains(gdk::ModifierType::SHIFT_MASK))
+}
+
+/// Files in the forms that other programs understand.
+fn file_content(paths: &[PathBuf], cut: bool) -> gdk::ContentProvider {
+    let list: Vec<gio::File> = paths.iter().map(gio::File::for_path).collect();
+    let addresses: Vec<String> = list.iter().map(|f| f.uri().to_string()).collect();
+    let gnome = format!("{}\n{}", if cut { "cut" } else { "copy" }, addresses.join("\n"));
+    gdk::ContentProvider::new_union(&[
+        gdk::ContentProvider::for_bytes(GNOME_FILES, &glib::Bytes::from_owned(gnome.into_bytes())),
+        gdk::ContentProvider::for_value(&gdk::FileList::from_array(&list).to_value()),
+    ])
+}
+
+async fn read_all(stream: gio::InputStream) -> String {
+    let mut all = Vec::new();
+    while let Ok(bytes) = stream.read_bytes_future(65536, glib::Priority::DEFAULT).await {
+        if bytes.is_empty() {
+            break;
+        }
+        all.extend_from_slice(&bytes);
+    }
+    String::from_utf8_lossy(&all).into_owned()
+}

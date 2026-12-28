@@ -11,7 +11,7 @@ body:
     id: system
     attributes:
       label: System
-      options: [macOS (Apple Silicon), macOS (Intel), Windows 11, Windows 10]
+      options: [macOS (Apple Silicon), macOS (Intel), Windows 11, Windows 10, Ubuntu]
     validations:
       required: true
   - type: input

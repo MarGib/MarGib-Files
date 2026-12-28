@@ -31,7 +31,7 @@ The file is only in the cloud, for example iCloud or OneDrive, to save space on 
 Press `⌘Z` or `Ctrl+Z`. The old file is also in the Trash or Recycle Bin. Network and some USB disks have none.
 
 **The F keys change the volume or brightness.**
-Hold `fn`. On many Windows laptops `Fn+Esc` switches the keys over for good. On a Mac you can switch on **System Settings → Keyboard → Keyboard Shortcuts → Function Keys → Use F1, F2, etc. keys as standard function keys**.
+Hold `fn`. On many laptops with Windows or Ubuntu `Fn+Esc` switches the keys over for good. On a Mac you can switch on **System Settings → Keyboard → Keyboard Shortcuts → Function Keys → Use F1, F2, etc. keys as standard function keys**.
 
 ## Phone and player
 
@@ -45,7 +45,7 @@ Pull down the notifications, tap the one about USB and choose **Transfer photos 
 The list at the end gives the reason. With iCloud Photos and **Optimize iPhone Storage** on, the original can be only in iCloud. Download it on the phone first or take it from iCloud.
 
 **A film does not play.**
-The app uses the decoders of your system. On a Mac most DivX and Xvid films, DTS sound, VP8 and WMV need another program, and on Windows a codec can be missing, for example HEVC, which the Microsoft Store has. The player offers to open such a film in another program.
+The app uses the decoders of your system. On a Mac most DivX and Xvid films, DTS sound, VP8 and WMV need another program, and on Windows a codec can be missing, for example HEVC, which the Microsoft Store has. On Ubuntu the codecs come with the app when you install it with `apt`; when one is missing, the player shows the command that adds it. The player offers to open such a film in another program.
 
 **Subtitles do not appear.**
 Put them in the same folder, with a name like the film: `Film.mkv` and `Film.srt`. Press `C` to choose a file yourself.
@@ -53,13 +53,16 @@ Put them in the same folder, with a name like the film: `Film.mkv` and `Film.srt
 ## Network
 
 **Can I move files to or from a server?**
-Copying works, moving does not. Copy the files, check them and then delete the originals.
+Copying works everywhere. Moving works on Ubuntu, but not on macOS and Windows: there copy the files, check them and then delete the originals.
 
 **Windows says that the certificate of my server is unknown.**
 The app shows the fingerprint of the certificate and sends your password only after you accept it. Compare the fingerprint with the one from the owner of the server.
 
+**Ubuntu asks about the certificate of my server every time.**
+The component of Ubuntu that connects to FTPS servers does not remember your consent. Compare the fingerprint and accept it again.
+
 **Where are my passwords saved?**
-Nowhere, unless you choose it. Then they are in the Keychain on a Mac and in the Credential Manager on Windows, never in the files of the app.
+Nowhere, unless you choose it. Then they are in the Keychain on a Mac and in the Credential Manager on Windows and in the keyring on Ubuntu, never in the files of the app.
 
 ## The rest
 
@@ -67,13 +70,13 @@ Nowhere, unless you choose it. Then they are in the Keychain on a Mac and in the
 No. There is no telemetry and no account. It asks GitHub whether there is a new version, and otherwise connects only to servers that you enter. You can switch the question off in the settings: **Look for new versions by itself**.
 
 **Does it work on Linux?**
-No. There are versions for macOS and Windows.
+Yes, on Ubuntu 24.04 and newer, on 64-bit Intel and AMD computers. [Installation](installation.md#ubuntu). Other distributions and ARM computers have not been tested.
 
 **How do I learn about new versions?**
 The app tells you and updates itself when you click. [How it works](installation.md#update). To get an e-mail as well, choose **Watch → Custom → Releases** on GitHub.
 
 **An update did not work.**
-The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. If it fails again, [download the new version](installation.md) and replace the app by hand.
+The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. On Ubuntu wait until the system has finished installing other things. If it fails again, [download the new version](installation.md) and replace the app by hand.
 
 **I found an error.**
 [Report it](https://github.com/MarGib/MarGib-Files/issues/new/choose), in English or Polish.
