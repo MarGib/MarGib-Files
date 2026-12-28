@@ -32,6 +32,22 @@ pub struct Order {
 }
 
 impl Order {
+    /// For the journal: the work goes on in the same order.
+    pub fn to_text(&self) -> String {
+        let folders = FOLDERS.iter().find(|f| f.0 == self.folders).map_or("", |f| f.1);
+        let (photos, films) = self.apart.as_ref().map_or(("", ""), |(p, f)| (p, f));
+        [folders, &self.no_date, photos, films].join("\t")
+    }
+
+    pub fn from_text(text: &str) -> Self {
+        let mut words = text.split('\t');
+        let folders = words.next().and_then(|w| FOLDERS.iter().find(|f| f.1 == w)).map(|f| f.0).unwrap_or_default();
+        let mut word = || words.next().unwrap_or_default().to_string();
+        let no_date = word();
+        let apart = Some((word(), word())).filter(|(p, f)| !p.is_empty() && !f.is_empty());
+        Order { folders, apart, no_date }
+    }
+
     /// The folder of a copy. `date` is known only when the whole file is here.
     pub fn folder(&self, item: &Item, date: Option<i64>, belongs_to_film: bool) -> PathBuf {
         let mut path = PathBuf::new();
@@ -102,6 +118,7 @@ mod tests {
         assert_eq!(order(Folders::AsOnPhone).folder(&item, None, false), PathBuf::from("Internal storage/DCIM/Camera/_"));
         let apart = Order { apart: Some(("Photos".into(), "Videos".into())), ..order(Folders::Year) };
         assert_eq!(apart.folder(&item, Some(july), true), PathBuf::from("Videos/2026"));
+        assert_eq!(Order::from_text(&apart.to_text()), apart);
         assert_eq!(["a:b.jpg", "..", "x. ", "\u{1}"].map(safe_name), ["a_b.jpg", "_", "x", "_"]);
     }
 }

@@ -136,6 +136,11 @@ fn now() -> i64 {
 }
 
 impl Journal {
+    /// For work that could not even begin.
+    pub(super) fn empty() -> Self {
+        Journal { path: PathBuf::new(), head: Head::default(), files: Vec::new(), is_finished: false, is_stopped: false, out: None }
+    }
+
     pub fn create(folder: &Path, mut head: Head, items: &[Item]) -> Result<Self> {
         std::fs::create_dir_all(folder)?;
         head.started = now();
@@ -165,8 +170,18 @@ impl Journal {
         // The number of files tells whether the list is whole
         lines.push(object([("k", text("listed")), ("count", number(items.len() as i64))]));
         journal.add(&lines)?;
+        std::fs::write(journal.mark(), "")?;
         journal.files = items.iter().map(|i| Record { item: i.clone(), sums: Vec::new(), length: None, state: State::Waiting }).collect();
         Ok(journal)
+    }
+
+    /// Only the first line.
+    pub fn head_of(path: &Path) -> Option<Head> {
+        let mut line = String::new();
+        std::io::BufRead::read_line(&mut std::io::BufReader::new(File::open(path).ok()?), &mut line).ok()?;
+        let mut journal = Journal::empty();
+        journal.take(line.parse::<JsonValue>().ok()?.get::<Object>()?)?;
+        Some(journal.head).filter(|h| !h.phone.is_empty())
     }
 
     /// None when it is not a journal, or when its list of files was not finished.
@@ -174,9 +189,9 @@ impl Journal {
         let mut bytes = Vec::new();
         let mut file = File::open(path).ok()?;
         file.read_to_end(&mut bytes).ok()?;
-        let mut journal = Journal { path: path.into(), head: Head::default(), files: Vec::new(), is_finished: false, is_stopped: false, out: None };
+        let mut journal = Journal { path: path.into(), ..Journal::empty() };
         let mut is_listed = false;
-        for line in bytes.split_inclusive(|b| *b == b'\n').filter(|l| l.ends_with(b"\n")) {
+        for line in bytes.split(|b| *b == b'\n') {
             let Some(line) = std::str::from_utf8(line).ok().and_then(|l| l.parse::<JsonValue>().ok()) else { continue };
             if let Some(line) = line.get::<Object>() {
                 is_listed |= journal.take(line).unwrap_or(false);
@@ -314,8 +329,15 @@ impl Journal {
         Ok(())
     }
 
+    /// A small file next to the journal while the work is not done. Journals can be long, so the start of the
+    /// program looks only at these.
+    fn mark(&self) -> PathBuf {
+        self.path.with_extension("open")
+    }
+
     pub fn finish(&mut self) -> Result<()> {
         self.add(&[object([("k", text("finished"))])])?;
+        let _ = std::fs::remove_file(self.mark());
         self.is_finished = true;
         Ok(())
     }
@@ -323,9 +345,16 @@ impl Journal {
     /// The user ended the work, or goes on with it.
     pub fn stop(&mut self, is_stopped: bool) -> Result<()> {
         self.add(&[object([("k", text(if is_stopped { "stopped" } else { "begun" }))])])?;
+        std::fs::write(self.mark(), if is_stopped { "stopped" } else { "" })?;
         (self.is_stopped, self.is_finished) = (is_stopped, false);
         Ok(())
     }
+}
+
+/// Work that is not done: its journal, and whether the user ended it.
+pub fn unfinished(folder: &Path) -> Vec<(PathBuf, bool)> {
+    let marks = std::fs::read_dir(folder).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "open"));
+    marks.map(|m| (m.with_extension("jsonl"), std::fs::read(&m).is_ok_and(|t| t == b"stopped"))).collect()
 }
 
 /// All journals of this computer, the newest first.

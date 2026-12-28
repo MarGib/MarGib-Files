@@ -11,8 +11,12 @@ pub mod import;
 pub mod journal;
 pub mod line;
 pub mod order;
+pub mod plan;
 pub mod scan;
 pub mod target;
+pub mod task;
+pub mod there;
+pub mod usb;
 
 use gtk::gio;
 use std::io::Read;

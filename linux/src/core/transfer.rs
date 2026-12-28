@@ -68,6 +68,35 @@ pub struct State {
     pub failed: bool,
 }
 
+/// Something in the list of transfers.
+pub trait Work: Send + Sync {
+    fn title(&self) -> &str;
+    fn state(&self) -> State;
+    fn pause(&self, pause: bool);
+    fn cancel(&self);
+    /// It goes on by itself when the program starts again
+    fn is_resumed_later(&self) -> bool {
+        false
+    }
+}
+
+impl Work for Job {
+    fn title(&self) -> &str {
+        &self.title
+    }
+    fn state(&self) -> State {
+        self.state.lock().unwrap().clone()
+    }
+    fn pause(&self, pause: bool) {
+        self.state.lock().unwrap().paused = pause;
+        self.changed.notify_all();
+    }
+    fn cancel(&self) {
+        self.cancel.cancel();
+        self.changed.notify_all();
+    }
+}
+
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
 pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
 
@@ -92,20 +121,6 @@ impl Job {
         let title = format!("{}: {what} → {}", plain(if moves { "Move:" } else { "Copy:" }), display_name(target));
         let state = State { detail: "…".into(), ..Default::default() };
         Job { title, moves, sources, target: target.to_path_buf(), cancel: Cancel::default(), ask, state: Mutex::new(state), changed: Condvar::new() }
-    }
-
-    pub fn state(&self) -> State {
-        self.state.lock().unwrap().clone()
-    }
-
-    pub fn pause(&self, pause: bool) {
-        self.state.lock().unwrap().paused = pause;
-        self.changed.notify_all();
-    }
-
-    pub fn cancel(&self) {
-        self.cancel.cancel();
-        self.changed.notify_all();
     }
 
     fn say(&self, detail: String) {

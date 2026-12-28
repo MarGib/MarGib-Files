@@ -18,7 +18,7 @@ mod multirename;
 mod options;
 mod panel;
 mod pathbar;
-mod photos;
+mod phone;
 mod pictures;
 mod playback;
 mod player;
@@ -78,6 +78,7 @@ pub struct App {
     /// Longer operations under way, which Esc cancels
     works: tools::Works,
     updates: update::Updates,
+    phones: phone::Phones,
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
@@ -149,6 +150,7 @@ impl App {
             toast_number: Default::default(),
             works: Default::default(),
             updates: Default::default(),
+            phones: Default::default(),
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
@@ -165,6 +167,7 @@ impl App {
         app.activate(0, true);
         app.start_sidebar();
         app.start_updates();
+        app.start_phones();
         app
     }
 
@@ -288,16 +291,14 @@ impl App {
         if self.queue.is_working() {
             let app = self.clone();
             spawn(async move {
-                if dialogs::confirm(
-                    &app.window,
-                    t("Files are still being copied."),
-                    t("Quitting cancels the transfer. Files copied so far stay."),
-                    t("Cancel transfer and quit"),
-                    true,
-                )
-                .await
-                {
+                let phone = app.is_copying_a_phone().filter(|_| !app.queue.is_lost_at_end());
+                let (title, text, yes) = match &phone {
+                    Some(text) => (t("Files are still being copied."), text.as_str(), t("Quit")),
+                    None => (t("Files are still being copied."), t("Quitting cancels the transfer. Files copied so far stay."), t("Cancel transfer and quit")),
+                };
+                if dialogs::confirm(&app.window, title, text, yes, phone.is_none()).await {
                     app.queue.cancel_all();
+                    app.leave_phones();
                     app.save_now();
                     app.window.destroy();
                 }

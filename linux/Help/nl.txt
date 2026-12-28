@@ -160,8 +160,8 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 # phone Foto’s van een telefoon
 1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
 2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
-3. Kies de map en eventueel [A folder for every month].
-4. Klik op [Copy].
+3. Kies de map en eventueel [Folder layout].
+4. Klik op [Copy and verify].
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.

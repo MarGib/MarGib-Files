@@ -160,8 +160,8 @@ One window shows all files that exist on both sides, with date and size, and say
 # phone Photos from a phone
 1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
 2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [A folder for every month].
-4. Click [Copy].
+3. Choose the folder and, if you like, [Folder layout].
+4. Click [Copy and verify].
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.

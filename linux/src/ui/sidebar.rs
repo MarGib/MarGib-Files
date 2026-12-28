@@ -3,12 +3,12 @@
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::spawn;
-use super::{App, icon_button, label, photos, servers, set_tip};
+use super::{App, icon_button, label, phone, servers, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
 use margib_core::names::{display_name, is_place, set_places, size_text};
-use margib_core::text::t;
+use margib_core::text::{t, tf};
 use margib_core::{sites, store};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -45,6 +45,13 @@ impl Default for Sidebar {
 }
 
 impl Sidebar {
+    /// Disks with their names and free bytes.
+    pub fn free_disks(&self) -> Vec<(PathBuf, String, u64)> {
+        let disks = self.disks.borrow();
+        let own = disks.iter().filter(|d| d.symbol != "network" && d.symbol != PHONE);
+        own.filter_map(|d| Some((d.path.clone()?, d.name.clone(), d.space?.free.max(0) as u64))).collect()
+    }
+
     fn heading(&self, text: &str) {
         self.list.append(&label(text, "heading"));
     }
@@ -82,7 +89,10 @@ impl App {
     pub fn start_sidebar(self: &Rc<Self>) {
         let volumes = &self.sidebar.volumes;
         let app = self.clone();
-        let changed = move || app.read_disks();
+        let changed = move || {
+            app.read_disks();
+            app.phones_changed(&app.sidebar.volumes);
+        };
         let (a, b, c, d, e) = (changed.clone(), changed.clone(), changed.clone(), changed.clone(), changed.clone());
         volumes.connect_volume_added(move |_, _| a());
         volumes.connect_volume_removed(move |_, _| b());
@@ -126,13 +136,13 @@ impl App {
         let mut found = vec![computer];
         let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
             let root = mount.as_ref().map(|m| m.root());
-            let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(photos::phone_address)).unwrap_or_default();
+            let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(phone::address_of)).unwrap_or_default();
             let away = root.as_ref().is_some_and(|r| !r.is_native());
             let path = root.and_then(|r| r.path());
-            if mount.is_some() && path.is_none() && !photos::is_phone(&address) || found.iter().any(|d| path.is_some() && d.path == path) {
+            if mount.is_some() && path.is_none() && !phone::is_phone(&address) || found.iter().any(|d| path.is_some() && d.path == path) {
                 return;
             }
-            let symbol = if photos::is_phone(&address) {
+            let symbol = if phone::is_phone(&address) {
                 PHONE
             } else if away {
                 "network"
@@ -215,6 +225,13 @@ impl App {
         if phones.is_empty() {
             let name = t("Photo Import").into();
             self.disk_row(&Disk { name, path: None, symbol: PHONE, volume: None, mount: None, space: None });
+        }
+        let waiting = self.phones.unfinished.borrow().clone();
+        for unfinished in waiting.into_iter().filter(|u| u.is_stopped) {
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+            line.append(&Icon::new("play", 17));
+            line.append(&label(&tf("Finish: {0}", &[&unfinished.name]), "name"));
+            self.row(&line, t("Goes on with copying from where it stopped"), move |app, _| app.show_task(&unfinished));
         }
         bar.heading(t("Disks"));
         disks.iter().for_each(|d| self.disk_row(d));
@@ -360,7 +377,7 @@ impl App {
     /// Attaches the disk first when it is not attached yet.
     fn open_disk(self: &Rc<Self>, side: usize, disk: &Disk) {
         if disk.symbol == PHONE {
-            return self.import_photos(disk.volume.as_ref().and_then(photos::phone_address).as_deref());
+            return self.import_photos(disk.volume.as_ref().and_then(phone::address_of).as_deref());
         }
         if let Some(path) = &disk.path {
             return self.navigate(side, path);
@@ -404,7 +421,7 @@ impl App {
             };
             match done {
                 Ok(()) if is_server => {}
-                Ok(()) => app.toast(&margib_core::text::tf("You can now unplug it: {0}", &[&name])),
+                Ok(()) => app.toast(&tf("You can now unplug it: {0}", &[&name])),
                 Err(e) if e.matches(gio::IOErrorEnum::FailedHandled) || e.matches(gio::IOErrorEnum::Cancelled) => {}
                 Err(e) if e.matches(gio::IOErrorEnum::Busy) => app.toast(t("This disk is still in use.")),
                 Err(e) => app.toast(e.message()),

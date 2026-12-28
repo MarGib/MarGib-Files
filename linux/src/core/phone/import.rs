@@ -6,17 +6,16 @@ use super::journal::{CHUNK, History, Journal, Known, State, Sum};
 use super::line::{Line, Rank};
 use super::order::{Order, date_of, is_film, safe_name};
 use super::target::{Disk, part_folder};
+use super::there::{Stamp, There, key, known_in, stamp_of};
 use super::{Away, Item, Tried, Trouble, date};
 use crate::Cancel;
 use crate::files::rename_new;
 use crate::names::split_name;
 use crate::text::t;
-use gtk::glib;
 use rustix::io::Errno;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File, OpenOptions};
 use std::io::{ErrorKind, Seek, SeekFrom};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, SystemTime};
@@ -34,6 +33,7 @@ pub const PAUSES: [Duration; 5] = [Duration::from_secs(2), Duration::from_secs(5
 struct Wishes {
     is_paused: bool,
     is_nudged: bool,
+    skips_check: bool,
 }
 
 /// How the window speaks to the work.
@@ -60,6 +60,15 @@ impl Control {
     /// Something was plugged in, so waiting may be over.
     pub fn nudge(&self) {
         self.wish(|w| w.is_nudged = true);
+    }
+
+    /// The copies are not read again; the work ends with what is known so far.
+    pub fn skip_check(&self) {
+        self.wish(|w| w.skips_check = true);
+    }
+
+    fn skips_check(&self) -> bool {
+        self.wishes.0.lock().unwrap().skips_check
     }
 
     pub fn stop(&self) {
@@ -111,6 +120,10 @@ pub struct Progress {
     pub bytes: u64,
     pub bytes_done: u64,
     pub name: String,
+    pub file_size: u64,
+    pub file_done: u64,
+    /// Tried again after all others
+    pub postponed: usize,
 }
 
 #[derive(Debug)]
@@ -140,23 +153,16 @@ pub struct Import<'a> {
     pub pauses: &'a [Duration],
 }
 
-type Stamp = (u64, i64, i64);
-
-pub fn stamp_of(path: &Path) -> Option<Stamp> {
-    let data = path.symlink_metadata().ok().filter(|d| d.is_file())?;
-    Some((data.len(), data.mtime(), data.mtime_nsec()))
-}
-
 struct Run<'a> {
     task: Import<'a>,
     target: PathBuf,
     parts: PathBuf,
     /// Begins the names of unfinished files, so that two tasks do not mix
     own: String,
-    /// Files in the folder by their names
-    there: HashMap<String, Vec<(PathBuf, Stamp)>>,
-    sizes: HashMap<u64, Vec<PathBuf>>,
+    there: There,
     used: HashSet<PathBuf>,
+    /// Copies whose content turned out to be different
+    bad: HashSet<PathBuf>,
     /// Names that are taken, for every folder that was needed so far
     names: HashMap<PathBuf, HashSet<String>>,
     /// Content that is already in the folder
@@ -178,9 +184,9 @@ impl Import<'_> {
             parts: part_folder(&target),
             target,
             own,
-            there: HashMap::new(),
-            sizes: HashMap::new(),
+            there: There::default(),
             used: HashSet::new(),
+            bad: HashSet::new(),
             names: HashMap::new(),
             prints: HashMap::new(),
             unit_of: vec![usize::MAX; items.len()],
@@ -207,26 +213,8 @@ impl Import<'_> {
     }
 }
 
-/// Disks of other systems see `É` and `é`, or two ways to write `é`, as one name.
-fn key(name: &str) -> String {
-    if name.is_ascii() { name.to_ascii_lowercase() } else { glib::normalize(glib::casefold(name), glib::NormalizeMode::DefaultCompose).into() }
-}
-
 fn is_full(e: &std::io::Error) -> bool {
     matches!(e.kind(), ErrorKind::StorageFull | ErrorKind::QuotaExceeded)
-}
-
-/// `a (2).jpg` is a copy of `a.jpg`.
-fn without_number(name: &str) -> Option<String> {
-    let (stem, ending) = split_name(name);
-    let (start, number) = stem.strip_suffix(')')?.rsplit_once(" (")?;
-    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then(|| format!("{start}{ending}"))
-}
-
-/// The clock of a phone may be in another time zone.
-fn is_same_time(a: i64, b: i64) -> bool {
-    let apart = a.abs_diff(b);
-    apart <= 2 || apart <= 14 * 3600 && matches!(apart % 900, 0..=2 | 898..)
 }
 
 impl Run<'_> {
@@ -255,7 +243,7 @@ impl Run<'_> {
             self.renew()?;
             self.round(&postponed, false)?;
         }
-        if self.task.checks {
+        if self.task.checks && !self.task.control.skips_check() {
             self.check_all()?;
         }
         let _ = fs::remove_dir_all(self.parts.join("bad"));
@@ -292,21 +280,7 @@ impl Run<'_> {
     // ── What is there ──
 
     fn look_around(&mut self) {
-        let mut waiting = vec![(self.target.clone(), 0)];
-        while let Some((folder, depth)) = waiting.pop() {
-            for entry in fs::read_dir(&folder).into_iter().flatten().flatten() {
-                let (Ok(kind), Ok(name)) = (entry.file_type(), entry.file_name().into_string()) else { continue };
-                if kind.is_dir() && !name.starts_with('.') && depth < 32 {
-                    waiting.push((entry.path(), depth + 1));
-                } else if let Some(stamp) = (kind.is_file() && kind_of(&name).is_some()).then(|| stamp_of(&entry.path())).flatten() {
-                    if let Some(plain) = without_number(&name) {
-                        self.there.entry(key(&plain)).or_default().push((entry.path(), stamp));
-                    }
-                    self.there.entry(key(&name)).or_default().push((entry.path(), stamp));
-                    self.sizes.entry(stamp.0).or_default().push(entry.path());
-                }
-            }
-        }
+        self.there = There::read(&self.target, &self.task.control.cancel);
         // The file was written down just before it got its name; now it is clear whether it did
         for n in 0..self.task.journal.files.len() {
             let file = &self.task.journal.files[n];
@@ -345,21 +319,14 @@ impl Run<'_> {
         }
     }
 
-    /// A file that is probably the same: its name and size say so. The date must fit too, unless the name holds
-    /// it, because cameras use names again and some photos always have the same size.
+    /// A copy from an earlier task, or a file that is probably the same.
     fn find(&self, item: &Item) -> Option<PathBuf> {
-        let is_free = |path: &Path| !self.used.contains(path);
-        let has_date = date::of_name(item.name()).is_some();
-        let known = self.task.history.copies(item).iter().filter(|k| k.volume == self.task.journal.head.volume && k.path.starts_with(&self.target));
-        if let Some(known) = known.into_iter().find(|k| is_free(&k.path) && stamp_of(&k.path).is_some_and(|s| s.0 == k.length)) {
+        let mut known = known_in(self.task.history.copies(item), &self.task.journal.head.volume, &self.target);
+        if let Some(known) = known.find(|k| !self.bad.contains(&k.path) && stamp_of(&k.path).is_some_and(|s| s.0 == k.length)) {
             return Some(known.path.clone());
         }
-        let candidates = self.there.get(&key(&safe_name(item.name())))?;
-        let same_time = |s: &Stamp| item.modified > 0 && is_same_time(s.1, item.modified);
-        let fits = |s: &Stamp| s.0 == item.size && (same_time(s) || has_date) || self.task.line.phone().converts() && same_time(s);
-        let mut free = candidates.iter().filter(|(p, s)| is_free(p) && fits(s) && stamp_of(p) == Some(*s)).collect::<Vec<_>>();
-        free.sort_by_key(|(_, s)| (s.0 != item.size, !same_time(s)));
-        free.first().map(|(path, _)| path.clone())
+        let (path, stamp) = self.there.find(item, self.task.line.phone().converts(), &self.used)?;
+        (stamp_of(path) == Some(*stamp)).then(|| path.clone())
     }
 
     fn place_of(&self, path: &Path) -> Option<String> {
@@ -449,6 +416,7 @@ impl Run<'_> {
                 in_a_row += 1;
                 self.with_disk(|r| Ok(r.task.journal.set(*n, State::Failed(why.clone()))?))?;
                 postponed.push(*n);
+                self.progress.postponed = postponed.len();
                 // Three different files are not to blame, but the phone
                 if in_a_row % ATTEMPTS == 0 {
                     self.renew()?;
@@ -648,6 +616,7 @@ impl Run<'_> {
         let mut next = ask(at);
         loop {
             self.progress.bytes_done = start + at.min(item.size);
+            (self.progress.file_done, self.progress.file_size) = (at, item.size);
             self.say(Now::Copying);
             self.task.control.gate(|| self.say(Now::Paused))?;
             let bytes = next.wait(&self.task.control.cancel)?;
@@ -756,7 +725,7 @@ impl Run<'_> {
         }
         // Copies that no journal knows. Some cameras make all their photos equally large, so only a few are read.
         let sums = &self.task.journal.files[n].sums;
-        for path in self.sizes.get(&length).into_iter().flatten().take(MOST_READ) {
+        for path in self.there.sizes.get(&length).into_iter().flatten().take(MOST_READ) {
             if self.same_pieces(path, sums).is_ok_and(|same| same == sums.len()) && stamp_of(path).is_some_and(|s| s.0 == length) {
                 return Ok(self.place_of(path));
             }
@@ -789,10 +758,14 @@ impl Run<'_> {
         let mut places: Vec<(String, Vec<usize>)> = places.into_iter().collect();
         places.sort();
         let size = |files: &[usize]| self.task.journal.files[files[0]].length.unwrap_or(0);
+        (self.task.tell)(&self.progress);
         let progress = Progress { now: Now::Checking, files: places.len(), bytes: places.iter().map(|p| size(&p.1)).sum(), ..Default::default() };
         let copying = std::mem::replace(&mut self.progress, progress);
         let mut bad = Vec::new();
         for (place, files) in places {
+            if self.task.control.skips_check() {
+                return Ok(());
+            }
             self.progress.name = Path::new(&place).file_name().unwrap_or_default().to_string_lossy().into_owned();
             let before = self.progress.bytes_done;
             if !self.is_good(&place, &files)? {
@@ -824,6 +797,7 @@ impl Run<'_> {
             self.say(Now::Checking);
             self.task.control.gate(|| self.say(Now::Paused)).map_err(|_| End::Cancelled)?;
             let sums = &self.task.journal.files[n].sums;
+            let length = self.task.journal.files[n].length.unwrap_or(0);
             let before = stamp_of(&path);
             let start = self.progress.bytes_done;
             let mut progress = self.progress.clone();
@@ -832,9 +806,9 @@ impl Run<'_> {
             let mut compare = |piece: &[u8]| {
                 let is_same = sums.get(same) == Some(&openssl::sha::sha256(piece));
                 same += usize::from(is_same);
-                progress.bytes_done = start + (same * CHUNK) as u64;
+                progress.bytes_done = start + ((same * CHUNK) as u64).min(length);
                 (self.task.tell)(&progress);
-                is_same && !self.task.control.cancel.is_set() && !self.task.control.is_paused()
+                is_same && !self.task.control.cancel.is_set() && !self.task.control.is_paused() && !self.task.control.skips_check()
             };
             let result = self.task.disk.read_again(&path, CHUNK, &mut compare);
             let is_all = same == sums.len();
@@ -847,6 +821,10 @@ impl Run<'_> {
             }
             if self.task.control.is_paused() && !is_all {
                 continue;
+            }
+            if self.task.control.skips_check() && !is_all {
+                // Not read to its end, so nothing is known about it
+                return Ok(true);
             }
             let after = stamp_of(&path);
             let is_good = result.is_ok() && is_all && before == after && after.is_some_and(|s| Some(s.0) == self.task.journal.files[n].length);
@@ -867,6 +845,7 @@ impl Run<'_> {
         });
         self.prints.retain(|_, p| p != place);
         self.used.insert(path.clone());
+        self.bad.insert(path.clone());
         if is_own {
             let aside = self.parts.join("bad");
             let number = files[0];

@@ -160,8 +160,8 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 # phone Photos d’un téléphone
 1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
 2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
+3. Choisissez le dossier et, si vous le souhaitez, [Folder layout].
+4. Cliquez sur [Copy and verify].
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.

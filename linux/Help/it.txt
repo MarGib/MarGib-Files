@@ -160,8 +160,8 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 # phone Foto da un telefono
 1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
 2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
-3. Scegli la cartella e, se vuoi, [A folder for every month].
-4. Fai clic su [Copy].
+3. Scegli la cartella e, se vuoi, [Folder layout].
+4. Fai clic su [Copy and verify].
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
 - Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
