@@ -14,6 +14,7 @@ mod frames;
 mod help;
 mod icons;
 mod list;
+pub mod memory;
 mod menu;
 mod multirename;
 mod options;
@@ -123,7 +124,8 @@ impl App {
     }
 
     fn build(application: &gtk::Application) -> Rc<App> {
-        let settings = Settings::load();
+        let mut settings = Settings::load();
+        options::upgrade(&mut settings);
         let options = Options::load(&settings);
         text::set_language(&options.language);
         style::apply(&options.theme);

@@ -6,7 +6,7 @@ use super::pictures::{self, Pdf};
 use super::player::Player;
 use super::style::{background, spawn};
 use super::table::{Column, Table};
-use super::{App, dialogs, icons, label};
+use super::{App, dialogs, icons, label, memory};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use margib_core::Cancel;
@@ -218,6 +218,7 @@ impl Viewer {
             player.close();
         }
         self.app.viewers.borrow_mut().retain(|v| !Rc::ptr_eq(v, self));
+        memory::tidy_soon();
     }
 
     fn show_waiting(&self) {

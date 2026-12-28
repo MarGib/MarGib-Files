@@ -2,7 +2,7 @@
 
 use super::pictures::{self, Pdf};
 use super::style::spawn;
-use super::{App, frames, label};
+use super::{App, frames, label, memory};
 use gtk::prelude::*;
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use margib_core::disks::is_near;
@@ -123,6 +123,7 @@ impl App {
                 app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });
                 app.preview.show(picture.as_ref(), text);
+                memory::tidy_soon();
             }
         });
     }
