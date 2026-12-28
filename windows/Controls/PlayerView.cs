@@ -152,7 +152,7 @@ internal sealed class PlayerView : Grid, IDisposable
             if (_isMuted) Mute(false);
         };
 
-        _timer.Interval = TimeSpan.FromMilliseconds(isAudio ? 33 : 100);
+        _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
         _hide.Tick += (_, _) =>
@@ -252,6 +252,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private void Tick()
     {
+        if (_spectrum != null) (_spectrum.Volume, _spectrum.IsPlaying) = (_volume, _isPlaying && !_isMuted && !_isFailed && _media.Position > TimeSpan.Zero);
         if (_isFailed) return;
         double duration = _media.Duration.TotalSeconds, now = duration > 0 ? _media.Position.TotalSeconds : 0;
         if (duration > 0)
@@ -276,7 +277,6 @@ internal sealed class PlayerView : Grid, IDisposable
         if (_words.Text != words) _words.Text = words;
         _words.Visibility = words.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (_message.Text.Length > 0 && Environment.TickCount - _messageTicks > 2500) _message.Text = "";
-        _spectrum?.Step(_isPlaying && !_isMuted);
     }
 
     private void ShowPlaying() => _play.Content = _isPlaying ? PauseSign : PlaySign;

@@ -54,17 +54,21 @@ public static class DialogsService
     }
 
     /// <param name="yes">The text of the main button says what will happen.</param>
-    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null)
+    /// <param name="enterCancels">For questions that come up by surprise: Enter pressed without reading must not lose anything.</param>
+    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false)
     {
         bool result = false;
         var win = Ui.Dialog(owner, title.TrimEnd('…'), 480);
         var main = Ui.Button(win, yes ?? T(isDanger ? "Delete" : "Continue"), () => { result = true; win.Close(); }, main: true);
         if (isDanger)
         {
-            main.Background = main.BorderBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0x1E, 0x1E));
-            main.Foreground = System.Windows.Media.Brushes.White;
+            main.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "DangerBg");
+            main.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
+            main.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
         }
-        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, Ui.Cancel(win), main));
+        var cancel = Ui.Cancel(win);
+        if (enterCancels) (main.IsDefault, cancel.IsDefault) = (false, true);
+        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, cancel, main));
         win.ShowDialog();
         return result;
     }
@@ -479,76 +483,5 @@ public static class DialogsService
         win.Content = Ui.Rows(null, Ui.Field("SHA-256", sha, 0), Ui.Field("MD5", Line(md5)), Ui.Field(T("Paste a checksum to compare:"), expected), result,
             Ui.Bottom(null, Ui.Button(win, T("Copy") + " SHA-256", () => { try { System.Windows.Clipboard.SetText(sha256); } catch (System.Runtime.InteropServices.ExternalException) { } }), Ui.Button(win, T("Close"), win.Close, main: true)));
         win.ShowDialog();
-    }
-
-    // ── Settings ──
-
-    public sealed class AppSetup
-    {
-        public string Theme = "system", Language = "en", Icons = "color", DefaultSort = "date_desc";
-        public bool ShowHidden, ConfirmDelete = true, FoldersFirst, TypingFilters = true, AutoSizes = true, CheckUpdates = true;
-        public double SpeedLimit, FontSize = 12;
-        public int TooltipDelayMs = 1800;
-    }
-
-    public static bool ShowSetupDialog(Window owner, AppSetup cfg, IEnumerable<(string Id, string Title)> icons)
-    {
-        var win = Ui.Dialog(owner, T("MarGib Files Settings"), 720);
-        var theme = Ui.Choice(ThemeService.Ids.Select(x => (x, ThemeService.Title(x))), cfg.Theme);
-        var language = Ui.Choice(SupportedLanguages.Select(l => (l.Code, l.DisplayName)), cfg.Language);
-        var icon = Ui.Choice(icons, cfg.Icons);
-        var size = Ui.Choice(new[] { 10, 11, 11.5, 12, 13, 14, 15, 16, 18 }.Select(x => (x, x.ToString("0.#"))), cfg.FontSize);
-        var sort = Ui.Choice(new[] { ("date_desc", T("Date, newest first")), ("date_asc", T("Date, oldest first")), ("name_asc", T("Name")), ("size_desc", T("Size")), ("ext_asc", T("Kind")) }, cfg.DefaultSort);
-        var delay = Ui.Choice(new[] { 400, 800, 1800, 3000 }.Select(x => (x, $"{x / 1000.0:0.0} s")), cfg.TooltipDelayMs);
-        var limit = Ui.Choice(new double[] { 0, 1, 5, 10, 25, 50, 100, 200 }.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), cfg.SpeedLimit);
-        var hidden = Ui.Check(T("Show hidden files"), cfg.ShowHidden);
-        var first = Ui.Check(T("Folders before files"), cfg.FoldersFirst);
-        var typing = Ui.Check(T("Typing filters the list"), cfg.TypingFilters);
-        var sizes = Ui.Check(T("Calculate folder sizes automatically"), cfg.AutoSizes);
-        var ask = Ui.Check(T("Ask before moving to Recycle Bin"), cfg.ConfirmDelete);
-        var updates = Ui.Check(T("Look for new versions by itself"), cfg.CheckUpdates);
-
-        StackPanel Section(string title, params UIElement[] parts)
-        {
-            var s = new StackPanel();
-            s.Children.Add(Ui.Text(title, "AccentBlue", 13, bold: true));
-            foreach (var p in parts) s.Children.Add(p);
-            return s;
-        }
-        var columns = new Grid();
-        columns.ColumnDefinitions.Add(new ColumnDefinition());
-        columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
-        columns.ColumnDefinitions.Add(new ColumnDefinition());
-        var left = Section(T("Appearance"), Ui.Field(T("Theme:"), theme), Ui.Field(T("Language:"), language), Ui.Field(T("Toolbar icons:"), icon), Ui.Field(T("Text size:"), size), Ui.Field(T("Tooltip delay:"), delay));
-        var right = Section(T("File list"), Ui.Field(T("Sort new folders by:"), sort), hidden, first, typing, sizes);
-        var work = Section(T("Operations"), Ui.Field(T("Copying speed limit:"), limit), ask, updates);
-        work.Margin = new Thickness(0, 20, 0, 0);
-        right.Children.Add(work);
-        Grid.SetColumn(right, 2);
-        columns.Children.Add(left);
-        columns.Children.Add(right);
-
-        bool saved = false;
-        var ok = Ui.Button(win, T("Save"), () =>
-        {
-            cfg.Theme = (string)theme.SelectedValue;
-            cfg.Language = (string)language.SelectedValue;
-            cfg.Icons = (string)icon.SelectedValue;
-            if (size.SelectedValue is double s) cfg.FontSize = s;
-            cfg.DefaultSort = (string)sort.SelectedValue;
-            if (delay.SelectedValue is int d) cfg.TooltipDelayMs = d;
-            if (limit.SelectedValue is double l) cfg.SpeedLimit = l;
-            cfg.ShowHidden = hidden.IsChecked == true;
-            cfg.FoldersFirst = first.IsChecked == true;
-            cfg.TypingFilters = typing.IsChecked == true;
-            cfg.AutoSizes = sizes.IsChecked == true;
-            cfg.ConfirmDelete = ask.IsChecked == true;
-            cfg.CheckUpdates = updates.IsChecked == true;
-            saved = true;
-            win.Close();
-        }, main: true);
-        win.Content = Ui.Rows(null, columns, Ui.Bottom(null, Ui.Cancel(win), ok));
-        win.ShowDialog();
-        return saved;
     }
 }

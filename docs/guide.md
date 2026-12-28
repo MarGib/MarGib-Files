@@ -314,7 +314,7 @@ Commands run with your own rights, so add only those that you understand.
 
 ## 23. Settings, themes, languages
 
-`⌘,` or `Ctrl+,`.
+`⌘,` or `Ctrl+,`, or in the menu: **MarGib Files → Settings…** on macOS, **File → Settings…** on Windows. The window can stay open while you work, and every change applies at once.
 
 | macOS | Windows |
 |---|---|
@@ -324,9 +324,9 @@ Commands run with your own rights, so add only those that you understand.
 |---|---|---|
 | Theme: System, Light, Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast | Yes | Yes |
 | Toolbar icons: black or white, one color, or each its own | Yes | Yes |
-| Text size | 10 to 20 | 10 to 18 |
+| Text size | 10 to 20 | 10 to 20 |
 | Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes |
-| Automatic folder sizes, typing filters or jumps | Yes | Yes |
+| Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes |
 | Switching off the search for new versions | Yes | Yes |
 | Copy buffer | Yes | – |
 | Copying speed limit | – | Yes |

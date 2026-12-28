@@ -314,7 +314,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 
 ## 23. Ustawienia, motywy, języki
 
-`⌘,` albo `Ctrl+,`.
+`⌘,` albo `Ctrl+,`, a w menu: **MarGib Files → Ustawienia…** na macOS i **Plik → Ustawienia…** na Windows. Okno może zostać otwarte podczas pracy, a każda zmiana działa od razu.
 
 | macOS | Windows |
 |---|---|
@@ -324,9 +324,9 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 |---|---|---|
 | Motyw: systemowy, Jasny, Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast | Tak | Tak |
 | Ikony paska: czarne lub białe, w jednym kolorze albo każda w swoim | Tak | Tak |
-| Wielkość tekstu | od 10 do 20 | od 10 do 18 |
+| Wielkość tekstu | od 10 do 20 | od 10 do 20 |
 | Domyślne sortowanie, ukryte pliki, foldery przed plikami, pytanie przed Koszem, opóźnienie podpowiedzi | Tak | Tak |
-| Automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak |
+| Kolumna z atrybutami, automatyczne rozmiary folderów, pisanie filtruje lub przeskakuje | Tak | Tak |
 | Wyłączenie szukania nowych wersji | Tak | Tak |
 | Bufor kopiowania | Tak | – |
 | Limit prędkości kopiowania | – | Tak |

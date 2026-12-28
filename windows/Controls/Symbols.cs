@@ -1,0 +1,83 @@
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Binding = System.Windows.Data.Binding;
+using Brush = System.Windows.Media.Brush;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
+using FontFamily = System.Windows.Media.FontFamily;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using MenuItem = System.Windows.Controls.MenuItem;
+using Point = System.Windows.Point;
+
+namespace MarGibFiles.Controls;
+
+/// <summary>Pictures of commands in the menus. They have the color of the text next to them, also when a row is highlighted.</summary>
+internal static class Symbols
+{
+    /// <summary>The icon font of Windows 11, or the one of Windows 10, which has the same characters.</summary>
+    private static readonly FontFamily Font = new("Segoe Fluent Icons, Segoe MDL2 Assets");
+
+    private static readonly Dictionary<string, string> Glyphs = new()
+    {
+        ["newTab"] = "", ["newFile"] = "", ["openSelected"] = "", ["quickLook"] = "", ["view"] = "", ["edit"] = "",
+        ["copyToOther"] = "", ["moveToOther"] = "", ["rename"] = "", ["duplicate"] = "", ["tags"] = "",
+        ["browseArchive"] = "", ["splitFile"] = "", ["joinFiles"] = "", ["encrypt"] = "", ["decrypt"] = "",
+        ["createManifest"] = "", ["verifyManifest"] = "", ["metadata"] = "", ["exportList"] = "", ["revealInFinder"] = "",
+        ["moveToTrash"] = "", ["deleteForever"] = "", ["settings"] = "", ["closeTab"] = "", ["performClose"] = "",
+        ["undo"] = "", ["redo"] = "", ["cut"] = "", ["copy"] = "", ["paste"] = "", ["pasteMove"] = "", ["copyPath"] = "",
+        ["selectAll"] = "", ["selectPattern"] = "", ["deselectPattern"] = "", ["invertSelection"] = "", ["focusFilter"] = "",
+        ["toggleSidebar"] = "", ["toggleCommandLine"] = "", ["toggleKeyBar"] = "", ["toggleFlat"] = "", ["sort"] = "",
+        ["theme"] = "", ["icons"] = "", ["language"] = "", ["refresh"] = "", ["switchToolbar"] = "", ["toolbar"] = "", ["switchFullScreen"] = "",
+        ["goBack"] = "", ["goForward"] = "", ["goUp"] = "", ["goHome"] = "", ["editPath"] = "", ["leftDisk"] = "", ["rightDisk"] = "",
+        ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
+        ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",
+        ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["shortcuts"] = "", ["checkForUpdates"] = "",
+        ["aboutAuthor"] = "", ["blog"] = "", ["github"] = "", ["linkedin"] = "", ["license"] = ""
+    };
+
+    /// <summary>Commands of the toolbar have the same picture in both places.</summary>
+    private static readonly Dictionary<string, Geometry> Shapes = new();
+
+    public static void Learn(string id, Geometry shape) => Shapes[id] = shape;
+
+    public static UIElement? Of(string id, MenuItem row)
+    {
+        if (Shapes.TryGetValue(id, out var shape))
+        {
+            var path = new Path
+            {
+                Data = shape, Width = 14, Height = 14, Stretch = Stretch.Uniform, StrokeThickness = 1.2, StrokeLineJoin = PenLineJoin.Round,
+                StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round
+            };
+            path.SetBinding(Shape.StrokeProperty, new Binding("Foreground") { Source = row });
+            return path;
+        }
+        return Glyphs.TryGetValue(id, out string? glyph) ? new TextBlock { Text = glyph, FontFamily = Font, FontSize = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } : null;
+    }
+
+    /// <summary>A small circle in one color, or in several side by side.</summary>
+    public static Ellipse Dot(Brush fill, double size = 13)
+    {
+        var dot = new Ellipse { Width = size, Height = size, Fill = fill, StrokeThickness = 1 };
+        dot.SetResourceReference(Shape.StrokeProperty, "BorderControl");
+        return dot;
+    }
+
+    public static Brush Stripes(params string[] colors)
+    {
+        var stops = new GradientStopCollection();
+        for (int i = 0; i < colors.Length; i++)
+        {
+            var color = (Color)ColorConverter.ConvertFromString(colors[i]);
+            stops.Add(new GradientStop(color, (double)i / colors.Length));
+            stops.Add(new GradientStop(color, (double)(i + 1) / colors.Length));
+        }
+        var brush = new LinearGradientBrush(stops, new Point(0, 0), new Point(1, 0));
+        brush.Freeze();
+        return brush;
+    }
+}

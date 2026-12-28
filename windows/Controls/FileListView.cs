@@ -104,6 +104,13 @@ public sealed class FileListView : FrameworkElement
     public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
 
     public IReadOnlyList<FileColumn> Columns { get; }
+
+    private bool _showsAttributes = true;
+    public bool ShowsAttributes
+    {
+        get => _showsAttributes;
+        set { if (_showsAttributes != value) { _showsAttributes = value; InvalidateArrange(); InvalidateVisual(); } }
+    }
     public Func<FileEntryItem, string>? TipProvider { get; set; }
     public TimeSpan TipDelay { get; set; } = TimeSpan.FromSeconds(1.8);
 
@@ -320,7 +327,7 @@ public sealed class FileListView : FrameworkElement
     {
         // The name takes what is left; in a narrow panel less important columns give way first
         double room = width - Inset * 2, others = 0;
-        for (int i = 1; i < Columns.Count; i++) others += Columns[i].ActualWidth = Columns[i].Width;
+        for (int i = 1; i < Columns.Count; i++) others += Columns[i].ActualWidth = i == 4 && !_showsAttributes ? 0 : Columns[i].Width;
         foreach (int drop in new[] { 4, 1, 3, 2 })
         {
             if (room - others >= MinNameWidth) break;
@@ -447,7 +454,7 @@ public sealed class FileListView : FrameworkElement
         else
         {
             if (it.IsHidden) dc.PushOpacity(0.55);
-            FileIcons.Draw(dc, it.FileKind, iconX, middle, icon);
+            FileIcons.Draw(dc, it.FileKind, iconX, middle, icon, strong);
             if (it.IsHidden) dc.Pop();
         }
 
