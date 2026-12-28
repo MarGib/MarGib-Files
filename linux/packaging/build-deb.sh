@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the .deb package: packaging/build-deb.sh [version] [folder for the result]
-# Needs: rustup, libgtk-4-dev, python3, dpkg-dev, lintian (optional).
+# Needs: rustup, libgtk-4-dev, python3, dpkg-dev, lintian and appstreamcli (both optional).
 set -eu
 cd "$(dirname "$0")/.."
 id=io.github.margib.MarGibFiles
@@ -19,6 +19,9 @@ install -Dm755 "$built/margib-files" "$root/usr/bin/margib-files"
 install -Dm755 "$built/margib-files-installer" "$root/usr/libexec/margib-files/install-update"
 install -Dm644 "packaging/$id.policy" "$root/usr/share/polkit-1/actions/$id.policy"
 install -Dm644 "packaging/$id.desktop" "$root/usr/share/applications/$id.desktop"
+mkdir -p "$root/usr/share/metainfo"
+sed -e "s/@VERSION@/$version/" -e "s/@DATE@/$(date -u -d "@$SOURCE_DATE_EPOCH" +%F)/" "packaging/$id.metainfo.xml" > "$root/usr/share/metainfo/$id.metainfo.xml"
+chmod 644 "$root/usr/share/metainfo/$id.metainfo.xml"
 for icon in data/icons/*.png; do
   size=$(basename "$icon" .png)
   install -Dm644 "$icon" "$root/usr/share/icons/hicolor/${size}x$size/apps/$id.png"
@@ -58,6 +61,7 @@ END
 (cd "$root" && find usr -type f -exec md5sum {} + | LC_ALL=C sort -k2 > DEBIAN/md5sums)
 find "$root" -type d -exec chmod 755 {} +
 find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+if command -v appstreamcli > /dev/null; then appstreamcli validate --no-net "$root/usr/share/metainfo/$id.metainfo.xml"; fi
 file=$result/margib-files_${version}_$arch.deb
 dpkg-deb --root-owner-group -Zxz --build "$root" "$file"
 if command -v lintian > /dev/null; then lintian --no-tag-display-limit "$file" || true; fi
