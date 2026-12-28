@@ -128,7 +128,7 @@ fn line(out: &[u8]) -> String {
 
 impl Repository {
     /// The commit under a name, or nothing.
-    pub(super) fn commit_of(&self, name: &str) -> Result<Option<String>> {
+    pub fn commit_of(&self, name: &str) -> Result<Option<String>> {
         let answer = self.ask(["rev-parse", "--verify", "--quiet", "--end-of-options", &format!("{name}^{{commit}}")]).answer()?;
         Ok((answer.code == 0).then(|| line(&answer.out)))
     }

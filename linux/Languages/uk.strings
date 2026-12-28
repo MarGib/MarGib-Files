@@ -979,6 +979,7 @@
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The files are identical." = "Файли однакові.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Файли зникнуть з телефону лише після перевірки копій і вашого підтвердження.";
+"The files have these changes already, so nothing was recorded." = "Файли вже мають ці зміни, тому нічого не записано.";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Файли повертаються до останнього коміту, а зміни чекають у списку ліворуч, доки ви їх не повернете.";
 "The files stay on the phone." = "Файли залишаються в телефоні.";
 "The first {0} are shown." = "Показано перші {0}.";

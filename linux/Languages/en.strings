@@ -979,6 +979,7 @@
 "The file was changed by another program." = "The file was changed by another program.";
 "The files are identical." = "The files are identical.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "The files disappear from the phone only after their copies are verified and you confirm it.";
+"The files have these changes already, so nothing was recorded." = "The files have these changes already, so nothing was recorded.";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "The files return to the last commit, and the changes wait in the list on the left until you bring them back.";
 "The files stay on the phone." = "The files stay on the phone.";
 "The first {0} are shown." = "The first {0} are shown.";

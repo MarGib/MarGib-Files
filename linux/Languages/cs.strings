@@ -979,6 +979,7 @@
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Soubory zmizí z telefonu až po ověření kopií a vašem potvrzení.";
+"The files have these changes already, so nothing was recorded." = "Soubory už tyto změny obsahují, takže se nic nezaznamenalo.";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Soubory se vrátí k poslednímu commitu a změny počkají v seznamu vlevo, dokud je nevrátíte.";
 "The files stay on the phone." = "Soubory zůstanou v telefonu.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";

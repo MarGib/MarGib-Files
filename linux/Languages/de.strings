@@ -979,6 +979,7 @@
 "The file was changed by another program." = "Die Datei wurde von einem anderen Programm geändert.";
 "The files are identical." = "Die Dateien sind identisch.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Die Dateien verschwinden erst vom Telefon, wenn ihre Kopien geprüft sind und du es bestätigst.";
+"The files have these changes already, so nothing was recorded." = "Die Dateien enthalten diese Änderungen schon, deshalb wurde nichts aufgezeichnet.";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Die Dateien kehren zum letzten Commit zurück, und die Änderungen warten links in der Liste, bis du sie zurückholst.";
 "The files stay on the phone." = "Die Dateien bleiben auf dem Telefon.";
 "The first {0} are shown." = "Die ersten {0} werden angezeigt.";

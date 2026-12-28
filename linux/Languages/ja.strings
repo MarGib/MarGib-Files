@@ -979,6 +979,7 @@
 "The file was changed by another program." = "ファイルが別のプログラムによって変更されました。";
 "The files are identical." = "ファイルは同じです。";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "ファイルがスマートフォンから消えるのは、コピーの検証が終わり、あなたが承認した後だけです。";
+"The files have these changes already, so nothing was recorded." = "ファイルにはすでにこの変更が含まれているため、何も記録しませんでした。";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "ファイルは最後のコミットの状態に戻り、変更は元に戻すまで左のリストで待機します。";
 "The files stay on the phone." = "ファイルはスマートフォンに残ります。";
 "The first {0} are shown." = "最初の{0}件を表示しています。";

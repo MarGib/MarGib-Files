@@ -191,8 +191,14 @@ impl App {
             if !dialogs::confirm(&desk.window(&app), &title, &message, &yes, false).await {
                 return;
             }
-            if let Some(back) = app.run_git(&desk, &repo, &title, None, move |r, _| run(r, !is_clean)).await {
-                app.after_joining(&desk, &repo, back, &done, true);
+            let run = move |r: &Repository, _: &Cancel| {
+                let before = r.commit_of("HEAD")?;
+                Ok((run(r, !is_clean)?, r.commit_of("HEAD")? != before))
+            };
+            if let Some((back, is_new)) = app.run_git(&desk, &repo, &title, None, run).await {
+                // Undo would take back what was done before it
+                let said = if is_new { &done } else { t("The files have these changes already, so nothing was recorded.") };
+                app.after_joining(&desk, &repo, back, said, is_new);
             }
         });
     }

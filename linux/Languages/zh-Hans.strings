@@ -979,6 +979,7 @@
 "The file was changed by another program." = "文件已被其他程序更改。";
 "The files are identical." = "文件相同。";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "只有在副本通过验证并经您确认后，文件才会从手机中删除。";
+"The files have these changes already, so nothing was recorded." = "文件中已有这些更改，因此没有记录任何内容。";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "文件会恢复到最后一次提交，更改会在左侧列表中等待，直到你取回它们。";
 "The files stay on the phone." = "文件保留在手机上。";
 "The first {0} are shown." = "显示前 {0} 项。";

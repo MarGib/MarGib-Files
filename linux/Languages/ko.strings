@@ -979,6 +979,7 @@
 "The file was changed by another program." = "다른 프로그램이 파일을 변경했습니다.";
 "The files are identical." = "파일이 동일합니다.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "사본이 확인되고 사용자가 승인한 후에만 파일이 휴대전화에서 삭제됩니다.";
+"The files have these changes already, so nothing was recorded." = "파일에 이미 이 변경 내용이 있어 기록하지 않았습니다.";
 "The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "파일은 마지막 커밋으로 돌아가고, 변경 사항은 되돌려 놓을 때까지 왼쪽 목록에 보관됩니다.";
 "The files stay on the phone." = "파일은 휴대전화에 남습니다.";
 "The first {0} are shown." = "처음 {0}개를 표시합니다.";
