@@ -231,6 +231,22 @@ At the end you get a list of files that could not be copied, with the reason. Th
 
 On an iPhone, **Keep Originals** in **Settings → Apps → Photos** stops it from converting photos for computers. Copying is then faster too.
 
+### A phone in a panel (Windows)
+
+On **Windows** a connected phone in the sidebar opens in a panel like a disk. For an Android phone choose **File transfer** in the notification about USB. **All photos and films** is one list with the largest at the top, and `Space` shows a preview.
+
+| Key | On a phone |
+|---|---|
+| `F5` | Copies to the other panel, or from there to an Android phone |
+| `F6` | The same, but the originals go away: on the phone only after the copy was verified and you agreed, on the computer to the Recycle Bin |
+| `F2`, `F4`, `F7` | Rename, edit a text, make a folder. Android only |
+| `F8` | Deletes files and empty folders. Android only |
+
+- Every copy is read again from the disk and compared with what the phone sent. A file sent to the phone is read back from it and compared too.
+- A file that you replace on the phone stays on the computer for 30 days.
+- Over a cable a phone has no Recycle Bin. That is why `F8` first shows how many files have a verified copy, and deletes the others only when you select that yourself.
+- Copying continues by itself after a pulled cable, a missing disk, a closed program or a power cut.
+
 ### Memory card, USB disk, camera folder
 
 On **Windows** the same window copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **Ubuntu** it offers memory cards that hold a camera folder (`DCIM`). On **macOS** open the card in a panel and copy the files with `F5`.
