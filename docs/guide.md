@@ -414,6 +414,11 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
 | Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |
 
+| Ubuntu | |
+|---|---|
+| ![Settings on Ubuntu](../linux/screenshots/06-settings.png)<br>Settings | ![Servers, with SFTP on Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Servers, with SFTP |
+| ![All conflicts in one window on Ubuntu](../linux/screenshots/12-conflict.png)<br>All conflicts in one window | ![Text editor on Ubuntu](../linux/screenshots/14-editor.png)<br>Text editor |
+
 ---
 
 Something does not work? See [Questions and problems](faq.md).

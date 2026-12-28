@@ -54,7 +54,7 @@ Written natively for each system.
 
 **And on Ubuntu:**
 
-![MarGib Files on Ubuntu: two panels with sample files](linux/screenshots/01-dual-pane.png)
+![MarGib Files on Ubuntu: two panels, filtering, comparing, copying, films, music, text editor and themes](linux/screenshots/preview.gif)
 
 ## What it can do
 
@@ -132,8 +132,10 @@ Seven light, seven dark and one in between, or simply the look of your system. E
 
 | Ubuntu | |
 |---|---|
-| ![Light theme on Ubuntu](linux/screenshots/04-light-preview.png)<br>Light theme with the preview pane | ![Player on Ubuntu](linux/screenshots/09-player.png)<br>Player with subtitles |
-| ![Text editor on Ubuntu](linux/screenshots/14-editor.png)<br>Text and code | |
+| ![Comparing folders on Ubuntu](linux/screenshots/02-compare.png)<br>Comparing two folders | ![Light theme on Ubuntu](linux/screenshots/04-light-preview.png)<br>Light theme with the preview pane |
+| ![Renaming on Ubuntu](linux/screenshots/05-multi-rename.png)<br>Renaming many files | ![Searching on Ubuntu](linux/screenshots/10-search.png)<br>Searching by name and text |
+| ![Synchronizing on Ubuntu](linux/screenshots/11-sync.png)<br>Synchronizing folders | ![Text editor on Ubuntu](linux/screenshots/14-editor.png)<br>Text and code |
+| ![Player on Ubuntu](linux/screenshots/09-player.png)<br>Player with subtitles | ![Music on Ubuntu](linux/screenshots/26-sound.png)<br>Music with moving bars |
 
 </details>
 
