@@ -1,6 +1,6 @@
 #import "MGMain.h"
 #import "MGGitPill.h"
-#import "MGGitWindow.h"
+#import "MGGitPanes.h"
 #import "MGGitViews.h"
 #import "MGGitWork.h"
 #import "MGLocalization.h"
@@ -83,6 +83,13 @@ static NSPopover *card;
     MGGitWindow.record = ^(MGAction *action) { [me.history record:action]; [me reloadBoth]; };
 }
 
+/// The menu and the button in the toolbar are only there in a repository.
+- (void)showGitCommands {
+    BOOL hidden = !self.active.repo;
+    for (NSMenuItem *item in NSApp.mainMenu.itemArray) if ([item.submenu.identifier isEqualToString:@"git"] && item.hidden != hidden) item.hidden = hidden;
+    [self showGitTool];
+}
+
 - (void)gitChanged:(NSNotification *)n {
     MGGitRepo *repo = n.object;
     for (MGPanel *panel in @[self.left, self.right]) if (panel.place.changes && panel.repo == repo && repo.status) {
@@ -91,7 +98,6 @@ static NSPopover *card;
         panel.place.found = files;
         [panel reload];
     }
-    [self.window.toolbar validateVisibleItems];
 }
 
 /// Git has to be there and the repository trusted before a window about it makes sense.
@@ -131,7 +137,7 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
     [self whenGitCan:^{
         MGGitChange *first = path ? ChangesAt(repo, @[path]).firstObject : nil;
         if (repo.status && !repo.status.isPartial && !first) { [self toast:[NSString stringWithFormat:L(@"Nothing has changed in “%@” since the last commit."), path.length ? path.lastPathComponent : repo.place.root.lastPathComponent]]; return; }
-        [MGGitWindow open:repo page:MGGitPageChanges path:!first || first.isFolder ? path : first.path];
+        [MGGitCompare open:repo from:MGGitVersion.last to:MGGitVersion.disk paths:path.length ? @[path] : nil file:!first || first.isFolder ? nil : first.path];
     }];
 }
 
@@ -186,7 +192,7 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
 }
 - (void)gitNewBranch:(id)sender {
     MGGitRepo *repo = self.active.repo;
-    [self whenGitCan:^{ [MGGitWork newBranchOf:repo in:self.window then:^(BOOL done) { [self gitArrived:done in:repo]; }]; }];
+    [self whenGitCan:^{ [MGGitWork newBranchAt:nil called:nil of:repo in:self.window then:^(BOOL done) { [self gitArrived:done in:repo]; }]; }];
 }
 
 - (void)gitWeb:(id)sender {
@@ -267,7 +273,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     Command(menu, L(@"New Branch…"), @selector(gitNewBranch:), self).enabled = can;
     if (shown > Most) { NSMenuItem *all = Command(menu, L(@"All Branches…"), @selector(gitBranches:), self); all.enabled = YES; }
 }
-- (void)gitBranches:(id)sender { MGGitRepo *repo = self.active.repo; [self whenGitCan:^{ [MGGitWindow open:repo page:MGGitPageBranches path:nil]; }]; }
+- (void)gitBranches:(id)sender { MGGitRepo *repo = self.active.repo; [self whenGitCan:^{ [[MGGitWindow open:repo page:MGGitPageHistory path:nil] findBranch]; }]; }
 
 /// Before a menu opens, and before macOS looks for a shortcut in it.
 - (void)menuNeedsUpdate:(NSMenu *)menu {
@@ -357,6 +363,13 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
         [views addObjectsFromArray:@[note, more]];
     }
 
+    if (repo.refused && address.kind == MGServerGitHub) {
+        MGButton *signIn = [MGGitButton title:L(@"Sign in to GitHub…") run:^{ after(^{ [MGGitWork signInFor:repo in:me.window error:nil again:nil]; }); }];
+        [stops addObject:signIn];
+        [views addObject:signIn];
+    }
+
+    MGGitNext next = [MGGitWork nextFor:repo];
     NSMutableArray<MGButton *> *buttons = [NSMutableArray array];
     if (address.kind != MGServerNone) for (MGGitAsk what = MGGitAskServer; what <= MGGitSend; what++) {
         MGGitButton *b = [MGGitButton title:[MGGitWork titleOf:what for:repo] run:^{ after(^{ [me gitServer:what]; }); }];
@@ -364,7 +377,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
         b.imagePosition = NSImageLeading;
         b.toolTip = [MGGitWork tipOf:what for:repo];
         b.enabled = [MGGitWork can:what of:repo];
-        b.stressed = what == MGGitSend ? status.ahead > 0 : what == MGGitGet && status.behind > 0 && status.ahead <= 0;
+        b.stressed = (what == MGGitGet && next == MGGitNextGet) || (what == MGGitSend && next == MGGitNextSend);
         [buttons addObject:b];
     }
     [stops addObjectsFromArray:buttons];

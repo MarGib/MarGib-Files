@@ -107,8 +107,9 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 - (void)validate {
     MGToolButton *b = (MGToolButton *)self.view;
     if ([self.itemIdentifier isEqualToString:@"gitWindow:"]) {   // only inside of a repository
-        BOOL can = ((MGMain *)self.menuFormRepresentation.target).active.repo != nil;
-        if (b.enabled != can) { b.enabled = can; b.needsDisplay = YES; }
+        BOOL hidden = !((MGMain *)self.menuFormRepresentation.target).active.repo;
+        if (@available(macOS 15, *)) { if (self.hidden != hidden) self.hidden = hidden; }
+        else if (b.hidden != hidden) b.hidden = self.menuFormRepresentation.hidden = hidden;
         return;
     }
     BOOL on = [self.itemIdentifier isEqualToString:@"toggleHidden:"] ? [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"]
@@ -123,9 +124,9 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 @implementation MGMain (Toolbar)
 
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
-    NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
+    NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier, @"gitWindow:"] mutableCopy];   // Git comes and goes, so it stands where nothing else moves
     for (NSArray *group in @[@[@"newFolder:", @"search:", @"siteManager:", @"photosFromPhone:"], @[@"comparePanels:", @"syncFolders:", @"multiRename:"],
-                             @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"], @[@"gitWindow:"]]) {
+                             @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"]]) {
         if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
         [ids addObjectsFromArray:group];
     }
@@ -169,5 +170,6 @@ NSArray<MGToolColor *> *MGToolColors(void) {
     [self recolorToolbar];
 }
 
+- (void)showGitTool { for (NSToolbarItem *i in self.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"gitWindow:"]) [i validate]; }
 - (void)recolorToolbar { for (NSToolbarItem *i in self.window.toolbar.items) { [i validate]; i.view.needsDisplay = YES; } }
 @end

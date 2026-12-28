@@ -235,7 +235,7 @@ static NSMutableParagraphStyle *Paragraph(CGFloat before, CGFloat after) {
         else if (kind == 2) [self add:inside with:strong];
         else if (kind == 4) {
             NSString *name = L(inside);
-            while (name.length && [@":… \u00A0\u202F" containsString:[name substringFromIndex:name.length - 1]]) name = [name substringToIndex:name.length - 1];
+            while (name.length && [@":：… \u00A0\u202F" containsString:[name substringFromIndex:name.length - 1]]) name = [name substringToIndex:name.length - 1];
             [self add:name with:strong];
         } else if ([inside isEqualToString:@"space"]) [self addBoxed:L(@"Space|key") as:Key with:look];
         else if ([inside isEqualToString:@"mark"]) [self addBoxed:[@"⇧" stringByAppendingString:L(@"Space|key")] as:Key with:look];

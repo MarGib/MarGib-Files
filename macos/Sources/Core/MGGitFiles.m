@@ -8,13 +8,15 @@ NSString *const MGGitDiffOptions = @"diff --no-ext-diff --no-textconv --no-color
 static const NSTimeInterval Limit = 10;
 static const NSUInteger MostNew = 10000;        // new files are listed one by one only up to this number
 static const NSUInteger MostLines = 5000, MostBytes = 2 << 20;   // a view of changes stops at the first of these
+static const NSUInteger MostWhole = 200000, MostWholeBytes = 10 << 20;   // and one with everything around them at these
 static const off_t Large = 50 << 20;            // GitHub refuses files over 100 MB, and even half of it is rarely meant
 
-static NSArray<NSString *> *Words(NSString *text) { return [text componentsSeparatedByString:@" "]; }
+NSArray<NSString *> *MGWords(NSString *text) { return [text componentsSeparatedByString:@" "]; }
 
 #pragma mark - Status
 
 @implementation MGGitChange
+- (instancetype)init { self = [super init]; _added = _removed = -1; return self; }
 + (instancetype)code:(NSString *)code link:(BOOL)isLink path:(NSString *)path from:(NSString *)from {
     MGGitChange *c = [self new];
     c.isFolder = isLink || MGBefore(path, @"/");
@@ -144,13 +146,14 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
 
 @implementation MGGitDiff
 
-+ (instancetype)parse:(NSData *)output {
++ (instancetype)parse:(NSData *)output { return [self parse:output most:MostLines]; }
++ (instancetype)parse:(NSData *)output most:(NSUInteger)most {
     MGGitDiff *diff = [self new];
     NSMutableArray *lines = [NSMutableArray array];
     // Lines that are still to come in this part, and the numbers of the next ones, before and after.
     __block NSUInteger oldLeft = 0, newLeft = 0, old = 0, new = 0;
     EachLine(output, ^BOOL(const char *line, NSUInteger length) {
-        if (lines.count >= MostLines) { diff.isCut = YES; return NO; }
+        if (lines.count >= most) { diff.isCut = YES; return NO; }
         if (!oldLeft && !newLeft) {
             if (length > 3 && !memcmp(line, "@@ ", 3)) {
                 NSArray *w = MGSplit(TextOf(line, length), @" ", 4);
@@ -207,7 +210,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
 @implementation MGGit (Versions)
 
 - (NSString *)nothing:(NSError **)error {
-    NSData *name = [[self ask:Words(@"hash-object -t tree --stdin")] run:error];
+    NSData *name = [[self ask:MGWords(@"hash-object -t tree --stdin")] run:error];
     return name ? MGTrimmed(MGUTF8(name)) : nil;
 }
 
@@ -215,16 +218,17 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     return MGUTF8([[self ask:@[@"cat-file", @"-s", [NSString stringWithFormat:@"%@:%@", version, path]]] run:nil]).longLongValue;
 }
 
-- (MGGitDiff *)diff:(MGGitChange *)change versions:(NSArray<NSString *> *)versions error:(NSError **)error {
-    MGGitCall *call = [self ask:[[[Words(MGGitDiffOptions) arrayByAddingObjectsFromArray:versions] arrayByAddingObject:@"--"] arrayByAddingObjectsFromArray:change.paths]];
-    call.most = MostBytes;
+- (MGGitDiff *)diff:(MGGitChange *)change versions:(NSArray<NSString *> *)versions error:(NSError **)error { return [self diff:change options:nil versions:versions error:error]; }
+- (MGGitDiff *)diff:(MGGitChange *)change options:(NSArray<NSString *> *)options versions:(NSArray<NSString *> *)versions error:(NSError **)error {
+    MGGitCall *call = [self ask:[[[[MGWords(MGGitDiffOptions) arrayByAddingObjectsFromArray:options ?: @[]] arrayByAddingObjectsFromArray:versions] arrayByAddingObject:@"--"] arrayByAddingObjectsFromArray:change.paths]];
+    BOOL whole = options.count > 0;
+    call.most = whole ? MostWholeBytes : MostBytes;
     NSData *output = [call run:error];
     if (!output) return nil;
-    MGGitDiff *diff = [MGGitDiff parse:output];
-    if (output.length >= MostBytes) diff.isCut = YES;
+    MGGitDiff *diff = [MGGitDiff parse:output most:whole ? MostWhole : MostLines];
+    if (output.length >= call.most) diff.isCut = YES;
     return diff;
 }
-
 @end
 
 #pragma mark - Work with files
@@ -238,7 +242,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     NSData *output;
     BOOL slow = self.slowUntil > CFAbsoluteTimeGetCurrent();
     if (!slow) {
-        call = [self ask:Words(Status)];
+        call = [self ask:MGWords(Status)];
         call.limit = Limit;
         output = [call run:&problem];
         if (output) return [MGGitStatus parse:output];
@@ -246,7 +250,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
         if (slow) self.slowUntil = CFAbsoluteTimeGetCurrent() + Pause;
     }
     if (slow) {
-        call = [self ask:[Words(Status) arrayByAddingObjectsFromArray:@[@"--", folder.length ? folder : @"."]]];
+        call = [self ask:[MGWords(Status) arrayByAddingObjectsFromArray:@[@"--", folder.length ? folder : @"."]]];
         call.limit = Limit;
         MGGitStatus *part = (output = [call run:&problem]) ? [MGGitStatus parse:output] : nil;
         if (part) return [part with:part.changes partial:YES];
@@ -255,13 +259,13 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     return nil;
 }
 
-- (BOOL)refresh:(NSError **)error { return [[self act:Words(Status)] run:error] != nil; }
+- (BOOL)refresh:(NSError **)error { return [[self act:MGWords(Status)] run:error] != nil; }
 
 /// Those of the paths that an ignore rule fits. For each path Git goes through the whole index to see whether it knows the
 /// file, so `quick` leaves that out.
 - (NSArray<NSString *> *)ignored:(NSArray<NSString *> *)paths quick:(BOOL)quick error:(NSError **)error {
     if (!paths.count) return @[];
-    MGGitCall *call = [self ask:Words(quick ? @"check-ignore -z --stdin --no-index" : @"check-ignore -z --stdin")];
+    MGGitCall *call = [self ask:MGWords(quick ? @"check-ignore -z --stdin --no-index" : @"check-ignore -z --stdin")];
     call.notLiteral = YES;
     call.limit = Limit;
     call.names = paths;
@@ -290,7 +294,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     NSMutableArray<MGGitChange *> *rest = [NSMutableArray array], *folders = [NSMutableArray array];
     for (MGGitChange *c in status.changes) [c.isUntracked && c.isFolder ? folders : rest addObject:c];
     if (folders.count) {
-        NSData *list = [[self ask:[[Words(@"ls-files --others --exclude-standard -z --") arrayByAddingObjectsFromArray:[folders valueForKey:@"path"]] copy]] run:error];
+        NSData *list = [[self ask:[[MGWords(@"ls-files --others --exclude-standard -z --") arrayByAddingObjectsFromArray:[folders valueForKey:@"path"]] copy]] run:error];
         if (!list) return nil;
         NSArray<NSString *> *files = MGParts(list);
         if (files.count > MostNew) [rest addObjectsFromArray:folders];
@@ -322,7 +326,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     NSString *path = MGJoined(self.place.root, change.path);
     if (change.isUntracked) return [MGGitDiff added:path error:error];
     // The last commit, or nothing at all before the first one.
-    MGGitAnswer *answer = [[self ask:Words(@"rev-parse --quiet --verify HEAD^{commit}")] answer:error];
+    MGGitAnswer *answer = [[self ask:MGWords(@"rev-parse --quiet --verify HEAD^{commit}")] answer:error];
     if (!answer) return nil;
     if (answer.code != 0 && answer.code != 1) { if (error) *error = answer.problem; return nil; }
     NSString *base = answer.code ? [self nothing:error] : @"HEAD";
@@ -342,7 +346,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     NSMutableArray *new = [NSMutableArray array], *all = [NSMutableArray array];
     for (MGGitChange *c in changes) { [all addObjectsFromArray:c.paths]; if (c.isUntracked) [new addObject:c.path]; }
     MGGitCall *(^with)(NSString *, NSArray *, NSArray *) = ^(NSString *command, NSArray *more, NSArray *names) {
-        MGGitCall *call = [self act:[[Words(command) arrayByAddingObjectsFromArray:more] arrayByAddingObjectsFromArray:Words(FromInput)]];
+        MGGitCall *call = [self act:[[MGWords(command) arrayByAddingObjectsFromArray:more] arrayByAddingObjectsFromArray:MGWords(FromInput)]];
         call.names = names;
         return call;
     };
@@ -353,7 +357,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
 }
 
 - (NSString *)authorName:(NSString **)mail {
-    MGGitAnswer *answer = [[self ask:Words(@"-c user.useConfigOnly=true var GIT_AUTHOR_IDENT")] answer:nil];
+    MGGitAnswer *answer = [[self ask:MGWords(@"-c user.useConfigOnly=true var GIT_AUTHOR_IDENT")] answer:nil];
     NSString *name, *rest;
     if (!answer || answer.code || !MGCut(MGUTF8(answer.output), @" <", NO, &name, &rest)) return nil;
     MGCut(rest, @">", NO, mail, NULL);
@@ -385,7 +389,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
         else done = NO;
     }
     if (done) {
-        MGGitCall *call = [self act:[Words(@"restore --source=HEAD --staged --worktree") arrayByAddingObjectsFromArray:Words(FromInput)]];
+        MGGitCall *call = [self act:[MGWords(@"restore --source=HEAD --staged --worktree") arrayByAddingObjectsFromArray:MGWords(FromInput)]];
         call.names = names;
         done = [call run:error] != nil;
     }

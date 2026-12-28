@@ -257,20 +257,24 @@ Los archivos cifrados aquí se abren en la versión para Windows y al revés.
 
 # git arrow.triangle.branch Git y GitHub
 !git
-En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el número de archivos modificados. Una nube significa que el repositorio está en un servidor; un portátil, que está solo en este Mac. Haz clic en la rama para ver todas las órdenes.
+En una carpeta de un repositorio Git, la rama aparece junto a la ruta, con el número de archivos modificados. Una nube significa que el repositorio está en un servidor; un portátil, que está solo en este Mac. Haz clic en la rama para ver todas las órdenes. El menú Git y su icono en la barra de herramientas solo aparecen en una carpeta así.
 | `M` `N` `R` `!` | Modificado, nuevo, renombrado, en conflicto. Un punto señala una carpeta con cambios dentro. Los archivos que Git ignora aparecen atenuados.
 ^gitWindow: | Elige los archivos, escribe qué has cambiado y confirma. El commit se queda en este Mac hasta que lo envíes.
-^gitDiff: | Muestra línea por línea lo que ha cambiado desde el último commit.
-^gitHistory: | Todos los commits del archivo o la carpeta, con sus cambios.
+^gitDiff: | Dos versiones lado a lado o en una columna, con las palabras cambiadas marcadas. `Retorno` pasa a la diferencia siguiente. Arriba eliges otras versiones.
+^gitHistory: | Todos los commits con un gráfico de las ramas. Busca por descripción, autor, texto cambiado o número. Haz clic derecho en un commit para compararlo o para empezar allí una rama o una etiqueta.
 ^gitOnlyChanged: | Reúne todos los archivos modificados en una lista. La misma orden vuelve atrás.
 ^gitFetch: | Pregunta al servidor qué hay de nuevo. Ningún archivo cambia.
 ^gitPull: | Trae los commits nuevos del servidor a tu carpeta.
 ^gitPush: | Envía tus commits al servidor.
 ^gitNewBranch: | Empieza una línea de trabajo propia. En [Branch|git] cambias de una rama a otra.
+| [Find a branch] | A la izquierda en la ventana de Git: bastan unas letras del nombre. Con [All people] puedes ver solo las ramas de una persona.
 ^gitWeb: | Abre la página del repositorio en el navegador.
 ^gitCopyLink: | Copia la dirección del archivo en GitHub, por ejemplo para enviársela a alguien.
 | [Restore Last Version…] | Haz clic derecho en un archivo modificado. El actual va a la Papelera, y {undo:} lo devuelve.
 - **Servidor:** MarGib Files solo lo consulta cuando haces clic. Nunca pide una contraseña: Git usa el inicio de sesión que funciona en Terminal.
+- **¿GitHub no te deja entrar?** Elige [Sign In with the Browser]. La app muestra un código y tú lo escribes en la página de GitHub.
+- **Con una clave SSH** la dirección del servidor debe empezar por `git@`. Cámbiala una vez en Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **¿No hay Git en este Mac?** Haz clic en la indicación junto a la ruta y la app te ayuda a instalarlo.
 - **Los cambios distintos** en el servidor y en este Mac nunca se mezclan solos. La app te avisa y tú los fusionas en Terminal.
 > Algunos repositorios tienen programas propios. Git los ejecuta solo después de que digas que confías en el repositorio. Puedes retirarlo en los ajustes.
 

@@ -112,6 +112,7 @@ NSArray<MGToolColor *> *MGToolColors(void);
 
 @interface MGMain (Git) <NSMenuDelegate>
 - (void)watchGit;
+- (void)showGitCommands;
 /// Opens and closes the card with the commands under the branch of a panel.
 - (void)showGitCard:(MGPanel *)panel at:(NSView *)pill;
 /// Titles that depend on where the panel is.
@@ -121,6 +122,8 @@ NSArray<MGToolColor *> *MGToolColors(void);
 
 @interface MGMain (Toolbar) <NSToolbarDelegate>
 - (void)recolorToolbar;
+/// The icon of Git is there only in a repository.
+- (void)showGitTool;
 @end
 
 @interface MGMain (Menus) <NSMenuItemValidation>

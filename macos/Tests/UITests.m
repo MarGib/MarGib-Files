@@ -876,6 +876,51 @@ static void TestPathBar(void) {
     }
     [bar.subviews[3] performClick:nil];
     CHECK(clicked == 3);
+    // The button at the end never takes room from the last name, and never lies on anything.
+    __block int pressed = 0;
+    MGNeonButton *tail = [MGNeonButton symbol:@"rectangle.righthalf.inset.filled.arrow.right" tip:@"" run:^{ pressed++; }];
+    bar.tail = tail;
+    [bar update];
+    BOOL left = NO, there = NO;
+    for (CGFloat width = 60; width <= 800; width += 7) {
+        [bar setFrameSize:NSMakeSize(width, 22)];
+        bar.needsLayout = YES;
+        [bar layoutSubtreeIfNeeded];
+        if (tail.hidden) { left = YES; CHECK(!there); continue; }
+        there = YES;
+        CHECK(NSMaxX(tail.frame) == width);
+        for (NSButton *b in bar.subviews) {
+            if (b.hidden || b == tail) continue;
+            CHECK(NSMaxX(b.frame) <= NSMinX(tail.frame) && b.attributedTitle.size.width <= b.frame.size.width);
+        }
+    }
+    CHECK(left && there);
+    [tail performClick:nil];
+    CHECK(pressed == 1);
+}
+
+/// The button at the end of each path opens the folder of its own panel in the other one, whichever is in use.
+static void TestSameFolder(void) {
+    NSString *here = @"/usr/share", *beside = @"/usr/lib", *leftBefore = app.left.path, *rightBefore = app.right.path;
+    for (MGPanel *from in @[app.left, app.right]) {
+        MGPanel *to = from == app.left ? app.right : app.left;
+        for (MGPanel *active in @[from, to]) {
+            [from goTo:[MGPlace path:here] select:nil];
+            [to goTo:[MGPlace path:beside] select:nil];
+            UNTIL([from.path isEqualToString:here] && [to.path isEqualToString:beside]);
+            [active focusList];
+            MGNeonButton *tail = (id)((MGPathBar *)[from valueForKey:@"crumbs"]).tail;
+            CHECK(!tail.hidden && [tail.toolTip hasPrefix:L(@"Show This Folder in the Other Panel")] && tail.accessibilityLabel.length && tail.image);
+            [tail performClick:nil];
+            UNTIL([to.path isEqualToString:here]);
+            CHECK([from.path isEqualToString:here]);
+        }
+    }
+    Shot(@"same-folder");
+    [app.left goTo:[MGPlace path:leftBefore] select:nil];
+    [app.right goTo:[MGPlace path:rightBefore] select:nil];
+    UNTIL([app.left.path isEqualToString:leftBefore] && [app.right.path isEqualToString:rightBefore]);
+    [app.left focusList];
 }
 
 static MGSidebar *Sidebar(void) { return [app valueForKey:@"sidebar"]; }
@@ -995,13 +1040,22 @@ static void TestContrast(void) {
                 // Git: the letters of the signs, and code on the green and red lines of a comparison.
                 double signs = 99, code = 99;
                 for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) signs = MIN(signs, MIN(Contrast([theme ink:c], paper), Contrast([theme ink:c], stripe)));
+                double words = 99, lanes = 99, faint = 99;
                 for (NSColor *tone in @[theme.good, theme.bad]) {
-                    NSColor *line = [paper blendedColorWithFraction:theme.dark ? 0.16 : 0.1 ofColor:[tone colorUsingColorSpace:NSColorSpace.sRGBColorSpace]];
+                    NSColor *line = [theme mix:tone part:0.1];
                     signs = MIN(signs, Contrast([theme ink:tone], line));
-                    for (MGRole r = 0; r < MGRoles; r++) code = MIN(code, Contrast([theme colorOnTone:r], line));
+                    faint = MIN(faint, Contrast(theme.dimOnColor, line));        // the numbers of the lines
+                    words = MIN(words, Contrast(theme.text, [theme mark:tone part:0.28]));
+                    for (MGRole r = 0; r < MGRoles; r++) code = MIN(code, Contrast(r == MGRoleComment ? theme.dimOnColor : [theme colorForRole:r], line));
                 }
-                printf("         signs of Git %4.1f  changed code %4.1f\n", signs, code);
-                CHECK(signs >= 4.5 && code >= 4.5);
+                words = MIN(words, Contrast(theme.text, [theme mark:theme.warn part:0.35]));   // found by a search
+                // The history: lanes, initials and labels, also on the commit that is chosen.
+                NSColor *chosen = [theme mix:theme.accent part:0.1];
+                faint = MIN(faint, Contrast(theme.dimOnColor, chosen));
+                words = MIN(words, Contrast(theme.text, chosen));
+                for (NSUInteger i = 0; i < 6; i++) lanes = MIN(lanes, MIN(MIN(Contrast([theme lane:i], paper), Contrast([theme lane:i], stripe)), Contrast([theme lane:i], chosen)));
+                printf("         signs of Git %4.1f  changed code %4.1f  words %4.1f  dim %4.1f  lanes %4.1f\n", signs, code, words, faint, lanes);
+                CHECK(signs >= 4.5 && code >= 4.5 && words >= 4.5 && faint >= 4.5 && lanes >= 4.5);
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -1666,7 +1720,9 @@ static void MakeFilm(NSString *path, int seconds) {
     for (int i = 0; i < seconds; i++) {
         while (!in.readyForMoreMediaData) usleep(500);
         CVPixelBufferRef b = NULL;
-        CVPixelBufferPoolCreatePixelBuffer(NULL, a.pixelBufferPool, &b);
+        CVPixelBufferPoolRef pool = CVPixelBufferPoolRetain(a.pixelBufferPool);   // the writer may change it from its own thread
+        CVPixelBufferPoolCreatePixelBuffer(NULL, pool, &b);
+        CVPixelBufferPoolRelease(pool);
         CVPixelBufferLockBaseAddress(b, 0);
         memset(CVPixelBufferGetBaseAddress(b), 20 + i * 200 / seconds, CVPixelBufferGetBytesPerRow(b) * 180);
         CVPixelBufferUnlockBaseAddress(b, 0);
@@ -2424,6 +2480,7 @@ static void CheckReadable(NSWindow *window, NSString *where) {
 
 static void CheckFits(NSView *v, NSString *where) {
     static int depth;
+    if (!depth) [v.window layoutIfNeeded];
     if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"MG_READ"]) CheckReadable(v.window, where);
     depth++;
     CheckFitsInside(v, where);
@@ -2883,7 +2940,7 @@ static void RunTests(NSString *domain) {
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
         MeasureFeel();
-        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"git"]) { MeasureGit(); exit(failures != 0); }
+        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"git"]) { MeasureGit(); MeasureHistory(); exit(failures != 0); }
         if (![NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(0);
@@ -2929,6 +2986,7 @@ static void RunTests(NSString *domain) {
     TestUndoAndFilter();
     TestCursor();
     TestPathBar();
+    TestSameFolder();
     TestArrivals();
     TestSidebar();
     TestContrast();

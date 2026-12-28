@@ -257,20 +257,24 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 
 # git arrow.triangle.branch Git e GitHub
 !git
-In una cartella di un repository Git il branch sta accanto al percorso, con il numero di file modificati. Una nuvola indica che il repository è su un server, un portatile che è solo su questo Mac. Fai clic sul branch per vedere tutti i comandi.
+In una cartella di un repository Git il branch sta accanto al percorso, con il numero di file modificati. Una nuvola indica che il repository è su un server, un portatile che è solo su questo Mac. Fai clic sul branch per vedere tutti i comandi. Il menu Git e la sua icona nella barra degli strumenti ci sono solo in una cartella simile.
 | `M` `N` `R` `!` | Modificato, nuovo, rinominato, in conflitto. Un punto indica una cartella con modifiche all’interno. I file ignorati da Git sono attenuati.
 ^gitWindow: | Scegli i file, scrivi che cosa hai cambiato e conferma. Il commit resta su questo Mac finché non lo invii.
-^gitDiff: | Mostra riga per riga che cosa è cambiato dall’ultimo commit.
-^gitHistory: | Tutti i commit del file o della cartella, con le loro modifiche.
+^gitDiff: | Due versioni affiancate o in una colonna, con le parole modificate evidenziate. `Invio` passa alla differenza successiva. In alto scegli altre versioni.
+^gitHistory: | Tutti i commit con un grafico dei branch. Cerca per descrizione, autore, testo modificato o numero. Fai clic destro su un commit per confrontarlo o per cominciare lì un branch o un tag.
 ^gitOnlyChanged: | Mette tutti i file modificati in un elenco. Lo stesso comando torna indietro.
 ^gitFetch: | Chiede al server che cosa c’è di nuovo. Nessun file cambia.
 ^gitPull: | Porta i nuovi commit dal server nella tua cartella.
 ^gitPush: | Invia i tuoi commit al server.
 ^gitNewBranch: | Comincia una linea di lavoro a sé. In [Branch|git] passi da un branch all’altro.
+| [Find a branch] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [All people] puoi mostrare solo i branch di una persona.
 ^gitWeb: | Apre la pagina del repository nel browser.
 ^gitCopyLink: | Copia l’indirizzo del file su GitHub, per esempio per mandarlo a qualcuno.
 | [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
 - **Server:** MarGib Files lo interroga solo quando fai clic. Non chiede mai una password: Git usa l’accesso che funziona nel Terminale.
+- **GitHub non ti fa entrare?** Scegli [Sign In with the Browser]. L’app mostra un codice e tu lo scrivi nella pagina di GitHub.
+- **Con una chiave SSH** l’indirizzo del server deve cominciare con `git@`. Cambialo una volta nel Terminale: `git remote set-url origin git@github.com:name/repository.git`
+- **Manca Git su questo Mac?** Fai clic sull’indicazione accanto al percorso e l’app ti aiuta a installarlo.
 - **Modifiche diverse** sul server e su questo Mac non vengono mai mescolate da sole. L’app te lo dice e tu le unisci nel Terminale.
 > Alcuni repository hanno programmi propri. Git li esegue solo dopo che dici di fidarti del repository. Puoi tornare indietro nelle impostazioni.
 

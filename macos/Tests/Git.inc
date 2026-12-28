@@ -1,5 +1,6 @@
 // Tests of the Git core: the cases that all three systems share, then work with real repositories, all made here.
 #import "MGGitParts.h"
+#import "MGGitLog.h"
 
 #pragma mark - Shared cases
 
@@ -32,6 +33,57 @@ static NSArray *Described(NSArray<MGGitChange *> *changes) {
         if (c.isFolder) d[@"folder"] = @YES;
         if (c.isPartlyPrepared) d[@"partly"] = @YES;
         [all addObject:d];
+    }
+    return all;
+}
+
+#define THERE(path) (!access(P(path).fileSystemRepresentation, F_OK))
+/// The first commits of a history, as the window gets them.
+static NSArray<MGGitCommit *> *Read1(MGGit *git, NSString *path, BOOL isFile, void (^set)(MGGitLog *), MGGitLog **kept) {
+    MGGitLog *log = [[MGGitLog alloc] initWithGit:git];
+    log.path = path;
+    log.isFile = isFile;
+    if (set) set(log);
+    [log read:NSUIntegerMax];
+    for (NSDate *start = NSDate.date; !log.isDone && -start.timeIntervalSinceNow < 20;) [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
+    CHECK(log.isDone);
+    if (kept) *kept = log;
+    return log.problem ? nil : log.commits;
+}
+static NSArray<MGGitCommit *> *Past(MGGit *git, NSString *path, BOOL isFile) { return Read1(git, path, isFile, nil, NULL); }
+static NSError *WhyNoPast(MGGit *git) { MGGitLog *log; Read1(git, @"", NO, nil, &log); return log.problem; }
+/// What a search finds, in the order of the history.
+static NSArray<NSString *> *FindIn(MGGitLog *log, NSString *text, MGGitSearch how) {
+    NSMutableSet *all = [NSMutableSet set];
+    __block BOOL done = NO;
+    [log find:text by:how found:^(NSArray *commits, BOOL isDone, NSError *error) { [all addObjectsFromArray:commits]; done = isDone; CHECK(!error, @"%@", error.gitDetails); }];
+    for (NSDate *start = NSDate.date; !done && -start.timeIntervalSinceNow < 20;) [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
+    NSMutableArray *names = [NSMutableArray array];
+    for (MGGitCommit *c in log.commits) if ([all containsObject:c.identifier]) [names addObject:c.subject];
+    return names;
+}
+/// "0 i0 p1 o0": the column of the commit, and every line of its row.
+static NSArray<NSString *> *Lanes(NSArray<MGGitCommit *> *commits, NSString *head) {
+    MGGitGraph *graph = [[MGGitGraph alloc] initWithHead:head];
+    NSMutableData *rows = [NSMutableData data], *lanes = [NSMutableData data];
+    for (MGGitCommit *c in commits) { [graph add:c]; if (commits.count % 2) [graph take:rows lanes:lanes]; }
+    [graph take:rows lanes:lanes];
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSUInteger i = 0; i < rows.length / sizeof(MGGitRowLanes); i++) {
+        MGGitRowLanes row = ((const MGGitRowLanes *)rows.bytes)[i];
+        NSMutableString *text = [NSMutableString stringWithFormat:@"%d", row.column];
+        for (int k = 0; k < row.count; k++) {
+            MGGitLane l = ((const MGGitLane *)lanes.bytes)[row.at + k];
+            [text appendFormat:@" %c%d", "pio"[l.way], l.column];
+            CHECK(l.color < MGGitColors);
+            for (int j = 0; j < k; j++) {
+                MGGitLane other = ((const MGGitLane *)lanes.bytes)[row.at + j];
+                if (other.way != l.way || abs(other.column - l.column) != 1 || l.way == MGGitIn) continue;
+                CHECK(other.color != l.color, @"%@: two of color %d next to each other", text, l.color);
+            }
+        }
+        if (row.more) [text appendString:@" …"];
+        [all addObject:text];
     }
     return all;
 }
@@ -99,15 +151,91 @@ static void TestGitCases(void) {
     }
     for (NSDictionary *c in Cases(@"log")) {
         NSMutableArray *all = [NSMutableArray array];
-        for (MGGitCommit *m in [MGGitCommit parse:Bytes(c[@"output"])]) [all addObject:@{ @"id": m.identifier, @"parents": m.parents, @"author": m.author, @"time": @(m.time), @"subject": m.subject }];
+        for (MGGitCommit *m in [MGGitCommit parse:Bytes(c[@"output"])]) [all addObject:@{ @"id": m.identifier, @"parents": m.parents, @"author": m.author, @"email": m.mail, @"time": @(m.time), @"subject": m.subject }];
         MATCH(all, c[@"commits"], @"log");
     }
     for (NSDictionary *c in Cases(@"files")) MATCH(Described([MGGitCommit parseFiles:Bytes(c[@"output"])]), c[@"changes"], @"files");
-    for (NSDictionary *c in Cases(@"branches")) {
+    for (NSDictionary *c in Cases(@"references")) {
         NSMutableArray *all = [NSMutableArray array];
-        for (MGGitBranch *b in [MGGitBranch parse:c[@"output"] remotes:c[@"remotes"]])
-            [all addObject:@{ @"name": b.name, @"remote": b.remote ?: NSNull.null, @"current": @(b.isCurrent), @"upstream": b.upstream ?: NSNull.null, @"gone": @(b.isGone), @"time": @(b.time) }];
+        NSArray<MGGitBranch *> *found = [MGGitBranch parse:c[@"output"] remotes:c[@"remotes"]];
+        for (MGGitBranch *b in found)
+            [all addObject:@{ @"kind": @[@"here", @"server", @"tag"][b.kind], @"name": b.name, @"remote": b.remote ?: NSNull.null, @"commit": b.identifier, @"current": @(b.isCurrent), @"upstream": b.upstream ?: NSNull.null, @"gone": @(b.isGone),
+                @"ahead": @(b.ahead), @"behind": @(b.behind), @"author": b.author, @"mail": b.mail, @"time": @(b.time), @"subject": b.subject }];
         MATCH(all, c[@"branches"], @"branches");
+        MATCH([[MGGitBranch listed:found] valueForKey:@"shown"], c[@"listed"], @"listed");
+        NSMutableArray *people = [NSMutableArray array];
+        for (MGGitPerson *p in [MGGitPerson of:[MGGitBranch listed:found]]) [people addObject:@[p.name, p.mail, @(p.count)]];
+        MATCH(people, c[@"people"], @"people");
+    }
+    for (NSArray *c in Cases(@"branch_search")) {
+        MGGitBranch *b = [MGGitBranch parse:[NSString stringWithFormat:@"refs/heads/%@\0%@\0\0 \0\0\0a\0<a>\0%d\0x\n", c[0], @"1", 1] remotes:@[]].firstObject;
+        NSMutableIndexSet *places = [NSMutableIndexSet indexSet];
+        CHECK([b has:[MGGitBranch wordsOf:c[1]] places:places] == [c[2] boolValue], @"%@", c);
+    }
+    for (NSArray *c in Cases(@"initials")) MATCH([MGGitPerson initials:c[0]], [c[1] length] ? c[1] : @"?", c[0]);
+    MATCH([MGGitPerson initials:@"Łukasz von Żak"], @"ŁV", @"three words");
+    MATCH([MGGitPerson initials:@"a.nowak"], @"AN", @"a login");
+    MATCH([MGGitPerson initials:@"山田 太郎"], @"山", @"wide signs");
+    for (NSArray *c in Cases(@"person_color")) CHECK([MGGitPerson colorOf:c[0]] == [c[1] unsignedIntegerValue], @"%@", c);
+    for (NSDictionary *c in Cases(@"branches")) {
+        NSMutableDictionary *found = [@{ @"here": [NSMutableArray array], @"server": [NSMutableArray array], @"tags": [NSMutableArray array] } mutableCopy];
+        NSArray<MGGitBranch *> *all = [MGGitBranch listed:[MGGitBranch parse:c[@"output"] remotes:c[@"remotes"]]];
+        for (MGGitBranch *b in all)
+            [found[@[@"here", @"server", @"tags"][b.kind]] addObject:b.kind == MGGitTag ? @{ @"name": b.name, @"id": b.identifier, @"time": @(b.time) } :
+                @{ @"name": b.name, @"remote": b.remote ?: NSNull.null, @"current": @(b.isCurrent), @"upstream": b.upstream ?: NSNull.null, @"gone": @(b.isGone), @"ahead": @(b.ahead), @"behind": @(b.behind),
+                    @"id": b.identifier, @"author": b.author, @"email": b.mail, @"time": @(b.time), @"subject": b.subject }];
+        for (NSString *group in found) MATCH(found[group], c[group], group);
+        NSMutableArray *people = [NSMutableArray array];
+        for (MGGitPerson *p in [MGGitPerson of:[all filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGGitBranch *b, id x) { return b.kind != MGGitTag; }]]]) [people addObject:@[p.name, p.mail, @(p.count)]];
+        MATCH(people, c[@"people"], @"people of all systems");
+    }
+    for (NSDictionary *c in Cases(@"next_step")) {
+        NSInteger (^number)(NSString *) = ^NSInteger(NSString *key) { return c[key] == NSNull.null ? -1 : [c[key] integerValue]; };
+        MGGitNext next = MGGitNextStep([c[@"unfinished"] boolValue], number(@"conflicts"), number(@"changes"), number(@"ahead"), number(@"behind"), [c[@"server"] boolValue]);
+        NSString *wanted = c[@"next"] == NSNull.null ? @"" : [[c[@"next"] componentsSeparatedByString:@" "] firstObject];
+        NSString *found = @[@"", @"finish", @"pull", @"commit", @"push"][next];
+        CHECK([found isEqualToString:[wanted isEqualToString:@"solve"] ? @"finish" : wanted], @"%@: %@", c[@"what"], found);
+    }
+    for (NSDictionary *c in Cases(@"counts")) {   // the files come before their numbers
+        NSMutableData *text = [NSMutableData data];
+        for (NSString *path in c[@"counts"]) { [text appendData:Bytes([@":100644 100644 1111111 2222222 M" stringByAppendingFormat:@"%C%@%C", (unichar)0, path, (unichar)0])]; }
+        [text appendData:Bytes(c[@"output"])];
+        NSArray<MGGitChange *> *files = [MGGitCommit parseFiles:text];
+        CHECK(files.count == [c[@"counts"] count], @"numbers of files");
+        for (MGGitChange *f in files) { NSArray *n = c[@"counts"][f.path]; CHECK((NSNull *)n == NSNull.null ? f.added <= 0 && f.removed <= 0 : f.added == [n[0] integerValue] && f.removed == [n[1] integerValue], @"%@", f.path); }
+    }
+    for (NSDictionary *c in Cases(@"lanes")) {
+        MGGitGraph *graph = [[MGGitGraph alloc] initWithHead:c[@"head"]];
+        NSMutableData *text = [NSMutableData data], *rows = [NSMutableData data], *lanes = [NSMutableData data];
+        for (NSArray *one in c[@"commits"]) { [text appendData:Bytes([NSString stringWithFormat:@"%@\037%@\037a\037\0371\037x", one[0], [one[1] componentsJoinedByString:@" "]])]; [text appendBytes:"" length:1]; }
+        for (MGGitCommit *one in [MGGitCommit parse:text]) [graph add:one];
+        [graph take:rows lanes:lanes];
+        NSArray<NSDictionary *> *wanted = c[@"rows"];
+        CHECK(rows.length / sizeof(MGGitRowLanes) == wanted.count, @"%@", c[@"what"]);
+        for (NSUInteger i = 0; i < wanted.count && i < rows.length / sizeof(MGGitRowLanes); i++) {
+            MGGitRowLanes row = ((const MGGitRowLanes *)rows.bytes)[i];
+            NSDictionary *parts = @{ @"past": [NSMutableSet set], @"above": [NSMutableSet set], @"below": [NSMutableSet set] };
+            for (int k = 0; k < row.count; k++) { MGGitLane l = ((const MGGitLane *)lanes.bytes)[row.at + k]; [parts[@[@"past", @"above", @"below"][l.way]] addObject:@[@(l.column), @(l.color)]]; }
+            CHECK(row.column == [wanted[i][@"lane"] intValue] && row.color == [wanted[i][@"color"] intValue], @"%@, row %lu: %d in color %d", c[@"what"], (unsigned long)i, row.column, row.color);
+            for (NSString *part in parts) CHECK([parts[part] isEqual:[NSSet setWithArray:wanted[i][part]]], @"%@, row %lu, %@: %@", c[@"what"], (unsigned long)i, part, parts[part]);
+        }
+    }
+    for (NSDictionary *c in Cases(@"graph")) {
+        NSMutableData *text = [NSMutableData data];
+        for (NSArray *one in c[@"commits"]) { [text appendData:Bytes([NSString stringWithFormat:@"%@\037%@\037a\037\0371\037x", one[0], [one[1] componentsJoinedByString:@" "]])]; [text appendBytes:"" length:1]; }
+        NSArray *commits = [MGGitCommit parse:text];
+        for (NSString *head in @[[commits.firstObject identifier] ?: @"", @"", [commits.lastObject identifier] ?: @""]) MATCH(Lanes(commits, head.length ? head : nil), c[@"rows"], c[@"what"]);
+    }
+    for (NSDictionary *c in Cases(@"words")) {
+        NSIndexSet *gone, *new;
+        BOOL alike = [MGGitDiff words:c[@"before"] to:c[@"after"] removed:&gone added:&new];
+        NSArray *(^texts)(NSIndexSet *, NSString *) = ^(NSIndexSet *set, NSString *line) {
+            NSMutableArray *all = [NSMutableArray array];
+            [set enumerateRangesUsingBlock:^(NSRange r, BOOL *stop) { [all addObject:[line substringWithRange:r]]; }];
+            return all;
+        };
+        MATCH(alike ? texts(gone, c[@"before"]) : nil, c[@"removed"], c[@"before"]);
+        MATCH(alike ? texts(new, c[@"after"]) : nil, c[@"added"], c[@"after"]);
     }
     for (NSArray *c in Cases(@"secret")) CHECK([MGGit isSecret:c[0]] == [c[1] boolValue], @"%@", c[0]);
 }
@@ -233,7 +361,7 @@ static void TestGitTrust(void) {
         RunGit(name, @[@"config", settings[i][0], settings[i][1]]);
         Write([name stringByAppendingString:@"/.gitattributes"], @"* filter=x diff=x\n");
         Write([name stringByAppendingString:@"/a.txt"], @"ONE\nTWO\nTHREE\n");   // as long as before, so Git has to read it
-        CHECK(FOUND([git status:@"" error:&error]).count == 1 && FOUND([git log:@"" file:NO skip:0 error:&error]).count == 1
+        CHECK(FOUND([git status:@"" error:&error]).count == 1 && WhyNoPast(git).gitFound.count == 1
               && FOUND([git ignoredIn:@"" names:@[@"a.txt"] error:&error]).count == 1, @"%@", settings[i][0]);
         CHECK(!HasRun(), @"%@", settings[i][0]);
         EQUAL(Head(git.place), @"branch:main");
@@ -297,7 +425,7 @@ static void TestGitHooks(void) {
     Commit(git, @"Second", changes);
     CHECK(HasRun());
     Program(@"git/hooks/.git/hooks/pre-commit", @"exit 0");   // another content is another program
-    CHECK(FOUND([git createBranch:@"x" error:&error]).count == 3);
+    CHECK(FOUND([git createBranch:@"x" at:nil error:&error]).count == 3);
 
     // A broken repository does not lead to the one above. With a colon in the path Git cannot be told where to stop.
     NSString *program = Program(@"git/evil.sh", @"cat");
@@ -336,8 +464,8 @@ static void TestGitNames(void) {
     CHECK(Changes(git).count == odd.count);
     for (MGGitChange *c in Changes(git)) {
         EQUAL([[git diff:c error:nil].lines valueForKey:@"kind"], (@[@(MGGitRemoved), @(MGGitAdded)]));
-        CHECK([git log:c.path file:YES skip:0 error:nil].count == 1, @"%@", c);
-        CHECK([git log:[git.place relative:P(at(c.path))] file:YES skip:0 error:nil].count == 1, @"%@", c);
+        CHECK(Past(git, c.path, YES).count == 1, @"%@", c);
+        CHECK(Past(git, [git.place relative:P(at(c.path))], YES).count == 1, @"%@", c);
     }
     EQUAL(StatusOf(git).commit, Sh(@"git/names", @"rev-parse HEAD"));
 
@@ -391,9 +519,9 @@ static void TestGitCommit(void) {
     Commit(git, @"# Zażółć\n\n-- text  \n", chosen);
     EQUAL(Listed(all()), @"N new/.env, N new/film, N other, N prepared");
     EQUAL(Sh(@"git/commit", @"diff --cached --name-only"), @"prepared");
-    NSArray<MGGitCommit *> *log = [git log:@"" file:NO skip:0 error:nil];
+    NSArray<MGGitCommit *> *log = Past(git, @"", NO);
     CHECK(log.count == 3 && [log[0].subject isEqualToString:@"# Zażółć"] && [log[0].author isEqualToString:@"Żaneta Test"]);
-    EQUAL([git messageOf:log[0] error:nil], @"# Zażółć\n\n-- text");
+    EQUAL([git messageOf:log[0] mail:NULL error:nil], @"# Zażółć\n\n-- text");
     NSArray<MGGitChange *> *files = [git filesOf:log[0] error:nil];
     EQUAL(Listed(files), @"M a.txt, D gone, R new name, N new/deep/b.txt");
     NSMutableArray *added = [NSMutableArray array];
@@ -401,9 +529,7 @@ static void TestGitCommit(void) {
     EQUAL(added, @[@"TWO"]);
     // The first commit has nothing before it, and a file keeps its past under a new name.
     CHECK([git filesOf:log[2] error:nil][0].sign == MGSignNew);
-    EQUAL([[git log:@"" file:NO skip:2 error:nil] valueForKey:@"identifier"], @[log[2].identifier]);
-    CHECK([git log:@"new name" file:YES skip:0 error:nil].count == 2 && [git log:@"new name" file:YES skip:1 error:nil].count == 1
-          && [git log:@"new name" file:YES skip:9 error:nil].count == 0 && [git log:@"new" file:NO skip:0 error:nil].count == 1);
+    CHECK(Past(git, @"new name", YES).count == 2 && Past(git, @"new", NO).count == 1);
     CHECK(![git commit:@[] message:@"x" error:nil] && ![git commit:all() message:@"  \n" error:nil]);
 
     // An author is needed.
@@ -411,7 +537,7 @@ static void TestGitCommit(void) {
     Sh(@"git/author", @"init -q");
     git = Open(@"git/author");
     Write(@"git/author/a", @"x");
-    NSArray *none = [git log:@"" file:NO skip:0 error:nil];
+    NSArray *none = Past(git, @"", NO);
     CHECK(none && !none.count && !git.hasAuthor && WHY([git commit:Changes(git) message:@"x" error:&error]) == MGGitNoAuthor);
     EQUAL(Listed(Changes(git)), @"N a");
     CHECK(Changes(git)[0].isUntracked && [git setAuthor:@"Zażółć Gęślą" email:@"z@example.org" error:nil]);
@@ -438,7 +564,7 @@ static void TestGitDiff(void) {
     CHECK(diffs[3].lines[0].text.length == 2 << 20 && diffs[3].isCut);
     Sh(@"git/diff", @"add wide");   // Git itself is stopped when more comes than is shown
     CHECK([git diff:ChangeOf(Changes(git), @"wide") error:nil].isCut);
-    MGGitCommit *image = [git log:@"image" file:YES skip:0 error:nil][0];
+    MGGitCommit *image = Past(git, @"image", YES)[0];
     MGGitDiff *diff = [git diff:[git filesOf:image error:nil][0] in:image error:nil];
     CHECK(diff.isBinary && diff.sizeBefore == 0 && diff.sizeAfter == 3);
 }
@@ -476,7 +602,7 @@ static void TestGitManyInTheWay(void) {
     MGGit *git = Repository(@"git/many");
     for (int i = 0; i < 12; i++) Write([NSString stringWithFormat:@"git/many/f%02d.txt", i], @"one\n");
     Commit(git, @"Many", Changes(git));
-    CHECK([git createBranch:@"other" error:nil]);
+    CHECK([git createBranch:@"other" at:nil error:nil]);
     for (int i = 0; i < 12; i++) Write([NSString stringWithFormat:@"git/many/f%02d.txt", i], @"two\n");
     Commit(git, @"All", Changes(git));
     for (int i = 0; i < 12; i++) Write([NSString stringWithFormat:@"git/many/f%02d.txt", i], @"three\n");
@@ -488,8 +614,8 @@ static void TestGitManyInTheWay(void) {
 static void TestGitBranches(void) {
     MGGit *git = Repository(@"git/branches");
     CHECK([git isBranchName:@"fix/ą"]);
-    for (NSString *name in @[@"", @"a b", @"-x", @"a..b", @"@{-1}", @"x.lock"]) CHECK(![git isBranchName:name] && ![git createBranch:name error:nil], @"%@", name);
-    CHECK([git createBranch:@"fix/ą" error:nil]);
+    for (NSString *name in @[@"", @"a b", @"-x", @"a..b", @"@{-1}", @"x.lock"]) CHECK(![git isBranchName:name] && ![git createBranch:name at:nil error:nil], @"%@", name);
+    CHECK([git createBranch:@"fix/ą" at:nil error:nil]);
     Write(@"git/branches/a.txt", @"other\n");
     Commit(git, @"On the branch", Changes(git));
     NSArray<MGGitBranch *> *all = [git branches:nil];
@@ -502,7 +628,7 @@ static void TestGitBranches(void) {
     CHECK(!error.gitDetails);
     EQUAL(Read(@"git/branches/a.txt"), @"not recorded\n");
     Commit(git, @"Again", Changes(git));
-    CHECK([git switchTo:main error:nil] && [StatusOf(git).branch isEqualToString:@"main"] && ![git createBranch:@"fix/ą" error:nil]);
+    CHECK([git switchTo:main error:nil] && [StatusOf(git).branch isEqualToString:@"main"] && ![git createBranch:@"fix/ą" at:nil error:nil]);
     // In the middle of a merge.
     Write(@"git/branches/a.txt", @"third\n");
     Commit(git, @"Third", Changes(git));
@@ -522,7 +648,148 @@ static void TestGitBranches(void) {
     Write(@"git/tables/a.txt", @"x");
     Commit(git, @"First", Changes(git));
     NSString *branch;
-    CHECK([git createBranch:@"fix" error:nil] && [StatusOf(git).branch isEqualToString:@"fix"] && [git target:NULL branch:&branch isNew:NULL] && [branch isEqualToString:@"fix"] && [git branches:nil].count == 2);
+    CHECK([git createBranch:@"fix" at:nil error:nil] && [StatusOf(git).branch isEqualToString:@"fix"] && [git target:NULL branch:&branch isNew:NULL] && [branch isEqualToString:@"fix"] && [git branches:nil].count == 2);
+}
+
+/// The graph, the search, and two versions next to each other.
+static void TestGitPast(void) {
+    MGGit *git = Repository(@"git/past");
+    NSString *f = @"git/past";
+    MGGitLog *log;
+    NSError *error;
+    CHECK([Past(git, @"", NO) count] == 1);
+    Write(@"git/past/żółw.txt", @"raz\ndwa\ntrzy\ncztery\npięć\nsześć\nsiedem\nosiem\ndziewięć\nbez końca");
+    [Bytes(@"\0bin") writeToFile:P(@"git/past/obraz.bin") atomically:NO];
+    Commit(git, @"Second [x] (y)", Changes(git));
+    NSString *second = Past(git, @"", NO)[0].identifier;
+    CHECK([git createTag:@"v1" at:second message:@"" error:nil] && [git createTag:@"v2" at:second message:@"Zażółć\nnotes" error:nil] && ![git createTag:@"v2" at:second message:@"" error:&error]);
+    for (NSString *name in @[@"", @"-d", @"a b", @"a..b"]) CHECK(![git isTagName:name] && ![git createTag:name at:second message:nil error:nil], @"%@", name);
+    CHECK([git createBranch:@"side" at:Past(git, @"", NO)[1].identifier error:nil] && [Listed(Changes(git)) isEqualToString:@""] && !THERE(@"git/past/obraz.bin"));
+    Write(@"git/past/b.txt", @"side\n");
+    Commit(git, @"On the side", Changes(git));
+    CHECK([git createBranch:@"third" at:second error:nil]);
+    Write(@"git/past/c.txt", @"needle.*\n");
+    Commit(git, @"Third", Changes(git));
+    Sh(f, @"switch -q main");
+    Sh(f, @"-c user.name=Ola -c user.email=ola@example.org merge -q --no-edit side third");
+    Write(@"git/past/a.txt", @"one\n");
+    Sh(f, @"stash -q");
+
+    // The stash is nobody's history, and the lanes come out as in the shared cases.
+    NSArray<MGGitCommit *> *all = Read1(git, @"", NO, ^(MGGitLog *l) { l.hasChanges = YES; }, &log);
+    CHECK(all.count == 6 && !all[0].identifier.length && all[1].parents.count == 2 && log.hasGraph, @"%@", [all valueForKey:@"subject"]);
+    const MGGitLane *lanes;
+    MGGitRowLanes row = [log row:0 lanes:&lanes];
+    CHECK(row.count == 1 && !row.column && !row.color && lanes[0].way == MGGitOut);
+    row = [log row:1 lanes:&lanes];
+    CHECK(row.count == 3 && lanes[0].way == MGGitIn && lanes[2].column == 1);
+    CHECK([log row:99 lanes:&lanes].count == 0);
+    EQUAL([FindIn(log, @"side", MGGitSearchWords) firstObject], all[1].subject);
+    CHECK(FindIn(log, @"SECOND [X] (y)", MGGitSearchWords).count == 1 && FindIn(log, @"ola", MGGitSearchWords).count == 1 && !FindIn(log, @"nothing", MGGitSearchWords).count);
+    EQUAL(FindIn(log, @"NEEDLE.*", MGGitSearchChanges), @[@"Third"]);
+    CHECK(!FindIn(log, @"needleX", MGGitSearchChanges).count);
+    for (NSString *name in @[@"v2", @"v1", [second substringToIndex:8]]) EQUAL(FindIn(log, name, MGGitSearchName), @[@"Second [x] (y)"]);
+    CHECK(!FindIn(log, @"--all", MGGitSearchName).count && !FindIn(log, @"nope", MGGitSearchName).count);
+    CHECK(Read1(git, @"", NO, ^(MGGitLog *l) { l.from = @"refs/heads/third"; }, NULL).count == 3);
+    CHECK(Read1(git, @"", NO, ^(MGGitLog *l) { l.mail = @"OLA@example.org"; }, &log).count == 1 && !log.hasGraph);
+    CHECK(FindIn(log, @"side", MGGitSearchWords).count == 1);
+    CHECK(Past(git, @"żółw.txt", YES).count == 1);
+
+    // Two versions, in both directions.
+    NSString *(^between)(NSString *, NSString *) = ^(NSString *a, NSString *b) {
+        NSMutableArray *list = [NSMutableArray array];
+        NSArray *files = [git changesFrom:a to:b paths:nil error:nil];
+        CHECK(files);
+        for (MGGitChange *c in files) [list addObject:[NSString stringWithFormat:@"%@ %@ %ld %ld", MGSignLetter(c.sign), c.path, (long)c.added, (long)c.removed]];
+        return [list componentsJoinedByString:@", "];
+    };
+    EQUAL(between(second, @"refs/heads/third"), @"N c.txt 1 0");
+    EQUAL(between(@"refs/heads/third", second), @"D c.txt 0 1");
+    EQUAL(between(@"refs/heads/side", @"refs/tags/v2"), @"D b.txt 0 1, N obraz.bin -1 -1, N żółw.txt 10 0");
+    rename(P(@"git/past/żółw.txt").UTF8String, P(@"git/past/żaba.txt").UTF8String);
+    Sh(f, @"add -A");
+    Write(@"git/past/a.txt", @"one\n  two\nthree\n");
+    Write(@"git/past/new", @"x\ny\n");
+    EQUAL(between(@"HEAD", nil), @"M a.txt 1 1, N new -1 -1, R żaba.txt 0 0");
+    EQUAL(between(nil, @"HEAD"), @"M a.txt 1 1, D new -1 -1, R żółw.txt 0 0");
+    NSArray<MGGitChange *> *files = [git changesFrom:@"HEAD" to:nil paths:nil error:nil];
+    MGGitDiff *diff = [git diff:files[0] from:@"HEAD" to:nil whole:YES ignoreSpaces:NO error:nil];
+    CHECK(diff.lines.count == 4 && [diff partnerOf:1] == 2 && [diff partnerOf:2] == 1 && [diff partnerOf:0] == NSNotFound);
+    CHECK([git diff:files[0] from:@"HEAD" to:nil whole:YES ignoreSpaces:YES error:nil].lines.count == 0);
+    diff = [git diff:[git changesFrom:nil to:@"HEAD" paths:nil error:nil][1] from:nil to:@"HEAD" whole:NO ignoreSpaces:NO error:nil];
+    CHECK(diff.lines.count == 2 && diff.lines[0].kind == MGGitRemoved && diff.lines[1].old == 2);
+    EQUAL(([[git changesFrom:@"HEAD" to:nil paths:@[@"new"] error:nil] valueForKey:@"path"]), @[@"new"]);
+    diff = [git diff:[git changesFrom:@"refs/heads/side" to:@"v2" paths:@[@"obraz.bin"] error:nil][0] from:@"refs/heads/side" to:@"v2" whole:YES ignoreSpaces:NO error:nil];
+    CHECK(diff.isBinary && diff.sizeAfter == 4 && !diff.sizeBefore);
+    CHECK([git content:@"obraz.bin" in:@"v2" most:100].length == 4 && ![git content:@"obraz.bin" in:@"v2" most:3] && ![git content:@"obraz.bin" in:@"refs/heads/side" most:100] && [git content:@"new" in:nil most:4].length == 4);
+    CHECK([git save:@"żółw.txt" in:@"v2" to:P(@"git/copy.txt") error:nil] && [Read(@"git/copy.txt") hasSuffix:@"bez końca"]);
+    CHECK(![git save:@"nothing" in:@"v2" to:P(@"git/none.txt") error:&error] && !THERE(@"git/none.txt") && ![git save:@"a.txt" in:@"v2" to:P(@"git/no folder/x") error:&error]);
+    CHECK([git savePatch:second to:P(@"git/second.patch") error:nil] && [Read(@"git/second.patch") hasPrefix:@"From "] && [Read(@"git/second.patch") containsString:@"+raz"]);
+    NSInteger before, after;
+    CHECK([git count:&before :&after from:@"refs/heads/side" to:@"refs/heads/third"] && before == 1 && after == 2);
+    EQUAL([git commonOf:@"refs/heads/side" and:@"refs/heads/third" error:nil], all.lastObject.identifier);
+
+    // A repository that names programs for comparing: none of them may run, not even after the user agreed.
+    Write(@"git/past/.gitattributes", @"* diff=evil\n");
+    Sh(f, @"add .");
+    Sh(f, @"commit -qm Evil");
+    Sh(f, [NSString stringWithFormat:@"config diff.evil.textconv %@", P(@"evil")]);
+    Program(@"evil", @"cat \"$1\"");
+    HasRun();
+    CHECK(![git changesFrom:second to:nil paths:nil error:&error] && error.gitFound.count);
+    [git trust:error.gitFound];
+    Read1(git, @"", NO, nil, &log);
+    CHECK(FindIn(log, @"needle", MGGitSearchChanges).count == 1);
+    for (MGGitChange *c in [git changesFrom:second to:nil paths:nil error:nil]) [git diff:c from:second to:nil whole:YES ignoreSpaces:NO error:nil];
+    CHECK([git savePatch:@"HEAD" to:P(@"git/evil.patch") error:nil]);
+    CHECK(!HasRun());
+
+    // Two beginnings, and nothing in common.
+    Sh(f, @"switch -q --orphan alone");
+    Write(@"git/past/z", @"z");
+    Sh(f, @"add z");
+    Sh(f, @"commit -qm Alone");
+    CHECK(![git commonOf:@"alone" and:@"main" error:&error] && Past(git, @"", NO).count == 7);
+
+    // Commits of a server, and the branch that others are compared with.
+    CHECK(![git isSent:second]);
+    Sh(f, @"config --remove-section diff.evil");
+    Sh(@"git", @"init -q --bare past.git");
+    Sh(f, @"remote add origin ../past.git");
+    Sh(f, @"push -q origin third main:trunk");
+    git = Open(@"git/past");
+    CHECK([git isSent:second] && ![git isSent:@"alone"]);
+    EQUAL([git mainOf:[git references:nil]].name, @"main");
+    Sh(f, @"symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/trunk");
+    EQUAL([git mainOf:[git references:nil]].reference, @"refs/remotes/origin/trunk");
+    Sh(f, @"symbolic-ref -d refs/remotes/origin/HEAD");
+    Sh(f, @"branch -m main old");
+    CHECK(![git mainOf:[git references:nil]]);
+
+    // Git waits as long as nobody looks further, and stops when nobody looks at all.
+    MGGit *many = Repository(@"git/many");
+    NSMutableString *import = [NSMutableString stringWithString:@"reset refs/heads/main\n"];
+    for (int i = 1; i <= 9000; i++) [import appendFormat:@"commit refs/heads/main\nauthor A <a@b> %d +0000\ncommitter A <a@b> %d +0000\ndata 40\n%040d\n\n", i, i, i];
+    [MGProcess run:gitScript arguments:@[@"fast-import", @"--quiet", @"--force"] folder:P(@"git/many") input:Bytes(import)];
+    log = [[MGGitLog alloc] initWithGit:many];
+    __block int calls = 0;
+    log.changed = ^{ calls++; };
+    [log read:100];
+    void (^wait)(double) = ^(double seconds) { [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]]; };
+    for (int i = 0; i < 200 && !log.commits.count; i++) wait(0.01);
+    wait(0.2);
+    NSUInteger first = log.commits.count;
+    CHECK(first >= 100 && first < 3000 && !log.isDone, @"%lu", first);
+    [log read:first + 1];
+    for (int i = 0; i < 200 && log.commits.count == first; i++) wait(0.01);
+    CHECK(log.commits.count > first && !log.isDone);
+    [log stop];
+    int were = calls;
+    wait(0.2);
+    CHECK(calls == were);
+    NSArray<MGGitCommit *> *whole = Past(many, @"", NO);
+    EQUAL(([NSString stringWithFormat:@"%lu", whole.count]), Sh(@"git/many", @"rev-list --count --branches --remotes --tags HEAD"));
+    CHECK([NSSet setWithArray:[whole valueForKey:@"identifier"]].count == whole.count);
 }
 
 static void TestGitServer(void) {
@@ -559,11 +826,11 @@ static void TestGitServer(void) {
     Sh(@"git/two", @"checkout -q a.txt");
     CHECK([two pull:nil progress:nil error:nil]);
     EQUAL(Read(@"git/two/a.txt"), @"mine\n");
-    MGGitCommit *merge = [two log:@"" file:NO skip:0 error:nil][0];
+    MGGitCommit *merge = Past(two, @"", NO)[0];
     CHECK(merge.parents.count == 2 && [two filesOf:merge error:nil].count == 1);
 
     // A branch that is only on the server, then gone from it.
-    CHECK([one createBranch:@"extra" error:nil] && [one push:nil progress:nil error:nil] == MGGitSentDone && [two fetch:nil progress:nil error:nil]);
+    CHECK([one createBranch:@"extra" at:nil error:nil] && [one push:nil progress:nil error:nil] == MGGitSentDone && [two fetch:nil progress:nil error:nil]);
     MGGitBranch *extra = nil;
     for (MGGitBranch *b in [two branches:nil]) if ([b.name isEqualToString:@"extra"]) extra = b;
     CHECK([extra.remote isEqualToString:@"origin"] && [two switchTo:extra error:nil] && [StatusOf(two).upstream isEqualToString:@"origin/extra"]);
@@ -628,5 +895,5 @@ static void TestGit(void) {
     gitScript = [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:@"Tests/git-alone.sh"];
     TestGitCases();
     if (![MGGitProgram at:gitScript]) { printf("skipped: work with repositories needs Git\n"); return; }
-    TestGitPlaces(); TestGitTrust(); TestGitHooks(); TestGitNames(); TestGitCommit(); TestGitDiff(); TestGitRestore(); TestGitBranches(); TestGitManyInTheWay(); TestGitServer(); TestGitStop();
+    TestGitPlaces(); TestGitTrust(); TestGitHooks(); TestGitNames(); TestGitCommit(); TestGitDiff(); TestGitRestore(); TestGitBranches(); TestGitManyInTheWay(); TestGitPast(); TestGitServer(); TestGitStop();
 }

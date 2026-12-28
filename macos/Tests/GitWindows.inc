@@ -2,8 +2,7 @@
 #import "MGProcess.h"
 #import "MGGitPill.h"
 #import "MGGitViews.h"
-#import "MGGitWindow.h"
-#import "MGGitWork.h"
+#import "MGGitPanes.h"
 
 @interface MGMain (GitTest)
 - (NSView *)gitCard:(MGGitRepo *)repo at:(NSView *)pill;
@@ -57,39 +56,103 @@ static NSString *MakeBlog(NSString *folder) {
     return blog;
 }
 
+/// Several people, branches that meet again, tags, and a server that knows more: for the history.
+static NSString *MakeHistory(NSString *folder) {
+    NSString *shop = P(folder, @"shop"), *server = P(folder, @"shop.git");
+    [NSFileManager.defaultManager createDirectoryAtPath:server withIntermediateDirectories:YES attributes:nil error:nil];
+    [NSFileManager.defaultManager createDirectoryAtPath:shop withIntermediateDirectories:YES attributes:nil error:nil];
+    GitIn(server, @"init -q --bare");
+    GitIn(shop, @"init -q");
+    GitIn(shop, @"config user.name Alex Nowak");
+    __block time_t when = time(NULL) - 40 * 86400;
+    void (^as)(NSArray<NSString *> *, NSString *, NSString *) = ^(NSArray<NSString *> *words, NSString *name, NSString *mail) {
+        when += 86400 + 3700;
+        for (NSString *kind in @[@"AUTHOR", @"COMMITTER"]) {
+            setenv([NSString stringWithFormat:@"GIT_%@_DATE", kind].UTF8String, [NSString stringWithFormat:@"%ld +0000", when].UTF8String, 1);
+        }
+        MGProcess *p = [MGProcess run:MGGitProgram.find.path arguments:[@[@"-c", [@"user.name=" stringByAppendingString:name], @"-c", [@"user.email=" stringByAppendingString:mail]] arrayByAddingObjectsFromArray:words] folder:shop input:nil];
+        if (p.status) printf("history: %s\n", p.errorText.UTF8String);
+        unsetenv("GIT_AUTHOR_DATE"); unsetenv("GIT_COMMITTER_DATE");
+    };
+    void (^commit)(NSString *, NSString *, NSString *, NSString *) = ^(NSString *file, NSString *text, NSString *subject, NSString *who) {
+        Put(shop, file, text);
+        GitIn(shop, @"add -A");
+        NSDictionary *mails = @{ @"Alex Nowak": @"alex@example.com", @"Maria Kowalska": @"maria@example.com", @"Jan Zieliński": @"jan@example.org", @"Zoé Müller": @"zoe@example.org" };
+        as(@[@"commit", @"-q", @"-m", subject], who, mails[who]);
+    };
+    NSString *alex = @"Alex Nowak", *maria = @"Maria Kowalska", *jan = @"Jan Zieliński", *zoe = @"Zoé Müller";
+    commit(@"index.html", @"<h1>Shop</h1>\n", @"First page of the shop", alex);
+    commit(@"css/shop.css", @"h1 { color: navy; }\n", @"Colors of the headings", maria);
+    GitIn(shop, @"tag v1.0");
+    GitIn(shop, @"checkout -q -b payment");
+    commit(@"js/pay.js", @"export function pay(sum) {\n  return sum;\n}\n", @"Payment: the first step", jan);
+    GitIn(shop, @"checkout -q main");
+    commit(@"contact.html", @"<p>Write to us</p>\n", @"Contact page", zoe);
+    GitIn(shop, @"checkout -q payment");
+    commit(@"js/pay.js", @"export function pay(sum, currency) {\n  return `${sum} ${currency}`;\n}\n", @"Payment in several currencies", jan);
+    GitIn(shop, @"checkout -q main");
+    as(@[@"merge", @"-q", @"--no-ff", @"-m", @"Merge the payment", @"payment"], alex, @"alex@example.com");
+    GitIn(shop, @"tag v1.1");
+    GitIn(shop, @"checkout -q -b newsletter");
+    commit(@"newsletter.html", @"<form></form>\n", @"Newsletter form", maria);
+    commit(@"css/shop.css", @"h1 { color: teal; }\nform { margin: 0; }\n", @"Form in the colors of the shop\n\nThe old blue was hard to read on the beige ground.\nSee https://example.com/colors", maria);
+    GitIn(shop, @"checkout -q main");
+    commit(@"index.html", @"<h1>Shop of Alex</h1>\n<p>Open every day</p>\n", @"Żółw w logo i godziny otwarcia", alex);
+    GitIn(shop, [@"remote add origin " stringByAppendingString:server]);
+    GitIn(shop, @"push -q --all origin");
+    GitIn(shop, @"push -q --tags origin");
+    GitIn(shop, @"branch -q -u origin/main");
+    GitIn(shop, @"checkout -q -b opening-hours");
+    commit(@"hours.html", @"<table></table>\n", @"Table of opening hours", zoe);
+    GitIn(shop, @"push -q origin opening-hours");
+    GitIn(shop, @"checkout -q main");
+    GitIn(shop, @"branch -q -D opening-hours");
+    commit(@"index.html", @"<h1>Shop of Alex</h1>\n<p>Open every day from 9 to 17</p>\n", @"Exact hours on the first page", alex);
+    return shop;
+}
+
 static MGItem *Row(MGPanel *panel, NSString *name) {
     for (MGItem *it in panel.items) if ([it->name.precomposedStringWithCanonicalMapping isEqualToString:name]) return it;
     return nil;
 }
 static MGGitPill *PillOf(MGPanel *panel) { return Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitPill.class]; }); }
-static NSArray<MGGitList *> *Lists(NSWindow *w) {
-    NSMutableArray *all = [NSMutableArray array];
-    Find(w.contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:MGGitList.class]) [all addObject:v]; return NO; });
-    return all;
-}
-static NSButton *ButtonIn(NSWindow *w, NSString *title) { return Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
+static NSButton *ButtonIn(NSWindow *w, NSString *title) { return Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && !v.hiddenOrHasHiddenAncestor && [((NSButton *)v).title isEqualToString:title]; }); }
 static NSMenuItem *GitItem(NSString *action) { for (NSMenuItem *i in app.gitMenu.itemArray) if (i.action == NSSelectorFromString(action)) return i; return nil; }
 static BOOL Allowed(NSString *action) { return [app validateMenuItem:GitItem(action)]; }
 
 static void TestGitReasons(MGGitRepo *repo, NSWindow *w, NSString *code);
+static void TestGitHistory(void);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
     NSString *folder = P(home, @"Git"), *blog = MakeBlog(folder);
-    // Outside of a repository nothing changes, and every command is grey.
+    // Outside of a repository nothing is seen of Git.
     [app.left go:left];
     [app.right go:folder];
     UNTIL([app.left.path isEqualToString:left] && [app.right.path isEqualToString:folder]);
     [app.left focusList];
     CHECK(!app.left.repo && PillOf(app.left).hidden);
-    for (NSMenuItem *i in app.gitMenu.itemArray) if (i.action && !i.submenu && i.action != NSSelectorFromString(@"terminalHere:") && !i.hidden) CHECK(![app validateMenuItem:i]);
+    BOOL (^shows)(void) = ^BOOL {
+        BOOL menu = NO, tool = NO;
+        for (NSMenuItem *i in NSApp.mainMenu.itemArray) if (i.submenu == app.gitMenu) menu = !i.hidden;
+        for (NSToolbarItem *i in app.window.toolbar.items) if ([i.itemIdentifier isEqualToString:@"gitWindow:"]) { if (@available(macOS 15, *)) tool = !i.hidden; else tool = !i.view.hidden; }
+        CHECK(menu == tool);
+        return menu;
+    };
+    CHECK(!shows());
+    CHECK(!Allowed(@"gitWindow:") && !Allowed(@"gitPush:"));
 
     [app.left go:blog];
     UNTIL(app.left.repo.status && Row(app.left, @"index.html")->sign == MGSignChanged);
     CHECK(Row(app.left, @"newsletter.html")->sign == MGSignNew && Row(app.left, @"posts")->sign == MGSignInside && Row(app.left, @"images")->sign == MGSignInside && !Row(app.left, @"about.html")->sign);
     UNTIL(Row(app.left, @"debug.log")->ignored && Row(app.left, @"node_modules")->ignored);
     CHECK(!Row(app.left, @"index.html")->ignored && !PillOf(app.left).hidden && app.left.repo.status.ahead == 1);
+    CHECK(shows());
     Shot(@"git-panel");
+    [app.right focusList];   // the other panel is outside
+    CHECK(!shows());
+    [app.left focusList];
+    CHECK(shows());
     MGGitRepo *repo = app.left.repo;
     [app.right go:P(blog, @"posts")];   // both panels share what is known
     UNTIL([app.right.path isEqualToString:P(blog, @"posts")] && app.right.repo == repo && Row(app.right, @"december.md")->sign == MGSignChanged);
@@ -135,44 +198,51 @@ static void TestGit(void) {
     Send(@"gitOnlyChanged:");
     UNTIL(!app.left.place.found && Row(app.left, @"about.html"));
 
-    // Window: the file under the cursor
+    // The window of differences: the file under the cursor
     Select(app.left, @[@"style.css"]);
     Send(@"gitDiff:");
+    UNTIL(MGGitCompare.current.diff.added == 1 && MGGitCompare.current.diff.removed == 1);
+    ShotOf(MGGitCompare.current.window, @"git-diff");
+    CheckFits(MGGitCompare.current.window.contentView, @"window of differences");
+    [MGGitCompare.current.window close];
+    UNTIL(!MGGitCompare.current.window.visible);
+
+    // Window: changes
+    Send(@"gitWindow:");
     MGGitWindow *git = [MGGitWindow windowOf:repo];
     CHECK(git != nil);
-    MGGitDiffView *diff = Find(git.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
-    UNTIL(Lists(git.window)[0].count == 5 && diff.added == 1 && diff.removed == 1);
-    Lists(git.window)[0].selected = 1;
-    Lists(git.window)[0].chosen();
+    MGGitList *list = git.changes.list;
+    MGGitDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    UNTIL(list.count == 5);
+    for (NSUInteger i = 0; i < 5; i++) if ([list.spoken(i) hasPrefix:@"index.html"]) list.selected = i;
+    list.chosen();
     UNTIL(diff.added == 3 && diff.removed == 2);
     ShotOf(git.window, @"git-window");
     CheckFits(git.window.contentView, @"window of Git, changes");
     [git.window setContentSize:NSMakeSize(900, 560)];
     [git.window layoutIfNeeded];
+    CHECK(git.isNarrow);
     CheckFits(git.window.contentView, @"smallest window of Git, changes");
     ShotOf(git.window, @"git-window-small");
 
     // Nothing is recorded without words.
-    MGGitList *list = Lists(git.window)[0];
     NSButton *commit = ButtonIn(git.window, @"Commit (5)");
     CHECK(commit && !commit.enabled);
-    NSTextView *message = Find(git.window.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    NSTextView *message = Find(git.changes.center, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
     [message insertText:@"New header" replacementRange:NSMakeRange(0, 0)];
     CHECK(commit.enabled);
     list.ticked([NSIndexSet indexSetWithIndex:0]);
     CHECK([commit.title isEqualToString:@"Commit (4)"]);
     git.page = MGGitPageHistory;   // what was written stays
-    UNTIL(Lists(git.window).count == 2 && Lists(git.window)[0].count == 2 && Lists(git.window)[1].count == 1);
-    ShotOf(git.window, @"git-history");
+    UNTIL(git.history.list.count == 3 && git.history.files.count == 5);   // the first row is what is not committed yet
+    ShotOf(git.window, @"git-history-small");
+    CheckFits(git.window.contentView, @"smallest window of Git, history");
+    [git.window setContentSize:NSMakeSize(1240, 760)];
+    [git.window layoutIfNeeded];
+    CHECK(!git.isNarrow);
     CheckFits(git.window.contentView, @"window of Git, history");
-    git.page = MGGitPageBranches;
-    UNTIL(Lists(git.window).count == 1 && Lists(git.window)[0].count == 3);
-    ShotOf(git.window, @"git-branches");
-    CheckFits(git.window.contentView, @"window of Git, branches");
     git.page = MGGitPageChanges;
-    UNTIL(Lists(git.window)[0].count == 5);
-    commit = ButtonIn(git.window, @"Commit (4)");
-    CHECK(commit.enabled);
+    CHECK(list.count == 5 && [ButtonIn(git.window, @"Commit (4)") isEqual:commit] && commit.enabled);
 
     // Who commits is asked once, only for this repository.
     [commit performClick:nil];
@@ -186,7 +256,7 @@ static void TestGit(void) {
     [ButtonIn(git.window.attachedSheet, @"Save") performClick:nil];
     UNTIL(repo.status.changes.count == 1 && repo.status.ahead == 2);
     CHECK([GitIn(blog, @"log -1 --format=%an/%s") isEqualToString:@"Alex Nowak/New header"]);
-    UNTIL(Lists(git.window)[0].count == 1);
+    UNTIL(list.count == 1);
 
     TestGitReasons(repo, git.window, @"en");
 
@@ -229,9 +299,77 @@ static void TestGit(void) {
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"git"];
     [app reloadBoth];
     UNTIL(app.left.repo && Row(app.left, @"about.html")->sign);
+    TestGitHistory();
     [app.left go:left];
     [app.right go:right];
     UNTIL(!app.left.repo && !app.right.repo);
+}
+
+/// People, branches, search and comparing in a repository with a past.
+static void TestGitHistory(void) {
+    NSString *shop = MakeHistory(P(home, @"Past"));
+    [app.left go:shop];
+    UNTIL([app.left.repo.place.root.lastPathComponent isEqualToString:@"shop"] && app.left.repo.status.ahead == 1);
+    MGGitRepo *repo = app.left.repo;
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageHistory path:nil];
+    NSWindow *w = git.window;
+    [w setContentSize:NSMakeSize(1240, 760)];
+    MGGitHistory *history = git.history;
+    UNTIL(history.list.count == 11 && git.side.list.count > 5);
+    [w layoutIfNeeded];
+    ShotOf(w, @"git-past");
+    CheckFits(w.contentView, @"window of Git with a past");
+    for (NSNumber *width in @[@1100, @1099, @900]) {
+        [w setContentSize:NSMakeSize(width.doubleValue, 640)];
+        [w layoutIfNeeded];
+        CHECK(git.isNarrow == (width.intValue < 1100));
+        CheckFits(w.contentView, [NSString stringWithFormat:@"window of Git, %@ wide", width]);
+        ShotOf(w, [NSString stringWithFormat:@"git-past-%@", width]);
+    }
+    [w setContentSize:NSMakeSize(1240, 760)];
+
+    // Search: small and capital letters are the same, also those that only some languages have.
+    void (^search)(NSString *) = ^(NSString *text) { history.field.stringValue = text; [history.field sendAction:history.field.action to:history.field.target]; [history.field.delegate controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:history.field]]; };
+    search(@"ŻÓŁW");
+    UNTIL(history.list.selected >= 0 && [history.list.spoken(history.list.selected) containsString:@"Żółw"]);
+    ShotOf(w, @"git-past-found");
+    search(@"");
+
+    // One person
+    [history showPerson:@"Maria Kowalska" mail:@"maria@example.com"];
+    UNTIL(history.list.count == 3);
+    ShotOf(w, @"git-past-person");
+    [history showPerson:nil mail:nil];
+    UNTIL(history.list.count == 11);
+
+    // One branch
+    MGGitBranch *payment, *newsletter;
+    for (MGGitBranch *b in ((id<MGGitHost>)git).references) if (b.kind == MGGitHere) { if ([b.name isEqualToString:@"payment"]) payment = b; else if ([b.name isEqualToString:@"newsletter"]) newsletter = b; }
+    CHECK(payment && newsletter);
+    if (!payment || !newsletter) return;
+    [history showBranch:payment];
+    UNTIL(history.list.count == 4);
+    [history showBranch:nil];
+    UNTIL(history.list.count == 11);
+
+    // A branch against the main one
+    [(id<MGGitHost>)git compareWithMain:newsletter];
+    UNTIL(MGGitCompare.current.window.visible && MGGitCompare.current.diff.places > 0);
+    Wait(0.3);
+    ShotOf(MGGitCompare.current.window, @"git-against-main");
+    CheckFits(MGGitCompare.current.window.contentView, @"branch against the main one");
+    [MGGitCompare.current.window close];
+
+    // The column on the left in a narrow window
+    [w setContentSize:NSMakeSize(900, 560)];
+    [git findBranch];
+    NSWindow *(^column)(void) = ^NSWindow *{ for (NSWindow *p in NSApp.windows) if (p.visible && [p.className containsString:@"Popover"]) return p; return nil; };
+    UNTIL(column() != nil);
+    Wait(0.4);
+    CheckFits(column().contentView, @"branches of a narrow window");
+    ShotOf(column(), @"git-past-column");
+    [w close];
+    UNTIL(!column());
 }
 
 /// Everything that can go wrong is said in a window of its own, with and without the words of Git.
@@ -287,26 +425,31 @@ static void TestGitWords(NSString *code) {
     MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"];
     NSWindow *w = git.window;
     [w setContentSize:NSMakeSize(900, 560)];
-    MGGitDiffView *diff = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
-    UNTIL(Lists(w)[0].count == 6 && diff.added == 3);
-    NSTextView *message = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    MGGitDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    UNTIL(git.changes.list.count == 6 && diff.added == 3);
+    NSTextView *message = Find(git.changes.center, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
     [message insertText:@"-" replacementRange:NSMakeRange(0, message.string.length)];
     [w layoutIfNeeded];
     CHECK(NSEqualSizes(w.contentView.frame.size, NSMakeSize(900, 560)));
-    CheckFits(w.contentView, [code stringByAppendingString:@", Git, changes"]);
-    ShotOf(w, [code stringByAppendingString:@"-git-changes"]);
     git.page = MGGitPageHistory;
-    UNTIL(Lists(w).count == 2 && Lists(w)[1].count == 1);
-    [w layoutIfNeeded];
-    CheckFits(w.contentView, [code stringByAppendingString:@", Git, history"]);
-    ShotOf(w, [code stringByAppendingString:@"-git-history"]);
-    git.page = MGGitPageBranches;
-    UNTIL(Lists(w).count == 1 && Lists(w)[0].count == 2);
-    Lists(w)[0].selected = 1;
-    Lists(w)[0].chosen();
-    [w layoutIfNeeded];
-    CheckFits(w.contentView, [code stringByAppendingString:@", Git, branches"]);
-    ShotOf(w, [code stringByAppendingString:@"-git-branches"]);
+    UNTIL(git.history.list.count == 3 && git.history.files.count == 6);
+    for (NSNumber *width in @[@900, @1240]) {
+        for (MGGitSheet page = MGGitPageChanges; page <= MGGitPageHistory; page++) {
+            [w setContentSize:NSMakeSize(width.doubleValue, width.intValue == 900 ? 560 : 760)];
+            git.page = page;
+            [w layoutIfNeeded];
+            CheckFits(w.contentView, [NSString stringWithFormat:@"%@, Git, page %ld, %@ wide", code, (long)page, width]);
+            ShotOf(w, [NSString stringWithFormat:@"%@-git-%@-%@", code, page ? @"history" : @"changes", width]);
+        }
+    }
+    [MGGitCompare open:repo from:MGGitVersion.last to:MGGitVersion.disk paths:nil file:@"index.html"];
+    UNTIL(MGGitCompare.current.diff.added == 3);
+    NSWindow *differences = MGGitCompare.current.window;
+    [differences setContentSize:differences.contentMinSize];
+    [differences layoutIfNeeded];
+    CheckFits(differences.contentView, [code stringByAppendingString:@", window of differences"]);
+    ShotOf(differences, [code stringByAppendingString:@"-git-differences"]);
+    [differences close];
     TestGitReasons(repo, w, code);
     [w close];
     [app.left go:left];
@@ -343,6 +486,63 @@ static void MeasureGit(void) {
     CHECK(with - plain <= 5);
 }
 
+/// A project of many years: 95 000 commits with branches that come back, and 2000 branches that are still there.
+static void MeasureHistory(void) {
+    enum { Commits = 95000, Branches = 2000, Alone = 4 };   // the first side branch never comes back
+    NSString *folder = P(left, @"years");
+    GitIn(left, @"init -q years");
+    NSMutableString *all = [NSMutableString string];
+    for (int i = 1; i <= Commits; i++) {
+        BOOL side = i % 20 > 10 && i % 20 < 15, merge = i % 20 == 15 && i > 20;
+        [all appendFormat:@"commit refs/heads/%@\nmark :%d\ncommitter Person %d <p%d@example.com> %d +0100\ndata <<E\nChange number %d of the shop\nE\n", side ? @"topic" : @"main", i, i % 40, i % 40, 1100000000 + i * 5000, i];
+        if (i > 1) [all appendFormat:@"from :%d\n", i % 20 == 15 ? i - 5 : i - 1];
+        if (merge) [all appendFormat:@"merge :%d\n", i - 1];
+        if (i % 100 == 1) [all appendFormat:@"M 100644 inline file%d.txt\ndata <<E\n%d\nE\n", i % 7, i];
+        [all appendString:@"\n"];
+    }
+    for (int i = 0; i < Branches; i++) [all appendFormat:@"reset refs/heads/work/task-%d\nfrom :%d\n\n", i, Commits - i * 40];
+    MGProcess *made = [MGProcess run:MGGitProgram.find.path arguments:@[@"fast-import", @"--quiet"] folder:folder input:[all dataUsingEncoding:NSUTF8StringEncoding]];
+    CHECK(made.status == 0);
+    GitIn(folder, @"reset -q --hard main");
+    WatchStalls();
+    [app.left go:folder];
+    UNTIL(app.left.repo.status);
+    __block MGGitWindow *git;
+    stall = 0;
+    double first = Milliseconds(^{ git = [MGGitWindow open:app.left.repo page:MGGitPageHistory path:nil]; UNTIL(git.history.list.count > 100); [git.window displayIfNeeded]; });
+    printf("history of 95 000          first page %6.0f ms, longest block %.1f\n", first, stall);
+    CHECK(first < 1000);
+    MGGitList *list = git.history.list;
+    stall = 0;
+    double whole = Milliseconds(^{
+        NSDate *end = [NSDate dateWithTimeIntervalSinceNow:60];
+        while (list.count < Commits - Alone && end.timeIntervalSinceNow > 0) {
+            [list.table scrollRowToVisible:list.table.numberOfRows - 1];
+            [git.window displayIfNeeded];
+            [NSRunLoop.mainRunLoop runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.002]];
+        }
+    });
+    printf("                           to its end %6.0f ms, %ld rows, longest block %.1f\n", whole, (long)list.count, stall);
+    CHECK(list.count == Commits - Alone);
+    MGGitSide *side = git.side;
+    UNTIL(side.list.count > Branches / 2 || side.field.window);
+    double worst = 0;
+    for (NSString *text in @[@"t", @"ta", @"tas", @"task", @"task-1", @"task-19", @"task-199", @""]) {
+        stall = 0;
+        double took = Milliseconds(^{
+            side.field.stringValue = text;
+            [side.field sendAction:side.field.action to:side.field.target];
+            if ([side.field.delegate respondsToSelector:@selector(controlTextDidChange:)]) [side.field.delegate controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:side.field]];
+            [git.window displayIfNeeded];
+        });
+        Wait(0.2);
+        worst = MAX(worst, MAX(took, stall));
+    }
+    printf("search in 2000 branches    worst %6.1f ms a letter\n", worst);
+    CHECK(worst < 50);
+    [git close];
+}
+
 /// By hand, with a real server: MG_LIVE is a repository with one commit that was never sent, MG_LIVE_HOME the home folder whose
 /// login Git takes. Everything is done with the buttons and menus of the application.
 static void TestLive(NSString *mine, NSString *owner) {
@@ -366,7 +566,7 @@ static void TestLive(NSString *mine, NSString *owner) {
     void (^commit)(NSString *, NSString *, NSString *) = ^(NSString *file, NSString *text, NSString *words) {
         Put(mine, file, text);
         [repo refresh];
-        CHECK(wait(10, ^BOOL { return repo.status.changes.count > 0 && Lists(w)[0].count > 0; }));
+        CHECK(wait(10, ^BOOL { return repo.status.changes.count > 0 && git.changes.list.count > 0; }));
         NSTextView *message = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
         [message insertText:words replacementRange:NSMakeRange(0, message.string.length)];
         [starts(@"Commit (") performClick:nil];
@@ -383,7 +583,7 @@ static void TestLive(NSString *mine, NSString *owner) {
     }
     // 2. A new branch.
     if ([repo.branch isEqualToString:@"main"]) {
-        [MGGitWork newBranchOf:repo in:w then:^(BOOL done) { printf("branch made: %d\n", done); }];
+        [MGGitWork newBranchAt:nil called:nil of:repo in:w then:^(BOOL done) { printf("branch made: %d\n", done); }];
         CHECK(wait(5, ^BOOL { return w.attachedSheet != nil; }));
         NSTextField *field = Find(w.attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && ((NSTextField *)v).editable; });
         field.stringValue = @"mac";

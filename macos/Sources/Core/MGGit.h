@@ -102,6 +102,8 @@ typedef NS_ENUM(NSInteger, MGUnfinished) { MGUnfinishedNone, MGUnfinishedMerge, 
 @property (readonly) BOOL isPartlyPrepared;
 /// Whether there is a last version to go back to.
 @property (readonly) BOOL canRestore;
+/// Lines, in a comparison of versions; -1 for what is not text.
+@property (readonly) NSInteger added, removed;
 @end
 
 /// Signs for the names in one folder.
@@ -109,6 +111,11 @@ typedef NS_ENUM(NSInteger, MGUnfinished) { MGUnfinishedNone, MGUnfinishedMerge, 
 @property (readonly) BOOL isEmpty;
 - (MGSign)signOf:(NSString *)name;
 @end
+
+/// The one thing that makes sense now.
+typedef NS_ENUM(NSInteger, MGGitNext) { MGGitNextNothing, MGGitNextFinish, MGGitNextGet, MGGitNextCommit, MGGitNextSend };
+/// `ahead` is -1 for a branch that the server does not know.
+MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger changes, NSInteger ahead, NSInteger behind, BOOL server);
 
 @interface MGGitStatus : NSObject
 + (instancetype)parse:(NSData *)output;
@@ -134,6 +141,8 @@ typedef BOOL (^MGGitStop)(void);
 + (instancetype)find;
 /// Looks again after the user has installed it.
 + (void)forget;
+/// "2.17" when there is only one that is too old; nil otherwise.
+@property (class, readonly) NSString *tooOld;
 + (instancetype)at:(NSString *)path;
 + (BOOL)version:(int[2])version in:(NSString *)text;
 @property (readonly) NSString *path;
@@ -169,6 +178,7 @@ typedef BOOL (^MGGitStop)(void);
 - (BOOL)commit:(NSArray<MGGitChange *> *)changes message:(NSString *)message error:(NSError **)error;
 - (BOOL)hasAuthor;
 - (NSString *)authorName;
+- (NSString *)authorName:(NSString **)mail;
 /// The same with the address: "Name, name@example.com".
 - (NSString *)author;
 /// Only for this repository.
@@ -193,43 +203,85 @@ typedef NS_ENUM(uint8_t, MGGitLineKind) { MGGitSame, MGGitAdded, MGGitRemoved, M
 @property (readonly) BOOL isCut;
 @end
 
+@interface MGGitDiff (Words)
+/// Which signs of a line that was replaced are other ones: whole words, before and after. NO when the two have too little in
+/// common for that to say anything.
++ (BOOL)words:(NSString *)before to:(NSString *)after removed:(NSIndexSet **)removed added:(NSIndexSet **)added;
+/// The line on the other side of a removed or added one, when a line was replaced; NSNotFound otherwise.
+- (NSUInteger)partnerOf:(NSUInteger)line;
+@end
+
 @interface MGGitCommit : NSObject
 + (NSArray<MGGitCommit *> *)parse:(NSData *)output;
-/// The output of "git diff --name-status -z".
+/// The output of "git diff" with -z and --name-status or --raw, and after it --numstat.
 + (NSArray<MGGitChange *> *)parseFiles:(NSData *)output;
-@property (readonly) NSString *identifier, *author, *subject;
+/// Stands above all others for what is not recorded yet; its identifier is empty.
++ (instancetype)changesOn:(NSString *)commit;
+@property (readonly) NSString *identifier, *author, *mail, *subject;
 @property (readonly) NSArray<NSString *> *parents;
 @property (readonly) time_t time;
 @end
 
+typedef NS_ENUM(uint8_t, MGGitKind) { MGGitHere, MGGitThere, MGGitTag };   // a branch of this Mac, one of the server, a tag
 @interface MGGitBranch : NSObject
 /// Names of remotes are needed, because they can have a slash.
 + (NSArray<MGGitBranch *> *)parse:(NSString *)output remotes:(NSArray<NSString *> *)remotes;
+@property (readonly) MGGitKind kind;
 @property (readonly) NSString *name, *remote, *upstream;   // `remote`: only on that server
+@property (readonly) NSString *identifier;                 // of its last commit
 @property (readonly) BOOL isCurrent, isGone;               // gone: the branch of the server does not exist any more
+@property (readonly) NSInteger ahead, behind;              // against that of the server
+@property (readonly) NSString *author, *mail, *subject;    // of the last commit
 @property (readonly) time_t time;
+/// "origin/main"
+@property (readonly) NSString *shown;
+/// How Git is told of it without a doubt.
+@property (readonly) NSString *reference;
+/// Whether each of the words is somewhere in the name; `places` are where. Case and accents do not matter.
+- (BOOL)has:(NSArray<NSString *> *)words places:(NSMutableIndexSet *)places;
++ (NSArray<NSString *> *)wordsOf:(NSString *)text;
+/// Those to be listed: a branch of the server that is on this Mac as well is shown there. The present one comes first.
++ (NSArray<MGGitBranch *> *)listed:(NSArray<MGGitBranch *> *)all;
 @end
 
-extern const NSUInteger MGGitPage;   // commits that are read at once
+/// Who made the last commit of a branch. Git knows no owner of one.
+@interface MGGitPerson : NSObject
+/// Those with the most branches first; the address tells them apart.
++ (NSArray<MGGitPerson *> *)of:(NSArray<MGGitBranch *> *)branches;
++ (NSString *)initials:(NSString *)name;
+/// Always the same one of six for an address.
++ (NSUInteger)colorOf:(NSString *)mail;
+@property (readonly) NSString *name, *mail;
+@property (readonly) NSUInteger count;
+@end
 
 @interface MGGit (Past)
-/// One page of commits that touched a path; "" is the whole repository. A file is followed under its earlier names.
-- (NSArray<MGGitCommit *> *)log:(NSString *)path file:(BOOL)isFile skip:(NSUInteger)skip error:(NSError **)error;
 /// All words of the author about a commit.
-- (NSString *)messageOf:(MGGitCommit *)commit error:(NSError **)error;
+- (NSString *)messageOf:(MGGitCommit *)commit mail:(NSString **)mail error:(NSError **)error;
 - (NSArray<MGGitChange *> *)filesOf:(MGGitCommit *)commit error:(NSError **)error;
 - (MGGitDiff *)diff:(MGGitChange *)file in:(MGGitCommit *)commit error:(NSError **)error;
+/// Whether a server is known to have it.
+- (BOOL)isSent:(NSString *)commit;
 /// The page of a file on GitHub at the present commit, or on the branch when the server does not have that commit yet.
 /// nil without an error for other servers.
 - (NSString *)linkTo:(NSString *)path folder:(BOOL)isFolder sent:(BOOL *)isSent error:(NSError **)error;
 
-/// First those of this Mac, then those that are only on the server; the latest ones first.
+/// Branches of this Mac and of the servers, and tags; the latest ones first.
+- (NSArray<MGGitBranch *> *)references:(NSError **)error;
+/// The branches of these that are to be listed.
 - (NSArray<MGGitBranch *> *)branches:(NSError **)error;
+/// The one that others are compared with: what the server names, or "main", or "master"; nil when there is none of these.
+- (MGGitBranch *)mainOf:(NSArray<MGGitBranch *> *)all;
 /// Changes the files to those of another branch. Git refuses when changes would be lost.
 - (BOOL)switchTo:(MGGitBranch *)branch error:(NSError **)error;
 - (BOOL)isBranchName:(NSString *)name;
-/// Starts a branch here and changes to it. Files stay as they are.
-- (BOOL)createBranch:(NSString *)name error:(NSError **)error;
+- (BOOL)isTagName:(NSString *)name;
+/// Starts a branch and changes to it: here, where files stay as they are, or at a commit.
+- (BOOL)createBranch:(NSString *)name at:(NSString *)commit error:(NSError **)error;
+/// Stays on this Mac. `message` may be empty.
+- (BOOL)createTag:(NSString *)name at:(NSString *)commit message:(NSString *)message error:(NSError **)error;
+/// The commit and its changes as a text that "git am" understands.
+- (BOOL)savePatch:(NSString *)commit to:(NSString *)file error:(NSError **)error;
 
 /// Where the present branch is sent to; NO without a branch or a server.
 - (BOOL)target:(NSString **)remote branch:(NSString **)branch isNew:(BOOL *)isNew;
@@ -241,4 +293,22 @@ extern const NSUInteger MGGitPage;   // commits that are read at once
 - (MGGitSent)push:(MGGitStop)stop progress:(MGGitProgress)progress error:(NSError **)error;
 /// The output of "git push --porcelain" for one branch: 0 when it says nothing about one.
 + (MGGitSent)parsePush:(NSString *)output reason:(MGGitReason *)reason;
+@end
+
+/// Two versions. A version is a commit or whatever Git takes for one; nil is the files on the disk, and at most one can be that.
+/// "" is nothing at all, like "HEAD" before the first commit.
+@interface MGGit (Compare)
+/// The commit that is meant by an identifier, a branch or a tag; nil without an error when there is none.
+- (NSString *)commitOf:(NSString *)text error:(NSError **)error;
+/// Where the two parted; nil without an error when they have nothing in common.
+- (NSString *)commonOf:(NSString *)one and:(NSString *)other error:(NSError **)error;
+/// Commits that only one of them has.
+- (BOOL)count:(NSInteger *)before :(NSInteger *)after from:(NSString *)from to:(NSString *)to;
+/// `paths` may be nil for everything.
+- (NSArray<MGGitChange *> *)changesFrom:(NSString *)from to:(NSString *)to paths:(NSArray<NSString *> *)paths error:(NSError **)error;
+/// `whole`: with all lines that are the same, too.
+- (MGGitDiff *)diff:(MGGitChange *)file from:(NSString *)from to:(NSString *)to whole:(BOOL)whole ignoreSpaces:(BOOL)ignore error:(NSError **)error;
+/// nil when it has more than `most` bytes, or is not there.
+- (NSData *)content:(NSString *)path in:(NSString *)version most:(NSUInteger)most;
+- (BOOL)save:(NSString *)path in:(NSString *)version to:(NSString *)file error:(NSError **)error;
 @end

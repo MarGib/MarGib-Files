@@ -311,9 +311,14 @@ NSSwitch *MGToggle(NSString *name, BOOL on) {
     return s;
 }
 
+BOOL MGIsComposing(NSWindow *window) {
+    NSTextView *text = (NSTextView *)window.firstResponder;
+    return [text isKindOfClass:NSTextView.class] && text.hasMarkedText;
+}
+
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
     NSMutableArray *lines = [NSMutableArray array];
-    NSMutableCharacterSet *ends = [NSMutableCharacterSet characterSetWithCharactersInString:@":"];
+    NSMutableCharacterSet *ends = [NSMutableCharacterSet characterSetWithCharactersInString:@":："];
     [ends formUnionWithCharacterSet:NSCharacterSet.whitespaceCharacterSet];
     for (NSArray *row in rows) {
         if (lines.count) {

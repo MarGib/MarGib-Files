@@ -257,20 +257,24 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 
 # git arrow.triangle.branch Git en GitHub
 !git
-In een map van een Git-repository staat de branch naast het pad, met het aantal gewijzigde bestanden. Een wolk betekent dat de repository op een server staat, een laptop dat hij alleen op deze Mac staat. Klik op de branch om alle opdrachten te zien.
+In een map van een Git-repository staat de branch naast het pad, met het aantal gewijzigde bestanden. Een wolk betekent dat de repository op een server staat, een laptop dat hij alleen op deze Mac staat. Klik op de branch om alle opdrachten te zien. Het menu Git en het symbool in de knoppenbalk zijn er alleen in zo’n map.
 | `M` `N` `R` `!` | Gewijzigd, nieuw, hernoemd, in conflict. Een stip geeft een map met wijzigingen aan. Bestanden die Git negeert zijn gedimd.
 ^gitWindow: | Kies de bestanden, schrijf wat je hebt veranderd en maak de commit. De commit blijft op deze Mac tot je hem verstuurt.
-^gitDiff: | Toont regel voor regel wat er sinds de laatste commit is veranderd.
-^gitHistory: | Alle commits van het bestand of de map, met hun wijzigingen.
+^gitDiff: | Twee versies naast elkaar of in één kolom, met de gewijzigde woorden gemarkeerd. `Return` gaat naar het volgende verschil. Bovenaan kies je andere versies.
+^gitHistory: | Alle commits met een grafiek van de branches. Zoek op beschrijving, auteur, gewijzigde tekst of nummer. Klik met rechts op een commit om te vergelijken of om daar een branch of tag te beginnen.
 ^gitOnlyChanged: | Zet alle gewijzigde bestanden in één lijst. Dezelfde opdracht gaat terug.
 ^gitFetch: | Vraagt de server wat er nieuw is. Er verandert geen bestand.
 ^gitPull: | Haalt de nieuwe commits van de server naar je map.
 ^gitPush: | Verstuurt je commits naar de server.
 ^gitNewBranch: | Begint een eigen werklijn. Onder [Branch|git] wissel je tussen branches.
+| [Find a branch] | Links in het venster van Git: een paar letters uit de naam zijn genoeg. Met [All people] toon je alleen de branches van één persoon.
 ^gitWeb: | Opent de pagina van de repository in de browser.
 ^gitCopyLink: | Kopieert het adres van het bestand op GitHub, bijvoorbeeld om het iemand te sturen.
 | [Restore Last Version…] | Klik met de rechtermuisknop op een gewijzigd bestand. Het huidige gaat naar de Prullenmand, en {undo:} haalt het terug.
 - **Server:** MarGib Files raadpleegt hem alleen als je klikt. De app vraagt nooit om een wachtwoord: Git gebruikt de aanmelding die in Terminal werkt.
+- **Laat GitHub je niet binnen?** Kies [Sign In with the Browser]. De app toont een code en die typ je op de pagina van GitHub.
+- **Met een SSH-sleutel** moet het adres van de server met `git@` beginnen. Wijzig het één keer in Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **Geen Git op deze Mac?** Klik op de aanduiding naast het pad en de app helpt bij het installeren.
 - **Verschillende wijzigingen** op de server en op deze Mac worden nooit vanzelf vermengd. De app meldt het, en jij voegt ze samen in Terminal.
 > Sommige repository’s hebben eigen programma’s. Git voert ze pas uit als je zegt dat je de repository vertrouwt. In de instellingen kun je dat terugnemen.
 

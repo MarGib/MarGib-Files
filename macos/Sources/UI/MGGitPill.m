@@ -76,6 +76,19 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
     _place = [MGGitPill symbolOf:look.address];
     _mark = reason == MGGitNotTrusted ? @"exclamationmark.shield" : reason == MGGitNotOwner ? @"lock" : nil;
 
+    if (MGGitRepo.isMissing) {   // one click tells how to get it
+        _name = L(@"Git is not installed|short");
+        _changes = _ahead = _behind = 0;
+        _quiet = nil;
+        _mark = nil;
+        _place = @"arrow.down.circle";
+        _tip = L(@"This folder is a Git repository. To show branches and changes, the program Git is needed. It is free.");
+        self.toolTip = _open ? nil : _tip;
+        self.accessibilityLabel = [NSString stringWithFormat:@"%@. %@", _name, _tip];
+        self.needsDisplay = YES;
+        return;
+    }
+
     NSMutableArray *lines = [NSMutableArray arrayWithObject:[NSString stringWithFormat:look.isDetached ? L(@"Commit %@, on no branch") : L(@"Branch %@"), _name]];
     if (_isLarge) [lines addObject:L(@"A large repository. Only this folder was looked at.")];
     else if (status) [lines addObject:_changes ? [NSString stringWithFormat:L(@"Changed files: %lu"), (unsigned long)_changes] : L(@"no changes")];

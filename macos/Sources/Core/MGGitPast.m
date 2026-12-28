@@ -1,89 +1,204 @@
 #import "MGGitParts.h"
+#import <sys/stat.h>
 
-const NSUInteger MGGitPage = 200;
+@interface MGGit (Writing)
+- (BOOL)write:(MGGitCall *)call to:(NSString *)file error:(NSError **)error;
+@end
+
+/// Letters without case and accents. The Polish ł and its like have no accent that could be taken away.
+static NSString *Folded(NSString *text) {
+    text = [text stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | NSWidthInsensitiveSearch locale:nil];
+    return [[text stringByReplacingOccurrencesOfString:@"ł" withString:@"l"] stringByReplacingOccurrencesOfString:@"ø" withString:@"o"];
+}
 
 #pragma mark - Commits
 
+MGGitNext MGGitNextStep(BOOL unfinished, NSUInteger conflicts, NSUInteger changes, NSInteger ahead, NSInteger behind, BOOL server) {
+    return unfinished || conflicts ? MGGitNextFinish : behind > 0 ? MGGitNextGet : changes ? MGGitNextCommit : server && ahead ? MGGitNextSend : MGGitNextNothing;
+}
+
 @implementation MGGitCommit
+/// There can be very many of them, so this looks at the bytes itself. The same few authors come again and again.
 + (NSArray<MGGitCommit *> *)parse:(NSData *)output {
     NSMutableArray *all = [NSMutableArray array];
-    for (NSString *line in MGParts(output)) {
-        NSArray<NSString *> *parts = MGSplit(line, @"\x1f", 5);
-        if (parts.count < 5) continue;
-        MGGitCommit *c = [self new];
-        c->_identifier = parts[0];
-        c->_parents = parts[1].length ? [parts[1] componentsSeparatedByString:@" "] : @[];
-        c->_author = parts[2];
-        c->_time = parts[3].longLongValue;
-        c->_subject = parts[4];
-        [all addObject:c];
+    NSMutableDictionary<NSData *, NSArray<NSString *> *> *authors = [NSMutableDictionary dictionary];
+    const char *at = output.bytes, *end = at + output.length;
+    while (at < end) {
+        const char *stop = memchr(at, 0, end - at) ?: end, *found[7] = { at }, **parts = found;
+        int n = 1;
+        for (const char *p = at; n < 6 && (p = memchr(p, 0x1f, stop - p)); p++) parts[n++] = p + 1;
+        if (n == 6) {
+            parts[6] = stop + 1;
+            MGGitCommit *c = [self new];
+            NSString *(^text)(int) = ^NSString *(int i) {
+                const char *from = parts[i];
+                NSUInteger length = parts[i + 1] - from - 1;
+                return [[NSString alloc] initWithBytes:from length:length encoding:i < 2 ? NSASCIIStringEncoding : NSUTF8StringEncoding] ?: MGUTF8([NSData dataWithBytes:from length:length]);
+            };
+            c->_identifier = text(0);
+            c->_parents = parts[2] - parts[1] > 1 ? [text(1) componentsSeparatedByString:@" "] : @[];
+            NSData *name = [NSData dataWithBytes:parts[2] length:parts[4] - parts[2]];
+            NSArray<NSString *> *who = authors[name];
+            if (!who) who = authors[name] = @[text(2), text(3)];   // few people, many commits
+            c->_author = who[0];
+            c->_mail = who[1];
+            c->_time = strtoll(parts[4], NULL, 10);
+            c->_subject = text(5);
+            [all addObject:c];
+        }
+        at = stop + 1;
     }
     return all;
 }
 
++ (instancetype)changesOn:(NSString *)commit {
+    MGGitCommit *c = [self new];
+    c->_identifier = c->_author = c->_subject = @"";
+    c->_parents = commit ? @[commit] : @[];
+    return c;
+}
+
 + (NSArray<MGGitChange *> *)parseFiles:(NSData *)output {
-    NSMutableArray *files = [NSMutableArray array];
+    NSMutableArray<MGGitChange *> *files = [NSMutableArray array];
+    NSMutableDictionary<NSString *, MGGitChange *> *known = [NSMutableDictionary dictionary];
     NSArray<NSString *> *words = MGParts(output);
-    for (NSUInteger i = 0; i + 1 < words.count;) {
+    for (NSUInteger i = 0; i + 1 < words.count || (i < words.count && MGHas(words[i], @"\t"));) {
         NSString *letter = words[i++];
+        if (MGHas(letter, @"\t")) {   // "12\t3\tpath", or with two more words for the names when they are not the same
+            NSArray<NSString *> *parts = MGSplit(letter, @"\t", 3);
+            NSString *path = parts.count == 3 ? parts[2] : @"";
+            if (!path.length) { path = i + 1 < words.count ? words[i + 1] : @""; i += 2; }
+            MGGitChange *file = known[path];
+            if (file && parts.count == 3 && ![parts[0] isEqualToString:@"-"]) { file.added = parts[0].integerValue; file.removed = parts[1].integerValue; }
+            continue;
+        }
+        NSString *raw;
+        if (MGCut(letter, @" ", YES, NULL, &raw)) letter = raw;   // ":100644 100644 1234567 89abcde M"
         unichar kind = letter.length ? [letter characterAtIndex:0] : 0;
         NSString *from = (kind == 'R' || kind == 'C') ? words[i++] : nil;
         if (i >= words.count) break;
         NSString *code = @{ @"A": @"A.", @"C": @"C.", @"D": @"D.", @"R": @"R." }[[letter substringToIndex:MIN(1u, letter.length)]] ?: @"M.";
-        [files addObject:[MGGitChange code:code link:NO path:words[i++] from:kind == 'R' ? from : nil]];
+        MGGitChange *file = [MGGitChange code:code link:NO path:words[i++] from:kind == 'R' ? from : nil];
+        [files addObject:file];
+        known[file.path] = file;
     }
     return files;
 }
 @end
 
-@implementation MGGitBranch
+#pragma mark - Branches, tags and people
+
+@implementation MGGitBranch { NSString *_folded; }
 + (NSArray<MGGitBranch *> *)parse:(NSString *)output remotes:(NSArray<NSString *> *)remotes {
-    NSMutableArray<NSArray<NSString *> *> *lines = [NSMutableArray array];
-    NSMutableSet *names = [NSMutableSet set];
-    for (NSString *line in MGSplit(output, @"\n", NSUIntegerMax)) {
-        NSArray *parts = MGSplit(line, @"\0", NSUIntegerMax);
-        if (parts.count == 5) { [lines addObject:parts]; [names addObject:parts[0]]; }
-    }
     NSMutableArray *all = [NSMutableArray array];
-    for (NSArray<NSString *> *l in lines) {
+    NSMutableDictionary<NSString *, NSString *> *people = [NSMutableDictionary dictionary];
+    for (NSString *line in MGSplit(output, @"\n", NSUIntegerMax)) {
+        NSArray<NSString *> *l = MGSplit(line, @"\0", NSUIntegerMax);
+        if (l.count != 10) continue;
         MGGitBranch *b = [self new];
         b->_name = MGAfter(l[0], @"refs/heads/");
+        if (!b->_name && (b->_name = MGAfter(l[0], @"refs/tags/"))) b->_kind = MGGitTag;
         if (!b->_name) {
             NSString *there = MGAfter(l[0], @"refs/remotes/");
-            for (NSString *remote in l[3].length ? nil : remotes) {   // "origin/HEAD" is only another name of a branch
+            for (NSString *remote in remotes) {
                 NSString *name = MGAfter(there, [remote stringByAppendingString:@"/"]);
                 if (name && remote.length > b->_remote.length) { b->_remote = remote; b->_name = name; }
             }
-            if (!b->_name) continue;
+            // "origin/HEAD" is only another name of a branch.
+            if (!b->_name || [b->_name isEqualToString:@"HEAD"]) continue;
+            b->_kind = MGGitThere;
         }
-        b->_isCurrent = [l[1] isEqualToString:@"*"];
-        b->_upstream = l[2].length ? MGAfter(l[2], @"refs/remotes/") ?: MGAfter(l[2], @"refs/heads/") ?: l[2] : nil;
-        b->_isGone = l[2].length && ![names containsObject:l[2]];
-        b->_time = l[4].longLongValue;
+        b->_identifier = l[2].length ? l[2] : l[1];   // a tag with a message has a name of its own
+        b->_isCurrent = [l[3] isEqualToString:@"*"];
+        b->_upstream = l[4].length ? MGAfter(l[4], @"refs/remotes/") ?: MGAfter(l[4], @"refs/heads/") ?: l[4] : nil;
+        b->_isGone = [l[5] isEqualToString:@"gone"];
+        for (NSString *part in MGSplit(l[5], @", ", 2)) {
+            b->_ahead += MGAfter(part, @"ahead ").integerValue;
+            b->_behind += MGAfter(part, @"behind ").integerValue;
+        }
+        b->_author = people[l[6]] ?: (people[l[6]] = l[6]);
+        NSString *mail = MGAfter(MGBefore(l[7], @">") ?: @"", @"<") ?: l[7];
+        b->_mail = people[mail] ?: (people[mail] = mail);
+        b->_time = l[8].longLongValue;
+        b->_subject = l[9];
         [all addObject:b];
     }
     return all;
+}
+- (NSString *)shown { return _remote ? [NSString stringWithFormat:@"%@/%@", _remote, _name] : _name; }
+- (NSString *)reference { return [@[@"refs/heads/", @"refs/remotes/", @"refs/tags/"][_kind] stringByAppendingString:self.shown]; }
+
++ (NSArray<NSString *> *)wordsOf:(NSString *)text {
+    NSMutableArray *words = [NSMutableArray array];
+    for (NSString *word in [Folded(text) componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceCharacterSet]) if (word.length) [words addObject:word];
+    return words;
+}
+- (BOOL)has:(NSArray<NSString *> *)words places:(NSMutableIndexSet *)places {
+    if (!_folded) _folded = Folded(self.shown);
+    for (NSString *word in words) {
+        NSRange hit = MGAt(_folded, word);
+        if (hit.location == NSNotFound) return NO;
+        if (_folded.length == self.shown.length) [places addIndexesInRange:hit];
+    }
+    return YES;
+}
+
++ (NSArray<MGGitBranch *> *)listed:(NSArray<MGGitBranch *> *)all {
+    NSMutableSet *here = [NSMutableSet set];
+    NSMutableArray<MGGitBranch *> *shown = [NSMutableArray array];
+    for (MGGitBranch *b in all) if (b.kind == MGGitHere) {
+        if (b.upstream) [here addObject:b.upstream];
+        [here addObject:[@"\t" stringByAppendingString:b.name]];   // no branch has a tab in its name
+    }
+    for (MGGitBranch *b in all) {
+        if (b.kind == MGGitThere && ([here containsObject:b.shown] || [here containsObject:[@"\t" stringByAppendingString:b.name]])) continue;
+        [shown insertObject:b atIndex:b.isCurrent ? 0 : shown.count];
+    }
+    return shown;
+}
+@end
+
+@implementation MGGitPerson
++ (NSArray<MGGitPerson *> *)of:(NSArray<MGGitBranch *> *)branches {
+    NSMutableDictionary<NSString *, MGGitPerson *> *known = [NSMutableDictionary dictionary];
+    NSMutableArray<MGGitPerson *> *all = [NSMutableArray array];
+    for (MGGitBranch *b in branches) {
+        if (b.kind == MGGitTag || !(b.author.length || b.mail.length)) continue;
+        NSString *key = b.mail.lowercaseString;
+        MGGitPerson *p = known[key];
+        if (!p) {
+            p = known[key] = [self new];
+            p->_name = b.author.length ? b.author : b.mail;   // the latest name comes first
+            p->_mail = b.mail;
+            [all addObject:p];
+        }
+        p->_count++;
+    }
+    [all sortWithOptions:NSSortStable usingComparator:^NSComparisonResult(MGGitPerson *a, MGGitPerson *b) { return a.count > b.count ? NSOrderedAscending : a.count < b.count ? NSOrderedDescending : [a.name localizedStandardCompare:b.name]; }];
+    return all;
+}
++ (NSString *)initials:(NSString *)name {
+    NSMutableString *letters = [NSMutableString string];
+    for (NSString *word in [name componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet]) {
+        if (!word.length) continue;
+        [letters appendString:[word substringWithRange:[word rangeOfComposedCharacterSequenceAtIndex:0]].uppercaseString];
+        if (letters.length >= 2 || [letters characterAtIndex:0] >= 0x2E80) break;   // Chinese, Japanese and Korean signs are twice as wide
+    }
+    return letters.length ? letters : @"?";
+}
++ (NSUInteger)colorOf:(NSString *)mail {
+    NSUInteger sum = 0;
+    for (const char *c = mail.lowercaseString.UTF8String; c && *c; c++) sum += (uint8_t)*c;
+    return sum % 6;
 }
 @end
 
 @implementation MGGit (Past)
 
-- (NSArray<MGGitCommit *> *)log:(NSString *)path file:(BOOL)isFile skip:(NSUInteger)skip error:(NSError **)error {
-    // With --skip Git does not notice a new name among the commits that it passes over, so a file is read from the start.
-    NSUInteger passed = isFile ? skip : 0;
-    NSError *problem;
-    NSData *output = [[self ask:@[@"log", @"--no-show-signature", @"--no-color", @"--encoding=UTF-8", @"-z", @"--format=%H%x1f%P%x1f%an%x1f%at%x1f%s",
-        [NSString stringWithFormat:@"--max-count=%lu", passed + MGGitPage], [NSString stringWithFormat:@"--skip=%lu", skip - passed],
-        isFile ? @"--follow" : @"--no-follow", @"--", path.length ? path : @"."]] run:&problem];
-    if (!output && MGHas(problem.gitDetails, @"does not have any commits yet")) return @[];
-    if (!output) { if (error) *error = problem; return nil; }
-    NSArray *all = [MGGitCommit parse:output];
-    return passed >= all.count && passed ? @[] : [all subarrayWithRange:NSMakeRange(passed, all.count - passed)];
-}
-
-- (NSString *)messageOf:(MGGitCommit *)commit error:(NSError **)error {
-    NSData *text = [[self ask:@[@"log", @"--no-show-signature", @"--no-color", @"--encoding=UTF-8", @"--max-count=1", @"--format=%B", commit.identifier]] run:error];
-    return text ? MGTrimmed(MGUTF8(text)) : nil;
+- (NSString *)messageOf:(MGGitCommit *)commit mail:(NSString **)mail error:(NSError **)error {
+    NSData *text = [[self ask:@[@"log", @"--no-show-signature", @"--no-color", @"--no-decorate", @"--encoding=UTF-8", @"--max-count=1", @"--format=%ae%n%B", commit.identifier]] run:error];
+    NSString *all = nil;
+    return text && MGCut(MGUTF8(text), @"\n", NO, mail, &all) ? MGTrimmed(all) : text ? @"" : nil;
 }
 
 /// The commit and what was before it. A merge is shown against the branch that it was made on.
@@ -91,21 +206,17 @@ const NSUInteger MGGitPage = 200;
     NSString *before = commit.parents.firstObject ?: [self nothing:error];
     return before ? @[before, commit.identifier] : nil;
 }
-
 - (NSArray<MGGitChange *> *)filesOf:(MGGitCommit *)commit error:(NSError **)error {
     NSArray *versions = [self versionsOf:commit error:error];
-    NSData *output = versions ? [[self ask:[[[MGGitDiffOptions stringByAppendingString:@" --name-status -z"] componentsSeparatedByString:@" "] arrayByAddingObjectsFromArray:versions]] run:error] : nil;
-    return output ? [MGGitCommit parseFiles:output] : nil;
+    return versions ? [self changesFrom:versions[0] to:versions[1] paths:nil error:error] : nil;
 }
-
 - (MGGitDiff *)diff:(MGGitChange *)file in:(MGGitCommit *)commit error:(NSError **)error {
     NSArray *versions = [self versionsOf:commit error:error];
-    MGGitDiff *diff = versions ? [self diff:file versions:versions error:error] : nil;
-    if (diff.isBinary) {
-        diff.sizeBefore = [self sizeOf:file.from ?: file.path in:versions[0]];
-        diff.sizeAfter = [self sizeOf:file.path in:versions[1]];
-    }
-    return diff;
+    return versions ? [self diff:file from:versions[0] to:versions[1] whole:YES ignoreSpaces:NO error:error] : nil;
+}
+- (BOOL)isSent:(NSString *)commit {
+    NSData *mine = [[self ask:@[@"rev-list", @"--max-count=1", commit, @"--not", @"--remotes"]] run:nil];
+    return mine && !mine.length;
 }
 
 - (NSString *)linkTo:(NSString *)path folder:(BOOL)isFolder sent:(BOOL *)isSent error:(NSError **)error {
@@ -124,17 +235,30 @@ const NSUInteger MGGitPage = 200;
 
 #pragma mark - Branches
 
+- (NSArray<MGGitBranch *> *)references:(NSError **)error {
+    // A tag with a message has a date of its own, and no author.
+    NSData *output = [[self ask:@[@"for-each-ref", @"--sort=-creatordate",
+        @"--format=%(refname)%00%(objectname)%00%(*objectname)%00%(HEAD)%00%(upstream)%00%(upstream:track,nobracket)%00%(authorname)%00%(authoremail)%00%(creatordate:unix)%00%(contents:subject)",
+        @"refs/heads", @"refs/remotes", @"refs/tags"]] run:error];
+    return output ? [MGGitBranch parse:MGUTF8(output) remotes:self.place.config.remotes] : nil;
+}
 - (NSArray<MGGitBranch *> *)branches:(NSError **)error {
-    NSData *output = [[self ask:@[@"for-each-ref", @"--sort=-committerdate", @"--format=%(refname)%00%(HEAD)%00%(upstream)%00%(symref)%00%(committerdate:unix)", @"refs/heads", @"refs/remotes"]] run:error];
-    if (!output) return nil;
-    NSMutableArray *here = [NSMutableArray array], *there = [NSMutableArray array];
-    NSMutableSet *names = [NSMutableSet set];
-    for (MGGitBranch *b in [MGGitBranch parse:MGUTF8(output) remotes:self.place.config.remotes]) {
-        [b.remote ? there : here addObject:b];
-        if (!b.remote) [names addObject:b.name];
+    NSArray *all = [self references:error];
+    return all ? [[MGGitBranch listed:all] filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGGitBranch *b, id x) { return b.kind != MGGitTag; }]] : nil;
+}
+
+- (MGGitBranch *)mainOf:(NSArray<MGGitBranch *> *)all {
+    NSString *remote = [self.place.config remoteFor:self.branch];
+    NSMutableArray<NSString *> *names = [NSMutableArray array];
+    if (remote) {
+        MGGitAnswer *answer = [[self ask:@[@"symbolic-ref", @"--quiet", [NSString stringWithFormat:@"refs/remotes/%@/HEAD", remote]]] answer:nil];
+        NSString *there = answer && !answer.code ? MGAfter(MGTrimmed(MGUTF8(answer.output)), [NSString stringWithFormat:@"refs/remotes/%@/", remote]) : nil;
+        if (there) [names addObject:there];
     }
-    for (MGGitBranch *b in there) if (![names containsObject:b.name]) [here addObject:b];
-    return here;
+    for (NSString *name in [names arrayByAddingObjectsFromArray:@[@"main", @"master"]])
+        for (int kind = MGGitHere; kind <= MGGitThere; kind++)   // the one of this Mac, when there is one
+            for (MGGitBranch *b in all) if (b.kind == kind && [b.name isEqualToString:name] && (kind == MGGitHere || [b.remote isEqualToString:remote ?: b.remote])) return b;
+    return nil;
 }
 
 - (BOOL)switchTo:(MGGitBranch *)branch error:(NSError **)error {
@@ -151,10 +275,27 @@ const NSUInteger MGGitPage = 200;
     return answer && !answer.code;
 }
 
-- (BOOL)createBranch:(NSString *)name error:(NSError **)error {
+- (BOOL)isTagName:(NSString *)name {
+    if (!name.length || [name hasPrefix:@"-"]) return NO;
+    MGGitAnswer *answer = [[self ask:@[@"check-ref-format", [@"refs/tags/" stringByAppendingString:name]]] answer:nil];
+    return answer && !answer.code;
+}
+
+- (BOOL)createBranch:(NSString *)name at:(NSString *)commit error:(NSError **)error {
     if (![self checkFinished:error]) return NO;
     if (![self isBranchName:name]) { if (error) *error = MGGitError(MGGitUnknown, nil); return NO; }
-    return [[self act:@[@"switch", @"--quiet", @"--no-guess", @"--create", name]] run:error] != nil;
+    NSArray *command = @[@"switch", @"--quiet", @"--no-guess", @"--no-track", @"--create", name];
+    return [[self act:commit ? [command arrayByAddingObject:commit] : command] run:error] != nil;
+}
+
+- (BOOL)createTag:(NSString *)name at:(NSString *)commit message:(NSString *)message error:(NSError **)error {
+    if (![self isTagName:name]) { if (error) *error = MGGitError(MGGitUnknown, nil); return NO; }
+    NSArray *how = MGTrimmed(message ?: @"").length ? @[@"--annotate", [@"--message=" stringByAppendingString:message]] : @[];
+    return [[self act:[[@[@"tag"] arrayByAddingObjectsFromArray:how] arrayByAddingObjectsFromArray:@[@"--", name, commit]]] run:error] != nil;
+}
+
+- (BOOL)savePatch:(NSString *)commit to:(NSString *)file error:(NSError **)error {
+    return [self write:[self ask:@[@"format-patch", @"-1", @"--stdout", @"--no-ext-diff", @"--no-textconv", @"--no-color", @"--no-signature", commit]] to:file error:error];
 }
 
 #pragma mark - Server
@@ -222,5 +363,125 @@ const NSUInteger MGGitPage = 200;
     if (!reason && [MGGitAnswer reason:answer.errors] == MGGitUnknown && MGHas(answer.errors, @"failed to push some refs")) reason = MGGitRefused;
     if (error) *error = reason ? MGGitError(reason, MGTrimmed([MGUTF8(answer.output) stringByAppendingFormat:@"\n%@", answer.errors])) : answer.problem;
     return MGGitSentNo;
+}
+@end
+
+#pragma mark - Two versions
+
+@implementation MGGit (Compare)
+
+/// Writes what a command says into a file, which appears only when it is whole.
+- (BOOL)write:(MGGitCall *)call to:(NSString *)file error:(NSError **)error {
+    NSString *part = [file.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".%@", NSUUID.UUID.UUIDString]];
+    int fd = open(part.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
+    __block int problem = fd < 0 ? errno : 0;
+    call.received = ^(const char *bytes, NSUInteger length) {
+        for (NSUInteger done = 0; !problem && done < length;) {
+            ssize_t size = write(fd, bytes + done, length - done);
+            if (size < 0 && errno != EINTR) problem = errno;
+            if (size > 0) done += size;
+        }
+    };
+    BOOL good = !problem && [call run:error];
+    if (fd >= 0 && close(fd) && !problem) problem = errno;
+    if (good && !problem && rename(part.fileSystemRepresentation, file.fileSystemRepresentation)) problem = errno;
+    if (problem && error) *error = MGPosixError(problem, file);
+    if (!good || problem) unlink(part.fileSystemRepresentation);
+    return good && !problem;
+}
+
+- (NSString *)commitOf:(NSString *)text error:(NSError **)error {
+    text = MGTrimmed(text);
+    if (!text.length || [text hasPrefix:@"-"]) return nil;
+    MGGitAnswer *answer = [[self ask:@[@"rev-parse", @"--verify", @"--quiet", [text stringByAppendingString:@"^{commit}"]]] answer:error];
+    return answer && !answer.code ? MGTrimmed(MGUTF8(answer.output)) : nil;
+}
+
+- (NSString *)commonOf:(NSString *)one and:(NSString *)other error:(NSError **)error {
+    MGGitAnswer *answer = [[self ask:@[@"merge-base", one, other]] answer:error];
+    if (answer.code > 1 && error) *error = answer.problem;
+    return answer && !answer.code ? MGTrimmed(MGUTF8(answer.output)) : nil;
+}
+
+- (BOOL)count:(NSInteger *)before :(NSInteger *)after from:(NSString *)from to:(NSString *)to {
+    NSData *output = [[self ask:@[@"rev-list", @"--left-right", @"--count", [NSString stringWithFormat:@"%@...%@", from, to]]] run:nil];
+    long left, right;
+    if (!output || sscanf(MGUTF8(output).UTF8String, "%ld %ld", &left, &right) != 2) return NO;
+    *before = left;
+    *after = right;
+    return YES;
+}
+
+/// Git compares a commit with the disk; the other way round is the same turned over.
+static NSArray<NSString *> *Between(NSString *from, NSString *to) { return from && to ? @[from, to] : from ? @[from] : @[@"-R", to]; }
+
+/// What Git understands for "nothing" and for "HEAD" before the first commit. NO for an error.
+- (BOOL)known:(NSString **)version error:(NSError **)error {
+    if (!*version || ((*version).length && (![*version isEqualToString:@"HEAD"] || [self commitOf:@"HEAD" error:nil]))) return YES;
+    return (*version = [self nothing:error]) != nil;
+}
+
+- (NSArray<MGGitChange *> *)changesFrom:(NSString *)from to:(NSString *)to paths:(NSArray<NSString *> *)paths error:(NSError **)error {
+    if (![self known:&from error:error] || ![self known:&to error:error]) return nil;
+    NSArray *command = [MGWords([MGGitDiffOptions stringByAppendingString:@" --raw --numstat -z"]) arrayByAddingObjectsFromArray:Between(from, to)];
+    NSData *output = [[self ask:[[command arrayByAddingObject:@"--"] arrayByAddingObjectsFromArray:paths ?: @[]]] run:error];
+    if (!output) return nil;
+    NSArray *files = [MGGitCommit parseFiles:output];
+    if (from && to) return files;
+    // Files that Git does not know yet are on the disk as well.
+    NSData *new = [[self ask:[@[@"ls-files", @"--others", @"--exclude-standard", @"-z", @"--"] arrayByAddingObjectsFromArray:paths ?: @[]]] run:error];
+    if (!new) return nil;
+    NSMutableArray *all = files.mutableCopy;
+    for (NSString *path in MGParts(new)) {
+        if ([path hasSuffix:@"/"]) continue;   // a repository of its own
+        MGGitChange *file = [MGGitChange code:from ? @"?" : @"D." link:NO path:path from:nil];
+        file.isUntracked = YES;
+        [all addObject:file];
+    }
+    return [all sortedArrayUsingComparator:^NSComparisonResult(MGGitChange *a, MGGitChange *b) { return [a.path compare:b.path options:NSLiteralSearch]; }];
+}
+
+- (MGGitDiff *)diff:(MGGitChange *)file from:(NSString *)from to:(NSString *)to whole:(BOOL)whole ignoreSpaces:(BOOL)ignore error:(NSError **)error {
+    if (![self known:&from error:error] || ![self known:&to error:error]) return nil;
+    NSString *disk = MGJoined(self.place.root, file.path);
+    if (file.isUntracked) {
+        MGGitDiff *diff = [MGGitDiff added:disk error:error];
+        if (!diff || from) return diff;
+        NSMutableArray *lines = [NSMutableArray array];
+        for (MGGitLine *line in diff.lines) [lines addObject:[MGGitLine kind:MGGitRemoved old:line.new new:0 text:line.text]];
+        diff.lines = lines;
+        diff.sizeBefore = diff.sizeAfter;
+        diff.sizeAfter = 0;
+        return diff;
+    }
+    NSMutableArray *options = [NSMutableArray array];
+    if (whole) [options addObject:@"--unified=1000000"];
+    if (ignore) [options addObject:@"--ignore-all-space"];
+    MGGitDiff *diff = [self diff:file options:options versions:Between(from, to) error:error];
+    if (diff.isBinary) {
+        struct stat st;
+        int64_t size = lstat(disk.fileSystemRepresentation, &st) ? 0 : st.st_size;
+        diff.sizeBefore = from ? [self sizeOf:file.from ?: file.path in:from] : size;
+        diff.sizeAfter = to ? [self sizeOf:file.path in:to] : size;
+    }
+    return diff;
+}
+
+- (NSData *)content:(NSString *)path in:(NSString *)version most:(NSUInteger)most {
+    if (!version) {
+        NSString *disk = MGJoined(self.place.root, path);
+        struct stat st;
+        // Reading what is only in the cloud would download it.
+        if (lstat(disk.fileSystemRepresentation, &st) || !S_ISREG(st.st_mode) || st.st_size > (off_t)most || st.st_flags & SF_DATALESS) return nil;
+        return [NSData dataWithContentsOfFile:disk options:NSDataReadingMappedIfSafe error:nil];
+    }
+    if (!version.length) return nil;
+    MGGitCall *call = [self ask:@[@"cat-file", @"blob", [NSString stringWithFormat:@"%@:%@", version, path]]];
+    call.most = most;
+    MGGitAnswer *answer = [call answer:nil];
+    return answer && !answer.code && !answer.isCut ? answer.output : nil;
+}
+- (BOOL)save:(NSString *)path in:(NSString *)version to:(NSString *)file error:(NSError **)error {
+    return [self write:[self ask:@[@"cat-file", @"blob", [NSString stringWithFormat:@"%@:%@", version, path]]] to:file error:error];
 }
 @end

@@ -46,6 +46,8 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 - (void)update;
 /// Stands right behind the last name. Folders at the beginning make room for it.
 @property (nonatomic) MGGitPill *pill;
+/// Stands at the end of the bar. It is left out when the last name would have to be shortened for it.
+@property (nonatomic) NSView *tail;
 @end
 
 /// A path in a dialog. Leaves out whole folders at the beginning instead of cutting letters; the tooltip has all of it.

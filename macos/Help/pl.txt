@@ -257,20 +257,24 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla Windows i odwrotnie.
 
 # git arrow.triangle.branch Git i GitHub
 !git
-W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych plików. Chmurka oznacza, że repozytorium jest na serwerze, a laptop, że jest tylko na tym Macu. Kliknij gałąź, aby zobaczyć wszystkie polecenia.
+W folderze repozytorium Git obok ścieżki widać gałąź i liczbę zmienionych plików. Chmurka oznacza, że repozytorium jest na serwerze, a laptop, że jest tylko na tym Macu. Kliknij gałąź, aby zobaczyć wszystkie polecenia. Menu Git i jego ikona na pasku są widoczne tylko w takim folderze.
 | `M` `N` `R` `!` | Zmieniony, nowy, nazwa zmieniona, w konflikcie. Kropka oznacza folder ze zmianami w środku. Pliki pomijane przez Git są przygaszone.
 ^gitWindow: | Wybierz pliki, napisz, co zmieniasz, i zatwierdź. Zatwierdzenie zostaje na tym Macu, dopóki go nie wyślesz.
-^gitDiff: | Pokazuje wiersz po wierszu, co się zmieniło od ostatniego zatwierdzenia.
-^gitHistory: | Wszystkie zatwierdzenia pliku lub folderu wraz ze zmianami.
+^gitDiff: | Dwie wersje obok siebie lub w jednej kolumnie, z zaznaczonymi zmienionymi słowami. `Return` przechodzi do następnej różnicy. U góry wybierzesz inne wersje.
+^gitHistory: | Wszystkie zatwierdzenia z wykresem gałęzi. Szukaj po opisie, autorze, zmienionym tekście lub numerze. Kliknij zatwierdzenie prawym przyciskiem, aby je porównać albo zacząć od niego gałąź lub etykietę.
 ^gitOnlyChanged: | Zbiera wszystkie zmienione pliki na jednej liście. To samo polecenie wraca.
 ^gitFetch: | Pyta serwer, co jest nowego. Żaden plik się nie zmienia.
 ^gitPull: | Pobiera nowe zatwierdzenia z serwera do Twojego folderu.
 ^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
 ^gitNewBranch: | Zaczyna osobny tok pracy. W menu [Branch|git] przechodzisz między gałęziami.
+| [Find a branch] | Po lewej w oknie Git: wystarczy kilka liter z dowolnego miejsca nazwy. [All people] pozwala zostawić tylko gałęzie jednej osoby.
 ^gitWeb: | Otwiera stronę repozytorium w przeglądarce.
 ^gitCopyLink: | Kopiuje adres pliku na GitHubie, na przykład aby go komuś wysłać.
 | [Restore Last Version…] | Kliknij zmieniony plik prawym przyciskiem. Obecny trafia do Kosza, a {undo:} go przywraca.
 - **Serwer:** MarGib Files pyta go tylko wtedy, gdy klikniesz. Nigdy nie prosi o hasło: Git korzysta z logowania, które działa w Terminalu.
+- **GitHub nie wpuszcza?** Wybierz [Sign In with the Browser]. Aplikacja pokaże kod, a Ty wpiszesz go na stronie GitHuba.
+- **Z kluczem SSH** adres serwera musi zaczynać się od `git@`. Zmień go raz w Terminalu: `git remote set-url origin git@github.com:name/repository.git`
+- **Nie ma Gita na tym Macu?** Kliknij znacznik obok ścieżki, a aplikacja pomoże go zainstalować.
 - **Różne zmiany** na serwerze i na tym Macu nigdy nie są łączone same. Aplikacja o tym mówi, a Ty scalasz je w Terminalu.
 > Niektóre repozytoria mają własne programy. Git uruchamia je dopiero wtedy, gdy potwierdzisz, że ufasz repozytorium. Możesz to cofnąć w ustawieniach.
 

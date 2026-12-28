@@ -257,20 +257,24 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 
 # git arrow.triangle.branch Git et GitHub
 !git
-Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, avec le nombre de fichiers modifiés. Un nuage signifie que le dépôt est sur un serveur, un ordinateur qu’il est seulement sur ce Mac. Cliquez sur la branche pour voir toutes les commandes.
+Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, avec le nombre de fichiers modifiés. Un nuage signifie que le dépôt est sur un serveur, un ordinateur qu’il est seulement sur ce Mac. Cliquez sur la branche pour voir toutes les commandes. Le menu Git et son icône dans la barre d’outils n’apparaissent que dans un tel dossier.
 | `M` `N` `R` `!` | Modifié, nouveau, renommé, en conflit. Un point signale un dossier qui contient des changements. Les fichiers ignorés par Git sont estompés.
 ^gitWindow: | Choisissez les fichiers, écrivez ce que vous avez changé, puis validez. Le commit reste sur ce Mac jusqu’à l’envoi.
-^gitDiff: | Montre ligne par ligne ce qui a changé depuis le dernier commit.
-^gitHistory: | Tous les commits du fichier ou du dossier, avec leurs changements.
+^gitDiff: | Deux versions côte à côte ou en une colonne, avec les mots modifiés marqués. `Retour` passe à la différence suivante. En haut, vous choisissez d’autres versions.
+^gitHistory: | Tous les commits avec un graphe des branches. Cherchez par description, auteur, texte modifié ou numéro. Clic droit sur un commit pour le comparer ou y commencer une branche ou une étiquette.
 ^gitOnlyChanged: | Réunit tous les fichiers modifiés dans une liste. La même commande revient en arrière.
 ^gitFetch: | Demande au serveur ce qu’il y a de nouveau. Aucun fichier ne change.
 ^gitPull: | Apporte les nouveaux commits du serveur dans votre dossier.
 ^gitPush: | Envoie vos commits au serveur.
 ^gitNewBranch: | Commence une ligne de travail à part. Sous [Branch|git], vous passez d’une branche à l’autre.
+| [Find a branch] | À gauche dans la fenêtre de Git : quelques lettres du nom suffisent. [All people] permet de n’afficher que les branches d’une personne.
 ^gitWeb: | Ouvre la page du dépôt dans le navigateur.
 ^gitCopyLink: | Copie l’adresse du fichier sur GitHub, par exemple pour l’envoyer à quelqu’un.
 | [Restore Last Version…] | Faites un clic droit sur un fichier modifié. Le fichier actuel va dans la Corbeille, et {undo:} le ramène.
 - **Serveur :** MarGib Files ne le consulte que lorsque vous cliquez. L’app ne demande jamais de mot de passe : Git utilise l’identification qui fonctionne dans le Terminal.
+- **GitHub ne vous laisse pas entrer ?** Choisissez [Sign In with the Browser]. L’app affiche un code, que vous saisissez sur la page de GitHub.
+- **Avec une clé SSH**, l’adresse du serveur doit commencer par `git@`. Changez-la une fois dans le Terminal : `git remote set-url origin git@github.com:name/repository.git`
+- **Pas de Git sur ce Mac ?** Cliquez sur l’indication à côté du chemin, et l’app aide à l’installer.
 - **Des changements différents** sur le serveur et sur ce Mac ne sont jamais mélangés d’office. L’app vous prévient, et vous les fusionnez dans le Terminal.
 > Certains dépôts ont leurs propres programmes. Git ne les lance que lorsque vous dites faire confiance au dépôt. Vous pouvez revenir en arrière dans les réglages.
 

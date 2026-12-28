@@ -35,6 +35,8 @@ NSString *MGDisplayName(NSString *path);
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
 - (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill;
+/// The folder came into a repository, left it, or something there is different.
+- (void)panelChangedGit:(MGPanel *)panel;
 @end
 
 @interface MGPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>

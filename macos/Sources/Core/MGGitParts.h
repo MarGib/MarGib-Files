@@ -39,6 +39,7 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property NSString *path, *from;
 @property MGSign sign;
 @property BOOL isUntracked, isFolder, isPartlyPrepared;
+@property NSInteger added, removed;
 /// `code` is what was prepared and what has changed since: ".M"; "U" for a conflict and "?" for a new file.
 + (instancetype)code:(NSString *)code link:(BOOL)isLink path:(NSString *)path from:(NSString *)from;
 /// Both names, because a new name is recorded and taken back as one thing.
@@ -49,6 +50,13 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property NSArray<MGGitLine *> *lines;
 @property BOOL isBinary, isCut;
 @property int64_t sizeBefore, sizeAfter;
+/// Stops after `most` lines.
++ (instancetype)parse:(NSData *)output most:(NSUInteger)most;
+/// A new file; nil when it cannot be read.
++ (instancetype)added:(NSString *)path error:(NSError **)error;
+@end
+@interface MGGitLine ()
++ (instancetype)kind:(MGGitLineKind)kind old:(NSUInteger)old new:(NSUInteger)new text:(NSString *)text;
 @end
 
 @interface MGGitAnswer : NSObject
@@ -77,6 +85,8 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @property NSUInteger most;    // stops when more bytes than this came out
 @property (copy) MGGitStop stop;
 @property (copy) MGGitProgress progress;
+/// Takes the output piece by piece, instead of keeping it. Git waits as long as this does.
+@property (copy) void (^received)(const char *bytes, NSUInteger length);
 /// What Git has printed. Anything but success is an error.
 - (NSData *)run:(NSError **)error;
 /// For commands that say something with their code.
@@ -99,9 +109,14 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 /// The name of an empty folder, which depends on the kind of the repository.
 - (NSString *)nothing:(NSError **)error;
 - (MGGitDiff *)diff:(MGGitChange *)change versions:(NSArray<NSString *> *)versions error:(NSError **)error;
+/// `options` come before the versions.
+- (MGGitDiff *)diff:(MGGitChange *)change options:(NSArray<NSString *> *)options versions:(NSArray<NSString *> *)versions error:(NSError **)error;
 /// 0 when there is no such file in the version.
 - (int64_t)sizeOf:(NSString *)path in:(NSString *)version;
 @end
 
 /// Options that keep Git from running programs for a comparison.
 extern NSString *const MGGitDiffOptions;
+
+/// The words of a line of options.
+NSArray<NSString *> *MGWords(NSString *text);

@@ -70,6 +70,8 @@ void MGMenuImage(NSMenuItem *item, NSImage *image);
 
 /// Settings that belong together: a heading and a panel with one line per setting, the name on the left, the control on the right.
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
+/// Somebody is choosing a Chinese, Japanese or Korean sign: Return, Esc and the arrows belong to that.
+BOOL MGIsComposing(NSWindow *window);
 NSSwitch *MGToggle(NSString *name, BOOL on);
 
 /// Opens `content` as a sheet of `parent`, with a symbol before the title. The last button closes on Escape; the first one is the default.

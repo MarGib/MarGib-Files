@@ -62,6 +62,7 @@ static NSDictionary *Surroundings(NSString *program, NSString *folder, BOOL chan
     for (NSString *name in all.allKeys) if ([name hasPrefix:@"GIT_"]) [all removeObjectForKey:name];
     all[@"GIT_TERMINAL_PROMPT"] = @"0";
     all[@"LANGUAGE"] = @"en";
+    all[@"LC_ALL"] = @"en_US.UTF-8";   // otherwise a search for "żółw" would not find "ŻÓŁW"
     if (!changes) all[@"GIT_OPTIONAL_LOCKS"] = @"0";
     // Git must not go on to a repository above, whose settings nobody has looked at.
     all[@"GIT_CEILING_DIRECTORIES"] = folder.stringByDeletingLastPathComponent;
@@ -75,6 +76,9 @@ static NSDictionary *Surroundings(NSString *program, NSString *folder, BOOL chan
 @implementation MGGitProgram
 static MGGitProgram *found;
 static BOOL looked;
+static NSString *tooOld;
+
++ (NSString *)tooOld { @synchronized (self) { return found ? nil : tooOld; } }
 
 + (instancetype)find {
     @synchronized (self) {
@@ -86,7 +90,7 @@ static BOOL looked;
         return found;
     }
 }
-+ (void)forget { @synchronized (self) { looked = NO; found = nil; } }
++ (void)forget { @synchronized (self) { looked = NO; found = nil; tooOld = nil; } }
 
 + (instancetype)at:(NSString *)path {
     if (access(path.fileSystemRepresentation, X_OK)) return nil;
@@ -96,7 +100,10 @@ static BOOL looked;
     MGGitAnswer *answer = [call start:path arguments:@[@"--version"] error:nil];
     MGGitProgram *program = [self new];
     int version[2];
-    if (![self version:version in:MGUTF8(answer.output)] || version[0] * 1000 + version[1] < 2026) return nil;
+    if (![self version:version in:MGUTF8(answer.output)] || version[0] * 1000 + version[1] < 2026) {
+        if (answer.output.length && [self version:version in:MGUTF8(answer.output)]) @synchronized (self) { tooOld = [NSString stringWithFormat:@"%d.%d", version[0], version[1]]; }
+        return nil;
+    }
     program->_path = path; program->_major = version[0]; program->_minor = version[1];
     return program;
 }
@@ -234,6 +241,7 @@ static BOOL looked;
             ssize_t size = read(ends[i], part, 1 << 16);
             if (size < 0 && (errno == EAGAIN || errno == EINTR)) continue;
             if (size <= 0) { close(ends[i]); ends[i] = -1; continue; }
+            if (i == 1 && _received) { _received(part, size); continue; }
             NSMutableData *all = i == 1 ? answer.output : errors;
             NSUInteger most = i == 1 ? _most : 1 << 20;
             if (all.length <= most) [all appendBytes:part length:size];

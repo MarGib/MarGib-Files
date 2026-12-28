@@ -257,20 +257,24 @@ Files encrypted here open in the Windows version, and the other way round.
 
 # git arrow.triangle.branch Git and GitHub
 !git
-In a folder of a Git repository the branch stands next to the path, with the number of changed files. A cloud means that the repository is on a server, a laptop that it is only on this Mac. Click the branch to see all commands.
+In a folder of a Git repository the branch stands next to the path, with the number of changed files. A cloud means that the repository is on a server, a laptop that it is only on this Mac. Click the branch to see all commands. The Git menu and its button in the toolbar are there only in such a folder.
 | `M` `N` `R` `!` | Changed, new, renamed, in conflict. A dot marks a folder with changes inside. Files that Git ignores are dimmed.
 ^gitWindow: | Choose the files, write what you have changed, and commit. The commit stays on this Mac until you send it.
-^gitDiff: | Shows line by line what has changed since the last commit.
-^gitHistory: | All commits of the file or folder, with their changes.
+^gitDiff: | Two versions side by side or in one column, with the changed words marked. `Return` goes to the next difference. At the top you choose other versions.
+^gitHistory: | All commits with a graph of the branches. Search by description, author, changed text or number. Right-click a commit to compare it, or to begin a branch or a tag there.
 ^gitOnlyChanged: | Puts all changed files into one list. The same command goes back.
 ^gitFetch: | Asks the server what is new. No file changes.
 ^gitPull: | Brings the new commits from the server into your folder.
 ^gitPush: | Sends your commits to the server.
 ^gitNewBranch: | Begins a line of work of its own. Under [Branch|git] you switch between branches.
+| [Find a branch] | On the left in the window of Git: a few letters from anywhere in the name are enough. [All people] shows the branches of one person only.
 ^gitWeb: | Opens the page of the repository in the browser.
 ^gitCopyLink: | Copies the address of the file on GitHub, for example to send it to somebody.
 | [Restore Last Version…] | Right-click a changed file. The present one goes to the Trash, and {undo:} brings it back.
 - **Server:** MarGib Files asks it only when you click. It never asks for a password: Git uses the sign-in that works in Terminal.
+- **GitHub does not let you in?** Choose [Sign In with the Browser]. The app shows a code, and you write it on the page of GitHub.
+- **With an SSH key** the address of the server has to begin with `git@`. Change it once in Terminal: `git remote set-url origin git@github.com:name/repository.git`
+- **No Git on this Mac?** Click the label next to the path, and the app helps to install it.
 - **Different changes** on the server and on this Mac are never mixed by themselves. The app tells you, and you merge them in Terminal.
 > Some repositories have programs of their own. Git runs them only after you say that you trust the repository. You can take that back in the settings.
 

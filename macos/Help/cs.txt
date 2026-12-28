@@ -257,20 +257,24 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 
 # git arrow.triangle.branch Git a GitHub
 !git
-Ve složce repozitáře Git je vedle cesty větev s počtem změněných souborů. Obláček znamená, že je repozitář na serveru, notebook, že je jen na tomto Macu. Kliknutím na větev uvidíte všechny příkazy.
+Ve složce repozitáře Git je vedle cesty větev s počtem změněných souborů. Obláček znamená, že je repozitář na serveru, notebook, že je jen na tomto Macu. Kliknutím na větev uvidíte všechny příkazy. Nabídka Git a její ikona na panelu nástrojů jsou vidět jen v takové složce.
 | `M` `N` `R` `!` | Změněný, nový, přejmenovaný, v konfliktu. Tečka označuje složku se změnami uvnitř. Soubory, které Git ignoruje, jsou ztlumené.
 ^gitWindow: | Vyberte soubory, napište, co měníte, a potvrďte. Commit zůstane na tomto Macu, dokud ho neodešlete.
-^gitDiff: | Ukazuje řádek po řádku, co se změnilo od posledního commitu.
-^gitHistory: | Všechny commity souboru nebo složky s jejich změnami.
+^gitDiff: | Dvě verze vedle sebe nebo v jednom sloupci, s vyznačenými změněnými slovy. `Return` přejde na další rozdíl. Nahoře vyberete jiné verze.
+^gitHistory: | Všechny commity s grafem větví. Hledejte podle popisu, autora, změněného textu nebo čísla. Klikněte na commit pravým tlačítkem, chcete-li ho porovnat nebo od něj začít větev či štítek.
 ^gitOnlyChanged: | Shromáždí všechny změněné soubory v jednom seznamu. Stejný příkaz vede zpět.
 ^gitFetch: | Zeptá se serveru, co je nového. Žádný soubor se nezmění.
 ^gitPull: | Stáhne nové commity ze serveru do vaší složky.
 ^gitPush: | Odešle vaše commity na server.
 ^gitNewBranch: | Začne samostatnou linii práce. V nabídce [Branch|git] přecházíte mezi větvemi.
+| [Find a branch] | Vlevo v okně Git: stačí pár písmen odkudkoli z názvu. [All people] umožní zobrazit jen větve jednoho člověka.
 ^gitWeb: | Otevře stránku repozitáře v prohlížeči.
 ^gitCopyLink: | Zkopíruje adresu souboru na GitHubu, třeba abyste ji někomu poslali.
 | [Restore Last Version…] | Klikněte na změněný soubor pravým tlačítkem. Současný půjde do Koše a {undo:} ho vrátí.
 - **Server:** MarGib Files se ho ptá, jen když kliknete. Nikdy nechce heslo: Git používá přihlášení, které funguje v Terminálu.
+- **GitHub vás nepustí?** Zvolte [Sign In with the Browser]. Aplikace ukáže kód a vy ho napíšete na stránce GitHubu.
+- **S klíčem SSH** musí adresa serveru začínat `git@`. Změňte ji jednou v Terminálu: `git remote set-url origin git@github.com:name/repository.git`
+- **Na tomto Macu není Git?** Klikněte na značku vedle cesty a aplikace ho pomůže nainstalovat.
 - **Různé změny** na serveru a na tomto Macu se nikdy nemíchají samy. Aplikace vám to řekne a vy je sloučíte v Terminálu.
 > Některé repozitáře mají vlastní programy. Git je spustí, až když řeknete, že repozitáři důvěřujete. V nastavení to můžete vzít zpět.
 

@@ -319,7 +319,10 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
     _more.toolTip = _more.accessibilityLabel = L(@"Folders above");
     _crumbs = crumbs;
-    NSArray *views = [crumbs arrayByAddingObjectsFromArray:_pill ? @[_more, _pill] : @[_more]];
+    NSMutableArray *views = crumbs.mutableCopy;
+    [views addObject:_more];
+    if (_pill) [views addObject:_pill];
+    if (_tail) [views addObject:_tail];
     if (![views isEqualToArray:self.subviews]) self.subviews = views;
     self.needsLayout = YES;
 }
@@ -344,6 +347,13 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     CGFloat space = self.bounds.size.width, widths[n], used = 0;
     for (NSUInteger i = 0; i < n; i++) widths[i] = ceil(_crumbs[i].attributedTitle.size.width) + CrumbPadding + (_symbols[@(i)] ? ceil(_crumbs[i].image.size.width) + SymbolGap : 0);
     const CGFloat more = 24 + ArrowWidth, PillGap = 6;
+    NSSize tail = _tail ? _tail.intrinsicContentSize : NSZeroSize;
+    enum { LeastPill = 60 };
+    _tail.hidden = space - tail.width < widths[n - 1] + (n > 1 ? more : 0) + (_pill.hidden || !_pill ? 0 : LeastPill + PillGap);
+    if (_tail && !_tail.hidden) {
+        space -= tail.width;
+        _tail.frame = NSMakeRect(space, floor((self.bounds.size.height - tail.height) / 2), tail.width, tail.height);
+    }
     CGFloat pill = _pill.hidden || !_pill ? 0 : [_pill fit:MAX(0, space - widths[n - 1] - (n > 1 ? more : 0) - PillGap)];
     if (pill) space = MAX(0, space - pill - PillGap);
     _firstShown = n;

@@ -412,7 +412,7 @@
     [self arrange:content];
     [_window setFrame:frame display:NO];
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main6-" stringByAppendingString:MGLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main7-" stringByAppendingString:MGLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -493,6 +493,7 @@ static void Fill(NSView *box, NSView *view) {
     _left.active = panel == _left;
     _right.active = panel == _right;
     [self showFolder];
+    [self showGitCommands];
     [self panelChangedSelection:panel];
 }
 
@@ -541,6 +542,7 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
 - (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill { [self showGitCard:panel at:pill]; }
+- (void)panelChangedGit:(MGPanel *)panel { if (panel == _active) [self showGitCommands]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }
 - (void)commandEntered:(id)sender {

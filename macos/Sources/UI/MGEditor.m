@@ -267,7 +267,7 @@ static const Command commands[] = {
 }
 
 - (BOOL)key:(NSEvent *)event {
-    if (self.window.attachedSheet) return NO;
+    if (self.window.attachedSheet || MGIsComposing(self.window)) return NO;
     NSEventModifierFlags flags = event.modifierFlags & (Cmd | Shift | Opt | NSEventModifierFlagControl);
     NSString *keys = event.charactersIgnoringModifiers.lowercaseString;
     unichar key = keys.length ? [keys characterAtIndex:0] : 0;

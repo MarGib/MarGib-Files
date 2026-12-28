@@ -52,4 +52,6 @@ extern NSNotificationName const MGGitInstalled;
 @property (copy) NSArray<MGGitBranch *> *branches;
 /// What is spoken with the server now; one thing at a time.
 @property id work;
+/// The server did not let Git in the last time.
+@property BOOL refused;
 @end

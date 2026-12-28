@@ -129,7 +129,7 @@ start_ftp() {
     export MG_FTP_PORT=$(cat "$port_file")
 }
 
-languages=(en pl de fr it es nl pt cs uk)
+languages=(en pl de fr it es nl pt cs uk ja zh-Hans ko)
 
 # Every text of the program must exist in every complete language.
 check_languages() {
@@ -255,7 +255,7 @@ take_help_pictures() {
     for series in "$folder"/*; do
         ffmpeg -v error -y -framerate 1 -start_number 0 -i "$series/%d.png" \
             -vf "format=rgb24,scale='trunc(min(iw,$width)/2)*2':-2:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p" \
-            -c:v libx265 -preset veryslow -tune ssim -crf 33 -x265-params "log-level=none:keyint=12:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0" \
+            -c:v libx265 -preset veryslow -tune ssim -crf 33 -x265-params "log-level=none:keyint=99:scenecut=0:info=0:ref=6:bframes=4:psy-rd=0" \
             -tag:v hvc1 -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -movflags +faststart -map_metadata -1 "Help/$(basename "$series").mp4" &
     done
     wait

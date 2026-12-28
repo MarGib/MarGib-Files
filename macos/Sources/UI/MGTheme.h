@@ -37,8 +37,12 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 - (NSColor *)colorForKind:(MGKind)kind;
 /// Source code in the text editor.
 - (NSColor *)colorForRole:(MGRole)role;
-/// The same on a green or red line of a comparison, which takes some of the contrast away.
-- (NSColor *)colorOnTone:(MGRole)role;
+/// The background with a part of another colour in it, as it is drawn now.
+- (NSColor *)mix:(NSColor *)color part:(CGFloat)part;
+/// The same under words that are marked: as strong as that, unless the text would become hard to read.
+- (NSColor *)mark:(NSColor *)color part:(CGFloat)part;
+/// The six colours of the lanes in a history, and of people: those of code. The present branch has the first one.
+- (NSColor *)lane:(NSUInteger)index;
 /// `good`, `info`, `warn` or `bad` for letters: those of macOS are too light for white and its red and blue too dark for black.
 - (NSColor *)ink:(NSColor *)color;
 + (NSColor *)colorForTag:(MGTag)tag;

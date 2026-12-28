@@ -24,7 +24,7 @@ The manual is in [`macos/Help`](macos/Help/) and [`windows/Help`](windows/Help/)
 - Keep to what the system already contains. The app has no bundled libraries, and that is on purpose.
 - One change per pull request, with a sentence on what the user will notice.
 - For macOS run the tests first. They work on throwaway folders and also check that texts fit in every complete language.
-- New texts need all ten languages, also in the manual. If you cannot write them all, English and Polish are a good start.
+- New texts need all thirteen languages, also in the manual. If you cannot write them all, English and Polish are a good start.
 - Pictures in this repository show sample files only.
 
 By contributing you agree that your work is published under [GPL-3.0](LICENSE).

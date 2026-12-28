@@ -168,11 +168,26 @@ static MGTheme *current;
     return self;
 }
 
-- (NSColor *)colorOnTone:(MGRole)role {
-    NSColor *color = [self colorForRole:role];
-    return _dark && role ? [color blendedColorWithFraction:0.5 ofColor:_text.type == NSColorTypeCatalog ? NSColor.whiteColor : _text] : color;
+- (NSColor *)mix:(NSColor *)color part:(CGFloat)part {
+    NSColor *ground = [self.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    // Channel by channel in sRGB, as on Windows and Linux: blendedColorWithFraction: mixes in a space of its own.
+    NSColor *other = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    part *= other.alphaComponent;
+    double (^between)(double, double) = ^(double a, double b) { return a + (b - a) * part; };
+    return [NSColor colorWithSRGBRed:between(ground.redComponent, other.redComponent) green:between(ground.greenComponent, other.greenComponent) blue:between(ground.blueComponent, other.blueComponent) alpha:1];
 }
-
+- (NSColor *)mark:(NSColor *)color part:(CGFloat)part {
+    double text = MGLuminance([self.text colorUsingColorSpace:NSColorSpace.sRGBColorSpace]);
+    for (;; part -= 0.02) {
+        NSColor *mixed = [self mix:color part:part];
+        double under = MGLuminance(mixed);
+        if (part < 0.12 || (MAX(text, under) + 0.05) / (MIN(text, under) + 0.05) >= 4.6) return mixed;
+    }
+}
+- (NSColor *)lane:(NSUInteger)index {
+    static const MGRole roles[] = { MGRoleFunction, MGRoleString, MGRoleType, MGRoleNumber, MGRoleKeyword, MGRoleError };
+    return [self colorForRole:roles[index % 6]];
+}
 - (NSColor *)ink:(NSColor *)color {
     if (_selection) return color;
     int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;

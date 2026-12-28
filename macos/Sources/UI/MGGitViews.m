@@ -1,4 +1,5 @@
 #import "MGGitViews.h"
+#import "MGGitPill.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 
@@ -29,6 +30,89 @@
 }
 @end
 
+MGGitButton *MGGitPush(NSString *title, NSString *symbol, MGBlock run) {
+    MGGitButton *b = [MGGitButton title:title run:run];
+    b.accessibilityLabel = title;
+    if (symbol) { b.image = MGSymbol(symbol, nil); b.imagePosition = title.length ? NSImageLeading : NSImageOnly; }
+    [b setContentCompressionResistancePriority:800 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    return b;
+}
+
+@interface MGGitMenuItem : NSMenuItem
+@property (copy) MGBlock run;
+@end
+@implementation MGGitMenuItem
+- (void)go:(id)sender { self.run(); }
+@end
+NSMenuItem *MGGitItem(NSMenu *menu, NSString *title, NSString *symbol, MGBlock run) {
+    MGGitMenuItem *item = [[MGGitMenuItem alloc] initWithTitle:title action:run ? @selector(go:) : nil keyEquivalent:@""];
+    item.run = run;
+    item.target = item;
+    if (symbol) MGMenuImage(item, MGSymbol(symbol, nil));
+    [menu addItem:item];
+    return item;
+}
+
+NSView *MGGitRule(void) { NSBox *line = [NSBox new]; line.boxType = NSBoxCustom; line.borderWidth = 0; line.fillColor = MGTheme.current.border; [line.heightAnchor constraintEqualToConstant:1].active = YES; return line; }
+
+NSView *MGGitBelow(NSArray<NSView *> *views, NSArray<NSNumber *> *sides, CGFloat top, CGFloat gap, CGFloat bottom) {
+    NSView *all = [NSView new];
+    NSView *last = nil;
+    for (NSUInteger i = 0; i < views.count; i++) {
+        NSView *v = views[i];
+        v.translatesAutoresizingMaskIntoConstraints = NO;
+        [all addSubview:v];
+        CGFloat side = sides[i].doubleValue;
+        [NSLayoutConstraint activateConstraints:@[[v.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:side], [v.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-side],
+            last ? [v.topAnchor constraintEqualToAnchor:last.bottomAnchor constant:gap] : [v.topAnchor constraintEqualToAnchor:all.topAnchor constant:top]]];
+        last = v;
+    }
+    [last.bottomAnchor constraintEqualToAnchor:all.bottomAnchor constant:-bottom].active = YES;
+    return all;
+}
+
+@implementation MGGitHead
+- (instancetype)initWithButtons:(NSArray<MGGitButton *> *)buttons {
+    self = [super initWithFrame:NSZeroRect];
+    _buttons = buttons;
+    _name = MGLabel(@"", MGTheme.current.text);
+    _name.font = [NSFont systemFontOfSize:NSFont.systemFontSize weight:NSFontWeightSemibold];
+    _more = MGLabel(@"", MGTheme.current.dim);
+    for (NSView *v in [@[_name, _more] arrayByAddingObjectsFromArray:buttons]) [self addSubview:v];
+    [self setContentHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationVertical];
+    return self;
+}
+- (NSSize)intrinsicContentSize { return NSMakeSize(NSViewNoIntrinsicMetric, 30); }
+- (void)layout {
+    [super layout];
+    enum { Gap = 7, LeastName = 90 };
+    CGFloat width = self.bounds.size.width, middle = self.bounds.size.height / 2, all = 0;
+    CGFloat more = self.more.stringValue.length ? ceil(self.more.intrinsicContentSize.width) + 6 : 0, name = ceil(self.name.intrinsicContentSize.width) + 6;
+    NSMutableArray<MGGitButton *> *seen = [NSMutableArray array];
+    for (MGGitButton *b in self.buttons) if (!b.hidden) { [seen addObject:b]; b.title = b.accessibilityLabel; b.imagePosition = NSImageLeading; all += b.fittingSize.width + Gap; }
+    for (MGGitButton *b in seen) {
+        if (all + MIN(name, LeastName) + more + 10 <= width) break;
+        all -= b.fittingSize.width;
+        b.title = @"";
+        b.imagePosition = NSImageOnly;
+        all += MAX(32, b.fittingSize.width);
+    }
+    CGFloat right = width;
+    for (MGGitButton *b in seen.reverseObjectEnumerator) {
+        NSSize size = b.fittingSize;
+        size.width = MAX(32, size.width);
+        b.frame = NSMakeRect(right - size.width, floor(middle - size.height / 2), size.width, size.height);
+        right -= size.width + Gap;
+    }
+    if (right - more - 10 < 40) more = 0;   // the name matters more
+    self.more.hidden = !more;
+    name = MIN(name, MAX(0, right - (more ? more + 10 : 0)));
+    CGFloat height = self.name.intrinsicContentSize.height;
+    self.name.frame = NSMakeRect(0, floor(middle - height / 2), name, height);
+    self.more.frame = NSMakeRect(name + 10, floor(middle - height / 2), more, height);
+}
+@end
+
 @implementation MGGitBox
 + (instancetype)with:(NSView *)content {
     MGGitBox *box = [self new];
@@ -50,15 +134,118 @@
 - (void)viewDidChangeEffectiveAppearance { [super viewDidChangeEffectiveAppearance]; self.needsDisplay = YES; }
 @end
 
-CGFloat MGGitText(NSString *text, NSRect frame, NSFont *font, NSColor *color) {
-    static NSMutableParagraphStyle *style;
-    if (!style) { style = [NSMutableParagraphStyle new]; style.lineBreakMode = NSLineBreakByTruncatingMiddle; }
+CGFloat MGGitText(NSString *text, NSRect frame, NSFont *font, NSColor *color) { return MGGitCut(text, frame, font, color, NSLineBreakByTruncatingMiddle); }
+CGFloat MGGitCut(NSString *text, NSRect frame, NSFont *font, NSColor *color, NSLineBreakMode where) {
+    static NSMutableParagraphStyle *styles[2];
+    int which = where == NSLineBreakByTruncatingTail;
+    if (!styles[which]) { styles[which] = [NSMutableParagraphStyle new]; styles[which].lineBreakMode = where; }
+    NSParagraphStyle *style = styles[which];
     if (!text.length || frame.size.width < 8) return 0;
     NSDictionary *look = @{ NSFontAttributeName: font, NSForegroundColorAttributeName: color, NSParagraphStyleAttributeName: style };
     CGFloat height = ceil(font.ascender - font.descender) + 1;
     [text drawWithRect:NSMakeRect(frame.origin.x, frame.origin.y + floor((frame.size.height - height) / 2), frame.size.width, height + 1)
                options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine attributes:look context:nil];
     return MIN(frame.size.width, ceil([text sizeWithAttributes:look].width));
+}
+
+CGFloat MGGitMarked(NSString *text, NSIndexSet *places, NSRect frame, NSFont *font, NSColor *color) {
+    CGFloat width = ceil([text sizeWithAttributes:@{ NSFontAttributeName: font }].width);
+    // A name that is cut has its letters elsewhere, so there are no marks in it.
+    if (places.count && width <= frame.size.width) {
+        MGTheme *theme = MGTheme.current;
+        CGFloat height = ceil(font.ascender - font.descender) + 2;
+        [[theme mark:theme.warn part:0.35] set];
+        [places enumerateRangesUsingBlock:^(NSRange r, BOOL *stop) {
+            if (NSMaxRange(r) > text.length) return;
+            CGFloat from = [[text substringToIndex:r.location] sizeWithAttributes:@{ NSFontAttributeName: font }].width, wide = [[text substringWithRange:r] sizeWithAttributes:@{ NSFontAttributeName: font }].width;
+            [[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(frame.origin.x + from - 0.5, NSMidY(frame) - height / 2, wide + 1, height) xRadius:3 yRadius:3] fill];
+        }];
+        color = theme.text;
+    }
+    return MGGitText(text, frame, font, color);
+}
+
+static void Draw(NSImage *image, NSRect frame) {
+    [image drawInRect:NSMakeRect(round(NSMidX(frame) - image.size.width / 2), round(NSMidY(frame) - image.size.height / 2), image.size.width, image.size.height)
+             fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:nil];
+}
+void MGGitSymbolOf(NSImage *image, NSRect frame, NSColor *color) {
+    Draw([image imageWithSymbolConfiguration:[[NSImageSymbolConfiguration configurationWithPointSize:12.5 weight:NSFontWeightMedium]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[color]]]], frame);
+}
+
+void MGGitSymbol(NSString *symbol, NSRect frame, CGFloat points, NSColor *color) {
+    static NSCache *images;
+    if (!images) images = [NSCache new];
+    NSColor *now = [color colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+    NSString *key = [NSString stringWithFormat:@"%@ %g %@", symbol, points, now];
+    NSImage *image = [images objectForKey:key];
+    if (!image) {
+        image = [MGSymbol(symbol, nil) imageWithSymbolConfiguration:[[NSImageSymbolConfiguration configurationWithPointSize:points weight:NSFontWeightSemibold]
+            configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithPaletteColors:@[now]]]];
+        if (image) [images setObject:image forKey:key];
+    }
+    Draw(image, frame);
+}
+
+NSString *MGGitSpoken(MGGitChange *c) {
+    NSString *text = [NSString stringWithFormat:@"%@, %@", c.path, [MGGitPill wordFor:c.sign]];
+    return c.added > 0 || c.removed > 0 ? [text stringByAppendingFormat:@", %@ %ld, %@ %ld", L(@"added|line"), (long)c.added, L(@"removed|line"), (long)c.removed] : text;
+}
+
+void MGGitFile(MGGitChange *c, MGGitRow how) {
+    MGTheme *theme = MGTheme.current;
+    NSRect r = how.frame;
+    MGGitText(MGSignLetter(c.sign), NSMakeRect(r.origin.x, r.origin.y, 16, r.size.height), MGTheme.signs, how.letters ?: [MGGitPill colorFor:c.sign]);
+    r.origin.x += 19;
+    r.size.width -= 19;
+    for (int k = 0; k < 2; k++) {
+        NSInteger n = k ? c.added : c.removed;
+        if (n <= 0) continue;
+        NSString *text = [k ? @"+" : @"−" stringByAppendingString:MGFormatCount(n)];
+        CGFloat wide = ceil([text sizeWithAttributes:@{ NSFontAttributeName: MGTheme.digits }].width) + 2;
+        MGGitText(text, NSMakeRect(NSMaxX(r) - wide, r.origin.y, wide, r.size.height), MGTheme.digits, how.letters ?: [theme ink:k ? theme.good : theme.bad]);
+        r.size.width -= MAX(wide, 34) + 8;
+    }
+    NSString *folder = c.path.stringByDeletingLastPathComponent, *before = c.from ? [c.from.stringByDeletingLastPathComponent isEqualToString:folder] ? c.from.lastPathComponent : c.from : nil;
+    CGFloat used = MGGitText([c.path.lastPathComponent stringByAppendingString:c.isFolder ? @"/" : @""], r, MGTheme.font, how.letters ?: theme.text) + 9;
+    r.origin.x += used;
+    r.size.width -= used;
+    if (before) folder = [NSString stringWithFormat:@"← %@%@", before, folder.length ? [@"  " stringByAppendingString:folder] : @""];
+    if (r.size.width > 30) MGGitText(folder, r, MGTheme.digits, how.letters ? [how.letters colorWithAlphaComponent:0.9] : theme.dim);
+}
+
+NSString *MGGitWhen(time_t time) {
+    static NSDateFormatter *near, *year, *old;
+    static NSString *language;
+    static NSDate *today, *january;
+    static CFAbsoluteTime until;
+    if (![language isEqualToString:MGLanguage.current] || CFAbsoluteTimeGetCurrent() > until) {
+        language = MGLanguage.current;
+        NSLocale *locale = [NSLocale localeWithLocaleIdentifier:language];
+        near = [NSDateFormatter new]; year = [NSDateFormatter new]; old = [NSDateFormatter new];
+        for (NSDateFormatter *f in @[near, year, old]) f.locale = locale;
+        near.dateStyle = NSDateFormatterShortStyle;
+        near.timeStyle = NSDateFormatterShortStyle;
+        near.doesRelativeDateFormatting = YES;
+        [year setLocalizedDateFormatFromTemplate:@"dMMMjmm"];
+        [old setLocalizedDateFormatFromTemplate:@"dMMMyyyy"];
+        NSCalendar *calendar = NSCalendar.currentCalendar;
+        NSDate *now = NSDate.date;
+        today = [calendar startOfDayForDate:now];
+        january = [calendar dateFromComponents:[calendar components:NSCalendarUnitYear fromDate:now]];
+        until = [calendar dateByAddingUnit:NSCalendarUnitDay value:1 toDate:today options:0].timeIntervalSinceReferenceDate;
+    }
+    NSDate *date = [NSDate dateWithTimeIntervalSince1970:time];
+    NSTimeInterval ago = [today timeIntervalSinceDate:date];
+    return [ago <= 86400 && ago > -86400 ? near : [date compare:january] == NSOrderedAscending || ago < 0 ? old : year stringFromDate:date];
+}
+
+CGFloat MGGitInitials(NSString *name, NSString *mail, NSRect r, NSColor *letters) {
+    NSString *text = [MGGitPerson initials:name];
+    NSFont *font = [NSFont systemFontOfSize:MGTheme.font.pointSize - 2 weight:NSFontWeightSemibold];
+    CGFloat wide = MIN(r.size.width, ceil([text sizeWithAttributes:@{ NSFontAttributeName: font }].width) + 1);
+    return MGGitText(text, NSMakeRect(NSMaxX(r) - wide, r.origin.y, wide, r.size.height), font, letters ?: [MGTheme.current lane:[MGGitPerson colorOf:mail]]);
 }
 
 void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
@@ -90,6 +277,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
 @class MGGitTable;
 @interface MGGitList ()
 - (BOOL)key:(unichar)key;
+- (NSMenu *)menuOf:(NSInteger)row;
 - (void)tick:(NSIndexSet *)rows;
 @end
 
@@ -99,6 +287,11 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
 @implementation MGGitTable
 - (void)keyDown:(NSEvent *)event {
     NSString *text = event.charactersIgnoringModifiers;
+    if (text.length && [text characterAtIndex:0] == '\r' && event.modifierFlags & NSEventModifierFlagControl && self.selectedRow >= 0) {   // the menu, without a mouse
+        NSRect row = [self rectOfRow:self.selectedRow];
+        [[self.list menuOf:self.selectedRow] popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMinX(row) + 30, NSMaxY(row)) inView:self];
+        return;
+    }
     BOOL plain = !(event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption));
     if (!plain || !text.length || ![self.list key:[text characterAtIndex:0]]) [super keyDown:event];
 }
@@ -108,6 +301,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     if (row >= 0 && self.list.ticked && at.x < 34) { [self.list tick:[NSIndexSet indexSetWithIndex:row]]; return; }
     [super mouseDown:event];
 }
+- (NSMenu *)menuForEvent:(NSEvent *)event { return [self.list menuOf:[self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]]]; }
 @end
 
 @interface MGGitRowView : NSTableRowView
@@ -123,7 +317,13 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     NSRectFill(self.bounds);
     BOOL strong = self.selected && self.emphasized;
     NSColor *over, *highlight = [theme selection:&over];
-    if (self.selected) {
+    if (self.selected && self.list.isSoft) {
+        [[theme mix:theme.accent part:0.1] set];
+        NSRectFill(self.bounds);
+        [theme.accent set];
+        NSRectFill(NSMakeRect(0, 0, 3, self.bounds.size.height));
+        strong = NO;
+    } else if (self.selected) {
         [strong ? highlight : [theme.text colorWithAlphaComponent:0.1] set];
         [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 5, 0.5) xRadius:6 yRadius:6] fill];
     }
@@ -151,6 +351,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     table.dataSource = self;
     table.delegate = self;
     table.target = self;
+    table.action = @selector(clicked:);
     table.doubleAction = @selector(doubleClicked:);
     self.documentView = table;
     self.hasVerticalScroller = YES;
@@ -188,9 +389,12 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
 - (void)tick:(NSIndexSet *)rows { if (self.ticked && rows.count) self.ticked(rows); }
 - (BOOL)key:(unichar)key {
     if (key == ' ' && self.ticked) { [self tick:_table.selectedRowIndexes]; return YES; }
+    if (key == ' ' && self.pressed && self.selected >= 0) { self.pressed(self.selected); return YES; }
     if ((key == NSCarriageReturnCharacter || key == NSEnterCharacter) && self.opened && self.selected >= 0) { self.opened(); return YES; }
     return NO;
 }
+- (NSMenu *)menuOf:(NSInteger)row { return row >= 0 && row < (NSInteger)_count && self.menuFor ? self.menuFor(row) : nil; }
+- (void)clicked:(id)sender { if (_table.clickedRow >= 0 && self.pressed) self.pressed(_table.clickedRow); }
 - (void)doubleClicked:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(); }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _count; }
@@ -203,211 +407,4 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     return v;
 }
 - (void)tableViewSelectionDidChange:(NSNotification *)n { if (!_quiet && self.chosen) self.chosen(); }
-@end
-
-#pragma mark - Differences
-
-@interface MGGitLines : NSView
-- (void)show:(MGGitDiff *)diff file:(NSString *)name;
-@property (readonly) NSString *selectedText;
-@property (readonly) CGFloat least;
-@end
-
-@implementation MGGitLines {
-    MGGitDiff *_diff;
-    MGSyntax *_syntax;
-    uint32_t *_states;   // of the syntax before each line
-    NSFont *_font;
-    CGFloat _advance, _height, _numbers;
-    NSUInteger _anchor, _end;   // selected lines; NSNotFound for none
-}
-enum { MostSigns = 2000, Margin = 10, TabWidth = 4 };
-
-- (BOOL)isFlipped { return YES; }
-- (BOOL)isOpaque { return YES; }
-- (BOOL)acceptsFirstResponder { return _diff.lines.count > 0; }
-- (void)dealloc { free(_states); }
-
-/// What is drawn of a line. The end of a line of Windows is not shown.
-static NSString *Shown(NSString *text) {
-    if ([text hasSuffix:@"\r"]) text = [text substringToIndex:text.length - 1];
-    if (text.length > MostSigns) text = [[text substringToIndex:[text rangeOfComposedCharacterSequenceAtIndex:MostSigns].location] stringByAppendingString:@"…"];
-    return text;
-}
-
-- (void)show:(MGGitDiff *)diff file:(NSString *)name {
-    _diff = diff;
-    _anchor = _end = NSNotFound;
-    _font = [NSFont monospacedSystemFontOfSize:MGTheme.font.pointSize - 1 weight:NSFontWeightRegular];
-    _advance = [@"0" sizeWithAttributes:@{ NSFontAttributeName: _font }].width;
-    _height = ceil((_font.ascender - _font.descender) * 1.35);
-    _syntax = [MGSyntax forFile:name.lastPathComponent firstLine:diff.lines.firstObject.text];
-    NSUInteger n = diff.lines.count, last = 1, longest = 0;
-    free(_states);
-    _states = calloc(n + 1, sizeof *_states);
-    // Before and after are two texts, and each goes on with its own state.
-    uint32_t before = 0, after = 0;
-    for (NSUInteger i = 0; i < n; i++) {
-        MGGitLine *line = diff.lines[i];
-        last = MAX(last, MAX(line.old, line.new));
-        NSUInteger length = MIN(line.text.length, MostSigns);
-        if (length + TabWidth * 8 > longest) longest = MAX(longest, [self widthOf:line.text]);
-        if (line.kind == MGGitGap) { before = after = 0; continue; }
-        _states[i] = line.kind == MGGitRemoved ? before : after;
-        if (!_syntax) continue;
-        unichar signs[MostSigns];
-        [line.text getCharacters:signs range:NSMakeRange(0, length)];
-        uint32_t next = [_syntax scan:signs length:length state:_states[i] pieces:NULL];
-        if (line.kind != MGGitAdded) before = line.kind == MGGitSame && before != after ? [_syntax scan:signs length:length state:before pieces:NULL] : next;
-        if (line.kind != MGGitRemoved) after = next;
-    }
-    _numbers = MAX(3, (int)log10(last) + 1) * _advance + Margin;
-    _least = 2 * _numbers + 3 * _advance + longest * _advance + 2 * Margin;
-    self.needsDisplay = YES;
-}
-
-/// In columns.
-- (NSUInteger)widthOf:(NSString *)text {
-    NSUInteger tabs = 0, n = MIN(text.length, MostSigns);
-    BOOL plain = YES;
-    for (NSUInteger i = 0; i < n; i++) { unichar c = [text characterAtIndex:i]; tabs += c == '\t'; plain &= c < 0x300; }
-    return plain ? n + tabs * TabWidth : (NSUInteger)ceil([Shown(text) sizeWithAttributes:@{ NSFontAttributeName: _font }].width / _advance) + tabs * TabWidth;
-}
-- (CGFloat)wholeHeight { return _diff.lines.count * _height + 2 * Margin; }
-
-- (NSRange)selection { return _anchor == NSNotFound ? NSMakeRange(0, 0) : NSMakeRange(MIN(_anchor, _end), MAX(_anchor, _end) - MIN(_anchor, _end) + 1); }
-
-- (void)drawRect:(NSRect)dirty {
-    MGTheme *theme = MGTheme.current;
-    [theme.background set];
-    NSRectFill(dirty);
-    NSUInteger n = _diff.lines.count;
-    if (!n) return;
-    NSUInteger from = MAX(0, floor((NSMinY(dirty) - Margin) / _height)), to = MIN(n, (NSUInteger)MAX(0, ceil((NSMaxY(dirty) - Margin) / _height)));
-    CGFloat width = self.bounds.size.width, text = 2 * _numbers + 3 * _advance + Margin, base = floor((_height - (_font.ascender - _font.descender)) / 2);
-    static NSMutableParagraphStyle *right, *plain;
-    if (!right) { right = [NSMutableParagraphStyle new]; right.alignment = NSTextAlignmentRight; }
-    plain = [NSMutableParagraphStyle new];
-    plain.tabStops = @[];
-    plain.defaultTabInterval = TabWidth * _advance;
-    plain.lineBreakMode = NSLineBreakByClipping;
-    NSDictionary *quiet = @{ NSFontAttributeName: _font, NSForegroundColorAttributeName: theme.dim, NSParagraphStyleAttributeName: right };
-    NSRange selection = self.selection;
-    MGPieces pieces = { 0 };
-    for (NSUInteger i = from; i < to; i++) {
-        MGGitLine *line = _diff.lines[i];
-        CGFloat y = Margin + i * _height;
-        NSRect row = NSMakeRect(0, y, width, _height);
-        NSColor *tone = line.kind == MGGitAdded ? theme.good : line.kind == MGGitRemoved ? theme.bad : nil;
-        if (tone) { [[tone colorWithAlphaComponent:theme.dark ? 0.16 : 0.1] set]; NSRectFillUsingOperation(row, NSCompositingOperationSourceOver); }
-        else if (line.kind == MGGitGap) { [theme.stripe set]; NSRectFill(row); }
-        if (NSLocationInRange(i, selection)) { [[theme.accent colorWithAlphaComponent:0.22] set]; NSRectFillUsingOperation(row, NSCompositingOperationSourceOver); }
-        y += base;
-        if (line.kind == MGGitGap) {
-            NSUInteger next = i + 1 < n ? MAX(_diff.lines[i + 1].old, _diff.lines[i + 1].new) : 0;
-            [[NSString stringWithFormat:L(@"further on: line %lu"), (unsigned long)next] drawAtPoint:NSMakePoint(text, y) withAttributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:_font.pointSize], NSForegroundColorAttributeName: theme.dim }];
-            continue;
-        }
-        if (line.old) [@(line.old).stringValue drawInRect:NSMakeRect(0, y, _numbers, _height) withAttributes:quiet];
-        if (line.new) [@(line.new).stringValue drawInRect:NSMakeRect(_numbers, y, _numbers, _height) withAttributes:quiet];
-        if (tone) [line.kind == MGGitAdded ? @"+" : @"−" drawAtPoint:NSMakePoint(2 * _numbers + _advance, y) withAttributes:@{ NSFontAttributeName: [NSFont monospacedSystemFontOfSize:_font.pointSize weight:NSFontWeightBold], NSForegroundColorAttributeName: [theme ink:tone] }];
-        NSString *shown = Shown(line.text);
-        NSMutableAttributedString *letters = [[NSMutableAttributedString alloc] initWithString:shown attributes:@{ NSFontAttributeName: _font, NSForegroundColorAttributeName: theme.text, NSParagraphStyleAttributeName: plain }];
-        if (_syntax && shown.length) {
-            unichar signs[MostSigns + 8];
-            NSUInteger length = MIN(shown.length, (NSUInteger)MostSigns);
-            [shown getCharacters:signs range:NSMakeRange(0, length)];
-            pieces.count = 0;
-            [_syntax scan:signs length:length state:_states[i] pieces:&pieces];
-            for (NSUInteger p = 0; p < pieces.count; p++) {
-                MGPiece piece = pieces.list[p];
-                if (piece.role && piece.start + piece.length <= shown.length) [letters addAttribute:NSForegroundColorAttributeName value:tone ? [theme colorOnTone:piece.role] : [theme colorForRole:piece.role] range:NSMakeRange(piece.start, piece.length)];
-            }
-        }
-        [letters drawAtPoint:NSMakePoint(text, y)];
-    }
-    free(pieces.list);
-}
-
-- (NSUInteger)lineAt:(NSEvent *)event {
-    CGFloat y = [self convertPoint:event.locationInWindow fromView:nil].y - Margin;
-    return MIN(_diff.lines.count - 1, (NSUInteger)MAX(0, floor(y / _height)));
-}
-- (void)mouseDown:(NSEvent *)event {
-    [self.window makeFirstResponder:self];
-    if (!_diff.lines.count) return;
-    _end = [self lineAt:event];
-    if (!(event.modifierFlags & NSEventModifierFlagShift) || _anchor == NSNotFound) _anchor = _end;
-    self.needsDisplay = YES;
-}
-- (void)mouseDragged:(NSEvent *)event {
-    if (_anchor == NSNotFound) return;
-    [self autoscroll:event];
-    _end = [self lineAt:event];
-    self.needsDisplay = YES;
-}
-- (void)selectAll:(id)sender { if (_diff.lines.count) { _anchor = 0; _end = _diff.lines.count - 1; self.needsDisplay = YES; } }
-- (NSString *)selectedText {
-    NSMutableArray *lines = [NSMutableArray array];
-    for (MGGitLine *line in [_diff.lines subarrayWithRange:self.selection]) if (line.kind != MGGitGap) [lines addObject:line.text];
-    return [lines componentsJoinedByString:@"\n"];
-}
-- (void)copy:(id)sender { NSString *text = self.selectedText; if (text.length) MGCopyText(text); }
-- (void)keyDown:(NSEvent *)event {
-    NSScrollView *scroll = self.enclosingScrollView;
-    unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
-    if (key == NSUpArrowFunctionKey || key == NSDownArrowFunctionKey) {
-        NSPoint at = scroll.contentView.bounds.origin;
-        at.y = MAX(0, MIN(at.y + (key == NSUpArrowFunctionKey ? -3 : 3) * _height, MAX(0, self.frame.size.height - scroll.contentView.bounds.size.height)));
-        [self scrollPoint:at];
-    } else if (key == ' ' || key == NSPageDownFunctionKey) [scroll pageDown:nil];
-    else if (key == NSPageUpFunctionKey) [scroll pageUp:nil];
-    else [super keyDown:event];
-}
-- (BOOL)isAccessibilityElement { return YES; }
-- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityStaticTextRole; }
-- (NSString *)accessibilityLabel { return L(@"Changes of the file"); }
-- (id)accessibilityValue {
-    NSMutableString *all = [NSMutableString string];
-    for (MGGitLine *line in _diff.lines) if (line.kind == MGGitAdded || line.kind == MGGitRemoved) [all appendFormat:@"%@ %@\n", line.kind == MGGitAdded ? L(@"added|line") : L(@"removed|line"), Shown(line.text)];
-    return all;
-}
-@end
-
-@implementation MGGitDiffView { MGGitLines *_lines; MGHint *_hint; }
-- (instancetype)initWithFrame:(NSRect)frame {
-    if (!(self = [super initWithFrame:frame])) return nil;
-    _lines = [MGGitLines new];
-    self.documentView = _lines;
-    self.hasVerticalScroller = self.hasHorizontalScroller = YES;
-    self.autohidesScrollers = YES;
-    self.borderType = NSNoBorder;
-    self.backgroundColor = MGTheme.current.background;
-    [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
-    [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
-    _hint = [MGHint in:_lines];
-    _hint.hidden = YES;
-    return self;
-}
-- (void)place {
-    NSSize room = self.contentSize;
-    [_lines setFrameSize:NSMakeSize(MAX(room.width, _lines.least), MAX(room.height, _lines.wholeHeight))];
-}
-- (void)tile { [super tile]; [self place]; }
-- (void)show:(MGGitDiff *)diff file:(NSString *)name {
-    BOOL same = _diff && diff.lines.count == _diff.lines.count;
-    _diff = diff;
-    _added = _removed = 0;
-    for (MGGitLine *line in diff.lines) { _added += line.kind == MGGitAdded; _removed += line.kind == MGGitRemoved; }
-    _hint.hidden = YES;
-    [_lines show:diff file:name];
-    [self place];
-    if (!same) [_lines scrollPoint:NSZeroPoint];
-}
-- (void)say:(NSString *)text symbol:(NSString *)symbol {
-    [self show:nil file:@""];
-    [_hint symbol:symbol text:text];
-    _hint.hidden = NO;
-}
-- (NSString *)selectedText { return _lines.selectedText; }
 @end

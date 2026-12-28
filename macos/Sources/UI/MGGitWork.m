@@ -27,16 +27,6 @@ static void Say(NSWindow *window, NSError *error, NSString *title, NSString *tex
                             configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:nil];
 }
 
-+ (void)howToInstallIn:(NSWindow *)window {
-    NSString *command = @"xcode-select --install";
-    MGAsk(window, L(@"Git is not installed on this Mac."), [NSString stringWithFormat:L(@"MarGib Files uses the Git of the system, version 2.26 or newer. Apple offers it with this command for Terminal:\n\n%@"), command],
-          @[L(@"Copy the Command"), L(@"Check Again"), L(@"Close")], NO, ^(NSInteger i) {
-        if (!i) MGCopyText(command);
-        if (i != 1) return;
-        MGBackground(^{ [MGGitProgram forget]; [MGGitProgram find]; }, ^{ [NSNotificationCenter.defaultCenter postNotificationName:MGGitInstalled object:nil]; });
-    });
-}
-
 #pragma mark Errors
 
 /// "hook pre-commit", "core.fsmonitor = …", with the folder when it is in a repository inside of this one.
@@ -87,9 +77,10 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
         }
         case MGGitBusy: Say(window, error, L(@"Another program is using this repository now."), L(@"Try again in a moment."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitLogin: {
-            BOOL github = repo.look.address.kind == MGServerGitHub;
-            NSString *command = github ? @"gh auth login" : @"git fetch";
-            Say(window, error, github ? L(@"GitHub did not let Git in.") : L(@"The server did not let Git in."), [NSString stringWithFormat:L(@"Sign in once in Terminal:\n\n%@"), command],
+            repo.refused = YES;
+            if (repo.look.address.kind == MGServerGitHub) { [self signInFor:repo in:window error:error again:again]; return; }
+            NSString *command = @"git fetch", *server = repo.look.address.name;
+            Say(window, error, server.length ? [NSString stringWithFormat:L(@"The server %@ did not let Git in."), server] : L(@"The server did not let Git in."), [NSString stringWithFormat:L(@"Sign in once in Terminal:\n\n%@"), command],
                 @[@[L(@"Copy the Command"), ^{ MGCopyText(command); }], terminal]);
             return;
         }
@@ -154,6 +145,7 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
         [job endWithDetail:result];
     } then:^{
         repo.work = nil;
+        if (result) repo.refused = NO;
         [repo refresh];
         then(result);
         if (!result) [self explain:error of:repo in:window again:^{ [self server:what of:repo in:window then:then]; }];
@@ -171,7 +163,16 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
     return !status || (status.commit && status.ahead != 0);
 }
 
++ (MGGitNext)nextFor:(MGGitRepo *)repo {
+    MGGitStatus *status = repo.status;
+    NSUInteger conflicts = 0;
+    for (MGGitChange *c in status.changes) conflicts += c.sign == MGSignConflict;
+    // Before the first commit there is nothing to send.
+    return MGGitNextStep(repo.look.unfinished, conflicts, status.changes.count, status.upstream ? status.ahead : -1, status.upstream ? status.behind : 0, repo.hasServer && status.commit);
+}
+
 + (NSString *)titleOf:(MGGitAsk)what for:(MGGitRepo *)repo {
+    if (what == MGGitSend && repo.hasServer && repo.status.commit && !repo.status.upstream) return L(@"Send Branch");
     NSInteger waiting = what == MGGitGet ? repo.status.behind : what == MGGitSend ? repo.status.ahead : 0;
     NSString *title = @[L(@"Ask|git"), L(@"Get|git"), L(@"Send|git")][what];
     return waiting > 0 ? [NSString stringWithFormat:@"%@ %@", title, MGFormatCount(waiting)] : title;
@@ -191,17 +192,43 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
     [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return [git switchTo:branch error:error]; } then:then];
 }
 
-+ (void)newBranchOf:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
-    MGPrompt(window, L(@"New branch"), [NSString stringWithFormat:L(@"It begins where “%@” is now. Your files stay as they are."), repo.branch ?: @""], @"", L(@"Create"), NO, ^(NSString *text) {
-        // Spaces are not allowed, and a dash is what people put there.
-        NSString *name = [[text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] stringByReplacingOccurrencesOfString:@" " withString:@"-"];
+/// Spaces are not allowed, and a dash is what people put there.
+static NSString *Name(NSString *text) { return [[text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] stringByReplacingOccurrencesOfString:@" " withString:@"-"]; }
+
++ (void)newBranchAt:(NSString *)commit called:(NSString *)place of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
+    NSString *about = commit ? [NSString stringWithFormat:L(@"It begins at “%@”. The files in the folder change to what they were there."), place] : [NSString stringWithFormat:L(@"It begins where “%@” is now. Your files stay as they are."), repo.branch ?: @""];
+    MGPrompt(window, L(@"New branch"), about, @"", L(@"Create"), NO, ^(NSString *text) {
+        NSString *name = Name(text);
         MGGit *git = repo.git;
         __block BOOL good = NO;
         [repo run:^{ good = !git || [git isBranchName:name]; } then:^{
             if (!good) { MGAlert(window, [NSString stringWithFormat:L(@"A branch cannot be called “%@”."), name], nil); return; }
-            [self with:repo in:window do:^BOOL(MGGit *g, NSError **error) { return [g createBranch:name error:error]; } then:then];
+            [self with:repo in:window do:^BOOL(MGGit *g, NSError **error) { return [g createBranch:name at:commit error:error]; } then:then];
         }];
     });
+}
+
++ (void)newTagAt:(NSString *)commit called:(NSString *)place of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
+    NSTextField *field = MGField(@"", @"v1.0", 260), *message = MGField(@"", L(@"not needed"), 260);
+    NSTextField *note = MGNote([NSString stringWithFormat:L(@"A tag is a name for “%@” that stays there. It is kept on this Mac and is not sent."), place]);
+    __block __weak NSWindow *sheet;
+    MGButton *create = [MGButton title:L(@"Create") run:^{
+        NSString *name = Name(field.stringValue), *words = message.stringValue;
+        MGGit *git = repo.git;
+        __block BOOL good = NO;
+        [repo run:^{ good = !git || [git isTagName:name]; } then:^{
+            if (!good) { MGAlert(sheet, [NSString stringWithFormat:L(@"A tag cannot be called “%@”."), name], nil); return; }
+            MGEndSheet(sheet);
+            [self with:repo in:window do:^BOOL(MGGit *g, NSError **error) { return [g createTag:name at:commit message:words error:error]; } then:then];
+        }];
+    }];
+    MGFieldWatcher *watcher = [MGFieldWatcher new];
+    watcher.changed = ^{ create.enabled = field.stringValue.length > 0; };
+    field.delegate = watcher;
+    watcher.changed();
+    sheet = MGSheet(window, @"tag", L(@"New tag"), MGColumn(@[MGForm(@[@[MGLabel(L(@"Name:"), nil), field], @[MGLabel(L(@"Message:"), nil), message]]), note]), NSMakeSize(440, 200),
+                    @[create, [MGButton title:L(@"Cancel") run:^{ (void)watcher; MGEndSheet(sheet); }]]);
+    [sheet makeFirstResponder:field];
 }
 
 #pragma mark Files

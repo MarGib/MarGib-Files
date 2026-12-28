@@ -532,6 +532,9 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _pill = [MGGitPill title:@"" run:^{ [me pillClicked]; }];
     _pill.bordered = NO;
     _crumbs.pill = _pill;
+    BOOL isLeft = [_key isEqualToString:@"left"];
+    _crumbs.tail = [MGNeonButton symbol:isLeft ? @"rectangle.righthalf.inset.filled.arrow.right" : @"rectangle.lefthalf.inset.filled.arrow.left"
+                                    tip:[L(@"Show This Folder in the Other Panel") stringByAppendingString:@" (⌥⌘→)"] run:^{ [me syncOpposite]; }];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(gitChanged:) name:MGGitChanged object:nil];
     _pathField = MGField(@"", nil, 60);
     _pathField.target = self;
@@ -1403,6 +1406,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     BOOL signs = [self putSigns], room = _repo != nil;   // for the signs beside the names
     if (signs || room != _hadRoom) [self redraw]; else [self showStatus];
     _hadRoom = room;
+    [_owner panelChangedGit:self];
 }
 
 /// Writes the signs into the files of the list. YES when one of them is new.

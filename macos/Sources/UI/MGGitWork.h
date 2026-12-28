@@ -18,13 +18,14 @@ typedef NS_ENUM(NSInteger, MGGitAsk) { MGGitAskServer, MGGitGet, MGGitSend };
 /// `again` is what failed; it is done once more when the user has removed the cause.
 + (void)explain:(NSError *)error of:(MGGitRepo *)repo in:(NSWindow *)window again:(MGBlock)again;
 + (void)switchTo:(MGGitBranch *)branch of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;
-+ (void)newBranchOf:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;
+/// Here, or where `commit` is; `place` is how that is called.
++ (void)newBranchAt:(NSString *)commit called:(NSString *)place of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;
++ (void)newTagAt:(NSString *)commit called:(NSString *)place of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL done))then;
 /// Asks first. `then` gets what was done, as one step that can be undone.
 + (void)restore:(NSArray<MGGitChange *> *)changes of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(MGAction *action))then;
 /// Asks who commits, unless Git knows it. `then` is not called when the user gives up.
 + (void)authorOf:(MGGitRepo *)repo in:(NSWindow *)window then:(MGBlock)then;
 + (void)copyLinkTo:(NSString *)path folder:(BOOL)isFolder of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *result))then;
-+ (void)howToInstallIn:(NSWindow *)window;
 + (void)terminalIn:(NSString *)folder;
 /// "Send 2"
 + (NSString *)titleOf:(MGGitAsk)what for:(MGGitRepo *)repo;
@@ -32,4 +33,11 @@ typedef NS_ENUM(NSInteger, MGGitAsk) { MGGitAskServer, MGGitGet, MGGitSend };
 + (NSString *)tipOf:(MGGitAsk)what for:(MGGitRepo *)repo;
 + (NSString *)symbolOf:(MGGitAsk)what;
 + (BOOL)can:(MGGitAsk)what of:(MGGitRepo *)repo;
++ (MGGitNext)nextFor:(MGGitRepo *)repo;
+@end
+
+@interface MGGitWork (SignIn)
++ (void)howToInstallIn:(NSWindow *)window;
+/// Offers to sign in to GitHub, and does what failed once more after that.
++ (void)signInFor:(MGGitRepo *)repo in:(NSWindow *)window error:(NSError *)error again:(MGBlock)again;
 @end

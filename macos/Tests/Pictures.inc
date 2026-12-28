@@ -412,8 +412,8 @@ static NSWindow *DemoGit(void) {
     [repo refresh:nil];
     UNTIL(repo.status.changes.count == 5);
     NSWindow *w = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"].window;
-    [w setContentSize:NSMakeSize(900, 560)];
-    MGGitDiffView *diff = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    [w setContentSize:NSMakeSize(1160, 640)];
+    MGGitDiffView *diff = Find([MGGitWindow windowOf:repo].changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
     UNTIL(diff.added == 3);
     return w;
 }
@@ -477,7 +477,7 @@ static void TakeHelpPictures(NSString *code) {
     HelpShot(Settings(), nil, NSMakeSize(940, 900), @"settings");
     CloseSettings();
     NSWindow *w = DemoGit();
-    HelpShot(w, nil, NSMakeSize(900, 560), @"git");
+    HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
     [w close];
     w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
