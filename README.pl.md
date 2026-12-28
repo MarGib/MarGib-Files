@@ -54,7 +54,7 @@ Napisany natywnie dla każdego systemu.
 
 **I na Ubuntu:**
 
-![MarGib Files na Ubuntu: dwa panele z przykładowymi plikami](linux/screenshots/01-dual-pane.png)
+![MarGib Files na Ubuntu: dwa panele, filtrowanie, porównywanie, kopiowanie, filmy, muzyka, edytor tekstu i motywy](linux/screenshots/preview.gif)
 
 ## Co potrafi
 
@@ -132,8 +132,10 @@ Siedem jasnych, siedem ciemnych i jeden pośredni albo po prostu wygląd systemu
 
 | Ubuntu | |
 |---|---|
-| ![Jasny motyw na Ubuntu](linux/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu | ![Odtwarzacz na Ubuntu](linux/screenshots/09-player.png)<br>Odtwarzacz z napisami |
-| ![Edytor tekstu na Ubuntu](linux/screenshots/14-editor.png)<br>Tekst i kod | |
+| ![Porównywanie na Ubuntu](linux/screenshots/02-compare.png)<br>Porównywanie dwóch folderów | ![Jasny motyw na Ubuntu](linux/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu |
+| ![Zmiana nazw na Ubuntu](linux/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw | ![Szukanie na Ubuntu](linux/screenshots/10-search.png)<br>Szukanie po nazwie i tekście |
+| ![Synchronizacja na Ubuntu](linux/screenshots/11-sync.png)<br>Synchronizacja folderów | ![Edytor tekstu na Ubuntu](linux/screenshots/14-editor.png)<br>Tekst i kod |
+| ![Odtwarzacz na Ubuntu](linux/screenshots/09-player.png)<br>Odtwarzacz z napisami | ![Muzyka na Ubuntu](linux/screenshots/26-sound.png)<br>Muzyka z ruchomymi słupkami |
 
 </details>
 

@@ -414,6 +414,11 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 | Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka albo prosi, by spróbować ponownie |
 | Pliki tylko w chmurze | Nie istnieją, bo na Ubuntu nie ma takich programów iCloud i OneDrive |
 
+| Ubuntu | |
+|---|---|
+| ![Ustawienia na Ubuntu](../linux/screenshots/06-settings.png)<br>Ustawienia | ![Serwery, także SFTP na Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Serwery, także SFTP |
+| ![Wszystkie konflikty w jednym oknie na Ubuntu](../linux/screenshots/12-conflict.png)<br>Wszystkie konflikty w jednym oknie | ![Edytor tekstu na Ubuntu](../linux/screenshots/14-editor.png)<br>Edytor tekstu |
+
 ---
 
 Coś nie działa? Zajrzyj do [Pytań i problemów](faq.pl.md).
