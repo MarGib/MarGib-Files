@@ -453,6 +453,7 @@
 "Wrong password or damaged file." = "Неправильний пароль або пошкоджений файл.";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
 "Select a part such as name.001." = "Виберіть частину, наприклад назва.001.";
+"Missing: %@. Nothing was joined." = "Бракує: %@. Нічого не об’єднано.";
 "Created" = "Створено";
 "Permissions" = "Дозволи";
 "IMAGE" = "ЗОБРАЖЕННЯ";

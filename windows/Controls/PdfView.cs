@@ -21,9 +21,14 @@ internal sealed class PdfView : ScrollViewer
         _file = file;
         _busy = new bool[file.PageCount];
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        FocusVisualStyle = null; // the only thing in the window that takes the keys
         Content = _pages;
         for (int i = 0; i < file.PageCount; i++)
-            _pages.Children.Add(new Border { Background = System.Windows.Media.Brushes.White, Margin = new Thickness(0, 6, 0, 6), HorizontalAlignment = System.Windows.HorizontalAlignment.Center });
+        {
+            var page = new Border { Background = System.Windows.Media.Brushes.White, BorderThickness = new Thickness(1), Margin = new Thickness(0, 6, 0, 6), HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+            page.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle"); // white paper has to end somewhere in a white window
+            _pages.Children.Add(page);
+        }
         ScrollChanged += (_, e) =>
         {
             if (e.ViewportWidthChange != 0) Arrange();

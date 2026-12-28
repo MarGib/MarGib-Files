@@ -6,8 +6,9 @@ typedef struct {
     const char *name;
     BOOL dark;
     uint32_t background, stripe, chrome, text, dim, accent;
+    uint32_t surface;
     // Only in the themes with a full set of colours of their own. The others take the ones of macOS.
-    uint32_t surface, selection, marked, good, info, warn, bad, kinds[MGKindCount];
+    uint32_t selection, marked, good, info, warn, bad, kinds[MGKindCount];
 } Preset;
 
 // The light ones first, then the dark ones, and one between the two. System, Light and Dark have no colours of their own.
@@ -33,10 +34,10 @@ static const Preset presets[] = {
       { [MGKindApp] = 0x6A4B45, [MGKindImage] = 0x8A2F96, [MGKindPDF] = 0x9E2647, [MGKindSheet] = 0x276446, [MGKindArchive] = 0x824A0C, [MGKindAudio] = 0x9D2B6F,
         [MGKindVideo] = 0x1A6076, [MGKindCode] = 0x454CAE, [MGKindDocument] = 0x3454A6, [MGKindText] = 0x5D5670, [MGKindOther] = 0x5D5670 } },
     { .name = "Dark", .dark = YES },
-    { "Dark Ocean",     YES, 0x0F172A, 0x131D33, 0x0B1222, 0xE2E8F0, 0x8494AD, 0x38BDF8 },
-    { "Dracula",        YES, 0x282A36, 0x2D303E, 0x21222C, 0xF8F8F2, 0x8E9AC4, 0xBD93F9 },
-    { "Solarized Dark", YES, 0x002B36, 0x04323E, 0x00232C, 0xB4C2C3, 0x8AA0A6, 0x2AA198 },
-    { "High Contrast",  YES, 0x000000, 0x0C0C0C, 0x000000, 0xFFFFFF, 0xD0D0D0, 0xFFD60A },
+    { "Dark Ocean",     YES, 0x0F172A, 0x131D33, 0x0B1222, 0xE2E8F0, 0x8494AD, 0x38BDF8, 0x0A1020 },
+    { "Dracula",        YES, 0x282A36, 0x2D303E, 0x21222C, 0xF8F8F2, 0x8E9AC4, 0xBD93F9, 0x1F2029 },
+    { "Solarized Dark", YES, 0x002B36, 0x04323E, 0x00232C, 0xB4C2C3, 0x8AA0A6, 0x2AA198, 0x00212A },
+    { "High Contrast",  YES, 0x000000, 0x0C0C0C, 0x000000, 0xFFFFFF, 0xD0D0D0, 0xFFD60A, 0x161616 },
     { "Matrix", YES, 0x030B06, 0x07150B, 0x010502, 0x6DF58C, 0x48B867, 0x00FF41, 0x0C2112, 0x00B43C, 0xFFD54A, 0x00FF41, 0x5CC8FF, 0xFFB52E, 0xFF7A6B,
       { [MGKindApp] = 0xB6E36A, [MGKindImage] = 0x7DF0C0, [MGKindPDF] = 0xFF8F7A, [MGKindSheet] = 0x3DDC6A, [MGKindArchive] = 0xD8E04A, [MGKindAudio] = 0x9CF59C,
         [MGKindVideo] = 0x3FE0C8, [MGKindCode] = 0x00FF9C, [MGKindDocument] = 0x7CE0A0, [MGKindText] = 0x5FB878, [MGKindOther] = 0x5FB878 } },
@@ -155,6 +156,8 @@ static MGTheme *current;
         _info = RGB(p->info);
         _warn = RGB(p->warn);
         _bad = RGB(p->bad);
+    }
+    if (own) {
         _dialog = _background;
         _surface = RGB(p->surface);
     }

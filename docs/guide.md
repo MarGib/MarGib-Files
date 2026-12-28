@@ -2,7 +2,7 @@
 
 # User guide
 
-This guide describes every function. Both versions have the same menus and functions; **macOS** and **Windows** labels mark what differs. Some pictures show the Mac and some Windows. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). The app has its own manual as well: press `F1`. [More about it](#24-help-and-new-versions)
+This guide describes every function. The versions for all three systems have the same menus and functions; **macOS**, **Windows** and **Ubuntu** labels mark what differs. When two shortcuts are given, the second one is for Windows and Ubuntu. Some pictures show the Mac, some Windows and some Ubuntu. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). The app has its own manual as well: press `F1`. [More about it](#24-help-and-new-versions)
 
 **Everyday work**
 
@@ -17,7 +17,7 @@ This guide describes every function. Both versions have the same menus and funct
 
 7. [Quick Look and the preview pane](#7-quick-look-and-the-preview-pane)
 8. [Audio and video player](#8-audio-and-video-player)
-9. [Text editor](#9-text-editor)
+9. [Reading and editing text](#9-reading-and-editing-text)
 
 **Photos, cloud, order**
 
@@ -39,6 +39,7 @@ This guide describes every function. Both versions have the same menus and funct
 22. [Command line and your own commands](#22-command-line-and-your-own-commands)
 23. [Settings, themes, languages](#23-settings-themes-languages)
 24. [Help and new versions](#24-help-and-new-versions)
+25. [What is different on Ubuntu](#25-what-is-different-on-ubuntu)
 
 ---
 
@@ -48,8 +49,15 @@ This guide describes every function. Both versions have the same menus and funct
 |---|---|
 | ![The window on macOS](../macos/screenshots/01-dual-pane.png) | ![The window on Windows](../windows/screenshots/01-dual-pane.png) |
 
+<details>
+<summary><b>The window on Ubuntu</b></summary>
+
+![The window on Ubuntu](../linux/screenshots/01-dual-pane.png)
+
+</details>
+
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
-- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
+- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows** and **Ubuntu:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
 - **Above each panel:** back, forward, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
@@ -68,7 +76,7 @@ The next start opens the same tabs, folders and files, even after a power cut.
 | See the same folder in both panels | `⌥⌘→` / `Ctrl+=` |
 | Type a path | `⌘L` / `Ctrl+L` |
 | Swap the panels | `⌘U` / `Ctrl+U` |
-| Choose a disk for a panel (**Windows**) | `Alt+F1` for the left one, `Alt+F2` for the right one |
+| Choose a disk for a panel (**Windows**, **Ubuntu**) | `Alt+F1` for the left one, `Alt+F2` for the right one; on **Ubuntu** `Ctrl+F1` and `Ctrl+F2` |
 | Stop waiting for a disk or server that does not answer | `Esc` |
 
 **All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. The same key returns to the normal view.
@@ -85,7 +93,7 @@ Click a column header to sort. Folders come before files; you can switch that of
 
 **Select several files:**
 
-- `Insert` (**macOS** also `⇧Space`) marks the file and goes one row down.
+- `Insert` (**macOS** and **Ubuntu** also `⇧Space`) marks the file and goes one row down.
 - `⌘` or `Ctrl` click adds single files, `Shift` click adds a range.
 - `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. `−` deselects by pattern.
 - `*` inverts the selection. On **Windows** `+`, `−` and `*` are the keys of the number pad; the same commands are in the **Edit** menu.
@@ -98,11 +106,11 @@ If nothing is marked, commands work on the row with the cursor.
 2. Select files or folders in the source panel.
 3. Press `F5` to copy or `F6` to move.
 
-You can also drag files between the panels, or to and from Finder and File Explorer. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and Finder or File Explorer too.
+You can also drag files between the panels, or to and from Finder, File Explorer and Files on Ubuntu. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and these programs too.
 
 ![Transfer queue](../windows/screenshots/03-transfers.png)
 
-Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. A small bar appears in the Dock or on the taskbar, and **macOS** adds a speed graph. On **Windows** you can limit the copying speed in the settings.
+Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. A small bar appears in the Dock or on the taskbar, and **macOS** adds a speed graph. On **Windows** and **Ubuntu** you can limit the copying speed in the settings.
 
 - The computer does not fall asleep while files are being copied.
 - Jobs to the same external or network disk wait for each other, because that is faster than doing them at once.
@@ -123,7 +131,7 @@ The app shows the date and size of both files and marks the newer one. You choos
 | **Replace only older** (**Windows:** **Only older**) | Only files older than the arriving ones are replaced |
 | **Skip** | The existing file stays as it is |
 
-The window on **macOS** covers all conflicts at once. On **Windows** you decide file by file, or tick **Do the same with all other files**.
+The window on **macOS** and **Ubuntu** covers all conflicts at once. On **Windows** you decide file by file, or tick **Do the same with all other files**.
 
 ## 6. Creating, renaming, deleting, undoing
 
@@ -136,7 +144,7 @@ The window on **macOS** covers all conflicts at once. On **Windows** you decide 
 
 ## 7. Quick Look and the preview pane
 
-**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files, text and the contents of folders, and plays sound and video. On **macOS** it shows every type that the system's own Quick Look knows. `Space` or `Esc` closes it.
+**Quick Look:** `Space` shows the file in a large window without opening a program. It shows pictures, PDF files and the contents of folders, and plays sound and video. Text and code open in [a window of their own](#9-reading-and-editing-text). On **macOS** it shows every type that the system's own Quick Look knows. `Space` or `Esc` closes it.
 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, dimensions and dates.
 
@@ -148,24 +156,54 @@ Press `Space` or `F3` on a sound or video file.
 
 ![Player with subtitles](../macos/screenshots/09-player.png)
 
-| | macOS | Windows |
-|---|---|---|
-| Video | MP4, MOV, M4V, 3GP; MKV, WebM and some AVI through the app's own reader | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, if Windows has the codec |
-| Subtitles from the folder | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | The same |
-| Subtitles and sound tracks inside the file | Yes | No |
-| Picture under the pointer on the timeline | Yes | No |
-| Continues where you stopped | Yes | Yes |
-| Sound spectrum | Yes | Yes |
-| Speed, rotation, full screen | Yes | Yes; some films cannot be rotated |
+| | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Video | MP4, MOV, M4V, 3GP; MKV, WebM and some AVI through the app's own reader | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, if Windows has the codec | MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more |
+| Subtitles from the folder | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | The same | The same |
+| Subtitles and sound tracks inside the file | Yes | No | Yes |
+| Picture under the pointer on the timeline | Yes | No | No |
+| Continues where you stopped | Yes | Yes | Yes |
+| Sound spectrum | Yes | Yes | Yes |
+| Speed, rotation, full screen | Yes | Yes; some films cannot be rotated | Yes |
 
-- **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** also a language or sound), and `G` / `H` to shift subtitles by half a second.
-- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs.
+<img src="../macos/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
 
-## 9. Text editor
+- **Music** is shown as moving bars, a wave or both. Choose in the row of buttons.
+- **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** and **Ubuntu** also a language or sound), and `G` / `H` to shift subtitles by half a second.
+- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs. On **Ubuntu** the codecs are packages of the system that `apt` installs together with the app; when one is missing, the player shows the command that adds it.
 
-`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line, column and encoding, and the file keeps its encoding when you save it. The editor asks before it closes unsaved changes, and warns when another program has changed the file. Files over 2 MB open in the viewer.
+## 9. Reading and editing text
 
-<img src="../macos/screenshots/14-editor.png" width="760" alt="Text editor">
+`Space` or `F3` on a text or code file shows it at once, with line numbers and syntax colors for 29 languages. Nothing can change by accident: editing starts with `F4` or the **Edit** button, in the same window and at the same place. While you only read, `Space`, `F3` or `Esc` closes the window. `F4` in the panel opens a file for editing right away.
+
+| macOS | Windows |
+|---|---|
+| ![Text editor on macOS](../macos/screenshots/14-editor.png) | ![Text editor on Windows](../windows/screenshots/14-editor.png) |
+
+| I want to | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| Find, with the number of matches | `⌘F` | `Ctrl+F` | `Ctrl+F` |
+| Find and replace | `⌥⌘F` | `Ctrl+H` | `Ctrl+H` |
+| Next / previous match | `⌘G` / `⇧⌘G` | `F3` / `Shift+F3` | `F3` / `Shift+F3` |
+| Go to a line | `⌘L` | `Ctrl+G` | `Ctrl+G` |
+| Save | `⌘S` | `Ctrl+S` | `Ctrl+S` |
+
+[All keys of the editor](shortcuts.md#text-editor)
+
+- **Search** can match case, whole words and regular expressions, and can list all matches. On **macOS** and **Ubuntu** it can also stay inside the selected lines. Matches are marked in the text and beside the scroll bar. Select a word to see how often it occurs.
+- **Tidying** is under **Tidy Up** on macOS and Ubuntu (there a magic wand) and **Text** on Windows. It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
+- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS these are behind the button with two letters, on Windows under **View**, and on Ubuntu they have their own buttons on the right, with the statistics under **Tidy Up**.
+- **The bottom row** shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them; on **Windows** the encoding and line ends can be changed only while editing. Saving keeps the encoding and line ends of the file unless you change them. When a letter does not exist in the encoding, the app says so and offers UTF-8.
+- **Large files:** up to 50 MB can be edited. Larger ones open for reading only, and at most the first 100 MB are shown.
+
+The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+
+<details>
+<summary><b>The 29 languages</b></summary>
+
+JSON, YAML, TOML, INI, XML, HTML, CSS, JavaScript, TypeScript, Python, C, C++, C#, Objective-C, Java, Kotlin, Swift, Go, Rust, PHP, Ruby, SQL, Bash, PowerShell, Batch, Markdown, Dockerfile, Makefile and Diff.
+
+</details>
 
 ---
 
@@ -195,11 +233,13 @@ On an iPhone, **Keep Originals** in **Settings → Apps → Photos** stops it fr
 
 ### Memory card, USB disk, camera folder
 
-On **Windows** the same window copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **macOS** open the card in a panel and copy the files with `F5`.
+On **Windows** the same window copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **Ubuntu** it offers memory cards that hold a camera folder (`DCIM`). On **macOS** open the card in a panel and copy the files with `F5`.
 
 ## 11. Files that are only in the cloud
 
 To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
+
+**Ubuntu** has no such files. The folders of Google Drive, Dropbox, OneDrive, Nextcloud and MEGA appear in the sidebar when they are in your home folder, and work like any other folder.
 
 ![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
 
@@ -262,7 +302,7 @@ The list shows every new name before you confirm. It can also remove diacritics 
 
 ## 16. Color tags
 
-Right-click a file and choose a color, or use **File → Color tag**. On **macOS** these are Finder tags, visible in Finder too. On **Windows** only MarGib Files shows them; the file itself does not change.
+Right-click a file and choose a color, or use **File → Color tag**. On **macOS** these are Finder tags, visible in Finder too. On **Windows** and **Ubuntu** only MarGib Files shows them; the file itself does not change.
 
 ---
 
@@ -271,12 +311,12 @@ Right-click a file and choose a color, or use **File → Color tag**. On **macOS
 Menu **File → Archive and Encryption**.
 
 - **Pack** the selected files. The archive is created in the same folder. Files from several folders, for example from search results, go into one archive; when two have the same name, they keep their folders.
-- **Unpack** into a new folder named after the archive. On **Windows** it appears in the other panel.
+- **Unpack** into a new folder named after the archive. On **Windows** and **Ubuntu** it appears in the other panel.
 - **Browse inside** and take out only the files that you need.
 
 ## 18. Encryption
 
-**Encrypt AES-256** creates a new file with the extension `.mgenc`. The original stays, so delete it yourself if it should not remain. **Decrypt** asks for the password and restores the file. A wrong password or a damaged file is always detected, and then no file is created. Files encrypted on a Mac open on Windows and the other way round.
+**Encrypt AES-256** creates a new file with the extension `.mgenc`. The original stays, so delete it yourself if it should not remain. **Decrypt** asks for the password and restores the file. A wrong password or a damaged file is always detected, and then no file is created. Files encrypted on one system open on the other two.
 
 > [!CAUTION]
 > Nobody can recover a forgotten password. Before you delete the original, decrypt the copy once to check the password.
@@ -285,7 +325,7 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 ## 19. Splitting and joining
 
-**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. On **Windows** the parts and the joined file appear in the other panel.
+**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. When a part in the middle is missing, the app names it and joins nothing. On **Windows** and **Ubuntu** the parts and the joined file appear in the other panel.
 
 ## 20. Checksums, metadata, file lists
 
@@ -298,42 +338,55 @@ The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A sig
 
 <img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="FTP sites">
 
-- **FTP and FTPS** open in the active panel. Menu **Network → FTP, FTPS and SFTP Sites…** `F5` downloads or uploads files and whole folders. Files with the same names are replaced only after a question. Moving is not supported: copy, check and then delete the originals.
-- **SFTP** opens in a terminal window with the `sftp` program of the system.
+- **FTP and FTPS** open in the active panel. Menu **Network → FTP, FTPS and SFTP Sites…** `F5` downloads or uploads files and whole folders. Files with the same names are replaced only after a question. On **macOS** and **Windows** moving is not supported: copy, check and then delete the originals.
+- **SFTP** opens in a terminal window with the `sftp` program of the system. On **Ubuntu** it opens in the panel, like FTP.
 - **Windows shares (SMB):** **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`.
 
-The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager. When **Windows** does not know the certificate of an FTPS server, the app shows its fingerprint and sends the password only after you accept it. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
+The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager, on **Ubuntu** in the keyring. When **Windows** does not know the certificate of an FTPS server, the app shows its fingerprint and sends the password only after you accept it. **Ubuntu** asks as well, and does so at every connection, because the system does not remember your answer. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
 
 ## 22. Command line and your own commands
 
-- **Command line** under the panels: `cd folder` changes the folder in the panel, everything else runs in Terminal or in the Windows command prompt, in the current folder.
+- **Command line** under the panels: `cd folder` changes the folder in the panel, everything else runs in Terminal (**macOS**, **Ubuntu**) or in the Windows command prompt, in the current folder.
 - **Terminal here** opens Terminal or PowerShell in the current folder.
-- **My Commands** keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*` on **macOS** or `tree {dir}` on **Windows**.
+- **My Commands** keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*` on **macOS** and **Ubuntu** or `tree {dir}` on **Windows**.
 
 Commands run with your own rights, so add only those that you understand.
 
 ## 23. Settings, themes, languages
 
-`⌘,` or `Ctrl+,`.
+`⌘,` or `Ctrl+,`, or in the menu: **MarGib Files → Settings…** on macOS, **File → Settings…** on Windows and Ubuntu. The window can stay open while you work, and every change applies at once.
 
 | macOS | Windows |
 |---|---|
 | ![Settings on macOS](../macos/screenshots/06-settings.png) | ![Settings on Windows](../windows/screenshots/06-settings.png) |
 
-| Setting | macOS | Windows |
-|---|---|---|
-| Theme: System, Light, Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast | Yes | Yes |
-| Toolbar icons: black or white, one color, or each its own | Yes | Yes |
-| Text size | 10 to 20 | 10 to 18 |
-| Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes |
-| Automatic folder sizes, typing filters or jumps | Yes | Yes |
-| Switching off the search for new versions | Yes | Yes |
-| Copy buffer | Yes | – |
-| Copying speed limit | – | Yes |
+| Setting | macOS | Windows | Ubuntu |
+|---|---|---|---|
+| [Theme](#themes) | Yes | Yes | Yes |
+| Toolbar icons: black or white, one color, or each its own | Yes | Yes | Yes |
+| Text size | 10 to 20 | 10 to 20 | 10 to 20 |
+| Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes | Yes |
+| Column with attributes, automatic folder sizes, typing filters or jumps | Yes | Yes | Yes |
+| Switching off the search for new versions | Yes | Yes | Yes |
+| Copy buffer | Yes | – | – |
+| Copying speed limit | – | Yes | Yes |
+
+### Themes
+
+| Kind | Themes |
+|---|---|
+| Light | Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender |
+| Dark | Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange |
+| In between | Sahara |
+| Like your computer | **System** on macOS, **Like Windows** on Windows, **Like the system** on Ubuntu |
+
+Choose one in the settings or in **View → Theme**. All windows take its colors, including the text editor, the player and the settings.
 
 ![Themes](../windows/screenshots/23-themes.png)
 
-**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. Both versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
+### Languages
+
+English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. All versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
 
 ## 24. Help and new versions
 
@@ -344,11 +397,27 @@ Commands run with your own rights, so add only those that you understand.
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
 - **Check for Updates…**
-- **GPL-3.0 License** (**macOS**): the full text
+- **GPL-3.0 License**: the full text
 
-**New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. Folders and settings stay. [Details](installation.md#update)
+**New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. On **Ubuntu** a bar appears as on the Mac, and the new version is installed without a password. Folders and settings stay. Details: [macOS](installation.md#update), [Windows](installation.md#update-1), [Ubuntu](installation.md#update-2)
 
 > After every update macOS asks for access to your folders again, because the app has no paid Apple signature.
+
+## 25. What is different on Ubuntu
+
+| | |
+|---|---|
+| Disks of the panels | `Ctrl+F1` and `Ctrl+F2`, because `Alt+F1` and `Alt+F2` belong to Ubuntu |
+| Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
+| FTP, SFTP and SMB | Work through a component of the system (GVfs). Passwords are in the keyring, and the certificate of an FTPS server has to be accepted at every connection |
+| Films and music | The codecs are packages of the system, installed together with the app |
+| Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
+| Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |
+
+| Ubuntu | |
+|---|---|
+| ![Settings on Ubuntu](../linux/screenshots/06-settings.png)<br>Settings | ![Servers, with SFTP on Ubuntu](../linux/screenshots/15-ftp-sites.png)<br>Servers, with SFTP |
+| ![All conflicts in one window on Ubuntu](../linux/screenshots/12-conflict.png)<br>All conflicts in one window | ![Text editor on Ubuntu](../linux/screenshots/14-editor.png)<br>Text editor |
 
 ---
 

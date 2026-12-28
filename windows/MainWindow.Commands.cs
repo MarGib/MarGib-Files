@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using MarGibFiles.Controls;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
@@ -110,6 +111,7 @@ public partial class MainWindow
         Add("revealInFinder", "Show in Explorer", "", () => MiReveal_Click(this, none));
         Add("moveToTrash", "Move to Recycle Bin", "F8 Del", () => DeleteAsync(false), notWhileTyping: true);
         Add("deleteForever", "Delete Permanently…", "Shift+F8 Shift+Del", () => DeleteAsync(true), notWhileTyping: true);
+        Add("settings", "Settings…", "Ctrl+,", ShowSettings);
         Add("closeTab", "Close Tab", "Ctrl+W", () => CloseTabAsync(_leftActive, _leftActive ? _leftTabIdx : _rightTabIdx));
         Add("performClose", "Close Window", "", Close);
 
@@ -165,7 +167,6 @@ public partial class MainWindow
         Add("folderSizes", "Calculate Folder Sizes", "", () => BtnFolderSizes_Click(this, none));
         Add("terminalHere", "Terminal Here", "", () => BtnTerminal_Click(this, none));
         Add("macros", "My Commands…", "", () => BtnMacros_Click(this, none));
-        Add("settings", "Settings…", "Ctrl+,", () => BtnSetup_Click(this, none));
 
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
@@ -204,31 +205,32 @@ public partial class MainWindow
         Top("File",
             "newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "-",
             "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
-            Sub("Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
-            Sub("Checksums", "checksums", "createManifest", "verifyManifest"),
-            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "closeTab", "performClose");
+            Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
+            Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
+            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "performClose");
         Top("Edit|menu",
             "undo", "redo", "-", "cut", "copy", "paste", "pasteMove", "copyPath", "-",
             "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
         Top("View|menu",
             "toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
             "toggleFlat", SortMenu(), "-", ThemeMenu(), IconMenu(), LanguageMenu(), "-", "refresh", "-",
-            "switchToolbar", ToolbarMenu(), "switchFullScreen");
+            "switchToolbar", ToolbarMenu(), "-", "switchFullScreen");
         Top("Go|menu",
             "goBack", "goForward", "goUp", "goHome", "editPath", "leftDisk", "rightDisk", "-",
             "switchPanel", "sameFolder", "swapPanels", "nextTab", "previousTab");
         Top("Commands",
             "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",
-            "folderSizes", "terminalHere", "macros", "-", "settings");
+            "folderSizes", "terminalHere", "macros");
         Top("Network|menu", "siteManager", "connectSMB", "-", "disconnect");
         Top("Help", "help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor",
-            Link("Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"), Link("LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"));
+            Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
+            Link("linkedin", "LinkedIn: Mariusz Gibki", "https://www.linkedin.com/in/mariuszgibki"), Link("license", T("GPL-3.0 License"), HelpService.License));
 
         void Top(string title, params object[] items)
         {
             var top = Sub(title, items);
             // Names and check marks depend on the state, so they are read each time the menu opens
-            top.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, top)) UpdateItems(top); };
+            top.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, top)) { UpdateItems(top); AddSymbols(top); } };
             TopMenu.Items.Add(top);
         }
     }
@@ -238,6 +240,24 @@ public partial class MainWindow
         var menu = new MenuItem { Header = T(title) };
         Fill(menu, items);
         return menu;
+    }
+
+    /// <summary>A submenu inside a menu, with a symbol like the commands around it.</summary>
+    private MenuItem Group(string symbol, string title, params object[] items)
+    {
+        var menu = Sub(title, items);
+        menu.Tag = symbol;
+        return menu;
+    }
+
+    /// <summary>Symbols are made when a menu opens for the first time, so the program starts sooner.</summary>
+    private static void AddSymbols(ItemsControl menu)
+    {
+        foreach (var item in menu.Items.OfType<MenuItem>())
+        {
+            if (item.Icon == null && (item.Tag is Command c ? c.Id : item.Tag as string) is { } symbol) item.Icon = Symbols.Of(symbol, item);
+            AddSymbols(item);
+        }
     }
 
     private void Fill(ItemsControl menu, params object[] items)
@@ -267,68 +287,89 @@ public partial class MainWindow
         }
     }
 
-    private static MenuItem Choice(string title, Func<bool> isOn, Action choose)
+    private static MenuItem Choice(string title, Func<bool> isOn, Action choose, object? icon = null)
     {
-        var item = new MenuItem { Header = title, Tag = isOn, IsChecked = isOn() };
+        var item = new MenuItem { Header = title, Tag = isOn, IsChecked = isOn(), Icon = icon };
         item.Click += (_, _) => choose();
         return item;
     }
 
-    private static MenuItem Link(string title, string address)
+    private static MenuItem Link(string symbol, string title, string address)
     {
-        var item = new MenuItem { Header = title };
+        var item = new MenuItem { Header = title, Tag = symbol };
         item.Click += (_, _) => OpenLink(address);
         return item;
     }
 
     private MenuItem TagMenu()
     {
-        var menu = Sub("Color tag");
-        foreach (string color in new[] { "Red", "Orange", "Green", "Blue", "Purple" }) menu.Items.Add(Choice("●  " + T(color), () => false, () => SetTag(color)));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(Choice(T("None|tag"), () => false, () => SetTag("")));
+        var menu = Group("tags", "Color tag");
+        foreach (var (name, color) in new[] { ("Red", "#EF4444"), ("Orange", "#F59E0B"), ("Green", "#22C55E"), ("Blue", "#3B82F6"), ("Purple", "#A855F7") })
+            menu.Items.Add(Choice(T(name), () => false, () => SetTag(name), Symbols.Dot(Symbols.Stripes(color), 11)));
+        menu.Items.Add(Choice(T("None|tag"), () => false, () => SetTag(""), Symbols.Dot(System.Windows.Media.Brushes.Transparent, 11)));
         return menu;
     }
 
     private MenuItem SortMenu()
     {
-        var menu = Sub("Sort by");
+        var menu = Group("sort", "Sort by");
         foreach (var (title, key) in new[] { ("Name", "Name"), ("Ext", "Extension"), ("Size", "SizeBytes"), ("Modified", "Modified"), ("Kind", "FileKind"), ("Attr", "AttributesText") })
             menu.Items.Add(Choice(T(title), () => Sorting(_leftActive).Member == key, () => SortBy(_leftActive, key)));
-        menu.Items.Add(new Separator());
-        menu.Items.Add(Choice(T("Folders before files"), () => _foldersFirst, () => { _foldersFirst = !_foldersFirst; SortPanel(true); SortPanel(false); SavePreferences(); }));
         return menu;
     }
 
     private MenuItem ThemeMenu()
     {
-        var menu = Sub("Theme", "toggleDark", "-");
-        foreach (string id in ThemeService.Ids) menu.Items.Add(Choice(ThemeService.Title(id), () => ThemeService.Current == id, () => { ThemeService.Apply(id); SavePreferences(); }));
+        var menu = Group("theme", "Theme", "toggleDark", "-");
+        foreach (string id in ThemeService.Ids)
+        {
+            if (id == ThemeService.LightIds[0] || id == ThemeService.DarkIds[0] || id == ThemeService.MiddleIds[0]) menu.Items.Add(new Separator());
+            menu.Items.Add(Choice(ThemeService.Title(id), () => ThemeService.Current == id, () => { ThemeService.Apply(id); SavePreferences(); }, Symbols.Dot(ThemeService.Swatch(id))));
+        }
         return menu;
     }
 
-    private static readonly (string Title, string Id)[] IconStyles = { ("Each its own color", "color"), ("Color of the theme", "accent"), ("Black or white", "mono") };
+    /// <summary>The same choice as on macOS. A color stands for one that all icons share.</summary>
+    private static readonly (string Title, string Id, string? Color)[] IconStyles =
+    {
+        ("Black or white", "mono", null), ("Color of the theme", "accent", null), ("Each its own color", "color", null),
+        ("Blue|icons", "blue", "#0A84FF"), ("Green|icons", "green", "#30D158"), ("Orange|icons", "orange", "#FF9F0A"),
+        ("Red|icons", "red", "#FF453A"), ("Pink|icons", "pink", "#FF5CA8"), ("Purple|icons", "purple", "#BF5AF2")
+    };
+
+    private System.Windows.Media.Brush IconSwatch(string id) => id switch
+    {
+        "mono" => Symbols.Stripes("#000000", "#FFFFFF"),
+        "accent" => (System.Windows.Media.Brush)FindResource("AccentBlue"),
+        "color" => Symbols.Stripes("#FF453A", "#FF9F0A", "#30D158", "#0A84FF"),
+        _ => Symbols.Stripes(IconStyles.First(s => s.Id == id).Color!)
+    };
 
     private MenuItem IconMenu()
     {
-        var menu = Sub("Toolbar Icons");
-        foreach (var (title, id) in IconStyles) menu.Items.Add(Choice(T(title), () => _toolbarIconStyle == id, () => { ApplyToolbarIconStyle(id); SavePreferences(); }));
+        var menu = Group("icons", "Toolbar Icons");
+        foreach (var (title, id, _) in IconStyles)
+        {
+            var dot = Symbols.Dot(IconSwatch(id));
+            if (id == "accent") dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
+            menu.Items.Add(Choice(T(title), () => _toolbarIconStyle == id, () => { ApplyToolbarIconStyle(id); SavePreferences(); }, dot));
+        }
         return menu;
     }
 
     private MenuItem LanguageMenu()
     {
-        var menu = Sub("Language");
+        var menu = Group("language", "Language");
         foreach (var l in SupportedLanguages) menu.Items.Add(Choice(l.DisplayName, () => CurrentCode == l.Code, () => { SetLanguage(l.Code); SavePreferences(); }));
         return menu;
     }
 
     private MenuItem ToolbarMenu()
     {
-        var menu = Sub("Customize Toolbar…");
+        var menu = Group("toolbar", "Customize Toolbar…");
         foreach (var (button, id) in ToolbarButtons)
         {
-            var item = Choice(_commands[id].Title().TrimEnd('…'), () => button.Visibility == Visibility.Visible, () => { button.Visibility = button.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; SavePreferences(); });
+            var item = Choice(_commands[id].Title().TrimEnd('…'), () => button.Visibility == Visibility.Visible, () => { button.Visibility = button.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; SpaceToolbar(); SavePreferences(); });
             item.StaysOpenOnClick = true;
             menu.Items.Add(item);
         }
@@ -342,6 +383,21 @@ public partial class MainWindow
         (BtnTerminal, "terminalHere"), (BtnHidden, "toggleHidden"), (BtnToggleTheme, "toggleDark"), (BtnPreviewPane, "togglePreview")
     };
 
+    /// <summary>The first commands of the groups in the toolbar; a gap separates the groups, as on macOS.</summary>
+    private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere" };
+
+    private void SpaceToolbar()
+    {
+        bool gap = false, any = false;
+        foreach (var (button, id) in ToolbarButtons)
+        {
+            gap |= ToolbarGroups.Contains(id);
+            if (button.Visibility != Visibility.Visible) continue;
+            button.Margin = new Thickness(gap && any ? 18 : 2, 0, 2, 0);
+            (gap, any) = (false, true);
+        }
+    }
+
     private void BuildContextMenu(bool isLeft)
     {
         var menu = new ContextMenu();
@@ -351,11 +407,12 @@ public partial class MainWindow
         {
             menu.Items.Clear();
             bool any = grid.SelectedItem is { IsParentEntry: false };
-            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); return; }
+            if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); AddSymbols(menu); return; }
             Fill(menu, "openSelected", "quickLook", "edit", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            AddSymbols(menu);
         };
 
         MenuItem Renamed(string id, string title)
@@ -377,7 +434,7 @@ public partial class MainWindow
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };
             key.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
             var cap = new Border { Child = key, CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1, 6, 2), VerticalAlignment = VerticalAlignment.Center };
-            cap.SetResourceReference(Border.BackgroundProperty, "BgSurfaceHover");
+            cap.SetResourceReference(Border.BackgroundProperty, "ChromeHover");
             var text = new TextBlock { Text = T(title), FontSize = 12.5, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
             row.Children.Add(cap);
