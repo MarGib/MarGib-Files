@@ -152,7 +152,7 @@ impl App {
     }
 
     /// The repository at a folder, also when no panel is in it.
-    async fn repo_in(self: &Rc<Self>, root: &Path) -> Option<Rc<Repo>> {
+    pub async fn repo_in(self: &Rc<Self>, root: &Path) -> Option<Rc<Repo>> {
         let root = root.to_path_buf();
         let found = background(move || git::find(&root).map(|place| (place.glance(), place))).await;
         if found.is_none() {

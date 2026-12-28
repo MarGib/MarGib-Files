@@ -553,6 +553,7 @@
 "No tab was closed yet." = "No tab was closed yet.";
 "None of these files can be deleted from the phone now." = "None of these files can be deleted from the phone now.";
 "None|tag" = "None";
+"Not committed yet" = "Not committed yet";
 "Not copied" = "Not copied";
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "What’s New";
 "Where to" = "Where to";
 "Where to search" = "Where to search";
+"Who Changed the Lines" = "Who Changed the Lines";
 "Who commits?" = "Who commits?";
 "Whole Repository" = "Whole Repository";
 "Whole Words" = "Whole Words";

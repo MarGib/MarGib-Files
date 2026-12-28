@@ -553,6 +553,7 @@
 "No tab was closed yet." = "Zatím nebyla zavřena žádná karta.";
 "None of these files can be deleted from the phone now." = "Žádný z těchto souborů teď nejde z telefonu smazat.";
 "None|tag" = "Žádná";
+"Not committed yet" = "Zatím bez commitu";
 "Not copied" = "Nezkopírováno";
 "Not copied: {0}" = "Nezkopírováno: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "Co je nového";
 "Where to" = "Kam";
 "Where to search" = "Kde hledat";
+"Who Changed the Lines" = "Kdo změnil řádky";
 "Who commits?" = "Kdo commituje?";
 "Whole Repository" = "Celé úložiště";
 "Whole Words" = "Celá slova";

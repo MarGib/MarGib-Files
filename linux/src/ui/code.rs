@@ -3,13 +3,18 @@
 
 use super::icons::draw_symbol;
 use super::options::CodeOptions;
+use super::past::day;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{glib, graphene, gsk, pango};
 use margib_core::diff::Part;
+use margib_core::git::blame::Blame;
+use margib_core::git::branches::{color_of, initials};
 use margib_core::git::changes::Kind;
+use margib_core::names::date_text;
 use margib_core::syntax::{Language, ROLES, Role, State, color};
+use margib_core::text::t;
 use margib_core::theme::{Color, Colors};
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ops::Range;
@@ -78,6 +83,7 @@ mod imp {
         pub(super) same_words: RefCell<Vec<Span>>,
         pub(super) brackets: RefCell<Vec<Span>>,
         pub(super) spaces: Cell<bool>,
+        pub(super) has_numbers: Cell<bool>,
         /// Lines left out are not a part of the text, and stand back behind it
         pub(super) quiet: OnceCell<gtk::TextTag>,
         pub(super) rows: RefCell<Option<Vec<Row>>>,
@@ -85,6 +91,8 @@ mod imp {
         pub(super) is_side: Cell<bool>,
         /// The lines of the difference that the user has come to
         pub(super) current: RefCell<Range<usize>>,
+        /// Who changed the lines, next to their numbers
+        pub(super) blame: RefCell<Option<Blame>>,
         pub(super) scroll: RefCell<Option<(gtk::Adjustment, glib::SignalHandlerId)>>,
     }
 
@@ -181,6 +189,8 @@ impl Default for CodeView {
 /// Left of the numbers of a comparison, and the room for its signs.
 const ROW_GAP: i32 = 12;
 const SIGN_WIDTH: i32 = 24;
+/// Around the names of people
+const PEOPLE_GAP: i32 = 16;
 
 const OPENING: &str = "([{";
 const CLOSING: &str = ")]}";
@@ -195,6 +205,7 @@ impl CodeView {
         self.set_top_margin(6);
         self.set_bottom_margin(6);
         imp.numbers.imp().view.set(Some(self));
+        self.set_up_numbers();
         let buffer = self.buffer();
         let tags = ROLES.iter().filter_map(|role| buffer.create_tag(Some(role.name()), &[])).collect();
         let _ = imp.tags.set(tags);
@@ -270,8 +281,61 @@ impl CodeView {
     pub fn set_look(&self, o: &CodeOptions) {
         self.set_wrap_mode(if o.wrap { gtk::WrapMode::WordChar } else { gtk::WrapMode::None });
         self.imp().spaces.set(o.spaces);
-        self.set_gutter(gtk::TextWindowType::Left, o.numbers.then_some(&self.imp().numbers));
+        self.imp().has_numbers.set(o.numbers);
+        self.show_numbers();
         self.queue_draw();
+    }
+
+    fn show_numbers(&self) {
+        let imp = self.imp();
+        let is_there = imp.has_numbers.get() || imp.blame.borrow().is_some();
+        self.set_gutter(gtk::TextWindowType::Left, is_there.then_some(&imp.numbers));
+        imp.numbers.queue_resize();
+        imp.numbers.queue_draw();
+    }
+
+    /// The column with the people who changed the lines.
+    pub fn set_blame(&self, blame: Option<Blame>) {
+        self.imp().numbers.set_has_tooltip(blame.is_some());
+        self.imp().numbers.set_cursor_from_name(blame.is_some().then_some("pointer"));
+        self.imp().blame.replace(blame);
+        self.show_numbers();
+    }
+
+    pub fn has_blame(&self) -> bool {
+        self.imp().blame.borrow().is_some()
+    }
+
+    fn set_up_numbers(&self) {
+        let numbers = &self.imp().numbers;
+        let view = self.downgrade();
+        numbers.connect_query_tooltip(move |_, _, y, _, tip| {
+            let Some(view) = view.upgrade() else { return false };
+            let blame = view.imp().blame.borrow();
+            let Some(blame) = blame.as_ref() else { return false };
+            let line = view.line_at(y.into());
+            let text = match blame.commit(line) {
+                Some(c) => format!("{}\n{} <{}>\n{}", c.subject, c.author, c.email, date_text(c.time)),
+                None if line < blame.lines.len() => t("Not committed yet").into(),
+                None => return false,
+            };
+            tip.set_text(Some(&text));
+            true
+        });
+    }
+
+    /// A click on the column gives the identifier of the commit.
+    pub fn on_blame(&self, run: impl Fn(&str) + 'static) {
+        let click = gtk::GestureClick::new();
+        let view = self.downgrade();
+        click.connect_released(move |_, _, _, y| {
+            let Some(view) = view.upgrade() else { return };
+            let id = view.imp().blame.borrow().as_ref().and_then(|b| b.commit(view.line_at(y)).map(|c| c.id.clone()));
+            if let Some(id) = id {
+                run(&id);
+            }
+        });
+        self.imp().numbers.add_controller(click);
     }
 
     /// The text shows a comparison: each line has two numbers, a sign and a color.
@@ -642,7 +706,8 @@ impl CodeView {
             return self.number_columns() * (self.width_of_number(last) + ROW_GAP) + SIGN_WIDTH;
         }
         let digits = self.buffer().line_count().to_string().len().max(3);
-        self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22
+        let numbers = if self.imp().has_numbers.get() { self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22 } else { 0 };
+        numbers + if self.has_blame() { self.create_pango_layout(Some("WW 2026-12-28")).pixel_size().0 + PEOPLE_GAP } else { 0 }
     }
 
     fn number_columns(&self) -> i32 {
@@ -708,9 +773,35 @@ impl CodeView {
         let buffer = self.buffer();
         let cursor = buffer.iter_at_mark(&buffer.get_insert()).line();
         let layout = self.create_pango_layout(None);
-        for line in self.visible_lines() {
+        let blame = self.imp().blame.borrow();
+        // Lines that were typed since then have moved the others
+        let is_old = buffer.is_modified();
+        let lines = self.visible_lines();
+        for line in lines.clone() {
             let Some(at) = buffer.iter_at_line(line) else { break };
-            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, self.line_yrange(&at).0).1;
+            let (top, high) = self.line_yrange(&at);
+            let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1;
+            if let Some(commit) = blame.as_ref().and_then(|b| b.commit(line as usize)) {
+                let shade = |color: Color| if is_old { rgba(c.surface.mix(color, 0.4)) } else { rgba(color) };
+                let own = theme.lane(color_of(&commit.email));
+                snapshot.append_color(&shade(own), &graphene::Rect::new(0.0, y as f32, 3.0, high as f32));
+                let is_first = line == lines.start || line == 0 || blame.as_ref().and_then(|b| b.commit(line as usize - 1)).is_none_or(|b| b.id != commit.id);
+                if is_first {
+                    let mut x = 9.0;
+                    for (text, color) in [(initials(&commit.author), own), (day(commit.time), c.dim)] {
+                        layout.set_text(&text);
+                        snapshot.save();
+                        snapshot.translate(&graphene::Point::new(x, y as f32));
+                        snapshot.append_layout(&layout, &shade(color));
+                        snapshot.restore();
+                        layout.set_text("WW ");
+                        x += layout.size().0 as f32 / pango::SCALE as f32;
+                    }
+                }
+            }
+            if !self.imp().has_numbers.get() {
+                continue;
+            }
             layout.set_text(&(line + 1).to_string());
             snapshot.save();
             snapshot.translate(&graphene::Point::new(width - 12.0 - layout.pixel_size().0 as f32, y as f32));

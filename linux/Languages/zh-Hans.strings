@@ -553,6 +553,7 @@
 "No tab was closed yet." = "尚未关闭过标签页。";
 "None of these files can be deleted from the phone now." = "目前无法从手机中删除这些文件中的任何一个。";
 "None|tag" = "无";
+"Not committed yet" = "尚未提交";
 "Not copied" = "未复制";
 "Not copied: {0}" = "未复制：{0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
@@ -1045,6 +1046,7 @@
 "What’s New" = "新功能";
 "Where to" = "目标位置";
 "Where to search" = "搜索位置";
+"Who Changed the Lines" = "谁更改了各行";
 "Who commits?" = "提交者是谁？";
 "Whole Repository" = "整个仓库";
 "Whole Words" = "全字匹配";

@@ -553,6 +553,7 @@
 "No tab was closed yet." = "아직 닫은 탭이 없습니다.";
 "None of these files can be deleted from the phone now." = "지금은 이 파일들 중 어느 것도 휴대전화에서 삭제할 수 없습니다.";
 "None|tag" = "없음";
+"Not committed yet" = "아직 커밋되지 않음";
 "Not copied" = "복사 안 됨";
 "Not copied: {0}" = "복사하지 못함: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0}의 공간이 부족합니다. 필요: {1}, 사용 가능: {2}. 아무것도 복사하지 않았습니다.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "새로운 기능";
 "Where to" = "대상 위치";
 "Where to search" = "검색 위치";
+"Who Changed the Lines" = "줄을 변경한 사람";
 "Who commits?" = "누가 커밋합니까?";
 "Whole Repository" = "전체 저장소";
 "Whole Words" = "전체 단어";

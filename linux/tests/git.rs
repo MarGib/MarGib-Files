@@ -1357,3 +1357,51 @@ fn texts_in_files() {
     assert_eq!(ask(None, "", "log", ""), []);
     assert_eq!(ask(Some(&id), "", "*.txt", ""), [name("a.txt"), name("docs/x:y.txt")]);
 }
+
+#[test]
+fn people_of_lines() {
+    let f = Folder::new("blame");
+    let r = f.repository("r");
+    f.write("r/a.txt", "one\n  two\nnew\n");
+    f.git("r", &["commit", "-qam", "Żółw: second"]);
+    f.write("r/a.txt", "one\n  two\nnew\nmore\n");
+    let id = f.git("r", &["rev-parse", "HEAD"]);
+    let blame = r.blame(None, Path::new("a.txt"), &Cancel::default()).unwrap();
+    let subjects = |b: &margib_core::git::blame::Blame| (0..b.lines.len()).map(|n| b.commit(n).map(|c| c.subject.clone()).unwrap_or_default()).collect::<Vec<_>>();
+    assert_eq!(subjects(&blame), ["First", "First", "Żółw: second", ""]);
+    let last = blame.commit(2).unwrap();
+    assert!(last.id == id && last.time > 0 && last.email.contains('@') && !last.email.contains('<') && !last.author.is_empty());
+    assert_eq!(subjects(&r.blame(Some(&id), Path::new("a.txt"), &Cancel::default()).unwrap()), ["First", "First", "Żółw: second"]);
+    assert!(r.blame(None, Path::new("none.txt"), &Cancel::default()).is_err());
+}
+
+#[test]
+fn new_repositories() {
+    use margib_core::git::clone::{clone, create};
+    let f = Folder::new("clone");
+    f.repository("source");
+    let git = || Git::at(Path::new(GIT)).unwrap();
+    // A folder of this computer is no server
+    let bring = |address: &str, to: &str| clone(git(), address, &f.0.join(to), &Cancel::default(), &mut |_| {});
+    assert!(bring(&f.0.join("source").to_string_lossy(), "copy").is_err());
+    assert!(!f.0.join("copy").exists());
+    let mark = f.0.join("was here");
+    assert!(bring(&format!("ext::touch {}", mark.display()).replace("was here", "was%here"), "copy").is_err());
+    assert!(!f.0.join("copy").exists() && fs::read_dir(&f.0).unwrap().count() == 1);
+    // What is there stays
+    f.write("taken/file", "mine");
+    assert!(bring("https://127.0.0.1:1/x", "taken").is_err());
+    assert!(f.0.join("taken/file").exists());
+    let stopped = Cancel::default();
+    stopped.cancel();
+    assert!(matches!(clone(git(), "https://127.0.0.1:1/x", &f.0.join("copy"), &stopped, &mut |_| {}), Err(Problem::Cancelled)));
+    assert!(!f.0.join("copy").exists());
+
+    f.write("new: ż/file", "mine");
+    let folder = f.0.join("new: ż");
+    create(git(), &folder).unwrap();
+    assert_eq!(find(&folder).unwrap().glance().head, Head::Branch("main".into()));
+    assert!(create(git(), &folder).is_err() && fs::read_to_string(folder.join("file")).unwrap() == "mine");
+    fs::create_dir(folder.join("inside")).unwrap();
+    assert!(create(git(), &folder.join("inside")).is_err());
+}

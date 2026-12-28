@@ -104,6 +104,11 @@ fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, can
 }
 
 impl App {
+    /// Where a file that was fetched comes from.
+    pub fn origin_of(&self, path: &Path) -> PathBuf {
+        self.phones.fetched.borrow().files.iter().find(|f| f.1 == path).map_or_else(|| path.into(), |f| f.0.0.clone())
+    }
+
     /// The same for a file that is known only by its path.
     pub async fn one_local_file(self: &Rc<Self>, path: &Path) -> Option<PathBuf> {
         let Some(place) = place::of(path) else { return Some(path.into()) };

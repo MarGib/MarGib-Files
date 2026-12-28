@@ -553,6 +553,7 @@
 "No tab was closed yet." = "Er is nog geen tabblad gesloten.";
 "None of these files can be deleted from the phone now." = "Geen van deze bestanden kan nu van de telefoon worden verwijderd.";
 "None|tag" = "Geen";
+"Not committed yet" = "Nog niet gecommit";
 "Not copied" = "Niet gekopieerd";
 "Not copied: {0}" = "Niet gekopieerd: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "Wat is er nieuw";
 "Where to" = "Waarheen";
 "Where to search" = "Waar zoeken";
+"Who Changed the Lines" = "Wie de regels wijzigde";
 "Who commits?" = "Wie commit?";
 "Whole Repository" = "Hele repository";
 "Whole Words" = "Hele woorden";

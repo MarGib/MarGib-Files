@@ -40,6 +40,8 @@ pub enum Page {
     Log,
     /// Commits that touched a path, which is a file or a folder
     History(PathBuf, bool),
+    /// One commit in the history
+    Commit(String),
     Branches,
     /// Changes put aside, as long as there are any
     Aside,
@@ -461,6 +463,10 @@ impl GitWindow {
             }
             Page::History(path, is_file) => {
                 self.history.show_path(path, is_file);
+                self.show_page(1);
+            }
+            Page::Commit(id) => {
+                self.history.go_to(&id);
                 self.show_page(1);
             }
             Page::Aside if self.shelf.is_empty() => {}

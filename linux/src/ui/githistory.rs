@@ -702,7 +702,7 @@ impl History {
             return self.choose(self.row_of(line), true);
         }
         self.wanted.replace(Some(id.to_string()));
-        if self.ended.get() && *self.filter.borrow() != Filter::default() {
+        if self.is_empty() || self.ended.get() && *self.filter.borrow() != Filter::default() {
             return self.show(Filter::default());
         }
         self.read_more();

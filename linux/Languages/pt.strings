@@ -553,6 +553,7 @@
 "No tab was closed yet." = "Nenhuma aba foi fechada ainda.";
 "None of these files can be deleted from the phone now." = "Nenhum destes arquivos pode ser excluído do telefone agora.";
 "None|tag" = "Nenhuma";
+"Not committed yet" = "Ainda sem commit";
 "Not copied" = "Não copiado";
 "Not copied: {0}" = "Não copiados: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Espaço insuficiente em {0}: são precisos {1}, há {2} livres. Nada foi copiado.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "Novidades";
 "Where to" = "Destino";
 "Where to search" = "Onde buscar";
+"Who Changed the Lines" = "Quem alterou as linhas";
 "Who commits?" = "Quem faz o commit?";
 "Whole Repository" = "Repositório inteiro";
 "Whole Words" = "Palavras inteiras";

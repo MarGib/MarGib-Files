@@ -2,8 +2,10 @@
 //! is asked from the Git of the system, and only after its settings were looked at. See [`trust`].
 
 pub mod address;
+pub mod blame;
 pub mod branches;
 pub mod changes;
+pub mod clone;
 pub mod compare;
 pub mod config;
 pub mod guard;

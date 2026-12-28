@@ -553,6 +553,7 @@
 "No tab was closed yet." = "Ще не закрито жодної вкладки.";
 "None of these files can be deleted from the phone now." = "Жоден із цих файлів зараз не можна видалити з телефону.";
 "None|tag" = "Немає";
+"Not committed yet" = "Ще не закомічено";
 "Not copied" = "Не скопійовано";
 "Not copied: {0}" = "Не скопійовано: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
@@ -1045,6 +1046,7 @@
 "What’s New" = "Що нового";
 "Where to" = "Куди";
 "Where to search" = "Де шукати";
+"Who Changed the Lines" = "Хто змінив рядки";
 "Who commits?" = "Хто робить коміт?";
 "Whole Repository" = "Увесь репозиторій";
 "Whole Words" = "Цілі слова";
