@@ -150,6 +150,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - Halte den Zeiger über die Zeitleiste, um das Bild an dieser Stelle zu sehen.
 
 # editor doc.text Text lesen und bearbeiten
+!editor
 {space} oder `F3` auf einer Text- oder Codedatei öffnet sie sofort mit Zeilennummern und Syntaxfarben für 29 Sprachen. `Esc` oder {space} schließt sie.
 ^edit: | Schaltet das Bearbeiten ein, im selben Fenster und an derselben Stelle. Die Taste [Edit] tut dasselbe.
 ^saveDocument: | Sichert die Änderungen. Kodierung und Zeilenenden der Datei bleiben, wie sie waren.

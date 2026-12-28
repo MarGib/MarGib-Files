@@ -150,6 +150,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 - Przytrzymaj wskaźnik nad paskiem czasu, aby zobaczyć obraz z tego miejsca.
 
 # editor doc.text Czytanie i edycja tekstu
+!editor
 {space} lub `F3` na pliku tekstowym albo z kodem otwiera go od razu z numerami wierszy i kolorami składni 29 języków. `Esc` lub {space} zamyka okno.
 ^edit: | Włącza edycję w tym samym oknie i w tym samym miejscu. To samo robi przycisk [Edit].
 ^saveDocument: | Zapisuje zmiany. Kodowanie i końce wierszy pliku zostają takie, jakie były.

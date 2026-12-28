@@ -150,6 +150,7 @@ One window shows all files that exist on both sides, with date and size, and say
 - Hold the pointer over the time bar to see the picture at that place.
 
 # editor doc.text Reading and editing text
+!editor
 {space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
 ^edit: | Turns on editing, in the same window and at the same place. The button [Edit] does the same.
 ^saveDocument: | Saves the changes. The encoding and the line ends of the file stay as they were.

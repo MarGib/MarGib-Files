@@ -150,6 +150,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 - Tieni il puntatore sulla barra del tempo per vedere l’immagine in quel punto.
 
 # editor doc.text Leggere e modificare testo
+!editor
 {space} o `F3` su un file di testo o di codice lo apre subito con i numeri di riga e i colori della sintassi di 29 linguaggi. `Esc` o {space} lo chiude.
 ^edit: | Attiva la modifica, nella stessa finestra e nello stesso punto. Il pulsante [Edit] fa lo stesso.
 ^saveDocument: | Salva le modifiche. La codifica e i fine riga del file restano com’erano.

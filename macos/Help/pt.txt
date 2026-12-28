@@ -150,6 +150,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 - Deixe o ponteiro sobre a barra de tempo para ver a imagem daquele ponto.
 
 # editor doc.text Ler e editar texto
+!editor
 {space} ou `F3` em um arquivo de texto ou de código o abre na hora com números de linha e cores da sintaxe de 29 linguagens. `Esc` ou {space} fecha.
 ^edit: | Liga a edição, na mesma janela e no mesmo lugar. O botão [Edit] faz o mesmo.
 ^saveDocument: | Salva as alterações. A codificação e os fins de linha do arquivo continuam como estavam.

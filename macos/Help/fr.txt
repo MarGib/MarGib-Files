@@ -150,6 +150,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 - Laissez le pointeur sur la barre de temps pour voir l’image à cet endroit.
 
 # editor doc.text Lire et modifier du texte
+!editor
 {space} ou `F3` sur un fichier de texte ou de code l’ouvre aussitôt avec les numéros de ligne et les couleurs de syntaxe de 29 langages. `Esc` ou {space} le ferme.
 ^edit: | Active la modification, dans la même fenêtre et au même endroit. Le bouton [Edit] fait la même chose.
 ^saveDocument: | Enregistre les modifications. L’encodage et les fins de ligne du fichier restent les mêmes.

@@ -150,6 +150,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - Houd de aanwijzer boven de tijdbalk om het beeld op die plek te zien.
 
 # editor doc.text Tekst lezen en bewerken
+!editor
 {space} of `F3` op een tekst- of codebestand opent het meteen met regelnummers en syntaxiskleuren voor 29 talen. `Esc` of {space} sluit het.
 ^edit: | Zet bewerken aan, in hetzelfde venster en op dezelfde plaats. De knop [Edit] doet hetzelfde.
 ^saveDocument: | Bewaart de wijzigingen. De codering en regeleinden van het bestand blijven zoals ze waren.

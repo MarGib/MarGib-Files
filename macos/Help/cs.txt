@@ -150,6 +150,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - Podržte ukazatel nad časovou osou a uvidíte obraz z toho místa.
 
 # editor doc.text Čtení a úpravy textu
+!editor
 {space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
 ^edit: | Zapne úpravy ve stejném okně a na stejném místě. Totéž dělá tlačítko [Edit].
 ^saveDocument: | Uloží změny. Kódování a konce řádků souboru zůstanou, jaké byly.
