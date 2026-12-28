@@ -398,7 +398,7 @@ static NSRange Within(NSRange a, NSRange b) { NSRange r = NSIntersectionRange(a,
     MGTheme *theme = MGTheme.current;
     [self ground:MGFade(theme.accent, 0.12) letters:nil in:Within(_scope, part)];
     if (!_found.count) [self places:_same ground:MGFade(theme.accent, 0.25) in:part];
-    [self places:_found ground:MGFade(theme.warn, 0.32) in:part];
+    [self places:_found ground:MGFade(theme.warn, 0.26) in:part];
     if (_current < _found.count) {
         NSColor *letters, *ground = [theme selection:&letters];
         [self ground:ground letters:letters in:Within(_found.list[_current], part)];

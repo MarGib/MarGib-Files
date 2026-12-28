@@ -422,7 +422,7 @@ static const Command commands[] = {
 /// A short message beside the place. It goes away by itself.
 - (void)note:(NSString *)text bad:(BOOL)bad {
     _note.stringValue = text;
-    _note.textColor = bad ? MGTheme.current.bad : MGTheme.current.text;
+    _note.textColor = bad ? [MGTheme.current colorForRole:MGRoleError] : MGTheme.current.text;
     if (bad) NSBeep();
     NSAccessibilityPostNotificationWithUserInfo(self.window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: text });
     NSUInteger turn = ++_noteTurn;
@@ -685,12 +685,12 @@ static const Command commands[] = {
         else if (i < found.count && found.list[i].location == at) _current = i;
     }
     [self showFound:jump];
-    if (error) { _count.stringValue = L(@"Not a valid pattern"); _count.textColor = MGTheme.current.bad; }
+    if (error) { _count.stringValue = L(@"Not a valid pattern"); _count.textColor = [MGTheme.current colorForRole:MGRoleError]; }
 }
 
 - (void)showFound:(BOOL)scroll {
     BOOL none = !_found.count && _what.stringValue.length;
-    _count.textColor = none ? MGTheme.current.bad : MGTheme.current.dim;
+    _count.textColor = none ? [MGTheme.current colorForRole:MGRoleError] : MGTheme.current.dim;
     _count.stringValue = none ? L(@"Not found") : !_found.count ? @"" : _current < _found.count
         ? [NSString stringWithFormat:L(@"%lu of %lu|place"), _current + 1, _found.count] : [NSString stringWithFormat:L(@"Found: %lu"), _found.count];
     [_code mark:_found current:_current scope:_scope];
