@@ -659,7 +659,7 @@ impl Versions {
                 return own.read_file(true);
             }
             own.files.set(
-                files.into_iter().map(|(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: "", counts }).collect(),
+                files.into_iter().map(|(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: String::new(), counts }).collect(),
                 wanted.as_deref(),
             );
         });

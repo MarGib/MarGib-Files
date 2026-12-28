@@ -1,6 +1,7 @@
 //! Work with real repositories. Every one is made by the test itself in a temporary folder.
 
 use margib_core::git::changes::{Doubt, Kind};
+use margib_core::git::guard::{ending, pattern, without_comments};
 use margib_core::git::history::{Commit, Filter, Look};
 use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::run::{Access, Git, Problem, Reason};
@@ -354,7 +355,7 @@ fn only_chosen_files_are_recorded() {
     let state = r.with_new_files(status(&r)).unwrap();
     assert_eq!(listed(&state), "M a.txt, D gone, N new/.env, N new/deep/b.txt, N new/film, R new name, N other, N prepared");
     let doubts: Vec<_> = state.changes.iter().filter_map(|c| r.doubt(c)).collect();
-    assert_eq!(doubts, [Doubt::Secret, Doubt::Large, Doubt::Folder]);
+    assert_eq!(doubts, [Doubt::Secret, Doubt::Large(60 << 20), Doubt::Folder]);
     let chosen: Vec<_> = state.changes.iter().filter(|c| r.doubt(c).is_none() && c.path != Path::new("prepared")).cloned().collect();
 
     // A hook that says no leaves everything as it was
@@ -1047,4 +1048,61 @@ fn the_last_commit_is_corrected() {
     one.push(&Cancel::default(), &mut |_| ()).unwrap();
     assert_eq!(one.last_commit().unwrap(), Last::Sent);
     assert!(one.commit_parts("No", &new, &[], true).is_err());
+}
+
+#[test]
+fn files_with_keys_and_ignored_ones() {
+    let f = Folder::new("guard");
+    let one = f.repository("one");
+    let key = format!("ghp_{}", "x1".repeat(18));
+    f.write("one/old key.txt", &format!("{key}\nrest\n"));
+    f.write("one/ż.txt", "text\n");
+    f.git("one", &["add", "-A"]);
+    f.git("one", &["commit", "-qm", "More"]);
+    // Removed is not added
+    f.write("one/old key.txt", "rest\n");
+    f.write("one/ż.txt", &format!("text\n{key}\n"));
+    f.write("one/new.txt", "-----BEGIN RSA PRIVATE KEY-----\n");
+    f.write("one/fine.txt", "password = 1\n");
+    fs::write(f.0.join("one/binary"), [b"\0".as_slice(), key.as_bytes()].concat()).unwrap();
+    f.write("one/large.txt", &format!("{}\n{key}\n", "x".repeat(5 << 20)));
+    let mut found: Vec<_> = one.with_keys(&status(&one).changes).unwrap().into_iter().collect();
+    found.sort();
+    assert_eq!(found, [PathBuf::from("new.txt"), PathBuf::from("ż.txt")]);
+
+    // Names that mean something else in the list of ignored files
+    f.write("one/.gitignore", "first");
+    for name in ["#a", "!b", "c*?.txt", "d[1].txt", "e\\f", "g ", "sub/h.txt", "ż ó.txt"] {
+        fs::create_dir_all(f.0.join("one/sub")).unwrap();
+        f.write(&format!("one/{name}"), "x");
+        one.ignore(&pattern(Path::new(name))).unwrap();
+        one.ignore(&pattern(Path::new(name))).unwrap();
+        assert!(!status(&one).changes.iter().any(|c| c.path == Path::new(name)), "{name}");
+    }
+    f.write("one/c12.txt", "not this one");
+    assert!(status(&one).changes.iter().any(|c| c.path == Path::new("c12.txt")));
+    let list = fs::read_to_string(f.0.join("one/.gitignore")).unwrap();
+    assert!(list.starts_with("first\n/#a\n") && list.lines().count() == 9, "{list}");
+    f.write("one/x.log", "");
+    one.ignore(&ending(Path::new("x.log")).unwrap()).unwrap();
+    assert!(!status(&one).changes.iter().any(|c| c.path == Path::new("x.log")));
+
+    // One that Git keeps already: it stays on the disk and leaves the repository
+    one.ignore(&pattern(Path::new("a.txt"))).unwrap();
+    one.stop_keeping(Path::new("a.txt")).unwrap();
+    let gone: Vec<_> = status(&one).changes.into_iter().filter(|c| c.path == Path::new("a.txt")).collect();
+    assert_eq!((gone.len(), gone[0].sign), (1, Sign::Deleted));
+    one.commit_parts("Not kept any more", &gone, &[], false).unwrap();
+    assert!(f.0.join("one/a.txt").exists() && !f.git("one", &["ls-tree", "--name-only", "HEAD"]).contains("a.txt"));
+    assert!(!status(&one).changes.iter().any(|c| c.path == Path::new("a.txt")));
+    one.undo(&one.last_step().unwrap().unwrap()).unwrap();
+    assert!(f.0.join("one/a.txt").exists() && f.git("one", &["ls-tree", "--name-only", "HEAD"]).contains("a.txt"));
+
+    assert_eq!(one.descriptions().unwrap(), ["More", "First"]);
+    assert_eq!(one.template().unwrap(), None);
+    f.write("one/template", "What:\n# explains\n");
+    f.git("one", &["config", "commit.template", "template"]);
+    let Err(Problem::NotTrusted(found)) = one.template() else { panic!() };
+    one.trust(&found).unwrap();
+    assert_eq!(without_comments(&one.template().unwrap().unwrap()), "What:");
 }

@@ -1,5 +1,6 @@
 //! A list of files with the signs of Git, for the changes and for the files of a commit.
 
+use super::icons::Icon;
 use super::style::spawn;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -16,7 +17,7 @@ pub struct File {
     /// Only some parts of it are chosen
     pub is_part: Cell<bool>,
     /// Why it is better not to choose it without a thought
-    pub doubt: &'static str,
+    pub doubt: String,
     /// Lines that were added and removed
     pub counts: Counts,
 }
@@ -55,6 +56,7 @@ pub struct Files {
     selected: Handler,
     checked: Handler,
     menu: MenuHandler,
+    ignore: Handler,
     is_filling: Cell<bool>,
 }
 
@@ -81,6 +83,7 @@ impl Files {
             selected: Default::default(),
             checked: Default::default(),
             menu: Default::default(),
+            ignore: Default::default(),
             is_filling: Default::default(),
         });
         let factory = gtk::SignalListItemFactory::new();
@@ -125,6 +128,7 @@ impl Files {
     }
 
     fn make_row(self: &Rc<Self>, item: &gtk::ListItem, has_checks: bool) -> gtk::Box {
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let line = gtk::Box::builder().spacing(8).build();
         let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
         let (own, item_of) = (Rc::downgrade(self), item.downgrade());
@@ -134,7 +138,8 @@ impl Files {
                 files.show_menu(&row, (x, y));
             }
         });
-        line.add_controller(click);
+        row.add_controller(click);
+        row.append(&line);
         if has_checks {
             let check = gtk::CheckButton::builder().focusable(false).build();
             let (own, item) = (Rc::downgrade(self), item.downgrade());
@@ -165,13 +170,29 @@ impl Files {
         if !has_checks {
             line.append(&make("added"));
             line.append(&make("removed"));
+            return row;
         }
-        line
+        let warning = gtk::Box::builder().spacing(6).css_classes(["doubt"]).visible(false).build();
+        warning.append(&Icon::new("warning", 14));
+        let text = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build();
+        warning.append(&text);
+        let ignore = gtk::Button::builder().label(t("Ignore")).css_classes(["link"]).focusable(false).build();
+        let (own, item) = (Rc::downgrade(self), item.downgrade());
+        ignore.connect_clicked(move |_| {
+            if let (Some(files), Some(item)) = (own.upgrade(), item.upgrade()) {
+                files.selection.set_selected(item.position());
+                call(&files.ignore);
+            }
+        });
+        warning.append(&ignore);
+        row.append(&warning);
+        row
     }
 
     fn fill_row(&self, item: &gtk::ListItem) {
         let list = self.list.borrow().clone();
-        let (Some(file), Some(line)) = (list.get(item.position() as usize), item.child()) else { return };
+        let (Some(file), Some(row)) = (list.get(item.position() as usize), item.child()) else { return };
+        let Some(line) = row.first_child() else { return };
         let mut parts = std::iter::successors(line.first_child(), |w| w.next_sibling());
         let mut next = parts.next();
         if let Some(check) = next.as_ref().and_then(|w| w.downcast_ref::<gtk::CheckButton>()) {
@@ -183,11 +204,14 @@ impl Files {
         let path = change.path.to_string_lossy();
         let name = change.path.file_name().map_or(path.clone(), |n| n.to_string_lossy());
         let folder = change.path.parent().map(|p| p.to_string_lossy()).unwrap_or_default();
-        let more = match (&change.from, file.doubt) {
-            (Some(from), "") => format!("← {}", from.display()),
-            (_, "") => folder.into_owned(),
-            (_, doubt) => t(doubt).to_string(),
-        };
+        let more = change.from.as_ref().map_or(folder.into_owned(), |from| format!("← {}", from.display()));
+        if let Some(warning) = line.next_sibling() {
+            warning.set_visible(!file.doubt.is_empty());
+            if let Some(text) = warning.first_child().and_then(|w| w.next_sibling()).and_downcast::<gtk::Label>() {
+                text.set_text(&file.doubt);
+                text.set_tooltip_text(Some(&file.doubt));
+            }
+        }
         if let Some(sign) = next.and_downcast::<gtk::Label>() {
             sign.set_text(change.sign.letter());
             sign.set_css_classes(&["sign", sign_class(change.sign)]);
@@ -199,8 +223,8 @@ impl Files {
                 label.set_text(&text);
             }
         }
-        line.set_tooltip_text(Some(&format!("{path}\n{}", sign_word(change.sign))));
-        item.set_accessible_label(&format!("{}, {path}", sign_word(change.sign)));
+        row.set_tooltip_text(Some(&format!("{path}\n{}", sign_word(change.sign))));
+        item.set_accessible_label(&format!("{}, {path}. {}", sign_word(change.sign), file.doubt));
     }
 
     /// Another list; the same file stays selected when it is still there.
@@ -285,6 +309,11 @@ impl Files {
     /// Shows a menu for the current file.
     pub fn on_menu(&self, run: impl Fn(&gtk::Widget, (f64, f64)) + 'static) {
         self.menu.replace(Some(Rc::new(run)));
+    }
+
+    /// Called for the current file, when its warning is answered in this way.
+    pub fn on_ignore(&self, run: impl Fn() + 'static) {
+        self.ignore.replace(Some(Rc::new(run)));
     }
 
     pub fn on_select(&self, run: impl Fn() + 'static) {

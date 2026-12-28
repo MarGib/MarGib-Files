@@ -158,7 +158,10 @@ pub(super) const DIFF: [&str; 8] = ["diff", "--no-ext-diff", "--no-textconv", "-
 pub enum Doubt {
     /// It may hold a password or a key
     Secret,
-    Large,
+    /// Something in it looks like a key
+    Key,
+    /// With its size
+    Large(u64),
     /// A repository of its own, or a folder with very many files
     Folder,
 }
@@ -181,7 +184,7 @@ impl Repository {
         if is_secret(&change.path.file_name()?.to_string_lossy()) {
             return Some(Doubt::Secret);
         }
-        self.place.root.join(&change.path).symlink_metadata().is_ok_and(|m| m.len() >= LARGE).then_some(Doubt::Large)
+        self.place.root.join(&change.path).symlink_metadata().ok().map(|m| m.len()).filter(|size| *size >= LARGE).map(Doubt::Large)
     }
 
     /// The last commit, or nothing at all before the first one.

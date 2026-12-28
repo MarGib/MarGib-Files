@@ -1,7 +1,7 @@
 //! The Git window: what has changed and can be committed, the history, and all branches. One for each repository.
 
 use super::columns::Columns;
-use super::diff::DiffPane;
+use super::diff::{DiffPane, one_line};
 use super::files::{File, Files};
 use super::git::{Desk, Repo, SERVER, ask_author, show_commit_button, show_server_button};
 use super::githistory::History;
@@ -19,10 +19,12 @@ use margib_core::Cancel;
 use margib_core::git::Repository;
 use margib_core::git::branches::Branch;
 use margib_core::git::changes::{Diff, Doubt};
+use margib_core::git::guard::{ending, pattern, without_comments};
 use margib_core::git::history::Filter;
 use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::status::{Change, Next, Sign};
 use margib_core::git::undo::{Operation, Step, Way};
+use margib_core::names::size_text;
 use margib_core::text::{t, tf};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -42,6 +44,9 @@ pub enum Page {
 
 /// The two pages of the window by their names, and the part of the width that the list gets on each
 const PAGES: [(&str, f64); 2] = [("changes", 0.42), ("history", 0.55)];
+
+/// A longer first line of a description is cut in many places that show it
+const LONG: i32 = 72;
 
 pub struct GitWindow {
     app: Rc<App>,
@@ -88,6 +93,11 @@ pub struct GitWindow {
     last_commit: RefCell<Last>,
     /// What was typed before the description of the last commit came in its place
     typed: RefCell<String>,
+    /// What a description begins with by the settings of Git
+    template: RefCell<String>,
+    recent: gtk::Button,
+    /// Shown when the first line gets long
+    length: gtk::Label,
     is_committing: Cell<bool>,
     /// Late answers are recognized by these
     list_number: Cell<u32>,
@@ -181,6 +191,9 @@ impl GitWindow {
             amend: gtk::CheckButton::builder().label(t("Correct the last commit")).css_classes(["amend"]).build(),
             last_commit: RefCell::new(Last::None),
             typed: Default::default(),
+            template: Default::default(),
+            recent: make(&format!("{} ▾", t("Recent Descriptions")), "link"),
+            length: label("", "small"),
             is_committing: Default::default(),
             list_number: Default::default(),
             diff_number: Default::default(),
@@ -243,8 +256,14 @@ impl GitWindow {
         let field = gtk::Overlay::builder().child(&scroll).build();
         field.add_overlay(&self.hint);
         below.append(&field);
+        let recent = gtk::Box::builder().spacing(8).build();
+        recent.append(&self.recent);
+        self.length.set_hexpand(true);
+        self.length.set_halign(gtk::Align::End);
+        self.length.set_visible(false);
+        recent.append(&self.length);
+        below.append(&recent);
         below.append(&self.amend);
-        below.append(&self.author);
         let line = gtk::Box::builder().spacing(8).homogeneous(true).build();
         line.append(&self.commit);
         line.append(&self.commit_and_push);
@@ -254,6 +273,7 @@ impl GitWindow {
             }
         }
         below.append(&line);
+        below.append(&self.author);
         left.append(&below);
         left
     }
@@ -270,6 +290,7 @@ impl GitWindow {
         when(&self.commit, |w| w.start_commit(false));
         when(&self.commit_and_push, |w| w.start_commit(true));
         when(&self.edit, |w| w.edit_file());
+        when(&self.recent, |w| w.show_recent());
         when(&self.compare, |w| w.compare());
         when(&self.restore, |w| {
             if let Some(change) = w.files.current() {
@@ -334,6 +355,13 @@ impl GitWindow {
             w.show_parts();
             w.show_count();
         }));
+        self.files.on_ignore(on(|w| w.ignore_current(false)));
+        let own = Rc::downgrade(self);
+        self.files.on_menu(move |widget, at| {
+            if let Some(own) = own.upgrade() {
+                own.show_file_menu(widget, at);
+            }
+        });
         let own = Rc::downgrade(self);
         self.diff.on_part(move |n, is_on| {
             if let Some(own) = own.upgrade() {
@@ -683,7 +711,8 @@ impl GitWindow {
         spawn(async move {
             let read = move || {
                 let status = repository.with_new_files(status)?;
-                let doubts: Vec<_> = status.changes.iter().map(|c| repository.doubt(c)).collect();
+                let keys = repository.with_keys(&status.changes)?;
+                let doubts: Vec<_> = status.changes.iter().map(|c| repository.doubt(c).or_else(|| keys.contains(&c.path).then_some(Doubt::Key))).collect();
                 Ok::<_, margib_core::git::Problem>((
                     status.changes,
                     doubts,
@@ -691,13 +720,15 @@ impl GitWindow {
                     repository.target().ok().flatten(),
                     repository.last_way().ok().flatten(),
                     repository.last_commit()?,
+                    repository.template().ok().flatten(),
                 ))
             };
-            let Ok(Ok((changes, doubts, author, target, last, last_commit))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((changes, doubts, author, target, last, last_commit, template))) = gio::spawn_blocking(read).await else { return };
             if own.list_number.get() != number {
                 return;
             }
             own.set_last_commit(last_commit);
+            own.set_template(template.unwrap_or_default());
             let is_broken = last.as_ref().is_some_and(|l| l.1 == Way::Broken);
             let was_broken = own.last.replace(last).is_some_and(|l| l.1 == Way::Broken);
             if is_broken && !was_broken && own.work.borrow().is_none() {
@@ -711,10 +742,11 @@ impl GitWindow {
                 let file = |(change, doubt): (Change, Option<Doubt>)| {
                     let checked = decided.get(&change.path).copied().unwrap_or(doubt.is_none() && change.sign != Sign::Conflict);
                     let doubt = match doubt {
-                        Some(Doubt::Secret) => "may hold a password or a key",
-                        Some(Doubt::Large) => "a very large file",
-                        Some(Doubt::Folder) => "a repository of its own",
-                        None => "",
+                        Some(Doubt::Secret) => t("May hold passwords or keys").into(),
+                        Some(Doubt::Large(size)) => tf("Large file, {0}. GitHub takes up to 100 MB.", &[&size_text(size as i64)]),
+                        Some(Doubt::Folder) => t("A repository of its own").into(),
+                        Some(Doubt::Key) => t("Holds something that looks like a key").into(),
+                        None => String::new(),
                     };
                     let is_part = Cell::new(parts.contains_key(&change.path));
                     File { change, checked: Cell::new(checked), is_part, doubt, counts: None }
@@ -724,7 +756,7 @@ impl GitWindow {
             own.side.show_count(files.len());
             own.side.set_mine(author.as_ref().map(|a| a.1.clone()));
             let is_same = own.files.list.borrow().len() == files.len()
-                && own.files.list.borrow().iter().zip(&files).all(|(a, b)| a.change == b.change && a.checked == b.checked && a.is_part == b.is_part);
+                && own.files.list.borrow().iter().zip(&files).all(|(a, b)| a.change == b.change && a.checked == b.checked && a.is_part == b.is_part && a.doubt == b.doubt);
             if is_same {
                 own.show_diff();
             } else {
@@ -742,7 +774,98 @@ impl GitWindow {
 
     fn message_text(&self) -> String {
         let buffer = self.message.buffer();
-        buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).trim().to_string()
+        let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+        let template = self.template.borrow();
+        if template.is_empty() {
+            return text.trim().to_string();
+        }
+        // The template alone says nothing
+        let text = without_comments(&text);
+        if text == without_comments(&template) { String::new() } else { text }
+    }
+
+    fn set_template(&self, text: String) {
+        let buffer = self.message.buffer();
+        let before = self.template.replace(text.clone());
+        let shown = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+        if before != text && (shown.is_empty() || shown == before.as_str()) {
+            buffer.set_text(&text);
+        }
+    }
+
+    fn show_recent(self: &Rc<Self>) {
+        let own = self.clone();
+        spawn(async move {
+            let desk = Desk::Window(own.clone());
+            let Some(list) = own.app.run_git(&desk, &own.repo, t("Recent Descriptions"), None, |r, _| r.descriptions()).await else { return };
+            if list.is_empty() {
+                return own.say(t("You have written no descriptions here yet."));
+            }
+            let entry = |text: String| {
+                let first: String = text.lines().next().unwrap_or_default().chars().take(70).collect();
+                let own = own.clone();
+                Entry::Choice(Choice::new(one_line(&first), || false, move || own.insert_description(&text)))
+            };
+            let place = Some((0.0, f64::from(own.recent.height())));
+            menu::popup(&own.app, &own.recent, place, list.into_iter().map(entry).collect());
+        });
+    }
+
+    fn insert_description(&self, text: &str) {
+        let buffer = self.message.buffer();
+        if self.message_text().is_empty() {
+            buffer.set_text(text);
+        } else {
+            buffer.insert_at_cursor(text);
+        }
+        self.message.grab_focus();
+    }
+
+    // ── Files that Git should not keep ──
+
+    fn show_file_menu(self: &Rc<Self>, widget: &gtk::Widget, at: (f64, f64)) {
+        let Some(change) = self.files.current() else { return };
+        let entry = |symbol: &'static str, title: &str, keys: &'static str, run: fn(&Rc<GitWindow>)| {
+            let own = self.clone();
+            Entry::Choice(Choice { symbol, keys, ..Choice::new(title, || false, move || run(&own)) })
+        };
+        let mut list = vec![entry("gitDiff", t("Side by Side"), "Ctrl+E", |w| w.compare())];
+        if change.sign != Sign::Deleted && !change.is_folder {
+            list.push(entry("edit", t("Edit"), "F4", |w| w.edit_file()));
+        }
+        list.push(Entry::Line);
+        list.push(entry("", t("Ignore"), "", |w| w.ignore_current(false)));
+        if let Some(ending) = ending(&change.path).filter(|_| change.is_untracked && !change.is_folder) {
+            list.push(entry("", &tf("Ignore All {0}", &[&String::from_utf8_lossy(&ending)]), "", |w| w.ignore_current(true)));
+        }
+        menu::popup(&self.app, widget, Some(at), list);
+    }
+
+    /// Writes the current file, or all with the same ending, into the list of ignored ones.
+    fn ignore_current(self: &Rc<Self>, all: bool) {
+        let Some(change) = self.files.current() else { return };
+        let line = if all { ending(&change.path) } else { None }.unwrap_or_else(|| pattern(&change.path));
+        let shown = if all { String::from_utf8_lossy(&line).into_owned() } else { change.path.display().to_string() };
+        let own = self.clone();
+        spawn(async move {
+            let title = t("Ignore");
+            let is_kept = !change.is_untracked;
+            let message = t(
+                "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository.",
+            );
+            if is_kept && !dialogs::confirm(&own.window, title, message, t("Stop Keeping"), false).await {
+                return;
+            }
+            let path = change.path.clone();
+            let run = move |r: &Repository, _: &Cancel| {
+                r.ignore(&line)?;
+                if is_kept { r.stop_keeping(&path) } else { Ok(()) }
+            };
+            if own.app.run_git(&Desk::Window(own.clone()), &own.repo, title, None, run).await.is_some() {
+                own.say(&tf("Added to .gitignore: {0}", &[&shown]));
+                own.app.repo_changed(&own.repo);
+            }
+        });
     }
 
     fn show_count(&self) {
@@ -764,6 +887,13 @@ impl GitWindow {
         self.commit_and_push.set_sensitive(can && !self.repo.is_only_here());
         let buffer = self.message.buffer();
         self.hint.set_visible(buffer.char_count() == 0);
+        let first = buffer.start_iter();
+        let mut end = first;
+        if !end.ends_line() {
+            end.forward_to_line_end();
+        }
+        self.length.set_visible(end.line_offset() >= LONG);
+        self.length.set_text(&tf("First line: {0} characters", &[&end.line_offset()]));
     }
 
     fn is_all_right(&self, on: bool) -> bool {
@@ -952,6 +1082,17 @@ impl GitWindow {
                 return false;
             }
         }
+        let doubtful: Vec<String> = {
+            let list = self.files.list.borrow();
+            let is_chosen = |f: &&File| !f.doubt.is_empty() && changes.contains(&f.change);
+            list.iter().filter(is_chosen).map(|f| format!("{}: {}", f.change.path.display(), f.doubt)).collect()
+        };
+        if !doubtful.is_empty() {
+            let message = format!("{}\n\n{}", t("Should these files really be committed? After a push, others can see them."), super::tools::list_of_problems(&doubtful));
+            if !dialogs::confirm_unlikely(&self.window, title, &message, t("Commit")).await {
+                return false;
+            }
+        }
         let count = changes.len();
         let committed: Vec<_> = changes.iter().map(|c| c.path.clone()).collect();
         let parts: Vec<Chosen> = self.parts.borrow().values().filter(|c| committed.contains(&c.change.path)).cloned().collect();
@@ -961,9 +1102,9 @@ impl GitWindow {
         if self.app.run_git(&desk, &self.repo, title, None, move |r, _| r.commit_parts(&text, &whole, &parts, is_amend)).await.is_none() {
             return false;
         }
-        self.typed.take();
+        self.typed.replace(self.template.borrow().clone());
         self.amend.set_active(false);
-        self.message.buffer().set_text("");
+        self.message.buffer().set_text(&self.template.borrow());
         // What was left out stays left out
         let mut decided = self.decided.borrow_mut();
         decided.retain(|path, _| !committed.contains(path));

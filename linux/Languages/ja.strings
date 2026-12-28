@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "この間に同じ名前のファイルが作成されました。";
 "A folder cannot be put inside itself." = "フォルダーをそれ自身の中に入れることはできません。";
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
-"a repository of its own" = "独立したリポジトリ";
+"A repository of its own" = "独立したリポジトリ";
 "A second one on another disk protects you when this disk breaks." = "別のディスクに2つ目のコピーがあれば、このディスクが壊れても安心です。";
-"a very large file" = "非常に大きいファイル";
 "about {0} h {1} min" = "約{0}時間{1}分";
 "about {0} min" = "約{0}分";
 "Add" = "追加";
+"Added to .gitignore: {0}" = ".gitignoreに追加しました: {0}";
 "After" = "変更後";
 "After: {0}" = "次: {0}";
 "After|version" = "変更後";
@@ -303,6 +303,7 @@
 "Finish" = "続きを完了";
 "Finish: {0}" = "続きを完了: {0}";
 "Finish…" = "完了させる…";
+"First line: {0} characters" = "1行目: {0}文字";
 "First {0} results" = "最初の{0}件";
 "Fjord" = "フィヨルド";
 "Focal length" = "焦点距離";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "FTP、FTPS、SFTPサイト…";
 "Full screen (F)" = "全画面表示 (F)";
 "Gallery with a cloud" = "クラウド連携のギャラリー";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "このファイルはすでにGitで管理されているため、無視するだけでは何も変わりません。Gitでの管理をやめますか？ファイルはディスクに残り、次のコミットでリポジトリから削除されます。";
 "Git could not do it." = "Gitで実行できませんでした。";
 "Git did not answer in time." = "Gitから時間内に応答がありませんでした。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Gitではこの名前を使えません。空白や ~ ^ : ? * [ などの記号を除いてください。";
@@ -370,6 +372,7 @@
 "History" = "履歴";
 "History of File or Folder" = "ファイルまたはフォルダーの履歴";
 "History of This File" = "このファイルの履歴";
+"Holds something that looks like a key" = "キーのようなものが含まれています";
 "Home" = "ホーム";
 "I do not trust it" = "信頼しない";
 "I Have an SSH Key" = "SSH鍵を使う";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "ID、ブランチ、またはタグ";
 "If it is charging, this cable may not carry data. Try another one." = "充電だけされる場合は、このケーブルがデータ転送に対応していない可能性があります。別のケーブルをお試しください。";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "スマートフォンがOneDriveなどで写真を同期している場合、そこからも写真が消えることがあります。ディスク上のコピーは残ります。";
+"Ignore" = "無視";
+"Ignore All {0}" = "すべての{0}を無視";
 "ignored" = "無視";
 "In Selection Only" = "選択範囲のみ";
 "In the list of files" = "ファイルのリストで";
@@ -415,6 +420,7 @@
 "Language" = "言語";
 "Language:" = "言語:";
 "Large file, without colors" = "大きなファイルのため色分けなし";
+"Large file, {0}. GitHub takes up to 100 MB." = "大きいファイル、{0}。GitHubの上限は100 MBです。";
 "large repository" = "大きなリポジトリ";
 "Larger subtitles" = "字幕を大きく";
 "Last 30 days" = "過去30日間";
@@ -452,7 +458,7 @@
 "Mark and go down" = "マークして下へ移動";
 "Mark as First to Compare" = "比較の1つ目としてマーク";
 "Match Case" = "大文字と小文字を区別";
-"may hold a password or a key" = "パスワードまたは鍵を含む可能性あり";
+"May hold passwords or keys" = "パスワードやキーが含まれている可能性があります";
 "merge" = "マージ";
 "merge|undo" = "マージ";
 "Metadata and EXIF…" = "メタデータとEXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "一覧を読み込み中: {0}ファイル";
 "Reading…" = "読み込み中…";
 "Reason" = "理由";
+"Recent Descriptions" = "最近の説明";
 "Red" = "レッド";
 "Redo" = "やり直す";
 "Red|icons" = "レッド";
@@ -713,6 +720,7 @@
 "Servers" = "サーバー";
 "Server|column" = "サーバー";
 "Settings…" = "設定…";
+"Should these files really be committed? After a push, others can see them." = "本当にこれらのファイルをコミットしますか？プッシュすると、ほかの人にも見えるようになります。";
 "Show All ({0})" = "すべてを表示 ({0})";
 "Show all, not only {0}" = "{0}だけでなくすべてを表示";
 "Show Also in History" = "履歴にも表示";
@@ -763,6 +771,7 @@
 "Statistics" = "統計";
 "Staying on the phone" = "スマートフォンに残るファイル";
 "Stop" = "中止";
+"Stop Keeping" = "管理をやめる";
 "Stopped. The other files stay on the phone." = "中止しました。残りのファイルはスマートフォンに残ります。";
 "Stopped. You can finish it later." = "停止しました。後で続きを完了できます。";
 "Subtitles 0.5 s earlier (G)" = "字幕を0.5秒早く (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "最新のバージョンです。";
 "You have the newest version, {0}." = "最新のバージョン{0}を使用しています。";
 "You have version {0}. Folders, tabs, theme and settings stay." = "現在のバージョンは{0}です。フォルダー、タブ、テーマ、設定はそのままです。";
+"You have written no descriptions here yet." = "ここにはまだ説明がありません。";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "これらのファイルの変更が失われるため、何も行いませんでした。先にコミットしてください。";
 "Zoom" = "拡大／縮小";
 "{0}   Esc cancels" = "{0}   Escでキャンセル";

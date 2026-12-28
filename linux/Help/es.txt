@@ -260,6 +260,7 @@ Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por e
 ^gitLink: | Copia la dirección del archivo en GitHub, para enviársela a alguien.
 ^gitRestore: | Vuelve a la versión del último commit. La actual va a la papelera.
 - **La ventana Git** tiene a la izquierda las ramas y las etiquetas, en el centro el historial dibujado como gráfico y a la derecha el commit elegido. Haz clic derecho en una rama, un commit o un archivo para ver qué se puede hacer.
+- Los archivos que pueden contener contraseñas o claves, y los muy grandes, no están marcados y dicen por qué. [Ignore] escribe ese archivo en `.gitignore`. Haz clic derecho en un archivo para ignorar todos los de la misma extensión.
 - Cuando un archivo tiene cambios en varios sitios, cada parte tiene una casilla en la comparación. Solo se registran las marcadas, y el archivo del disco queda como está. [Correct the last commit] cambia su descripción y añade los archivos marcados, mientras no esté en el servidor.
 - La ventana de Git anota el estado anterior a cada operación. `Ctrl+Z` o [Undo] en la parte inferior de la ventana deshace la última, también después de reiniciar, mientras no esté en el servidor. Tus archivos no se pierden. Los programas que muestran todo el repositorio muestran una entrada más, `refs/margib/undo`; nunca se envía.
 | `Ctrl+1` `Ctrl+2` | Cambios o historial

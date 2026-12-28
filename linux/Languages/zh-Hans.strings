@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "在此期间出现了同名文件。";
 "A folder cannot be put inside itself." = "无法将文件夹放入其自身中。";
 "A name cannot contain “/”." = "名称不能包含“/”。";
-"a repository of its own" = "独立的仓库";
+"A repository of its own" = "独立的仓库";
 "A second one on another disk protects you when this disk breaks." = "在另一个磁盘上再存一份，可在此磁盘损坏时保护您的文件。";
-"a very large file" = "非常大的文件";
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
+"Added to .gitignore: {0}" = "已添加到 .gitignore：{0}";
 "After" = "更改后";
 "After: {0}" = "之后：{0}";
 "After|version" = "之后";
@@ -303,6 +303,7 @@
 "Finish" = "继续完成";
 "Finish: {0}" = "继续完成：{0}";
 "Finish…" = "完成操作…";
+"First line: {0} characters" = "首行：{0} 个字符";
 "First {0} results" = "前 {0} 个结果";
 "Fjord" = "峡湾";
 "Focal length" = "焦距";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "FTP、FTPS 和 SFTP 站点…";
 "Full screen (F)" = "全屏 (F)";
 "Gallery with a cloud" = "带云端的图库";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git 已在管理此文件，仅忽略不会有任何变化。要让 Git 停止管理它吗？文件会留在磁盘上，下一次提交会将其从仓库中移除。";
 "Git could not do it." = "Git 无法完成此操作。";
 "Git did not answer in time." = "Git 未在规定时间内响应。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git 不允许此名称。请去掉空格和 ~ ^ : ? * [ 等符号。";
@@ -370,6 +372,7 @@
 "History" = "历史记录";
 "History of File or Folder" = "文件或文件夹的历史记录";
 "History of This File" = "此文件的历史记录";
+"Holds something that looks like a key" = "包含看起来像密钥的内容";
 "Home" = "主文件夹";
 "I do not trust it" = "我不信任";
 "I Have an SSH Key" = "我有 SSH 密钥";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "标识符、分支或标签";
 "If it is charging, this cable may not carry data. Try another one." = "如果手机正在充电，此线可能不支持传输数据。请换一根试试。";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "如果手机会同步照片（例如使用 OneDrive），云端的照片也可能随之消失。磁盘上的副本会保留。";
+"Ignore" = "忽略";
+"Ignore All {0}" = "忽略所有 {0}";
 "ignored" = "已忽略";
 "In Selection Only" = "仅在所选内容中";
 "In the list of files" = "在文件列表中";
@@ -415,6 +420,7 @@
 "Language" = "语言";
 "Language:" = "语言：";
 "Large file, without colors" = "文件较大，不显示颜色";
+"Large file, {0}. GitHub takes up to 100 MB." = "大文件，{0}。GitHub 最多接受 100 MB。";
 "large repository" = "大型仓库";
 "Larger subtitles" = "放大字幕";
 "Last 30 days" = "最近 30 天";
@@ -452,7 +458,7 @@
 "Mark and go down" = "标记并下移";
 "Mark as First to Compare" = "标记为第一个比较项";
 "Match Case" = "区分大小写";
-"may hold a password or a key" = "可能包含密码或密钥";
+"May hold passwords or keys" = "可能包含密码或密钥";
 "merge" = "合并";
 "merge|undo" = "合并";
 "Metadata and EXIF…" = "元数据与 EXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "正在读取列表：{0} 个文件";
 "Reading…" = "正在读取…";
 "Reason" = "原因";
+"Recent Descriptions" = "最近的描述";
 "Red" = "红色";
 "Redo" = "重做";
 "Red|icons" = "红色";
@@ -713,6 +720,7 @@
 "Servers" = "服务器";
 "Server|column" = "服务器";
 "Settings…" = "设置…";
+"Should these files really be committed? After a push, others can see them." = "确定要提交这些文件吗？推送后其他人就能看到它们。";
 "Show All ({0})" = "全部显示 ({0})";
 "Show all, not only {0}" = "显示全部，而不仅是 {0}";
 "Show Also in History" = "同时在历史记录中显示";
@@ -763,6 +771,7 @@
 "Statistics" = "统计信息";
 "Staying on the phone" = "保留在手机上";
 "Stop" = "停止";
+"Stop Keeping" = "停止管理";
 "Stopped. The other files stay on the phone." = "已停止。其余文件保留在手机上。";
 "Stopped. You can finish it later." = "已停止。您可以稍后继续完成。";
 "Subtitles 0.5 s earlier (G)" = "字幕提前 0.5 秒 (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "您使用的是最新版本。";
 "You have the newest version, {0}." = "您使用的是最新版本 {0}。";
 "You have version {0}. Folders, tabs, theme and settings stay." = "您使用的是 {0} 版。文件夹、标签页、主题和设置都会保留。";
+"You have written no descriptions here yet." = "你在这里还没有写过描述。";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "您在这些文件中的更改会丢失，因此未执行任何操作。请先提交。";
 "Zoom" = "缩放";
 "{0}   Esc cancels" = "{0}   按 Esc 取消";

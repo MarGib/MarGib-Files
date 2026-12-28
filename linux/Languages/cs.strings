@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "Mezitím se objevil soubor s tímto názvem.";
 "A folder cannot be put inside itself." = "Složku nelze vložit do ní samotné.";
 "A name cannot contain “/”." = "Název nesmí obsahovat „/“.";
-"a repository of its own" = "samostatné úložiště";
+"A repository of its own" = "Samostatný repozitář";
 "A second one on another disk protects you when this disk breaks." = "Druhá na jiném disku vás ochrání, když se tenhle pokazí.";
-"a very large file" = "velmi velký soubor";
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
+"Added to .gitignore: {0}" = "Přidáno do .gitignore: {0}";
 "After" = "Potom";
 "After: {0}" = "Následující: {0}";
 "After|version" = "Po";
@@ -303,6 +303,7 @@
 "Finish" = "Dokončit";
 "Finish: {0}" = "Dokončit: {0}";
 "Finish…" = "Dokončit…";
+"First line: {0} characters" = "První řádek: {0} znaků";
 "First {0} results" = "Prvních {0} výsledků";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "Servery FTP, FTPS a SFTP…";
 "Full screen (F)" = "Celá obrazovka (F)";
 "Gallery with a cloud" = "Galerie s cloudem";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git už tento soubor uchovává, takže samotné ignorování nic nezmění. Má ho Git přestat uchovávat? Soubor zůstane na disku a příští commit ho odebere z repozitáře.";
 "Git could not do it." = "Gitu se to nepodařilo.";
 "Git did not answer in time." = "Git neodpověděl včas.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git tento název nedovoluje. Vynechte mezery a znaky jako ~ ^ : ? * [.";
@@ -370,6 +372,7 @@
 "History" = "Historie";
 "History of File or Folder" = "Historie souboru nebo složky";
 "History of This File" = "Historie tohoto souboru";
+"Holds something that looks like a key" = "Obsahuje něco, co vypadá jako klíč";
 "Home" = "Domů";
 "I do not trust it" = "Nedůvěřuji";
 "I Have an SSH Key" = "Mám klíč SSH";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "Identifikátor, větev nebo značka";
 "If it is charging, this cable may not carry data. Try another one." = "Pokud se nabíjí, tento kabel možná nepřenáší data. Zkuste jiný.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Pokud telefon synchronizuje fotky, například s OneDrivem, mohou zmizet i tam. Kopie na disku zůstane.";
+"Ignore" = "Ignorovat";
+"Ignore All {0}" = "Ignorovat všechny {0}";
 "ignored" = "ignorovaný";
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
@@ -415,6 +420,7 @@
 "Language" = "Jazyk";
 "Language:" = "Jazyk:";
 "Large file, without colors" = "Velký soubor, bez barev";
+"Large file, {0}. GitHub takes up to 100 MB." = "Velký soubor, {0}. GitHub přijímá do 100 MB.";
 "large repository" = "velké úložiště";
 "Larger subtitles" = "Větší titulky";
 "Last 30 days" = "Posledních 30 dní";
@@ -452,7 +458,7 @@
 "Mark and go down" = "Označit a přejít níž";
 "Mark as First to Compare" = "Označit jako první k porovnání";
 "Match Case" = "Rozlišovat velikost písmen";
-"may hold a password or a key" = "může obsahovat heslo nebo klíč";
+"May hold passwords or keys" = "Může obsahovat hesla nebo klíče";
 "merge" = "sloučení";
 "merge|undo" = "sloučení";
 "Metadata and EXIF…" = "Metadata a EXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "Čtení seznamu, souborů: {0}";
 "Reading…" = "Čtení…";
 "Reason" = "Důvod";
+"Recent Descriptions" = "Nedávné popisy";
 "Red" = "Červená";
 "Redo" = "Znovu";
 "Red|icons" = "Červené";
@@ -713,6 +720,7 @@
 "Servers" = "Servery";
 "Server|column" = "Server";
 "Settings…" = "Nastavení…";
+"Should these files really be committed? After a push, others can see them." = "Opravdu zapsat tyto soubory? Po odeslání je uvidí i ostatní.";
 "Show All ({0})" = "Zobrazit vše ({0})";
 "Show all, not only {0}" = "Zobrazit vše, nejen {0}";
 "Show Also in History" = "Zobrazit i v historii";
@@ -763,6 +771,7 @@
 "Statistics" = "Statistika";
 "Staying on the phone" = "Zůstanou v telefonu";
 "Stop" = "Zastavit";
+"Stop Keeping" = "Přestat uchovávat";
 "Stopped. The other files stay on the phone." = "Zastaveno. Ostatní soubory zůstanou v telefonu.";
 "Stopped. You can finish it later." = "Zastaveno. Můžete to dokončit později.";
 "Subtitles 0.5 s earlier (G)" = "Titulky o 0,5 s dříve (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "Máte nejnovější verzi.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
+"You have written no descriptions here yet." = "Zatím tu nemáte žádné popisy.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Vaše změny v těchto souborech by se ztratily, proto se nic nestalo. Nejdříve je commitněte.";
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";

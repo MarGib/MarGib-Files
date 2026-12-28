@@ -6,6 +6,7 @@ pub mod branches;
 pub mod changes;
 pub mod compare;
 pub mod config;
+pub mod guard;
 pub mod history;
 pub mod lanes;
 pub mod parts;

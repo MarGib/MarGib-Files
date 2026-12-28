@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "Nel frattempo è comparso un file con questo nome.";
 "A folder cannot be put inside itself." = "Una cartella non può essere inserita in sé stessa.";
 "A name cannot contain “/”." = "Un nome non può contenere “/”.";
-"a repository of its own" = "un repository a sé";
+"A repository of its own" = "Un repository a sé";
 "A second one on another disk protects you when this disk breaks." = "Una seconda su un altro disco ti protegge se questo si rompe.";
-"a very large file" = "un file molto grande";
 "about {0} h {1} min" = "circa {0} h {1} min";
 "about {0} min" = "circa {0} min";
 "Add" = "Aggiungi";
+"Added to .gitignore: {0}" = "Aggiunto a .gitignore: {0}";
 "After" = "Dopo";
 "After: {0}" = "Dopo: {0}";
 "After|version" = "Dopo";
@@ -303,6 +303,7 @@
 "Finish" = "Completa";
 "Finish: {0}" = "Completa: {0}";
 "Finish…" = "Completa…";
+"First line: {0} characters" = "Prima riga: {0} caratteri";
 "First {0} results" = "Primi {0} risultati";
 "Fjord" = "Fiordo";
 "Focal length" = "Lunghezza focale";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "Server FTP, FTPS e SFTP…";
 "Full screen (F)" = "Schermo intero (F)";
 "Gallery with a cloud" = "Galleria con un cloud";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git conserva già questo file, quindi ignorarlo non basta. Git deve smettere di conservarlo? Il file resta sul disco e il prossimo commit lo toglie dal repository.";
 "Git could not do it." = "Git non ci è riuscito.";
 "Git did not answer in time." = "Git non ha risposto in tempo.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git non consente questo nome. Togli gli spazi e i segni come ~ ^ : ? * [.";
@@ -370,6 +372,7 @@
 "History" = "Cronologia";
 "History of File or Folder" = "Cronologia del file o della cartella";
 "History of This File" = "Cronologia di questo file";
+"Holds something that looks like a key" = "Contiene qualcosa che sembra una chiave";
 "Home" = "Inizio";
 "I do not trust it" = "Non mi fido";
 "I Have an SSH Key" = "Ho una chiave SSH";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "Identificatore, ramo o etichetta";
 "If it is charging, this cable may not carry data. Try another one." = "Se si sta caricando, questo cavo forse non trasmette dati. Provane un altro.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Se il telefono sincronizza le foto, per esempio con OneDrive, potrebbero sparire anche lì. La copia sul disco resta.";
+"Ignore" = "Ignora";
+"Ignore All {0}" = "Ignora tutti i {0}";
 "ignored" = "ignorato";
 "In Selection Only" = "Solo nella selezione";
 "In the list of files" = "Nell’elenco dei file";
@@ -415,6 +420,7 @@
 "Language" = "Lingua (Language)";
 "Language:" = "Lingua:";
 "Large file, without colors" = "File grande, senza colori";
+"Large file, {0}. GitHub takes up to 100 MB." = "File grande, {0}. GitHub accetta fino a 100 MB.";
 "large repository" = "repository grande";
 "Larger subtitles" = "Sottotitoli più grandi";
 "Last 30 days" = "Ultimi 30 giorni";
@@ -452,7 +458,7 @@
 "Mark and go down" = "Contrassegna e scendi";
 "Mark as First to Compare" = "Segna come primo da confrontare";
 "Match Case" = "Maiuscole/minuscole";
-"may hold a password or a key" = "può contenere una password o una chiave";
+"May hold passwords or keys" = "Può contenere password o chiavi";
 "merge" = "unione";
 "merge|undo" = "unione";
 "Metadata and EXIF…" = "Metadati ed EXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "Lettura dell’elenco, file: {0}";
 "Reading…" = "Lettura…";
 "Reason" = "Motivo";
+"Recent Descriptions" = "Descrizioni recenti";
 "Red" = "Rosso";
 "Redo" = "Ripristina";
 "Red|icons" = "Rosso";
@@ -713,6 +720,7 @@
 "Servers" = "Server";
 "Server|column" = "Server";
 "Settings…" = "Impostazioni…";
+"Should these files really be committed? After a push, others can see them." = "Registrare davvero questi file? Dopo l’invio altri potranno vederli.";
 "Show All ({0})" = "Mostra tutti ({0})";
 "Show all, not only {0}" = "Mostra tutto, non solo {0}";
 "Show Also in History" = "Mostra anche nella cronologia";
@@ -763,6 +771,7 @@
 "Statistics" = "Statistiche";
 "Staying on the phone" = "Restano sul telefono";
 "Stop" = "Ferma";
+"Stop Keeping" = "Non conservare più";
 "Stopped. The other files stay on the phone." = "Interrotto. Gli altri file restano sul telefono.";
 "Stopped. You can finish it later." = "Fermato. Puoi completare più tardi.";
 "Subtitles 0.5 s earlier (G)" = "Sottotitoli 0,5 s prima (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "Hai la versione più recente.";
 "You have the newest version, {0}." = "Hai la versione più recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Hai la versione {0}. Cartelle, schede, tema e impostazioni restano.";
+"You have written no descriptions here yet." = "Qui non hai ancora scritto descrizioni.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Le tue modifiche in questi file andrebbero perse, quindi non è stato fatto nulla. Prima esegui il commit.";
 "Zoom" = "Ridimensiona";
 "{0}   Esc cancels" = "{0}   Esc annulla";

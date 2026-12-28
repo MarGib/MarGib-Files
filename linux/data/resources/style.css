@@ -237,7 +237,7 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .files > row { padding: 5px 8px; border-radius: 6px; outline: none; }
 .files > row:hover { background: @hover; }
 .files > row:selected { background: @selection; color: @selection_text; }
-.files > row:selected label { color: @selection_text; }
+.files > row:selected > box > box label { color: @selection_text; }
 .files .dim { font-size: 11.5px; }
 .sign { font-weight: 700; font-size: 12.5px; }
 .sign.warn { color: @warn; }
@@ -246,6 +246,9 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .sign.bad, .removed { color: @bad; }
 .added, .removed { font-weight: 600; }
 .describe { padding: 10px 10px 10px; }
+.doubt { color: @warn; font-size: 12px; padding-left: 26px; }
+.files > row:selected .doubt { color: @selection_text; }
+.files > row:selected .doubt button:hover { background: none; }
 .amend { font-size: 12.5px; color: @text; }
 .part { font-size: 12px; padding: 0 2px; min-height: 0; color: @text; }
 .part check { min-width: 13px; min-height: 13px; margin: 1px 5px 1px 0; }

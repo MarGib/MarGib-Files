@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
 "A name cannot contain “/”." = "A name cannot contain “/”.";
-"a repository of its own" = "a repository of its own";
+"A repository of its own" = "A repository of its own";
 "A second one on another disk protects you when this disk breaks." = "A second one on another disk protects you when this disk breaks.";
-"a very large file" = "a very large file";
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
+"Added to .gitignore: {0}" = "Added to .gitignore: {0}";
 "After" = "After";
 "After: {0}" = "After: {0}";
 "After|version" = "After";
@@ -303,6 +303,7 @@
 "Finish" = "Finish";
 "Finish: {0}" = "Finish: {0}";
 "Finish…" = "Finish…";
+"First line: {0} characters" = "First line: {0} characters";
 "First {0} results" = "First {0} results";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "FTP, FTPS and SFTP Sites…";
 "Full screen (F)" = "Full screen (F)";
 "Gallery with a cloud" = "Gallery with a cloud";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository.";
 "Git could not do it." = "Git could not do it.";
 "Git did not answer in time." = "Git did not answer in time.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.";
@@ -370,6 +372,7 @@
 "History" = "History";
 "History of File or Folder" = "History of File or Folder";
 "History of This File" = "History of This File";
+"Holds something that looks like a key" = "Holds something that looks like a key";
 "Home" = "Home";
 "I do not trust it" = "I do not trust it";
 "I Have an SSH Key" = "I Have an SSH Key";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "Identifier, Branch or Tag";
 "If it is charging, this cable may not carry data. Try another one." = "If it is charging, this cable may not carry data. Try another one.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.";
+"Ignore" = "Ignore";
+"Ignore All {0}" = "Ignore All {0}";
 "ignored" = "ignored";
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
@@ -415,6 +420,7 @@
 "Language" = "Language";
 "Language:" = "Language:";
 "Large file, without colors" = "Large file, without colors";
+"Large file, {0}. GitHub takes up to 100 MB." = "Large file, {0}. GitHub takes up to 100 MB.";
 "large repository" = "large repository";
 "Larger subtitles" = "Larger subtitles";
 "Last 30 days" = "Last 30 days";
@@ -452,7 +458,7 @@
 "Mark and go down" = "Mark and go down";
 "Mark as First to Compare" = "Mark as First to Compare";
 "Match Case" = "Match Case";
-"may hold a password or a key" = "may hold a password or a key";
+"May hold passwords or keys" = "May hold passwords or keys";
 "merge" = "merge";
 "merge|undo" = "merge";
 "Metadata and EXIF…" = "Metadata and EXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "Reading the list: {0} files";
 "Reading…" = "Reading…";
 "Reason" = "Reason";
+"Recent Descriptions" = "Recent Descriptions";
 "Red" = "Red";
 "Redo" = "Redo";
 "Red|icons" = "Red";
@@ -713,6 +720,7 @@
 "Servers" = "Servers";
 "Server|column" = "Server";
 "Settings…" = "Settings…";
+"Should these files really be committed? After a push, others can see them." = "Should these files really be committed? After a push, others can see them.";
 "Show All ({0})" = "Show All ({0})";
 "Show all, not only {0}" = "Show all, not only {0}";
 "Show Also in History" = "Show Also in History";
@@ -763,6 +771,7 @@
 "Statistics" = "Statistics";
 "Staying on the phone" = "Staying on the phone";
 "Stop" = "Stop";
+"Stop Keeping" = "Stop Keeping";
 "Stopped. The other files stay on the phone." = "Stopped. The other files stay on the phone.";
 "Stopped. You can finish it later." = "Stopped. You can finish it later.";
 "Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "You have the latest version.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
+"You have written no descriptions here yet." = "You have written no descriptions here yet.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Your changes in these files would be lost, so nothing was done. Commit them first.";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";

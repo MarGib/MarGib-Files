@@ -260,6 +260,7 @@ Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, p
 ^gitLink: | Copia l’indirizzo del file su GitHub, per mandarlo a qualcuno.
 ^gitRestore: | Torna alla versione dell’ultimo commit. Quella attuale va nel Cestino.
 - **La finestra Git** ha a sinistra i rami e le etichette, al centro la cronologia disegnata come grafico e a destra il commit scelto. Fai clic destro su un ramo, un commit o un file per vedere che cosa si può fare.
+- I file che possono contenere password o chiavi, e quelli molto grandi, non sono selezionati e dicono perché. [Ignore] scrive il file in `.gitignore`. Fai clic destro su un file per ignorare tutti quelli con la stessa estensione.
 - Quando un file ha modifiche in più punti, ogni parte ha una casella nel confronto. Vengono registrate solo quelle selezionate e il file sul disco resta com’è. [Correct the last commit] cambia la sua descrizione e aggiunge i file selezionati, finché non è sul server.
 - La finestra Git annota lo stato prima di ogni operazione. `Ctrl+Z` o [Undo] in basso nella finestra annulla l’ultima, anche dopo un riavvio, finché non è sul server. I tuoi file non vanno persi. I programmi che mostrano tutto il repository mostrano una voce in più, `refs/margib/undo`; non viene mai inviata.
 | `Ctrl+1` `Ctrl+2` | Modifiche o cronologia

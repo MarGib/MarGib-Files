@@ -10,7 +10,7 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
-const FROM_INPUT: [&str; 2] = ["--pathspec-from-file=-", "--pathspec-file-nul"];
+pub(super) const FROM_INPUT: [&str; 2] = ["--pathspec-from-file=-", "--pathspec-file-nul"];
 
 /// A file that is recorded only in part.
 #[derive(Clone, Debug)]
@@ -104,7 +104,9 @@ impl Repository {
         if amend && !matches!(self.last_commit()?, Last::Free(_)) {
             return Err(Problem::Git(Reason::Unknown, String::new()));
         }
-        if chosen.is_empty() && !amend {
+        // Git keeps them no more, but they are still on the disk, where a commit would find them again
+        let (dropped, kept): (Vec<&Change>, Vec<&Change>) = whole.iter().partition(|c| c.sign == Sign::Deleted && self.place.root.join(&c.path).symlink_metadata().is_ok());
+        if chosen.is_empty() && !amend && dropped.is_empty() {
             return self.commit(message, whole);
         }
         self.check_finished()?;
@@ -126,9 +128,13 @@ impl Repository {
         self.check(Access::Change)?;
         let patch = self.patch_of(chosen)?;
         let index = self.own_index()?;
-        if !whole.is_empty() {
+        if !kept.is_empty() {
             let add = ["add", "--force"].iter().chain(&FROM_INPUT);
-            self.act(add).index(&index.0).send_paths(whole.iter().flat_map(Change::paths)).run()?;
+            self.act(add).index(&index.0).send_paths(kept.iter().flat_map(|c| c.paths())).run()?;
+        }
+        if !dropped.is_empty() {
+            let remove = ["rm", "--quiet", "--cached", "--force"].iter().chain(&FROM_INPUT);
+            self.act(remove).index(&index.0).send_paths(dropped.iter().map(|c| &c.path)).run()?;
         }
         if !patch.is_empty() {
             self.act(["apply", "--cached", "--whitespace=nowarn", "-"]).index(&index.0).send(&patch).run()?;

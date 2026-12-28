@@ -6,12 +6,12 @@
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A name cannot contain “/”." = "Назва не може містити «/».";
-"a repository of its own" = "окремий репозиторій";
+"A repository of its own" = "Окремий репозиторій";
 "A second one on another disk protects you when this disk breaks." = "Друга на іншому диску захистить, якщо цей зламається.";
-"a very large file" = "дуже великий файл";
 "about {0} h {1} min" = "близько {0} год {1} хв";
 "about {0} min" = "близько {0} хв";
 "Add" = "Додати";
+"Added to .gitignore: {0}" = "Додано до .gitignore: {0}";
 "After" = "Після";
 "After: {0}" = "Наступні: {0}";
 "After|version" = "Після";
@@ -303,6 +303,7 @@
 "Finish" = "Завершити";
 "Finish: {0}" = "Завершити: {0}";
 "Finish…" = "Завершити…";
+"First line: {0} characters" = "Перший рядок: {0} символів";
 "First {0} results" = "Перші {0} результатів";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
@@ -331,6 +332,7 @@
 "FTP, FTPS and SFTP Sites…" = "Сервери FTP, FTPS і SFTP…";
 "Full screen (F)" = "На весь екран (F)";
 "Gallery with a cloud" = "Галерея з хмарою";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git уже зберігає цей файл, тож саме ігнорування нічого не змінить. Чи має Git припинити його зберігати? Файл залишиться на диску, а наступний коміт прибере його з репозиторію.";
 "Git could not do it." = "Git не зміг цього зробити.";
 "Git did not answer in time." = "Git не відповів вчасно.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git не дозволяє такої назви. Приберіть пробіли та знаки на зразок ~ ^ : ? * [.";
@@ -370,6 +372,7 @@
 "History" = "Історія";
 "History of File or Folder" = "Історія файлу або теки";
 "History of This File" = "Історія цього файлу";
+"Holds something that looks like a key" = "Містить щось схоже на ключ";
 "Home" = "Домівка";
 "I do not trust it" = "Не довіряю";
 "I Have an SSH Key" = "Я маю ключ SSH";
@@ -379,6 +382,8 @@
 "Identifier, Branch or Tag" = "Ідентифікатор, гілка або тег";
 "If it is charging, this cable may not carry data. Try another one." = "Якщо він заряджається, цей кабель може не передавати дані. Спробуйте інший.";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Якщо телефон синхронізує фото, наприклад з OneDrive, вони можуть зникнути й там. Копія на диску залишиться.";
+"Ignore" = "Ігнорувати";
+"Ignore All {0}" = "Ігнорувати всі {0}";
 "ignored" = "ігнорований";
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
@@ -415,6 +420,7 @@
 "Language" = "Мова";
 "Language:" = "Мова:";
 "Large file, without colors" = "Великий файл, без кольорів";
+"Large file, {0}. GitHub takes up to 100 MB." = "Великий файл, {0}. GitHub приймає до 100 МБ.";
 "large repository" = "великий репозиторій";
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
@@ -452,7 +458,7 @@
 "Mark and go down" = "Позначити й перейти нижче";
 "Mark as First to Compare" = "Позначити першим для порівняння";
 "Match Case" = "Враховувати регістр";
-"may hold a password or a key" = "може містити пароль або ключ";
+"May hold passwords or keys" = "Може містити паролі або ключі";
 "merge" = "злиття";
 "merge|undo" = "злиття";
 "Metadata and EXIF…" = "Метадані та EXIF…";
@@ -622,6 +628,7 @@
 "Reading the list: {0} files" = "Читання списку, файлів: {0}";
 "Reading…" = "Читання…";
 "Reason" = "Причина";
+"Recent Descriptions" = "Останні описи";
 "Red" = "Червоний";
 "Redo" = "Повторити дію";
 "Red|icons" = "Червоні";
@@ -713,6 +720,7 @@
 "Servers" = "Сервери";
 "Server|column" = "Сервер";
 "Settings…" = "Параметри…";
+"Should these files really be committed? After a push, others can see them." = "Справді записати ці файли? Після надсилання їх побачать інші.";
 "Show All ({0})" = "Показати всі ({0})";
 "Show all, not only {0}" = "Показати все, не лише {0}";
 "Show Also in History" = "Показати також в історії";
@@ -763,6 +771,7 @@
 "Statistics" = "Статистика";
 "Staying on the phone" = "Залишаться в телефоні";
 "Stop" = "Зупинити";
+"Stop Keeping" = "Припинити зберігати";
 "Stopped. The other files stay on the phone." = "Зупинено. Решта файлів залишається в телефоні.";
 "Stopped. You can finish it later." = "Зупинено. Можна завершити пізніше.";
 "Subtitles 0.5 s earlier (G)" = "Субтитри на 0,5 с раніше (G)";
@@ -986,6 +995,7 @@
 "You have the latest version." = "У вас найновіша версія.";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
+"You have written no descriptions here yet." = "Ви ще не писали тут описів.";
 "Your changes in these files would be lost, so nothing was done. Commit them first." = "Ваші зміни в цих файлах було б утрачено, тому нічого не зроблено. Спершу зробіть коміт.";
 "Zoom" = "Масштабувати";
 "{0}   Esc cancels" = "{0}   Esc скасовує";
