@@ -73,7 +73,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 **Just start typing.** The list shrinks with every letter, and `Esc` brings it back. The filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In the settings you can choose that typing jumps to a name instead.
 | `Ctrl` click | Adds or removes one file.
 | `Shift` click, `Shift+↑` `Shift+↓` | Selects a range.
-| {mark} | Marks the file and goes one row down.
+| {mark} `Shift+Space` | Marks the file and goes one row down.
 | `+` `−` `*` | Select by pattern, deselect by pattern, invert.
 ^focusFilter: | Puts the cursor into the filter.
 ^selectAll: | Selects everything.

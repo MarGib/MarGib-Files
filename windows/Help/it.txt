@@ -73,7 +73,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 **Inizia semplicemente a scrivere.** L’elenco si accorcia a ogni lettera ed `Esc` lo ripristina. Il filtro capisce anche i modelli: `*.jpg`, `>10MB`, `<50KB`. Nelle impostazioni puoi scegliere che la scrittura salti a un nome.
 | `Ctrl` clic | Aggiunge o toglie un file.
 | `Shift` clic, `Shift+↑` `Shift+↓` | Seleziona un intervallo.
-| {mark} | Segna il file e scende di una riga.
+| {mark} `Shift+Spazio` | Segna il file e scende di una riga.
 | `+` `−` `*` | Seleziona per modello, deseleziona per modello, inverti.
 ^focusFilter: | Porta il cursore nel filtro.
 ^selectAll: | Seleziona tutto.

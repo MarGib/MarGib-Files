@@ -73,7 +73,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 **Commencez simplement à taper.** La liste se réduit à chaque lettre et `Esc` la rétablit. Le filtre comprend aussi des motifs : `*.jpg`, `>10MB`, `<50KB`. Dans les réglages, vous pouvez choisir que la frappe saute à un nom.
 | `Ctrl` clic | Ajoute ou retire un fichier.
 | `Shift` clic, `Shift+↑` `Shift+↓` | Sélectionne une suite de fichiers.
-| {mark} | Marque le fichier et descend d’une ligne.
+| {mark} `Shift+Espace` | Marque le fichier et descend d’une ligne.
 | `+` `−` `*` | Sélectionner par motif, désélectionner par motif, inverser.
 ^focusFilter: | Place le curseur dans le filtre.
 ^selectAll: | Sélectionne tout.

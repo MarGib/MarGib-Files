@@ -73,7 +73,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 **Basta começar a digitar.** A lista encolhe a cada letra, e `Esc` a traz de volta. O filtro também entende padrões: `*.jpg`, `>10MB`, `<50KB`. Nos ajustes você pode escolher que digitar pule para um nome.
 | `Ctrl` com um clique | Adiciona ou retira um arquivo.
 | `Shift` com um clique, `Shift+↑` `Shift+↓` | Seleciona um intervalo.
-| {mark} | Marca o arquivo e desce uma linha.
+| {mark} `Shift+Espaço` | Marca o arquivo e desce uma linha.
 | `+` `−` `*` | Selecionar por padrão, desmarcar por padrão, inverter.
 ^focusFilter: | Coloca o cursor no filtro.
 ^selectAll: | Seleciona tudo.

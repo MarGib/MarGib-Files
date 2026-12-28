@@ -73,7 +73,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 **Po prostu zacznij pisać.** Lista skraca się z każdą literą, a `Esc` przywraca ją w całości. Filtr rozumie też wzorce: `*.jpg`, `>10MB`, `<50KB`. W ustawieniach możesz wybrać, że pisanie przeskakuje do nazwy.
 | `Ctrl` i kliknięcie | Dodaje lub odejmuje jeden plik.
 | `Shift` i kliknięcie, `Shift+↑` `Shift+↓` | Zaznacza zakres.
-| {mark} | Zaznacza plik i schodzi wiersz niżej.
+| {mark} `Shift+Spacja` | Zaznacza plik i schodzi wiersz niżej.
 | `+` `−` `*` | Zaznacz według wzorca, odznacz według wzorca, odwróć.
 ^focusFilter: | Stawia kursor w filtrze.
 ^selectAll: | Zaznacza wszystko.

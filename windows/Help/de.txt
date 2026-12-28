@@ -73,7 +73,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 **Einfach lostippen.** Die Liste wird mit jedem Buchstaben kürzer, `Esc` bringt sie zurück. Der Filter versteht auch Muster: `*.jpg`, `>10MB`, `<50KB`. In den Einstellungen kannst du wählen, dass Tippen stattdessen zu einem Namen springt.
 | `Ctrl`-Klick | Nimmt eine Datei hinzu oder heraus.
 | `Shift`-Klick, `Shift+↑` `Shift+↓` | Wählt einen Bereich aus.
-| {mark} | Markiert die Datei und geht eine Zeile nach unten.
+| {mark} `Shift+Leertaste` | Markiert die Datei und geht eine Zeile nach unten.
 | `+` `−` `*` | Nach Muster auswählen, nach Muster abwählen, umkehren.
 ^focusFilter: | Setzt den Cursor in den Filter.
 ^selectAll: | Wählt alles aus.

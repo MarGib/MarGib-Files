@@ -73,7 +73,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 **Prostě začněte psát.** S každým písmenem se seznam zkrátí a `Esc` ho vrátí. Filtr rozumí i vzorům: `*.jpg`, `>10MB`, `<50KB`. V nastavení můžete zvolit, aby psaní místo toho skákalo na název.
 | `Ctrl` s kliknutím | Přidá nebo odebere jeden soubor.
 | `Shift` s kliknutím, `Shift+↑` `Shift+↓` | Vybere rozsah.
-| {mark} | Označí soubor a přejde o řádek níž.
+| {mark} `Shift+Mezerník` | Označí soubor a přejde o řádek níž.
 | `+` `−` `*` | Vybrat podle vzoru, zrušit výběr podle vzoru, obrátit.
 ^focusFilter: | Umístí kurzor do filtru.
 ^selectAll: | Vybere vše.

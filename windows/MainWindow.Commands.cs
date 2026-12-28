@@ -448,6 +448,15 @@ public partial class MainWindow
 
     // ── Keyboard ──
 
+    /// <summary>The signs + − * change the selection, wherever they are on this keyboard. Text fields take them before.</summary>
+    protected override async void OnTextInput(TextCompositionEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (e.Handled || (e.Text switch { "+" => "selectPattern", "-" => "deselectPattern", "*" => "invertSelection", _ => null }) is not { } command) return;
+        e.Handled = true;
+        await _commands[command].Run();
+    }
+
     private async void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         bool typing = Keyboard.FocusedElement is TextBox;
@@ -484,20 +493,9 @@ public partial class MainWindow
                 await OpenSelectedAsync(_leftActive);
                 break;
             case Key.Insert when mods == ModifierKeys.None:
+            case Key.Space when mods == ModifierKeys.Shift && Keyboard.FocusedElement is not Button:
                 e.Handled = true;
                 ActiveGrid.ToggleAndMoveDown();
-                break;
-            case Key.Add:
-                e.Handled = true;
-                SelectByPattern(true);
-                break;
-            case Key.Subtract:
-                e.Handled = true;
-                SelectByPattern(false);
-                break;
-            case Key.Multiply:
-                e.Handled = true;
-                await _commands["invertSelection"].Run();
                 break;
             case Key.Escape when filter.Visibility == Visibility.Visible:
                 e.Handled = true;

@@ -73,7 +73,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 **Begin gewoon te typen.** Met elke letter wordt de lijst korter, en `Esc` brengt hem terug. Het filter begrijpt ook patronen: `*.jpg`, `>10MB`, `<50KB`. In de instellingen kun je kiezen dat typen naar een naam springt.
 | `Ctrl` met een klik | Voegt één bestand toe of haalt het weg.
 | `Shift` met een klik, `Shift+↑` `Shift+↓` | Selecteert een reeks.
-| {mark} | Markeert het bestand en gaat een rij omlaag.
+| {mark} `Shift+Spatie` | Markeert het bestand en gaat een rij omlaag.
 | `+` `−` `*` | Selecteer op patroon, deselecteer op patroon, keer om.
 ^focusFilter: | Zet de cursor in het filter.
 ^selectAll: | Selecteert alles.

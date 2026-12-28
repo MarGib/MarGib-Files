@@ -73,7 +73,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 **Simplemente empieza a escribir.** La lista se acorta con cada letra y `Esc` la recupera. El filtro también entiende patrones: `*.jpg`, `>10MB`, `<50KB`. En los ajustes puedes elegir que al escribir se salte a un nombre.
 | `Ctrl` clic | Añade o quita un archivo.
 | `Shift` clic, `Shift+↑` `Shift+↓` | Selecciona un intervalo.
-| {mark} | Marca el archivo y baja una fila.
+| {mark} `Shift+Espacio` | Marca el archivo y baja una fila.
 | `+` `−` `*` | Seleccionar por patrón, deseleccionar por patrón, invertir.
 ^focusFilter: | Lleva el cursor al filtro.
 ^selectAll: | Selecciona todo.

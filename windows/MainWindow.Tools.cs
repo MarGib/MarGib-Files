@@ -104,6 +104,7 @@ public partial class MainWindow
     {
         if (ActiveTab.IsRemote) return;
         string folder = ActiveTab.Path, file = Path.Combine(folder, "checksums.sha256");
+        if (File.Exists(file)) file = TransferService.FreeName(file); // an old list tells what has changed since then
         await WorkAsync(T("Checksums"), T("Calculating…"), async () => T("{0}, files: {1}", Path.GetFileName(file), await ProToolsService.CreateSha256ManifestAsync(folder, file)));
     }
 
