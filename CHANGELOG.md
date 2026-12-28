@@ -2,6 +2,23 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.4
+
+### Windows
+
+- **All conflicts in one window.** Before anything is copied, one window lists every file that already exists, with the size and date of both, and asks once: keep both, skip, replace, or replace only older ones.
+- **The player shows subtitles and sound tracks from inside a film**, a picture over the time bar and a button that starts from the beginning.
+- **The preview pane** shows a frame of a film and a table of data about the file.
+- **All shortcuts in one window with a search** (`Shift+F1`), more keys for sorting, and toolbar buttons in the order you choose.
+- **Checksums of many files at once.** Paste a sum and the app says which file it fits.
+- Packing and unpacking can be undone. Synchronizing leaves out hidden files and says how many there are.
+- Files held over a tab open it, and files can be dropped on a tab or on a place in the sidebar. The width of the sidebar can be changed.
+- The next start brings back the sorting, the file under the cursor and the active panel.
+- Search can start in another folder. Windows with lists have icons of files, and sizes are aligned.
+- Sizes are written the way your language writes them: "540,7 KB" in Polish, "540.7 KB" in English. An empty folder has 0 B, and extensions stand in small letters.
+- "Terminal Here" opens Windows Terminal when it is installed.
+- New installations start with the same settings as on macOS and Ubuntu. Whatever you have set stays as it is.
+
 ## 3.2.3
 
 ### Windows

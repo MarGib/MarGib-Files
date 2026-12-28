@@ -96,7 +96,7 @@ Kliknięcie nagłówka kolumny sortuje listę. Foldery są przed plikami; można
 - `Insert` (na **macOS** i **Ubuntu** także `⇧Spacja`) zaznacza plik i przechodzi wiersz niżej.
 - Kliknięcie z `⌘` lub `Ctrl` dodaje pojedyncze pliki, a z `Shift` cały zakres.
 - `+` zaznacza według wzorca: `*.jpg`, `foto?.png`, `>10MB`, `<50KB`. `−` odznacza według wzorca.
-- `*` odwraca zaznaczenie. Na **Windows** `+`, `−` i `*` to klawisze bloku numerycznego; te same polecenia są w menu **Edycja**.
+- `*` odwraca zaznaczenie. Te same polecenia są w menu **Edycja**.
 
 Gdy nic nie jest zaznaczone, polecenia działają na wierszu z kursorem.
 
@@ -191,8 +191,8 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 [Wszystkie klawisze edytora](shortcuts.pl.md#edytor-tekstu)
 
 - **Szukanie** może uwzględniać wielkość liter, całe słowa i wyrażenia regularne oraz pokazać listę wszystkich trafień. Na **macOS** i **Ubuntu** może też ograniczyć się do zaznaczonych wierszy. Trafienia są zaznaczone w tekście i przy pasku przewijania. Zaznacz słowo, aby zobaczyć, ile razy występuje.
-- **Porządkowanie** jest pod przyciskiem **Porządkuj** na macOS i Ubuntu (tam z różdżką), a **Tekst** na Windows. Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
-- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS są pod przyciskiem z dwiema literami, na Windows pod przyciskiem **Widok**, a na Ubuntu mają własne przyciski po prawej, a statystyka jest pod **Porządkuj**.
+- **Porządkowanie** jest pod przyciskiem **Porządkuj** (na Ubuntu z różdżką). Sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach wierszy, zmienia wielkość liter, zamienia tabulatory na spacje i odwrotnie, formatuje JSON i XML. Każdy krok można cofnąć.
+- **Wygląd:** numery wierszy, kolory, zawijanie, znaki spacji i końców wierszy, wielkość tekstu i statystyka. Na macOS i Windows są pod przyciskiem z dwiema literami, a na Ubuntu mają własne przyciski po prawej, a statystyka jest pod **Porządkuj**.
 - **Dolny pasek** pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić; na **Windows** kodowanie i końce wierszy można zmienić tylko podczas edycji. Zapis zachowuje kodowanie i końce wierszy pliku, chyba że je zmienisz. Gdy jakiejś litery nie ma w kodowaniu, aplikacja o tym powie i zaproponuje UTF-8.
 - **Duże pliki:** edytować można pliki do 50 MB. Większe otwierają się tylko do czytania i widać z nich najwyżej pierwsze 100 MB.
 
@@ -387,7 +387,7 @@ Polecenia działają z Twoimi uprawnieniami, więc dodawaj tylko te, które rozu
 | Jasne | Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda |
 | Ciemne | Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange |
 | Pośredni | Sahara |
-| Taki jak komputer | **Systemowy** na macOS, **Jak w Windows** na Windows, **Jak w systemie** na Ubuntu |
+| Taki jak komputer | **Systemowy** na macOS, **Jak w systemie** na Windows i Ubuntu |
 
 Motyw wybierzesz w ustawieniach albo w menu **Widok → Motyw**. Jego kolory mają wszystkie okna, także edytor tekstu, odtwarzacz i ustawienia.
 

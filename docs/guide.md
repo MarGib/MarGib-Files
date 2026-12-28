@@ -96,7 +96,7 @@ Click a column header to sort. Folders come before files; you can switch that of
 - `Insert` (**macOS** and **Ubuntu** also `⇧Space`) marks the file and goes one row down.
 - `⌘` or `Ctrl` click adds single files, `Shift` click adds a range.
 - `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. `−` deselects by pattern.
-- `*` inverts the selection. On **Windows** `+`, `−` and `*` are the keys of the number pad; the same commands are in the **Edit** menu.
+- `*` inverts the selection. The same commands are in the **Edit** menu.
 
 If nothing is marked, commands work on the row with the cursor.
 
@@ -191,8 +191,8 @@ Press `Space` or `F3` on a sound or video file.
 [All keys of the editor](shortcuts.md#text-editor)
 
 - **Search** can match case, whole words and regular expressions, and can list all matches. On **macOS** and **Ubuntu** it can also stay inside the selected lines. Matches are marked in the text and beside the scroll bar. Select a word to see how often it occurs.
-- **Tidying** is under **Tidy Up** on macOS and Ubuntu (there a magic wand) and **Text** on Windows. It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
-- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS these are behind the button with two letters, on Windows under **View**, and on Ubuntu they have their own buttons on the right, with the statistics under **Tidy Up**.
+- **Tidying** is under **Tidy Up** (on Ubuntu a magic wand). It sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, swaps tabs and spaces, and formats JSON and XML. Undo takes back every step.
+- **The view:** line numbers, colors, wrapping, marks of spaces and line ends, text size and statistics. On macOS and Windows these are behind the button with two letters, and on Ubuntu they have their own buttons on the right, with the statistics under **Tidy Up**.
 - **The bottom row** shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them; on **Windows** the encoding and line ends can be changed only while editing. Saving keeps the encoding and line ends of the file unless you change them. When a letter does not exist in the encoding, the app says so and offers UTF-8.
 - **Large files:** up to 50 MB can be edited. Larger ones open for reading only, and at most the first 100 MB are shown.
 
@@ -387,7 +387,7 @@ Commands run with your own rights, so add only those that you understand.
 | Light | Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender |
 | Dark | Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange |
 | In between | Sahara |
-| Like your computer | **System** on macOS, **Like Windows** on Windows, **Like the system** on Ubuntu |
+| Like your computer | **System** on macOS, **Like the system** on Windows and Ubuntu |
 
 Choose one in the settings or in **View → Theme**. All windows take its colors, including the text editor, the player and the settings.
 
