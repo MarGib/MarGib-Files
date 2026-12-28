@@ -9,7 +9,6 @@ use super::{App, dialogs, icons, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use margib_core::Cancel;
-use margib_core::disks;
 use margib_core::documents::{self, Align, Look, Rtf};
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, date_text_long, display_name, grouped, size_text};
@@ -105,23 +104,27 @@ impl Viewer {
         viewer.watch();
         app.viewers.borrow_mut().push(viewer.clone());
         let own = viewer.clone();
-        let is_large = disks::is_near(path) && path.metadata().is_ok_and(|m| m.len() > 16 << 20);
-        let wait = if is_large { 0 } else { 400 };
-        glib::timeout_add_local_once(Duration::from_millis(wait), move || {
-            if own.body.first_child().is_none() {
-                own.body.append(&gtk::Label::builder().label(t("Opening…")).css_classes(["note"]).vexpand(true).build());
-            }
-        });
+        glib::timeout_add_local_once(Duration::from_millis(400), move || own.show_waiting());
         let own = viewer.clone();
         spawn(async move {
             let path = own.path.clone();
-            if background(move || path.is_dir()).await {
+            let (is_folder, length) = background(move || path.metadata().map_or((false, 0), |m| (m.is_dir(), m.len()))).await;
+            if is_folder {
                 own.show_folder().await;
             } else {
+                if length > 16 << 20 {
+                    own.show_waiting();
+                }
                 own.show_file(edit).await;
             }
         });
         viewer.window.present();
+    }
+
+    fn show_waiting(&self) {
+        if self.body.first_child().is_none() {
+            self.body.append(&gtk::Label::builder().label(t("Opening…")).css_classes(["note"]).vexpand(true).build());
+        }
     }
 
     fn fill_bar(self: &Rc<Self>) {

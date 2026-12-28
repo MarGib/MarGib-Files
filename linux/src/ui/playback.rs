@@ -2,7 +2,6 @@
 
 use gst::prelude::*;
 use gtk::gdk;
-use margib_core::disks::is_near;
 use margib_core::spectrum::WINDOW;
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -31,12 +30,15 @@ pub struct Heard {
     pub rate: f32,
 }
 
+/// The name of the message with the length
+const LENGTH: &str = "length";
+
 type Act = Box<dyn FnOnce(&gst::Element) + Send>;
 
 pub struct Playback {
     bin: gst::Element,
-    /// The thread that does what waits for a file on a server
-    away: Option<mpsc::Sender<Act>>,
+    /// The thread that does everything that may wait for the file
+    acts: mpsc::Sender<Act>,
     volume: gst::Element,
     paintable: Option<gdk::Paintable>,
     pub heard: Arc<Mutex<Heard>>,
@@ -130,15 +132,12 @@ impl Playback {
             bin.set_property_from_str("flags", FILM);
         }
 
-        let away = (!is_near(path)).then(|| {
-            let (sender, receiver) = mpsc::channel::<Act>();
-            let bin = bin.clone();
-            std::thread::spawn(move || receiver.into_iter().for_each(|act| act(&bin)));
-            sender
-        });
+        let (acts, waiting) = mpsc::channel::<Act>();
+        let own = bin.clone();
+        std::thread::spawn(move || waiting.into_iter().for_each(|act| act(&own)));
         let playback = Rc::new(Playback {
             bin,
-            away,
+            acts,
             volume,
             paintable,
             heard,
@@ -170,13 +169,19 @@ impl Playback {
         Ok(playback)
     }
 
-    /// Does something that waits for the file. For one on a server that happens in a thread of the player, in the same order,
-    /// because a server that has become silent would stop the window.
+    /// Does something that may wait for the file, in the thread of the player and in the same order.
+    /// In the window a server that has become silent would stop everything.
     fn act(&self, act: impl FnOnce(&gst::Element) + Send + 'static) {
-        match &self.away {
-            Some(thread) => drop(thread.send(Box::new(act))),
-            None => act(&self.bin),
-        }
+        let _ = self.acts.send(Box::new(act));
+    }
+
+    /// The question goes down to the file. The answer comes back as a message.
+    fn ask_length(&self) {
+        self.act(|bin| {
+            let length = bin.query_duration::<gst::ClockTime>().map_or(0.0, |t| t.seconds_f64());
+            let answer = gst::Structure::builder(LENGTH).field("seconds", length).build();
+            let _ = bin.post_message(gst::message::Application::builder(answer).src(bin).build());
+        });
     }
 
     fn set_state(&self, state: gst::State) {
@@ -214,7 +219,20 @@ impl Playback {
                 }
                 None
             }
-            MessageView::AsyncDone(_) if !self.is_ready.replace(true) => {
+            MessageView::DurationChanged(_) if self.is_ready.get() => {
+                self.ask_length();
+                None
+            }
+            // It is ready when the length is known too
+            MessageView::AsyncDone(_) if !self.is_ready.get() => {
+                self.ask_length();
+                None
+            }
+            MessageView::Application(answer) => {
+                self.length.set(answer.structure().filter(|s| s.name() == LENGTH)?.get("seconds").ok()?);
+                if self.is_ready.replace(true) {
+                    return None;
+                }
                 let missing = self.missing.borrow();
                 let codec = |sound: bool| missing.iter().find(|m| m.0 == sound).map(|m| m.1.clone());
                 if !self.is_audio && self.bin.property::<i32>("n-video") == 0 && codec(false).is_some() {
@@ -283,10 +301,6 @@ impl Playback {
 
     /// In seconds; 0 until it is known.
     pub fn duration(&self) -> f64 {
-        // The question goes down to the file, so a server gets it only until it has answered
-        if self.away.is_none() || self.length.get() == 0.0 {
-            self.length.set(self.bin.query_duration::<gst::ClockTime>().map_or(0.0, |t| t.seconds_f64()));
-        }
         self.length.get()
     }
 
