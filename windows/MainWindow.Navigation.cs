@@ -79,6 +79,7 @@ public partial class MainWindow
         var grid = List(isLeft);
         view.Sizes?.Cancel();
         int load = ++view.Load;
+        RenderTabs(isLeft); // a closed tab goes at once, also when the shown folder stays the same
 
         // Another folder or tab leaves the list of all files
         if (view.Tab != null && (view.Tab != tab || view.Path != tab.Path)) view.IsFlat = false;

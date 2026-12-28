@@ -113,6 +113,7 @@ public partial class MainWindow
         Add("deleteForever", "Delete Permanently…", "Shift+F8 Shift+Del", () => DeleteAsync(true), notWhileTyping: true);
         Add("settings", "Settings…", "Ctrl+,", ShowSettings);
         Add("closeTab", "Close Tab", "Ctrl+W", () => CloseTabAsync(_leftActive, _leftActive ? _leftTabIdx : _rightTabIdx));
+        Add("reopenTab", "Reopen Closed Tab", "Ctrl+Shift+T", ReopenTabAsync);
         Add("performClose", "Close Window", "", Close);
 
         // Edit
@@ -207,7 +208,7 @@ public partial class MainWindow
             "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
-            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "performClose");
+            "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
         Top("Edit|menu",
             "undo", "redo", "-", "cut", "copy", "paste", "pasteMove", "copyPath", "-",
             "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");

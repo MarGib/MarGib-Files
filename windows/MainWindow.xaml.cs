@@ -260,11 +260,21 @@ public partial class MainWindow : Window
         for (int i = 0; i < tabs.Count; i++)
         {
             int cap = i;
+            var close = new Button { Style = (Style)FindResource("TabClose"), ToolTip = $"{T("Close Tab")} (Ctrl+W)" };
+            System.Windows.Automation.AutomationProperties.SetName(close, $"{T("Close Tab")}: {tabs[i].Title}");
+            close.Click += async (_, e) =>
+            {
+                e.Handled = true; // the tab itself would be shown otherwise
+                await CloseTabAsync(isLeft, cap);
+            };
+            var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+            content.Children.Add(new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            content.Children.Add(close);
             var btn = new Button
             {
-                Content = new TextBlock { Text = tabs[i].Title, MaxWidth = 170, TextTrimming = TextTrimming.CharacterEllipsis },
+                Content = content,
                 Style = (Style)FindResource(i == idx ? "PrimaryButton" : "DriveChipButton"),
-                Padding = new Thickness(10, 3, 10, 3),
+                Padding = new Thickness(10, 3, 5, 3),
                 FontSize = 11.5,
                 Margin = new Thickness(0, 0, 4, 2),
                 Focusable = false,
@@ -277,8 +287,15 @@ public partial class MainWindow : Window
             };
             btn.MouseUp += async (_, e) =>
             {
-                if (e.ChangedButton is MouseButton.Middle or MouseButton.Right) await CloseTabAsync(isLeft, cap);
+                if (e.ChangedButton == MouseButton.Middle) await CloseTabAsync(isLeft, cap);
             };
+            System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Title);
+            var menu = new ContextMenu();
+            AddMenuItem(menu, T("Close Tab"), () => CloseTabAsync(isLeft, cap), "Ctrl+W");
+            AddMenuItem(menu, T("Close Other Tabs"), () => CloseOtherTabsAsync(isLeft, cap));
+            AddMenuItem(menu, T("Reopen Closed Tab"), ReopenTabAsync, "Ctrl+Shift+T");
+            menu.Opened += (_, _) => ((MenuItem)menu.Items[2]).IsEnabled = _closedTabs.Count > 0;
+            btn.ContextMenu = menu;
             bar.Children.Add(btn);
         }
     }
@@ -287,11 +304,39 @@ public partial class MainWindow : Window
     {
         var tabs = isLeft ? _leftTabs : _rightTabs;
         if (tabs.Count < 2 || index >= tabs.Count) return;
+        _closedTabs.Push((isLeft, index, tabs[index]));
         tabs.RemoveAt(index);
         int current = isLeft ? _leftTabIdx : _rightTabIdx;
         if (index < current || current >= tabs.Count) current--;
         if (isLeft) _leftTabIdx = current; else _rightTabIdx = current;
         await RefreshPanelAsync(isLeft);
+    }
+
+    /// <summary>Tabs closed since the start, with their places and with where they had been before.</summary>
+    private readonly Stack<(bool IsLeft, int Index, PanelTabState Tab)> _closedTabs = new();
+
+    private async Task CloseOtherTabsAsync(bool isLeft, int index)
+    {
+        var tabs = isLeft ? _leftTabs : _rightTabs;
+        for (int i = tabs.Count - 1; i >= 0; i--)
+        {
+            if (i == index) continue;
+            _closedTabs.Push((isLeft, i, tabs[i]));
+            tabs.RemoveAt(i);
+        }
+        if (isLeft) _leftTabIdx = 0; else _rightTabIdx = 0;
+        await RefreshPanelAsync(isLeft, focusGrid: true);
+    }
+
+    private async Task ReopenTabAsync()
+    {
+        if (_closedTabs.Count == 0) return;
+        var (isLeft, index, tab) = _closedTabs.Pop();
+        var tabs = isLeft ? _leftTabs : _rightTabs;
+        index = Math.Min(index, tabs.Count);
+        tabs.Insert(index, tab);
+        if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
+        await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 
     private static (string Member, System.ComponentModel.ListSortDirection Dir) ParseSortPreset(string preset) => preset switch
