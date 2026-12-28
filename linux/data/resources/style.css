@@ -194,6 +194,7 @@ checkbutton check:checked { background: @button; border-color: @button; }
 .cardtitle { font-size: 12.5px; font-weight: 600; color: @dim; margin-top: 12px; }
 .settingscard { background: @surface; border: 1px solid @border; border-radius: 10px; padding: 2px 14px; }
 .settingsrow { min-height: 38px; }
+.settingsrow dropdown { margin: 5px 0; }
 .themes { padding: 9px 0 8px; }
 .theme { padding: 4px 2px; border-radius: 9px; border: 2px solid transparent; }
 .theme:hover { background: @hover; }

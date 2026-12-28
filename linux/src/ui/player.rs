@@ -10,7 +10,7 @@ use super::{App, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
 use margib_core::disks;
-use margib_core::names::display_name;
+use margib_core::names::{decimal, display_name};
 use margib_core::positions;
 use margib_core::subtitles::{EXTENSIONS, Subtitles, beside};
 use margib_core::text::{LANGUAGES, language, t, tf};
@@ -600,7 +600,7 @@ impl Player {
                     media.set_speed(speed);
                 }
             };
-            Entry::Choice(Choice::new(format!("{speed}×"), move || habits().speed == speed, set))
+            Entry::Choice(Choice::new(decimal(format!("{speed}×")), move || habits().speed == speed, set))
         });
         self.show_menu(&self.speed, entries.into());
     }
@@ -608,7 +608,7 @@ impl Player {
     fn show_habits(&self) {
         let habits = habits();
         if let Some(label) = self.speed.child().and_downcast::<gtk::Label>() {
-            label.set_text(&format!("{}×", habits.speed));
+            label.set_text(&decimal(format!("{}×", habits.speed)));
         }
         set_symbol(&self.mute, if habits.is_muted { "muted" } else { "sound" });
         let look = pango::AttrList::new();
