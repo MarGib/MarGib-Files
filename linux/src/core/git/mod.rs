@@ -13,8 +13,10 @@ pub mod guard;
 pub mod history;
 pub mod join;
 pub mod lanes;
+pub mod losses;
 pub mod parts;
 pub mod past;
+pub mod point;
 pub mod run;
 pub mod search;
 pub mod server;
@@ -22,6 +24,7 @@ pub mod setup;
 pub mod shelf;
 pub mod status;
 pub mod trust;
+pub mod typed;
 pub mod undo;
 
 pub use run::{Access, Git, Problem, Reason, Result};
@@ -196,6 +199,12 @@ impl Repository {
     /// Changes something, or speaks with the server.
     fn act<S: AsRef<OsStr>>(&self, arguments: impl IntoIterator<Item = S>) -> Call<'_> {
         Call::new(self, &self.place.root, Access::Change, arguments)
+    }
+
+    /// In a folder inside of the repository, where the names of files mean what they mean in a terminal.
+    fn within<S: AsRef<OsStr>>(&self, folder: &Path, access: Access, arguments: impl IntoIterator<Item = S>) -> Call<'_> {
+        let above = self.place.root.parent().unwrap_or(Path::new("/"));
+        Call::new(self, folder, access, arguments).not_literal().env("GIT_CEILING_DIRECTORIES", above)
     }
 
     /// Fails with what was found when Git may not be run here before the user agrees.

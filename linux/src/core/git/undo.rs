@@ -30,9 +30,11 @@ pub enum Operation {
     DeleteBranch,
     DeleteTag,
     DropStash,
+    /// A command that the user typed, see [`super::point`]
+    Typed,
 }
 
-const NAMES: [(Operation, &str); 11] = [
+const NAMES: [(Operation, &str); 12] = [
     (Operation::Commit, "commit"),
     (Operation::Amend, "amend"),
     (Operation::Pull, "pull"),
@@ -44,15 +46,16 @@ const NAMES: [(Operation, &str); 11] = [
     (Operation::DeleteBranch, "delete-branch"),
     (Operation::DeleteTag, "delete-tag"),
     (Operation::DropStash, "drop-stash"),
+    (Operation::Typed, "typed"),
 ];
 
 /// One entry.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Step {
     /// The commit that holds the entry
-    id: String,
+    pub(super) id: String,
     /// The entry before it
-    earlier: String,
+    pub(super) earlier: String,
     pub operation: Operation,
     /// The whole name of the branch or tag
     pub reference: String,
@@ -79,6 +82,11 @@ pub enum Way {
 }
 
 impl Step {
+    pub(super) fn new(operation: Operation, reference: &str, before: String, copy: Option<String>, more: &str) -> Step {
+        let time = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+        Step { id: String::new(), earlier: String::new(), operation, reference: reference.into(), before, after: None, time, copy, more: more.into() }
+    }
+
     fn read(record: &[u8]) -> Option<Step> {
         let text = std::str::from_utf8(record).ok()?.trim_start_matches('\n');
         let mut parts = text.splitn(3, '\x1f');
@@ -140,7 +148,7 @@ impl Repository {
     }
 
     /// Writes an entry, and gives back its name.
-    fn write_entry(&self, parents: &[&str], words: &str) -> Result<String> {
+    pub(super) fn write_entry(&self, parents: &[&str], words: &str) -> Result<String> {
         let tree = line(&self.act(["hash-object", "-t", "tree", "-w", "--stdin"]).run()?);
         let mut arguments = vec!["-c", "commit.gpgsign=false", "commit-tree", &tree];
         for (n, parent) in parents.iter().enumerate() {
@@ -162,7 +170,7 @@ impl Repository {
         self.act(["update-ref", CHAIN, to, from]).run().map(drop)
     }
 
-    fn begin(&self, step: Step) -> Result<Step> {
+    pub(super) fn begin(&self, step: Step) -> Result<Step> {
         let last = self.commit_of(CHAIN)?;
         let earlier = match &last {
             Some(last) => last.clone(),
@@ -186,9 +194,7 @@ impl Repository {
     }
 
     pub(super) fn recorded_at<T>(&self, operation: Operation, reference: &str, before: String, copy: Option<String>, more: &str, run: impl FnOnce() -> Result<T>) -> Result<T> {
-        let time = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-        let step = Step { id: String::new(), earlier: String::new(), operation, reference: reference.into(), before, after: None, time, copy, more: more.into() };
-        let step = self.begin(step)?;
+        let step = self.begin(Step::new(operation, reference, before, copy, more))?;
         let done = run();
         // The operation counts, and not whether its entry could be finished
         let after = self.target_of(reference).unwrap_or_default().unwrap_or_default();
@@ -200,6 +206,14 @@ impl Repository {
             let _ = self.add_step(&step.earlier, &whole).and_then(|whole| self.move_chain(&whole.id, &step.id)).and_then(|()| self.shorten());
         }
         done
+    }
+
+    /// Ends an entry with everything that became known, or takes it away when nothing has happened.
+    pub(super) fn end(&self, step: &Step, whole: Option<Step>) -> Result<()> {
+        let Some(whole) = whole else { return self.move_chain(&step.earlier, &step.id) };
+        let whole = self.add_step(&step.earlier, &whole)?;
+        self.move_chain(&whole.id, &step.id)?;
+        self.shorten()
     }
 
     /// Writes down how an operation ended that has stopped on its way.
@@ -240,7 +254,7 @@ impl Repository {
         self.move_chain(&earlier, &last.id)?;
         let kept = self.ask(["for-each-ref", "--format=%(refname)", KEPT_TAGS]).run()?;
         for name in String::from_utf8_lossy(&kept).lines() {
-            if !steps.iter().any(|s| name.strip_prefix(KEPT_TAGS) == Some(&s.more)) {
+            if !steps.iter().any(|s| name.strip_prefix(KEPT_TAGS).is_some_and(|id| s.more.contains(id))) {
                 self.act(["update-ref", "-d", name]).run()?;
             }
         }
@@ -266,6 +280,9 @@ impl Repository {
     pub fn way_back(&self, step: &Step) -> Result<Way> {
         if step.operation == Operation::DropStash {
             return Ok(Way::Free);
+        }
+        if step.operation == Operation::Typed {
+            return self.way_before(step);
         }
         let is_here = match self.place.head() {
             Head::Branch(name) => step.reference == format!("refs/heads/{name}"),
@@ -329,6 +346,7 @@ impl Repository {
                 let copy = step.copy.as_deref().ok_or_else(refused)?;
                 self.act(["stash", "store", "--quiet", "-m", &step.more, copy]).run()?;
             }
+            (Operation::Typed, _) => self.go_before(step)?,
             // Keeps changes that are not recorded, or refuses and touches nothing
             _ => drop(self.act(["reset", "--quiet", "--keep", &step.before, "--"]).run()?),
         }

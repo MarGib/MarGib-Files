@@ -1257,5 +1257,6 @@ fn name(operation: Operation) -> &'static str {
         Operation::DeleteBranch => "deleting a branch|undo",
         Operation::DeleteTag => "deleting a tag|undo",
         Operation::DropStash => "deleting changes put aside|undo",
+        Operation::Typed => "a typed command|undo",
     })
 }

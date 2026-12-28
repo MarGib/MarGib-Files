@@ -25,7 +25,7 @@ pub struct Shelved {
     /// Where it was made, or nothing without a branch
     pub branch: String,
     /// The words of Git, with which it can be put back
-    words: String,
+    pub(super) words: String,
 }
 
 impl Shelved {

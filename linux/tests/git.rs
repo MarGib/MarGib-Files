@@ -6,13 +6,15 @@ use margib_core::git::conflict::{Merged, Piece, Side};
 use margib_core::git::guard::{ending, pattern, without_comments};
 use margib_core::git::history::{Commit, Filter, Look};
 use margib_core::git::join::{Entry, Fate, Tidied};
+use margib_core::git::losses::{Danger, Losses};
 use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::past;
 use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
 use margib_core::git::shelf::Unshelved;
 use margib_core::git::status::{Sign, Status};
-use margib_core::git::trust::Trusted;
+use margib_core::git::trust::{self, Trusted};
+use margib_core::git::typed::{self, Verdict, Why};
 use margib_core::git::undo::{Operation, Way};
 use margib_core::git::{Glance, Head, Repository, Unfinished, address::Address, find};
 use margib_core::place::{self, Likeness};
@@ -1768,4 +1770,292 @@ fn what_another_program_has_begun_is_known() {
     assert_eq!((standing.is_own, standing.mine.as_str(), standing.other.as_str(), standing.turn), (false, "main", "zdjęcia", Some((1, 1))));
     r.abort().unwrap();
     assert_eq!(everything(&f, "r"), before);
+}
+
+/// What the program would ask about a line.
+fn asked(of: &Repository, folder: &str, line: &str) -> Option<Losses> {
+    let words = typed::words(line).unwrap();
+    let Verdict::Run(order) = of.judge(&words, &of.names().unwrap()).unwrap() else { panic!("{line} does not run") };
+    of.losses(&order, &of.place.root.join(folder)).unwrap()
+}
+
+/// Runs a line after a yes to every question.
+fn typed_in(of: &Repository, folder: &str, line: &str) -> (i32, String) {
+    let words = typed::words(line).unwrap();
+    let Verdict::Run(order) = of.judge(&words, &of.names().unwrap()).unwrap() else { panic!("{line} does not run") };
+    let folder = of.place.root.join(folder);
+    let losses = of.losses(&order, &folder).unwrap();
+    let mut out = Vec::new();
+    let code = of.run_typed(&order, &folder, losses.as_ref(), &Cancel::default(), &mut |part| out.extend_from_slice(part)).unwrap();
+    (code, String::from_utf8_lossy(&out).into_owned())
+}
+
+fn files_of(losses: &Option<Losses>) -> Vec<&str> {
+    losses.iter().flat_map(|l| &l.files).filter_map(|f| f.to_str()).collect()
+}
+
+fn subjects(losses: &Option<Losses>) -> Vec<&str> {
+    losses.iter().flat_map(|l| &l.commits).map(|c| c.subject.as_str()).collect()
+}
+
+/// The user knows the aliases.
+fn agree(of: &Repository) {
+    of.trust(&trust::look(&of.place)).unwrap();
+}
+
+fn undo_last(of: &Repository) {
+    let (step, way) = of.last_way().unwrap().unwrap();
+    assert_eq!(way, Way::Free, "{step:?}");
+    of.undo(&step).unwrap();
+}
+
+#[test]
+fn only_git_runs_from_the_line() {
+    let folder = Folder::new("line-only-git");
+    let one = folder.repository("one");
+    let names = one.names().unwrap();
+    let judge = |line: &str| one.judge(&typed::words(line).unwrap(), &names).unwrap();
+    let ran = folder.program("evil.sh", "");
+    folder.git("one", &["config", "alias.st", "status --short"]);
+    folder.git("one", &["config", "alias.twice", "st -b"]);
+    folder.git("one", &["config", "alias.evil", &format!("!{}", ran.display())]);
+    folder.git("one", &["config", "alias.cc", "commit"]);
+    folder.git("one", &["config", "alias.ring", "gnir"]);
+    folder.git("one", &["config", "alias.gnir", "ring"]);
+    assert!(matches!(one.judge(&["st".into()], &names), Err(Problem::NotTrusted(_))));
+    agree(&one);
+    let Verdict::Run(order) = judge("twice") else { panic!() };
+    assert_eq!(order.words().collect::<Vec<_>>(), ["status", "--short", "-b"]);
+    assert_eq!(judge("evil"), Verdict::Terminal(Why::Programs));
+    assert_eq!(judge("cc"), Verdict::Terminal(Why::Editor));
+    assert_eq!(judge("ring"), Verdict::Nothing);
+    for line in ["-c core.pager=x log", "-C /tmp status", "--git-dir=/x status", "--work-tree /x status", "--exec-path=/x status"] {
+        assert!(matches!(judge(line), Verdict::Refused(_)), "{line}");
+    }
+    assert_eq!(judge("comit -m x"), Verdict::NoSuch("comit".into(), Some("commit".into())));
+    assert_eq!(judge(""), Verdict::Nothing);
+    assert!(!folder.has_run());
+
+    // Something that asks for an editor in spite of it all fails and does not wait
+    let (code, out) = typed_in(&one, "", "status");
+    assert!(code == 0 && out.contains("nothing to commit"), "{out}");
+    folder.write("one/sub/b.txt", "x");
+    let (_, out) = typed_in(&one, "sub", "status --short .");
+    assert!(out.contains("./") && out.contains('\u{1b}'), "{out:?}");
+    assert_eq!(one.files_like(&one.place.root, "A.T", 8).unwrap(), ["a.txt"]);
+    let long = one.options_of("diff", &names).unwrap();
+    assert!(long.len() > 50 && long.iter().all(|o| o.starts_with("--")));
+    assert!(one.options_of("evil", &names).unwrap().is_empty());
+}
+
+#[test]
+fn lost_changes_are_named_and_come_back() {
+    let folder = Folder::new("line-discard");
+    let one = folder.repository("one");
+    folder.write("one/sub/b.txt", "b\n");
+    folder.git("one", &["add", "."]);
+    folder.git("one", &["commit", "-qm", "Second"]);
+    let root = one.place.root.clone();
+    let read = |name: &str| fs::read_to_string(root.join(name)).unwrap_or_default();
+    let change = || {
+        folder.write("one/a.txt", "changed\n");
+        folder.write("one/sub/b.txt", "prepared\n");
+        folder.git("one", &["add", "sub/b.txt"]);
+        folder.write("one/sub/b.txt", "prepared and changed\n");
+    };
+    change();
+    folder.git("one", &["config", "alias.back", "reset --hard"]);
+    agree(&one);
+    for line in ["reset --hard", "reset --har", "back", "checkout -f", "switch -f main", "switch --discard-changes main", "checkout --force main"] {
+        let losses = asked(&one, "", line);
+        assert_eq!(files_of(&losses), ["a.txt", "sub/b.txt"], "{line}");
+        assert!(losses.unwrap().can_undo);
+        assert_eq!(typed_in(&one, "", line).0, 0, "{line}");
+        assert_eq!((read("a.txt").as_str(), read("sub/b.txt").as_str()), ("one\ntwo\nthree\n", "b\n"), "{line}");
+        undo_last(&one);
+        assert_eq!((read("a.txt").as_str(), read("sub/b.txt").as_str()), ("changed\n", "prepared and changed\n"), "{line}");
+        assert_eq!(folder.git("one", &["show", ":sub/b.txt"]), "prepared", "{line}");
+    }
+    for (within, line, files) in [
+        ("", "checkout -- a.txt", &["a.txt"][..]),
+        ("", "checkout a.txt", &["a.txt"]),
+        ("", "checkout .", &["a.txt", "sub/b.txt"]),
+        ("sub", "checkout .", &["sub/b.txt"]),
+        ("sub", "restore b.txt", &["sub/b.txt"]),
+        ("", "restore '*.txt'", &["a.txt", "sub/b.txt"]),
+        ("", "restore --source HEAD~1 a.txt", &["a.txt"]),
+        ("", "restore -SW .", &["a.txt", "sub/b.txt"]),
+        ("", "checkout HEAD -- sub", &["sub/b.txt"]),
+    ] {
+        let losses = asked(&one, within, line);
+        assert_eq!(files_of(&losses), files, "{line}");
+        let old = (read("a.txt"), read("sub/b.txt"));
+        assert_eq!(typed_in(&one, within, line).0, 0, "{line}");
+        assert_ne!(old, (read("a.txt"), read("sub/b.txt")), "{line}");
+        undo_last(&one);
+        assert_eq!(old, (read("a.txt"), read("sub/b.txt")), "{line}");
+        assert_eq!(folder.git("one", &["show", ":sub/b.txt"]), "prepared", "{line}");
+    }
+    for line in ["restore --staged a.txt", "status", "checkout main", "switch main", "reset", "reset -- a.txt", "checkout -b other", "diff", "stash list"] {
+        assert_eq!(asked(&one, "", line), None, "{line}");
+    }
+    // Commits that leave the branch
+    let losses = asked(&one, "", "reset --hard HEAD~1");
+    assert_eq!((subjects(&losses), files_of(&losses)), (vec!["Second"], vec!["a.txt", "sub/b.txt"]));
+    typed_in(&one, "", "reset --hard HEAD~1");
+    assert!(!root.join("sub/b.txt").exists());
+    undo_last(&one);
+    assert_eq!((read("a.txt").as_str(), read("sub/b.txt").as_str()), ("changed\n", "prepared and changed\n"));
+    // Something else was written there since then
+    typed_in(&one, "", "reset --hard");
+    folder.write("one/a.txt", "newer\n");
+    assert_eq!(one.last_way().unwrap().unwrap().1, Way::Changed);
+
+    // A yes is only good for what was shown
+    let order = |line: &str| if let Verdict::Run(o) = one.judge(&typed::words(line).unwrap(), &one.names().unwrap()).unwrap() { o } else { panic!() };
+    let (order, seen) = (order("reset --hard"), asked(&one, "", "reset --hard"));
+    folder.write("one/sub/b.txt", "more\n");
+    assert!(matches!(one.run_typed(&order, &root, seen.as_ref(), &Cancel::default(), &mut |_| {}), Err(Problem::ChangedMeanwhile(_))));
+    assert_eq!(read("a.txt"), "newer\n");
+}
+
+#[test]
+fn deleted_files_are_listed_before() {
+    let folder = Folder::new("line-clean");
+    let one = folder.repository("one");
+    folder.write("one/.gitignore", "*.tmp\n");
+    folder.git("one", &["add", "."]);
+    folder.git("one", &["commit", "-qm", "Ignore"]);
+    folder.write("one/sub/new file.txt", "x");
+    folder.write("one/zażółć \"x\".txt", "x");
+    folder.write("one/x.tmp", "x");
+    folder.git("one", &["config", "alias.wipe", "clean -fd"]);
+    agree(&one);
+    for line in ["clean -fd", "clean -df", "clean --force -d", "clean --forc -d", "wipe"] {
+        let losses = asked(&one, "", line);
+        assert_eq!(files_of(&losses), ["sub", "zażółć \"x\".txt"], "{line}");
+        assert!(!losses.unwrap().can_undo);
+    }
+    assert_eq!(files_of(&asked(&one, "", "clean -fdx")), ["sub", "x.tmp", "zażółć \"x\".txt"]);
+    assert_eq!(files_of(&asked(&one, "sub", "clean -fd")), ["sub/new file.txt"]);
+    assert_eq!(files_of(&asked(&one, "", "clean -f -e 'zaż*'")), Vec::<&str>::new());
+    assert_eq!(asked(&one, "", "clean -nfd"), None);
+    assert_eq!(asked(&one, "", "clean -d"), None);
+    assert_eq!(typed_in(&one, "", "clean -fdq").0, 0);
+    assert!(!one.place.root.join("sub").exists() && one.place.root.join("x.tmp").exists());
+
+    let losses = asked(&one, "", "rm a.txt");
+    assert_eq!((files_of(&losses), losses.as_ref().unwrap().danger), (vec!["a.txt"], Danger::Remove));
+    assert_eq!(asked(&one, "", "rm --cached a.txt"), None);
+    assert_eq!(asked(&one, "", "rm none.txt"), None);
+    for (line, danger) in [
+        ("reflog expire --expire=now --all", Danger::Rescue),
+        ("gc --prune=now", Danger::Rescue),
+        ("prune", Danger::Rescue),
+        ("update-ref -d refs/heads/x", Danger::Rescue),
+        ("reset --hard --pathspec-from-file=x", Danger::Discard),
+    ] {
+        assert!(asked(&one, "", line).is_none_or(|l| l.danger == danger), "{line}");
+    }
+    assert!(asked(&one, "", "prune").is_some() && asked(&one, "", "gc").is_none());
+}
+
+#[test]
+fn lost_commits_are_named_and_come_back() {
+    let folder = Folder::new("line-commits");
+    folder.git(".", &["init", "-q", "--bare", "server.git"]);
+    let one = folder.repository("one");
+    folder.git("one", &["remote", "add", "origin", "../server.git"]);
+    folder.git("one", &["push", "-qu", "origin", "main"]);
+    let commit = |text: &str| {
+        folder.write("one/a.txt", text);
+        folder.git("one", &["commit", "-qam", text]);
+    };
+    folder.git("one", &["switch", "-qc", "side"]);
+    commit("Only here");
+    folder.git("one", &["tag", "-am", "Words", "v1"]);
+    commit("Newest");
+    folder.git("one", &["push", "-qu", "origin", "side"]);
+    commit("Not sent");
+    let side = folder.git("one", &["rev-parse", "side"]);
+    folder.git("one", &["switch", "-q", "main"]);
+
+    for line in ["branch -D side", "branch -d -f side", "branch --delete --force side", "branch -df side"] {
+        let losses = asked(&one, "", line);
+        assert_eq!((subjects(&losses), losses.as_ref().unwrap().danger), (vec!["Not sent"], Danger::Branch), "{line}");
+        assert_eq!(typed_in(&one, "", line).0, 0);
+        assert_eq!(one.place.config().upstream("side"), None);
+        undo_last(&one);
+        assert_eq!(folder.git("one", &["rev-parse", "side"]), side);
+        assert_eq!(one.place.config().upstream("side"), Some(("origin", "side")));
+    }
+    for line in ["branch -f side main", "branch -M main side", "checkout -B side", "switch -C side"] {
+        assert_eq!(subjects(&asked(&one, "", line)), ["Not sent"], "{line}");
+        assert_eq!(typed_in(&one, "", line).0, 0, "{line}");
+        undo_last(&one);
+        assert_eq!(folder.git("one", &["rev-parse", "side"]), side, "{line}");
+        assert_eq!(folder.git("one", &["branch", "--show-current"]), "main", "{line}");
+    }
+    let tag = folder.git("one", &["rev-parse", "v1"]);
+    assert_eq!(asked(&one, "", "tag -d v1").unwrap().names, ["v1"]);
+    typed_in(&one, "", "tag -d v1");
+    undo_last(&one);
+    assert_eq!(folder.git("one", &["rev-parse", "v1"]), tag);
+
+    // Put aside changes
+    for text in ["first", "second"] {
+        folder.write("one/a.txt", text);
+        folder.git("one", &["stash", "push", "-qm", text]);
+    }
+    let list = folder.git("one", &["stash", "list"]);
+    assert_eq!(asked(&one, "", "stash drop 1").unwrap().names, ["On main: first"]);
+    for line in ["stash drop", "stash drop stash@{1}", "stash clear"] {
+        assert!(asked(&one, "", line).is_some());
+        typed_in(&one, "", line);
+        assert_ne!(folder.git("one", &["stash", "list"]), list);
+        undo_last(&one);
+    }
+    assert_eq!(folder.git("one", &["stash", "list"]).lines().count(), 2);
+
+    // Commits that a server has
+    folder.git("one", &["switch", "-q", "side"]);
+    assert_eq!(asked(&one, "", "commit --amend -m x"), None);
+    assert_eq!(asked(&one, "", "reset HEAD~1"), None);
+    for line in ["reset HEAD~2", "reset --soft HEAD~2", "rebase --onto main main~0", "rebase -f main"] {
+        let losses = asked(&one, "", line).expect(line);
+        assert_eq!(losses.danger, Danger::Rewrite, "{line}");
+    }
+    assert_eq!(asked(&one, "", "reset HEAD~2").unwrap().sent, 1);
+    for line in ["reset --soft HEAD~2", "reset HEAD~2"] {
+        typed_in(&one, "", line);
+        undo_last(&one);
+        assert_eq!(folder.git("one", &["rev-parse", "HEAD"]), side);
+        assert_eq!(folder.git("one", &["status", "--porcelain"]), "");
+    }
+    // A commit from the line has the same way back as one from the window
+    folder.write("one/a.txt", "typed");
+    typed_in(&one, "", "commit -am 'From the line'");
+    let (step, way) = one.last_way().unwrap().unwrap();
+    assert_eq!((step.operation, way), (Operation::Commit, Way::Free));
+    assert_eq!(one.undo(&step).unwrap().as_deref(), Some("From the line"));
+
+    // The server
+    folder.git("one", &["checkout", "-q", "--", "."]);
+    let end = folder.git("one", &["rev-parse", "origin/side"]);
+    for line in ["push --force origin main:side", "push -f origin main:side", "push origin +main:side", "push --forc origin main:side", "push --force-with-lease origin main:side"]
+    {
+        let losses = asked(&one, "", line);
+        assert_eq!((subjects(&losses), losses.as_ref().unwrap().danger), (vec!["Newest", "Only here"], Danger::Force), "{line}");
+    }
+    for line in ["push origin --delete side", "push origin :side", "push -d origin side"] {
+        let losses = asked(&one, "", line).unwrap();
+        assert_eq!((losses.danger, losses.names, losses.commits.len()), (Danger::ServerDelete, vec!["side".to_string()], 2), "{line}");
+    }
+    folder.git("one", &["branch", "-qm", "side", "renamed"]);
+    for line in ["push --mirror", "push --prune origin 'refs/heads/*:refs/heads/*'"] {
+        assert_eq!(asked(&one, "", line).unwrap().names, ["side"], "{line}");
+    }
+    assert_eq!(asked(&one, "", "push"), None);
+    assert_eq!(typed_in(&one, "", "push -f origin main:side").0, 0);
+    assert!(folder.git("one", &["for-each-ref", "--format=%(objectname)", "refs/margib/server"]).contains(&end));
 }

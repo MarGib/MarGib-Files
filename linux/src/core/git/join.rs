@@ -251,7 +251,7 @@ impl Repository {
 
     /// The operation of this program that is still open. After a break an older one can be there, so it has to have
     /// begun at the same commit.
-    fn open_step(&self) -> Result<Option<super::undo::Step>> {
+    pub(super) fn open_step(&self) -> Result<Option<super::undo::Step>> {
         let Some(step) = self.steps()?.into_iter().next().filter(|s| s.after.is_none()) else { return Ok(None) };
         let begun = read(&self.place.own.join("rebase-merge/orig-head")).or_else(|| read(&self.place.own.join("sequencer/head")));
         let begun = begun.map(|id| line(&id)).map_or_else(|| self.commit_of("HEAD"), |id| Ok(Some(id)))?;
@@ -352,7 +352,7 @@ impl Repository {
         self.after_all(step)
     }
 
-    fn after_all(&self, step: Option<super::undo::Step>) -> Result<Unshelved> {
+    pub(super) fn after_all(&self, step: Option<super::undo::Step>) -> Result<Unshelved> {
         let Some(step) = step else { return Ok(Unshelved::Whole) };
         let _ = self.close_step(&step);
         Ok(self.bring_back(step.more.split_once('\n').map(|m| m.1)))

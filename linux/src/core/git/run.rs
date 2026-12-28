@@ -371,6 +371,59 @@ impl<'a> Call<'a> {
         command
     }
 
+    /// Runs until its end and hands on both outputs as one, in the order in which they were written. Gives the code.
+    pub(super) fn tell(self, tell: &mut dyn FnMut(&[u8])) -> Result<i32> {
+        self.repository.check(self.access)?;
+        let (mut out, into) = std::io::pipe()?;
+        let mut command = self.command();
+        command.stdout(into.try_clone()?).stderr(into);
+        let mut child = command.spawn()?;
+        // Holds the other end of the pipe, which would never close otherwise
+        drop(command);
+        let (send, parts) = std::sync::mpsc::sync_channel(8);
+        std::thread::spawn(move || {
+            loop {
+                let mut part = vec![0; 1 << 16];
+                match out.read(&mut part) {
+                    Ok(size @ 1..) => part.truncate(size),
+                    _ => break,
+                }
+                if send.send(part).is_err() {
+                    break;
+                }
+            }
+        });
+        let mut stopped: Option<Instant> = None;
+        let mut ended: Option<(i32, Instant)> = None;
+        loop {
+            let is_open = match parts.recv_timeout(STEP) {
+                // After a wish to stop nobody wants to see the rest
+                Ok(part) => {
+                    if stopped.is_none() {
+                        tell(&part);
+                    }
+                    true
+                }
+                Err(e) => e == RecvTimeoutError::Timeout,
+            };
+            if ended.is_none() {
+                ended = child.try_wait()?.map(|status| (status.code().unwrap_or(-1), Instant::now()));
+            }
+            // Something that a hook left running can hold the output open for as long as it likes
+            if let Some((code, _)) = ended.filter(|(_, since)| !is_open || since.elapsed() > Duration::from_secs(1)) {
+                return if stopped.is_some() && code != 0 { Err(Problem::Cancelled) } else { Ok(code) };
+            }
+            match stopped {
+                None if self.cancel.is_some_and(Cancel::is_set) => stopped = Some(stop(&child, self.access, Signal::TERM)),
+                Some(since) if since.elapsed() > PATIENCE => drop(stop(&child, self.access, Signal::KILL)),
+                _ => {}
+            }
+            if !is_open {
+                std::thread::sleep(Duration::from_millis(2));
+            }
+        }
+    }
+
     /// Only for the question whether a repository can be trusted.
     pub(super) fn run_unchecked(mut self) -> Result<Output> {
         if self.folder.parent().is_some_and(|p| p.as_os_str().as_bytes().contains(&b':')) {
