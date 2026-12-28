@@ -74,7 +74,7 @@ impl Phone for Device {
 
     /// Only Android. Photos of an iPhone may be in the cloud of its owner, and would disappear from there too.
     fn may_delete(&self) -> bool {
-        self.is_phone && self.address.starts_with("mtp://")
+        super::DELETES && self.is_phone && self.address.starts_with("mtp://")
     }
 
     fn opens_whole(&self) -> bool {
