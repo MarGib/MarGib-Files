@@ -550,6 +550,7 @@
 "The expression is not correct." = "L’expression n’est pas correcte.";
 "The expression takes too long." = "L’expression prend trop de temps.";
 "The file was changed by another program." = "Le fichier a été modifié par un autre programme.";
+"The file was replaced, but its permissions on the server may be different now." = "Le fichier a été remplacé, mais ses droits sur le serveur peuvent être différents.";
 "The files are identical." = "Les fichiers sont identiques.";
 "The first {0} are shown." = "Les premiers {0} sont affichés.";
 "The largest files:" = "Les plus gros fichiers :";
@@ -557,6 +558,7 @@
 "The link is copied." = "Le lien est copié.";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "Le nom et l’adresse e-mail figurent dans chaque commit. Ils ne sont gardés que pour ce dépôt.";
 "The new version did not start. The previous version has been restored." = "La nouvelle version n’a pas démarré. La précédente a été rétablie.";
+"The old file is on the server under the name {0}." = "L’ancien fichier se trouve sur le serveur sous le nom {0}.";
 "The passwords differ." = "Les mots de passe sont différents.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Le téléphone n’a pas le contenu de ce fichier. L’original est sans doute seulement dans iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "Le téléphone n’est pas connecté. Branchez-le et la copie reprendra.";

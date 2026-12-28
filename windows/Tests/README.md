@@ -10,3 +10,9 @@ The checks of Git make their own repositories in the temporary folder, with thei
 dotnet run --project windows/Tests/Unit
 dotnet run --project windows/Tests/Unit -- GitChecks
 ```
+
+`Ftp` copies files to a small server that runs inside of the check and can break the connection, refuse a new name or refuse rights. Whatever happens, the old file has to stay until the new one is whole.
+
+```
+dotnet run --project windows/Tests/Ftp
+```

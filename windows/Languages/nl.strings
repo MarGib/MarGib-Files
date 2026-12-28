@@ -550,6 +550,7 @@
 "The expression is not correct." = "De expressie is niet juist.";
 "The expression takes too long." = "De expressie duurt te lang.";
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
+"The file was replaced, but its permissions on the server may be different now." = "Het bestand is vervangen, maar de rechten op de server kunnen nu anders zijn.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
 "The largest files:" = "De grootste bestanden:";
@@ -557,6 +558,7 @@
 "The link is copied." = "De koppeling is gekopieerd.";
 "The name and the e-mail address are written into every commit. They are kept only for this repository." = "De naam en het e-mailadres staan in elke commit. Ze worden alleen voor deze repository bewaard.";
 "The new version did not start. The previous version has been restored." = "De nieuwe versie is niet gestart. De vorige is hersteld.";
+"The old file is on the server under the name {0}." = "Het oude bestand staat op de server onder de naam {0}.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "The phone has no content for this file. The original is probably only in iCloud." = "De telefoon heeft geen inhoud voor dit bestand. Het origineel staat waarschijnlijk alleen in iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "De telefoon is niet verbonden. Sluit hem aan en het kopiëren gaat verder.";

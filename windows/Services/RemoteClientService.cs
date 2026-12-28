@@ -62,16 +62,18 @@ public static class RemoteClientService
     // ── Requests ──
 
     /// <summary>One login used for many requests. Windows keeps its connection open between them.</summary>
-    private sealed class Session
+    private sealed class Session : IDisposable
     {
         private readonly RemoteSite _site;
         private readonly NetworkCredential _login;
         private readonly string _group = Guid.NewGuid().ToString("N");
+        public readonly FtpControl Control;
 
         public Session(RemoteSite site, string? password)
         {
             _site = site;
             _login = new NetworkCredential(site.Username, password ?? "");
+            Control = new FtpControl(site, password);
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             Certificates.Watch();
         }
@@ -111,14 +113,41 @@ public static class RemoteClientService
             using var response = Answer(Request(method, path));
         }
 
-        public List<FileEntryItem> List(string folder)
+        public void Rename(string from, string to)
+        {
+            var request = Request(WebRequestMethods.Ftp.Rename, from);
+            request.RenameTo = to;
+            using var response = Answer(request);
+        }
+
+        /// <summary>Null when the server does not tell it.</summary>
+        public long? SizeOf(string path)
+        {
+            try
+            {
+                using var response = Answer(Request(WebRequestMethods.Ftp.GetFileSize, path));
+                return response.ContentLength;
+            }
+            catch (WebException ex) when (!EndsJob(ex)) { return null; }
+        }
+
+        public void Dispose() => Control.Dispose();
+
+        /// <param name="onEntry">Gets the rights of every file and where a link leads, as the server writes them.</param>
+        public List<FileEntryItem> List(string folder, Action<string, string, string>? onEntry = null)
         {
             string path = folder.EndsWith("/", StringComparison.Ordinal) ? folder : folder + "/";
             using var response = Answer(Request(WebRequestMethods.Ftp.ListDirectoryDetails, path));
             using var reader = new StreamReader(response.GetResponseStream()!, new UTF8Encoding(false));
             var result = new List<FileEntryItem>();
             while (reader.ReadLine() is { } line)
-                if (ParseLine(line, path) is { } entry) result.Add(entry);
+                if (ParseLine(line, path) is { } entry)
+                {
+                    result.Add(entry);
+                    if (onEntry == null || Unix.Match(line) is not { Success: true } u) continue;
+                    string name = u.Groups[4].Value;
+                    onEntry(entry.Name, line.Substring(1, 9), line[0] == 'l' && name.IndexOf(" -> ", StringComparison.Ordinal) is var at and > 0 ? name.Substring(at + 4) : "");
+                }
             return result;
         }
     }
@@ -132,7 +161,11 @@ public static class RemoteClientService
             int slash = folder.LastIndexOf('/');
             items.Add(new FileEntryItem { Name = "..", FullPath = slash == 0 ? "/" : folder.Substring(0, slash), IsDirectory = true, IsParentEntry = true, IsRemote = true });
         }
-        try { items.AddRange(new Session(site, password).List(folder)); }
+        try
+        {
+            using var session = new Session(site, password);
+            items.AddRange(session.List(folder));
+        }
         catch (WebException ex)
         {
             if (ex.InnerException is UnknownCertificateException refused) throw refused;
@@ -215,6 +248,12 @@ public static class RemoteClientService
         public long Size;
         public bool IsFolder;
         public DateTime Modified;
+
+        /// <summary>There is a file with this name on the server.</summary>
+        public bool Replaces;
+
+        /// <summary>Its rights, such as "rwxr-xr-x"; empty when the server does not tell them.</summary>
+        public string Rights = "";
     }
 
     /// <summary>
@@ -226,7 +265,7 @@ public static class RemoteClientService
     {
         try
         {
-            var session = new Session(site, password);
+            using var session = new Session(site, password);
             var steps = new List<Step>();
             if (download) PlanDownload(session, items, target, steps, job); else PlanUpload(session, items, target, steps, job, mayReplace);
             Run(session, download, steps, job);
@@ -277,12 +316,28 @@ public static class RemoteClientService
     {
         string root = target.TrimEnd('/');
         var existing = new Dictionary<string, HashSet<string>>();
+        var about = new Dictionary<string, (string Rights, string Link)>();
         HashSet<string> NamesIn(string folder)
         {
             if (existing.TryGetValue(folder, out var names)) return names;
-            try { names = new HashSet<string>(session.List(folder.Length == 0 ? "/" : folder).Select(x => x.Name)); }
+            try { names = new HashSet<string>(session.List(folder.Length == 0 ? "/" : folder, (name, rights, link) => about[folder + "/" + name] = (rights, link)).Select(x => x.Name)); }
             catch (WebException ex) when (!EndsJob(ex)) { names = new HashSet<string>(); } // the folder is not there yet
             return existing[folder] = names;
+        }
+
+        // A new file put in place of a link would leave the real one as it was
+        string Real(string path)
+        {
+            for (int i = 0; i < 8 && about.TryGetValue(path, out var a) && a.Link.Length > 0; i++)
+            {
+                var parts = new List<string>();
+                foreach (string part in (a.Link[0] == '/' ? a.Link : path.Substring(0, path.LastIndexOf('/') + 1) + a.Link).Split('/'))
+                    if (part == "..") { if (parts.Count > 0) parts.RemoveAt(parts.Count - 1); }
+                    else if (part.Length > 0 && part != ".") parts.Add(part);
+                path = "/" + string.Join("/", parts);
+                NamesIn(path.Substring(0, path.LastIndexOf('/')));
+            }
+            return path;
         }
 
         var replaced = new List<string>();
@@ -296,8 +351,9 @@ public static class RemoteClientService
             bool there = NamesIn(folder).Contains(name);
             if (!isFolder)
             {
+                if (there) to = Real(to);
                 if (there) replaced.Add(to);
-                steps.Add(new Step { From = from, To = to, Size = size });
+                steps.Add(new Step { From = from, To = to, Size = size, Replaces = there, Rights = there && about.TryGetValue(to, out var a) ? a.Rights : "" });
                 continue;
             }
             if (there) NamesIn(to); else { steps.Add(new Step { From = from, To = to, IsFolder = true }); existing[to] = new HashSet<string>(); }
@@ -362,7 +418,7 @@ public static class RemoteClientService
                 }
                 else if (download) Download(session, s, stream => Pump(stream.From, stream.To, Path.GetFileName(s.To)), undo);
                 else if (s.IsFolder) session.Run(WebRequestMethods.Ftp.MakeDirectory, s.To);
-                else Upload(session, s, stream => Pump(stream.From, stream.To, Path.GetFileName(s.From)));
+                else Upload(session, s, stream => Pump(stream.From, stream.To, Path.GetFileName(s.From)), job);
                 if (!s.IsFolder) finished++;
             }
             catch (WebException ex) when (!EndsJob(ex)) { done = before + s.Size; job.Errors.Add($"{s.From}\n{Explain(ex)}"); }
@@ -401,31 +457,66 @@ public static class RemoteClientService
         }
     }
 
-    private static void Upload(Session session, Step s, Action<(Stream From, Stream To)> pump)
+    /// <summary>
+    /// Sends a file under another name and gives it the right one when it is whole. Until then the old file stays as it
+    /// was, whether the user cancels or the connection breaks.
+    /// </summary>
+    private static void Upload(Session session, Step s, Action<(Stream From, Stream To)> pump, TransferJob job)
     {
-        using var from = new FileStream(SafeCopy.Long(s.From), FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan);
-        var request = session.Request(WebRequestMethods.Ftp.UploadFile, s.To);
-        request.ContentLength = from.Length;
+        string folder = s.To.Substring(0, s.To.LastIndexOf('/') + 1), part = $"{folder}.mg-{Guid.NewGuid().ToString("N").Substring(0, 16)}.part";
         try
         {
-            using (var to = session.Connect(request.GetRequestStream))
+            using (var from = new FileStream(SafeCopy.Long(s.From), FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, FileOptions.SequentialScan))
             {
-                try { pump((from, to)); }
-                catch (OperationCanceledException) { request.Abort(); throw; }
+                var request = session.Request(WebRequestMethods.Ftp.UploadFile, part);
+                request.ContentLength = from.Length;
+                using (var to = session.Connect(request.GetRequestStream))
+                {
+                    try { pump((from, to)); }
+                    catch { request.Abort(); throw; }
+                }
+                using (session.Answer(request)) { }
+                if (session.SizeOf(part) is { } size && size != from.Length) throw new IOException(T("The connection ended before the whole file arrived."));
             }
-            using var response = session.Answer(request);
+            job.Cts.Token.ThrowIfCancellationRequested();
+            bool hasRights = s.Rights.Length == 0 || session.Control.SetRights(part, s.Rights) || HasRights(session, part, s.Rights);
+            Replace(session, part, s);
+            if (!hasRights) job.Errors.Add($"{s.To}\n{T("The file was replaced, but its permissions on the server may be different now.")}");
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (ex is OperationCanceledException or WebException or IOException)
         {
-            // Half a file on the server would look like a whole one
+            // The server may still be busy with the file. When it cannot be reached at all, the part stays there
             for (int attempt = 0; attempt < 6; attempt++)
-            {
-                // The server may still be busy with the file
-                try { session.Run(WebRequestMethods.Ftp.DeleteFile, s.To); break; }
+                try { session.Run(WebRequestMethods.Ftp.DeleteFile, part); break; }
+                catch (WebException lost) when (lost.Status is WebExceptionStatus.ConnectFailure or WebExceptionStatus.NameResolutionFailure or WebExceptionStatus.Timeout) { break; }
                 catch (WebException) { Thread.Sleep(700); }
-            }
             throw;
         }
+    }
+
+    private static bool HasRights(Session session, string path, string rights)
+    {
+        int slash = path.LastIndexOf('/');
+        string found = "";
+        session.List(path.Substring(0, slash + 1), (name, r, _) => { if (name == path.Substring(slash + 1)) found = r; });
+        return found == rights;
+    }
+
+    private static void Replace(Session session, string part, Step s)
+    {
+        try { session.Rename(part, s.To); return; }
+        catch (WebException ex) when (s.Replaces && !EndsJob(ex)) { } // some servers do not put one file in place of another
+        string old = part.Substring(0, part.Length - 4) + "old";
+        session.Rename(s.To, old);
+        try { session.Rename(part, s.To); }
+        catch (WebException)
+        {
+            try { session.Rename(old, s.To); }
+            catch (WebException ex) { throw new IOException(T("The old file is on the server under the name {0}.", old), ex); }
+            throw;
+        }
+        try { session.Run(WebRequestMethods.Ftp.DeleteFile, old); }
+        catch (WebException ex) when (!EndsJob(ex)) { }
     }
 
     // ── SFTP ──
