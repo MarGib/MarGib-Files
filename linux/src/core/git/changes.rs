@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 /// A view of changes stops at the first of these
 const MOST_LINES: usize = 5_000;
-const MOST_BYTES: usize = 2 << 20;
+pub(super) const MOST_BYTES: usize = 2 << 20;
 /// GitHub refuses files over 100 MB, and even half of it is rarely meant
 const LARGE: u64 = 50 << 20;
 
@@ -59,7 +59,7 @@ impl Diff {
                 break;
             }
             if old_left == 0 && new_left == 0 {
-                if let Some(part) = part(&String::from_utf8_lossy(line)) {
+                if let Some(part) = lengths(&String::from_utf8_lossy(line)) {
                     ((old, old_left), (new, new_left)) = part;
                     if !diff.lines.is_empty() {
                         diff.lines.push(Line { kind: Kind::Gap, old: None, new: None, text: String::new() });
@@ -140,7 +140,7 @@ pub fn changed_words(lines: &[(Kind, &str)]) -> Vec<Vec<diff::Part>> {
 type Range = (usize, usize);
 
 /// `@@ -12,7 +12,9 @@`, where a missing length is one line.
-fn part(line: &str) -> Option<(Range, Range)> {
+pub(super) fn lengths(line: &str) -> Option<(Range, Range)> {
     let mut words = line.strip_prefix("@@ ")?.split(' ');
     let mut range = |sign| {
         let word: &str = words.next()?.strip_prefix(sign)?;

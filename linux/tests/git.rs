@@ -2,6 +2,7 @@
 
 use margib_core::git::changes::{Doubt, Kind};
 use margib_core::git::history::{Commit, Filter, Look};
+use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
 use margib_core::git::status::{Sign, Status};
@@ -918,4 +919,132 @@ fn a_broken_operation_is_taken_back() {
     assert_eq!((step.after.as_ref(), way), (None, Way::Broken));
     assert_eq!(one.undo(&step).unwrap().as_deref(), Some("Broken off"));
     assert_eq!((everything(&f, "one"), one.last_way().unwrap()), (before, None));
+}
+
+fn chosen(r: &Repository, name: &str, parts: &[usize]) -> Chosen {
+    let change = status(r).changes.into_iter().find(|c| c.path == Path::new(name)).unwrap();
+    let diff = r.diff(&change).unwrap();
+    assert!(parts.iter().all(|p| *p < diff.parts(&change)), "{name}: {}", diff.parts(&change));
+    Chosen { change, diff, parts: parts.to_vec() }
+}
+
+#[test]
+fn parts_of_a_file_are_recorded() {
+    let f = Folder::new("parts");
+    let one = f.repository("one");
+    // The same lines again and again, so a part could land at a wrong place
+    let text = |changed: &[usize], more: bool, end: &str| {
+        let mut lines = Vec::new();
+        for n in 0..90 {
+            lines.push(if changed.contains(&(n / 30)) && n % 30 == 15 { format!("żółw {}", n / 30) } else { ["a", "b", "c", "d", "e"][n % 5].to_string() });
+            if more && n == 5 {
+                lines.extend(["new", "a", "b", "c", "d", "e"].map(String::from));
+            }
+        }
+        lines.join(end)
+    };
+    for (end, last) in [("\n", "\n"), ("\r\n", "\r\n"), ("\n", "")] {
+        f.write("one/ł ą.txt", &(text(&[], false, end) + last));
+        f.write("one/b.txt", &(text(&[], false, end) + last));
+        f.git("one", &["add", "-A"]);
+        f.git("one", &["commit", "-q", "--allow-empty", "-m", "Before"]);
+        // Two changes in the first part would be one, so the first change adds lines at line 5
+        let after = text(&[1, 2], true, end) + last + "end";
+        f.write("one/ł ą.txt", &after);
+        f.write("one/b.txt", &(text(&[0, 2], false, end) + last));
+        f.write("one/new.txt", "new\n");
+        let list = status(&one).changes;
+        let whole: Vec<_> = list.iter().filter(|c| c.path == Path::new("new.txt")).cloned().collect();
+        let before = everything(&f, "one");
+        let Chosen { change, diff: shown, .. } = chosen(&one, "ł ą.txt", &[]);
+        assert_eq!(shown.parts(&change), 4);
+        for parts in [vec![0], vec![1], vec![2], vec![3], vec![0, 2], vec![1, 3], vec![0, 1, 2, 3]] {
+            one.commit_parts("Parts", &whole, &[chosen(&one, "ł ą.txt", &parts), chosen(&one, "b.txt", &[1])], false).unwrap();
+            assert_eq!(fs::read_to_string(f.0.join("one/ł ą.txt")).unwrap(), after);
+            // What is left is just the rest, at the same places
+            let left = status(&one);
+            assert!(left.changes.iter().all(|c| !c.is_partly_prepared && !c.is_untracked), "{left:?}");
+            assert_eq!(left.changes.len(), if parts.len() == 4 { 1 } else { 2 });
+            let recorded = f.git("one", &["show", "HEAD:ł ą.txt"]);
+            let is_in = |n: usize, words: &str| assert_eq!(recorded.contains(words), parts.contains(&n), "{parts:?} {words}");
+            is_in(0, "new");
+            is_in(1, "żółw 1");
+            is_in(2, "żółw 2");
+            is_in(3, "end");
+            // The same put together by hand from what is shown, line by line
+            let (old, mut at, mut part, mut made) = (f.git("one", &["show", "HEAD^:ł ą.txt"]), 1, 0, Vec::new());
+            let old: Vec<&str> = old.split('\n').collect();
+            for line in &shown.lines {
+                part += usize::from(line.kind == Kind::Gap);
+                if let Some(n) = line.old {
+                    made.extend(old[at - 1..n - 1].iter().map(|l| l.to_string()));
+                    at = n + 1;
+                }
+                let is_chosen = parts.contains(&part);
+                if line.kind == Kind::Same || line.kind == Kind::Added && is_chosen || line.kind == Kind::Removed && !is_chosen {
+                    made.push(line.text.clone());
+                }
+            }
+            made.extend(old[at - 1..].iter().map(|l| l.to_string()));
+            assert_eq!(
+                recorded.trim_end().split('\n').map(str::trim_end).collect::<Vec<_>>(),
+                made.join("\n").trim_end().split('\n').map(str::trim_end).collect::<Vec<_>>(),
+                "{parts:?}"
+            );
+            assert!(!f.0.join("one/.git/margib-index").exists());
+            one.undo(&one.last_step().unwrap().unwrap()).unwrap();
+            assert_eq!(everything(&f, "one"), before);
+        }
+        f.git("one", &["add", "-A"]);
+        f.git("one", &["commit", "-q", "-m", "All"]);
+        fs::remove_file(f.0.join("one/new.txt")).unwrap();
+    }
+
+    // Changed after it was shown
+    f.write("one/a.txt", "first\n");
+    let old = chosen(&one, "a.txt", &[0]);
+    f.write("one/a.txt", "second\n");
+    let before = everything(&f, "one");
+    assert!(matches!(one.commit_parts("No", &[], &[old], false), Err(Problem::ChangedMeanwhile(_))));
+    // A hook that refuses
+    f.program("one/.git/hooks/pre-commit", "exit 1");
+    let Err(Problem::NotTrusted(hooks)) = one.commit_parts("No", &[], &[chosen(&one, "a.txt", &[0])], false) else { panic!() };
+    one.trust(&hooks).unwrap();
+    assert!(one.commit_parts("No", &[], &[chosen(&one, "a.txt", &[0])], false).is_err());
+    assert_eq!(everything(&f, "one"), before);
+    assert!(!f.0.join("one/.git/margib-index").exists());
+}
+
+#[test]
+fn the_last_commit_is_corrected() {
+    let f = Folder::new("amend");
+    let one = f.empty("none");
+    assert_eq!(one.last_commit().unwrap(), Last::None);
+    let one = f.repository("one");
+    f.write("one/a.txt", "one\n");
+    one.commit("Frist words", &status(&one).changes).unwrap();
+    assert_eq!(one.last_commit().unwrap(), Last::Free("Frist words".into()));
+    f.write("one/a.txt", "two\n");
+    f.write("one/b.txt", "forgotten\n");
+    let before = everything(&f, "one");
+    let count = commits(&one, "", false).len();
+
+    // Only the words
+    one.commit_parts("First words", &[], &[], true).unwrap();
+    assert_eq!((f.git("one", &["show", "HEAD:a.txt"]), one.last_commit().unwrap()), ("one".into(), Last::Free("First words".into())));
+    assert_eq!(one.undo(&one.last_step().unwrap().unwrap()).unwrap().as_deref(), Some("First words"));
+    assert_eq!(everything(&f, "one"), before);
+    // With a file, and with a part of another one
+    let new: Vec<_> = status(&one).changes.into_iter().filter(|c| c.is_untracked).collect();
+    one.commit_parts("First words", &new, &[chosen(&one, "a.txt", &[0])], true).unwrap();
+    assert_eq!((status(&one).changes.len(), commits(&one, "", false).len()), (0, count));
+    one.undo(&one.last_step().unwrap().unwrap()).unwrap();
+    assert_eq!(everything(&f, "one"), before);
+
+    // What a server has stays as it is
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("one", &["remote", "add", "origin", "../server.git"]);
+    one.push(&Cancel::default(), &mut |_| ()).unwrap();
+    assert_eq!(one.last_commit().unwrap(), Last::Sent);
+    assert!(one.commit_parts("No", &new, &[], true).is_err());
 }

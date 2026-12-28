@@ -651,6 +651,9 @@ impl App {
             Problem::Cancelled | Problem::NotTrusted(_) => return,
             Problem::TooLong => (t("Git did not answer in time.").to_string(), None, String::new(), vec![]),
             Problem::Other(e) => (e.to_string(), None, String::new(), vec![]),
+            Problem::ChangedMeanwhile(file) => {
+                (tf("{0} has changed in the meantime. Look at the changes and choose the parts again.", &[&file.display()]), None, String::new(), vec![])
+            }
             Problem::Unfinished(what) => {
                 let name = match what {
                     Unfinished::Merge => "merge",

@@ -64,6 +64,8 @@ pub enum Problem {
     /// The user has to agree first
     NotTrusted(Vec<Found>),
     Unfinished(Unfinished),
+    /// It is not what the user has seen any more
+    ChangedMeanwhile(PathBuf),
     /// These files would lose changes that are not recorded
     WouldOverwrite(Vec<PathBuf>),
     /// An error of the system or of the Trash
@@ -206,6 +208,7 @@ pub struct Call<'a> {
     most: usize,
     is_literal: bool,
     is_own: bool,
+    more: Vec<(&'static str, OsString)>,
     cancel: Option<&'a Cancel>,
     on_progress: Option<OnProgress<'a>>,
 }
@@ -231,6 +234,7 @@ impl<'a> Call<'a> {
             most: usize::MAX,
             is_literal: true,
             is_own: false,
+            more: Vec::new(),
             cancel: None,
             on_progress: None,
         }
@@ -255,6 +259,11 @@ impl<'a> Call<'a> {
 
     pub fn send(mut self, bytes: &[u8]) -> Self {
         self.input.extend_from_slice(bytes);
+        self
+    }
+
+    pub(super) fn env(mut self, name: &'static str, value: impl Into<OsString>) -> Self {
+        self.more.push((name, value.into()));
         self
     }
 
@@ -339,6 +348,7 @@ impl<'a> Call<'a> {
                 command.env(format!("GIT_{who}_NAME"), "MarGib Files").env(format!("GIT_{who}_EMAIL"), "margib-files@localhost");
             }
         }
+        command.envs(self.more.iter().map(|(name, value)| (name, value)));
         if self.access == Access::Look {
             // Git itself takes ż and Ż for one letter only where the language of the system knows them
             command.env("LC_ALL", "C.UTF-8");
