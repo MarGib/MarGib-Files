@@ -469,10 +469,12 @@
 "The expression is not correct." = "The expression is not correct.";
 "The expression takes too long." = "The expression takes too long.";
 "The file was changed by another program." = "The file was changed by another program.";
+"The file was replaced, but its permissions on the server may be different now." = "The file was replaced, but its permissions on the server may be different now.";
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
 "The largest files:" = "The largest files:";
 "The new version did not start. The previous version has been restored." = "The new version did not start. The previous version has been restored.";
+"The old file is on the server under the name {0}." = "The old file is on the server under the name {0}.";
 "The passwords differ." = "The passwords differ.";
 "The phone has no content for this file. The original is probably only in iCloud." = "The phone has no content for this file. The original is probably only in iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "The phone is not connected. Plug it in and copying goes on.";
