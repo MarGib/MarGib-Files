@@ -9,9 +9,9 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 
 # window Das Fenster
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `Tab` oder ein Klick wechselt den aktiven Bereich.
-| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
+| Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `Alt` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein. Zieh an ihrem Rand, um die Breite zu ändern; ein Doppelklick stellt die übliche wieder her.
 | Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
-| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
+| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um. `Ctrl+1` … `Ctrl+6` tun dasselbe mit der Tastatur.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
 | Unterste Zeile | Die häufigsten Befehle mit ihren Tasten, auch zum Anklicken.
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
@@ -19,6 +19,7 @@ Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem
 ^togglePreview: | Blendet die Spalte mit Bild oder Text der aktuellen Datei ein oder aus.
 ^toggleKeyBar: | Blendet die Tastenzeile unten ein oder aus.
 ^switchToolbar: | Blendet die Tasten oben ein oder aus.
+^customizeToolbar: | Wählt die Schaltflächen und ihre Reihenfolge. Auch ein Rechtsklick auf die Leiste öffnet das Fenster.
 ^switchFullScreen: | Nutzt den ganzen Bildschirm.
 ^performClose: | Schließt das Fenster.
 
@@ -109,7 +110,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # create Erstellen, umbenennen, löschen
 ^newFolder: | Erstellt einen Ordner.
 ^newFile: | Erstellt eine leere Textdatei.
-^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt.
+^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren ausgewählten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
 ^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
@@ -203,7 +204,7 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 
 # renaming Viele Dateien umbenennen
 ^multiRename: | Markiere zuerst die Dateien. Die Liste zeigt jeden neuen Namen, bevor sich etwas ändert.
-| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`. Groß- und Kleinschreibung spielt keine Rolle.
 | [Prefix:] | `Trip_` ergibt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Ein Zähler: `Trip_[C]_` ergibt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Für Server und Geräte, die solche Buchstaben nicht mögen.
@@ -259,6 +260,7 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 
 # keys Alle Tastaturkurzbefehle
+^shortcuts: | Dieselbe Liste in einem eigenen Fenster mit Suche.
 @keys
 
 # updates Neue Versionen

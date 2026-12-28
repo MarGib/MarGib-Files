@@ -88,6 +88,7 @@
 "Color tag" = "Kleurlabel";
 "Colors of the code" = "Kleuren in de code";
 "Column with attributes" = "Kolom met attributen";
+"Command" = "Opdracht";
 "Command, or cd folder" = "Opdracht, of cd map";
 "Command; {dir} is the current folder" = "Opdracht; {dir} is de huidige map";
 "Commands" = "Opdrachten";
@@ -184,6 +185,8 @@
 "Download: {0}" = "Download: {0}";
 "Downloading v{0}…" = "Downloaden v{0}…";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Sleep een knop naar zijn plek of druk op Ctrl+↑ en Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Slepen kopieert; houd Shift ingedrukt om te verplaatsen.";
 "Duplicate" = "Dupliceer";
 "Each its own color" = "Elk een eigen kleur";
 "Each was read from the disk again and is identical to what the phone sent." = "Elk bestand is opnieuw van de schijf gelezen en is gelijk aan wat de telefoon stuurde.";
@@ -232,6 +235,7 @@
 "Films larger than 4 GB: {0}" = "Films groter dan 4 GB: {0}";
 "Films only" = "Alleen films";
 "Films: {0}" = "Films: {0}";
+"Filter the list" = "Lijst filteren";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: deel van de naam, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Zoek";
@@ -305,9 +309,11 @@
 "Join Parts (.001)" = "Voeg delen samen (.001)";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
 "Joining…" = "Samenvoegen…";
+"Jump to a name" = "Naar een naam springen";
 "Keep both" = "Bewaar beide";
 "Keep on the phone" = "Laat op de telefoon staan";
 "Keyboard Shortcuts" = "Toetscombinaties";
+"Keys" = "Toetsen";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
@@ -319,6 +325,7 @@
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
 "less than a minute" = "minder dan een minuut";
+"letters" = "letters";
 "Letters and spaces" = "Letters en spaties";
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
@@ -339,6 +346,7 @@
 "MarGib Files Settings" = "Instellingen van MarGib Files";
 "MarGib Files was not updated." = "MarGib Files is niet bijgewerkt.";
 "MarGib Files {0} is available." = "MarGib Files {0} is beschikbaar.";
+"Mark and go down" = "Markeer en ga omlaag";
 "Match case" = "Hoofdlettergevoelig";
 "Memory card" = "Geheugenkaart";
 "Metadata and EXIF…" = "Metagegevens en EXIF…";
@@ -502,6 +510,7 @@
 "Replaced files stay on this computer for 30 days: {0}" = "Vervangen bestanden blijven 30 dagen op deze computer: {0}";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Verslag";
+"Restore Defaults" = "Standaard herstellen";
 "Result" = "Resultaat";
 "Retry failed" = "Probeer mislukte opnieuw";
 "Right panel" = "Rechterpaneel";

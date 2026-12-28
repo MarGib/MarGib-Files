@@ -88,6 +88,7 @@
 "Color tag" = "Tag de couleur";
 "Colors of the code" = "Couleurs du code";
 "Column with attributes" = "Colonne des attributs";
+"Command" = "Commande";
 "Command, or cd folder" = "Commande, ou cd dossier";
 "Command; {dir} is the current folder" = "Commande ; {dir} est le dossier actuel";
 "Commands" = "Commandes";
@@ -184,6 +185,8 @@
 "Download: {0}" = "Téléchargement : {0}";
 "Downloading v{0}…" = "Téléchargement v{0}…";
 "Downloads" = "Téléchargements";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Faites glisser un bouton à sa place, ou appuyez sur Ctrl+↑ et Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Le glisser-déposer copie ; maintenez Maj pour déplacer.";
 "Duplicate" = "Dupliquer";
 "Each its own color" = "Chacune sa couleur";
 "Each was read from the disk again and is identical to what the phone sent." = "Chacun a été relu sur le disque et est identique à ce que le téléphone a envoyé.";
@@ -232,6 +235,7 @@
 "Films larger than 4 GB: {0}" = "Films de plus de 4 Go : {0}";
 "Films only" = "Films seulement";
 "Films: {0}" = "Films : {0}";
+"Filter the list" = "Filtrer la liste";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtre : partie du nom, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrer";
 "Find" = "Rechercher";
@@ -305,9 +309,11 @@
 "Join Parts (.001)" = "Assembler les parties (.001)";
 "Joined {0} parts: {1}" = "{0} parties assemblées : {1}";
 "Joining…" = "Assemblage…";
+"Jump to a name" = "Aller à un nom";
 "Keep both" = "Garder les deux";
 "Keep on the phone" = "Garder sur le téléphone";
 "Keyboard Shortcuts" = "Raccourcis clavier";
+"Keys" = "Touches";
 "Kind" = "Type";
 "Language" = "Langue (Language)";
 "Language:" = "Langue :";
@@ -319,6 +325,7 @@
 "Left panel" = "Panneau gauche";
 "Lens" = "Objectif";
 "less than a minute" = "moins d’une minute";
+"letters" = "lettres";
 "Letters and spaces" = "Lettres et espaces";
 "Light" = "Clair";
 "Light / dark" = "Clair / sombre";
@@ -339,6 +346,7 @@
 "MarGib Files Settings" = "Réglages de MarGib Files";
 "MarGib Files was not updated." = "MarGib Files n’a pas été mis à jour.";
 "MarGib Files {0} is available." = "MarGib Files {0} est disponible.";
+"Mark and go down" = "Marquer et descendre";
 "Match case" = "Respecter la casse";
 "Memory card" = "Carte mémoire";
 "Metadata and EXIF…" = "Métadonnées et EXIF…";
@@ -502,6 +510,7 @@
 "Replaced files stay on this computer for 30 days: {0}" = "Les fichiers remplacés restent 30 jours sur cet ordinateur : {0}";
 "Replaced: {0}" = "Remplacements : {0}";
 "Report" = "Rapport";
+"Restore Defaults" = "Rétablir les valeurs par défaut";
 "Result" = "Résultat";
 "Retry failed" = "Réessayer les échecs";
 "Right panel" = "Panneau droit";

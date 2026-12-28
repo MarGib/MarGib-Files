@@ -9,9 +9,9 @@ Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře t
 
 # window Okno
 | Dva panely | Aktivní má barevný okraj. Příkazy pracují v něm a kopíruje se do druhého. `Tab` nebo kliknutí aktivní panel změní.
-| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `Alt` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí.
+| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `Alt` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí. Tažením za okraj změníte šířku, dvojklik vrátí obvyklou.
 | Nad panelem | Zpět, vpřed, nahoru, cesta, filtr, hvězdička pro záložky a + pro novou kartu. Na každou část cesty lze kliknout.
-| Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí.
+| Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí. `Ctrl+1` … `Ctrl+6` udělají totéž z klávesnice.
 | Pod panelem | Počet a velikost souborů, velikost výběru a volné místo.
 | Spodní řádek | Nejčastější příkazy s klávesami. Dá se na ně klikat.
 Příště se otevřou stejné karty, složky a soubory, i po výpadku proudu.
@@ -19,6 +19,7 @@ Příště se otevřou stejné karty, složky a soubory, i po výpadku proudu.
 ^togglePreview: | Zobrazí nebo skryje sloupec s obrázkem či textem aktuálního souboru.
 ^toggleKeyBar: | Zobrazí nebo skryje řádek kláves dole.
 ^switchToolbar: | Zobrazí nebo skryje tlačítka nahoře.
+^customizeToolbar: | Vybere tlačítka a jejich pořadí. Otevře se i pravým tlačítkem myši na liště.
 ^switchFullScreen: | Využije celou obrazovku.
 ^performClose: | Zavře okno.
 
@@ -109,7 +110,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 # create Vytváření, názvy, mazání
 ^newFolder: | Vytvoří složku.
 ^newFile: | Vytvoří prázdný textový soubor.
-^rename: | Změní název. Přípona zůstane mimo výběr.
+^rename: | Změní název. Přípona zůstane mimo výběr. U více vybraných souborů změní všechny názvy najednou.
 ^duplicate: | Vytvoří kopii ve stejné složce.
 ^moveToTrash: | Přesune soubory do koše. V nastavení můžete zvolit, aby se předem ptal.
 ^deleteForever: | Smaže bez koše. Vždy se zeptá a nelze to vrátit.
@@ -203,7 +204,7 @@ Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem
 
 # renaming Přejmenování více souborů
 ^multiRename: | Nejprve soubory označte. Seznam ukáže každý nový název dřív, než se cokoli změní.
-| [Find:] / [Replace with:] | `IMG_` a `Rome ` udělají z `IMG_12.jpg` název `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` a `Rome ` udělají z `IMG_12.jpg` název `Rome 12.jpg`. Na velikosti písmen nezáleží.
 | [Prefix:] | `Trip_` vytvoří `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Počítadlo: `Trip_[C]_` vytvoří `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Pro servery a zařízení, která taková písmena nemají ráda.
@@ -259,6 +260,7 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 
 # keys Všechny klávesové zkratky
+^shortcuts: | Stejný seznam ve vlastním okně s vyhledáváním.
 @keys
 
 # updates Nové verze

@@ -9,9 +9,9 @@ Wpisz słowo w polu wyszukiwania po lewej, aby znaleźć funkcję. {help:} otwie
 
 # window Okno
 | Dwa panele | Aktywny ma kolorową ramkę. Polecenia działają na nim, a kopiowanie idzie do drugiego. `Tab` lub kliknięcie zmienia aktywny panel.
-| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje.
+| Pasek boczny | Miejsca, zakładki, foldery w chmurze, telefony i dyski. Kliknięcie otwiera miejsce w aktywnym panelu, a z `Alt` w drugim. Przycisk przy dysku zewnętrznym wysuwa go. Pod dyskiem widać, ile jest zajęte, także w procentach, i ile zostało wolnego. `F9` chowa go i pokazuje. Przeciągnij jego krawędź, aby zmienić szerokość; dwuklik przywraca zwykłą.
 | Nad panelem | Wstecz, dalej, wyżej, ścieżka, filtr, gwiazdka zakładek i + nowej karty. Każdą część ścieżki można kliknąć.
-| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność.
+| Nagłówki kolumn | Kliknięcie sortuje, drugie odwraca kolejność. `Ctrl+1` … `Ctrl+6` robią to samo z klawiatury.
 | Pod panelem | Liczba i rozmiar plików, rozmiar zaznaczenia i wolne miejsce.
 | Dolny pasek | Najczęstsze polecenia z ich klawiszami. Można je klikać.
 Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku prądu.
@@ -19,6 +19,7 @@ Następne uruchomienie otwiera te same karty, foldery i pliki, nawet po zaniku p
 ^togglePreview: | Pokazuje lub ukrywa kolumnę z obrazem albo tekstem bieżącego pliku.
 ^toggleKeyBar: | Pokazuje lub ukrywa pasek klawiszy na dole.
 ^switchToolbar: | Pokazuje lub ukrywa przyciski na górze.
+^customizeToolbar: | Wybiera przyciski i ich kolejność. Otwiera to też prawy przycisk myszy na pasku.
 ^switchFullScreen: | Zajmuje cały ekran.
 ^performClose: | Zamyka okno.
 
@@ -109,7 +110,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 # create Tworzenie, nazwy, usuwanie
 ^newFolder: | Tworzy folder.
 ^newFile: | Tworzy pusty plik tekstowy.
-^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem.
+^rename: | Zmienia nazwę. Rozszerzenie zostaje poza zaznaczeniem. Przy wielu zaznaczonych plikach zmienia wszystkie nazwy naraz.
 ^duplicate: | Robi kopię w tym samym folderze.
 ^moveToTrash: | Przenosi pliki do Kosza. W ustawieniach możesz wybrać, żeby najpierw pytało.
 ^deleteForever: | Usuwa z pominięciem Kosza. Zawsze pyta i nie da się tego cofnąć.
@@ -203,7 +204,7 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 
 # renaming Zmiana nazw wielu plików
 ^multiRename: | Najpierw zaznacz pliki. Lista pokazuje każdą nową nazwę, zanim cokolwiek się zmieni.
-| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` i `Rome ` zmieniają `IMG_12.jpg` w `Rome 12.jpg`. Wielkie i małe litery są traktowane tak samo.
 | [Prefix:] | `Trip_` daje `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Licznik: `Trip_[C]_` daje `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Dla serwerów i urządzeń, które nie lubią takich liter.
@@ -259,6 +260,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 
 # keys Wszystkie skróty klawiszowe
+^shortcuts: | Ta sama lista w osobnym oknie z wyszukiwaniem.
 @keys
 
 # updates Nowe wersje

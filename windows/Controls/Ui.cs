@@ -60,6 +60,21 @@ internal static class Ui
 
     public static TextBox Input(string text = "", double width = double.NaN) => new() { Text = text, Width = width, MinHeight = 28, Padding = new Thickness(6, 4, 6, 4) };
 
+    /// <summary>Puts the word "Search" into an empty field.</summary>
+    public static Grid Search(TextBox field)
+    {
+        string word = T("Search");
+        System.Windows.Automation.AutomationProperties.SetName(field, word);
+        var hint = Note(word);
+        hint.Margin = new Thickness(10, 6, 0, 0);
+        hint.IsHitTestVisible = false;
+        field.TextChanged += (_, _) => hint.Visibility = field.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var box = new Grid();
+        box.Children.Add(field);
+        box.Children.Add(hint);
+        return box;
+    }
+
     /// <summary>A label with a field below it.</summary>
     public static StackPanel Field(string label, FrameworkElement field, double top = 10)
     {

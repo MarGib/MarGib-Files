@@ -88,6 +88,7 @@
 "Color tag" = "Etiqueta de cor";
 "Colors of the code" = "Cores do código";
 "Column with attributes" = "Coluna com atributos";
+"Command" = "Comando";
 "Command, or cd folder" = "Comando, ou cd pasta";
 "Command; {dir} is the current folder" = "Comando; {dir} é a pasta atual";
 "Commands" = "Comandos";
@@ -184,6 +185,8 @@
 "Download: {0}" = "Download: {0}";
 "Downloading v{0}…" = "A transferir v{0}…";
 "Downloads" = "Transferências";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Arraste um botão para o lugar dele ou pressione Ctrl+↑ e Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Arrastar copia; segure Shift para mover.";
 "Duplicate" = "Duplicar";
 "Each its own color" = "Cada um com sua cor";
 "Each was read from the disk again and is identical to what the phone sent." = "Cada um foi lido do disco de novo e é idêntico ao que o telefone enviou.";
@@ -232,6 +235,7 @@
 "Films larger than 4 GB: {0}" = "Filmes maiores que 4 GB: {0}";
 "Films only" = "Só filmes";
 "Films: {0}" = "Filmes: {0}";
+"Filter the list" = "Filtrar a lista";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtro: parte do nome, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrar";
 "Find" = "Buscar";
@@ -305,9 +309,11 @@
 "Join Parts (.001)" = "Juntar Partes (.001)";
 "Joined {0} parts: {1}" = "{0} partes juntadas: {1}";
 "Joining…" = "Juntando…";
+"Jump to a name" = "Ir para um nome";
 "Keep both" = "Manter ambos";
 "Keep on the phone" = "Manter no telefone";
 "Keyboard Shortcuts" = "Atalhos de Teclado";
+"Keys" = "Teclas";
 "Kind" = "Tipo";
 "Language" = "Idioma";
 "Language:" = "Idioma:";
@@ -319,6 +325,7 @@
 "Left panel" = "Painel esquerdo";
 "Lens" = "Lente";
 "less than a minute" = "menos de um minuto";
+"letters" = "letras";
 "Letters and spaces" = "Letras e espaços";
 "Light" = "Claro";
 "Light / dark" = "Claro / Escuro";
@@ -339,6 +346,7 @@
 "MarGib Files Settings" = "Ajustes do MarGib Files";
 "MarGib Files was not updated." = "O MarGib Files não foi atualizado.";
 "MarGib Files {0} is available." = "O MarGib Files {0} está disponível.";
+"Mark and go down" = "Marcar e descer";
 "Match case" = "Diferenciar maiúsculas";
 "Memory card" = "Cartão de memória";
 "Metadata and EXIF…" = "Metadados e EXIF…";
@@ -502,6 +510,7 @@
 "Replaced files stay on this computer for 30 days: {0}" = "Os arquivos substituídos ficam 30 dias neste computador: {0}";
 "Replaced: {0}" = "Substituições: {0}";
 "Report" = "Relatório";
+"Restore Defaults" = "Restaurar padrões";
 "Result" = "Resultado";
 "Retry failed" = "Repetir os que falharam";
 "Right panel" = "Painel direito";

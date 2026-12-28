@@ -9,9 +9,9 @@ Type a word into the search field on the left to find a function. {help:} opens 
 
 # window The window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `Tab` or a click changes the active panel.
-| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it. Drag its edge to change the width; a double click brings the usual one back.
 | Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
-| Column headers | A click sorts, a second click turns the order around.
+| Column headers | A click sorts, a second click turns the order around. `Ctrl+1` … `Ctrl+6` do the same from the keyboard.
 | Below a panel | The number and size of the files, the size of the selection and the free space.
 | Bottom row | The most common commands with their keys. You can click them.
 The next start opens the same tabs, folders and files, even after a power cut.
@@ -19,6 +19,7 @@ The next start opens the same tabs, folders and files, even after a power cut.
 ^togglePreview: | Shows or hides the column with the picture or text of the current file.
 ^toggleKeyBar: | Shows or hides the row of keys at the bottom.
 ^switchToolbar: | Shows or hides the buttons at the top.
+^customizeToolbar: | Chooses the buttons and their order. A right click on the buttons opens it too.
 ^switchFullScreen: | Uses the whole screen.
 ^performClose: | Closes the window.
 
@@ -109,7 +110,7 @@ One window shows all files that exist on both sides, with date and size, and say
 # create Creating, renaming, deleting
 ^newFolder: | Creates a folder.
 ^newFile: | Creates an empty text file.
-^rename: | Changes the name. The extension stays outside the selection.
+^rename: | Changes the name. The extension stays outside the selection. With several files selected it changes all of their names.
 ^duplicate: | Makes a copy in the same folder.
 ^moveToTrash: | Moves files to the Recycle Bin. In the settings you can choose that it asks first.
 ^deleteForever: | Deletes without the Recycle Bin. It always asks, and it cannot be undone.
@@ -203,7 +204,7 @@ Green files exist only on one side. When files with the same name differ, the ne
 
 # renaming Renaming many files
 ^multiRename: | Mark the files first. The list shows every new name before anything changes.
-| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`. Capital and small letters count as the same.
 | [Prefix:] | `Trip_` makes `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | A counter: `Trip_[C]_` makes `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | For servers and devices that do not like such letters.
@@ -259,6 +260,7 @@ Files encrypted here open in the version for macOS, and the other way round.
 ^toggleDark: | Switches between a light and a dark theme.
 
 # keys All keyboard shortcuts
+^shortcuts: | The same list in its own window, with a search.
 @keys
 
 # updates New versions

@@ -139,7 +139,7 @@
                     <Button x:Name="BtnUpdateAvailable" Visibility="Collapsed" Style="{StaticResource PrimaryButton}" FontSize="11.5" Padding="11,3,11,4" Margin="14,0,0,0" VerticalAlignment="Center" Focusable="False" Click="BtnUpdateAvailable_Click" />
                 </StackPanel>
 
-                <WrapPanel x:Name="ToolbarPanel" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
+                <WrapPanel x:Name="ToolbarPanel" Grid.Column="1" Background="Transparent" MouseRightButtonUp="ToolbarPanel_RightClick" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <WrapPanel.Resources>
                         <Style x:Key="MacToolbarBtn" TargetType="Button">
                             <Setter Property="Width" Value="32" />

@@ -88,6 +88,7 @@
 "Color tag" = "Barevný štítek";
 "Colors of the code" = "Barvy kódu";
 "Column with attributes" = "Sloupec s atributy";
+"Command" = "Příkaz";
 "Command, or cd folder" = "Příkaz, nebo cd složka";
 "Command; {dir} is the current folder" = "Příkaz; {dir} je aktuální složka";
 "Commands" = "Příkazy";
@@ -184,6 +185,8 @@
 "Download: {0}" = "Stahování: {0}";
 "Downloading v{0}…" = "Stahování v{0}…";
 "Downloads" = "Stažené";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Přetáhněte tlačítko na jeho místo, nebo stiskněte Ctrl+↑ a Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Přetažení kopíruje, s klávesou Shift přesouvá.";
 "Duplicate" = "Duplikovat";
 "Each its own color" = "Každá má svou barvu";
 "Each was read from the disk again and is identical to what the phone sent." = "Každý byl znovu přečten z disku a je shodný s tím, co poslal telefon.";
@@ -232,6 +235,7 @@
 "Films larger than 4 GB: {0}" = "Filmy větší než 4 GB: {0}";
 "Films only" = "Jen filmy";
 "Films: {0}" = "Filmy: {0}";
+"Filter the list" = "Filtrovat seznam";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtr: část názvu, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrovat";
 "Find" = "Najít";
@@ -305,9 +309,11 @@
 "Join Parts (.001)" = "Spojit části (.001)";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
 "Joining…" = "Spojování…";
+"Jump to a name" = "Přejít na název";
 "Keep both" = "Ponechat oba";
 "Keep on the phone" = "Nechat v telefonu";
 "Keyboard Shortcuts" = "Klávesové zkratky";
+"Keys" = "Klávesy";
 "Kind" = "Druh";
 "Language" = "Jazyk";
 "Language:" = "Jazyk:";
@@ -319,6 +325,7 @@
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
 "less than a minute" = "méně než minuta";
+"letters" = "písmena";
 "Letters and spaces" = "Písmena a mezery";
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
@@ -339,6 +346,7 @@
 "MarGib Files Settings" = "Nastavení MarGib Files";
 "MarGib Files was not updated." = "MarGib Files nebyl aktualizován.";
 "MarGib Files {0} is available." = "MarGib Files {0} je k dispozici.";
+"Mark and go down" = "Označit a přejít níž";
 "Match case" = "Rozlišovat velikost písmen";
 "Memory card" = "Paměťová karta";
 "Metadata and EXIF…" = "Metadata a EXIF…";
@@ -502,6 +510,7 @@
 "Replaced files stay on this computer for 30 days: {0}" = "Nahrazené soubory zůstanou 30 dní v tomto počítači: {0}";
 "Replaced: {0}" = "Nahrazeno: {0}";
 "Report" = "Zpráva";
+"Restore Defaults" = "Obnovit výchozí";
 "Result" = "Výsledek";
 "Retry failed" = "Zopakovat neúspěšné";
 "Right panel" = "Pravý panel";

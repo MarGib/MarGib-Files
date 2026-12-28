@@ -9,9 +9,9 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 
 # window A janela
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `Tab` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra. Arraste a borda para mudar a largura; um duplo clique restaura a normal.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
-| Títulos das colunas | Um clique ordena, outro inverte a ordem.
+| Títulos das colunas | Um clique ordena, outro inverte a ordem. `Ctrl+1` … `Ctrl+6` fazem o mesmo pelo teclado.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
 | Fileira de baixo | Os comandos mais comuns com suas teclas. Você pode clicar neles.
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
@@ -19,6 +19,7 @@ Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda d
 ^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
 ^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
 ^switchToolbar: | Mostra ou oculta os botões no alto.
+^customizeToolbar: | Escolhe os botões e a ordem deles. Um clique direito na barra também abre.
 ^switchFullScreen: | Usa a tela inteira.
 ^performClose: | Fecha a janela.
 
@@ -109,7 +110,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 # create Criar, renomear, excluir
 ^newFolder: | Cria uma pasta.
 ^newFile: | Cria um arquivo de texto vazio.
-^rename: | Muda o nome. A extensão fica fora da seleção.
+^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos selecionados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
@@ -203,7 +204,7 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 
 # renaming Renomear vários arquivos
 ^multiRename: | Marque antes os arquivos. A lista mostra cada novo nome antes de qualquer mudança.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`. Maiúsculas e minúsculas contam como iguais.
 | [Prefix:] | `Trip_` faz `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Um contador: `Trip_[C]_` faz `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Para servidores e aparelhos que não gostam dessas letras.
@@ -259,6 +260,7 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 
 # keys Todos os atalhos de teclado
+^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
 
 # updates Novas versões

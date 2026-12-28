@@ -45,6 +45,15 @@ internal static class StartValueChecks
         }
     }
 
+    public static void NewButtonsFindTheirPlace()
+    {
+        string[] first = { "a", "b", "c", "d" };
+        Check.Same("a b c d", string.Join(" ", ButtonOrder.Of(first, new[] { "" })));
+        // The settings of a version without b, turned round, with a button that is no more and one named twice
+        Check.Same("d c a b", string.Join(" ", ButtonOrder.Of(first, new[] { "d", "c", "a", "gone", "d" })));
+        Check.Same("a d c b", string.Join(" ", ButtonOrder.Of(first, new[] { "d", "c", "b" })), "the first button is new");
+    }
+
     public static void OldStartValuesChangeOnce()
     {
         var saved = new Dictionary<string, string> { ["attributes"] = "1", ["tooltipDelay"] = "1800", ["hidden"] = "1" };

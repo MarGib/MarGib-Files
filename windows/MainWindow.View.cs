@@ -334,7 +334,8 @@ public partial class MainWindow
 
         var hiddenButtons = Text("hiddenButtons", "").Split(',');
         foreach (var (button, id) in ToolbarButtons) if (hiddenButtons.Contains(id)) button.Visibility = Visibility.Collapsed;
-        SpaceToolbar();
+        _toolbarOrder = Text("toolbarOrder", "").Split(',').ToList();
+        ArrangeToolbar();
 
         // Folders are not checked here: a disk that is away must not delay the start
         foreach (var (key, tabs) in new[] { ("left", _leftTabs), ("right", _rightTabs) })
@@ -385,6 +386,7 @@ public partial class MainWindow
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"active={(_leftActive ? "left" : "right")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
+            "toolbarOrder=" + string.Join(",", _toolbarOrder),
             "hiddenButtons=" + string.Join(",", ToolbarButtons.Where(b => b.Button.Visibility != Visibility.Visible).Select(b => b.Id))
         };
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
