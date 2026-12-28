@@ -654,8 +654,20 @@ static void TestRemote(void) {
         CHECK(!problem, @"%@", problem);
         return [[all sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@", "];
     };
+    NSData *(^command)(NSString *) = ^(NSString *quote) {
+        return [MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", @"-Q", quote, [NSString stringWithFormat:@"ftp://127.0.0.1:%s/", port]] folder:nil input:nil].output;
+    };
+    const char *certificate = getenv("MG_FTP_CERT");
+    for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"])
     for (NSString *kind in @[@"slow", @"broken", @"full", @"fixed", @"careful", @"strange", @"strict"]) {
         NSString *folder = [@"/" stringByAppendingString:kind];
+        if ([protocol isEqualToString:@"FTPS"] && ![site.protocol isEqualToString:protocol]) {
+            site.protocol = protocol;
+            NSError *stranger = nil;
+            CHECK([MGRemote list:@"/" on:site error:&stranger].count == 0 && stranger, @"a certificate nobody knows");
+            setenv("CURL_CA_BUNDLE", certificate, 1);
+        }
+        for (NSString *name in @[@"a.bin", @"b.bin"]) command([NSString stringWithFormat:@"*DELE %@/%@", folder, name]);
         EQUAL(upload(@[P(@"f/old/a.bin")], folder).detail, @"Done");
         EQUAL(there(folder), @"a.bin 3");
         BOOL large = [@[@"slow", @"broken", @"full"] containsObject:kind], replaced = [kind isEqualToString:@"careful"];
@@ -673,14 +685,24 @@ static void TestRemote(void) {
     // A new file that was not finished is gone, too.
     job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/new")] to:@"/slow" on:site job:j]; }, ^BOOL(MGJob *j) { return Names([MGRemote list:@"/slow/new" on:site error:nil]).count > 0; });
     EQUAL(there(@"/slow/new"), @"");
-    // What only the owner may read stays that way.
-    Write(@"f/private.txt", @"old");
-    EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
-    [MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", @"-Q", @"SITE CHMOD 640 /private.txt", [NSString stringWithFormat:@"ftp://127.0.0.1:%s/", port]] folder:nil input:nil];
-    Write(@"f/private.txt", @"payload 2");
-    EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
-    NSString *listing = [[NSString alloc] initWithData:[MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", [NSString stringWithFormat:@"ftp://127.0.0.1:%s/", port]] folder:nil input:nil].output encoding:NSUTF8StringEncoding];
-    CHECK([listing containsString:@"-rw-r----- 1 u g 9 Jan 1 2024 private.txt"] && ![listing containsString:@".mg-"], @"%@", listing);
+    // What only the owner may read stays that way, and what arrives is what was sent.
+    for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"]) {
+        site.protocol = protocol;
+        Write(@"f/private.txt", @"old");
+        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        command(@"SITE CHMOD 640 /private.txt");
+        Write(@"f/private.txt", @"payload 2");
+        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        NSString *listing = [[NSString alloc] initWithData:command(@"PWD") encoding:NSUTF8StringEncoding];
+        CHECK([listing containsString:@"-rw-r----- 1 u g 9 Jan 1 2024 private.txt"] && ![listing containsString:@".mg-"], @"%@", listing);
+        NSString *back = [@"f/back " stringByAppendingString:protocol];
+        MakeFolder(back);
+        download(@[remote(@"/private.txt", NO)], P(back));
+        EQUAL(Read([back stringByAppendingString:@"/private.txt"]), @"payload 2");
+        command(@"DELE /private.txt");
+    }
+    site.protocol = @"FTP";
+    unsetenv("CURL_CA_BUNDLE");
     // A server that refuses one file gets the others.
     Write(@"f/two/refused.txt", @"x"); Write(@"f/two/z.txt", @"x");
     job = upload(@[P(@"f/two")], @"/");

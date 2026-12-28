@@ -2,8 +2,15 @@
 
 Some folders behave like servers that are not so kind: in /slow files arrive slowly, in /broken the connection ends in the middle
 of a large file, in /full there is no room for one, /fixed renames nothing, /careful does not rename to a name that is taken,
-/strange does not give a new file another name, and /strict takes no hidden files."""
-import posixpath, socketserver, socket
+/strange does not give a new file another name, and /strict takes no hidden files.
+
+With a file that holds a certificate and its key as the argument, the server also speaks TLS (FTPS)."""
+import posixpath, socketserver, socket, ssl, sys
+
+TLS = None
+if len(sys.argv) > 1:
+    TLS = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    TLS.load_cert_chain(sys.argv[1])
 
 FILES = {}
 FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict"}
@@ -28,10 +35,20 @@ class Handler(socketserver.StreamRequestHandler):
         self.say("220 ready")
         user = listener = source = None
         here = "/"
-        for raw in self.rfile:
+        private = False
+        while raw := self.rfile.readline():
             command, _, arg = raw.decode().rstrip("\r\n").partition(" ")
             command, path = command.upper(), posixpath.normpath(posixpath.join(here, arg))
-            if command == "USER":
+            if command == "AUTH" and TLS:
+                self.say("234 go")
+                self.connection = TLS.wrap_socket(self.connection, server_side=True)
+                self.rfile, self.wfile = self.connection.makefile("rb"), self.connection.makefile("wb", 0)
+            elif command == "PBSZ":
+                self.say("200 ok")
+            elif command == "PROT":
+                private = arg == "P"
+                self.say("200 ok")
+            elif command == "USER":
                 user = arg
                 self.say("331 password")
             elif command == "PASS":
@@ -84,6 +101,8 @@ class Handler(socketserver.StreamRequestHandler):
                     continue
                 self.say("150 go")
                 data = listener.accept()[0]
+                if private:
+                    data = TLS.wrap_socket(data, server_side=True)
                 if command == "STOR":
                     FILES[path] = b""
                     folder = posixpath.dirname(path)
