@@ -48,8 +48,17 @@ pub fn button(title: &str, class: &str, run: impl Fn() + 'static) -> gtk::Button
 }
 
 pub fn close_button(window: &gtk::Window) -> gtk::Button {
+    leave_button(window, "Close")
+}
+
+/// Where leaving means that nothing will be changed.
+pub fn cancel_button(window: &gtk::Window) -> gtk::Button {
+    leave_button(window, "Cancel")
+}
+
+fn leave_button(window: &gtk::Window, title: &'static str) -> gtk::Button {
     let own = window.downgrade();
-    button(t("Close"), "button", move || {
+    button(t(title), "button", move || {
         if let Some(window) = own.upgrade() {
             window.close();
         }

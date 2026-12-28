@@ -408,6 +408,6 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .sites { background: @bg; color: @text; }
 .sites > row { padding: 7px 11px; }
 .sites > row:hover { background: @hover; }
-.sites > row:selected { background: @selection_idle; color: @text; }
+.sites > row:selected, .sites > row:selected label { background: @selection; color: @selection_text; }
 .done { color: @good; }
 .lens { color: @dim; }

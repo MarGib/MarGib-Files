@@ -3,7 +3,7 @@
 use super::panel::Cursor;
 use super::style::spawn;
 use super::table::{Table, column, number};
-use super::tools::{bottom, button, close_button, wide_frame};
+use super::tools::{bottom, button, cancel_button, close_button, wide_frame};
 use super::{App, dialogs, label};
 use gtk::glib;
 use gtk::prelude::*;
@@ -148,7 +148,7 @@ impl App {
         };
         let own = copy.clone();
         table.add_checks(vec![true; count], move |checked| own.set_sensitive(checked.contains(&true)));
-        content.append(&bottom(&note, &[&close_button(&window), &copy]));
+        content.append(&bottom(&note, &[&cancel_button(&window), &copy]));
         let app = self.clone();
         window.connect_close_request(move |_| {
             app.checking.is_shown.set(false);
