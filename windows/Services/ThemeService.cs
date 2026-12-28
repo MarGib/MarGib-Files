@@ -152,6 +152,38 @@ public static class ThemeService
     };
 
     /// <summary>In the order of the lists: like Windows, the light ones, the dark ones, and at the end those in between, which work like light ones.</summary>
+    /// <summary>Colors of code: words of the language, strings, numbers, types, functions and names, mistakes. In every theme all of them differ from one another.</summary>
+    private static readonly Dictionary<string, (string Keyword, string String, string Number, string Type, string Function, string Error)> CodeColors = new()
+    {
+        ["light"] = ("#9B2393", "#1C6B2E", "#9A4A00", "#1F5FB4", "#4A4AA8", "#B3261E"),
+        ["samurai"] = ("#8C1C24", "#225238", "#6A400A", "#573868", "#2B3F86", "#7D2C54"),
+        ["bamboo"] = ("#1D5436", "#56482B", "#763900", "#22437A", "#4F3E69", "#862923"),
+        ["sakura"] = ("#A33057", "#2D6546", "#74503A", "#35568F", "#54489C", "#94410A"),
+        ["sepia"] = ("#9D4629", "#46632F", "#7E500C", "#2A6260", "#47558A", "#8F3B52"),
+        ["fjord"] = ("#17608C", "#1E6650", "#7C4E08", "#64468F", "#3A4DA0", "#9C2A34"),
+        ["lavender"] = ("#6A42B8", "#276446", "#824A0C", "#1A6076", "#454CAE", "#9E2647"),
+        ["dark"] = ("#FF7AB2", "#7FD88F", "#FFB55A", "#6CC7F5", "#B9A5FF", "#FF8A80"),
+        ["ocean"] = ("#38BDF8", "#7EE2A8", "#FBBF6B", "#C4B5FD", "#F9A8D4", "#FF8F8F"),
+        ["dracula"] = ("#FF79C6", "#F1FA8C", "#BD93F9", "#8BE9FD", "#50FA7B", "#FF8A8A"),
+        ["solarized"] = ("#A5B825", "#3FBFB2", "#E08A5A", "#5FB0E8", "#D9A92B", "#F0837F"),
+        ["contrast"] = ("#FFD60A", "#5CFF7A", "#FFA94D", "#6FD3FF", "#E0A6FF", "#FF8A80"),
+        ["matrix"] = ("#00FF41", "#B6E36A", "#FFB52E", "#5CC8FF", "#7CE0A0", "#FF7A6B"),
+        ["orange"] = ("#FF8A1F", "#9BD45A", "#C6C94F", "#6FC3FF", "#FF9E80", "#FF7466"),
+        ["sahara"] = ("#0C464E", "#2D481A", "#6E2A08", "#253E76", "#5A2C58", "#7A2030")
+    };
+
+    private static Dictionary<string, Color> WithCode(Palette p, Dictionary<string, Color> c)
+    {
+        var code = CodeColors[p.Id];
+        c["SyntaxKeyword"] = Hex(code.Keyword);
+        c["SyntaxString"] = Hex(code.String);
+        c["SyntaxNumber"] = Hex(code.Number);
+        c["SyntaxType"] = Hex(code.Type);
+        c["SyntaxFunction"] = Hex(code.Function);
+        c["SyntaxError"] = Hex(code.Error);
+        return c;
+    }
+
     public static readonly string[] MiddleIds = { "sahara" };
     public static readonly string[] LightIds = Palettes.Where(p => !p.Dark && !MiddleIds.Contains(p.Id)).Select(p => p.Id).ToArray();
     public static readonly string[] DarkIds = Palettes.Where(p => p.Dark).Select(p => p.Id).ToArray();
@@ -238,6 +270,8 @@ public static class ThemeService
 
     internal static Dictionary<string, Color> Build(string id) => Build(Find(id));
 
+    private static Dictionary<string, Color> Build(Palette p) => WithCode(p, p.Exact != null ? BuildExact(p, p.Exact) : BuildMixed(p));
+
     /// <summary>For the small pictures of themes.</summary>
     internal static (Color Background, Color Chrome, Color Text, Color Accent) Sample(string id)
     {
@@ -299,9 +333,8 @@ public static class ThemeService
         return (Hex(p.Exact[name]), p.Background);
     }
 
-    private static Dictionary<string, Color> Build(Palette p)
+    private static Dictionary<string, Color> BuildMixed(Palette p)
     {
-        if (p.Exact != null) return BuildExact(p, p.Exact);
         Color Toward(double amount) => Mix(p.Background, p.Text, amount);
         bool strong = p.Id == "contrast";
         var hover = Mix(p.Surface, p.Text, p.Dark ? 0.10 : 0.07);

@@ -118,7 +118,7 @@ The window shows both files with their dates and sizes and says which one is new
 == Looking inside
 # preview Quick Look and preview
 ^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it.
-^view: | Shows the text of a file; of a very large one the first 2 MB. Sound and video open in the player.
+^view: | Shows the text of a file. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
 
@@ -140,9 +140,23 @@ The window shows both files with their dates and sizes and says which one is new
 - **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Text editor
-^edit: | Opens a text file in the editor. Files over 2 MB open in the viewer.
+^edit: | Opens a text file to change it. {space} and {view:} only show it, with the same line numbers and colors; there `F4` or [Edit] begins editing in the same place.
 | `Ctrl+S` | Saves the changes.
-The bottom row shows line, column and encoding, and has the buttons [Wrap lines], [Find] and [Save]. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+| `Ctrl+F` | Finds a text and counts it. [Find All] lists all places.
+| `Ctrl+H` | Replaces one place or all. One {undo:} brings everything back.
+| `F3` `Shift+F3` | The next place, the previous place.
+| `Ctrl+G` | Goes to a line.
+| `Ctrl+D` | Repeats the line or the selection.
+| `Ctrl+Shift+K` | Deletes the line.
+| `Alt+↑` `Alt+↓` | Moves the line, or all selected lines.
+| `Ctrl+/` | Makes a comment of the selected lines, or takes it back.
+| `Tab` `Shift+Tab` | Moves the selected lines to the right, to the left.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Larger, smaller, normal text.
+Searching can match case, whole words or a regular expression. A selected word shows its other places and their number.
+
+[View|menu] switches line numbers, colors, wrapping, and the marks of spaces and ends of lines. [Text] sorts lines, removes repeated and empty ones, changes the case of letters, turns tabs into spaces, lays out JSON and XML, and counts characters and words.
+
+The bottom row shows the language, the encoding and the ends of lines; click one to change it. The editor asks before it closes unsaved changes, and warns when another program has changed the file or when a letter does not exist in the encoding. Files over 40 MB can only be viewed, and the first 20 MB are shown.
 
 == Photos and cloud
 # phone Photos from a phone

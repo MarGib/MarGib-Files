@@ -118,7 +118,7 @@ Okno ukáže oba soubory s datem a velikostí a řekne, který je novější. [D
 == Pohled dovnitř
 # preview Rychlý náhled a panel náhledu
 ^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {space} ho otevře i zavře.
-^view: | Zobrazí text souboru, u velmi velkého první 2 MB. Zvuk a video se otevřou v přehrávači.
+^view: | Zobrazí text souboru. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
 ^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
 
@@ -140,9 +140,23 @@ Okno ukáže oba soubory s datem a velikostí a řekne, který je novější. [D
 - **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Textový editor
-^edit: | Otevře textový soubor v editoru. Soubory nad 2 MB se otevřou v prohlížeči.
+^edit: | Otevře textový soubor k úpravám. {space} a {view:} ho jen ukážou, se stejnými čísly řádků a barvami; tam `F4` nebo [Edit] zahájí úpravy na stejném místě.
 | `Ctrl+S` | Uloží změny.
-Spodní řádek ukazuje řádek, sloupec a kódování a má tlačítka [Wrap lines], [Find] a [Save]. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
+| `Ctrl+F` | Najde text a spočítá ho. [Find All] vypíše všechna místa.
+| `Ctrl+H` | Nahradí jedno místo nebo všechna. Jedno {undo:} vrátí všechno zpět.
+| `F3` `Shift+F3` | Další místo, předchozí místo.
+| `Ctrl+G` | Přejde na řádek.
+| `Ctrl+D` | Zopakuje řádek nebo výběr.
+| `Ctrl+Shift+K` | Smaže řádek.
+| `Alt+↑` `Alt+↓` | Posune řádek nebo všechny vybrané řádky.
+| `Ctrl+/` | Udělá z vybraných řádků komentář, nebo ho zruší.
+| `Tab` `Shift+Tab` | Posune vybrané řádky doprava, doleva.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Větší, menší, běžný text.
+Hledání může rozlišovat velikost písmen, celá slova nebo regulární výraz. Vybrané slovo ukáže svá další místa a jejich počet.
+
+[View|menu] přepíná čísla řádků, barvy, zalamování a značky mezer a konců řádků. [Text] seřadí řádky, odstraní opakované a prázdné, změní velikost písmen, převede tabulátory na mezery, uspořádá JSON a XML a spočítá znaky a slova.
+
+Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změníte. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program nebo když některé písmeno v kódování neexistuje. Soubory nad 40 MB lze jen prohlížet a ukáže se prvních 20 MB.
 
 == Fotky a cloud
 # phone Fotky z telefonu

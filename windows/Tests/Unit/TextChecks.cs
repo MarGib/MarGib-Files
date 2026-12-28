@@ -325,3 +325,41 @@ internal static class SyntaxChecks
         }
     }
 }
+
+internal static class EncodingChecks
+{
+    public static void OldEncodingsStay()
+    {
+        const string text = "Zażółć gęślą jaźń, ŚWIĄTEK źdźbło\r\n";
+        foreach (var e in Services.TextFiles.Choices)
+        {
+            var bytes = e.GetPreamble().Concat(e.GetBytes(text)).ToArray();
+            var (read, found) = Services.TextFiles.Decode(bytes, bytes.Length);
+            if (e.CodePage is not (1250 or 28592) || System.Text.Encoding.Default.CodePage == 1250)
+                Check.Same(Services.TextFiles.NameOf(e) + text, Services.TextFiles.NameOf(found) + read);
+        }
+    }
+
+    public static void NoticesLostLetters()
+    {
+        Check.Same(3, Services.TextFiles.FirstLost("aąb中", System.Text.Encoding.GetEncoding(1250)));
+        Check.Same(-1, Services.TextFiles.FirstLost("aąb", System.Text.Encoding.GetEncoding(28592)));
+        Check.Same(-1, Services.TextFiles.FirstLost("中👍", Services.TextFiles.Utf8));
+    }
+
+    public static void SavesSafely()
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "old");
+            Services.TextFiles.Save(path, "nowy ą", Services.TextFiles.Utf8);
+            Check.Same("nowy ą", File.ReadAllText(path));
+            Check.True(!File.Exists(path + ".saving"), "the temporary file stays");
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                Check.Throws<IOException>(() => Services.TextFiles.Save(path, "x", Services.TextFiles.Utf8));
+            Check.Same("nowy ą", File.ReadAllText(path));
+        }
+        finally { File.Delete(path); }
+    }
+}

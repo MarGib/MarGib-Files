@@ -118,7 +118,7 @@ Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the
 == Zaglądanie do środka
 # preview Szybki podgląd i panel podglądu
 ^quickLook: | Pokazuje plik w dużym oknie bez otwierania programu: obrazy, PDF, tekst, dźwięk i wideo. {space} otwiera i zamyka.
-^view: | Pokazuje tekst pliku, a z bardzo dużego pierwsze 2 MB. Dźwięk i wideo otwierają się w odtwarzaczu.
+^view: | Pokazuje tekst pliku. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
 
@@ -140,9 +140,23 @@ Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Edytor tekstu
-^edit: | Otwiera plik tekstowy w edytorze. Pliki powyżej 2 MB otwierają się w podglądzie.
+^edit: | Otwiera plik tekstowy do zmiany. {space} i {view:} tylko go pokazują, z tymi samymi numerami wierszy i kolorami; tam `F4` lub [Edit] włącza edycję w tym samym miejscu.
 | `Ctrl+S` | Zapisuje zmiany.
-Dolny pasek pokazuje wiersz, kolumnę i kodowanie oraz ma przyciski [Wrap lines], [Find] i [Save]. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
+| `Ctrl+F` | Szuka tekstu i liczy jego wystąpienia. [Find All] pokazuje listę wszystkich miejsc.
+| `Ctrl+H` | Zamienia jedno miejsce albo wszystkie. Jedno {undo:} przywraca całość.
+| `F3` `Shift+F3` | Następne i poprzednie miejsce.
+| `Ctrl+G` | Przechodzi do wiersza.
+| `Ctrl+D` | Powtarza wiersz lub zaznaczenie.
+| `Ctrl+Shift+K` | Usuwa wiersz.
+| `Alt+↑` `Alt+↓` | Przesuwa wiersz albo wszystkie zaznaczone wiersze.
+| `Ctrl+/` | Zamienia zaznaczone wiersze w komentarz i z powrotem.
+| `Tab` `Shift+Tab` | Przesuwa zaznaczone wiersze w prawo, w lewo.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Większy, mniejszy, zwykły tekst.
+Szukanie może uwzględniać wielkość liter, całe słowa albo wyrażenie regularne. Zaznaczone słowo pokazuje swoje pozostałe miejsca i ich liczbę.
+
+[View|menu] przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Text] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
+
+Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 40 MB można tylko przeglądać, widać z nich pierwsze 20 MB.
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu

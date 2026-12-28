@@ -20,11 +20,9 @@ using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Services;
 
-/// <summary>Shows a file large without opening its program: pictures, PDF, text, sound, films, and what fills a folder.</summary>
+/// <summary>Shows a file large without opening its program: pictures, PDF, sound, films, and what fills a folder. Texts have a window of their own.</summary>
 public static class QuickLookService
 {
-    private const int TextLimit = 2 * 1024 * 1024;
-
     public static void Show(Window owner, string path)
     {
         bool isFolder = Directory.Exists(path);
@@ -32,6 +30,11 @@ public static class QuickLookService
         var file = new FileInfo(path);
         string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
         string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension.TrimStart('.').ToUpperInvariant() }.FileKind;
+        if (!isFolder && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
+        {
+            EditorService.View(owner, path);
+            return;
+        }
 
         var area = SystemParameters.WorkArea;
         var win = new Window
@@ -120,17 +123,6 @@ public static class QuickLookService
             return;
         }
 
-        var (text, isCut) = await Task.Run(() => ReadText(path));
-        if (closed.IsCancellationRequested) return;
-        if (text != null && kind != "pdf")
-        {
-            if (isCut) describe(T("The first {0} are shown.", FileEntryItem.FormatBytes(TextLimit)));
-            var box = MakeTextBox(text);
-            body.Child = box;
-            box.Focus();
-            return;
-        }
-
         var about = new StackPanel();
         about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
         var name = Ui.Text(Path.GetFileName(path), size: 16, bold: true);
@@ -161,23 +153,6 @@ public static class QuickLookService
         };
         box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");
         return box;
-    }
-
-    /// <summary>Null when the file is not text: text has no zero bytes, except in UTF-16, which begins with a mark.</summary>
-    private static (string? Text, bool IsCut) ReadText(string path)
-    {
-        try
-        {
-            using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var bytes = new byte[Math.Min(TextLimit, file.Length)];
-            int read = 0, n;
-            while (read < bytes.Length && (n = file.Read(bytes, read, bytes.Length - read)) > 0) read += n;
-            bool isUnicode = read >= 2 && (bytes[0], bytes[1]) is (0xFF, 0xFE) or (0xFE, 0xFF);
-            if (!isUnicode && Array.IndexOf(bytes, (byte)0, 0, Math.Min(read, 1 << 16)) >= 0) return (null, false);
-            bool isCut = file.Length > read;
-            return (TextFiles.Decode(bytes, read, isCut).Text, isCut);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (ex.Message, false); }
     }
 
     // ── A folder ──

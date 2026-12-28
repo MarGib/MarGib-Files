@@ -118,7 +118,7 @@ La finestra mostra i due file con data e dimensione e dice quale è più recente
 == Guardare dentro
 # preview Visualizzazione rapida e anteprima
 ^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude.
-^view: | Mostra il testo di un file, o i primi 2 MB se è molto grande. Audio e video si aprono nel lettore.
+^view: | Mostra il testo di un file. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
 
@@ -140,9 +140,23 @@ La finestra mostra i due file con data e dimensione e dice quale è più recente
 - **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
 # editor Editor di testo
-^edit: | Apre un file di testo nell’editor. I file oltre 2 MB si aprono nel visore.
+^edit: | Apre un file di testo per modificarlo. {space} e {view:} lo mostrano soltanto, con gli stessi numeri di riga e colori; lì `F4` o [Edit] inizia la modifica nello stesso punto.
 | `Ctrl+S` | Salva le modifiche.
-La riga in basso mostra riga, colonna e codifica e ha i pulsanti [Wrap lines], [Find] e [Save]. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
+| `Ctrl+F` | Cerca un testo e lo conta. [Find All] elenca tutti i punti.
+| `Ctrl+H` | Sostituisce un punto o tutti. Un solo {undo:} riporta tutto com’era.
+| `F3` `Shift+F3` | Il punto successivo, il precedente.
+| `Ctrl+G` | Va a una riga.
+| `Ctrl+D` | Ripete la riga o la selezione.
+| `Ctrl+Shift+K` | Elimina la riga.
+| `Alt+↑` `Alt+↓` | Sposta la riga o tutte le righe selezionate.
+| `Ctrl+/` | Trasforma le righe selezionate in commento e viceversa.
+| `Tab` `Shift+Tab` | Sposta le righe selezionate a destra, a sinistra.
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Testo più grande, più piccolo, normale.
+La ricerca può distinguere maiuscole e minuscole, parole intere o un’espressione regolare. Una parola selezionata mostra gli altri punti in cui si trova e quanti sono.
+
+[View|menu] attiva numeri di riga, colori, a capo automatico e i segni di spazi e fine riga. [Text] ordina le righe, toglie quelle ripetute e vuote, cambia maiuscole e minuscole, trasforma le tabulazioni in spazi, formatta JSON e XML e conta caratteri e parole.
+
+La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file o se una lettera non esiste nella codifica. I file oltre 40 MB si possono solo visualizzare e se ne vedono i primi 20 MB.
 
 == Foto e cloud
 # phone Foto da un telefono

@@ -67,6 +67,7 @@
   <ItemGroup>
     <TextFile Include="Languages\*.strings" />
     <TextFile Include="Help\*.txt" Prefix="help-" />
+    <TextFile Include="..\shared\syntax.json" />
     <EmbeddedResource Include="$(IntermediateOutputPath)texts.zip" LogicalName="texts.zip" />
   </ItemGroup>
 

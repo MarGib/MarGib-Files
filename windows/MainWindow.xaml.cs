@@ -97,6 +97,7 @@ public partial class MainWindow : Window
         ApplyToolbarIconStyle(_toolbarIconStyle);
         ApplyBars();
         LanguageChanged += ApplyLanguage;
+        EditorOptions.Changed += () => SavePreferences();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
         WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
