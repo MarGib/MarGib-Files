@@ -469,10 +469,12 @@
 "The expression is not correct." = "A expressão não está correta.";
 "The expression takes too long." = "A expressão demora demais.";
 "The file was changed by another program." = "O arquivo foi alterado por outro programa.";
+"The file was replaced, but its permissions on the server may be different now." = "O arquivo foi substituído, mas suas permissões no servidor podem ser outras agora.";
 "The files are identical." = "Os arquivos são idênticos.";
 "The first {0} are shown." = "São mostrados os primeiros {0}.";
 "The largest files:" = "Os maiores arquivos:";
 "The new version did not start. The previous version has been restored." = "A nova versão não arrancou. A anterior foi reposta.";
+"The old file is on the server under the name {0}." = "O arquivo antigo está no servidor com o nome {0}.";
 "The passwords differ." = "As senhas são diferentes.";
 "The phone has no content for this file. The original is probably only in iCloud." = "O telefone não tem o conteúdo deste arquivo. O original provavelmente está só no iCloud.";
 "The phone is not connected. Plug it in and copying goes on." = "O telefone não está conectado. Conecte-o e a cópia continua.";
