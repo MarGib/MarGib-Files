@@ -247,6 +247,7 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
     show(app, &popover, entries, Rc::default(), None);
     popover.set_parent(parent);
     if let Some((x, y)) = at {
+        let y = y - rise(app, parent.upcast_ref(), &popover, y);
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
     }
     popover.connect_closed(|popover| {
@@ -256,6 +257,20 @@ pub fn popup(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, at: Option<(f64, f64
     });
     popover.popup();
     popover
+}
+
+/// How much higher the menu has to begin to be seen whole, and not cut by the bottom of the screen.
+/// The place of the window on the screen is not known, so this works for windows that fill it.
+fn rise(app: &App, parent: &gtk::Widget, popover: &gtk::Popover, y: f64) -> f64 {
+    let Some(window) = parent.root() else { return 0.0 };
+    let (height, screen) = (window.height(), app.screen_height());
+    if height < screen * 4 / 5 {
+        return 0.0;
+    }
+    let from = parent.compute_point(&window, &gtk::graphene::Point::new(0.0, y as f32)).map_or(0.0, |p| f64::from(p.y()));
+    // Itself it has no size before it is shown; its edges need a little more
+    let whole = popover.child().map_or(0.0, |c| f64::from(c.measure(gtk::Orientation::Vertical, -1).1 + 14));
+    (from + whole - f64::from(height)).clamp(0.0, from.max(0.0))
 }
 
 /// Puts the entries into a menu that opens by itself, not into a submenu.
