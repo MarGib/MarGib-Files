@@ -131,6 +131,7 @@
 "Commits to pull: {0}" = "Zatwierdzenia do pobrania: {0}";
 "Commits to send: {0}" = "Zatwierdzenia do wysłania: {0}";
 "Committed files: {0}" = "Zatwierdzone pliki: {0}";
+"commit|undo" = "zatwierdzenie";
 "Compare Panels" = "Porównaj panele";
 "Compare Selected" = "Porównaj zaznaczone";
 "Compare Text Files (Left ↔ Right)" = "Porównaj pliki tekstowe (lewy ↔ prawy)";
@@ -173,9 +174,11 @@
 "Copy to the disk {0}" = "Skopiuj na dysk {0}";
 "Copy:" = "Kopiowanie:";
 "Copying" = "Kopiowanie";
+"copying commits|undo" = "przeniesienie zatwierdzeń";
 "Copying from {0} is under way. It continues when you open the program again." = "Trwa kopiowanie z: {0}. Ruszy dalej, gdy znowu otworzysz program.";
 "Copying speed limit:" = "Limit prędkości kopiowania:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Zgodne: {0}\nZmienione: {1}\nBrakujące: {2}";
+"correction of a commit|undo" = "poprawienie zatwierdzenia";
 "Create" = "Utwórz";
 "Create .sha256 Manifest" = "Utwórz listę .sha256";
 "Created" = "Utworzono";
@@ -205,6 +208,9 @@
 "deleted" = "usunięty";
 "Deleted from the phone" = "Usunięty z telefonu";
 "Deleted from the phone: {0} ({1} freed)" = "Usunięto z telefonu: {0} (zwolniono {1})";
+"deleting a branch|undo" = "usunięcie gałęzi";
+"deleting a tag|undo" = "usunięcie etykiety";
+"deleting changes put aside|undo" = "usunięcie odłożonych zmian";
 "Deleting from the phone…" = "Usuwanie z telefonu…";
 "Deleting…" = "Usuwanie…";
 "Describe the changes" = "Opisz zmiany";
@@ -388,6 +394,7 @@
 "It could not be installed." = "Nie udało się zainstalować.";
 "It does not exist any more." = "Już nie istnieje.";
 "It has no verified copy." = "Nie ma sprawdzonej kopii.";
+"It is already on the server, so it cannot be undone." = "To jest już na serwerze, więc nie da się tego cofnąć.";
 "It is no longer in the Trash." = "Nie ma tego już w Koszu.";
 "It stays on this computer until you push it." = "Zostaje na tym komputerze, dopóki nie wyślesz.";
 "It was not among the confirmed files." = "Nie było go wśród potwierdzonych plików.";
@@ -444,6 +451,7 @@
 "Match Case" = "Uwzględniaj wielkość liter";
 "may hold a password or a key" = "może zawierać hasło lub klucz";
 "merge" = "połączenie";
+"merge|undo" = "połączenie";
 "Metadata and EXIF…" = "Metadane i EXIF…";
 "Mine" = "Moje";
 "Minify JSON" = "Zmniejsz JSON";
@@ -463,6 +471,7 @@
 "Move to Trash" = "Przenieś do Kosza";
 "Move:" = "Przenoszenie:";
 "Moved to Trash: {0}" = "W Koszu: {0}";
+"moving a branch|undo" = "przeniesienie gałęzi";
 "Music" = "Muzyka";
 "Mute (M)" = "Wycisz (M)";
 "My commands" = "Moje polecenia";
@@ -597,6 +606,7 @@
 "Protocol:" = "Protokół:";
 "Pull" = "Pobierz";
 "Pulling changes…" = "Pobieranie zmian…";
+"pull|undo" = "pobranie";
 "Purple" = "Fioletowa";
 "Purple|icons" = "Fioletowe";
 "Push" = "Wyślij";
@@ -645,9 +655,11 @@
 "Restored. The previous versions are in the Trash." = "Przywrócono. Poprzednie wersje są w Koszu.";
 "Result" = "Wynik";
 "Retry failed" = "Ponów nieudane";
+"Return to the State Before" = "Przywróć stan sprzed";
 "Right panel" = "Prawy panel";
 "Rotate (R, Shift+R)" = "Obróć (R, Shift+R)";
 "Run in Terminal" = "Uruchom w Terminalu";
+"safe undoing|undo" = "bezpieczne cofnięcie";
 "Safely eject" = "Bezpiecznie wysuń";
 "Sahara" = "Sahara";
 "Sakura" = "Sakura";
@@ -731,6 +743,7 @@
 "Solve the Conflict" = "Rozwiąż konflikt";
 "Some characters do not exist in this encoding." = "Niektórych znaków nie ma w tym kodowaniu.";
 "Some files differ." = "Niektóre pliki się różnią.";
+"Something has changed since then, so it is not undone automatically." = "Od tamtej pory coś się zmieniło, więc nie cofam sam.";
 "Something with this name is already there." = "W tym miejscu jest już coś o tej nazwie.";
 "Sort by" = "Sortuj według";
 "Sort Lines A to Z" = "Sortuj wiersze od A do Z";
@@ -804,6 +817,7 @@
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "Zainstalowany Git ({0}) jest za stary. Potrzebna jest wersja {1} lub nowsza.";
 "The largest files:" = "Największe pliki:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Ostatnia instalacja została przerwana. Aby ją dokończyć, otwórz Terminal i wpisz to polecenie:";
+"The last operation was interrupted." = "Ostatnia operacja została przerwana.";
 "The name is too long." = "Nazwa jest za długa.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nowa gałąź zaczyna się od {0}. Niezatwierdzone zmiany przejdą razem z Tobą.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teraz najstarsze pliki, do {0} ({1}). Resztę dokończysz na innym dysku.";
@@ -857,6 +871,7 @@
 "There is no preview for this kind of file." = "Dla tego rodzaju pliku nie ma podglądu.";
 "There is no such file" = "Nie ma tego pliku";
 "There is no {0} in this repository." = "W tym repozytorium nie ma {0}.";
+"There is nothing to undo." = "Nie ma czego cofnąć.";
 "These branches have nothing in common." = "Te gałęzie nie mają nic wspólnego.";
 "These files go back to the last commit. The present versions go to the Trash." = "Te pliki wrócą do ostatniego zatwierdzenia. Obecne wersje trafią do Kosza.";
 "These files have no copy. The list says which ones and why." = "Te pliki nie mają kopii. Lista mówi, które to i dlaczego.";
@@ -891,6 +906,7 @@
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To działa tylko z plikami na komputerze. Najpierw skopiuj je z telefonu (F5).";
 "This year" = "Ten rok";
 "Tidy Up" = "Porządkuj";
+"tidying up commits|undo" = "porządkowanie zatwierdzeń";
 "Title Case" = "Jak W Tytule";
 "To" = "Do";
 "To add codecs, open Terminal and enter this command:" = "Aby dodać kodeki, otwórz Terminal i wpisz to polecenie:";
@@ -907,6 +923,8 @@
 "Typing filters the list" = "Pisanie filtruje listę";
 "Ubuntu cannot play this file by itself." = "Ubuntu nie potrafi samo odtworzyć tego pliku.";
 "Undo" = "Cofnij";
+"Undo: {0}" = "Cofnij: {0}";
+"Undone: {0}" = "Cofnięto: {0}";
 "Unlock the iPhone and tap “Trust”" = "Odblokuj iPhone'a i stuknij „Zaufaj”";
 "Unlock the phone and allow access to its files" = "Odblokuj telefon i zezwól na dostęp do plików";
 "Unlock the phone and allow access to its files." = "Odblokuj telefon i zezwól na dostęp do plików.";

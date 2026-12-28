@@ -896,3 +896,26 @@ fn the_chain_stays_short() {
     assert_eq!(fs::read_to_string(f.0.join("one/a.txt")).unwrap(), "44\n");
     assert_eq!(commits(&one, "", false).len(), 26);
 }
+
+#[test]
+fn a_broken_operation_is_taken_back() {
+    let f = Folder::new("undo-broken");
+    let one = f.repository("one");
+    f.write("one/a.txt", "changed\n");
+    let before = everything(&f, "one");
+    one.commit("Broken off", &status(&one).changes).unwrap();
+    // As if the program was killed before it wrote how the operation ended
+    let words = f.git("one", &["log", "-1", "--format=%B", "refs/margib/undo"]);
+    let after = f.git("one", &["rev-parse", "HEAD"]);
+    let words = words.replace(&format!("\"after\":\"{after}\""), "\"none\":\"\"");
+    assert!(!words.contains(&after));
+    let parents = f.git("one", &["log", "-1", "--format=%P", "refs/margib/undo"]);
+    let (earlier, state) = parents.split_once(' ').unwrap();
+    let tree = f.git("one", &["rev-parse", "refs/margib/undo^{tree}"]);
+    let entry = f.git("one", &["commit-tree", &tree, "-p", earlier, "-p", state, "-m", &words]);
+    f.git("one", &["update-ref", "refs/margib/undo", &entry]);
+    let (step, way) = one.last_way().unwrap().unwrap();
+    assert_eq!((step.after.as_ref(), way), (None, Way::Broken));
+    assert_eq!(one.undo(&step).unwrap().as_deref(), Some("Broken off"));
+    assert_eq!((everything(&f, "one"), one.last_way().unwrap()), (before, None));
+}

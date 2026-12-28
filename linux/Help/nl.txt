@@ -260,6 +260,7 @@ Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `
 ^gitLink: | Kopieert het adres van het bestand op GitHub, om het naar iemand te sturen.
 ^gitRestore: | Gaat terug naar de versie uit de laatste commit. De huidige gaat naar de prullenbak.
 - **Het Git-venster** heeft links de branches en tags, in het midden de geschiedenis als grafiek en rechts de gekozen commit. Klik met rechts op een branch, commit of bestand om te zien wat ermee kan.
+- Het Git-venster noteert de toestand vóór elke bewerking. `Ctrl+Z` of [Undo] onder in het venster maakt de laatste ongedaan, ook na opnieuw starten, zolang die niet op de server staat. Je bestanden gaan niet verloren. Programma’s die alles in de repository tonen, laten één item meer zien, `refs/margib/undo`; het wordt nooit verzonden.
 | `Ctrl+1` `Ctrl+2` | Wijzigingen of geschiedenis
 | `Ctrl+F` `Ctrl+Shift+F` | Zoekt in de geschiedenis of in de branches
 | `F6` | Gaat naar het volgende deel van het venster

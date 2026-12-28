@@ -260,6 +260,7 @@ Když složka patří do úložiště Git, cesta ukazuje jeho větev, napříkla
 ^gitLink: | Zkopíruje adresu souboru na GitHubu, abyste ji mohli někomu poslat.
 ^gitRestore: | Vrátí verzi z posledního commitu. Současná půjde do koše.
 - **Okno Git** má vlevo větve a značky, uprostřed historii nakreslenou jako graf a vpravo vybraný commit. Klikněte pravým tlačítkem na větev, commit nebo soubor a uvidíte, co s ním lze udělat.
+- Okno Git si zapisuje stav před každou operací. `Ctrl+Z` nebo [Undo] dole v okně vrátí poslední z nich, i po restartu, dokud není na serveru. Vaše soubory se neztratí. Programy, které ukazují vše v repozitáři, ukážou o jednu položku víc, `refs/margib/undo`; nikdy se neodesílá.
 | `Ctrl+1` `Ctrl+2` | Změny, nebo historie
 | `Ctrl+F` `Ctrl+Shift+F` | Hledá v historii, nebo mezi větvemi
 | `F6` | Přejde na další část okna

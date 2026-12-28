@@ -238,6 +238,11 @@ impl Repository {
         Ok(None)
     }
 
+    /// The last operation and whether it can be taken back.
+    pub fn last_way(&self) -> Result<Option<(Step, Way)>> {
+        self.last_step()?.map(|step| self.way_back(&step).map(|way| (step, way))).transpose()
+    }
+
     /// Whether the last operation can be taken back.
     pub fn way_back(&self, step: &Step) -> Result<Way> {
         if step.operation == Operation::DropStash {

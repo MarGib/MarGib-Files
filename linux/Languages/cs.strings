@@ -131,6 +131,7 @@
 "Commits to pull: {0}" = "Commity ke stažení: {0}";
 "Commits to send: {0}" = "Commity k odeslání: {0}";
 "Committed files: {0}" = "Soubory v commitu: {0}";
+"commit|undo" = "commit";
 "Compare Panels" = "Porovnat panely";
 "Compare Selected" = "Porovnat vybrané";
 "Compare Text Files (Left ↔ Right)" = "Porovnat textové soubory (vlevo ↔ vpravo)";
@@ -173,9 +174,11 @@
 "Copy to the disk {0}" = "Zkopírovat na disk {0}";
 "Copy:" = "Kopírování:";
 "Copying" = "Kopírování";
+"copying commits|undo" = "převzetí commitů";
 "Copying from {0} is under way. It continues when you open the program again." = "Probíhá kopírování z {0}. Bude pokračovat, až program znovu otevřete.";
 "Copying speed limit:" = "Omezení rychlosti kopírování:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Správné: {0}\nZměněné: {1}\nChybějící: {2}";
+"correction of a commit|undo" = "oprava commitu";
 "Create" = "Vytvořit";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "Created" = "Vytvořeno";
@@ -205,6 +208,9 @@
 "deleted" = "smazaný";
 "Deleted from the phone" = "Smazáno z telefonu";
 "Deleted from the phone: {0} ({1} freed)" = "Smazáno z telefonu: {0} (uvolněno {1})";
+"deleting a branch|undo" = "smazání větve";
+"deleting a tag|undo" = "smazání značky";
+"deleting changes put aside|undo" = "smazání odložených změn";
 "Deleting from the phone…" = "Mazání z telefonu…";
 "Deleting…" = "Mazání…";
 "Describe the changes" = "Popište změny";
@@ -388,6 +394,7 @@
 "It could not be installed." = "Instalace se nezdařila.";
 "It does not exist any more." = "Už neexistuje.";
 "It has no verified copy." = "Nemá ověřenou kopii.";
+"It is already on the server, so it cannot be undone." = "Už je to na serveru, takže to nelze vrátit zpět.";
 "It is no longer in the Trash." = "Už to není v koši.";
 "It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
 "It was not among the confirmed files." = "Nebyl mezi potvrzenými soubory.";
@@ -444,6 +451,7 @@
 "Match Case" = "Rozlišovat velikost písmen";
 "may hold a password or a key" = "může obsahovat heslo nebo klíč";
 "merge" = "sloučení";
+"merge|undo" = "sloučení";
 "Metadata and EXIF…" = "Metadata a EXIF…";
 "Mine" = "Moje";
 "Minify JSON" = "Zmenšit JSON";
@@ -463,6 +471,7 @@
 "Move to Trash" = "Přesunout do koše";
 "Move:" = "Přesun:";
 "Moved to Trash: {0}" = "V koši: {0}";
+"moving a branch|undo" = "přesun větve";
 "Music" = "Hudba";
 "Mute (M)" = "Ztlumit (M)";
 "My commands" = "Moje příkazy";
@@ -597,6 +606,7 @@
 "Protocol:" = "Protokol:";
 "Pull" = "Stáhnout";
 "Pulling changes…" = "Stahování změn…";
+"pull|undo" = "stažení";
 "Purple" = "Fialová";
 "Purple|icons" = "Fialové";
 "Push" = "Odeslat";
@@ -645,9 +655,11 @@
 "Restored. The previous versions are in the Trash." = "Obnoveno. Předchozí verze jsou v koši.";
 "Result" = "Výsledek";
 "Retry failed" = "Opakovat neúspěšné";
+"Return to the State Before" = "Obnovit předchozí stav";
 "Right panel" = "Pravý panel";
 "Rotate (R, Shift+R)" = "Otočit (R, Shift+R)";
 "Run in Terminal" = "Spustit v Terminálu";
+"safe undoing|undo" = "bezpečné vrácení";
 "Safely eject" = "Bezpečně vysunout";
 "Sahara" = "Sahara";
 "Sakura" = "Sakura";
@@ -731,6 +743,7 @@
 "Solve the Conflict" = "Vyřešit konflikt";
 "Some characters do not exist in this encoding." = "Některé znaky v tomto kódování neexistují.";
 "Some files differ." = "Některé soubory se liší.";
+"Something has changed since then, so it is not undone automatically." = "Od té doby se něco změnilo, proto se to nevrátí zpět automaticky.";
 "Something with this name is already there." = "Něco s tímto názvem už existuje.";
 "Sort by" = "Řadit podle";
 "Sort Lines A to Z" = "Seřadit řádky od A do Z";
@@ -804,6 +817,7 @@
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "Nainstalovaný Git ({0}) je příliš starý. Je potřeba verze {1} nebo novější.";
 "The largest files:" = "Největší soubory:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Poslední instalace byla přerušena. Dokončíte ji tak, že otevřete Terminál a zadáte tento příkaz:";
+"The last operation was interrupted." = "Poslední operace byla přerušena.";
 "The name is too long." = "Název je příliš dlouhý.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "Nová větev začíná u {0}. Necommitnuté změny jdou s vámi.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Teď nejstarší soubory, do {0} ({1}). Zbytek dokončíte na jiném disku.";
@@ -857,6 +871,7 @@
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no such file" = "Tento soubor zde není";
 "There is no {0} in this repository." = "V tomto repozitáři není {0}.";
+"There is nothing to undo." = "Není co vrátit zpět.";
 "These branches have nothing in common." = "Tyto větve nemají nic společného.";
 "These files go back to the last commit. The present versions go to the Trash." = "Tyto soubory se vrátí k poslednímu commitu. Současné verze půjdou do koše.";
 "These files have no copy. The list says which ones and why." = "Tyto soubory nemají kopii. Seznam uvádí, které to jsou a proč.";
@@ -891,6 +906,7 @@
 "This works only with files on the computer. Copy them from the phone first (F5)." = "To funguje jen se soubory v počítači. Nejdřív je zkopírujte z telefonu (F5).";
 "This year" = "Letos";
 "Tidy Up" = "Uspořádat";
+"tidying up commits|undo" = "uspořádání commitů";
 "Title Case" = "Jako V Nadpisu";
 "To" = "Do";
 "To add codecs, open Terminal and enter this command:" = "Kodeky přidáte tak, že otevřete Terminál a zadáte tento příkaz:";
@@ -907,6 +923,8 @@
 "Typing filters the list" = "Psaním se filtruje seznam";
 "Ubuntu cannot play this file by itself." = "Ubuntu tento soubor samo přehrát neumí.";
 "Undo" = "Zpět";
+"Undo: {0}" = "Vrátit zpět: {0}";
+"Undone: {0}" = "Vráceno zpět: {0}";
 "Unlock the iPhone and tap “Trust”" = "Odemkněte iPhone a klepněte na „Důvěřovat“";
 "Unlock the phone and allow access to its files" = "Odemkněte telefon a povolte přístup k souborům";
 "Unlock the phone and allow access to its files." = "Odemkněte telefon a povolte přístup k souborům.";

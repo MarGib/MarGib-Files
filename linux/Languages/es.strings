@@ -131,6 +131,7 @@
 "Commits to pull: {0}" = "Commits por descargar: {0}";
 "Commits to send: {0}" = "Commits por enviar: {0}";
 "Committed files: {0}" = "Archivos en el commit: {0}";
+"commit|undo" = "commit";
 "Compare Panels" = "Comparar paneles";
 "Compare Selected" = "Comparar seleccionados";
 "Compare Text Files (Left ↔ Right)" = "Comparar archivos de texto (izquierda ↔ derecha)";
@@ -173,9 +174,11 @@
 "Copy to the disk {0}" = "Copiar al disco {0}";
 "Copy:" = "Copia:";
 "Copying" = "Copia";
+"copying commits|undo" = "copia de commits";
 "Copying from {0} is under way. It continues when you open the program again." = "Se está copiando desde {0}. Continuará cuando vuelvas a abrir el programa.";
 "Copying speed limit:" = "Límite de velocidad al copiar:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correctos: {0}\nModificados: {1}\nAusentes: {2}";
+"correction of a commit|undo" = "corrección de un commit";
 "Create" = "Crear";
 "Create .sha256 Manifest" = "Crear lista .sha256";
 "Created" = "Creado";
@@ -205,6 +208,9 @@
 "deleted" = "eliminado";
 "Deleted from the phone" = "Eliminado del teléfono";
 "Deleted from the phone: {0} ({1} freed)" = "Eliminados del teléfono: {0} ({1} liberados)";
+"deleting a branch|undo" = "eliminación de una rama";
+"deleting a tag|undo" = "eliminación de una etiqueta";
+"deleting changes put aside|undo" = "eliminación de cambios apartados";
 "Deleting from the phone…" = "Eliminando del teléfono…";
 "Deleting…" = "Eliminando…";
 "Describe the changes" = "Describe los cambios";
@@ -388,6 +394,7 @@
 "It could not be installed." = "No se pudo instalar.";
 "It does not exist any more." = "Ya no existe.";
 "It has no verified copy." = "No tiene copia verificada.";
+"It is already on the server, so it cannot be undone." = "Ya está en el servidor, así que no se puede deshacer.";
 "It is no longer in the Trash." = "Ya no está en la Papelera.";
 "It stays on this computer until you push it." = "Se queda en este equipo hasta que lo envíes.";
 "It was not among the confirmed files." = "No estaba entre los archivos confirmados.";
@@ -444,6 +451,7 @@
 "Match Case" = "Distinguir mayúsculas";
 "may hold a password or a key" = "puede contener una contraseña o una clave";
 "merge" = "fusión";
+"merge|undo" = "fusión";
 "Metadata and EXIF…" = "Metadatos y EXIF…";
 "Mine" = "Las mías";
 "Minify JSON" = "Compactar JSON";
@@ -463,6 +471,7 @@
 "Move to Trash" = "Mover a la Papelera";
 "Move:" = "Traslado:";
 "Moved to Trash: {0}" = "En la Papelera: {0}";
+"moving a branch|undo" = "traslado de una rama";
 "Music" = "Música";
 "Mute (M)" = "Silenciar (M)";
 "My commands" = "Mis comandos";
@@ -597,6 +606,7 @@
 "Protocol:" = "Protocolo:";
 "Pull" = "Descargar";
 "Pulling changes…" = "Descargando cambios…";
+"pull|undo" = "descarga";
 "Purple" = "Morado";
 "Purple|icons" = "Morado";
 "Push" = "Enviar";
@@ -645,9 +655,11 @@
 "Restored. The previous versions are in the Trash." = "Restaurado. Las versiones anteriores están en la papelera.";
 "Result" = "Resultado";
 "Retry failed" = "Reintentar los fallidos";
+"Return to the State Before" = "Volver al estado anterior";
 "Right panel" = "Panel derecho";
 "Rotate (R, Shift+R)" = "Girar (R, Mayús+R)";
 "Run in Terminal" = "Ejecutar en Terminal";
+"safe undoing|undo" = "anulación segura";
 "Safely eject" = "Expulsar con seguridad";
 "Sahara" = "Sáhara";
 "Sakura" = "Sakura";
@@ -731,6 +743,7 @@
 "Solve the Conflict" = "Resolver el conflicto";
 "Some characters do not exist in this encoding." = "Algunos caracteres no existen en esta codificación.";
 "Some files differ." = "Algunos archivos son distintos.";
+"Something has changed since then, so it is not undone automatically." = "Algo ha cambiado desde entonces, así que no se deshace automáticamente.";
 "Something with this name is already there." = "Ya existe algo con ese nombre.";
 "Sort by" = "Ordenar por";
 "Sort Lines A to Z" = "Ordenar líneas de la A a la Z";
@@ -804,6 +817,7 @@
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "El Git instalado ({0}) es demasiado antiguo. Se necesita la versión {1} o posterior.";
 "The largest files:" = "Los archivos más grandes:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La última instalación se interrumpió. Para terminarla, abre la Terminal y escribe esta orden:";
+"The last operation was interrupted." = "La última operación se interrumpió.";
 "The name is too long." = "El nombre es demasiado largo.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "La nueva rama empieza en {0}. Los cambios sin commit van contigo.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Ahora los archivos más antiguos, hasta el {0} ({1}). El resto lo terminas en otro disco.";
@@ -857,6 +871,7 @@
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
 "There is no such file" = "No existe este archivo";
 "There is no {0} in this repository." = "No hay {0} en este repositorio.";
+"There is nothing to undo." = "No hay nada que deshacer.";
 "These branches have nothing in common." = "Estas ramas no tienen nada en común.";
 "These files go back to the last commit. The present versions go to the Trash." = "Estos archivos vuelven al último commit. Las versiones actuales van a la papelera.";
 "These files have no copy. The list says which ones and why." = "Estos archivos no tienen copia. La lista dice cuáles son y por qué.";
@@ -891,6 +906,7 @@
 "This works only with files on the computer. Copy them from the phone first (F5)." = "Esto solo funciona con archivos del ordenador. Cópialos primero del teléfono (F5).";
 "This year" = "Este año";
 "Tidy Up" = "Ordenar";
+"tidying up commits|undo" = "orden de los commits";
 "Title Case" = "Como En Un Título";
 "To" = "Hasta";
 "To add codecs, open Terminal and enter this command:" = "Para añadir códecs, abre la Terminal y escribe esta orden:";
@@ -907,6 +923,8 @@
 "Typing filters the list" = "Al escribir se filtra la lista";
 "Ubuntu cannot play this file by itself." = "Ubuntu no puede reproducir este archivo por sí solo.";
 "Undo" = "Deshacer";
+"Undo: {0}" = "Deshacer: {0}";
+"Undone: {0}" = "Deshecho: {0}";
 "Unlock the iPhone and tap “Trust”" = "Desbloquea el iPhone y toca “Confiar”";
 "Unlock the phone and allow access to its files" = "Desbloquea el teléfono y permite el acceso a sus archivos";
 "Unlock the phone and allow access to its files." = "Desbloquea el teléfono y permite el acceso a sus archivos.";

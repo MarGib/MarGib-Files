@@ -884,9 +884,17 @@ impl App {
     pub fn git_pull(self: &Rc<Self>, desk: Desk, repo: Rc<Repo>) {
         let app = self.clone();
         spawn(async move {
-            let pull = |r: &Repository, cancel: &Cancel| r.pull(cancel, &mut counter(cancel));
-            if app.run_git(&desk, &repo, t("Pull"), Some(t("Pulling changes…")), pull).await.is_some() {
-                desk.say(&app, t("You have the latest version."));
+            let pull = |r: &Repository, cancel: &Cancel| {
+                let last = r.last_step()?;
+                r.pull(cancel, &mut counter(cancel))?;
+                Ok(r.last_step()? != last)
+            };
+            if let Some(is_new) = app.run_git(&desk, &repo, t("Pull"), Some(t("Pulling changes…")), pull).await {
+                let done = t("You have the latest version.");
+                match &desk {
+                    Desk::Window(own) if is_new => own.say_done(done),
+                    _ => desk.say(&app, done),
+                }
                 app.repo_changed(&repo);
             }
         });

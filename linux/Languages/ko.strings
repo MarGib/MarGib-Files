@@ -131,6 +131,7 @@
 "Commits to pull: {0}" = "가져올 커밋: {0}";
 "Commits to send: {0}" = "푸시할 커밋: {0}";
 "Committed files: {0}" = "커밋한 파일: {0}";
+"commit|undo" = "커밋";
 "Compare Panels" = "패널 비교";
 "Compare Selected" = "선택 항목 비교";
 "Compare Text Files (Left ↔ Right)" = "텍스트 파일 비교 (왼쪽 ↔ 오른쪽)";
@@ -173,9 +174,11 @@
 "Copy to the disk {0}" = "디스크 {0}에 복사";
 "Copy:" = "복사:";
 "Copying" = "복사 중";
+"copying commits|undo" = "커밋 복사";
 "Copying from {0} is under way. It continues when you open the program again." = "{0}에서 복사하는 중입니다. 프로그램을 다시 열면 계속됩니다.";
 "Copying speed limit:" = "복사 속도 제한:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "일치: {0}\n변경됨: {1}\n누락됨: {2}";
+"correction of a commit|undo" = "커밋 수정";
 "Create" = "만들기";
 "Create .sha256 Manifest" = ".sha256 체크섬 목록 만들기";
 "Created" = "만든 날짜";
@@ -205,6 +208,9 @@
 "deleted" = "삭제됨";
 "Deleted from the phone" = "휴대전화에서 삭제됨";
 "Deleted from the phone: {0} ({1} freed)" = "휴대전화에서 삭제함: {0} ({1} 확보)";
+"deleting a branch|undo" = "브랜치 삭제";
+"deleting a tag|undo" = "태그 삭제";
+"deleting changes put aside|undo" = "보관한 변경 사항 삭제";
 "Deleting from the phone…" = "휴대전화에서 삭제하는 중…";
 "Deleting…" = "삭제하는 중…";
 "Describe the changes" = "변경 사항을 설명하세요";
@@ -388,6 +394,7 @@
 "It could not be installed." = "설치하지 못했습니다.";
 "It does not exist any more." = "더 이상 존재하지 않습니다.";
 "It has no verified copy." = "확인된 사본이 없습니다.";
+"It is already on the server, so it cannot be undone." = "이미 서버에 있으므로 실행 취소할 수 없습니다.";
 "It is no longer in the Trash." = "휴지통에 더 이상 없습니다.";
 "It stays on this computer until you push it." = "푸시하기 전까지 이 컴퓨터에만 있습니다.";
 "It was not among the confirmed files." = "삭제하기로 승인한 파일에 포함되지 않았습니다.";
@@ -444,6 +451,7 @@
 "Match Case" = "대소문자 구분";
 "may hold a password or a key" = "암호나 키가 있을 수 있음";
 "merge" = "병합";
+"merge|undo" = "병합";
 "Metadata and EXIF…" = "메타데이터 및 EXIF…";
 "Mine" = "내 것";
 "Minify JSON" = "JSON 압축";
@@ -463,6 +471,7 @@
 "Move to Trash" = "휴지통으로 이동";
 "Move:" = "이동:";
 "Moved to Trash: {0}" = "휴지통으로 이동함: {0}";
+"moving a branch|undo" = "브랜치 이동";
 "Music" = "음악";
 "Mute (M)" = "음소거 (M)";
 "My commands" = "나의 명령";
@@ -597,6 +606,7 @@
 "Protocol:" = "프로토콜:";
 "Pull" = "풀";
 "Pulling changes…" = "변경 사항을 가져오는 중…";
+"pull|undo" = "풀";
 "Purple" = "보라색";
 "Purple|icons" = "보라색";
 "Push" = "푸시";
@@ -645,9 +655,11 @@
 "Restored. The previous versions are in the Trash." = "복원했습니다. 직전 버전은 휴지통에 있습니다.";
 "Result" = "결과";
 "Retry failed" = "실패한 항목 다시 시도";
+"Return to the State Before" = "이전 상태로 되돌리기";
 "Right panel" = "오른쪽 패널";
 "Rotate (R, Shift+R)" = "회전 (R, Shift+R)";
 "Run in Terminal" = "터미널에서 실행";
+"safe undoing|undo" = "안전한 되돌리기";
 "Safely eject" = "안전하게 제거";
 "Sahara" = "사하라";
 "Sakura" = "벚꽃";
@@ -731,6 +743,7 @@
 "Solve the Conflict" = "충돌 해결";
 "Some characters do not exist in this encoding." = "이 인코딩에 없는 문자가 있습니다.";
 "Some files differ." = "일부 파일이 다릅니다.";
+"Something has changed since then, so it is not undone automatically." = "그 이후 변경된 내용이 있어 자동으로 실행 취소하지 않습니다.";
 "Something with this name is already there." = "같은 이름의 항목이 이미 있습니다.";
 "Sort by" = "정렬 기준";
 "Sort Lines A to Z" = "행을 오름차순으로 정렬";
@@ -804,6 +817,7 @@
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "설치된 Git({0})이 너무 오래되었습니다. 버전 {1} 이상이 필요합니다.";
 "The largest files:" = "가장 큰 파일:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "지난번 설치가 중단되었습니다. 완료하려면 터미널을 열고 다음 명령을 입력하세요:";
+"The last operation was interrupted." = "마지막 작업이 중단되었습니다.";
 "The name is too long." = "이름이 너무 깁니다.";
 "The new branch begins at {0}. Changes that are not committed go with you." = "새 브랜치는 {0}에서 시작합니다. 커밋하지 않은 변경 사항도 함께 옮겨집니다.";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "지금은 가장 오래된 파일부터 {0}까지 복사합니다 ({1}). 나머지는 다른 디스크에 마저 복사합니다.";
@@ -857,6 +871,7 @@
 "There is no preview for this kind of file." = "이 종류의 파일은 미리 볼 수 없습니다.";
 "There is no such file" = "이 파일이 없음";
 "There is no {0} in this repository." = "이 저장소에 {0}이(가) 없습니다.";
+"There is nothing to undo." = "실행 취소할 작업이 없습니다.";
 "These branches have nothing in common." = "이 브랜치들에는 공통된 기록이 없습니다.";
 "These files go back to the last commit. The present versions go to the Trash." = "이 파일들을 마지막 커밋 상태로 되돌립니다. 현재 버전은 휴지통으로 이동합니다.";
 "These files have no copy. The list says which ones and why." = "이 파일들은 복사본이 없습니다. 어떤 파일인지와 그 이유는 목록에 나와 있습니다.";
@@ -891,6 +906,7 @@
 "This works only with files on the computer. Copy them from the phone first (F5)." = "이 기능은 컴퓨터에 있는 파일에만 쓸 수 있습니다. 먼저 휴대전화에서 복사하세요(F5).";
 "This year" = "올해";
 "Tidy Up" = "정리";
+"tidying up commits|undo" = "커밋 정리";
 "Title Case" = "단어 첫 글자를 대문자로";
 "To" = "종료일";
 "To add codecs, open Terminal and enter this command:" = "코덱을 추가하려면 터미널을 열고 다음 명령을 입력하세요:";
@@ -907,6 +923,8 @@
 "Typing filters the list" = "입력하면 목록 필터링";
 "Ubuntu cannot play this file by itself." = "Ubuntu 자체로는 이 파일을 재생할 수 없습니다.";
 "Undo" = "실행 취소";
+"Undo: {0}" = "실행 취소: {0}";
+"Undone: {0}" = "실행 취소함: {0}";
 "Unlock the iPhone and tap “Trust”" = "iPhone의 잠금을 해제하고 “신뢰”를 탭";
 "Unlock the phone and allow access to its files" = "휴대전화의 잠금을 해제하고 파일 접근을 허용";
 "Unlock the phone and allow access to its files." = "휴대전화의 잠금을 해제하고 파일 접근을 허용하세요.";

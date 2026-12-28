@@ -260,6 +260,7 @@ When the folder belongs to a Git repository, the path shows its branch, for exam
 ^gitLink: | Copies the address of the file on GitHub, to send it to somebody.
 ^gitRestore: | Goes back to the version from the last commit. The present one goes to the Trash.
 - **The Git window** has the branches and tags on the left, the history drawn as a graph in the middle, and the chosen commit on the right. Right-click a branch, commit or file to see what can be done with it.
+- The Git window writes down the state before each operation. `Ctrl+Z` or [Undo] below the window takes the last one back, also after a restart, as long as it is not on the server. Your files are not lost. Programs that show everything in the repository show one more entry, `refs/margib/undo`; it is never sent.
 | `Ctrl+1` `Ctrl+2` | Changes, or history
 | `Ctrl+F` `Ctrl+Shift+F` | Searches in the history, or among the branches
 | `F6` | Goes to the next part of the window

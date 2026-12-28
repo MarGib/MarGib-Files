@@ -260,6 +260,7 @@ Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beisp
 ^gitLink: | Kopiert die Adresse der Datei auf GitHub, um sie jemandem zu schicken.
 ^gitRestore: | Kehrt zur Version aus dem letzten Commit zurück. Die jetzige kommt in den Papierkorb.
 - **Das Git-Fenster** zeigt links die Branches und Tags, in der Mitte den Verlauf als Graph und rechts den gewählten Commit. Ein Rechtsklick auf Branch, Commit oder Datei zeigt, was damit möglich ist.
+- Das Git-Fenster merkt sich den Zustand vor jedem Vorgang. `Ctrl+Z` oder [Undo] unten im Fenster macht den letzten rückgängig, auch nach einem Neustart, solange er nicht auf dem Server ist. Deine Dateien gehen nicht verloren. Programme, die alles im Repository zeigen, zeigen einen Eintrag mehr, `refs/margib/undo`; er wird nie gesendet.
 | `Ctrl+1` `Ctrl+2` | Änderungen oder Verlauf
 | `Ctrl+F` `Ctrl+Shift+F` | Sucht im Verlauf oder in den Branches
 | `F6` | Geht zum nächsten Teil des Fensters

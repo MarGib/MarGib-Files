@@ -260,6 +260,7 @@ Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exem
 ^gitLink: | Copia o endereço do arquivo no GitHub, para enviar a alguém.
 ^gitRestore: | Volta à versão do último commit. A atual vai para a Lixeira.
 - **A janela Git** tem à esquerda os ramos e as etiquetas, no meio o histórico desenhado como gráfico e à direita o commit escolhido. Clique com o botão direito em um ramo, commit ou arquivo para ver o que dá para fazer.
+- A janela do Git anota o estado antes de cada operação. `Ctrl+Z` ou [Undo] na parte de baixo da janela desfaz a última, mesmo depois de reiniciar, enquanto ela não estiver no servidor. Seus arquivos não se perdem. Programas que mostram tudo no repositório mostram uma entrada a mais, `refs/margib/undo`; ela nunca é enviada.
 | `Ctrl+1` `Ctrl+2` | Alterações ou histórico
 | `Ctrl+F` `Ctrl+Shift+F` | Procura no histórico ou entre os ramos
 | `F6` | Passa para a próxima parte da janela

@@ -21,6 +21,7 @@ use margib_core::git::branches::Branch;
 use margib_core::git::changes::Doubt;
 use margib_core::git::history::Filter;
 use margib_core::git::status::{Change, Next, Sign};
+use margib_core::git::undo::{Operation, Step, Way};
 use margib_core::text::{t, tf};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -59,6 +60,9 @@ pub struct GitWindow {
     note: gtk::Label,
     foot: gtk::Box,
     stop: gtk::Button,
+    back: gtk::Button,
+    /// The last operation that a button can take back
+    last: RefCell<Option<(Step, Way)>>,
     work: RefCell<Option<Cancel>>,
     said: Cell<u32>,
 
@@ -148,6 +152,8 @@ impl GitWindow {
             note: label("", "status"),
             foot: gtk::Box::builder().spacing(10).css_classes(["gitfoot"]).visible(false).build(),
             stop: make(t("Cancel"), "button"),
+            back: make("", "button"),
+            last: Default::default(),
             work: Default::default(),
             said: Default::default(),
             files: Files::new(true),
@@ -206,6 +212,8 @@ impl GitWindow {
         self.foot.append(&self.note);
         self.stop.set_visible(false);
         self.foot.append(&self.stop);
+        self.back.set_visible(false);
+        self.foot.append(&self.back);
         body.append(&self.foot);
     }
 
@@ -324,6 +332,9 @@ impl GitWindow {
         let changed = on(|w| w.show_count());
         self.message.buffer().connect_changed(move |_| changed());
 
+        let undo = on(|w| w.undo());
+        self.back.connect_clicked(move |_| undo());
+
         let own = Rc::downgrade(self);
         let keys = super::keys::first(move |key, code, state| {
             let Some(own) = own.upgrade() else { return glib::Propagation::Proceed };
@@ -333,6 +344,8 @@ impl GitWindow {
                 gdk::Key::Return if ctrl => own.start_commit(false),
                 gdk::Key::w if ctrl => own.window.close(),
                 gdk::Key::e if ctrl => own.compare(),
+                // In a text field it takes back what was typed
+                gdk::Key::z if ctrl && !shift && !own.is_typing() => own.undo(),
                 gdk::Key::_1 if ctrl => own.go_to(Page::Changes),
                 gdk::Key::_2 if ctrl => own.go_to(Page::Log),
                 gdk::Key::f if ctrl && shift => {
@@ -465,7 +478,10 @@ impl GitWindow {
             &self.app,
             &self.name,
             Some(at),
-            vec![Entry::Head(self.app.repo_head(&self.repo, &Desk::Window(self.clone()))), Entry::Line, self.app.branch_list(&self.repo, &Desk::Window(self.clone()))],
+            [Entry::Head(self.app.repo_head(&self.repo, &Desk::Window(self.clone()))), Entry::Line, self.app.branch_list(&self.repo, &Desk::Window(self.clone()))]
+                .into_iter()
+                .chain(self.undo_entry())
+                .collect(),
         );
     }
 
@@ -541,12 +557,23 @@ impl GitWindow {
 
     /// Stays for a few seconds in the bottom line.
     pub fn say(self: &Rc<Self>, text: &str) {
+        self.say_with(text, None, Duration::from_secs(6));
+    }
+
+    /// The same with a button that takes the operation back.
+    pub fn say_done(self: &Rc<Self>, text: &str) {
+        self.say_with(text, Some(t("Undo")), Duration::from_secs(10));
+    }
+
+    fn say_with(self: &Rc<Self>, text: &str, back: Option<&str>, time: Duration) {
         self.said.set(self.said.get() + 1);
         self.note.set_text(text);
+        self.back.set_visible(back.is_some());
+        self.back.set_label(back.unwrap_or_default());
         self.foot.set_visible(true);
         self.note.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
         let (own, number) = (Rc::downgrade(self), self.said.get());
-        glib::timeout_add_local_once(Duration::from_secs(6), move || {
+        glib::timeout_add_local_once(time, move || {
             if let Some(own) = own.upgrade().filter(|w| w.said.get() == number) {
                 own.note.set_text("");
                 own.foot.set_visible(false);
@@ -559,6 +586,7 @@ impl GitWindow {
         self.said.set(self.said.get() + 1);
         self.note.set_text(text);
         self.stop.set_visible(cancel.is_some());
+        self.back.set_visible(false);
         self.foot.set_visible(!text.is_empty());
         self.work.replace(cancel.cloned());
         self.show_buttons();
@@ -567,6 +595,60 @@ impl GitWindow {
     fn cancel(&self) {
         if let Some(work) = self.work.borrow().as_ref() {
             work.cancel();
+        }
+    }
+
+    // ── The way back ──
+
+    fn undo_entry(self: &Rc<Self>) -> Option<Entry> {
+        let last = self.last.borrow();
+        let (step, way) = last.as_ref().filter(|(_, way)| *way != Way::Sent)?;
+        let title = if *way == Way::Broken { t("Return to the State Before").into() } else { tf("Undo: {0}", &[&name(step.operation)]) };
+        let own = self.clone();
+        Some(Entry::Choice(Choice { keys: "Ctrl+Z", ..Choice::new(&title, || false, move || own.undo()) }))
+    }
+
+    /// Whether a text field has the cursor.
+    fn is_typing(&self) -> bool {
+        gtk::prelude::GtkWindowExt::focus(&self.window).is_some_and(|w| w.is::<gtk::Editable>() || w.is::<gtk::TextView>())
+    }
+
+    /// Takes the last operation back. What it is, is asked anew, because another program may have been here.
+    fn undo(self: &Rc<Self>) {
+        if self.work.borrow().is_some() || self.is_committing.replace(true) {
+            return;
+        }
+        self.show_count();
+        let own = self.clone();
+        spawn(async move {
+            own.undo_now().await;
+            own.is_committing.set(false);
+            own.show_count();
+        });
+    }
+
+    async fn undo_now(self: &Rc<Self>) {
+        let desk = Desk::Window(self.clone());
+        let undo = |r: &Repository, _: &Cancel| {
+            let Some(step) = r.last_step()? else { return Ok(None) };
+            let way = r.way_back(&step)?;
+            let words = if matches!(way, Way::Free | Way::Broken) { r.undo(&step)? } else { None };
+            Ok(Some((step, way, words)))
+        };
+        let Some(done) = self.app.run_git(&desk, &self.repo, t("Undo"), None, undo).await else { return };
+        match done {
+            None => self.say(t("There is nothing to undo.")),
+            Some((_, Way::Sent, _)) => self.say(t("It is already on the server, so it cannot be undone.")),
+            Some((_, Way::Changed, _)) => self.say(t("Something has changed since then, so it is not undone automatically.")),
+            Some((step, _, words)) => {
+                if let Some(words) = words {
+                    let typed = self.message_text();
+                    self.message.buffer().set_text(&if typed.is_empty() { words } else { format!("{words}\n\n{typed}") });
+                }
+                self.say(&tf("Undone: {0}", &[&name(step.operation)]));
+                self.app.repo_changed(&self.repo);
+                self.app.read_whole_repo(&self.repo);
+            }
         }
     }
 
@@ -580,11 +662,16 @@ impl GitWindow {
             let read = move || {
                 let status = repository.with_new_files(status)?;
                 let doubts: Vec<_> = status.changes.iter().map(|c| repository.doubt(c)).collect();
-                Ok::<_, margib_core::git::Problem>((status.changes, doubts, repository.author()?, repository.target().ok().flatten()))
+                Ok::<_, margib_core::git::Problem>((status.changes, doubts, repository.author()?, repository.target().ok().flatten(), repository.last_way().ok().flatten()))
             };
-            let Ok(Ok((changes, doubts, author, target))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((changes, doubts, author, target, last))) = gio::spawn_blocking(read).await else { return };
             if own.list_number.get() != number {
                 return;
+            }
+            let is_broken = last.as_ref().is_some_and(|l| l.1 == Way::Broken);
+            let was_broken = own.last.replace(last).is_some_and(|l| l.1 == Way::Broken);
+            if is_broken && !was_broken && own.work.borrow().is_none() {
+                own.say_with(t("The last operation was interrupted."), Some(t("Return to the State Before")), Duration::from_secs(60));
             }
             let files = {
                 let mut decided = own.decided.borrow_mut();
@@ -747,8 +834,25 @@ impl GitWindow {
         self.message.buffer().set_text("");
         // What was left out stays left out
         self.decided.borrow_mut().retain(|path, _| !committed.contains(path));
-        self.say(&tf("Committed files: {0}", &[&count]));
+        self.say_done(&tf("Committed files: {0}", &[&count]));
         self.app.read_whole_repo(&self.repo);
         true
     }
+}
+
+/// An operation after "Undo: ".
+fn name(operation: Operation) -> &'static str {
+    t(match operation {
+        Operation::Commit => "commit|undo",
+        Operation::Amend => "correction of a commit|undo",
+        Operation::Pull => "pull|undo",
+        Operation::Merge => "merge|undo",
+        Operation::Rebase => "moving a branch|undo",
+        Operation::Tidy => "tidying up commits|undo",
+        Operation::Revert => "safe undoing|undo",
+        Operation::Move => "copying commits|undo",
+        Operation::DeleteBranch => "deleting a branch|undo",
+        Operation::DeleteTag => "deleting a tag|undo",
+        Operation::DropStash => "deleting changes put aside|undo",
+    })
 }

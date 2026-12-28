@@ -131,6 +131,7 @@
 "Commits to pull: {0}" = "プルするコミット: {0}";
 "Commits to send: {0}" = "プッシュするコミット: {0}";
 "Committed files: {0}" = "コミットしたファイル: {0}";
+"commit|undo" = "コミット";
 "Compare Panels" = "パネルを比較";
 "Compare Selected" = "選択項目を比較";
 "Compare Text Files (Left ↔ Right)" = "テキストファイルを比較 (左 ↔ 右)";
@@ -173,9 +174,11 @@
 "Copy to the disk {0}" = "ディスク「{0}」にコピー";
 "Copy:" = "コピー:";
 "Copying" = "コピー中";
+"copying commits|undo" = "コミットのコピー";
 "Copying from {0} is under way. It continues when you open the program again." = "{0}からコピーしています。プログラムをもう一度開くと再開します。";
 "Copying speed limit:" = "コピー速度の上限:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "一致: {0}\n変更あり: {1}\n見つからない: {2}";
+"correction of a commit|undo" = "コミットの修正";
 "Create" = "作成";
 "Create .sha256 Manifest" = ".sha256チェックサム一覧を作成";
 "Created" = "作成日";
@@ -205,6 +208,9 @@
 "deleted" = "削除";
 "Deleted from the phone" = "スマートフォンから削除済み";
 "Deleted from the phone: {0} ({1} freed)" = "スマートフォンから削除しました: {0}（{1}を解放）";
+"deleting a branch|undo" = "ブランチの削除";
+"deleting a tag|undo" = "タグの削除";
+"deleting changes put aside|undo" = "退避した変更の削除";
 "Deleting from the phone…" = "スマートフォンから削除中…";
 "Deleting…" = "削除中…";
 "Describe the changes" = "変更内容を説明してください";
@@ -388,6 +394,7 @@
 "It could not be installed." = "インストールできませんでした。";
 "It does not exist any more." = "もう存在しません。";
 "It has no verified copy." = "検証済みのコピーがありません。";
+"It is already on the server, so it cannot be undone." = "すでにサーバーにあるため、元に戻せません。";
 "It is no longer in the Trash." = "ゴミ箱にはもうありません。";
 "It stays on this computer until you push it." = "プッシュするまでこのコンピューターに残ります。";
 "It was not among the confirmed files." = "削除を承認したファイルに含まれていません。";
@@ -444,6 +451,7 @@
 "Match Case" = "大文字と小文字を区別";
 "may hold a password or a key" = "パスワードまたは鍵を含む可能性あり";
 "merge" = "マージ";
+"merge|undo" = "マージ";
 "Metadata and EXIF…" = "メタデータとEXIF…";
 "Mine" = "自分";
 "Minify JSON" = "JSONを圧縮";
@@ -463,6 +471,7 @@
 "Move to Trash" = "ゴミ箱に入れる";
 "Move:" = "移動:";
 "Moved to Trash: {0}" = "ゴミ箱に入れました: {0}";
+"moving a branch|undo" = "ブランチの移動";
 "Music" = "ミュージック";
 "Mute (M)" = "消音 (M)";
 "My commands" = "マイコマンド";
@@ -597,6 +606,7 @@
 "Protocol:" = "プロトコル:";
 "Pull" = "プル";
 "Pulling changes…" = "変更をプル中…";
+"pull|undo" = "プル";
 "Purple" = "パープル";
 "Purple|icons" = "パープル";
 "Push" = "プッシュ";
@@ -645,9 +655,11 @@
 "Restored. The previous versions are in the Trash." = "元に戻しました。直前のバージョンはゴミ箱にあります。";
 "Result" = "結果";
 "Retry failed" = "失敗したものを再試行";
+"Return to the State Before" = "前の状態に戻す";
 "Right panel" = "右のパネル";
 "Rotate (R, Shift+R)" = "回転 (R, Shift+R)";
 "Run in Terminal" = "端末で実行";
+"safe undoing|undo" = "安全な元に戻し";
 "Safely eject" = "安全に取り出す";
 "Sahara" = "サハラ";
 "Sakura" = "桜";
@@ -731,6 +743,7 @@
 "Solve the Conflict" = "競合を解決";
 "Some characters do not exist in this encoding." = "このエンコーディングでは表せない文字があります。";
 "Some files differ." = "異なるファイルがあります。";
+"Something has changed since then, so it is not undone automatically." = "その後に変更があったため、自動では元に戻しません。";
 "Something with this name is already there." = "同じ名前の項目が既に存在します。";
 "Sort by" = "並べ替え";
 "Sort Lines A to Z" = "行を昇順に並べ替え";
@@ -804,6 +817,7 @@
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "インストールされているGit（{0}）は古すぎます。バージョン{1}以降が必要です。";
 "The largest files:" = "最も大きいファイル:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "前回のインストールが中断されました。完了するには、端末を開いて次のコマンドを入力してください:";
+"The last operation was interrupted." = "前回の操作は中断されました。";
 "The name is too long." = "名前が長すぎます。";
 "The new branch begins at {0}. Changes that are not committed go with you." = "新しいブランチは{0}から始まります。コミットしていない変更も引き継がれます。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "今は最も古いファイルから{0}までをコピーします（{1}）。残りは別のディスクにコピーできます。";
@@ -857,6 +871,7 @@
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
 "There is no such file" = "このファイルはありません";
 "There is no {0} in this repository." = "このリポジトリに{0}はありません。";
+"There is nothing to undo." = "取り消す操作はありません。";
 "These branches have nothing in common." = "これらのブランチには共通の履歴がありません。";
 "These files go back to the last commit. The present versions go to the Trash." = "これらのファイルを前回のコミットの状態に戻します。現在のバージョンはゴミ箱に入ります。";
 "These files have no copy. The list says which ones and why." = "これらのファイルにはコピーがありません。どのファイルか、またその理由はリストで確認できます。";
@@ -891,6 +906,7 @@
 "This works only with files on the computer. Copy them from the phone first (F5)." = "この機能はコンピューター上のファイルでのみ使えます。先にスマートフォンからコピーしてください（F5）。";
 "This year" = "今年";
 "Tidy Up" = "整理";
+"tidying up commits|undo" = "コミットの整理";
 "Title Case" = "単語の先頭を大文字に";
 "To" = "終了日";
 "To add codecs, open Terminal and enter this command:" = "コーデックを追加するには、端末を開いて次のコマンドを入力してください:";
@@ -907,6 +923,8 @@
 "Typing filters the list" = "文字を入力するとリストを絞り込む";
 "Ubuntu cannot play this file by itself." = "Ubuntuだけではこのファイルを再生できません。";
 "Undo" = "元に戻す";
+"Undo: {0}" = "元に戻す: {0}";
+"Undone: {0}" = "元に戻しました: {0}";
 "Unlock the iPhone and tap “Trust”" = "iPhoneのロックを解除して「信頼」をタップ";
 "Unlock the phone and allow access to its files" = "スマートフォンのロックを解除し、ファイルへのアクセスを許可";
 "Unlock the phone and allow access to its files." = "スマートフォンのロックを解除し、ファイルへのアクセスを許可してください。";
