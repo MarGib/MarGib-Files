@@ -36,7 +36,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^unpack: | Entpackt das Archiv in einen neuen Ordner.
 ^checksums: | Zeigt SHA-256 und MD5 einer Datei.
 ^folderSizes: | Berechnet, wie viel jeder Ordner belegt.
-^terminalHere: | Öffnet PowerShell im aktuellen Ordner.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
 ^toggleHidden: | Zeigt oder verbirgt versteckte Dateien.
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 ^togglePreview: | Öffnet die Vorschau neben der Liste.
@@ -245,7 +245,7 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft in der Eingabeaufforderung.
-^terminalHere: | Öffnet PowerShell im aktuellen Ordner.
+^terminalHere: | Öffnet das Terminal im aktuellen Ordner.
 ^macros: | Bewahrt Befehle auf, die du oft brauchst. `{dir}` steht für den aktuellen Ordner, zum Beispiel `tree {dir}`.
 > Befehle laufen mit deinen eigenen Rechten. Füge nur solche hinzu, die du verstehst.
 

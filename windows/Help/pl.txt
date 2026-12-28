@@ -36,7 +36,7 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^unpack: | Rozpakowuje archiwum do nowego folderu.
 ^checksums: | Pokazuje SHA-256 i MD5 pliku.
 ^folderSizes: | Liczy, ile zajmuje każdy folder.
-^terminalHere: | Otwiera PowerShell w bieżącym folderze.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
 ^toggleHidden: | Pokazuje lub chowa ukryte pliki.
 ^toggleDark: | Przełącza motyw jasny i ciemny.
 ^togglePreview: | Otwiera podgląd obok listy.
@@ -245,7 +245,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Wierszu polecenia.
-^terminalHere: | Otwiera PowerShell w bieżącym folderze.
+^terminalHere: | Otwiera Terminal w bieżącym folderze.
 ^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `tree {dir}`.
 > Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
 

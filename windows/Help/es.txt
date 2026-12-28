@@ -36,7 +36,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^unpack: | Descomprime el ZIP en una carpeta nueva.
 ^checksums: | Muestra SHA-256 y MD5 de un archivo.
 ^folderSizes: | Calcula cuánto ocupa cada carpeta.
-^terminalHere: | Abre PowerShell en la carpeta actual.
+^terminalHere: | Abre el Terminal en la carpeta actual.
 ^toggleHidden: | Muestra u oculta los archivos ocultos.
 ^toggleDark: | Cambia entre un tema claro y uno oscuro.
 ^togglePreview: | Abre la previsualización junto a la lista.
@@ -245,7 +245,7 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # commands Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd carpeta` cambia de carpeta, todo lo demás se ejecuta en el Símbolo del sistema.
-^terminalHere: | Abre PowerShell en la carpeta actual.
+^terminalHere: | Abre el Terminal en la carpeta actual.
 ^macros: | Guarda los comandos que usas a menudo. `{dir}` es la carpeta actual, por ejemplo `tree {dir}`.
 > Los comandos se ejecutan con tus propios permisos. Añade solo los que entiendas.
 

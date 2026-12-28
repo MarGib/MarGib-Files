@@ -36,7 +36,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^unpack: | Rozbalí archiv do nové složky.
 ^checksums: | Zobrazí SHA-256 a MD5 souboru.
 ^folderSizes: | Spočítá, kolik místa zabírá každá složka.
-^terminalHere: | Otevře PowerShell v aktuální složce.
+^terminalHere: | Otevře Terminál v aktuální složce.
 ^toggleHidden: | Zobrazí nebo skryje skryté soubory.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 ^togglePreview: | Otevře náhled vedle seznamu.
@@ -245,7 +245,7 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 
 # commands Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Příkazovém řádku.
-^terminalHere: | Otevře PowerShell v aktuální složce.
+^terminalHere: | Otevře Terminál v aktuální složce.
 ^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `tree {dir}`.
 > Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
 

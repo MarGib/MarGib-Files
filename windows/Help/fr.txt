@@ -36,7 +36,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^unpack: | Décompresse l’archive dans un nouveau dossier.
 ^checksums: | Affiche les sommes SHA-256 et MD5 d’un fichier.
 ^folderSizes: | Calcule la place occupée par chaque dossier.
-^terminalHere: | Ouvre PowerShell dans le dossier actuel.
+^terminalHere: | Ouvre le Terminal dans le dossier actuel.
 ^toggleHidden: | Affiche ou masque les fichiers cachés.
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 ^togglePreview: | Ouvre l’aperçu à côté de la liste.
@@ -245,7 +245,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 
 # commands Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd dossier` change de dossier, tout le reste s’exécute dans l’Invite de commandes.
-^terminalHere: | Ouvre PowerShell dans le dossier actuel.
+^terminalHere: | Ouvre le Terminal dans le dossier actuel.
 ^macros: | Conserve les commandes que vous utilisez souvent. `{dir}` désigne le dossier actuel, par exemple `tree {dir}`.
 > Les commandes s’exécutent avec vos propres droits. N’ajoutez que celles que vous comprenez.
 

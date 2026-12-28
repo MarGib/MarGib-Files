@@ -36,7 +36,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^unpack: | Unpacks the archive into a new folder.
 ^checksums: | Shows SHA-256 and MD5 of a file.
 ^folderSizes: | Counts how much every folder takes.
-^terminalHere: | Opens PowerShell in the current folder.
+^terminalHere: | Opens the Terminal in the current folder.
 ^toggleHidden: | Shows or hides hidden files.
 ^toggleDark: | Switches between a light and a dark theme.
 ^togglePreview: | Opens the preview beside the list.
@@ -245,7 +245,7 @@ Files encrypted here open in the version for macOS, and the other way round.
 
 # commands Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Command Prompt.
-^terminalHere: | Opens PowerShell in the current folder.
+^terminalHere: | Opens the Terminal in the current folder.
 ^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `tree {dir}`.
 > Commands run with your own rights. Add only those that you understand.
 

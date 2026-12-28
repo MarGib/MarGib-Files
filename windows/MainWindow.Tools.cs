@@ -403,7 +403,8 @@ public partial class MainWindow
 
     private void BtnTerminal_Click(object sender, RoutedEventArgs e)
     {
-        if (!ActiveTab.IsRemote) StartIn(ActiveTab.Path, "powershell.exe", "-NoExit");
+        // Windows Terminal is a part of Windows 11 only, and can be removed there too
+        if (!ActiveTab.IsRemote && !StartIn(ActiveTab.Path, "wt.exe", "-d .", isSure: false)) StartIn(ActiveTab.Path, "powershell.exe", "-NoExit");
     }
 
     private void BtnMacros_Click(object sender, RoutedEventArgs e)
@@ -412,10 +413,10 @@ public partial class MainWindow
     }
 
     // The folder is passed as a working directory and never becomes a part of a command
-    private void StartIn(string folder, string program, string arguments)
+    private bool StartIn(string folder, string program, string arguments, bool isSure = true)
     {
-        try { Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder, UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        try { Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder, UseShellExecute = true }); return true; }
+        catch (System.ComponentModel.Win32Exception ex) { if (isSure) ShowToast(ex.Message); return false; }
     }
 
     private async void TxtCmdBar_KeyDown(object sender, KeyEventArgs e)

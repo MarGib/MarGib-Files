@@ -36,7 +36,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^unpack: | Estrae l’archivio in una nuova cartella.
 ^checksums: | Mostra SHA-256 e MD5 di un file.
 ^folderSizes: | Calcola quanto occupa ogni cartella.
-^terminalHere: | Apre PowerShell nella cartella attuale.
+^terminalHere: | Apre il Terminale nella cartella attuale.
 ^toggleHidden: | Mostra o nasconde i file nascosti.
 ^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
 ^togglePreview: | Apre l’anteprima accanto all’elenco.
@@ -245,7 +245,7 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 
 # commands Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Prompt dei comandi.
-^terminalHere: | Apre PowerShell nella cartella attuale.
+^terminalHere: | Apre il Terminale nella cartella attuale.
 ^macros: | Conserva i comandi che usi spesso. `{dir}` indica la cartella attuale, per esempio `tree {dir}`.
 > I comandi vengono eseguiti con i tuoi permessi. Aggiungi solo quelli che capisci.
 

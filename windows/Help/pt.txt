@@ -36,7 +36,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^unpack: | Descompacta em uma nova pasta.
 ^checksums: | Mostra o SHA-256 e o MD5 de um arquivo.
 ^folderSizes: | Calcula quanto cada pasta ocupa.
-^terminalHere: | Abre o PowerShell na pasta atual.
+^terminalHere: | Abre o Terminal na pasta atual.
 ^toggleHidden: | Mostra ou oculta os arquivos ocultos.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 ^togglePreview: | Abre a pré-visualização ao lado da lista.
@@ -245,7 +245,7 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 # commands Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Prompt de Comando.
-^terminalHere: | Abre o PowerShell na pasta atual.
+^terminalHere: | Abre o Terminal na pasta atual.
 ^macros: | Guarda os comandos que você usa sempre. `{dir}` representa a pasta atual, por exemplo `tree {dir}`.
 > Os comandos rodam com os seus direitos. Adicione só os que você entende.
 

@@ -36,7 +36,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^unpack: | Pakt het archief uit in een nieuwe map.
 ^checksums: | Toont SHA-256 en MD5 van een bestand.
 ^folderSizes: | Berekent hoeveel elke map inneemt.
-^terminalHere: | Opent PowerShell in de huidige map.
+^terminalHere: | Opent de Terminal in de huidige map.
 ^toggleHidden: | Toont of verbergt verborgen bestanden.
 ^toggleDark: | Wisselt tussen een licht en een donker thema.
 ^togglePreview: | Opent de voorvertoning naast de lijst.
@@ -245,7 +245,7 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Opdrachtprompt uitgevoerd.
-^terminalHere: | Opent PowerShell in de huidige map.
+^terminalHere: | Opent de Terminal in de huidige map.
 ^macros: | Bewaart de opdrachten die je vaak gebruikt. `{dir}` staat voor de huidige map, bijvoorbeeld `tree {dir}`.
 > Opdrachten worden met jouw rechten uitgevoerd. Voeg alleen toe wat je begrijpt.
 
