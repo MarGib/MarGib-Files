@@ -63,6 +63,8 @@ pub struct App {
 
     title: gtk::Label,
     toolbar: fit::Fit,
+    /// Buttons of the window itself and the texts that explain them
+    tips: RefCell<Vec<(gtk::Button, &'static str)>>,
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
     middle: gtk::Paned,
@@ -135,6 +137,7 @@ impl App {
             comparing: Default::default(),
             title: label("", "title"),
             toolbar: fit::Fit::new(false),
+            tips: RefCell::default(),
             tools: Default::default(),
             sidebar: Default::default(),
             preview: Default::default(),
@@ -173,15 +176,16 @@ impl App {
         self.menus.widget.set_hexpand(true);
         self.menus.build(self);
         bar.append(&self.menus.widget);
-        for (symbol, class, act) in [
-            ("minimize", "windowbutton", (|w| w.minimize()) as fn(&gtk::ApplicationWindow)),
-            ("maximize", "windowbutton", |w| if w.is_maximized() { w.unmaximize() } else { w.maximize() }),
-            ("close", "windowclose", |w| w.close()),
+        for (symbol, class, tip, act) in [
+            ("minimize", "windowbutton", "Minimize", (|w| w.minimize()) as fn(&gtk::ApplicationWindow)),
+            ("maximize", "windowbutton", "Zoom", |w| if w.is_maximized() { w.unmaximize() } else { w.maximize() }),
+            ("close", "windowclose", "Close", |w| w.close()),
         ] {
             let button = icon_button(symbol, 16, class);
             let window = self.window.clone();
             button.connect_clicked(move |_| act(&window));
             bar.append(&button);
+            self.tips.borrow_mut().push((button, tip));
         }
         let handle = gtk::WindowHandle::builder().child(&bar).build();
         self.window.set_titlebar(Some(&handle));
@@ -195,6 +199,7 @@ impl App {
             move |_| app.change(|o| o.sidebar ^= true)
         ));
         head.append(&side);
+        self.tips.borrow_mut().push((side, "Sidebar"));
         self.title.set_margin_start(10);
         head.append(&self.title);
         self.toolbar.set_hexpand(true);
@@ -443,6 +448,10 @@ impl App {
                 set_tip(button, &command.tip(self));
             }
         }
+        for (button, tip) in self.tips.borrow().iter() {
+            let keys = commands::find("toggleSidebar").filter(|_| *tip == "Sidebar").map(|c| format!(" ({})", commands::show_keys(c.first_key())));
+            set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
+        }
         self.command.set_tooltip_text(Some(t("Command, or cd folder")));
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
@@ -565,6 +574,7 @@ impl App {
         match key {
             gdk::Key::Return if mods.is_empty() => self.open_selected(side),
             gdk::Key::space if mods.is_empty() => self.view_selected(false),
+            gdk::Key::space if mods == Mods::SHIFT_MASK => panel.list.mark_and_go_down(),
             gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),
             gdk::Key::KP_Add => self.select_by_pattern(true),
             gdk::Key::KP_Subtract => self.select_by_pattern(false),

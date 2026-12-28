@@ -69,7 +69,7 @@ impl App {
         let Some(item) = self.list().current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_parent) else {
             preview.title.set_text("");
             preview.about.set_text("");
-            return preview.show(None, "");
+            return preview.show(None, t("Nothing selected"));
         };
         let path = folder.path_of(item);
         preview.title.set_text(&path.file_name().unwrap_or_default().to_string_lossy());

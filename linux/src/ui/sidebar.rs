@@ -1,7 +1,7 @@
 //! The panel on the left: places, bookmarks, cloud folders and disks.
 
 use super::icons::Icon;
-use super::menu::{Choice, Entry};
+use super::menu::{self, Choice, Entry};
 use super::style::spawn;
 use super::{App, icon_button, label, photos, servers, set_tip};
 use gtk::prelude::*;
@@ -205,9 +205,11 @@ impl App {
         let disks = bar.disks.borrow().clone();
         let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
-        if !phones.is_empty() {
-            bar.heading(t("Phones"));
-            phones.iter().for_each(|d| self.disk_row(d));
+        bar.heading(t("Phones"));
+        phones.iter().for_each(|d| self.disk_row(d));
+        if phones.is_empty() {
+            let name = t("Photo Import").into();
+            self.disk_row(&Disk { name, path: None, symbol: PHONE, volume: None, mount: None, space: None });
         }
         bar.heading(t("Disks"));
         disks.iter().for_each(|d| self.disk_row(d));
@@ -240,6 +242,29 @@ impl App {
         let tip = format!("{}\n{}", path.display(), t("Click: active panel • Alt+click: opposite panel"));
         let row = self.row(&line, &tip, move |app, side| app.navigate(side, &target));
         row.update_property(&[gtk::accessible::Property::Label(name)]);
+        let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
+        self.add_menu(&row, move |app| {
+            let mut entries = app.places_to_open({
+                let own = own.clone();
+                move |app, side| app.navigate(side, &own)
+            });
+            if is_bookmark {
+                let (app, own) = (app.clone(), own.clone());
+                let remove = Choice::new(
+                    t("Remove from Bookmarks"),
+                    || false,
+                    move || {
+                        store::toggle_bookmark(&own);
+                        app.build_sidebar();
+                        (0..2).for_each(|side| app.show_head(side));
+                    },
+                );
+                entries.push(Entry::Choice(Choice { symbol: "minus", ..remove }));
+            }
+            entries
+        });
+        let own = path.to_path_buf();
+        self.accept_files(&row, move |_, _| Some(own.clone()));
         self.sidebar.rows.borrow_mut().push((row, path.to_path_buf()));
     }
 
@@ -274,10 +299,57 @@ impl App {
             line.append(&eject);
         }
         let own = disk.clone();
-        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), move |app, side| app.open_disk(side, &own));
-        if let Some(path) = &disk.path {
+        let tip = t(if disk.symbol == PHONE { "Copy photos and films…" } else { "Click: active panel • Alt+click: opposite panel" });
+        let row = self.row(&line, tip, move |app, side| app.open_disk(side, &own));
+        let own = disk.clone();
+        self.add_menu(&row, move |app| app.disk_menu(&own));
+        if let Some(path) = disk.path.as_ref().filter(|_| disk.symbol != PHONE) {
+            let own = path.clone();
+            self.accept_files(&row, move |_, _| Some(own.clone()));
             self.sidebar.rows.borrow_mut().push((row, path.clone()));
         }
+    }
+
+    /// The menu of the right mouse button.
+    fn add_menu(self: &Rc<Self>, row: &gtk::Button, entries: impl Fn(&Rc<App>) -> Vec<Entry> + 'static) {
+        let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+        let (app, own) = (self.clone(), row.downgrade());
+        click.connect_pressed(move |_, _, x, y| {
+            if let Some(row) = own.upgrade() {
+                // The explanation of the row would cover the menu
+                row.set_has_tooltip(false);
+                let app = app.clone();
+                menu::popup(&app, &row, Some((x, y)), entries(&app)).connect_closed(move |_| {
+                    row.set_has_tooltip(true);
+                    app.list().grab_focus();
+                });
+            }
+        });
+        row.add_controller(click);
+    }
+
+    fn places_to_open(self: &Rc<Self>, go: impl Fn(&Rc<App>, usize) + Clone + 'static) -> Vec<Entry> {
+        let entry = |symbol, title, is_other: bool| {
+            let (app, go) = (self.clone(), go.clone());
+            let run = move || go(&app, if is_other { 1 - app.active() } else { app.active() });
+            Entry::Choice(Choice { symbol, ..Choice::new(t(title), || false, run) })
+        };
+        vec![entry("openSelected", "Open", false), entry("sameFolder", "Open in the Other Panel", true)]
+    }
+
+    fn disk_menu(self: &Rc<Self>, disk: &Disk) -> Vec<Entry> {
+        let own = disk.clone();
+        let mut entries = if disk.symbol == PHONE {
+            let app = self.clone();
+            vec![Entry::Choice(Choice { symbol: PHONE, ..Choice::new(t("Copy photos and films…"), || false, move || app.open_disk(app.active(), &own)) })]
+        } else {
+            self.places_to_open(move |app, side| app.open_disk(side, &own))
+        };
+        if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
+            let (app, own) = (self.clone(), disk.clone());
+            entries.push(Entry::Choice(Choice { symbol: "eject", ..Choice::new(t("Eject"), || false, move || app.eject(&own)) }));
+        }
+        entries
     }
 
     /// Attaches the disk first when it is not attached yet.

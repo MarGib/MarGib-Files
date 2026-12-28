@@ -329,8 +329,11 @@ fn all_keys_of(command: &Command) -> Vec<String> {
 }
 
 fn keys_of(id: &str) -> String {
+    if id == "mark" {
+        // Many laptops have no key Insert
+        return format!("Insert, {}", show_keys("Shift+Space"));
+    }
     show_keys(match id {
-        "mark" => "Insert",
         "space" => "Space",
         id => commands::find(id).map_or("", Command::first_key),
     })

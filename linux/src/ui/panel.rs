@@ -563,6 +563,7 @@ impl App {
         self.show_folder(side, &path, false, SharedFolder::new(list), order, sort, true);
         panel.state.borrow_mut().results = true;
         panel.list.go_to(None, 0, None);
+        self.show_head(side);
         self.show_footer(side);
         self.activate(side, true);
     }
@@ -607,6 +608,9 @@ impl App {
         if let Some(at) = parts.iter().position(|p| is_place(&p.1)) {
             parts.truncate(at + 1);
             parts[at].0 = display_name(&parts[at].1);
+        }
+        if panel.state.borrow().results {
+            parts.insert(0, (t("Search results").into(), path.clone()));
         }
         parts.reverse();
         panel.path_bar.show(parts);
@@ -881,6 +885,8 @@ impl App {
             let app = self.clone();
             middle.connect_released(move |_, _, _, _| app.close_tab(side, Some(n)));
             button.add_controller(middle);
+            let path = tab.path.clone();
+            self.accept_files(&button, move |_, _| Some(path.clone()));
             panel.tabs_bar.append(&button);
         }
     }

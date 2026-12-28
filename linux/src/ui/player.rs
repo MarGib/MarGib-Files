@@ -66,6 +66,8 @@ pub struct Player {
     speed: gtk::Button,
     languages: gtk::Button,
     message: gtk::Label,
+    /// Beside the message that a film goes on where it stopped
+    again: gtk::Button,
     words: gtk::Label,
     bars: Option<Bars>,
     media: RefCell<Option<Rc<Playback>>>,
@@ -146,6 +148,7 @@ impl Player {
             speed: button(&text("1×"), t("Speed"), "button"),
             languages: button(&icon("subtitles"), t("Subtitles and languages (C)"), "button"),
             message: label("", "say"),
+            again: gtk::Button::builder().label(t("From the Beginning")).css_classes(["button"]).focusable(false).visible(false).build(),
             words: gtk::Label::builder()
                 .css_classes(["subtitles"])
                 .wrap(true)
@@ -226,7 +229,14 @@ impl Player {
         player.sound.set_value(habits().volume);
         right.append(&player.sound);
         row.set_start_widget(Some(&left));
-        row.set_center_widget(Some(&player.message));
+        let middle = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).build();
+        middle.append(&player.message);
+        middle.append(&player.again);
+        row.set_center_widget(Some(&middle));
+        player.on(&player.again, |p| {
+            p.go(0.0, true);
+            p.said.set(Instant::now() - REST);
+        });
         row.set_end_widget(Some(&right));
         player.deck.append(&line);
         player.deck.append(&row);
@@ -370,6 +380,9 @@ impl Player {
                 media.set_speed(habits().speed);
                 if let Some(stopped) = positions::get(&self.path).filter(|&s| s < duration) {
                     media.go(stopped, true);
+                    self.say(&tf("Continued at {0}", &[&clock(stopped)]));
+                    self.said.set(Instant::now() + Duration::from_secs(3));
+                    self.again.set_visible(true);
                 }
                 if !self.is_audio {
                     self.find_subtitles(&media);
@@ -453,6 +466,7 @@ impl Player {
         }
         if !self.message.text().is_empty() && Instant::now().saturating_duration_since(self.said.get()) > REST {
             self.message.set_text("");
+            self.again.set_visible(false);
         }
         if self.is_full.get() && self.is_playing.get() && self.deck.is_visible() && self.moved.get().elapsed() > REST && !self.is_over_deck.get() && !self.has_menu() {
             self.deck.set_visible(false);
@@ -577,6 +591,7 @@ impl Player {
 
     /// A short note between the buttons.
     fn say(&self, text: &str) {
+        self.again.set_visible(false);
         self.message.set_text(text);
         self.said.set(Instant::now());
         self.show_deck();

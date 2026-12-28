@@ -107,21 +107,28 @@ impl App {
         });
         list.add_controller(source);
 
+        let app = self.clone();
+        self.accept_files(list, move |x, y| {
+            let panel = app.panel(side);
+            let folder = panel.list.folder();
+            let below = panel.list.item_at(x, y).map(|i| &folder.items[i as usize]).filter(|i| i.is_folder);
+            Some(below.map_or_else(|| panel.path(), |i| folder.path_of(i)))
+        });
+    }
+
+    /// Files let go over the widget go to the folder that belongs to this place.
+    pub fn accept_files(self: &Rc<Self>, widget: &impl IsA<gtk::Widget>, target: impl Fn(f64, f64) -> Option<PathBuf> + 'static) {
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY | gdk::DragAction::MOVE);
         drop.connect_motion(|drop, _, _| if is_shift(drop) { gdk::DragAction::MOVE } else { gdk::DragAction::COPY });
         let app = self.clone();
         drop.connect_drop(move |drop, value, x, y| {
-            let Ok(files) = value.get::<gdk::FileList>() else { return false };
-            let panel = app.panel(side);
-            let folder = panel.list.folder();
-            let below = panel.list.item_at(x, y).map(|i| &folder.items[i as usize]).filter(|i| i.is_folder);
-            let target = below.map_or_else(|| panel.path(), |i| folder.path_of(i));
+            let (Ok(files), Some(target)) = (value.get::<gdk::FileList>(), target(x, y)) else { return false };
             // Letting go over the same folder is a slip of the hand, not a wish for a second copy
             let paths: Vec<_> = files.files().iter().filter_map(|f| f.path()).filter(|p| p.parent() != Some(&target) && *p != target).collect();
             app.put_files(paths, target, is_shift(drop));
             true
         });
-        list.add_controller(drop);
+        widget.add_controller(drop);
     }
 
     // ── Clipboard, shared with other programs ──

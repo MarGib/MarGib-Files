@@ -269,7 +269,7 @@ impl Form {
         match result {
             Ok(Ok(report)) => self.show_result(&report),
             Ok(Err(e)) => self.say(&e.to_string(), "problem"),
-            Err(_) => self.say(t("The file could not be read."), "problem"),
+            Err(_) => {}
         }
         self.app.refresh_both(self.app.active(), Default::default()).await;
     }
