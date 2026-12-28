@@ -168,6 +168,22 @@ static MGTheme *current;
     return self;
 }
 
+- (NSColor *)colorOnTone:(MGRole)role {
+    NSColor *color = [self colorForRole:role];
+    return _dark && role ? [color blendedColorWithFraction:0.5 ofColor:_text.type == NSColorTypeCatalog ? NSColor.whiteColor : _text] : color;
+}
+
+- (NSColor *)ink:(NSColor *)color {
+    if (_selection) return color;
+    int i = color == _good ? 0 : color == _info ? 1 : color == _warn ? 2 : 3;
+    static const uint32_t deeps[] = { 0x1B7433, 0x0A58CA, 0xA34700, 0xC0201A }, lights[] = { 0x4CD97B, 0x7DB8FF, 0xFFB340, 0xFF9088 };
+    NSColor *deep = RGB(deeps[i]), *light = RGB(lights[i]);
+    if (_dark) return light;
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        return [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua] ? light : deep;
+    }];
+}
+
 - (NSColor *)colorForRole:(MGRole)role {
     if (role == MGRolePlain) return self.text;
     if (role == MGRoleComment) return self.dim;
@@ -241,5 +257,6 @@ static MGTheme *current;
 + (CGFloat)size { return MIN(MAX([NSUserDefaults.standardUserDefaults doubleForKey:@"fontSize"], 10), 20); }
 + (NSFont *)font { return [NSFont systemFontOfSize:self.size]; }
 + (NSFont *)digits { return [NSFont monospacedDigitSystemFontOfSize:self.size - 1 weight:NSFontWeightRegular]; }
++ (NSFont *)signs { return [NSFont systemFontOfSize:self.size - 1 weight:NSFontWeightBold]; }
 + (CGFloat)rowHeight { return ceil(self.size * 2); }
 @end

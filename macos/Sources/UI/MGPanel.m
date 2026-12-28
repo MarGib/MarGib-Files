@@ -1,4 +1,5 @@
 #import "MGPanel.h"
+#import "MGGitPill.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
 #import "MGUI.h"
@@ -9,7 +10,7 @@
 #import <stdatomic.h>
 #import <sys/stat.h>
 
-enum { IconSide = 20 };
+enum { IconSide = 20, SignWidth = 18 };
 
 static NSColor *IconColor(MGItem *it) {
     MGTheme *theme = MGTheme.current;
@@ -77,7 +78,7 @@ NSString *MGDisplayName(NSString *path) {
 - (BOOL)isLocalFolder { return !self.site && !self.found; }
 - (BOOL)isSameAs:(MGPlace *)other { return [self.path isEqualToString:other.path] && self.site == other.site && self.found == other.found && self.flat == other.flat; }
 - (NSString *)title {
-    if (self.found) return L(@"Search results");
+    if (self.found) return self.changes ? L(@"Changed files") : L(@"Search results");
     if (self.site) return self.site.name.length ? self.site.name : self.site.host;
     return MGDisplayName(self.path);
 }
@@ -88,6 +89,7 @@ NSString *MGDisplayName(NSString *path) {
 @public
     NSArray<MGItem *> *items;
     BOOL hidden;
+    MGGitLook *look;
 }
 @end
 @implementation MGListing
@@ -210,6 +212,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSColor *dim = strong ? [over colorWithAlphaComponent:0.9] : tint ? theme.dimOnColor : theme.dim;
     NSColor *text = strong ? over : it->marked ? theme.marked : it->isParent ? theme.dim : theme.text;
     if (it->attributes & MGAttrHidden) text = [text colorWithAlphaComponent:0.75];
+    if (it->ignored) { text = [text colorWithAlphaComponent:strong ? 0.7 : 0.5]; dim = [dim colorWithAlphaComponent:strong ? 0.7 : 0.6]; }
     NSFont *font = MGTheme.font, *digits = MGTheme.digits;
 
     for (NSInteger c = 0; c < table.numberOfColumns; c++) {
@@ -225,9 +228,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                                               : IconOver(it, strong ? NSColor.whiteColor : nil);
                 NSSize size = image.size;
                 [image drawInRect:NSMakeRect(cell.origin.x + 1 + floor((IconSide - size.width) / 2), floor((cell.size.height - size.height) / 2), size.width, size.height)
-                         fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & MGAttrHidden ? 0.5 : 1 respectFlipped:YES hints:nil];
+                         fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:it->attributes & MGAttrHidden || it->ignored ? 0.5 : 1 respectFlipped:YES hints:nil];
                 cell.origin.x += 28;
                 cell.size.width -= 28;
+                if (((MGTable *)table).panel.repo) {
+                    if (it->sign) DrawText(MGSignLetter(it->sign), NSMakeRect(NSMaxX(cell) - 14, 0, 14, cell.size.height), MGTheme.signs, strong ? over : tint ? theme.text : [MGGitPill colorFor:it->sign], NSTextAlignmentCenter);
+                    cell.size.width -= SignWidth;
+                }
                 NSColor *tag = [MGTheme colorForTag:it->tag];
                 if (tag) {
                     [tag set];
@@ -293,8 +300,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     if (it->isParent) return L(@"Parent folder");
     NSString *folder = self.folder;
     NSString *compared = it->compare == MGCompareUnique ? L(@"only here") : it->compare == MGCompareNewer ? L(@"newer|file") : it->compare == MGCompareDifferent ? L(@"different|file") : nil;
-    return [NSString stringWithFormat:@"%@%@, %@, %@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
-            compared ? [@", " stringByAppendingString:compared] : it->inCloud ? [@", " stringByAppendingString:L(@"only in the cloud|file")] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @""];
+    NSString *git = it->ignored ? L(@"ignored by Git") : it->sign ? [@"Git: " stringByAppendingString:[MGGitPill wordFor:it->sign]] : nil;
+    return [NSString stringWithFormat:@"%@%@, %@, %@%@%@%@", it->name, folder.length ? [@", " stringByAppendingString:folder] : @"", it->isFolder ? L(@"folder") : it.sizeText, it.modifiedText,
+            compared ? [@", " stringByAppendingString:compared] : it->inCloud ? [@", " stringByAppendingString:L(@"only in the cloud|file")] : @"", it->marked ? [@", " stringByAppendingString:L(@"marked")] : @"",
+            git ? [@", " stringByAppendingString:git] : @""];
 }
 @end
 
@@ -441,13 +450,15 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSSegmentedControl *_tabBar;
     MGButton *_star, *_filterButton;
     MGPathBar *_crumbs;
+    MGGitPill *_pill;
+    MGGitLook *_look;                 // of the folder on screen; nil outside of a repository
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
     MGHint *_hint;
     NSSearchField *_filter;
     MGButton *_back, *_forward;
     NSBox *_frame;
-    BOOL _ascending, _loading, _retired;
+    BOOL _ascending, _loading, _retired, _hadRoom;
     MGPlace *_going;                  // on the way there, nil when arrived
     NSString *_goingTo;               // the file to select there
     MGPlace *_listed;                 // the place whose files are in _all
@@ -518,6 +529,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _crumbs = [MGPathBar new];
     _crumbs.clicked = ^(NSUInteger index) { [me crumbClicked:index]; };
     _crumbs.doubleClicked = ^{ [me editPath]; };
+    _pill = [MGGitPill title:@"" run:^{ [me pillClicked]; }];
+    _pill.bordered = NO;
+    _crumbs.pill = _pill;
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(gitChanged:) name:MGGitChanged object:nil];
     _pathField = MGField(@"", nil, 60);
     _pathField.target = self;
     _pathField.action = @selector(pathEntered:);
@@ -642,7 +657,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     MGItem *it = _items[row];
     if (it->inCloud) return [NSString stringWithFormat:@"%@\n%@", it->name, L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it.")];
     CGFloat width = [it->name sizeWithAttributes:@{ NSFontAttributeName: MGTheme.font }].width;
-    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? it->name : nil;
+    return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 - (_repo ? SignWidth : 0) ? it->name : nil;
 }
 
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
@@ -774,6 +789,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         NSMutableArray<MGItem *> *items = [known->items mutableCopy];
         [MGDirectory sort:items by:_sortKey ascending:_ascending foldersFirst:folders];
         ++_generation;
+        [self useLook:known->look];
         BOOL there = !name || [items indexOfObjectPassingTest:^BOOL(MGItem *it, NSUInteger i, BOOL *stop) { return [it->name isEqualToString:name]; }] != NSNotFound;
         [self arrive:place with:items hidden:hidden record:record select:name keep:NO];
         [self placeChanged];
@@ -804,6 +820,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         } else if (place.flat) items = [MGDirectory listTree:place.path showHidden:hidden cancelled:^BOOL { return self->_generation != ticket; } error:&error];
         else items = [MGDirectory list:place.path showHidden:hidden error:&error];
         [MGDirectory sort:items by:key ascending:ascending foldersFirst:folders];
+        MGGitLook *look = place.site || error ? nil : [MGGitLook at:place.path];   // reads three small files
         dispatch_async(dispatch_get_main_queue(), ^{
             if (self->_generation != ticket) { if (watcher) dispatch_source_cancel(watcher); return; }
             self->_loading = NO;
@@ -814,7 +831,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
                 self->_watcher = watcher;
             }
             if (error) { [self failed:error place:place reload:keep]; return; }
+            [self useLook:look];
             if (keep && !name && !self->_wanted && Same(items, self->_all)) {   // nothing to draw again
+                [self showGit];
+                [self->_repo refresh:look.folder];
                 [self showStatus];
                 [self showFreeSpace];
                 [self measureNewFolders];
@@ -822,6 +842,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
             }
             [self arrive:place with:items hidden:hidden record:record select:name keep:keep];
             [self placeChanged];
+            [self->_repo refresh:look.folder];
         });
     });
 }
@@ -850,6 +871,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGListing *l = [MGListing new];
     l->items = _all;
     l->hidden = _listedHidden;
+    l->look = _look;
     _left = _left ?: [NSMutableDictionary dictionary];
     _leftOrder = _leftOrder ?: [NSMutableArray array];
     [_leftOrder removeObject:_listed.path];
@@ -939,7 +961,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     MGPlace *place = self.place;
     NSMutableArray<NSString *> *titles = [NSMutableArray array];
     NSMutableDictionary<NSNumber *, NSString *> *symbols = [NSMutableDictionary dictionary];
-    if (place.found) { [titles addObject:place.title]; symbols[@0] = @"magnifyingglass"; }
+    if (place.found) { [titles addObject:place.title]; symbols[@0] = place.changes ? @"arrow.triangle.branch" : @"magnifyingglass"; }
     else {
         NSString *path = @"", *home = NSHomeDirectory();
         for (NSString *part in place.path.pathComponents) {
@@ -953,6 +975,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     }
     _crumbs.titles = titles;
     _crumbs.symbols = symbols;
+    [_pill show:_repo];
     [_crumbs update];
     _crumbs.toolTip = place.path;
     _crumbs.accessibilityLabel = place.path;
@@ -1106,6 +1129,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
             it->marked = [marked containsObject:key(it)];
             it->compare = compared[key(it)].unsignedCharValue;
         }
+    [self putSigns];
     _showing = YES;
     [self applyFilter];
     [_table reloadData];
@@ -1245,6 +1269,8 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     for (MGItem *it in targets) chosen += it->size;
     NSString *text = [NSString stringWithFormat:L(@"Folders: %lu, files: %lu · %@"), folders, files, MGFormatBytes(total)];
     if (targets.count) text = [NSString stringWithFormat:L(@"Selected %lu (%@) · %@"), targets.count, MGFormatBytes(chosen), text];
+    NSString *git = self.gitText;
+    if (git) text = [NSString stringWithFormat:@"%@ · %@", text, git];
     if (_filter.stringValue.length) text = [NSString stringWithFormat:L(@"Shown: %lu, Esc clears the filter · %@"), folders + files, text];
     _status.stringValue = text;
     BOOL filtered = _filter.stringValue.length > 0;
@@ -1326,6 +1352,108 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
         [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
     }
     return [_owner contextMenuForPanel:self];
+}
+
+#pragma mark Git
+
+/// The list is on screen before Git is asked anything. Its signs come later, and what is known from before comes at once.
+- (void)useLook:(MGGitLook *)look {
+    _look = look;
+    _repo = [MGGitRepo with:look];
+    // Another folder of a repository that is already known.
+    if (_repo.status && ![_repo ignoredIn:look.folder]) dispatch_async(dispatch_get_main_queue(), ^{ [self askIgnored]; });
+}
+
+- (NSString *)folderInRepository { return _look.folder; }
+- (void)pillClicked { [_owner panel:self showsGitAt:_pill]; }
+- (void)refreshGit { if (_repo) [_repo refresh:_look.folder]; }
+
+- (NSString *)gitText {
+    MGGitStatus *status = _repo.status;
+    if (!status) return nil;
+    if (status.isPartial) return L(@"Git: large repository");
+    if (status.changes.count) return [NSString stringWithFormat:L(@"Changed in Git: %lu"), (unsigned long)status.changes.count];
+    return _repo.look.address.kind == MGServerNone ? L(@"Git: only on this Mac") : nil;
+}
+
+- (void)gitChanged:(NSNotification *)n {
+    if (n.object != _repo) return;
+    if (!_repo.look) { [self reload]; return; }   // the repository is gone, or another one is in its place
+    [self showGit];
+    [self askIgnored];
+}
+
+- (void)askIgnored {
+    MGPlace *place = self.place;
+    if (!_repo.status || place.found || place.flat || _going || ![NSUserDefaults.standardUserDefaults boolForKey:@"gitDim"]) return;
+    NSMutableArray<NSString *> *names = [NSMutableArray arrayWithCapacity:_all.count];
+    for (MGItem *it in _all) if (!it->isParent) [names addObject:it->name];
+    MGGitRepo *repo = _repo;
+    __weak MGPanel *me = self;
+    [repo ignoredIn:_look.folder names:names then:^{
+        MGPanel *panel = me;
+        if (panel && panel->_repo == repo && [panel putSigns]) [panel redraw];
+    }];
+}
+
+/// Draws again only what is different.
+- (void)showGit {
+    [_pill show:_repo];
+    _crumbs.needsLayout = YES;
+    BOOL signs = [self putSigns], room = _repo != nil;   // for the signs beside the names
+    if (signs || room != _hadRoom) [self redraw]; else [self showStatus];
+    _hadRoom = room;
+}
+
+/// Writes the signs into the files of the list. YES when one of them is new.
+- (BOOL)putSigns {
+    enum { AtOnce = 5000 };
+    NSArray<MGItem *> *items = _all;
+    MGPlace *place = self.place;
+    MGGitStatus *status = _repo.status;
+    NSString *top = place.path, *inside = _look.folder;
+    BOOL plain = !place.found && !place.flat, dims = [NSUserDefaults.standardUserDefaults boolForKey:@"gitDim"];
+    NSSet<NSString *> *ignored = plain && dims && _repo ? [_repo ignoredIn:inside] : nil;
+    NSUInteger n = items.count;
+    uint8_t *signs = calloc(MAX(n, 1u), 1);
+    void (^find)(void) = ^{
+        enum { Ignored = 0x80 };
+        NSString *folder = nil;
+        MGGitSigns *known = plain ? [status signsIn:inside] : nil;
+        if (plain && known.isEmpty && !ignored.count) return;
+        for (NSUInteger i = 0; i < n; i++) {
+            MGItem *it = items[i];
+            if (it->isParent) continue;
+            if (!plain && folder != it->directory && ![folder isEqualToString:it->directory]) {
+                folder = it->directory;
+                NSString *below = [folder isEqualToString:top] ? @"" : [folder hasPrefix:[top stringByAppendingString:@"/"]] ? [folder substringFromIndex:top.length + 1] : nil;
+                known = !below ? nil : [status signsIn:!below.length ? inside : inside.length ? [NSString stringWithFormat:@"%@/%@", inside, below] : below];
+            }
+            signs[i] = [known signOf:it->name];
+            if (ignored.count && !signs[i] && [ignored containsObject:it->name.precomposedStringWithCanonicalMapping]) signs[i] = Ignored;
+        }
+    };
+    BOOL (^put)(void) = ^{
+        BOOL changed = NO;
+        for (NSUInteger i = 0; i < n; i++) {
+            MGItem *it = items[i];
+            BOOL pale = signs[i] & 0x80;
+            uint8_t sign = pale ? 0 : signs[i];
+            if (it->sign == sign && it->ignored == pale) continue;
+            it->sign = sign;
+            it->ignored = pale;
+            changed = YES;
+        }
+        free(signs);
+        return changed;
+    };
+    if (n <= AtOnce || !_repo) { if (_repo) find(); return put(); }
+    __weak MGPanel *me = self;
+    MGBackground(find, ^{
+        MGPanel *panel = me;
+        if (panel && panel->_all == items) { if (put()) [panel redraw]; } else free(signs);
+    });
+    return NO;
 }
 
 #pragma mark Watching and measuring

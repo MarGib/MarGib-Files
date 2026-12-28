@@ -44,6 +44,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^toggleHidden: | Zobrazí nebo skryje soubory, jejichž název začíná tečkou, a další skryté.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 ^togglePreview: | Otevře náhled vedle seznamu.
+^gitWindow: | Ukazuje změny a historii, když složka patří do repozitáře Git.
 ^runToolbarCustomizationPalette: | Zvolte, která tlačítka chcete a v jakém pořadí.
 > Barvu ikon si volíte sami: černá nebo bílá, jedna barva, nebo každá svou. Viz [View|menu] › [Toolbar Icons].
 
@@ -254,6 +255,25 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 ^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `du -sh {dir}/*`.
 > Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
 
+# git arrow.triangle.branch Git a GitHub
+!git
+Ve složce repozitáře Git je vedle cesty větev s počtem změněných souborů. Obláček znamená, že je repozitář na serveru, notebook, že je jen na tomto Macu. Kliknutím na větev uvidíte všechny příkazy.
+| `M` `N` `R` `!` | Změněný, nový, přejmenovaný, v konfliktu. Tečka označuje složku se změnami uvnitř. Soubory, které Git ignoruje, jsou ztlumené.
+^gitWindow: | Vyberte soubory, napište, co měníte, a potvrďte. Commit zůstane na tomto Macu, dokud ho neodešlete.
+^gitDiff: | Ukazuje řádek po řádku, co se změnilo od posledního commitu.
+^gitHistory: | Všechny commity souboru nebo složky s jejich změnami.
+^gitOnlyChanged: | Shromáždí všechny změněné soubory v jednom seznamu. Stejný příkaz vede zpět.
+^gitFetch: | Zeptá se serveru, co je nového. Žádný soubor se nezmění.
+^gitPull: | Stáhne nové commity ze serveru do vaší složky.
+^gitPush: | Odešle vaše commity na server.
+^gitNewBranch: | Začne samostatnou linii práce. V nabídce [Branch|git] přecházíte mezi větvemi.
+^gitWeb: | Otevře stránku repozitáře v prohlížeči.
+^gitCopyLink: | Zkopíruje adresu souboru na GitHubu, třeba abyste ji někomu poslali.
+| [Restore Last Version…] | Klikněte na změněný soubor pravým tlačítkem. Současný půjde do Koše a {undo:} ho vrátí.
+- **Server:** MarGib Files se ho ptá, jen když kliknete. Nikdy nechce heslo: Git používá přihlášení, které funguje v Terminálu.
+- **Různé změny** na serveru a na tomto Macu se nikdy nemíchají samy. Aplikace vám to řekne a vy je sloučíte v Terminálu.
+> Některé repozitáře mají vlastní programy. Git je spustí, až když řeknete, že repozitáři důvěřujete. V nastavení to můžete vzít zpět.
+
 == Aplikace
 # settings gearshape Nastavení
 !settings
@@ -264,6 +284,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 | [Calculate folder sizes automatically] | U pomalých síťových disků vypněte.
 | [Ask before moving to Trash] | Zpočátku vypnuto, protože {undo:} soubory vrátí.
 | [Copy buffer] | 1 MB vyhovuje většině disků.
+| [Show Git in folders] | Vypnuto: složky vypadají s Gitem i bez něj stejně.
 ^toggleHidden: | Zobrazí soubory, které macOS skrývá.
 ^toggleDark: | Přepíná mezi světlým a tmavým motivem.
 

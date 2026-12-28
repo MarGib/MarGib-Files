@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION=3.2.1
+VERSION=3.3.0
 MIN_MACOS=13.0
 ID=com.margib.MarGibFiles
 FRAMEWORKS=(Cocoa Quartz QuickLookThumbnailing UniformTypeIdentifiers AVFoundation MediaToolbox VideoToolbox CoreMedia Accelerate DiskArbitration ImageCaptureCore Security)
@@ -123,9 +123,9 @@ run_core() {
     mkdir -p build
     clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/CoreTests.m \
         -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/core-tests
-    cp ../shared/syntax*.json build/
+    cp ../shared/*.json build/
     start_ftp
-    ./build/core-tests
+    ./build/core-tests ${MG_ONLY:-}
 }
 
 # The complete application plus the driver from Tests/UITests.m.
@@ -185,7 +185,7 @@ run_themes() {
         ) & jobs+=($!)
         [ $((i % 4)) != 0 ] || { for job in "${jobs[@]}"; do wait "$job" || status=1; done; jobs=(); }
     done; done
-    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    for job in ${jobs[@]+"${jobs[@]}"}; do wait "$job" || status=1; done
     return $status
 }
 
@@ -193,7 +193,7 @@ run_languages() {
     local status=0 jobs=()
     build_test_app
     for code in "$@"; do run_language "$code" & jobs+=($!); done
-    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    for job in ${jobs[@]+"${jobs[@]}"}; do wait "$job" || status=1; done
     return $status
 }
 

@@ -1,4 +1,5 @@
 #import "MGVisuals.h"
+#import "MGGitPill.h"
 #import "MGLocalization.h"
 #import <QuartzCore/QuartzCore.h>
 
@@ -278,7 +279,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
     _arrows = [NSMutableArray array];
-    [self.heightAnchor constraintEqualToConstant:22].active = YES;
+    [self.heightAnchor constraintEqualToConstant:24].active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [self setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     return self;
@@ -318,7 +319,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     if (!_more) _more = [self crumb:@"" symbol:@"ellipsis" last:NO run:^{ [me showHidden]; }];
     _more.toolTip = _more.accessibilityLabel = L(@"Folders above");
     _crumbs = crumbs;
-    NSArray *views = [crumbs arrayByAddingObject:_more];
+    NSArray *views = [crumbs arrayByAddingObjectsFromArray:_pill ? @[_more, _pill] : @[_more]];
     if (![views isEqualToArray:self.subviews]) self.subviews = views;
     self.needsLayout = YES;
 }
@@ -342,7 +343,9 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     if (!n) return;
     CGFloat space = self.bounds.size.width, widths[n], used = 0;
     for (NSUInteger i = 0; i < n; i++) widths[i] = ceil(_crumbs[i].attributedTitle.size.width) + CrumbPadding + (_symbols[@(i)] ? ceil(_crumbs[i].image.size.width) + SymbolGap : 0);
-    const CGFloat more = 24 + ArrowWidth;
+    const CGFloat more = 24 + ArrowWidth, PillGap = 6;
+    CGFloat pill = _pill.hidden || !_pill ? 0 : [_pill fit:MAX(0, space - widths[n - 1] - (n > 1 ? more : 0) - PillGap)];
+    if (pill) space = MAX(0, space - pill - PillGap);
     _firstShown = n;
     while (_firstShown > 0) {
         CGFloat next = used + widths[_firstShown - 1] + (_firstShown < n ? ArrowWidth : 0);
@@ -366,6 +369,7 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
         x += w;
         if (i + 1 < n) { [_arrows addObject:@(x)]; x += ArrowWidth; }
     }
+    if (pill) _pill.frame = NSMakeRect(x + PillGap, 0, pill, self.bounds.size.height);
     self.needsDisplay = YES;
 }
 

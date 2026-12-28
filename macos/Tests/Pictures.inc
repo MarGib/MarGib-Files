@@ -399,6 +399,25 @@ static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name
     [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:file atomically:YES];
 }
 
+/// The changes of a web site.
+static NSWindow *DemoGit(void) {
+    NSString *blog = P(home, @"Sites/blog");
+    if (!Exists(blog)) {
+        MakeBlog(blog.stringByDeletingLastPathComponent);
+        GitIn(blog, @"remote set-url origin https://github.com/alex/blog.git");
+        GitIn(blog, @"config user.name Alex");
+        GitIn(blog, @"config user.email alex@example.com");
+    }
+    MGGitRepo *repo = [MGGitRepo with:[MGGitLook at:blog]];
+    [repo refresh:nil];
+    UNTIL(repo.status.changes.count == 5);
+    NSWindow *w = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"].window;
+    [w setContentSize:NSMakeSize(900, 560)];
+    MGGitDiffView *diff = Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    UNTIL(diff.added == 3);
+    return w;
+}
+
 /// Every picture in one language.
 static void TakeHelpPictures(NSString *code) {
     MGLanguage.current = code;
@@ -455,9 +474,12 @@ static void TakeHelpPictures(NSString *code) {
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"settings:");
-    HelpShot(Settings(), nil, NSMakeSize(940, 790), @"settings");
+    HelpShot(Settings(), nil, NSMakeSize(940, 900), @"settings");
     CloseSettings();
-    NSWindow *w = DemoText();
+    NSWindow *w = DemoGit();
+    HelpShot(w, nil, NSMakeSize(900, 560), @"git");
+    [w close];
+    w = DemoText();
     HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
     Drop(w);
     w = DemoFilm(21);

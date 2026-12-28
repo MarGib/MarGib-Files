@@ -104,12 +104,22 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)openFolderSettings;
 @end
 
+@interface MGMain (Git) <NSMenuDelegate>
+- (void)watchGit;
+/// Opens and closes the card with the commands under the branch of a panel.
+- (void)showGitCard:(MGPanel *)panel at:(NSView *)pill;
+/// Titles that depend on where the panel is.
+- (void)nameGit:(NSMenuItem *)item;
+- (BOOL)canGit:(NSString *)action;
+@end
+
 @interface MGMain (Toolbar) <NSToolbarDelegate>
 - (void)recolorToolbar;
 @end
 
 @interface MGMain (Menus) <NSMenuItemValidation>
 - (void)buildMenus;
+@property (readonly) NSMenu *gitMenu;
 - (NSMenu *)menuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksFor:(MGPanel *)panel;
 @end

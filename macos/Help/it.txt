@@ -44,6 +44,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^toggleHidden: | Mostra o nasconde i file il cui nome inizia con un punto e gli altri nascosti.
 ^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
 ^togglePreview: | Apre l’anteprima accanto all’elenco.
+^gitWindow: | Mostra modifiche e cronologia quando la cartella appartiene a un repository Git.
 ^runToolbarCustomizationPalette: | Scegli quali pulsanti vuoi e in quale ordine.
 > Il colore delle icone dipende da te: nero o bianco, un solo colore o uno per ciascuna. Vedi [View|menu] › [Toolbar Icons].
 
@@ -254,6 +255,25 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 ^macros: | Conserva i comandi che usi spesso. `{dir}` indica la cartella attuale, per esempio `du -sh {dir}/*`.
 > I comandi vengono eseguiti con i tuoi permessi. Aggiungi solo quelli che capisci.
 
+# git arrow.triangle.branch Git e GitHub
+!git
+In una cartella di un repository Git il branch sta accanto al percorso, con il numero di file modificati. Una nuvola indica che il repository è su un server, un portatile che è solo su questo Mac. Fai clic sul branch per vedere tutti i comandi.
+| `M` `N` `R` `!` | Modificato, nuovo, rinominato, in conflitto. Un punto indica una cartella con modifiche all’interno. I file ignorati da Git sono attenuati.
+^gitWindow: | Scegli i file, scrivi che cosa hai cambiato e conferma. Il commit resta su questo Mac finché non lo invii.
+^gitDiff: | Mostra riga per riga che cosa è cambiato dall’ultimo commit.
+^gitHistory: | Tutti i commit del file o della cartella, con le loro modifiche.
+^gitOnlyChanged: | Mette tutti i file modificati in un elenco. Lo stesso comando torna indietro.
+^gitFetch: | Chiede al server che cosa c’è di nuovo. Nessun file cambia.
+^gitPull: | Porta i nuovi commit dal server nella tua cartella.
+^gitPush: | Invia i tuoi commit al server.
+^gitNewBranch: | Comincia una linea di lavoro a sé. In [Branch|git] passi da un branch all’altro.
+^gitWeb: | Apre la pagina del repository nel browser.
+^gitCopyLink: | Copia l’indirizzo del file su GitHub, per esempio per mandarlo a qualcuno.
+| [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
+- **Server:** MarGib Files lo interroga solo quando fai clic. Non chiede mai una password: Git usa l’accesso che funziona nel Terminale.
+- **Modifiche diverse** sul server e su questo Mac non vengono mai mescolate da sole. L’app te lo dice e tu le unisci nel Terminale.
+> Alcuni repository hanno programmi propri. Git li esegue solo dopo che dici di fidarti del repository. Puoi tornare indietro nelle impostazioni.
+
 == L’app
 # settings gearshape Impostazioni
 !settings
@@ -264,6 +284,7 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 | [Calculate folder sizes automatically] | Da disattivare con dischi di rete lenti.
 | [Ask before moving to Trash] | All’inizio è disattivato, perché {undo:} riporta indietro i file.
 | [Copy buffer] | 1 MB va bene per la maggior parte dei dischi.
+| [Show Git in folders] | Disattivato: le cartelle hanno lo stesso aspetto con e senza Git.
 ^toggleHidden: | Mostra i file che macOS nasconde.
 ^toggleDark: | Passa dal tema chiaro a quello scuro e viceversa.
 

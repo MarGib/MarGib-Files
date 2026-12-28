@@ -2,6 +2,7 @@
 #import "MGHelp.h"
 #import "MGPhone.h"
 #import "MGEditor.h"
+#import "MGGitWindow.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
 #import "MGUI.h"
@@ -58,7 +59,7 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
         @"NSInitialToolTipDelay": @400,
     }];
     return self;
@@ -132,6 +133,7 @@
         [self toast:L(@"All folders are open to MarGib Files.") symbol:@"checkmark.circle.fill" color:MGTheme.current.good busy:NO];
     }
 
+    [self watchGit];
     NSNotificationCenter *ws = NSWorkspace.sharedWorkspace.notificationCenter;
     [ws addObserver:self selector:@selector(displayOptionsChanged:) name:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification object:nil];
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
@@ -144,6 +146,8 @@
 - (void)applicationDidBecomeActive:(NSNotification *)n {
     if (_window && _showsFn != MGNeedsFn()) [self rebuild];
     [_sidebar measure];
+    [_left refreshGit];
+    [_right refreshGit];
 }
 
 /// More or less contrast, more or less motion.
@@ -401,7 +405,7 @@
     [self arrange:content];
     [_window setFrame:frame display:NO];
 
-    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main5-" stringByAppendingString:MGLanguage.current]];
+    NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main6-" stringByAppendingString:MGLanguage.current]];
     toolbar.delegate = self;
     toolbar.allowsUserCustomization = YES;
     toolbar.autosavesConfiguration = YES;
@@ -469,6 +473,7 @@ static void Fill(NSView *box, NSView *view) {
     [_left continueFrom:left];
     [_right continueFrom:right];
     [MGHelp refresh];
+    [MGGitWindow refresh];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
@@ -528,6 +533,7 @@ static void Fill(NSView *box, NSView *view) {
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
 - (void)panelWantsOppositeFolder:(MGPanel *)panel { [(panel == _left ? _right : _left) goTo:panel.place select:nil]; }
+- (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill { [self showGitCard:panel at:pill]; }
 - (void)reloadBoth { [_left reload]; [_right reload]; }
 - (void)focusOther { [self.other focusList]; }
 - (void)commandEntered:(id)sender {

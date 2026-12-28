@@ -1,4 +1,5 @@
 #import "MGMain.h"
+#import "MGGitWork.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 
@@ -13,6 +14,7 @@ static NSArray<NSArray *> *Tools(void) {
         @[@"checksums:", L(@"Checksums"), NSColor.systemIndigoColor], @[@"folderSizes:", L(@"Folder sizes"), NSColor.systemPinkColor],
         @[@"terminalHere:", L(@"Terminal here"), NSColor.systemGreenColor], @[@"toggleHidden:", L(@"Hidden files (⇧⌘.)"), NSColor.systemYellowColor], @[@"toggleDark:", L(@"Light / dark"), NSColor.systemOrangeColor],
         @[@"togglePreview:", L(@"Preview pane"), NSColor.systemIndigoColor],
+        @[@"gitWindow:", L(@"Git: changes and history (⌘G)"), MGGitColor()],
     ];
 }
 
@@ -104,6 +106,11 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 @implementation MGToolItem
 - (void)validate {
     MGToolButton *b = (MGToolButton *)self.view;
+    if ([self.itemIdentifier isEqualToString:@"gitWindow:"]) {   // only inside of a repository
+        BOOL can = ((MGMain *)self.menuFormRepresentation.target).active.repo != nil;
+        if (b.enabled != can) { b.enabled = can; b.needsDisplay = YES; }
+        return;
+    }
     BOOL on = [self.itemIdentifier isEqualToString:@"toggleHidden:"] ? [NSUserDefaults.standardUserDefaults boolForKey:@"showHidden"]
         : [self.itemIdentifier isEqualToString:@"togglePreview:"] && [NSUserDefaults.standardUserDefaults boolForKey:@"preview"];
     if (b.on == on) return;
@@ -118,7 +125,7 @@ NSArray<MGToolColor *> *MGToolColors(void) {
 - (NSArray *)toolbarDefaultItemIdentifiers:(NSToolbar *)t {
     NSMutableArray *ids = [@[NSToolbarToggleSidebarItemIdentifier, NSToolbarSidebarTrackingSeparatorItemIdentifier, NSToolbarFlexibleSpaceItemIdentifier] mutableCopy];
     for (NSArray *group in @[@[@"newFolder:", @"search:", @"siteManager:", @"photosFromPhone:"], @[@"comparePanels:", @"syncFolders:", @"multiRename:"],
-                             @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"]]) {
+                             @[@"pack:", @"unpack:", @"checksums:", @"folderSizes:"], @[@"terminalHere:", @"toggleHidden:", @"toggleDark:", @"togglePreview:"], @[@"gitWindow:"]]) {
         if (ids.count > 3) [ids addObject:NSToolbarSpaceItemIdentifier];
         [ids addObjectsFromArray:group];
     }

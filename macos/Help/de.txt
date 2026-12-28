@@ -44,6 +44,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^toggleHidden: | Zeigt oder verbirgt Dateien, deren Name mit einem Punkt beginnt, und andere unsichtbare.
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 ^togglePreview: | Öffnet die Vorschau neben der Liste.
+^gitWindow: | Zeigt Änderungen und Verlauf, wenn der Ordner zu einem Git-Repository gehört.
 ^runToolbarCustomizationPalette: | Wähle, welche Tasten du möchtest und in welcher Reihenfolge.
 > Die Farbe der Symbole bestimmst du: schwarz oder weiß, eine Farbe oder jedes eine eigene. Siehe [View|menu] › [Toolbar Icons].
 
@@ -254,6 +255,25 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 ^macros: | Bewahrt Befehle auf, die du oft brauchst. `{dir}` steht für den aktuellen Ordner, zum Beispiel `du -sh {dir}/*`.
 > Befehle laufen mit deinen eigenen Rechten. Füge nur solche hinzu, die du verstehst.
 
+# git arrow.triangle.branch Git und GitHub
+!git
+In einem Ordner eines Git-Repositorys steht der Branch neben dem Pfad, mit der Zahl der geänderten Dateien. Eine Wolke heißt, dass das Repository auf einem Server liegt, ein Laptop, dass es nur auf diesem Mac ist. Klicke auf den Branch, um alle Befehle zu sehen.
+| `M` `N` `R` `!` | Geändert, neu, umbenannt, im Konflikt. Ein Punkt kennzeichnet einen Ordner mit Änderungen darin. Von Git ignorierte Dateien sind abgedunkelt.
+^gitWindow: | Wähle die Dateien, schreibe, was du geändert hast, und committe. Der Commit bleibt auf diesem Mac, bis du ihn sendest.
+^gitDiff: | Zeigt Zeile für Zeile, was sich seit dem letzten Commit geändert hat.
+^gitHistory: | Alle Commits der Datei oder des Ordners mit ihren Änderungen.
+^gitOnlyChanged: | Zeigt alle geänderten Dateien in einer Liste. Derselbe Befehl führt zurück.
+^gitFetch: | Fragt den Server, was es Neues gibt. Keine Datei ändert sich.
+^gitPull: | Bringt die neuen Commits vom Server in deinen Ordner.
+^gitPush: | Sendet deine Commits an den Server.
+^gitNewBranch: | Beginnt einen eigenen Arbeitszweig. Unter [Branch|git] wechselst du zwischen Branches.
+^gitWeb: | Öffnet die Seite des Repositorys im Browser.
+^gitCopyLink: | Kopiert die Adresse der Datei auf GitHub, zum Beispiel um sie jemandem zu schicken.
+| [Restore Last Version…] | Klicke mit der rechten Taste auf eine geänderte Datei. Die jetzige kommt in den Papierkorb, und {undo:} holt sie zurück.
+- **Server:** MarGib Files fragt ihn nur, wenn du klickst. Nach einem Passwort fragt die App nie: Git verwendet die Anmeldung, die im Terminal funktioniert.
+- **Verschiedene Änderungen** auf dem Server und auf diesem Mac werden nie von selbst vermischt. Die App sagt es dir, und du führst sie im Terminal zusammen.
+> Manche Repositorys haben eigene Programme. Git führt sie erst aus, wenn du sagst, dass du dem Repository vertraust. In den Einstellungen kannst du das zurücknehmen.
+
 == Die App
 # settings gearshape Einstellungen
 !settings
@@ -264,6 +284,7 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.
 | [Ask before moving to Trash] | Anfangs aus, weil {undo:} Dateien zurückholt.
 | [Copy buffer] | 1 MB passt zu den meisten Festplatten.
+| [Show Git in folders] | Aus: Ordner sehen mit und ohne Git gleich aus.
 ^toggleHidden: | Zeigt Dateien, die macOS verbirgt.
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 

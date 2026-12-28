@@ -1246,10 +1246,13 @@ static void TestLanguage(void) {
     [d removePersistentDomainForName:domain];
 }
 
-int main(void) {
+#include "Git.inc"
+
+int main(int argc, const char *argv[]) {
     @autoreleasepool {
         char template[] = "/private/tmp/margib-files-tests.XXXXXX";
         root = @(mkdtemp(template));
+        if (argc > 1 && !strcmp(argv[1], "git")) { TestGit(); goto end; }
         TestListing();
         TestLargeListing();
         TestUndo();
@@ -1269,7 +1272,8 @@ int main(void) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines(); TestGit();
+    end:
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

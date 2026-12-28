@@ -992,6 +992,16 @@ static void TestContrast(void) {
                     for (int kind = 0; kind < MGKindCount; kind++) CHECK(MIN(Contrast([theme colorForKind:kind], theme.background), Contrast([theme colorForKind:kind], stripe)) >= (full ? 4.5 : 3));
                     if (full) for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) CHECK(Contrast(c, theme.background) >= 4.5 && Contrast(c, theme.chrome) >= 4.5);
                 }
+                // Git: the letters of the signs, and code on the green and red lines of a comparison.
+                double signs = 99, code = 99;
+                for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) signs = MIN(signs, MIN(Contrast([theme ink:c], paper), Contrast([theme ink:c], stripe)));
+                for (NSColor *tone in @[theme.good, theme.bad]) {
+                    NSColor *line = [paper blendedColorWithFraction:theme.dark ? 0.16 : 0.1 ofColor:[tone colorUsingColorSpace:NSColorSpace.sRGBColorSpace]];
+                    signs = MIN(signs, Contrast([theme ink:tone], line));
+                    for (MGRole r = 0; r < MGRoles; r++) code = MIN(code, Contrast([theme colorOnTone:r], line));
+                }
+                printf("         signs of Git %4.1f  changed code %4.1f\n", signs, code);
+                CHECK(signs >= 4.5 && code >= 4.5);
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -1257,10 +1267,10 @@ static void TestToolbar(void) {
         NSToolbarItem *item = [app toolbar:app.window.toolbar itemForItemIdentifier:identifier willBeInsertedIntoToolbar:NO];
         if ([item.view isKindOfClass:MGToolButton.class]) [buttons addObject:(MGToolButton *)item.view];
     }
-    CHECK(buttons.count == 15);
+    CHECK(buttons.count == 16);
     NSUInteger shown = 0;   // all of them are there without customizing
     for (NSString *identifier in [app toolbarDefaultItemIdentifiers:app.window.toolbar]) if ([identifier hasSuffix:@":"]) shown++;
-    CHECK(shown == 15);
+    CHECK(shown == 16);
     __block double least = 99;
     for (NSString *name in MGTheme.names) {
         [MGTheme use:name];
@@ -2285,6 +2295,8 @@ static void LookActive(void) {
     [NSNotificationCenter.defaultCenter postNotificationName:NSWindowDidBecomeKeyNotification object:app.window];
 }
 
+#include "GitWindows.inc"
+
 #pragma mark Languages
 
 static NSTableView *TableIn(NSView *v) {
@@ -2433,7 +2445,8 @@ static void CheckFitsInside(NSView *v, NSString *where) {
     if (text.length) {
         checks++;
         NSRect inWindow = [v convertRect:v.bounds toView:nil];
-        BOOL outside = NSMinX(inWindow) < -1 || NSMaxX(inWindow) > v.window.contentView.bounds.size.width + 1;
+        NSRect room = v.window.contentView.frame;
+        BOOL outside = NSMinX(inWindow) < NSMinX(room) - 1 || NSMaxX(inWindow) > NSMaxX(room) + 1;
         if (needs > width + 1 || outside) {
             failures++;
             printf("CUT %s: “%s” needs %.0f, has %.0f%s\n", where.UTF8String, text.UTF8String, needs, width, outside ? ", outside the window" : "");
@@ -2769,6 +2782,7 @@ static void TestLanguage(NSString *code) {
         Press(L(d[2]));
         UNTIL(Sheet() == nil);
     }
+    TestGitWords(code);
     TestHelp(code);
     Send(@"settings:");
     [Settings() layoutIfNeeded];
@@ -2839,6 +2853,7 @@ static void RunTests(NSString *domain) {
     [app rebuild];
     if (NSProcessInfo.processInfo.environment[@"MG_SPEED"]) {
         MeasureFeel();
+        if ([NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"git"]) { MeasureGit(); exit(failures != 0); }
         if (![NSProcessInfo.processInfo.environment[@"MG_SPEED"] isEqual:@"feel"]) MeasureSpeed();
         [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
         exit(0);
@@ -2859,6 +2874,15 @@ static void RunTests(NSString *domain) {
     // Whoever works on this Mac meanwhile keeps the clipboard.
     NSPasteboard *own = [NSPasteboard pasteboardWithUniqueName];
     method_setImplementation(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), imp_implementationWithBlock(^(id me) { return own; }));
+    NSString *live = NSProcessInfo.processInfo.environment[@"MG_LIVE"];
+    if (live) { TestLive(live, NSProcessInfo.processInfo.environment[@"MG_LIVE_HOME"]); printf("%d live checks, %d failed\n", checks, failures); exit(failures != 0); }
+    if ([NSProcessInfo.processInfo.environment[@"MG_ONLY"] isEqual:@"git"]) {
+        TestContrast();
+        TestGit();
+        printf("%d checks of Git, %d failed\n", checks, failures);
+        [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
+        exit(failures != 0);
+    }
     TestMenus(NSApp.mainMenu);
     NSMutableSet *keys = [NSMutableSet set];
     for (NSMenuItem *item in Commands(NSApp.mainMenu)) {   // a second command with the same shortcut would never hear it
@@ -2896,6 +2920,7 @@ static void RunTests(NSString *domain) {
     TestServer();
     TestOtherCommands();
     TestTools();
+    TestGit();
     EmptyTrash();
     printf("%d interface checks, %d failed\n", checks, failures);
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];
@@ -2941,6 +2966,7 @@ static void MeasureStart(void) {
     left = NSProcessInfo.processInfo.environment[@"MG_LEFT"];
     right = NSProcessInfo.processInfo.environment[@"MG_RIGHT"];
     if (!left || ![home hasPrefix:NSProcessInfo.processInfo.environment[@"CFFIXED_USER_HOME"] ?: @"?"]) { puts("run through build.sh"); exit(2); }
+    setenv("HOME", home.fileSystemRepresentation, 1);   // Git must not see the settings of whoever runs this
     // Preferences do not follow the throwaway home folder; this domain belongs to the test alone.
     NSString *domain = NSProcessInfo.processInfo.processName;
     [NSUserDefaults.standardUserDefaults removePersistentDomainForName:domain];

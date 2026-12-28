@@ -19,6 +19,8 @@ typedef NS_ENUM(NSInteger, MGJobState) { MGJobRunning, MGJobPaused, MGJobDone, M
 @property BOOL moves;
 /// The picture of a job that is neither a copy nor a move.
 @property (copy) NSString *symbol;
+/// Another program does the work, which can only be stopped.
+@property BOOL cannotPause;
 /// What the user has to do before the job can go on.
 @property (atomic, copy) NSString *problem;
 @property (atomic) MGJobState state;

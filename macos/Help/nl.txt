@@ -44,6 +44,7 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^toggleHidden: | Toont of verbergt bestanden waarvan de naam met een punt begint, en andere verborgen bestanden.
 ^toggleDark: | Wisselt tussen een licht en een donker thema.
 ^togglePreview: | Opent de voorvertoning naast de lijst.
+^gitWindow: | Toont wijzigingen en geschiedenis als de map bij een Git-repository hoort.
 ^runToolbarCustomizationPalette: | Kies welke knoppen je wilt en in welke volgorde.
 > De kleur van de knoppen bepaal je zelf: zwart of wit, één kleur, of elk een eigen kleur. Zie [View|menu] › [Toolbar Icons].
 
@@ -254,6 +255,25 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 ^macros: | Bewaart de opdrachten die je vaak gebruikt. `{dir}` staat voor de huidige map, bijvoorbeeld `du -sh {dir}/*`.
 > Opdrachten worden met jouw rechten uitgevoerd. Voeg alleen toe wat je begrijpt.
 
+# git arrow.triangle.branch Git en GitHub
+!git
+In een map van een Git-repository staat de branch naast het pad, met het aantal gewijzigde bestanden. Een wolk betekent dat de repository op een server staat, een laptop dat hij alleen op deze Mac staat. Klik op de branch om alle opdrachten te zien.
+| `M` `N` `R` `!` | Gewijzigd, nieuw, hernoemd, in conflict. Een stip geeft een map met wijzigingen aan. Bestanden die Git negeert zijn gedimd.
+^gitWindow: | Kies de bestanden, schrijf wat je hebt veranderd en maak de commit. De commit blijft op deze Mac tot je hem verstuurt.
+^gitDiff: | Toont regel voor regel wat er sinds de laatste commit is veranderd.
+^gitHistory: | Alle commits van het bestand of de map, met hun wijzigingen.
+^gitOnlyChanged: | Zet alle gewijzigde bestanden in één lijst. Dezelfde opdracht gaat terug.
+^gitFetch: | Vraagt de server wat er nieuw is. Er verandert geen bestand.
+^gitPull: | Haalt de nieuwe commits van de server naar je map.
+^gitPush: | Verstuurt je commits naar de server.
+^gitNewBranch: | Begint een eigen werklijn. Onder [Branch|git] wissel je tussen branches.
+^gitWeb: | Opent de pagina van de repository in de browser.
+^gitCopyLink: | Kopieert het adres van het bestand op GitHub, bijvoorbeeld om het iemand te sturen.
+| [Restore Last Version…] | Klik met de rechtermuisknop op een gewijzigd bestand. Het huidige gaat naar de Prullenmand, en {undo:} haalt het terug.
+- **Server:** MarGib Files raadpleegt hem alleen als je klikt. De app vraagt nooit om een wachtwoord: Git gebruikt de aanmelding die in Terminal werkt.
+- **Verschillende wijzigingen** op de server en op deze Mac worden nooit vanzelf vermengd. De app meldt het, en jij voegt ze samen in Terminal.
+> Sommige repository’s hebben eigen programma’s. Git voert ze pas uit als je zegt dat je de repository vertrouwt. In de instellingen kun je dat terugnemen.
+
 == De app
 # settings gearshape Instellingen
 !settings
@@ -264,6 +284,7 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 | [Calculate folder sizes automatically] | Zet dit uit bij trage netwerkschijven.
 | [Ask before moving to Trash] | Eerst uit, omdat {undo:} bestanden terughaalt.
 | [Copy buffer] | 1 MB past bij de meeste schijven.
+| [Show Git in folders] | Uit: mappen zien er met en zonder Git hetzelfde uit.
 ^toggleHidden: | Toont bestanden die macOS verbergt.
 ^toggleDark: | Wisselt tussen een licht en een donker thema.
 

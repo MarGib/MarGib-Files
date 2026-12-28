@@ -52,6 +52,8 @@ NSString *MGSymbolOf(NSString *action) {
         @"toggleAutoSync:": @"timer", @"diffFiles:": @"doc.text.below.ecg", @"findDuplicates:": @"doc.on.doc.fill", @"folderSizes:": @"chart.pie", @"terminalHere:": @"terminal", @"macros:": @"command",
         @"performMiniaturize:": @"minus.rectangle", @"arrangeInFront:": @"square.stack.3d.up", @"performZoom:": @"arrow.up.left.and.down.right.magnifyingglass", @"shortcuts:": @"keyboard", @"openGitHub:": @"chevron.left.forwardslash.chevron.right", @"openBlog:": @"globe",
         @"help:": @"questionmark.circle", @"aboutAuthor:": @"person.crop.circle", @"openLinkedIn:": @"briefcase", @"openLicense:": @"doc.plaintext",
+        @"gitWindow:": @"arrow.triangle.branch", @"gitDiff:": @"plus.forwardslash.minus", @"gitHistory:": @"clock.arrow.circlepath", @"gitOnlyChanged:": @"line.3.horizontal.decrease.circle", @"gitFetch:": @"arrow.triangle.2.circlepath",
+        @"gitPull:": @"arrow.down.to.line", @"gitPush:": @"arrow.up.to.line", @"gitNewBranch:": @"plus", @"gitBranches:": @"list.bullet", @"gitWeb:": @"globe", @"gitCopyLink:": @"link", @"gitRestore:": @"arrow.uturn.backward", @"gitInstall:": @"questionmark.circle",
     };
     return all[action];
 }
@@ -253,6 +255,23 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
     Add(m, L(@"My Commands…"), @"macros:", @"", 0);
 
+    NSMenu *git = m = top(@"Git");
+    Add(m, L(@"Changes and Commit…"), @"gitWindow:", @"g", Cmd);
+    Add(m, L(@"What Changed in This File"), @"gitDiff:", @"e", Cmd);
+    Add(m, L(@"History of This Folder"), @"gitHistory:", @"j", Cmd);
+    Add(m, L(@"Show Only Changed Files"), @"gitOnlyChanged:", @"", 0);
+    Line(m);
+    Add(m, L(@"Ask the Server"), @"gitFetch:", @"", 0);
+    Add(m, L(@"Get|git"), @"gitPull:", @"", 0);
+    Add(m, L(@"Send|git"), @"gitPush:", @"", 0);
+    Line(m);
+    NSMenu *branches = Group(m, L(@"Branch|git"), @"arrow.triangle.branch");
+    Line(m);
+    Add(m, L(@"Open on GitHub"), @"gitWeb:", @"", 0);
+    Add(m, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
+    Add(m, L(@"Terminal Here"), @"terminalHere:", @"", 0);
+    Add(m, L(@"How to Install Git…"), @"gitInstall:", @"", 0).hidden = YES;
+
     m = top(L(@"Network|menu"));
     Add(m, L(@"FTP, FTPS and SFTP Sites…"), @"siteManager:", @"", 0);
     Add(m, L(@"Connect to a Windows Share (SMB)…"), @"connectSMB:", @"", 0);
@@ -280,7 +299,19 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"GPL-3.0 License"), @"openLicense:", @"", 0);
     NSApp.helpMenu = m;
     DecorateLater(bar);
+    // These two change with the folder.
+    Decorate(git);
+    git.identifier = @"git";
+    branches.identifier = @"branches";
+    branches.autoenablesItems = NO;
+    git.delegate = branches.delegate = self;
+    [self menuNeedsUpdate:branches];   // the manual looks for its commands
     NSApp.mainMenu = bar;
+}
+
+- (NSMenu *)gitMenu {
+    for (NSMenuItem *item in NSApp.mainMenu.itemArray) if ([item.submenu.identifier isEqualToString:@"git"]) return item.submenu;
+    return nil;
 }
 
 - (NSMenu *)menuForPanel:(MGPanel *)panel {
@@ -302,6 +333,15 @@ static void AddTags(NSMenu *menu) {
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
         Add(m, L(@"Show in Finder"), @"revealInFinder:", @"", 0);
+        if (panel.repo) {
+            NSMenu *git = Group(m, @"Git", @"arrow.triangle.branch");
+            Add(git, L(@"What Changed in This File"), @"gitDiff:", @"", 0);
+            Add(git, L(@"History of This Folder"), @"gitHistory:", @"", 0);
+            Add(git, L(@"Copy Link to File"), @"gitCopyLink:", @"", 0);
+            Line(git);
+            Add(git, L(@"Restore Last Version…"), @"gitRestore:", @"", 0);
+            Decorate(git);
+        }
         Line(m);
         Add(m, L(@"Move to Trash"), @"moveToTrash:", @"", 0);
         Decorate(m);
@@ -348,6 +388,7 @@ static void AddTags(NSMenu *menu) {
     else if ([action isEqualToString:@"switchToolbar:"]) title = !self.window || self.window.toolbar.visible ? L(@"Hide Toolbar") : L(@"Show Toolbar");
     else if ([action isEqualToString:@"switchFullScreen:"]) title = self.window.styleMask & NSWindowStyleMaskFullScreen ? L(@"Exit Full Screen") : L(@"Enter Full Screen");
     if (title) item.title = title;
+    if ([action hasPrefix:@"git"]) [self nameGit:item];
 }
 
 - (void)switchToolbar:(id)sender { [self.window toggleToolbarShown:sender]; }
@@ -390,6 +431,7 @@ static void AddTags(NSMenu *menu) {
     if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
     if ([localOnly containsObject:action] && self.active.place.site) return NO;
+    if ([action hasPrefix:@"git"]) return [self canGit:action];
     if ([action isEqualToString:@"disconnect:"]) return self.active.place.site != nil;
     if ([action isEqualToString:@"closeTab:"]) return self.active.tabCount > 1;
     if ([action isEqualToString:@"saveDocument:"]) return NO;

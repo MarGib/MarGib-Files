@@ -37,6 +37,10 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 - (NSColor *)colorForKind:(MGKind)kind;
 /// Source code in the text editor.
 - (NSColor *)colorForRole:(MGRole)role;
+/// The same on a green or red line of a comparison, which takes some of the contrast away.
+- (NSColor *)colorOnTone:(MGRole)role;
+/// `good`, `info`, `warn` or `bad` for letters: those of macOS are too light for white and its red and blue too dark for black.
+- (NSColor *)ink:(NSColor *)color;
 + (NSColor *)colorForTag:(MGTag)tag;
 
 /// For explanations and other text of less weight. Darker than the one of macOS, which is too faint for small letters (3.9 : 1).
@@ -47,5 +51,7 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 /// Interface font in the size chosen in Settings; `digits` keeps columns of numbers aligned.
 + (NSFont *)font;
 + (NSFont *)digits;
+/// The letters of Git beside the names.
++ (NSFont *)signs;
 + (CGFloat)rowHeight;
 @end

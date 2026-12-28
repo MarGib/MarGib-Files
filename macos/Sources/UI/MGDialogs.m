@@ -1,5 +1,6 @@
 // The larger dialogs: search, multi-rename, synchronization, sites, own commands, archives, duplicates, settings.
 #import "MGArchive.h"
+#import "MGGit.h"
 #import "MGLocalization.h"
 #import "MGMain.h"
 #import "MGProcess.h"
@@ -489,6 +490,30 @@ static void Redraw(NSView *view) {
     for (NSView *v in view.subviews) Redraw(v);
 }
 
+/// Folders whose own programs Git may run. Choosing one takes it out.
+- (void)fillTrusted:(NSPopUpButton *)list {
+    NSArray<NSString *> *folders = MGGitTrust.shared.folders;
+    [list removeAllItems];
+    [list.menu addItemWithTitle:folders.count ? MGFormatCount(folders.count) : L(@"none|folders") action:nil keyEquivalent:@""];   // what the closed button shows
+    __weak MGMain *me = self;
+    __weak NSPopUpButton *shown = list;
+    for (NSString *folder in folders) {
+        NSMenuItem *item = [list.menu addItemWithTitle:folder.stringByAbbreviatingWithTildeInPath action:@selector(run:) keyEquivalent:@""];
+        MGMenuImage(item, MGSymbol(@"minus.circle", nil));
+        MGButton *run = [MGButton title:@"" run:^{
+            MGAsk(shown.window, L(@"Stop trusting this repository?"), folder.stringByAbbreviatingWithTildeInPath, @[L(@"Stop Trusting"), L(@"Cancel")], NO, ^(NSInteger index) {
+                if (index) return;
+                [MGGitTrust.shared remove:folder];
+                [me fillTrusted:shown];
+                [me.left refreshGit];
+                [me.right refreshGit];
+            });
+        }];
+        item.target = item.representedObject = run;
+    }
+    list.enabled = folders.count > 0;
+}
+
 /// A window of its own that stays open while the work goes on. Every change applies at once.
 - (void)settings:(id)sender {
     if (self.settingsWindow.visible) { [self.settingsWindow makeKeyAndOrderFront:nil]; return; }
@@ -517,14 +542,17 @@ static void Redraw(NSView *view) {
     NSTextField *size = MGLabel(stepper.stringValue, nil);
     [size takeIntValueFrom:stepper];
     NSSwitch *(^toggle)(NSString *, NSString *) = ^(NSString *name, NSString *key) { return MGToggle(name, [d boolForKey:key]); };
-    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes"), *updatesName = L(@"Look for new versions by itself");
-    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates");
+    NSString *hiddenName = L(@"Show hidden files"), *confirmName = L(@"Ask before moving to Trash"), *sizesName = L(@"Calculate folder sizes automatically"), *typingName = L(@"Typing filters the list"), *foldersName = L(@"Folders before files"), *attributesName = L(@"Column with attributes"), *updatesName = L(@"Look for new versions by itself"), *gitName = L(@"Show Git in folders"), *dimName = L(@"Dim files that Git ignores");
+    NSSwitch *hidden = toggle(hiddenName, @"showHidden"), *confirm = toggle(confirmName, @"confirmDelete"), *sizes = toggle(sizesName, @"autoSizes"), *typing = toggle(typingName, @"typeToFilter"), *folders = toggle(foldersName, @"foldersFirst"), *attributes = toggle(attributesName, @"attributes"), *updates = toggle(updatesName, @"updates"), *git = toggle(gitName, @"git"), *dim = toggle(dimName, @"gitDim");
+    NSPopUpButton *trusted = [[NSPopUpButton alloc] initWithFrame:NSZeroRect pullsDown:YES];
+    [self fillTrusted:trusted];
     MGThemePicker *theme = [MGThemePicker new];
     theme.selected = MGTheme.current.name;
     NSStackView *cards = MGColumn(@[
         MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
-        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]])]);
+        MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]]),
+        MGCard(@"Git", @[@[gitName, git], @[dimName, dim], @[L(@"Trusted repositories:"), trusted]])]);
     enum { Margin = 20, Width = 560 };
     cards.spacing = 16;
     cards.edgeInsets = NSEdgeInsetsMake(Margin, Margin, Margin, Margin);
@@ -569,7 +597,8 @@ static void Redraw(NSView *view) {
         [size takeIntValueFrom:stepper];
         NSString *code = codes[language.indexOfSelectedItem];
         BOOL letters = [d doubleForKey:@"fontSize"] != stepper.doubleValue, words = ![code isEqualToString:MGLanguage.current];
-        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state || [d boolForKey:@"foldersFirst"] != folders.state;
+        BOOL list = [d boolForKey:@"showHidden"] != hidden.state || [d boolForKey:@"autoSizes"] != sizes.state || [d boolForKey:@"foldersFirst"] != folders.state
+            || [d boolForKey:@"git"] != git.state || [d boolForKey:@"gitDim"] != dim.state;
         BOOL columns = [d boolForKey:@"attributes"] != attributes.state;
         [d setDouble:stepper.doubleValue forKey:@"fontSize"];
         BOOL order = [d integerForKey:@"sortKey"] != sorts[sort.indexOfSelectedItem].integerValue;
@@ -582,6 +611,8 @@ static void Redraw(NSView *view) {
         [d setBool:hidden.state forKey:@"showHidden"];
         [d setBool:confirm.state forKey:@"confirmDelete"];
         [d setBool:updates.state forKey:@"updates"];
+        [d setBool:git.state forKey:@"git"];
+        [d setBool:dim.state forKey:@"gitDim"];
         [d setBool:sizes.state forKey:@"autoSizes"];
         [d setBool:typing.state forKey:@"typeToFilter"];
         [d setBool:folders.state forKey:@"foldersFirst"];
@@ -596,7 +627,7 @@ static void Redraw(NSView *view) {
             [me.settingsWindow setFrameTopLeftPoint:NSMakePoint(NSMinX(place), NSMaxY(place))];
         });
     };
-    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes, updates]) {
+    for (NSControl *c in @[language, icons, stepper, sort, buffer, delay, hidden, confirm, sizes, typing, folders, attributes, updates, git, dim]) {
         c.target = watcher;
         c.action = @selector(toggled:);
     }

@@ -31,6 +31,8 @@ typedef NS_OPTIONS(uint8_t, MGAttributes) {
     MGAttributes attributes;
     BOOL isFolder, isParent, isRemote, isPackage, sizeKnown, marked;
     BOOL inCloud;            // a file whose content is not on this Mac
+    BOOL ignored;            // by Git
+    uint8_t sign;            // MGSign, what Git says about it
 }
 + (instancetype)itemWithName:(NSString *)name directory:(NSString *)directory folder:(BOOL)isFolder;
 /// Reads one file from disk; nil when it does not exist.

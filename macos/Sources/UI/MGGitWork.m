@@ -1,0 +1,262 @@
+#import "MGGitWork.h"
+#import "MGGitPill.h"
+#import "MGGitWindow.h"
+#import "MGFileOps.h"
+#import "MGLocalization.h"
+#import "MGProcess.h"
+
+NSColor *MGGitColor(void) { return [NSColor colorWithSRGBRed:0.94 green:0.32 blue:0.2 alpha:1]; }
+
+/// Says something about an error, with what can be done about it: [[title, block]]. The words of Git can be read as well.
+static void Say(NSWindow *window, NSError *error, NSString *title, NSString *text, NSArray<NSArray *> *actions) {
+    NSMutableArray<NSString *> *titles = [NSMutableArray array];
+    for (NSArray *a in actions) [titles addObject:a[0]];
+    NSString *details = error.gitDetails;
+    if (details.length) [titles addObject:L(@"Show Details")];
+    [titles addObject:L(@"Close")];
+    MGAsk(window, title, text, titles, NO, ^(NSInteger i) {
+        if (i < (NSInteger)actions.count) ((MGBlock)actions[i][1])();
+        else if (details.length && i == (NSInteger)actions.count) MGShowText(window, L(@"What Git says"), details);
+    });
+}
+
+@implementation MGGitWork
+
++ (void)terminalIn:(NSString *)folder {
+    [NSWorkspace.sharedWorkspace openURLs:@[[NSURL fileURLWithPath:folder]] withApplicationAtURL:[NSURL fileURLWithPath:@"/System/Applications/Utilities/Terminal.app"]
+                            configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:nil];
+}
+
++ (void)howToInstallIn:(NSWindow *)window {
+    NSString *command = @"xcode-select --install";
+    MGAsk(window, L(@"Git is not installed on this Mac."), [NSString stringWithFormat:L(@"MarGib Files uses the Git of the system, version 2.26 or newer. Apple offers it with this command for Terminal:\n\n%@"), command],
+          @[L(@"Copy the Command"), L(@"Check Again"), L(@"Close")], NO, ^(NSInteger i) {
+        if (!i) MGCopyText(command);
+        if (i != 1) return;
+        MGBackground(^{ [MGGitProgram forget]; [MGGitProgram find]; }, ^{ [NSNotificationCenter.defaultCenter postNotificationName:MGGitInstalled object:nil]; });
+    });
+}
+
+#pragma mark Errors
+
+/// "hook pre-commit", "core.fsmonitor = …", with the folder when it is in a repository inside of this one.
+static NSString *ListOf(NSArray<MGGitFound *> *found) {
+    enum { Most = 12 };
+    NSMutableArray *lines = [NSMutableArray array];
+    for (MGGitFound *one in found) {
+        if (lines.count == Most) { [lines addObject:@"…"]; break; }
+        NSString *what = one.hook ? [@"hooks/" stringByAppendingString:one.what] : one.what;
+        [lines addObject:one.within ? [NSString stringWithFormat:@"%@: %@", one.within.lastPathComponent, what] : what];
+    }
+    return [lines componentsJoinedByString:@"\n"];
+}
+
++ (void)explain:(NSError *)error of:(MGGitRepo *)repo in:(NSWindow *)window again:(MGBlock)again {
+    if (!error) return;
+    if (![error.domain isEqualToString:MGGitDomain]) { MGShowError(window, error); return; }
+    NSString *root = repo.place.root;
+    NSArray *terminal = @[L(@"Terminal"), ^{ [self terminalIn:root]; }];
+    switch ((MGGitReason)error.code) {
+        case MGGitCancelled: return;
+        case MGGitNotTrusted: {
+            NSArray *found = error.gitFound;
+            MGAsk(window, L(@"This repository has programs of its own that Git will run. Do you trust it?"),
+                  [NSString stringWithFormat:@"%@\n\n%@", ListOf(found), L(@"Agree only when you know who made it. You can take it back in Settings.")], @[L(@"I Trust It"), L(@"I Do Not Trust It")], YES, ^(NSInteger i) {
+                if (i) return;
+                MGGit *git = repo.git;
+                [repo run:^{ [git trust:found]; } then:^{ [repo refresh]; if (again) again(); }];
+            });
+            return;
+        }
+        case MGGitNotOwner: {
+            NSString *command = [@"git config --global --add safe.directory " stringByAppendingString:[MGProcess quote:root]];
+            Say(window, error, L(@"This folder belongs to another user."), [NSString stringWithFormat:L(@"Git does not work in it until you allow it once with this command:\n\n%@"), command], @[@[L(@"Copy the Command"), ^{ MGCopyText(command); }]]);
+            return;
+        }
+        case MGGitUnfinished: {
+            NSString *names[] = { @"", @"merge", @"rebase", @"cherry-pick", @"revert", @"bisect" };
+            Say(window, error, [NSString stringWithFormat:L(@"An operation was begun here and is not finished: %@."), names[repo.place.unfinished]], L(@"Finish it where it was begun, or in Terminal."), @[terminal]);
+            return;
+        }
+        case MGGitWouldOverwrite: {
+            NSArray<NSString *> *files = error.gitFiles;
+            NSString *list = [[files subarrayWithRange:NSMakeRange(0, MIN(files.count, 8u))] componentsJoinedByString:@"\n"];
+            if (files.count > 8) list = [list stringByAppendingString:@"\n…"];
+            Say(window, error, L(@"Your changes in these files would be lost, so nothing was done."), [NSString stringWithFormat:@"%@\n\n%@", list, L(@"Commit them first.")], @[@[L(@"Changes and Commit…"), ^{ [MGGitWindow open:repo page:MGGitPageChanges path:nil]; }]]);
+            return;
+        }
+        case MGGitBusy: Say(window, error, L(@"Another program is using this repository now."), L(@"Try again in a moment."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
+        case MGGitLogin: {
+            BOOL github = repo.look.address.kind == MGServerGitHub;
+            NSString *command = github ? @"gh auth login" : @"git fetch";
+            Say(window, error, github ? L(@"GitHub did not let Git in.") : L(@"The server did not let Git in."), [NSString stringWithFormat:L(@"Sign in once in Terminal:\n\n%@"), command],
+                @[@[L(@"Copy the Command"), ^{ MGCopyText(command); }], terminal]);
+            return;
+        }
+        case MGGitServerKey: Say(window, error, L(@"The key of this server is not known yet."), L(@"Connect to it once in Terminal, where you can check the key:\n\ngit fetch"), @[@[L(@"Copy the Command"), ^{ MGCopyText(@"git fetch"); }], terminal]); return;
+        case MGGitUnreachable: Say(window, error, L(@"The server cannot be reached."), L(@"Check the internet connection."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
+        case MGGitBehind: Say(window, error, L(@"Get the changes from the server first."), L(@"It has something that is not on this Mac yet."), @[]); return;
+        case MGGitBothSides: Say(window, error, L(@"The server and this Mac have different changes. They have to be merged."), L(@"No file was changed. You can merge them in Terminal:\n\ngit merge"), @[terminal]); return;
+        case MGGitRefused: Say(window, error, L(@"The changes were refused."), L(@"A rule of the server or a hook of this repository said no."), @[]); return;
+        case MGGitNoServer: Say(window, error, L(@"This branch has no server."), L(@"The repository is only on this Mac."), @[]); return;
+        case MGGitTooLong: Say(window, error, L(@"Git took too long and was stopped."), nil, @[]); return;
+        case MGGitNoAuthor: [self authorOf:repo in:window then:again ?: ^{}]; return;
+        default: Say(window, error, L(@"Git could not do this."), nil, @[]);
+    }
+}
+
+#pragma mark Commands
+
++ (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then {
+    if (MGGitRepo.isMissing) { [self howToInstallIn:window]; if (then) then(NO); return; }
+    MGGit *git = repo.git;
+    __block NSError *error;
+    __block BOOL done = NO;
+    [repo run:^{ NSError *e; done = git && work(git, &e); error = e; } then:^{
+        [repo refresh];
+        if (then) then(done);
+        if (!done) [self explain:error of:repo in:window again:^{ [self with:repo in:window do:work then:then]; }];
+    }];
+}
+
+static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; }
+
++ (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
+    if (MGGitRepo.isMissing) { [self howToInstallIn:window]; then(nil); return nil; }
+    MGJob *job = [MGJob new];
+    NSString *name = repo.look.address.name.lastPathComponent ?: repo.place.root.lastPathComponent;
+    job.title = [NSString stringWithFormat:@"%@: %@", @[L(@"Ask the Server"), L(@"Get|git"), L(@"Send|git")][what], name];
+    job.symbol = @[@"arrow.triangle.2.circlepath", @"arrow.down.circle.fill", @"arrow.up.circle.fill"][what];
+    job.cannotPause = YES;
+    MGGit *git = repo.git;
+    MGGitStop stop = ^{ return (BOOL)(job.state == MGJobCancelled); };
+    MGGitProgress progress = ^(MGGitStep step, int percent) {
+        job.fraction = MAX(0, percent) / 100.0;
+        job.current = @[L(@"Preparing…"), L(@"Receiving…"), L(@"Sending…"), L(@"Finishing…")][step];
+    };
+    __block NSError *error;
+    __block NSString *result;
+    repo.work = job;
+    [repo run:^{
+        NSError *e;
+        if (what == MGGitAskServer && [git fetch:stop progress:progress error:&e]) {
+            NSInteger behind = [git status:@"" error:nil].behind;
+            result = behind > 0 ? [NSString stringWithFormat:L(@"New on the server, commits: %lu"), (unsigned long)behind] : L(@"There is nothing new on the server.");
+        } else if (what == MGGitGet) {
+            NSString *before = Commit(git);
+            if ([git pull:stop progress:progress error:&e]) result = [before isEqualToString:Commit(git)] ? L(@"There is nothing new on the server.") : L(@"The changes from the server are here.");
+        } else if (what == MGGitSend) {
+            MGGitSent sent = [git push:stop progress:progress error:&e];
+            if (sent) result = sent == MGGitSentNothing ? L(@"The server has everything already.") : [NSString stringWithFormat:L(@"Sent: %@"), name];
+        }
+        error = e;
+        if (!result && !(e.code == MGGitCancelled && [e.domain isEqualToString:MGGitDomain])) [job report:MGError(L(@"Git could not do this."))];
+        [job endWithDetail:result];
+    } then:^{
+        repo.work = nil;
+        [repo refresh];
+        then(result);
+        if (!result) [self explain:error of:repo in:window again:^{ [self server:what of:repo in:window then:then]; }];
+    }];
+    return job;
+}
+
++ (BOOL)can:(MGGitAsk)what of:(MGGitRepo *)repo {
+    if (!repo.look || repo.work) return NO;
+    if (what == MGGitAskServer) return repo.look.address.kind != MGServerNone;
+    MGGitStatus *status = repo.status;
+    // What waits is not known without trust. The command stays, and asks.
+    if (!repo.hasServer) return NO;
+    if (what == MGGitGet) return !status || (status.upstream && status.behind != 0);
+    return !status || (status.commit && status.ahead != 0);
+}
+
++ (NSString *)titleOf:(MGGitAsk)what for:(MGGitRepo *)repo {
+    NSInteger waiting = what == MGGitGet ? repo.status.behind : what == MGGitSend ? repo.status.ahead : 0;
+    NSString *title = @[L(@"Ask|git"), L(@"Get|git"), L(@"Send|git")][what];
+    return waiting > 0 ? [NSString stringWithFormat:@"%@ %@", title, MGFormatCount(waiting)] : title;
+}
++ (NSString *)symbolOf:(MGGitAsk)what { return @[@"arrow.triangle.2.circlepath", @"arrow.down.to.line", @"arrow.up.to.line"][what]; }
++ (NSString *)tipOf:(MGGitAsk)what for:(MGGitRepo *)repo {
+    NSString *server = repo.look.address.name, *branch = repo.branch;
+    if (!repo.hasServer && what != MGGitAskServer) return L(@"This branch has no server.");
+    if (!server) return L(@"The repository is only on this Mac.");
+    return what == MGGitAskServer ? [NSString stringWithFormat:L(@"Ask %@ what is new. No file changes."), server]
+        : [NSString stringWithFormat:what == MGGitGet ? L(@"Get what is new on %@, branch %@") : L(@"Send the commits to %@, branch %@"), server, repo.status.upstream ? [repo.status.upstream substringFromIndex:NSMaxRange([repo.status.upstream rangeOfString:@"/"])] : branch];
+}
+
+#pragma mark Branches
+
++ (void)switchTo:(MGGitBranch *)branch of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
+    [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return [git switchTo:branch error:error]; } then:then];
+}
+
++ (void)newBranchOf:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
+    MGPrompt(window, L(@"New branch"), [NSString stringWithFormat:L(@"It begins where “%@” is now. Your files stay as they are."), repo.branch ?: @""], @"", L(@"Create"), NO, ^(NSString *text) {
+        // Spaces are not allowed, and a dash is what people put there.
+        NSString *name = [[text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] stringByReplacingOccurrencesOfString:@" " withString:@"-"];
+        MGGit *git = repo.git;
+        __block BOOL good = NO;
+        [repo run:^{ good = !git || [git isBranchName:name]; } then:^{
+            if (!good) { MGAlert(window, [NSString stringWithFormat:L(@"A branch cannot be called “%@”."), name], nil); return; }
+            [self with:repo in:window do:^BOOL(MGGit *g, NSError **error) { return [g createBranch:name error:error]; } then:then];
+        }];
+    });
+}
+
+#pragma mark Files
+
++ (void)restore:(NSArray<MGGitChange *> *)changes of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(MGAction *))then {
+    NSArray<NSString *> *names = [changes valueForKey:@"path"];
+    NSString *list = [[names subarrayWithRange:NSMakeRange(0, MIN(names.count, 8u))] componentsJoinedByString:@"\n"];
+    if (names.count > 8) list = [list stringByAppendingString:@"\n…"];
+    MGAsk(window, L(@"Restore the last version?"), [NSString stringWithFormat:@"%@\n\n%@", list, L(@"The present files go to the Trash, and the ones from the last commit take their place.")],
+          @[L(@"Restore"), L(@"Cancel")], YES, ^(NSInteger i) {
+        if (i) return;
+        __block NSArray *moved;
+        [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return (moved = [git restore:changes error:error]) != nil; } then:^(BOOL done) {
+            if (!done) return;
+            MGAction *action = [MGAction title:[NSString stringWithFormat:@"%@: %@", L(@"Restore last version"), names.count == 1 ? names[0].lastPathComponent : [NSString stringWithFormat:L(@"%lu items"), (unsigned long)names.count]]];
+            for (NSArray<NSString *> *pair in moved) [action trashed:pair[1] to:pair[0]];
+            for (MGGitChange *c in changes) [action created:[repo.place.root stringByAppendingPathComponent:c.from ?: c.path]];
+            then(action);
+        }];
+    });
+}
+
++ (void)copyLinkTo:(NSString *)path folder:(BOOL)isFolder of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
+    __block NSString *link;
+    __block BOOL sent = NO;
+    [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) {
+        link = [git linkTo:path folder:isFolder sent:&sent error:error];
+        return link != nil;
+    } then:^(BOOL done) {
+        if (!done) return;
+        MGCopyText(link);
+        then(sent ? L(@"The link is copied.") : L(@"The link is copied. The last commit was not sent yet, so it leads to the branch."));
+    }];
+}
+
++ (void)authorOf:(MGGitRepo *)repo in:(NSWindow *)window then:(MGBlock)then {
+    MGGit *git = repo.git;
+    __block BOOL known = NO;
+    [repo run:^{ known = git.hasAuthor; } then:^{
+        if (known) { then(); return; }
+        NSTextField *name = MGField(NSFullUserName(), nil, 260), *address = MGField(@"", @"name@example.com", 260);
+        NSTextField *note = MGNote(L(@"Git writes it into every commit, and everybody who gets the repository can see it. It is kept only for this repository."));
+        __block __weak NSWindow *sheet;
+        MGButton *save = [MGButton title:L(@"Save") run:^{
+            NSString *who = [name.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet], *where = [address.stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+            MGEndSheet(sheet);
+            [self with:repo in:window do:^BOOL(MGGit *g, NSError **error) { return [g setAuthor:who email:where error:error]; } then:^(BOOL done) { if (done) then(); }];
+        }];
+        MGFieldWatcher *watcher = [MGFieldWatcher new];
+        watcher.changed = ^{ save.enabled = name.stringValue.length && [address.stringValue rangeOfString:@"@"].length; };
+        name.delegate = address.delegate = watcher;
+        watcher.changed();
+        sheet = MGSheet(window, @"person.crop.circle", L(@"Who commits?"), MGColumn(@[MGForm(@[@[MGLabel(L(@"Name:"), nil), name], @[MGLabel(L(@"E-mail:"), nil), address]]), note]), NSMakeSize(440, 200),
+                        @[save, [MGButton title:L(@"Cancel") run:^{ (void)watcher; MGEndSheet(sheet); }]]);
+        [sheet makeFirstResponder:name.stringValue.length ? address : name];
+    }];
+}
+@end
