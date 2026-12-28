@@ -563,6 +563,7 @@
 "{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
+"“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";
 "← Move to Left Panel" = "← Přesunout do levého panelu";
 "← to left" = "← doleva";

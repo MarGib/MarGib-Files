@@ -563,6 +563,7 @@
 "{0}: all files of this folder, {1}" = "{0}: tutti i file di questa cartella, {1}";
 "“{0}” already contains:" = "“{0}” contiene già:";
 "“{0}” already exists." = "“{0}” esiste già.";
+"“{0}” in line {1} does not exist in {2}." = "“{0}” alla riga {1} non esiste in {2}.";
 "← Copy to Left Panel" = "← Copia nel pannello sinistro";
 "← Move to Left Panel" = "← Sposta nel pannello sinistro";
 "← to left" = "← a sinistra";

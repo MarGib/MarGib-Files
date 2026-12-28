@@ -563,6 +563,7 @@
 "{0}: all files of this folder, {1}" = "{0}: alle bestanden in deze map, {1}";
 "“{0}” already contains:" = "“{0}” bevat al:";
 "“{0}” already exists." = "“{0}” bestaat al.";
+"“{0}” in line {1} does not exist in {2}." = "“{0}” in regel {1} bestaat niet in {2}.";
 "← Copy to Left Panel" = "← Kopieer naar linkerpaneel";
 "← Move to Left Panel" = "← Verplaats naar linkerpaneel";
 "← to left" = "← naar links";

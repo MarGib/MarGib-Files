@@ -402,7 +402,10 @@ impl Editor {
         }
         let text = self.view.text();
         if encoding.encode(&text).is_none() {
-            let question = format!("{} ({})", t("Some characters do not exist in this encoding."), encoding.name());
+            let question = match encoding.first_missing(&text) {
+                Some((sign, line)) => tf("“{0}” in line {1} does not exist in {2}.", &[&sign, &line, &encoding.name()]),
+                None => t("Some characters do not exist in this encoding.").to_string(),
+            };
             if !dialogs::confirm(&self.window, &title, &question, t("Save as UTF-8"), false).await {
                 return false;
             }

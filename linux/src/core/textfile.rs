@@ -55,6 +55,14 @@ impl Encoding {
         Some(out)
     }
 
+    /// The first character that this encoding does not have, and its line.
+    pub fn first_missing(self, text: &str) -> Option<(char, usize)> {
+        let known = |c: char| c.is_ascii() || self.encode(c.encode_utf8(&mut [0; 4])).is_some();
+        let mut checked = std::collections::HashSet::new();
+        let (at, sign) = text.char_indices().find(|(_, c)| !c.is_ascii() && checked.insert(*c) && !known(*c))?;
+        Some((sign, text[..at].matches('\n').count() + 1))
+    }
+
     /// Damaged characters become question marks in a frame.
     pub fn decode(self, bytes: &[u8]) -> String {
         let bytes = bytes.strip_prefix(self.mark()).unwrap_or(bytes);

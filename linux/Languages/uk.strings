@@ -563,6 +563,7 @@
 "{0}: all files of this folder, {1}" = "{0}: усі файли цієї папки, {1}";
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
+"“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";
 "← to left" = "← ліворуч";

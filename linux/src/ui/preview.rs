@@ -5,7 +5,7 @@ use super::pictures::{self, Pdf};
 use super::style::spawn;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
-use margib_core::documents;
+use margib_core::documents::Rtf;
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, size_text};
 use margib_core::text::t;
@@ -102,8 +102,8 @@ async fn read(path: &Path) -> (Option<gdk::Texture>, Option<String>) {
         Kind::Video | Kind::Audio | Kind::Zip => (None, None),
         _ => {
             if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("rtf")) {
-                let read = move || std::fs::read(&own).ok().and_then(|bytes| documents::rtf(&bytes));
-                return (None, gio::spawn_blocking(read).await.ok().flatten().map(|text| text.chars().take(TEXT_BYTES as usize).collect()));
+                let read = move || std::fs::read(&own).ok().and_then(|bytes| Rtf::read(&bytes));
+                return (None, gio::spawn_blocking(read).await.ok().flatten().map(|rtf| rtf.text.chars().take(TEXT_BYTES as usize).collect()));
             }
             let file = gio::spawn_blocking(move || textfile::read(&own, TEXT_BYTES, None)).await.ok().and_then(Result::ok);
             (None, file.map(|f| if f.is_cut { f.text + "\n…" } else { f.text }))

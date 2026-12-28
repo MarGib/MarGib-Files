@@ -9,7 +9,7 @@ use super::{App, dialogs, icons, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use margib_core::Cancel;
-use margib_core::documents;
+use margib_core::documents::{self, Align, Look, Rtf};
 use margib_core::folder::kind_of;
 use margib_core::names::{date_text, date_text_long, display_name, grouped, size_text};
 use margib_core::text::{t, tf};
@@ -283,15 +283,14 @@ impl Viewer {
         }
     }
 
-    /// A table of values as a table, and RTF as its text. Editing shows what is really in the file.
+    /// A table of values as a table, and RTF with its look. Editing shows what is really in the file.
     async fn show_document(self: &Rc<Self>) -> bool {
         const LARGEST: u64 = 10 << 20;
         let (path, is_rtf) = (self.path.clone(), ending(&self.path) == "rtf");
         if is_rtf {
-            let read = move || std::fs::read(&path).ok().and_then(|bytes| documents::rtf(&bytes));
-            let Some(text) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
-            let page = gtk::TextView::builder().editable(false).cursor_visible(false).wrap_mode(gtk::WrapMode::WordChar).css_classes(["document"]).build();
-            page.buffer().set_text(&text);
+            let read = move || std::fs::read(&path).ok().and_then(|bytes| Rtf::read(&bytes));
+            let Some(document) = gio::spawn_blocking(read).await.ok().flatten() else { return false };
+            let page = paper(&document);
             self.set_body(&gtk::ScrolledWindow::builder().child(&page).build());
             page.grab_focus();
             return true;
@@ -372,6 +371,55 @@ impl Viewer {
         done.set(true);
         show();
     }
+}
+
+/// A document with its fonts and colors, on white paper as in a word processor.
+fn paper(document: &Rtf) -> gtk::TextView {
+    let page = gtk::TextView::builder()
+        .editable(false)
+        .cursor_visible(false)
+        .wrap_mode(gtk::WrapMode::WordChar)
+        .left_margin(28)
+        .right_margin(28)
+        .top_margin(22)
+        .bottom_margin(22)
+        .css_classes(["paper"])
+        .build();
+    let buffer = page.buffer();
+    buffer.set_text(&document.text);
+    let ends = document.looks.iter().skip(1).map(|l| l.0 as i32).chain([buffer.char_count()]);
+    let mut tags: Vec<(Look, gtk::TextTag)> = Vec::new();
+    for ((start, look), end) in document.looks.iter().zip(ends) {
+        let tag = match tags.iter().find(|t| t.0 == *look) {
+            Some((_, tag)) => tag.clone(),
+            None => {
+                let points = if look.size > 0 { f64::from(look.size) / 2.0 } else { 12.0 };
+                let tag = gtk::TextTag::builder()
+                    .size_points(points)
+                    .weight(if look.bold { 700 } else { 400 })
+                    .style(if look.italic { gtk::pango::Style::Italic } else { gtk::pango::Style::Normal })
+                    .underline(if look.underline { gtk::pango::Underline::Single } else { gtk::pango::Underline::None })
+                    .strikethrough(look.strike)
+                    .justification(match look.align {
+                        Align::Left => gtk::Justification::Left,
+                        Align::Middle => gtk::Justification::Center,
+                        Align::Right => gtk::Justification::Right,
+                    })
+                    .build();
+                if let Some(font) = document.fonts.get(&look.font) {
+                    tag.set_family(Some(font));
+                }
+                if let Some([r, g, b]) = document.colors.get(look.color).copied().flatten() {
+                    tag.set_foreground(Some(&format!("#{r:02x}{g:02x}{b:02x}")));
+                }
+                buffer.tag_table().add(&tag);
+                tags.push((*look, tag.clone()));
+                tag
+            }
+        };
+        buffer.apply_tag(&tag, &buffer.iter_at_offset(*start as i32), &buffer.iter_at_offset(end));
+    }
+    page
 }
 
 const MOST_COLUMNS: usize = 60;

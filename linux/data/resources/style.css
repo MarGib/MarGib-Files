@@ -222,7 +222,7 @@ entry.field.wrong { border-color: @bad; }
 .viewbar { background: @chrome; border-top: 1px solid @border; padding: 7px 12px; }
 .viewer .viewbar { border-radius: 0 0 11px 11px; }
 .picture { background: @bg; margin: 12px; }
-textview.document { padding: 22px 34px; font-size: 14px; background: @bg; color: @text; }
+textview.paper, textview.paper text { background: white; color: black; caret-color: black; }
 .pages { background: @bg; }
 .page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
 .note { color: @dim; }
