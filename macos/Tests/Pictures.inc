@@ -5,7 +5,16 @@ static NSArray *DemoDisks(id self, SEL _cmd, NSArray *keys, NSVolumeEnumerationO
 static void DemoNothing(id self, SEL _cmd) {}
 
 /// Nothing of the Mac that takes the pictures is to be seen: no other disks, no real free space.
+static void StayBehind(void) {
+    // Under every window of whoever works at this Mac meanwhile, but drawn as if it were in sight.
+    Method front = class_getInstanceMethod(NSWindow.class, @selector(makeKeyAndOrderFront:));
+    void (*before)(id, SEL, id) = (void *)method_getImplementation(front);
+    method_setImplementation(front, imp_implementationWithBlock(^(NSWindow *w, id sender) { w.level = NSNormalWindowLevel - 1; before(w, @selector(makeKeyAndOrderFront:), sender); }));
+    app.window.level = NSNormalWindowLevel - 1;
+    method_setImplementation(class_getInstanceMethod(NSWindow.class, @selector(occlusionState)), imp_implementationWithBlock(^NSWindowOcclusionState(id w) { return NSWindowOcclusionStateVisible; }));
+}
 static void LookLikeDemo(void) {
+    StayBehind();
     method_setImplementation(class_getClassMethod(MGDirectory.class, @selector(spaceAt:free:)), (IMP)DemoSpace);
     method_setImplementation(class_getInstanceMethod(NSFileManager.class, @selector(mountedVolumeURLsIncludingResourceValuesForKeys:options:)), (IMP)DemoDisks);
     method_setImplementation(class_getInstanceMethod(MGPanel.class, NSSelectorFromString(@"followCloud")), (IMP)DemoNothing);
@@ -34,8 +43,76 @@ static NSWindow *DemoFilm(double at) {
     MGPlayer *p = w.windowController;
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
     [[p valueForKey:@"note"] removeFromSuperview];
+    [[p valueForKey:@"player"] setVolume:0];   // nobody has to hear it
     [p seekTo:at exact:YES];
     return w;
+}
+
+/// A piece of music of our own: chords, bass, a melody of plucked notes and drums, 96 beats a minute.
+static void MakeSong(NSString *path) {
+    enum { Rate = 44100, Beats = 32 };
+    const double beat = 60.0 / 96;
+    const AVAudioFrameCount count = (AVAudioFrameCount)(Rate * beat * Beats);
+    AVAudioFormat *format = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:Rate channels:1];
+    AVAudioPCMBuffer *buffer = [[AVAudioPCMBuffer alloc] initWithPCMFormat:format frameCapacity:count];
+    buffer.frameLength = count;
+    float *out = buffer.floatChannelData[0];
+    memset(out, 0, count * sizeof *out);
+    void (^note)(double, double, int, double, int, double) = ^(double at, double length, int key, double loud, int overtones, double fall) {
+        const double f = 440 * pow(2, (key - 69) / 12.0);
+        for (AVAudioFrameCount i = (AVAudioFrameCount)(at * beat * Rate), n = 0; i < count && n < length * beat * Rate; i++, n++) {
+            const double s = n / (double)Rate, left = length * beat - s, swell = MIN(1, MIN(s / 0.008, left / 0.05));
+            double v = 0;
+            for (int k = 1; k <= overtones && k * f < 16000; k++) v += sin(2 * M_PI * k * f * s) / k * exp(-s * fall * (1 + k * 0.3));
+            out[i] += (float)(v * loud * swell);
+        }
+    };
+    static const int chords[4][4] = { { 57, 60, 64, 71 }, { 53, 57, 60, 67 }, { 48, 55, 60, 64 }, { 55, 59, 62, 69 } };
+    static const int tune[8] = { 0, 2, 3, 1, 2, 3, 2, 1 };
+    unsigned seed = 7;
+    for (int b = 0; b < Beats; b++) {
+        const int *chord = chords[b / 4 % 4];
+        if (b % 4 == 0) for (int k = 0; k < 4; k++) note(b, 4, chord[k], 0.05, 12, 0.4);
+        note(b, 0.9, chord[0] - 24 + (b % 4 == 3 ? 7 : 0), 0.22, 5, 2.5);
+        for (int half = 0; half < 2; half++) note(b + half / 2.0, 1.5, chord[tune[(b * 2 + half) % 8]] + 12 + (b % 8 > 5 ? 12 : 0), 0.12, 14, 4);
+        const AVAudioFrameCount start = (AVAudioFrameCount)(b * beat * Rate);
+        for (AVAudioFrameCount n = 0; n < Rate / 4 && start + n < count; n++) {   // drums: low on every beat, noise on every other one, cymbals between
+            const double s = n / (double)Rate, noise = (seed = seed * 1103515245 + 12345) / 2147483648.0 - 1;
+            out[start + n] += (float)(0.4 * sin(2 * M_PI * (45 * s + 8 * (1 - exp(-s * 30)))) * exp(-s * 14) + (b % 2 ? 0.13 * noise * exp(-s * 18) : 0));
+            const AVAudioFrameCount off = start + (AVAudioFrameCount)(beat / 2 * Rate) + n;
+            if (off < count) out[off] += (float)(0.06 * noise * exp(-s * 45));
+        }
+    }
+    AVAudioFile *file = [[AVAudioFile alloc] initForWriting:[NSURL fileURLWithPath:path] settings:@{ AVFormatIDKey: @(kAudioFormatMPEG4AAC), AVSampleRateKey: @(Rate), AVNumberOfChannelsKey: @1, AVEncoderBitRateKey: @160000 }
+                                                 commonFormat:AVAudioPCMFormatFloat32 interleaved:NO error:nil];
+    CHECK([file writeFromBuffer:buffer error:nil]);
+}
+
+/// All themes with their names in one picture. System is left out: it is Light or Dark.
+static void ThemesPicture(void) {
+    enum { Across = 3, Width = 840, Height = 499, Gap = 30, Name = 46 };   // pixels
+    NSArray<NSString *> *names = [MGTheme.names filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF != 'System'"]];
+    const NSInteger rows = (NSInteger)(names.count + Across - 1) / Across, wide = Across * (Width + Gap) + Gap, high = rows * (Height + Name + Gap) + Gap;
+    NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:wide pixelsHigh:high bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+    rep = [rep bitmapImageRepByRetaggingWithColorSpace:NSColorSpace.sRGBColorSpace];
+    [NSGraphicsContext saveGraphicsState];
+    NSGraphicsContext *context = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
+    [[NSColor colorWithSRGBRed:0.11 green:0.13 blue:0.2 alpha:1] set];
+    [names enumerateObjectsUsingBlock:^(NSString *name, NSUInteger i, BOOL *stop) {
+        Look(name);
+        Select(app.left, @[@"Mountains.jpg"]);
+        Wait(0.6);
+        NSBitmapImageRep *one = PictureOf(app.window);
+        NSGraphicsContext.currentContext = context;
+        context.imageInterpolation = NSImageInterpolationHigh;
+        if (!i) { [[NSColor colorWithSRGBRed:0.11 green:0.13 blue:0.2 alpha:1] set]; NSRectFill(NSMakeRect(0, 0, wide, high)); }
+        const CGFloat x = Gap + (CGFloat)(i % Across) * (Width + Gap), y = high - (CGFloat)(i / Across + 1) * (Height + Name + Gap);
+        [one drawInRect:NSMakeRect(x, y + Name, Width, Height) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:NO hints:@{ NSImageHintInterpolation: @(NSImageInterpolationHigh) }];
+        NSAttributedString *text = [[NSAttributedString alloc] initWithString:name attributes:@{ NSFontAttributeName: [NSFont systemFontOfSize:26 weight:NSFontWeightSemibold], NSForegroundColorAttributeName: NSColor.whiteColor }];
+        [text drawAtPoint:NSMakePoint(x + (Width - text.size.width) / 2, y + 6)];
+    }];
+    [NSGraphicsContext restoreGraphicsState];
+    [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(NSProcessInfo.processInfo.environment[@"MG_SHOTS"], @"23-themes.png") atomically:YES];
 }
 
 /// The editor while it finds a word.
@@ -201,10 +278,26 @@ static void TakeScreenshots(void) {
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"help:");
-    [MGHelp open:@"buttons"];
+    [MGHelp open:@"editor"];
     Wait(0.5);   // a new window is empty until it has been drawn
     ShotOf(WindowTitled(@"MarGib Files Help"), @"24-help");
     [WindowTitled(@"MarGib Files Help") performClose:nil];
+
+    // Music, with the sound off but the bars of the real player. Written now, so that it is in no list of the other pictures.
+    NSString *song = [left.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"Alex/Evening Tide.m4a"];
+    MakeSong(song);
+    [MGPlayer open:song];
+    UNTIL((w = WindowTitled(song.lastPathComponent)) != nil);
+    MGPlayer *music = w.windowController;
+    [[music valueForKey:@"player"] setVolume:0];
+    UNTIL([[music valueForKey:@"ready"] boolValue]);
+    [w setContentSize:NSMakeSize(860, 484)];
+    Wait(9.4);   // the bars need music before them, and the end of the piece is quiet
+    ShotOf(w, @"26-sound");
+    [w performClose:nil];
+    UNTIL(!w.visible);
+    [NSFileManager.defaultManager removeItemAtPath:song error:nil];
+    if (NSProcessInfo.processInfo.environment[@"MG_SHOTS"]) ThemesPicture();
     if (NSProcessInfo.processInfo.environment[@"MG_THEMES"]) for (NSString *theme in MGTheme.names) {
         Look(theme);
         Select(app.left, @[@"Mountains.jpg"]);
@@ -402,7 +495,7 @@ static void Frame(NSString *folder) {
     CGImageRef (*capture)(CGRect, CFArrayRef, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImageFromArray");
     NSMutableArray<NSNumber *> *mine = [NSMutableArray array];
     for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID)))
-        if ([w[@"kCGWindowOwnerPID"] intValue] == getpid() && [w[@"kCGWindowLayer"] intValue] == 0) [mine addObject:w[@"kCGWindowNumber"]];
+        if ([w[@"kCGWindowOwnerPID"] intValue] == getpid() && [w[@"kCGWindowLayer"] intValue] <= 0) [mine addObject:w[@"kCGWindowNumber"]];
     const void *ids[64];
     CFIndex n = 0;
     for (NSNumber *w in mine) if (n < 64) ids[n++] = (void *)(uintptr_t)w.unsignedIntValue;
@@ -490,8 +583,14 @@ static void RecordPreview(void) {
     [w setFrameOrigin:NSMakePoint(NSMidX(app.window.frame) - w.frame.size.width / 2, NSMidY(app.window.frame) - w.frame.size.height / 2)];
     Wait(2.6);
     [w performClose:nil]; Wait(0.4);
+    Say(@"F4", @"Code in colours, find and replace");
+    w = DemoText();
+    [w setFrameOrigin:NSMakePoint(NSMidX(app.window.frame) - w.frame.size.width / 2, NSMidY(app.window.frame) - w.frame.size.height / 2)];
+    Wait(1.4);
+    [(MGEditor *)w.windowController replaceAll]; Wait(1.4);
+    Drop(w); Wait(0.3);
     Say(nil, @"Sixteen themes, light and dark");
-    for (NSString *theme in @[@"Samurai", @"Sepia", @"Matrix", @"Dark Ocean"]) {
+    for (NSString *theme in @[@"Samurai", @"Sakura", @"Sahara", @"Matrix", @"Dark Ocean"]) {
         [MGTheme use:theme]; [app rebuild];
         UNTIL(app.left.items.count > 3);
         Select(app.left, @[@"Mountains.jpg"]);
