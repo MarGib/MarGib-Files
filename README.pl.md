@@ -44,6 +44,8 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
+**To samo na Windows:**
+
 ![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy i motywy](windows/screenshots/preview.gif)
 
 ## Co potrafi

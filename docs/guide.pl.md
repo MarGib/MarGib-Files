@@ -163,7 +163,7 @@ Naciśnij `Spację` lub `F3` na pliku dźwiękowym albo filmie.
 
 ## 9. Edytor tekstu
 
-`F4` otwiera plik tekstowy. Zapis: `⌘S` / `Ctrl+S`, szukanie: `⌘F` / `Ctrl+F`, zawijanie wierszy można włączyć i wyłączyć. Dolny wiersz pokazuje numer wiersza i kolumny, a na **Windows** także kodowanie. Zapis zachowuje kodowanie pliku. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program. Pliki większe niż 2 MB otwierają się w podglądzie.
+`F4` otwiera plik tekstowy. Zapis: `⌘S` / `Ctrl+S`, szukanie: `⌘F` / `Ctrl+F`, zawijanie wierszy można włączyć i wyłączyć. Dolny wiersz pokazuje numer wiersza, kolumny i kodowanie. Zapis zachowuje kodowanie pliku. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program. Pliki większe niż 2 MB otwierają się w podglądzie.
 
 <img src="../macos/screenshots/14-editor.png" width="760" alt="Edytor tekstu">
 

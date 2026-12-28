@@ -44,6 +44,8 @@ Written natively for each system, with no bundled libraries.
 - **Private.** No account, no ads, no telemetry. The app connects only to servers that you enter yourself, and to GitHub to look for a new version.
 - **Open.** The complete source code is here, under GPL-3.0.
 
+**The same on Windows:**
+
 ![MarGib Files on Windows: two panels, filtering, comparing, renaming, films and themes](windows/screenshots/preview.gif)
 
 ## What it can do

@@ -163,7 +163,7 @@ Press `Space` or `F3` on a sound or video file.
 
 ## 9. Text editor
 
-`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line and column, on **Windows** the encoding too, and the file keeps its encoding when you save it. The editor asks before it closes unsaved changes, and warns when another program has changed the file. Files over 2 MB open in the viewer.
+`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line, column and encoding, and the file keeps its encoding when you save it. The editor asks before it closes unsaved changes, and warns when another program has changed the file. Files over 2 MB open in the viewer.
 
 <img src="../macos/screenshots/14-editor.png" width="760" alt="Text editor">
 
