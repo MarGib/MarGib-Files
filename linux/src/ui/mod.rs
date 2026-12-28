@@ -18,6 +18,7 @@ mod multirename;
 mod options;
 mod panel;
 mod pathbar;
+mod photos;
 mod pictures;
 mod playback;
 mod player;

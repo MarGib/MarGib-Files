@@ -123,7 +123,7 @@ impl Row {
 }
 
 /// The computer does not fall asleep in the middle of a copy.
-fn stay_awake() -> Option<(gtk::Application, u32)> {
+pub fn stay_awake() -> Option<(gtk::Application, u32)> {
     let application = gio::Application::default().and_downcast::<gtk::Application>()?;
     let cookie = application.inhibit(application.active_window().as_ref(), gtk::ApplicationInhibitFlags::SUSPEND, Some(t("Transfers")));
     (cookie != 0).then_some((application, cookie))

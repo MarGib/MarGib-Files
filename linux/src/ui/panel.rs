@@ -60,6 +60,8 @@ pub struct Panel {
     name: &'static str,
     pub root: gtk::Box,
     tabs_bar: gtk::Box,
+    /// Many tabs move sideways instead of taking the room of everything else
+    tabs_view: gtk::Viewport,
     back: gtk::Button,
     forward: gtk::Button,
     up: gtk::Button,
@@ -128,7 +130,13 @@ impl Panel {
     pub fn new(name: &'static str, settings: &Settings) -> Self {
         let home = glib::home_dir();
         let saved = settings.text(&format!("{name}Tabs")).unwrap_or("");
-        let mut tabs: Vec<Tab> = saved.split('|').filter(|p| p.starts_with('/')).map(|p| Tab::new(p.into())).collect();
+        let mut tabs: Vec<Tab> = saved
+            .split('|')
+            .filter(|p| p.starts_with('/'))
+            // A server that is not attached any more
+            .filter(|p| !p.contains("/gvfs/") || Path::new(p).exists())
+            .map(|p| Tab::new(p.into()))
+            .collect();
         if tabs.is_empty() {
             tabs.push(Tab::new(home));
         }
@@ -155,7 +163,8 @@ impl Panel {
         let panel = Panel {
             name,
             root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "panel"]).build(),
-            tabs_bar: gtk::Box::builder().css_classes(["tabs"]).visible(false).build(),
+            tabs_bar: gtk::Box::builder().css_classes(["tabs"]).build(),
+            tabs_view: gtk::Viewport::builder().scroll_to_focus(false).build(),
             back: button("back"),
             forward: button("forward"),
             up: button("up"),
@@ -194,7 +203,10 @@ impl Panel {
         panel.status.set_hexpand(true);
         foot.append(&panel.status);
         foot.append(&panel.free);
-        for part in [panel.tabs_bar.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+        panel.tabs_view.set_child(Some(&panel.tabs_bar));
+        let tabs = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::External).vscrollbar_policy(gtk::PolicyType::Never).child(&panel.tabs_view).build();
+        panel.tabs_bar.bind_property("visible", &tabs, "visible").sync_create().build();
+        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
             panel.root.append(part);
         }
         panel
@@ -846,6 +858,7 @@ impl App {
             let name = label(&place_name(&tab.path), "tabname");
             name.set_hexpand(true);
             name.set_max_width_chars(18);
+            name.set_width_chars(6);
             line.append(&name);
             let close = icon_button("close", 12, "tabclose");
             let app = self.clone();
@@ -854,6 +867,13 @@ impl App {
             let button = gtk::Button::builder().child(&line).css_classes(["tab"]).focusable(false).tooltip_text(tab.path.to_string_lossy()).build();
             if n == s.tab {
                 button.add_css_class("current");
+                // Once it has its place
+                let (view, own) = (panel.tabs_view.downgrade(), button.downgrade());
+                glib::idle_add_local_once(move || {
+                    if let (Some(view), Some(tab)) = (view.upgrade(), own.upgrade().filter(|t| t.parent().is_some())) {
+                        view.scroll_to(&tab, None);
+                    }
+                });
             }
             let app = self.clone();
             button.connect_clicked(move |_| app.go_to_tab(side, n));

@@ -15,6 +15,7 @@ pub mod manual;
 pub mod metadata;
 pub mod names;
 pub mod parts;
+pub mod photos;
 pub mod positions;
 pub mod rename;
 pub mod search;

@@ -3,7 +3,7 @@
 use super::icons::Icon;
 use super::menu::{Choice, Entry};
 use super::style::spawn;
-use super::{App, icon_button, label, servers, set_tip};
+use super::{App, icon_button, label, photos, servers, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
@@ -13,6 +13,9 @@ use margib_core::{sites, store};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+
+/// The picture of phones, which have a part of the sidebar for themselves
+const PHONE: &str = "photosFromPhone";
 
 /// A disk, a stick or a server. One that is not attached yet has no path.
 #[derive(Clone)]
@@ -123,12 +126,15 @@ impl App {
         let mut found = vec![computer];
         let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
             let root = mount.as_ref().map(|m| m.root());
+            let address = root.as_ref().map(|r| r.uri().to_string()).or(volume.as_ref().and_then(photos::phone_address)).unwrap_or_default();
             let away = root.as_ref().is_some_and(|r| !r.is_native());
             let path = root.and_then(|r| r.path());
-            if mount.is_some() && path.is_none() || found.iter().any(|d| path.is_some() && d.path == path) {
+            if mount.is_some() && path.is_none() && !photos::is_phone(&address) || found.iter().any(|d| path.is_some() && d.path == path) {
                 return;
             }
-            let symbol = if away {
+            let symbol = if photos::is_phone(&address) {
+                PHONE
+            } else if away {
                 "network"
             } else if removable {
                 "usb"
@@ -197,7 +203,12 @@ impl App {
             clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));
         }
         let disks = bar.disks.borrow().clone();
+        let (phones, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == PHONE);
         let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
+        if !phones.is_empty() {
+            bar.heading(t("Phones"));
+            phones.iter().for_each(|d| self.disk_row(d));
+        }
         bar.heading(t("Disks"));
         disks.iter().for_each(|d| self.disk_row(d));
         if !servers.is_empty() {
@@ -271,6 +282,9 @@ impl App {
 
     /// Attaches the disk first when it is not attached yet.
     fn open_disk(self: &Rc<Self>, side: usize, disk: &Disk) {
+        if disk.symbol == PHONE {
+            return self.import_photos(disk.volume.as_ref().and_then(photos::phone_address).as_deref());
+        }
         if let Some(path) = &disk.path {
             return self.navigate(side, path);
         }

@@ -217,7 +217,7 @@ fn entry(text: &str) -> gtk::Entry {
     gtk::Entry::builder().text(text).css_classes(["field"]).activates_default(true).hexpand(true).build()
 }
 
-fn titled(title: &str, widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>)) -> gtk::Box {
+pub fn titled(title: &str, widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>)) -> gtk::Box {
     let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
     column.append(&label(title, "small"));
     column.append(widget);

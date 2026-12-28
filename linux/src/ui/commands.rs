@@ -166,6 +166,7 @@ static COMMANDS: &[Command] = &[
     command("macros", |_| "My Commands…", "", |a| a.show_own_commands()),
     command("folderSizes", |_| "Calculate Folder Sizes", "", |a| a.count_sizes()),
     command("terminalHere", |_| "Terminal Here", "", |a| a.terminal("")),
+    command("photosFromPhone", |_| "Photos from a Phone…", "Ctrl+Shift+I", |a| a.import_photos(None)),
     // Network
     command("siteManager", |_| "FTP, FTPS and SFTP Sites…", "", |a| a.show_sites()),
     command("connectSMB", |_| "Connect to a Windows Share (SMB)…", "", |a| a.connect_share()),
