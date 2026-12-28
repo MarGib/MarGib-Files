@@ -2,7 +2,7 @@
 
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::{App, icon_button, label, phone, servers, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -52,6 +52,15 @@ impl Disk {
     fn address(&self) -> Option<String> {
         self.volume.as_ref().and_then(phone::address_of)
     }
+
+    /// A phone is asked only when the system has already opened it.
+    fn asked_path(&self) -> Option<PathBuf> {
+        self.path.clone().filter(|_| self.symbol != PHONE || self.mount.is_some())
+    }
+}
+
+fn free_text(space: Space) -> String {
+    tf("Free {0}", &[&size_text(space.free)])
 }
 
 pub fn space_of(path: &Path) -> Option<Space> {
@@ -78,8 +87,7 @@ impl Sidebar {
         let rows = self.rows.borrow();
         let own = rows.iter().find(|r| r.1 == path);
         let disk = || {
-            let disks = self.disks.borrow();
-            let best = disks.iter().filter_map(|d| d.path.as_ref()).filter(|d| path.starts_with(d)).max_by_key(|d| d.components().count())?.clone();
+            let best = self.disk_with(path)?;
             rows.iter().rev().find(|r| r.1 == best)
         };
         let marked = own.or_else(disk).map(|r| r.0.clone());
@@ -88,16 +96,36 @@ impl Sidebar {
         }
     }
 
+    /// The disk that holds a folder.
+    fn disk_with(&self, path: &Path) -> Option<PathBuf> {
+        let disks = self.disks.borrow();
+        disks.iter().filter_map(|d| d.path.as_ref()).filter(|d| path.starts_with(d)).max_by_key(|d| d.components().count()).cloned()
+    }
+
+    /// Opens with the free space that is known, and asks every disk again. One that does not answer holds up nothing.
     pub fn disk_choices(&self, app: &Rc<App>, side: usize) -> Vec<Entry> {
+        let current = self.disk_with(&app.panel(side).path());
         let entry = |disk: &Disk| {
             let (app, disk) = (app.clone(), disk.clone());
-            let title = match disk.space {
-                Some(space) => format!("{}   {} {}", disk.name, size_text(space.free), t("free")),
-                None => disk.name.clone(),
-            };
-            Entry::Choice(Choice { symbol: disk.symbol, ..Choice::new(title, || false, move || app.open_disk(side, &disk)) })
+            let note = gtk::Label::new(disk.space.map(free_text).as_deref());
+            if let Some(path) = disk.asked_path() {
+                let (app, note, asked) = (app.clone(), note.downgrade(), path.clone());
+                spawn(async move {
+                    let Some(space) = background(move || space_of(&asked)).await else { return };
+                    if let Some(note) = note.upgrade() {
+                        note.set_text(&free_text(space));
+                    }
+                    app.sidebar.disks.borrow_mut().iter_mut().filter(|d| d.path.as_ref() == Some(&path)).for_each(|d| d.space = Some(space));
+                    app.build_sidebar();
+                });
+            }
+            let is_current = disk.path.is_some() && disk.path == current;
+            Entry::Choice(Choice { symbol: disk.symbol, note: Some(note), ..Choice::new(disk.name.clone(), move || is_current, move || app.open_disk(side, &disk)) })
         };
-        self.disks.borrow().iter().map(entry).collect()
+        let disks = self.disks.borrow();
+        let (phones, disks): (Vec<_>, Vec<_>) = disks.iter().partition(|d| d.symbol == PHONE);
+        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
+        disks.into_iter().chain(servers).map(&entry).chain([Entry::Line]).chain(phones.into_iter().map(&entry)).collect()
     }
 }
 
@@ -189,8 +217,7 @@ impl App {
         (0..2).filter(|side| is_place(&self.panel(*side).path())).for_each(|side| self.show_head(side));
         let app = self.clone();
         spawn(async move {
-            // A phone is asked only when the system has already opened it
-            let paths: Vec<_> = found.iter().map(|d| d.path.clone().filter(|_| d.symbol != PHONE || d.mount.is_some())).collect();
+            let paths: Vec<_> = found.iter().map(Disk::asked_path).collect();
             let has_phone = found.iter().any(|d| d.symbol == PHONE);
             let look = move || (paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() });
             let (spaces, charging) = gio::spawn_blocking(look).await.unwrap_or_default();
