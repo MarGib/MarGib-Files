@@ -224,7 +224,7 @@ internal sealed class EditorWindow : Window
         try
         {
             if (File.Exists(_path) && File.GetLastWriteTimeUtc(_path) != _onDisk
-                && !DialogsService.ShowConfirm(this, T("The file was changed by another program."), T("Saving replaces those changes."), isDanger: true, yes: T("Save anyway"))) return false;
+                && !DialogsService.ShowConfirm(this, T("The file was changed by another program."), T("Saving replaces those changes."), isDanger: true, yes: T("Save anyway"), enterCancels: true)) return false;
             for (int i = 0; i < Text.Count; i++)
             {
                 int lost = TextFiles.FirstLost(Text[i], _encoding);

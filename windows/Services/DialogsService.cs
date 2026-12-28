@@ -54,7 +54,8 @@ public static class DialogsService
     }
 
     /// <param name="yes">The text of the main button says what will happen.</param>
-    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null)
+    /// <param name="enterCancels">For questions that come up by surprise: Enter pressed without reading must not lose anything.</param>
+    public static bool ShowConfirm(Window owner, string title, string message, bool isDanger = false, string? yes = null, bool enterCancels = false)
     {
         bool result = false;
         var win = Ui.Dialog(owner, title.TrimEnd('…'), 480);
@@ -65,7 +66,9 @@ public static class DialogsService
             main.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
             main.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
         }
-        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, Ui.Cancel(win), main));
+        var cancel = Ui.Cancel(win);
+        if (enterCancels) (main.IsDefault, cancel.IsDefault) = (false, true);
+        win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, cancel, main));
         win.ShowDialog();
         return result;
     }

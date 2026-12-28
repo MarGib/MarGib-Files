@@ -252,7 +252,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private void Tick()
     {
-        if (_spectrum != null) (_spectrum.Volume, _spectrum.IsPlaying) = (_volume, _isPlaying && !_isMuted && !_isFailed);
+        if (_spectrum != null) (_spectrum.Volume, _spectrum.IsPlaying) = (_volume, _isPlaying && !_isMuted && !_isFailed && _media.Position > TimeSpan.Zero);
         if (_isFailed) return;
         double duration = _media.Duration.TotalSeconds, now = duration > 0 ? _media.Position.TotalSeconds : 0;
         if (duration > 0)

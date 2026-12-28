@@ -18,21 +18,26 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
     private readonly WasapiLoopbackService _sound = new();
     private readonly SpectrumMeter _meter = new();
     private readonly float[] _samples = new float[SpectrumMeter.Window], _wave = new float[WavePoints];
+    // Drawn directly: asking for a new layout sixty times a second costs ten times as much as the bars themselves
+    private readonly DrawingVisual _picture = new();
+    // Uses every color all the time. Without it Windows forgets the colors after each picture and prepares them again for the next
+    private readonly DrawingVisual _colors = new() { Opacity = 0.004 };
     private Brush[]? _bars;
     private System.Windows.Media.Pen? _line;
     private double _barsHeight;
     private TimeSpan _last;
-    private bool _isMoving, _isPlaying;
+    private bool _isMoving, _isPlaying, _isListening;
 
     public SpectrumView()
     {
-        _sound.Start();
+        AddVisualChild(_picture);
+        AddVisualChild(_colors);
         ThemeService.Changed += ForgetColors;
         Unloaded += (_, _) => Stop();
     }
 
     private Kind _shown;
-    public Kind Shown { get => _shown; set { _shown = value; InvalidateVisual(); } }
+    public Kind Shown { get => _shown; set { _shown = value; Draw(); } }
 
     /// <summary>The volume of the player; the bars show the sound as it is in the file.</summary>
     public double Volume { get; set; } = 1;
@@ -45,6 +50,8 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
         {
             _isPlaying = value;
             if (!value || _isMoving) return;
+            if (!_isListening) _sound.Start();
+            _isListening = true;
             _isMoving = true;
             _last = default;
             CompositionTarget.Rendering += OnPicture;
@@ -62,18 +69,24 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
     {
         var now = ((RenderingEventArgs)e).RenderingTime;
         double seconds = _last == default ? 1 / 60.0 : (now - _last).TotalSeconds;
+        if (Window.GetWindow(this) is { WindowState: WindowState.Minimized }) return;
         if (seconds < 1 / 75.0) return; // screens with 120 pictures per second do not need twice the work
         _last = now;
         bool hears = _isPlaying && Volume > 0.01 && _sound.Read(_samples);
         double gain = 1 / Math.Max(0.01, Volume);
         _meter.Step(hears ? _samples : null, _sound.Rate, seconds, gain);
         for (int i = 0; i < WavePoints; i++) _wave[i] = hears ? (float)(_samples[SpectrumMeter.Window - WavePoints * 4 + i * 4] * gain) : 0;
-        InvalidateVisual();
+        Draw();
         if (!_isPlaying && _meter.IsAtRest) Stop();
     }
 
-    protected override void OnRender(DrawingContext dc)
+    protected override int VisualChildrenCount => 2;
+    protected override Visual GetVisualChild(int index) => index == 0 ? _colors : _picture;
+    protected override void OnRenderSizeChanged(SizeChangedInfo info) { base.OnRenderSizeChanged(info); Draw(); }
+
+    private void Draw()
     {
+        using var dc = _picture.RenderOpen();
         double width = ActualWidth, height = ActualHeight, step = width / Count;
         if (width < 1 || height < 8) return;
         if (_bars == null || _barsHeight != height) MakeColors(height);
@@ -106,7 +119,7 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
 
     // ── Colors ──
 
-    private void ForgetColors() { _bars = null; InvalidateVisual(); }
+    private void ForgetColors() { _bars = null; Draw(); }
 
     /// <summary>Quiet at the bottom and full at the top of the window, so a bar gains color as it rises.</summary>
     private void MakeColors(double height)
@@ -127,6 +140,9 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
         for (int i = 0; i <= 6; i++) line.GradientStops.Add(new GradientStop(ColorAt(i / 6.0), i / 6.0));
         _line = new System.Windows.Media.Pen(line, 2.2) { LineJoin = PenLineJoin.Round };
         _line.Freeze();
+        using var dc = _colors.RenderOpen();
+        foreach (var brush in _bars) dc.DrawRectangle(brush, null, new Rect(0, 0, 1, 1));
+        dc.DrawLine(_line, default, new Point(1, 0));
     }
 
     /// <summary>From 0 to 1: a rainbow, or the way from one color of the theme to another.</summary>
