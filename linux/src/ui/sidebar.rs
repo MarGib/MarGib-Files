@@ -1,0 +1,305 @@
+//! The panel on the left: places, bookmarks, cloud folders and disks.
+
+use super::icons::Icon;
+use super::menu::{Choice, Entry};
+use super::style::spawn;
+use super::{App, icon_button, label, set_tip};
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
+use margib_core::disks::{self, Space};
+use margib_core::names::{display_name, size_text};
+use margib_core::store;
+use margib_core::text::t;
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+/// A disk, a stick or a server. One that is not attached yet has no path.
+#[derive(Clone)]
+struct Disk {
+    name: String,
+    path: Option<PathBuf>,
+    symbol: &'static str,
+    volume: Option<gio::Volume>,
+    mount: Option<gio::Mount>,
+    space: Option<Space>,
+}
+
+pub struct Sidebar {
+    pub root: gtk::ScrolledWindow,
+    list: gtk::Box,
+    rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
+    disks: RefCell<Vec<Disk>>,
+    volumes: gio::VolumeMonitor,
+}
+
+impl Default for Sidebar {
+    fn default() -> Self {
+        let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(204).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
+        Sidebar { root, list, rows: Default::default(), disks: Default::default(), volumes: gio::VolumeMonitor::get() }
+    }
+}
+
+impl Sidebar {
+    fn heading(&self, text: &str) {
+        self.list.append(&label(text, "heading"));
+    }
+
+    /// Marks the place in which the active panel is: the folder itself, or the disk that holds it.
+    pub fn mark(&self, path: &Path) {
+        let rows = self.rows.borrow();
+        let own = rows.iter().find(|r| r.1 == path);
+        let disk = || {
+            let disks = self.disks.borrow();
+            let best = disks.iter().filter_map(|d| d.path.as_ref()).filter(|d| path.starts_with(d)).max_by_key(|d| d.components().count())?.clone();
+            rows.iter().rev().find(|r| r.1 == best)
+        };
+        let marked = own.or_else(disk).map(|r| r.0.clone());
+        for (row, _) in rows.iter() {
+            if Some(row) == marked.as_ref() { row.add_css_class("current") } else { row.remove_css_class("current") }
+        }
+    }
+
+    pub fn disk_choices(&self, app: &Rc<App>, side: usize) -> Vec<Entry> {
+        let entry = |disk: &Disk| {
+            let (app, disk) = (app.clone(), disk.clone());
+            let title = match disk.space {
+                Some(space) => format!("{}   {} {}", disk.name, size_text(space.free), t("free")),
+                None => disk.name.clone(),
+            };
+            Entry::Choice(Choice { symbol: disk.symbol, ..Choice::new(title, || false, move || app.open_disk(side, &disk)) })
+        };
+        self.disks.borrow().iter().map(entry).collect()
+    }
+}
+
+impl App {
+    /// Follows sticks, disks and servers that come and go.
+    pub fn start_sidebar(self: &Rc<Self>) {
+        let volumes = &self.sidebar.volumes;
+        let app = self.clone();
+        let changed = move || app.read_disks();
+        let (a, b, c, d, e) = (changed.clone(), changed.clone(), changed.clone(), changed.clone(), changed.clone());
+        volumes.connect_volume_added(move |_, _| a());
+        volumes.connect_volume_removed(move |_, _| b());
+        volumes.connect_mount_changed(move |_, _| c());
+        let app = self.clone();
+        volumes.connect_mount_added(move |_, mount| {
+            app.toast(&format!("{}: {}", t("Connected"), mount.name()));
+            d();
+        });
+        let app = self.clone();
+        volumes.connect_mount_removed(move |_, mount| {
+            app.toast(&format!("{}: {}", t("Disconnected"), mount.name()));
+            app.leave(mount.root().path());
+            e();
+        });
+        changed();
+        // Free space changes also without any notice
+        let app = self.clone();
+        glib::timeout_add_seconds_local(30, move || {
+            if app.window.is_active() {
+                app.read_disks();
+            }
+            glib::ControlFlow::Continue
+        });
+    }
+
+    /// Panels that were on a disk which is gone go home.
+    fn leave(self: &Rc<Self>, gone: Option<PathBuf>) {
+        let Some(gone) = gone else { return };
+        for side in 0..2 {
+            if self.panel(side).path().starts_with(&gone) {
+                self.navigate(side, &glib::home_dir());
+            }
+        }
+    }
+
+    /// Asks the disks in the background, because a sleeping one can take seconds to answer.
+    fn read_disks(self: &Rc<Self>) {
+        let volumes = &self.sidebar.volumes;
+        let computer = Disk { name: t("System disk").into(), path: Some("/".into()), symbol: "disk", volume: None, mount: None, space: None };
+        let mut found = vec![computer];
+        let mut add = |name: String, volume: Option<gio::Volume>, mount: Option<gio::Mount>, removable: bool| {
+            let root = mount.as_ref().map(|m| m.root());
+            let away = root.as_ref().is_some_and(|r| !r.is_native());
+            let path = root.and_then(|r| r.path());
+            if mount.is_some() && path.is_none() || found.iter().any(|d| path.is_some() && d.path == path) {
+                return;
+            }
+            let symbol = if away {
+                "network"
+            } else if removable {
+                "usb"
+            } else {
+                "disk"
+            };
+            found.push(Disk { name, path, symbol, volume, mount, space: None });
+        };
+        for volume in volumes.volumes() {
+            let removable = volume.can_eject() || volume.drive().is_some_and(|d| d.is_removable());
+            add(volume.name().into(), Some(volume.clone()), volume.get_mount(), removable);
+        }
+        for mount in volumes.mounts().into_iter().filter(|m| m.volume().is_none() && !m.is_shadowed()) {
+            add(mount.name().into(), None, Some(mount.clone()), mount.can_eject());
+        }
+        let app = self.clone();
+        spawn(async move {
+            let paths: Vec<_> = found.iter().map(|d| d.path.clone()).collect();
+            let spaces = gio::spawn_blocking(move || paths.into_iter().map(|p| disks::space(&p?)).collect::<Vec<_>>()).await.unwrap_or_default();
+            found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
+            *app.sidebar.disks.borrow_mut() = found;
+            app.build_sidebar();
+        });
+    }
+
+    pub fn build_sidebar(self: &Rc<Self>) {
+        let bar = &self.sidebar;
+        while let Some(child) = bar.list.first_child() {
+            bar.list.remove(&child);
+        }
+        bar.rows.borrow_mut().clear();
+
+        bar.heading(t("Places"));
+        let home = glib::home_dir();
+        self.place_row("goHome", t("Home"), &home);
+        use glib::UserDirectory as Dir;
+        for (symbol, name, dir) in [
+            ("desktop", "Desktop", Dir::Desktop),
+            ("downloads", "Downloads", Dir::Downloads),
+            ("documents", "Documents", Dir::Documents),
+            ("pictures", "Pictures", Dir::Pictures),
+            ("music", "Music", Dir::Music),
+            ("videos", "Videos", Dir::Videos),
+        ] {
+            if let Some(path) = glib::user_special_dir(dir).filter(|p| *p != home && p.is_dir()) {
+                self.place_row(symbol, t(name), &path);
+            }
+        }
+        let bookmarks = store::bookmarks();
+        if !bookmarks.is_empty() {
+            bar.heading(t("Bookmarks"));
+            bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
+        }
+        let clouds: Vec<PathBuf> = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"].iter().map(|c| home.join(c)).filter(|p| p.is_dir()).collect();
+        if !clouds.is_empty() {
+            bar.heading(t("Cloud"));
+            clouds.iter().for_each(|path| self.place_row("cloud", &display_name(path), path));
+        }
+        let disks = bar.disks.borrow().clone();
+        let (servers, disks): (Vec<_>, Vec<_>) = disks.into_iter().partition(|d| d.symbol == "network");
+        bar.heading(t("Disks"));
+        disks.iter().for_each(|d| self.disk_row(d));
+        if !servers.is_empty() {
+            bar.heading(t("Servers"));
+            servers.iter().for_each(|d| self.disk_row(d));
+        }
+        bar.mark(&self.panel(self.active()).path());
+    }
+
+    fn row(self: &Rc<Self>, content: &gtk::Box, tip: &str, go: impl Fn(&Rc<App>, usize) + 'static) -> gtk::Button {
+        let row = gtk::Button::builder().child(content).css_classes(["place"]).focusable(false).build();
+        set_tip(&row, tip);
+        let app = self.clone();
+        row.connect_clicked(move |row| {
+            let state = gtk::prelude::WidgetExt::display(row).default_seat().and_then(|s| s.keyboard()).map_or(gdk::ModifierType::empty(), |k| k.modifier_state());
+            let side = if state.contains(gdk::ModifierType::ALT_MASK) { 1 - app.active() } else { app.active() };
+            go(&app, side);
+            app.list().grab_focus();
+        });
+        self.sidebar.list.append(&row);
+        row
+    }
+
+    fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&Icon::new(symbol, 17));
+        line.append(&label(name, "name"));
+        let target = path.to_path_buf();
+        let tip = format!("{}\n{}", path.display(), t("Click: active panel • Alt+click: opposite panel"));
+        let row = self.row(&line, &tip, move |app, side| app.navigate(side, &target));
+        row.update_property(&[gtk::accessible::Property::Label(name)]);
+        self.sidebar.rows.borrow_mut().push((row, path.to_path_buf()));
+    }
+
+    fn disk_row(self: &Rc<Self>, disk: &Disk) {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        let icon = Icon::new(disk.symbol, 17);
+        icon.set_valign(gtk::Align::Start);
+        icon.set_margin_top(1);
+        line.append(&icon);
+        let info = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).build();
+        info.append(&label(&disk.name, "name"));
+        if let Some(space) = disk.space {
+            let used = space.total - space.free;
+            let part = used as f64 / space.total as f64;
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+            let bar = gtk::ProgressBar::builder().fraction(part).hexpand(true).valign(gtk::Align::Center).build();
+            if part >= 0.9 {
+                bar.add_css_class("full");
+            }
+            line.append(&bar);
+            line.append(&gtk::Label::builder().label(format!("{:.0}%", part * 100.0)).css_classes(["small"]).build());
+            info.append(&line);
+            info.append(&label(&format!("{} / {}", size_text(used), size_text(space.total)), "small"));
+            info.append(&label(&format!("{} {}", size_text(space.free), t("free")), "small"));
+        }
+        line.append(&info);
+        if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {
+            let eject = icon_button("eject", 15, "small");
+            eject.set_valign(gtk::Align::Start);
+            set_tip(&eject, &format!("{} {}", t("Safely eject"), disk.name));
+            let (app, disk) = (self.clone(), disk.clone());
+            eject.connect_clicked(move |_| app.eject(&disk));
+            line.append(&eject);
+        }
+        let own = disk.clone();
+        let row = self.row(&line, t("Click: active panel • Alt+click: opposite panel"), move |app, side| app.open_disk(side, &own));
+        if let Some(path) = &disk.path {
+            self.sidebar.rows.borrow_mut().push((row, path.clone()));
+        }
+    }
+
+    /// Attaches the disk first when it is not attached yet.
+    fn open_disk(self: &Rc<Self>, side: usize, disk: &Disk) {
+        if let Some(path) = &disk.path {
+            return self.navigate(side, path);
+        }
+        let Some(volume) = disk.volume.clone() else { return };
+        let app = self.clone();
+        spawn(async move {
+            let ask = gtk::MountOperation::new(Some(&app.window));
+            match volume.mount_future(gio::MountMountFlags::NONE, Some(&ask)).await {
+                Ok(()) => {
+                    if let Some(path) = volume.get_mount().and_then(|m| m.root().path()) {
+                        app.navigate(side, &path);
+                    }
+                }
+                Err(e) if e.matches(gio::IOErrorEnum::FailedHandled) || e.matches(gio::IOErrorEnum::Cancelled) => {}
+                Err(e) => app.toast(e.message()),
+            }
+        });
+    }
+
+    fn eject(self: &Rc<Self>, disk: &Disk) {
+        let Some(mount) = disk.mount.clone() else { return };
+        // A panel that shows the disk would keep it in use
+        self.leave(disk.path.clone());
+        let (app, name) = (self.clone(), disk.name.clone());
+        spawn(async move {
+            let ask = gtk::MountOperation::new(Some(&app.window));
+            let done = if mount.can_eject() {
+                mount.eject_with_operation_future(gio::MountUnmountFlags::NONE, Some(&ask)).await
+            } else {
+                mount.unmount_with_operation_future(gio::MountUnmountFlags::NONE, Some(&ask)).await
+            };
+            match done {
+                Ok(()) => app.toast(&margib_core::text::tf("You can now unplug it: {0}", &[&name])),
+                Err(e) if e.matches(gio::IOErrorEnum::FailedHandled) || e.matches(gio::IOErrorEnum::Cancelled) => {}
+                Err(e) if e.matches(gio::IOErrorEnum::Busy) => app.toast(t("This disk is still in use.")),
+                Err(e) => app.toast(e.message()),
+            }
+        });
+    }
+}

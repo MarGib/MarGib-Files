@@ -1,0 +1,1022 @@
+//! Opening and refreshing folders in the panels.
+
+use super::list::{Event, FileList, Place};
+use super::pathbar::{Click, PathBar};
+use super::style::spawn;
+use super::{App, commands, icon_button, label, menu, set_tip};
+use super::{icons::Icon, menu::Choice, menu::Entry};
+use gtk::prelude::*;
+use gtk::{gio, glib};
+pub use margib_core::folder::Sort;
+use margib_core::folder::{By, Folder, SharedFolder, clear_compared, compare};
+use margib_core::names::{Pattern, display_name, size_text};
+use margib_core::store::{self, Settings};
+use margib_core::text::{t, tf};
+use margib_core::{Cancel, disks, sizes};
+use std::cell::{Cell, Ref, RefCell};
+use std::collections::HashMap;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::time::Duration;
+
+#[derive(Clone, Default)]
+pub struct Tab {
+    path: PathBuf,
+    back: Vec<PathBuf>,
+    forward: Vec<PathBuf>,
+}
+
+impl Tab {
+    fn new(path: PathBuf) -> Self {
+        Tab { path, ..Default::default() }
+    }
+}
+
+/// What a panel shows and what it is waiting for.
+struct State {
+    tabs: Vec<Tab>,
+    tab: usize,
+    folder: SharedFolder,
+    /// Items in order, before the filter
+    order: Vec<u32>,
+    sort: Sort,
+    message: String,
+    /// The place on the screen: its path, and whether it shows all files from subfolders
+    shown: Option<(PathBuf, bool)>,
+    flat: bool,
+    results: bool,
+    /// Grows with every opening, so late answers are recognized
+    load: u64,
+    waiting: bool,
+    reading: Cancel,
+    counting: Cancel,
+    monitor: Option<gio::FileMonitor>,
+    refresh_waits: bool,
+}
+
+pub struct Panel {
+    name: &'static str,
+    pub root: gtk::Box,
+    tabs_bar: gtk::Box,
+    back: gtk::Button,
+    forward: gtk::Button,
+    up: gtk::Button,
+    drive: gtk::Button,
+    find: gtk::Button,
+    star: gtk::Button,
+    new_tab: gtk::Button,
+    path_bar: PathBar,
+    path_field: gtk::Entry,
+    pub filter: gtk::Entry,
+    pub list: FileList,
+    status: gtk::Label,
+    free: gtk::Label,
+    state: RefCell<State>,
+}
+
+/// A folder seen before: its rows and where the cursor was.
+struct KnownFolder {
+    folder: SharedFolder,
+    sort: Sort,
+    hidden: bool,
+    place: Place,
+    used: u64,
+}
+
+/// Folders seen before appear at once and are compared with the disk afterwards.
+#[derive(Default)]
+pub struct Known {
+    folders: HashMap<PathBuf, KnownFolder>,
+    clock: u64,
+}
+
+impl Known {
+    const FOLDERS: usize = 80;
+    const ROWS: usize = 150_000;
+
+    pub fn clear(&mut self) {
+        self.folders.clear();
+    }
+
+    fn add(&mut self, path: &Path, mut known: KnownFolder) {
+        self.clock += 1;
+        known.used = self.clock;
+        self.folders.insert(path.to_path_buf(), known);
+        let mut rows: usize = self.folders.values().map(|k| k.folder.items.len()).sum();
+        while self.folders.len() > 2 && (self.folders.len() > Self::FOLDERS || rows > Self::ROWS) {
+            let Some(oldest) = self.folders.iter().min_by_key(|k| k.1.used).map(|k| k.0.clone()) else { break };
+            rows -= self.folders.remove(&oldest).map_or(0, |k| k.folder.items.len());
+        }
+    }
+}
+
+/// The home folder is called so in every language, not by the name of its owner.
+pub fn place_name(path: &Path) -> String {
+    if path == glib::home_dir() { t("Home").to_string() } else { display_name(path) }
+}
+
+/// Where the cursor goes after a folder was read.
+#[derive(Clone, Default)]
+pub struct Cursor {
+    pub name: Option<OsString>,
+    pub row: Option<usize>,
+}
+
+impl Panel {
+    pub fn new(name: &'static str, settings: &Settings) -> Self {
+        let home = glib::home_dir();
+        let saved = settings.text(&format!("{name}Tabs")).unwrap_or("");
+        let mut tabs: Vec<Tab> = saved.split('|').filter(|p| p.starts_with('/')).map(|p| Tab::new(p.into())).collect();
+        if tabs.is_empty() {
+            tabs.push(Tab::new(home));
+        }
+        let tab = settings.number(&format!("{name}Tab"), 0.0, 0.0, tabs.len() as f64 - 1.0) as usize;
+        let state = State {
+            tabs,
+            tab,
+            folder: Default::default(),
+            order: Vec::new(),
+            sort: Sort { by: By::Name, descending: false, folders_first: true },
+            message: String::new(),
+            shown: None,
+            flat: false,
+            results: false,
+            load: 0,
+            waiting: false,
+            reading: Cancel::default(),
+            counting: Cancel::default(),
+            monitor: None,
+            refresh_waits: false,
+        };
+        let field = |class: &str| gtk::Entry::builder().css_classes(["field", class]).visible(false).build();
+        let button = |symbol| icon_button(symbol, 19, "small");
+        let panel = Panel {
+            name,
+            root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card", "panel"]).build(),
+            tabs_bar: gtk::Box::builder().css_classes(["tabs"]).visible(false).build(),
+            back: button("back"),
+            forward: button("forward"),
+            up: button("up"),
+            drive: button("disk"),
+            find: button("filter"),
+            star: button("bookmark"),
+            new_tab: button("plus"),
+            path_bar: Default::default(),
+            path_field: field("path"),
+            filter: field("filter"),
+            list: Default::default(),
+            status: label("", "status"),
+            free: label("", "status"),
+            state: RefCell::new(state),
+        };
+        panel.path_field.set_hexpand(true);
+        panel.filter.set_width_chars(14);
+        panel.filter.set_max_width_chars(14);
+        let top = gtk::Box::builder().css_classes(["pathline"]).build();
+        for part in [
+            panel.back.upcast_ref::<gtk::Widget>(),
+            panel.forward.upcast_ref(),
+            panel.up.upcast_ref(),
+            panel.drive.upcast_ref(),
+            panel.path_bar.upcast_ref(),
+            panel.path_field.upcast_ref(),
+        ] {
+            top.append(part);
+        }
+        for part in [panel.filter.upcast_ref::<gtk::Widget>(), panel.find.upcast_ref(), panel.star.upcast_ref(), panel.new_tab.upcast_ref()] {
+            top.append(part);
+        }
+        let foot = gtk::Box::builder().css_classes(["foot"]).spacing(10).build();
+        panel.status.set_hexpand(true);
+        foot.append(&panel.status);
+        foot.append(&panel.free);
+        for part in [panel.tabs_bar.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+            panel.root.append(part);
+        }
+        panel
+    }
+
+    fn tab(&self) -> Ref<'_, Tab> {
+        Ref::map(self.state.borrow(), |s| &s.tabs[s.tab])
+    }
+    pub fn path(&self) -> PathBuf {
+        self.tab().path.clone()
+    }
+    pub fn sort(&self) -> Sort {
+        self.state.borrow().sort
+    }
+    pub fn is_flat(&self) -> bool {
+        self.state.borrow().flat
+    }
+    pub fn has_filter(&self) -> bool {
+        self.filter.get_visible()
+    }
+    pub fn is_filtering_now(&self) -> bool {
+        self.filter.get_visible() && self.filter.focus_child().is_some()
+    }
+
+    pub fn set_active(&self, active: bool) {
+        self.list.set_active(active);
+        if active { self.root.add_css_class("active") } else { self.root.remove_css_class("active") }
+    }
+
+    pub fn save(&self, s: &mut Settings) {
+        let state = self.state.borrow();
+        s.set(&format!("{}Tabs", self.name), state.tabs.iter().map(|t| t.path.to_string_lossy()).collect::<Vec<_>>().join("|"));
+        s.set(&format!("{}Tab", self.name), state.tab.to_string());
+    }
+
+    pub fn apply_language(&self, app: &App) {
+        let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
+        for (button, id) in [(&self.back, "goBack"), (&self.forward, "goForward"), (&self.up, "goUp"), (&self.drive, disk), (&self.find, "focusFilter"), (&self.new_tab, "newTab")]
+        {
+            if let Some(command) = commands::find(id) {
+                set_tip(button, &command.tip(app));
+            }
+        }
+        set_tip(&self.star, t("Bookmarks"));
+        self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
+        self.list.queue_draw();
+    }
+}
+
+impl App {
+    pub fn connect_panel(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        let on = |button: &gtk::Button, act: fn(&Rc<App>, usize)| {
+            let app = self.clone();
+            button.connect_clicked(move |_| {
+                app.activate(side, true);
+                act(&app, side);
+            });
+        };
+        on(&panel.back, |a, side| a.go_back(side));
+        on(&panel.forward, |a, side| a.go_forward(side));
+        on(&panel.up, |a, side| a.go_up(side));
+        on(&panel.drive, |a, side| a.show_disks(side));
+        on(&panel.find, |a, side| if a.panel(side).has_filter() { a.close_filter(side) } else { a.open_filter(side, "") });
+        on(&panel.star, |a, side| a.show_bookmarks(side));
+        on(&panel.new_tab, |a, side| a.add_tab(side, None));
+
+        let app = self.clone();
+        panel.path_bar.connect(move |click| {
+            app.activate(side, true);
+            match click {
+                Click::Part(path) => app.navigate(side, &path),
+                Click::Empty => app.edit_path(side),
+                Click::More(parts) => {
+                    let entry = |(name, path): (String, PathBuf)| {
+                        let app = app.clone();
+                        Entry::Choice(Choice { symbol: "openSelected", ..Choice::new(name, || false, move || app.navigate(side, &path)) })
+                    };
+                    menu::popup(&app, &app.panel(side).path_bar, None, parts.into_iter().rev().map(entry).collect());
+                }
+            }
+        });
+
+        let app = self.clone();
+        panel.path_field.connect_activate(move |field| {
+            let typed = app.full_path(side, &field.text());
+            app.end_path_edit(side);
+            app.navigate(side, &typed);
+        });
+        let keys = gtk::EventControllerKey::new();
+        let app = self.clone();
+        keys.connect_key_pressed(move |_, key, _, _| {
+            if key != gtk::gdk::Key::Escape {
+                return glib::Propagation::Proceed;
+            }
+            app.end_path_edit(side);
+            glib::Propagation::Stop
+        });
+        panel.path_field.add_controller(keys);
+        let leave = gtk::EventControllerFocus::new();
+        let app = self.clone();
+        leave.connect_leave(move |_| app.hide_path_field(side));
+        panel.path_field.add_controller(leave);
+
+        let app = self.clone();
+        panel.filter.connect_changed(move |_| app.show_rows(side));
+        let leave = gtk::EventControllerFocus::new();
+        let app = self.clone();
+        leave.connect_leave(move |_| {
+            if app.panel(side).filter.text().is_empty() {
+                app.close_filter(side);
+            }
+        });
+        panel.filter.add_controller(leave);
+
+        let app = self.clone();
+        panel.list.connect(move |event| app.list_event(side, event));
+        let app = self.clone();
+        panel.list.set_tip(move |item| app.describe(side, item));
+        self.connect_drops(side);
+    }
+
+    fn list_event(self: &Rc<Self>, side: usize, event: Event) {
+        match event {
+            Event::Selection => self.show_footer(side),
+            Event::Focus => {
+                if self.active() != side {
+                    self.activate(side, false);
+                }
+            }
+            Event::Sort(by) => self.sort_by(side, by),
+            Event::Activate => self.open_selected(side),
+            Event::Middle(item) => {
+                let folder = self.panel(side).list.folder();
+                if folder.items[item as usize].is_folder {
+                    self.add_tab(side, Some(folder.path_of(&folder.items[item as usize])));
+                }
+            }
+            Event::Menu(x, y) => self.show_context_menu(side, x, y),
+            Event::ColumnsResized => {
+                let columns = self.panel(side).list.widths();
+                self.change(|o| o.columns = columns);
+            }
+        }
+    }
+
+    pub fn show_context_menu(self: &Rc<Self>, side: usize, x: f64, y: f64) {
+        self.activate(side, true);
+        menu::popup(self, &self.panel(side).list, Some((x, y)), commands::context_menu(self, side));
+    }
+
+    // ── Going to folders ──
+
+    pub fn navigate(self: &Rc<Self>, side: usize, path: &Path) {
+        self.navigate_to(side, path, Cursor::default());
+    }
+
+    pub fn navigate_to(self: &Rc<Self>, side: usize, path: &Path, cursor: Cursor) {
+        {
+            let mut state = self.panel(side).state.borrow_mut();
+            let n = state.tab;
+            let tab = &mut state.tabs[n];
+            if tab.path != path {
+                let before = std::mem::replace(&mut tab.path, path.to_path_buf());
+                tab.back.push(before);
+                tab.forward.clear();
+            }
+        }
+        self.open(side, cursor);
+    }
+
+    fn step(self: &Rc<Self>, side: usize, back: bool) {
+        let from = {
+            let mut state = self.panel(side).state.borrow_mut();
+            let n = state.tab;
+            let tab = &mut state.tabs[n];
+            let Some(path) = (if back { tab.back.pop() } else { tab.forward.pop() }) else { return };
+            let before = std::mem::replace(&mut tab.path, path);
+            if back {
+                tab.forward.push(before.clone())
+            } else {
+                tab.back.push(before.clone())
+            }
+            before
+        };
+        // Coming back from a subfolder, the cursor is on it
+        let name = from.parent().filter(|p| *p == self.panel(side).path()).and(from.file_name()).map(OsString::from);
+        self.open(side, Cursor { name, row: None });
+    }
+
+    pub fn go_back(self: &Rc<Self>, side: usize) {
+        self.step(side, true);
+    }
+
+    pub fn go_forward(self: &Rc<Self>, side: usize) {
+        self.step(side, false);
+    }
+
+    pub fn go_up(self: &Rc<Self>, side: usize) {
+        let path = self.panel(side).path();
+        if let Some(up) = path.parent() {
+            self.navigate_to(side, up, Cursor { name: path.file_name().map(OsString::from), row: None });
+        }
+    }
+
+    pub fn open_selected(self: &Rc<Self>, side: usize) {
+        let list = &self.panel(side).list;
+        let folder = list.folder();
+        let Some(item) = list.current().map(|i| &folder.items[i as usize]) else { return };
+        let path = folder.path_of(item);
+        if item.is_parent {
+            if folder.is_list { self.navigate(side, &path) } else { self.go_up(side) }
+        } else if item.is_folder {
+            self.navigate(side, &path);
+        } else {
+            self.open_file(&path);
+        }
+    }
+
+    pub fn reload(self: &Rc<Self>, side: usize) {
+        self.open(side, Cursor::default());
+    }
+
+    /// Shows the folder of the current tab. One that was seen before appears at once, with the cursor where it was,
+    /// and is compared with the disk in the background; the list changes only if the folder did.
+    pub fn open(self: &Rc<Self>, side: usize, cursor: Cursor) {
+        let app = self.clone();
+        spawn(async move { app.open_now(side, cursor).await });
+    }
+
+    pub async fn open_now(self: &Rc<Self>, side: usize, cursor: Cursor) {
+        let panel = self.panel(side);
+        let hidden = self.options().hidden;
+        let (path, flat, is_new, load, cancel) = {
+            let mut guard = panel.state.borrow_mut();
+            let s = &mut *guard;
+            s.counting.cancel();
+            s.reading.cancel();
+            s.reading = Cancel::default();
+            s.load += 1;
+            let path = s.tabs[s.tab].path.clone();
+            // Another folder leaves the list of all files
+            if s.shown.as_ref().is_some_and(|(shown, _)| *shown != path) {
+                s.flat = false;
+            }
+            let is_new = s.results || s.shown.as_ref() != Some(&(path.clone(), s.flat));
+            (path, s.flat, is_new, s.load, s.reading.clone())
+        };
+        if is_new {
+            self.remember_place(side);
+        }
+        let mut shown = !is_new;
+        let mut sort = if is_new { self.options().sort() } else { panel.sort() };
+        let known = self.known.borrow().folders.get(&path).filter(|k| is_new && !flat && k.hidden == hidden).map(|k| (k.folder.clone(), k.sort, k.place.clone()));
+        if let Some((folder, its_sort, place)) = known {
+            sort = its_sort;
+            clear_compared(&folder);
+            let order = folder.order(sort);
+            self.show_folder(side, &path, flat, folder, order, sort, true);
+            let scroll = cursor.name.is_none().then_some(place.scroll);
+            panel.list.go_to(cursor.name.as_deref().or(place.cursor.as_deref()), cursor.row.unwrap_or(0), scroll);
+            shown = true;
+        }
+
+        panel.state.borrow_mut().waiting = true;
+        let app = self.clone();
+        let name = display_name(&path);
+        glib::timeout_add_local_once(Duration::from_millis(400), move || {
+            let state = app.panel(side).state.borrow();
+            if state.load == load && state.waiting {
+                app.panel(side).list.set_busy(&tf("Opening “{0}”…   Esc cancels", &[&name]));
+            }
+        });
+        let before = panel.state.borrow().folder.clone();
+        let place = path.clone();
+        let read = gio::spawn_blocking(move || {
+            let folder = if flat { Folder::read_flat(&place, hidden, &cancel) } else { Folder::read(&place, hidden, &cancel) };
+            let same = shown && before.same_as(&folder);
+            let order = folder.order(sort);
+            (folder, order, same)
+        });
+        let Ok((folder, mut order, same)) = read.await else { return };
+        if panel.state.borrow().load != load {
+            return; // something newer was opened, or Esc was pressed
+        }
+        panel.state.borrow_mut().waiting = false;
+        panel.list.set_busy("");
+
+        if !shown || !same {
+            // The list may have been sorted while the disk was being read
+            if shown && panel.sort() != sort {
+                sort = panel.sort();
+                order = folder.order(sort);
+            }
+            let folder = SharedFolder::new(folder);
+            let kept: std::collections::HashSet<OsString> = {
+                let old = panel.list.folder();
+                let marked = if shown && panel.list.is_marking() { panel.list.selected() } else { Vec::new() };
+                marked.into_iter().map(|i| old.raw_name(&old.items[i as usize]).to_os_string()).collect()
+            };
+            let place = if shown { panel.list.place() } else { Place::default() };
+            let row = if shown { panel.list.cursor() } else { 0 };
+            self.show_folder(side, &path, flat, folder, order, sort, !shown);
+            let scroll = (shown && cursor.name.is_none()).then_some(place.scroll);
+            panel.list.go_to(cursor.name.as_deref().or(place.cursor.as_deref()), cursor.row.unwrap_or(row), scroll);
+            if !kept.is_empty() && cursor.name.is_none() {
+                panel.list.select_where(|folder, item, _| kept.contains(folder.raw_name(item)));
+            }
+        } else if cursor.name.is_some() {
+            panel.list.go_to(cursor.name.as_deref(), panel.list.cursor(), None);
+        }
+        self.show_footer(side);
+        if flat {
+            panel.state.borrow_mut().monitor = None;
+            return;
+        }
+        let folder = panel.state.borrow().folder.clone();
+        if folder.error.is_some() {
+            self.known.borrow_mut().folders.remove(&path);
+            panel.state.borrow_mut().monitor = None;
+            return;
+        }
+        let place = panel.list.place();
+        self.known.borrow_mut().add(&path, KnownFolder { folder: folder.clone(), sort: panel.sort(), hidden, place, used: 0 });
+        self.watch(side, &path);
+        if self.options().auto_sizes {
+            self.count(side, folder, false);
+        }
+        if is_new {
+            self.save_soon();
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn show_folder(self: &Rc<Self>, side: usize, path: &Path, flat: bool, folder: SharedFolder, order: Vec<u32>, sort: Sort, is_new: bool) {
+        let panel = self.panel(side);
+        {
+            let mut s = panel.state.borrow_mut();
+            s.message = match &folder.error {
+                Some(error) => error.clone(),
+                None if folder.is_empty() => t("This folder is empty.").to_string(),
+                None => String::new(),
+            };
+            (s.folder, s.order, s.sort) = (folder, order, sort);
+            s.shown = Some((path.to_path_buf(), flat));
+            s.results = false;
+        }
+        if is_new {
+            panel.filter.set_visible(false);
+            panel.filter.set_text("");
+        }
+        if self.comparing.get() {
+            self.compare_now();
+        }
+        self.show_rows(side);
+        self.show_head(side);
+    }
+
+    /// Path, tabs and buttons above the list.
+    pub fn show_head(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        let path = panel.path();
+        let home = glib::home_dir();
+        let mut parts: Vec<(String, PathBuf)> = path.ancestors().map(|p| (p.file_name().map_or("/".into(), |n| n.to_string_lossy().into_owned()), p.to_path_buf())).collect();
+        // The home folder has its own name instead of a long way to it
+        if let Some(at) = parts.iter().position(|p| p.1 == home) {
+            parts.truncate(at + 1);
+            parts[at].0 = t("Home").into();
+        }
+        parts.reverse();
+        panel.path_bar.show(parts);
+        panel.back.set_sensitive(!panel.tab().back.is_empty());
+        panel.forward.set_sensitive(!panel.tab().forward.is_empty());
+        panel.up.set_sensitive(path.parent().is_some());
+        if let Some(icon) = panel.star.child().and_downcast::<Icon>() {
+            icon.set_filled(store::is_bookmark(&path));
+        }
+        self.show_tabs(side);
+        if side == self.active() {
+            self.show_place();
+        }
+    }
+
+    /// Rows in order, without those that the filter hides.
+    fn show_rows(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        let s = panel.state.borrow();
+        let text = panel.filter.text();
+        let pattern = Pattern::new(&text, true);
+        let rows: Vec<u32> = match pattern {
+            Pattern::Nothing => s.order.clone(),
+            _ => s
+                .order
+                .iter()
+                .copied()
+                .filter(|i| Some(&s.folder.items[*i as usize]).is_some_and(|item| item.is_parent || pattern.matches(&s.folder.name(item), item.size())))
+                .collect(),
+        };
+        let nothing = !matches!(pattern, Pattern::Nothing) && rows.iter().all(|i| s.folder.items[*i as usize].is_parent) && !s.folder.is_empty();
+        let message = if nothing { t("Nothing matches the filter.") } else { &s.message };
+        panel.list.show(s.folder.clone(), rows, s.sort, message);
+        drop(s);
+        if !matches!(pattern, Pattern::Nothing) && panel.list.selected().is_empty() {
+            // The first file that matches is ready to be opened
+            let row = panel.list.folder().items.first().is_some_and(|i| i.is_parent) as usize;
+            panel.list.go_to(None, row, None);
+        }
+        self.show_footer(side);
+    }
+
+    fn remember_place(&self, side: usize) {
+        let panel = self.panel(side);
+        let state = panel.state.borrow();
+        if let Some((path, false)) = state.shown.as_ref().filter(|_| !state.results)
+            && let Some(known) = self.known.borrow_mut().folders.get_mut(path)
+        {
+            known.place = panel.list.place();
+            known.sort = state.sort;
+        }
+    }
+
+    /// Esc: stops waiting for a disk and stays in the folder that is on the screen.
+    pub fn cancel_opening(self: &Rc<Self>, side: usize) -> bool {
+        let panel = self.panel(side);
+        {
+            let mut guard = panel.state.borrow_mut();
+            let s = &mut *guard;
+            if !s.waiting {
+                return false;
+            }
+            s.load += 1; // the answer, if it ever comes, is ignored
+            s.waiting = false;
+            s.reading.cancel();
+            let tab = &mut s.tabs[s.tab];
+            if let Some((path, _)) = s.shown.as_ref().filter(|(shown, _)| *shown != tab.path) {
+                if tab.back.last() == Some(path) {
+                    tab.back.pop();
+                }
+                tab.path = path.clone();
+            }
+        }
+        panel.list.set_busy("");
+        self.show_head(side);
+        true
+    }
+
+    // ── Order ──
+
+    pub fn sort_by(self: &Rc<Self>, side: usize, by: By) {
+        let now = self.panel(side).sort();
+        // Sizes and dates are most often wanted from the largest and the newest
+        let descending = if now.by == by { !now.descending } else { matches!(by, By::Size | By::Modified) };
+        self.set_sort(side, Sort { by, descending, ..now });
+        self.show_footer(side);
+    }
+
+    pub fn set_sort(self: &Rc<Self>, side: usize, sort: Sort) {
+        {
+            let mut s = self.panel(side).state.borrow_mut();
+            s.sort = sort;
+            s.order = s.folder.order(sort);
+        }
+        self.show_rows(side);
+        let list = &self.panel(side).list;
+        if !list.is_marking() {
+            list.go_to(list.place().cursor.as_deref(), 0, None);
+        }
+    }
+
+    // ── Changes made by other programs ──
+
+    fn watch(self: &Rc<Self>, side: usize, path: &Path) {
+        let panel = self.panel(side);
+        // An open watcher could keep a stick from being taken out
+        let monitor = disks::is_built_in(path).then(|| gio::File::for_path(path).monitor_directory(gio::FileMonitorFlags::WATCH_MOVES, gio::Cancellable::NONE).ok()).flatten();
+        if let Some(monitor) = &monitor {
+            let app = self.clone();
+            monitor.connect_changed(move |_, _, _, _| app.refresh_soon(side));
+        }
+        panel.state.borrow_mut().monitor = monitor;
+    }
+
+    /// Not put off by further changes: during a long copy the list refreshes regularly.
+    fn refresh_soon(self: &Rc<Self>, side: usize) {
+        if std::mem::replace(&mut self.panel(side).state.borrow_mut().refresh_waits, true) {
+            return;
+        }
+        let app = self.clone();
+        glib::timeout_add_local_once(Duration::from_millis(400), move || {
+            let ready = {
+                let mut s = app.panel(side).state.borrow_mut();
+                s.refresh_waits = false;
+                s.monitor.is_some() && !s.waiting && !s.results
+            };
+            if ready {
+                app.reload(side);
+            }
+        });
+    }
+
+    // ── Folder sizes ──
+
+    /// Counts sizes in the background: by itself only on fast disks in this computer, on request everywhere.
+    fn count(self: &Rc<Self>, side: usize, folder: SharedFolder, asked: bool) {
+        let cancel = Cancel::default();
+        self.panel(side).state.borrow_mut().counting = cancel.clone();
+        if !folder.items.iter().any(|i| i.is_folder && !i.is_parent && (asked || i.size() < 0)) || !(asked || disks::is_worth_counting(&folder.path)) {
+            return;
+        }
+        let app = self.clone();
+        spawn(async move {
+            if !asked {
+                glib::timeout_future(Duration::from_millis(250)).await; // passing quickly through folders starts no counting
+            }
+            let (counted, stop) = (folder.clone(), cancel.clone());
+            let work = gio::spawn_blocking(move || sizes::count(&counted, asked, &stop));
+            let finished = Rc::new(Cell::new(false));
+            let (done, watcher, stop) = (finished.clone(), app.clone(), cancel.clone());
+            glib::timeout_add_local(Duration::from_millis(450), move || {
+                if done.get() || stop.is_set() {
+                    return glib::ControlFlow::Break;
+                }
+                watcher.show_sizes(side);
+                glib::ControlFlow::Continue
+            });
+            let _ = work.await;
+            finished.set(true);
+            if !cancel.is_set() {
+                app.show_sizes(side);
+                if asked {
+                    app.toast(t("Done"));
+                }
+            }
+        });
+    }
+
+    fn show_sizes(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        if panel.sort().by == By::Size {
+            let mut s = panel.state.borrow_mut();
+            s.order = s.folder.order(s.sort);
+            drop(s);
+            self.show_rows(side);
+        } else {
+            panel.list.refresh();
+        }
+        self.show_footer(side);
+    }
+
+    pub fn count_sizes(self: &Rc<Self>) {
+        self.toast(t("Calculating folder sizes…"));
+        let folder = self.panel(self.active()).state.borrow().folder.clone();
+        self.count(self.active(), folder, true);
+    }
+
+    // ── The line below the list ──
+
+    pub fn show_footer(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        let s = panel.state.borrow();
+        let selected = panel.list.selected();
+        let items = &s.folder.items;
+        let text = if selected.len() > 1 || panel.list.is_marking() {
+            let size: i64 = selected.iter().map(|i| items[*i as usize].size().max(0)).sum();
+            let total: i64 = items.iter().map(|i| i.size().max(0)).sum();
+            tf("Selected {0} ({1}) · {2}", &[&selected.len(), &size_text(size), &size_text(total)])
+        } else {
+            let total = size_text(items.iter().map(|i| i.size().max(0)).sum());
+            if panel.has_filter() && !panel.filter.text().is_empty() {
+                tf("Shown: {0}, Esc clears the filter · {1}", &[&panel.list.shown(), &total])
+            } else {
+                let folders = items.iter().filter(|i| i.is_folder && !i.is_parent).count();
+                let files = items.iter().filter(|i| !i.is_folder).count();
+                tf("Folders: {0}, files: {1} · {2}", &[&folders, &files, &total])
+            }
+        };
+        panel.status.set_text(&text);
+        let free = disks::space(&s.folder.path).filter(|_| s.folder.error.is_none() && disks::is_near(&s.folder.path));
+        panel.free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
+    }
+
+    /// The tooltip of a file.
+    fn describe(&self, side: usize, item: u32) -> String {
+        let folder = self.panel(side).list.folder();
+        let Some(item) = folder.items.get(item as usize).filter(|i| !i.is_parent) else { return String::new() };
+        let mut lines = vec![folder.name(item).into_owned()];
+        if item.size() >= 0 {
+            lines.push(format!("{}: {} ({} B)", t("Size"), size_text(item.size()), margib_core::names::grouped(item.size())));
+        }
+        lines.push(format!("{}: {}", t("Modified"), margib_core::names::date_text_long(item.modified)));
+        lines.push(format!("{}: {}", t("Permissions"), margib_core::folder::mode_text(item.mode)));
+        if item.is_link
+            && let Ok(target) = std::fs::read_link(folder.path_of(item))
+        {
+            lines.push(format!("→ {}", target.display()));
+        }
+        lines.join("\n")
+    }
+
+    // ── Tabs ──
+
+    fn show_tabs(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        while let Some(child) = panel.tabs_bar.first_child() {
+            panel.tabs_bar.remove(&child);
+        }
+        let s = panel.state.borrow();
+        panel.tabs_bar.set_visible(s.tabs.len() > 1);
+        if s.tabs.len() < 2 {
+            return;
+        }
+        for (n, tab) in s.tabs.iter().enumerate() {
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+            let name = label(&place_name(&tab.path), "tabname");
+            name.set_hexpand(true);
+            name.set_max_width_chars(18);
+            line.append(&name);
+            let close = icon_button("close", 12, "tabclose");
+            let app = self.clone();
+            close.connect_clicked(move |_| app.close_tab(side, Some(n)));
+            line.append(&close);
+            let button = gtk::Button::builder().child(&line).css_classes(["tab"]).focusable(false).tooltip_text(tab.path.to_string_lossy()).build();
+            if n == s.tab {
+                button.add_css_class("current");
+            }
+            let app = self.clone();
+            button.connect_clicked(move |_| app.go_to_tab(side, n));
+            let middle = gtk::GestureClick::builder().button(gtk::gdk::BUTTON_MIDDLE).build();
+            let app = self.clone();
+            middle.connect_released(move |_, _, _, _| app.close_tab(side, Some(n)));
+            button.add_controller(middle);
+            panel.tabs_bar.append(&button);
+        }
+    }
+
+    fn go_to_tab(self: &Rc<Self>, side: usize, n: usize) {
+        self.panel(side).state.borrow_mut().tab = n;
+        self.activate(side, true);
+        self.reload(side);
+    }
+
+    /// Shows a folder that came from outside: in the tab that already has it, or in a new one.
+    pub fn show_in_tab(self: &Rc<Self>, side: usize, path: &Path) {
+        let open = self.panel(side).state.borrow().tabs.iter().position(|t| t.path == path);
+        match open {
+            Some(n) => self.go_to_tab(side, n),
+            None => self.add_tab(side, Some(path.to_path_buf())),
+        }
+    }
+
+    pub fn add_tab(self: &Rc<Self>, side: usize, path: Option<PathBuf>) {
+        let path = path.unwrap_or_else(|| self.panel(side).path());
+        let n = {
+            let mut s = self.panel(side).state.borrow_mut();
+            s.tabs.push(Tab::new(path));
+            s.tabs.len() - 1
+        };
+        self.go_to_tab(side, n);
+        self.show_head(side);
+    }
+
+    pub fn close_tab(self: &Rc<Self>, side: usize, n: Option<usize>) {
+        {
+            let mut s = self.panel(side).state.borrow_mut();
+            if s.tabs.len() < 2 {
+                return;
+            }
+            let n = n.unwrap_or(s.tab);
+            s.tabs.remove(n);
+            if s.tab > n || s.tab == s.tabs.len() {
+                s.tab -= 1;
+            }
+        }
+        self.reload(side);
+        self.show_head(side);
+    }
+
+    pub fn step_tab(self: &Rc<Self>, forward: bool) {
+        let side = self.active();
+        let (n, count) = {
+            let s = self.panel(side).state.borrow();
+            (s.tab, s.tabs.len())
+        };
+        if count > 1 {
+            self.go_to_tab(side, (n + if forward { 1 } else { count - 1 }) % count);
+        }
+    }
+
+    pub fn swap_panels(self: &Rc<Self>) {
+        {
+            let (mut a, mut b) = (self.panel(0).state.borrow_mut(), self.panel(1).state.borrow_mut());
+            let (a, b) = (&mut *a, &mut *b);
+            std::mem::swap(&mut a.tabs, &mut b.tabs);
+            std::mem::swap(&mut a.tab, &mut b.tab);
+        }
+        self.reload(0);
+        self.reload(1);
+        self.activate(1 - self.active(), true); // the cursor stays with the folder it was in
+    }
+
+    // ── Path and filter ──
+
+    pub fn edit_path(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        panel.path_bar.set_visible(false);
+        panel.path_field.set_visible(true);
+        panel.path_field.set_text(&panel.path().to_string_lossy());
+        panel.path_field.grab_focus();
+    }
+
+    fn hide_path_field(&self, side: usize) {
+        self.panel(side).path_field.set_visible(false);
+        self.panel(side).path_bar.set_visible(true);
+    }
+
+    fn end_path_edit(&self, side: usize) {
+        self.panel(side).list.grab_focus();
+        self.hide_path_field(side);
+    }
+
+    /// "~/Music", "../x" and "file:///…" as full paths.
+    pub fn full_path(&self, side: usize, typed: &str) -> PathBuf {
+        let typed = typed.trim();
+        let path = match typed {
+            _ if typed.starts_with("file://") => gio::File::for_uri(typed).path().unwrap_or_default(),
+            "" | "~" => glib::home_dir(),
+            _ => typed.strip_prefix("~/").map_or_else(|| self.panel(side).path().join(typed), |rest| glib::home_dir().join(rest)),
+        };
+        let mut clean = PathBuf::new();
+        for part in path.components() {
+            match part {
+                std::path::Component::ParentDir => drop(clean.pop()),
+                std::path::Component::CurDir => {}
+                part => clean.push(part),
+            }
+        }
+        clean
+    }
+
+    /// `letter` is the one that was typed on the list.
+    pub fn open_filter(self: &Rc<Self>, side: usize, letter: &str) {
+        let field = &self.panel(side).filter;
+        field.set_visible(true);
+        field.grab_focus();
+        if letter.is_empty() {
+            field.select_region(0, -1);
+        } else {
+            field.set_text(letter);
+            field.set_position(-1);
+        }
+    }
+
+    pub fn close_filter(self: &Rc<Self>, side: usize) {
+        let panel = self.panel(side);
+        let typing = panel.is_filtering_now();
+        panel.filter.set_visible(false);
+        panel.filter.set_text("");
+        if typing {
+            panel.list.grab_focus();
+        }
+    }
+
+    // ── Lists from many folders, comparing ──
+
+    /// Everything in subfolders as one list; the second time the ordinary folder returns.
+    pub fn toggle_flat(self: &Rc<Self>) {
+        self.panel(self.active()).state.borrow_mut().flat ^= true;
+        self.reload(self.active());
+    }
+
+    pub fn compare_panels(self: &Rc<Self>) {
+        self.comparing.set(!self.comparing.get());
+        let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
+        if !self.comparing.get() {
+            folders.iter().for_each(|f| clear_compared(f));
+            self.toast(t("Comparison off."));
+        } else if folders[0].path == folders[1].path {
+            self.comparing.set(false);
+            self.toast(t("Both panels show the same folder."));
+        } else {
+            let d = compare(&folders[0], &folders[1]);
+            let same = d == Default::default();
+            self.toast(&if same {
+                t("Both panels hold the same files.").to_string()
+            } else {
+                tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different])
+            });
+        }
+        (0..2).for_each(|side| self.panel(side).list.refresh());
+    }
+
+    fn compare_now(&self) {
+        let folders = [0, 1].map(|side| self.panel(side).state.borrow().folder.clone());
+        compare(&folders[0], &folders[1]);
+        (0..2).for_each(|side| self.panel(side).list.refresh());
+    }
+
+    // ── Bookmarks and disks ──
+
+    fn show_bookmarks(self: &Rc<Self>, side: usize) {
+        let path = self.panel(side).path();
+        let marked = store::is_bookmark(&path);
+        let app = self.clone();
+        let own = path.clone();
+        let toggle = Choice::new(
+            t(if marked { "Remove This Folder from Bookmarks" } else { "Bookmark This Folder" }),
+            || false,
+            move || {
+                store::toggle_bookmark(&own);
+                app.build_sidebar();
+                (0..2).for_each(|side| app.show_head(side));
+            },
+        );
+        let mut entries = vec![Entry::Choice(Choice { symbol: if marked { "minus" } else { "plus" }, ..toggle }), Entry::Line];
+        for bookmark in store::bookmarks() {
+            let app = self.clone();
+            let title = display_name(&bookmark);
+            entries.push(Entry::Choice(Choice { symbol: "bookmark", ..Choice::new(title, || false, move || app.navigate(side, &bookmark)) }));
+        }
+        menu::popup(self, &self.panel(side).star, None, entries);
+    }
+
+    pub fn show_disks(self: &Rc<Self>, side: usize) {
+        self.activate(side, true);
+        let entries = self.sidebar.disk_choices(self, side);
+        menu::popup(self, &self.panel(side).drive, None, entries);
+    }
+}

@@ -426,6 +426,7 @@
 "Synchronization needs a local folder in both panels." = "Voor synchroniseren is in beide panelen een lokale map nodig.";
 "Synchronize folders" = "Synchroniseer mappen";
 "Synchronize Folders…" = "Synchroniseer mappen…";
+"System disk" = "Systeemschijf";
 "Terminal Here" = "PowerShell hier";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";

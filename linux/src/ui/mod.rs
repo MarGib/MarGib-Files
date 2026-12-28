@@ -1,0 +1,501 @@
+//! The main window.
+
+mod actions;
+mod commands;
+mod dialogs;
+mod icons;
+mod list;
+mod menu;
+mod options;
+mod panel;
+mod pathbar;
+mod queue;
+mod settings;
+mod sidebar;
+pub mod style;
+
+use gtk::prelude::*;
+use gtk::{gdk, glib};
+use icons::Icon;
+use list::FileList;
+use margib_core::store::Settings;
+use margib_core::text::{self, plain, t};
+use margib_core::transfer;
+use options::Options;
+use panel::Panel;
+use std::cell::{Cell, OnceCell, RefCell};
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::time::Duration;
+use style::spawn;
+
+/// The program and its window. Both live equally long, so handlers simply hold on to it.
+pub struct App {
+    pub window: gtk::ApplicationWindow,
+    pub menus: menu::Bar,
+    panels: [Panel; 2],
+    active: Cell<usize>,
+    options: RefCell<Options>,
+    settings: RefCell<Settings>,
+    save_waits: Cell<bool>,
+    known: RefCell<panel::Known>,
+    comparing: Cell<bool>,
+
+    title: gtk::Label,
+    toolbar: gtk::Box,
+    tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
+    sidebar: sidebar::Sidebar,
+    middle: gtk::Paned,
+    queue: queue::Queue,
+    command_line: gtk::Box,
+    command: gtk::Entry,
+    key_bar: gtk::Box,
+    toast: gtk::Label,
+    toast_number: Cell<u32>,
+    settings_window: RefCell<Option<gtk::Window>>,
+}
+
+thread_local! {
+    static APP: OnceCell<Rc<App>> = const { OnceCell::new() };
+}
+
+/// A button with a symbol and nothing around it.
+pub fn icon_button(symbol: &str, size: i32, class: &str) -> gtk::Button {
+    gtk::Button::builder().child(&Icon::new(symbol, size)).css_classes([class]).focusable(false).valign(gtk::Align::Center).build()
+}
+
+pub fn set_tip(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>), text: &str) {
+    widget.set_tooltip_text(Some(text));
+    widget.update_property(&[gtk::accessible::Property::Label(text)]);
+}
+
+pub fn label(text: &str, class: &str) -> gtk::Label {
+    gtk::Label::builder().label(text).css_classes([class]).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build()
+}
+
+impl App {
+    /// Opens the window, or brings the open one to the front. Folders given by the system get tabs of their own.
+    pub fn show(application: &gtk::Application, folders: &[PathBuf]) {
+        let app = APP.with(|a| a.get_or_init(|| App::build(application)).clone());
+        for folder in folders {
+            app.show_in_tab(app.active(), folder);
+        }
+        app.window.present();
+    }
+
+    fn build(application: &gtk::Application) -> Rc<App> {
+        let settings = Settings::load();
+        let options = Options::load(&settings);
+        text::set_language(&options.language);
+        style::apply(&options.theme);
+        transfer::set_speed_limit(options.speed_limit);
+
+        let app = Rc::new(App {
+            window: gtk::ApplicationWindow::builder().application(application).icon_name(crate::APP_ID).build(),
+            menus: Default::default(),
+            panels: [Panel::new("left", &settings), Panel::new("right", &settings)],
+            active: Cell::new(0),
+            options: RefCell::new(options),
+            settings: RefCell::new(settings),
+            save_waits: Default::default(),
+            known: Default::default(),
+            comparing: Default::default(),
+            title: label("", "title"),
+            toolbar: gtk::Box::builder().hexpand(true).halign(gtk::Align::End).build(),
+            tools: Default::default(),
+            sidebar: Default::default(),
+            middle: gtk::Paned::builder().hexpand(true).vexpand(true).resize_start_child(true).resize_end_child(true).shrink_start_child(false).shrink_end_child(false).build(),
+            queue: Default::default(),
+            command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
+            command: gtk::Entry::builder().hexpand(true).css_classes(["field", "mono"]).build(),
+            key_bar: gtk::Box::builder().homogeneous(true).css_classes(["keybar"]).build(),
+            toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
+            toast_number: Default::default(),
+            settings_window: Default::default(),
+        });
+        app.build_window();
+        app.apply_language();
+        app.apply_options();
+        app.watch_keys();
+        for side in 0..2 {
+            app.connect_panel(side);
+            app.reload(side);
+        }
+        app.activate(0, true);
+        app.start_sidebar();
+        app
+    }
+
+    fn build_window(self: &Rc<Self>) {
+        // The title bar: icon, menus and buttons of the window
+        let bar = gtk::Box::builder().css_classes(["titlebar"]).build();
+        bar.append(&gtk::Image::builder().icon_name(crate::APP_ID).pixel_size(18).margin_start(10).margin_end(6).build());
+        self.menus.widget.set_hexpand(true);
+        bar.append(&self.menus.widget);
+        for (symbol, class, act) in [
+            ("minimize", "windowbutton", (|w| w.minimize()) as fn(&gtk::ApplicationWindow)),
+            ("maximize", "windowbutton", |w| if w.is_maximized() { w.unmaximize() } else { w.maximize() }),
+            ("close", "windowclose", |w| w.close()),
+        ] {
+            let button = icon_button(symbol, 16, class);
+            let window = self.window.clone();
+            button.connect_clicked(move |_| act(&window));
+            bar.append(&button);
+        }
+        let handle = gtk::WindowHandle::builder().child(&bar).build();
+        self.window.set_titlebar(Some(&handle));
+
+        // Name of the folder and the toolbar
+        let head = gtk::Box::builder().css_classes(["head"]).build();
+        let side = icon_button("toggleSidebar", 19, "tool");
+        side.connect_clicked(glib::clone!(
+            #[strong(rename_to = app)]
+            self,
+            move |_| app.change(|o| o.sidebar ^= true)
+        ));
+        head.append(&side);
+        self.title.set_margin_start(10);
+        head.append(&self.title);
+        head.append(&self.toolbar);
+        for (id, color, gap) in commands::TOOLBAR {
+            let Some(command) = commands::find(id) else { continue };
+            let icon = Icon::new(command.symbol(), 19);
+            let button = gtk::Button::builder().child(&icon).css_classes(["tool"]).focusable(false).build();
+            let app = self.clone();
+            button.connect_clicked(move |_| command.run(&app));
+            let _ = (color, gap);
+            self.toolbar.append(&button);
+            self.tools.borrow_mut().push((id, button, icon));
+        }
+
+        self.middle.set_start_child(Some(&self.panels[0].root));
+        self.middle.set_end_child(Some(&self.panels[1].root));
+        let double = gtk::GestureClick::new();
+        double.connect_pressed(|click, times, x, _| {
+            // The line between the panels, clicked twice, makes them equal
+            if let Some(paned) = click.widget().and_downcast::<gtk::Paned>().filter(|p| times == 2 && (x - p.position() as f64).abs() < 12.0) {
+                paned.set_position(paned.width() / 2);
+            }
+        });
+        self.middle.add_controller(double);
+        let body = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+        body.append(&self.sidebar.root);
+        body.append(&self.middle);
+
+        self.command_line.append(&label(">_", "prompt"));
+        self.command_line.append(&self.command);
+        self.command.connect_activate(glib::clone!(
+            #[strong(rename_to = app)]
+            self,
+            move |entry| {
+                let text = entry.text();
+                entry.set_text("");
+                app.run_command(text.trim());
+            }
+        ));
+
+        let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["frame"]).build();
+        for part in [head.upcast_ref::<gtk::Widget>(), body.upcast_ref(), self.queue.root.upcast_ref(), self.command_line.upcast_ref(), self.key_bar.upcast_ref()] {
+            all.append(part);
+        }
+        let overlay = gtk::Overlay::builder().child(&all).build();
+        overlay.add_overlay(&self.toast);
+        self.window.set_child(Some(&overlay));
+        self.place_window();
+    }
+
+    /// The window gets its last size, but never one that does not fit on the screen.
+    fn place_window(self: &Rc<Self>) {
+        let screen = self.screen();
+        let settings = self.settings.borrow();
+        let width = settings.number("width", 1380.0, 700.0, 20_000.0) as i32;
+        let height = settings.number("height", 840.0, 400.0, 20_000.0) as i32;
+        let room = (screen.width() - 80, screen.height() - 60);
+        self.window.set_default_size(width.min(room.0), height.min(room.1));
+        // On a small screen the whole of it is needed
+        let small = settings.text("maximized").is_none() && (width > room.0 || height > room.1);
+        if small || settings.flag("maximized", false) {
+            self.window.maximize();
+        }
+        drop(settings);
+        self.window.connect_close_request(glib::clone!(
+            #[strong(rename_to = app)]
+            self,
+            move |_| app.close()
+        ));
+        // Both panels start equally wide, and stay so until the line between them is moved
+        let middle = self.middle.clone();
+        self.window.connect_map(move |_| {
+            let middle = middle.clone();
+            glib::idle_add_local_once(move || middle.set_position(middle.width() / 2));
+        });
+    }
+
+    fn close(self: &Rc<Self>) -> glib::Propagation {
+        if self.queue.is_working() {
+            let app = self.clone();
+            spawn(async move {
+                if dialogs::confirm(
+                    &app.window,
+                    t("Files are still being copied."),
+                    t("Quitting cancels the transfer. Files copied so far stay."),
+                    t("Cancel transfer and quit"),
+                    true,
+                )
+                .await
+                {
+                    app.queue.cancel_all();
+                    app.save_now();
+                    app.window.destroy();
+                }
+            });
+            return glib::Propagation::Stop;
+        }
+        self.save_now();
+        glib::Propagation::Proceed
+    }
+
+    fn screen(&self) -> gdk::Rectangle {
+        let display = gtk::prelude::WidgetExt::display(&self.window);
+        let own = self.window.surface().and_then(|s| display.monitor_at_surface(&s));
+        let monitor = own.or_else(|| display.monitors().item(0).and_downcast());
+        monitor.map_or(gdk::Rectangle::new(0, 0, 1366, 768), |m| m.geometry())
+    }
+
+    pub fn screen_height(&self) -> i32 {
+        self.screen().height()
+    }
+
+    // ── Panels ──
+
+    pub fn active(&self) -> usize {
+        self.active.get()
+    }
+
+    pub fn panel(&self, side: usize) -> &Panel {
+        &self.panels[side]
+    }
+
+    /// The list of the active panel.
+    pub fn list(&self) -> &FileList {
+        &self.panels[self.active()].list
+    }
+
+    pub fn activate(self: &Rc<Self>, side: usize, focus: bool) {
+        self.active.set(side);
+        for (n, panel) in self.panels.iter().enumerate() {
+            panel.set_active(n == side);
+        }
+        if focus {
+            self.panels[side].list.grab_focus();
+        }
+        self.show_place();
+    }
+
+    /// The title and the marked row of the sidebar follow the active panel.
+    fn show_place(self: &Rc<Self>) {
+        let path = self.panels[self.active()].path();
+        let name = panel::place_name(&path);
+        self.title.set_text(&name);
+        self.window.set_title(Some(&format!("{name} — MarGib Files")));
+        self.sidebar.mark(&path);
+    }
+
+    // ── Settings ──
+
+    pub fn options(&self) -> std::cell::Ref<'_, Options> {
+        self.options.borrow()
+    }
+
+    /// Changes settings and applies only what is different, so a click never reads folders without need.
+    pub fn change(self: &Rc<Self>, change: impl FnOnce(&mut Options)) {
+        let before = self.options.borrow().clone();
+        change(&mut self.options.borrow_mut());
+        let mut now = self.options.borrow().clone();
+        if now == before {
+            return;
+        }
+        if now.font_size != before.font_size {
+            // Dates and sizes have to fit in letters of the new size
+            now.columns = now.columns.map(|c| if c > 0.0 { (c * now.font_size / before.font_size).clamp(36.0, 400.0) } else { c });
+            self.options.borrow_mut().columns = now.columns;
+        }
+        transfer::set_speed_limit(now.speed_limit);
+        if now.theme != before.theme {
+            style::apply(&now.theme);
+        }
+        if now.language != before.language {
+            text::set_language(&now.language);
+            self.apply_language();
+        }
+        self.apply_options();
+        if now.default_sort != before.default_sort {
+            self.known.borrow_mut().clear();
+            (0..2).for_each(|side| self.set_sort(side, now.sort()));
+        } else if now.folders_first != before.folders_first {
+            (0..2).for_each(|side| self.set_sort(side, panel::Sort { folders_first: now.folders_first, ..self.panels[side].sort() }));
+        }
+        if now.hidden != before.hidden || now.auto_sizes != before.auto_sizes {
+            (0..2).for_each(|side| self.reload(side));
+        }
+        self.save_soon();
+    }
+
+    /// Bars, columns and icons as they are set now.
+    fn apply_options(self: &Rc<Self>) {
+        let o = self.options();
+        self.sidebar.root.set_visible(o.sidebar);
+        self.toolbar.set_visible(o.toolbar);
+        self.command_line.set_visible(o.command_line);
+        self.key_bar.set_visible(o.key_bar);
+        for panel in &self.panels {
+            panel.list.set_look(o.font_size, o.columns, o.attributes, Duration::from_millis(o.tip_delay.into()));
+        }
+        let (mut gap, mut any) = (false, false);
+        for (id, button, icon) in self.tools.borrow().iter() {
+            let (_, color, first) = commands::TOOLBAR.iter().find(|t| t.0 == *id).copied().unwrap_or_default();
+            gap |= first;
+            button.set_visible(!o.hidden_buttons.iter().any(|b| b == id));
+            if button.is_visible() {
+                button.set_margin_start(if gap && any { 18 } else { 2 });
+                (gap, any) = (false, true);
+            }
+            icon.set_color(style::icon_color(&o.icons, color));
+        }
+    }
+
+    pub fn apply_language(self: &Rc<Self>) {
+        self.menus.build(self);
+        self.build_key_bar();
+        for (id, button, _) in self.tools.borrow().iter() {
+            if let Some(command) = commands::find(id) {
+                set_tip(button, &command.tip(self));
+            }
+        }
+        self.command.set_tooltip_text(Some(t("Command, or cd folder")));
+        for (n, panel) in self.panels.iter().enumerate() {
+            panel.apply_language(self);
+            panel.list.update_property(&[gtk::accessible::Property::Label(t(if n == 0 { "Left panel" } else { "Right panel" }))]);
+            self.show_footer(n);
+        }
+        self.queue.apply_language();
+        self.build_sidebar();
+    }
+
+    fn build_key_bar(self: &Rc<Self>) {
+        while let Some(child) = self.key_bar.first_child() {
+            self.key_bar.remove(&child);
+        }
+        for (id, title) in commands::KEY_BAR {
+            let Some(command) = commands::find(id) else { continue };
+            let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
+            line.append(&label(&commands::show_keys(command.first_key()), "cap"));
+            line.append(&label(plain(title), "name"));
+            let button = gtk::Button::builder().child(&line).css_classes(["key"]).focusable(false).build();
+            let app = self.clone();
+            button.connect_clicked(move |_| command.run(&app));
+            self.key_bar.append(&button);
+        }
+    }
+
+    /// Written a moment later, so many changes in a row are one file.
+    pub fn save_soon(self: &Rc<Self>) {
+        if !self.save_waits.replace(true) {
+            let app = self.clone();
+            glib::timeout_add_local_once(Duration::from_millis(600), move || app.save_now());
+        }
+    }
+
+    fn save_now(&self) {
+        self.save_waits.set(false);
+        let mut s = self.settings.borrow_mut();
+        self.options().save(&mut s);
+        self.panels.iter().for_each(|p| p.save(&mut s));
+        s.set_flag("maximized", self.window.is_maximized());
+        if !self.window.is_maximized() && !self.window.is_fullscreen() && self.window.is_mapped() {
+            let (width, height) = self.window.default_size();
+            s.set("width", width.to_string());
+            s.set("height", height.to_string());
+        }
+        s.save();
+    }
+
+    // ── Messages ──
+
+    /// A short note in the corner that goes away by itself.
+    pub fn toast(self: &Rc<Self>, text: &str) {
+        self.toast.set_text(text);
+        self.toast.set_visible(true);
+        self.toast.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
+        let number = self.toast_number.get() + 1;
+        self.toast_number.set(number);
+        let app = self.clone();
+        let time = 2200 + 40 * text.chars().count().min(120) as u64;
+        glib::timeout_add_local_once(Duration::from_millis(time), move || {
+            if app.toast_number.get() == number {
+                app.toast.set_visible(false);
+            }
+        });
+    }
+
+    // ── Keyboard ──
+
+    fn watch_keys(self: &Rc<Self>) {
+        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let app = self.clone();
+        keys.connect_key_pressed(move |_, key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
+        self.window.add_controller(keys);
+    }
+
+    /// Whether the key was for the window; the other ones go on to what has the focus.
+    fn key(self: &Rc<Self>, key: gdk::Key, typed: gdk::Key, state: gdk::ModifierType) -> bool {
+        use gdk::ModifierType as Mods;
+        let mods = state & (Mods::CONTROL_MASK | Mods::SHIFT_MASK | Mods::ALT_MASK | Mods::SUPER_MASK);
+        let side = self.active();
+        let panel = &self.panels[side];
+        let typing = gtk::prelude::RootExt::focus(&self.window).is_some_and(|w| w.is::<gtk::Text>());
+        if key == gdk::Key::Escape && self.cancel_opening(side) {
+            return true;
+        }
+        if panel.filter.has_visible_focus() || typing && panel.is_filtering_now() {
+            match key {
+                gdk::Key::Escape => {
+                    self.close_filter(side);
+                    return true;
+                }
+                gdk::Key::Return | gdk::Key::Down => {
+                    panel.list.grab_focus();
+                    return true;
+                }
+                _ => {}
+            }
+        }
+        if let Some(command) = commands::for_key(key, mods, typing) {
+            command.run(self);
+            return true;
+        }
+        if typing || !panel.list.has_focus() {
+            return false;
+        }
+        match key {
+            gdk::Key::Return if mods.is_empty() => self.open_selected(side),
+            gdk::Key::Insert if mods.is_empty() => panel.list.mark_and_go_down(),
+            gdk::Key::KP_Add => self.select_by_pattern(true),
+            gdk::Key::KP_Subtract => self.select_by_pattern(false),
+            gdk::Key::KP_Multiply => panel.list.select_where(|_, _, was| !was),
+            gdk::Key::F10 if mods.is_empty() => self.menus.open(self, 0),
+            gdk::Key::Menu => self.show_context_menu(side, 40.0, 60.0),
+            gdk::Key::Escape if panel.has_filter() => self.close_filter(side),
+            gdk::Key::Escape if panel.is_flat() => self.toggle_flat(),
+            _ => {
+                let letter = typed.to_unicode().filter(|c| !c.is_control() && *c != ' ');
+                let plain = (mods - Mods::SHIFT_MASK).is_empty();
+                match letter {
+                    Some(letter) if plain && self.options().typing_filters => self.open_filter(side, letter.encode_utf8(&mut [0; 4])),
+                    _ => return false,
+                }
+            }
+        }
+        true
+    }
+}

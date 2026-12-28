@@ -1,0 +1,125 @@
+//! The theme on the screen: colors for the style sheet and for everything that is drawn by hand.
+
+use gtk::prelude::*;
+use gtk::{gdk, gio, glib};
+use margib_core::text;
+use margib_core::theme::{Color, Theme};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+/// How the icons of the toolbar are colored; the last ones share one color.
+pub const ICON_STYLES: [(&str, &str, u32); 9] = [
+    ("Black or white", "mono", 0),
+    ("Color of the theme", "accent", 0),
+    ("Each its own color", "color", 0),
+    ("Blue|icons", "blue", 0x0a84ff),
+    ("Green|icons", "green", 0x30d158),
+    ("Orange|icons", "orange", 0xff9f0a),
+    ("Red|icons", "red", 0xff453a),
+    ("Pink|icons", "pink", 0xff5ca8),
+    ("Purple|icons", "purple", 0xbf5af2),
+];
+
+struct Style {
+    provider: gtk::CssProvider,
+    theme: RefCell<Rc<Theme>>,
+    chosen: RefCell<String>,
+    desktop: Option<gio::Settings>,
+}
+
+thread_local! {
+    static STYLE: Style = Style {
+        provider: gtk::CssProvider::new(),
+        theme: RefCell::new(Rc::new(Theme::build("light"))),
+        chosen: RefCell::new("system".into()),
+        desktop: desktop_settings(),
+    };
+}
+
+/// Not every desktop has the settings of GNOME.
+fn desktop_settings() -> Option<gio::Settings> {
+    const ID: &str = "org.gnome.desktop.interface";
+    let schema = gio::SettingsSchemaSource::default()?.lookup(ID, true)?;
+    schema.has_key("color-scheme").then(|| gio::Settings::new(ID))
+}
+
+/// Once, before the first window.
+pub fn start() {
+    let Some(display) = gdk::Display::default() else { return };
+    // The program brings its own look, so it is the same with every theme of the system
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_theme_name(Some("Default"));
+    }
+    STYLE.with(|s| {
+        gtk::style_context_add_provider_for_display(&display, &s.provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+        if let Some(desktop) = &s.desktop {
+            desktop.connect_changed(Some("color-scheme"), |_, _| {
+                if chosen() == "system" {
+                    apply("system");
+                }
+            });
+        }
+    });
+}
+
+pub fn theme() -> Rc<Theme> {
+    STYLE.with(|s| s.theme.borrow().clone())
+}
+
+/// The theme that was chosen, which may be "system".
+pub fn chosen() -> String {
+    STYLE.with(|s| s.chosen.borrow().clone())
+}
+
+/// What "like the system" means now.
+pub fn system_theme() -> &'static str {
+    let dark = STYLE.with(|s| s.desktop.as_ref().is_some_and(|d| d.string("color-scheme") == "prefer-dark"));
+    if dark { "dark" } else { "light" }
+}
+
+pub fn apply(id: &str) {
+    let theme = Rc::new(Theme::build(if id == "system" { system_theme() } else { id }));
+    if let Some(settings) = gtk::Settings::default() {
+        settings.set_gtk_application_prefer_dark_theme(theme.dark);
+    }
+    STYLE.with(|s| {
+        let mut css: String = theme.color.named().iter().map(|(name, color)| format!("@define-color {name} {};\n", color.css())).collect();
+        css += text::resource("style.css");
+        *s.theme.borrow_mut() = theme;
+        *s.chosen.borrow_mut() = id.to_string();
+        s.provider.load_from_string(&css);
+    });
+    // Icons and lists are drawn by hand and have no style that would tell them
+    for window in gtk::Window::list_toplevels() {
+        redraw(&window);
+    }
+}
+
+fn redraw(widget: &gtk::Widget) {
+    widget.queue_draw();
+    let mut child = widget.first_child();
+    while let Some(c) = child {
+        redraw(&c);
+        child = c.next_sibling();
+    }
+}
+
+pub fn rgba(color: Color) -> gdk::RGBA {
+    gdk::RGBA::new(color.r as f32 / 255.0, color.g as f32 / 255.0, color.b as f32 / 255.0, 1.0)
+}
+
+/// The color of an icon in the toolbar; nothing means the color of the text.
+pub fn icon_color(style: &str, own: u32) -> Option<gdk::RGBA> {
+    let theme = theme();
+    match style {
+        "mono" => None,
+        "accent" => Some(rgba(theme.color.accent)),
+        "color" => Some(rgba(theme.icon(Color::hex(own)))),
+        _ => ICON_STYLES.iter().find(|s| s.1 == style).map(|s| rgba(theme.icon(Color::hex(s.2)))),
+    }
+}
+
+/// Runs something in the main loop without waiting for it.
+pub fn spawn(work: impl Future<Output = ()> + 'static) {
+    glib::spawn_future_local(work);
+}

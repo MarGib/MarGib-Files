@@ -426,6 +426,7 @@
 "Synchronization needs a local folder in both panels." = "La sincronización necesita una carpeta local en ambos paneles.";
 "Synchronize folders" = "Sincronizar carpetas";
 "Synchronize Folders…" = "Sincronizar carpetas…";
+"System disk" = "Disco del sistema";
 "Terminal Here" = "PowerShell aquí";
 "text inside files (optional)" = "texto en los archivos (opcional)";
 "Text size:" = "Tamaño del texto:";

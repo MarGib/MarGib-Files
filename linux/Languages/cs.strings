@@ -426,6 +426,7 @@
 "Synchronization needs a local folder in both panels." = "Synchronizace vyžaduje v obou panelech místní složku.";
 "Synchronize folders" = "Synchronizovat složky";
 "Synchronize Folders…" = "Synchronizovat složky…";
+"System disk" = "Systémový disk";
 "Terminal Here" = "PowerShell zde";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";

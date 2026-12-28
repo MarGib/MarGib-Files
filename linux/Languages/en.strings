@@ -426,6 +426,7 @@
 "Synchronization needs a local folder in both panels." = "Synchronization needs a local folder in both panels.";
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
+"System disk" = "System disk";
 "Terminal Here" = "Terminal Here";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
