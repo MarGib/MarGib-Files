@@ -143,6 +143,18 @@ public interface IPhoneSource : IDisposable
     /// <summary>The content from a place, or from the beginning (<paramref name="begins"/> is 0) when the phone cannot do that.</summary>
     Stream Open(PhoneFile file, long from, out long begins);
 
+    /// <summary>What the phone says about a file now, and null when it is not there any more.</summary>
+    PhoneFile? Stat(PhoneFile file);
+
+    /// <summary>The connection was made for deleting, and the phone lets files be deleted.</summary>
+    bool MayDelete { get; }
+
+    /// <summary>Deletes one file. Only <see cref="PhoneClean"/> uses it, after it has asked <see cref="PhoneRules"/>.</summary>
+    void Delete(PhoneFile file);
+
+    /// <summary>Free space in all storages, and -1 when the phone does not tell.</summary>
+    long Free { get; }
+
     /// <summary>Ends a call that waits for the phone. The only method that may be called at the same time as another.</summary>
     void Interrupt();
 }

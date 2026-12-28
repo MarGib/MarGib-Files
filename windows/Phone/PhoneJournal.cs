@@ -75,6 +75,12 @@ public sealed class PhoneEntry
     public bool WasReadFromDisk;
     public bool IsDeleting, IsDeleted;
 
+    /// <summary>
+    /// The same, but known only to the program that runs now: the bytes came from the phone, and the copy was read, since it
+    /// started and since its disk was connected.
+    /// </summary>
+    public bool IsCopiedNow, IsCheckedNow;
+
     public bool Is(PhoneFile file) => Path == file.Path && Size == file.Size && Modified == file.Modified;
 }
 
@@ -91,6 +97,9 @@ public sealed class PhoneJournal : IDisposable
     private readonly Dictionary<string, PhoneEntry> _entries = new(StringComparer.Ordinal);
     private readonly List<PhoneEntry> _order = new();
     private readonly System.Diagnostics.Stopwatch _sinceFlush = System.Diagnostics.Stopwatch.StartNew();
+
+    /// <summary>Lines are written now, and not read from an earlier time.</summary>
+    private bool _isLive;
 
     public readonly string FilePath;
     public PhoneJob Job { get; private set; } = new();
@@ -111,7 +120,7 @@ public sealed class PhoneJournal : IDisposable
     public static PhoneJournal Create(string folder, PhoneJob job)
     {
         Directory.CreateDirectory(folder);
-        var journal = new PhoneJournal(System.IO.Path.Combine(folder, job.Id + ".jsonl"), FileMode.CreateNew) { Job = job };
+        var journal = new PhoneJournal(System.IO.Path.Combine(folder, job.Id + ".jsonl"), FileMode.CreateNew) { Job = job, _isLive = true };
         journal.Add(true, ("do", "job"), ("id", job.Id), ("serial", job.Serial), ("phone", job.PhoneName), ("volume", job.Volume), ("target", job.Target), ("folder", job.SourceFolder), ("layout", job.Layout.ToString()),
             ("photos", job.PhotosFolder), ("videos", job.VideosFolder), ("nodate", job.NoDateFolder), ("duplicates", job.KeepsDuplicates), ("created", job.Created.Ticks));
         return journal;
@@ -136,6 +145,7 @@ public sealed class PhoneJournal : IDisposable
             // The rest of a cut line would spoil the next one
             journal._file.SetLength(whole);
             journal._file.Position = whole;
+            journal._isLive = true;
             if (journal.Job.Id.Length > 0) return journal;
         }
         catch { journal.Dispose(); throw; }
@@ -174,6 +184,7 @@ public sealed class PhoneJournal : IDisposable
                 (e.Size, e.Modified, e.State) = (Number(line, "size"), new DateTime(Number(line, "time")), what == "want" ? PhoneCopyState.None : PhoneCopyState.Begun);
                 (e.Copy, e.Hash, e.SameAs, e.Reason, e.IsChecked, e.IsConverted, e.IsDeleting) = ("", "", "", "", false, false, false);
                 e.Pieces.Clear();
+                e.IsCheckedNow = e.IsCopiedNow = e.IsDeleted = false;
                 break;
             case "naming": e.Copy = Text(line, "copy"); break;
             case "piece":
@@ -184,15 +195,18 @@ public sealed class PhoneJournal : IDisposable
                 break;
             case "copied":
                 (e.State, e.Copy, e.Hash, e.SameAs, e.IsChecked, e.Reason) = (PhoneCopyState.Copied, Text(line, "copy"), Text(line, "sha"), Text(line, "same"), false, "");
+                e.IsCheckedNow = false;
+                e.IsCopiedNow = _isLive && !line.ContainsKey("known");
                 (e.Taken, e.IsConverted) = (new DateTime(Number(line, "taken")), line.TryGetValue("converted", out var c) && c is true);
                 break;
             case "present": (e.State, e.Copy) = (PhoneCopyState.Present, Text(line, "copy")); break;
             case "missed": (e.State, e.Reason) = (PhoneCopyState.Missed, Text(line, "why")); break;
             case "checked":
                 (e.IsChecked, e.CheckedSize, e.CheckedTime) = (true, Number(line, "size"), new DateTime(Number(line, "time")));
+                e.IsCheckedNow = _isLive;
                 e.WasReadFromDisk = line.TryGetValue("direct", out var direct) && direct is true;
                 break;
-            case "different": e.IsChecked = false; break;
+            case "different": e.IsChecked = e.IsCheckedNow = false; break;
             case "deleting": e.IsDeleting = true; break;
             case "deleted": (e.IsDeleting, e.IsDeleted) = (false, true); break;
             case "kept": (e.IsDeleting, e.Reason) = (false, Text(line, "why")); break;
@@ -250,15 +264,18 @@ public sealed class PhoneJournal : IDisposable
     /// <summary>Written before the file gets its name, so that a file that has it is found after a sudden end.</summary>
     public void Naming(PhoneFile file, string copy) => Add(false, ("do", "naming"), ("path", file.Path), ("copy", copy));
 
-    public void Copied(PhoneFile file, string copy, string hash, DateTime taken, string sameAs = "", bool isConverted = false) =>
-        Add(false, ("do", "copied"), ("path", file.Path), ("copy", copy), ("sha", hash), ("taken", taken.Ticks), ("same", sameAs.Length > 0 ? sameAs : null), ("converted", isConverted ? true : null));
+    public void Copied(PhoneFile file, string copy, string hash, DateTime taken, string sameAs = "", bool isConverted = false, bool isKnown = false) =>
+        Add(false, ("do", "copied"), ("known", isKnown ? true : null), ("path", file.Path), ("copy", copy), ("sha", hash), ("taken", taken.Ticks), ("same", sameAs.Length > 0 ? sameAs : null), ("converted", isConverted ? true : null));
+
+    /// <summary>The disk was away, so nobody knows what happened to the copies.</summary>
+    public void ForgetChecks() { foreach (var e in Entries) e.IsCheckedNow = false; }
 
     /// <summary>What another task knows about the same file, with its sums.</summary>
     public void TakeOver(PhoneFile file, PhoneEntry known)
     {
         Begin(file);
         AddPieces(file.Path, 0, known.Pieces.ToList());
-        Copied(file, known.Copy, known.Hash, known.Taken, isConverted: known.IsConverted);
+        Copied(file, known.Copy, known.Hash, known.Taken, isConverted: known.IsConverted, isKnown: true);
     }
 
     public void Present(PhoneFile file, string copy)

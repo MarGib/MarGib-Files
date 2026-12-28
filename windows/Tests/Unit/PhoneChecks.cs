@@ -14,7 +14,7 @@ internal static class PhoneChecks
     private const int MB = 1 << 20, Piece = PhoneJournal.Piece;
 
     /// <summary>A phone, a folder and a journal for one check.</summary>
-    private sealed class Bench : IDisposable
+    internal sealed class Bench : IDisposable
     {
         public readonly string Folder = Path.Combine(Path.GetTempPath(), "MarGibPhone-" + Guid.NewGuid().ToString("N"));
         public readonly FakePhone Phone = new();
@@ -23,6 +23,7 @@ internal static class PhoneChecks
         public PhoneJournal? Journal;
         public PhoneEnd End;
         public readonly List<PhoneProgress> Told = new();
+        public bool Compares;
         public string Target => Path.Combine(Folder, "photos");
 
         public Bench()
@@ -39,7 +40,7 @@ internal static class PhoneChecks
                 Journal.Want(PhoneChoice.Distinct(Phone.Items.Select(i => new PhoneFile { Path = i.Path, Name = i.Name, Size = i.Told >= 0 ? i.Told : i.Size, Modified = i.Modified })));
             }
             var line = new PhoneLine(Phone.Connect, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
-            End = new PhoneCopy(line, Disk, Journal, older, cancel) { Pause = _ => TimeSpan.FromMilliseconds(1), Checks = checks, Report = p =>
+            End = new PhoneCopy(line, Disk, Journal, older, cancel) { Pause = _ => TimeSpan.FromMilliseconds(1), Checks = checks, Compares = Compares, Report = p =>
             {
                 Told.Add(p);
                 if (p.Step == PhoneStep.WaitingForPhone && p.Missing == PhoneState.Stuck) Phone.Replug();
@@ -86,7 +87,7 @@ internal static class PhoneChecks
         }
     }
 
-    private static bool IsSame(FakePhone.Item item, string path)
+    internal static bool IsSame(FakePhone.Item item, string path)
     {
         using var file = File.OpenRead(path);
         if (file.Length != item.Size) return false;

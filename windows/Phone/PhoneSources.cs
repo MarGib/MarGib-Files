@@ -17,13 +17,14 @@ public sealed class CablePhone : IPhoneSource
     private readonly PortableDevices.Connection _connection;
 
     /// <param name="serial">Empty for any phone; otherwise this very one is looked for, in whatever socket it is now.</param>
-    public CablePhone(string device, string serial = "")
+    /// <param name="deletes">Asks Windows for the right to change the phone, which copying never does.</param>
+    public CablePhone(string device, string serial = "", bool deletes = false)
     {
         PortableDevices.Connection? found = null;
         foreach (var d in PortableDevices.List().OrderBy(d => d.Id != device))
         {
             if (serial.Length == 0 && d.Id != device) continue;
-            found = Try(() => new PortableDevices.Connection(d.Id));
+            found = Try(() => new PortableDevices.Connection(d.Id, deletes));
             if (serial.Length == 0 || SerialOf(found, d.Id) == serial) { _device = d.Id; Name = d.Name; break; }
             found.Dispose();
             found = null;
@@ -35,6 +36,12 @@ public sealed class CablePhone : IPhoneSource
         // Pictures only, instead of files, is another way of talking
         Route = IsApple(_device) ? PhoneRoute.IPhone : _connection.DeviceText(6).StartsWith("PTP", StringComparison.OrdinalIgnoreCase) ? PhoneRoute.CableImages : PhoneRoute.Cable;
     }
+
+    // Only files that Android gives over a cable: what an iPhone does with its photos in the cloud cannot be known here
+    public bool MayDelete => _connection.MayWrite && Route == PhoneRoute.Cable;
+    public void Delete(PhoneFile file) => Try(() => { _connection.Delete(file.Id); return true; });
+    public PhoneFile? Stat(PhoneFile file) => Try(() => _connection.Look(file.Id)) is { } e ? FileOf(e, file.Path) : null;
+    public long Free => Try(() => _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList().Sum(s => _connection.SpaceOf(s.Id).Free));
 
     public static bool IsApple(string device) => device.IndexOf("vid_05ac", StringComparison.OrdinalIgnoreCase) >= 0;
 
@@ -146,6 +153,12 @@ public sealed class CablePhone : IPhoneSource
 public sealed class FolderPhone : IPhoneSource
 {
     private readonly string _folder;
+
+    // On a memory card files are deleted in the panel, as on every disk
+    public bool MayDelete => false;
+    public void Delete(PhoneFile file) => throw new PhoneException(PhoneReason.Away);
+    public PhoneFile? Stat(PhoneFile file) => new FileInfo(PhoneDisk.Long(file.Id)) is { Exists: true } f ? new PhoneFile { Path = file.Path, Id = file.Id, Name = file.Name, Size = f.Length, Modified = f.LastWriteTime } : null;
+    public long Free => -1;
 
     public FolderPhone(string folder) => _folder = Path.GetFullPath(folder);
 

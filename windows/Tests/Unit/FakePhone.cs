@@ -48,6 +48,12 @@ internal sealed class FakePhone
     public Action<Item, long>? OnRead;
     public string? Violation;
 
+    /// <summary>What was deleted, to be compared with the copies.</summary>
+    public readonly List<Item> Deleted = new();
+    public bool LetsDelete;
+    public int DeleteCalls, RefusesEvery, CutBeforeDelete = -1, CutAfterDelete = -1;
+    public Action<Item>? BeforeDelete;
+
     private int _away, _salt, _inside;
     private volatile bool _isStuck;
     private ManualResetEvent _replugged = new(false);
@@ -150,7 +156,7 @@ internal sealed class FakePhone
             foreach (int i in order)
             {
                 var item = _phone.Items[i];
-                found(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Told >= 0 ? item.Told : item.Size, Modified = item.Modified });
+                if (item.Path.Length > 0) found(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Told >= 0 ? item.Told : item.Size, Modified = item.Modified });
             }
             return 0;
         });
@@ -169,6 +175,38 @@ internal sealed class FakePhone
                 return new Content(this, item, start);
             });
         }
+
+        public bool MayDelete => _phone.LetsDelete;
+        public long Free => Inside(() => { Check(); return _phone.Deleted.Sum(i => i.Size); });
+
+        private Item Of(PhoneFile file)
+        {
+            var parts = file.Id.Split(':');
+            if (parts[0] == _salt.ToString()) return _phone.Items[int.Parse(parts[1])];
+            _phone.Violation ??= "An old number of a file was used.";
+            throw new PhoneException("No such object.");
+        }
+
+        public PhoneFile? Stat(PhoneFile file) => Inside(() =>
+        {
+            Check();
+            var item = Of(file);
+            return item.Path.Length == 0 ? null : new PhoneFile { Path = item.Path, Name = item.Name, Id = file.Id, Size = item.Size, Modified = item.Modified };
+        });
+
+        public void Delete(PhoneFile file) => Inside(() =>
+        {
+            Check();
+            var item = Of(file);
+            _phone.BeforeDelete?.Invoke(item);
+            int call = ++_phone.DeleteCalls;
+            if (call == _phone.CutBeforeDelete) { _phone.Cut(); throw new PhoneException("The device is not there."); }
+            if (_phone.RefusesEvery > 0 && call % _phone.RefusesEvery == 0) throw new PhoneException("Access denied.");
+            _phone.Deleted.Add(new Item { Path = item.Path, Size = item.Size, Seed = item.Seed, Head = item.Head });
+            item.Path = "";
+            if (call == _phone.CutAfterDelete) { _phone.Cut(); throw new PhoneException("The device is not there."); }
+            return 0;
+        });
 
         public void Interrupt() => _interrupted.Set();
         public void Dispose() => _isDisposed = true;
@@ -254,6 +292,7 @@ internal sealed class FakeDisk : PhoneDisk
     public FakeDisk(string target) : base(target, "fake") { }
 
     public override bool IsHere() => _away == 0 || --_away == 0;
+    public void TakeAway() => _away = 1000;
     public override long Free => long.MaxValue;
 
     private void Check()

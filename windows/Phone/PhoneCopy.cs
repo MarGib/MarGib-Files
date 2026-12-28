@@ -80,6 +80,13 @@ public sealed class PhoneCopy
     /// <summary>The pause before the phone is asked again, by the number of the try; shorter in checks.</summary>
     public Func<int, TimeSpan> Pause = n => TimeSpan.FromSeconds(n switch { 0 => 2, 1 => 5, 2 => 15, 3 => 30, _ => 60 });
 
+    /// <summary>
+    /// Files that were in the folder before are read from the phone too and compared. That takes as long as copying them, and
+    /// only then are they known to be copies.
+    /// </summary>
+    public bool Compares;
+    private readonly Dictionary<string, string> _candidates = new(StringComparer.Ordinal);
+
     /// <summary>What has to stay free on the disk.</summary>
     public long Reserve;
 
@@ -122,7 +129,7 @@ public sealed class PhoneCopy
             _now.Step = PhoneStep.Listing;
             Tell(true);
             var wanted = _journal.Entries;
-            if (wanted.Any(e => e.State is PhoneCopyState.None or PhoneCopyState.Begun or PhoneCopyState.Missed)) Learn();
+            if (wanted.Any(e => e.State is PhoneCopyState.None or PhoneCopyState.Begun or PhoneCopyState.Missed || Compares && e.State == PhoneCopyState.Present)) Learn();
             var left = WhatIsLeft(wanted);
             (_now.Files, _now.Bytes) = (left.Count, left.Sum(f => f.Size));
             var later = Round(left, isLast: false);
@@ -182,6 +189,7 @@ public sealed class PhoneCopy
         }
         _now.Step = step;
         _speed.Forget();
+        _journal.ForgetChecks(); // it could have been changed somewhere else
         return true;
     }
 
@@ -260,12 +268,16 @@ public sealed class PhoneCopy
         foreach (var e in wanted)
         {
             _cancel.ThrowIfCancellationRequested();
-            if (e.IsDeleted || e.State is PhoneCopyState.Copied or PhoneCopyState.Present && IsThere(e)) continue;
+            if (e.IsDeleted || (e.State == PhoneCopyState.Copied || e.State == PhoneCopyState.Present && !Compares) && IsThere(e)) continue;
             if (_onPhone.Count == 0) Learn();
             if (!_onPhone.TryGetValue(e.Path, out var file)) _journal.Missed(FileOf(e), PhoneReason.Gone);
             else if (_known.FromJournals(file) is { } known) { _journal.TakeOver(file, known); Remember(e); }
-            else if (e.State != PhoneCopyState.Begun && _known.Present(file, _mayConvert) is { } place) _journal.Present(file, place);
-            else left.Add(file);
+            else if (e.State != PhoneCopyState.Begun && _known.Present(file, _mayConvert) is { } place && !Compares) _journal.Present(file, place);
+            else
+            {
+                if (Compares && (e.State == PhoneCopyState.Present ? e.Copy : _known.Present(file, _mayConvert)) is { Length: > 0 } candidate) _candidates[file.Path] = candidate;
+                left.Add(file);
+            }
         }
         return PhoneChoice.Units(left).SelectMany(u => u.Files).ToList();
     }
@@ -634,6 +646,15 @@ public sealed class PhoneCopy
         string hash = PhoneJournal.HashOf(entry.Pieces, length);
         var taken = TakenOf(part, file);
         bool isConverted = length != file.Size;
+
+        // A file that was in the folder before, and that is now known to be the same
+        if (_candidates.TryGetValue(file.Path, out string found) && _disk.Look(found)?.Length == length && GoodPieces(found, entry) == entry.Pieces.Count)
+        {
+            _journal.Copied(file, found, hash, taken, isConverted: isConverted);
+            _disk.Delete(part);
+            Remember(entry);
+            return;
+        }
 
         // The same picture sent twice needs no second copy. Descriptions of photos are often the same, and each photo needs its own
         if (!_journal.Job.KeepsDuplicates && file.Kind != MediaKind.Side && length > 0 && _byHash.TryGetValue(hash, out var same) && same.Path != file.Path && _disk.Look(same.Copy)?.Length == length)

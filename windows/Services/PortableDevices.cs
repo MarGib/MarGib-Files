@@ -97,7 +97,7 @@ internal static class PortableDevices
             WholeFile = new("E81E79BE-34F0-41BF-B53F-F1A06AE87842", 0);
 
         private static readonly Guid Folder = new("27E2E392-A111-48E0-AB0C-E17705A05F85"), Storage = new("99ED0160-17FF-4C44-9D98-1D7A6F941921"), AllFormats = new("C1F62EB2-4BB3-479C-9CFA-05B5F3A57B22");
-        private const int GenericRead = unchecked((int)0x80000000);
+        private const int GenericRead = unchecked((int)0x80000000), GenericWrite = 0x40000000, NotFound = unchecked((int)0x80070490), NoSuchFile = unchecked((int)0x80070002), NoSuchHandle = unchecked((int)0x80042009);
 
         public const string Root = "DEVICE";
 
@@ -108,14 +108,16 @@ internal static class PortableDevices
         private readonly IPortableDeviceKeyCollection _wanted;
 
         /// <exception cref="IOException">The device is busy, locked or gone.</exception>
-        public Connection(string id)
+        /// <param name="writes">Also the right to delete. Without it the device refuses every change.</param>
+        public Connection(string id, bool writes = false)
         {
             try
             {
                 var client = (IPortableDeviceValues)new PortableDeviceValuesClass();
                 client.SetStringValue(ClientName, "MarGib Files");
                 client.SetUnsignedIntegerValue(ClientVersion, 3);
-                client.SetUnsignedIntegerValue(DesiredAccess, unchecked((uint)GenericRead));
+                client.SetUnsignedIntegerValue(DesiredAccess, unchecked((uint)(writes ? GenericRead | GenericWrite : GenericRead)));
+                MayWrite = writes;
                 _device = (IPortableDevice)new PortableDeviceFTMClass();
                 _device.Open(id, client);
                 _device.Content(out _content);
@@ -125,6 +127,46 @@ internal static class PortableDevices
                 foreach (var key in new[] { ObjectId, ObjectName, ContentType, ObjectSize, FileName, Created, Modified, Authored }) _wanted.Add(key);
             }
             catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
+        }
+
+        public bool MayWrite { get; }
+
+        /// <summary>A file as it is now, and null when the device says that there is none.</summary>
+        public Entry? Look(string id)
+        {
+            try { return Describe(id) is { Name.Length: > 0 } entry ? entry : null; }
+            catch (IOException ex) when (ex.InnerException?.HResult is NotFound or NoSuchFile or NoSuchHandle) { return null; }
+        }
+
+        /// <summary>Deletes one file, and never a folder with something in it.</summary>
+        public void Delete(string id)
+        {
+            var ids = (IPortableDevicePropVariantCollection)new PortableDevicePropVariantCollectionClass();
+            var text = new PropVariant { Type = 31, Value = Marshal.StringToCoTaskMemUni(id).ToInt64() };
+            try
+            {
+                ids.Add(text);
+                _content.Delete(0, ids, IntPtr.Zero);
+            }
+            catch (Exception ex) when (IsDeviceError(ex)) { throw new IOException(ex.Message, ex); }
+            finally
+            {
+                PropVariantClear(ref text);
+                Release(ids);
+            }
+        }
+
+        public (long Free, long Total) SpaceOf(string storage)
+        {
+            return (Number(5), Number(4));
+
+            long Number(int number)
+            {
+                var key = new PropertyKey("01A3057A-74D6-4E80-BEA7-DC4C212CE50A", number);
+                var values = ValuesOf(storage, key);
+                try { return values != null && values.GetUnsignedLargeIntegerValue(key, out ulong size) >= 0 ? (long)size : 0; }
+                finally { Release(values); }
+            }
         }
 
         /// <summary>A text about the device itself: 6 is the way it talks, 8 the model, 9 its number.</summary>
@@ -514,6 +556,9 @@ internal static class PortableDevices
         void EnumObjects(int flags, [MarshalAs(UnmanagedType.LPWStr)] string parent, IPortableDeviceValues? filter, out IEnumPortableDeviceObjectIDs objects);
         void Properties(out IPortableDeviceProperties properties);
         void Transfer(out IPortableDeviceResources resources);
+        void CreateObjectWithPropertiesOnly(IPortableDeviceValues values, IntPtr id);
+        void CreateObjectWithPropertiesAndData(IPortableDeviceValues values, out IStream data, ref int block, IntPtr cookie);
+        void Delete(int options, IPortableDevicePropVariantCollection ids, IntPtr results);
     }
 
     [ComImport, Guid("10ECE955-CF41-4728-BFA0-41EEDF1BBF19"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
