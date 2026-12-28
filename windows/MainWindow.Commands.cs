@@ -100,8 +100,8 @@ public partial class MainWindow
         Add("browseArchive", "Browse Inside ZIP…", "", () => BtnBrowseZip_Click(this, none));
         Add("splitFile", "Split File…", "", () => BtnSplit_Click(this, none));
         Add("joinFiles", "Join Parts (.001)", "", () => BtnJoin_Click(this, none));
-        Add("encrypt", "Encrypt AES-256 (.ncenc)…", "", () => BtnEncrypt_Click(this, none));
-        Add("decrypt", "Decrypt (.ncenc)…", "", () => BtnDecrypt_Click(this, none));
+        Add("encrypt", "Encrypt AES-256 (.mgenc)…", "", () => BtnEncrypt_Click(this, none));
+        Add("decrypt", "Decrypt (.mgenc)…", "", () => BtnDecrypt_Click(this, none));
         Add("checksums", "Checksums (SHA-256, MD5)…", "", () => BtnHash_Click(this, none));
         Add("createManifest", "Create .sha256 Manifest", "", () => BtnShaCreate_Click(this, none));
         Add("verifyManifest", "Verify .sha256 Manifest", "", () => BtnShaVerify_Click(this, none));

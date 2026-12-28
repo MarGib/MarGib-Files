@@ -63,7 +63,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         return e switch
         {
             "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" => "exe",
-            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" => "img",
+            "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" => "img",
             "pdf" => "pdf",
             "doc" or "docx" or "odt" or "rtf" or "epub" => "doc",
             "xls" or "xlsx" or "csv" or "ods" or "ppt" or "pptx" => "sheet",

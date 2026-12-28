@@ -69,6 +69,38 @@ public static class DialogsService
         return result;
     }
 
+    /// <summary>Whether to save changes before closing: yes, no, or null to stay.</summary>
+    public static bool? AskToSave(Window owner, string question)
+    {
+        bool? result = null;
+        var win = Ui.Dialog(owner, T("Edit Text"), 500);
+        var discard = Ui.Button(win, T("Don’t save"), () => { result = false; win.Close(); });
+        var save = Ui.Button(win, T("Save"), () => { result = true; win.Close(); }, main: true);
+        win.Content = Ui.Rows(null, MessageRow(win, "?", "AccentBlue", question), Ui.Bottom(null, discard, Ui.Cancel(win), save));
+        win.ShowDialog();
+        return result;
+    }
+
+    /// <summary>Shows the certificate of a server that Windows cannot verify. Enter does not accept it.</summary>
+    public static bool AskToTrust(Window owner, UnknownCertificateException certificate)
+    {
+        bool result = false;
+        var win = Ui.Dialog(owner, T("Unknown certificate"), 600);
+        var details = Ui.Text($"{T("Issued to")}: {certificate.Subject}\n{T("Valid until")}: {certificate.Expires:d}\nSHA-256:\n{certificate.Fingerprint}");
+        details.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        details.Margin = new Thickness(48, 12, 0, 0);
+        var trust = Ui.Button(win, T("Trust this certificate"), () => { result = true; win.Close(); });
+        var cancel = Ui.Cancel(win);
+        cancel.IsDefault = true;
+        win.Content = Ui.Rows(null,
+            MessageRow(win, "!", certificate.HasChanged ? "AccentRed" : "AccentAmber",
+                (certificate.HasChanged ? T("The certificate of {0} is not the one you accepted before.", certificate.Server) : T("Windows cannot verify the certificate of {0}.", certificate.Server))
+                + "\n\n" + T("Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server.")),
+            details, Ui.Bottom(null, trust, cancel));
+        win.ShowDialog();
+        return result;
+    }
+
     /// <param name="accentHex">The usual color of the meaning; the theme decides the exact, readable shade.</param>
     public static void ShowInfo(Window owner, string title, string message, string glyph = "i", string accentHex = "#38BDF8")
     {

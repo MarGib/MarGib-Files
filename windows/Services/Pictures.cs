@@ -1,0 +1,104 @@
+using System;
+using System.IO;
+using System.Threading;
+using System.Windows.Media.Imaging;
+using Windows.Data.Pdf;
+using Windows.Foundation;
+using Windows.Storage;
+using Windows.Storage.Streams;
+
+namespace MarGibFiles.Services;
+
+/// <summary>Reads pictures and pages of PDF files, no larger than they are shown. Everything here may run in the background.</summary>
+internal static class Pictures
+{
+    /// <summary>The picture as the camera was held, or null when it is damaged or Windows has no codec for it.</summary>
+    /// <param name="size">The full size in pixels, such as "4032 × 3024".</param>
+    public static BitmapSource? Load(string path, int maxWidth, out string size)
+    {
+        size = "";
+        try
+        {
+            using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var frame = BitmapDecoder.Create(file, BitmapCreateOptions.DelayCreation | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.None).Frames[0];
+            int width = frame.PixelWidth, height = frame.PixelHeight, turn = Turn(frame);
+            size = turn % 180 == 0 ? $"{width} × {height}" : $"{height} × {width}";
+
+            file.Position = 0;
+            var picture = new BitmapImage();
+            picture.BeginInit();
+            picture.StreamSource = file;
+            if (width > maxWidth) picture.DecodePixelWidth = maxWidth;
+            picture.Rotation = (Rotation)(turn / 90);
+            picture.CacheOption = BitmapCacheOption.OnLoad;
+            picture.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            picture.EndInit();
+            picture.Freeze();
+            return picture;
+        }
+        catch (Exception) { return null; } // every codec has errors of its own
+    }
+
+    private static int Turn(BitmapFrame frame)
+    {
+        try
+        {
+            return frame.Metadata is BitmapMetadata m && m.GetQuery("System.Photo.Orientation") is ushort o ? o switch { 3 => 180, 6 => 90, 8 => 270, _ => 0 } : 0;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or IOException) { return 0; }
+    }
+}
+
+/// <summary>A PDF file, drawn by Windows itself.</summary>
+internal sealed class PdfFile
+{
+    private readonly PdfDocument _document;
+    private PdfFile(PdfDocument document) => _document = document;
+
+    public int PageCount => (int)_document.PageCount;
+
+    /// <summary>Null when the file is damaged or needs a password.</summary>
+    public static PdfFile? Open(string path)
+    {
+        try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(path))))); }
+        catch (Exception) { return null; }
+    }
+
+    public BitmapSource? Draw(int index, int width)
+    {
+        try
+        {
+            using var page = _document.GetPage((uint)index);
+            using var picture = new InMemoryRandomAccessStream();
+            var drawing = page.RenderToStreamAsync(picture, new PdfPageRenderOptions { DestinationWidth = (uint)width });
+            using (var done = new ManualResetEventSlim())
+            {
+                drawing.Completed = (_, _) => done.Set();
+                done.Wait();
+                drawing.GetResults();
+            }
+            using var reader = new DataReader(picture.GetInputStreamAt(0));
+            var loading = reader.LoadAsync((uint)picture.Size);
+            using (var done = new ManualResetEventSlim())
+            {
+                loading.Completed = (_, _) => done.Set();
+                done.Wait();
+                loading.GetResults();
+            }
+            var bytes = new byte[picture.Size];
+            reader.ReadBytes(bytes);
+            var frame = BitmapFrame.Create(new MemoryStream(bytes), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            frame.Freeze();
+            return frame;
+        }
+        catch (Exception) { return null; }
+    }
+
+    private static T Wait<T>(IAsyncOperation<T> operation)
+    {
+        using var done = new ManualResetEventSlim();
+        operation.Completed = (_, _) => done.Set();
+        done.Wait();
+        return operation.GetResults();
+    }
+}

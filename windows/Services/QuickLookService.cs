@@ -4,1056 +4,234 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
-using System.Windows.Threading;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
-using Button = System.Windows.Controls.Button;
-using Color = System.Windows.Media.Color;
+using static MarGibFiles.Services.LocalizationService;
+using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using Image = System.Windows.Controls.Image;
 using Orientation = System.Windows.Controls.Orientation;
-using Rectangle = System.Windows.Shapes.Rectangle;
+using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Services;
 
+/// <summary>Shows a file large without opening its program: pictures, PDF, text, sound, films, and what fills a folder.</summary>
 public static class QuickLookService
 {
+    private const int TextLimit = 2 * 1024 * 1024;
+
     public static void Show(Window owner, string path)
     {
-        if (Directory.Exists(path)) { ShowFolderPreview(owner, path); return; }
-        if (!File.Exists(path)) return;
+        bool isFolder = Directory.Exists(path);
+        if (!isFolder && !File.Exists(path)) return;
+        var file = new FileInfo(path);
+        string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
+        string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension.TrimStart('.').ToUpperInvariant() }.FileKind;
 
-        bool pl = LocalizationService.CurrentCode == "pl";
-        var fi = new FileInfo(path);
-        string ext = fi.Extension.ToLowerInvariant();
-        string sizeText = FileEntryItem.FormatBytes(fi.Length);
-        bool isAudio = ext is ".mp3" or ".wav" or ".m4a" or ".ogg" or ".flac" or ".aac" or ".wma";
-        bool isVideo = ext is ".mp4" or ".wmv" or ".avi" or ".mov" or ".m4v" or ".3gp" or ".mkv" or ".webm";
-
+        var area = SystemParameters.WorkArea;
         var win = new Window
         {
-            Title = $"{fi.Name} — Quick Look",
-            Width = isAudio ? 560 : isVideo ? 980 : 860,
-            Height = isAudio ? 370 : isVideo ? 640 : 600,
-            MinWidth = 440, MinHeight = 280,
-            WindowStyle = WindowStyle.None,
-            ResizeMode = isAudio ? ResizeMode.NoResize : ResizeMode.CanResize,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = new SolidColorBrush(Color.FromRgb(0x09, 0x0F, 0x1D))
+            Title = name, Owner = owner, WindowStartupLocation = WindowStartupLocation.CenterOwner, MinWidth = 520, MinHeight = 300,
+            Width = Math.Min(area.Width, kind == "audio" ? 620 : 980), Height = Math.Min(area.Height, kind == "audio" ? 350 : 680)
         };
         ThemeService.UseDarkColors(win);
-        WindowChromeHelper.AttachWorkAreaFix(win);
-        System.Windows.Shell.WindowChrome.SetWindowChrome(win, new System.Windows.Shell.WindowChrome
-        {
-            CaptionHeight = 32,
-            ResizeBorderThickness = new Thickness(isAudio ? 0 : 6),
-            GlassFrameThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(0),
-            UseAeroCaptionButtons = false
-        });
+        win.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgPrimary");
+        win.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "TextPrimary");
 
-        var frame = new Grid();
-        frame.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Custom title bar
-        frame.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
-        frame.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Bottom bar
+        var info = Ui.Note("");
+        info.TextWrapping = TextWrapping.NoWrap;
+        info.TextTrimming = TextTrimming.CharacterEllipsis;
+        info.VerticalAlignment = VerticalAlignment.Center;
+        void Describe(string more) => info.Text = string.Join("   •   ",
+            new[] { isFolder ? "" : FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
+        Describe("");
 
-        // Custom frameless dark title bar
-        var titleBar = new Border
+        void OpenElsewhere()
         {
-            Height = 32,
-            Background = new SolidColorBrush(Color.FromRgb(0x0E, 0x16, 0x28)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D)),
-            BorderThickness = new Thickness(0, 0, 0, 1)
-        };
-        var tbDock = new DockPanel();
-        var winBtns = new StackPanel { Orientation = Orientation.Horizontal };
-        System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(winBtns, true);
-        Button MakeCap(string txt, Action onClick, bool isClose = false)
-        {
-            var b = new Button
-            {
-                Content = txt, Width = 38, Height = 32,
-                Background = System.Windows.Media.Brushes.Transparent,
-                BorderThickness = new Thickness(0),
-                Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)),
-                FontSize = 11.5, Cursor = System.Windows.Input.Cursors.Hand
-            };
-            b.Click += (_, _) => onClick();
-            if (isClose)
-            {
-                b.MouseEnter += (_, _) => { b.Background = new SolidColorBrush(Color.FromRgb(0xDC, 0x26, 0x26)); b.Foreground = System.Windows.Media.Brushes.White; };
-                b.MouseLeave += (_, _) => { b.Background = System.Windows.Media.Brushes.Transparent; b.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)); };
-            }
-            return b;
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(win, name, ex.Message, "✕", "#EF4444"); }
         }
-        Button? btnMax = null;
-        if (!isAudio)
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(Ui.Button(win, T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{path}\"")));
+        buttons.Children.Add(Ui.Button(win, T("Open"), OpenElsewhere));
+        foreach (UIElement b in buttons.Children) b.Focusable = false; // Space closes the window
+        var bottom = new DockPanel { Margin = new Thickness(14, 8, 14, 9) };
+        DockPanel.SetDock(buttons, Dock.Right);
+        bottom.Children.Add(buttons);
+        bottom.Children.Add(info);
+        var bar = new Border { Child = bottom, BorderThickness = new Thickness(0, 1, 0, 0) };
+        bar.SetResourceReference(Border.BackgroundProperty, "BgCard");
+        bar.SetResourceReference(Border.BorderBrushProperty, "BorderSubtle");
+
+        var body = new Border();
+        var root = new DockPanel();
+        DockPanel.SetDock(bar, Dock.Bottom);
+        root.Children.Add(bar);
+        root.Children.Add(body);
+        win.Content = root;
+
+        using var closed = new CancellationTokenSource();
+        PlayerView? player = null;
+        if (kind is "audio" or "video")
         {
-            btnMax = MakeCap("☐", () => win.WindowState = win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
-            winBtns.Children.Add(btnMax);
+            player = new PlayerView(win, path, kind == "audio", OpenElsewhere);
+            player.FullScreenChanged += on => bar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+            body.Child = player;
         }
-        winBtns.Children.Add(MakeCap("✕", () => win.Close(), true));
-        win.StateChanged += (_, _) =>
-        {
-            if (btnMax != null) btnMax.Content = win.WindowState == WindowState.Maximized ? "❐" : "☐";
-        };
-        DockPanel.SetDock(winBtns, Dock.Right);
-        tbDock.Children.Add(winBtns);
-        tbDock.Children.Add(new TextBlock
-        {
-            Text = $"{fi.Name}",
-            Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)),
-            FontSize = 12, FontWeight = FontWeights.SemiBold,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(12, 0, 10, 0),
-            TextTrimming = TextTrimming.CharacterEllipsis
-        });
-        titleBar.Child = tbDock;
-        titleBar.MouseLeftButtonDown += (_, e) =>
-        {
-            if (!isAudio && e.ClickCount == 2)
-            {
-                win.WindowState = win.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-                e.Handled = true;
-            }
-        };
-        Grid.SetRow(titleBar, 0);
-        frame.Children.Add(titleBar);
-
-        bool isFullscreen = false;
-        var bottomBar = BuildBottomBar(owner, path, "", pl);
-
         win.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape)
-            {
-                e.Handled = true;
-                if (isFullscreen) ToggleFullscreen(false);
-                else win.Close();
-            }
-            else if (e.Key == Key.Space && !isVideo)
-            {
-                e.Handled = true;
-                win.Close();
-            }
+            if (e.Handled || (e.Key != Key.Escape && (e.Key != Key.Space || player != null))) return;
+            e.Handled = true;
+            win.Close();
         };
-
-        void ToggleFullscreen(bool on)
-        {
-            isFullscreen = on;
-            titleBar.Visibility = Visibility.Visible;
-            if (on)
-            {
-                bottomBar.Visibility = Visibility.Collapsed;
-                win.WindowState = WindowState.Maximized;
-            }
-            else
-            {
-                bottomBar.Visibility = Visibility.Visible;
-                win.WindowState = WindowState.Normal;
-            }
-        }
-
-        UIElement body;
-        string metaExtra = "";
-
-        if (ext is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".gif" or ".tif" or ".tiff" or ".ico")
-        {
-            try
-            {
-                var bmp = new BitmapImage();
-                bmp.BeginInit();
-                bmp.UriSource = new Uri(path);
-                bmp.CacheOption = BitmapCacheOption.OnLoad;
-                bmp.EndInit();
-                metaExtra = $" • {bmp.PixelWidth}×{bmp.PixelHeight} px";
-                body = new System.Windows.Controls.Image { Source = bmp, Stretch = Stretch.Uniform, Margin = new Thickness(12) };
-            }
-            catch { body = BuildFallback(fi, sizeText, pl); }
-        }
-        else if (ext == ".pdf")
-        {
-            try
-            {
-                var wb = new System.Windows.Controls.WebBrowser();
-                wb.Navigate(new Uri(path));
-                win.Closed += (_, _) => { try { wb.Dispose(); } catch { } };
-                body = wb;
-            }
-            catch { body = BuildFallback(fi, sizeText, pl); }
-        }
-        else if (isAudio || isVideo)
-        {
-            bool useMf = isVideo && (ext is ".mov" or ".m4v" or ".3gp" || path.Any(c => c >= '\uF000' && c <= '\uF8FF'));
-            body = useMf
-                ? BuildMfPlayer(owner, win, path, fi, pl, () => ToggleFullscreen(!isFullscreen))
-                : BuildMediaPlayer(owner, win, path, fi, isAudio, pl, () => ToggleFullscreen(!isFullscreen));
-        }
-        else if (ext is ".txt" or ".md" or ".csv" or ".json" or ".xml" or ".log" or ".ini" or ".cs" or ".py" or ".js" or ".ts" or ".html" or ".css" or ".bat" or ".ps1" or ".yml" or ".yaml" or ".sql" or ".config")
-        {
-            string snippet;
-            try
-            {
-                snippet = File.ReadAllText(path, Encoding.UTF8);
-                if (snippet.Length > 24000) snippet = snippet.Substring(0, 24000) + "\n... (truncated)";
-            }
-            catch (Exception ex) { snippet = ex.Message; }
-            body = new System.Windows.Controls.TextBox
-            {
-                Text = snippet, IsReadOnly = true, TextWrapping = TextWrapping.NoWrap,
-                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-                Background = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E)),
-                Foreground = System.Windows.Media.Brushes.White,
-                BorderThickness = new Thickness(0),
-                Padding = new Thickness(14), FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 12.5
-            };
-        }
-        else
-        {
-            win.Width = 520; win.Height = 270;
-            body = BuildFallback(fi, sizeText, pl);
-        }
-
-        Grid.SetRow(body, 1);
-        frame.Children.Add(body);
-        bottomBar = BuildBottomBar(owner, path, $"{sizeText}{metaExtra}  •  {fi.LastWriteTime:yyyy-MM-dd HH:mm}", pl);
-        Grid.SetRow(bottomBar, 2);
-        frame.Children.Add(bottomBar);
-        win.Content = frame;
+        win.Closed += (_, _) => { closed.Cancel(); player?.Dispose(); };
+        if (isFolder) win.Loaded += async (_, _) => await ShowFolderAsync(body, path, closed.Token);
+        else if (player == null) win.Loaded += async (_, _) => await ShowFileAsync(win, body, path, kind, Describe, closed.Token);
         win.ShowDialog();
     }
 
-    private static string FmtTime(TimeSpan t)
-        => t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00}";
-
-    private sealed class SubCue { public TimeSpan Start; public TimeSpan End; public string Text = ""; }
-
-    private static List<SubCue> LoadSubtitlesForMedia(string mediaPath)
+    private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, CancellationToken closed)
     {
-        var cues = new List<SubCue>();
-        try
+        body.Child = Center(Ui.Note(T("Opening…")));
+        int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(win).DpiScaleX);
+        string size = "";
+        var picture = kind == "img" ? await Task.Run(() => Pictures.Load(path, width, out size)) : null;
+        if (closed.IsCancellationRequested) return;
+        if (picture != null)
         {
-            string dir = System.IO.Path.GetDirectoryName(mediaPath) ?? "";
-            string stem = System.IO.Path.GetFileNameWithoutExtension(mediaPath);
-            string[] candidates = {
-                System.IO.Path.Combine(dir, stem + ".srt"),
-                System.IO.Path.Combine(dir, stem + ".vtt"),
-                System.IO.Path.Combine(dir, stem + ".pl.srt"),
-                System.IO.Path.Combine(dir, stem + ".en.srt")
-            };
-            string? found = candidates.FirstOrDefault(File.Exists);
-            if (found == null && Directory.Exists(dir))
-                found = Directory.GetFiles(dir, "*.srt").FirstOrDefault();
-            if (found == null) return cues;
-
-            string raw = File.ReadAllText(found, Encoding.UTF8);
-            var rx = new Regex(@"(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,\.]\d{3})\s*\r?\n([\s\S]*?)(?=\r?\n\r?\n|\z)");
-            foreach (Match m in rx.Matches(raw))
-            {
-                if (TimeSpan.TryParse(m.Groups[1].Value.Replace(',', '.'), out var st) &&
-                    TimeSpan.TryParse(m.Groups[2].Value.Replace(',', '.'), out var en))
-                {
-                    string txt = Regex.Replace(m.Groups[3].Value, "<.*?>", "").Trim();
-                    if (!string.IsNullOrEmpty(txt)) cues.Add(new SubCue { Start = st, End = en, Text = txt });
-                }
-            }
+            describe(size);
+            var image = new Image { Source = picture, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12) };
+            RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+            body.Child = image;
+            return;
         }
-        catch { }
-        return cues;
-    }
 
-    private static int DetectMp4RotationDegrees(string path)
-    {
-        try
+        if (kind == "pdf" && await Task.Run(() => PdfFile.Open(path)) is { PageCount: > 0 } pdf)
         {
-            string ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
-            if (ext is not ".mp4" and not ".mov" and not ".m4v" and not ".3gp") return 0;
-
-            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            return FindMoovRotation(fs, 0, fs.Length);
+            if (closed.IsCancellationRequested) return;
+            describe(T("Pages: {0}", pdf.PageCount));
+            var pages = new PdfView(pdf);
+            body.Child = pages;
+            pages.Focus();
+            return;
         }
-        catch { return 0; }
-    }
 
-    private static uint ReadUInt32BE(Stream s)
-    {
-        int b0 = s.ReadByte(), b1 = s.ReadByte(), b2 = s.ReadByte(), b3 = s.ReadByte();
-        if (b3 < 0) return 0;
-        return ((uint)b0 << 24) | ((uint)b1 << 16) | ((uint)b2 << 8) | (uint)b3;
-    }
-
-    private static long ReadInt64BE(Stream s)
-    {
-        long hi = ReadUInt32BE(s);
-        long lo = ReadUInt32BE(s);
-        return (hi << 32) | (lo & 0xFFFFFFFFL);
-    }
-
-    private static int ReadInt32BE(Stream s) => unchecked((int)ReadUInt32BE(s));
-
-    private static string ReadFourCC(Stream s)
-    {
-        var buf = new byte[4];
-        if (s.Read(buf, 0, 4) < 4) return "";
-        return Encoding.ASCII.GetString(buf);
-    }
-
-    private static int FindMoovRotation(FileStream fs, long start, long end)
-    {
-        long pos = start;
-        while (pos + 8 <= end)
+        var (text, isCut) = await Task.Run(() => ReadText(path));
+        if (closed.IsCancellationRequested) return;
+        if (text != null && kind != "pdf")
         {
-            fs.Position = pos;
-            uint sz32 = ReadUInt32BE(fs);
-            string type = ReadFourCC(fs);
-            long hdr = 8;
-            long size = sz32;
-            if (sz32 == 1)
-            {
-                if (pos + 16 > end) break;
-                size = ReadInt64BE(fs);
-                hdr = 16;
-            }
-            else if (sz32 == 0)
-            {
-                size = end - pos;
-            }
-            if (size < hdr || pos + size > end) break;
-
-            if (type == "moov")
-                return FindTrakRotation(fs, pos + hdr, pos + size);
-
-            pos += size;
+            if (isCut) describe(T("The first {0} are shown.", FileEntryItem.FormatBytes(TextLimit)));
+            var box = MakeTextBox(text);
+            body.Child = box;
+            box.Focus();
+            return;
         }
-        return 0;
+
+        var about = new StackPanel();
+        about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
+        var name = Ui.Text(Path.GetFileName(path), size: 16, bold: true);
+        var note = Ui.Note(T("There is no preview for this kind of file."));
+        name.TextAlignment = note.TextAlignment = TextAlignment.Center;
+        note.Margin = new Thickness(0, 6, 0, 0);
+        about.Children.Add(name);
+        about.Children.Add(note);
+        body.Child = Center(about);
     }
 
-    private static int FindTrakRotation(FileStream fs, long start, long end)
+    private static FrameworkElement Center(FrameworkElement content)
     {
-        long pos = start;
-        while (pos + 8 <= end)
-        {
-            fs.Position = pos;
-            uint sz32 = ReadUInt32BE(fs);
-            string type = ReadFourCC(fs);
-            long hdr = 8;
-            long size = sz32;
-            if (sz32 == 1) { if (pos + 16 > end) break; size = ReadInt64BE(fs); hdr = 16; }
-            else if (sz32 == 0) size = end - pos;
-            if (size < hdr || pos + size > end) break;
-
-            if (type == "trak")
-            {
-                int rot = ReadTrakBox(fs, pos + hdr, pos + size);
-                if (rot >= 0) return rot;
-            }
-            pos += size;
-        }
-        return 0;
+        content.HorizontalAlignment = HorizontalAlignment.Center;
+        content.VerticalAlignment = VerticalAlignment.Center;
+        content.MaxWidth = 640;
+        content.Margin = new Thickness(24);
+        return content;
     }
 
-    private static int ReadTrakBox(FileStream fs, long start, long end)
+    private static TextBox MakeTextBox(string text)
     {
-        bool isVideoTrack = false;
-        int rotation = 0;
-        long pos = start;
-        while (pos + 8 <= end)
+        var box = new TextBox
         {
-            fs.Position = pos;
-            uint sz32 = ReadUInt32BE(fs);
-            string type = ReadFourCC(fs);
-            long hdr = 8;
-            long size = sz32;
-            if (sz32 == 1) { if (pos + 16 > end) break; size = ReadInt64BE(fs); hdr = 16; }
-            else if (sz32 == 0) size = end - pos;
-            if (size < hdr || pos + size > end) break;
-
-            long payload = pos + hdr;
-            if (type == "tkhd" && payload + 60 <= pos + size)
-            {
-                fs.Position = payload;
-                int version = fs.ReadByte();
-                // matrix starts after: version(1)+flags(3) + creation/mod/trackId/reserved/duration + reserved(8)+layer(2)+altGroup(2)+volume(2)+reserved(2)
-                long matrixOffset = payload + (version == 1 ? 52 : 40);
-                if (matrixOffset + 16 <= pos + size)
-                {
-                    fs.Position = matrixOffset;
-                    double a = ReadInt32BE(fs) / 65536.0;
-                    double b = ReadInt32BE(fs) / 65536.0;
-                    if (Math.Abs(a) > 0.001 || Math.Abs(b) > 0.001)
-                    {
-                        int deg = (int)Math.Round(Math.Atan2(b, a) * (180.0 / Math.PI));
-                        deg = ((deg % 360) + 360) % 360;
-                        // Snap to nearest 90° increment
-                        rotation = (((deg + 45) / 90) * 90) % 360;
-                    }
-                }
-            }
-            else if (type == "mdia")
-            {
-                if (HasVideoHandler(fs, payload, pos + size)) isVideoTrack = true;
-            }
-            pos += size;
-        }
-        return isVideoTrack ? rotation : -1;
+            Text = text, IsReadOnly = true, IsUndoEnabled = false, BorderThickness = new Thickness(0), Padding = new Thickness(14, 10, 14, 10), VerticalContentAlignment = VerticalAlignment.Top,
+            FontFamily = new System.Windows.Media.FontFamily("Cascadia Mono, Consolas"), FontSize = 12.5,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto
+        };
+        box.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgInput");
+        return box;
     }
 
-    private static bool HasVideoHandler(FileStream fs, long start, long end)
-    {
-        long pos = start;
-        while (pos + 8 <= end)
-        {
-            fs.Position = pos;
-            uint sz32 = ReadUInt32BE(fs);
-            string type = ReadFourCC(fs);
-            long hdr = 8;
-            long size = sz32;
-            if (sz32 == 1) { if (pos + 16 > end) break; size = ReadInt64BE(fs); hdr = 16; }
-            else if (sz32 == 0) size = end - pos;
-            if (size < hdr || pos + size > end) break;
-
-            if (type == "hdlr" && pos + hdr + 12 <= pos + size)
-            {
-                fs.Position = pos + hdr + 8; // version(1)+flags(3)+pre_defined(4)
-                return ReadFourCC(fs) == "vide";
-            }
-            pos += size;
-        }
-        return false;
-    }
-
-    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
-    private static extern int GetShortPathName(string lpszLongPath, StringBuilder lpszShortPath, int cchBuffer);
-
-    /// <summary>
-    /// Builds a safe file:// URI for WPF MediaElement. Uses the Windows 8.3 short path when
-    /// a folder/file contains special characters such as macOS SMB/exFAT trailing-space PUA codes (U+F028).
-    /// </summary>
-    private static Uri GetSafeMediaUri(string path)
+    /// <summary>Null when the file is not text: text has no zero bytes, except in UTF-16, which begins with a mark.</summary>
+    private static (string? Text, bool IsCut) ReadText(string path)
     {
         try
         {
-            bool hasSpecial = path.Any(c => (c >= '\uF000' && c <= '\uF8FF') || c == '#' || c == '%' || c == '?' || c == ';');
-            if (hasSpecial)
-            {
-                var sb = new StringBuilder(512);
-                int len = GetShortPathName(path, sb, sb.Capacity);
-                if (len > 0 && len < sb.Capacity)
-                    return new Uri(sb.ToString(), UriKind.Absolute);
-            }
+            using var file = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var bytes = new byte[Math.Min(TextLimit, file.Length)];
+            int read = 0, n;
+            while (read < bytes.Length && (n = file.Read(bytes, read, bytes.Length - read)) > 0) read += n;
+            bool isUnicode = read >= 2 && (bytes[0], bytes[1]) is (0xFF, 0xFE) or (0xFE, 0xFF);
+            if (!isUnicode && Array.IndexOf(bytes, (byte)0, 0, Math.Min(read, 1 << 16)) >= 0) return (null, false);
+            bool isCut = file.Length > read;
+            return (TextFiles.Decode(bytes, read, isCut).Text, isCut);
         }
-        catch { }
-        return new Uri(path, UriKind.Absolute);
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (ex.Message, false); }
     }
 
-    private static UIElement BuildMfPlayer(Window owner, Window win, string path, FileInfo fi, bool pl, Action toggleFullscreen)
+    // ── A folder ──
+
+    /// <summary>Counts everything inside and lists the largest files; the numbers grow while the disk is being read.</summary>
+    private static async Task ShowFolderAsync(Border body, string path, CancellationToken closed)
     {
-        bool isPlaying = true;
-        bool isMuted = false;
-        bool isProgrammaticSeek = false;
-        bool isDraggingSeek = false;
-        double prevVol = 0.85;
+        const int shown = 40;
+        var largest = new List<(string Name, long Size, DateTime Modified)>();
+        long files = 0, folders = 0, bytes = 0;
+        var box = MakeTextBox(T("Calculating…"));
+        body.Child = box;
+        box.Focus();
 
-        var mf = new MediaFoundationPlayer(path);
-
-        var outer = new Grid { Background = new LinearGradientBrush(Color.FromRgb(0x07, 0x0D, 0x1A), Color.FromRgb(0x0F, 0x17, 0x2A), 90) };
-        outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        outer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        var videoStage = new Grid { Background = System.Windows.Media.Brushes.Black };
-        videoStage.Children.Add(mf);
-        Grid.SetRow(videoStage, 0);
-        outer.Children.Add(videoStage);
-
-        var deck = new Border
+        string Report()
         {
-            Background = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D)),
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(16, 10, 16, 10)
-        };
-        var deckStack = new StackPanel();
-
-        var seekRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
-
-        var txtCur = new TextBlock { Text = "00:00", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)), VerticalAlignment = VerticalAlignment.Center };
-        var txtTot = new TextBlock { Text = "00:00", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
-        var sldSeek = new Slider { Minimum = 0, Maximum = 100, Value = 0, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0), Cursor = System.Windows.Input.Cursors.Hand };
-        Grid.SetColumn(txtCur, 0); Grid.SetColumn(sldSeek, 1); Grid.SetColumn(txtTot, 2);
-        seekRow.Children.Add(txtCur); seekRow.Children.Add(sldSeek); seekRow.Children.Add(txtTot);
-        deckStack.Children.Add(seekRow);
-
-        var btnRow = new DockPanel();
-        var rightControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-        var mfBadge = new Border
-        {
-            Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x29, 0x3B)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)),
-            BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
-            Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 8, 0),
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        mfBadge.Child = new TextBlock { Text = "Media Foundation", FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)) };
-        rightControls.Children.Add(mfBadge);
-
-        var speeds = new[] { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
-        int spIdx = 2;
-        var bSpeed = new Button { Content = "1×", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 4, 8, 4) };
-        bSpeed.Click += (_, _) => { spIdx = (spIdx + 1) % speeds.Length; mf.SetRate(speeds[spIdx]); bSpeed.Content = $"{speeds[spIdx]}×"; };
-        rightControls.Children.Add(bSpeed);
-
-        var bFs = new Button { Content = "⛶", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 4, 8, 4), ToolTip = "Fullscreen (F)" };
-        bFs.Click += (_, _) => toggleFullscreen();
-        rightControls.Children.Add(bFs);
-
-        var bMute = new Button { Content = "🔊", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 0, 4, 0) };
-        var sldVol = new Slider { Minimum = 0, Maximum = 1, Value = 0.85, Width = 80, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
-        bMute.Click += (_, _) =>
-        {
-            isMuted = !isMuted;
-            mf.SetMute(isMuted);
-            if (isMuted) { prevVol = sldVol.Value; bMute.Content = "🔇"; }
-            else { if (prevVol <= 0) prevVol = 0.85; sldVol.Value = prevVol; bMute.Content = "🔊"; }
-        };
-        rightControls.Children.Add(bMute); rightControls.Children.Add(sldVol);
-        DockPanel.SetDock(rightControls, Dock.Right);
-        btnRow.Children.Add(rightControls);
-
-        var btns = new StackPanel { Orientation = Orientation.Horizontal };
-        var bBack = new Button { Content = "⏪ -10s", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
-        var bPlayPause = new Button { Content = "⏸ Pause", Style = (Style)owner.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(15, 4, 15, 4), MinWidth = 94 };
-        var bStop = new Button { Content = "⏹ Stop", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
-        var bFwd = new Button { Content = "+10s ⏩", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(9, 4, 9, 4) };
-        btns.Children.Add(bBack); btns.Children.Add(bPlayPause); btns.Children.Add(bStop); btns.Children.Add(bFwd);
-        btnRow.Children.Add(btns);
-        deckStack.Children.Add(btnRow);
-        deck.Child = deckStack;
-        Grid.SetRow(deck, 1);
-        outer.Children.Add(deck);
-
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-        timer.Tick += (_, _) =>
-        {
-            if (!mf.IsPlayerReady || isDraggingSeek) return;
-            var dur = mf.Duration;
-            var pos = mf.Position;
-            if (dur.TotalSeconds > 0.1)
-            {
-                isProgrammaticSeek = true;
-                sldSeek.Maximum = dur.TotalSeconds;
-                sldSeek.Value = Math.Min(dur.TotalSeconds, pos.TotalSeconds);
-                isProgrammaticSeek = false;
-                txtCur.Text = FmtTime(pos);
-                txtTot.Text = FmtTime(dur);
-            }
-        };
-
-        void SeekTo(double seconds)
-        {
-            var dur = mf.Duration;
-            if (dur.TotalSeconds <= 0.1) return;
-            double clamped = Math.Max(0, Math.Min(dur.TotalSeconds, seconds));
-            mf.Position = TimeSpan.FromSeconds(clamped);
-            txtCur.Text = FmtTime(TimeSpan.FromSeconds(clamped));
+            var sb = new StringBuilder();
+            sb.AppendLine(T("Files: {0}, folders: {1}, together {2}", files.ToString("N0"), folders.ToString("N0"), FileEntryItem.FormatBytes(bytes)));
+            sb.AppendLine().AppendLine(T("The largest files:"));
+            lock (largest)
+                foreach (var (name, size, modified) in largest) sb.AppendLine($"{FileEntryItem.FormatBytes(size),12}   {modified:d}   {name}");
+            return sb.ToString();
         }
 
-        void TogglePlay()
+        var work = Task.Run(() =>
         {
-            if (isPlaying) { mf.Pause(); isPlaying = false; bPlayPause.Content = "▶ Play"; }
-            else { mf.Play(); isPlaying = true; bPlayPause.Content = "⏸ Pause"; }
-        }
-
-        sldSeek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => isDraggingSeek = true));
-        sldSeek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => { isDraggingSeek = false; SeekTo(sldSeek.Value); }));
-        sldSeek.ValueChanged += (_, e) => { if (!isProgrammaticSeek && !isDraggingSeek && mf.Duration.TotalSeconds > 0.1 && Math.Abs(e.NewValue - mf.Position.TotalSeconds) > 1.2) SeekTo(e.NewValue); };
-
-        bPlayPause.Click += (_, _) => TogglePlay();
-        bStop.Click += (_, _) => { mf.Stop(); isPlaying = false; bPlayPause.Content = "▶ Play"; isProgrammaticSeek = true; sldSeek.Value = 0; isProgrammaticSeek = false; txtCur.Text = "00:00"; };
-        bBack.Click += (_, _) => SeekTo(mf.Position.TotalSeconds - 10);
-        bFwd.Click += (_, _) => SeekTo(mf.Position.TotalSeconds + 10);
-        sldVol.ValueChanged += (_, _) => mf.SetVolume(sldVol.Value);
-
-        win.SizeChanged += (_, _) => mf.UpdateVideo();
-        win.PreviewKeyDown += (_, e) =>
-        {
-            if (e.Key == Key.P || e.Key == Key.K || e.Key == Key.Space) { TogglePlay(); e.Handled = true; }
-            else if (e.Key == Key.F) { toggleFullscreen(); e.Handled = true; }
-            else if (e.Key == Key.Left) { SeekTo(mf.Position.TotalSeconds - (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
-            else if (e.Key == Key.Right) { SeekTo(mf.Position.TotalSeconds + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
-        };
-
-        win.Closing += (_, _) =>
-        {
-            timer.Stop();
-            mf.Stop();
-        };
-        win.Closed += (_, _) =>
-        {
-            timer.Stop();
-            try { mf.Dispose(); } catch { }
-        };
-        timer.Start();
-        return outer;
-    }
-
-    private static UIElement BuildMediaPlayer(Window owner, Window win, string path, FileInfo fi, bool isAudio, bool pl, Action toggleFullscreen)
-    {
-        bool isPlaying = true;
-        bool isMuted = false;
-        bool isProgrammaticSeek = false;
-        bool isDraggingSeek = false;
-        bool showSubs = true;
-        double prevVol = 0.85;
-        int rotationDeg = isAudio ? 0 : DetectMp4RotationDegrees(path);
-        var subs = isAudio ? new List<SubCue>() : LoadSubtitlesForMedia(path);
-
-        var media = new MediaElement
-        {
-            Source = GetSafeMediaUri(path),
-            LoadedBehavior = MediaState.Manual,
-            UnloadedBehavior = MediaState.Stop,
-            Stretch = Stretch.Uniform,
-            Volume = 0.85,
-            ScrubbingEnabled = true
-        };
-        if (!isAudio && rotationDeg != 0)
-            media.LayoutTransform = new RotateTransform(rotationDeg);
-
-        var outer = new Grid { Background = new LinearGradientBrush(Color.FromRgb(0x07, 0x0D, 0x1A), Color.FromRgb(0x0F, 0x17, 0x2A), 90) };
-        outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        outer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-        const int barCount = 56;
-        var bars = new Rectangle[barCount];
-        var caps = new Rectangle[barCount];
-        var heights = new double[barCount];
-        var capHeights = new double[barCount];
-        var waveBuf = new float[128];
-        var specBuf = new float[barCount];
-        Polyline? scopeLine = null;
-        int vizMode = 0; // 0 = Bars (default), 1 = Wave, 2 = Both
-        WasapiLoopbackService? wasapi = isAudio ? new WasapiLoopbackService() : null;
-        wasapi?.Start();
-
-        TextBlock? txtSub = null;
-
-        if (isAudio)
-        {
-            var stage = new Grid { Margin = new Thickness(20, 14, 20, 6) };
-            stage.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            stage.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-
-            var headDock = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-            var btnViz = new Button { Content = "▮ Bars", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(9, 3, 9, 3), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
-            DockPanel.SetDock(btnViz, Dock.Right);
-            headDock.Children.Add(btnViz);
-
-            var head = new StackPanel();
-            head.Children.Add(new TextBlock { Text = System.IO.Path.GetFileNameWithoutExtension(fi.Name), FontSize = 15.5, FontWeight = FontWeights.Bold, Foreground = System.Windows.Media.Brushes.White, TextTrimming = TextTrimming.CharacterEllipsis });
-            head.Children.Add(new TextBlock { Text = $"{fi.Extension.TrimStart('.').ToUpperInvariant()}  •  WASAPI Live Spectrum", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(0x38, 0xBD, 0xF8)), Margin = new Thickness(0, 2, 0, 0) });
-            headDock.Children.Add(head);
-            Grid.SetRow(headDock, 0);
-            stage.Children.Add(headDock);
-
-            media.Width = 0; media.Height = 0;
-            stage.Children.Add(media);
-
-            var vizHost = new Grid { Height = 138, VerticalAlignment = VerticalAlignment.Bottom };
-            var eqGrid = new Grid { VerticalAlignment = VerticalAlignment.Bottom, Height = 132 };
-            for (int i = 0; i < barCount; i++) eqGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            static Color HueToRgb(double h)
+            var stack = new Stack<string>();
+            stack.Push(path);
+            while (stack.Count > 0 && !closed.IsCancellationRequested)
             {
-                h = (h % 360 + 360) % 360;
-                double c = 1, x = c * (1 - Math.Abs((h / 60) % 2 - 1));
-                double r = 0, g = 0, b = 0;
-                if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
-                return Color.FromRgb((byte)(r * 255), (byte)(g * 255), (byte)(b * 255));
-            }
-
-            for (int i = 0; i < barCount; i++)
-            {
-                var c = HueToRgb(i * (300.0 / barCount));
-                var colHost = new Grid { Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Bottom, Height = 132 };
-                var r = new Rectangle { Height = 6, RadiusX = 1.2, RadiusY = 1.2, VerticalAlignment = VerticalAlignment.Bottom, Fill = new LinearGradientBrush(c, Color.FromArgb(150, c.R, c.G, c.B), 90) };
-                var cap = new Rectangle { Height = 2, RadiusX = 1, RadiusY = 1, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 6), Fill = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)), Opacity = 0.92 };
-                colHost.Children.Add(r); colHost.Children.Add(cap);
-                Grid.SetColumn(colHost, i); eqGrid.Children.Add(colHost);
-                bars[i] = r; caps[i] = cap; heights[i] = 6; capHeights[i] = 6;
-            }
-            vizHost.Children.Add(eqGrid);
-
-            var rainbow = new LinearGradientBrush { StartPoint = new System.Windows.Point(0, 0.5), EndPoint = new System.Windows.Point(1, 0.5) };
-            rainbow.GradientStops.Add(new GradientStop(Color.FromRgb(0xFF, 0x4D, 0x6D), 0.0));
-            rainbow.GradientStops.Add(new GradientStop(Color.FromRgb(0xFB, 0xBF, 0x24), 0.25));
-            rainbow.GradientStops.Add(new GradientStop(Color.FromRgb(0x4A, 0xDE, 0x80), 0.5));
-            rainbow.GradientStops.Add(new GradientStop(Color.FromRgb(0x38, 0xBD, 0xF8), 0.75));
-            rainbow.GradientStops.Add(new GradientStop(Color.FromRgb(0xC0, 0x84, 0xFC), 1.0));
-
-            scopeLine = new Polyline { Stroke = rainbow, StrokeThickness = 2.2, StrokeLineJoin = PenLineJoin.Round, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
-            vizHost.Children.Add(scopeLine);
-
-            btnViz.Click += (_, _) =>
-            {
-                vizMode = (vizMode + 1) % 3;
-                eqGrid.Visibility = vizMode == 1 ? Visibility.Collapsed : Visibility.Visible;
-                scopeLine.Visibility = vizMode == 0 ? Visibility.Collapsed : Visibility.Visible;
-                btnViz.Content = vizMode == 0 ? "▮ Bars" : vizMode == 1 ? "〜 Wave" : "🌈 Both";
-            };
-            Grid.SetRow(vizHost, 1); stage.Children.Add(vizHost);
-            Grid.SetRow(stage, 0); outer.Children.Add(stage);
-        }
-        else
-        {
-            var videoStage = new Grid { Background = System.Windows.Media.Brushes.Black };
-            videoStage.Children.Add(media);
-            txtSub = new TextBlock
-            {
-                Text = "", FontSize = 20, FontWeight = FontWeights.SemiBold,
-                Foreground = System.Windows.Media.Brushes.White,
-                TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
-                VerticalAlignment = VerticalAlignment.Bottom,
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                Margin = new Thickness(40, 0, 40, 22),
-                IsHitTestVisible = false,
-                Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 2, Opacity = 1 }
-            };
-            videoStage.Children.Add(txtSub);
-
-            var failPanel = new StackPanel
-            {
-                Visibility = Visibility.Collapsed,
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                MaxWidth = 520,
-                Margin = new Thickness(24)
-            };
-            var failTitle = new TextBlock
-            {
-                Text = pl ? "⚠ Nie udało się odtworzyć tego pliku w podglądzie" : "⚠ Could not play this file in Quick Look",
-                FontSize = 15, FontWeight = FontWeights.SemiBold,
-                Foreground = new SolidColorBrush(Color.FromRgb(0xF8, 0xFA, 0xFC)),
-                TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 8)
-            };
-            var failMsg = new TextBlock
-            {
-                Text = "", FontSize = 12,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)),
-                TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center,
-                Margin = new Thickness(0, 0, 0, 14)
-            };
-            var bSysOpen = new Button
-            {
-                Content = pl ? "↗ Otwórz w odtwarzaczu systemowym" : "↗ Open in System Player",
-                Style = (Style)owner.FindResource("PrimaryButton"),
-                Padding = new Thickness(16, 7, 16, 7),
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Center
-            };
-            bSysOpen.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { } };
-            failPanel.Children.Add(failTitle); failPanel.Children.Add(failMsg); failPanel.Children.Add(bSysOpen);
-            videoStage.Children.Add(failPanel);
-
-            media.MediaFailed += (_, e) =>
-            {
-                string err = e.ErrorException?.Message ?? "Unsupported codec or path";
-                failMsg.Text = pl
-                    ? $"Silnik wideo Windows nie mógł otworzyć tego pliku (np. kodek HEVC z iPhone'a lub nietypowy znak w nazwie folderu utworzonego na macOS).\n\nSzczegóły: {err}"
-                    : $"The built-in Windows media engine could not open this file (e.g. iPhone HEVC codec or special macOS folder character).\n\nDetails: {err}";
-                failPanel.Visibility = Visibility.Visible;
-            };
-
-            videoStage.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) toggleFullscreen(); };
-            Grid.SetRow(videoStage, 0); outer.Children.Add(videoStage);
-        }
-
-        // Modern Control Deck
-        var deck = new Border
-        {
-            Background = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D)),
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(16, 10, 16, 10)
-        };
-        var deckStack = new StackPanel();
-
-        var seekRow = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        seekRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(60) });
-
-        var txtCur = new TextBlock { Text = "00:00", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0)), VerticalAlignment = VerticalAlignment.Center };
-        var txtTot = new TextBlock { Text = "00:00", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
-        var sldSeek = new Slider { Minimum = 0, Maximum = 100, Value = 0, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0), Cursor = System.Windows.Input.Cursors.Hand };
-        Grid.SetColumn(txtCur, 0); Grid.SetColumn(sldSeek, 1); Grid.SetColumn(txtTot, 2);
-        seekRow.Children.Add(txtCur); seekRow.Children.Add(sldSeek); seekRow.Children.Add(txtTot);
-        deckStack.Children.Add(seekRow);
-
-        var btnRow = new DockPanel();
-        var rightControls = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-        Button? bRotate = null;
-        Action<int>? applyRotation = null;
-
-        if (!isAudio)
-        {
-            var speeds = new[] { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
-            int spIdx = 2;
-            var bSpeed = new Button { Content = "1×", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 4, 8, 4) };
-            bSpeed.Click += (_, _) => { spIdx = (spIdx + 1) % speeds.Length; media.SpeedRatio = speeds[spIdx]; bSpeed.Content = $"{speeds[spIdx]}×"; };
-            rightControls.Children.Add(bSpeed);
-
-            bRotate = new Button
-            {
-                Content = rotationDeg == 0 ? "↻" : $"↻ {rotationDeg}°",
-                Style = (Style)owner.FindResource(rotationDeg == 0 ? "ActionButton" : "PrimaryButton"),
-                Margin = new Thickness(0, 0, 6, 0),
-                Padding = new Thickness(8, 4, 8, 4),
-                ToolTip = pl ? "Obróć wideo (R / Shift+R)" : "Rotate video (R / Shift+R)"
-            };
-            applyRotation = delta =>
-            {
-                rotationDeg = ((rotationDeg + delta) % 360 + 360) % 360;
-                media.LayoutTransform = rotationDeg == 0 ? Transform.Identity : new RotateTransform(rotationDeg);
-                bRotate.Content = rotationDeg == 0 ? "↻" : $"↻ {rotationDeg}°";
-                bRotate.Style = (Style)owner.FindResource(rotationDeg == 0 ? "ActionButton" : "PrimaryButton");
-            };
-            bRotate.Click += (_, _) => applyRotation(90);
-            rightControls.Children.Add(bRotate);
-
-            if (subs.Count > 0)
-            {
-                var bCc = new Button { Content = "CC", Style = (Style)owner.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 4, 8, 4), ToolTip = $"Subtitles ({subs.Count} cues)" };
-                bCc.Click += (_, _) => { showSubs = !showSubs; bCc.Style = (Style)owner.FindResource(showSubs ? "PrimaryButton" : "ActionButton"); if (!showSubs && txtSub != null) txtSub.Text = ""; };
-                rightControls.Children.Add(bCc);
-            }
-
-            var bFs = new Button { Content = "⛶", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 4, 8, 4), ToolTip = "Fullscreen (F)" };
-            bFs.Click += (_, _) => toggleFullscreen();
-            rightControls.Children.Add(bFs);
-        }
-
-        var bMute = new Button { Content = "🔊", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 0, 4, 0) };
-        var sldVol = new Slider { Minimum = 0, Maximum = 1, Value = 0.85, Width = 80, IsMoveToPointEnabled = true, VerticalAlignment = VerticalAlignment.Center, Cursor = System.Windows.Input.Cursors.Hand };
-        bMute.Click += (_, _) =>
-        {
-            isMuted = !isMuted;
-            if (isMuted) { prevVol = sldVol.Value; sldVol.Value = 0; bMute.Content = "🔇"; }
-            else { sldVol.Value = prevVol > 0 ? prevVol : 0.85; bMute.Content = "🔊"; }
-        };
-        rightControls.Children.Add(bMute); rightControls.Children.Add(sldVol);
-        DockPanel.SetDock(rightControls, Dock.Right);
-        btnRow.Children.Add(rightControls);
-
-        var btns = new StackPanel { Orientation = Orientation.Horizontal };
-        var bBack = new Button { Content = "⏪ -10s", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
-        var bPlayPause = new Button { Content = "⏸ Pause", Style = (Style)owner.FindResource("PrimaryButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(15, 4, 15, 4), MinWidth = 94 };
-        var bStop = new Button { Content = "⏹ Stop", Style = (Style)owner.FindResource("ActionButton"), Margin = new Thickness(0, 0, 5, 0), Padding = new Thickness(9, 4, 9, 4) };
-        var bFwd = new Button { Content = "+10s ⏩", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(9, 4, 9, 4) };
-        btns.Children.Add(bBack); btns.Children.Add(bPlayPause); btns.Children.Add(bStop); btns.Children.Add(bFwd);
-        btnRow.Children.Add(btns);
-        deckStack.Children.Add(btnRow);
-        deck.Child = deckStack;
-        Grid.SetRow(deck, 1);
-        outer.Children.Add(deck);
-
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(isAudio ? 30 : 120) };
-        timer.Tick += (_, _) =>
-        {
-            if (media.NaturalDuration.HasTimeSpan && !isDraggingSeek)
-            {
-                double total = Math.Max(0.1, media.NaturalDuration.TimeSpan.TotalSeconds);
-                isProgrammaticSeek = true;
-                sldSeek.Maximum = total;
-                sldSeek.Value = Math.Min(total, media.Position.TotalSeconds);
-                isProgrammaticSeek = false;
-                txtCur.Text = FmtTime(media.Position);
-                txtTot.Text = FmtTime(media.NaturalDuration.TimeSpan);
-            }
-
-            if (txtSub != null && showSubs && subs.Count > 0)
-            {
-                var pos = media.Position;
-                var cue = subs.FirstOrDefault(c => pos >= c.Start && pos <= c.End);
-                txtSub.Text = cue != null ? cue.Text : "";
-            }
-
-            if (isAudio && wasapi != null)
-            {
-                wasapi.CopySnapshot(waveBuf, specBuf);
-                for (int i = 0; i < barCount; i++)
+                string folder = stack.Pop();
+                foreach (var e in DirectoryReader.TryRead(folder))
                 {
-                    double target = isPlaying ? Math.Max(5, Math.Min(126, specBuf[i] * 130.0)) : 5;
-                    heights[i] += (target - heights[i]) * (target > heights[i] ? 0.65 : 0.22);
-                    bars[i].Height = Math.Max(5, heights[i]);
-                    if (heights[i] >= capHeights[i]) capHeights[i] = heights[i];
-                    else capHeights[i] = Math.Max(heights[i], capHeights[i] - 2.6);
-                    caps[i].Margin = new Thickness(0, 0, 0, capHeights[i] + 2);
-                }
-                if (scopeLine != null && scopeLine.Visibility == Visibility.Visible)
-                {
-                    double w = scopeLine.ActualWidth > 10 ? scopeLine.ActualWidth : 520;
-                    double h = scopeLine.ActualHeight > 10 ? scopeLine.ActualHeight : 138;
-                    double mid = h * 0.5;
-                    var pts = new PointCollection(waveBuf.Length);
-                    for (int i = 0; i < waveBuf.Length; i++)
+                    string full = Path.Combine(folder, e.Name);
+                    if (e.IsDirectory)
                     {
-                        double x = (i / (double)(waveBuf.Length - 1)) * w;
-                        double y = mid - Math.Max(-1f, Math.Min(1f, waveBuf[i] * 2.2f)) * (h * 0.44);
-                        pts.Add(new System.Windows.Point(x, y));
+                        folders++;
+                        if (!e.IsLink) stack.Push(full);
+                        continue;
                     }
-                    scopeLine.Points = pts;
-                }
-            }
-        };
-
-        void SeekTo(double seconds)
-        {
-            if (!media.NaturalDuration.HasTimeSpan) return;
-            double clamped = Math.Max(0, Math.Min(media.NaturalDuration.TimeSpan.TotalSeconds, seconds));
-            media.Position = TimeSpan.FromSeconds(clamped);
-            txtCur.Text = FmtTime(media.Position);
-        }
-
-        void TogglePlay()
-        {
-            if (isPlaying) { media.Pause(); isPlaying = false; bPlayPause.Content = "▶ Play"; }
-            else { media.Play(); isPlaying = true; bPlayPause.Content = "⏸ Pause"; }
-        }
-
-        // Reliable drag + click-on-track seek on large MKV/MP4 files!
-        sldSeek.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => isDraggingSeek = true));
-        sldSeek.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => { isDraggingSeek = false; SeekTo(sldSeek.Value); }));
-        sldSeek.ValueChanged += (_, e) => { if (!isProgrammaticSeek && !isDraggingSeek && media.NaturalDuration.HasTimeSpan && Math.Abs(e.NewValue - media.Position.TotalSeconds) > 1.2) SeekTo(e.NewValue); };
-
-        bPlayPause.Click += (_, _) => TogglePlay();
-        bStop.Click += (_, _) => { media.Stop(); isPlaying = false; bPlayPause.Content = "▶ Play"; isProgrammaticSeek = true; sldSeek.Value = 0; isProgrammaticSeek = false; txtCur.Text = "00:00"; };
-        bBack.Click += (_, _) => SeekTo(media.Position.TotalSeconds - 10);
-        bFwd.Click += (_, _) => SeekTo(media.Position.TotalSeconds + 10);
-        sldVol.ValueChanged += (_, _) => media.Volume = sldVol.Value;
-        media.MediaEnded += (_, _) => { isPlaying = false; bPlayPause.Content = "▶ Play"; };
-
-        win.PreviewKeyDown += (_, e) =>
-        {
-            if (e.Key == Key.P || e.Key == Key.K || (!isAudio && e.Key == Key.Space)) { TogglePlay(); e.Handled = true; }
-            else if (e.Key == Key.R && !isAudio && applyRotation != null) { applyRotation(Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -90 : 90); e.Handled = true; }
-            else if (e.Key == Key.F && !isAudio) { toggleFullscreen(); e.Handled = true; }
-            else if (e.Key == Key.C && !isAudio && subs.Count > 0) { showSubs = !showSubs; if (!showSubs && txtSub != null) txtSub.Text = ""; e.Handled = true; }
-            else if (e.Key == Key.Left) { SeekTo(media.Position.TotalSeconds - (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
-            else if (e.Key == Key.Right) { SeekTo(media.Position.TotalSeconds + (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 60 : 10)); e.Handled = true; }
-        };
-
-        win.Closed += (_, _) => { timer.Stop(); wasapi?.Dispose(); try { media.Stop(); media.Close(); } catch { } };
-        media.Play();
-        timer.Start();
-        return outer;
-    }
-
-    private static void ShowFolderPreview(Window owner, string path)
-    {
-        bool pl = LocalizationService.CurrentCode == "pl";
-        int files = 0;
-        long bytes = 0;
-        var top = new List<(string Rel, long Size, DateTime Mod)>();
-        var stack = new Stack<string>();
-        stack.Push(path);
-        while (stack.Count > 0 && files < 12000)
-        {
-            string d = stack.Pop();
-            try
-            {
-                foreach (var f in Directory.GetFiles(d))
-                {
-                    try
+                    files++;
+                    bytes += e.Size;
+                    if (largest.Count == shown && e.Size <= largest[shown - 1].Size) continue;
+                    lock (largest)
                     {
-                        var fi = new FileInfo(f);
-                        files++; bytes += fi.Length;
-                        if (top.Count < 25 || fi.Length > top[top.Count - 1].Size)
-                        {
-                            top.Add((f.Substring(path.Length).TrimStart('\\'), fi.Length, fi.LastWriteTime));
-                            top = top.OrderByDescending(x => x.Size).Take(25).ToList();
-                        }
+                        int at = largest.FindIndex(x => x.Size < e.Size);
+                        largest.Insert(at < 0 ? largest.Count : at, (full.Substring(path.Length).TrimStart('\\'), e.Size, e.Modified));
+                        if (largest.Count > shown) largest.RemoveAt(shown);
                     }
-                    catch { }
                 }
-                foreach (var sub in Directory.GetDirectories(d)) stack.Push(sub);
             }
-            catch { }
-        }
-
-        var sb = new StringBuilder();
-        sb.AppendLine(pl ? $"Folder: {path}" : $"Folder: {path}");
-        sb.AppendLine(pl ? $"Razem: {files:N0} plików • {FileEntryItem.FormatBytes(bytes)}" : $"Total: {files:N0} files • {FileEntryItem.FormatBytes(bytes)}");
-        sb.AppendLine(new string('-', 76));
-        foreach (var t in top) sb.AppendLine($"{FileEntryItem.FormatBytes(t.Size),10}  |  {t.Mod:yyyy-MM-dd}  |  {t.Rel}");
-
-        var win = new Window
-        {
-            Title = $"{System.IO.Path.GetFileName(path)} — Quick Look",
-            Width = 760, Height = 500,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = owner,
-            Background = new SolidColorBrush(Color.FromRgb(0x0B, 0x11, 0x20))
-        };
-        ThemeService.UseDarkColors(win);
-        win.PreviewKeyDown += (_, e) => { if (e.Key == Key.Space || e.Key == Key.Escape) { e.Handled = true; win.Close(); } };
-        win.Content = new System.Windows.Controls.TextBox
-        {
-            Text = sb.ToString(), IsReadOnly = true, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Background = new SolidColorBrush(Color.FromRgb(0x11, 0x1A, 0x2E)), Foreground = System.Windows.Media.Brushes.White,
-            FontFamily = new System.Windows.Media.FontFamily("Consolas"), FontSize = 12, Padding = new Thickness(14)
-        };
-        win.ShowDialog();
-    }
-
-    private static UIElement BuildBottomBar(Window owner, string path, string info, bool pl)
-    {
-        var bar = new Border
-        {
-            Background = new SolidColorBrush(Color.FromRgb(0x0E, 0x16, 0x28)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0x23, 0x32, 0x4D)),
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(14, 7, 14, 7)
-        };
-        var dock = new DockPanel();
-        var btns = new StackPanel { Orientation = Orientation.Horizontal };
-        var bRev = new Button { Content = pl ? "📂 Eksplorator" : "📂 Reveal", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 6, 0) };
-        bRev.Click += (_, _) => { try { Process.Start("explorer.exe", $"/select,\"{path}\""); } catch { } };
-        var bOpen = new Button { Content = pl ? "↗ Otwórz" : "↗ Open", Style = (Style)owner.FindResource("ActionButton"), Padding = new Thickness(10, 4, 10, 4) };
-        bOpen.Click += (_, _) => { try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { } };
-        btns.Children.Add(bRev); btns.Children.Add(bOpen);
-        DockPanel.SetDock(btns, Dock.Right);
-        dock.Children.Add(btns);
-        dock.Children.Add(new TextBlock
-        {
-            Text = $"{info}  •  {(pl ? "Esc — zamknij  •  F — pełny ekran" : "Esc — close  •  F — fullscreen")}",
-            Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8)),
-            FontSize = 11, VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis
         });
-        bar.Child = dock;
-        return bar;
+        while (await Task.WhenAny(work, Task.Delay(300)) != work && !closed.IsCancellationRequested) box.Text = Report() + "\n" + T("Calculating…");
+        if (!closed.IsCancellationRequested) box.Text = Report();
     }
-
-    private static UIElement BuildFallback(FileInfo fi, string sizeText, bool pl) =>
-        new TextBlock
-        {
-            Text = pl
-                ? $"Plik: {fi.Name}\nRozmiar: {sizeText}\nZmodyfikowano: {fi.LastWriteTime:yyyy-MM-dd HH:mm:ss}\nŚcieżka: {fi.FullName}"
-                : $"File: {fi.Name}\nSize: {sizeText}\nModified: {fi.LastWriteTime:yyyy-MM-dd HH:mm:ss}\nPath: {fi.FullName}",
-            Foreground = System.Windows.Media.Brushes.White,
-            Margin = new Thickness(22), TextWrapping = TextWrapping.Wrap, FontSize = 13,
-            VerticalAlignment = VerticalAlignment.Center
-        };
 }

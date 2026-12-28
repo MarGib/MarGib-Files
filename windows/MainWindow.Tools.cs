@@ -183,7 +183,7 @@ public partial class MainWindow
         string? again = DialogsService.PromptPassword(this, title, T("Repeat the password"));
         if (again == null) return;
         if (again != password) { ShowProblem(title, T("The passwords differ.")); return; }
-        string target = item.FullPath + ".ncenc";
+        string target = item.FullPath + Encryption.Extension;
         if (File.Exists(target)) target = TransferService.FreeName(target);
         await WorkAsync(title, T("Encrypting…"), async () =>
         {
@@ -195,10 +195,11 @@ public partial class MainWindow
     private async void BtnDecrypt_Click(object sender, RoutedEventArgs e)
     {
         if (!OneLocalFile(out var item)) return;
-        if (!item.Name.EndsWith(".ncenc", StringComparison.OrdinalIgnoreCase)) { ShowToast(T("Select an .ncenc file.")); return; }
+        string? extension = Encryption.Extensions.FirstOrDefault(x => item.Name.EndsWith(x, StringComparison.OrdinalIgnoreCase));
+        if (extension == null) { ShowToast(T("Select an .mgenc file.")); return; }
         string? password = DialogsService.PromptPassword(this, T("Decrypt"), T("Password:"));
         if (string.IsNullOrEmpty(password)) return;
-        string target = item.FullPath.Substring(0, item.FullPath.Length - ".ncenc".Length);
+        string target = item.FullPath.Substring(0, item.FullPath.Length - extension.Length);
         if (File.Exists(target)) target = TransferService.FreeName(target);
         await WorkAsync(T("Decrypt"), T("Decrypting…"), async () =>
         {

@@ -38,7 +38,7 @@ public partial class MainWindow
             text = T("This file is only in the cloud. Open it to download it.");
         else if (!item.IsDirectory)
             (image, text) = await Task.Run(() => (
-                kind == "img" && ext != "svg" ? ReadImage(path) : null,
+                kind == "img" && ext != "svg" ? Pictures.Load(path, 560, out _) : kind == "pdf" ? PdfFile.Open(path)?.Draw(0, 560) : null,
                 kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg" ? ReadTextStart(path) : null));
         if (load != _previewLoad) return;
 
@@ -53,24 +53,6 @@ public partial class MainWindow
         ImgLivePreview.Visibility = image != null ? Visibility.Visible : Visibility.Collapsed;
         TxtLivePreview.Text = text ?? "";
         TxtLivePreview.Visibility = text != null ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private static BitmapSource? ReadImage(string path)
-    {
-        try
-        {
-            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.StreamSource = file;
-            bmp.DecodePixelWidth = 560;
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            bmp.EndInit();
-            bmp.Freeze();
-            return bmp;
-        }
-        catch (Exception) { return null; } // damaged, or a format without a codec
     }
 
     private static string? ReadTextStart(string path)

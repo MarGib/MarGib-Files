@@ -87,7 +87,7 @@ public static class ZipService
 
     // Files that are compressed already would only take time
     private static readonly HashSet<string> Packed = new(StringComparer.OrdinalIgnoreCase)
-        { ".zip", ".7z", ".rar", ".gz", ".xz", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".docx", ".xlsx", ".pptx", ".ncenc" };
+        { ".zip", ".7z", ".rar", ".gz", ".xz", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".docx", ".xlsx", ".pptx", ".mgenc", ".ncenc" };
 
     private static void AddFile(ZipArchive zip, string path, string name, List<string> skipped)
     {

@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Threading;
+
+namespace MarGibFiles.Services;
+
+/// <summary>What the player needs from a way of playing films and sound.</summary>
+internal interface IPlayback : IDisposable
+{
+    FrameworkElement View { get; }
+
+    /// <summary>Subtitles and buttons can lie on top of the picture.</summary>
+    bool AllowsOverlay { get; }
+    TimeSpan Position { get; set; }
+
+    /// <summary>Zero until the file is open.</summary>
+    TimeSpan Duration { get; }
+    void Play();
+    void Pause();
+    double Volume { set; }
+    bool IsMuted { set; }
+    double Speed { set; }
+
+    /// <summary>In degrees; false when this way of playing cannot turn the picture.</summary>
+    bool Rotate(int angle);
+    event Action<string>? Failed;
+    event Action? Ended;
+}
+
+/// <summary>The player of WPF: sound, and most films.</summary>
+internal sealed class WpfPlayback : IPlayback
+{
+    private readonly MediaElement _media;
+
+    public WpfPlayback(string path)
+    {
+        _media = new MediaElement { Source = SafeAddress(path), LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, ScrubbingEnabled = true };
+        _media.MediaFailed += (_, e) => Failed?.Invoke(e.ErrorException?.Message ?? "");
+        _media.MediaEnded += (_, _) => Ended?.Invoke();
+    }
+
+    public event Action<string>? Failed;
+    public event Action? Ended;
+    public FrameworkElement View => _media;
+    public bool AllowsOverlay => true;
+    public TimeSpan Position { get => _media.Position; set => _media.Position = value; }
+    public TimeSpan Duration => _media.NaturalDuration.HasTimeSpan ? _media.NaturalDuration.TimeSpan : TimeSpan.Zero;
+    public double Volume { set => _media.Volume = value; }
+    public bool IsMuted { set => _media.IsMuted = value; }
+    public double Speed { set => _media.SpeedRatio = value; }
+    public void Play() => _media.Play();
+    public void Pause() => _media.Pause();
+    public bool Rotate(int angle) { _media.LayoutTransform = angle == 0 ? Transform.Identity : new RotateTransform(angle); return true; }
+    public void Dispose() { _media.Stop(); _media.Close(); }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern int GetShortPathNameW(string path, StringBuilder result, int size);
+
+    /// <summary>MediaElement does not open names with characters that mean something in an address, so it gets the short name.</summary>
+    private static Uri SafeAddress(string path)
+    {
+        if (path.IndexOfAny(new[] { '#', '%', '?', ';' }) >= 0)
+        {
+            var name = new StringBuilder(1024);
+            int length = GetShortPathNameW(path, name, name.Capacity);
+            if (length > 0 && length < name.Capacity) return new Uri(name.ToString());
+        }
+        return new Uri(path);
+    }
+}
+
+/// <summary>Media Foundation in a window of its own: films of phones (HEVC) that WPF does not open.</summary>
+internal sealed class NativePlayback : IPlayback
+{
+    private readonly MediaFoundationPlayer _player;
+    private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private int _waited;
+    private bool _opened, _playing = true, _ended;
+
+    public NativePlayback(string path)
+    {
+        _player = new MediaFoundationPlayer(path);
+        _watch.Tick += (_, _) => Watch();
+        _watch.Start();
+    }
+
+    public event Action<string>? Failed;
+    public event Action? Ended;
+    public FrameworkElement View => _player;
+    public bool AllowsOverlay => false; // a window inside a window lies above everything of WPF
+    public TimeSpan Position { get => _player.Position; set { _ended = false; _player.Position = value; } }
+    public TimeSpan Duration => _player.Duration;
+    public double Volume { set => _player.SetVolume(value); }
+    public bool IsMuted { set => _player.SetMute(value); }
+    public double Speed { set => _player.SetRate(value); }
+    public void Play() { _playing = true; _player.Play(); }
+    public void Pause() { _playing = false; _player.Pause(); }
+    public bool Rotate(int angle) => angle == 0;
+
+    /// <summary>This player reports neither the end nor a failure, so both are looked for.</summary>
+    private void Watch()
+    {
+        double duration = Duration.TotalSeconds;
+        if (duration > 0)
+        {
+            _opened = true;
+            if (_playing && !_ended && Position.TotalSeconds >= duration - 0.15) { _ended = true; _playing = false; Ended?.Invoke(); }
+        }
+        else if (!_opened && (_player.LastError != null || ++_waited > 40))
+        {
+            _watch.Stop();
+            Failed?.Invoke(_player.LastError ?? "");
+        }
+    }
+
+    public void Dispose() { _watch.Stop(); _player.Dispose(); }
+}
+
+/// <summary>Where films were stopped. Only a fingerprint of the path is kept, never a name.</summary>
+internal static class PlaybackPositions
+{
+    private const int Kept = 200;
+
+    private static string FilePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MarGibFiles", "positions.ini");
+
+    private static string KeyOf(string path)
+    {
+        using var sha = SHA256.Create();
+        return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(path.ToUpperInvariant())), 0, 12).Replace("-", "");
+    }
+
+    private static List<string> Read()
+    {
+        try { return File.Exists(FilePath) ? File.ReadAllLines(FilePath).ToList() : new(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return new(); }
+    }
+
+    public static double Get(string path)
+    {
+        string key = KeyOf(path) + "=";
+        string? line = Read().FirstOrDefault(l => l.StartsWith(key, StringComparison.Ordinal));
+        return line != null && double.TryParse(line.Substring(key.Length), NumberStyles.Float, CultureInfo.InvariantCulture, out double s) ? s : 0;
+    }
+
+    /// <summary>The very beginning and the end are not worth remembering.</summary>
+    public static void Set(string path, double seconds, double duration)
+    {
+        string key = KeyOf(path) + "=";
+        var lines = Read();
+        int before = lines.RemoveAll(l => l.StartsWith(key, StringComparison.Ordinal));
+        bool keep = seconds > 20 && seconds < duration - 20;
+        if (!keep && before == 0) return;
+        if (keep) lines.Insert(0, key + seconds.ToString("0.0", CultureInfo.InvariantCulture));
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllLines(FilePath, lines.Take(Kept));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+}

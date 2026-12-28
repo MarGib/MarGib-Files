@@ -108,6 +108,18 @@ public partial class MainWindow
         if (tab.IsRemote)
         {
             try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
+            catch (UnknownCertificateException ex)
+            {
+                if (load != view.Load) return;
+                if (DialogsService.AskToTrust(this, ex))
+                {
+                    Certificates.Trust(ex);
+                    await RefreshPanelAsync(isLeft, focusGrid, selectName, selectIndex);
+                    return;
+                }
+                message = ex.Message;
+                items = new();
+            }
             catch (Exception ex) { message = ex.Message; items = new(); }
             items.Sort(Order(member, dir));
         }

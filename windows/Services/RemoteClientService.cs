@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Security.Authentication;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -72,6 +73,7 @@ public static class RemoteClientService
             _site = site;
             _login = new NetworkCredential(site.Username, password ?? "");
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            Certificates.Watch();
         }
 
         public FtpWebRequest Request(string method, string path)
@@ -91,15 +93,28 @@ public static class RemoteClientService
             return r;
         }
 
+        public FtpWebResponse Answer(FtpWebRequest request) => Connect(() => (FtpWebResponse)request.GetResponse());
+
+        /// <summary>A refused certificate comes out of .NET as another kind of error than all other troubles with a server.</summary>
+        public T Connect<T>(Func<T> open)
+        {
+            try { return open(); }
+            catch (AuthenticationException ex)
+            {
+                var refused = Certificates.TakeRefused(_site.Host, _site.Port);
+                throw new WebException(refused?.Message ?? ex.Message, (Exception?)refused ?? ex, WebExceptionStatus.TrustFailure, null);
+            }
+        }
+
         public void Run(string method, string path)
         {
-            using var response = (FtpWebResponse)Request(method, path).GetResponse();
+            using var response = Answer(Request(method, path));
         }
 
         public List<FileEntryItem> List(string folder)
         {
             string path = folder.EndsWith("/", StringComparison.Ordinal) ? folder : folder + "/";
-            using var response = (FtpWebResponse)Request(WebRequestMethods.Ftp.ListDirectoryDetails, path).GetResponse();
+            using var response = Answer(Request(WebRequestMethods.Ftp.ListDirectoryDetails, path));
             using var reader = new StreamReader(response.GetResponseStream()!, new UTF8Encoding(false));
             var result = new List<FileEntryItem>();
             while (reader.ReadLine() is { } line)
@@ -118,7 +133,11 @@ public static class RemoteClientService
             items.Add(new FileEntryItem { Name = "..", FullPath = slash == 0 ? "/" : folder.Substring(0, slash), IsDirectory = true, IsParentEntry = true, IsRemote = true });
         }
         try { items.AddRange(new Session(site, password).List(folder)); }
-        catch (WebException ex) { throw new IOException(Explain(ex), ex); }
+        catch (WebException ex)
+        {
+            if (ex.InnerException is UnknownCertificateException refused) throw refused;
+            throw new IOException(Explain(ex), ex);
+        }
         return items;
     });
 
@@ -179,7 +198,7 @@ public static class RemoteClientService
             string server = (r.StatusDescription ?? "").Trim();
             return r.StatusCode == FtpStatusCode.NotLoggedIn ? T("The server refused the user name or the password.") + "\n" + server : server.Length > 0 ? server : ex.Message;
         }
-        return ex.InnerException is { } inner ? $"{ex.Message}\n{inner.Message}" : ex.Message;
+        return ex.InnerException is { } inner and not UnknownCertificateException ? $"{ex.Message}\n{inner.Message}" : ex.Message;
     }
 
     /// <summary>With these errors every further file would fail as well.</summary>
@@ -363,7 +382,7 @@ public static class RemoteClientService
         try
         {
             var request = session.Request(WebRequestMethods.Ftp.DownloadFile, s.From);
-            using (var response = (FtpWebResponse)request.GetResponse())
+            using (var response = session.Answer(request))
             using (var from = response.GetResponseStream()!)
             using (var to = new FileStream(SafeCopy.Long(part), FileMode.Create, FileAccess.Write))
             {
@@ -389,12 +408,12 @@ public static class RemoteClientService
         request.ContentLength = from.Length;
         try
         {
-            using (var to = request.GetRequestStream())
+            using (var to = session.Connect(request.GetRequestStream))
             {
                 try { pump((from, to)); }
                 catch (OperationCanceledException) { request.Abort(); throw; }
             }
-            using var response = (FtpWebResponse)request.GetResponse();
+            using var response = session.Answer(request);
         }
         catch (OperationCanceledException)
         {

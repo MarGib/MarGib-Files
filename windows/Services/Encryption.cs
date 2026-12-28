@@ -9,16 +9,21 @@ using System.Threading.Tasks;
 namespace MarGibFiles.Services;
 
 /// <summary>
-/// Files encrypted with a password (.ncenc), the same on Windows and macOS.
+/// Files encrypted with a password (.mgenc), the same on Windows and macOS.
 ///
 ///   "MGFILES2" | 16 B salt | 16 B IV | AES-256-CBC, PKCS#7 | 32 B HMAC-SHA256 of everything before it
 ///
-/// PBKDF2-HMAC-SHA256 makes 64 bytes from the password (UTF-8) in 600 000 rounds: 32 for AES and 32 for the HMAC.
+/// PBKDF2-HMAC-SHA256 makes 64 bytes from the password (Unicode NFC, UTF-8) in 600 000 rounds: 32 for AES and 32 for the HMAC.
 /// The HMAC is checked before anything is decrypted, so a wrong password or a changed file is always noticed.
 /// Files of the first format, without the name at the beginning and without the HMAC (100 000 rounds), still open.
 /// </summary>
 public static class Encryption
 {
+    public const string Extension = ".mgenc";
+
+    /// <summary>Files made before version 3.2 have the second one.</summary>
+    public static readonly string[] Extensions = { Extension, ".ncenc" };
+
     private static readonly byte[] Magic = Encoding.ASCII.GetBytes("MGFILES2");
     private const int SaltSize = 16, IvSize = 16, TagSize = 32, Rounds = 600_000, OldRounds = 100_000, Chunk = 1 << 18;
 
@@ -26,7 +31,8 @@ public static class Encryption
     {
         byte[] salt = new byte[SaltSize], iv = new byte[IvSize];
         using (var random = RandomNumberGenerator.Create()) { random.GetBytes(salt); random.GetBytes(iv); }
-        var keys = DeriveKey(password, salt, Rounds, 64);
+        // The same letter can be written as one character or as two; both systems use the first way
+        var keys = DeriveKey(password.Normalize(NormalizationForm.FormC), salt, Rounds, 64);
         using var hmac = new HMACSHA256(keys.Skip(32).ToArray());
         using var aes = MakeAes(keys, iv);
         Array.Clear(keys, 0, keys.Length);
@@ -54,17 +60,23 @@ public static class Encryption
             if (!Fill(input, salt) || !Fill(input, iv)) throw new CryptographicException();
             long begin = input.Position, end = current ? input.Length - TagSize : input.Length;
 
-            var keys = DeriveKey(password, salt, current ? Rounds : OldRounds, current ? 64 : 32);
-            if (current) CheckTag(input, end, keys.Skip(32).ToArray());
-            using var aes = MakeAes(keys, iv);
-            Array.Clear(keys, 0, keys.Length);
-            input.Position = begin;
-            WriteWhole(target, output =>
+            string usual = password.Normalize(NormalizationForm.FormC);
+            void Decrypt(string secret)
             {
-                using var decrypted = new CryptoStream(new KeepOpen(output), aes.CreateDecryptor(), CryptoStreamMode.Write);
-                CopyPart(input, end - begin, (buffer, n) => decrypted.Write(buffer, 0, n));
-                decrypted.FlushFinalBlock();
-            });
+                var keys = DeriveKey(secret, salt, current ? Rounds : OldRounds, current ? 64 : 32);
+                if (current) CheckTag(input, end, keys.Skip(32).ToArray());
+                using var aes = MakeAes(keys, iv);
+                Array.Clear(keys, 0, keys.Length);
+                input.Position = begin;
+                WriteWhole(target, output =>
+                {
+                    using var decrypted = new CryptoStream(new KeepOpen(output), aes.CreateDecryptor(), CryptoStreamMode.Write);
+                    CopyPart(input, end - begin, (buffer, n) => decrypted.Write(buffer, 0, n));
+                    decrypted.FlushFinalBlock();
+                });
+            }
+            try { Decrypt(usual); }
+            catch (CryptographicException) when (!current && usual != password) { Decrypt(password); } // older versions used it as it was typed
         }
         catch (CryptographicException) { throw new CryptographicException(LocalizationService.T("Wrong password or damaged file.")); }
     });
