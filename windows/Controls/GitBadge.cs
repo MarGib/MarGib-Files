@@ -95,8 +95,8 @@ internal sealed class GitBadge : FrameworkElement
         else if (state.Problem?.Reason == GitReason.NotOwner) lines.Add(T("This folder belongs to another user of the computer."));
         else if (state.Status is { } status) lines.Add(status.IsPartial ? T("Large repository") : status.Changes.Count == 0 ? T("no changes|Git") : T("Changed files: {0}", status.Changes.Count));
         var (ahead, behind) = state.Status?.Distance ?? (0, 0);
-        if (ahead > 0) lines.Add(T("To send: {0}", ahead));
-        if (behind > 0) lines.Add(T("To get: {0}", behind));
+        if (ahead > 0) lines.Add(T("To push: {0}", ahead));
+        if (behind > 0) lines.Add(T("To pull: {0}", behind));
         if (state.Address.Kind != ServerKind.OnlyHere) lines.Add(LastFetch(state));
         return string.Join("\n", lines);
     }
@@ -178,12 +178,13 @@ internal sealed class GitBadge : FrameworkElement
     }
 
     protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e) { base.OnMouseEnter(e); _isHovered = true; InvalidateVisual(); }
-    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { base.OnMouseLeave(e); _isHovered = false; InvalidateVisual(); }
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e) { base.OnMouseLeave(e); _isHovered = false; ToolTipService.SetIsEnabled(this, true); InvalidateVisual(); }
 
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
         e.Handled = true;
+        ToolTipService.SetIsEnabled(this, false); // it would cover the menu
         Click?.Invoke(this, EventArgs.Empty);
     }
 

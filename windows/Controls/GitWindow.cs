@@ -58,18 +58,30 @@ internal sealed class GitWindow : Window
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.MaxWidth = 240;
         name.VerticalAlignment = VerticalAlignment.Center;
-        var left = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
+        var left = new StackPanel { Orientation = Orientation.Horizontal };
         left.Children.Add(name);
         left.Children.Add(_badge);
         _tabs = new[] { Page.Changes, Page.History, Page.Branches }.Select(p => Ui.Button(this, "", () => Open(p))).ToArray();
         var middle = Row(_tabs);
         _fetch = Ui.Button(this, T("Check|Git"), async () => await GitService.FetchAsync(this, _state));
-        _pull = Ui.Button(this, T("Get|Git"), async () => await GitService.PullAsync(this, _state));
-        _push = Ui.Button(this, T("Send|Git"), async () => await GitService.PushAsync(this, _state));
+        _pull = Ui.Button(this, T("Pull|Git"), async () => await GitService.PullAsync(this, _state));
+        _push = Ui.Button(this, T("Push|Git"), async () => await GitService.PushAsync(this, _state));
         var right = Row(_fetch, _pull, _push);
         right.HorizontalAlignment = HorizontalAlignment.Right;
         var top = new Grid { Margin = new Thickness(16, 12, 16, 10) };
         foreach (var width in new[] { new GridLength(1, GridUnitType.Star), GridLength.Auto, new GridLength(1, GridUnitType.Star) }) top.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        // The pages stand in the middle as long as there is room for the buttons beside them
+        right.SizeChanged += (_, e) => top.ColumnDefinitions[2].MinWidth = e.NewSize.Width + 20;
+        void FitBadge()
+        {
+            double room = top.ColumnDefinitions[0].ActualWidth - name.ActualWidth - 24;
+            int level = 0;
+            while (level < GitBadge.Levels - 1 && _badge.WidthAt(level) > room) level++;
+            _badge.Level = level;
+        }
+        top.SizeChanged += (_, _) => FitBadge();
+        _state.Changed += FitBadge;
+        Closed += (_, _) => _state.Changed -= FitBadge;
         foreach (var (part, column) in new (UIElement, int)[] { (left, 0), (middle, 1), (right, 2) }) { Grid.SetColumn(part, column); top.Children.Add(part); }
 
         _noticeBar = new Border { Child = _notice, Padding = new Thickness(14, 7, 14, 8), Margin = new Thickness(16, 0, 16, 8), CornerRadius = new CornerRadius(7), Visibility = Visibility.Collapsed };
@@ -103,7 +115,7 @@ internal sealed class GitWindow : Window
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         foreach (var b in buttons)
         {
-            (b.MinWidth, b.IsDefault) = (0, false);
+            (b.MinWidth, b.IsDefault, b.Padding) = (0, false, new Thickness(13, 6, 13, 7));
             row.Children.Add(b);
         }
         return row;
@@ -173,8 +185,8 @@ internal sealed class GitWindow : Window
         var (ahead, behind) = status?.Distance ?? (0, 0);
         bool hasServer = _state.Address.Kind != ServerKind.OnlyHere;
         _fetch.IsEnabled = hasServer;
-        (_pull.IsEnabled, _pull.Content) = (hasServer && behind > 0, T("Get|Git") + (behind > 0 ? $" {behind}" : ""));
-        (_push.IsEnabled, _push.Content) = (hasServer && (ahead > 0 || status is { Upstream: null, Commit: not null, Branch: not null }), T("Send|Git") + (ahead > 0 ? $" {ahead}" : ""));
+        (_pull.IsEnabled, _pull.Content) = (hasServer && behind > 0, T("Pull|Git") + (behind > 0 ? $" {behind}" : ""));
+        (_push.IsEnabled, _push.Content) = (hasServer && (ahead > 0 || status is { Upstream: null, Commit: not null, Branch: not null }), T("Push|Git") + (ahead > 0 ? $" {ahead}" : ""));
         var unfinished = _state.Place.Unfinished;
         string notice = _state.Problem?.Message is { Length: > 0 } words ? words : unfinished != null ? T("Something is unfinished here: {0}. Finish it in a terminal first.", GitService.NameOf(unfinished)) : "";
         _notice.Text = notice;
@@ -207,6 +219,7 @@ internal sealed class GitWindow : Window
         private readonly TextBlock _name = Ui.Text("", size: 13.5, bold: true), _added = Ui.Text("", "AccentGreen", 13, true), _removed = Ui.Text("", "AccentRed", 13, true), _message = Ui.Note("");
         private readonly CodeView _view = new() { ShowsColors = EditorOptions.ShowsColors, TextSize = EditorOptions.TextSize };
         public readonly StackPanel Buttons = new() { Orientation = Orientation.Horizontal };
+        private readonly Action _fitName;
         private int _load;
 
         public Comparison()
@@ -217,9 +230,14 @@ internal sealed class GitWindow : Window
             var top = new DockPanel { Margin = new Thickness(6, 2, 2, 8), Height = 32 };
             SetDock(Buttons, Dock.Right);
             top.Children.Add(Buttons);
-            foreach (var t in new[] { _removed, _added }) { SetDock(t, Dock.Right); }
-            var line = new StackPanel { Orientation = Orientation.Horizontal };
-            foreach (var t in new[] { _name, _added, _removed }) line.Children.Add(t);
+            // The name gets shorter, the numbers stay right behind it
+            var line = new Grid();
+            var room = new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) };
+            line.ColumnDefinitions.Add(room);
+            foreach (var t in new[] { _added, _removed }) line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.0001, GridUnitType.Star) });
+            foreach (var (t, column) in new[] { (_name, 0), (_added, 1), (_removed, 2) }) { Grid.SetColumn(t, column); line.Children.Add(t); }
+            _fitName = () => { _name.Measure(new System.Windows.Size(double.PositiveInfinity, 40)); room.MaxWidth = _name.DesiredSize.Width + 1; };
             top.Children.Add(line);
             SetDock(top, Dock.Top);
             Children.Add(top);
@@ -250,6 +268,7 @@ internal sealed class GitWindow : Window
             string file = change.Path.Substring(change.Path.LastIndexOf('/') + 1);
             _name.Text = change.From != null ? $"{change.From} → {change.Path}" : change.Path;
             _name.ToolTip = _name.Text;
+            _fitName();
             int added = diff?.Lines.Count(l => l.Kind == LineKind.Added) ?? 0, removed = diff?.Lines.Count(l => l.Kind == LineKind.Removed) ?? 0;
             _added.Text = added > 0 ? "+" + added : "";
             _removed.Text = removed > 0 ? "−" + removed : "";
@@ -301,7 +320,7 @@ internal sealed class GitWindow : Window
         _author.Margin = new Thickness(6, 7, 6, 0);
         _commit = Ui.Button(this, "", () => _ = CommitAsync(false), main: true);
         _commit.ToolTip = MainWindow.ShowKeys("Ctrl+Enter");
-        _commitAndSend = Ui.Button(this, T("Commit and Send"), () => _ = CommitAsync(true));
+        _commitAndSend = Ui.Button(this, T("Commit and Push"), () => _ = CommitAsync(true));
         var buttons = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(0, 9, 0, 2) };
         foreach (var b in new[] { _commit, _commitAndSend })
         {
@@ -317,7 +336,7 @@ internal sealed class GitWindow : Window
         var restore = Ui.Button(this, T("Restore Last Version…"), async () => await GitService.RestoreAsync(this, _state, Selected));
         _changesView.Buttons.Children.Add(edit);
         _changesView.Buttons.Children.Add(restore);
-        foreach (var b in new[] { edit, restore }) (b.MinWidth, b.Padding, b.Focusable) = (0, new Thickness(12, 4, 12, 5), false);
+        foreach (var b in new[] { edit, restore }) (b.MinWidth, b.Padding, b.Focusable) = (0, new Thickness(10, 4, 10, 5), false);
         _changesPage = Halves(left, _changesView, 370);
         ShowChoice();
     }
@@ -338,7 +357,7 @@ internal sealed class GitWindow : Window
         catch (Exception ex) when (ex is GitException or IOException or UnauthorizedAccessException) { return; }
         if (load != _statusLoad) return;
         foreach (var c in choices) c.IsChosen = _decisions.TryGetValue(c.Change.Path, out bool decided) ? decided : c.Doubt == null;
-        _author.Text = author != null ? T("As {0}. It stays on this computer until you send it.", author) : T("It stays on this computer until you send it.");
+        _author.Text = author != null ? T("As {0}. It stays on this computer until you push it.", author) : T("It stays on this computer until you push it.");
 
         var before = Choices.ToList();
         bool isSame = before.Count == choices.Count && before.Zip(choices, (a, b) => a.Change.Path == b.Change.Path && a.Change.Sign == b.Change.Sign && a.Change.IsPartlyPrepared == b.Change.IsPartlyPrepared).All(x => x);

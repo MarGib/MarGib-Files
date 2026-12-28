@@ -265,7 +265,7 @@ public partial class MainWindow
         {
             var link = await Task.Run(() => repository.Link(path, isFolder));
             if (link == null) { ShowToast(T("Links to files work only for GitHub.")); return; }
-            if (GitService.CopyText(link.Value.Address)) ShowToast(link.Value.IsSent ? T("The link is copied.") : T("The link is copied, but this version was not sent yet."));
+            if (GitService.CopyText(link.Value.Address)) ShowToast(link.Value.IsSent ? T("The link is copied.") : T("The link is copied, but this version was not pushed yet."));
         }
         catch (GitException ex) { GitService.ShowProblem(this, state, ex); }
         catch (IOException ex) { ShowToast(ex.Message); }
@@ -355,7 +355,7 @@ public partial class MainWindow
         if (status != null) about += "   •   " + (status.IsPartial ? T("Large repository") : status.Changes.Count == 0 ? T("no changes|Git") : T("Changed files: {0}", status.Changes.Count));
         lines.Children.Add(Ui.Note(about));
         var (ahead, behind) = status?.Distance ?? (0, 0);
-        if (ahead + behind > 0) lines.Children.Add(Ui.Note(string.Join("   •   ", new[] { ahead > 0 ? T("To send: {0}", ahead) : "", behind > 0 ? T("To get: {0}", behind) : "" }.Where(x => x.Length > 0))));
+        if (ahead + behind > 0) lines.Children.Add(Ui.Note(string.Join("   •   ", new[] { ahead > 0 ? T("To push: {0}", ahead) : "", behind > 0 ? T("To pull: {0}", behind) : "" }.Where(x => x.Length > 0))));
         if (state.Place.Unfinished is { } unfinished) lines.Children.Add(Ui.Text(T("Something is unfinished here: {0}. Finish it in a terminal first.", GitService.NameOf(unfinished)), "AccentAmber", 12));
         if (state.Address.Kind != ServerKind.OnlyHere && GitService.Program != null)
         {
@@ -364,7 +364,7 @@ public partial class MainWindow
             bool wantsPush = ahead > 0 || status is { Upstream: null, Commit: not null, Branch: not null };
             foreach (var (id, title, isOn, isMain) in new[]
             {
-                ("gitFetch", T("Check|Git"), true, false), ("gitPull", behind > 0 ? $"{T("Get|Git")} {behind}" : T("Get|Git"), behind > 0, behind > 0), ("gitPush", ahead > 0 ? $"{T("Send|Git")} {ahead}" : T("Send|Git"), wantsPush, wantsPush && behind == 0)
+                ("gitFetch", T("Check|Git"), true, false), ("gitPull", behind > 0 ? $"{T("Pull|Git")} {behind}" : T("Pull|Git"), behind > 0, behind > 0), ("gitPush", ahead > 0 ? $"{T("Push|Git")} {ahead}" : T("Push|Git"), wantsPush, wantsPush && behind == 0)
             })
             {
                 var button = new Button { Content = title, IsEnabled = isOn, Style = (Style)FindResource(isMain ? "PrimaryButton" : "ActionButton"), Margin = new Thickness(3, 0, 3, 0), Padding = new Thickness(8, 6, 8, 7), FontSize = 12.5, ToolTip = _commands[id].Title() };

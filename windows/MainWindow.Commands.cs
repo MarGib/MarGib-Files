@@ -176,8 +176,8 @@ public partial class MainWindow
         Add("gitHistory", "History of the File or Folder", "Ctrl+J", ShowGitHistory);
         Add("gitOnlyChanged", "Show Only Changed Files", "", ShowOnlyChanged);
         Add("gitFetch", "Check the Server", "", GitFetchAsync);
-        Add("gitPull", "Get from the Server", "", GitPullAsync);
-        Add("gitPush", "Send to the Server", "", GitPushAsync);
+        Add("gitPull", "Pull from the Server", "", GitPullAsync);
+        Add("gitPush", "Push to the Server", "", GitPushAsync);
         Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open the Page of the Repository" : "Open on GitHub"), "", Do(OpenGitPage));
         Add("gitCopyLink", "Copy Link to the File", "", CopyGitLinkAsync);
         Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);

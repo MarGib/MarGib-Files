@@ -405,7 +405,7 @@ internal static class GitChecks
         Check.Same(GitReason.NoAuthor, Fails(() => r.Commit("x", changes)).Reason);
         Check.True(r.Status().Changes.Single().IsUntracked, "the file stayed announced");
         r.SetAuthor("Zażółć Gęślą", "z@example.org");
-        Same("Zażółć Gęślą", r.Author()!);
+        Same("Zażółć Gęślą <z@example.org>", r.Author()!);
         r.Commit("x", changes);
     });
 

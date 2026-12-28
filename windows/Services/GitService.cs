@@ -327,7 +327,7 @@ public static class GitService
             case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Address.Kind == ServerKind.GitHub ? "gh auth login" : "git fetch", true);
             case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), "git fetch", true);
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
-            case GitReason.Behind: return (T("The server has something new. Get it first, then send yours."), null, false);
+            case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);
             case GitReason.BothSides: return (T("There are different changes on the server and on this computer. They have to be merged."), "git pull --no-rebase", true);
             case GitReason.Refused: return (T("The server or a hook did not accept this."), null, false);
             case GitReason.NoAuthor: return (T("Git does not know your name yet."), null, false);
@@ -335,8 +335,8 @@ public static class GitService
             case GitReason.TooLong: return (T("Git did not answer in time."), null, false);
             case GitReason.Unfinished: return (T("Something is unfinished here: {0}. Finish it in a terminal first.", NameOf(problem.Unfinished)), "git status", true);
             case GitReason.WouldOverwrite:
-                const int most = 10;
-                return (T("These files have changes that would be lost. Commit them first:") + "\n\n" + string.Join("\n", problem.Files.Take(most)) + (problem.Files.Count > most ? "\n…" : ""), null, false);
+                const int most = 8;
+                return (T("These files have changes that would be lost. Commit them first:") + "\n\n" + string.Join("\n", problem.Files.Take(most)) + (problem.Files.Count > most ? "\n" + T("+ {0} more", problem.Files.Count - most) : ""), null, false);
             default: return (T("Git could not do this."), null, false);
         }
     }
@@ -361,9 +361,9 @@ public static class GitService
 
     public static Task<bool> FetchAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Fetch(cancel, tell), T("Check the Server"));
 
-    public static Task<bool> PullAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Pull(cancel, tell), T("Get from the Server"));
+    public static Task<bool> PullAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Pull(cancel, tell), T("Pull from the Server"));
 
-    public static Task<bool> PushAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Send to the Server"));
+    public static Task<bool> PushAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Push to the Server"));
 
     public static Task<bool> SwitchAsync(Window owner, GitState state, GitBranch branch) => WorkAsync(owner, state, (r, _, _) => r.Switch(branch));
 

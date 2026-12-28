@@ -235,12 +235,12 @@ public sealed partial class GitRepository
         catch (Exception ex) when (ex is GitException or IOException) { }
     }
 
-    /// <summary>The name that commits will carry; null when Git does not know who records.</summary>
+    /// <summary>The name and the address that commits will carry; null when Git does not know who records.</summary>
     public string? Author()
     {
         var answer = Ask("-c", "user.useConfigOnly=true", "var", "GIT_AUTHOR_IDENT").Answer();
-        int end = answer.Text.IndexOf(" <", StringComparison.Ordinal);
-        return answer.Code == 0 && end > 0 ? answer.Text.Substring(0, end) : null;
+        int end = answer.Text.LastIndexOf('>');
+        return answer.Code == 0 && end > 0 ? answer.Text.Substring(0, end + 1) : null;
     }
 
     /// <summary>Only for this repository.</summary>
