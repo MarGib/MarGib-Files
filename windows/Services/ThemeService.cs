@@ -387,6 +387,9 @@ public static class ThemeService
     /// <summary>The usual color, or a deeper one where it would be hard to see on the background of the lists.</summary>
     internal static Color OnBackground(Color color) => Readable(color, Find(Current).Background, 2.4);
 
+    /// <summary>A color laid thinly on the background of the lists.</summary>
+    internal static Color OverBackground(Color color, double strength) => Mix(Find(Current).Background, color, strength);
+
     /// <summary>Two colors for moving bars in themes that choose their colors; the others have a rainbow.</summary>
     internal static (Color From, Color To)? BarColors() => Find(Current) is { Exact: { } exact } p ? (p.Accent, Hex(exact["Info"])) : null;
 

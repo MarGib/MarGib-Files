@@ -2,6 +2,9 @@ using System;
 using System.Windows;
 using System.Windows.Media;
 using MarGibFiles.Services;
+using Brush = System.Windows.Media.Brush;
+using Color = System.Windows.Media.Color;
+using Point = System.Windows.Point;
 
 namespace MarGibFiles.Controls;
 
@@ -10,89 +13,133 @@ internal sealed class SpectrumView : FrameworkElement, IDisposable
 {
     public enum Kind { Bars, Wave, Both }
 
-    private const int Count = 56;
-    private readonly System.Windows.Media.Brush[] _colors = MakeColors();
-    private readonly System.Windows.Media.Pen _line = MakeLine();
+    private const int Count = SpectrumMeter.Bands, WavePoints = 128;
 
     private readonly WasapiLoopbackService _sound = new();
-    private readonly float[] _wave = new float[128], _levels = new float[Count];
-    private readonly double[] _heights = new double[Count], _caps = new double[Count];
+    private readonly SpectrumMeter _meter = new();
+    private readonly float[] _samples = new float[SpectrumMeter.Window], _wave = new float[WavePoints];
+    private Brush[]? _bars;
+    private System.Windows.Media.Pen? _line;
+    private double _barsHeight;
+    private TimeSpan _last;
+    private bool _isMoving, _isPlaying;
 
-    public SpectrumView() => _sound.Start();
-
-    public Kind Shown { get; set; }
-
-    /// <summary>One step of the movement; without sound everything sinks to the bottom.</summary>
-    public void Step(bool isPlaying)
+    public SpectrumView()
     {
-        _sound.CopySnapshot(_wave, _levels);
-        for (int i = 0; i < Count; i++)
+        _sound.Start();
+        ThemeService.Changed += ForgetColors;
+        Unloaded += (_, _) => Stop();
+    }
+
+    private Kind _shown;
+    public Kind Shown { get => _shown; set { _shown = value; InvalidateVisual(); } }
+
+    /// <summary>The volume of the player; the bars show the sound as it is in the file.</summary>
+    public double Volume { get; set; } = 1;
+
+    /// <summary>Without sound everything sinks to the bottom, and then no more pictures are made.</summary>
+    public bool IsPlaying
+    {
+        get => _isPlaying;
+        set
         {
-            double target = isPlaying ? Math.Min(1, _levels[i]) : 0;
-            _heights[i] += (target - _heights[i]) * (target > _heights[i] ? 0.65 : 0.22);
-            _caps[i] = Math.Max(_heights[i], _caps[i] - 0.02);
+            _isPlaying = value;
+            if (!value || _isMoving) return;
+            _isMoving = true;
+            _last = default;
+            CompositionTarget.Rendering += OnPicture;
         }
-        if (!isPlaying) Array.Clear(_wave, 0, _wave.Length);
+    }
+
+    private void Stop()
+    {
+        if (!_isMoving) return;
+        _isMoving = false;
+        CompositionTarget.Rendering -= OnPicture;
+    }
+
+    private void OnPicture(object? sender, EventArgs e)
+    {
+        var now = ((RenderingEventArgs)e).RenderingTime;
+        double seconds = _last == default ? 1 / 60.0 : (now - _last).TotalSeconds;
+        if (seconds < 1 / 75.0) return; // screens with 120 pictures per second do not need twice the work
+        _last = now;
+        bool hears = _isPlaying && Volume > 0.01 && _sound.Read(_samples);
+        double gain = 1 / Math.Max(0.01, Volume);
+        _meter.Step(hears ? _samples : null, _sound.Rate, seconds, gain);
+        for (int i = 0; i < WavePoints; i++) _wave[i] = hears ? (float)(_samples[SpectrumMeter.Window - WavePoints * 4 + i * 4] * gain) : 0;
         InvalidateVisual();
+        if (!_isPlaying && _meter.IsAtRest) Stop();
     }
 
     protected override void OnRender(DrawingContext dc)
     {
         double width = ActualWidth, height = ActualHeight, step = width / Count;
         if (width < 1 || height < 8) return;
-        var top = (System.Windows.Media.Brush)FindResource("TextPrimary");
+        if (_bars == null || _barsHeight != height) MakeColors(height);
+        var top = (Brush)FindResource("TextPrimary");
         if (Shown != Kind.Wave)
             for (int i = 0; i < Count; i++)
             {
-                double bar = 4 + _heights[i] * (height - 8), cap = 4 + _caps[i] * (height - 8);
-                dc.DrawRoundedRectangle(_colors[i], null, new Rect(i * step + 1, height - bar, Math.Max(1, step - 2), bar), 1.5, 1.5);
+                double bar = 3 + _meter.Heights[i] * (height - 8), cap = 3 + _meter.Caps[i] * (height - 8);
+                dc.DrawRoundedRectangle(_bars![i], null, new Rect(i * step + 1, height - bar, Math.Max(1, step - 2), bar), 1.5, 1.5);
                 dc.DrawRectangle(top, null, new Rect(i * step + 1, height - cap - 3, Math.Max(1, step - 2), 2));
             }
         if (Shown == Kind.Bars) return;
         var shape = new StreamGeometry();
         using (var g = shape.Open())
-            for (int i = 0; i < _wave.Length; i++)
+            for (int i = 0; i < WavePoints; i++)
             {
-                var point = new System.Windows.Point(i * width / (_wave.Length - 1), height * (0.5 - Math.Max(-1, Math.Min(1, _wave[i] * 2.2)) * 0.44));
+                var point = new Point(i * width / (WavePoints - 1), height * (0.5 - Math.Max(-1, Math.Min(1, _wave[i] * 1.4)) * 0.44));
                 if (i == 0) g.BeginFigure(point, false, false); else g.LineTo(point, true, true);
             }
         shape.Freeze();
         dc.DrawGeometry(null, _line, shape);
     }
 
-    public void Dispose() => _sound.Dispose();
-
-    private static T Frozen<T>(T item) where T : Freezable { item.Freeze(); return item; }
-
-    /// <summary>From 0 to 1: a rainbow, or the way from one color of the theme to another.</summary>
-    private static System.Windows.Media.Color ColorAt(double place)
+    public void Dispose()
     {
-        if (ThemeService.BarColors() is not { } own) return ThemeService.OnBackground(Hue(place * 300));
-        byte Part(byte from, byte to) => (byte)(from + (to - from) * place);
-        return System.Windows.Media.Color.FromRgb(Part(own.From.R, own.To.R), Part(own.From.G, own.To.G), Part(own.From.B, own.To.B));
+        Stop();
+        ThemeService.Changed -= ForgetColors;
+        _sound.Dispose();
     }
 
-    private static System.Windows.Media.Color Hue(double h)
-    {
-        byte Part(double shift) => (byte)(255 * Math.Max(0, Math.Min(1, Math.Abs((h / 60 + shift) % 6 - 3) - 1)));
-        return System.Windows.Media.Color.FromRgb(Part(0), Part(4), Part(2));
-    }
+    // ── Colors ──
 
-    private static System.Windows.Media.Brush[] MakeColors()
+    private void ForgetColors() { _bars = null; InvalidateVisual(); }
+
+    /// <summary>Quiet at the bottom and full at the top of the window, so a bar gains color as it rises.</summary>
+    private void MakeColors(double height)
     {
-        var all = new System.Windows.Media.Brush[Count];
+        _barsHeight = height;
+        _bars = new Brush[Count];
         for (int i = 0; i < Count; i++)
         {
             var c = ColorAt((double)i / Count);
-            all[i] = Frozen(new LinearGradientBrush(c, System.Windows.Media.Color.FromArgb(150, c.R, c.G, c.B), 90));
+            var brush = new LinearGradientBrush { MappingMode = BrushMappingMode.Absolute, StartPoint = new Point(0, height), EndPoint = new Point(0, 0) };
+            brush.GradientStops.Add(new GradientStop(ThemeService.OverBackground(c, 0.30), 0));
+            brush.GradientStops.Add(new GradientStop(ThemeService.OverBackground(c, 0.62), 0.45));
+            brush.GradientStops.Add(new GradientStop(c, 0.85));
+            brush.Freeze();
+            _bars[i] = brush;
         }
-        return all;
+        var line = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
+        for (int i = 0; i <= 6; i++) line.GradientStops.Add(new GradientStop(ColorAt(i / 6.0), i / 6.0));
+        _line = new System.Windows.Media.Pen(line, 2.2) { LineJoin = PenLineJoin.Round };
+        _line.Freeze();
     }
 
-    private static System.Windows.Media.Pen MakeLine()
+    /// <summary>From 0 to 1: a rainbow, or the way from one color of the theme to another.</summary>
+    private static Color ColorAt(double place)
     {
-        var brush = new LinearGradientBrush { StartPoint = new System.Windows.Point(0, 0.5), EndPoint = new System.Windows.Point(1, 0.5) };
-        for (int i = 0; i <= 6; i++) brush.GradientStops.Add(new GradientStop(ColorAt(i / 6.0), i / 6.0));
-        return Frozen(new System.Windows.Media.Pen(Frozen(brush), 2.2) { LineJoin = PenLineJoin.Round });
+        if (ThemeService.BarColors() is not { } own) return ThemeService.OnBackground(Hue(place * 300));
+        byte Part(byte from, byte to) => (byte)(from + (to - from) * place);
+        return Color.FromRgb(Part(own.From.R, own.To.R), Part(own.From.G, own.To.G), Part(own.From.B, own.To.B));
+    }
+
+    private static Color Hue(double h)
+    {
+        byte Part(double shift) => (byte)(255 * Math.Max(0, Math.Min(1, Math.Abs((h / 60 + shift) % 6 - 3) - 1)));
+        return Color.FromRgb(Part(0), Part(4), Part(2));
     }
 }

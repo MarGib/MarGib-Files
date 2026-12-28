@@ -4,40 +4,52 @@ using System.Threading;
 
 namespace MarGibFiles.Services;
 
-// Zero-dependency native Windows Core Audio (WASAPI Loopback) + in-house Cooley-Tukey FFT
+/// <summary>
+/// Listens to what the computer is playing (loopback of Windows Core Audio) and keeps the last moment of it.
+/// </summary>
 public sealed class WasapiLoopbackService : IDisposable
 {
+    private const int Kept = 1 << 13;
+    private readonly object _lock = new();
+    private readonly float[] _ring = new float[Kept];
     private Thread? _thread;
     private volatile bool _running;
-    private readonly object _lock = new();
+    private int _next, _heard;
 
-    public float[] Waveform { get; } = new float[128];
-    public float[] Spectrum { get; } = new float[56];
-    public bool IsActive { get; private set; }
+    public int Rate { get; private set; } = 48000;
 
     public void Start()
     {
         if (_running) return;
         _running = true;
+        _heard = Environment.TickCount - 10_000;
         _thread = new Thread(CaptureLoop) { IsBackground = true, Name = "MarGibFilesLoopback" };
         _thread.Start();
     }
 
-    public void Stop()
+    public void Dispose()
     {
         _running = false;
-        try { _thread?.Join(250); } catch { }
-        IsActive = false;
+        _thread?.Join(250);
     }
 
-    public void Dispose() => Stop();
+    /// <summary>The newest samples of all channels together; false when nothing has been heard for a while.</summary>
+    public bool Read(float[] samples)
+    {
+        lock (_lock)
+        {
+            // Windows sends nothing at all while no program plays
+            if (Environment.TickCount - _heard > 120) return false;
+            for (int i = 0; i < samples.Length; i++) samples[i] = _ring[(_next - samples.Length + i) & (Kept - 1)];
+            return true;
+        }
+    }
 
     private void CaptureLoop()
     {
         IAudioClient? audioClient = null;
         IAudioCaptureClient? captureClient = null;
         IntPtr formatPtr = IntPtr.Zero;
-
         try
         {
             var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject();
@@ -49,8 +61,8 @@ public sealed class WasapiLoopbackService : IDisposable
             audioClient.GetMixFormat(out formatPtr);
             var fmt = Marshal.PtrToStructure<WAVEFORMATEX>(formatPtr);
             int channels = Math.Max(1, (int)fmt.nChannels);
-            int blockAlign = Math.Max(4, (int)fmt.nBlockAlign);
-            bool isFloat = fmt.wFormatTag == 3 || (fmt.wFormatTag == 0xFFFE && fmt.wBitsPerSample == 32);
+            bool isFloat = fmt.wBitsPerSample == 32;
+            Rate = (int)fmt.nSamplesPerSec;
 
             const uint AUDCLNT_STREAMFLAGS_LOOPBACK = 0x00020000;
             audioClient.Initialize(0 /* Shared */, AUDCLNT_STREAMFLAGS_LOOPBACK, 100_000_0 /* 100ms */, 0, formatPtr, Guid.Empty);
@@ -59,156 +71,47 @@ public sealed class WasapiLoopbackService : IDisposable
             audioClient.GetService(ref iidCapture, out var objCap);
             captureClient = (IAudioCaptureClient)objCap;
             audioClient.Start();
-            IsActive = true;
 
-            const int fftSize = 256;
-            float[] ring = new float[fftSize];
-            int ringIdx = 0;
-            float[] re = new float[fftSize];
-            float[] im = new float[fftSize];
-
+            var floats = Array.Empty<float>();
+            var shorts = Array.Empty<short>();
             while (_running)
             {
-                captureClient.GetNextPacketSize(out uint packetLen);
-                if (packetLen == 0)
+                captureClient.GetNextPacketSize(out uint packet);
+                if (packet == 0) { Thread.Sleep(8); continue; }
+                captureClient.GetBuffer(out IntPtr data, out uint frames, out uint flags, out _, out _);
+                int count = (int)frames * channels;
+                bool silent = (flags & 2 /* AUDCLNT_BUFFERFLAGS_SILENT */) != 0 || data == IntPtr.Zero;
+                if (!silent && isFloat)
                 {
-                    Thread.Sleep(12);
-                    continue;
+                    if (floats.Length < count) floats = new float[count];
+                    Marshal.Copy(data, floats, 0, count);
                 }
-
-                while (packetLen > 0 && _running)
+                else if (!silent)
                 {
-                    captureClient.GetBuffer(out IntPtr dataPtr, out uint frames, out uint flags, out _, out _);
-                    int n = (int)frames;
-                    bool silent = (flags & 2 /* AUDCLNT_BUFFERFLAGS_SILENT */) != 0;
-
-                    for (int i = 0; i < n; i++)
-                    {
-                        float sample = 0f;
-                        if (!silent && dataPtr != IntPtr.Zero)
-                        {
-                            int byteOffset = i * blockAlign;
-                            if (isFloat)
-                            {
-                                float sum = 0f;
-                                for (int c = 0; c < channels; c++)
-                                    sum += BitConverter.ToSingle(ReadBytes(dataPtr, byteOffset + c * 4, 4), 0);
-                                sample = sum / channels;
-                            }
-                            else if (fmt.wBitsPerSample == 16)
-                            {
-                                float sum = 0f;
-                                for (int c = 0; c < channels; c++)
-                                    sum += BitConverter.ToInt16(ReadBytes(dataPtr, byteOffset + c * 2, 2), 0) / 32768f;
-                                sample = sum / channels;
-                            }
-                        }
-                        ring[ringIdx] = sample;
-                        ringIdx = (ringIdx + 1) & (fftSize - 1);
-                    }
-                    captureClient.ReleaseBuffer(frames);
-                    captureClient.GetNextPacketSize(out packetLen);
+                    if (shorts.Length < count) shorts = new short[count];
+                    Marshal.Copy(data, shorts, 0, count);
                 }
-
-                // Compute Hann-windowed FFT
-                for (int i = 0; i < fftSize; i++)
-                {
-                    float w = 0.5f * (1f - (float)Math.Cos(2.0 * Math.PI * i / (fftSize - 1)));
-                    re[i] = ring[(ringIdx + i) & (fftSize - 1)] * w;
-                    im[i] = 0f;
-                }
-                Fft(re, im);
-
+                captureClient.ReleaseBuffer(frames);
                 lock (_lock)
                 {
-                    for (int i = 0; i < Waveform.Length; i++)
-                        Waveform[i] = ring[(ringIdx + fftSize - Waveform.Length + i) & (fftSize - 1)];
-
-                    int bins = Spectrum.Length;
-                    int half = fftSize / 2;
-                    for (int b = 0; b < bins; b++)
+                    for (int i = 0; i < count; i += channels)
                     {
-                        // Logarithmic band mapping like Winamp
-                        int start = Math.Max(1, (int)(Math.Pow(half, b / (double)bins)));
-                        int end = Math.Max(start + 1, (int)(Math.Pow(half, (b + 1) / (double)bins)));
-                        if (end > half) end = half;
-                        float mag = 0f;
-                        for (int k = start; k < end; k++)
-                        {
-                            float m = (float)Math.Sqrt(re[k] * re[k] + im[k] * im[k]);
-                            if (m > mag) mag = m;
-                        }
-                        float val = Math.Min(1f, mag * 0.32f * (1f + b * 0.08f));
-                        Spectrum[b] = val;
+                        float sum = 0;
+                        if (!silent) for (int c = 0; c < channels; c++) sum += isFloat ? floats[i + c] : shorts[i + c] / 32768f;
+                        _ring[_next] = sum / channels;
+                        _next = (_next + 1) & (Kept - 1);
                     }
+                    _heard = Environment.TickCount;
                 }
             }
-
             audioClient.Stop();
         }
-        catch
-        {
-            IsActive = false;
-        }
+        catch (Exception ex) when (ex is COMException or InvalidCastException or ArgumentException) { } // no sound device: the bars stay at the bottom
         finally
         {
             if (formatPtr != IntPtr.Zero) Marshal.FreeCoTaskMem(formatPtr);
             if (captureClient != null) Marshal.ReleaseComObject(captureClient);
             if (audioClient != null) Marshal.ReleaseComObject(audioClient);
-        }
-    }
-
-    private static byte[] ReadBytes(IntPtr ptr, int offset, int count)
-    {
-        byte[] tmp = new byte[count];
-        Marshal.Copy(IntPtr.Add(ptr, offset), tmp, 0, count);
-        return tmp;
-    }
-
-    // In-place radix-2 Cooley-Tukey FFT
-    private static void Fft(float[] re, float[] im)
-    {
-        int n = re.Length;
-        for (int i = 1, j = 0; i < n; i++)
-        {
-            int bit = n >> 1;
-            for (; (j & bit) != 0; bit >>= 1) j ^= bit;
-            j ^= bit;
-            if (i < j)
-            {
-                (re[i], re[j]) = (re[j], re[i]);
-                (im[i], im[j]) = (im[j], im[i]);
-            }
-        }
-        for (int len = 2; len <= n; len <<= 1)
-        {
-            double ang = -2.0 * Math.PI / len;
-            float wlenRe = (float)Math.Cos(ang);
-            float wlenIm = (float)Math.Sin(ang);
-            for (int i = 0; i < n; i += len)
-            {
-                float wRe = 1f, wIm = 0f;
-                for (int j = 0; j < len / 2; j++)
-                {
-                    float uRe = re[i + j], uIm = im[i + j];
-                    float vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
-                    float vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
-                    re[i + j] = uRe + vRe; im[i + j] = uIm + vIm;
-                    re[i + j + len / 2] = uRe - vRe; im[i + j + len / 2] = uIm - vIm;
-                    float nextRe = wRe * wlenRe - wIm * wlenIm;
-                    wIm = wRe * wlenIm + wIm * wlenRe;
-                    wRe = nextRe;
-                }
-            }
-        }
-    }
-
-    public void CopySnapshot(float[] waveOut, float[] specOut)
-    {
-        lock (_lock)
-        {
-            Array.Copy(Waveform, waveOut, Math.Min(Waveform.Length, waveOut.Length));
-            Array.Copy(Spectrum, specOut, Math.Min(Spectrum.Length, specOut.Length));
         }
     }
 
