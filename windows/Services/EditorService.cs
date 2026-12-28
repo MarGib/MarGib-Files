@@ -20,8 +20,8 @@ public static class EditorOptions
 public static class EditorService
 {
     /// <summary>Larger files can only be looked at, and only their beginning.</summary>
-    public const long LargestEdited = 40L << 20;
-    public const int LargestShown = 20 << 20;
+    public const long LargestEdited = 50L << 20;
+    public const int LargestShown = 100 << 20;
 
     private static bool _isLoaded;
 

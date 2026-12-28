@@ -156,7 +156,7 @@ Searching can match case, whole words or a regular expression. A selected word s
 
 [View|menu] switches line numbers, colors, wrapping, and the marks of spaces and ends of lines. [Text] sorts lines, removes repeated and empty ones, changes the case of letters, turns tabs into spaces, lays out JSON and XML, and counts characters and words.
 
-The bottom row shows the language, the encoding and the ends of lines; click one to change it. The editor asks before it closes unsaved changes, and warns when another program has changed the file or when a letter does not exist in the encoding. Files over 40 MB can only be viewed, and the first 20 MB are shown.
+The bottom row shows the language, the encoding and the ends of lines; click one to change it. The editor asks before it closes unsaved changes, and warns when another program has changed the file or when a letter does not exist in the encoding. Files over 50 MB can only be viewed, and the first 100 MB are shown.
 
 == Photos and cloud
 # phone Photos from a phone

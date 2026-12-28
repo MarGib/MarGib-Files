@@ -44,7 +44,7 @@ internal sealed class EditorWindow : Window
     private readonly TextBlock _place = Ui.Note(""), _notice = Ui.Text("", size: 12);
     private readonly Button _languageButton, _encodingButton, _endsButton;
     private readonly Border _noticeBar;
-    private bool _edits, _isCut, _isLoaded;
+    private bool _edits, _isCut, _isBeginning, _isLoaded;
     private Encoding _encoding = TextFiles.Utf8;
     private DateTime _onDisk;
 
@@ -174,26 +174,27 @@ internal sealed class EditorWindow : Window
         try
         {
             EditorService.LoadLanguages();
-            var (text, encoding, isCut, time) = await Task.Run(() =>
+            var (text, encoding, isCut, isBeginning, time) = await Task.Run(() =>
             {
                 string path = SafeCopy.Long(_path);
                 var changed = File.Exists(path) ? File.GetLastWriteTimeUtc(path) : default;
-                if (!File.Exists(path)) return (new TextDocument(), (Encoding)TextFiles.Utf8, false, changed);
+                if (!File.Exists(path)) return (new TextDocument(), (Encoding)TextFiles.Utf8, false, false, changed);
                 using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                 bool cut = file.Length > EditorService.LargestEdited;
-                var bytes = new byte[cut ? EditorService.LargestShown : file.Length];
+                var bytes = new byte[Math.Min(file.Length, EditorService.LargestShown)];
                 int read = 0, n;
                 while (read < bytes.Length && (n = file.Read(bytes, read, bytes.Length - read)) > 0) read += n;
-                var (s, e) = TextFiles.Decode(bytes, read, cut);
-                return (new TextDocument(s), e, cut, changed);
+                bool beginning = file.Length > bytes.Length;
+                var (s, e) = TextFiles.Decode(bytes, read, beginning);
+                return (new TextDocument(s), e, cut, beginning, changed);
             });
             var (place, chosen) = (Text.Caret, _view.Grammar);
-            (_encoding, _isCut, _onDisk, _isLoaded) = (encoding, isCut, time, true);
+            (_encoding, _isCut, _isBeginning, _onDisk, _isLoaded) = (encoding, isCut, isBeginning, time, true);
             _view.Document = text;
             _view.Grammar = again ? chosen : Syntax.Detect(_name, text[0]);
             if (_view.Grammar?.UsesTabs == true) _view.Indent = "\t";
             if (_isCut && _edits) { _edits = false; MakeButtons(); }
-            Notice(_isCut ? T("The first {0} are shown.", FileEntryItem.FormatBytes(EditorService.LargestShown)) : _view.IsTooLargeForColors ? T("This file is too large for colors.") : "");
+            Notice(_isBeginning ? T("The first {0} are shown.", FileEntryItem.FormatBytes(EditorService.LargestShown)) : _view.IsTooLargeForColors ? T("This file is too large for colors.") : "");
             if (again) { text.MoveTo(place); _view.Settle(); }
             RunSearch(false);
             ShowStatus();
@@ -275,6 +276,7 @@ internal sealed class EditorWindow : Window
                 else Close();
                 return;
             case Key.Space when !_edits && inText && mods == ModifierKeys.None: Close(); return;
+            case Key.F3 when !_edits && mods == ModifierKeys.None && _findBar.Visibility != Visibility.Visible: Close(); return; // F3 opened it
             case Key.F4 when mods == ModifierKeys.None: BeginEditing(); return;
             case Key.S when mods == ModifierKeys.Control: if (_edits) Save(); return;
             case Key.F when mods == ModifierKeys.Control: ShowFind(false); return;

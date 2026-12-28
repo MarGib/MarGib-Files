@@ -156,7 +156,7 @@ Die Suche kann Groß- und Kleinschreibung, ganze Wörter oder einen regulären A
 
 [View|menu] schaltet Zeilennummern, Farben, Umbruch und die Zeichen für Leerzeichen und Zeilenenden um. [Text] sortiert Zeilen, entfernt doppelte und leere, ändert Groß- und Kleinschreibung, macht aus Tabulatoren Leerzeichen, ordnet JSON und XML und zählt Zeichen und Wörter.
 
-Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert sie. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat oder ein Buchstabe in der Kodierung fehlt. Dateien über 40 MB lassen sich nur ansehen, gezeigt werden die ersten 20 MB.
+Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert sie. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat oder ein Buchstabe in der Kodierung fehlt. Dateien über 50 MB lassen sich nur ansehen, gezeigt werden die ersten 100 MB.
 
 == Fotos und Cloud
 # phone Fotos vom Telefon

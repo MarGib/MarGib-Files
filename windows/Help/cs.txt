@@ -156,7 +156,7 @@ Hledání může rozlišovat velikost písmen, celá slova nebo regulární výr
 
 [View|menu] přepíná čísla řádků, barvy, zalamování a značky mezer a konců řádků. [Text] seřadí řádky, odstraní opakované a prázdné, změní velikost písmen, převede tabulátory na mezery, uspořádá JSON a XML a spočítá znaky a slova.
 
-Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změníte. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program nebo když některé písmeno v kódování neexistuje. Soubory nad 40 MB lze jen prohlížet a ukáže se prvních 20 MB.
+Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změníte. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program nebo když některé písmeno v kódování neexistuje. Soubory nad 50 MB lze jen prohlížet a ukáže se prvních 100 MB.
 
 == Fotky a cloud
 # phone Fotky z telefonu

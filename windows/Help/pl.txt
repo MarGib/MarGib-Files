@@ -156,7 +156,7 @@ Szukanie może uwzględniać wielkość liter, całe słowa albo wyrażenie regu
 
 [View|menu] przełącza numery wierszy, kolory, zawijanie oraz znaki spacji i końców wierszy. [Text] sortuje wiersze, usuwa powtórzone i puste, zmienia wielkość liter, zamienia tabulatory na spacje, układa JSON i XML oraz liczy znaki i słowa.
 
-Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 40 MB można tylko przeglądać, widać z nich pierwsze 20 MB.
+Dolny pasek pokazuje język, kodowanie i końce wierszy; kliknij, żeby je zmienić. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program albo gdy jakiejś litery nie ma w kodowaniu. Pliki powyżej 50 MB można tylko przeglądać, widać z nich pierwsze 100 MB.
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu

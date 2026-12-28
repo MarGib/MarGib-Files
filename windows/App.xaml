@@ -240,6 +240,17 @@
             </Setter>
         </Style>
 
+        <Style TargetType="RichTextBox">
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBlue}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RichTextBox">
+                        <Border Background="{TemplateBinding Background}"><ScrollViewer x:Name="PART_ContentHost" Focusable="False" /></Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style TargetType="ListBox">
             <Setter Property="Background" Value="{DynamicResource BgInput}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />

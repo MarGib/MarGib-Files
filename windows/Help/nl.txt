@@ -156,7 +156,7 @@ Zoeken kan letten op hoofdletters, hele woorden of een reguliere expressie. Een 
 
 [View|menu] schakelt regelnummers, kleuren, regelafbreking en de tekens voor spaties en regeleinden. [Text] sorteert regels, verwijdert herhaalde en lege, wijzigt hoofdletters, maakt van tabs spaties, maakt JSON en XML op en telt tekens en woorden.
 
-De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijzigen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd of als een letter niet in de codering bestaat. Bestanden boven 40 MB kunnen alleen worden bekeken, en de eerste 20 MB worden getoond.
+De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijzigen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd of als een letter niet in de codering bestaat. Bestanden boven 50 MB kunnen alleen worden bekeken, en de eerste 100 MB worden getoond.
 
 == Foto’s en cloud
 # phone Foto’s van een telefoon

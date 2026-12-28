@@ -156,7 +156,7 @@ La búsqueda puede distinguir mayúsculas, palabras completas o una expresión r
 
 [View|menu] activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Text] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
 
-La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 40 MB solo se pueden ver, y se muestran los primeros 20 MB.
+La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 50 MB solo se pueden ver, y se muestran los primeros 100 MB.
 
 == Fotos y nube
 # phone Fotos de un teléfono

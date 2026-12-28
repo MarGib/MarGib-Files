@@ -156,7 +156,7 @@ A busca pode diferenciar maiúsculas, palavras inteiras ou uma expressão regula
 
 [View|menu] liga números de linha, cores, quebra de linha e as marcas de espaços e fins de linha. [Text] ordena linhas, remove as repetidas e as vazias, muda maiúsculas e minúsculas, troca tabulações por espaços, formata JSON e XML e conta caracteres e palavras.
 
-A fileira de baixo mostra a linguagem, a codificação e os fins de linha; clique para mudar. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo ou quando uma letra não existe na codificação. Arquivos com mais de 40 MB só podem ser visualizados, e os primeiros 20 MB aparecem.
+A fileira de baixo mostra a linguagem, a codificação e os fins de linha; clique para mudar. O editor pergunta antes de fechar alterações não salvas e avisa quando outro programa mudou o arquivo ou quando uma letra não existe na codificação. Arquivos com mais de 50 MB só podem ser visualizados, e os primeiros 100 MB aparecem.
 
 == Fotos e nuvem
 # phone Fotos de um telefone

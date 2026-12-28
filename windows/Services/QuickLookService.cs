@@ -16,6 +16,7 @@ using static MarGibFiles.Services.LocalizationService;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Image = System.Windows.Controls.Image;
 using Orientation = System.Windows.Controls.Orientation;
+using RichTextBox = System.Windows.Controls.RichTextBox;
 using TextBox = System.Windows.Controls.TextBox;
 
 namespace MarGibFiles.Services;
@@ -30,7 +31,8 @@ public static class QuickLookService
         var file = new FileInfo(path);
         string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
         string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension.TrimStart('.').ToUpperInvariant() }.FileKind;
-        if (!isFolder && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
+        bool isRichText = file.Extension.Equals(".rtf", StringComparison.OrdinalIgnoreCase);
+        if (!isFolder && !isRichText && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
         {
             EditorService.View(owner, path);
             return;
@@ -87,9 +89,11 @@ public static class QuickLookService
         }
         win.PreviewKeyDown += (_, e) =>
         {
-            if (e.Handled || (e.Key != Key.Escape && (e.Key != Key.Space || player != null))) return;
+            bool edits = e.Key == Key.F4 && isRichText;
+            if (e.Handled || Keyboard.Modifiers != ModifierKeys.None || (e.Key is not (Key.Escape or Key.F3) && (e.Key != Key.Space || player != null) && !edits)) return;
             e.Handled = true;
             win.Close();
+            if (edits) EditorService.OpenEditor(owner, path);
         };
         win.Closed += (_, _) => { closed.Cancel(); player?.Dispose(); };
         if (isFolder) win.Loaded += async (_, _) => await ShowFolderAsync(body, path, closed.Token);
@@ -123,6 +127,14 @@ public static class QuickLookService
             return;
         }
 
+        if (Path.GetExtension(path).Equals(".rtf", StringComparison.OrdinalIgnoreCase) && await ReadRichText(path) is { } page)
+        {
+            if (closed.IsCancellationRequested) return;
+            body.Child = page;
+            page.Focus();
+            return;
+        }
+
         var about = new StackPanel();
         about.Children.Add(new Image { Source = new DrawingImage(FileIcons.Get(kind)), Width = 96, Height = 96, Margin = new Thickness(0, 0, 0, 16) });
         var name = Ui.Text(Path.GetFileName(path), size: 16, bold: true);
@@ -132,6 +144,24 @@ public static class QuickLookService
         about.Children.Add(name);
         about.Children.Add(note);
         body.Child = Center(about);
+    }
+
+    /// <summary>A document with its fonts and colors, on white paper. Null when it cannot be read.</summary>
+    private static async Task<RichTextBox?> ReadRichText(string path)
+    {
+        try
+        {
+            var bytes = await Task.Run(() => File.ReadAllBytes(SafeCopy.Long(path)));
+            var box = new RichTextBox
+            {
+                IsReadOnly = true, IsUndoEnabled = false, BorderThickness = new Thickness(0), Padding = new Thickness(24, 18, 24, 18), VerticalContentAlignment = VerticalAlignment.Top,
+                Background = System.Windows.Media.Brushes.White, Foreground = System.Windows.Media.Brushes.Black, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            };
+            using var data = new MemoryStream(bytes);
+            new System.Windows.Documents.TextRange(box.Document.ContentStart, box.Document.ContentEnd).Load(data, System.Windows.DataFormats.Rtf);
+            return box;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or System.Windows.Markup.XamlParseException) { return null; }
     }
 
     private static FrameworkElement Center(FrameworkElement content)

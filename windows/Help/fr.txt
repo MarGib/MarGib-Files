@@ -156,7 +156,7 @@ La recherche peut respecter la casse, les mots entiers ou une expression réguli
 
 [View|menu] active les numéros de ligne, les couleurs, le retour à la ligne et les marques des espaces et des fins de ligne. [Text] trie les lignes, supprime les répétées et les vides, change la casse, transforme les tabulations en espaces, met en forme JSON et XML, et compte les caractères et les mots.
 
-La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 40 Mo peuvent seulement être consultés, et les 20 premiers Mo sont affichés.
+La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez pour les changer. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier ou si une lettre n’existe pas dans l’encodage. Les fichiers de plus de 50 Mo peuvent seulement être consultés, et les 100 premiers Mo sont affichés.
 
 == Photos et cloud
 # phone Photos d’un téléphone
