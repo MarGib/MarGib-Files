@@ -11,7 +11,8 @@ use super::menu::{self, Choice, Entry};
 use super::pathbar::{Click, PathBar};
 use super::style::{icon_color, spawn};
 use super::tools::button;
-use super::{App, dialogs, label};
+use super::versions::{Asked, End};
+use super::{App, dialogs, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::Cancel;
@@ -30,8 +31,6 @@ use std::time::Duration;
 /// What the window opens with.
 pub enum Page {
     Changes,
-    /// The changes of one file
-    File(PathBuf),
     /// The history as it was left
     Log,
     /// Commits that touched a path, which is a file or a folder
@@ -74,10 +73,9 @@ pub struct GitWindow {
     diff: DiffPane,
     edit: gtk::Button,
     restore: gtk::Button,
+    compare: gtk::Button,
     /// Files that the user has checked or unchecked
     decided: RefCell<HashMap<PathBuf, bool>>,
-    /// The file to go to when the list comes
-    wanted: RefCell<Option<PathBuf>>,
     shown: RefCell<Option<Change>>,
     is_committing: Cell<bool>,
     /// Late answers are recognized by these
@@ -127,6 +125,8 @@ impl GitWindow {
         body.set_spacing(8);
         let make = |title: &str, class: &str| button(title, class, || ());
         let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore Last Version…"), "button"));
+        let compare = make(t("Side by Side"), "button");
+        set_tip(&compare, &format!("{}   Ctrl+E", t("Compare Versions")));
         let side = Side::new(app);
         let history = History::new(app, repo);
         let stack = || gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
@@ -158,11 +158,11 @@ impl GitWindow {
             author: gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["small"]).build(),
             commit: make("", "primary"),
             commit_and_push: make(t("Commit and Push"), "button"),
-            diff: DiffPane::new(app, &[&edit, &restore]),
+            diff: DiffPane::new(app, &[&compare, &edit, &restore]),
             edit,
             restore,
+            compare,
             decided: Default::default(),
-            wanted: Default::default(),
             shown: Default::default(),
             is_committing: Default::default(),
             list_number: Default::default(),
@@ -250,6 +250,7 @@ impl GitWindow {
         when(&self.commit, |w| w.start_commit(false));
         when(&self.commit_and_push, |w| w.start_commit(true));
         when(&self.edit, |w| w.edit_file());
+        when(&self.compare, |w| w.compare());
         when(&self.restore, |w| {
             if let Some(change) = w.files.current() {
                 w.app.restore_changes(Desk::Window(w.clone()), w.repo.clone(), vec![change]);
@@ -323,15 +324,15 @@ impl GitWindow {
         let changed = on(|w| w.show_count());
         self.message.buffer().connect_changed(move |_| changed());
 
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, code, state| {
+        let keys = super::keys::first(move |key, code, state| {
             let Some(own) = own.upgrade() else { return glib::Propagation::Proceed };
             let ctrl = state.contains(gdk::ModifierType::CONTROL_MASK);
             let shift = state.contains(gdk::ModifierType::SHIFT_MASK);
             match super::commands::plain_key(key, code) {
                 gdk::Key::Return if ctrl => own.start_commit(false),
                 gdk::Key::w if ctrl => own.window.close(),
+                gdk::Key::e if ctrl => own.compare(),
                 gdk::Key::_1 if ctrl => own.go_to(Page::Changes),
                 gdk::Key::_2 if ctrl => own.go_to(Page::Log),
                 gdk::Key::f if ctrl && shift => {
@@ -370,11 +371,6 @@ impl GitWindow {
     pub fn go_to(self: &Rc<Self>, page: Page) {
         match page {
             Page::Changes => self.show_page(0),
-            Page::File(path) => {
-                self.wanted.replace(Some(path));
-                self.show_page(0);
-                self.read_changes();
-            }
             Page::Log => {
                 if self.history.is_empty() {
                     self.history.show(Filter::default());
@@ -418,16 +414,23 @@ impl GitWindow {
         let parts: [&gtk::Widget; 3] = [self.side.root.upcast_ref(), self.middle.upcast_ref(), self.right.upcast_ref()];
         let now = parts.iter().position(|p| focus.as_ref().is_some_and(|f| f.is_ancestor(*p)));
         let first = if self.columns.is_narrow() && !self.columns.is_open() { 1 } else { 0 };
-        let next = match (now, back) {
-            (Some(n), true) if n > first => n - 1,
-            (Some(_), true) => 2,
-            (Some(n), false) if n < 2 => n + 1,
-            _ => first,
+        let after = |n: usize| match back {
+            true => n.checked_sub(1).filter(|n| *n >= first).unwrap_or(2),
+            false => Some(n + 1).filter(|n| *n < 3).unwrap_or(first),
         };
-        match next {
-            1 => self.focus_list(),
-            n => parts[n].child_focus(gtk::DirectionType::TabForward),
-        };
+        // A part with nothing in it is left out
+        let mut next = now.map_or(first, after);
+        for _ in 0..3 {
+            let is_there = match next {
+                1 => self.focus_list(),
+                2 if self.page.get() == 1 => self.history.focus_files(),
+                n => parts[n].child_focus(gtk::DirectionType::TabForward),
+            };
+            if is_there {
+                break;
+            }
+            next = after(next);
+        }
     }
 
     fn show_buttons(&self) {
@@ -496,6 +499,11 @@ impl GitWindow {
                 }));
             }
             list.push(entry("gitHistory", t("Show History"), |w, p| w.show_place(p)));
+            list.push(entry("gitDiff", t("Compare with the Main Branch"), |w, p| {
+                if let Place::Branch(branch) = p {
+                    w.compare_with_main(branch);
+                }
+            }));
             list.push(entry("plus", t("New Branch Here…"), |w, p| {
                 if let Place::Branch(branch) = p {
                     w.app.new_branch(&Desk::Window(w.clone()), &w.repo, Some((branch.last.id.clone(), branch.name.clone())));
@@ -506,6 +514,12 @@ impl GitWindow {
                 if let Place::Tag(tag) = p {
                     w.go_to(Page::Log);
                     w.history.go_to(&tag.last.id);
+                }
+            }));
+            list.push(entry("gitDiff", t("Compare with Files on Disk"), |w, p| {
+                if let Place::Tag(tag) = p {
+                    let before = End::named(&tag.last.id, "tags", &tag.name);
+                    w.app.compare_versions(&w.repo, Asked { before, after: End::disk(), paths: Vec::new(), file: None, note: String::new() });
                 }
             }));
         }
@@ -591,11 +605,10 @@ impl GitWindow {
             own.side.set_mine(author.as_ref().map(|a| a.1.clone()));
             let is_same =
                 own.files.list.borrow().len() == files.len() && own.files.list.borrow().iter().zip(&files).all(|(a, b)| a.change == b.change && a.checked.get() == b.checked.get());
-            let wanted = own.wanted.take();
-            if is_same && wanted.is_none() {
+            if is_same {
                 own.show_diff();
             } else {
-                own.files.set(files, wanted.as_deref());
+                own.files.set(files, None);
             }
             own.author.set_text(&match author {
                 Some((name, email)) => format!("{}\n{}", tf("As {0}, {1}", &[&name, &email]), t("It stays on this computer until you push it.")),
@@ -658,6 +671,39 @@ impl GitWindow {
         });
     }
 
+    /// The versions next to each other, in a window of their own.
+    fn compare(self: &Rc<Self>) {
+        if self.page.get() != 0 {
+            return self.history.compare();
+        }
+        let file = self.files.current().map(|c| c.path);
+        self.app.compare_versions(&self.repo, Asked { before: End::last(), after: End::disk(), paths: Vec::new(), file, note: String::new() });
+    }
+
+    /// Only what was added in a branch since it left the main one.
+    fn compare_with_main(self: &Rc<Self>, branch: &Branch) {
+        let (own, branch) = (self.clone(), branch.clone());
+        spawn(async move {
+            let desk = Desk::Window(own.clone());
+            let id = branch.last.id.clone();
+            let look = move |r: &Repository, _: &Cancel| {
+                let Some(main) = r.main_branch()? else { return Ok(None) };
+                Ok(Some((r.fork(&main, &id)?, r.distance(&main, &id)?, main)))
+            };
+            let Some(found) = own.app.run_git(&desk, &own.repo, t("Compare Versions"), None, look).await else { return };
+            let Some((fork, (new, missing), main)) = found else { return own.say(t("There is no main or master branch in this repository.")) };
+            if main == branch.whole_name() {
+                return own.say(t("This is the main branch."));
+            }
+            let Some(fork) = fork else { return own.say(t("These branches have nothing in common.")) };
+            let main = main.trim_start_matches("refs/heads/").trim_start_matches("refs/remotes/");
+            let note = tf("{0} against {1}: new commits {2}, missing {3}", &[&branch.name, &main, &new, &missing]);
+            let before = End::named(&fork, "gitWindow", tf("{0} when {1} began", &[&main, &branch.name]));
+            let after = End::named(&branch.last.id, "gitWindow", &branch.name);
+            own.app.compare_versions(&own.repo, Asked { before, after, paths: Vec::new(), file: None, note });
+        });
+    }
+
     fn edit_file(self: &Rc<Self>) {
         if self.page.get() != 0 {
             return;
@@ -694,11 +740,13 @@ impl GitWindow {
             }
         }
         let count = changes.len();
+        let committed: Vec<_> = changes.iter().map(|c| c.path.clone()).collect();
         if self.app.run_git(&desk, &self.repo, title, None, move |r, _| r.commit(&text, &changes)).await.is_none() {
             return false;
         }
         self.message.buffer().set_text("");
-        self.decided.borrow_mut().clear();
+        // What was left out stays left out
+        self.decided.borrow_mut().retain(|path, _| !committed.contains(path));
         self.say(&tf("Committed files: {0}", &[&count]));
         self.app.refresh_repo(&self.repo);
         true

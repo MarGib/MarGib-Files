@@ -21,6 +21,7 @@ mod gitside;
 mod gitwindow;
 mod help;
 mod icons;
+mod keys;
 mod list;
 mod menu;
 mod multirename;
@@ -42,6 +43,7 @@ pub mod style;
 mod table;
 mod tools;
 mod update;
+mod versions;
 mod viewer;
 
 use gtk::prelude::*;
@@ -92,6 +94,7 @@ pub struct App {
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
     help: RefCell<Option<Rc<help::Help>>>,
     git: git::State,
+    versions: RefCell<Option<Rc<versions::Versions>>>,
 }
 
 thread_local! {
@@ -164,6 +167,7 @@ impl App {
             viewers: Default::default(),
             help: Default::default(),
             git: Default::default(),
+            versions: Default::default(),
         });
         app.build_window();
         app.apply_language();
@@ -559,10 +563,10 @@ impl App {
     }
 
     fn watch_keys(self: &Rc<Self>) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let app = self.clone();
-        keys.connect_key_pressed(move |_, key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
+        let keys = keys::first(move |key, code, state| if app.key(commands::plain_key(key, code), key, state) { glib::Propagation::Stop } else { glib::Propagation::Proceed });
         self.window.add_controller(keys);
+        keys::watch(&self.window);
     }
 
     /// Whether the key was for the window; the other ones go on to what has the focus.

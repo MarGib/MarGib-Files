@@ -220,6 +220,7 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .message text selection { background: @selection; color: @selection_text; }
 .hint { color: @dim; padding: 8px 10px; }
 .diffhead { padding: 7px 10px; border-bottom: 1px solid @border; min-height: 32px; }
+.pictures { padding: 12px; }
 .diffname { font-weight: 600; }
 .diffnote { padding: 6px 12px; color: @warn; font-size: 12px; border-bottom: 1px solid @border; }
 .words { padding: 9px 12px; }

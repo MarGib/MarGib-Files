@@ -193,6 +193,7 @@ fn differences_and_history() {
             Kind::Added => "added",
             Kind::Removed => "removed",
             Kind::Gap => "gap",
+            Kind::Missing => "missing",
         };
         let found: Vec<_> = diff.lines.iter().map(|l| (kind(l.kind), l.old, l.new, l.text.as_str())).collect();
         let expected: Vec<_> = c.get("lines").list().iter().map(|l| (l.at(0).text(), l.at(1).number(), l.at(2).number(), l.at(3).text())).collect();

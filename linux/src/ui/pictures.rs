@@ -23,6 +23,15 @@ pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     Some((texture.upcast(), width, height))
 }
 
+/// The same for a picture that is not a file. The library reads the size only from a file, so it becomes one for a moment.
+pub fn load_bytes(bytes: &[u8], largest: i32) -> Option<(gdk::Texture, i32, i32)> {
+    let (file, path) = glib::file_open_tmp(Some("margib-XXXXXX")).ok()?;
+    drop(file);
+    let picture = std::fs::write(&path, bytes).ok().and_then(|()| load(&path, largest));
+    let _ = std::fs::remove_file(&path);
+    picture
+}
+
 struct Request {
     page: i32,
     width: i32,

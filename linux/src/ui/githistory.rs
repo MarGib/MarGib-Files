@@ -8,12 +8,16 @@ use super::gitside::Place;
 use super::gitwindow::{GitWindow, Page};
 use super::menu::{self, Choice, Entry};
 use super::style::spawn;
+use super::tools::button;
+use super::versions::{Asked, End};
 use super::{App, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::git::branches::{Branch, Refs};
+use margib_core::git::compare::Version;
 use margib_core::git::history::{Commit, Filter, Log, Look};
 use margib_core::git::run::Stopper;
+use margib_core::git::status::Sign;
 use margib_core::git::{Problem, Repository};
 use margib_core::names::date_text;
 use margib_core::text::{t, tf};
@@ -89,6 +93,8 @@ pub struct History {
     reader: RefCell<Option<Log>>,
     reads: Cell<bool>,
     ended: Cell<bool>,
+    /// The user wants to see the oldest commit
+    to_end: Cell<bool>,
     is_read: Cell<bool>,
     /// The commit to go to when it comes
     wanted: RefCell<Option<String>>,
@@ -109,6 +115,9 @@ pub struct History {
     text_scroll: gtk::ScrolledWindow,
     files: Rc<Files>,
     diff: DiffPane,
+    compare: gtk::Button,
+    /// The commit that was marked as the first of two to compare
+    first: RefCell<Option<Commit>>,
     shown: RefCell<Option<Commit>>,
     show_number: Cell<u32>,
     diff_number: Cell<u32>,
@@ -127,6 +136,8 @@ impl History {
         let from_name = gtk::Label::builder().ellipsize(gtk::pango::EllipsizeMode::Middle).max_width_chars(18).build();
         let wrapped = |class: &str| gtk::Label::builder().xalign(0.0).wrap(true).wrap_mode(gtk::pango::WrapMode::WordChar).css_classes([class]).build();
         let vertical = |class: &str| gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes([class]).overflow(gtk::Overflow::Hidden).build();
+        let compare = button(t("Side by Side"), "button", || ());
+        set_tip(&compare, &format!("{}   Ctrl+E", t("Compare Versions")));
         let history = Rc::new(History {
             app: app.clone(),
             repo: repo.clone(),
@@ -158,6 +169,7 @@ impl History {
             reader: Default::default(),
             reads: Default::default(),
             ended: Default::default(),
+            to_end: Default::default(),
             is_read: Default::default(),
             wanted: Default::default(),
             asked: Default::default(),
@@ -173,7 +185,9 @@ impl History {
             text: wrapped("words"),
             text_scroll: gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(96).build(),
             files: Files::new(false),
-            diff: DiffPane::new(app, &[]),
+            diff: DiffPane::new(app, &[&compare]),
+            compare,
+            first: Default::default(),
             shown: Default::default(),
             show_number: Default::default(),
             diff_number: Default::default(),
@@ -311,6 +325,24 @@ impl History {
             }
         });
         let own = Rc::downgrade(self);
+        self.compare.connect_clicked(move |_| {
+            if let Some(history) = own.upgrade() {
+                history.compare();
+            }
+        });
+        let own = Rc::downgrade(self);
+        self.files.view.connect_activate(move |_, _| {
+            if let Some(history) = own.upgrade() {
+                history.compare();
+            }
+        });
+        let own = Rc::downgrade(self);
+        self.files.on_menu(move |widget, at| {
+            if let Some(history) = own.upgrade() {
+                history.show_file_menu(widget, at);
+            }
+        });
+        let own = Rc::downgrade(self);
         self.about.connect_activate_link(move |_, link| {
             if let Some(history) = own.upgrade() {
                 match link.strip_prefix("copy:") {
@@ -353,9 +385,8 @@ impl History {
                 }
             });
         }
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, state| {
+        let keys = super::keys::first(move |key, _, state| {
             let Some(history) = own.upgrade() else { return glib::Propagation::Proceed };
             match key {
                 gdk::Key::Return | gdk::Key::KP_Enter if state.contains(gdk::ModifierType::SHIFT_MASK) => history.go(Step::Previous),
@@ -366,6 +397,19 @@ impl History {
             glib::Propagation::Stop
         });
         self.search.add_controller(keys);
+        let own = Rc::downgrade(self);
+        let keys = super::keys::first(move |key, _, state| {
+            let is_end = matches!(key, gdk::Key::End | gdk::Key::KP_End) && !state.contains(gdk::ModifierType::SHIFT_MASK);
+            let Some(history) = own.upgrade() else { return glib::Propagation::Proceed };
+            // Another key means that the user does not wait for the end any more
+            history.to_end.set(is_end && !history.ended.get());
+            if !history.to_end.get() {
+                return glib::Propagation::Proceed;
+            }
+            history.read_more();
+            glib::Propagation::Stop
+        });
+        self.view.add_controller(keys);
         let keys = gtk::EventControllerKey::new();
         let own = Rc::downgrade(self);
         keys.connect_key_pressed(move |_, key, _, state| {
@@ -508,6 +552,7 @@ impl History {
         self.number.set(self.number.get() + 1);
         self.reads.set(false);
         self.ended.set(false);
+        self.to_end.set(false);
         self.reader.take();
         self.read_more();
     }
@@ -522,10 +567,15 @@ impl History {
         let (history, number, filter) = (self.clone(), self.number.get(), self.filter.borrow().clone());
         let reader = self.reader.take();
         let is_first = reader.is_none();
+        let count = match self.to_end.get() {
+            _ if is_first => FIRST,
+            true => usize::MAX,
+            false => PAGE,
+        };
         spawn(async move {
             let read = move || {
                 let mut log = reader.map_or_else(|| repository.log(&filter), Ok)?;
-                let page = log.next(if is_first { FIRST } else { PAGE })?;
+                let page = log.next(count)?;
                 Ok::<_, Problem>((page, log))
             };
             let Ok(answer) = gio::spawn_blocking(read).await else { return };
@@ -533,7 +583,6 @@ impl History {
                 return;
             }
             history.reads.set(false);
-            let count = if is_first { FIRST } else { PAGE };
             match answer {
                 Ok((page, log)) => {
                     history.ended.set(page.len() < count);
@@ -600,6 +649,14 @@ impl History {
         }
         if count == 0 {
             self.show_chosen();
+        }
+        if self.to_end.get() {
+            if self.ended.get() {
+                self.to_end.set(false);
+                self.choose(count.saturating_sub(1) as u32, true);
+            } else {
+                self.read_more();
+            }
         }
         self.go_on();
     }
@@ -959,6 +1016,58 @@ impl History {
         }
     }
 
+    fn compare_ends(self: &Rc<Self>, before: End, after: End, file: Option<PathBuf>) {
+        self.app.compare_versions(&self.repo, Asked { before, after, paths: Vec::new(), file, note: String::new() });
+    }
+
+    /// What is selected: a commit with the one before it, two commits, or the files with the last commit.
+    pub fn compare(self: &Rc<Self>) {
+        let rows = self.chosen();
+        let commits: Vec<Commit> = rows.iter().filter_map(|r| self.line_of(*r)).filter_map(|n| self.lines.borrow().get(n).map(|l| l.commit.clone())).collect();
+        match commits.as_slice() {
+            [commit] => self.compare_ends(End::before(commit), End::commit(commit), self.files.current().map(|c| c.path)),
+            // The older one is further down
+            [newer, .., older] => self.compare_ends(End::commit(older), End::commit(newer), None),
+            [] => self.compare_ends(End::last(), End::disk(), None),
+        }
+    }
+
+    fn show_file_menu(self: &Rc<Self>, widget: &gtk::Widget, at: (f64, f64)) {
+        let (Some(change), Some(commit)) = (self.files.current(), self.shown.borrow().clone()) else { return };
+        let entry = |symbol: &'static str, title: &str, run: fn(&Rc<History>, PathBuf, Commit)| {
+            let (own, path, commit) = (self.clone(), change.path.clone(), commit.clone());
+            Entry::Choice(Choice { symbol, ..Choice::new(title, || false, move || run(&own, path.clone(), commit.clone())) })
+        };
+        let mut list = vec![entry("gitDiff", t("Compare Versions"), |h, _, _| h.compare()), entry("gitHistory", t("History of This File"), |h, path, _| h.show_path(path, true))];
+        if change.sign != Sign::Deleted && !change.is_folder {
+            list.push(entry("exportList", t("Save This Version As…"), |h, path, commit| h.save_version(path, commit)));
+        }
+        list.push(Entry::Line);
+        list.push(entry("copy", t("Copy Path"), |h, path, _| h.copy(&h.repo.place.root.join(path).to_string_lossy(), t("Path copied."))));
+        menu::popup(&self.app, widget, Some(at), list);
+    }
+
+    fn save_version(self: &Rc<Self>, path: PathBuf, commit: Commit) {
+        let Some(owner) = self.owner() else { return };
+        let history = self.clone();
+        spawn(async move {
+            let title = t("Save This Version As");
+            let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let name = match name.rsplit_once('.').filter(|n| !n.0.is_empty()) {
+                Some((start, end)) => format!("{start} ({}).{end}", short(&commit.id)),
+                None => format!("{name} ({})", short(&commit.id)),
+            };
+            let dialog = gtk::FileDialog::builder().title(title).initial_name(name).build();
+            if let Some(folder) = history.repo.place.root.join(&path).parent() {
+                dialog.set_initial_folder(Some(&gio::File::for_path(folder)));
+            }
+            let Some(to) = dialog.save_future(Some(&owner.window)).await.ok().and_then(|f| f.path()) else { return };
+            let read = move |r: &Repository, _: &margib_core::Cancel| r.content(&Version::Commit(commit.id.clone()), &path, u64::MAX);
+            let Some(content) = history.app.run_git(&history.desk(), &history.repo, title, None, read).await else { return };
+            write_file(&owner, title, to, content.bytes).await;
+        });
+    }
+
     fn show_menu(self: &Rc<Self>, row: u32, widget: &gtk::Widget, at: (f64, f64)) {
         let Some(line) = self.line_of(row).and_then(|n| self.lines.borrow().get(n).cloned()) else { return };
         let commit = line.commit.clone();
@@ -968,6 +1077,29 @@ impl History {
             Entry::Choice(Choice { symbol, ..Choice::new(title, || false, move || run(&own)) })
         };
         let mut list = Vec::new();
+        if self.chosen().len() == 2 {
+            list.push(entry("gitDiff", t("Compare Selected").into(), Box::new(|h| h.compare())));
+        }
+        let own = commit.clone();
+        list.push(entry("gitDiff", t("Compare with Files on Disk").into(), Box::new(move |h| h.compare_ends(End::commit(&own), End::disk(), None))));
+        let first = self.first.borrow().clone();
+        if let Some(first) = first.filter(|f| f.id != commit.id) {
+            let title = tf("Compare with {0}, Marked First", &[&short(&first.id)]);
+            let own = commit.clone();
+            list.push(entry("gitDiff", title, Box::new(move |h| h.compare_ends(End::commit(&first), End::commit(&own), None))));
+        }
+        let own = commit.clone();
+        list.push(entry(
+            "check",
+            t("Mark as First to Compare").into(),
+            Box::new(move |h| {
+                h.first.replace(Some(own.clone()));
+                if let Some(owner) = h.owner() {
+                    owner.say(t("Now choose the other commit from its menu."));
+                }
+            }),
+        ));
+        list.push(Entry::Line);
         let id = commit.id.clone();
         let short_name = name.clone();
         list.push(entry("plus", t("New Branch Here…").into(), Box::new(move |h| h.app.new_branch(&h.desk(), &h.repo, Some((id.clone(), short_name.clone()))))));
@@ -1009,17 +1141,16 @@ impl History {
                 dialog.set_initial_folder(Some(&gio::File::for_path(folder)));
             }
             let Some(path) = dialog.save_future(Some(&owner.window)).await.ok().and_then(|f| f.path()) else { return };
-            let to = path.clone();
-            match gio::spawn_blocking(move || std::fs::write(to, patch)).await {
-                Ok(Ok(())) => owner.say(&tf("Saved: {0}", &[&path.file_name().unwrap_or_default().to_string_lossy()])),
-                Ok(Err(e)) => dialogs::info(&owner.window, title, &e.to_string()),
-                Err(_) => {}
-            }
+            write_file(&owner, title, path, patch).await;
         });
     }
 
     pub fn show_place(self: &Rc<Self>, place: &Place) {
         self.show_from(Some(place.whole_name()));
+    }
+
+    pub fn focus_files(&self) -> bool {
+        self.files.current().is_some() && self.files.view.grab_focus()
     }
 
     pub fn focus(&self) -> bool {
@@ -1073,6 +1204,15 @@ fn about_row(commit: &Commit, marks: &[Mark]) -> String {
 }
 
 /// As long as people write it.
+async fn write_file(owner: &Rc<GitWindow>, title: &str, path: PathBuf, bytes: Vec<u8>) {
+    let to = path.clone();
+    match gio::spawn_blocking(move || std::fs::write(to, bytes)).await {
+        Ok(Ok(())) => owner.say(&tf("Saved: {0}", &[&path.file_name().unwrap_or_default().to_string_lossy()])),
+        Ok(Err(e)) => dialogs::info(&owner.window, title, &e.to_string()),
+        Err(_) => {}
+    }
+}
+
 pub fn short(id: &str) -> &str {
     &id[..id.len().min(7)]
 }

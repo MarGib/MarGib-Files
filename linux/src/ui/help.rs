@@ -99,9 +99,8 @@ impl Help {
                 help.list_topics();
             }
         });
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, code, mods| {
+        let keys = super::keys::first(move |key, code, mods| {
             let Some(help) = own.upgrade() else { return glib::Propagation::Proceed };
             let by_page = |down: bool| {
                 let place = help.scroll.vadjustment();

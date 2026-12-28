@@ -37,6 +37,7 @@ pub fn frame(parent: &impl IsA<gtk::Window>, title: &str, width: i32) -> (gtk::W
         glib::Propagation::Stop
     });
     window.add_controller(keys);
+    super::keys::watch(&window);
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).css_classes(["dialogbody"]).build();
     window.set_child(Some(&content));
     (window, content)

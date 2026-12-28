@@ -171,9 +171,8 @@ impl Viewer {
     }
 
     fn watch(self: &Rc<Self>) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, code, state| {
+        let keys = super::keys::first(move |key, code, state| {
             let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
             let key = super::commands::plain_key(key, code);
             let editor = viewer.editor.get();

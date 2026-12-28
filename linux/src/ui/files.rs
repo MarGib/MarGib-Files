@@ -38,6 +38,8 @@ pub fn sign_word(sign: Sign) -> &'static str {
     })
 }
 
+/// The row that was asked and the place in it
+type MenuHandler = RefCell<Option<Rc<dyn Fn(&gtk::Widget, (f64, f64))>>>;
 type Handler = RefCell<Option<Rc<dyn Fn()>>>;
 
 pub struct Files {
@@ -48,6 +50,7 @@ pub struct Files {
     pub list: RefCell<Rc<Vec<File>>>,
     selected: Handler,
     checked: Handler,
+    menu: MenuHandler,
     is_filling: Cell<bool>,
 }
 
@@ -64,8 +67,17 @@ impl Files {
         let selection = gtk::SingleSelection::new(Some(rows.clone()));
         let view = gtk::ListView::builder().model(&selection).css_classes(["files"]).vexpand(true).build();
         let root = gtk::ScrolledWindow::builder().child(&view).hscrollbar_policy(gtk::PolicyType::Never).build();
-        let files =
-            Rc::new(Files { root, view, rows, selection, list: Default::default(), selected: Default::default(), checked: Default::default(), is_filling: Default::default() });
+        let files = Rc::new(Files {
+            root,
+            view,
+            rows,
+            selection,
+            list: Default::default(),
+            selected: Default::default(),
+            checked: Default::default(),
+            menu: Default::default(),
+            is_filling: Default::default(),
+        });
         let factory = gtk::SignalListItemFactory::new();
         let own = Rc::downgrade(&files);
         factory.connect_setup(move |_, item| {
@@ -84,9 +96,8 @@ impl Files {
                 call(&files.selected);
             }
         });
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(&files);
-        keys.connect_key_pressed(move |_, key, _, _| match own.upgrade().filter(|_| has_checks && key == gdk::Key::space) {
+        let keys = super::keys::first(move |key, _, _| match own.upgrade().filter(|_| has_checks && key == gdk::Key::space) {
             Some(files) => {
                 files.toggle(files.selection.selected() as usize);
                 glib::Propagation::Stop
@@ -94,11 +105,30 @@ impl Files {
             None => glib::Propagation::Proceed,
         });
         files.view.add_controller(keys);
+        let keys = gtk::EventControllerKey::new();
+        let own = Rc::downgrade(&files);
+        keys.connect_key_pressed(move |_, key, _, state| {
+            let is_menu = key == gdk::Key::Menu || key == gdk::Key::F10 && state.contains(gdk::ModifierType::SHIFT_MASK);
+            let Some(files) = own.upgrade().filter(|_| is_menu) else { return glib::Propagation::Proceed };
+            let widget = files.view.focus_child().unwrap_or_else(|| files.view.clone().upcast());
+            files.show_menu(&widget, (40.0, f64::from(widget.height())));
+            glib::Propagation::Stop
+        });
+        files.view.add_controller(keys);
         files
     }
 
     fn make_row(self: &Rc<Self>, item: &gtk::ListItem, has_checks: bool) -> gtk::Box {
         let line = gtk::Box::builder().spacing(8).build();
+        let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+        let (own, item_of) = (Rc::downgrade(self), item.downgrade());
+        click.connect_released(move |click, _, x, y| {
+            if let (Some(files), Some(item), Some(row)) = (own.upgrade(), item_of.upgrade(), click.widget()) {
+                files.selection.set_selected(item.position());
+                files.show_menu(&row, (x, y));
+            }
+        });
+        line.add_controller(click);
         if has_checks {
             let check = gtk::CheckButton::builder().focusable(false).build();
             let (own, item) = (Rc::downgrade(self), item.downgrade());
@@ -194,6 +224,21 @@ impl Files {
         self.list.borrow().get(self.selection.selected() as usize).map(|f| f.change.clone())
     }
 
+    pub fn position(&self) -> usize {
+        self.selection.selected() as usize
+    }
+
+    /// Goes to the next file or to the one before. False at the end.
+    pub fn step(&self, back: bool) -> bool {
+        let at = self.selection.selected();
+        let next = if back { at.checked_sub(1) } else { Some(at + 1).filter(|n| *n < self.rows.n_items()) };
+        if let Some(next) = next {
+            self.selection.set_selected(next);
+            self.view.scroll_to(next, gtk::ListScrollFlags::NONE, None);
+        }
+        next.is_some()
+    }
+
     pub fn chosen(&self) -> Vec<Change> {
         self.list.borrow().iter().filter(|f| f.checked.get()).map(|f| f.change.clone()).collect()
     }
@@ -221,6 +266,18 @@ impl Files {
         self.rows.splice(0, count, &rows);
         self.selection.set_selected(at);
         self.is_filling.set(false);
+    }
+
+    fn show_menu(&self, widget: &gtk::Widget, at: (f64, f64)) {
+        let run = self.menu.borrow().clone();
+        if let Some(run) = run.filter(|_| self.current().is_some()) {
+            run(widget, at);
+        }
+    }
+
+    /// Shows a menu for the current file.
+    pub fn on_menu(&self, run: impl Fn(&gtk::Widget, (f64, f64)) + 'static) {
+        self.menu.replace(Some(Rc::new(run)));
     }
 
     pub fn on_select(&self, run: impl Fn() + 'static) {

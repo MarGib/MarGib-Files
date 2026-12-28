@@ -124,7 +124,7 @@ impl DiffPane {
         self.view.set_language(None);
         self.view.buffer().set_text(&texts.join("\n"));
         self.view.set_language(syntax::detect(&change.path.file_name().unwrap_or_default().to_string_lossy(), diff.lines.first().map_or("", |l| l.text.as_str())));
-        self.view.set_rows(diff.lines.iter().zip(words).map(|(l, words)| Row { kind: l.kind, old: l.old, new: l.new, words }).collect());
+        self.view.set_rows(diff.lines.iter().zip(words).map(|(l, words)| Row { kind: l.kind, old: l.old, new: l.new, words, before: None }).collect());
         self.pages.set_visible_child(&self.scroll);
         let scroll = self.scroll.clone();
         gtk::glib::idle_add_local_once(move || {

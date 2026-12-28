@@ -41,9 +41,12 @@ mod imp {
     }
 
     impl Split {
-        /// Where the gap begins. No side gets narrower than it can be.
+        /// Where the gap begins. No side gets narrower than it can be. Without the left one the right one gets everything.
         pub fn place(&self, width: i32) -> i32 {
             let Some(sides) = self.sides.get() else { return 0 };
+            if !sides[0].get_visible() {
+                return -GAP;
+            }
             let [left, right] = sides.each_ref().map(|s| s.measure(gtk::Orientation::Horizontal, -1).0);
             let wanted = ((width - GAP) as f64 * self.part.get()).round() as i32;
             wanted.min(width - GAP - right).max(left)
@@ -53,6 +56,9 @@ mod imp {
     impl WidgetImpl for Split {
         fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
             let Some(sides) = self.sides.get() else { return (0, 0, -1, -1) };
+            if !sides[0].get_visible() {
+                return sides[1].measure(orientation, -1);
+            }
             let [a, b] = sides.each_ref().map(|s| s.measure(orientation, -1));
             if orientation == gtk::Orientation::Horizontal { (a.0 + GAP + b.0, a.1 + GAP + b.1, -1, -1) } else { (a.0.max(b.0), a.1.max(b.1), -1, -1) }
         }
@@ -60,7 +66,9 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, _: i32) {
             let Some([left, right]) = self.sides.get() else { return };
             let place = self.place(width);
-            left.allocate(place, height, -1, None);
+            if left.get_visible() {
+                left.allocate(place, height, -1, None);
+            }
             let start = place + GAP;
             right.allocate(width - start, height, -1, Some(gsk::Transform::new().translate(&gtk::graphene::Point::new(start as f32, 0.0))));
         }

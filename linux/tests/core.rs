@@ -394,3 +394,17 @@ fn a_link_to_a_server_is_a_server() {
     assert!(!is_near(&p.at.join("server/file")) && !is_near(&p.at.join("second")) && !is_near(&p.at.join("near/../second/file")));
     assert!(is_near(&p.at.join("loop")));
 }
+
+/// Two changes far from each other in a long text stay two small ones.
+#[test]
+fn long_texts_are_compared_well() {
+    use margib_core::diff::{Kind, compare};
+    let old: Vec<String> = (0..12_000).map(|n| if n % 3 == 0 { String::new() } else { format!("line {n}") }).collect();
+    let mut new = old.clone();
+    new.insert(1, "first".into());
+    new.insert(11_000, "last".into());
+    new.remove(6_000);
+    let lines = |of: &[String]| compare(&old.iter().map(String::as_str).collect::<Vec<_>>(), &of.iter().map(String::as_str).collect::<Vec<_>>());
+    let differ: Vec<_> = lines(&new).into_iter().filter(|r| r.kind != Kind::Same).map(|r| (r.kind, r.left, r.right)).collect();
+    assert_eq!(differ.len(), 3, "{differ:?}");
+}

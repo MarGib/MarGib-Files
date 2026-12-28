@@ -172,9 +172,8 @@ impl Table {
 
     /// Space on a row; the table would only select it.
     pub fn on_space(&self, run: impl Fn(usize) + 'static) {
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let selection = self.selection.downgrade();
-        keys.connect_key_pressed(move |_, key, _, state| {
+        let keys = super::keys::first(move |key, _, state| {
             if key != gdk::Key::space || state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK) {
                 return glib::Propagation::Proceed;
             }

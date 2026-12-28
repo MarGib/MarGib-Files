@@ -722,3 +722,44 @@ fn a_missing_git_is_no_error() {
     assert!(Git::at(Path::new("/nonexistent/git")).is_none() && Git::at(Path::new("/bin/true")).is_none());
     assert!(matches!(Problem::from(Error::Cancelled), Problem::Cancelled));
 }
+
+#[test]
+fn two_versions_side_by_side() {
+    use margib_core::git::compare::{Comparison, Content, Piece, Version};
+    let set = Folder::new("compare");
+    let r = set.repository("r");
+    let text = |n: usize| (1..=n).map(|n| format!("line {n}\n")).collect::<String>();
+    set.write("r/long.txt", &text(40));
+    set.write("r/sub/b.txt", "x\n");
+    set.git("r", &["add", "."]);
+    set.git("r", &["commit", "-qm", "Second"]);
+    let id = r.present().unwrap().unwrap();
+    set.write("r/long.txt", &text(41).replace("line 3\n", "line three\n"));
+    set.write("r/new.txt", "new\n");
+    std::fs::remove_file(r.place.root.join("sub/b.txt")).unwrap();
+    let list = |a: &Version, b: &Version, paths: &[&str]| -> Vec<String> {
+        r.compare_files(a, b, paths).unwrap().iter().map(|(c, n)| format!("{:?} {} {n:?}", c.sign, c.path.display())).collect()
+    };
+    let disk = Version::Disk;
+    assert_eq!(list(&Version::Last, &disk, &[]), ["Changed long.txt Some((2, 1))", "New new.txt None", "Deleted sub/b.txt Some((0, 1))"]);
+    assert_eq!(list(&disk, &Version::Last, &[]), ["Changed long.txt Some((1, 2))", "Deleted new.txt None", "New sub/b.txt Some((1, 0))"]);
+    assert_eq!(list(&Version::Last, &disk, &["sub"]), ["Deleted sub/b.txt Some((0, 1))"]);
+    assert_eq!(list(&Version::Nothing, &Version::Commit(id), &["a.txt"]), ["New a.txt Some((3, 0))"]);
+
+    let content = |v: &Version, path: &str| r.content(v, Path::new(path), 1 << 20).unwrap();
+    assert!(content(&Version::Last, "new.txt").is_missing && content(&disk, "sub/b.txt").is_missing);
+    assert_eq!(r.content(&Version::Last, Path::new("long.txt"), 10).unwrap().size, text(40).len() as u64);
+    let both = Comparison::new([content(&Version::Last, "long.txt"), content(&disk, "long.txt")], "long.txt", false);
+    assert_eq!((both.counts, both.blocks.as_slice()), ((2, 1), [2..3, 40..41].as_slice()));
+    let folded: Vec<_> = both.pieces(|_| false).into_iter().filter(|p| matches!(p, Piece::Fold(_))).collect();
+    assert_eq!(folded, [Piece::Fold(6..37)]);
+    assert_eq!(both.pieces(|start| start == 6), (0..41).map(Piece::Line).collect::<Vec<_>>());
+
+    let of = |text: &str| Content { bytes: text.into(), size: text.len() as u64, is_missing: false };
+    let spaces = |skip| Comparison::new([of("a b\n  c\n"), of("a  b\nc\n")], "x.txt", skip).blocks.len();
+    assert_eq!((spaces(false), spaces(true)), (1, 0));
+    // A comment that began in what is hidden is still a comment
+    let code = format!("/* a\n{}*/ int x;\n", "b\n".repeat(20));
+    let both = Comparison::new([of(&code), of(&code.replace("int x", "int y"))], "x.c", false);
+    assert_ne!(both.lines[21][1].before, Default::default());
+}

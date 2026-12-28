@@ -223,9 +223,8 @@ impl Side {
             }
         });
         // From the field down to the list, and back out of the search
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, _| {
+        let keys = super::keys::first(move |key, _, _| {
             let Some(side) = own.upgrade() else { return glib::Propagation::Proceed };
             match key {
                 gdk::Key::Down | gdk::Key::KP_Down => side.go_to_list(),

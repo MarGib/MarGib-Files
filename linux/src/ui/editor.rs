@@ -281,9 +281,8 @@ impl Editor {
                 }
             });
         }
-        let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let own = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, state| {
+        let keys = super::keys::first(move |key, _, state| {
             let used = own.upgrade().is_some_and(|editor| editor.editing.get() && editor.typing_key(key, mods_of(state)));
             if used { glib::Propagation::Stop } else { glib::Propagation::Proceed }
         });
@@ -776,9 +775,8 @@ impl Editor {
             }
         });
         for (entry, replaces) in [(&self.find, false), (&self.with, true)] {
-            let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
             let own = Rc::downgrade(self);
-            keys.connect_key_pressed(move |_, key, _, state| {
+            let keys = super::keys::first(move |key, _, state| {
                 let Some(editor) = own.upgrade().filter(|_| matches!(key, gdk::Key::Return | gdk::Key::KP_Enter)) else { return glib::Propagation::Proceed };
                 if replaces {
                     editor.replace_one()

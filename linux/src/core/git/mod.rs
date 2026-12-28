@@ -4,6 +4,7 @@
 pub mod address;
 pub mod branches;
 pub mod changes;
+pub mod compare;
 pub mod config;
 pub mod history;
 pub mod lanes;

@@ -21,6 +21,8 @@ pub enum Kind {
     Removed,
     /// Between two parts, with nothing to show
     Gap,
+    /// The other version has a line here, and this one has none
+    Missing,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -182,7 +184,7 @@ impl Repository {
     }
 
     /// The last commit, or nothing at all before the first one.
-    fn base(&self) -> Result<OsString> {
+    pub(super) fn base(&self) -> Result<OsString> {
         let answer = self.ask(["rev-parse", "--quiet", "--verify", "HEAD^{commit}"]).answer()?;
         match answer.code {
             0 => Ok("HEAD".into()),

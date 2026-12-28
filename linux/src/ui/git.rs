@@ -9,6 +9,7 @@ use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::style::spawn;
 use super::tools::{button, field};
+use super::versions::{Asked, End, Versions};
 use super::{App, label};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -161,6 +162,7 @@ impl Default for State {
 pub enum Desk {
     Main,
     Window(Rc<GitWindow>),
+    Versions(Rc<Versions>),
 }
 
 impl Desk {
@@ -168,6 +170,7 @@ impl Desk {
         match self {
             Desk::Main => app.window.clone().upcast(),
             Desk::Window(own) => own.window.clone(),
+            Desk::Versions(own) => own.window.clone(),
         }
     }
 
@@ -176,6 +179,7 @@ impl Desk {
         match self {
             Desk::Main => app.toast(text),
             Desk::Window(own) => own.say(text),
+            Desk::Versions(own) => own.say(text),
         }
     }
 }
@@ -314,9 +318,10 @@ impl App {
     }
 
     /// Only repositories on the screen are watched.
-    fn watch_repos(self: &Rc<Self>) {
+    pub fn watch_repos(self: &Rc<Self>) {
         for repo in self.git.known.borrow().iter() {
             let is_shown = (0..2).any(|side| self.repo_of(side).is_some_and(|r| Rc::ptr_eq(&r, repo))) || self.git.windows.borrow().iter().any(|w| Rc::ptr_eq(&w.repo, repo));
+            let is_shown = is_shown || self.versions.borrow().as_ref().is_some_and(|v| Rc::ptr_eq(&v.repo(), repo));
             if !is_shown {
                 repo.monitors.take();
             } else if repo.monitors.borrow().is_empty() && disks::is_built_in(&repo.place.own) {
@@ -397,6 +402,10 @@ impl App {
         }
         let windows: Vec<_> = self.git.windows.borrow().iter().filter(|w| Rc::ptr_eq(&w.repo, repo)).cloned().collect();
         windows.iter().for_each(|w| w.show_status());
+        let versions = self.versions.borrow().clone();
+        if let Some(versions) = versions.filter(|v| Rc::ptr_eq(&v.repo(), repo)) {
+            versions.refresh();
+        }
     }
 
     /// Asks which names in the list Git passes over.
@@ -531,6 +540,7 @@ impl App {
                 own.show_work(note, Some(cancel));
                 0
             }
+            Desk::Versions(_) => 0,
         };
         let (app, desk, plain) = (self.clone(), desk.clone(), note.trim_end_matches('…').to_string());
         let (cancel, is_over) = (cancel.clone(), is_over.clone());
@@ -543,6 +553,7 @@ impl App {
                 match &desk {
                     Desk::Main => app.change_note(number, &tf("{0}   Esc cancels", &[&text])),
                     Desk::Window(own) => own.show_work(&text, Some(&cancel)),
+                    Desk::Versions(_) => {}
                 }
             }
             glib::ControlFlow::Continue
@@ -557,6 +568,7 @@ impl App {
                 self.hide_note(number);
             }
             Desk::Window(own) => own.show_work("", None),
+            Desk::Versions(_) => {}
         }
     }
 
@@ -742,13 +754,20 @@ impl App {
 
     pub fn show_git_diff(self: &Rc<Self>) {
         let Some((repo, path, is_file)) = self.git_item() else { return };
+        let folder = self.list().folder();
+        let selected: Vec<_> = self.list().selected().into_iter().filter_map(|i| repo.place.relative(&folder.path_of(&folder.items[i as usize]))).collect();
+        if selected.len() > 1 {
+            return self.compare_versions(&repo, Asked { before: End::last(), after: End::disk(), paths: selected, file: None, note: String::new() });
+        }
         let is_changed = repo
             .status
             .borrow()
             .as_ref()
             .is_none_or(|s| s.changes.iter().any(|c| c.path == path || path.starts_with(&c.path) && c.is_folder || !is_file && c.path.starts_with(&path)));
         if is_changed {
-            GitWindow::open(self, &repo, Page::File(path));
+            // The whole repository when it was asked for the folder of all of it
+            let paths = if path.as_os_str().is_empty() { Vec::new() } else { vec![path] };
+            self.compare_versions(&repo, Asked { before: End::last(), after: End::disk(), paths, file: None, note: String::new() });
         } else {
             self.toast(t("Nothing has changed here since the last commit."));
         }

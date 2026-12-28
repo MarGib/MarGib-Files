@@ -1,6 +1,7 @@
 //! A field with text: numbers of lines, colors of the language, and marks for everything that was found.
 //! Only lines on the screen are colored, so a large file opens as fast as a small one.
 
+use super::icons::draw_symbol;
 use super::options::CodeOptions;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
@@ -33,15 +34,30 @@ pub struct Row {
     pub new: Option<usize>,
     /// The words that differ from the other version of the line
     pub words: Vec<Part>,
+    /// What the language was in the middle of before this line. Without it the lines above say so.
+    pub before: Option<State>,
 }
 
 /// Behind a line that was added, removed or left out.
 fn tint(c: &Colors, kind: Kind) -> Option<Color> {
     match kind {
-        Kind::Same => None,
+        Kind::Same | Kind::Missing => None,
         Kind::Gap => Some(c.stripe),
         Kind::Added => Some(c.line(c.good)),
         Kind::Removed => Some(c.line(c.bad)),
+    }
+}
+
+/// The background of a line. Slanting lines stand where the other version has something and this one has nothing.
+fn fill_row(snapshot: &gtk::Snapshot, c: &Colors, kind: Kind, area: &graphene::Rect) {
+    if kind == Kind::Missing {
+        const STEP: f32 = 7.0;
+        let (from, to) = (graphene::Point::new(0.0, 0.0), graphene::Point::new(STEP, STEP));
+        let (light, dark) = (rgba(c.bg), rgba(c.stripe));
+        let stops = [(0.0, light), (0.5, light), (0.5, dark), (1.0, dark)].map(|(at, color)| gsk::ColorStop::new(at, color));
+        snapshot.append_repeating_linear_gradient(area, &from, &to, &stops);
+    } else if let Some(fill) = tint(c, kind) {
+        snapshot.append_color(&rgba(fill), area);
     }
 }
 
@@ -62,7 +78,13 @@ mod imp {
         pub(super) same_words: RefCell<Vec<Span>>,
         pub(super) brackets: RefCell<Vec<Span>>,
         pub(super) spaces: Cell<bool>,
+        /// Lines left out are not a part of the text, and stand back behind it
+        pub(super) quiet: OnceCell<gtk::TextTag>,
         pub(super) rows: RefCell<Option<Vec<Row>>>,
+        /// The rows are only one of the two versions
+        pub(super) is_side: Cell<bool>,
+        /// The lines of the difference that the user has come to
+        pub(super) current: RefCell<Range<usize>>,
         pub(super) scroll: RefCell<Option<(gtk::Adjustment, glib::SignalHandlerId)>>,
     }
 
@@ -179,6 +201,9 @@ impl CodeView {
         if let Some(plain) = buffer.create_tag(Some("plain"), &[]) {
             let _ = imp.plain.set(plain);
         }
+        if let Some(quiet) = buffer.create_tag(Some("quiet"), &[]) {
+            let _ = imp.quiet.set(quiet);
+        }
         imp.lines.replace(vec![Line::default()]);
 
         let changed = |act: fn(&CodeView, i32, i32, i32)| {
@@ -256,6 +281,31 @@ impl CodeView {
         self.set_gutter(gtk::TextWindowType::Left, Some(&self.imp().numbers));
         self.imp().numbers.queue_resize();
         self.queue_draw();
+    }
+
+    /// The same for one of two versions next to each other: one number, and room where the other one has more lines.
+    pub fn set_side(&self, rows: Vec<Row>) {
+        self.imp().is_side.set(true);
+        self.set_rows(rows);
+    }
+
+    pub fn set_current(&self, lines: Range<usize>) {
+        self.imp().current.replace(lines);
+        self.imp().numbers.queue_draw();
+    }
+
+    /// The line at a height inside of the window.
+    pub fn line_at(&self, y: f64) -> usize {
+        self.line_at_y(self.window_to_buffer_coords(gtk::TextWindowType::Widget, 0, y as i32).1).0.line() as usize
+    }
+
+    /// Brings a line to the upper part of the window.
+    pub fn show_line(&self, line: usize) {
+        let buffer = self.buffer();
+        if let Some(at) = buffer.iter_at_line(line as i32) {
+            buffer.place_cursor(&at);
+            self.follow_cursor();
+        }
     }
 
     /// None for a text without colors.
@@ -336,13 +386,18 @@ impl CodeView {
             if let Some(plain) = imp.plain.get() {
                 plain.set_foreground_rgba(Some(&rgba(theme.color.text)));
             }
+            if let Some(quiet) = imp.quiet.get() {
+                quiet.set_foreground_rgba(Some(&rgba(theme.color.dim)));
+            }
         }
         let buffer = self.buffer();
         let area = self.visible_lines();
         let mut lines = imp.lines.borrow_mut();
         let last = (area.end as usize + 20).min(lines.len());
         let first = (area.start as usize).saturating_sub(20);
-        if let Some(language) = imp.language.get() {
+        let rows = imp.rows.borrow();
+        let row_at = |n: usize| rows.as_ref().and_then(|r| r.get(n));
+        if let Some(language) = imp.language.get().filter(|_| row_at(0).is_none_or(|r| r.before.is_none())) {
             // From the first line that is not known, but only as far as the screen
             let mut pieces = Vec::new();
             for n in 0..last {
@@ -368,11 +423,16 @@ impl CodeView {
             let Some(start) = buffer.iter_at_line(n as i32) else { continue };
             let mut end = start;
             end.forward_line();
-            for tag in tags.iter().chain(imp.plain.get()) {
+            for tag in tags.iter().chain(imp.plain.get()).chain(imp.quiet.get()) {
                 buffer.remove_tag(tag, &start, &end);
             }
+            if let (Some(Kind::Gap), Some(quiet)) = (row_at(n).map(|r| r.kind), imp.quiet.get()) {
+                buffer.apply_tag(quiet, &start, &end);
+                continue;
+            }
             let Some(language) = imp.language.get() else { continue };
-            let before = if n > 0 { lines[n - 1].end.clone() } else { State::None };
+            let known = row_at(n).and_then(|r| r.before.clone());
+            let before = known.unwrap_or_else(|| if n > 0 { lines[n - 1].end.clone() } else { State::None });
             let mut pieces = Vec::new();
             color(language, &self.line_text(n as i32), before, &mut pieces);
             for piece in pieces {
@@ -381,7 +441,7 @@ impl CodeView {
                     buffer.apply_tag(&tags[piece.role as usize], &from, &to);
                 }
             }
-            if let (Some(row), Some(plain)) = (imp.rows.borrow().as_ref().and_then(|r| r.get(n)), imp.plain.get()) {
+            if let (Some(row), Some(plain)) = (row_at(n), imp.plain.get()) {
                 for word in &row.words {
                     if let (Some(from), Some(to)) = (buffer.iter_at_line_index(n as i32, word.start as i32), buffer.iter_at_line_index(n as i32, word.end as i32)) {
                         buffer.apply_tag(plain, &from, &to);
@@ -480,9 +540,9 @@ impl CodeView {
         if let Some(rows) = imp.rows.borrow().as_ref() {
             for line in self.visible_lines() {
                 let Some(row) = rows.get(line as usize) else { break };
-                if let (Some(fill), Some(at)) = (tint(c, row.kind), buffer.iter_at_line(line)) {
+                if let Some(at) = buffer.iter_at_line(line).filter(|_| row.kind != Kind::Same) {
                     let (y, height) = self.line_yrange(&at);
-                    snapshot.append_color(&rgba(fill), &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
+                    fill_row(snapshot, c, row.kind, &graphene::Rect::new(screen.x() as f32, y as f32, screen.width() as f32, height as f32));
                 }
                 let fill = rgba(c.words(if row.kind == Kind::Added { c.good } else { c.bad }));
                 for word in &row.words {
@@ -492,6 +552,18 @@ impl CodeView {
                         snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, 3.0));
                         snapshot.append_color(&fill, &area);
                         snapshot.pop();
+                    }
+                }
+            }
+            let selected = self.selection();
+            for span in imp.found.borrow().iter() {
+                for area in self.areas(span).into_iter().filter(|a| a.y() < (screen.y() + screen.height()) as f32 && a.y() + a.height() > screen.y() as f32) {
+                    let area = gsk::RoundedRect::from_rect(area, 3.0);
+                    snapshot.push_rounded_clip(&area);
+                    snapshot.append_color(&rgba(c.found()), area.bounds());
+                    snapshot.pop();
+                    if *span == selected {
+                        snapshot.append_border(&area, &[2.0; 4], &[rgba(c.accent); 4]);
                     }
                 }
             }
@@ -567,10 +639,14 @@ impl CodeView {
     fn numbers_width(&self) -> i32 {
         if let Some(rows) = self.imp().rows.borrow().as_ref() {
             let last = rows.iter().rev().find_map(|r| r.old.max(r.new)).unwrap_or(0);
-            return 2 * (self.width_of_number(last) + ROW_GAP) + SIGN_WIDTH;
+            return self.number_columns() * (self.width_of_number(last) + ROW_GAP) + SIGN_WIDTH;
         }
         let digits = self.buffer().line_count().to_string().len().max(3);
         self.create_pango_layout(Some(&"0".repeat(digits))).pixel_size().0 + 22
+    }
+
+    fn number_columns(&self) -> i32 {
+        if self.imp().is_side.get() { 1 } else { 2 }
     }
 
     fn width_of_number(&self, number: usize) -> i32 {
@@ -582,23 +658,33 @@ impl CodeView {
         let c = &theme.color;
         let layout = self.create_pango_layout(None);
         let width = self.imp().numbers.width() as f32;
-        let column = (width - SIGN_WIDTH as f32) / 2.0;
+        let is_side = self.imp().is_side.get();
+        let column = (width - SIGN_WIDTH as f32) / self.number_columns() as f32;
+        let current = self.imp().current.borrow();
         snapshot.append_color(&rgba(c.bg), &graphene::Rect::new(0.0, 0.0, width, self.imp().numbers.height() as f32));
         let buffer = self.buffer();
         for line in self.visible_lines() {
             let (Some(at), Some(row)) = (buffer.iter_at_line(line), rows.get(line as usize)) else { break };
             let (top, height) = self.line_yrange(&at);
             let y = self.buffer_to_window_coords(gtk::TextWindowType::Widget, 0, top).1 as f32;
-            let back = tint(c, row.kind).unwrap_or(c.bg);
-            snapshot.append_color(&rgba(back), &graphene::Rect::new(0.0, y, width, height as f32));
+            let area = graphene::Rect::new(0.0, y, width, height as f32);
+            fill_row(snapshot, c, row.kind, &area);
+            if current.contains(&(line as usize)) {
+                snapshot.append_color(&rgba(c.accent), &graphene::Rect::new(0.0, y, 3.0, height as f32));
+            }
+            if row.kind == Kind::Gap && row.before.is_some() {
+                draw_symbol(snapshot, "down", width - 19.0, y + height as f32 / 2.0 - 6.5, 13.0, &rgba(c.dim));
+            }
             let sign = match row.kind {
                 Kind::Added => Some(("+", c.good)),
                 Kind::Removed => Some(("−", c.bad)),
-                Kind::Same | Kind::Gap => None,
+                Kind::Same | Kind::Gap | Kind::Missing => None,
             };
             let number = |n: Option<usize>| n.map(|n| (n.to_string(), c.dim)).unwrap_or_else(|| (String::new(), c.dim));
             let sign = sign.map_or_else(|| (String::new(), c.dim), |(s, color)| (s.to_string(), color));
-            for (right, (text, color)) in [(column, number(row.old)), (2.0 * column, number(row.new)), (width - 4.0, sign)] {
+            let numbers = if is_side { [number(row.old.or(row.new)), number(None)] } else { [number(row.old), number(row.new)] };
+            let [first, second] = numbers;
+            for (right, (text, color)) in [(column, first), (2.0 * column, second), (width - 4.0, sign)] {
                 if !text.is_empty() {
                     layout.set_text(&text);
                     snapshot.save();

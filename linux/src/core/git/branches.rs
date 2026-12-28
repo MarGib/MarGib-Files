@@ -123,7 +123,11 @@ impl Refs {
 
 /// The first letters of the first two words.
 pub fn initials(name: &str) -> String {
-    name.split_whitespace().filter_map(|w| w.chars().find(|c| c.is_alphanumeric())).take(2).flat_map(char::to_uppercase).collect()
+    let letters: Vec<char> = name.split_whitespace().filter_map(|w| w.chars().find(|c| c.is_alphanumeric())).take(2).collect();
+    // Those of Chinese, Japanese and Korean are twice as wide, so one is enough
+    let is_wide = |c: &char| matches!(*c, '\u{1100}'..='\u{115F}' | '\u{2E80}'..='\u{A4CF}' | '\u{AC00}'..='\u{D7A3}' | '\u{F900}'..='\u{FAFF}' | '\u{FF00}'..='\u{FF60}' | '\u{20000}'..='\u{3FFFD}');
+    let count = if letters.iter().any(is_wide) { 1 } else { 2 };
+    letters.into_iter().take(count).flat_map(char::to_uppercase).collect()
 }
 
 /// Which of the six colors of the graph a person has.
