@@ -250,7 +250,7 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
             if (code) failure = MGPosixError(code, name);
             left -= n;
         }
-        close(out);
+        if (close(out) && !failure) failure = MGPosixError(errno, name);
     }
     free(buffer);
     close(in);
@@ -261,9 +261,30 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
     return written.count;
 }
 
+/// The number of a part, 0 when the name does not end in three digits.
+static NSUInteger PartNumber(NSString *name) {
+    const char *s = name.pathExtension.UTF8String;
+    return strlen(s) == 3 && isdigit(s[0]) && isdigit(s[1]) && isdigit(s[2]) ? (NSUInteger)atoi(s) : 0;
+}
+
 + (NSUInteger)join:(NSString *)anyPart to:(NSString *)target error:(NSError **)error {
-    NSString *suffix = anyPart.pathExtension, *base = anyPart.stringByDeletingPathExtension;
-    if (suffix.length != 3 || suffix.integerValue < 1) FAIL(MGError(L(@"Select a part such as name.001.")), 0);
+    NSString *base = anyPart.stringByDeletingPathExtension, *stem = base.lastPathComponent.precomposedStringWithCanonicalMapping;
+    if (!PartNumber(anyPart)) FAIL(MGError(L(@"Select a part such as name.001.")), 0);
+    // A gap must not end in a shorter file that looks whole, so all parts are looked for before anything is written.
+    NSArray<NSString *> *names = [NSFileManager.defaultManager contentsOfDirectoryAtPath:anyPart.stringByDeletingLastPathComponent error:error];
+    if (!names) return 0;
+    NSMutableIndexSet *found = [NSMutableIndexSet indexSetWithIndex:PartNumber(anyPart)];
+    for (NSString *one in names) {
+        NSUInteger number = PartNumber(one);
+        if (number && [one.stringByDeletingPathExtension.precomposedStringWithCanonicalMapping caseInsensitiveCompare:stem] == NSOrderedSame) [found addIndex:number];
+    }
+    const NSUInteger last = found.lastIndex;
+    if (found.count < last) {
+        NSMutableArray<NSString *> *missing = [NSMutableArray array];
+        for (NSUInteger i = 1; i <= last && missing.count < 6; i++)
+            if (![found containsIndex:i]) [missing addObject:missing.count < 5 ? [base.lastPathComponent stringByAppendingFormat:@".%03lu", i] : @"…"];
+        FAIL(MGError([NSString stringWithFormat:L(@"Missing: %@. Nothing was joined."), [missing componentsJoinedByString:@", "]]), 0);
+    }
     int out = open(target.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0644);
     if (out < 0) FAIL(MGPosixError(errno, target), 0);
     NSUInteger parts = 0;
@@ -272,12 +293,12 @@ static BOOL WriteWhole(NSString *target, NSError **error, NSError *(^write)(int 
     while (!code) {
         name = [base stringByAppendingFormat:@".%03lu", parts + 1];
         int in = open(name.fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
-        if (in < 0) { if (errno != ENOENT || !parts) code = errno; break; }
+        if (in < 0) { if (errno != ENOENT || parts < last) code = errno; break; }
         code = ReadChunks(in, INT64_MAX, ^int(const uint8_t *bytes, size_t n) { return WriteAll(out, bytes, n); });
         close(in);
         parts++;
     }
-    close(out);
+    if (close(out) && !code) code = errno;
     if (code) { unlink(target.fileSystemRepresentation); FAIL(MGPosixError(code, name), 0); }
     return parts;
 }
