@@ -455,6 +455,7 @@ impl App {
         self.command.set_tooltip_text(Some(t("Command, or cd folder")));
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
+            self.show_head(n);
             panel.list.update_property(&[gtk::accessible::Property::Label(t(if n == 0 { "Left panel" } else { "Right panel" }))]);
             self.show_footer(n);
         }
