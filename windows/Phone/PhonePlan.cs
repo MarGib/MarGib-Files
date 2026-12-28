@@ -88,6 +88,9 @@ public sealed class PhonePlan
 
     public (PhoneCopyKnown State, string Where) Known(PhoneFile file) => _known.TryGetValue(file, out var known) ? known : (PhoneCopyKnown.None, "");
 
+    /// <summary>The folders, on any disk, with copies that other tasks made.</summary>
+    public HashSet<string> OtherTargets() => new(_known.Values.Where(k => k.Item1 == PhoneCopyKnown.Elsewhere).Select(k => k.Item2), StringComparer.OrdinalIgnoreCase);
+
     public bool IsChosen(PhoneUnit unit) => Picked != null ? Picked.Contains(unit) : _folderOf[unit].IsChosen && PhoneChoice.Fits(unit, Kind, From, To);
 
     public Sum Count(int cluster, bool isFat = false, WantedKind? kind = null)

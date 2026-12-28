@@ -660,7 +660,9 @@ internal sealed class PhoneWindow : Window
         }
 
         string root = Path.GetPathRoot(disk.Target);
-        foreach (var (drive, label, free) in OtherDisks(root).Where(d => d.Free - (1L << 30) >= sum.OnDisk).OrderByDescending(d => d.Free).Take(2))
+        // A second copy on the disk that has the first one would protect nothing
+        var used = plan.TakesElsewhere ? plan.OtherTargets().Select(Path.GetPathRoot).ToList() : new();
+        foreach (var (drive, label, free) in OtherDisks(root).Where(d => d.Free - (1L << 30) >= sum.OnDisk && !used.Contains(d.Root, StringComparer.OrdinalIgnoreCase)).OrderByDescending(d => d.Free).Take(2))
             Way(T("Copy to the disk {0}", $"{drive.TrimEnd('\\')} {label}".Trim()), T("{0} free, everything fits", PhoneTexts.Size(free)), T("Choose this disk"),
                 () => _to.Text = Path.Combine(drive, T("From a phone"), PhonePlace.SafeName(_phoneName)));
         int cluster = PhoneDisk.ClusterOf(root);
@@ -936,13 +938,17 @@ internal sealed class PhoneWindow : Window
         }
         if (entries.Any(e => e.IsConverted)) page.Children.Add(Box("BgSurface", "BorderSubtle", "", T("iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.")));
         if (good.Count > 0 && task.End == PhoneEnd.Done && !HasSecondCopy(task, good))
-            page.Children.Add(Box("BgSurface", "BorderSubtle", T("You have one copy now, on the disk {0}", Path.GetPathRoot(task.Target).TrimEnd('\\')), T("Disks fail too. A second copy on another disk protects your photos."), Small(T("Make a second copy…"), () =>
+        {
+            long size = good.Sum(e => e.Size) + (1L << 30);
+            var other = OtherDisks(Path.GetPathRoot(task.Target)).Where(d => d.Free > size).OrderByDescending(d => d.Free).FirstOrDefault().Root;
+            page.Children.Add(Box("BgSurface", "BorderSubtle", T("You have one copy now, on the disk {0}", Path.GetPathRoot(task.Target).TrimEnd('\\')), T("Disks fail too. A second copy on another disk protects your photos."), other == null ? null : Small(T("Make a second copy…"), () =>
             {
                 Leave();
                 if (_plan == null) return;
                 _plan.TakesElsewhere = true;
-                if (OtherDisks(Path.GetPathRoot(task.Target)).OrderByDescending(d => d.Free).FirstOrDefault() is { Root: { } other }) _to.Text = Path.Combine(other, T("From a phone"), PhonePlace.SafeName(task.Job.PhoneName));
+                _to.Text = Path.Combine(other, T("From a phone"), PhonePlace.SafeName(task.Job.PhoneName));
             })));
+        }
 
         var delete = Deleting(page, task, good);
         var buttons = new List<Button> { Ui.Button(this, T("Show the report"), () => Report(task, 0)) };
