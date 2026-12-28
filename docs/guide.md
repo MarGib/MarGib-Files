@@ -411,6 +411,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
 | FTP, SFTP and SMB | Work through a component of the system (GVfs). Passwords are in the keyring, and the certificate of an FTPS server has to be accepted at every connection |
 | Films and music | The codecs are packages of the system, installed together with the app |
+| Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
 | Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |
 
