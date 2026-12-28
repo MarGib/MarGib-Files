@@ -31,6 +31,7 @@ public partial class MainWindow
 
     private readonly GitView _leftGitView = new(), _rightGitView = new();
     private readonly Dictionary<GitPlace, GitWindow> _gitWindows = new();
+    private MenuItem? _gitMenu;
     private bool _showGit = true, _dimIgnored = true;
 
     private GitView GitOf(bool isLeft) => isLeft ? _leftGitView : _rightGitView;
@@ -150,7 +151,9 @@ public partial class MainWindow
 
     private void UpdateGitButton()
     {
-        BtnGit.IsEnabled = ActiveGit != null;
+        bool isRepository = ActiveGit != null;
+        if ((BtnGit.Visibility == Visibility.Visible) != (isRepository && !_hiddenButtons.Contains("gitWindow"))) ShowToolbarButtons();
+        if (_gitMenu != null) _gitMenu.Visibility = isRepository ? Visibility.Visible : Visibility.Collapsed;
         LeftGit.IsActive = _leftActive;
         RightGit.IsActive = !_leftActive;
     }
@@ -308,16 +311,10 @@ public partial class MainWindow
             UpdateActiveBorder();
         }
         if (ActiveGit is not { } state) return;
-        if (state.Problem?.Reason is GitReason.NotTrusted or GitReason.NotOwner) { NeedGit(); return; }
+        if (GitService.IsMissing || state.Problem?.Reason is GitReason.NotTrusted or GitReason.NotOwner) { NeedGit(); return; }
         var menu = GitMenu.Under(isLeft ? LeftGit : RightGit);
         menu.Items.Add(GitMenu.Header(this, state, menu));
-        if (GitService.Program == null)
-        {
-            var install = new MenuItem { Header = T("How to Install Git…") };
-            install.Click += (_, _) => GitService.ShowInstall(this);
-            menu.Items.Add(install);
-        }
-        else Fill(menu, GitItems(withServer: false));
+        Fill(menu, GitItems(withServer: false));
         AddSymbols(menu);
         menu.IsOpen = true;
     }

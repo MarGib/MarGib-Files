@@ -234,17 +234,22 @@ public static class GitService
             {
                 if (!AskToTrust(owner, state, ex.Found)) return false;
             }
+            catch (GitException ex) when (ex.Reason == GitReason.Login && state.Address.Kind == ServerKind.GitHub && Program is { HasManager: true })
+            {
+                state.WasRefused = true;
+                if (!await AskToLogInAsync(owner, state, ex, before)) return false;
+            }
             catch (GitException ex) { state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before); return false; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
             finally { state.Ask(now: true); }
         }
     }
 
-    private static async Task WithProgressAsync(Window owner, string title, Action<CancellationToken, Action<GitProgress>> work)
+    private static async Task WithProgressAsync(Window owner, string title, Action<CancellationToken, Action<GitProgress>> work, string? words = null)
     {
         using var cancel = new CancellationTokenSource();
         var win = Ui.Dialog(owner, title, 420);
-        var text = Ui.Note(T("Connecting…"));
+        var text = Ui.Note(words ?? T("Connecting…"));
         var bar = new ProgressBar { Height = 6, Margin = new Thickness(0, 12, 0, 0), Maximum = 100, IsIndeterminate = true };
         Button stop = null!;
         stop = Ui.Button(win, T("Cancel"), () => { cancel.Cancel(); stop.IsEnabled = false; text.Text = T("Stopping…"); });
@@ -286,24 +291,82 @@ public static class GitService
         return true;
     }
 
-    /// <summary>How to get Git, and a second look for it.</summary>
+    /// <summary>Git was looked for and is not here, or is too old.</summary>
+    public static bool IsMissing => Program == null && _search is { IsCompleted: true };
+
+    /// <summary>Helps to get Git, but only after a click. The installer asks for everything else itself.</summary>
     public static void ShowInstall(Window owner)
     {
-        const string command = "winget install --id Git.Git -e";
-        var win = Ui.Dialog(owner, T("How to Install Git…").TrimEnd('…'), 520);
-        var again = Ui.Button(win, T("Check Again"), async () =>
+        string winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+        bool hasWinget = File.Exists(winget);
+        var win = Ui.Dialog(owner, T("Install Git"), 520);
+        string words = GitProgram.TooOld is { } old
+            ? T("The installed Git ({0}) is too old. Version 2.26 or newer is needed.", old)
+            : T("This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free.");
+        var note = Ui.Note("");
+        note.Margin = new Thickness(48, 10, 0, 0);
+        bool isLooking = false;
+        async Task<bool> LookAsync()
         {
+            if (isLooking) return false;
+            isLooking = true;
             await FindProgramAsync(again: true);
-            if (Program == null) return;
+            isLooking = false;
             foreach (var state in States.Values) state.Ask(now: true);
+            if (Program == null) return false;
             win.Close();
+            return true;
+        }
+        Button install = null!;
+        install = Ui.Button(win, T(hasWinget ? "Install Git" : "Download the Installer"), async () =>
+        {
+            if (!hasWinget) { OpenPage("https://git-scm.com/downloads/win"); note.Text = T("The program notices Git by itself when you come back."); return; }
+            try
+            {
+                // The window stays open when something goes wrong, so that it can be read
+                using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c \"\"{winget}\" install --id Git.Git -e --source winget || pause\"") { UseShellExecute = true });
+                if (process == null) return;
+                install.IsEnabled = false;
+                note.Text = T("The installation runs in a window of its own…");
+                await Task.Run(process.WaitForExit);
+                if (win.IsVisible && !await LookAsync()) (install.IsEnabled, note.Text) = (true, T("Git was not installed."));
+            }
+            catch (System.ComponentModel.Win32Exception ex) { (install.IsEnabled, note.Text) = (true, ex.Message); }
         }, main: true);
-        win.Content = Ui.Rows(null,
-            DialogsService.MessageRow(win, "i", "AccentBlue", T("MarGib Files uses the Git that is installed in the system, version 2.26 or newer. Type this in a terminal, or download Git from git-scm.com.")),
-            CommandLine(command),
-            Ui.Bottom(null, Ui.Button(win, "git-scm.com", () => OpenPage("https://git-scm.com/download/win")), Ui.Button(win, T("Close"), win.Close), again));
+        var again = Ui.Button(win, T("Check Again"), async () => { if (!await LookAsync()) note.Text = T("Git was not found."); });
+        win.Activated += async (_, _) => { if (install.IsEnabled && note.Text.Length > 0) await LookAsync(); };
+        win.Content = Ui.Rows(null, DialogsService.MessageRow(win, "i", "AccentBlue", words), note, Ui.Bottom(null, Ui.Button(win, T("Close"), win.Close), again, install));
         win.ShowDialog();
     }
+
+    /// <summary>GitHub said no. Logging in goes on in a browser, and what was begun is tried again.</summary>
+    /// <returns>Whether to try again.</returns>
+    private static async Task<bool> AskToLogInAsync(Window owner, GitState state, GitException problem, string before)
+    {
+        bool logsIn = false, tries = false;
+        var win = Ui.Dialog(owner, "Git", 540);
+        var details = Details(problem.Message);
+        var show = Ui.Button(win, T("Show Details"), () => details.Visibility = details.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible);
+        string words = T("GitHub did not let Git in.") + "\n\n" + T("You log in with a browser. The password never passes through this program, and Git remembers the login.");
+        win.Content = Ui.Rows(null, DialogsService.MessageRow(win, "!", "AccentAmber", before.Length > 0 ? before + "\n\n" + words : words), details,
+            Ui.Bottom(null, show, Ui.Button(win, T("Close"), win.Close), Ui.Button(win, T("Try Again"), () => { tries = true; win.Close(); }), Ui.Button(win, T("Log In with a Browser"), () => { logsIn = true; win.Close(); }, main: true)));
+        win.ShowDialog();
+        if (tries || !logsIn || Program is not { } program) return tries;
+        try
+        {
+            await WithProgressAsync(owner, T("Log In to GitHub…").TrimEnd('…'), (cancel, _) => program.LogIn(cancel), T("Go on in the window of Git or in the browser."));
+            return true;
+        }
+        catch (OperationCanceledException) { return false; }
+        catch (GitException ex) { return await AskToLogInAsync(owner, state, ex, ""); }
+        catch (Exception ex) when (ex is IOException or System.ComponentModel.Win32Exception) { DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
+    }
+
+    private static TextBox Details(string words) => new()
+    {
+        Text = words, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 180, Margin = new Thickness(48, 12, 0, 0), Visibility = Visibility.Collapsed, FontSize = 12,
+        FontFamily = new System.Windows.Media.FontFamily("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+    };
 
     /// <summary>A command to be copied, never run by the program itself.</summary>
     private static FrameworkElement CommandLine(string command)
@@ -344,11 +407,7 @@ public static class GitService
     {
         var (text, command, terminal) = Explain(state, problem);
         var win = Ui.Dialog(owner, "Git", 540);
-        var details = new TextBox
-        {
-            Text = problem.Message, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, MaxHeight = 180, Margin = new Thickness(48, 12, 0, 0), Visibility = Visibility.Collapsed, FontSize = 12,
-            FontFamily = new System.Windows.Media.FontFamily("Consolas"), VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-        };
+        var details = Details(problem.Message);
         var parts = new List<UIElement> { DialogsService.MessageRow(win, "!", "AccentAmber", before.Length > 0 ? before + "\n\n" + text : text) };
         if (command != null) parts.Add(CommandLine(command));
         parts.Add(details);
@@ -373,7 +432,7 @@ public static class GitService
             case GitReason.NotOwner:
                 return (T("This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:"), $"git config --global --add safe.directory \"{state.Place.Root.Replace('\\', '/')}\"", true);
             case GitReason.Busy: return (T("Another program is using this repository now. Try again in a moment."), null, false);
-            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Address.Kind == ServerKind.GitHub ? Program?.LoginCommand ?? "gh auth login" : "git fetch", true);
+            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), "git fetch", true);
             case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), "git fetch", true);
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
             case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);

@@ -82,7 +82,8 @@ internal sealed class GitBadge : FrameworkElement
         _state = state;
         if (state == null) { Visibility = Visibility.Collapsed; return; }
         var status = state.Status;
-        _name = state.BranchName;
+        // Without Git there is only this to say; a click helps
+        _name = GitService.IsMissing ? T("Git is not installed") : state.BranchName;
         _isKnown = status != null;
         _count = status?.Changes.Count ?? 0;
         _hasConflict = status?.Changes.Any(c => c.Sign == GitSign.Conflict) == true;
@@ -110,6 +111,7 @@ internal sealed class GitBadge : FrameworkElement
     {
         var lines = new List<string> { T("Branch: {0}", state.BranchName), PlaceOf(state.Address) };
         if (state.Problem?.Reason == GitReason.NotTrusted) lines.Add(T("This repository has its own programs. Click to decide."));
+        else if (GitService.IsMissing) lines.Add(T("Git is not installed"));
         else if (state.Problem?.Reason == GitReason.NotOwner) lines.Add(T("This folder belongs to another user of the computer."));
         else if (state.Status is { } status) lines.Add(status.IsPartial ? T("Large repository") : status.Changes.Count == 0 ? T("no changes|Git") : T("Changed files: {0}", status.Changes.Count));
         var (ahead, behind) = state.Status?.Distance ?? (0, 0);
@@ -221,6 +223,19 @@ public sealed class PathRow : Panel
 {
     private const double Space = 6;
 
+    /// <summary>A button beside the row that gives its place back when the name of the folder would have to be cut.</summary>
+    public FrameworkElement? Companion;
+
+    private void MakeRoom(double width)
+    {
+        if (Companion is not { } button || Path is not { } path) return;
+        const double place = 26;
+        bool isShown = button.Visibility == Visibility.Visible;
+        double needed = path.LeastWidth + (Badge is { } badge ? Space + badge.WidthAt(GitBadge.Levels - 1) : 0);
+        bool fits = needed <= (isShown ? width : width - place);
+        if (fits != isShown) Dispatcher.BeginInvoke(new Action(() => button.Visibility = fits ? Visibility.Visible : Visibility.Collapsed));
+    }
+
     private PathBar? Path => InternalChildren.OfType<PathBar>().FirstOrDefault();
     private GitBadge? Badge => InternalChildren.OfType<GitBadge>().FirstOrDefault(b => b.Visibility == Visibility.Visible);
 
@@ -228,6 +243,7 @@ public sealed class PathRow : Panel
     {
         double width = double.IsInfinity(available.Width) ? 400 : available.Width, height = double.IsInfinity(available.Height) ? 30 : available.Height;
         foreach (UIElement child in InternalChildren) child.Measure(new Size(width, height));
+        MakeRoom(width);
         if (Path is { } path && Badge is { } badge)
         {
             double all = path.DesiredSize.Width + Space, least = path.LeastWidth + Space;

@@ -85,11 +85,15 @@ public sealed class GitProgram
     private readonly Dictionary<string, string> _more;
     public readonly Version Version;
 
+    /// <summary>The version of a Git that is too old for this program, found in the last search.</summary>
+    public static Version? TooOld { get; private set; }
+
     private GitProgram(string path, Version version, Dictionary<string, string> more) => (Path, Version, _more) = (path, version, more);
 
     /// <summary>Always a whole path: Windows would take a "git.exe" from the present folder before the real one.</summary>
     public static GitProgram? Find()
     {
+        TooOld = null;
         foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
         {
             using var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry64);
@@ -109,21 +113,30 @@ public sealed class GitProgram
             if (!File.Exists(path)) return null;
             var git = new GitProgram(path, Oldest, more ?? new());
             var answer = ChildProcess.Run(path, "--version", System.IO.Path.GetDirectoryName(path)!, git.Environment("", true), new byte[0], 1000, 10_000, false, CancellationToken.None, null);
-            return ParseVersion(System.Text.Encoding.UTF8.GetString(answer.Out)) is { } version && version >= Oldest ? new GitProgram(path, version, git._more) : null;
+            if (ParseVersion(System.Text.Encoding.UTF8.GetString(answer.Out)) is not { } version) return null;
+            if (version >= Oldest) return new GitProgram(path, version, git._more);
+            TooOld = version;
+            return null;
         }
         catch (Exception ex) when (ex is Win32Exception or IOException or ArgumentException) { return null; }
     }
 
-    /// <summary>What to type to log in to GitHub: the tool of GitHub where there is one, else the manager of passwords that comes with Git for Windows.</summary>
-    public string LoginCommand
+    /// <summary>The manager of passwords that comes with Git for Windows and logs in with a browser.</summary>
+    public bool HasManager
     {
         get
         {
-            bool Has(string folder, string file) { try { return File.Exists(System.IO.Path.Combine(folder, file)); } catch (ArgumentException) { return false; } }
-            if ((System.Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Any(f => Has(f.Trim().Trim('"'), "gh.exe"))) return "gh auth login";
             string top = System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(Path)!) ?? "";
-            return new[] { "mingw64", "clangarm64", "ucrt64" }.Any(f => Has(System.IO.Path.Combine(top, f, "bin"), "git-credential-manager.exe")) ? "git credential-manager github login" : "git fetch";
+            return new[] { "mingw64", "ucrt64", "clangarm64" }.Any(f => File.Exists(System.IO.Path.Combine(top, f, "bin", "git-credential-manager.exe")));
         }
+    }
+
+    /// <summary>Opens the window of that manager. What is typed there never comes to this program.</summary>
+    public void LogIn(CancellationToken cancel)
+    {
+        var (code, _, errors, end) = ChildProcess.Run(Path, "credential-manager github login", System.IO.Path.GetDirectoryName(Path)!, Environment("", false), new byte[0], 1 << 16, -1, false, cancel, null);
+        if (end == ChildProcess.End.Cancelled) throw new OperationCanceledException(cancel);
+        if (code != 0) throw new GitException(GitReason.Login, GitAddress.Clean(errors.Trim()));
     }
 
     /// <summary>"git version 2.47.1.windows.1"</summary>

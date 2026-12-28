@@ -152,7 +152,7 @@ public partial class MainWindow
         Add("leftDisk", "Disk of the Left Panel…", "Alt+F1", () => ShowDriveMenu(true));
         Add("rightDisk", "Disk of the Right Panel…", "Alt+F2", () => ShowDriveMenu(false));
         Add("switchPanel", "Other Panel", "Tab", SwitchPanel, notWhileTyping: true);
-        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => ActiveTab.IsRemote ? Task.CompletedTask : NavigateAsync(!_leftActive, ActiveTab.Path));
+        Add("sameFolder", "Show This Folder in the Other Panel", "Ctrl+=", () => ShowInOtherAsync(_leftActive));
         Add("swapPanels", "Swap Panels", "Ctrl+U", SwapPanelsAsync);
         Add("nextTab", "Next Tab", "Ctrl+Tab", () => StepTabAsync(1));
         Add("previousTab", "Previous Tab", "Ctrl+Shift+Tab", () => StepTabAsync(-1));
@@ -247,6 +247,7 @@ public partial class MainWindow
             var top = Sub(title, items);
             // Names and check marks depend on the state, so they are read each time the menu opens
             top.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, top)) { UpdateItems(top); AddSymbols(top); } };
+            if (title == "Git") (_gitMenu, top.Visibility) = (top, ActiveGit != null ? Visibility.Visible : Visibility.Collapsed);
             TopMenu.Items.Add(top);
         }
     }
@@ -387,7 +388,7 @@ public partial class MainWindow
         var menu = Group("toolbar", "Customize Toolbar…");
         foreach (var (button, id) in ToolbarButtons)
         {
-            var item = Choice(_commands[id].Title().TrimEnd('…'), () => button.Visibility == Visibility.Visible, () => { button.Visibility = button.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; SpaceToolbar(); SavePreferences(); });
+            var item = Choice(_commands[id].Title().TrimEnd('…'), () => !_hiddenButtons.Contains(id), () => { if (!_hiddenButtons.Remove(id)) _hiddenButtons.Add(id); ShowToolbarButtons(); SavePreferences(); });
             item.StaysOpenOnClick = true;
             menu.Items.Add(item);
         }
@@ -403,6 +404,16 @@ public partial class MainWindow
 
     /// <summary>The first commands of the groups in the toolbar; a gap separates the groups, as on macOS.</summary>
     private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere", "gitWindow" };
+
+    /// <summary>What the user has switched off in the menu.</summary>
+    private readonly HashSet<string> _hiddenButtons = new();
+
+    /// <summary>The button of Git is there only in a repository.</summary>
+    private void ShowToolbarButtons()
+    {
+        foreach (var (button, id) in ToolbarButtons) button.Visibility = !_hiddenButtons.Contains(id) && (id != "gitWindow" || ActiveGit != null) ? Visibility.Visible : Visibility.Collapsed;
+        SpaceToolbar();
+    }
 
     private void SpaceToolbar()
     {

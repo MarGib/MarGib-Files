@@ -106,6 +106,12 @@ public partial class MainWindow
     private async void BtnLeftAddTab_Click(object sender, RoutedEventArgs e) => await AddTabAsync(true);
     private async void BtnRightAddTab_Click(object sender, RoutedEventArgs e) => await AddTabAsync(false);
 
+    private async void BtnLeftSame_Click(object sender, RoutedEventArgs e) => await ShowInOtherAsync(true);
+    private async void BtnRightSame_Click(object sender, RoutedEventArgs e) => await ShowInOtherAsync(false);
+
+    /// <summary>The other panel goes to the folder of this one.</summary>
+    private Task ShowInOtherAsync(bool isLeft) => Tab(isLeft).IsRemote ? Task.CompletedTask : NavigateAsync(!isLeft, Tab(isLeft).Path);
+
     private async Task AddTabAsync(bool isLeft, string? path = null)
     {
         var tabs = isLeft ? _leftTabs : _rightTabs;
@@ -194,7 +200,8 @@ public partial class MainWindow
         foreach (var (button, id) in new[]
         {
             (BtnLeftBack, "goBack"), (BtnRightBack, "goBack"), (BtnLeftForward, "goForward"), (BtnRightForward, "goForward"), (BtnLeftUp, "goUp"), (BtnRightUp, "goUp"),
-            (BtnLeftNewTab, "newTab"), (BtnRightNewTab, "newTab"), (BtnLeftFilter, "focusFilter"), (BtnRightFilter, "focusFilter"), (BtnLeftDrive, "leftDisk"), (BtnRightDrive, "rightDisk")
+            (BtnLeftNewTab, "newTab"), (BtnRightNewTab, "newTab"), (BtnLeftFilter, "focusFilter"), (BtnRightFilter, "focusFilter"), (BtnLeftDrive, "leftDisk"), (BtnRightDrive, "rightDisk"),
+            (BtnLeftSame, "sameFolder"), (BtnRightSame, "sameFolder")
         })
         {
             button.ToolTip = Tip(id);
@@ -327,9 +334,8 @@ public partial class MainWindow
             if (double.TryParse(widths[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double w) && w >= 36 && w <= 400)
                 GridLeft.Columns[i].Width = GridRight.Columns[i].Width = w;
 
-        var hiddenButtons = Text("hiddenButtons", "").Split(',');
-        foreach (var (button, id) in ToolbarButtons) if (hiddenButtons.Contains(id)) button.Visibility = Visibility.Collapsed;
-        SpaceToolbar();
+        _hiddenButtons.UnionWith(Text("hiddenButtons", "").Split(','));
+        ShowToolbarButtons();
 
         // Folders are not checked here: a disk that is away must not delay the start
         foreach (var (key, tabs) in new[] { ("left", _leftTabs), ("right", _rightTabs) })
@@ -372,7 +378,7 @@ public partial class MainWindow
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
             $"gitWidths={GitOptions.Widths}", $"gitFolded={GitOptions.FoldedGroups}", $"gitSideBySide={(GitOptions.SideBySide is { } sides ? Flag(sides) : "")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
-            "hiddenButtons=" + string.Join(",", ToolbarButtons.Where(b => b.Button.Visibility != Visibility.Visible).Select(b => b.Id))
+            "hiddenButtons=" + string.Join(",", ToolbarButtons.Select(b => b.Id).Where(_hiddenButtons.Contains))
         };
         foreach (var (key, tabs, index) in new[] { ("left", _leftTabs, _leftTabIdx), ("right", _rightTabs, _rightTabIdx) })
         {

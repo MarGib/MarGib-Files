@@ -368,6 +368,7 @@ public partial class MainWindow
         (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
         (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
         var star = isLeft ? LeftStarIcon : RightStarIcon;
+        (isLeft ? BtnLeftSame : BtnRightSame).IsEnabled = !tab.IsRemote;
         bool marked = !tab.IsRemote && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
         if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
         else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
