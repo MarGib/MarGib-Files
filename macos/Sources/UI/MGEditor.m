@@ -147,7 +147,9 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     [self makeBar];
     _list = [[MGGrid alloc] initWithColumns:@[L(@"Line|number"), L(@"Text")] widths:@[@60, @700] checkable:NO];
     _list.hidden = YES;
-    [_list.heightAnchor constraintEqualToConstant:170].active = YES;
+    NSLayoutConstraint *height = [_list.heightAnchor constraintEqualToConstant:170];
+    height.priority = NSLayoutPriorityDefaultHigh;
+    height.active = YES;
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(picked:) name:NSTableViewSelectionDidChangeNotification object:_list.table];
 
     [self arrange];
@@ -188,6 +190,7 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     NSStackView *all = MGColumn(@[_bar, _code, _list, status]);
     all.spacing = 0;
     self.window.contentView = all;
+    [_code.heightAnchor constraintGreaterThanOrEqualToAnchor:_list.heightAnchor].active = YES;   // in a low window the text keeps its half
     [self makeButtons];
     [self.window makeFirstResponder:_code.view];
 }

@@ -162,7 +162,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `⌘/` | Transforme les lignes en commentaire et inversement
 | `⌘+` `⌘-` `⌘0` | Texte plus grand, plus petit ou normal
 - **La recherche** peut respecter les majuscules, les mots entiers et les expressions régulières, rester dans les lignes sélectionnées et montrer tous les endroits en liste. Sélectionnez un mot pour voir combien de fois il apparaît.
-- **[Tidy Up]** trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `⌘Z` annule chaque étape.
+- [Tidy Up] trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `⌘Z` annule chaque étape.
 - La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Le bouton aux deux lettres contient les numéros de ligne, le retour à la ligne et les statistiques.
 - Les fichiers jusqu’à 50 Mo peuvent être modifiés, les plus grands s’ouvrent en lecture. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
 

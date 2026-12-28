@@ -1562,6 +1562,9 @@ static void TestEditor(void) {
     [NSFileManager.defaultManager setAttributes:@{ NSFileModificationDate: [NSDate dateWithTimeIntervalSinceNow:60] } ofItemAtPath:file error:nil];
     [CodeIn(w).view insertText:@"0" replacementRange:NSMakeRange(0, 0)];
     WindowKey(w, 's', cmd);
+    UNTIL(w.attachedSheet != nil);
+    if (w.attachedSheet) WindowKey(w.attachedSheet, '\r', 0);   // Return never writes over the work of others
+    CHECK(w.attachedSheet && !w.attachedSheet.defaultButtonCell);
     Refuse(w);
     CHECK([[NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"theirs\n"]);
     [CodeIn(w).view.undoManager undo];
@@ -2724,7 +2727,8 @@ static void TestLanguage(NSString *code) {
     NSWindow *reader = TextWindow(P(left, @"notes.txt"), NO);
     [reader setContentSize:reader.contentMinSize];
     [reader layoutIfNeeded];
-    CheckFits(reader.contentView.superview, [code stringByAppendingString:@", text"]);
+    CheckFits(reader.contentView, [code stringByAppendingString:@", text"]);
+    CheckFits(reader.titlebarAccessoryViewControllers.firstObject.view, [code stringByAppendingString:@", text title"]);
     [(MGEditor *)reader.windowController edit:nil];
     [(MGEditor *)reader.windowController showBar:YES];
     [[reader.windowController valueForKey:@"what"] setStringValue:@"e"];
@@ -2732,7 +2736,8 @@ static void TestLanguage(NSString *code) {
     [[reader.windowController valueForKey:@"listed"] performClick:nil];
     [reader.windowController note:[NSString stringWithFormat:L(@"This is not correct JSON: line %lu, column %lu."), 12345ul, 100ul] bad:YES];
     [reader layoutIfNeeded];
-    CheckFits(reader.contentView.superview, [code stringByAppendingString:@", editor"]);
+    CheckFits(reader.contentView, [code stringByAppendingString:@", editor"]);
+    CheckFits(reader.titlebarAccessoryViewControllers.firstObject.view, [code stringByAppendingString:@", editor title"]);
     ShotOf(reader, [code stringByAppendingString:@"-editor"]);
     for (NSMenu *menu in @[[reader.windowController lookMenu], [reader.windowController tidyMenu], [reader.windowController encodingMenu]])
         for (NSMenuItem *item in menu.itemArray) CHECK(item.separatorItem || item.title.length > 1);

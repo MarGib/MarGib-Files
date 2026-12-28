@@ -162,7 +162,7 @@ One window shows all files that exist on both sides, with date and size, and say
 | `⌘/` | Turns the lines into a comment and back
 | `⌘+` `⌘-` `⌘0` | Larger, smaller or normal text
 - **Searching** can match upper and lower case, whole words and regular expressions, stay inside the selected lines, and show all places in a list. Select a word to see how often it occurs.
-- **[Tidy Up]** sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, and formats JSON and XML. `⌘Z` takes back every step.
+- [Tidy Up] sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, and formats JSON and XML. `⌘Z` takes back every step.
 - The bottom row shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them. The button with two letters has line numbers, wrapping and statistics.
 - Files up to 50 MB can be edited, larger ones open for reading. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
 

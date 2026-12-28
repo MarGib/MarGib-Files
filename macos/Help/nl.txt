@@ -162,7 +162,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `⌘/` | Maakt van regels commentaar en terug
 | `⌘+` `⌘-` `⌘0` | Grotere, kleinere of normale tekst
 - **Zoeken** kan letten op hoofdletters, hele woorden en reguliere expressies, binnen de geselecteerde regels blijven en alle plaatsen in een lijst tonen. Selecteer een woord om te zien hoe vaak het voorkomt.
-- **[Tidy Up]** sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `⌘Z` maakt elke stap ongedaan.
+- [Tidy Up] sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `⌘Z` maakt elke stap ongedaan.
 - De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knop met twee letters bevat regelnummers, regelafbreking en statistieken.
 - Bestanden tot 50 MB kun je bewerken, grotere openen om te lezen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
 

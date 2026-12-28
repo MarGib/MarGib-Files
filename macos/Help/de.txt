@@ -162,7 +162,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `⌘/` | Macht Zeilen zum Kommentar und zurück
 | `⌘+` `⌘-` `⌘0` | Größerer, kleinerer oder normaler Text
 - **Die Suche** kann Groß- und Kleinschreibung, ganze Wörter und reguläre Ausdrücke beachten, in den ausgewählten Zeilen bleiben und alle Stellen als Liste zeigen. Wähle ein Wort aus, um zu sehen, wie oft es vorkommt.
-- **[Tidy Up]** sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `⌘Z` nimmt jeden Schritt zurück.
+- [Tidy Up] sortiert Zeilen, entfernt doppelte und leere sowie Leerzeichen am Zeilenende, ändert die Schreibweise und formatiert JSON und XML. `⌘Z` nimmt jeden Schritt zurück.
 - Die unterste Zeile zeigt die Stelle des Cursors, die Sprache, die Kodierung und die Zeilenenden. Klicke auf die letzten drei, um sie zu ändern. Die Taste mit zwei Buchstaben enthält Zeilennummern, Umbruch und Statistik.
 - Dateien bis 50 MB lassen sich bearbeiten, größere öffnen sich zum Lesen. Der Editor fragt, bevor er ungesicherte Änderungen schließt, und warnt, wenn ein anderes Programm die Datei geändert hat.
 

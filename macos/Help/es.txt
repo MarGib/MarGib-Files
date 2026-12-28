@@ -162,7 +162,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | `⌘/` | Convierte las líneas en comentario y al revés
 | `⌘+` `⌘-` `⌘0` | Texto más grande, más pequeño o normal
 - **La búsqueda** puede distinguir mayúsculas, buscar palabras completas y expresiones regulares, quedarse en las líneas seleccionadas y mostrar todos los lugares en una lista. Selecciona una palabra para ver cuántas veces aparece.
-- **[Tidy Up]** ordena líneas, quita las repetidas, las vacías y los espacios al final, cambia mayúsculas y minúsculas y da formato a JSON y XML. `⌘Z` deshace cada paso.
+- [Tidy Up] ordena líneas, quita las repetidas, las vacías y los espacios al final, cambia mayúsculas y minúsculas y da formato a JSON y XML. `⌘Z` deshace cada paso.
 - La fila inferior muestra el lugar del cursor, el lenguaje, la codificación y los finales de línea. Haz clic en los tres últimos para cambiarlos. El botón con dos letras tiene números de línea, ajuste de líneas y estadísticas.
 - Se pueden editar archivos de hasta 50 MB; los más grandes se abren para leer. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo.
 

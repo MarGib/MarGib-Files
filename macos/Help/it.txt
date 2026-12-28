@@ -162,7 +162,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `⌘/` | Trasforma le righe in commento e viceversa
 | `⌘+` `⌘-` `⌘0` | Testo più grande, più piccolo o normale
 - **La ricerca** può distinguere le maiuscole, cercare parole intere ed espressioni regolari, restare nelle righe selezionate e mostrare tutti i punti in un elenco. Seleziona una parola per vedere quante volte compare.
-- **[Tidy Up]** ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `⌘Z` annulla ogni passo.
+- [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `⌘Z` annulla ogni passo.
 - La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. Il pulsante con due lettere contiene numeri di riga, a capo automatico e statistiche.
 - Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
 

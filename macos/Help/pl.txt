@@ -162,7 +162,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `⌘/` | Zamienia wiersze w komentarz i z powrotem
 | `⌘+` `⌘-` `⌘0` | Większy, mniejszy lub zwykły tekst
 - **Szukanie** może rozróżniać wielkie i małe litery, brać całe słowa i wyrażenia regularne, ograniczyć się do zaznaczonych wierszy i pokazać wszystkie miejsca na liście. Zaznacz słowo, aby zobaczyć, ile razy występuje.
-- **[Tidy Up]** sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `⌘Z` cofa każdy krok.
+- [Tidy Up] sortuje wiersze, usuwa powtórzone i puste oraz spacje na końcach, zmienia wielkość liter i formatuje JSON oraz XML. `⌘Z` cofa każdy krok.
 - Dolny pasek pokazuje miejsce kursora, język, kodowanie i końce wierszy. Kliknij trzy ostatnie, aby je zmienić. Przycisk z dwiema literami ma numery wierszy, zawijanie i statystykę.
 - Edytować można pliki do 50 MB, większe otwierają się do czytania. Edytor pyta, zanim zamknie niezapisane zmiany, i ostrzega, gdy plik zmienił inny program.
 
