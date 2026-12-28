@@ -63,6 +63,7 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^nextTab: | Zobrazí další kartu.
 ^previousTab: | Zobrazí předchozí kartu.
 ^closeTab: | Zavře kartu.
+^reopenTab: | Vrátí naposledy zavřenou kartu i s její složkou.
 ^refresh: | Znovu načte složku. Změny se obvykle objeví samy.
 ^toggleFlat: | Zobrazí všechny soubory ze všech podsložek v jednom seznamu. S filtrem tak najdete třeba největší film na disku.
 ^revealInFinder: | Zobrazí soubor v Průzkumníku.
@@ -160,15 +161,17 @@ Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změn
 
 == Fotky a cloud
 # phone Fotky z telefonu
-1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos fotek (PTP)“.
-2. Zvolte [Photos from a Phone…] nebo klikněte na telefon v bočním panelu.
-3. Vyberte složku a případně [A folder for every month].
-4. Klikněte na [Copy].
-^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
-- Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
-- Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
-- Na konci uvidíte, které soubory se nepodařilo zkopírovat a proč.
-- iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC.
+1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos souborů“.
+2. Zvolte [Photos from a Phone…]. Okno řekne, co ještě chybí, a pokračuje samo.
+3. Vyberte složky, data, [Photos only] nebo [Films only] a místo pro kopie. [All files] ukáže tabulku, ve které lze vybrat jednotlivé soubory.
+4. Klikněte na [Copy and verify]. Panely mezitím fungují jako obvykle a okno lze skrýt.
+^photosFromPhone: | Zkopíruje fotky a filmy z telefonu, fotoaparátu nebo paměťové karty.
+- Každá kopie se znovu přečte z disku a porovná s tím, co poslal telefon. Co už ve složce je, se podruhé nekopíruje.
+- Když se kabel uvolní nebo zavřete program či počítač, kopírování bude později pokračovat uprostřed stejného souboru.
+- Když chybí místo, okno nabídne jiný disk, nebo část teď a zbytek později.
+- Chcete-li telefon uvolnit, zvolte na konci [Delete files with a verified copy from the phone]. Program se zeptá ještě jednou. Nelze to vrátit zpět.
+- Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje, `F6` tam po ověření kopie a s vaším souhlasem také maže a `Mezerník` ukáže náhled. [All photos and films] je jeden seznam, největší nahoře.
+- iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC. Soubory v iPhonu lze smazat jen v iPhonu.
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
 # cloud Soubory v cloudu
@@ -270,7 +273,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a samotných Windows jsou přístupné jen správcům.
 **Klávesy F mění hlasitost nebo jas.** Držte `Fn`. Na mnoha noteboocích je `Fn+Esc` přepne natrvalo.
 **Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
-**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.
+**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí. Telefon, který Průzkumník ukazuje jako připojený, tam může být jen přes Wi-Fi.
 **Film se nepřehrává.** Použijte tlačítko přehrávače, které ho otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
 **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.

@@ -63,6 +63,7 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^nextTab: | Mostra la scheda successiva.
 ^previousTab: | Mostra la scheda precedente.
 ^closeTab: | Chiude la scheda.
+^reopenTab: | Riporta l’ultima scheda chiusa, con la sua cartella.
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^revealInFinder: | Mostra il file in Esplora file.
@@ -160,15 +161,17 @@ La riga in basso mostra linguaggio, codifica e fine riga; un clic li cambia. L�
 
 == Foto e cloud
 # phone Foto da un telefono
-1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
-2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
-3. Scegli la cartella e, se vuoi, [A folder for every month].
-4. Fai clic su [Copy].
-^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
-- Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
-- Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
-- Alla fine vedi quali file non è stato possibile copiare e perché.
-- Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
+1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento file”.
+2. Scegli [Photos from a Phone…]. La finestra dice che cosa manca ancora e prosegue da sola.
+3. Scegli cartelle, date, [Photos only] o [Films only] e il posto per le copie. [All files] mostra una tabella in cui scegliere singoli file.
+4. Fai clic su [Copy and verify]. Intanto i pannelli funzionano come sempre e la finestra si può nascondere.
+^photosFromPhone: | Copia foto e filmati da un telefono, una fotocamera o una scheda di memoria.
+- Ogni copia viene riletta dal disco e confrontata con ciò che ha inviato il telefono. Ciò che è già nella cartella non viene copiato di nuovo.
+- Se il cavo si stacca, o chiudi il programma o il computer, la copia riprende più tardi a metà dello stesso file.
+- Se manca spazio, la finestra propone un altro disco, oppure una parte ora e il resto dopo.
+- Per liberare il telefono, alla fine scegli [Delete files with a verified copy from the phone]. Il programma chiede ancora una volta. Non si può annullare.
+- Un telefono nella barra laterale si apre in un pannello come un disco. `F5` copia da lì, `F6` elimina anche lì dopo la verifica della copia e con il tuo consenso, e `Spazio` mostra un’anteprima. [All photos and films] è un unico elenco con i più grandi in alto.
+- Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC. I file di un iPhone si eliminano solo sull’iPhone.
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
 # cloud File nel cloud
@@ -270,7 +273,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e di Windows stesso sono aperte solo agli amministratori.
 **I tasti F cambiano volume o luminosità.** Tieni premuto `Fn`. Su molti portatili `Fn+Esc` cambia i tasti in modo permanente.
 **Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
-**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
+**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare. Un telefono che Esplora file mostra come connesso può esserci solo tramite Wi-Fi.
 **Un film non parte.** Usa il pulsante del lettore che lo apre in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
 **L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.

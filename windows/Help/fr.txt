@@ -63,6 +63,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
 ^closeTab: | Ferme l’onglet.
+^reopenTab: | Ramène le dernier onglet fermé, avec son dossier.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^revealInFinder: | Montre le fichier dans l’Explorateur.
@@ -160,15 +161,17 @@ La ligne du bas indique le langage, l’encodage et les fins de ligne ; cliquez 
 
 == Photos et cloud
 # phone Photos d’un téléphone
-1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
-2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
-^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
-- Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
-- Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
-- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
+1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de fichiers ».
+2. Choisissez [Photos from a Phone…]. La fenêtre dit ce qui manque encore et avance d’elle-même.
+3. Choisissez les dossiers, les dates, [Photos only] ou [Films only], et l’endroit des copies. [All files] montre un tableau où l’on choisit des fichiers un par un.
+4. Cliquez sur [Copy and verify]. Les panneaux fonctionnent comme d’habitude pendant ce temps, et la fenêtre peut être masquée.
+^photosFromPhone: | Copie les photos et les films d’un téléphone, d’un appareil photo ou d’une carte mémoire.
+- Chaque copie est relue sur le disque et comparée à ce que le téléphone a envoyé. Ce qui est déjà dans le dossier n’est pas copié une deuxième fois.
+- Si le câble se détache, ou si vous fermez le programme ou l’ordinateur, la copie reprend plus tard au milieu du même fichier.
+- S’il manque de la place, la fenêtre propose un autre disque, ou une partie maintenant et le reste plus tard.
+- Pour libérer le téléphone, choisissez à la fin [Delete files with a verified copy from the phone]. Le programme demande encore une fois. C’est irréversible.
+- Un téléphone de la barre latérale s’ouvre dans un panneau comme un disque. `F5` copie depuis lui, `F6` y supprime aussi après vérification de la copie et avec votre accord, et `Espace` montre un aperçu. [All photos and films] est une seule liste, les plus gros en haut.
+- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC. Les fichiers d’un iPhone ne se suppriment que sur l’iPhone.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud Fichiers dans le cloud
@@ -270,7 +273,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et de Windows lui-même ne sont ouverts qu’aux administrateurs.
 **Les touches F changent le volume ou la luminosité.** Maintenez `Fn`. Sur beaucoup de portables, `Fn+Esc` bascule ces touches durablement.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la Corbeille.
-**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
+**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger. Un téléphone que l’Explorateur montre comme connecté n’est peut-être là que par Wi-Fi.
 **Un film ne se lit pas.** Utilisez le bouton du lecteur qui l’ouvre dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.
