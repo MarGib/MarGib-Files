@@ -47,7 +47,7 @@ public sealed class PhoneProgress
 public sealed class PhoneCopy
 {
     private const int Block = 4 << 20, BlocksInPiece = PhoneJournal.Piece / Block, Attempts = 3;
-    private const long BytesBetweenFlushes = 64L << 20;
+    private const long BytesBetweenFlushes = 64L << 20, NotSure = 512L << 20;
 
     private readonly PhoneLine _line;
     private readonly PhoneDisk _disk;
@@ -72,6 +72,9 @@ public sealed class PhoneCopy
     private readonly PhoneSpeed _speed = new();
     private readonly Stopwatch _sinceReport = Stopwatch.StartNew();
     private long _doneBefore;
+
+    /// <summary>How many times the disk went away.</summary>
+    private int _losses;
     private Action<int>? _whenRead;
 
     /// <summary>Told about the work, at most a few times in a second.</summary>
@@ -92,9 +95,6 @@ public sealed class PhoneCopy
 
     /// <summary>The copies are read again and compared. The user may change that at any time.</summary>
     public volatile bool Checks = true;
-
-    /// <summary>What Windows said when the disk failed.</summary>
-    public string DiskError { get; private set; } = "";
 
     /// <summary>The sums of a file have changed on the way, so it has to come once more from the beginning.</summary>
     private sealed class StartAgainException : Exception { }
@@ -125,18 +125,24 @@ public sealed class PhoneCopy
     {
         try
         {
-            OnDisk(() => { _disk.Prepare(); return true; });
+            // Another disk may have the letter now, and nothing is to be written there
+            OnDisk(() => { if (!_disk.IsInPlace) throw PhoneDisk.Away(); _disk.Prepare(); return true; });
             _now.Step = PhoneStep.Listing;
             Tell(true);
             var wanted = _journal.Entries;
             if (wanted.Any(e => e.State is PhoneCopyState.None or PhoneCopyState.Begun or PhoneCopyState.Missed || Compares && e.State == PhoneCopyState.Present)) Learn();
-            var left = WhatIsLeft(wanted);
-            (_now.Files, _now.Bytes) = (left.Count, left.Sum(f => f.Size));
-            var later = Round(left, isLast: false);
-            if (later.Count > 0)
+            for (int losses = -1; losses != _losses;)
             {
-                _line.Renew();
-                Round(later, isLast: true);
+                // A disk that went away may have lost files that had been written to it just before, so all are looked for again
+                losses = _losses;
+                var left = WhatIsLeft(wanted);
+                (_now.Files, _now.FilesDone, _now.Bytes, _now.BytesDone, _doneBefore) = (left.Count, 0, left.Sum(f => f.Size), 0, 0);
+                var later = Round(left, isLast: false);
+                if (later.Count > 0)
+                {
+                    _line.Renew();
+                    Round(later, isLast: true);
+                }
             }
             if (Checks) CheckAll();
             CleanUp();
@@ -144,8 +150,14 @@ public sealed class PhoneCopy
             return PhoneEnd.Done;
         }
         catch (OperationCanceledException) { return PhoneEnd.Cancelled; }
-        catch (DiskException ex) { DiskError = ex.Message; return ex.End; }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DiskError = ex.Message; return PhoneEnd.DiskFails; }
+        catch (DiskException ex) { return Failed(ex.End, ex.InnerException); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return Failed(PhoneEnd.DiskFails, ex); }
+    }
+
+    private PhoneEnd Failed(PhoneEnd end, Exception? error)
+    {
+        if (error != null) _journal.Error($"{error.HResult:x8} {error.Message}");
+        return end;
     }
 
     /// <summary>Removes the parts of this task that nobody needs any more, and never those of another one.</summary>
@@ -178,7 +190,15 @@ public sealed class PhoneCopy
         _justWritten = "";
         if (error.HResult is PhoneDisk.Full or PhoneDisk.HandleFull) throw new DiskException(PhoneEnd.Full, error);
         if (error.HResult == PhoneDisk.Protected) throw new DiskException(PhoneEnd.DiskFails, error);
-        if (_disk.IsHere()) return false;
+        if (_disk.IsHere())
+        {
+            // It may have been away for a moment only, and then the folders that were new are gone
+            if (_disk.IsPrepared) return false;
+            try { _disk.Prepare(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+            Lost();
+            return true;
+        }
         var step = _now.Step;
         _now.Step = PhoneStep.WaitingForDisk;
         for (int n = 0; ; n++)
@@ -188,9 +208,15 @@ public sealed class PhoneCopy
             if (_disk.IsHere()) break;
         }
         _now.Step = step;
+        Lost();
+        return true;
+    }
+
+    private void Lost()
+    {
+        _losses++;
         _speed.Forget();
         _journal.ForgetChecks(); // it could have been changed somewhere else
-        return true;
     }
 
     private void Sleep(TimeSpan time)
@@ -261,15 +287,29 @@ public sealed class PhoneCopy
         _known = OnDisk(() => new PhoneKnown(_disk, _older));
         foreach (var e in wanted.Where(e => e.State == PhoneCopyState.Copied)) Remember(e);
 
+        // After a power failure the journal, which is on another disk, may know more than there is here. The last copies are read
+        long recent = 0;
+        var notSure = new HashSet<PhoneEntry>(wanted.Where(e => e.State == PhoneCopyState.Copied && !e.IsDeleted && !e.IsChecked).OrderByDescending(e => e.Order).TakeWhile(e => (recent += e.Size) <= NotSure || recent == e.Size));
+
         var left = new List<PhoneFile>();
         foreach (var e in wanted)
         {
             _cancel.ThrowIfCancellationRequested();
-            if (e.IsDeleted || (e.State == PhoneCopyState.Copied || e.State == PhoneCopyState.Present && !Compares) && IsThere(e)) continue;
+            if (e.IsDeleted || (e.State == PhoneCopyState.Copied || e.State == PhoneCopyState.Present && !Compares) && IsThere(e) && (!notSure.Contains(e) || HasContentOf(e.Copy, e))) continue;
             if (_onPhone.Count == 0) Learn();
             if (!_onPhone.TryGetValue(e.Path, out var file)) _journal.Missed(FileOf(e), PhoneReason.Gone);
             else if (_journal.Job.BaseFolder != null) left.Add(file); // the user has said where it goes, whatever is there elsewhere
-            else if (_known.FromJournals(file) is { } known) { _journal.TakeOver(file, known); Remember(e); }
+            else if (_known.FromJournals(file) is { } known)
+            {
+                if (_known.IsUntouched(known) || HasContentOf(known.Copy, known)) { _journal.TakeOver(file, known); Remember(e); }
+                else left.Add(file); // another photo is there now
+            }
+            else if (e.State == PhoneCopyState.Copied)
+            {
+                // The copy is not in its place. It may only have been moved, and the sums tell whether it is the same
+                if (_known.Present(file, _mayConvert) is { } moved && HasContentOf(moved, e)) { _journal.Copied(file, moved, e.Hash, e.Taken, isConverted: e.IsConverted, isKnown: true); Remember(e); }
+                else left.Add(file);
+            }
             else if (e.State != PhoneCopyState.Begun && _known.Present(file, _mayConvert) is { } place && !Compares) _journal.Present(file, place);
             else
             {
@@ -282,7 +322,15 @@ public sealed class PhoneCopy
 
     private static PhoneFile FileOf(PhoneEntry e) => new() { Path = e.Path, Size = e.Size, Modified = e.Modified };
 
-    private bool IsThere(PhoneEntry e) => OnDisk(() => _disk.Look(e.Copy)) is { } copy && (e.State == PhoneCopyState.Present || e.IsConverted || copy.Length == e.Size);
+    private bool IsThere(PhoneEntry e) => OnDisk(() => _disk.Look(e.Copy)) is { } copy && (e.State == PhoneCopyState.Present || e.Fits(copy.Length, copy.LastWriteTime) || HasContentOf(e.Copy, e));
+
+    /// <summary>The file in this place has the same sums as the one that came from the phone.</summary>
+    private bool HasContentOf(string place, PhoneEntry e) => OnDisk(() =>
+    {
+        if (_disk.Look(place) is not { } there || !e.IsConverted && there.Length != e.Size) return false;
+        var sums = new List<string>();
+        return ReadPieces(place, sums.Add) is var read && PhoneJournal.HashOf(sums, read.Length) == e.Hash;
+    });
 
     private void Remember(PhoneEntry e)
     {
@@ -347,6 +395,7 @@ public sealed class PhoneCopy
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 if (WaitForDisk(ex)) attempt = 0;
+                else if (attempt < Attempts) Sleep(Pause(attempt - 1)); // a disk that has just come back needs a moment
                 failure = (ex.Message, false, ex);
             }
         }
@@ -741,6 +790,7 @@ public sealed class PhoneCopy
     private void Repair(List<PhoneEntry> bad, List<PhoneEntry> copied)
     {
         Learn();
+        int losses = _losses;
         var again = new List<PhoneFile>();
         foreach (var e in bad)
         {
@@ -767,7 +817,7 @@ public sealed class PhoneCopy
         Round(again, isLast: true);
         _now.Step = PhoneStep.Checking;
         foreach (var group in again.Select(f => _journal.Find(f.Path)!).Where(e => e.State == PhoneCopyState.Copied).GroupBy(e => e.Copy, StringComparer.OrdinalIgnoreCase))
-            if (!Check(group.ToList())) throw new DiskException(PhoneEnd.DiskLies);
+            if (!Check(group.ToList())) throw new DiskException(losses == _losses ? PhoneEnd.DiskLies : PhoneEnd.DiskFails);
     }
 
     private void Tell(bool isNow)

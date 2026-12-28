@@ -303,7 +303,16 @@ internal sealed class FakeDisk : PhoneDisk
 
     public FakeDisk(string target) : base(target, "fake") { }
 
-    public override bool IsHere() => _away == 0 || --_away == 0;
+    /// <summary>Called when the disk is there again; what was not yet written to it can be taken away here.</summary>
+    public Action? WhenBack;
+
+    public override bool IsInPlace => _away == 0;
+
+    public override bool IsHere()
+    {
+        if (_away > 0 && --_away == 0) WhenBack?.Invoke();
+        return _away == 0;
+    }
     public void TakeAway() => _away = 1000;
     public override long Free => long.MaxValue;
 

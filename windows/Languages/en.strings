@@ -604,6 +604,7 @@
 "The copy was not verified." = "The copy was not verified.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "The disk does not store files correctly. Do not delete anything from the phone and choose another disk.";
 "The disk is full. What was copied stays." = "The disk is full. What was copied stays.";
+"Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays.";
 "The disk with the copies is not there, so deleting stopped." = "The disk with the copies is not there, so deleting stopped.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "The disk with the copies is not there. Connect it and copying continues by itself.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "The downloaded file is not the one that the author published. Nothing was replaced.";

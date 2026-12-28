@@ -604,6 +604,7 @@
 "The copy was not verified." = "Копію не перевірено.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Диск зберігає неправильно. Не видаляйте нічого з телефона й виберіть інший диск.";
 "The disk is full. What was copied stays." = "Диск заповнений. Скопійоване залишиться.";
+"Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Зараз на диск не можна нічого зберегти. Перевірте його кабель і чи не захищений він від запису. Скопійоване залишиться.";
 "The disk with the copies is not there, so deleting stopped." = "Диска з копіями немає, тож видалення зупинилося.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Диска з копіями немає. Під’єднайте його, і копіювання саме продовжиться.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Завантажений файл не той, який опублікував автор. Нічого не замінено.";

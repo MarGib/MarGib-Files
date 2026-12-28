@@ -604,6 +604,7 @@
 "The copy was not verified." = "Die Kopie wurde nicht geprüft.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Der Datenträger speichert nicht richtig. Lösche nichts vom Telefon und wähle einen anderen Datenträger.";
 "The disk is full. What was copied stays." = "Der Datenträger ist voll. Was kopiert ist, bleibt.";
+"Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Auf dem Datenträger lässt sich gerade nichts speichern. Prüfe sein Kabel und ob er schreibgeschützt ist. Was kopiert ist, bleibt.";
 "The disk with the copies is not there, so deleting stopped." = "Der Datenträger mit den Kopien fehlt, deshalb hat das Löschen aufgehört.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Der Datenträger mit den Kopien fehlt. Schließe ihn an, dann geht das Kopieren von selbst weiter.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Die geladene Datei ist nicht die, die der Autor veröffentlicht hat. Nichts wurde ersetzt.";

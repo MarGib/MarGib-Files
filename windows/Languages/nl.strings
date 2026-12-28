@@ -604,6 +604,7 @@
 "The copy was not verified." = "De kopie is niet gecontroleerd.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "De schijf slaat niet goed op. Verwijder niets van de telefoon en kies een andere schijf.";
 "The disk is full. What was copied stays." = "De schijf is vol. Wat gekopieerd is, blijft.";
+"Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Er kan nu niets op de schijf worden opgeslagen. Controleer de kabel en of de schijf tegen schrijven is beveiligd. Wat gekopieerd is, blijft.";
 "The disk with the copies is not there, so deleting stopped." = "De schijf met de kopieën is er niet, dus het verwijderen is gestopt.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "De schijf met de kopieën is er niet. Sluit hem aan en het kopiëren gaat vanzelf verder.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Het gedownloade bestand is niet het bestand dat de auteur heeft gepubliceerd. Er is niets vervangen.";

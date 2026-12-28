@@ -391,6 +391,108 @@ internal static class PhoneChecks
         Check.True(b.Told.Any(p => p.Step == PhoneStep.WaitingForDisk), "says that it waits");
     }
 
+    /// <summary>A loose cable of the disk: it is away for a moment, and what Windows had not written yet is gone.</summary>
+    public static void ADiskThatLosesWhatWasNew()
+    {
+        foreach (bool checks in new[] { true, false })
+        foreach (int awayFor in new[] { 1, 3 })
+        {
+            using var b = new Bench();
+            b.Phone.Add("I/DCIM/Camera/a.jpg", 3000);
+            b.Phone.Add("I/DCIM/Camera/b.jpg", 2000);
+            b.Phone.Add("I/DCIM/Camera/c.mp4", Piece + 1000);
+            b.Phone.Add("I/DCIM/Camera/d.jpg", 1000);
+            (b.Disk.GoneAfter, b.Disk.AwayFor) = (5500, awayFor);
+            b.Disk.WhenBack = () => { foreach (string folder in Directory.GetDirectories(b.Target)) Directory.Delete(folder, true); };
+            b.Run(checks: checks).Verify();
+            Check.Same(PhoneEnd.Done, b.End);
+            Check.Same(4, b.FilesInTarget, "files");
+        }
+    }
+
+    /// <summary>A disk whose letter changes: letters made for the check show folders, and only one of them is the disk.</summary>
+    private sealed class LetterDisk : PhoneDisk
+    {
+        public static string Letter = "";
+        public LetterDisk(string target) : base(target, "the disk") { }
+        protected override string NumberOf(string root) => root.StartsWith(Letter, StringComparison.OrdinalIgnoreCase) ? "the disk" : "another";
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern bool DefineDosDeviceW(int flags, string letter, string? folder);
+
+    /// <summary>The disk is taken out in the middle and comes back with another letter, while another disk gets the first one.</summary>
+    public static void ADiskWithAnotherLetter()
+    {
+        var used = Environment.GetLogicalDrives().Select(d => d[0]).ToList();
+        var free = Enumerable.Range('G', 20).Select(c => (char)c).Where(c => c <= 'Z' && !used.Contains(c)).Take(2).Select(c => c + ":").ToArray();
+        using var b = new Bench();
+        string disk = Path.Combine(b.Folder, "disk"), other = Path.Combine(b.Folder, "other");
+        Directory.CreateDirectory(disk);
+        Directory.CreateDirectory(other);
+        DefineDosDeviceW(0, free[0], disk);
+        LetterDisk.Letter = free[0];
+        try
+        {
+            for (int i = 0; i < 4; i++) b.Phone.Add($"I/DCIM/Camera/{i}.mp4", 2L * Piece + i);
+            int reads = 0;
+            b.Phone.OnRead = (_, _) =>
+            {
+                if (++reads != 9) return;
+                DefineDosDeviceW(2, free[0], null);
+                DefineDosDeviceW(0, free[0], other);
+                DefineDosDeviceW(0, free[1], disk);
+                LetterDisk.Letter = free[1];
+            };
+            b.Job.Volume = "the disk";
+            var where = new LetterDisk(free[0] + @"\photos");
+            b.Journal = PhoneJournal.Create(Path.Combine(b.Folder, "journal"), b.Job);
+            b.Journal.Want(PhoneChoice.Distinct(b.Phone.Items.Select(i => new PhoneFile { Path = i.Path, Name = i.Name, Size = i.Size, Modified = i.Modified })));
+            for (int run = 0; run < 2; run++) // the second one begins with the old letter, as after a new start of the program
+            {
+                var line = new PhoneLine(b.Phone.Connect, TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(200));
+                Check.Same(PhoneEnd.Done, new PhoneCopy(line, where, b.Journal) { Pause = _ => TimeSpan.FromMilliseconds(1) }.Run());
+                line.Dispose();
+                Check.Same(free[1] + @"\photos", where.Target);
+                where = new LetterDisk(free[0] + @"\photos");
+            }
+            foreach (var item in b.Phone.Items) Check.True(IsSame(item, Path.Combine(disk, "photos", b[item.Path].Copy)), item.Path);
+            Check.Same(4, Directory.GetFiles(disk, "*", SearchOption.AllDirectories).Length, "files");
+            Check.True(b.Journal.Entries.All(e => e.IsChecked), "all are checked");
+            Check.Same(0, Directory.GetFileSystemEntries(other).Length, "nothing on the other disk");
+        }
+        finally { foreach (string letter in free) DefineDosDeviceW(2, letter, null); }
+    }
+
+    /// <summary>The power went off: the journal knows the last copies, and on the disk they are cut, empty, full of zeros or not there.</summary>
+    public static void APowerFailureSpoilsTheLastCopies()
+    {
+        foreach (bool checks in new[] { true, false })
+        {
+            using var b = new Bench();
+            for (int i = 0; i < 8; i++) b.Phone.Add($"I/DCIM/Camera/{i}.jpg", 5000 + i);
+            using var stop = new CancellationTokenSource();
+            b.Phone.OnRead = (item, _) => { if (item.Name == "7.jpg") stop.Cancel(); };
+            b.Run(stop.Token, checks);
+            b.Phone.OnRead = null;
+            string PathOf(int i) => Path.Combine(b.Target, b[$"I/DCIM/Camera/{i}.jpg"].Copy);
+            void Spoil(int i, Action<string> how)
+            {
+                string path = PathOf(i);
+                var time = File.GetLastWriteTime(path);
+                how(path);
+                if (File.Exists(path)) File.SetLastWriteTime(path, time);
+            }
+            Spoil(3, p => File.WriteAllBytes(p, new byte[5003]));
+            Spoil(4, p => File.WriteAllBytes(p, new byte[100]));
+            Spoil(5, p => File.WriteAllBytes(p, Array.Empty<byte>()));
+            Spoil(6, File.Delete);
+            b.Reload();
+            b.Run(checks: checks).Verify();
+            Check.Same(PhoneEnd.Done, b.End);
+        }
+    }
+
     public static void AProtectedDisk()
     {
         using var b = new Bench();
@@ -430,6 +532,59 @@ internal static class PhoneChecks
         b.Run().Verify();
         Check.Same(2, b.FilesInTarget, "the changed one and a new copy");
         Check.True(File.ReadAllBytes(copy).All(x => x == 0), "the changed one is as it was");
+    }
+
+    /// <summary>Another photo with the same name and size is where the copy was. It is no copy, whatever the journal says.</summary>
+    public static void AnotherPhotoInThePlaceOfACopy()
+    {
+        foreach (bool isOtherTask in new[] { false, true })
+        foreach (bool checks in new[] { true, false })
+        {
+            using var b = new Bench();
+            b.Phone.Add("I/DCIM/Camera/a.jpg", 1000);
+            b.Run().Verify();
+            string copy = Path.Combine(b.Target, b["I/DCIM/Camera/a.jpg"].Copy);
+            File.WriteAllBytes(copy, new byte[1000]);
+            var known = new PhoneKnown(b.Disk, new[] { b.Journal! });
+            Check.True(known.Look(PhoneChoice.Distinct(new[] { new PhoneFile { Path = "I/DCIM/Camera/a.jpg", Name = "a.jpg", Size = 1000, Modified = b["I/DCIM/Camera/a.jpg"].Modified } }).Single(), false).State is not (PhoneCopyKnown.Checked or PhoneCopyKnown.Copied), "the window does not call it copied");
+            var first = b.Journal!;
+            if (isOtherTask) { b.Job.Id = "second"; b.Journal = null; b.Run(default, checks, first); first.Dispose(); }
+            else { b.Reload(); b.Run(default, checks); }
+            b.Verify();
+            Check.Same(2, b.FilesInTarget, "the other photo and a new copy");
+            Check.True(File.ReadAllBytes(copy).All(x => x == 0), "the other photo is as it was");
+        }
+    }
+
+    public static void ACopyMovedByTheUserIsFound()
+    {
+        using var b = new Bench();
+        b.Phone.Add("I/DCIM/Camera/a.jpg", 1000);
+        b.Run().Verify();
+        Directory.CreateDirectory(Path.Combine(b.Target, "Holidays"));
+        File.Move(Path.Combine(b.Target, b["I/DCIM/Camera/a.jpg"].Copy), Path.Combine(b.Target, @"Holidays\a.jpg"));
+        int reads = 0;
+        b.Phone.OnRead = (_, _) => reads++;
+        b.Reload();
+        b.Run().Verify();
+        Check.Same(@"Holidays\a.jpg", b["I/DCIM/Camera/a.jpg"].Copy);
+        Check.Same(0, reads, "it does not come again");
+    }
+
+    /// <summary>Two files of the phone point to one copy, and only one of them is the same.</summary>
+    public static void EveryFileOfACopyIsCompared()
+    {
+        using var b = new Bench();
+        b.Phone.Add("I/DCIM/Camera/a.jpg", 1000);
+        b.Phone.Add("I/DCIM/Camera/b.jpg", 1000);
+        b.Run().Verify();
+        var (a, second) = (b["I/DCIM/Camera/a.jpg"], b["I/DCIM/Camera/b.jpg"]);
+        Check.True(a.Copy != second.Copy, "different photos");
+        b.Journal!.Copied(new PhoneFile { Path = second.Path, Name = "b.jpg", Size = 1000, Modified = second.Modified }, a.Copy, second.Hash, second.Taken);
+        b.Reload();
+        b.Run().Verify();
+        Check.True(a.Copy.Length > 0 && b["I/DCIM/Camera/a.jpg"].Copy != b["I/DCIM/Camera/b.jpg"].Copy, "each has its own copy");
+        Check.True(b.Journal!.Entries.All(e => e.IsChecked), "both are checked");
     }
 
     // ── Stopping and starting ──

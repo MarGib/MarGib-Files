@@ -86,6 +86,9 @@ public sealed class PhoneEntry
     public bool WasReadFromDisk;
     public bool IsDeleting, IsDeleted;
 
+    /// <summary>The number of the copy in the order in which they were made.</summary>
+    public int Order;
+
     /// <summary>
     /// The same, but known only to the program that runs now: the bytes came from the phone, and the copy was read, since it
     /// started and since its disk was connected.
@@ -93,6 +96,13 @@ public sealed class PhoneEntry
     public bool IsCopiedNow, IsCheckedNow;
 
     public bool Is(PhoneFile file) => Path == file.Path && Size == file.Size && Modified == file.Modified;
+
+    /// <summary>
+    /// A file in the place of the copy has the size and the date that the copy had. Another photo can have the same name and
+    /// size, and when only the date is different, the content has to be compared.
+    /// </summary>
+    public bool Fits(long size, DateTime time) =>
+        (IsChecked ? size == CheckedSize : IsConverted || size == Size) && (IsChecked ? Math.Abs((time - CheckedTime).TotalSeconds) <= 2 : Math.Abs((time - Modified).TotalSeconds) <= 2);
 }
 
 /// <summary>
@@ -108,6 +118,8 @@ public sealed class PhoneJournal : IDisposable
     private readonly Dictionary<string, PhoneEntry> _entries = new(StringComparer.Ordinal);
     private readonly List<PhoneEntry> _order = new();
     private readonly System.Diagnostics.Stopwatch _sinceFlush = System.Diagnostics.Stopwatch.StartNew();
+
+    private int _copies;
 
     /// <summary>Lines are written now, and not read from an earlier time.</summary>
     private bool _isLive;
@@ -207,6 +219,7 @@ public sealed class PhoneJournal : IDisposable
             case "copied":
                 (e.State, e.Copy, e.Hash, e.SameAs, e.IsChecked, e.Reason) = (PhoneCopyState.Copied, Text(line, "copy"), Text(line, "sha"), Text(line, "same"), false, "");
                 e.IsCheckedNow = false;
+                e.Order = ++_copies;
                 e.IsCopiedNow = _isLive && !line.ContainsKey("known");
                 (e.Taken, e.IsConverted) = (new DateTime(Number(line, "taken")), line.TryGetValue("converted", out var c) && c is true);
                 break;
@@ -306,6 +319,9 @@ public sealed class PhoneJournal : IDisposable
     public void Deleting(PhoneEntry entry) => Add(true, ("do", "deleting"), ("path", entry.Path));
     public void Deleted(PhoneEntry entry) => Add(true, ("do", "deleted"), ("path", entry.Path));
     public void Kept(PhoneEntry entry, string why) => Add(true, ("do", "kept"), ("path", entry.Path), ("why", why));
+
+    /// <summary>What Windows said when the disk failed; only for somebody who looks for the cause.</summary>
+    public void Error(string text) => Add(true, ("do", "error"), ("why", text));
     public void Stop() => Add(true, ("do", "stop"));
     public void Finish() => Add(true, ("do", "finish"));
     public void GoOn() => Add(true, ("do", "go"));

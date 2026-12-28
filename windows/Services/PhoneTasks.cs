@@ -35,7 +35,6 @@ public sealed class PhoneTask
 
     /// <summary>Null as long as it goes on.</summary>
     public PhoneEnd? End { get; private set; }
-    public string DiskError { get; private set; } = "";
 
     /// <summary>Whether the copies were compared after they had arrived.</summary>
     public bool IsChecked { get; private set; }
@@ -88,12 +87,12 @@ public sealed class PhoneTask
         running.ContinueWith(t =>
         {
             Target = disk.Target;
-            Finish(t.IsFaulted ? PhoneEnd.DiskFails : t.Result, t.IsFaulted ? t.Exception!.GetBaseException().Message : copy.DiskError);
+            Finish(t.IsFaulted ? PhoneEnd.DiskFails : t.Result);
         }, TaskScheduler.FromCurrentSynchronizationContext());
         Look();
     }
 
-    private void Finish(PhoneEnd end, string error)
+    private void Finish(PhoneEnd end)
     {
         IsChecked = end == PhoneEnd.Done && _copy!.Checks;
         (_cancel, _copy) = (null, null);
@@ -109,7 +108,7 @@ public sealed class PhoneTask
         }
         else
         {
-            (End, DiskError) = (end, error);
+            End = end;
             Row.Percent = end == PhoneEnd.Done ? 100 : Row.Percent;
             Row.SpeedText = "";
             Row.DetailText = PhoneTexts.EndOf(this);
@@ -124,7 +123,7 @@ public sealed class PhoneTask
     private void Look()
     {
         if (IsCleaning) return;
-        if (Row.Cts.IsCancellationRequested && End == null) { Stop(); if (!IsRunning) Finish(PhoneEnd.Cancelled, ""); return; }
+        if (Row.Cts.IsCancellationRequested && End == null) { Stop(); if (!IsRunning) Finish(PhoneEnd.Cancelled); return; }
         if (!IsRunning) { if (IsPaused && !Row.IsPaused) Start(); return; }
         if (Row.IsPaused && !IsPaused) { Pause(); return; }
         var p = _last;
@@ -157,7 +156,7 @@ public sealed class PhoneTask
         IsPaused = false;
         Journal.Stop();
         _cancel?.Cancel();
-        if (!IsRunning && End == null) Finish(PhoneEnd.Cancelled, "");
+        if (!IsRunning && End == null) Finish(PhoneEnd.Cancelled);
     }
 
     // ── Freeing the phone ──
@@ -420,7 +419,7 @@ internal static class PhoneTexts
         PhoneEnd.Cancelled => T("Cancelled"),
         PhoneEnd.Full => T("The disk is full. What was copied stays."),
         PhoneEnd.DiskLies => T("The disk does not store files correctly. Do not delete anything from the phone and choose another disk."),
-        PhoneEnd.DiskFails => task.DiskError,
+        PhoneEnd.DiskFails => T("Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays."),
         _ => T("Done")
     };
 

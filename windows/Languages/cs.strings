@@ -604,6 +604,7 @@
 "The copy was not verified." = "Kopie nebyla ověřena.";
 "The disk does not store files correctly. Do not delete anything from the phone and choose another disk." = "Disk neukládá správně. Nemažte nic z telefonu a vyberte jiný disk.";
 "The disk is full. What was copied stays." = "Disk je plný. Co je zkopírované, zůstane.";
+"Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays." = "Na disk teď nelze nic uložit. Zkontrolujte jeho kabel a zda není chráněný proti zápisu. Co je zkopírované, zůstane.";
 "The disk with the copies is not there, so deleting stopped." = "Disk s kopiemi není připojený, takže se mazání zastavilo.";
 "The disk with the copies is not there. Connect it and copying continues by itself." = "Disk s kopiemi není připojený. Připojte ho a kopírování bude samo pokračovat.";
 "The downloaded file is not the one that the author published. Nothing was replaced." = "Stažený soubor není ten, který autor zveřejnil. Nic nebylo nahrazeno.";

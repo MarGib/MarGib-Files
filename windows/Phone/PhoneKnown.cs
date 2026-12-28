@@ -25,7 +25,8 @@ public sealed class PhoneKnown
     private sealed class There { public string Place = ""; public long Size; public DateTime Modified; }
 
     private readonly Dictionary<string, List<There>> _there = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _places = new(StringComparer.OrdinalIgnoreCase), _taken = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, There> _places = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _taken = new(StringComparer.OrdinalIgnoreCase);
     private readonly IReadOnlyList<PhoneJournal> _journals;
     private readonly string _volume, _target;
 
@@ -35,7 +36,7 @@ public sealed class PhoneKnown
         foreach (var (place, name, size, modified) in disk.Files())
         {
             var one = new There { Place = place, Size = size, Modified = modified };
-            _places.Add(place);
+            _places[place] = one;
             Add(PhonePlace.KeyOf(name), one);
             if (PhonePlace.KeyWithoutNumber(name) is { } key) Add(key, one);
         }
@@ -56,9 +57,14 @@ public sealed class PhoneKnown
 
     private bool IsHere(PhoneJob job) => job.Volume == _volume && PhoneDisk.IsSameFolder(job.Target, _target);
 
-    /// <summary>The same file, copied to the same folder by another task that has its sums.</summary>
+    /// <summary>
+    /// The same file, copied to the same folder by another task that has its sums. Something is in the place of the copy, and
+    /// <see cref="IsUntouched"/> tells whether it still looks like the copy.
+    /// </summary>
     public PhoneEntry? FromJournals(PhoneFile file) =>
-        _journals.Where(j => IsHere(j.Job)).Select(j => j.Find(file.Path)).FirstOrDefault(e => IsCopy(e, file) && _places.Contains(e!.Copy));
+        _journals.Where(j => IsHere(j.Job)).Select(j => j.Find(file.Path)).FirstOrDefault(e => IsCopy(e, file) && _places.ContainsKey(e!.Copy));
+
+    public bool IsUntouched(PhoneEntry e) => _places.TryGetValue(e.Copy, out var there) && e.Fits(there.Size, there.Modified);
 
     /// <summary>
     /// A file with the same name and size, anywhere in the folder. It is probably the copy, and to be sure both would have to
@@ -80,6 +86,8 @@ public sealed class PhoneKnown
     {
         if (FromJournals(file) is { } copied)
         {
+            // Another photo may be there now. The sums are compared before anything comes from the phone
+            if (!IsUntouched(copied)) return (PhoneCopyKnown.None, "");
             Take(copied.Copy);
             return (copied.IsChecked ? PhoneCopyKnown.Checked : PhoneCopyKnown.Copied, "");
         }

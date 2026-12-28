@@ -91,13 +91,20 @@ public class PhoneDisk
     /// <summary>The unit in which a disk gives space to files.</summary>
     public static int ClusterOf(string root) => GetDiskFreeSpaceW(root.TrimEnd('\\') + "\\", out uint sectors, out uint bytes, out _, out _) && sectors * bytes is > 0 and var size ? (int)size : 4096;
 
+    protected virtual string NumberOf(string root) => VolumeOf(root) ?? "";
+
+    /// <summary>The disk has still the same letter, and it is not another one with this letter.</summary>
+    public virtual bool IsInPlace => NumberOf(Path.GetPathRoot(Target)) == Volume;
+
+    public static IOException Away() => new("The disk is not there.", unchecked((int)0x80070015));
+
     /// <summary>Looks for the same disk, also under another letter.</summary>
     public virtual bool IsHere()
     {
+        if (IsInPlace) return true;
         string root = Path.GetPathRoot(Target);
-        if (VolumeOf(root) == Volume) return true;
         foreach (string drive in Environment.GetLogicalDrives())
-            if (drive != root && VolumeOf(drive) == Volume) { Target = Path.Combine(drive, _fromRoot); return true; }
+            if (drive != root && Volume.Length > 0 && NumberOf(drive) == Volume) { Target = Path.Combine(drive, _fromRoot); return true; }
         return false;
     }
 
@@ -115,6 +122,9 @@ public class PhoneDisk
         try { File.SetAttributes(PathOf(PartFolder), FileAttributes.Hidden | FileAttributes.Directory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
+
+    /// <summary>False after a disk went away so suddenly that Windows could not write the new folders to it.</summary>
+    public virtual bool IsPrepared => Directory.Exists(PathOf(PartFolder));
 
     /// <summary>Removes the folder for parts when nothing is in it.</summary>
     public void CleanUp()
@@ -134,10 +144,11 @@ public class PhoneDisk
     public virtual Stream OpenPart(string part) => WhenFree(() => new FileStream(PathOf(part), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read, 1));
     public virtual void Flush(Stream part) => ((FileStream)part).Flush(true);
 
+    /// <summary>Null when there is no such file. A disk that is away is an error, or all copies would seem to be lost.</summary>
     public FileInfo? Look(string place)
     {
         var info = new FileInfo(PathOf(place));
-        return info.Exists ? info : null;
+        return info.Exists ? info : IsInPlace ? null : throw Away();
     }
 
     public virtual void SetTime(string place, DateTime time) => WhenFree(() => { File.SetLastWriteTime(PathOf(place), time); return 0; });
@@ -161,7 +172,7 @@ public class PhoneDisk
             string folder = folders.Pop();
             List<FileSystemInfo> all;
             try { all = new DirectoryInfo(PathOf(folder)).EnumerateFileSystemInfos().ToList(); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && IsInPlace) { continue; }
             foreach (var e in all)
             {
                 string place = folder.Length == 0 ? e.Name : folder + "\\" + e.Name;
