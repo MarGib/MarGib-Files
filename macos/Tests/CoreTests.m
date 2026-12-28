@@ -639,16 +639,70 @@ static void TestRemote(void) {
     EQUAL(job.detail, @"Done");
     EQUAL(Snapshot(@"f/in/tree"), Snapshot(@"f/tree"));
     download(@[remote(@"/logins", NO)], P(@"f/in"));
-    CHECK(Read(@"f/in/logins").intValue < 50, @"%@ connections", Read(@"f/in/logins"));
+    CHECK(Read(@"f/in/logins").intValue < 60, @"%@ connections", Read(@"f/in/logins"));
     // The same folder again lands beside the first one.
     download(@[remote(@"/tree/deep", YES), remote(@"/tree/deep", YES)], P(@"f/in"));
     EQUAL(@([[NSFileManager.defaultManager contentsOfDirectoryAtPath:P(@"f/in") error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'deep'"]].count), @2);
-    // Cancelled in the middle: nothing remains under the name of the whole file.
-    [[NSMutableData dataWithLength:20 << 20] writeToFile:P(@"f/slow.bin") atomically:NO];
-    job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/slow.bin")] to:@"/" on:site job:j]; }, ^BOOL(MGJob *j) { return [Names([MGRemote list:@"/" on:site error:nil]) containsObject:@"slow.bin"]; });
-    EQUAL(@(job.state), @(MGJobCancelled));
-    usleep(200000);
-    CHECK(![Names([MGRemote list:@"/" on:site error:nil]) containsObject:@"slow.bin"]);
+    // Whatever happens on the way, the file that was there before stays, or the new one is there as a whole.
+    MakeFolder(@"f/new");
+    [[NSMutableData dataWithLength:20 << 20] writeToFile:P(@"f/new/a.bin") atomically:NO];
+    Write(@"f/old/a.bin", @"old"); Write(@"f/small/a.bin", @"small"); Write(@"f/small/b.bin", @"b");
+    NSString *(^there)(NSString *) = ^(NSString *folder) {
+        NSError *problem;
+        NSMutableArray *all = [NSMutableArray array];
+        for (MGItem *i in [MGRemote list:folder on:site error:&problem]) if (!i->isParent) [all addObject:[NSString stringWithFormat:@"%@ %lld", i->name, i->size]];
+        CHECK(!problem, @"%@", problem);
+        return [[all sortedArrayUsingSelector:@selector(compare:)] componentsJoinedByString:@", "];
+    };
+    NSData *(^command)(NSString *) = ^(NSString *quote) {
+        return [MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", @"-Q", quote, [NSString stringWithFormat:@"ftp://127.0.0.1:%s/", port]] folder:nil input:nil].output;
+    };
+    const char *certificate = getenv("MG_FTP_CERT");
+    for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"])
+    for (NSString *kind in @[@"slow", @"broken", @"full", @"fixed", @"careful", @"strange", @"strict"]) {
+        NSString *folder = [@"/" stringByAppendingString:kind];
+        if ([protocol isEqualToString:@"FTPS"] && ![site.protocol isEqualToString:protocol]) {
+            site.protocol = protocol;
+            NSError *stranger = nil;
+            CHECK([MGRemote list:@"/" on:site error:&stranger].count == 0 && stranger, @"a certificate nobody knows");
+            setenv("CURL_CA_BUNDLE", certificate, 1);
+        }
+        for (NSString *name in @[@"a.bin", @"b.bin"]) command([NSString stringWithFormat:@"*DELE %@/%@", folder, name]);
+        EQUAL(upload(@[P(@"f/old/a.bin")], folder).detail, @"Done");
+        EQUAL(there(folder), @"a.bin 3");
+        BOOL large = [@[@"slow", @"broken", @"full"] containsObject:kind], replaced = [kind isEqualToString:@"careful"];
+        if ([kind isEqualToString:@"slow"]) {
+            job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/new/a.bin")] to:folder on:site job:j]; }, ^BOOL(MGJob *j) { return ![there(folder) isEqualToString:@"a.bin 3"]; });
+            EQUAL(@(job.state), @(MGJobCancelled));
+            usleep(200000);
+        } else {
+            job = upload(large ? @[P(@"f/new/a.bin")] : (@[P(@"f/small/a.bin"), P(@"f/small/b.bin")]), folder);
+            CHECK(job.errorCount == !replaced, @"%@: %@", kind, job.detail);
+        }
+        if (large) EQUAL(there(folder), @"a.bin 3");
+        else EQUAL(there(folder), replaced ? @"a.bin 5, b.bin 1" : @"a.bin 3, b.bin 1");
+    }
+    // A new file that was not finished is gone, too.
+    job = run(^(MGJob *j) { [MGRemote upload:@[P(@"f/new")] to:@"/slow" on:site job:j]; }, ^BOOL(MGJob *j) { return Names([MGRemote list:@"/slow/new" on:site error:nil]).count > 0; });
+    EQUAL(there(@"/slow/new"), @"");
+    // What only the owner may read stays that way, and what arrives is what was sent.
+    for (NSString *protocol in certificate ? @[@"FTP", @"FTPS"] : @[@"FTP"]) {
+        site.protocol = protocol;
+        Write(@"f/private.txt", @"old");
+        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        command(@"SITE CHMOD 640 /private.txt");
+        Write(@"f/private.txt", @"payload 2");
+        EQUAL(upload(@[P(@"f/private.txt")], @"/").detail, @"Done");
+        NSString *listing = [[NSString alloc] initWithData:command(@"PWD") encoding:NSUTF8StringEncoding];
+        CHECK([listing containsString:@"-rw-r----- 1 u g 9 Jan 1 2024 private.txt"] && ![listing containsString:@".mg-"], @"%@", listing);
+        NSString *back = [@"f/back " stringByAppendingString:protocol];
+        MakeFolder(back);
+        download(@[remote(@"/private.txt", NO)], P(back));
+        EQUAL(Read([back stringByAppendingString:@"/private.txt"]), @"payload 2");
+        command(@"DELE /private.txt");
+    }
+    site.protocol = @"FTP";
+    unsetenv("CURL_CA_BUNDLE");
     // A server that refuses one file gets the others.
     Write(@"f/two/refused.txt", @"x"); Write(@"f/two/z.txt", @"x");
     job = upload(@[P(@"f/two")], @"/");

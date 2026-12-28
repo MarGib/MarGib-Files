@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.margib.MarGibFiles</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>MarGib Files</name>
+  <developer id="io.github.margib">
+    <name translate="no">Mariusz Gibki</name>
+  </developer>
+  <summary>Fast file manager with two panels</summary>
+  <summary xml:lang="cs">Rychlý správce souborů se dvěma panely</summary>
+  <summary xml:lang="de">Schneller Dateimanager mit zwei Bereichen</summary>
+  <summary xml:lang="es">Gestor de archivos rápido con dos paneles</summary>
+  <summary xml:lang="fr">Gestionnaire de fichiers rapide à deux panneaux</summary>
+  <summary xml:lang="it">Gestore di file veloce a due pannelli</summary>
+  <summary xml:lang="nl">Snelle bestandsbeheerder met twee panelen</summary>
+  <summary xml:lang="pl">Szybki menedżer plików z dwoma panelami</summary>
+  <summary xml:lang="pt">Gerenciador de arquivos rápido com dois painéis</summary>
+  <summary xml:lang="uk">Швидкий файловий менеджер із двома панелями</summary>
+  <description>
+    <p>MarGib Files shows two folders side by side: choose files in one, copy or move them to the other. Folders with thousands of files open at once.</p>
+    <p xml:lang="cs">MarGib Files ukazuje dvě složky vedle sebe: v jedné vyberete soubory a do druhé je zkopírujete nebo přesunete. Složky s tisíci soubory se otevřou ihned.</p>
+    <p xml:lang="de">MarGib Files zeigt zwei Ordner nebeneinander: In einem wählen Sie Dateien aus, in den anderen kopieren oder verschieben Sie sie. Ordner mit Tausenden Dateien öffnen sich sofort.</p>
+    <p xml:lang="es">MarGib Files muestra dos carpetas una al lado de la otra: elija archivos en una y cópielos o muévalos a la otra. Las carpetas con miles de archivos se abren al instante.</p>
+    <p xml:lang="fr">MarGib Files affiche deux dossiers côte à côte : choisissez des fichiers dans l’un, copiez-les ou déplacez-les dans l’autre. Les dossiers de milliers de fichiers s’ouvrent aussitôt.</p>
+    <p xml:lang="it">MarGib Files mostra due cartelle una accanto all’altra: scegli i file in una e copiali o spostali nell’altra. Le cartelle con migliaia di file si aprono subito.</p>
+    <p xml:lang="nl">MarGib Files toont twee mappen naast elkaar: kies bestanden in de ene en kopieer of verplaats ze naar de andere. Mappen met duizenden bestanden openen meteen.</p>
+    <p xml:lang="pl">MarGib Files pokazuje dwa foldery obok siebie: w jednym wybierasz pliki, do drugiego je kopiujesz lub przenosisz. Foldery z tysiącami plików otwierają się od razu.</p>
+    <p xml:lang="pt">O MarGib Files mostra duas pastas lado a lado: escolha arquivos em uma e copie ou mova para a outra. Pastas com milhares de arquivos abrem na hora.</p>
+    <p xml:lang="uk">MarGib Files показує дві теки поруч: в одній вибираєте файли, до іншої їх копіюєте або переміщуєте. Теки з тисячами файлів відкриваються відразу.</p>
+    <ul>
+      <li>Tabs, filtering while you type, undo and a queue of transfers</li>
+      <li xml:lang="cs">Karty, filtrování při psaní, vracení zpět a fronta přenosů</li>
+      <li xml:lang="de">Tabs, Filtern beim Tippen, Widerrufen und eine Warteschlange für Übertragungen</li>
+      <li xml:lang="es">Pestañas, filtrado al escribir, deshacer y una cola de transferencias</li>
+      <li xml:lang="fr">Onglets, filtrage pendant la saisie, annulation et file de transferts</li>
+      <li xml:lang="it">Schede, filtro durante la digitazione, annullamento e una coda dei trasferimenti</li>
+      <li xml:lang="nl">Tabbladen, filteren tijdens het typen, ongedaan maken en een wachtrij voor overdrachten</li>
+      <li xml:lang="pl">Karty, filtrowanie podczas pisania, cofanie i kolejka transferów</li>
+      <li xml:lang="pt">Abas, filtro ao digitar, desfazer e uma fila de transferências</li>
+      <li xml:lang="uk">Вкладки, фільтрування під час введення, скасування та черга передавань</li>
+      <li>Quick Look, a player for films and music, a text and code editor</li>
+      <li xml:lang="cs">Rychlý náhled, přehrávač filmů a hudby, editor textu a kódu</li>
+      <li xml:lang="de">Übersicht, ein Player für Filme und Musik, ein Editor für Text und Code</li>
+      <li xml:lang="es">Vista rápida, un reproductor de películas y música, un editor de texto y código</li>
+      <li xml:lang="fr">Coup d’œil, lecteur de films et de musique, éditeur de texte et de code</li>
+      <li xml:lang="it">Vista rapida, un lettore di film e musica, un editor di testo e codice</li>
+      <li xml:lang="nl">Snelle weergave, een speler voor films en muziek, een editor voor tekst en code</li>
+      <li xml:lang="pl">Szybki przegląd, odtwarzacz filmów i muzyki, edytor tekstu i kodu</li>
+      <li xml:lang="pt">Visualização rápida, um player de filmes e música, um editor de texto e código</li>
+      <li xml:lang="uk">Швидкий перегляд, програвач фільмів і музики, редактор тексту й коду</li>
+      <li>Servers, photos from a phone, comparing folders, duplicates, ZIP and AES-256 encryption</li>
+      <li xml:lang="cs">Servery, fotky z telefonu, porovnávání složek, duplicity, ZIP a šifrování AES-256</li>
+      <li xml:lang="de">Server, Fotos vom Telefon, Ordnervergleich, Duplikate, ZIP und AES-256-Verschlüsselung</li>
+      <li xml:lang="es">Servidores, fotos del teléfono, comparación de carpetas, duplicados, ZIP y cifrado AES-256</li>
+      <li xml:lang="fr">Serveurs, photos du téléphone, comparaison de dossiers, doublons, ZIP et chiffrement AES-256</li>
+      <li xml:lang="it">Server, foto dal telefono, confronto di cartelle, duplicati, ZIP e cifratura AES-256</li>
+      <li xml:lang="nl">Servers, foto’s van een telefoon, mappen vergelijken, duplicaten, ZIP en AES-256-versleuteling</li>
+      <li xml:lang="pl">Serwery, zdjęcia z telefonu, porównywanie folderów, duplikaty, ZIP i szyfrowanie AES-256</li>
+      <li xml:lang="pt">Servidores, fotos do celular, comparação de pastas, duplicados, ZIP e criptografia AES-256</li>
+      <li xml:lang="uk">Сервери, фото з телефону, порівняння тек, дублікати, ZIP і шифрування AES-256</li>
+      <li>Sixteen themes, ten languages and a manual inside the app</li>
+      <li xml:lang="cs">Šestnáct motivů, deset jazyků a příručka přímo v aplikaci</li>
+      <li xml:lang="de">Sechzehn Farbschemas, zehn Sprachen und ein Handbuch in der App</li>
+      <li xml:lang="es">Dieciséis temas, diez idiomas y un manual dentro de la aplicación</li>
+      <li xml:lang="fr">Seize thèmes, dix langues et un manuel dans l’application</li>
+      <li xml:lang="it">Sedici temi, dieci lingue e un manuale nell’app</li>
+      <li xml:lang="nl">Zestien thema’s, tien talen en een handleiding in de app</li>
+      <li xml:lang="pl">Szesnaście motywów, dziesięć języków i instrukcja w programie</li>
+      <li xml:lang="pt">Dezesseis temas, dez idiomas e um manual no aplicativo</li>
+      <li xml:lang="uk">Шістнадцять тем, десять мов і посібник у програмі</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.margib.MarGibFiles.desktop</launchable>
+  <icon type="stock">io.github.margib.MarGibFiles</icon>
+  <categories>
+    <category>System</category>
+    <category>FileManager</category>
+  </categories>
+  <url type="homepage">https://github.com/MarGib/MarGib-Files</url>
+  <url type="bugtracker">https://github.com/MarGib/MarGib-Files/issues</url>
+  <url type="help">https://github.com/MarGib/MarGib-Files/blob/main/docs/guide.md</url>
+  <url type="vcs-browser">https://github.com/MarGib/MarGib-Files</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/01-dual-pane.png</image>
+      <caption>Two folders side by side</caption>
+      <caption xml:lang="pl">Dwa foldery obok siebie</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/04-light-preview.png</image>
+      <caption>A light theme and the preview pane</caption>
+      <caption xml:lang="pl">Jasny motyw i panel podglądu</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/09-player.png</image>
+      <caption>The player with subtitles</caption>
+      <caption xml:lang="pl">Odtwarzacz z napisami</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/MarGib/MarGib-Files/main/linux/screenshots/14-editor.png</image>
+      <caption>The text and code editor</caption>
+      <caption xml:lang="pl">Edytor tekstu i kodu</caption>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>margib-files</binary>
+    <mediatype>inode/directory</mediatype>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">900</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url type="details">https://github.com/MarGib/MarGib-Files/releases</url>
+    </release>
+  </releases>
+</component>

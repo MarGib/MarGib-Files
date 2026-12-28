@@ -594,6 +594,8 @@
 "Not enough space: %@ needed, %@ free." = "Málo místa: potřeba %@, volno %@.";
 "%@ changed while it was being moved. The original stays." = "%@ se během přesouvání změnil. Originál zůstává.";
 "%@ is a link to a folder and was skipped." = "%@ je odkaz na složku a byl přeskočen.";
+"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again." = "%@: server nedovoluje tento soubor bezpečně nahradit, proto starý zůstal beze změny. Nejprve ho tam smažte a pak nový odešlete znovu.";
+"%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@." = "%@: server při nahrazování souboru přestal odpovídat. Starý tam může být pod názvem %@.";
 "The phone did not send the file." = "Telefon soubor neposlal.";
 "The phone did not send the whole file." = "Telefon neposlal celý soubor.";
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";

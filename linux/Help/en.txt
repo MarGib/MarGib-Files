@@ -1,0 +1,278 @@
+== Start
+# start First steps
+MarGib Files shows two folders side by side. You choose files in one panel and copy or move them to the other. Everything works with the mouse, and faster with the keyboard.
+1. Open the source folder in one panel and the target folder in the other. Double-click opens a folder, a click on the path goes back up.
+2. Click a file, or mark several with `Ctrl` click.
+3. Press `F5` to copy or `F6` to move.
+4. Something went wrong? {undo:} takes it back.
+Type a word into the search field on the left to find a function. {help:} opens this window at any time.
+
+# window The window
+| Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `Tab` or a click changes the active panel.
+| Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `Alt` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
+| Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
+| Column headers | A click sorts, a second click turns the order around.
+| Below a panel | The number and size of the files, the size of the selection and the free space.
+| Bottom row | The most common commands with their keys. You can click them.
+The next start opens the same tabs, folders and files, even after a power cut.
+^toggleSidebar: | Shows or hides the places on the left.
+^togglePreview: | Shows or hides the column with the picture or text of the current file.
+^toggleKeyBar: | Shows or hides the row of keys at the bottom.
+^switchToolbar: | Shows or hides the buttons at the top.
+^switchFullScreen: | Uses the whole screen.
+^performClose: | Closes the window.
+
+# buttons Toolbar buttons
+Each button at the top does the same as a command in the menus. Hold the pointer over a button to see its name.
+^newFolder: | Creates a folder in the active panel.
+^search: | Looks for files by name or by the text inside.
+^siteManager: | Opens a server: FTP, FTPS or SFTP.
+^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
+^comparePanels: | Colors what differs between the two folders. A second press ends it.
+^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
+^multiRename: | Changes the names of all marked files at once.
+^pack: | Makes a ZIP archive from the marked files.
+^unpack: | Unpacks the archive into a new folder.
+^checksums: | Shows SHA-256 and MD5 of a file.
+^folderSizes: | Counts how much every folder takes.
+^terminalHere: | Opens the Terminal in the current folder.
+^toggleHidden: | Shows or hides hidden files.
+^toggleDark: | Switches between a light and a dark theme.
+^togglePreview: | Opens the preview beside the list.
+> The color of the icons is up to you: black or white, one color, or each its own. See [View|menu] › [Toolbar Icons].
+
+== Working with files
+# moving Moving around
+| `Enter` or double-click | Opens a folder. A file opens in its program.
+| `Backspace` | Goes one folder up.
+| `Tab` | Changes the panel.
+| `Home` `End` | First and last row.
+| `Esc` | Stops waiting for a disk or server that does not answer.
+^openSelected: | Opens the folder or file under the cursor.
+^goBack: | Returns to the previous folder.
+^goForward: | Goes forward again.
+^goUp: | Opens the folder above.
+^goHome: | Opens your home folder.
+^editPath: | Type or paste a path and press `Enter`.
+^switchPanel: | Makes the other panel active.
+^sameFolder: | Opens this folder in the other panel as well.
+^leftDisk: | Lists all disks and places for the left panel, also when the sidebar is hidden.
+^rightDisk: | The same for the right panel.
+^swapPanels: | The left panel becomes the right one.
+^newTab: | Another folder in the same panel.
+^nextTab: | Shows the next tab.
+^previousTab: | Shows the previous tab.
+^closeTab: | Closes the tab.
+^refresh: | Reads the folder again. Usually changes appear by themselves.
+^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
+^revealInFinder: | Shows the file in Files, the file manager of Ubuntu.
+> The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
+
+# select Selecting and filtering
+**Just start typing.** The list shrinks with every letter, and `Esc` brings it back. The filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In the settings you can choose that typing jumps to a name instead.
+| `Ctrl` click | Adds or removes one file.
+| `Shift` click, `Shift+↑` `Shift+↓` | Selects a range.
+| {mark} | Marks the file and goes one row down.
+| `+` `−` `*` | Select by pattern, deselect by pattern, invert.
+^focusFilter: | Puts the cursor into the filter.
+^selectAll: | Selects everything.
+^selectPattern: | Selects by a pattern such as `*.jpg`, `photo?.png` or `>10MB`.
+^deselectPattern: | Takes files out of the selection by a pattern.
+^invertSelection: | Selects everything that was not selected.
+> When nothing is marked, commands work on the row with the cursor.
+
+# copy Copying and moving
+Transfers run in the background, so you can go on working. Each one shows its progress, speed, time left and the number of files, with buttons for pause and cancel. A small bar appears on the taskbar as well.
+^copyToOther: | Copies the marked files to the folder in the other panel.
+^moveToOther: | Moves them there.
+^copy: | Remembers the files. You can paste them here or in Files.
+^cut: | Remembers the files to move them.
+^paste: | Copies the remembered files into this folder.
+^pasteMove: | Moves the remembered files into this folder.
+^copyPath: | Copies the path of the file as text.
+**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Files and to it. Dragging copies; hold `Shift` to move.
+- The computer does not fall asleep while files are being copied.
+- Transfers on the same external or network disk wait for each other, because that is faster.
+- What was copied before you cancel stays in the target folder.
+- When you move files to another disk, the originals go only after the copies are safely written there. Too little space is reported before copying starts.
+
+# conflict When a file already exists
+One window shows all files that exist on both sides, with date and size, and says which one is newer.
+| [Keep both] | The arriving file gets a new name.
+| [Replace] | The arriving file takes the place of the old one.
+| [Replace only files that are older] | Newer files stay as they are.
+| [Skip these] | These files are not copied, all others are.
+| [Cancel] | Nothing is copied.
+> Replaced files go to the Trash, and {undo:} brings them back.
+
+# create Creating, renaming, deleting
+^newFolder: | Creates a folder.
+^newFile: | Creates an empty text file.
+^rename: | Changes the name. The extension stays outside the selection.
+^duplicate: | Makes a copy in the same folder.
+^moveToTrash: | Moves files to the Trash. In the settings you can choose that it asks first.
+^deleteForever: | Deletes without the Trash. It always asks, and it cannot be undone.
+^undo: | Takes back copying, moving, renaming, new files and folders, and the Trash.
+^redo: | Does again what was undone.
+
+== Looking inside
+# preview Quick Look and preview
+^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it.
+^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
+^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
+^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
+
+# player Player
+{space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
+| {space} | Play or pause
+| `←` `→` | 10 seconds back or forward, with `Shift` 60 seconds
+| `Home` `End` | Beginning, near the end
+| `0` … `9` | Jumps to 0 to 90 %
+| `,` `.` | One picture back or forward
+| `↑` `↓` | Louder, quieter
+| `M` | Mute
+| `R` `Shift+R` | Rotates the picture
+| `C` | Subtitles
+| `G` `H` | Subtitles half a second earlier or later
+| `F` | Full screen
+| `Esc` | Closes the player
+- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS and more. The codecs are installed together with the app. When one is missing, the player says so, shows the command that adds it and opens the film in another program with one click.
+- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Reading and editing text
+{space} or `F3` on a text or code file opens it at once with line numbers and coloured syntax for 29 languages. `Esc` or {space} closes it.
+^edit: | Turns on editing, in the same window and at the same place. The button [Edit] does the same.
+| `Ctrl+S` | Saves the changes. The encoding and the line ends of the file stay as they were.
+| `Ctrl+F` | Finds, shows how many times the text occurs and marks every place, also beside the scroll bar
+| `Ctrl+H` | Finds and replaces, one by one or all at once
+| `F3` `Shift+F3` | Next place, previous place
+| `Ctrl+G` | Goes to a line
+| `Ctrl+D` `Ctrl+Shift+K` | Duplicates or deletes the selected lines
+| `Alt+↑` `Alt+↓` | Moves the selected lines
+| `Ctrl+/` | Turns the lines into a comment and back
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Larger, smaller or normal text
+- **Searching** can match upper and lower case, whole words and regular expressions, stay inside the selected lines, and show all places in a list. Select a word to see how often it occurs.
+- [Tidy Up] sorts lines, removes repeated and empty ones and spaces at line ends, changes the case, and formats JSON and XML. `Ctrl+Z` takes back every step.
+- The bottom row shows the place of the cursor, the language, the encoding and the line ends. Click the last three to change them. The button with two letters has line numbers, wrapping and statistics.
+- Files up to 50 MB can be edited, larger ones open for reading. The editor asks before it closes unsaved changes, and warns when another program has changed the file.
+
+== Photos and cloud
+# phone Photos from a phone
+1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
+2. Choose [Photos from a Phone…] or click the phone in the sidebar.
+3. Choose the folder and, if you like, [A folder for every month].
+4. Click [Copy].
+^photosFromPhone: | Copies the originals from a phone or camera.
+- Photos that are already in the folder are skipped, so you can repeat the import at any time.
+- If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
+- At the end you see which files could not be copied and why.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
+> With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
+
+# cloud Files in the cloud
+Google Drive, Dropbox, OneDrive, Nextcloud and MEGA are in the sidebar when their folder is in your home folder.
+The program of the service keeps that folder up to date. MarGib Files works with it as with any other folder.
+
+== Order in your files
+# search Searching
+^search: | Searches the active folder and everything inside it.
+- Enter a part of the name or a pattern such as `*.pdf`, a text from inside the files, or both. Text is searched in files up to 2 MB.
+- [Go to file] opens the folder of the result.
+- [Feed to panel] puts all results into the panel. There you can copy, rename or delete them like ordinary files.
+- The list ends at 5000 results.
+
+# compare Comparing and synchronizing
+Green files exist only on one side. When files with the same name differ, the newer one is blue.
+^comparePanels: | Colors the differences between the two folders.
+^syncFolders: | Lists what will be copied and in which direction. Untick what you do not want, then confirm.
+^toggleAutoSync: | Repeats the check every 60 seconds and shows the list when something has changed. It never copies by itself.
+^diffFiles: | Shows the differences between two text files. Select one in each panel.
+- Synchronizing never deletes files. Older files that are replaced go to the Trash.
+- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+
+# space Duplicates and folder sizes
+^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Trash; one copy of each file always stays.
+^folderSizes: | Fills in the sizes of all folders. The bars show what takes the most space.
+> To check a whole tree of folders, first turn on [All Files in Subfolders] {toggleFlat:}.
+
+# renaming Renaming many files
+^multiRename: | Mark the files first. The list shows every new name before anything changes.
+| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`.
+| [Prefix:] | `Trip_` makes `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | A counter: `Trip_[C]_` makes `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | For servers and devices that do not like such letters.
+Names that would collide are refused, and {undo:} brings the old names back.
+
+# tags Color tags and lists
+Right-click a file and choose a color. Only MarGib Files shows these tags; the file itself does not change.
+^exportList: | Saves the list of files as CSV, Markdown or plain text.
+
+== Tools and network
+# zip ZIP archives
+^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
+^unpack: | Unpacks into a new folder with the name of the archive.
+^browseArchive: | Shows what is inside. Take out only what you need.
+
+# encrypt Encryption
+^encrypt: | Makes an encrypted copy with the extension .mgenc. The original stays, so delete it yourself if you do not want it any more.
+^decrypt: | Asks for the password and restores the file.
+> Nobody can recover a forgotten password. Before you delete the original, decrypt the copy once.
+Files encrypted here open in the version for macOS, and the other way round.
+
+# checksums Checksums and splitting
+^checksums: | Shows SHA-256 and MD5, for example to check a download.
+^createManifest: | Writes the checksums of the files into a list.
+^verifyManifest: | Checks later whether a file has changed or is missing. Good for archives and backup disks.
+^splitFile: | Cuts a large file into parts of the size you enter: .001, .002 and so on.
+^joinFiles: | Puts the parts together again. Select the first one, .001.
+
+# servers Servers
+^siteManager: | Saves sites and opens them. The server opens in the panel like any folder.
+^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
+^disconnect: | Ends the connection.
+- {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
+- Passwords are saved only if you choose [Remember in the keyring]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
+- When the app cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
+
+# commands Command line
+^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Terminal.
+^terminalHere: | Opens the Terminal in the current folder.
+^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `tree {dir}`.
+> Commands run with your own rights. Add only those that you understand.
+
+== The app
+# settings Settings
+^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of Ubuntu until you choose another.
+| [Theme] | Like the system; light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender; dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange; in between: Sahara.
+| [Language] | Changes the whole app at once, this help included.
+| [Typing filters the list] | Off: typing jumps to a name.
+| [Calculate folder sizes automatically] | Turn it off for slow network disks.
+| [Ask before moving to Trash] | Off at first, because {undo:} brings files back.
+| [Copying speed limit:] | Leaves a part of a slow network or disk for other programs.
+^toggleHidden: | Shows files whose names begin with a dot.
+^toggleDark: | Switches between a light and a dark theme.
+
+# keys All keyboard shortcuts
+@keys
+
+# updates New versions
+The app looks for a new version by itself, when it opens and then every few hours. When there is one, a button at the top says so and waits until you click it.
+1. Click [Update and Restart].
+2. The app downloads the new version, checks the signature of the author, installs it without asking for a password and opens again. Folders, tabs, theme and settings stay.
+- Copying that is under way is finished first.
+- If anything goes wrong, the present version stays. When the power goes off during the installation, the app says at the next start which command finishes it.
+^checkForUpdates: | Looks right away. It is in the Help menu as well.
+| [Look for new versions by itself] | The switch is in the settings.
+
+# problems Questions and problems
+**A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of the system are open only to the administrator.
+**The F keys change the volume or brightness.** Hold `Fn`. On many laptops `Fn+Esc` switches the keys over for good.
+**I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
+**My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
+**A film does not play.** Add the codecs with the command that the player shows, or use its button that opens the film in another program.
+**Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
+**Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
+
+# about Author and license
+@about
+**License:** GNU General Public License, version 3. You may use the app for any purpose, look into its code, change it and pass it on. If you pass it on, also changed, the same license applies and the source code comes with it. There is no warranty.

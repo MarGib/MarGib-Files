@@ -2,11 +2,23 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.2
+
+### macOS and Windows
+
+- **Sending a file to an FTP or FTPS server no longer puts the old one at risk.** When a file with the same name was already on the server, **Cancel** during the transfer deleted it. Now the new file is sent under a temporary name and takes the place of the old one only when it has arrived whole. After **Cancel** or a lost connection the old file stays as it was. The new file keeps the permissions of the old one; if the server does not allow that, the app says so.
+
+### Ubuntu
+
+- **Corrected an error that could close the program after a click in a menu.** It could happen when the mouse moved right after a click in a submenu, such as the color tags.
+- **Two files with the same name no longer replace each other.** When both came from different subfolders and were copied or moved together, the second one quietly took the place of the first. Now the next one gets a number, such as "(1)".
+- **Photos of an iPhone (HEIC) open** in Quick Look and in the preview pane. The two packages of Ubuntu that this needs are installed together with the app.
+
 ## 3.2.1
 
-The first release under the name MarGib Files, for macOS and Windows.
+The first release under the name MarGib Files, for macOS, Windows and Ubuntu. The Ubuntu version was added to it a little later.
 
-### On both systems
+### On all systems
 
 - Two panels with tabs, bookmarks, a clickable path and a sidebar with places, cloud folders, phones and disks. The next start opens the same folders, tabs and files.
 - Folders open in milliseconds, also those with 20,000 files. A folder seen before appears at once. `Esc` stops waiting for a disk that does not answer.
@@ -18,16 +30,16 @@ The first release under the name MarGib Files, for macOS and Windows.
 - Quick Look and a preview pane.
 - One window for reading and editing text and code: line numbers, syntax colors for 29 languages, find and replace with the number of matches and a list of them, regular expressions, sorting and cleaning of lines, JSON and XML formatting, a choice of encoding and line ends. Files up to 50 MB can be edited. The editor warns when another program has changed the file.
 - Player that resumes where you stopped, with moving sound bars on a decibel scale and subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.
-- Files that are only in the cloud carry a mark and are downloaded only when needed.
+- Files that are only in the cloud carry a mark and are downloaded only when needed (macOS and Windows).
 - Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files, folder sizes.
 - ZIP, also from files in several folders, checksums, splitting and joining (a missing part is named, and nothing is joined), metadata and EXIF.
-- AES-256 encryption in a format shared by both systems (`.mgenc`). A wrong password or a damaged file is always detected.
-- FTP and FTPS in a panel, with whole folders in both directions, SFTP in a terminal, Windows shares. A server password is saved only if you choose it, in the Keychain or the Credential Manager.
+- AES-256 encryption in a format shared by all systems (`.mgenc`). A wrong password or a damaged file is always detected.
+- FTP and FTPS in a panel, with whole folders in both directions, SFTP, Windows shares. A server password is saved only if you choose it, in the Keychain, the Credential Manager or the keyring of Ubuntu.
 - Fifteen themes with text contrast of at least 4.5 : 1. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara. One more choice follows the system. All windows take the colors of the theme.
-- Menus and settings in the same order on both systems. Changes in the settings apply at once.
+- Menus and settings in the same order on all systems. Changes in the settings apply at once.
 - Ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian. The first start uses the language of the system.
 - A manual inside the app (`F1`) with every function, button and shortcut, a search field and a page about the author and license.
-- New versions are found by themselves and installed when you click. The file is checked first, and the old version comes back if the new one does not start.
+- New versions are found by themselves and installed when you click. The file is checked first, and on macOS and Windows the old version comes back if the new one does not start.
 
 ### Only on macOS
 
@@ -43,9 +55,19 @@ The first release under the name MarGib Files, for macOS and Windows.
 - A list of disks for each panel (`Alt+F1`, `Alt+F2`) and a limit of the copying speed.
 - An unknown certificate of an FTPS server is shown and needs your consent.
 
+### Only on Ubuntu
+
+- A package of 1.5 MB for Ubuntu 24.04 and newer on 64-bit Intel and AMD computers.
+- Updates are installed without a password, and only when the author signed them.
+- SFTP opens in a panel, like FTP. Files can also be moved to and from a server.
+- All conflicts in one window. A list of disks for each panel (`Ctrl+F1`, `Ctrl+F2`) and a limit of the copying speed.
+- Player: MKV, WebM, AVI, WMV, FLV, MPG and MTS as well, subtitles and sound tracks from inside the file.
+- The column with attributes shows the permissions of Linux.
+
 ### Known limits
 
-- The app carries no paid Apple or Microsoft signature, so both systems warn at the first launch. [What to do](docs/installation.md)
+- The app carries no paid Apple or Microsoft signature, so macOS and Windows warn at the first launch. [What to do](docs/installation.md)
 - For the same reason macOS asks for access to folders again after every update.
-- Moving to and from a server is not supported; copying is.
+- On macOS and Windows moving to and from a server is not supported; copying is.
+- Ubuntu asks about an unknown certificate of an FTPS server at every connection.
 - Photo import over the cable was tested with simulated phones.
