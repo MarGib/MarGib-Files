@@ -20,6 +20,7 @@ pub mod parts;
 pub mod phone;
 pub mod place;
 pub mod positions;
+pub mod projects;
 pub mod rename;
 pub mod search;
 pub mod signature;

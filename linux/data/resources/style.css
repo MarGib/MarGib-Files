@@ -122,6 +122,9 @@ progressbar.full progress { background: @bad; }
 .button:hover, .chip:hover, .step:hover { background: @hover; }
 .chip:checked { background: @button; color: @button_text; border-color: @button; }
 .place .warn { color: @warn; font-size: 9px; }
+.place .changes, .place .ahead, .place .behind { font-size: 11px; color: @accent; }
+.place .changes { color: @warn; }
+.place.gone { opacity: 0.5; }
 .chips { padding: 2px 6px 4px; }
 .past { background: @past_bg; border-radius: 6px; padding: 5px 10px; margin: 2px 6px 5px; font-size: 12px; }
 .past > icon { color: @past; }

@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "約{0}時間{1}分";
 "about {0} min" = "約{0}分";
 "Add" = "追加";
+"Add to My Projects" = "マイプロジェクトに追加";
 "Added to .gitignore: {0}" = ".gitignoreに追加しました: {0}";
 "After" = "変更後";
 "After: {0}" = "次: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "すべてのファイルに問題はありません。";
 "All Files in Subfolders" = "サブフォルダー内のすべてのファイル";
 "All photos and videos" = "すべての写真とビデオ";
+"All servers were checked." = "すべてのサーバーを確認しました。";
 "All Versions…" = "すべてのバージョン…";
 "Allow file transfer" = "ファイル転送を許可";
 "Already in the folder by name and size, but not verified: {0}" = "名前とサイズが同じファイルがフォルダーに既にありますが、未検証です: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "変更を退避しました。左のリストにあります。";
 "Characters: {0}" = "文字数: {0}";
 "Check Again" = "もう一度確認";
+"Check All Servers" = "すべてのサーバーを確認";
 "Check for Differences Every 60 s" = "60秒ごとに違いを確認";
 "Check for Updates…" = "アップデートを確認…";
 "Check Server" = "サーバーを確認";
@@ -288,6 +291,7 @@
 "Feed to panel" = "パネルに表示";
 "Fetch" = "取得";
 "Fetching from the phone…" = "スマートフォンから取得中…";
+"Fewer" = "表示を減らす";
 "File" = "ファイル";
 "File list" = "ファイル一覧";
 "Files are still being copied." = "ファイルをまだコピーしています。";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git が応答しませんでした。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Gitではこの名前を使えません。空白や ~ ^ : ? * [ などの記号を除いてください。";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Gitがこのサーバーの鍵をまだ知らないか、鍵が変更されています。端末で確認してください:";
+"Git does not know the key of this server." = "Git はこのサーバーの鍵を知りません。";
 "Git does not know your name yet." = "Gitにまだ名前が設定されていません。";
 "Git does not write files with this name." = "Git はこの名前のファイルを書き込みません。";
 "Git is too old" = "Gitのバージョンが古すぎます";
@@ -487,6 +492,7 @@
 "missing on the other side" = "反対側にありません";
 "Modified" = "変更日";
 "Month" = "月";
+"More…" = "さらに表示…";
 "Move" = "移動";
 "Move checked to Trash" = "チェックした項目をゴミ箱に入れる";
 "Move Here" = "ここに移動";
@@ -503,6 +509,7 @@
 "Mute (M)" = "消音 (M)";
 "My commands" = "マイコマンド";
 "My Commands…" = "マイコマンド…";
+"My Projects" = "マイプロジェクト";
 "Name" = "名前";
 "Name before: {0}" = "以前の名前: {0}";
 "Name copied." = "名前をコピーしました。";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "発音記号を取り除く (ą → a)";
 "Remove Empty Lines" = "空の行を削除";
 "Remove from Bookmarks" = "ブックマークから削除";
+"Remove from List" = "リストから外す";
+"Remove from My Projects" = "マイプロジェクトから外す";
 "Remove Repeated Lines" = "重複する行を削除";
 "Remove Spaces at Line Ends" = "行末の空白を削除";
 "Remove This Folder from Bookmarks" = "このフォルダーをブックマークから削除";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "同じテキスト、改行コードのみ異なる";
 "The same word: {0}" = "同じ単語: {0}";
 "The server already has everything." = "サーバーは既に最新です。";
+"The server cannot be reached." = "サーバーに接続できません。";
 "The server cannot be reached. Check the connection with the internet." = "サーバーに接続できません。インターネット接続を確認してください。";
 "The server did not accept the changes." = "サーバーが変更を受け付けませんでした。";
 "The server did not accept the user or the password." = "サーバーがユーザー名またはパスワードを受け付けませんでした。";
+"The server did not let Git in." = "サーバーがGitの接続を許可しませんでした。";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "サーバーがGitの接続を許可しませんでした。端末で一度ログインしてください（例: git fetch）。";
 "The server does not answer. Check the address, the port and the network." = "サーバーが応答しません。アドレス、ポート、ネットワークを確認してください。";
 "The server has changes that you do not have yet. Pull them first." = "サーバーにまだ取り込んでいない変更があります。先にプルしてください。";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "このフォルダーは別のリポジトリなので、ファイルはこのバージョンに含まれていません。";
 "This folder is a repository of its own." = "このフォルダーは独立したリポジトリです。";
 "This folder is empty." = "このフォルダーは空です。";
+"This folder is not there now." = "このフォルダーは現在見つかりません。";
 "This folder was not in this version." = "このバージョンにはこのフォルダーがありませんでした。";
 "This is not a SHA-256 list." = "SHA-256の一覧ではありません。";
 "This is not a text file." = "テキストファイルではありません。";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "ブラウザでログインできます。プログラムghがログイン情報を保管し、GitHubへの接続にghを使うようGitの設定に書き込みます。";
 "You can now unplug it: {0}" = "取り外せます: {0}";
 "You have no permission for that." = "この操作を行う権限がありません。";
+"You have not said yet that you trust it." = "まだ信頼すると確認されていません。";
 "You have one copy now." = "現在、コピーは1つだけです。";
 "You have the latest version." = "最新のバージョンです。";
 "You have the newest version, {0}." = "最新のバージョン{0}を使用しています。";

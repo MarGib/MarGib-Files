@@ -264,7 +264,13 @@ impl App {
     }
 
     pub fn repository(&self, repo: &Repo) -> Option<Repository> {
-        Some(Repository::new(repo.place.clone(), self.git.program.borrow().clone()?, self.git.trusted.clone()))
+        self.repository_at().map(|make| make(repo.place.clone()))
+    }
+
+    /// Makes repositories, also in the background. None without Git.
+    pub fn repository_at(&self) -> Option<impl Fn(Place) -> Repository + Clone + Send + 'static> {
+        let (program, trusted) = (self.git.program.borrow().clone()?, self.git.trusted.clone());
+        Some(move |place| Repository::new(place, program.clone(), trusted.clone()))
     }
 
     /// A repository that was seen before is shown together with the folder, and checked right after.
@@ -433,6 +439,7 @@ impl App {
             Err(_) if repo.guard.get() != Guard::None => drop(repo.status.take()),
             Err(_) => {}
         }
+        self.project_changed(repo);
         for side in 0..2 {
             if self.repo_of(side).is_some_and(|r| Rc::ptr_eq(&r, repo)) {
                 self.show_repo(side);
@@ -1060,6 +1067,7 @@ impl App {
 
     pub fn add_git_window(self: &Rc<Self>, window: &Rc<GitWindow>) {
         self.git.windows.borrow_mut().push(window.clone());
+        self.add_project(&window.repo);
         self.watch_repos();
     }
 

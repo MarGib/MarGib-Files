@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "близько {0} год {1} хв";
 "about {0} min" = "близько {0} хв";
 "Add" = "Додати";
+"Add to My Projects" = "Додати до Моїх проєктів";
 "Added to .gitignore: {0}" = "Додано до .gitignore: {0}";
 "After" = "Після";
 "After: {0}" = "Наступні: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
 "All photos and videos" = "Усі фото й відео";
+"All servers were checked." = "Усі сервери перевірено.";
 "All Versions…" = "Усі версії…";
 "Allow file transfer" = "Дозвольте передавання файлів";
 "Already in the folder by name and size, but not verified: {0}" = "Уже є в папці за назвою та розміром, але не перевірені: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "Зміни відкладено. Вони чекають у списку ліворуч.";
 "Characters: {0}" = "Символи: {0}";
 "Check Again" = "Перевірити знову";
+"Check All Servers" = "Перевірити всі сервери";
 "Check for Differences Every 60 s" = "Шукати відмінності кожні 60 с";
 "Check for Updates…" = "Перевірити оновлення…";
 "Check Server" = "Перевірити сервер";
@@ -288,6 +291,7 @@
 "Feed to panel" = "Вивести на панель";
 "Fetch" = "Отримати";
 "Fetching from the phone…" = "Отримання з телефона…";
+"Fewer" = "Менше";
 "File" = "Файл";
 "File list" = "Список файлів";
 "Files are still being copied." = "Файли ще копіюються.";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git не відповів.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git не дозволяє такої назви. Приберіть пробіли та знаки на зразок ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ще не знає ключа цього сервера або ключ змінився. Перевірте це в терміналі:";
+"Git does not know the key of this server." = "Git не знає ключа цього сервера.";
 "Git does not know your name yet." = "Git ще не знає вашого імені.";
 "Git does not write files with this name." = "Git не записує файли з такою назвою.";
 "Git is too old" = "Git застарий";
@@ -487,6 +492,7 @@
 "missing on the other side" = "немає з іншого боку";
 "Modified" = "Змінено";
 "Month" = "Місяць";
+"More…" = "Більше…";
 "Move" = "Перемістити";
 "Move checked to Trash" = "Позначені до Смітника";
 "Move Here" = "Перемістити сюди";
@@ -503,6 +509,7 @@
 "Mute (M)" = "Вимкнути звук (M)";
 "My commands" = "Мої команди";
 "My Commands…" = "Мої команди…";
+"My Projects" = "Мої проєкти";
 "Name" = "Назва";
 "Name before: {0}" = "Попередня назва: {0}";
 "Name copied." = "Назву скопійовано.";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "Прибрати діакритику (é → e)";
 "Remove Empty Lines" = "Видалити порожні рядки";
 "Remove from Bookmarks" = "Вилучити із закладок";
+"Remove from List" = "Прибрати зі списку";
+"Remove from My Projects" = "Прибрати з Моїх проєктів";
 "Remove Repeated Lines" = "Видалити повторені рядки";
 "Remove Spaces at Line Ends" = "Видалити пробіли в кінцях рядків";
 "Remove This Folder from Bookmarks" = "Вилучити цю папку із закладок";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "Той самий текст, інші кінці рядків";
 "The same word: {0}" = "Те саме слово: {0}";
 "The server already has everything." = "Сервер уже має все.";
+"The server cannot be reached." = "Не вдається з’єднатися із сервером.";
 "The server cannot be reached. Check the connection with the internet." = "Не вдалося з’єднатися із сервером. Перевірте з’єднання з інтернетом.";
 "The server did not accept the changes." = "Сервер не прийняв змін.";
 "The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
+"The server did not let Git in." = "Сервер не впустив Git.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Сервер не впустив Git. Увійдіть один раз у терміналі, наприклад командою git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
 "The server has changes that you do not have yet. Pull them first." = "На сервері є зміни, яких у вас ще немає. Спершу отримайте їх.";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is a repository of its own." = "Ця тека — окремий репозиторій.";
 "This folder is empty." = "Ця папка порожня.";
+"This folder is not there now." = "Цієї папки зараз тут немає.";
 "This folder was not in this version." = "Цієї папки не було в цій версії.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Можна увійти через браузер. Програма gh збереже вхід і запише в налаштуваннях Git, що допомагає з GitHub.";
 "You can now unplug it: {0}" = "Тепер можна від’єднати: {0}";
 "You have no permission for that." = "У вас немає на це дозволу.";
+"You have not said yet that you trust it." = "Ви ще не підтвердили, що довіряєте йому.";
 "You have one copy now." = "Тепер у вас є одна копія.";
 "You have the latest version." = "У вас найновіша версія.";
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";

@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "asi {0} h {1} min";
 "about {0} min" = "asi {0} min";
 "Add" = "Přidat";
+"Add to My Projects" = "Přidat do Mých projektů";
 "Added to .gitignore: {0}" = "Přidáno do .gitignore: {0}";
 "After" = "Potom";
 "After: {0}" = "Následující: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "Všechny soubory jsou v pořádku.";
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
 "All photos and videos" = "Všechny fotky a videa";
+"All servers were checked." = "Všechny servery byly zkontrolovány.";
 "All Versions…" = "Všechny verze…";
 "Allow file transfer" = "Povolte přenos souborů";
 "Already in the folder by name and size, but not verified: {0}" = "Podle názvu a velikosti už jsou ve složce, ale neověřené: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "Změny odloženy. Čekají v seznamu vlevo.";
 "Characters: {0}" = "Znaky: {0}";
 "Check Again" = "Zkontrolovat znovu";
+"Check All Servers" = "Zkontrolovat všechny servery";
 "Check for Differences Every 60 s" = "Hledat rozdíly každých 60 s";
 "Check for Updates…" = "Vyhledat aktualizace…";
 "Check Server" = "Zkontrolovat server";
@@ -288,6 +291,7 @@
 "Feed to panel" = "Poslat do panelu";
 "Fetch" = "Načíst";
 "Fetching from the phone…" = "Načítání z telefonu…";
+"Fewer" = "Méně";
 "File" = "Soubor";
 "File list" = "Seznam souborů";
 "Files are still being copied." = "Soubory se ještě kopírují.";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git neodpověděl.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git tento název nedovoluje. Vynechte mezery a znaky jako ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git ještě nezná klíč tohoto serveru, nebo se klíč změnil. Zkontrolujte to v terminálu:";
+"Git does not know the key of this server." = "Git nezná klíč tohoto serveru.";
 "Git does not know your name yet." = "Git ještě nezná vaše jméno.";
 "Git does not write files with this name." = "Git soubory s tímto názvem nezapisuje.";
 "Git is too old" = "Git je příliš starý";
@@ -487,6 +492,7 @@
 "missing on the other side" = "chybí na druhé straně";
 "Modified" = "Změněno";
 "Month" = "Měsíc";
+"More…" = "Více…";
 "Move" = "Přesunout";
 "Move checked to Trash" = "Zaškrtnuté do koše";
 "Move Here" = "Přesunout sem";
@@ -503,6 +509,7 @@
 "Mute (M)" = "Ztlumit (M)";
 "My commands" = "Moje příkazy";
 "My Commands…" = "Moje příkazy…";
+"My Projects" = "Moje projekty";
 "Name" = "Název";
 "Name before: {0}" = "Předchozí název: {0}";
 "Name copied." = "Název zkopírován.";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "Odstranit diakritiku (č → c)";
 "Remove Empty Lines" = "Odstranit prázdné řádky";
 "Remove from Bookmarks" = "Odebrat ze záložek";
+"Remove from List" = "Odebrat ze seznamu";
+"Remove from My Projects" = "Odebrat z Mých projektů";
 "Remove Repeated Lines" = "Odstranit opakované řádky";
 "Remove Spaces at Line Ends" = "Odstranit mezery na koncích řádků";
 "Remove This Folder from Bookmarks" = "Odebrat tuto složku ze záložek";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "Stejný text, jiné konce řádků";
 "The same word: {0}" = "Stejné slovo: {0}";
 "The server already has everything." = "Server už má všechno.";
+"The server cannot be reached." = "K serveru se nelze připojit.";
 "The server cannot be reached. Check the connection with the internet." = "Server není dostupný. Zkontrolujte připojení k internetu.";
 "The server did not accept the changes." = "Server změny nepřijal.";
 "The server did not accept the user or the password." = "Server nepřijal uživatele nebo heslo.";
+"The server did not let Git in." = "Server Git nevpustil.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "Server Git nevpustil. Přihlaste se jednou v terminálu, například příkazem git fetch.";
 "The server does not answer. Check the address, the port and the network." = "Server neodpovídá. Zkontrolujte adresu, port a síť.";
 "The server has changes that you do not have yet. Pull them first." = "Na serveru jsou změny, které ještě nemáte. Nejdříve je stáhněte.";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";
 "This folder is a repository of its own." = "Tato složka je samostatné úložiště.";
 "This folder is empty." = "Tato složka je prázdná.";
+"This folder is not there now." = "Tato složka tu teď není.";
 "This folder was not in this version." = "Tato složka v této verzi nebyla.";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Můžete se přihlásit přes prohlížeč. Program gh přihlášení uchová a zapíše do nastavení Gitu, že pomáhá s GitHubem.";
 "You can now unplug it: {0}" = "Teď můžete odpojit: {0}";
 "You have no permission for that." = "K tomu nemáte oprávnění.";
+"You have not said yet that you trust it." = "Zatím jste nepotvrdili, že mu důvěřujete.";
 "You have one copy now." = "Teď máte jednu kopii.";
 "You have the latest version." = "Máte nejnovější verzi.";
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";

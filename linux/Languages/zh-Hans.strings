@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "约 {0} 小时 {1} 分钟";
 "about {0} min" = "约 {0} 分钟";
 "Add" = "添加";
+"Add to My Projects" = "添加到我的项目";
 "Added to .gitignore: {0}" = "已添加到 .gitignore：{0}";
 "After" = "更改后";
 "After: {0}" = "之后：{0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "所有文件均完好。";
 "All Files in Subfolders" = "子文件夹中的所有文件";
 "All photos and videos" = "所有照片和视频";
+"All servers were checked." = "已检查所有服务器。";
 "All Versions…" = "所有版本…";
 "Allow file transfer" = "允许传输文件";
 "Already in the folder by name and size, but not verified: {0}" = "文件夹中已有名称和大小相同的文件，但未经验证：{0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "更改已搁置，在左侧列表中等待。";
 "Characters: {0}" = "字符数：{0}";
 "Check Again" = "重新检查";
+"Check All Servers" = "检查所有服务器";
 "Check for Differences Every 60 s" = "每 60 秒检查差异";
 "Check for Updates…" = "检查更新…";
 "Check Server" = "检查服务器";
@@ -288,6 +291,7 @@
 "Feed to panel" = "在面板中显示";
 "Fetch" = "获取";
 "Fetching from the phone…" = "正在从手机获取…";
+"Fewer" = "收起";
 "File" = "文件";
 "File list" = "文件列表";
 "Files are still being copied." = "文件仍在复制中。";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git 没有响应。";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git 不允许此名称。请去掉空格和 ~ ^ : ? * [ 等符号。";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git 尚不认识此服务器的密钥，或密钥已更改。请在终端中核对：";
+"Git does not know the key of this server." = "Git 不认识此服务器的密钥。";
 "Git does not know your name yet." = "Git 尚不知道您的姓名。";
 "Git does not write files with this name." = "Git 不会写入此名称的文件。";
 "Git is too old" = "Git 版本过旧";
@@ -487,6 +492,7 @@
 "missing on the other side" = "另一侧缺失";
 "Modified" = "修改日期";
 "Month" = "月";
+"More…" = "更多…";
 "Move" = "移动";
 "Move checked to Trash" = "将勾选的项目移到回收站";
 "Move Here" = "移到此处";
@@ -503,6 +509,7 @@
 "Mute (M)" = "静音 (M)";
 "My commands" = "我的命令";
 "My Commands…" = "我的命令…";
+"My Projects" = "我的项目";
 "Name" = "名称";
 "Name before: {0}" = "原名称：{0}";
 "Name copied." = "已复制名称。";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "去除变音符号 (ą → a)";
 "Remove Empty Lines" = "删除空行";
 "Remove from Bookmarks" = "从书签中移除";
+"Remove from List" = "从列表中移除";
+"Remove from My Projects" = "从我的项目中移除";
 "Remove Repeated Lines" = "删除重复行";
 "Remove Spaces at Line Ends" = "删除行尾空格";
 "Remove This Folder from Bookmarks" = "从书签中移除此文件夹";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "文本相同，换行符不同";
 "The same word: {0}" = "相同的词：{0}";
 "The server already has everything." = "服务器上已有全部内容。";
+"The server cannot be reached." = "无法连接服务器。";
 "The server cannot be reached. Check the connection with the internet." = "无法连接服务器。请检查网络连接。";
 "The server did not accept the changes." = "服务器未接受更改。";
 "The server did not accept the user or the password." = "服务器未接受用户名或密码。";
+"The server did not let Git in." = "服务器拒绝了 Git 的访问。";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "服务器拒绝了 Git 的访问。请在终端中登录一次，例如运行 git fetch。";
 "The server does not answer. Check the address, the port and the network." = "服务器没有响应。请检查地址、端口和网络。";
 "The server has changes that you do not have yet. Pull them first." = "服务器上有您尚未获得的更改。请先拉取。";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "此文件夹是独立的仓库，因此其文件不在此版本中。";
 "This folder is a repository of its own." = "此文件夹本身是一个仓库。";
 "This folder is empty." = "此文件夹为空。";
+"This folder is not there now." = "此文件夹目前不存在。";
 "This folder was not in this version." = "此版本中没有这个文件夹。";
 "This is not a SHA-256 list." = "这不是 SHA-256 清单。";
 "This is not a text file." = "这不是文本文件。";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "您可以通过浏览器登录。gh 程序会保存登录信息，并在 Git 的设置中写明由它协助连接 GitHub。";
 "You can now unplug it: {0}" = "现在可以拔下：{0}";
 "You have no permission for that." = "您没有执行此操作的权限。";
+"You have not said yet that you trust it." = "您尚未确认信任它。";
 "You have one copy now." = "您现在有一份副本。";
 "You have the latest version." = "您使用的是最新版本。";
 "You have the newest version, {0}." = "您使用的是最新版本 {0}。";

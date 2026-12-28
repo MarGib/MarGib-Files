@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "ongeveer {0} u {1} min";
 "about {0} min" = "ongeveer {0} min";
 "Add" = "Voeg toe";
+"Add to My Projects" = "Toevoegen aan Mijn projecten";
 "Added to .gitignore: {0}" = "Toegevoegd aan .gitignore: {0}";
 "After" = "Straks";
 "After: {0}" = "Erna: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "Alle bestanden zijn in orde.";
 "All Files in Subfolders" = "Alle bestanden in submappen";
 "All photos and videos" = "Alle foto’s en video’s";
+"All servers were checked." = "Alle servers zijn gecontroleerd.";
 "All Versions…" = "Alle versies…";
 "Allow file transfer" = "Sta bestandsoverdracht toe";
 "Already in the folder by name and size, but not verified: {0}" = "Volgens naam en grootte al in de map, maar niet gecontroleerd: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "Wijzigingen opzijgezet. Ze wachten in de lijst links.";
 "Characters: {0}" = "Tekens: {0}";
 "Check Again" = "Opnieuw controleren";
+"Check All Servers" = "Alle servers controleren";
 "Check for Differences Every 60 s" = "Controleer elke 60 s op verschillen";
 "Check for Updates…" = "Zoek naar updates…";
 "Check Server" = "Server controleren";
@@ -288,6 +291,7 @@
 "Feed to panel" = "Zet in paneel";
 "Fetch" = "Ophalen";
 "Fetching from the phone…" = "Ophalen van de telefoon…";
+"Fewer" = "Minder";
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git heeft niet geantwoord.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git staat deze naam niet toe. Laat spaties en tekens zoals ~ ^ : ? * [ weg.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git kent de sleutel van deze server nog niet, of de sleutel is veranderd. Controleer dit in de terminal:";
+"Git does not know the key of this server." = "Git kent de sleutel van deze server niet.";
 "Git does not know your name yet." = "Git kent je naam nog niet.";
 "Git does not write files with this name." = "Git schrijft geen bestanden met deze naam.";
 "Git is too old" = "Git is te oud";
@@ -487,6 +492,7 @@
 "missing on the other side" = "ontbreekt aan de andere kant";
 "Modified" = "Gewijzigd";
 "Month" = "Maand";
+"More…" = "Meer…";
 "Move" = "Verplaats";
 "Move checked to Trash" = "Aangevinkte naar Prullenbak";
 "Move Here" = "Verplaats hierheen";
@@ -503,6 +509,7 @@
 "Mute (M)" = "Geluid uit (M)";
 "My commands" = "Mijn opdrachten";
 "My Commands…" = "Mijn opdrachten…";
+"My Projects" = "Mijn projecten";
 "Name" = "Naam";
 "Name before: {0}" = "Vorige naam: {0}";
 "Name copied." = "Naam gekopieerd.";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "Verwijder accenten (é → e)";
 "Remove Empty Lines" = "Lege regels verwijderen";
 "Remove from Bookmarks" = "Verwijder uit bladwijzers";
+"Remove from List" = "Uit de lijst verwijderen";
+"Remove from My Projects" = "Uit Mijn projecten verwijderen";
 "Remove Repeated Lines" = "Dubbele regels verwijderen";
 "Remove Spaces at Line Ends" = "Spaties aan regeleinden verwijderen";
 "Remove This Folder from Bookmarks" = "Verwijder deze map uit bladwijzers";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "Zelfde tekst, andere regeleinden";
 "The same word: {0}" = "Hetzelfde woord: {0}";
 "The server already has everything." = "De server heeft alles al.";
+"The server cannot be reached." = "De server is niet bereikbaar.";
 "The server cannot be reached. Check the connection with the internet." = "De server is niet bereikbaar. Controleer de internetverbinding.";
 "The server did not accept the changes." = "De server heeft de wijzigingen niet geaccepteerd.";
 "The server did not accept the user or the password." = "De server heeft de gebruiker of het wachtwoord niet geaccepteerd.";
+"The server did not let Git in." = "De server liet Git niet toe.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "De server liet Git niet binnen. Log één keer in via de terminal, bijvoorbeeld met git fetch.";
 "The server does not answer. Check the address, the port and the network." = "De server antwoordt niet. Controleer het adres, de poort en het netwerk.";
 "The server has changes that you do not have yet. Pull them first." = "Op de server staan wijzigingen die je nog niet hebt. Haal ze eerst op.";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Deze map is een eigen repository, dus de bestanden zitten niet in deze versie.";
 "This folder is a repository of its own." = "Deze map is een eigen repository.";
 "This folder is empty." = "Deze map is leeg.";
+"This folder is not there now." = "Deze map is er nu niet.";
 "This folder was not in this version." = "Deze map zat niet in deze versie.";
 "This is not a SHA-256 list." = "Dit is geen SHA-256-lijst.";
 "This is not a text file." = "Dit is geen tekstbestand.";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Je kunt via de browser inloggen. Het programma gh bewaart de aanmelding en zet in de instellingen van Git dat het helpt met GitHub.";
 "You can now unplug it: {0}" = "Je kunt dit nu loskoppelen: {0}";
 "You have no permission for that." = "Je hebt daar geen rechten voor.";
+"You have not said yet that you trust it." = "Je hebt nog niet aangegeven dat je het vertrouwt.";
 "You have one copy now." = "Je hebt nu één kopie.";
 "You have the latest version." = "Je hebt de nieuwste versie.";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";

@@ -72,6 +72,7 @@ impl Command {
             "leftDisk" | "rightDisk" => "disk",
             "gitInstall" => "gitWindow",
             "gitPast" => "gitHistory",
+            "gitProject" => "bookmark",
             // In a menu of their own, where all would have the same one
             "sortName" | "sortExt" | "sortSize" | "sortModified" | "sortKind" | "sortMode" => "",
             id => id,
@@ -230,6 +231,8 @@ static COMMANDS: &[Command] = &[
     command("gitDiff", |_| "What Changed in This File", "Ctrl+E", |a| a.show_git_diff()).when(App::has_history),
     command("gitHistory", |_| "History of File or Folder", "Ctrl+J", |a| a.show_git_history()).when(App::has_history),
     command("gitPast", |_| "This Folder from the Past…", "", |a| a.choose_version(None)).when(App::has_history),
+    command("gitProject", |a| if a.repo().is_some_and(|r| a.is_project(&r.place.root)) { "Remove from My Projects" } else { "Add to My Projects" }, "", |a| a.toggle_project())
+        .when(App::can_git),
     command("gitChanged", |_| "Show Only Changed Files", "", |a| a.show_only_changed()).when(App::can_git),
     command("gitFetch", |_| "Check Server", "", |a| a.repo().into_iter().for_each(|r| a.git_fetch(Desk::Main, r))).when(has_server),
     command("gitPull", |_| "Pull", "", |a| a.repo().into_iter().for_each(|r| a.git_pull(Desk::Main, r))).when(has_server),
@@ -409,7 +412,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
         "Git" => {
             add(&["gitWindow", "gitDiff", "gitHistory", "gitPast", "gitChanged", "-", "gitFetch", "gitPull", "gitPush"]);
             list.push(app.branch_menu());
-            list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere"]));
+            list.extend(menu::entries(&["-", "gitWeb", "gitLink", "terminalHere", "gitProject"]));
         }
         "Network|menu" => add(&["siteManager", "connectSMB", "-", "disconnect"]),
         _ => add(&["help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor", "blog", "github", "linkedin", "license"]),

@@ -38,6 +38,7 @@ mod pictures;
 mod playback;
 mod player;
 mod preview;
+mod projects;
 mod queue;
 mod search;
 mod servers;
@@ -89,6 +90,7 @@ pub struct App {
     tips: RefCell<Vec<(gtk::Button, &'static str)>>,
     tools: RefCell<Vec<(&'static str, gtk::Button, Icon)>>,
     sidebar: sidebar::Sidebar,
+    mine: projects::Mine,
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
@@ -170,6 +172,7 @@ impl App {
             tips: RefCell::default(),
             tools: Default::default(),
             sidebar: Default::default(),
+            mine: Default::default(),
             preview: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),

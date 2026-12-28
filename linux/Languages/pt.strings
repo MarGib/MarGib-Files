@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "cerca de {0} h {1} min";
 "about {0} min" = "cerca de {0} min";
 "Add" = "Adicionar";
+"Add to My Projects" = "Adicionar a Meus projetos";
 "Added to .gitignore: {0}" = "Adicionado ao .gitignore: {0}";
 "After" = "Depois";
 "After: {0}" = "Depois: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "Todos os arquivos estão intactos.";
 "All Files in Subfolders" = "Todos os Arquivos das Subpastas";
 "All photos and videos" = "Todas as fotos e vídeos";
+"All servers were checked." = "Todos os servidores foram verificados.";
 "All Versions…" = "Todas as versões…";
 "Allow file transfer" = "Permita a transferência de arquivos";
 "Already in the folder by name and size, but not verified: {0}" = "Já estão na pasta pelo nome e tamanho, mas não verificados: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "Alterações guardadas. Elas esperam na lista à esquerda.";
 "Characters: {0}" = "Caracteres: {0}";
 "Check Again" = "Verificar de novo";
+"Check All Servers" = "Verificar todos os servidores";
 "Check for Differences Every 60 s" = "Procurar Diferenças a Cada 60 s";
 "Check for Updates…" = "Buscar Atualizações…";
 "Check Server" = "Verificar servidor";
@@ -288,6 +291,7 @@
 "Feed to panel" = "Enviar ao painel";
 "Fetch" = "Buscar";
 "Fetching from the phone…" = "Buscando do telefone…";
+"Fewer" = "Menos";
 "File" = "Arquivo";
 "File list" = "Lista de arquivos";
 "Files are still being copied." = "Ainda há arquivos sendo copiados.";
@@ -351,6 +355,7 @@
 "Git did not answer." = "O Git não respondeu.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "O Git não permite este nome. Retire espaços e sinais como ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "O Git ainda não conhece a chave deste servidor, ou ela mudou. Verifique no terminal:";
+"Git does not know the key of this server." = "O Git não conhece a chave deste servidor.";
 "Git does not know your name yet." = "O Git ainda não sabe o seu nome.";
 "Git does not write files with this name." = "O Git não grava arquivos com este nome.";
 "Git is too old" = "O Git é antigo demais";
@@ -487,6 +492,7 @@
 "missing on the other side" = "falta no outro lado";
 "Modified" = "Modificado";
 "Month" = "Mês";
+"More…" = "Mais…";
 "Move" = "Mover";
 "Move checked to Trash" = "Marcados para a Lixeira";
 "Move Here" = "Mover para Cá";
@@ -503,6 +509,7 @@
 "Mute (M)" = "Sem som (M)";
 "My commands" = "Meus comandos";
 "My Commands…" = "Meus Comandos…";
+"My Projects" = "Meus projetos";
 "Name" = "Nome";
 "Name before: {0}" = "Nome anterior: {0}";
 "Name copied." = "Nome copiado.";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "Remover acentos (á → a)";
 "Remove Empty Lines" = "Remover linhas vazias";
 "Remove from Bookmarks" = "Remover dos Favoritos";
+"Remove from List" = "Remover da lista";
+"Remove from My Projects" = "Remover de Meus projetos";
 "Remove Repeated Lines" = "Remover linhas repetidas";
 "Remove Spaces at Line Ends" = "Remover espaços no fim das linhas";
 "Remove This Folder from Bookmarks" = "Remover Esta Pasta dos Favoritos";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "Mesmo texto, outros finais de linha";
 "The same word: {0}" = "A mesma palavra: {0}";
 "The server already has everything." = "O servidor já tem tudo.";
+"The server cannot be reached." = "Não foi possível conectar ao servidor.";
 "The server cannot be reached. Check the connection with the internet." = "Não foi possível acessar o servidor. Verifique a conexão com a internet.";
 "The server did not accept the changes." = "O servidor não aceitou as alterações.";
 "The server did not accept the user or the password." = "O servidor não aceitou o usuário ou a senha.";
+"The server did not let Git in." = "O servidor não deixou o Git entrar.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "O servidor não deixou o Git entrar. Entre uma vez pelo terminal, por exemplo com git fetch.";
 "The server does not answer. Check the address, the port and the network." = "O servidor não responde. Verifique o endereço, a porta e a rede.";
 "The server has changes that you do not have yet. Pull them first." = "O servidor tem alterações que você ainda não tem. Baixe-as primeiro.";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "Esta pasta é um repositório próprio, por isso seus arquivos não estão nesta versão.";
 "This folder is a repository of its own." = "Esta pasta é um repositório à parte.";
 "This folder is empty." = "Esta pasta está vazia.";
+"This folder is not there now." = "Esta pasta não está aqui agora.";
 "This folder was not in this version." = "Esta pasta não existia nesta versão.";
 "This is not a SHA-256 list." = "Esta não é uma lista SHA-256.";
 "This is not a text file." = "Este não é um arquivo de texto.";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "Você pode entrar pelo navegador. O programa gh guarda o acesso e anota nos ajustes do Git que ajuda com o GitHub.";
 "You can now unplug it: {0}" = "Já pode desconectar: {0}";
 "You have no permission for that." = "Você não tem permissão para isso.";
+"You have not said yet that you trust it." = "Você ainda não indicou que confia nele.";
 "You have one copy now." = "Agora você tem uma cópia.";
 "You have the latest version." = "Você tem a versão mais recente.";
 "You have the newest version, {0}." = "Você tem a versão mais recente, {0}.";

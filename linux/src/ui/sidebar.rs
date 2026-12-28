@@ -163,8 +163,10 @@ impl Sidebar {
         own.filter_map(|d| Some((d.path.clone()?, d.name.clone(), d.space?.free.max(0) as u64))).collect()
     }
 
-    fn heading(&self, text: &str) {
-        self.list.append(&label(text, "heading"));
+    pub(super) fn heading(&self, text: &str) -> gtk::Label {
+        let heading = label(text, "heading");
+        self.list.append(&heading);
+        heading
     }
 
     /// Marks the place in which the active panel is: the folder itself, or the disk that holds it.
@@ -360,6 +362,7 @@ impl App {
             bar.heading(t("Bookmarks"));
             bookmarks.iter().for_each(|path| self.place_row("bookmark", &display_name(path), path));
         }
+        self.show_projects();
         let clouds: Vec<PathBuf> = disks::CLOUDS.iter().map(|c| home.join(c)).filter(|p| p.symlink_metadata().is_ok() && disks::is_folder(p)).collect();
         if !clouds.is_empty() {
             bar.heading(t("Cloud"));
@@ -401,7 +404,7 @@ impl App {
         bar.mark(&self.panel(self.active()).path());
     }
 
-    fn row(self: &Rc<Self>, content: &gtk::Box, tip: &str, go: impl Fn(&Rc<App>, usize) + 'static) -> gtk::Button {
+    pub(super) fn row(self: &Rc<Self>, content: &gtk::Box, tip: &str, go: impl Fn(&Rc<App>, usize) + 'static) -> gtk::Button {
         let row = gtk::Button::builder().child(content).css_classes(["place"]).focusable(false).build();
         set_tip(&row, tip);
         let app = self.clone();
@@ -416,19 +419,9 @@ impl App {
     }
 
     fn place_row(self: &Rc<Self>, symbol: &str, name: &str, path: &Path) {
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-        line.append(&Icon::new(symbol, 17));
-        line.append(&label(name, "name"));
-        let target = path.to_path_buf();
-        let tip = format!("{}\n{}", path.display(), t("Click: active panel • Alt+click: opposite panel"));
-        let row = self.row(&line, &tip, move |app, side| app.navigate(side, &target));
-        row.update_property(&[gtk::accessible::Property::Label(name)]);
         let (own, is_bookmark) = (path.to_path_buf(), symbol == "bookmark");
-        self.add_menu(&row, move |app| {
-            let mut entries = app.places_to_open({
-                let own = own.clone();
-                move |app, side| app.navigate(side, &own)
-            });
+        self.path_row(symbol, name, path, &path.display().to_string(), None, move |app| {
+            let mut entries = Vec::new();
             if is_bookmark {
                 let (app, own) = (app.clone(), own.clone());
                 let remove = Choice::new(
@@ -444,9 +437,41 @@ impl App {
             }
             entries
         });
+    }
+
+    /// A folder, with something at the end of its row and more in its menu.
+    pub(super) fn path_row(
+        self: &Rc<Self>,
+        symbol: &str,
+        name: &str,
+        path: &Path,
+        tip: &str,
+        end: Option<&gtk::Box>,
+        more: impl Fn(&Rc<App>) -> Vec<Entry> + 'static,
+    ) -> gtk::Button {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+        line.append(&Icon::new(symbol, 17));
+        let title = label(name, "name");
+        line.append(&title);
+        if let Some(end) = end {
+            title.set_hexpand(true);
+            line.append(end);
+        }
+        let target = path.to_path_buf();
+        let tip = format!("{tip}\n{}", t("Click: active panel • Alt+click: opposite panel"));
+        let row = self.row(&line, &tip, move |app, side| app.navigate(side, &target));
+        row.update_property(&[gtk::accessible::Property::Label(name)]);
+        let own = path.to_path_buf();
+        self.add_menu(&row, move |app| {
+            let own = own.clone();
+            let mut entries = app.places_to_open(move |app, side| app.navigate(side, &own));
+            entries.extend(more(app));
+            entries
+        });
         let own = path.to_path_buf();
         self.accept_files(&row, move |_, _| Some(own.clone()));
-        self.sidebar.rows.borrow_mut().push((row, path.to_path_buf()));
+        self.sidebar.rows.borrow_mut().push((row.clone(), path.to_path_buf()));
+        row
     }
 
     fn disk_row(self: &Rc<Self>, disk: &Disk) {
@@ -491,13 +516,22 @@ impl App {
     }
 
     /// The menu of the right mouse button.
-    pub fn add_menu(self: &Rc<Self>, row: &gtk::Button, entries: impl Fn(&Rc<App>) -> Vec<Entry> + 'static) {
+    pub fn add_menu(self: &Rc<Self>, row: &impl IsA<gtk::Widget>, entries: impl Fn(&Rc<App>) -> Vec<Entry> + 'static) {
         let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
-        let (app, own) = (self.clone(), row.downgrade());
+        let (app, own) = (self.clone(), row.upcast_ref::<gtk::Widget>().downgrade());
         click.connect_pressed(move |_, _, x, y| {
             if let Some(row) = own.upgrade() {
                 let app = app.clone();
-                menu::popup(&app, &row, Some((x, y)), entries(&app)).connect_closed(move |_| {
+                // The rows are made anew when a disk comes, and the menu has to stay
+                let bar = app.sidebar.root.upcast_ref::<gtk::Widget>();
+                let place = row.compute_point(bar, &gtk::graphene::Point::new(x as f32, y as f32)).filter(|_| row.is_ancestor(bar));
+                let (parent, x, y) = place.map_or((&row, x, y), |p| (bar, p.x().into(), p.y().into()));
+                // Its explanation would cover the menu
+                let explains = row.has_tooltip();
+                row.set_has_tooltip(false);
+                let own = row.clone();
+                menu::popup(&app, parent, Some((x, y)), entries(&app)).connect_closed(move |_| {
+                    own.set_has_tooltip(explains);
                     app.list().grab_focus();
                 });
             }

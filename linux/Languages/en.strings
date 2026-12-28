@@ -12,6 +12,7 @@
 "about {0} h {1} min" = "about {0} h {1} min";
 "about {0} min" = "about {0} min";
 "Add" = "Add";
+"Add to My Projects" = "Add to My Projects";
 "Added to .gitignore: {0}" = "Added to .gitignore: {0}";
 "After" = "After";
 "After: {0}" = "After: {0}";
@@ -24,6 +25,7 @@
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
 "All photos and videos" = "All photos and videos";
+"All servers were checked." = "All servers were checked.";
 "All Versions…" = "All Versions…";
 "Allow file transfer" = "Allow file transfer";
 "Already in the folder by name and size, but not verified: {0}" = "Already in the folder by name and size, but not verified: {0}";
@@ -101,6 +103,7 @@
 "Changes put aside. They wait in the list on the left." = "Changes put aside. They wait in the list on the left.";
 "Characters: {0}" = "Characters: {0}";
 "Check Again" = "Check Again";
+"Check All Servers" = "Check All Servers";
 "Check for Differences Every 60 s" = "Check for Differences Every 60 s";
 "Check for Updates…" = "Check for Updates…";
 "Check Server" = "Check Server";
@@ -288,6 +291,7 @@
 "Feed to panel" = "Feed to panel";
 "Fetch" = "Fetch";
 "Fetching from the phone…" = "Fetching from the phone…";
+"Fewer" = "Fewer";
 "File" = "File";
 "File list" = "File list";
 "Files are still being copied." = "Files are still being copied.";
@@ -351,6 +355,7 @@
 "Git did not answer." = "Git did not answer.";
 "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [." = "Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.";
 "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:" = "Git does not know the key of this server yet, or the key has changed. Check it in the terminal:";
+"Git does not know the key of this server." = "Git does not know the key of this server.";
 "Git does not know your name yet." = "Git does not know your name yet.";
 "Git does not write files with this name." = "Git does not write files with this name.";
 "Git is too old" = "Git is too old";
@@ -487,6 +492,7 @@
 "missing on the other side" = "missing on the other side";
 "Modified" = "Modified";
 "Month" = "Month";
+"More…" = "More…";
 "Move" = "Move";
 "Move checked to Trash" = "Move checked to Trash";
 "Move Here" = "Move Here";
@@ -503,6 +509,7 @@
 "Mute (M)" = "Mute (M)";
 "My commands" = "My commands";
 "My Commands…" = "My Commands…";
+"My Projects" = "My Projects";
 "Name" = "Name";
 "Name before: {0}" = "Name before: {0}";
 "Name copied." = "Name copied.";
@@ -666,6 +673,8 @@
 "Remove diacritics (ą → a)" = "Remove diacritics (ą → a)";
 "Remove Empty Lines" = "Remove Empty Lines";
 "Remove from Bookmarks" = "Remove from Bookmarks";
+"Remove from List" = "Remove from List";
+"Remove from My Projects" = "Remove from My Projects";
 "Remove Repeated Lines" = "Remove Repeated Lines";
 "Remove Spaces at Line Ends" = "Remove Spaces at Line Ends";
 "Remove This Folder from Bookmarks" = "Remove This Folder from Bookmarks";
@@ -894,9 +903,11 @@
 "The same text with other line ends" = "The same text with other line ends";
 "The same word: {0}" = "The same word: {0}";
 "The server already has everything." = "The server already has everything.";
+"The server cannot be reached." = "The server cannot be reached.";
 "The server cannot be reached. Check the connection with the internet." = "The server cannot be reached. Check the connection with the internet.";
 "The server did not accept the changes." = "The server did not accept the changes.";
 "The server did not accept the user or the password." = "The server did not accept the user or the password.";
+"The server did not let Git in." = "The server did not let Git in.";
 "The server did not let Git in. Log in once in the terminal, for example with git fetch." = "The server did not let Git in. Log in once in the terminal, for example with git fetch.";
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
 "The server has changes that you do not have yet. Pull them first." = "The server has changes that you do not have yet. Pull them first.";
@@ -953,6 +964,7 @@
 "This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
 "This folder is a repository of its own." = "This folder is a repository of its own.";
 "This folder is empty." = "This folder is empty.";
+"This folder is not there now." = "This folder is not there now.";
 "This folder was not in this version." = "This folder was not in this version.";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
@@ -1041,6 +1053,7 @@
 "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub." = "You can log in with the browser. The program gh keeps the login and writes in the settings of Git that it helps with GitHub.";
 "You can now unplug it: {0}" = "You can now unplug it: {0}";
 "You have no permission for that." = "You have no permission for that.";
+"You have not said yet that you trust it." = "You have not said yet that you trust it.";
 "You have one copy now." = "You have one copy now.";
 "You have the latest version." = "You have the latest version.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
