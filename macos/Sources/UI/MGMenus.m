@@ -38,7 +38,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
-        @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"performClose:": @"xmark.square",
+        @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
         @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
@@ -163,6 +163,7 @@ static void AddTags(NSMenu *menu) {
     Alias(m, @"deleteForever:", F(8), Shift);
     Line(m);
     Add(m, L(@"Close Tab"), @"closeTab:", @"w", Cmd);
+    Add(m, L(@"Reopen Closed Tab"), @"reopenTab:", @"t", Cmd | Shift);
     Add(m, L(@"Close Window"), @"performClose:", @"w", Cmd | Shift);
 
     m = top(L(@"Edit|menu"));
@@ -392,6 +393,7 @@ static void AddTags(NSMenu *menu) {
     if ([localOnly containsObject:action] && self.active.place.site) return NO;
     if ([action isEqualToString:@"disconnect:"]) return self.active.place.site != nil;
     if ([action isEqualToString:@"closeTab:"]) return self.active.tabCount > 1;
+    if ([action isEqualToString:@"reopenTab:"]) return self.active.canReopenTab;
     if ([action isEqualToString:@"saveDocument:"]) return NO;
     return YES;
 }

@@ -681,6 +681,7 @@ static BOOL undoWaits;
 
 - (void)newTab:(id)sender { [self.active newTab:nil]; }
 - (void)closeTab:(id)sender { [self.active closeTab]; }
+- (void)reopenTab:(id)sender { [self.active reopenTab]; }
 - (void)nextTab:(id)sender { [self.active nextTab:1]; }
 - (void)previousTab:(id)sender { [self.active nextTab:-1]; }
 - (void)goBack:(id)sender { [self.active back]; }

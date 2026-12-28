@@ -1,6 +1,7 @@
 #import "MGPanel.h"
 #import "MGIcons.h"
 #import "MGLocalization.h"
+#import "MGTabs.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import <QuartzCore/QuartzCore.h>
@@ -99,6 +100,8 @@ NSString *MGDisplayName(NSString *path) {
 /// The order chosen by the user with a click; stays for every folder of the tab.
 @property BOOL sorted, ascending;
 @property MGSortKey sortKey;
+/// Where it was among the others before it was closed.
+@property NSInteger position;
 @end
 @implementation MGTab
 - (instancetype)init {
@@ -438,7 +441,8 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSMutableArray<MGTab *> *_tabs;
     NSArray<MGItem *> *_all;          // before filtering
     MGTable *_table;
-    NSSegmentedControl *_tabBar;
+    MGTabs *_tabBar;
+    NSMutableArray<MGTab *> *_closedTabs;   // the last one closed at the end
     MGButton *_star, *_filterButton;
     MGPathBar *_crumbs;
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
@@ -474,6 +478,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _key = key;
     _queue = dispatch_queue_create("panel", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
     _tabs = [NSMutableArray array];
+    _closedTabs = [NSMutableArray array];
     NSArray<NSDictionary *> *states = [NSUserDefaults.standardUserDefaults arrayForKey:[key stringByAppendingString:@"State"]];
     for (NSString *p in paths) {
         MGTab *tab = [MGTab new];
@@ -537,14 +542,10 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     navigation.spacing = 1;
     navigation.detachesHiddenViews = YES;
 
-    _tabBar = [NSSegmentedControl new];
-    _tabBar.segmentStyle = NSSegmentStyleAutomatic;
-    _tabBar.controlSize = NSControlSizeSmall;
-    _tabBar.target = self;
-    _tabBar.action = @selector(tabClicked:);
-    _tabBar.refusesFirstResponder = YES;
-    _tabBar.segmentDistribution = NSSegmentDistributionFillEqually;
-    [_tabBar setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    _tabBar = [MGTabs new];
+    _tabBar.chosen = ^(NSInteger tab) { [me selectTab:tab]; [me focusList]; };
+    _tabBar.closed = ^(NSInteger tab) { [me closeTab:tab]; };
+    _tabBar.menuFor = ^(NSInteger tab) { return [me menuForTab:tab]; };
 
     _table = [MGTable new];
     _table.panel = self;
@@ -706,6 +707,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
 
 - (void)continueFrom:(MGPanel *)old {
     _tabs = old->_tabs;
+    _closedTabs = old->_closedTabs;
     _selectedTab = old->_selectedTab;
     MGItem *here = old.cursor;
     NSString *name = here ? here->name : nil;
@@ -1027,13 +1029,10 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 - (void)showTabs {
     _tabBar.hidden = _tabs.count < 2;
-    _tabBar.segmentCount = _tabs.count;
     if (_tabBar.hidden) return;
-    for (NSUInteger i = 0; i < _tabs.count; i++) {
-        [_tabBar setLabel:_tabs[i].place.title forSegment:i];
-        [_tabBar setToolTip:_tabs[i].place.path forSegment:i];
-    }
-    _tabBar.selectedSegment = _selectedTab;
+    _tabBar.paths = [_tabs valueForKeyPath:@"place.path"];
+    _tabBar.titles = [_tabs valueForKeyPath:@"place.title"];
+    _tabBar.selected = _selectedTab;
 }
 
 - (void)selectTab:(NSInteger)index {
@@ -1042,7 +1041,6 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     [self load:_tabs[index].place record:NO select:_tabs[index].place.cursor keep:NO];
 }
 
-- (void)tabClicked:(id)sender { [self selectTab:_tabBar.selectedSegment]; [self focusList]; }
 - (void)nextTab:(NSInteger)step { if (_tabs.count > 1) [self selectTab:(_selectedTab + step + _tabs.count) % _tabs.count]; }
 
 - (void)newTab:(NSString *)path {
@@ -1054,11 +1052,55 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     [self focusList];
 }
 
-- (void)closeTab {
-    if (_tabs.count < 2) return;
-    [_tabs removeObjectAtIndex:_selectedTab];
+- (void)closeTab { [self closeTab:_selectedTab]; }
+
+- (void)closeTab:(NSInteger)index {
+    enum { Remembered = 20 };
+    if (_tabs.count < 2 || index < 0 || index >= (NSInteger)_tabs.count) return;
+    MGTab *tab = _tabs[index];
+    tab.position = index;
+    [_closedTabs addObject:tab];
+    if (_closedTabs.count > Remembered) [_closedTabs removeObjectAtIndex:0];
+    [_tabs removeObjectAtIndex:index];
+    if (index != _selectedTab) { if (index < _selectedTab) _selectedTab--; [self showTabs]; return; }
     [self selectTab:MIN(_selectedTab, (NSInteger)_tabs.count - 1)];
 }
+
+- (void)closeTabsExcept:(NSInteger)index {
+    MGTab *kept = _tabs[index], *open = _tabs[_selectedTab];
+    for (MGTab *t in [_tabs copy]) if (t != kept && t != open) [self closeTab:[_tabs indexOfObjectIdenticalTo:t]];
+    if (open != kept) [self closeTab:[_tabs indexOfObjectIdenticalTo:open]];   // last, so that only one folder is read
+}
+
+- (BOOL)canReopenTab { return _closedTabs.count > 0; }
+- (void)reopenTab {
+    MGTab *tab = _closedTabs.lastObject;
+    if (!tab) return;
+    [_closedTabs removeLastObject];
+    NSInteger index = MIN(tab.position, (NSInteger)_tabs.count);
+    [_tabs insertObject:tab atIndex:index];
+    [self selectTab:index];
+    [self focusList];
+}
+
+- (NSMenu *)menuForTab:(NSInteger)index {
+    NSMenu *menu = [NSMenu new];
+    menu.autoenablesItems = NO;
+    __weak MGPanel *me = self;
+    void (^add)(NSString *, NSString *, BOOL, MGBlock) = ^(NSString *title, NSString *symbol, BOOL enabled, MGBlock run) {
+        NSMenuItem *item = [menu addItemWithTitle:title action:@selector(runItem:) keyEquivalent:@""];
+        item.target = me;
+        item.image = MGSymbol(symbol, nil);
+        item.enabled = enabled;
+        item.representedObject = run;
+    };
+    add(L(@"Close Tab"), @"xmark", YES, ^{ [me closeTab:index]; });
+    add(L(@"Close Other Tabs"), @"xmark.square", YES, ^{ [me closeTabsExcept:index]; });
+    [menu addItem:NSMenuItem.separatorItem];
+    add(L(@"Reopen Closed Tab"), @"arrow.uturn.backward.square", self.canReopenTab, ^{ [me reopenTab]; });
+    return menu;
+}
+- (void)runItem:(NSMenuItem *)item { ((MGBlock)item.representedObject)(); }
 
 #pragma mark List
 

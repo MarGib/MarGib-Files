@@ -70,6 +70,11 @@ NSString *MGDisplayName(NSString *path);
 
 - (void)newTab:(NSString *)path;
 - (void)closeTab;
+- (void)closeTab:(NSInteger)index;
+- (void)closeTabsExcept:(NSInteger)index;
+/// The one that was closed last, where it was.
+- (void)reopenTab;
+@property (readonly) BOOL canReopenTab;
 - (void)nextTab:(NSInteger)step;
 @property (readonly) NSInteger tabCount, selectedTab;
 /// Folders of all tabs, for restoring the session.
