@@ -177,6 +177,9 @@
 "copying commits|undo" = "复制提交";
 "Copying from {0} is under way. It continues when you open the program again." = "正在从 {0} 复制。再次打开程序后会继续。";
 "Copying speed limit:" = "复制速度限制：";
+"Correct Commit" = "修正提交";
+"Correct Commit ({0})" = "修正提交（{0}）";
+"Correct the last commit" = "修正上一次提交";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "一致：{0}\n已更改：{1}\n缺失：{2}";
 "correction of a commit|undo" = "修正提交";
 "Create" = "创建";
@@ -568,6 +571,7 @@
 "Parent Folder" = "上层文件夹";
 "part of a name or *.jpg" = "部分名称或 *.jpg";
 "Part {0} is missing. Nothing was joined." = "缺少第 {0} 个分卷。未合并任何内容。";
+"Part {0} of {1}, from line {2}" = "第 {0} 部分，共 {1} 部分，从第 {2} 行开始";
 "Parts created: {0}" = "已创建分卷：{0}";
 "Password. There is no way to recover it." = "密码。忘记后无法找回。";
 "Password:" = "密码：";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "所选文件需要 {0}。可用空间为 {1}，其中 {2} 必须留空。";
 "The code did not come. The same can be done in the terminal:" = "未收到代码。也可以在终端中完成同样的操作：";
 "The code is copied. Waiting until you finish in the browser…" = "代码已复制。正在等待您在浏览器中完成操作…";
+"The commit is corrected." = "提交已修正。";
 "The computer does not fall asleep while files are being copied." = "复制文件期间，计算机不会进入睡眠。";
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容相同。仅权限或换行符有更改。";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "它们保留在手机上。";
 "This branch has no server yet." = "此分支尚无服务器。";
 "This cannot be undone." = "此操作无法撤销。";
+"This commit is already on the server. Make a new one." = "此提交已在服务器上。请创建新的提交。";
+"This commit joins two branches, so it cannot be corrected here." = "此提交合并了两个分支，因此无法在此修正。";
 "This copy was not installed from the package, so the system cannot replace it." = "此副本不是通过软件包安装的，因此系统无法替换。";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "此磁盘无法正确保存数据。请勿从手机中删除任何内容，并选择其他磁盘。";
 "This disk does not take files over 4 GB." = "此磁盘不支持超过 4 GB 的文件。";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} 相对于 {1}：新提交 {2}，缺少 {3}";
 "{0} files have a verified copy" = "{0} 个文件有经验证的副本";
 "{0} free, everything fits" = "可用 {0}，可容纳全部内容";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} 在此期间已更改。请查看更改并重新选择部分。";
 "{0} next difference • {1} close" = "{0} 下一处差异 • {1} 关闭";
 "{0} of {1}" = "{0} / {1}";
 "{0} of {1} files, {2} of {3}" = "{0}/{1} 个文件，{2}/{3}";

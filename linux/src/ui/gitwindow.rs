@@ -18,8 +18,9 @@ use gtk::{gdk, gio, glib};
 use margib_core::Cancel;
 use margib_core::git::Repository;
 use margib_core::git::branches::Branch;
-use margib_core::git::changes::Doubt;
+use margib_core::git::changes::{Diff, Doubt};
 use margib_core::git::history::Filter;
+use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::status::{Change, Next, Sign};
 use margib_core::git::undo::{Operation, Step, Way};
 use margib_core::text::{t, tf};
@@ -80,7 +81,13 @@ pub struct GitWindow {
     compare: gtk::Button,
     /// Files that the user has checked or unchecked
     decided: RefCell<HashMap<PathBuf, bool>>,
-    shown: RefCell<Option<Change>>,
+    shown: RefCell<Option<(Change, Diff)>>,
+    /// Files of which only some parts are chosen
+    parts: RefCell<HashMap<PathBuf, Chosen>>,
+    amend: gtk::CheckButton,
+    last_commit: RefCell<Last>,
+    /// What was typed before the description of the last commit came in its place
+    typed: RefCell<String>,
     is_committing: Cell<bool>,
     /// Late answers are recognized by these
     list_number: Cell<u32>,
@@ -170,6 +177,10 @@ impl GitWindow {
             compare,
             decided: Default::default(),
             shown: Default::default(),
+            parts: Default::default(),
+            amend: gtk::CheckButton::builder().label(t("Correct the last commit")).css_classes(["amend"]).build(),
+            last_commit: RefCell::new(Last::None),
+            typed: Default::default(),
             is_committing: Default::default(),
             list_number: Default::default(),
             diff_number: Default::default(),
@@ -232,6 +243,7 @@ impl GitWindow {
         let field = gtk::Overlay::builder().child(&scroll).build();
         field.add_overlay(&self.hint);
         below.append(&field);
+        below.append(&self.amend);
         below.append(&self.author);
         let line = gtk::Box::builder().spacing(8).homogeneous(true).build();
         line.append(&self.commit);
@@ -318,8 +330,18 @@ impl GitWindow {
                 decided.insert(file.change.path.clone(), file.checked.get());
             }
             drop(decided);
+            w.parts.borrow_mut().retain(|path, _| w.files.list.borrow().iter().any(|f| f.is_part.get() && f.change.path == *path));
+            w.show_parts();
             w.show_count();
         }));
+        let own = Rc::downgrade(self);
+        self.diff.on_part(move |n, is_on| {
+            if let Some(own) = own.upgrade() {
+                own.choose_part(n, is_on);
+            }
+        });
+        let amend = on(|w| w.amend_changed());
+        self.amend.connect_toggled(move |_| amend());
         let edit = on(|w| w.edit_file());
         self.files.view.connect_activate(move |_, _| edit());
         let own = Rc::downgrade(self);
@@ -662,12 +684,20 @@ impl GitWindow {
             let read = move || {
                 let status = repository.with_new_files(status)?;
                 let doubts: Vec<_> = status.changes.iter().map(|c| repository.doubt(c)).collect();
-                Ok::<_, margib_core::git::Problem>((status.changes, doubts, repository.author()?, repository.target().ok().flatten(), repository.last_way().ok().flatten()))
+                Ok::<_, margib_core::git::Problem>((
+                    status.changes,
+                    doubts,
+                    repository.author()?,
+                    repository.target().ok().flatten(),
+                    repository.last_way().ok().flatten(),
+                    repository.last_commit()?,
+                ))
             };
-            let Ok(Ok((changes, doubts, author, target, last))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((changes, doubts, author, target, last, last_commit))) = gio::spawn_blocking(read).await else { return };
             if own.list_number.get() != number {
                 return;
             }
+            own.set_last_commit(last_commit);
             let is_broken = last.as_ref().is_some_and(|l| l.1 == Way::Broken);
             let was_broken = own.last.replace(last).is_some_and(|l| l.1 == Way::Broken);
             if is_broken && !was_broken && own.work.borrow().is_none() {
@@ -676,6 +706,8 @@ impl GitWindow {
             let files = {
                 let mut decided = own.decided.borrow_mut();
                 decided.retain(|path, _| changes.iter().any(|c| c.path == *path));
+                let mut parts = own.parts.borrow_mut();
+                parts.retain(|_, chosen| changes.contains(&chosen.change));
                 let file = |(change, doubt): (Change, Option<Doubt>)| {
                     let checked = decided.get(&change.path).copied().unwrap_or(doubt.is_none() && change.sign != Sign::Conflict);
                     let doubt = match doubt {
@@ -684,14 +716,15 @@ impl GitWindow {
                         Some(Doubt::Folder) => "a repository of its own",
                         None => "",
                     };
-                    File { change, checked: Cell::new(checked), doubt, counts: None }
+                    let is_part = Cell::new(parts.contains_key(&change.path));
+                    File { change, checked: Cell::new(checked), is_part, doubt, counts: None }
                 };
                 changes.into_iter().zip(doubts).map(file).collect::<Vec<_>>()
             };
             own.side.show_count(files.len());
             own.side.set_mine(author.as_ref().map(|a| a.1.clone()));
-            let is_same =
-                own.files.list.borrow().len() == files.len() && own.files.list.borrow().iter().zip(&files).all(|(a, b)| a.change == b.change && a.checked.get() == b.checked.get());
+            let is_same = own.files.list.borrow().len() == files.len()
+                && own.files.list.borrow().iter().zip(&files).all(|(a, b)| a.change == b.change && a.checked == b.checked && a.is_part == b.is_part);
             if is_same {
                 own.show_diff();
             } else {
@@ -716,10 +749,16 @@ impl GitWindow {
         let (all, chosen) = (self.files.list.borrow().len(), self.files.chosen().len());
         self.count.set_text(&if all == 0 { t("No changes").into() } else { tf("Selected: {0} of {1}", &[&chosen, &all]) });
         self.all.set_sensitive(all > 0);
-        self.all.set_inconsistent(chosen > 0 && chosen < all);
+        self.all.set_inconsistent(chosen > 0 && chosen < all || !self.parts.borrow().is_empty());
         self.all.set_active(chosen > 0 && chosen == all);
-        let can = chosen > 0 && !self.message_text().is_empty() && !self.is_committing.get();
-        self.commit.set_label(&if chosen > 0 { tf("Commit ({0})", &[&chosen]) } else { t("Commit").into() });
+        let is_amend = self.amend.is_active();
+        let can = (chosen > 0 || is_amend) && !self.message_text().is_empty() && !self.is_committing.get();
+        self.commit.set_label(&match (is_amend, chosen) {
+            (false, 0) => t("Commit").into(),
+            (false, _) => tf("Commit ({0})", &[&chosen]),
+            (true, 0) => t("Correct Commit").into(),
+            (true, _) => tf("Correct Commit ({0})", &[&chosen]),
+        });
         self.commit.set_tooltip_text(Some("Ctrl+Enter"));
         self.commit.set_sensitive(can);
         self.commit_and_push.set_sensitive(can && !self.repo.is_only_here());
@@ -750,12 +789,99 @@ impl GitWindow {
             if own.diff_number.get() != number {
                 return;
             }
-            let is_same = own.shown.replace(Some(change.clone())).is_some_and(|c| c.path == change.path);
+            let is_same = own.shown.borrow().as_ref().is_some_and(|(c, _)| c.path == change.path);
             match result {
-                Ok(diff) => own.diff.show(&change, &diff, is_same),
+                Ok(diff) => {
+                    let is_other = own.parts.borrow().get(&change.path).is_some_and(|chosen| chosen.diff != diff);
+                    own.diff.show(&change, &diff, is_same);
+                    own.shown.replace(Some((change, diff)));
+                    if is_other {
+                        own.forget_parts();
+                    }
+                    own.show_parts();
+                }
                 Err(_) => own.diff.say(t("Git could not do it.")),
             }
         });
+    }
+
+    // ── Parts of a file ──
+
+    /// The boxes in the comparison follow the list of files.
+    fn show_parts(&self) {
+        let shown = self.shown.borrow();
+        let Some((change, _)) = shown.as_ref() else { return };
+        let is_checked = self.files.list.borrow().iter().any(|f| f.change.path == change.path && f.checked.get());
+        let parts = self.parts.borrow();
+        let chosen = parts.get(&change.path);
+        self.diff.choose(|n| is_checked && chosen.is_none_or(|c| c.parts.contains(&n)));
+    }
+
+    fn choose_part(&self, n: usize, is_on: bool) {
+        let shown = self.shown.borrow();
+        let Some((change, diff)) = shown.as_ref() else { return };
+        let list = self.files.list.borrow().clone();
+        let Some(file) = list.iter().find(|f| f.change == *change) else { return };
+        let count = diff.parts(change);
+        let mut parts = self.parts.borrow_mut();
+        let before = parts.remove(&change.path).map(|c| c.parts);
+        let mut chosen = before.unwrap_or_else(|| if file.checked.get() { (0..count).collect() } else { Vec::new() });
+        chosen.retain(|p| *p != n);
+        if is_on {
+            chosen.push(n);
+        }
+        file.checked.set(!chosen.is_empty());
+        file.is_part.set(!chosen.is_empty() && chosen.len() < count);
+        if file.is_part.get() {
+            parts.insert(change.path.clone(), Chosen { change: change.clone(), diff: diff.clone(), parts: chosen });
+        }
+        drop(parts);
+        self.decided.borrow_mut().insert(change.path.clone(), file.checked.get());
+        self.files.show_checks();
+        self.show_count();
+    }
+
+    /// The file on the screen has changed, so its parts are not what was chosen. Nothing of it is chosen now.
+    fn forget_parts(self: &Rc<Self>) {
+        let Some(path) = self.shown.borrow().as_ref().map(|(change, _)| change.path.clone()) else { return };
+        self.parts.borrow_mut().remove(&path);
+        self.decided.borrow_mut().insert(path.clone(), false);
+        for file in self.files.list.borrow().iter().filter(|f| f.change.path == path) {
+            file.checked.set(false);
+            file.is_part.set(false);
+        }
+        self.files.show_checks();
+        self.show_count();
+        self.say(&tf("{0} has changed in the meantime. Look at the changes and choose the parts again.", &[&path.display()]));
+    }
+
+    // ── The last commit ──
+
+    fn set_last_commit(&self, last: Last) {
+        let is_free = matches!(last, Last::Free(_));
+        self.amend.set_visible(last != Last::None);
+        self.amend.set_sensitive(is_free);
+        self.amend.set_tooltip_text(match last {
+            Last::Sent => Some(t("This commit is already on the server. Make a new one.")),
+            Last::Merge => Some(t("This commit joins two branches, so it cannot be corrected here.")),
+            _ => None,
+        });
+        self.last_commit.replace(last);
+        if !is_free {
+            self.amend.set_active(false);
+        }
+    }
+
+    fn amend_changed(&self) {
+        let text = match &*self.last_commit.borrow() {
+            Last::Free(words) if self.amend.is_active() => {
+                self.typed.replace(self.message_text());
+                words.clone()
+            }
+            _ => self.typed.take(),
+        };
+        self.message.buffer().set_text(&text);
+        self.show_count();
     }
 
     /// The versions next to each other, in a window of their own.
@@ -802,7 +928,7 @@ impl GitWindow {
 
     fn start_commit(self: &Rc<Self>, push: bool) {
         let (text, changes) = (self.message_text(), self.files.chosen());
-        if self.page.get() != 0 || text.is_empty() || changes.is_empty() || self.is_committing.replace(true) {
+        if self.page.get() != 0 || text.is_empty() || changes.is_empty() && !self.amend.is_active() || self.is_committing.replace(true) {
             return;
         }
         self.show_count();
@@ -828,13 +954,23 @@ impl GitWindow {
         }
         let count = changes.len();
         let committed: Vec<_> = changes.iter().map(|c| c.path.clone()).collect();
-        if self.app.run_git(&desk, &self.repo, title, None, move |r, _| r.commit(&text, &changes)).await.is_none() {
+        let parts: Vec<Chosen> = self.parts.borrow().values().filter(|c| committed.contains(&c.change.path)).cloned().collect();
+        let whole: Vec<Change> = changes.into_iter().filter(|c| parts.iter().all(|p| p.change.path != c.path)).collect();
+        let is_amend = self.amend.is_active();
+        let rest: Vec<_> = parts.iter().map(|p| p.change.path.clone()).collect();
+        if self.app.run_git(&desk, &self.repo, title, None, move |r, _| r.commit_parts(&text, &whole, &parts, is_amend)).await.is_none() {
             return false;
         }
+        self.typed.take();
+        self.amend.set_active(false);
         self.message.buffer().set_text("");
         // What was left out stays left out
-        self.decided.borrow_mut().retain(|path, _| !committed.contains(path));
-        self.say_done(&tf("Committed files: {0}", &[&count]));
+        let mut decided = self.decided.borrow_mut();
+        decided.retain(|path, _| !committed.contains(path));
+        decided.extend(rest.into_iter().map(|path| (path, false)));
+        drop(decided);
+        self.parts.borrow_mut().clear();
+        self.say_done(&if is_amend { t("The commit is corrected.").into() } else { tf("Committed files: {0}", &[&count]) });
         self.app.read_whole_repo(&self.repo);
         true
     }

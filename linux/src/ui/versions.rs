@@ -658,7 +658,10 @@ impl Versions {
             if is_same && wanted.is_none() && !files.is_empty() {
                 return own.read_file(true);
             }
-            own.files.set(files.into_iter().map(|(change, counts)| File { change, checked: Cell::new(false), doubt: "", counts }).collect(), wanted.as_deref());
+            own.files.set(
+                files.into_iter().map(|(change, counts)| File { change, checked: Cell::new(false), is_part: Cell::new(false), doubt: "", counts }).collect(),
+                wanted.as_deref(),
+            );
         });
     }
 

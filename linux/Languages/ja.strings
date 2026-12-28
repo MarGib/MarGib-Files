@@ -177,6 +177,9 @@
 "copying commits|undo" = "コミットのコピー";
 "Copying from {0} is under way. It continues when you open the program again." = "{0}からコピーしています。プログラムをもう一度開くと再開します。";
 "Copying speed limit:" = "コピー速度の上限:";
+"Correct Commit" = "コミットを修正";
+"Correct Commit ({0})" = "コミットを修正（{0}）";
+"Correct the last commit" = "直前のコミットを修正";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "一致: {0}\n変更あり: {1}\n見つからない: {2}";
 "correction of a commit|undo" = "コミットの修正";
 "Create" = "作成";
@@ -568,6 +571,7 @@
 "Parent Folder" = "上の階層へ";
 "part of a name or *.jpg" = "名前の一部または *.jpg";
 "Part {0} is missing. Nothing was joined." = "{0}番目の分割ファイルが見つかりません。何も結合していません。";
+"Part {0} of {1}, from line {2}" = "{1}個中{0}番目の部分、{2}行目から";
 "Parts created: {0}" = "作成した分割ファイル: {0}";
 "Password. There is no way to recover it." = "パスワード。忘れると復元できません。";
 "Password:" = "パスワード:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "選択したファイルには{0}が必要です。空き容量は{1}で、そのうち{2}は空けておく必要があります。";
 "The code did not come. The same can be done in the terminal:" = "コードを受け取れませんでした。端末でも同じ操作ができます:";
 "The code is copied. Waiting until you finish in the browser…" = "コードをコピーしました。ブラウザでの操作が終わるのを待っています…";
+"The commit is corrected." = "コミットを修正しました。";
 "The computer does not fall asleep while files are being copied." = "ファイルのコピー中、コンピューターはスリープしません。";
 "The connection ended before the whole file arrived." = "ファイル全体を受信する前に接続が切れました。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容は同じです。アクセス権または改行コードだけが変わりました。";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "ファイルはスマートフォンに残ります。";
 "This branch has no server yet." = "このブランチにはまだサーバーがありません。";
 "This cannot be undone." = "この操作は元に戻せません。";
+"This commit is already on the server. Make a new one." = "このコミットはすでにサーバーにあります。新しいコミットを作成してください。";
+"This commit joins two branches, so it cannot be corrected here." = "このコミットは2つのブランチを統合しているため、ここでは修正できません。";
 "This copy was not installed from the package, so the system cannot replace it." = "パッケージからインストールされたものではないため、システムで置き換えることができません。";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "このディスクはデータを正しく保存できません。スマートフォンからは何も削除せず、別のディスクを選んでください。";
 "This disk does not take files over 4 GB." = "このディスクには4 GBを超えるファイルを保存できません。";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{1}に対する{0}: 新しいコミット {2}、不足 {3}";
 "{0} files have a verified copy" = "検証済みのコピーがあるファイル: {0}";
 "{0} free, everything fits" = "空き{0}、すべて収まります";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0}はその間に変更されました。変更を確認して、もう一度部分を選択してください。";
 "{0} next difference • {1} close" = "{0} 次の相違点 • {1} 閉じる";
 "{0} of {1}" = "{0} / {1}";
 "{0} of {1} files, {2} of {3}" = "{0}/{1}ファイル、{2}/{3}";

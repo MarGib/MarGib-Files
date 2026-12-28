@@ -177,6 +177,9 @@
 "copying commits|undo" = "커밋 복사";
 "Copying from {0} is under way. It continues when you open the program again." = "{0}에서 복사하는 중입니다. 프로그램을 다시 열면 계속됩니다.";
 "Copying speed limit:" = "복사 속도 제한:";
+"Correct Commit" = "커밋 수정";
+"Correct Commit ({0})" = "커밋 수정({0})";
+"Correct the last commit" = "마지막 커밋 수정";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "일치: {0}\n변경됨: {1}\n누락됨: {2}";
 "correction of a commit|undo" = "커밋 수정";
 "Create" = "만들기";
@@ -568,6 +571,7 @@
 "Parent Folder" = "상위 폴더";
 "part of a name or *.jpg" = "이름 일부 또는 *.jpg";
 "Part {0} is missing. Nothing was joined." = "{0}번째 조각이 없습니다. 아무것도 합치지 않았습니다.";
+"Part {0} of {1}, from line {2}" = "{1}개 중 {0}번째 부분, {2}행부터";
 "Parts created: {0}" = "만든 조각: {0}";
 "Password. There is no way to recover it." = "암호. 잊어버리면 복구할 방법이 없습니다.";
 "Password:" = "암호:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "선택한 파일에는 {0}이(가) 필요합니다. 남은 공간은 {1}이고, 그중 {2}은(는) 비워 두어야 합니다.";
 "The code did not come. The same can be done in the terminal:" = "코드를 받지 못했습니다. 터미널에서도 같은 작업을 할 수 있습니다:";
 "The code is copied. Waiting until you finish in the browser…" = "코드를 복사했습니다. 브라우저에서 완료할 때까지 기다리는 중…";
+"The commit is corrected." = "커밋을 수정했습니다.";
 "The computer does not fall asleep while files are being copied." = "파일을 복사하는 동안 컴퓨터가 절전 모드로 들어가지 않습니다.";
 "The connection ended before the whole file arrived." = "파일 전체가 도착하기 전에 연결이 끊어졌습니다.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "내용은 같습니다. 권한이나 줄 끝 문자만 변경되었습니다.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "휴대전화에 남습니다.";
 "This branch has no server yet." = "이 브랜치에는 아직 서버가 없습니다.";
 "This cannot be undone." = "이 작업은 되돌릴 수 없습니다.";
+"This commit is already on the server. Make a new one." = "이 커밋은 이미 서버에 있습니다. 새 커밋을 만드세요.";
+"This commit joins two branches, so it cannot be corrected here." = "이 커밋은 두 브랜치를 병합하므로 여기서 수정할 수 없습니다.";
 "This copy was not installed from the package, so the system cannot replace it." = "패키지로 설치한 것이 아니므로 시스템이 교체할 수 없습니다.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "이 디스크는 데이터를 올바르게 저장하지 못합니다. 휴대전화에서 아무것도 삭제하지 말고 다른 디스크를 선택하세요.";
 "This disk does not take files over 4 GB." = "이 디스크에는 4 GB가 넘는 파일을 저장할 수 없습니다.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{1} 대비 {0}: 새 커밋 {2}, 없는 커밋 {3}";
 "{0} files have a verified copy" = "확인된 사본이 있는 파일: {0}개";
 "{0} free, everything fits" = "{0} 사용 가능, 모두 들어갑니다";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "그사이 {0} 파일이 변경되었습니다. 변경 사항을 확인하고 부분을 다시 선택하세요.";
 "{0} next difference • {1} close" = "{0} 다음 차이점 • {1} 닫기";
 "{0} of {1}" = "{0} / {1}";
 "{0} of {1} files, {2} of {3}" = "파일 {0}/{1}개, {2}/{3}";

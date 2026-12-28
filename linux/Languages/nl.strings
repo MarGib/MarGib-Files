@@ -177,6 +177,9 @@
 "copying commits|undo" = "overnemen van commits";
 "Copying from {0} is under way. It continues when you open the program again." = "Er wordt gekopieerd van {0}. Dat gaat verder als u het programma weer opent.";
 "Copying speed limit:" = "Snelheidslimiet bij kopiëren:";
+"Correct Commit" = "Commit corrigeren";
+"Correct Commit ({0})" = "Commit corrigeren ({0})";
+"Correct the last commit" = "Laatste commit corrigeren";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nGewijzigd: {1}\nOntbreekt: {2}";
 "correction of a commit|undo" = "correctie van een commit";
 "Create" = "Maak aan";
@@ -568,6 +571,7 @@
 "Parent Folder" = "Bovenliggende map";
 "part of a name or *.jpg" = "deel van een naam of *.jpg";
 "Part {0} is missing. Nothing was joined." = "Deel {0} ontbreekt. Er is niets samengevoegd.";
+"Part {0} of {1}, from line {2}" = "Deel {0} van {1}, vanaf regel {2}";
 "Parts created: {0}" = "Gemaakte delen: {0}";
 "Password. There is no way to recover it." = "Wachtwoord. Het kan niet worden hersteld.";
 "Password:" = "Wachtwoord:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "De gekozen bestanden hebben {0} nodig. Er is {1} vrij en {2} moet vrij blijven.";
 "The code did not come. The same can be done in the terminal:" = "De code is niet aangekomen. Hetzelfde kan in de terminal:";
 "The code is copied. Waiting until you finish in the browser…" = "De code is gekopieerd. Wachten tot je klaar bent in de browser…";
+"The commit is corrected." = "De commit is gecorrigeerd.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "De inhoud is gelijk. Alleen de rechten of de regeleinden zijn gewijzigd.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "Ze blijven op de telefoon.";
 "This branch has no server yet." = "Deze branch heeft nog geen server.";
 "This cannot be undone." = "Dit kan niet ongedaan worden gemaakt.";
+"This commit is already on the server. Make a new one." = "Deze commit staat al op de server. Maak een nieuwe.";
+"This commit joins two branches, so it cannot be corrected here." = "Deze commit voegt twee branches samen en kan hier niet worden gecorrigeerd.";
 "This copy was not installed from the package, so the system cannot replace it." = "Deze kopie is niet vanuit het pakket geïnstalleerd, dus het systeem kan die niet vervangen.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Deze schijf slaat gegevens niet goed op. Verwijder niets van de telefoon en kies een andere schijf.";
 "This disk does not take files over 4 GB." = "Deze schijf accepteert geen bestanden groter dan 4 GB.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} tegenover {1}: nieuwe commits {2}, ontbrekend {3}";
 "{0} files have a verified copy" = "Bestanden met een gecontroleerde kopie: {0}";
 "{0} free, everything fits" = "{0} vrij, alles past";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} is intussen veranderd. Bekijk de wijzigingen en kies de delen opnieuw.";
 "{0} next difference • {1} close" = "{0} volgend verschil • {1} sluiten";
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} files, {2} of {3}" = "Bestanden: {0} van {1}, {2} van {3}";

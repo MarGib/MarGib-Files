@@ -188,8 +188,8 @@ progressbar.work progress { background: @good; }
 .code columnview { font-family: monospace; font-size: 12px; }
 .code columnview listview > row > cell { padding: 1px 6px; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
-checkbutton check:indeterminate { background: @button; border-color: @button; -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); -gtk-icon-size: 11px; }
 checkbutton check:checked { background: @button; border-color: @button; }
+checkbutton check:indeterminate, checkbutton check:checked:indeterminate { background: @button; border-color: @button; -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); -gtk-icon-size: 11px; }
 
 /* Git */
 .repohead { padding: 7px 12px 9px; }
@@ -246,6 +246,9 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .sign.bad, .removed { color: @bad; }
 .added, .removed { font-weight: 600; }
 .describe { padding: 10px 10px 10px; }
+.amend { font-size: 12.5px; color: @text; }
+.part { font-size: 12px; padding: 0 2px; min-height: 0; color: @text; }
+.part check { min-width: 13px; min-height: 13px; margin: 1px 5px 1px 0; }
 .messagebox { border: 1px solid @control; border-radius: 6px; background: @input; }
 .messagebox:focus-within { border-color: @accent; }
 .message { background: none; color: @text; padding: 7px 9px; font-size: 13px; caret-color: @accent; }

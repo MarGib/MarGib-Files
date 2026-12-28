@@ -177,6 +177,9 @@
 "copying commits|undo" = "převzetí commitů";
 "Copying from {0} is under way. It continues when you open the program again." = "Probíhá kopírování z {0}. Bude pokračovat, až program znovu otevřete.";
 "Copying speed limit:" = "Omezení rychlosti kopírování:";
+"Correct Commit" = "Opravit commit";
+"Correct Commit ({0})" = "Opravit commit ({0})";
+"Correct the last commit" = "Opravit poslední commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Správné: {0}\nZměněné: {1}\nChybějící: {2}";
 "correction of a commit|undo" = "oprava commitu";
 "Create" = "Vytvořit";
@@ -568,6 +571,7 @@
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
 "Part {0} is missing. Nothing was joined." = "Chybí část {0}. Nic nebylo spojeno.";
+"Part {0} of {1}, from line {2}" = "Část {0} z {1}, od řádku {2}";
 "Parts created: {0}" = "Vytvořené části: {0}";
 "Password. There is no way to recover it." = "Heslo. Nelze ho obnovit.";
 "Password:" = "Heslo:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Vybrané soubory zaberou {0}. Volných je {1} a {2} musí zůstat volných.";
 "The code did not come. The same can be done in the terminal:" = "Kód nepřišel. Totéž lze udělat v terminálu:";
 "The code is copied. Waiting until you finish in the browser…" = "Kód je zkopírovaný. Čekám, až dokončíte přihlášení v prohlížeči…";
+"The commit is corrected." = "Commit je opraven.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Obsah je stejný. Změnila se jen oprávnění nebo konce řádků.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "Zůstávají v telefonu.";
 "This branch has no server yet." = "Tato větev ještě nemá server.";
 "This cannot be undone." = "Tohle nejde vrátit zpět.";
+"This commit is already on the server. Make a new one." = "Tento commit už je na serveru. Vytvořte nový.";
+"This commit joins two branches, so it cannot be corrected here." = "Tento commit spojuje dvě větve, proto ho tu nelze opravit.";
 "This copy was not installed from the package, so the system cannot replace it." = "Tato kopie nebyla nainstalována z balíčku, takže ji systém nemůže nahradit.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Tento disk neukládá data správně. Nic z telefonu nemažte a vyberte jiný disk.";
 "This disk does not take files over 4 GB." = "Tento disk nepřijímá soubory větší než 4 GB.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} oproti {1}: nové commity {2}, chybějící {3}";
 "{0} files have a verified copy" = "Soubory s ověřenou kopií: {0}";
 "{0} free, everything fits" = "{0} volných, vše se vejde";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} se mezitím změnil. Prohlédněte si změny a vyberte části znovu.";
 "{0} next difference • {1} close" = "{0} další rozdíl • {1} zavřít";
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} files, {2} of {3}" = "Soubory: {0} z {1}, {2} z {3}";

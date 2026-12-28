@@ -13,6 +13,8 @@ use std::rc::Rc;
 pub struct File {
     pub change: Change,
     pub checked: Cell<bool>,
+    /// Only some parts of it are chosen
+    pub is_part: Cell<bool>,
     /// Why it is better not to choose it without a thought
     pub doubt: &'static str,
     /// Lines that were added and removed
@@ -46,6 +48,8 @@ pub struct Files {
     pub root: gtk::ScrolledWindow,
     pub view: gtk::ListView,
     rows: gio::ListStore,
+    /// Rows that were made for the screen
+    items: RefCell<Vec<glib::WeakRef<gtk::ListItem>>>,
     selection: gtk::SingleSelection,
     pub list: RefCell<Rc<Vec<File>>>,
     selected: Handler,
@@ -71,6 +75,7 @@ impl Files {
             root,
             view,
             rows,
+            items: Default::default(),
             selection,
             list: Default::default(),
             selected: Default::default(),
@@ -83,6 +88,7 @@ impl Files {
         factory.connect_setup(move |_, item| {
             let (Some(item), Some(files)) = (item.downcast_ref::<gtk::ListItem>(), own.upgrade()) else { return };
             item.set_child(Some(&files.make_row(item, has_checks)));
+            files.items.borrow_mut().push(item.downgrade());
         });
         let own = Rc::downgrade(&files);
         factory.connect_bind(move |_, item| {
@@ -138,6 +144,8 @@ impl Files {
                 if let Some(file) = list.get(item.position() as usize)
                     && file.checked.replace(check.is_active()) != check.is_active()
                 {
+                    file.is_part.set(false);
+                    check.set_inconsistent(false);
                     call(&files.checked);
                 }
             });
@@ -168,6 +176,7 @@ impl Files {
         let mut next = parts.next();
         if let Some(check) = next.as_ref().and_then(|w| w.downcast_ref::<gtk::CheckButton>()) {
             check.set_active(file.checked.get());
+            check.set_inconsistent(file.is_part.get());
             next = parts.next();
         }
         let change = &file.change;
@@ -246,26 +255,24 @@ impl Files {
     fn toggle(&self, row: usize) {
         if let Some(file) = self.list.borrow().get(row) {
             file.checked.set(!file.checked.get());
+            file.is_part.set(false);
         }
         self.show_checks();
         call(&self.checked);
     }
 
     pub fn check_all(&self, on: bool) {
-        self.list.borrow().iter().for_each(|f| f.checked.set(on));
+        self.list.borrow().iter().for_each(|f| {
+            f.checked.set(on);
+            f.is_part.set(false);
+        });
         self.show_checks();
         call(&self.checked);
     }
 
     /// Rows on the screen follow the list.
-    fn show_checks(&self) {
-        let at = self.selection.selected();
-        self.is_filling.set(true);
-        let count = self.rows.n_items();
-        let rows: Vec<_> = (0..count).filter_map(|n| self.rows.item(n)).collect();
-        self.rows.splice(0, count, &rows);
-        self.selection.set_selected(at);
-        self.is_filling.set(false);
+    pub fn show_checks(&self) {
+        self.items.borrow().iter().filter_map(glib::WeakRef::upgrade).for_each(|item| self.fill_row(&item));
     }
 
     fn show_menu(&self, widget: &gtk::Widget, at: (f64, f64)) {

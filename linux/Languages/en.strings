@@ -177,6 +177,9 @@
 "copying commits|undo" = "copying commits";
 "Copying from {0} is under way. It continues when you open the program again." = "Copying from {0} is under way. It continues when you open the program again.";
 "Copying speed limit:" = "Copying speed limit:";
+"Correct Commit" = "Correct Commit";
+"Correct Commit ({0})" = "Correct Commit ({0})";
+"Correct the last commit" = "Correct the last commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
 "correction of a commit|undo" = "correction of a commit";
 "Create" = "Create";
@@ -568,6 +571,7 @@
 "Parent Folder" = "Parent Folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
 "Part {0} is missing. Nothing was joined." = "Part {0} is missing. Nothing was joined.";
+"Part {0} of {1}, from line {2}" = "Part {0} of {1}, from line {2}";
 "Parts created: {0}" = "Parts created: {0}";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
 "Password:" = "Password:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "The chosen files need {0}. There is {1} free, and {2} has to stay free.";
 "The code did not come. The same can be done in the terminal:" = "The code did not come. The same can be done in the terminal:";
 "The code is copied. Waiting until you finish in the browser…" = "The code is copied. Waiting until you finish in the browser…";
+"The commit is corrected." = "The commit is corrected.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "They stay on the phone.";
 "This branch has no server yet." = "This branch has no server yet.";
 "This cannot be undone." = "This cannot be undone.";
+"This commit is already on the server. Make a new one." = "This commit is already on the server. Make a new one.";
+"This commit joins two branches, so it cannot be corrected here." = "This commit joins two branches, so it cannot be corrected here.";
 "This copy was not installed from the package, so the system cannot replace it." = "This copy was not installed from the package, so the system cannot replace it.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "This disk does not store data correctly. Do not delete anything from the phone and choose another disk.";
 "This disk does not take files over 4 GB." = "This disk does not take files over 4 GB.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} against {1}: new commits {2}, missing {3}";
 "{0} files have a verified copy" = "{0} files have a verified copy";
 "{0} free, everything fits" = "{0} free, everything fits";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
 "{0} next difference • {1} close" = "{0} next difference • {1} close";
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} files, {2} of {3}" = "{0} of {1} files, {2} of {3}";

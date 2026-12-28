@@ -260,6 +260,7 @@ Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na prz
 ^gitLink: | Kopiuje adres pliku na GitHubie, aby komuś go wysłać.
 ^gitRestore: | Wraca do wersji z ostatniego zatwierdzenia. Obecna trafia do Kosza.
 - **Okno Git** ma po lewej gałęzie i etykiety, w środku historię narysowaną jako wykres, a po prawej wybrane zatwierdzenie. Kliknij prawym przyciskiem gałąź, zatwierdzenie lub plik, aby zobaczyć, co można z nim zrobić.
+- Gdy plik ma zmiany w kilku miejscach, każdy fragment ma w porównaniu pole wyboru. Zatwierdzone zostaną tylko zaznaczone, a plik na dysku się nie zmienia. [Correct the last commit] zmienia jego opis i dodaje zaznaczone pliki, dopóki nie ma go na serwerze.
 - Okno Git zapisuje stan sprzed każdej operacji. `Ctrl+Z` albo [Undo] na dole okna cofa ostatnią z nich, także po ponownym uruchomieniu, dopóki nie ma jej na serwerze. Twoje pliki nie przepadają. Programy, które pokazują wszystko w repozytorium, pokażą jeden wpis więcej, `refs/margib/undo`; nigdy nie jest wysyłany.
 | `Ctrl+1` `Ctrl+2` | Zmiany albo historia
 | `Ctrl+F` `Ctrl+Shift+F` | Szuka w historii albo wśród gałęzi

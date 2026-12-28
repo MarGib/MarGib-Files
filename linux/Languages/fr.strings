@@ -177,6 +177,9 @@
 "copying commits|undo" = "reprise de commits";
 "Copying from {0} is under way. It continues when you open the program again." = "Copie depuis {0} en cours. Elle reprendra à la prochaine ouverture du programme.";
 "Copying speed limit:" = "Limite de vitesse de copie :";
+"Correct Commit" = "Corriger le commit";
+"Correct Commit ({0})" = "Corriger le commit ({0})";
+"Correct the last commit" = "Corriger le dernier commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Corrects : {0}\nModifiés : {1}\nManquants : {2}";
 "correction of a commit|undo" = "correction d’un commit";
 "Create" = "Créer";
@@ -568,6 +571,7 @@
 "Parent Folder" = "Dossier parent";
 "part of a name or *.jpg" = "partie du nom ou *.jpg";
 "Part {0} is missing. Nothing was joined." = "La partie {0} est manquante. Rien n’a été assemblé.";
+"Part {0} of {1}, from line {2}" = "Partie {0} sur {1}, à partir de la ligne {2}";
 "Parts created: {0}" = "Parties créées : {0}";
 "Password. There is no way to recover it." = "Mot de passe. Il est impossible de le récupérer.";
 "Password:" = "Mot de passe :";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Les fichiers choisis occupent {0}. Il y a {1} de libre, et {2} doivent le rester.";
 "The code did not come. The same can be done in the terminal:" = "Le code n’est pas arrivé. On peut faire la même chose dans le terminal :";
 "The code is copied. Waiting until you finish in the browser…" = "Le code est copié. En attente de la fin dans le navigateur…";
+"The commit is corrected." = "Le commit est corrigé.";
 "The computer does not fall asleep while files are being copied." = "L’ordinateur ne se met pas en veille pendant la copie.";
 "The connection ended before the whole file arrived." = "La connexion s’est terminée avant l’arrivée du fichier complet.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Le contenu est identique. Seuls les droits d’accès ou les fins de ligne ont changé.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "Ils restent sur le téléphone.";
 "This branch has no server yet." = "Cette branche n’a pas encore de serveur.";
 "This cannot be undone." = "Cette action est irréversible.";
+"This commit is already on the server. Make a new one." = "Ce commit est déjà sur le serveur. Faites-en un nouveau.";
+"This commit joins two branches, so it cannot be corrected here." = "Ce commit réunit deux branches, il ne peut donc pas être corrigé ici.";
 "This copy was not installed from the package, so the system cannot replace it." = "Cette copie n’a pas été installée depuis le paquet, le système ne peut donc pas la remplacer.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Ce disque n’enregistre pas correctement les données. Ne supprimez rien du téléphone et choisissez un autre disque.";
 "This disk does not take files over 4 GB." = "Ce disque n’accepte pas les fichiers de plus de 4 Go.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} par rapport à {1} : nouveaux commits {2}, manquants {3}";
 "{0} files have a verified copy" = "Fichiers avec une copie vérifiée : {0}";
 "{0} free, everything fits" = "{0} de libre, tout rentre";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} a changé entre-temps. Regardez les changements et choisissez de nouveau les parties.";
 "{0} next difference • {1} close" = "{0} différence suivante • {1} fermer";
 "{0} of {1}" = "{0} sur {1}";
 "{0} of {1} files, {2} of {3}" = "Fichiers : {0} sur {1}, {2} sur {3}";

@@ -177,6 +177,9 @@
 "copying commits|undo" = "перенесення комітів";
 "Copying from {0} is under way. It continues when you open the program again." = "Триває копіювання з {0}. Воно продовжиться, коли ви знову відкриєте програму.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
+"Correct Commit" = "Виправити коміт";
+"Correct Commit ({0})" = "Виправити коміт ({0})";
+"Correct the last commit" = "Виправити останній коміт";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Правильних: {0}\nЗмінених: {1}\nВідсутніх: {2}";
 "correction of a commit|undo" = "виправлення коміту";
 "Create" = "Створити";
@@ -568,6 +571,7 @@
 "Parent Folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
 "Part {0} is missing. Nothing was joined." = "Бракує частини {0}. Нічого не об’єднано.";
+"Part {0} of {1}, from line {2}" = "Частина {0} з {1}, від рядка {2}";
 "Parts created: {0}" = "Створено частин: {0}";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
@@ -789,6 +793,7 @@
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
 "The code did not come. The same can be done in the terminal:" = "Код не надійшов. Те саме можна зробити в терміналі:";
 "The code is copied. Waiting until you finish in the browser…" = "Код скопійовано. Очікування, доки ви завершите в браузері…";
+"The commit is corrected." = "Коміт виправлено.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Вміст той самий. Змінилися лише права доступу або кінці рядків.";
@@ -878,6 +883,8 @@
 "They stay on the phone." = "Вони залишаються в телефоні.";
 "This branch has no server yet." = "Ця гілка ще не має сервера.";
 "This cannot be undone." = "Це не можна скасувати.";
+"This commit is already on the server. Make a new one." = "Цей коміт уже на сервері. Зробіть новий.";
+"This commit joins two branches, so it cannot be corrected here." = "Цей коміт об’єднує дві гілки, тому тут його не можна виправити.";
 "This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";
 "This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Цей диск неправильно зберігає дані. Нічого не видаляйте з телефона й виберіть інший диск.";
 "This disk does not take files over 4 GB." = "Цей диск не приймає файлів понад 4 ГБ.";
@@ -986,6 +993,7 @@
 "{0} against {1}: new commits {2}, missing {3}" = "{0} порівняно з {1}: нових комітів {2}, бракує {3}";
 "{0} files have a verified copy" = "Файли з перевіреною копією: {0}";
 "{0} free, everything fits" = "{0} вільно, усе поміститься";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "Файл {0} тим часом змінився. Перегляньте зміни й виберіть частини знову.";
 "{0} next difference • {1} close" = "{0} наступна відмінність • {1} закрити";
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} files, {2} of {3}" = "Файли: {0} з {1}, {2} з {3}";

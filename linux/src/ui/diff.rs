@@ -3,17 +3,22 @@
 use super::code::{CodeView, Row};
 use super::{App, label};
 use gtk::prelude::*;
-use margib_core::git::changes::{Diff, Kind, changed_words};
+use margib_core::git::changes::{Diff, Kind, Line, changed_words};
 use margib_core::git::status::{Change, Sign};
 use margib_core::names::size_text;
 use margib_core::syntax;
 use margib_core::text::{t, tf};
+use std::borrow::Cow;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 /// Without the characters that would begin another line on the screen.
 pub fn one_line(text: &str) -> String {
     text.replace(['\r', '\0', '\u{2028}', '\u{2029}', '\u{b}', '\u{c}', '\u{85}'], " ")
 }
+
+/// With more parts than this, only the whole file can be chosen
+const MOST_BOXES: usize = 200;
 
 pub struct DiffPane {
     pub root: gtk::Box,
@@ -28,6 +33,10 @@ pub struct DiffPane {
     view: CodeView,
     scroll: gtk::ScrolledWindow,
     message: gtk::Label,
+    /// Boxes of the parts that can be chosen
+    boxes: RefCell<Vec<gtk::CheckButton>>,
+    on_part: RefCell<Option<Rc<dyn Fn(usize, bool)>>>,
+    is_filling: Rc<Cell<bool>>,
 }
 
 impl DiffPane {
@@ -43,6 +52,9 @@ impl DiffPane {
             view: CodeView::default(),
             scroll: gtk::ScrolledWindow::new(),
             message: gtk::Label::builder().wrap(true).justify(gtk::Justification::Center).css_classes(["note"]).build(),
+            boxes: Default::default(),
+            on_part: Default::default(),
+            is_filling: Default::default(),
         };
         for part in [&pane.name, &pane.added, &pane.removed] {
             pane.head.append(part);
@@ -77,7 +89,39 @@ impl DiffPane {
         self.pages.set_visible_child(&self.message);
     }
 
+    /// Called with the number of a part when its box was changed.
+    pub fn on_part(&self, run: impl Fn(usize, bool) + 'static) {
+        self.on_part.replace(Some(Rc::new(run)));
+    }
+
+    /// Checks the boxes of these parts.
+    pub fn choose(&self, chosen: impl Fn(usize) -> bool) {
+        self.is_filling.set(true);
+        self.boxes.borrow().iter().enumerate().for_each(|(n, check)| check.set_active(chosen(n)));
+        self.is_filling.set(false);
+    }
+
+    /// Puts a box in front of each part. Their lines are empty so far.
+    fn add_boxes(&self, lines: &[Line]) {
+        let buffer = self.view.buffer();
+        let heads: Vec<usize> = lines.iter().enumerate().filter(|(_, l)| l.kind == Kind::Gap).map(|(n, _)| n).collect();
+        for (n, line) in heads.iter().enumerate() {
+            let Some(mut at) = buffer.iter_at_line(*line as i32) else { break };
+            let first = lines.get(line + 1).and_then(|l| l.new.or(l.old)).unwrap_or(0);
+            let check = gtk::CheckButton::builder().label(tf("Part {0} of {1}, from line {2}", &[&(n + 1), &heads.len(), &first])).css_classes(["part"]).build();
+            let (run, is_filling) = (self.on_part.borrow().clone(), self.is_filling.clone());
+            check.connect_toggled(move |check| {
+                if let Some(run) = run.as_ref().filter(|_| !is_filling.get()) {
+                    run(n, check.is_active());
+                }
+            });
+            self.view.add_child_at_anchor(&check, &buffer.create_child_anchor(&mut at));
+            self.boxes.borrow_mut().push(check);
+        }
+    }
+
     pub fn show(&self, change: &Change, diff: &Diff, keep_place: bool) {
+        self.boxes.borrow_mut().clear();
         self.head.set_visible(true);
         self.name.set_text(&change.path.to_string_lossy());
         let count = |kind: Kind| diff.lines.iter().filter(|l| l.kind == kind).count();
@@ -107,24 +151,33 @@ impl DiffPane {
                 _ => "The contents are the same. Only the permissions or the ends of lines have changed.",
             }));
         }
-        let texts: Vec<String> = diff
-            .lines
+        // One part is the whole file, which has a box of its own in the list
+        let has_boxes = self.on_part.borrow().is_some() && (2..=MOST_BOXES).contains(&diff.parts(change));
+        let mut lines = Cow::Borrowed(&diff.lines);
+        if has_boxes {
+            lines.to_mut().insert(0, Line { kind: Kind::Gap, old: None, new: None, text: String::new() });
+        }
+        let texts: Vec<String> = lines
             .iter()
             .enumerate()
             .map(|(n, line)| match line.kind {
+                Kind::Gap if has_boxes => String::new(),
                 Kind::Gap => {
-                    let next = diff.lines.get(n + 1).and_then(|l| l.new.or(l.old)).unwrap_or(0);
+                    let next = lines.get(n + 1).and_then(|l| l.new.or(l.old)).unwrap_or(0);
                     tf("@@ next: line {0}", &[&next])
                 }
                 _ => one_line(&line.text),
             })
             .collect();
-        let words = changed_words(&diff.lines.iter().zip(&texts).map(|(l, text)| (l.kind, text.as_str())).collect::<Vec<_>>());
+        let words = changed_words(&lines.iter().zip(&texts).map(|(l, text)| (l.kind, text.as_str())).collect::<Vec<_>>());
         let place = keep_place.then(|| self.scroll.vadjustment().value());
         self.view.set_language(None);
         self.view.buffer().set_text(&texts.join("\n"));
         self.view.set_language(syntax::detect(&change.path.file_name().unwrap_or_default().to_string_lossy(), diff.lines.first().map_or("", |l| l.text.as_str())));
-        self.view.set_rows(diff.lines.iter().zip(words).map(|(l, words)| Row { kind: l.kind, old: l.old, new: l.new, words, before: None }).collect());
+        self.view.set_rows(lines.iter().zip(words).map(|(l, words)| Row { kind: l.kind, old: l.old, new: l.new, words, before: None }).collect());
+        if has_boxes {
+            self.add_boxes(&lines);
+        }
         self.pages.set_visible_child(&self.scroll);
         let scroll = self.scroll.clone();
         gtk::glib::idle_add_local_once(move || {
