@@ -158,14 +158,15 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Foto e cloud
 # phone Foto da un telefono
-1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
+1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento file”.
 2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
-3. Scegli la cartella e, se vuoi, [Folder layout].
-4. Fai clic su [Copy and verify].
+3. Scegli che cosa copiare, la cartella di destinazione e [Folder layout].
+4. Fai clic su [Copy and verify]. Dal telefono non sparisce nulla.
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
 - Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
-- Alla fine vedi quali file non è stato possibile copiare e perché.
+- Puoi nascondere la finestra o chiudere il programma. La copia riprende da dove si era fermata: fai clic su [Finish] nella barra laterale.
+- Dopo la copia ogni file viene riletto dal disco e confrontato con ciò che ha inviato il telefono. [Show the report] elenca ogni file, anche quelli non copiati, e il motivo.
 - Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
@@ -268,7 +269,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e del sistema sono aperte solo all’amministratore.
 **I tasti F cambiano volume o luminosità.** Tieni premuto `Fn`. Su molti portatili `Fn+Esc` cambia i tasti in modo permanente.
 **Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
-**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
+**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Aggiungi i codec con il comando mostrato dal lettore, oppure usa il suo pulsante che apre il film in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
 **L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.

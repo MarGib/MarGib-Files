@@ -158,14 +158,15 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 
 == Foto’s en cloud
 # phone Foto’s van een telefoon
-1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Foto’s overzetten (PTP)”.
+1. Sluit de telefoon met een kabel aan. **iPhone:** ontgrendel hem en tik op Vertrouw. **Android:** kies in de melding over USB “Bestandsoverdracht”.
 2. Kies [Photos from a Phone…] of klik op de telefoon in de navigatiekolom.
-3. Kies de map en eventueel [Folder layout].
-4. Klik op [Copy and verify].
+3. Kies wat je wilt kopiëren, de doelmap en [Folder layout].
+4. Klik op [Copy and verify]. Er verdwijnt niets van de telefoon.
 ^photosFromPhone: | Kopieert de originelen van een telefoon of camera.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
-- Aan het eind zie je welke bestanden niet konden worden gekopieerd en waarom.
+- Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.
+- Na het kopiëren wordt elk bestand opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. [Show the report] toont elk bestand, ook wat niet kon worden gekopieerd, en waarom.
 - Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc.
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 
@@ -268,7 +269,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 **Een map is leeg of niet te lezen.** De melding in het paneel zegt waarom. Mappen van andere gebruikers en van het systeem zijn alleen open voor de beheerder.
 **De F-toetsen veranderen het volume of de helderheid.** Houd `Fn` ingedrukt. Op veel laptops zet `Fn+Esc` de toetsen blijvend om.
 **Ik heb per ongeluk een bestand vervangen of verwijderd.** Druk op {undo:} of kijk in de Prullenbak.
-**Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Foto’s overzetten (PTP)”. Probeer een andere kabel, want sommige laden alleen op.
+**Mijn telefoon staat er niet.** Ontgrendel hem en tik op Vertrouw; kies op Android “Bestandsoverdracht”. Probeer een andere kabel, want sommige laden alleen op.
 **Een film speelt niet af.** Voeg de codecs toe met de opdracht die de speler toont, of gebruik zijn knop die de film in een ander programma opent.
 **Er verschijnen geen ondertitels.** Zet ze met dezelfde naam naast de film, of druk op `C` in de speler.
 **Verstuurt de app gegevens?** Nee. Er is geen account en geen tracking. De app vraagt alleen aan GitHub of er een nieuwe versie is, en dat kun je uitzetten. Verder maakt ze alleen verbinding met servers die jij invoert.

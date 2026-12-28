@@ -158,14 +158,15 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 
 == Fotos y nube
 # phone Fotos de un teléfono
-1. Conecta el teléfono con un cable. **iPhone:** desbloquéalo y toca “Confiar”. **Android:** en el aviso de USB elige “Transferir fotos (PTP)”.
+1. Conecta el teléfono con un cable. **iPhone:** desbloquéalo y toca “Confiar”. **Android:** en el aviso de USB elige “Transferencia de archivos”.
 2. Elige [Photos from a Phone…] o haz clic en el teléfono de la barra lateral.
-3. Elige la carpeta y, si quieres, [Folder layout].
-4. Haz clic en [Copy and verify].
+3. Elige qué copiar, la carpeta de destino y [Folder layout].
+4. Haz clic en [Copy and verify]. Del teléfono no desaparece nada.
 ^photosFromPhone: | Copia los originales de un teléfono o una cámara.
 - Las fotos que ya están en la carpeta se omiten, así que puedes repetir la importación cuando quieras.
 - Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
-- Al final ves qué archivos no se pudieron copiar y por qué.
+- Puedes ocultar la ventana o cerrar el programa. La copia sigue donde se detuvo: haz clic en [Finish] en la barra lateral.
+- Después de copiar, cada archivo se lee otra vez del disco y se compara con lo que envió el teléfono. [Show the report] muestra cada archivo, también los que no se pudieron copiar, y por qué.
 - Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC.
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
@@ -268,7 +269,7 @@ La app busca por sí sola una versión nueva, al abrirse y después cada pocas h
 **Una carpeta está vacía o no se puede leer.** El mensaje del panel dice por qué. Las carpetas de otros usuarios y del sistema solo están abiertas al administrador.
 **Las teclas F cambian el volumen o el brillo.** Mantén `Fn`. En muchos portátiles, `Fn+Esc` cambia estas teclas de forma permanente.
 **Un archivo se reemplazó o eliminó por error.** Pulsa {undo:} o mira en la Papelera.
-**El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferir fotos (PTP)”. Prueba otro cable, porque algunos solo cargan.
+**El teléfono no aparece.** Desbloquéalo y toca “Confiar”; en Android elige “Transferencia de archivos”. Prueba otro cable, porque algunos solo cargan.
 **Una película no se reproduce.** Añade los códecs con la orden que muestra el reproductor, o usa su botón que abre la película en otra app.
 **Los subtítulos no aparecen.** Ponlos junto a la película con el mismo nombre o pulsa `C` en el reproductor.
 **¿La app envía datos?** No. No tiene cuenta ni rastreo. Solo pregunta a GitHub si hay una versión nueva, y eso se puede desactivar. Por lo demás, solo se conecta a los servidores que tú indiques.

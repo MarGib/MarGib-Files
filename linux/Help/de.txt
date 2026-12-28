@@ -158,14 +158,15 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 
 == Fotos und Cloud
 # phone Fotos vom Telefon
-1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
+1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen„Dateiübertragung“ wählen.
 2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
-3. Wähle den Ordner und, wenn du möchtest, [Folder layout].
-4. Klicke auf [Copy and verify].
+3. Wähle, was kopiert wird, den Zielordner und [Folder layout].
+4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
-- Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
+- Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].
+- Nach dem Kopieren wird jede Datei noch einmal vom Laufwerk gelesen und mit dem verglichen, was das Telefon gesendet hat. [Show the report] nennt jede Datei, auch die nicht kopierten, und den Grund.
 - Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
@@ -268,7 +269,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 **Ein Ordner ist leer oder nicht lesbar.** Die Meldung im Bereich nennt den Grund. Ordner anderer Benutzer und des Systems sind nur für den Administrator offen.
 **Die F-Tasten ändern Lautstärke oder Helligkeit.** Halte `Fn`. Auf vielen Laptops schaltet `Fn+Esc` die Tasten dauerhaft um.
 **Eine Datei wurde versehentlich ersetzt oder gelöscht.** Drücke {undo:} oder sieh im Papierkorb nach.
-**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen“; bei Android wähle „Fotos übertragen (PTP)“. Probiere ein anderes Kabel, denn manche laden nur.
+**Das Telefon fehlt.** Entsperre es und tippe auf „Vertrauen„Dateiübertragung“. Probiere ein anderes Kabel, denn manche laden nur.
 **Ein Film läuft nicht.** Füge die Codecs mit dem Befehl hinzu, den der Player zeigt, oder nutze seine Taste, die den Film in einem anderen Programm öffnet.
 **Untertitel fehlen.** Lege sie mit gleichem Namen neben den Film oder drücke im Player `C`.
 **Sendet die App Daten?** Nein. Es gibt kein Konto und kein Tracking. Sie fragt nur GitHub, ob es eine neue Version gibt, und das lässt sich abschalten. Sonst verbindet sie sich nur mit Servern, die du eingibst.

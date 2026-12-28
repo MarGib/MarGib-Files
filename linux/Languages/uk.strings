@@ -1,7 +1,7 @@
 /* Українська. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
 "+ {0} more" = "+ ще {0}";
-"A disk that you connect now appears here by itself." = "Диск, який ви зараз підключите, з'явиться тут сам.";
+"A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A name cannot contain “/”." = "Назва не може містити «/».";
@@ -14,7 +14,7 @@
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
 "Allow file transfer" = "Дозвольте передавання файлів";
-"Already in this folder: {0}." = "Уже в цій теці: {0}.";
+"Already in this folder: {0}." = "Уже в цій папці: {0}.";
 "Already there" = "Уже є";
 "Another program is using it." = "Це використовує інша програма.";
 "Another program is using the phone" = "Телефон використовує інша програма";
@@ -62,9 +62,9 @@
 "Checksums" = "Контрольні суми";
 "Checksums (SHA-256, MD5)…" = "Контрольні суми (SHA-256, MD5)…";
 "Choose a file with subtitles" = "Виберіть файл із субтитрами";
-"Choose a folder on a disk, not on the phone." = "Виберіть теку на диску, а не в телефоні.";
-"Choose a folder…" = "Вибрати теку…";
-"Choose at least one folder." = "Виберіть принаймні одну теку.";
+"Choose a folder on a disk, not on the phone." = "Виберіть папку на диску, а не в телефоні.";
+"Choose a folder…" = "Вибрати папку…";
+"Choose at least one folder." = "Виберіть принаймні одну папку.";
 "Choose…" = "Вибрати…";
 "Clear finished" = "Прибрати завершені";
 "Click: active panel • Alt+click: opposite panel" = "Клік: активна панель • Alt+клік: інша панель";
@@ -86,7 +86,7 @@
 "Comparing contents…" = "Порівняння вмісту…";
 "Comparison off." = "Порівняння вимкнено.";
 "Connect" = "Під’єднатися";
-"Connect the phone with a cable" = "Підключіть телефон кабелем";
+"Connect the phone with a cable" = "Під’єднайте телефон кабелем";
 "Connect to a Windows share" = "Під’єднатися до спільної папки Windows";
 "Connect to a Windows Share (SMB)…" = "Під’єднатися до спільної папки Windows (SMB)…";
 "Connected" = "Підключено";
@@ -134,7 +134,7 @@
 "Delete permanently: {0}?\nThis cannot be undone." = "Видалити назавжди: {0}?\nЦе не можна скасувати.";
 "Delete Permanently…" = "Видалити назавжди…";
 "Deleted" = "Видалено";
-"Deleted from the phone" = "Видалено з телефону";
+"Deleted from the phone" = "Видалено з телефона";
 "Deleting…" = "Видалення…";
 "Deselect" = "Скасувати вибір";
 "Deselect by pattern" = "Скасувати вибір за шаблоном";
@@ -203,7 +203,7 @@
 "Focal length" = "Фокусна відстань";
 "Folder" = "Папка";
 "folder" = "папка";
-"Folder layout" = "Розкладка тек";
+"Folder layout" = "Структура папок";
 "Folder:" = "Папка:";
 "Folders before files" = "Папки перед файлами";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
@@ -216,7 +216,7 @@
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
 "Free {0}" = "Вільно {0}";
 "From" = "Від";
-"From phone" = "З телефону";
+"From phone" = "З телефона";
 "From the Beginning" = "Спочатку";
 "From where" = "Звідки";
 "From … to …" = "Від … до …";
@@ -251,7 +251,7 @@
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
-"In this folder" = "У цій теці";
+"In this folder" = "У цій папці";
 "Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
@@ -331,7 +331,7 @@
 "Next Tab" = "Наступна вкладка";
 "No date" = "Без дати";
 "No duplicates." = "Дублікатів немає.";
-"No folders" = "Без тек";
+"No folders" = "Без папок";
 "No limit" = "Без обмеження";
 "No phone is connected" = "Телефон не підключено";
 "No program is set for this kind of file." = "Для цього типу файлів не вибрано програму.";
@@ -344,9 +344,9 @@
 "Not copied: {0}" = "Не скопійовано: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
-"Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефону нічого не зникне.";
+"Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефона нічого не зникне.";
 "Nothing found" = "Нічого не знайдено";
-"Nothing is lost. You can also close the program or turn off the computer and finish tomorrow." = "Нічого не втрачено. Можна також закрити програму або вимкнути комп'ютер і завершити завтра.";
+"Nothing is lost. You can also close the program or turn off the computer and finish tomorrow." = "Нічого не втрачено. Можна також закрити програму або вимкнути комп’ютер і завершити завтра.";
 "Nothing matches the filter." = "Ніщо не відповідає фільтру.";
 "Nothing selected" = "Нічого не вибрано";
 "Nothing to redo." = "Немає що повторювати.";
@@ -540,13 +540,13 @@
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
-"The computer does not fall asleep while files are being copied." = "Комп'ютер не засне, доки копіюються файли.";
+"The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
 "The disk is full." = "Диск заповнено.";
 "The disk or the server does not answer." = "Диск або сервер не відповідає.";
-"The disk with the copies is not there. Connect it and copying continues by itself." = "Немає диска з копіями. Підключіть його, і копіювання продовжиться саме.";
+"The disk with the copies is not there. Connect it and copying continues by itself." = "Немає диска з копіями. Під’єднайте його, і копіювання продовжиться саме.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Завантажений файл пошкоджений або не від автора. Нічого не змінено.";
 "The file may be damaged, or it may need another program." = "Файл може бути пошкоджений або потребувати іншої програми.";
 "The file was changed by another program." = "Файл змінила інша програма.";
@@ -558,17 +558,17 @@
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "Зараз найстаріші файли, до {0} ({1}). Решту завершите на іншому диску.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone did not answer in time." = "Телефон не відповів вчасно.";
-"The phone disconnects at this file." = "Телефон від'єднується на цьому файлі.";
+"The phone disconnects at this file." = "Телефон від’єднується на цьому файлі.";
 "The phone has no content for this file. The original is probably only in the cloud." = "Телефон не має вмісту цього файлу. Оригінал, мабуть, лише в хмарі.";
 "The phone is charging but not sharing its files" = "Телефон заряджається, але не надає файлів";
 "The phone sent more than it had promised." = "Телефон надіслав більше, ніж обіцяв.";
 "The phone stopped answering" = "Телефон перестав відповідати";
-"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Телефон перестав відповідати. Від'єднайте кабель, зачекайте 5 секунд і підключіть знову. Нічого не втрачено.";
-"The phone was disconnected. Plug it in and copying continues by itself." = "Телефон від'єднано. Підключіть його, і копіювання продовжиться саме.";
+"The phone stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Телефон перестав відповідати. Від’єднайте кабель, зачекайте 5 секунд і підключіть знову. Нічого не втрачено.";
+"The phone was disconnected. Plug it in and copying continues by itself." = "Телефон від’єднано. Під’єднайте його, і копіювання продовжиться саме.";
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The program finds photos and videos" = "Програма знайде фото й відео";
 "The program reads the files from the disk again and compares them with the phone." = "Програма ще раз прочитає файли з диска й порівняє їх із телефоном.";
-"The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Запитання з'являється раз для кожного комп'ютера. Якщо ви відмовили, від'єднайте кабель і підключіть знову.";
+"The question comes once for each computer. If you refused, unplug the cable and plug it in again." = "Запитання з’являється раз для кожного комп’ютера. Якщо ви відмовили, від’єднайте кабель і підключіть знову.";
 "The same word: {0}" = "Те саме слово: {0}";
 "The server did not accept the user or the password." = "Сервер не прийняв користувача або пароль.";
 "The server does not answer. Check the address, the port and the network." = "Сервер не відповідає. Перевірте адресу, порт і мережу.";
@@ -579,7 +579,7 @@
 "The window goes on by itself, there is nothing to click." = "Вікно продовжить само, нічого натискати не треба.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";
-"Then enter the code of the phone." = "Потім введіть код телефону.";
+"Then enter the code of the phone." = "Потім введіть код телефона.";
 "Then you decide whether the files stay on the phone." = "Потім ви вирішите, чи залишити файли в телефоні.";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
 "There are no photos on this phone." = "На цьому телефоні немає фото.";
@@ -587,7 +587,7 @@
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "They stay on the phone." = "Вони залишаються в телефоні.";
 "This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";
-"This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Цей диск неправильно зберігає дані. Нічого не видаляйте з телефону й виберіть інший диск.";
+"This disk does not store data correctly. Do not delete anything from the phone and choose another disk." = "Цей диск неправильно зберігає дані. Нічого не видаляйте з телефона й виберіть інший диск.";
 "This disk does not take files over 4 GB." = "Цей диск не приймає файлів понад 4 ГБ.";
 "This disk has no Trash." = "Цей диск не має Смітника.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
@@ -624,8 +624,8 @@
 "Unpacked to: {0}" = "Розпаковано в: {0}";
 "Unpacking failed." = "Не вдалося розпакувати.";
 "Unpacking…" = "Розпакування…";
-"Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Від'єднайте кабель і підключіть знову, найкраще просто до комп'ютера. Деякі кабелі лише заряджають: спробуйте інший.";
-"Unplug the cable, wait 5 seconds and plug it in again." = "Від'єднайте кабель, зачекайте 5 секунд і підключіть знову.";
+"Unplug the cable and plug it in again, best directly into the computer. Some cables only charge: try another one." = "Від’єднайте кабель і підключіть знову, найкраще просто до комп’ютера. Деякі кабелі лише заряджають: спробуйте інший.";
+"Unplug the cable, wait 5 seconds and plug it in again." = "Від’єднайте кабель, зачекайте 5 секунд і підключіть знову.";
 "Update and Restart" = "Оновити й перезапустити";
 "UPPERCASE" = "ВЕЛИКІ ЛІТЕРИ";
 "Use this disk" = "Використати цей диск";
@@ -639,7 +639,7 @@
 "View|menu" = "Вигляд";
 "Volume|sound" = "Гучність";
 "Waiting for" = "Чекає на";
-"Waiting for the phone…" = "Очікування телефону…";
+"Waiting for the phone…" = "Очікування телефона…";
 "Waiting for the server…" = "Очікування сервера…";
 "Wave" = "Хвиля";
 "What to copy" = "Що копіювати";

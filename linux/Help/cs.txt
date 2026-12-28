@@ -158,14 +158,15 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 
 == Fotky a cloud
 # phone Fotky z telefonu
-1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos fotek (PTP)“.
+1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos souborů“.
 2. Zvolte [Photos from a Phone…] nebo klikněte na telefon v bočním panelu.
-3. Vyberte složku a případně [Folder layout].
-4. Klikněte na [Copy and verify].
+3. Vyberte, co kopírovat, cílovou složku a [Folder layout].
+4. Klikněte na [Copy and verify]. Z telefonu nic nezmizí.
 ^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
 - Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
 - Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
-- Na konci uvidíte, které soubory se nepodařilo zkopírovat a proč.
+- Okno můžete skrýt nebo program zavřít. Kopírování pokračuje tam, kde se zastavilo: klikněte na [Finish] v bočním panelu.
+- Po zkopírování se každý soubor znovu přečte z disku a porovná s tím, co telefon poslal. [Show the report] ukáže každý soubor, i ty, které se nepodařilo zkopírovat, a proč.
 - iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC.
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 
@@ -268,7 +269,7 @@ Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodi
 **Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a systému jsou přístupné jen správci.
 **Klávesy F mění hlasitost nebo jas.** Držte `Fn`. Na mnoha noteboocích je `Fn+Esc` přepne natrvalo.
 **Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
-**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos fotek (PTP)“. Zkuste jiný kabel, některé jen nabíjejí.
+**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí.
 **Film se nepřehrává.** Přidejte kodeky příkazem, který ukazuje přehrávač, nebo použijte jeho tlačítko, které film otevře v jiném programu.
 **Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
 **Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.

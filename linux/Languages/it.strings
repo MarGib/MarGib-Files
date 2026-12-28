@@ -412,7 +412,7 @@
 "Quick Look" = "Vista rapida";
 "Quit" = "Esci";
 "Quitting cancels the transfer. Files copied so far stay." = "Uscendo il trasferimento viene annullato. I file già copiati rimangono.";
-"Reading the list: {0} files" = "Lettura dell'elenco, file: {0}";
+"Reading the list: {0} files" = "Lettura dell’elenco, file: {0}";
 "Reading…" = "Lettura…";
 "Reason" = "Motivo";
 "Red" = "Rosso";
@@ -491,7 +491,7 @@
 "Show Preview" = "Mostra anteprima";
 "Show Sidebar" = "Mostra barra laterale";
 "Show Spaces and Line Ends" = "Mostra spazi e fine riga";
-"Show the list" = "Mostra l'elenco";
+"Show the list" = "Mostra l’elenco";
 "Show the report" = "Mostra il rapporto";
 "Show This Folder in the Other Panel" = "Mostra questa cartella nell’altro pannello";
 "Show Toolbar" = "Mostra barra strumenti";
@@ -546,7 +546,7 @@
 "The copy has a different size than the original." = "La copia ha una dimensione diversa dall’originale.";
 "The disk is full." = "Il disco è pieno.";
 "The disk or the server does not answer." = "Il disco o il server non risponde.";
-"The disk with the copies is not there. Connect it and copying continues by itself." = "Il disco con le copie non c'è. Collegalo e la copia riprende da sola.";
+"The disk with the copies is not there. Connect it and copying continues by itself." = "Il disco con le copie non c’è. Collegalo e la copia riprende da sola.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Il file scaricato è danneggiato o non proviene dall’autore. Nulla è stato modificato.";
 "The file may be damaged, or it may need another program." = "Il file può essere danneggiato o richiedere un altro programma.";
 "The file was changed by another program." = "Il file è stato modificato da un altro programma.";
@@ -559,7 +559,7 @@
 "The passwords differ." = "Le password sono diverse.";
 "The phone did not answer in time." = "Il telefono non ha risposto in tempo.";
 "The phone disconnects at this file." = "Il telefono si scollega con questo file.";
-"The phone has no content for this file. The original is probably only in the cloud." = "Il telefono non ha il contenuto di questo file. L'originale è probabilmente solo nel cloud.";
+"The phone has no content for this file. The original is probably only in the cloud." = "Il telefono non ha il contenuto di questo file. L’originale è probabilmente solo nel cloud.";
 "The phone is charging but not sharing its files" = "Il telefono si carica ma non condivide i file";
 "The phone sent more than it had promised." = "Il telefono ha inviato più di quanto annunciato.";
 "The phone stopped answering" = "Il telefono non risponde più";
@@ -599,7 +599,7 @@
 "This is not a ZIP archive." = "Questo non è un archivio ZIP.";
 "This name is already there." = "Questo nome esiste già.";
 "This text is not correct." = "Questo testo contiene un errore.";
-"This year" = "Quest'anno";
+"This year" = "Quest’anno";
 "Tidy Up" = "Riordina";
 "Title Case" = "Come Nei Titoli";
 "To" = "Al";
@@ -614,10 +614,10 @@
 "Typing filters the list" = "Digitando si filtra l’elenco";
 "Ubuntu cannot play this file by itself." = "Ubuntu non può riprodurre da solo questo file.";
 "Undo" = "Annulla azione";
-"Unlock the iPhone and tap “Trust”" = "Sblocca l'iPhone e tocca “Autorizza”";
-"Unlock the phone and allow access to its files" = "Sblocca il telefono e consenti l'accesso ai file";
-"Unlock the phone and allow access to its files." = "Sblocca il telefono e consenti l'accesso ai file.";
-"Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”." = "Sblocca il telefono, scorri dall'alto verso il basso, tocca la notifica USB e scegli “Trasferimento file”.";
+"Unlock the iPhone and tap “Trust”" = "Sblocca l’iPhone e tocca “Autorizza”";
+"Unlock the phone and allow access to its files" = "Sblocca il telefono e consenti l’accesso ai file";
+"Unlock the phone and allow access to its files." = "Sblocca il telefono e consenti l’accesso ai file.";
+"Unlock the phone, swipe down from the top of the screen, tap the message about USB and choose “File transfer”." = "Sblocca il telefono, scorri dall’alto verso il basso, tocca la notifica USB e scegli “Trasferimento file”.";
 "Unpack" = "Estrai";
 "Unpack all" = "Estrai tutto";
 "Unpack selected" = "Estrai selezionati";

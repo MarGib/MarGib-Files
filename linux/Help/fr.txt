@@ -158,14 +158,15 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 
 == Photos et cloud
 # phone Photos d’un téléphone
-1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
+1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de fichiers ».
 2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [Folder layout].
-4. Cliquez sur [Copy and verify].
+3. Choisissez ce qu’il faut copier, le dossier de destination et [Folder layout].
+4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
+- Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
+- Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
 - Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
@@ -268,7 +269,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 **Un dossier est vide ou illisible.** Le message dans le panneau en donne la raison. Les dossiers des autres utilisateurs et du système ne sont ouverts qu’à l’administrateur.
 **Les touches F changent le volume ou la luminosité.** Maintenez `Fn`. Sur beaucoup de portables, `Fn+Esc` bascule ces touches durablement.
 **Un fichier a été remplacé ou supprimé par erreur.** Appuyez sur {undo:} ou regardez dans la Corbeille.
-**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de photos (PTP) ». Essayez un autre câble, car certains ne font que charger.
+**Le téléphone n’apparaît pas.** Déverrouillez-le et touchez « Se fier » ; sur Android, choisissez « Transfert de fichiers ». Essayez un autre câble, car certains ne font que charger.
 **Un film ne se lit pas.** Ajoutez les codecs avec la commande que montre le lecteur, ou utilisez son bouton qui ouvre le film dans une autre application.
 **Les sous-titres n’apparaissent pas.** Placez-les à côté du film avec le même nom, ou appuyez sur `C` dans le lecteur.
 **L’application envoie-t-elle des données ?** Non. Elle n’a ni compte ni suivi. Elle demande seulement à GitHub s’il existe une nouvelle version, et cela peut être désactivé. Sinon, elle ne se connecte qu’aux serveurs que vous indiquez.

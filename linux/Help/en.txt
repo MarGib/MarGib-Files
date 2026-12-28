@@ -158,14 +158,15 @@ One window shows all files that exist on both sides, with date and size, and say
 
 == Photos and cloud
 # phone Photos from a phone
-1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
+1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “File transfer”.
 2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [Folder layout].
-4. Click [Copy and verify].
+3. Choose what to copy, the target folder and [Folder layout].
+4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
-- At the end you see which files could not be copied and why.
+- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
+- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
 - An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
@@ -268,7 +269,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 **A folder is empty or cannot be read.** The message in the panel says why. Folders of other users and of the system are open only to the administrator.
 **The F keys change the volume or brightness.** Hold `Fn`. On many laptops `Fn+Esc` switches the keys over for good.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
-**My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
+**My phone is not there.** Unlock it and tap Trust; on Android choose “File transfer”. Try another cable, because some only charge.
 **A film does not play.** Add the codecs with the command that the player shows, or use its button that opens the film in another program.
 **Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
