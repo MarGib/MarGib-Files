@@ -410,10 +410,10 @@ static void Present(NSAlert *alert, NSWindow *parent, void (^done)(NSModalRespon
 }
 
 void MGWarnOn(NSButton *b) {
-    // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 6 : 1.
+    // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 5 : 1 even on the sand of Sahara.
     NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
         BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-        return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.64 green:0.05 blue:0.03 alpha:1];
+        return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.5 green:0.02 blue:0.01 alpha:1];
     }];
     NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
     [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
