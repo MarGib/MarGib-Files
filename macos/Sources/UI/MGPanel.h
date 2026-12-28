@@ -32,12 +32,15 @@ NSString *MGDisplayName(NSString *path);
 - (void)panelWantsOppositeFolder:(MGPanel *)panel;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
 @end
 
 @interface MGPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>
 /// `name` is read aloud by VoiceOver, `key` identifies the saved column layout.
 - (instancetype)initWithOwner:(id<MGPanelOwner>)owner name:(NSString *)name key:(NSString *)key tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
 
+/// The list of disks below its button.
+- (void)showDisks;
 @property (readonly) MGPlace *place;
 @property (readonly) NSString *path;
 @property (readonly) NSArray<MGItem *> *items;         // as shown, with the filter applied

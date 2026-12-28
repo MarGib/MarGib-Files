@@ -61,6 +61,8 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^goHome: | Abre a sua pasta de início.
 ^editPath: | Digite ou cole um caminho e pressione `↩`.
 ^switchPanel: | Ativa o outro painel.
+^leftDisk: | Lista os discos para o painel esquerdo, mesmo com a barra lateral oculta.
+^rightDisk: | O mesmo para o painel direito.
 ^sameFolder: | Abre esta pasta também no outro painel.
 ^swapPanels: | O painel esquerdo passa a ser o direito.
 ^newTab: | Mais uma pasta no mesmo painel.

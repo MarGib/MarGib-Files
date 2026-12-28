@@ -61,6 +61,8 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^goHome: | Opens your home folder.
 ^editPath: | Type or paste a path and press `↩`.
 ^switchPanel: | Makes the other panel active.
+^leftDisk: | Lists all disks for the left panel, also when the sidebar is hidden.
+^rightDisk: | The same for the right panel.
 ^sameFolder: | Opens this folder in the other panel as well.
 ^swapPanels: | The left panel becomes the right one.
 ^newTab: | Another folder in the same panel.

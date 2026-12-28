@@ -61,6 +61,8 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^goHome: | Abre tu carpeta de inicio.
 ^editPath: | Escribe o pega una ruta y pulsa `↩`.
 ^switchPanel: | Activa el otro panel.
+^leftDisk: | Muestra los discos para el panel izquierdo, también con la barra lateral oculta.
+^rightDisk: | Lo mismo para el panel derecho.
 ^sameFolder: | Abre esta carpeta también en el otro panel.
 ^swapPanels: | El panel izquierdo pasa a ser el derecho.
 ^newTab: | Otra carpeta en el mismo panel.

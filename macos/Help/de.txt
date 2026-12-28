@@ -61,6 +61,8 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^goHome: | Öffnet deinen Benutzerordner.
 ^editPath: | Pfad tippen oder einsetzen und `↩` drücken.
 ^switchPanel: | Macht den anderen Bereich aktiv.
+^leftDisk: | Zeigt alle Laufwerke für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
+^rightDisk: | Dasselbe für den rechten Bereich.
 ^sameFolder: | Öffnet diesen Ordner auch im anderen Bereich.
 ^swapPanels: | Der linke Bereich wird zum rechten.
 ^newTab: | Ein weiterer Ordner im selben Bereich.

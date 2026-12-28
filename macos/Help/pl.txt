@@ -61,6 +61,8 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^goHome: | Otwiera Twój folder domowy.
 ^editPath: | Wpisz lub wklej ścieżkę i naciśnij `↩`.
 ^switchPanel: | Uaktywnia drugi panel.
+^leftDisk: | Lista dysków dla lewego panelu, także przy schowanym pasku bocznym.
+^rightDisk: | To samo dla prawego panelu.
 ^sameFolder: | Otwiera ten folder także w drugim panelu.
 ^swapPanels: | Lewy panel staje się prawym.
 ^newTab: | Kolejny folder w tym samym panelu.

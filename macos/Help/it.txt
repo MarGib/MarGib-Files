@@ -61,6 +61,8 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^goHome: | Apre la tua cartella Inizio.
 ^editPath: | Scrivi o incolla un percorso e premi `↩`.
 ^switchPanel: | Rende attivo l’altro pannello.
+^leftDisk: | Elenca i dischi per il pannello sinistro, anche con la barra laterale nascosta.
+^rightDisk: | Lo stesso per il pannello destro.
 ^sameFolder: | Apre questa cartella anche nell’altro pannello.
 ^swapPanels: | Il pannello sinistro diventa quello destro.
 ^newTab: | Un’altra cartella nello stesso pannello.

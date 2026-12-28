@@ -213,6 +213,12 @@
 
 - (void)applicationWillTerminate:(NSNotification *)n { [MGUpdate.shared finish]; }
 
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
+    return [_sidebar disksMenuFor:panel.place.isLocalFolder ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
+}
+- (void)leftDisk:(id)sender { [_left showDisks]; }
+- (void)rightDisk:(id)sender { [_right showDisks]; }
+
 - (void)placesChanged {
     _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
     [_left showBookmark];

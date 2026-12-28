@@ -907,6 +907,41 @@ static void TestSidebar(void) {
     method_setImplementation(space, real);
     [Sidebar() measure];
     UNTIL(![texts()[3] isEqualToString:@"Free 1.5 GB"]);
+    // The list of disks above a panel: the present one is marked, the numbers are fresh, the panel gets the keyboard.
+    NSMenu *menu = [app disksMenuForPanel:app.right];
+    CHECK(menu.numberOfItems > 0 && [menu.itemArray[0].title hasPrefix:MGDisplayName(@"/")]);
+    CHECK([[menu.itemArray filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"state == 1"]] count] == 1);
+    method_setImplementation(space, imp_implementationWithBlock(^int64_t(id me, NSString *path, int64_t *free) { *free = 1536LL << 20; return 15LL << 30; }));
+    UNTIL([[Sidebar() valueForKeyPath:@"spots.asked"] indexOfObject:@YES] == NSNotFound);
+    [app.left focusList];
+    for (int side = 0; side < 2; side++) {
+        MGPanel *panel = side ? app.right : app.left;
+        __block BOOL seen = NO;
+        NSTimer *look = [NSTimer timerWithTimeInterval:0.4 repeats:NO block:^(NSTimer *t) {
+            NSMenu *open = [Sidebar() valueForKey:@"disks"];
+            seen = open && [open.itemArray[0].attributedTitle.string hasSuffix:@"\tFree 1.5 GB"];
+            NSWindow *w = nil;
+            for (NSWindow *x in NSApp.windows) if (x.visible && [x.className containsString:@"Menu"]) w = x;
+            NSView *button = [panel valueForKey:@"disk"];
+            NSRect at = [app.window convertRectToScreen:[button convertRect:button.bounds toView:nil]];
+            if (w) CHECK(fabs(w.frame.origin.x - at.origin.x) < 16 && NSMaxY(w.frame) <= NSMinY(at) + 6);
+            if (w && NSProcessInfo.processInfo.environment[@"MG_SHOTS"]) {
+                NSBitmapImageRep *rep = PictureOf(w);
+                [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:P(NSProcessInfo.processInfo.environment[@"MG_SHOTS"], side ? @"disks-right.png" : @"disks-left.png") atomically:YES];
+            }
+            [open cancelTracking];
+        }];
+        [NSRunLoop.mainRunLoop addTimer:look forMode:NSRunLoopCommonModes];
+        Send(side ? @"rightDisk:" : @"leftDisk:");
+        CHECK(seen && app.active == panel);
+    }
+    method_setImplementation(space, real);
+    menu = [app disksMenuForPanel:app.right];
+    [menu performActionForItemAtIndex:0];
+    UNTIL([app.right.path isEqualToString:@"/"] && app.active == app.right);
+    [app.right back];
+    UNTIL([app.right.path isEqualToString:right]);
+    [app.left focusList];
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     [app.left focusList];

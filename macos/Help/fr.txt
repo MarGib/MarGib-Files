@@ -61,6 +61,8 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^goHome: | Ouvre votre dossier de départ.
 ^editPath: | Tapez ou collez un chemin et appuyez sur `↩`.
 ^switchPanel: | Active l’autre panneau.
+^leftDisk: | Liste les disques pour le panneau gauche, même si la barre latérale est masquée.
+^rightDisk: | La même chose pour le panneau droit.
 ^sameFolder: | Ouvre aussi ce dossier dans l’autre panneau.
 ^swapPanels: | Le panneau de gauche passe à droite.
 ^newTab: | Un autre dossier dans le même panneau.

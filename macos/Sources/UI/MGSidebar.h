@@ -21,6 +21,8 @@
 - (void)reload;
 /// Asks the disks how full they are. It also happens by itself every few seconds while the window can be seen.
 - (void)measure;
+/// All disks for a menu: name, free space, and a mark at the one that holds `path`. The numbers are asked for again while it is open.
+- (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *disk))chosen;
 /// Highlights the place that contains `path`, or none for nil.
 - (void)showPath:(NSString *)path;
 @end

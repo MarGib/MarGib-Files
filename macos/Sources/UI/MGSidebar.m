@@ -48,6 +48,8 @@
     NSArray<MGSpot *> *_spots;
     NSString *_shown;
     NSTimer *_clock;
+    __weak NSMenu *_disks;
+    void (^_diskChosen)(NSString *);
 }
 
 enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
@@ -185,9 +187,61 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
             s->free = free;
             MGSidebar *bar = me;
             NSUInteger row = bar ? [bar->_spots indexOfObjectIdenticalTo:s] : NSNotFound;
+            if (row != NSNotFound) [bar nameDisks];
             if (row != NSNotFound && ![before isEqualToString:size ? [s.usedText stringByAppendingString:s.freeText] : @""])
                 [bar->_table reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndex:0]];
         });
+    }
+}
+
+static BOOL IsInside(NSString *path, NSString *folder) {
+    return [path isEqualToString:folder] || [folder isEqualToString:@"/"] || [path hasPrefix:[folder stringByAppendingString:@"/"]];
+}
+
+- (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *))chosen {
+    NSMenu *menu = [NSMenu new];
+    menu.autoenablesItems = NO;
+    menu.delegate = self;
+    menu.font = [NSFont menuFontOfSize:0];
+    NSMenuItem *present = nil;
+    for (MGSpot *s in _spots) {
+        if (!s->disk) continue;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, MGDiskIcon(s->kind, 18));
+        if (path && IsInside(path, s->path) && s->path.length > (present ? ((MGSpot *)present.representedObject)->path.length : 0)) present = item;
+    }
+    present.state = NSControlStateValueOn;
+    _disks = menu;
+    _diskChosen = chosen;
+    [self nameDisksWithBright:nil];
+    [self measure];
+    return menu;
+}
+- (void)diskChosen:(NSMenuItem *)item { _diskChosen(((MGSpot *)item.representedObject)->path); }
+
+/// The name on the left and the free space on the right. A disk that does not answer has only its name.
+- (void)nameDisks { [self nameDisksWithBright:_disks.highlightedItem]; }
+- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disks) [self nameDisksWithBright:item]; }
+- (void)nameDisksWithBright:(NSMenuItem *)bright {
+    NSMenu *menu = _disks;
+    if (!menu) return;
+    NSDictionary *font = @{ NSFontAttributeName: menu.font };
+    CGFloat names = 0, numbers = 0;
+    for (NSMenuItem *item in menu.itemArray) {
+        MGSpot *s = item.representedObject;
+        names = MAX(names, [s->title sizeWithAttributes:font].width);
+        numbers = MAX(numbers, [s.freeText sizeWithAttributes:font].width);   // room for it also before the first answer
+    }
+    NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
+    style.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentRight location:ceil(names + numbers) + 32 options:@{}]];
+    for (NSMenuItem *item in menu.itemArray) {
+        MGSpot *s = item.representedObject;
+        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:s->title attributes:font];
+        if (s->size) [text appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\t" stringByAppendingString:s.freeText] attributes:@{ NSFontAttributeName: menu.font, NSForegroundColorAttributeName: item == bright ? NSColor.selectedMenuItemTextColor : NSColor.secondaryLabelColor }]];
+        [text addAttribute:NSParagraphStyleAttributeName value:style range:NSMakeRange(0, text.length)];
+        if (![item.attributedTitle isEqualToAttributedString:text]) item.attributedTitle = text;
     }
 }
 
@@ -197,8 +251,7 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     for (NSUInteger i = 0; i < _spots.count; i++) {
         NSString *p = _spots[i]->path;
         if (!p || !path) continue;
-        BOOL inside = [path isEqualToString:p] || [p isEqualToString:@"/"] || [path hasPrefix:[p stringByAppendingString:@"/"]];
-        if (inside && (best < 0 || p.length > _spots[best]->path.length)) best = i;
+        if (IsInside(path, p) && (best < 0 || p.length > _spots[best]->path.length)) best = i;
     }
     if (best < 0) [_table deselectAll:nil];
     else [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:best] byExtendingSelection:NO];
@@ -317,6 +370,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
 }
 
 - (void)menuNeedsUpdate:(NSMenu *)menu {
+    if (menu != _table.menu) return;
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
     if (row < 0 || _spots[row].isHeading) return;

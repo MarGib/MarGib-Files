@@ -61,6 +61,8 @@ Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte na
 ^goHome: | Otevře vaši domovskou složku.
 ^editPath: | Napište nebo vložte cestu a stiskněte `↩`.
 ^switchPanel: | Aktivuje druhý panel.
+^leftDisk: | Vypíše disky pro levý panel, i když je boční panel skrytý.
+^rightDisk: | Totéž pro pravý panel.
 ^sameFolder: | Otevře tuto složku i v druhém panelu.
 ^swapPanels: | Z levého panelu bude pravý.
 ^newTab: | Další složka ve stejném panelu.

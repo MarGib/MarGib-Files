@@ -61,6 +61,8 @@ Elke knop bovenaan doet hetzelfde als een opdracht in de menu’s. Houd de aanwi
 ^goHome: | Opent je thuismap.
 ^editPath: | Typ of plak een pad en druk op `↩`.
 ^switchPanel: | Maakt het andere paneel actief.
+^leftDisk: | Toont alle schijven voor het linkerpaneel, ook als de zijbalk verborgen is.
+^rightDisk: | Hetzelfde voor het rechterpaneel.
 ^sameFolder: | Opent deze map ook in het andere paneel.
 ^swapPanels: | Het linkerpaneel wordt het rechter.
 ^newTab: | Nog een map in hetzelfde paneel.

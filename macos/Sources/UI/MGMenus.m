@@ -45,7 +45,7 @@ NSString *MGSymbolOf(NSString *action) {
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
-        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"switchPanel:": @"rectangle.split.2x1",
+        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
@@ -232,6 +232,8 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Home"), @"goHome:", @"h", Cmd | Shift);
     Add(m, L(@"Go to Folder…"), @"editPath:", @"l", Cmd);
     Alias(m, @"editPath:", @"g", Cmd | Shift);
+    Add(m, L(@"Disk of the Left Panel…"), @"leftDisk:", F(1), Opt);
+    Add(m, L(@"Disk of the Right Panel…"), @"rightDisk:", F(2), Opt);
     Line(m);
     Add(m, L(@"Other Panel"), @"switchPanel:", @"0", Cmd);
     Add(m, L(@"Show This Folder in the Other Panel"), @"sameFolder:", right, Cmd | Opt);

@@ -443,7 +443,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     MGTable *_table;
     MGTabs *_tabBar;
     NSMutableArray<MGTab *> *_closedTabs;   // the last one closed at the end
-    MGButton *_star, *_filterButton;
+    MGButton *_star, *_filterButton, *_disk;
     MGPathBar *_crumbs;
     NSMutableDictionary<NSString *, NSNumber *> *_arrived;   // path → when it appeared
     NSTextField *_pathField, *_status, *_free;
@@ -515,11 +515,13 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     __weak MGPanel *me = self;
 
     _star = [MGNeonButton symbol:@"star" tip:L(@"Bookmarks") run:nil];
-    __weak MGButton *weakStar = _star;
-    _star.block = ^{ [[me ownerMenu] popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, 24) inView:weakStar]; };
+    __weak MGButton *star = _star;
+    _star.block = ^{ [me open:[me ownerMenu] below:star]; };
 
     _back = [MGNeonButton symbol:@"chevron.left" tip:L(@"Back (⌘[)") run:^{ [me back]; }];
     _forward = [MGNeonButton symbol:@"chevron.right" tip:L(@"Forward (⌘])") run:^{ [me forward]; }];
+    BOOL isLeft = [_key isEqualToString:@"left"];
+    _disk = [MGNeonButton symbol:@"internaldrive" tip:[(isLeft ? L(@"Disk of the Left Panel…") : L(@"Disk of the Right Panel…")) stringByAppendingString:isLeft ? @" (⌥F1)" : @" (⌥F2)"] run:^{ [me showDisks]; }];
     _crumbs = [MGPathBar new];
     _crumbs.clicked = ^(NSUInteger index) { [me crumbClicked:index]; };
     _crumbs.doubleClicked = ^{ [me editPath]; };
@@ -537,7 +539,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _filterButton = [MGNeonButton symbol:@"line.3.horizontal.decrease" tip:_filter.toolTip run:^{ [me focusFilter]; }];
     NSStackView *navigation = MGRow(@[_back, _forward,
         [MGNeonButton symbol:@"chevron.up" tip:L(@"Parent folder (⌘↑)") run:^{ [me up]; }],
-        _crumbs, _pathField, _filter, _filterButton, _star,
+        _disk, _crumbs, _pathField, _filter, _filterButton, _star,
         [MGNeonButton symbol:@"plus" tip:L(@"New tab (⌘T)") run:^{ [me newTab:nil]; }]]);
     navigation.spacing = 1;
     navigation.detachesHiddenViews = YES;
@@ -646,6 +648,12 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     return width > [_table tableColumnWithIdentifier:@(ColName).stringValue].width - 40 ? it->name : nil;
 }
 
+- (void)showDisks {
+    [self focusList];   // the chosen disk opens here, and the keyboard is here also after Escape
+    [self open:[_owner disksMenuForPanel:self] below:_disk];
+}
+/// The edge of the list below the edge of the button.
+- (void)open:(NSMenu *)menu below:(NSView *)button { [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, NSMaxY(button.bounds) + 7) inView:button]; }
 - (NSMenu *)ownerMenu { return [_owner bookmarksMenuForPanel:self]; }
 - (void)syncOpposite { [_owner panelWantsOppositeFolder:self]; }
 
