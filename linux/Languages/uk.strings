@@ -362,6 +362,7 @@
 "Quick Look" = "Швидкий перегляд";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
 "Reading the list of photos…" = "Читання списку фото…";
+"Reading…" = "Читання…";
 "Reason" = "Причина";
 "Red" = "Червоний";
 "Redo" = "Повторити дію";
@@ -474,6 +475,7 @@
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
+"The archive is damaged." = "Архів пошкоджено.";
 "The certificate of {0} cannot be verified." = "Неможливо перевірити сертифікат сервера {0}.";
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
@@ -549,6 +551,7 @@
 "You have the newest version, {0}." = "У вас найновіша версія, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "У вас версія {0}. Папки, вкладки, тема й параметри залишаться.";
 "Zoom" = "Масштабувати";
+"{0}   Esc cancels" = "{0}   Esc скасовує";
 "{0} - files" = "{0} - файли";
 "{0} is a link to a folder and was skipped." = "{0} — посилання на папку, його пропущено.";
 "{0} of {1}" = "{0} з {1}";

@@ -35,10 +35,23 @@ mod imp {
         }
     }
 
+    /// The least and the wanted width. A child with a width of its own keeps it, whatever it shows.
+    fn width_of(child: &gtk::Widget) -> (i32, i32) {
+        let (least, natural, ..) = child.measure(gtk::Orientation::Horizontal, -1);
+        (least, if child.width_request() > 0 { least } else { natural })
+    }
+
     impl WidgetImpl for Fit {
         fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
             let sizes = self.shown().into_iter().map(|w| {
-                let (least, natural, ..) = w.measure(orientation, -1);
+                let (least, natural) = if orientation == gtk::Orientation::Horizontal {
+                    width_of(&w)
+                } else {
+                    {
+                        let m = w.measure(orientation, -1);
+                        (m.0, m.1)
+                    }
+                };
                 (w.hexpands(), least, natural)
             });
             let (mut least, mut natural) = (0, 0);
@@ -55,7 +68,7 @@ mod imp {
 
         fn size_allocate(&self, width: i32, height: i32, _: i32) {
             let mut row: Vec<(gtk::Widget, i32)> =
-                self.shown().into_iter().map(|w| (w.measure(gtk::Orientation::Horizontal, -1), w)).map(|(m, w)| (w.clone(), if w.hexpands() { m.0 } else { m.1 })).collect();
+                self.shown().into_iter().map(|w| (width_of(&w), w)).map(|((least, natural), w)| (w.clone(), if w.hexpands() { least } else { natural })).collect();
             let mut room = width - row.iter().map(|r| r.1).sum::<i32>();
             while room < 0 {
                 let mut leaving = (0..row.len()).filter(|n| !row[*n].0.hexpands());

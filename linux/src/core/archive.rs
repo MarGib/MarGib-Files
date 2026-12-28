@@ -1,0 +1,343 @@
+//! ZIP archives: packing, looking inside, unpacking.
+
+use crate::disks::space;
+use crate::files::write_whole;
+use crate::folder::{entries, open_dir, with_path};
+use crate::names::{free_path, size_text, sort_key};
+use crate::text::tf;
+use crate::{Cancel, Error, Result, fail};
+use gtk::glib;
+use rustix::io::Errno;
+use std::collections::{HashMap, HashSet};
+use std::ffi::OsStr;
+use std::fs::{File, Metadata};
+use std::io::{BufReader, BufWriter, Read, Write};
+use std::os::unix::ffi::OsStrExt;
+use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::path::{Component, Path, PathBuf};
+use zip::result::ZipError;
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, DateTime, System, ZipArchive, ZipWriter};
+
+const CHUNK: usize = 1 << 18;
+
+fn error_of(e: ZipError) -> Error {
+    match e {
+        ZipError::Io(e) => Error::Io(e),
+        e => Error::Text(e.to_string()),
+    }
+}
+
+/// The nearest folder that holds everything on the list.
+pub fn common_folder(paths: &[PathBuf]) -> PathBuf {
+    let mut folders = paths.iter().map(|p| p.parent().unwrap_or(p));
+    let mut common = folders.next().unwrap_or(Path::new("/"));
+    for folder in folders {
+        while !folder.starts_with(common) {
+            common = common.parent().unwrap_or(Path::new("/"));
+        }
+    }
+    common.to_path_buf()
+}
+
+// ── Packing ──
+
+struct Packing<'a> {
+    zip: ZipWriter<BufWriter<&'a mut File>>,
+    /// Disk and number of the archive itself, which may grow inside of a packed folder
+    own: (u64, u64),
+    skipped: Vec<String>,
+    cancel: &'a Cancel,
+    buffer: Vec<u8>,
+}
+
+/// Packs files and folders, also from different places. They lie side by side in the archive; those that share
+/// a name keep their folders. Gives back what had to be left out, with the reason.
+pub fn pack(paths: &[PathBuf], target: &Path, cancel: &Cancel) -> Result<Vec<String>> {
+    // The same file can be listed twice, once by itself and once inside a chosen folder
+    let all: HashSet<&Path> = paths.iter().map(PathBuf::as_path).collect();
+    let mut seen = HashSet::new();
+    let chosen: Vec<PathBuf> = paths.iter().filter(|p| !p.ancestors().skip(1).any(|up| all.contains(up)) && seen.insert(p.as_path())).cloned().collect();
+    let common = common_folder(&chosen);
+    let mut count: HashMap<&OsStr, usize> = HashMap::new();
+    for path in &chosen {
+        *count.entry(path.file_name().unwrap_or_default()).or_default() += 1;
+    }
+    let mut skipped = Vec::new();
+    write_whole(target, |file| {
+        let info = file.metadata()?;
+        let zip = ZipWriter::new(BufWriter::with_capacity(CHUNK, file)).set_auto_large_file();
+        let mut work = Packing { zip, own: (info.dev(), info.ino()), skipped: Vec::new(), cancel, buffer: vec![0; CHUNK] };
+        for path in &chosen {
+            let name = path.file_name().unwrap_or_default();
+            let name = if count[name] > 1 { path.strip_prefix(&common).unwrap_or(path) } else { Path::new(name) };
+            work.add(path, &name.to_string_lossy())?;
+        }
+        skipped = work.skipped;
+        Ok(work.zip.finish().map_err(error_of)?.flush()?)
+    })?;
+    Ok(skipped)
+}
+
+/// Files that are compressed already would only take time.
+fn is_compressed(name: &str) -> bool {
+    const ENDINGS: &[&str] = &[
+        "zip", "7z", "rar", "gz", "tgz", "xz", "txz", "bz2", "zst", "deb", "rpm", "jar", "apk", "jpg", "jpeg", "png", "gif", "webp", "heic", "avif", "mp3", "m4a", "aac", "ogg",
+        "opus", "flac", "mp4", "m4v", "mov", "mkv", "webm", "avi", "docx", "xlsx", "pptx", "odt", "ods", "odp", "epub", "mgenc", "ncenc",
+    ];
+    name.rsplit_once('.').is_some_and(|(_, end)| ENDINGS.iter().any(|e| end.eq_ignore_ascii_case(e)))
+}
+
+/// ZIP keeps the local time, from the year 1980 on.
+fn time_of(seconds: i64) -> DateTime {
+    let time = glib::DateTime::from_unix_local(seconds).ok();
+    time.and_then(|t| DateTime::from_date_and_time(t.year() as u16, t.month() as u8, t.day_of_month() as u8, t.hour() as u8, t.minute() as u8, t.second() as u8).ok())
+        .unwrap_or_default()
+}
+
+impl Packing<'_> {
+    /// Leaves one file out and goes on.
+    fn skip(&mut self, path: &Path, why: Error) -> Result<()> {
+        self.skipped.push(with_path(path, why));
+        Ok(())
+    }
+
+    /// An error ends the packing; a file that cannot be read is only left out.
+    fn add(&mut self, path: &Path, name: &str) -> Result<()> {
+        self.cancel.check()?;
+        let info = match path.symlink_metadata() {
+            Ok(info) => info,
+            Err(e) => return self.skip(path, e.into()),
+        };
+        if (info.dev(), info.ino()) == self.own {
+            return Ok(());
+        }
+        let options = SimpleFileOptions::default().last_modified_time(time_of(info.mtime())).unix_permissions(info.mode() & 0o777).system(System::Unix);
+        if info.is_dir() {
+            return self.add_folder(path, name, options);
+        }
+        if info.is_symlink() {
+            let result = std::fs::read_link(path).map_err(Error::from).and_then(|to| self.zip.add_symlink(name, to.to_string_lossy(), options).map_err(error_of));
+            return self.note(path, result);
+        }
+        if !info.is_file() {
+            return self.skip(path, Errno::OPNOTSUPP.into());
+        }
+        self.add_file(path, name, options, &info)
+    }
+
+    /// What the disk of the archive refuses ends everything, the rest concerns one file.
+    fn note(&mut self, path: &Path, result: Result<()>) -> Result<()> {
+        match result {
+            Err(Error::Text(why)) => self.skip(path, Error::Text(why)),
+            result => result,
+        }
+    }
+
+    fn add_folder(&mut self, path: &Path, name: &str, options: SimpleFileOptions) -> Result<()> {
+        let result = self.zip.add_directory(name, options).map_err(error_of);
+        self.note(path, result)?;
+        let mut inside: Vec<_> = match open_dir(path).and_then(|mut dir| entries(&mut dir).map(|e| Ok(e?.0)).collect::<Result<Vec<_>>>()) {
+            Ok(names) => names.into_iter().map(|n| (OsStr::from_bytes(n.to_bytes()).to_os_string(), Vec::new())).collect(),
+            Err(e) => return self.skip(path, e),
+        };
+        inside.iter_mut().for_each(|(name, key)| sort_key(&name.to_string_lossy(), key));
+        inside.sort_by(|a, b| a.1.cmp(&b.1));
+        for (child, _) in inside {
+            self.add(&path.join(&child), &format!("{name}/{}", child.to_string_lossy()))?;
+        }
+        Ok(())
+    }
+
+    fn add_file(&mut self, path: &Path, name: &str, options: SimpleFileOptions, info: &Metadata) -> Result<()> {
+        let mut source = match File::open(path) {
+            Ok(file) => file,
+            Err(e) => return self.skip(path, e.into()),
+        };
+        let method = if is_compressed(name) { CompressionMethod::Stored } else { CompressionMethod::Deflated };
+        // The large form of the entry has to be chosen before the size is known for sure
+        let options = options.compression_method(method).large_file(info.size() > 0xf000_0000);
+        let started = self.zip.start_file(name, options).map_err(error_of);
+        if started.is_err() {
+            return self.note(path, started);
+        }
+        loop {
+            self.cancel.check()?;
+            match source.read(&mut self.buffer) {
+                Ok(0) => return Ok(()),
+                Ok(n) => self.zip.write_all(&self.buffer[..n])?,
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                // Half of a file must not look like the whole
+                Err(e) => {
+                    self.zip.abort_file().map_err(error_of)?;
+                    return self.skip(path, e.into());
+                }
+            }
+        }
+    }
+}
+
+// ── Reading ──
+
+pub struct Entry {
+    pub index: usize,
+    pub name: String,
+    pub size: i64,
+    pub packed: i64,
+    pub is_folder: bool,
+}
+
+pub struct Archive {
+    zip: ZipArchive<BufReader<File>>,
+}
+
+/// The path below the folder of unpacking, or None for one that leads out of it, a known trick of harmful archives.
+fn safe_path(name: &str) -> Option<PathBuf> {
+    let mut path = PathBuf::new();
+    for part in name.split('/') {
+        match part {
+            "" | "." => {}
+            ".." => return None,
+            _ if part.contains('\0') => return None,
+            _ => path.push(part),
+        }
+    }
+    (path != Path::new("")).then_some(path)
+}
+
+/// Whether a link lying at `at` stays inside the folder of unpacking.
+fn stays_inside(at: &Path, target: &Path) -> bool {
+    let mut depth = at.components().count() as i64 - 1;
+    target.components().all(|part| {
+        match part {
+            Component::Normal(_) => depth += 1,
+            Component::ParentDir => depth -= 1,
+            Component::CurDir => {}
+            _ => return false,
+        }
+        depth >= 0
+    })
+}
+
+impl Archive {
+    pub fn open(path: &Path) -> Result<Self> {
+        let file = File::open(path)?;
+        match ZipArchive::new(BufReader::with_capacity(CHUNK, file)) {
+            Ok(zip) => Ok(Archive { zip }),
+            Err(ZipError::Io(e)) if e.raw_os_error().is_some() => Err(e.into()),
+            Err(_) => fail("This is not a ZIP archive."),
+        }
+    }
+
+    fn name(&self, index: usize) -> String {
+        let Ok(entry) = self.zip.by_index_data(index) else { return String::new() };
+        let name = entry.name().map_or_else(|_| String::from_utf8_lossy(entry.name_raw()).into_owned(), |n| n.into_owned());
+        // Some programs for Windows write their own separator
+        if entry.system() == System::Unix { name } else { name.replace('\\', "/") }
+    }
+
+    /// Everything inside, in the order of names.
+    pub fn entries(&self) -> Vec<Entry> {
+        let mut list: Vec<(Vec<u8>, Entry)> = (0..self.zip.len())
+            .filter_map(|index| {
+                let e = self.zip.by_index_data(index).ok()?;
+                let name = self.name(index);
+                let mut key = Vec::new();
+                sort_key(&name, &mut key);
+                let is_folder = name.ends_with('/');
+                Some((key, Entry { index, name, size: e.size() as i64, packed: e.compressed_size() as i64, is_folder }))
+            })
+            .collect();
+        list.sort_by(|a, b| a.0.cmp(&b.0));
+        list.into_iter().map(|(_, e)| e).collect()
+    }
+
+    /// Unpacks everything or only some entries. Existing files stay: new ones get a free name next to them.
+    /// Gives back what had to be left out, with the reason.
+    pub fn unpack(&mut self, folder: &Path, only: Option<&HashSet<usize>>, cancel: &Cancel) -> Result<Vec<String>> {
+        let chosen: Vec<usize> = (0..self.zip.len()).filter(|i| only.is_none_or(|o| o.contains(i))).collect();
+        let needed = chosen.iter().filter_map(|i| self.zip.by_index_data(*i).ok()).fold(0u64, |all, e| all.saturating_add(e.size()));
+        std::fs::create_dir_all(folder)?;
+        if let Some(space) = space(folder).filter(|s| (s.free as u64) < needed) {
+            let _ = std::fs::remove_dir(folder); // only when it is empty
+            return Err(Error::Text(tf("Not enough space: {0} needed, {1} free.", &[&size_text(needed.min(i64::MAX as u64) as i64), &size_text(space.free)])));
+        }
+        let (mut skipped, mut links) = (Vec::new(), Vec::new());
+        let mut buffer = vec![0; CHUNK];
+        for index in chosen {
+            cancel.check()?;
+            let name = self.name(index);
+            let Some(inside) = safe_path(&name) else {
+                skipped.push(name);
+                continue;
+            };
+            match self.unpack_one(index, &name, &inside, folder, &mut links, &mut buffer, cancel) {
+                Err(Error::Cancelled) => return Err(Error::Cancelled),
+                Err(e) => skipped.push(format!("{name}: {e}")),
+                Ok(()) => {}
+            }
+        }
+        // Links come last, so that nothing can be written through them
+        for (inside, target) in links {
+            let place = free_path(folder.join(&inside));
+            if !stays_inside(&inside, &target) {
+                skipped.push(format!("{} → {}", inside.display(), target.display()));
+            } else if let Err(e) = std::os::unix::fs::symlink(&target, &place) {
+                skipped.push(with_path(&place, e.into()));
+            }
+        }
+        Ok(skipped)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn unpack_one(&mut self, index: usize, name: &str, inside: &Path, folder: &Path, links: &mut Vec<(PathBuf, PathBuf)>, buffer: &mut [u8], cancel: &Cancel) -> Result<()> {
+        let place = folder.join(inside);
+        if name.ends_with('/') {
+            return Ok(std::fs::create_dir_all(place)?);
+        }
+        if let Some(parent) = place.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let mut entry = self.zip.by_index(index).map_err(error_of)?;
+        let size = entry.size();
+        if entry.is_symlink() {
+            let mut target = Vec::new();
+            entry.by_ref().take(4096).read_to_end(&mut target)?;
+            links.push((inside.to_path_buf(), OsStr::from_bytes(&target).into()));
+            return Ok(());
+        }
+        let place = free_path(place);
+        let mode = entry.unix_mode().map_or(0o666, |m| m & 0o777 | 0o600);
+        let mut file = File::options().write(true).create_new(true).mode(mode).open(&place)?;
+        let mut done = 0;
+        let mut write = || -> Result<()> {
+            loop {
+                cancel.check()?;
+                let n = entry.read(buffer)?;
+                done += n as u64;
+                if done > size || n == 0 && done < size {
+                    return fail("The archive is damaged.");
+                }
+                if n == 0 {
+                    return Ok(());
+                }
+                file.write_all(&buffer[..n])?;
+            }
+        };
+        let result = write();
+        if result.is_err() {
+            let _ = std::fs::remove_file(&place);
+            return result;
+        }
+        let local = |d: DateTime| glib::DateTime::from_local(d.year().into(), d.month().into(), d.day().into(), d.hour().into(), d.minute().into(), d.second().into()).ok();
+        if let Some(time) = entry.last_modified().filter(|_| result.is_ok()).and_then(local) {
+            let _ = file.set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(time.to_unix().max(0) as u64));
+        }
+        Ok(())
+    }
+}
+
+/// The name of the folder for what is unpacked: "photos.zip" gives "photos".
+pub fn stem(path: &Path) -> &OsStr {
+    path.file_stem().unwrap_or(OsStr::new("ZIP"))
+}

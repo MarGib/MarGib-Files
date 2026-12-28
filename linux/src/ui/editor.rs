@@ -395,7 +395,7 @@ impl Editor {
         let now = textfile::modified(&self.path);
         if now.is_some()
             && now != before
-            && !dialogs::confirm(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway"), true).await
+            && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await
         {
             return false;
         }

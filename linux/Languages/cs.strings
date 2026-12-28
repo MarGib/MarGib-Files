@@ -362,6 +362,7 @@
 "Quick Look" = "Rychlý náhled";
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
 "Reading the list of photos…" = "Načítání seznamu fotek…";
+"Reading…" = "Čtení…";
 "Reason" = "Důvod";
 "Red" = "Červená";
 "Redo" = "Znovu";
@@ -474,6 +475,7 @@
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
+"The archive is damaged." = "Archiv je poškozený.";
 "The certificate of {0} cannot be verified." = "Certifikát serveru {0} nelze ověřit.";
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
@@ -549,6 +551,7 @@
 "You have the newest version, {0}." = "Máte nejnovější verzi, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
 "Zoom" = "Změnit velikost";
+"{0}   Esc cancels" = "{0}   Esc zruší";
 "{0} - files" = "{0} - soubory";
 "{0} is a link to a folder and was skipped." = "{0} je odkaz na složku a byl přeskočen.";
 "{0} of {1}" = "{0} z {1}";

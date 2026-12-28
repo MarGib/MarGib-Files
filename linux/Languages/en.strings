@@ -362,6 +362,7 @@
 "Quick Look" = "Quick Look";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
 "Reading the list of photos…" = "Reading the list of photos…";
+"Reading…" = "Reading…";
 "Reason" = "Reason";
 "Red" = "Red";
 "Redo" = "Redo";
@@ -474,6 +475,7 @@
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
+"The archive is damaged." = "The archive is damaged.";
 "The certificate of {0} cannot be verified." = "The certificate of {0} cannot be verified.";
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
@@ -549,6 +551,7 @@
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
 "Zoom" = "Zoom";
+"{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
 "{0} is a link to a folder and was skipped." = "{0} is a link to a folder and was skipped.";
 "{0} of {1}" = "{0} of {1}";

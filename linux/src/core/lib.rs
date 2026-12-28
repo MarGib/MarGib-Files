@@ -1,11 +1,15 @@
 //! Everything that works on files and does not know about windows.
 
+pub mod archive;
+pub mod checksums;
 pub mod disks;
 pub mod files;
 pub mod folder;
 pub mod history;
 pub mod lines;
 pub mod names;
+pub mod rename;
+pub mod search;
 pub mod sizes;
 pub mod store;
 pub mod syntax;

@@ -10,15 +10,19 @@ mod fit;
 mod icons;
 mod list;
 mod menu;
+mod multirename;
 mod options;
 mod panel;
 mod pathbar;
 mod pictures;
 mod preview;
 mod queue;
+mod search;
 mod settings;
 mod sidebar;
 pub mod style;
+mod table;
+mod tools;
 mod viewer;
 
 use gtk::prelude::*;
@@ -60,6 +64,8 @@ pub struct App {
     key_bar: gtk::Box,
     toast: gtk::Label,
     toast_number: Cell<u32>,
+    /// Longer operations under way, which Esc cancels
+    works: tools::Works,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
 }
@@ -122,6 +128,7 @@ impl App {
             key_bar: gtk::Box::builder().homogeneous(true).css_classes(["keybar"]).build(),
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
             toast_number: Default::default(),
+            works: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
         });
@@ -456,21 +463,26 @@ impl App {
 
     /// A short note in the corner that goes away by itself.
     pub fn toast(self: &Rc<Self>, text: &str) {
+        let number = self.show_note(text);
+        let app = self.clone();
+        let time = 2200 + 40 * text.chars().count().min(120) as u64;
+        glib::timeout_add_local_once(Duration::from_millis(time), move || app.hide_note(number));
+    }
+
+    /// A note that stays until it is hidden by its number, or another one comes.
+    fn show_note(&self, text: &str) -> u32 {
         self.toast.set_text(text);
         self.toast.set_visible(true);
         self.toast.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
-        let number = self.toast_number.get() + 1;
-        self.toast_number.set(number);
-        let app = self.clone();
-        let time = 2200 + 40 * text.chars().count().min(120) as u64;
-        glib::timeout_add_local_once(Duration::from_millis(time), move || {
-            if app.toast_number.get() == number {
-                app.toast.set_visible(false);
-            }
-        });
+        self.toast_number.set(self.toast_number.get() + 1);
+        self.toast_number.get()
     }
 
-    // ── Keyboard ──
+    fn hide_note(&self, number: u32) {
+        if self.toast_number.get() == number {
+            self.toast.set_visible(false);
+        }
+    }
 
     fn watch_keys(self: &Rc<Self>) {
         let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
@@ -486,7 +498,7 @@ impl App {
         let side = self.active();
         let panel = &self.panels[side];
         let typing = gtk::prelude::RootExt::focus(&self.window).is_some_and(|w| w.is::<gtk::Text>());
-        if key == gdk::Key::Escape && self.cancel_opening(side) {
+        if key == gdk::Key::Escape && (self.cancel_opening(side) || !typing && self.cancel_works()) {
             return true;
         }
         if panel.filter.has_visible_focus() || typing && panel.is_filtering_now() {

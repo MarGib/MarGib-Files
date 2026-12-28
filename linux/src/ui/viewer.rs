@@ -234,6 +234,7 @@ impl Viewer {
                 let _ = self.editor.set(editor);
             }
             Err(e) if !matches!(e, margib_core::Error::Text(_)) => self.show_nothing(&e.to_string()),
+            _ if edit => self.show_nothing(t("This is not a text file.")),
             _ => self.show_nothing(t("There is no preview for this kind of file.")),
         }
     }

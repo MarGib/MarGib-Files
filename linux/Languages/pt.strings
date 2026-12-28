@@ -362,6 +362,7 @@
 "Quick Look" = "Visualização Rápida";
 "Quitting cancels the transfer. Files copied so far stay." = "Encerrar cancela a transferência. Os arquivos já copiados permanecem.";
 "Reading the list of photos…" = "Lendo a lista de fotos…";
+"Reading…" = "A ler…";
 "Reason" = "Motivo";
 "Red" = "Vermelho";
 "Redo" = "Refazer";
@@ -474,6 +475,7 @@
 "text inside files (optional)" = "texto dentro dos arquivos (opcional)";
 "Text size:" = "Tamanho do texto:";
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";
+"The archive is damaged." = "O arquivo comprimido está danificado.";
 "The certificate of {0} cannot be verified." = "Não é possível verificar o certificado de {0}.";
 "The checksums differ." = "As somas de verificação são diferentes.";
 "The checksums match." = "As somas de verificação coincidem.";
@@ -549,6 +551,7 @@
 "You have the newest version, {0}." = "Você tem a versão mais recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Você tem a versão {0}. Pastas, abas, tema e ajustes permanecem.";
 "Zoom" = "Zoom";
+"{0}   Esc cancels" = "{0}   Esc cancela";
 "{0} - files" = "{0} - arquivos";
 "{0} is a link to a folder and was skipped." = "{0} é um link para uma pasta e foi pulado.";
 "{0} of {1}" = "{0} de {1}";

@@ -104,13 +104,24 @@ pub fn buttons<T: Clone + 'static>(content: &gtk::Box, answer: &Rc<Answer<T>>, l
 }
 
 pub async fn confirm(parent: &impl IsA<gtk::Window>, title: &str, message: &str, yes: &str, dangerous: bool) -> bool {
+    question(parent, title, message, yes, dangerous, true).await
+}
+
+/// The same for something that is seldom meant: Enter cancels.
+pub async fn confirm_unlikely(parent: &impl IsA<gtk::Window>, title: &str, message: &str, yes: &str) -> bool {
+    question(parent, title, message, yes, true, false).await
+}
+
+async fn question(parent: &impl IsA<gtk::Window>, title: &str, message: &str, yes: &str, dangerous: bool, enter_accepts: bool) -> bool {
     let (window, content) = frame(parent, title, 440);
     window.set_modal(true);
     content.append(&text(message));
     let (answer, receiver) = Answer::new(&window);
     let made = buttons(&content, &answer, &[(t("Cancel"), "button", None), (yes, if dangerous { "danger" } else { "primary" }, Some(()))]);
+    let first = &made[usize::from(enter_accepts)];
+    window.set_default_widget(Some(first));
     window.present();
-    made[1].grab_focus();
+    first.grab_focus();
     receiver.await.is_ok()
 }
 

@@ -129,12 +129,21 @@ progressbar.full progress { background: @bad; }
 .dialogtitle { font-weight: 600; }
 .dialogbody { padding: 16px 18px 16px; }
 .problem { color: @bad; }
+.good { color: @good; }
 .big { font-size: 20px; font-weight: 700; }
 .box { border: 1px solid @border; border-radius: 8px; background: @bg; }
 .table { padding: 8px 12px; }
 .tablehead { font-size: 11.5px; font-weight: 600; color: @dim; }
 .table .name { font-size: 12.5px; }
 .newer { font-size: 11px; color: @good; font-weight: 600; }
+.rows columnview { background: none; color: @text; font-size: 12.5px; }
+.rows columnview > header { background: @surface; border-bottom: 1px solid @border; }
+.rows columnview > header > button { padding: 5px 8px; font-size: 11.5px; font-weight: 600; color: @dim; border-radius: 0; }
+.rows columnview listview { background: none; }
+.rows columnview listview > row { padding: 0; outline: none; border: none; background: none; color: @text; }
+.rows columnview listview > row > cell { padding: 3px 8px; border: none; }
+.rows columnview listview > row:hover { background: @hover; }
+.rows columnview listview > row:selected { background: @selection; color: @selection_text; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
 checkbutton check:checked { background: @button; border-color: @button; }
 

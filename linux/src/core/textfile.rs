@@ -129,6 +129,14 @@ fn guess(bytes: &[u8], is_cut: bool) -> Encoding {
     }
 }
 
+/// The text of a whole file, in the encoding that its bytes show.
+pub fn decode_any(bytes: Vec<u8>) -> String {
+    match guess(&bytes, false) {
+        Encoding::Utf8 => String::from_utf8(bytes).unwrap_or_default(),
+        encoding => encoding.decode(&bytes),
+    }
+}
+
 /// Reads at most `limit` bytes. `encoding` is the one chosen by the user.
 pub fn read(path: &Path, limit: u64, encoding: Option<Encoding>) -> Result<TextFile> {
     use std::io::Read;

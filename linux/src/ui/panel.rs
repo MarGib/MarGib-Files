@@ -395,6 +395,11 @@ impl App {
 
     pub fn go_up(self: &Rc<Self>, side: usize) {
         let path = self.panel(side).path();
+        // From files of many folders the way up leads to the folder itself
+        if self.panel(side).list.folder().is_list {
+            self.panel(side).state.borrow_mut().flat = false;
+            return self.open(side, Cursor::default());
+        }
         if let Some(up) = path.parent() {
             self.navigate_to(side, up, Cursor { name: path.file_name().map(OsString::from), row: None });
         }
@@ -406,7 +411,7 @@ impl App {
         let Some(item) = list.current().map(|i| &folder.items[i as usize]) else { return };
         let path = folder.path_of(item);
         if item.is_parent {
-            if folder.is_list { self.navigate(side, &path) } else { self.go_up(side) }
+            self.go_up(side);
         } else if item.is_folder {
             self.navigate(side, &path);
         } else {
@@ -526,6 +531,28 @@ impl App {
         if is_new {
             self.save_soon();
         }
+    }
+
+    /// Files found by searching, in place of the folder. Going up or refreshing brings the folder back.
+    pub fn show_results(self: &Rc<Self>, side: usize, list: Folder) {
+        self.cancel_opening(side);
+        self.remember_place(side);
+        let panel = self.panel(side);
+        let sort = panel.sort();
+        let path = panel.path();
+        {
+            let mut guard = panel.state.borrow_mut();
+            let s = &mut *guard;
+            s.load += 1;
+            s.counting.cancel();
+            s.monitor = None;
+        }
+        let order = list.order(sort);
+        self.show_folder(side, &path, false, SharedFolder::new(list), order, sort, true);
+        panel.state.borrow_mut().results = true;
+        panel.list.go_to(None, 0, None);
+        self.show_footer(side);
+        self.activate(side, true);
     }
 
     #[allow(clippy::too_many_arguments)]

@@ -414,7 +414,7 @@ impl Folder {
         Ok(())
     }
 
-    fn add_tags(&self) {
+    pub fn add_tags(&self) {
         let tags = tags_in(&self.path);
         if !tags.is_empty() {
             for item in &self.items {

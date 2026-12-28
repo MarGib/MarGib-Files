@@ -33,7 +33,7 @@ impl App {
     }
 
     /// The other panel often shows the same folder, or the one above it.
-    async fn refresh_both(self: &Rc<Self>, side: usize, cursor: Cursor) {
+    pub async fn refresh_both(self: &Rc<Self>, side: usize, cursor: Cursor) {
         self.open_now(side, cursor).await;
         self.open_now(1 - side, Cursor::default()).await;
     }

@@ -362,6 +362,7 @@
 "Quick Look" = "Snelle weergave";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
+"Reading…" = "Lezen…";
 "Reason" = "Reden";
 "Red" = "Rood";
 "Redo" = "Opnieuw";
@@ -474,6 +475,7 @@
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
 "Text size:" = "Tekstgrootte:";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
+"The archive is damaged." = "Het archief is beschadigd.";
 "The certificate of {0} cannot be verified." = "Het certificaat van {0} kan niet worden gecontroleerd.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
@@ -549,6 +551,7 @@
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
 "Zoom" = "Vergroot/verklein";
+"{0}   Esc cancels" = "{0}   Esc annuleert";
 "{0} - files" = "{0} - bestanden";
 "{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} of {1}" = "{0} van {1}";
