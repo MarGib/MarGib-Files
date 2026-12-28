@@ -371,6 +371,7 @@
 "Orange" = "Оранжевий";
 "Orange|icons" = "Оранжеві";
 "Other Panel" = "Інша панель";
+"Over 1 GB" = "Понад 1 ГБ";
 "Pack" = "Запакувати";
 "Pack to ZIP" = "Запакувати в ZIP";
 "Pack to ZIP…" = "Запакувати в ZIP…";
@@ -660,6 +661,7 @@
 "What’s New" = "Що нового";
 "Where to" = "Куди";
 "Whole Words" = "Цілі слова";
+"Without a copy" = "Без копії";
 "Without verification you cannot free up space on the phone." = "Без перевірки не можна звільнити місце в телефоні.";
 "Words: {0}" = "Слова: {0}";
 "Wrap lines" = "Переносити рядки";

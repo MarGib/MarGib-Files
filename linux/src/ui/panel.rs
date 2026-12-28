@@ -10,10 +10,11 @@ use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 pub use margib_core::folder::Sort;
-use margib_core::folder::{By, Folder, SharedFolder, clear_compared, compare};
+use margib_core::folder::{By, Folder, Item, SharedFolder, clear_compared, compare};
 use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use margib_core::{Cancel, disks, place, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
@@ -23,6 +24,8 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::time::Duration;
+
+const CHIPS: [&str; 4] = ["Photos", "Videos", "Over 1 GB", "Without a copy"];
 
 #[derive(Clone, Default)]
 pub struct Tab {
@@ -77,6 +80,9 @@ pub struct Panel {
     path_bar: PathBar,
     path_field: gtk::Entry,
     pub filter: gtk::Entry,
+    /// Above all photos of a phone: what to show
+    chips: [gtk::ToggleButton; 4],
+    chips_bar: gtk::Box,
     pub list: FileList,
     status: gtk::Label,
     free: gtk::Label,
@@ -185,6 +191,8 @@ impl Panel {
             path_bar: Default::default(),
             path_field: field("path"),
             filter: field("filter"),
+            chips: CHIPS.map(|_| gtk::ToggleButton::builder().css_classes(["chip"]).focusable(false).build()),
+            chips_bar: gtk::Box::builder().css_classes(["chips"]).spacing(6).visible(false).build(),
             list: Default::default(),
             status: label("", "status"),
             free: label("", "status"),
@@ -216,7 +224,8 @@ impl Panel {
         panel.tabs_view.set_child(Some(&panel.tabs_bar));
         let tabs = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::External).vscrollbar_policy(gtk::PolicyType::Never).child(&panel.tabs_view).build();
         panel.tabs_bar.bind_property("visible", &tabs, "visible").sync_create().build();
-        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+        panel.chips.iter().for_each(|c| panel.chips_bar.append(c));
+        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.chips_bar.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
             panel.root.append(part);
         }
         panel
@@ -234,8 +243,19 @@ impl Panel {
     pub fn is_flat(&self) -> bool {
         self.state.borrow().flat
     }
+    fn has_chip(&self) -> bool {
+        self.chips.iter().any(|c| c.is_active())
+    }
+
+    /// Photos and films together are the same as neither of them.
+    fn passes_chips(&self, item: &Item) -> bool {
+        let [photos, films, large, uncopied] = [0, 1, 2, 3].map(|n| self.chips[n].is_active());
+        let is_kind = photos == films || item.kind == if photos { Kind::Img } else { Kind::Video };
+        is_kind && (!large || item.size() > 1 << 30) && (!uncopied || !item.has_copy)
+    }
+
     pub fn has_filter(&self) -> bool {
-        self.filter.get_visible()
+        self.filter.get_visible() || self.has_chip()
     }
     pub fn is_filtering_now(&self) -> bool {
         self.filter.get_visible() && self.filter.focus_child().is_some()
@@ -261,6 +281,7 @@ impl Panel {
             }
         }
         set_tip(&self.star, t("Bookmarks"));
+        self.chips.iter().zip(CHIPS).for_each(|(chip, title)| chip.set_label(t(title)));
         self.filter.set_tooltip_text(Some(t("Filter: part of a name, *.jpg, >10MB, <50KB")));
         self.list.queue_draw();
     }
@@ -280,7 +301,7 @@ impl App {
         on(&panel.forward, |a, side| a.go_forward(side));
         on(&panel.up, |a, side| a.go_up(side));
         on(&panel.drive, |a, side| a.show_disks(side));
-        on(&panel.find, |a, side| if a.panel(side).has_filter() { a.close_filter(side) } else { a.open_filter(side, "") });
+        on(&panel.find, |a, side| if a.panel(side).filter.get_visible() { a.close_filter(side) } else { a.open_filter(side, "") });
         on(&panel.star, |a, side| a.show_bookmarks(side));
         on(&panel.new_tab, |a, side| a.add_tab(side, None));
 
@@ -325,6 +346,10 @@ impl App {
 
         let app = self.clone();
         panel.filter.connect_changed(move |_| app.show_rows(side));
+        for chip in &panel.chips {
+            let app = self.clone();
+            chip.connect_toggled(move |_| app.show_rows(side));
+        }
         let leave = gtk::EventControllerFocus::new();
         let app = self.clone();
         leave.connect_leave(move |_| {
@@ -641,6 +666,8 @@ impl App {
         if is_new {
             panel.filter.set_visible(false);
             panel.filter.set_text("");
+            panel.chips.iter().for_each(|c| c.set_active(false));
+            panel.chips_bar.set_visible(place::of(path).is_some_and(|p| p.is_media(path)));
         }
         if self.comparing.get() {
             self.compare_now();
@@ -694,20 +721,14 @@ impl App {
         let s = panel.state.borrow();
         let text = panel.filter.text();
         let pattern = Pattern::new(&text, true);
-        let rows: Vec<u32> = match pattern {
-            Pattern::Nothing => s.order.clone(),
-            _ => s
-                .order
-                .iter()
-                .copied()
-                .filter(|i| Some(&s.folder.items[*i as usize]).is_some_and(|item| item.is_parent || pattern.matches(&s.folder.name(item), item.size())))
-                .collect(),
-        };
-        let nothing = !matches!(pattern, Pattern::Nothing) && rows.iter().all(|i| s.folder.items[*i as usize].is_parent) && !s.folder.is_empty();
+        let is_filtered = !matches!(pattern, Pattern::Nothing) || panel.has_chip();
+        let fits = |item: &Item| item.is_parent || panel.passes_chips(item) && (matches!(pattern, Pattern::Nothing) || pattern.matches(&s.folder.name(item), item.size()));
+        let rows: Vec<u32> = if is_filtered { s.order.iter().copied().filter(|i| fits(&s.folder.items[*i as usize])).collect() } else { s.order.clone() };
+        let nothing = is_filtered && rows.iter().all(|i| s.folder.items[*i as usize].is_parent) && !s.folder.is_empty();
         let message = if nothing { t("Nothing matches the filter.") } else { &s.message };
         panel.list.show(s.folder.clone(), rows, s.sort, message);
         drop(s);
-        if !matches!(pattern, Pattern::Nothing) && panel.list.selected().is_empty() {
+        if is_filtered && panel.list.selected().is_empty() {
             // The first file that matches is ready to be opened
             let row = panel.list.folder().items.first().is_some_and(|i| i.is_parent) as usize;
             panel.list.go_to(None, row, None);
@@ -891,7 +912,7 @@ impl App {
             tf("Selected {0} ({1}) · {2}", &[&selected.len(), &size_text(size), &size_text(total)])
         } else {
             let total = size_text(items.iter().map(|i| i.size().max(0)).sum());
-            if panel.has_filter() && !panel.filter.text().is_empty() {
+            if !panel.filter.text().is_empty() || panel.has_chip() {
                 tf("Shown: {0}, Esc clears the filter · {1}", &[&panel.list.shown(), &total])
             } else {
                 let folders = items.iter().filter(|i| i.is_folder && !i.is_parent).count();
@@ -1138,6 +1159,7 @@ impl App {
         let typing = panel.is_filtering_now();
         panel.filter.set_visible(false);
         panel.filter.set_text("");
+        panel.chips.iter().for_each(|c| c.set_active(false));
         if typing {
             panel.list.grab_focus();
         }

@@ -8,9 +8,10 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
 use margib_core::names::{display_name, is_place, set_places, size_text};
+use margib_core::phone::usb::{self, Maker};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -34,13 +35,15 @@ pub struct Sidebar {
     rows: RefCell<Vec<(gtk::Button, PathBuf)>>,
     disks: RefCell<Vec<Disk>>,
     volumes: gio::VolumeMonitor,
+    /// A phone on the cable that shares nothing
+    charging: Cell<Option<Maker>>,
 }
 
 impl Default for Sidebar {
     fn default() -> Self {
         let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let root = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).width_request(204).hexpand(false).child(&list).css_classes(["card", "sidebar"]).build();
-        Sidebar { root, list, rows: Default::default(), disks: Default::default(), volumes: gio::VolumeMonitor::get() }
+        Sidebar { root, list, rows: Default::default(), disks: Default::default(), volumes: gio::VolumeMonitor::get(), charging: Cell::default() }
     }
 }
 
@@ -188,7 +191,10 @@ impl App {
         spawn(async move {
             // A phone is asked only when the system has already opened it
             let paths: Vec<_> = found.iter().map(|d| d.path.clone().filter(|_| d.symbol != PHONE || d.mount.is_some())).collect();
-            let spaces = gio::spawn_blocking(move || paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>()).await.unwrap_or_default();
+            let has_phone = found.iter().any(|d| d.symbol == PHONE);
+            let look = move || (paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() });
+            let (spaces, charging) = gio::spawn_blocking(look).await.unwrap_or_default();
+            app.sidebar.charging.set(charging);
             found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
             *app.sidebar.disks.borrow_mut() = found;
             app.build_sidebar();
@@ -242,6 +248,17 @@ impl App {
         line.append(&label(t("Photo Import"), "name"));
         self.row(&line, t("Copy photos and films…"), |app, _| app.import_photos(None));
         phones.iter().for_each(|d| self.disk_row(d));
+        if phones.is_empty()
+            && let Some(maker) = bar.charging.get()
+        {
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+            line.append(&Icon::new(PHONE, 17));
+            let name = label(if maker == Maker::Apple { "iPhone" } else { "Android" }, "name");
+            name.set_hexpand(true);
+            line.append(&name);
+            line.append(&label("●", "warn"));
+            self.row(&line, t("The phone is charging but not sharing its files"), |app, _| app.import_photos(None));
+        }
         let waiting = self.phones.unfinished.borrow().clone();
         for unfinished in waiting.into_iter().filter(|u| u.is_stopped) {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);

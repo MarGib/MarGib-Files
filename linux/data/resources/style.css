@@ -118,6 +118,9 @@ progressbar.full progress { background: @bad; }
 .chip { padding: 2px 8px; font-size: 12px; }
 .step { padding: 2px 11px; }
 .button:hover, .chip:hover, .step:hover { background: @hover; }
+.chip:checked { background: @button; color: @button_text; border-color: @button; }
+.place .warn { color: @warn; font-size: 9px; }
+.chips { padding: 2px 6px 4px; }
 .primary { background: @button; color: @button_text; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }
 .primary:hover { background: @button_hover; }
 .danger { background: #b91c1c; color: #ffffff; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }

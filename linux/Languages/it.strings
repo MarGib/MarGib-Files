@@ -371,6 +371,7 @@
 "Orange" = "Arancione";
 "Orange|icons" = "Arancione";
 "Other Panel" = "Altro pannello";
+"Over 1 GB" = "Oltre 1 GB";
 "Pack" = "Comprimi";
 "Pack to ZIP" = "Comprimi in ZIP";
 "Pack to ZIP…" = "Comprimi in ZIP…";
@@ -660,6 +661,7 @@
 "What’s New" = "Novità";
 "Where to" = "Destinazione";
 "Whole Words" = "Parole intere";
+"Without a copy" = "Senza copia";
 "Without verification you cannot free up space on the phone." = "Senza verifica non puoi liberare spazio sul telefono.";
 "Words: {0}" = "Parole: {0}";
 "Wrap lines" = "A capo automatico";
