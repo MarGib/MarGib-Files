@@ -15,7 +15,7 @@ impl Mount {
     /// Files behind a network or in the memory of another device.
     fn is_away(&self) -> bool {
         const AWAY: [&str; 9] = ["nfs", "nfs4", "cifs", "smb3", "9p", "ceph", "coda", "afs", "davfs"];
-        AWAY.contains(&self.kind.as_str()) || self.kind.starts_with("fuse.")
+        AWAY.contains(&self.kind.as_str()) || self.kind == "fuse" || self.kind.starts_with("fuse.")
     }
 }
 
@@ -51,12 +51,39 @@ fn mount(line: &[u8]) -> Option<Mount> {
 /// The disk that holds a path. Asks only the kernel, so a server that does not answer cannot stop it.
 pub fn mount_of(path: &Path) -> Option<Mount> {
     // Of two disks at one place, the later one covers the other
-    mounts().into_iter().filter(|m| path.starts_with(&m.point)).enumerate().max_by_key(|(n, m)| (m.point.components().count(), *n)).map(|(_, m)| m)
+    mounts().into_iter().filter(|m| path.starts_with(&m.point)).max_by_key(|m| m.point.components().count())
 }
 
-/// Not a server or a phone.
+fn last_mount<'a>(mounts: &'a [Mount], path: &Path) -> Option<&'a Mount> {
+    mounts.iter().filter(|m| path.starts_with(&m.point)).max_by_key(|m| m.point.components().count())
+}
+
+/// Not a server or a phone. A link on the way may lead to one; links are read one by one, and only on disks in this computer.
 pub fn is_near(path: &Path) -> bool {
-    mount_of(path).is_some_and(|m| !m.is_away())
+    const MOST_LINKS: usize = 40;
+    let mounts = mounts();
+    let is_far = |path: &Path| last_mount(&mounts, path).is_none_or(Mount::is_away);
+    let mut rest: Vec<OsString> = path.components().rev().map(|c| c.as_os_str().to_os_string()).collect();
+    let (mut at, mut links) = (PathBuf::from("/"), 0);
+    while let Some(name) = rest.pop() {
+        if name == ".." {
+            at.pop();
+            continue;
+        }
+        let next = at.join(&name);
+        // The folder of all servers counts as well when nothing is attached there
+        if next.ends_with("gvfs") && next.starts_with("/run/user") || is_far(&next) {
+            return false;
+        }
+        match std::fs::read_link(&next) {
+            Ok(target) if links < MOST_LINKS => {
+                links += 1;
+                rest.extend(target.components().rev().map(|c| c.as_os_str().to_os_string()));
+            }
+            _ => at = next,
+        }
+    }
+    true
 }
 
 /// Whether there is a folder. For servers it is believed, because they may not answer.
