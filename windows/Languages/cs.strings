@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Disky se také kazí. Druhá kopie na jiném disku vaše fotky ochrání.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Neodpojujte telefon ani disk s kopiemi. Pokud se to stane, mazání se zastaví a samo pokračovat nebude.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Neodpojujte telefon ani disk. Když se kabel uvolní, práce počká a pak pokračuje.";
-"Do the same with all other files" = "Stejně u všech dalších souborů";
 "Documents" = "Dokumenty";
 "does not share its files yet" = "zatím nesdílí své soubory";
 "Done" = "Hotovo";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "Soubory v iPhonu nelze měnit přes kabel.";
 "Files on the phone are being changed. The list comes back afterwards." = "Soubory v telefonu se právě mění. Seznam se poté vrátí.";
 "Files over {0} can only be viewed." = "Soubory nad {0} lze jen prohlížet.";
+"Files that already exist: {0}" = "Soubory, které už existují: {0}";
 "Files with a copy on another disk are chosen too" = "Vybrané jsou i soubory, které mají kopii na jiném disku";
 "Files with a verified copy: {0}" = "Soubory s ověřenou kopií: {0}";
 "Files with identical content" = "Soubory se shodným obsahem";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "jen v cloudu";
 "Only in the selection" = "Jen ve výběru";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
-"Only older" = "Jen starší";
 "Open" = "Otevřít";
 "Open a folder of the phone first." = "Nejprve otevřete složku telefonu.";
 "Open in another program" = "Otevřít v jiném programu";
@@ -494,6 +493,7 @@
 "Replace" = "Nahradit";
 "Replace All" = "Nahradit vše";
 "Replace files on the server?" = "Nahradit soubory na serveru?";
+"Replace only files that are older" = "Nahradit jen starší soubory";
 "Replace with:" = "Nahradit za:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Nahrazené soubory jdou do koše a Ctrl+Z je vrátí.";
 "Replaced files stay on this computer for 30 days: {0}" = "Nahrazené soubory zůstanou 30 dní v tomto počítači: {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Boční panel";
 "Size" = "Velikost";
 "Size of one part in MB:" = "Velikost jedné části v MB:";
-"Skip" = "Přeskočit";
 "Skip these" = "Přeskočit tyto";
 "Skip verifying" = "Přeskočit ověření";
 "Smaller subtitles" = "Menší titulky";
@@ -674,6 +673,7 @@
 "They have the same name and size. Nobody compared their content." = "Mají stejný název a velikost. Jejich obsah nikdo neporovnal.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Toto nelze vrátit zpět. Soubory smazané přes kabel nejdou do koše telefonu.";
 "This disk has no Recycle Bin." = "Tento disk nemá koš.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "Tento disk nemá koš. Nahrazené soubory nelze vrátit.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Tento disk má formát FAT32, na který se nevejdou, takže zůstanou v telefonu. Vyberte disk s exFAT nebo NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Tento soubor se mezitím v telefonu změnil. Uložit vaši verzi vedle něj?";
 "This file is only in the cloud. Open it to download it." = "Tento soubor je jen v cloudu. Otevřením ho stáhnete.";
@@ -768,7 +768,7 @@
 "{0} short" = "Chybí {0}";
 "{0}, files: {1}" = "{0}, soubory: {1}";
 "“Continue” goes on where it stopped." = "„Pokračovat“ naváže tam, kde kopírování skončilo.";
-"“{0}” already exists here." = "„{0}“ už tu je.";
+"“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";

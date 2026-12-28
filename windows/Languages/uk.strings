@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Диски теж псуються. Друга копія на іншому диску захистить ваші фото.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Не від’єднуйте телефон і диск із копіями. Якщо це станеться, видалення зупиниться й само не продовжиться.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Не від’єднуйте телефон і диск. Якщо кабель відійде, робота зачекає й продовжиться.";
-"Do the same with all other files" = "Зробити так само з усіма іншими файлами";
 "Documents" = "Документи";
 "does not share its files yet" = "ще не надає доступу до файлів";
 "Done" = "Готово";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "Файли на iPhone не можна змінювати через кабель.";
 "Files on the phone are being changed. The list comes back afterwards." = "Файли на телефоні змінюються. Після цього список повернеться.";
 "Files over {0} can only be viewed." = "Файли понад {0} можна лише переглядати.";
+"Files that already exist: {0}" = "Файли, які вже існують: {0}";
 "Files with a copy on another disk are chosen too" = "Вибрано й файли, які мають копію на іншому диску";
 "Files with a verified copy: {0}" = "Файли з перевіреною копією: {0}";
 "Files with identical content" = "Файли з однаковим вмістом";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "лише в хмарі";
 "Only in the selection" = "Лише у виділенні";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Лише ліворуч: {0} · лише праворуч: {1} (зелені) · різні: {2} (сині новіші)";
-"Only older" = "Лише старіші";
 "Open" = "Відкрити";
 "Open a folder of the phone first." = "Спочатку відкрийте папку телефону.";
 "Open in another program" = "Відкрити в іншій програмі";
@@ -494,6 +493,7 @@
 "Replace" = "Замінити";
 "Replace All" = "Замінити все";
 "Replace files on the server?" = "Замінити файли на сервері?";
+"Replace only files that are older" = "Замінювати лише старіші файли";
 "Replace with:" = "Замінити на:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Замінені файли потрапляють до Кошика, а Ctrl+Z їх повертає.";
 "Replaced files stay on this computer for 30 days: {0}" = "Замінені файли зберігаються на цьому комп’ютері 30 днів: {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Бокова панель";
 "Size" = "Розмір";
 "Size of one part in MB:" = "Розмір однієї частини в МБ:";
-"Skip" = "Пропустити";
 "Skip these" = "Пропустити ці";
 "Skip verifying" = "Пропустити перевірку";
 "Smaller subtitles" = "Менші субтитри";
@@ -674,6 +673,7 @@
 "They have the same name and size. Nobody compared their content." = "Вони мають однакову назву й розмір. Їхній вміст ніхто не порівнював.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Цього не можна скасувати. Файли, видалені через кабель, не потрапляють до кошика телефона.";
 "This disk has no Recycle Bin." = "Цей диск не має Кошика.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "Цей диск не має Кошика. Замінені файли неможливо повернути.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Цей диск має формат FAT32, у який вони не вміщуються, тож залишаться в телефоні. Виберіть диск з exFAT або NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Тим часом цей файл змінився на телефоні. Зберегти вашу версію поруч?";
 "This file is only in the cloud. Open it to download it." = "Цей файл лише в хмарі. Відкрийте його, щоб завантажити.";
@@ -768,7 +768,7 @@
 "{0} short" = "Бракує {0}";
 "{0}, files: {1}" = "{0}, файлів: {1}";
 "“Continue” goes on where it stopped." = "«Продовжити» почне з місця, де все зупинилося.";
-"“{0}” already exists here." = "«{0}» тут уже є.";
+"“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";

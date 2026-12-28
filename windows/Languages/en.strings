@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Disks fail too. A second copy on another disk protects your photos.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on.";
-"Do the same with all other files" = "Do the same with all other files";
 "Documents" = "Documents";
 "does not share its files yet" = "does not share its files yet";
 "Done" = "Done";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "Files on an iPhone cannot be changed over the cable.";
 "Files on the phone are being changed. The list comes back afterwards." = "Files on the phone are being changed. The list comes back afterwards.";
 "Files over {0} can only be viewed." = "Files over {0} can only be viewed.";
+"Files that already exist: {0}" = "Files that already exist: {0}";
 "Files with a copy on another disk are chosen too" = "Files with a copy on another disk are chosen too";
 "Files with a verified copy: {0}" = "Files with a verified copy: {0}";
 "Files with identical content" = "Files with identical content";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "only in the cloud";
 "Only in the selection" = "Only in the selection";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
-"Only older" = "Only older";
 "Open" = "Open";
 "Open a folder of the phone first." = "Open a folder of the phone first.";
 "Open in another program" = "Open in another program";
@@ -494,6 +493,7 @@
 "Replace" = "Replace";
 "Replace All" = "Replace All";
 "Replace files on the server?" = "Replace files on the server?";
+"Replace only files that are older" = "Replace only files that are older";
 "Replace with:" = "Replace with:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back.";
 "Replaced files stay on this computer for 30 days: {0}" = "Replaced files stay on this computer for 30 days: {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Sidebar";
 "Size" = "Size";
 "Size of one part in MB:" = "Size of one part in MB:";
-"Skip" = "Skip";
 "Skip these" = "Skip these";
 "Skip verifying" = "Skip verifying";
 "Smaller subtitles" = "Smaller subtitles";
@@ -674,6 +673,7 @@
 "They have the same name and size. Nobody compared their content." = "They have the same name and size. Nobody compared their content.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "This cannot be undone. Files deleted over the cable do not go to the phone's trash.";
 "This disk has no Recycle Bin." = "This disk has no Recycle Bin.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "This disk has no Recycle Bin. Replaced files cannot be brought back.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "This file changed on the phone in the meantime. Save yours next to it?";
 "This file is only in the cloud. Open it to download it." = "This file is only in the cloud. Open it to download it.";
@@ -768,7 +768,7 @@
 "{0} short" = "{0} short";
 "{0}, files: {1}" = "{0}, files: {1}";
 "“Continue” goes on where it stopped." = "“Continue” goes on where it stopped.";
-"“{0}” already exists here." = "“{0}” already exists here.";
+"“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";
 "← Copy to Left Panel" = "← Copy to Left Panel";

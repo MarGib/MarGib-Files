@@ -98,11 +98,11 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 - Bij verplaatsen naar een andere schijf verdwijnen de originelen pas als de kopieën daar veilig zijn opgeslagen. Te weinig ruimte wordt vóór het kopiëren gemeld.
 
 # conflict Als een bestand al bestaat
-Het venster toont beide bestanden met datum en grootte en zegt welk bestand nieuwer is. [Do the same with all other files] geldt ook voor de rest.
+Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en grootte, en zegt welk nieuwer is.
 | [Keep both] | Het inkomende bestand krijgt een nieuwe naam.
 | [Replace] | Het inkomende bestand komt in de plaats van het oude.
-| [Only older] | Nieuwere bestanden blijven zoals ze zijn.
-| [Skip] | Deze bestanden worden niet gekopieerd, alle andere wel.
+| [Replace only files that are older] | Nieuwere bestanden blijven zoals ze zijn.
+| [Skip these] | Deze bestanden worden niet gekopieerd, alle andere wel.
 | [Cancel] | Er wordt niets gekopieerd.
 > Vervangen bestanden gaan naar de Prullenbak en {undo:} haalt ze terug.
 

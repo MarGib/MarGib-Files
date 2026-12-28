@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Discos também falham. Uma segunda cópia em outro disco protege suas fotos.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Não desconecte o telefone nem o disco com as cópias. Se isso acontecer, a exclusão para e não continua sozinha.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Não desconecte o telefone nem o disco. Se o cabo se soltar, o trabalho espera e depois continua.";
-"Do the same with all other files" = "Fazer o mesmo com todos os outros arquivos";
 "Documents" = "Documentos";
 "does not share its files yet" = "ainda não compartilha seus arquivos";
 "Done" = "Concluído";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "Os arquivos em um iPhone não podem ser alterados pelo cabo.";
 "Files on the phone are being changed. The list comes back afterwards." = "Os arquivos no telefone estão sendo alterados. A lista volta depois.";
 "Files over {0} can only be viewed." = "Arquivos com mais de {0} só podem ser visualizados.";
+"Files that already exist: {0}" = "Arquivos que já existem: {0}";
 "Files with a copy on another disk are chosen too" = "Arquivos com cópia em outro disco também estão escolhidos";
 "Files with a verified copy: {0}" = "Arquivos com cópia verificada: {0}";
 "Files with identical content" = "Arquivos com conteúdo idêntico";
@@ -289,7 +289,7 @@
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Se o telefone sincroniza as fotos, por exemplo com o OneDrive, elas podem sumir de lá também. A cópia no disco fica.";
 "In a table with the largest ones at the top" = "Em uma tabela, com os maiores no topo";
 "In the file: {0}" = "No arquivo: {0}";
-"In the Recycle Bin" = "Na Reciclagem";
+"In the Recycle Bin" = "Na Lixeira";
 "In the selection" = "Na seleção";
 "In the whole file" = "No arquivo inteiro";
 "Invert Selection" = "Inverter Seleção";
@@ -298,7 +298,7 @@
 "Issued to" = "Emitido para";
 "It changed on the phone after copying." = "Ele mudou no telefone depois da cópia.";
 "It has changed on the phone. Refresh the panel." = "Mudou no telefone. Atualize o painel.";
-"It is no longer in the Recycle Bin." = "Já não está na Reciclagem.";
+"It is no longer in the Recycle Bin." = "Já não está na Lixeira.";
 "It is no longer on the phone. Refresh the panel." = "Não está mais no telefone. Atualize o painel.";
 "Join lines" = "Juntar linhas";
 "Join Parts (.001)" = "Juntar Partes (.001)";
@@ -355,7 +355,7 @@
 "Move to Other Panel" = "Mover para o Outro Painel";
 "Move to Recycle Bin" = "Mover para a Lixeira";
 "Move to Right Panel →" = "Mover para o Painel Direito →";
-"Move to the Recycle Bin: {0}?" = "Mover para a Reciclagem: {0}?";
+"Move to the Recycle Bin: {0}?" = "Mover para a Lixeira: {0}?";
 "Move:" = "Mover:";
 "Moved to Recycle Bin: {0}" = "Na Lixeira: {0}";
 "Moving to or from a server is not supported. Copy instead." = "Não é possível mover de ou para um servidor. Copie em vez disso.";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "só na nuvem";
 "Only in the selection" = "Só na seleção";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Só à esquerda: {0} · só à direita: {1} (verde) · diferentes: {2} (azul é o mais novo)";
-"Only older" = "Só mais antigos";
 "Open" = "Abrir";
 "Open a folder of the phone first." = "Abra primeiro uma pasta do telefone.";
 "Open in another program" = "Abrir em outro programa";
@@ -494,6 +493,7 @@
 "Replace" = "Substituir";
 "Replace All" = "Substituir Tudo";
 "Replace files on the server?" = "Substituir os arquivos no servidor?";
+"Replace only files that are older" = "Substituir apenas arquivos mais antigos";
 "Replace with:" = "Substituir por:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Os arquivos substituídos vão para a Lixeira, e Ctrl+Z os traz de volta.";
 "Replaced files stay on this computer for 30 days: {0}" = "Os arquivos substituídos ficam 30 dias neste computador: {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Barra lateral";
 "Size" = "Tamanho";
 "Size of one part in MB:" = "Tamanho de cada parte em MB:";
-"Skip" = "Pular";
 "Skip these" = "Pular estes";
 "Skip verifying" = "Pular a verificação";
 "Smaller subtitles" = "Legendas menores";
@@ -673,7 +672,8 @@
 "These files are already in the folder" = "Estes arquivos já estão na pasta";
 "They have the same name and size. Nobody compared their content." = "Têm o mesmo nome e tamanho. O conteúdo não foi comparado.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Isso não pode ser desfeito. Arquivos excluídos pelo cabo não vão para a lixeira do telefone.";
-"This disk has no Recycle Bin." = "Este disco não tem Reciclagem.";
+"This disk has no Recycle Bin." = "Este disco não tem Lixeira.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "Este disco não tem Lixeira. Arquivos substituídos não podem ser recuperados.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Este disco tem o formato FAT32, que não comporta esses filmes, então eles ficam no telefone. Escolha um disco com exFAT ou NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Este arquivo mudou no telefone nesse meio-tempo. Salvar a sua versão ao lado?";
 "This file is only in the cloud. Open it to download it." = "Este ficheiro está só na nuvem. Abra-o para o transferir.";
@@ -768,7 +768,7 @@
 "{0} short" = "Faltam {0}";
 "{0}, files: {1}" = "{0}, arquivos: {1}";
 "“Continue” goes on where it stopped." = "“Continuar” segue de onde parou.";
-"“{0}” already exists here." = "“{0}” já existe aqui.";
+"“{0}” already contains:" = "“{0}” já contém:";
 "“{0}” already exists." = "“{0}” já existe.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” na linha {1} não existe em {2}.";
 "← Copy to Left Panel" = "← Copiar para o Painel Esquerdo";

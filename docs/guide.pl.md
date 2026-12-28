@@ -128,10 +128,10 @@ Aplikacja pokazuje datę i rozmiar obu plików i oznacza nowszy. Do wyboru masz:
 |---|---|
 | **Zachowaj oba** | Kopiowany plik dostaje nową nazwę |
 | **Zastąp** | Kopiowany plik zajmuje miejsce starego, a stary trafia do Kosza i cofnięcie go przywraca |
-| **Zastąp tylko starsze** (**Windows:** **Tylko starsze**) | Zastępowane są tylko pliki starsze od kopiowanych |
+| **Zastąp tylko starsze** | Zastępowane są tylko pliki starsze od kopiowanych |
 | **Pomiń** | Istniejący plik zostaje bez zmian |
 
-Na **macOS** i **Ubuntu** jedno okno obejmuje wszystkie konflikty naraz. Na **Windows** decydujesz plik po pliku albo zaznaczasz **Zrób tak samo z pozostałymi plikami**.
+Jedno okno obejmuje wszystkie konflikty naraz.
 
 ## 6. Tworzenie, zmiana nazw, usuwanie, cofanie
 

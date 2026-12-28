@@ -98,11 +98,11 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 - Ao mover arquivos para outro disco, os originais só somem depois que as cópias estão gravadas lá. A falta de espaço é avisada antes da cópia.
 
 # conflict Quando um arquivo já existe
-A janela mostra os dois arquivos com data e tamanho e diz qual é mais novo. [Do the same with all other files] responde também pelos demais.
+Uma só janela mostra todos os arquivos que existem nos dois lados, com data e tamanho, e diz qual é mais novo.
 | [Keep both] | O arquivo que chega recebe um novo nome.
 | [Replace] | O arquivo que chega toma o lugar do antigo.
-| [Only older] | Os arquivos mais novos ficam como estão.
-| [Skip] | Estes arquivos não são copiados, todos os outros são.
+| [Replace only files that are older] | Os arquivos mais novos ficam como estão.
+| [Skip these] | Estes arquivos não são copiados, todos os outros são.
 | [Cancel] | Nada é copiado.
 > Os arquivos substituídos vão para a Lixeira, e {undo:} os traz de volta.
 

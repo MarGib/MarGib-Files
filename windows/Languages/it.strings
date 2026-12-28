@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Anche i dischi si guastano. Una seconda copia su un altro disco protegge le tue foto.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Non staccare il telefono né il disco con le copie. Se succede, l’eliminazione si ferma e non riprende da sola.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Non staccare né il telefono né il disco. Se il cavo si stacca, il lavoro aspetta e poi riprende.";
-"Do the same with all other files" = "Fai lo stesso con tutti gli altri file";
 "Documents" = "Documenti";
 "does not share its files yet" = "non condivide ancora i suoi file";
 "Done" = "Fatto";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "I file su un iPhone non si possono modificare via cavo.";
 "Files on the phone are being changed. The list comes back afterwards." = "I file sul telefono sono in fase di modifica. L’elenco tornerà al termine.";
 "Files over {0} can only be viewed." = "I file oltre {0} si possono solo visualizzare.";
+"Files that already exist: {0}" = "File già presenti: {0}";
 "Files with a copy on another disk are chosen too" = "Sono scelti anche i file con una copia su un altro disco";
 "Files with a verified copy: {0}" = "File con copia verificata: {0}";
 "Files with identical content" = "File con contenuto identico";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "solo nel cloud";
 "Only in the selection" = "Solo nella selezione";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a sinistra: {0} · solo a destra: {1} (verde) · diversi: {2} (blu = più recente)";
-"Only older" = "Solo più vecchi";
 "Open" = "Apri";
 "Open a folder of the phone first." = "Apri prima una cartella del telefono.";
 "Open in another program" = "Apri in un altro programma";
@@ -494,6 +493,7 @@
 "Replace" = "Sostituisci";
 "Replace All" = "Sostituisci tutto";
 "Replace files on the server?" = "Sostituire i file sul server?";
+"Replace only files that are older" = "Sostituisci solo i file meno recenti";
 "Replace with:" = "Sostituisci con:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "I file sostituiti vanno nel Cestino e Ctrl+Z li ripristina.";
 "Replaced files stay on this computer for 30 days: {0}" = "I file sostituiti restano su questo computer per 30 giorni: {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Barra laterale";
 "Size" = "Dimensione";
 "Size of one part in MB:" = "Dimensione di una parte in MB:";
-"Skip" = "Salta";
 "Skip these" = "Ignora";
 "Skip verifying" = "Salta la verifica";
 "Smaller subtitles" = "Sottotitoli più piccoli";
@@ -674,6 +673,7 @@
 "They have the same name and size. Nobody compared their content." = "Hanno lo stesso nome e la stessa dimensione. Il contenuto non è stato confrontato.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Non si può annullare. I file eliminati via cavo non vanno nel cestino del telefono.";
 "This disk has no Recycle Bin." = "Questo disco non ha un Cestino.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "Questo disco non ha un Cestino. I file sostituiti non si possono recuperare.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Questo disco ha il formato FAT32, che non può contenerli, quindi restano sul telefono. Scegli un disco exFAT o NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Nel frattempo questo file è cambiato sul telefono. Salvare la tua versione accanto?";
 "This file is only in the cloud. Open it to download it." = "Questo file è solo nel cloud. Aprilo per scaricarlo.";
@@ -768,7 +768,7 @@
 "{0} short" = "Mancano {0}";
 "{0}, files: {1}" = "{0}, file: {1}";
 "“Continue” goes on where it stopped." = "“Continua” riprende da dove si è fermato.";
-"“{0}” already exists here." = "“{0}” esiste già qui.";
+"“{0}” already contains:" = "“{0}” contiene già:";
 "“{0}” already exists." = "“{0}” esiste già.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” alla riga {1} non esiste in {2}.";
 "← Copy to Left Panel" = "← Copia nel pannello sinistro";

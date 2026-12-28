@@ -130,52 +130,57 @@ public static class DialogsService
 
     public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel }
 
-    public static (ConflictResolution Action, bool ApplyAll) ShowConflictDialog(Window owner, string sourcePath, string targetPath)
+    /// <summary>A file that arrives and the one that is already there.</summary>
+    public sealed class Conflict
     {
-        var source = new FileInfo(SafeCopy.Long(sourcePath));
-        var target = new FileInfo(SafeCopy.Long(targetPath));
-        double difference = (source.LastWriteTimeUtc - target.LastWriteTimeUtc).TotalSeconds;
-        var win = Ui.Dialog(owner, T("Copy"), 680);
-
-        Border Card(string label, FileInfo file, string path, bool newer)
+        public Conflict(string name, string to, long size, long oldSize, DateTime time, DateTime oldTime)
         {
-            var s = new StackPanel();
-            s.Children.Add(Ui.Text(label + (newer ? " · " + T("Newer") : Math.Abs(difference) <= 2 ? " · " + T("same date") : ""), newer ? "AccentGreen" : "TextSecondary", 12, bold: true));
-            var size = Ui.Text(FileEntryItem.FormatBytes(file.Length), size: 15, bold: true);
-            size.Margin = new Thickness(0, 6, 0, 2);
-            s.Children.Add(size);
-            s.Children.Add(Ui.Note(file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")));
-            var folder = Ui.Note(Path.GetDirectoryName(path) ?? "");
-            folder.TextWrapping = TextWrapping.NoWrap;
-            folder.TextTrimming = TextTrimming.CharacterEllipsis;
-            folder.ToolTip = folder.Text;
-            folder.Margin = new Thickness(0, 6, 0, 0);
-            s.Children.Add(folder);
-            var card = new Border { Child = s, CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 12), BorderThickness = new Thickness(newer ? 2 : 1) };
-            card.SetResourceReference(Border.BackgroundProperty, "BgSurface");
-            card.SetResourceReference(Border.BorderBrushProperty, newer ? "AccentGreen" : "BorderSubtle");
-            return card;
+            To = to;
+            Name = name;
+            double newer = (time - oldTime).TotalSeconds;
+            (IsNewer, IsOlder) = (newer > 2, newer < -2);
+            string Words(long bytes, DateTime when, bool stands) => $"{when:yyyy-MM-dd HH:mm}  {FileEntryItem.FormatBytes(bytes)}"
+                + (stands ? " · " + T("Newer").ToLower() : IsNewer || IsOlder ? "" : " · " + T("same date"));
+            (Arriving, There) = (Words(size, time, IsNewer), Words(oldSize, oldTime, IsOlder));
         }
 
-        var cards = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(-5, 14, -5, 0) };
-        foreach (var card in new[] { Card(T("Arriving"), source, sourcePath, difference > 2), Card(T("Already there"), target, targetPath, difference < -2) })
-        {
-            card.Margin = new Thickness(5, 0, 5, 0);
-            cards.Children.Add(card);
-        }
+        public string To { get; }
+        /// <summary>With the folders below the one that gets the files.</summary>
+        public string Name { get; }
+        public string Arriving { get; }
+        public string There { get; }
+        public bool IsNewer { get; }
+        public bool IsOlder { get; }
+    }
 
-        var all = Ui.Check(T("Do the same with all other files"), false);
-        all.Margin = new Thickness(0, 14, 0, 0);
-        var note = Ui.Note(T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back."));
+    /// <summary>Shows all files that would be replaced and asks once for all of them.</summary>
+    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list)
+    {
+        var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
+        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 225), (T("Already there"), nameof(Conflict.There), 225));
+        table.MaxHeight = 300;
+        table.ItemsSource = list;
+        foreach (var (column, newer) in new[] { (1, nameof(Conflict.IsNewer)), (2, nameof(Conflict.IsOlder)) })
+        {
+            var stands = new DataTrigger { Binding = new System.Windows.Data.Binding(newer), Value = true };
+            stands.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("AccentGreen")));
+            var look = new Style(typeof(TextBlock), ((DataGridTextColumn)table.Columns[column]).ElementStyle);
+            look.Triggers.Add(stands);
+            ((DataGridTextColumn)table.Columns[column]).ElementStyle = look;
+        }
+        var older = Ui.Check(T("Replace only files that are older"), false);
+        older.Margin = new Thickness(0, 14, 0, 0);
+        var note = Ui.Note(T(FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
         note.Margin = new Thickness(0, 10, 0, 0);
-        if (!FileSystemService.HasRecycleBin(targetPath)) note.Text = T("This disk has no Recycle Bin.");
 
         var chosen = ConflictResolution.Cancel;
         Button Choose(string text, ConflictResolution r, bool main = false) => Ui.Button(win, text, () => { chosen = r; win.DialogResult = true; }, main);
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already exists here.", Path.GetFileName(targetPath)), size: 15, bold: true), cards, all, note,
-            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip"), ConflictResolution.Skip), Choose(T("Only older"), ConflictResolution.ReplaceOlder), Choose(T("Keep both"), ConflictResolution.KeepBoth), Choose(T("Replace"), ConflictResolution.Replace, main: true)));
+        var both = Choose(T("Keep both"), ConflictResolution.KeepBoth, main: true);
+        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\')) is { Length: > 0 } name ? name : folder)), table, older, note,
+            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip these"), ConflictResolution.Skip), Choose(T("Replace"), ConflictResolution.Replace), both));
+        win.Loaded += (_, _) => both.Focus();
         win.ShowDialog();
-        return (chosen, all.IsChecked == true);
+        return chosen == ConflictResolution.Replace && older.IsChecked == true ? ConflictResolution.ReplaceOlder : chosen;
     }
 
     /// <returns>True to replace, false to leave out the files that exist, null to cancel.</returns>

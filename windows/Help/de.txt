@@ -98,11 +98,11 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 - Beim Bewegen auf ein anderes Volume verschwinden die Originale erst, wenn die Kopien dort sicher gespeichert sind. Fehlender Platz wird vor dem Kopieren gemeldet.
 
 # conflict Wenn eine Datei schon existiert
-Das Fenster zeigt beide Dateien mit Datum und Größe und sagt, welche neuer ist. [Do the same with all other files] beantwortet auch die übrigen.
+Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Größe, und sagt, welche neuer ist.
 | [Keep both] | Die ankommende Datei erhält einen neuen Namen.
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
-| [Only older] | Neuere Dateien bleiben, wie sie sind.
-| [Skip] | Diese Dateien werden nicht kopiert, alle anderen schon.
+| [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
+| [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
 | [Cancel] | Es wird nichts kopiert.
 > Ersetzte Dateien kommen in den Papierkorb, und {undo:} holt sie zurück.
 

@@ -128,10 +128,10 @@ The app shows the date and size of both files and marks the newer one. You choos
 |---|---|
 | **Keep both** | The arriving file gets a new name |
 | **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin, and undo brings it back |
-| **Replace only older** (**Windows:** **Only older**) | Only files older than the arriving ones are replaced |
+| **Replace only older** | Only files older than the arriving ones are replaced |
 | **Skip** | The existing file stays as it is |
 
-The window on **macOS** and **Ubuntu** covers all conflicts at once. On **Windows** you decide file by file, or tick **Do the same with all other files**.
+One window covers all conflicts at once.
 
 ## 6. Creating, renaming, deleting, undoing
 

@@ -57,7 +57,7 @@ public partial class MainWindow
         await TransferService.RunAsync(sources, dest, isMove,
             j => { job = j; TransferService.Jobs.Insert(0, j); },
             () => { },
-            askAboutConflicts ? (src, dst) => Dispatcher.Invoke(() => DialogsService.ShowConflictDialog(this, src, dst)) : null);
+            askAboutConflicts ? list => Dispatcher.Invoke(() => DialogsService.ShowConflicts(this, dest, list)) : null);
         FileSystemService.InvalidateFolderSize(dest);
         foreach (var s in sources) FileSystemService.InvalidateFolderSize(s.Path);
         _ = RefreshDrivesAsync();

@@ -98,11 +98,11 @@ I trasferimenti avvengono in background e puoi continuare a lavorare. Ognuno mos
 - Quando sposti file su un altro disco, gli originali spariscono solo dopo che le copie sono state scritte. Lo spazio insufficiente viene segnalato prima della copia.
 
 # conflict Quando un file esiste già
-La finestra mostra i due file con data e dimensione e dice quale è più recente. [Do the same with all other files] risponde anche per gli altri.
+Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e dimensione, e dice qual è il più recente.
 | [Keep both] | Il file in arrivo riceve un nuovo nome.
 | [Replace] | Il file in arrivo prende il posto di quello vecchio.
-| [Only older] | I file più recenti restano come sono.
-| [Skip] | Questi file non vengono copiati, tutti gli altri sì.
+| [Replace only files that are older] | I file più recenti restano come sono.
+| [Skip these] | Questi file non vengono copiati, tutti gli altri sì.
 | [Cancel] | Non viene copiato nulla.
 > I file sostituiti vanno nel Cestino e {undo:} li riporta indietro.
 

@@ -98,11 +98,11 @@ Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje prů
 - Při přesunu na jiný disk originály zmizí, až když jsou tam kopie bezpečně zapsané. Nedostatek místa se ohlásí před kopírováním.
 
 # conflict Když soubor už existuje
-Okno ukáže oba soubory s datem a velikostí a řekne, který je novější. [Do the same with all other files] odpoví i za ostatní.
+Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a velikostí, a řekne, který je novější.
 | [Keep both] | Příchozí soubor dostane nový název.
 | [Replace] | Příchozí soubor nahradí ten starý.
-| [Only older] | Novější soubory zůstanou, jak jsou.
-| [Skip] | Tyto soubory se nezkopírují, všechny ostatní ano.
+| [Replace only files that are older] | Novější soubory zůstanou, jak jsou.
+| [Skip these] | Tyto soubory se nezkopírují, všechny ostatní ano.
 | [Cancel] | Nezkopíruje se nic.
 > Nahrazené soubory jdou do koše a {undo:} je vrátí.
 

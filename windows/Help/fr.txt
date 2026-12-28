@@ -98,11 +98,11 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 - Lors d’un déplacement vers un autre disque, les originaux ne disparaissent qu’une fois les copies bien écrites. Le manque d’espace est signalé avant la copie.
 
 # conflict Quand un fichier existe déjà
-La fenêtre montre les deux fichiers avec leur date et leur taille et indique lequel est le plus récent. [Do the same with all other files] répond aussi pour les autres.
+Une seule fenêtre montre tous les fichiers présents des deux côtés, avec date et taille, et indique le plus récent.
 | [Keep both] | Le fichier qui arrive reçoit un nouveau nom.
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
-| [Only older] | Les fichiers plus récents restent tels quels.
-| [Skip] | Ces fichiers ne sont pas copiés, les autres le sont.
+| [Replace only files that are older] | Les fichiers plus récents restent tels quels.
+| [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.
 | [Cancel] | Rien n’est copié.
 > Les fichiers remplacés vont dans la Corbeille et {undo:} les rétablit.
 

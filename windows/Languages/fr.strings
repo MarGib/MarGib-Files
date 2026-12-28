@@ -177,7 +177,6 @@
 "Disks fail too. A second copy on another disk protects your photos." = "Les disques tombent aussi en panne. Une deuxième copie sur un autre disque protège vos photos.";
 "Do not unplug the phone or the disk with the copies. If that happens, deleting stops and does not go on by itself." = "Ne débranchez ni le téléphone ni le disque contenant les copies. Sinon la suppression s’arrête et ne reprend pas toute seule.";
 "Do not unplug the phone or the disk. If the cable comes loose, the work waits and goes on." = "Ne débranchez ni le téléphone ni le disque. Si le câble se détache, le travail attend puis reprend.";
-"Do the same with all other files" = "Faire de même pour tous les autres fichiers";
 "Documents" = "Documents";
 "does not share its files yet" = "ne partage pas encore ses fichiers";
 "Done" = "Terminé";
@@ -220,6 +219,7 @@
 "Files on an iPhone cannot be changed over the cable." = "Les fichiers d’un iPhone ne peuvent pas être modifiés par le câble.";
 "Files on the phone are being changed. The list comes back afterwards." = "Des fichiers sont en cours de modification sur le téléphone. La liste reviendra ensuite.";
 "Files over {0} can only be viewed." = "Les fichiers de plus de {0} peuvent seulement être consultés.";
+"Files that already exist: {0}" = "Fichiers déjà présents : {0}";
 "Files with a copy on another disk are chosen too" = "Les fichiers ayant une copie sur un autre disque sont aussi choisis";
 "Files with a verified copy: {0}" = "Fichiers avec une copie vérifiée : {0}";
 "Files with identical content" = "Fichiers au contenu identique";
@@ -405,7 +405,6 @@
 "only in the cloud|file" = "uniquement dans le cloud";
 "Only in the selection" = "Seulement dans la sélection";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Seulement à gauche : {0} · à droite : {1} (vert) · différents : {2} (bleu = plus récent)";
-"Only older" = "Plus anciens";
 "Open" = "Ouvrir";
 "Open a folder of the phone first." = "Ouvrez d’abord un dossier du téléphone.";
 "Open in another program" = "Ouvrir dans un autre programme";
@@ -494,6 +493,7 @@
 "Replace" = "Remplacer";
 "Replace All" = "Tout remplacer";
 "Replace files on the server?" = "Remplacer les fichiers sur le serveur ?";
+"Replace only files that are older" = "Remplacer seulement les fichiers plus anciens";
 "Replace with:" = "Remplacer par :";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Les fichiers remplacés vont dans la Corbeille et Ctrl+Z les restaure.";
 "Replaced files stay on this computer for 30 days: {0}" = "Les fichiers remplacés restent 30 jours sur cet ordinateur : {0}";
@@ -556,7 +556,6 @@
 "Sidebar" = "Barre latérale";
 "Size" = "Taille";
 "Size of one part in MB:" = "Taille d’une partie en Mo :";
-"Skip" = "Ignorer";
 "Skip these" = "Ignorer";
 "Skip verifying" = "Ignorer la vérification";
 "Smaller subtitles" = "Sous-titres plus petits";
@@ -674,6 +673,7 @@
 "They have the same name and size. Nobody compared their content." = "Ils ont le même nom et la même taille. Leur contenu n’a pas été comparé.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Cette action est irréversible. Les fichiers supprimés par câble ne vont pas dans la corbeille du téléphone.";
 "This disk has no Recycle Bin." = "Ce disque n’a pas de Corbeille.";
+"This disk has no Recycle Bin. Replaced files cannot be brought back." = "Ce disque n’a pas de Corbeille. Les fichiers remplacés ne peuvent pas être récupérés.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Ce disque est au format FAT32, qui ne peut pas les contenir : ils restent sur le téléphone. Choisissez un disque en exFAT ou NTFS.";
 "This file changed on the phone in the meantime. Save yours next to it?" = "Ce fichier a changé entre-temps sur le téléphone. Enregistrer votre version à côté ?";
 "This file is only in the cloud. Open it to download it." = "Ce fichier est uniquement dans le cloud. Ouvrez-le pour le télécharger.";
@@ -768,7 +768,7 @@
 "{0} short" = "Il manque {0}";
 "{0}, files: {1}" = "{0}, fichiers : {1}";
 "“Continue” goes on where it stopped." = "« Continuer » reprend là où la copie s’est arrêtée.";
-"“{0}” already exists here." = "« {0} » existe déjà ici.";
+"“{0}” already contains:" = "« {0} » contient déjà :";
 "“{0}” already exists." = "« {0} » existe déjà.";
 "“{0}” in line {1} does not exist in {2}." = "« {0} », ligne {1}, n’existe pas dans {2}.";
 "← Copy to Left Panel" = "← Copier dans le panneau gauche";

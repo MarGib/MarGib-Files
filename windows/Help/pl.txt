@@ -98,11 +98,11 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 - Przy przenoszeniu na inny dysk oryginały znikają dopiero wtedy, gdy kopie są tam bezpiecznie zapisane. Brak miejsca aplikacja zgłasza przed kopiowaniem.
 
 # conflict Gdy plik już istnieje
-Okno pokazuje oba pliki z datą i rozmiarem i mówi, który jest nowszy. [Do the same with all other files] odpowiada też za pozostałe.
+Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem, i mówi, który jest nowszy.
 | [Keep both] | Przybywający plik dostaje nową nazwę.
 | [Replace] | Przybywający plik zajmuje miejsce starego.
-| [Only older] | Nowsze pliki zostają bez zmian.
-| [Skip] | Te pliki nie są kopiowane, pozostałe tak.
+| [Replace only files that are older] | Nowsze pliki zostają bez zmian.
+| [Skip these] | Te pliki nie są kopiowane, pozostałe tak.
 | [Cancel] | Nic nie jest kopiowane.
 > Zastąpione pliki trafiają do Kosza, a {undo:} je przywraca.
 

@@ -98,11 +98,11 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 - When you move files to another disk, the originals go only after the copies are safely written there. Too little space is reported before copying starts.
 
 # conflict When a file already exists
-The window shows both files with their dates and sizes and says which one is newer. [Do the same with all other files] answers for the rest as well.
+One window shows all files that exist on both sides, with date and size, and says which one is newer.
 | [Keep both] | The arriving file gets a new name.
 | [Replace] | The arriving file takes the place of the old one.
-| [Only older] | Newer files stay as they are.
-| [Skip] | These files are not copied, all others are.
+| [Replace only files that are older] | Newer files stay as they are.
+| [Skip these] | These files are not copied, all others are.
 | [Cancel] | Nothing is copied.
 > Replaced files go to the Recycle Bin, and {undo:} brings them back.
 
