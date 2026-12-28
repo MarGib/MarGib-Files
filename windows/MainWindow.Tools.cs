@@ -167,7 +167,7 @@ public partial class MainWindow
     private async void BtnSplit_Click(object sender, RoutedEventArgs e)
     {
         if (!OneLocalFile(out var item)) return;
-        string? answer = DialogsService.PromptText(this, T("Split file"), T("Size of one part in MB:"), "10");
+        string? answer = DialogsService.PromptText(this, T("Split file"), T("Size of one part in MB:"), StartValues.SplitMegabytes.ToString());
         if (answer == null) return;
         if (!int.TryParse(answer, out int mb) || mb < 1) { ShowToast(T("Enter a number of megabytes.")); return; }
         if (item.SizeBytes / (mb * 1024L * 1024) >= 999) { ShowProblem(T("Split file"), T("That would make more than 999 parts. Choose a larger size.")); return; }
@@ -249,7 +249,7 @@ public partial class MainWindow
 
     private void SelectByPattern(bool select)
     {
-        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), "*.jpg");
+        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), StartValues.Pattern);
         ActiveGrid.Focus();
         if (string.IsNullOrWhiteSpace(pattern)) return;
         var grid = ActiveGrid;

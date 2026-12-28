@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     private bool _showHidden;
     private bool _showPreviewPane;
     private bool _confirmDelete = true;
-    private string _defaultSort = "date_desc";
+    private string _defaultSort = StartValues.Sort;
     private string _leftSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _leftSortDir = System.ComponentModel.ListSortDirection.Descending;
     private string _rightSortMember = "Modified";
@@ -85,7 +85,7 @@ public partial class MainWindow : Window
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
-        _rightTabs.Add(new PanelTabState { Path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) is { Length: > 0 } desktop ? desktop : home });
+        _rightTabs.Add(new PanelTabState { Path = Path.Combine(home, "Downloads") is var downloads && Directory.Exists(downloads) ? downloads : home });
 
         DefineCommands();
         foreach (var (button, id) in ToolbarButtons) Controls.Symbols.Learn(id, ((System.Windows.Shapes.Path)button.Content).Data);

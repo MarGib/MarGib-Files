@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using MarGibFiles.Controls;
+using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
@@ -429,7 +430,7 @@ public partial class MainWindow
     private void BuildKeyBar()
     {
         KeyBar.Children.Clear();
-        foreach (var (id, title) in new[] { ("rename", "Rename"), ("view", "View"), ("edit", "Edit"), ("copyToOther", "Copy"), ("moveToOther", "Move"), ("newFolder", "New Folder"), ("moveToTrash", "Delete"), ("quickLook", "Quick Look") })
+        foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
             var key = new TextBlock { Text = ShowKeys(command.KeyText), FontSize = 11.5, FontWeight = FontWeights.SemiBold };

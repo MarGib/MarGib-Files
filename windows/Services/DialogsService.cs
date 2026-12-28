@@ -200,7 +200,7 @@ public static class DialogsService
 
         var list = new ListBox { DisplayMemberPath = "Name", Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
         var name = Ui.Input();
-        var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, "FTPS");
+        var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, StartValues.Protocol);
         var host = Ui.Input();
         var port = Ui.Input("21");
         var user = Ui.Input();

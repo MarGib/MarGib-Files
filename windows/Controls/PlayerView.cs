@@ -9,6 +9,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
+using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
@@ -23,10 +24,9 @@ namespace MarGibFiles.Controls;
 internal sealed class PlayerView : Grid, IDisposable
 {
     private const string PlaySign = "", PauseSign = "", SoundSign = "", MutedSign = "", RotateSign = "", SubtitleSign = "", FullScreenSign = "";
-    private static readonly double[] Speeds = { 0.5, 0.75, 1, 1.25, 1.5, 2 };
 
     // Volume, speed and the size of subtitles stay the same for the next film
-    private static double _volume = 0.85, _speed = 1, _textSize = 24;
+    private static double _volume = StartValues.Volume, _speed = StartValues.Speed, _textSize = 24;
     private static bool _isMuted;
     private static SpectrumView.Kind _kind;
 
@@ -326,7 +326,7 @@ internal sealed class PlayerView : Grid, IDisposable
         _now.Text = Clock(seconds);
     }
 
-    private void ShowSpeeds() => ShowMenu(_speedButton, Speeds.Select(s => MakeItem($"{s}×", () =>
+    private void ShowSpeeds() => ShowMenu(_speedButton, StartValues.Speeds.Select(s => MakeItem($"{s}×", () =>
     {
         _media.Speed = _speed = s;
         _speedButton.Content = $"{s}×";

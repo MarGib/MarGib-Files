@@ -285,6 +285,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
+        StartValues.Upgrade(map);
         string Text(string key, string otherwise) => map.TryGetValue(key, out var v) && v.Length > 0 ? v : otherwise;
         bool Flag(string key, bool otherwise) => map.TryGetValue(key, out var v) ? v == "1" : otherwise;
         double Number(string key, double otherwise, double min, double max) =>
@@ -292,27 +293,27 @@ public partial class MainWindow
 
         if (map.ContainsKey("lang")) SetLanguage(map["lang"]);
         // Before the themes got names, "dark" was today's Dark Ocean
-        ThemeService.Apply(Text("theme2", map.TryGetValue("theme", out var old) ? (old == "light" ? "light" : "ocean") : "system"));
-        _toolbarIconStyle = Text("toolbarIcons", "color") is var icons && IconStyles.Any(s => s.Id == icons) ? icons : "color";
-        _defaultSort = Text("defaultSort", _defaultSort);
-        _showHidden = Flag("hidden", false);
-        _confirmDelete = Flag("confirmDelete", false);
-        _foldersFirst = Flag("foldersFirst", true);
-        _typingFilters = Flag("typingFilters", true);
-        _autoSizes = Flag("autoSizes", true);
-        _checkUpdates = Flag("checkUpdates", true);
-        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", true);
-        (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", true), Flag("editorColors", true));
-        (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", false), Flag("editorMarks", false));
-        EditorOptions.TextSize = Number("editorSize", 13, 8, 36);
-        _sidebarVisible = Flag("sidebar", true);
-        _showPreviewPane = Flag("preview", false);
-        _showCommandLine = Flag("commandLine", true);
-        _showKeyBar = Flag("keyBar", true);
-        _showToolbar = Flag("toolbar", true);
-        TransferService.SpeedLimitMbps = Number("speedLimit", 0, 0, 10_000);
-        GridLeft.FontSize = GridRight.FontSize = Number("fontSize", 12, 9, 24);
-        GridLeft.TipDelay = GridRight.TipDelay = TimeSpan.FromMilliseconds(Number("tooltipDelay", 1800, 100, 10_000));
+        ThemeService.Apply(Text("theme2", map.TryGetValue("theme", out var old) ? (old == "light" ? "light" : "ocean") : StartValues.Theme));
+        _toolbarIconStyle = Text("toolbarIcons", StartValues.ToolbarIcons) is var icons && IconStyles.Any(s => s.Id == icons) ? icons : StartValues.ToolbarIcons;
+        _defaultSort = Text("defaultSort", StartValues.Sort);
+        _showHidden = Flag("hidden", StartValues.HiddenFiles);
+        _confirmDelete = Flag("confirmDelete", StartValues.AskBeforeTrash);
+        _foldersFirst = Flag("foldersFirst", StartValues.FoldersFirst);
+        _typingFilters = Flag("typingFilters", StartValues.TypingFilters);
+        _autoSizes = Flag("autoSizes", StartValues.FolderSizes);
+        _checkUpdates = Flag("checkUpdates", StartValues.CheckUpdates);
+        GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", StartValues.Attributes);
+        (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", StartValues.EditorNumbers), Flag("editorColors", StartValues.EditorColors));
+        (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", StartValues.EditorWraps), Flag("editorMarks", StartValues.EditorMarks));
+        EditorOptions.TextSize = Number("editorSize", StartValues.EditorTextSize, 8, 36);
+        _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
+        _showPreviewPane = Flag("preview", StartValues.Preview);
+        _showCommandLine = Flag("commandLine", StartValues.CommandLine);
+        _showKeyBar = Flag("keyBar", StartValues.KeyBar);
+        _showToolbar = Flag("toolbar", StartValues.Toolbar);
+        TransferService.SpeedLimitMbps = Number("speedLimit", StartValues.SpeedLimit, 0, 10_000);
+        GridLeft.FontSize = GridRight.FontSize = Number("fontSize", StartValues.ListTextSize, 9, 24);
+        GridLeft.TipDelay = GridRight.TipDelay = TimeSpan.FromMilliseconds(Number("tooltipDelay", StartValues.TooltipDelay, 100, 10_000));
 
         var widths = Text("columns", "").Split(',');
         for (int i = 1; i < GridLeft.Columns.Count && i < widths.Length; i++)
@@ -343,6 +344,7 @@ public partial class MainWindow
             WindowStartupLocation = WindowStartupLocation.Manual;
             (Left, Top, Width, Height) = (x, y, width, height);
         }
+        else (Width, Height) = (Math.Min(Width, SystemParameters.WorkArea.Width), Math.Min(Height, SystemParameters.WorkArea.Height));
         if (Flag("maximized", false)) WindowState = WindowState.Maximized;
     }
 
@@ -356,7 +358,7 @@ public partial class MainWindow
         static string Number(double d) => d.ToString("0.###", CultureInfo.InvariantCulture);
         var lines = new List<string>
         {
-            $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
+            "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
             $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",

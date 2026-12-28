@@ -3,6 +3,7 @@ using System.IO;
 using System.Windows;
 using MarGibFiles.Controls;
 using MarGibFiles.Editing;
+using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
@@ -10,8 +11,8 @@ namespace MarGibFiles.Services;
 /// <summary>What the editor remembers for the next file.</summary>
 public static class EditorOptions
 {
-    public static bool ShowsNumbers = true, ShowsColors = true, Wraps, ShowsMarks;
-    public static double TextSize = 13;
+    public static bool ShowsNumbers, ShowsColors, Wraps, ShowsMarks;
+    public static double TextSize = StartValues.EditorTextSize;
     public static event Action? Changed;
     public static void Tell() => Changed?.Invoke();
 }
