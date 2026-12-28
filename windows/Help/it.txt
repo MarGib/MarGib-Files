@@ -242,6 +242,27 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 ^macros: | Conserva i comandi che usi spesso. `{dir}` indica la cartella attuale, per esempio `tree {dir}`.
 > I comandi vengono eseguiti con i tuoi permessi. Aggiungi solo quelli che capisci.
 
+# git Repository Git
+Quando una cartella appartiene a un repository Git, il suo branch appare accanto al percorso: il numero di file modificati, ↑ i commit da inviare e ↓ da scaricare. Fai clic per cambiare branch o crearne uno nuovo. I file modificati hanno un segno colorato nell’elenco: verde è nuovo, ambra modificato, viola rinominato, rosso eliminato o in conflitto.
+^gitWindow: | Scegli i file, descrivi cosa è cambiato e premi [Commit|Git]. `Ctrl+Enter` fa lo stesso. Lì ci sono anche la cronologia e i branch.
+^gitDiff: | Le righe tolte sono rosse, quelle aggiunte verdi.
+^gitHistory: | Chi l’ha modificato, quando e perché.
+^gitOnlyChanged: | Nasconde tutto ciò che non è cambiato dall’ultimo commit.
+^gitFetch: | Chiede che cosa c’è di nuovo. I tuoi file non cambiano.
+^gitPull: | Porta i nuovi commit su questo computer.
+^gitPush: | Invia i tuoi commit. Un nuovo branch appare anche sul server.
+^gitOpenPage: | Apre la pagina nel browser.
+^gitCopyLink: | L’indirizzo di questa precisa versione, da dare a qualcun altro.
+^gitRestore: | Torna all’ultimo commit. Il file attuale va nel Cestino.
+- Un commit resta su questo computer finché non lo invii.
+- I file che possono contenere una password e quelli molto grandi non sono scelti finché non li spunti.
+- Se sul server e su questo computer ci sono modifiche diverse, non cambia nulla. L’app mostra il comando che le unisce.
+- È Git ad accedere al server. L’app non chiede quella password e non la conserva.
+- Alcuni repository hanno programmi propri che Git eseguirebbe. L’app li mostra e prima chiede. Le cartelle di cui ti fidi sono nelle impostazioni.
+| [Show Git in folders] | Il branch accanto al percorso e i segni nell’elenco.
+| [Dim files that Git ignores] | I file che non appartengono al repository sono più chiari.
+> L’app usa il Git installato in Windows, versione 2.26 o successiva. Se manca, il menu [Git] mostra come installarlo. Non sovrascrive mai la cronologia sul server e non butta mai via le modifiche.
+
 == L’app
 # settings Impostazioni
 ^settings: | Temi, icone, lingua, dimensione del testo, ordinamento e conferme. Le modifiche valgono subito. La lingua è quella di Windows finché non ne scegli un’altra.

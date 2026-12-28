@@ -242,6 +242,27 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 ^macros: | Bewaart de opdrachten die je vaak gebruikt. `{dir}` staat voor de huidige map, bijvoorbeeld `tree {dir}`.
 > Opdrachten worden met jouw rechten uitgevoerd. Voeg alleen toe wat je begrijpt.
 
+# git Git-repository’s
+Hoort een map bij een Git-repository, dan staat de branch naast het pad: het aantal gewijzigde bestanden, ↑ commits om te sturen en ↓ om op te halen. Klik erop om van branch te wisselen of een nieuwe te maken. Gewijzigde bestanden hebben in de lijst een gekleurd teken: groen is nieuw, amber gewijzigd, violet hernoemd, rood verwijderd of in conflict.
+^gitWindow: | Kies bestanden, beschrijf wat er is gewijzigd en druk op [Commit|Git]. `Ctrl+Enter` doet hetzelfde. De geschiedenis en de branches staan daar ook.
+^gitDiff: | Verwijderde regels zijn rood, toegevoegde groen.
+^gitHistory: | Wie het heeft gewijzigd, wanneer en waarom.
+^gitOnlyChanged: | Verbergt alles wat sinds de laatste commit niet is gewijzigd.
+^gitFetch: | Vraagt wat daar nieuw is. Je bestanden veranderen niet.
+^gitPull: | Haalt de nieuwe commits naar deze computer.
+^gitPush: | Stuurt je commits. Een nieuwe branch verschijnt ook op de server.
+^gitOpenPage: | Opent de pagina in de browser.
+^gitCopyLink: | Het adres van precies deze versie, om aan iemand anders te geven.
+^gitRestore: | Gaat terug naar de laatste commit. Het huidige bestand gaat naar de Prullenbak.
+- Een commit blijft op deze computer totdat je hem stuurt.
+- Bestanden die een wachtwoord kunnen bevatten en heel grote bestanden zijn pas gekozen als je ze aanvinkt.
+- Zijn er verschillende wijzigingen op de server en op deze computer, dan verandert er niets. De app toont de opdracht die ze samenvoegt.
+- Git meldt zich zelf aan bij de server. De app vraagt niet om dat wachtwoord en bewaart het niet.
+- Sommige repository’s hebben eigen programma’s die Git zou starten. De app toont ze en vraagt het eerst. De mappen die je vertrouwt staan in de instellingen.
+| [Show Git in folders] | De branch naast het pad en de tekens in de lijst.
+| [Dim files that Git ignores] | Bestanden die niet bij de repository horen zijn bleker.
+> De app gebruikt de Git die in Windows is geïnstalleerd, versie 2.26 of nieuwer. Ontbreekt die, dan toont het menu [Git] hoe je hem installeert. De app overschrijft nooit de geschiedenis op de server en gooit nooit wijzigingen weg.
+
 == De app
 # settings Instellingen
 ^settings: | Thema’s, knoppen, taal, tekstgrootte, sortering en vragen. Wijzigingen gelden meteen. De taal is die van Windows, tot je een andere kiest.

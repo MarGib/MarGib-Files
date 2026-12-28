@@ -242,6 +242,27 @@ Les fichiers chiffrés ici s’ouvrent dans la version pour macOS, et inversemen
 ^macros: | Conserve les commandes que vous utilisez souvent. `{dir}` désigne le dossier actuel, par exemple `tree {dir}`.
 > Les commandes s’exécutent avec vos propres droits. N’ajoutez que celles que vous comprenez.
 
+# git Dépôts Git
+Quand un dossier appartient à un dépôt Git, sa branche s’affiche à côté du chemin : le nombre de fichiers modifiés, ↑ les commits à envoyer et ↓ à récupérer. Cliquez dessus pour changer de branche ou en créer une. Les fichiers modifiés portent un signe de couleur dans la liste : vert pour nouveau, ambre pour modifié, violet pour renommé, rouge pour supprimé ou en conflit.
+^gitWindow: | Choisissez les fichiers, décrivez ce qui a changé et appuyez sur [Commit|Git]. `Ctrl+Enter` fait de même. L’historique et les branches s’y trouvent aussi.
+^gitDiff: | Les lignes supprimées sont rouges, les lignes ajoutées vertes.
+^gitHistory: | Qui l’a modifié, quand et pourquoi.
+^gitOnlyChanged: | Masque tout ce qui n’a pas changé depuis le dernier commit.
+^gitFetch: | Demande ce qu’il y a de nouveau. Vos fichiers ne changent pas.
+^gitPull: | Apporte les nouveaux commits sur cet ordinateur.
+^gitPush: | Envoie vos commits. Une nouvelle branche apparaît aussi sur le serveur.
+^gitOpenPage: | Ouvre la page dans le navigateur.
+^gitCopyLink: | L’adresse de cette version précise, à donner à quelqu’un.
+^gitRestore: | Revient au dernier commit. Le fichier actuel va dans la Corbeille.
+- Un commit reste sur cet ordinateur jusqu’à ce que vous l’envoyiez.
+- Les fichiers qui peuvent contenir un mot de passe et les très gros fichiers ne sont choisis que si vous les cochez.
+- S’il y a des modifications différentes sur le serveur et sur cet ordinateur, rien n’est changé. L’app montre la commande qui les fusionne.
+- C’est Git qui se connecte au serveur. L’app ne demande pas ce mot de passe et ne le garde pas.
+- Certains dépôts apportent leurs propres programmes, que Git lancerait. L’app les montre et demande d’abord. Les dossiers de confiance figurent dans les réglages.
+| [Show Git in folders] | La branche à côté du chemin et les signes dans la liste.
+| [Dim files that Git ignores] | Les fichiers qui n’appartiennent pas au dépôt sont plus pâles.
+> L’app utilise le Git installé dans Windows, version 2.26 ou plus récente. S’il manque, le menu [Git] montre comment l’installer. Elle n’écrase jamais l’historique du serveur et ne jette jamais de modifications.
+
 == L’application
 # settings Réglages
 ^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de Windows tant que vous n’en choisissez pas une autre.

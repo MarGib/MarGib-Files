@@ -242,6 +242,27 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 ^macros: | Przechowuje często używane polecenia. `{dir}` oznacza bieżący folder, na przykład `tree {dir}`.
 > Polecenia działają z Twoimi uprawnieniami. Dodawaj tylko te, które rozumiesz.
 
+# git Repozytoria Git
+Gdy folder należy do repozytorium Git, obok ścieżki widać jego gałąź: liczbę zmienionych plików, ↑ zatwierdzenia do wysłania i ↓ do pobrania. Kliknij ją, żeby zmienić gałąź albo utworzyć nową. Zmienione pliki mają na liście kolorowy znak: zielony to nowy, bursztynowy zmieniony, fioletowy ze zmienioną nazwą, czerwony usunięty albo w konflikcie.
+^gitWindow: | Zaznacz pliki, opisz, co się zmieniło, i naciśnij [Commit|Git]. To samo robi `Ctrl+Enter`. Są tam też historia i gałęzie.
+^gitDiff: | Usunięte wiersze są czerwone, dodane zielone.
+^gitHistory: | Kto to zmienił, kiedy i dlaczego.
+^gitOnlyChanged: | Ukrywa wszystko, co nie zmieniło się od ostatniego zatwierdzenia.
+^gitFetch: | Pyta, co jest tam nowego. Twoje pliki się nie zmieniają.
+^gitPull: | Przenosi nowe zatwierdzenia na ten komputer.
+^gitPush: | Wysyła Twoje zatwierdzenia. Nowa gałąź pojawia się też na serwerze.
+^gitOpenPage: | Otwiera stronę w przeglądarce.
+^gitCopyLink: | Adres dokładnie tej wersji, do podania komuś innemu.
+^gitRestore: | Wraca do ostatniego zatwierdzenia. Obecny plik trafia do Kosza.
+- Zatwierdzenie zostaje na tym komputerze, dopóki go nie wyślesz.
+- Pliki, które mogą zawierać hasło, i bardzo duże pliki nie są wybrane, dopóki ich nie zaznaczysz.
+- Gdy na serwerze i na tym komputerze są różne zmiany, nic się nie zmienia. Aplikacja pokazuje polecenie, które je łączy.
+- Na serwer loguje się sam Git. Aplikacja nie pyta o to hasło i go nie przechowuje.
+- Niektóre repozytoria mają własne programy, które Git by uruchomił. Aplikacja pokazuje je i najpierw pyta. Lista zaufanych folderów jest w ustawieniach.
+| [Show Git in folders] | Gałąź obok ścieżki i znaki na liście.
+| [Dim files that Git ignores] | Pliki, które nie należą do repozytorium, są bledsze.
+> Aplikacja używa Gita zainstalowanego w Windows, w wersji 2.26 lub nowszej. Gdy go nie ma, menu [Git] pokazuje, jak go zainstalować. Nigdy nie nadpisuje historii na serwerze i nigdy nie wyrzuca zmian.
+
 == Aplikacja
 # settings Ustawienia
 ^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu. Język jest taki jak w Windows, dopóki nie wybierzesz innego.

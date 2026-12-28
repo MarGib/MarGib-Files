@@ -242,6 +242,27 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 ^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `tree {dir}`.
 > Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
 
+# git Repozitáře Git
+Když složka patří do repozitáře Git, je vedle cesty vidět její větev: počet změněných souborů, ↑ commity k odeslání a ↓ ke stažení. Kliknutím větev změníte nebo vytvoříte novou. Změněné soubory mají v seznamu barevnou značku: zelená je nový, jantarová změněný, fialová přejmenovaný, červená odstraněný nebo v konfliktu.
+^gitWindow: | Vyberte soubory, popište, co se změnilo, a stiskněte [Commit|Git]. Totéž udělá `Ctrl+Enter`. Je tam i historie a větve.
+^gitDiff: | Odebrané řádky jsou červené, přidané zelené.
+^gitHistory: | Kdo to změnil, kdy a proč.
+^gitOnlyChanged: | Skryje vše, co se od posledního commitu nezměnilo.
+^gitFetch: | Zeptá se, co je tam nového. Vaše soubory se nezmění.
+^gitPull: | Přenese nové commity do tohoto počítače.
+^gitPush: | Odešle vaše commity. Nová větev se objeví i na serveru.
+^gitOpenPage: | Otevře stránku v prohlížeči.
+^gitCopyLink: | Adresa přesně této verze, kterou můžete někomu dát.
+^gitRestore: | Vrátí se k poslednímu commitu. Současný soubor se přesune do koše.
+- Commit zůstává v tomto počítači, dokud ho neodešlete.
+- Soubory, které mohou obsahovat heslo, a velmi velké soubory nejsou vybrány, dokud je nezaškrtnete.
+- Když jsou na serveru a v tomto počítači různé změny, nic se nezmění. Aplikace ukáže příkaz, který je sloučí.
+- K serveru se přihlašuje sám Git. Aplikace se na toto heslo neptá a neukládá ho.
+- Některé repozitáře mají vlastní programy, které by Git spustil. Aplikace je ukáže a nejdřív se zeptá. Složky, kterým důvěřujete, jsou v nastavení.
+| [Show Git in folders] | Větev vedle cesty a značky v seznamu.
+| [Dim files that Git ignores] | Soubory, které do repozitáře nepatří, jsou bledší.
+> Aplikace používá Git nainstalovaný ve Windows, verzi 2.26 nebo novější. Když chybí, nabídka [Git] ukáže, jak ho nainstalovat. Nikdy nepřepisuje historii na serveru a nikdy nezahazuje změny.
+
 == Aplikace
 # settings Nastavení
 ^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako ve Windows, dokud nevyberete jiný.

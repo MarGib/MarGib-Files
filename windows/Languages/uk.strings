@@ -9,7 +9,7 @@
 "a repository of its own|Git" = "окремий репозиторій";
 "Add" = "Додати";
 "After" = "Після";
-"Agree only when you know where this folder comes from." = "Погоджуйтеся, лише якщо знаєте, звідки ця тека.";
+"Agree only when you know where this folder comes from." = "Погоджуйтеся, лише якщо знаєте, звідки ця папка.";
 "All Branches…" = "Усі гілки…";
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
@@ -202,7 +202,7 @@
 "Focal length" = "Фокусна відстань";
 "Folder" = "Папка";
 "folder" = "папка";
-"folder on a disk|Git" = "тека на диску";
+"folder on a disk|Git" = "папка на диску";
 "Folder:" = "Папка:";
 "Folders before files" = "Папки перед файлами";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
@@ -243,7 +243,7 @@
 "Hide the queue" = "Сховати чергу";
 "Hide Toolbar" = "Сховати панель інструментів";
 "High Contrast" = "Високий контраст";
-"History of the File or Folder" = "Історія файлу або теки";
+"History of the File or Folder" = "Історія файлу або папки";
 "History|Git" = "Історія";
 "Home" = "Домівка";
 "How to Install Git…" = "Як установити Git…";
@@ -488,7 +488,7 @@
 "Show Command Line" = "Показати командний рядок";
 "Show Details" = "Показати подробиці";
 "Show Function Keys" = "Показати функціональні клавіші";
-"Show Git in folders" = "Показувати Git у теках";
+"Show Git in folders" = "Показувати Git у папках";
 "Show Hidden Files" = "Показати приховані файли";
 "Show hidden files" = "Показувати приховані файли";
 "Show in Explorer" = "Показати у Провіднику";
@@ -584,10 +584,10 @@
 "This disk has no Recycle Bin." = "Цей диск не має Кошика.";
 "This file is only in the cloud. Open it to download it." = "Цей файл лише в хмарі. Відкрийте його, щоб завантажити.";
 "This file is too large for colors." = "Цей файл завеликий для кольорів.";
-"This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Ця тека належить іншому користувачеві комп’ютера, тому Git її не відкриває. Якщо довіряєте їй, введіть у терміналі:";
-"This folder belongs to another user of the computer." = "Ця тека належить іншому користувачеві комп’ютера.";
+"This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:" = "Ця папка належить іншому користувачеві комп’ютера, тому Git її не відкриває. Якщо довіряєте їй, введіть у терміналі:";
+"This folder belongs to another user of the computer." = "Ця папка належить іншому користувачеві комп’ютера.";
 "This folder is empty." = "Ця папка порожня.";
-"This folder is not in a Git repository." = "Ця тека не належить до репозиторію Git.";
+"This folder is not in a Git repository." = "Ця папка не належить до репозиторію Git.";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
 "This is not a ZIP archive." = "Це не архів ZIP.";

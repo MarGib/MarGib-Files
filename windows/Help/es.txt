@@ -242,6 +242,27 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 ^macros: | Guarda los comandos que usas a menudo. `{dir}` es la carpeta actual, por ejemplo `tree {dir}`.
 > Los comandos se ejecutan con tus propios permisos. Añade solo los que entiendas.
 
+# git Repositorios Git
+Cuando una carpeta pertenece a un repositorio Git, su rama aparece junto a la ruta: el número de archivos cambiados, ↑ commits por enviar y ↓ por traer. Haz clic en ella para cambiar de rama o crear una nueva. Los archivos cambiados tienen una marca de color en la lista: verde es nuevo, ámbar cambiado, violeta con otro nombre, rojo eliminado o en conflicto.
+^gitWindow: | Elige los archivos, describe qué ha cambiado y pulsa [Commit|Git]. `Ctrl+Enter` hace lo mismo. Allí están también el historial y las ramas.
+^gitDiff: | Las líneas quitadas son rojas y las añadidas, verdes.
+^gitHistory: | Quién lo cambió, cuándo y por qué.
+^gitOnlyChanged: | Oculta todo lo que no ha cambiado desde el último commit.
+^gitFetch: | Pregunta qué hay de nuevo allí. Tus archivos no cambian.
+^gitPull: | Trae los commits nuevos a este ordenador.
+^gitPush: | Envía tus commits. Una rama nueva aparece también en el servidor.
+^gitOpenPage: | Abre la página en el navegador.
+^gitCopyLink: | La dirección de esta versión exacta, para dársela a otra persona.
+^gitRestore: | Vuelve al último commit. El archivo actual va a la Papelera.
+- Un commit se queda en este ordenador hasta que lo envíes.
+- Los archivos que pueden contener una contraseña y los muy grandes no se eligen hasta que los marques.
+- Si hay cambios distintos en el servidor y en este ordenador, no se modifica nada. La app muestra la orden que los une.
+- Es Git quien inicia sesión en el servidor. La app no pide esa contraseña ni la guarda.
+- Algunos repositorios traen programas propios que Git ejecutaría. La app los muestra y pregunta antes. Las carpetas de confianza están en los ajustes.
+| [Show Git in folders] | La rama junto a la ruta y las marcas en la lista.
+| [Dim files that Git ignores] | Los archivos que no pertenecen al repositorio se ven más pálidos.
+> La app usa el Git instalado en Windows, versión 2.26 o posterior. Si falta, el menú [Git] muestra cómo instalarlo. Nunca sobrescribe el historial del servidor ni descarta cambios.
+
 == La app
 # settings Ajustes
 ^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. Los cambios se aplican al momento. El idioma es el de Windows hasta que elijas otro.

@@ -242,6 +242,27 @@ Files encrypted here open in the version for macOS, and the other way round.
 ^macros: | Keeps the commands you use often. `{dir}` stands for the current folder, for example `tree {dir}`.
 > Commands run with your own rights. Add only those that you understand.
 
+# git Git repositories
+When a folder belongs to a Git repository, its branch appears beside the path: the number of changed files, ↑ commits to push and ↓ commits to pull. Click it to change the branch or make a new one. Changed files have a colored sign in the list: green is new, amber changed, violet renamed, red deleted or in conflict.
+^gitWindow: | Choose files, describe what you have changed and press [Commit|Git]. `Ctrl+Enter` does the same. The history and the branches are there too.
+^gitDiff: | Removed lines are red, added lines green.
+^gitHistory: | Who changed it, when and why.
+^gitOnlyChanged: | Hides everything that has not changed since the last commit.
+^gitFetch: | Asks what is new there. Your files do not change.
+^gitPull: | Brings the new commits to this computer.
+^gitPush: | Sends your commits. A new branch appears on the server as well.
+^gitOpenPage: | Opens the page in your browser.
+^gitCopyLink: | The address of exactly this version, to give to somebody else.
+^gitRestore: | Goes back to the last commit. The present file goes to the Recycle Bin.
+- A commit stays on this computer until you push it.
+- Files that may hold a password and very large files are not chosen until you tick them.
+- When there are different changes on the server and on this computer, nothing is changed. The app shows the command that merges them.
+- Git itself logs in to the server. The app does not ask for that password and does not keep it.
+- Some repositories bring programs of their own that Git would run. The app shows them and asks first. The folders you trust are listed in the settings.
+| [Show Git in folders] | The branch beside the path and the signs in the list.
+| [Dim files that Git ignores] | Files that do not belong to the repository are paler.
+> The app uses the Git installed in Windows, version 2.26 or newer. Without it, the [Git] menu shows how to install it. It never overwrites history on the server and never throws changes away.
+
 == The app
 # settings Settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of Windows until you choose another.
