@@ -170,7 +170,7 @@ impl GitWindow {
             words: wrapped("words"),
             old_files: Files::new(false),
             old_diff: DiffPane::new(app, &[]),
-            branches: Table::new(&[column(t("Branch"), 0), column(t("Server|column"), 300), column(t("Last commit"), 140)], false),
+            branches: Table::new(&[column(t("Branch"), 0), column(t("Server|column"), 300), column(t("Last commit"), 160)], false),
             switch: make(t("Switch"), "primary"),
             listed: Default::default(),
         });

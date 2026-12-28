@@ -12,6 +12,8 @@ use std::rc::Rc;
 
 pub struct DiffPane {
     pub root: gtk::Box,
+    /// Name of the file, numbers of lines and buttons
+    head: gtk::Box,
     name: gtk::Label,
     added: gtk::Label,
     removed: gtk::Label,
@@ -27,6 +29,7 @@ impl DiffPane {
     pub fn new(app: &Rc<App>, buttons: &[&gtk::Button]) -> Self {
         let pane = DiffPane {
             root: gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["card"]).hexpand(true).overflow(gtk::Overflow::Hidden).build(),
+            head: gtk::Box::builder().spacing(10).css_classes(["diffhead"]).build(),
             name: label("", "diffname"),
             added: label("", "added"),
             removed: label("", "removed"),
@@ -36,14 +39,13 @@ impl DiffPane {
             scroll: gtk::ScrolledWindow::new(),
             message: gtk::Label::builder().wrap(true).justify(gtk::Justification::Center).css_classes(["note"]).build(),
         };
-        let head = gtk::Box::builder().spacing(10).css_classes(["diffhead"]).build();
         for part in [&pane.name, &pane.added, &pane.removed] {
-            head.append(part);
+            pane.head.append(part);
         }
         pane.name.set_ellipsize(gtk::pango::EllipsizeMode::Start);
-        head.append(&gtk::Box::builder().hexpand(true).build());
-        buttons.iter().for_each(|b| head.append(*b));
-        pane.root.append(&head);
+        pane.head.append(&gtk::Box::builder().hexpand(true).build());
+        buttons.iter().for_each(|b| pane.head.append(*b));
+        pane.root.append(&pane.head);
         pane.root.append(&pane.note);
         pane.view.set_editable(false);
         pane.view.set_cursor_visible(false);
@@ -57,9 +59,7 @@ impl DiffPane {
     }
 
     pub fn say(&self, text: &str) {
-        self.name.set_text("");
-        self.added.set_text("");
-        self.removed.set_text("");
+        self.head.set_visible(false);
         self.note.set_visible(false);
         self.show_message(text);
     }
@@ -70,6 +70,7 @@ impl DiffPane {
     }
 
     pub fn show(&self, change: &Change, diff: &Diff, keep_place: bool) {
+        self.head.set_visible(true);
         self.name.set_text(&change.path.to_string_lossy());
         let count = |kind: Kind| diff.lines.iter().filter(|l| l.kind == kind).count();
         let (added, removed) = (count(Kind::Added), count(Kind::Removed));
