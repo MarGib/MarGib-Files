@@ -453,6 +453,7 @@
 "Wrong password or damaged file." = "Verkeerd wachtwoord of beschadigd bestand.";
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
 "Select a part such as name.001." = "Selecteer een deel zoals naam.001.";
+"Missing: %@. Nothing was joined." = "Ontbreekt: %@. Er is niets samengevoegd.";
 "Created" = "Aangemaakt";
 "Permissions" = "Bevoegdheden";
 "IMAGE" = "AFBEELDING";
