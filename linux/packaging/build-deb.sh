@@ -9,13 +9,15 @@ result=$(realpath "${2:-.}")
 arch=$(dpkg --print-architecture)
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
 
-cargo build --release --locked --bin margib-files
+MARGIB_VERSION=$version cargo build --release --locked --bins
 built=${CARGO_TARGET_DIR:-target}/release
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 root=$work/root
 install -Dm755 "$built/margib-files" "$root/usr/bin/margib-files"
+install -Dm755 "$built/margib-files-installer" "$root/usr/libexec/margib-files/install-update"
+install -Dm644 "packaging/$id.policy" "$root/usr/share/polkit-1/actions/$id.policy"
 install -Dm644 "packaging/$id.desktop" "$root/usr/share/applications/$id.desktop"
 for icon in data/icons/*.png; do
   size=$(basename "$icon" .png)
@@ -31,8 +33,9 @@ printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/M
 # The libraries it needs are read from the program itself
 mkdir -p "$work/debian" "$root/DEBIAN"
 printf 'Source: margib-files\n\nPackage: margib-files\nArchitecture: %s\n' "$arch" > "$work/debian/control"
-needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" | sed 's/^shlibs:Depends=//')
-# Codecs of the player: files of films, H.264 and HEVC, AAC, WMV, subtitles, and the picture in the window
+needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" "$root/usr/libexec/margib-files/install-update" | sed 's/^shlibs:Depends=//')
+# Codecs of the player: files of films, H.264 and HEVC, AAC, WMV, subtitles, and the picture in the window. The system gets
+# them by itself, but everything else works without them.
 codecs=$(printf ', gstreamer1.0-%s' plugins-base plugins-good plugins-bad plugins-ugly libav gl x)
 cat > "$root/DEBIAN/control" <<END
 Package: margib-files
@@ -40,8 +43,8 @@ Version: $version
 Architecture: $arch
 Maintainer: Mariusz Gibki <margib@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
-Depends: $needs$codecs
-Recommends: gvfs, gvfs-backends
+Depends: $needs, pkexec, polkitd
+Recommends: gvfs, gvfs-backends$codecs
 Section: utils
 Priority: optional
 Homepage: https://github.com/MarGib/MarGib-Files

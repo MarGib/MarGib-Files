@@ -242,3 +242,8 @@ scale { padding: 6px 8px; min-height: 16px; }
 scale trough { background: @control; border: none; border-radius: 3px; min-height: 5px; box-shadow: none; outline: none; }
 scale highlight { margin: 0; min-width: 0; background: @accent; border: none; border-radius: 3px; min-height: 5px; }
 scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border-radius: 8px; min-width: 16px; min-height: 14px; margin: -6px; box-shadow: 0 1px 3px alpha(black, 0.3); }
+
+/* A new version */
+.updatebar { background: alpha(@accent, 0.14); border: 1px solid alpha(@accent, 0.45); border-radius: 10px; padding: 4px 8px 4px 12px; margin: 0 0 7px; min-height: 28px; }
+.updatebar icon { color: @accent; }
+.updatebar .button, .updatebar .primary { padding: 3px 12px; }

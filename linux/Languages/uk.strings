@@ -222,6 +222,7 @@
 "In the selection:" = "У виділеному:";
 "In the Trash" = "У Смітнику";
 "Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Установіть пакунок «ubuntu-restricted-extras» або відкрийте файл в іншій програмі.";
+"Installing MarGib Files {0}…" = "Встановлення MarGib Files {0}…";
 "Installing the new version…" = "Встановлення нової версії…";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
@@ -260,6 +261,7 @@
 "MarGib Files Settings" = "Параметри MarGib Files";
 "MarGib Files was not updated." = "MarGib Files не оновлено.";
 "MarGib Files {0} is available." = "Доступна версія MarGib Files {0}.";
+"MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} запуститься, щойно завершиться поточна робота.";
 "Mark and go down" = "Позначити й перейти нижче";
 "Match Case" = "Враховувати регістр";
 "Metadata and EXIF…" = "Метадані та EXIF…";
@@ -495,6 +497,7 @@
 "The first {0} are shown." = "Показано перші {0}.";
 "The installation was cancelled." = "Встановлення скасовано.";
 "The largest files:" = "Найбільші файли:";
+"The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The name is too long." = "Назва задовга.";
 "The new version is installed by the system, which may ask for your password." = "Нову версію встановлює система, яка може запитати ваш пароль.";
 "The passwords differ." = "Паролі відрізняються.";
@@ -503,7 +506,10 @@
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The same word: {0}" = "Те саме слово: {0}";
+"The system could not install the new version." = "Системі не вдалося встановити нову версію.";
+"The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
+"The system is installing something else now. Try again in a moment." = "Система зараз встановлює щось інше. Спробуйте ще раз за мить.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
@@ -511,6 +517,7 @@
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "This computer has no decoder for this file." = "На цьому комп’ютері немає декодера для цього файлу.";
+"This copy was not installed from the package, so the system cannot replace it." = "Цю копію встановлено не з пакета, тому система не може її замінити.";
 "This disk has no Trash." = "Цей диск не має Смітника.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Цей диск не має Смітника. Замінені файли неможливо повернути.";
 "This disk is still in use." = "Цей диск ще використовується.";
@@ -522,6 +529,7 @@
 "This works on local folders only." = "Це працює лише в локальних папках.";
 "Tidy Up" = "Упорядкувати";
 "Title Case" = "Як У Заголовку";
+"To add codecs, open Terminal and enter this command:" = "Щоб додати кодеки, відкрийте Термінал і введіть цю команду:";
 "Toolbar Icons" = "Іконки панелі інструментів";
 "Toolbar icons:" = "Іконки панелі інструментів:";
 "Tooltip delay:" = "Затримка підказок:";

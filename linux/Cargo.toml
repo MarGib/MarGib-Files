@@ -32,6 +32,7 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2-zli
 gst = { version = "0.25", package = "gstreamer" }
 gst-app = { version = "0.25", package = "gstreamer-app" }
 gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_14", "waylandegl", "x11egl", "x11glx", "dmabuf"] }
+soup = { version = "0.9", package = "soup3" }
 
 [build-dependencies]
 glib-build-tools = "0.22"

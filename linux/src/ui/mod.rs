@@ -28,6 +28,7 @@ mod sidebar;
 pub mod style;
 mod table;
 mod tools;
+mod update;
 mod viewer;
 
 use gtk::prelude::*;
@@ -71,6 +72,7 @@ pub struct App {
     toast_number: Cell<u32>,
     /// Longer operations under way, which Esc cancels
     works: tools::Works,
+    updates: update::Updates,
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
@@ -104,6 +106,11 @@ impl App {
         app.window.present();
     }
 
+    /// Called when the program has ended.
+    pub fn finish() {
+        APP.with(|a| a.get().into_iter().for_each(|app| app.restart_if_updated()));
+    }
+
     fn build(application: &gtk::Application) -> Rc<App> {
         let settings = Settings::load();
         let options = Options::load(&settings);
@@ -135,6 +142,7 @@ impl App {
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
             toast_number: Default::default(),
             works: Default::default(),
+            updates: Default::default(),
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
@@ -149,6 +157,7 @@ impl App {
         }
         app.activate(0, true);
         app.start_sidebar();
+        app.start_updates();
         app
     }
 
@@ -226,8 +235,16 @@ impl App {
             }
         ));
 
+        self.build_update_bar();
         let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["frame"]).build();
-        for part in [head.upcast_ref::<gtk::Widget>(), body.upcast_ref(), self.queue.root.upcast_ref(), self.command_line.upcast_ref(), self.key_bar.upcast_ref()] {
+        for part in [
+            head.upcast_ref::<gtk::Widget>(),
+            self.updates.bar.upcast_ref(),
+            body.upcast_ref(),
+            self.queue.root.upcast_ref(),
+            self.command_line.upcast_ref(),
+            self.key_bar.upcast_ref(),
+        ] {
             all.append(part);
         }
         let overlay = gtk::Overlay::builder().child(&all).build();
@@ -428,6 +445,7 @@ impl App {
             self.show_footer(n);
         }
         self.queue.apply_language();
+        self.show_update();
         self.build_sidebar();
     }
 

@@ -169,6 +169,7 @@ static COMMANDS: &[Command] = &[
     // Help
     command("aboutAuthor", |_| "Author and License", "", |a| super::dialogs::about(a)),
     command("blog", |_| "Blog: margib.blogspot.com", "", |a| a.open_link("https://margib.blogspot.com")),
+    command("checkForUpdates", |_| "Check for Updates…", "", |a| a.check_for_updates()),
     command("github", |_| "MarGib Files — GitHub", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files")),
     command("linkedin", |_| "LinkedIn: Mariusz Gibki", "", |a| a.open_link("https://www.linkedin.com/in/mariuszgibki")),
     command("license", |_| "GPL-3.0 License", "", |a| a.open_link("https://github.com/MarGib/MarGib-Files/blob/main/LICENSE")),

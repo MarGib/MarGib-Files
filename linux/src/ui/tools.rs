@@ -100,6 +100,10 @@ impl App {
         None
     }
 
+    pub fn has_works(&self) -> bool {
+        !self.works.borrow().is_empty()
+    }
+
     pub fn cancel_works(&self) -> bool {
         let works = self.works.borrow();
         works.iter().for_each(|w| w.1.cancel());

@@ -382,15 +382,23 @@ impl Player {
         self.set_full(false);
         self.is_failed.set(true);
         self.set_playing(false);
-        let why = if codec.is_empty() { t("The file may be damaged, or it may need another program.").to_string() } else { tf("The system has no codec for it: {0}.", &[&codec]) };
+        let missing = playback::missing_packages();
+        let mut why = Vec::new();
+        if codec.is_empty() {
+            // What the system adds to a missing codec says nothing more
+            why.extend([t("The file may be damaged, or it may need another program."), reason].map(str::to_string));
+        } else {
+            why.push(tf("The system has no codec for it: {0}.", &[&codec]));
+        }
+        if !missing.is_empty() {
+            why.push(format!("{}\n\nsudo apt install {}", t("To add codecs, open Terminal and enter this command:"), missing.join(" ")));
+        }
         let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).valign(gtk::Align::Center).halign(gtk::Align::Center).build();
         about.append(&super::viewer::file_picture(&self.path, 96));
         about.append(&gtk::Label::builder().label(t("Ubuntu cannot play this file by itself.")).css_classes(["big"]).wrap(true).justify(gtk::Justification::Center).build());
-        // What the system adds to a missing codec says nothing more
-        for text in [why.as_str(), if codec.is_empty() { reason } else { "" }] {
-            if !text.is_empty() {
-                about.append(&gtk::Label::builder().label(text).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).build());
-            }
+        for text in why.iter().filter(|w| !w.is_empty()) {
+            let text = gtk::Label::builder().label(text).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).selectable(true).focusable(false);
+            about.append(&text.build());
         }
         let open = gtk::Button::builder().label(t("Open in another program")).css_classes(["primary"]).halign(gtk::Align::Center).margin_top(8).focusable(false).build();
         let own = Rc::downgrade(self);

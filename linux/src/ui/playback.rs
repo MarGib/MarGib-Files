@@ -52,6 +52,20 @@ pub fn prepare() -> Result<(), gtk::glib::Error> {
     gst::init()
 }
 
+/// Packages of Ubuntu with codecs that are not installed.
+pub fn missing_packages() -> Vec<&'static str> {
+    const ALL: [(&str, &str); 7] = [
+        ("playback", "gstreamer1.0-plugins-base"),
+        ("isomp4", "gstreamer1.0-plugins-good"),
+        ("videoparsersbad", "gstreamer1.0-plugins-bad"),
+        ("asf", "gstreamer1.0-plugins-ugly"),
+        ("libav", "gstreamer1.0-libav"),
+        ("opengl", "gstreamer1.0-gl"),
+        ("pango", "gstreamer1.0-x"),
+    ];
+    ALL.iter().filter(|(plugin, _)| gst::Registry::get().find_plugin(plugin).is_none()).map(|p| p.1).collect()
+}
+
 fn text_of(element: &gst::Element, signal: &str, index: i32) -> Option<gst::TagList> {
     element.emit_by_name::<Option<gst::TagList>>(signal, &[&index])
 }

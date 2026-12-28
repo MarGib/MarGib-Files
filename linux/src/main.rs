@@ -19,5 +19,7 @@ fn main() -> glib::ExitCode {
         let folder = |f: &gio::File| f.path().map(|p| if p.is_dir() { p } else { p.parent().unwrap_or(&p).to_path_buf() });
         ui::App::show(app, &files.iter().filter_map(folder).collect::<Vec<_>>());
     });
-    app.run()
+    let code = app.run();
+    ui::App::finish();
+    code
 }

@@ -222,6 +222,7 @@
 "In the selection:" = "En la selección:";
 "In the Trash" = "En la Papelera";
 "Install the package “ubuntu-restricted-extras”, or open the file in another program." = "Instala el paquete «ubuntu-restricted-extras» o abre el archivo en otro programa.";
+"Installing MarGib Files {0}…" = "Instalando MarGib Files {0}…";
 "Installing the new version…" = "Instalando la nueva versión…";
 "Invalid name." = "Nombre no válido.";
 "Invert Selection" = "Invertir selección";
@@ -260,6 +261,7 @@
 "MarGib Files Settings" = "Ajustes de MarGib Files";
 "MarGib Files was not updated." = "MarGib Files no se ha actualizado.";
 "MarGib Files {0} is available." = "MarGib Files {0} está disponible.";
+"MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} se abrirá en cuanto termine el trabajo actual.";
 "Mark and go down" = "Marcar y bajar";
 "Match Case" = "Distinguir mayúsculas";
 "Metadata and EXIF…" = "Metadatos y EXIF…";
@@ -495,6 +497,7 @@
 "The first {0} are shown." = "Se muestran los primeros {0}.";
 "The installation was cancelled." = "La instalación se ha cancelado.";
 "The largest files:" = "Los archivos más grandes:";
+"The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La última instalación se interrumpió. Para terminarla, abre la Terminal y escribe esta orden:";
 "The name is too long." = "El nombre es demasiado largo.";
 "The new version is installed by the system, which may ask for your password." = "El sistema instala la nueva versión y puede pedirte la contraseña.";
 "The passwords differ." = "Las contraseñas no coinciden.";
@@ -503,7 +506,10 @@
 "The photo is no longer on the phone." = "La foto ya no está en el teléfono.";
 "The picture of this film cannot be rotated." = "La imagen de esta película no se puede girar.";
 "The same word: {0}" = "La misma palabra: {0}";
+"The system could not install the new version." = "El sistema no pudo instalar la nueva versión.";
+"The system did not give permission to install the new version." = "El sistema no permitió instalar la nueva versión.";
 "The system has no codec for it: {0}." = "Al sistema le falta el códec necesario: {0}.";
+"The system is installing something else now. Try again in a moment." = "El sistema está instalando otra cosa. Inténtalo de nuevo en un momento.";
 "Theme" = "Tema";
 "Theme:" = "Tema:";
 "There are no files on the clipboard." = "No hay archivos en el portapapeles.";
@@ -511,6 +517,7 @@
 "There are no subtitles in this file." = "En este archivo no hay subtítulos.";
 "There is no preview for this kind of file." = "No hay vista previa para este tipo de archivo.";
 "This computer has no decoder for this file." = "Este equipo no tiene un decodificador para este archivo.";
+"This copy was not installed from the package, so the system cannot replace it." = "Esta copia no se instaló desde el paquete, así que el sistema no puede reemplazarla.";
 "This disk has no Trash." = "Este disco no tiene Papelera.";
 "This disk has no Trash. Replaced files cannot be brought back." = "Este disco no tiene Papelera. Los archivos reemplazados no se pueden recuperar.";
 "This disk is still in use." = "Este disco todavía está en uso.";
@@ -522,6 +529,7 @@
 "This works on local folders only." = "Esto solo funciona con carpetas locales.";
 "Tidy Up" = "Ordenar";
 "Title Case" = "Como En Un Título";
+"To add codecs, open Terminal and enter this command:" = "Para añadir códecs, abre la Terminal y escribe esta orden:";
 "Toolbar Icons" = "Iconos de la barra de herramientas";
 "Toolbar icons:" = "Iconos de la barra de herramientas:";
 "Tooltip delay:" = "Retardo de las ayudas:";

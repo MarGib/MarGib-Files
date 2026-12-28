@@ -96,6 +96,7 @@ fn fill(app: &Rc<App>, scroll: &gtk::ScrolledWindow) {
         &[
             switch(app, "Ask before moving to Trash", now.confirm_delete, |o, on| o.confirm_delete = on),
             row("Copying speed limit:", &choices(limits.to_vec(), &now.speed_limit.to_string(), |o, v| o.speed_limit = v.parse().unwrap_or(0.0))),
+            switch(app, "Look for new versions by itself", now.check_updates, |o, on| o.check_updates = on),
             row("Tooltip delay:", &choices(delays.to_vec(), &now.tip_delay.to_string(), |o, v| o.tip_delay = v.parse().unwrap_or(1800))),
         ],
     ));

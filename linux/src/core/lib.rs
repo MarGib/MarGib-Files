@@ -16,6 +16,7 @@ pub mod parts;
 pub mod positions;
 pub mod rename;
 pub mod search;
+pub mod signature;
 pub mod sizes;
 pub mod spectrum;
 pub mod store;
@@ -27,6 +28,7 @@ pub mod theme;
 pub mod transfer;
 pub mod trash;
 pub mod twins;
+pub mod update;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
