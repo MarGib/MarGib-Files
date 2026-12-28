@@ -55,6 +55,11 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 @end
 
 /// Says what an empty list means. Lies over the list and lets clicks through.
+/// A ground in a colour of the theme that also follows macOS from light to dark.
+@interface MGPlate : NSView
++ (instancetype)color:(NSColor *)color radius:(CGFloat)radius;
+@end
+
 @interface MGHint : NSView
 /// Adds one to the middle of `view`.
 + (instancetype)in:(NSView *)view;
@@ -64,5 +69,6 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// Every theme as a small picture of the window.
 @interface MGThemePicker : NSStackView
 @property (nonatomic, copy) NSString *selected;
+@property (readonly) NSArray<NSButton *> *tiles;   // in the order of the names
 @property (copy) void (^changed)(NSString *name);
 @end

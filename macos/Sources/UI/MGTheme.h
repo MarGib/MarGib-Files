@@ -19,9 +19,18 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 @property (readonly) NSAppearance *appearance;
 
 @property (readonly) NSString *name;
+@property (readonly) BOOL dark;
 @property (readonly) NSColor *background, *stripe, *chrome, *text, *dim, *accent, *border;
 /// The highlight of a selected row: the accent, darker where white letters need it. `letters` gets their colour.
 - (NSColor *)selection:(NSColor **)letters;
+/// Names of marked files, and what went well, is new, needs a look or went wrong.
+@property (readonly) NSColor *marked, *good, *info, *warn, *bad;
+/// The rows of a comparison are the background with a fifth of these.
+@property (readonly) NSColor *uniqueTint, *newerTint, *differentTint;
+/// The ground of sheets and of Settings; nil leaves the one of macOS.
+@property (readonly) NSColor *dialog;
+/// Text fields and lists that lie on `dialog` or `background`; nil leaves the white or black of macOS.
+@property (readonly) NSColor *surface;
 /// Quiet text on the coloured rows of a comparison.
 @property (readonly) NSColor *dimOnColor;
 - (NSColor *)colorForKind:(MGKind)kind;

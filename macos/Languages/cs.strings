@@ -404,6 +404,13 @@
 "Dark|theme" = "Tmavý";
 "Dark Ocean" = "Dark Ocean";
 "High Contrast" = "Vysoký kontrast";
+"Samurai" = "Samuraj";
+"Bamboo" = "Bambus";
+"Sakura" = "Sakura";
+"Sepia" = "Sépie";
+"Fjord" = "Fjord";
+"Lavender" = "Levandule";
+"Sahara" = "Sahara";
 
 /* Undo, all files in one list, filtering while typing */
 "Undo: %@" = "Zpět: %@";

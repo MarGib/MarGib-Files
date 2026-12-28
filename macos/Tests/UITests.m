@@ -35,6 +35,7 @@ static int checks, failures;
 @interface MGPlayer (Test)
 - (void)seekTo:(double)t exact:(BOOL)exact;
 - (void)peek:(double)fraction;
+- (void)note:(NSString *)text button:(NSString *)title run:(MGBlock)run;
 - (void)waitForCloud;
 - (void)showDownload;
 - (void)stopDownload;
@@ -939,7 +940,9 @@ static double Contrast(NSColor *a, NSColor *b) {
 
 /// Every theme can be read: AA for all text (4.5), AAA for names of files (7), 3 for symbols and lines that mean something.
 static void TestContrast(void) {
+    NSString *before = MGTheme.current.name;
     for (int strong = 0; strong < 2; strong++) for (NSString *name in MGTheme.names) {
+        [MGTheme use:name];
         [NSUserDefaults.standardUserDefaults setBool:strong forKey:@"strongContrast"];
         MGTheme *theme = [MGTheme themeNamed:name];
         for (NSString *look in theme.appearance ? @[@""] : @[NSAppearanceNameAqua, NSAppearanceNameDarkAqua])
@@ -957,10 +960,22 @@ static void TestContrast(void) {
                 // Letters and dates on the selected row and on the three colours of a comparison.
                 NSColor *over, *highlight = [theme selection:&over];
                 double letters = Contrast(over, highlight), date = Contrast([over colorWithAlphaComponent:0.9], highlight), colored = 99;
-                for (NSColor *tint in @[NSColor.systemGreenColor, NSColor.systemBlueColor, NSColor.systemOrangeColor]) for (NSColor *under in @[[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], stripe])
+                for (NSColor *tint in @[theme.uniqueTint, theme.newerTint, theme.differentTint]) for (NSColor *under in @[[theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], stripe])
                     colored = MIN(colored, Contrast(theme.dimOnColor, [under blendedColorWithFraction:0.2 ofColor:[tint colorUsingColorSpace:NSColorSpace.sRGBColorSpace]]));
                 printf("         selected %4.1f  date %4.1f  comparison %4.1f\n", letters, date, colored);
                 CHECK(letters >= 4.5 && date >= 4.5 && colored >= 4.5);
+                // Names of marked files, also under the mouse. The two sides of the window stand on the darker ground.
+                NSColor *paper = [theme.background colorUsingColorSpace:NSColorSpace.sRGBColorSpace], *ink = [theme.text colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
+                NSColor *hovered = [paper blendedColorWithFraction:0.06 * ink.alphaComponent ofColor:[ink colorWithAlphaComponent:1]];
+                double marked = MIN(MIN(Contrast(theme.marked, paper), Contrast(theme.marked, stripe)), Contrast(theme.marked, hovered)), quiet = Contrast(theme.dim, theme.chrome);
+                printf("         marked %4.1f  sidebar %4.1f\n", marked, quiet);
+                CHECK(marked >= 4.5);
+                if (theme.dialog) {
+                    CHECK(Contrast(theme.text, theme.surface) >= 7 && Contrast(theme.dim, theme.surface) >= 4.5);
+                    CHECK(quiet >= 4.5 && Contrast(theme.accent, theme.chrome) >= 4.5);
+                    for (int kind = 0; kind < MGKindCount; kind++) CHECK(Contrast([theme colorForKind:kind], theme.background) >= 4.5 && Contrast([theme colorForKind:kind], stripe) >= 4.5);
+                    for (NSColor *c in @[theme.good, theme.info, theme.warn, theme.bad]) CHECK(Contrast(c, theme.background) >= 4.5 && Contrast(c, theme.chrome) >= 4.5);
+                }
                 CHECK(dim >= (strong ? 7 : 4.5));
                 CHECK(accent >= 3);
                 // The symbols of the panels, whatever accent colour the user chose in System Settings.
@@ -973,6 +988,20 @@ static void TestContrast(void) {
                     }
             }];
     }
+    // No white field and no window of its own colour in a theme with a full set; the others keep the fields of macOS.
+    [MGTheme use:@"Bamboo"];
+    MGTheme *own = MGTheme.current;
+    for (NSTextField *f in @[MGField(@"", @"x", 60), MGSecretField(), MGSearchField(@"x")]) CHECK([f.backgroundColor isEqual:own.surface]);
+    NSTextField *line = MGField(@"", nil, 60);
+    MGColorField(line, @"x", YES);
+    CHECK([line.backgroundColor isEqual:own.background]);
+    [line setFrame:NSMakeRect(0, 0, 60, 24)];
+    NSBitmapImageRep *drawn = [line bitmapImageRepForCachingDisplayInRect:line.bounds];
+    [line cacheDisplayInRect:line.bounds toBitmapImageRep:drawn];
+    CHECK(Contrast([drawn colorAtX:drawn.pixelsWide - 12 y:drawn.pixelsHigh / 2], own.background) < 1.05);
+    [MGTheme use:@"Light"];
+    CHECK([MGField(@"", nil, 60).backgroundColor isEqual:NSColor.textBackgroundColor]);
+    [MGTheme use:before];
     [app displayOptionsChanged:nil];   // as when the user asks macOS for more contrast
     Shot(@"strong");
     [NSUserDefaults.standardUserDefaults removeObjectForKey:@"strongContrast"];
@@ -1260,35 +1289,42 @@ static void TestDialogs(void) {
     UNTIL(Settings() != nil);
     CHECK(!Sheet() && !(Settings().styleMask & (NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable)));
     MGThemePicker *picker = Find(Settings().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGThemePicker.class]; });
-    CHECK([picker.selected isEqualToString:before] && picker.arrangedSubviews.count == MGTheme.names.count);
+    CHECK([picker.selected isEqualToString:before] && picker.tiles.count == MGTheme.names.count);
+    NSUInteger dracula = [MGTheme.names indexOfObject:@"Dracula"];
     // Only the chosen theme can have the focus, also right after opening. The arrows and a click take it along.
     BOOL (^oneStop)(void) = ^BOOL {
         BOOL keys = [Labelled(Settings().contentView, NSSwitch.class, @"Show hidden files") canBecomeKeyView];
-        for (NSButton *b in picker.arrangedSubviews) if (b.canBecomeKeyView != (b.state && keys) || [b.accessibilityValue boolValue] != (b.state != 0)) return NO;
+        for (NSButton *b in picker.tiles) if (b.canBecomeKeyView != (b.state && keys) || [b.accessibilityValue boolValue] != (b.state != 0)) return NO;
         return YES;
     };
     CHECK(oneStop());
     NSResponder *first = Settings().firstResponder;
-    CHECK(![picker.arrangedSubviews containsObject:(NSView *)first] || ((NSButton *)first).state);
-    [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+    CHECK(![picker.tiles containsObject:(NSButton *)first] || ((NSButton *)first).state);
+    [picker.tiles[dracula] performClick:nil];
     CHECK([MGTheme.current.name isEqualToString:@"Dracula"] && Settings() != nil && oneStop());
-    if ([Settings() makeFirstResponder:picker.arrangedSubviews[4]] && Settings().firstResponder == picker.arrangedSubviews[4]) {
+    if ([Settings() makeFirstResponder:picker.tiles[dracula]] && Settings().firstResponder == picker.tiles[dracula]) {
         void (^press)(unichar) = ^(unichar key) {
             NSString *s = [NSString stringWithCharacters:&key length:1];
             [Settings().firstResponder keyDown:[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:Settings().windowNumber
                                                                  context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:0]];
         };
         press(NSLeftArrowFunctionKey);
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[3] && [MGTheme.current.name isEqualToString:MGTheme.names[3]] && oneStop());
+        CHECK(Settings().firstResponder == picker.tiles[dracula - 1] && [MGTheme.current.name isEqualToString:MGTheme.names[dracula - 1]] && oneStop());
         press(NSRightArrowFunctionKey);
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[4] && [MGTheme.current.name isEqualToString:@"Dracula"]);
-        [(NSButton *)picker.arrangedSubviews[0] performClick:nil];
+        CHECK(Settings().firstResponder == picker.tiles[dracula] && [MGTheme.current.name isEqualToString:@"Dracula"]);
+        [picker.tiles[0] performClick:nil];
         press(NSLeftArrowFunctionKey);   // nothing before the first one
-        CHECK(Settings().firstResponder == picker.arrangedSubviews[0] && [picker.selected isEqualToString:MGTheme.names[0]]);
-        [(NSButton *)picker.arrangedSubviews[4] performClick:nil];
+        CHECK(Settings().firstResponder == picker.tiles[0] && [picker.selected isEqualToString:MGTheme.names[0]]);
+        press(NSDownArrowFunctionKey);   // the first dark one is under the first light one
+        CHECK([picker.selected isEqualToString:@"Dark"] && oneStop());
+        press(NSUpArrowFunctionKey);
+        CHECK([picker.selected isEqualToString:@"System"]);
+        NSArray<NSStackView *> *rows = (NSArray<NSStackView *> *)picker.arrangedSubviews;
+        CHECK(rows.count == 2 && rows[0].arrangedSubviews.count == 8 && rows[1].arrangedSubviews.count == 8);
+        [picker.tiles[dracula] performClick:nil];
     }
     Shot(@"settings-live");
-    [(NSButton *)picker.arrangedSubviews[[MGTheme.names indexOfObject:before]] performClick:nil];
+    [picker.tiles[[MGTheme.names indexOfObject:before]] performClick:nil];
     CHECK([MGTheme.current.name isEqualToString:before]);
     // The row of keys says what to press on this keyboard, also after a change in System Settings.
     NSString *fnState = @"com.apple.keyboard.fnState";
@@ -1999,11 +2035,16 @@ static void TestOtherCommands(void) {
         [app performSelector:@selector(useTheme:) withObject:item];
         CHECK([MGTheme.current.name isEqualToString:name]);
     }
-    [MGTheme use:@"Dark"];
+    // Back and forth between the last light and the last dark theme.
+    [MGTheme use:@"Sepia"];
+    [MGTheme use:@"Matrix"];
+    Send(@"toggleDark:");
+    CHECK([MGTheme.current.name isEqualToString:@"Sepia"]);
+    Send(@"toggleDark:");
+    CHECK([MGTheme.current.name isEqualToString:@"Matrix"]);
+    for (NSString *key in @[@"lightTheme", @"darkTheme"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
     Send(@"toggleDark:");
     CHECK([MGTheme.current.name isEqualToString:@"Light"]);
-    Send(@"toggleDark:");
-    CHECK([MGTheme.current.name isEqualToString:@"Dark"]);
     [MGTheme use:before];
     // The panels are made anew. The way to another folder goes on, and the old panel has no say any more.
     @autoreleasepool {

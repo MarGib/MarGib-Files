@@ -404,6 +404,13 @@
 "Dark|theme" = "Oscuro";
 "Dark Ocean" = "Océano oscuro";
 "High Contrast" = "Alto contraste";
+"Samurai" = "Samurái";
+"Bamboo" = "Bambú";
+"Sakura" = "Sakura";
+"Sepia" = "Sepia";
+"Fjord" = "Fiordo";
+"Lavender" = "Lavanda";
+"Sahara" = "Sáhara";
 
 /* Undo, all files in one list, filtering while typing */
 "Undo: %@" = "Deshacer: %@";

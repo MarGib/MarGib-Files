@@ -489,7 +489,7 @@ static MGHelp *help;
     w.contentMinSize = NSMakeSize(700, 420);
     w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
 
-    _search = [NSSearchField new];
+    _search = MGSearchField(nil);
     _search.delegate = self;
     __weak MGHelp *me = self;
     w.find = ^{ [me.window makeFirstResponder:me.search]; };
@@ -557,7 +557,7 @@ static MGHelp *help;
     NSString *before = _shown.ident;
     self.window.title = L(@"MarGib Files Help");
     self.window.backgroundColor = MGTheme.current.background;
-    _search.placeholderString = L(@"Search");
+    MGColorField(_search, L(@"Search"), NO);
     _nothing.stringValue = L(@"Nothing found");
     _nothing.textColor = MGTheme.current.dim;
     _table.accessibilityLabel = L(@"Topics");

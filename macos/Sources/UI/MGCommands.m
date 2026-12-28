@@ -713,7 +713,8 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
 
 - (void)toggleDark:(id)sender {
     BOOL dark = [NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] == NSAppearanceNameDarkAqua;
-    [MGTheme use:dark ? @"Light" : @"Dark"];
+    // The last light or dark theme that was in use.
+    [MGTheme use:[NSUserDefaults.standardUserDefaults stringForKey:dark ? @"lightTheme" : @"darkTheme"] ?: dark ? @"Light" : @"Dark"];
     [self rebuild];
 }
 
@@ -794,8 +795,7 @@ static NSArray<NSString *> *Results(MGAction *action, BOOL undone) {
     MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Command"), L(@"Keys")] widths:@[@330, @170] checkable:NO];
     grid.rows = rows;
     [grid hint:@"keyboard" text:L(@"Nothing found")];
-    NSSearchField *search = [NSSearchField new];
-    search.placeholderString = L(@"Search");
+    NSSearchField *search = MGSearchField(L(@"Search"));
     MGFieldWatcher *watcher = [MGFieldWatcher new];
     watcher.changed = ^{
         NSString *text = search.stringValue;

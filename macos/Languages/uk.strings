@@ -404,6 +404,13 @@
 "Dark|theme" = "Темна";
 "Dark Ocean" = "Dark Ocean";
 "High Contrast" = "Високий контраст";
+"Samurai" = "Самурай";
+"Bamboo" = "Бамбук";
+"Sakura" = "Сакура";
+"Sepia" = "Сепія";
+"Fjord" = "Фіорд";
+"Lavender" = "Лаванда";
+"Sahara" = "Сахара";
 
 /* Undo, all files in one list, filtering while typing */
 "Undo: %@" = "Скасувати: %@";
