@@ -10,11 +10,24 @@
 static NSString *Cancel(void) { return L(@"Cancel"); }
 static NSString *Close(void) { return L(@"Close"); }
 
+/// What is scrolled starts at the top.
+@interface MGFlipped : NSView
+@end
+@implementation MGFlipped
+- (BOOL)isFlipped { return YES; }
+@end
+
 /// ⌘W and Escape close it.
 @interface MGSettingsWindow : NSWindow
 @property MGFieldWatcher *watcher;
+- (void)useTheme;
 @end
 @implementation MGSettingsWindow
+- (void)useTheme {
+    NSColor *own = MGTheme.current.dialog;
+    self.backgroundColor = own ?: NSColor.windowBackgroundColor;
+    self.titlebarAppearsTransparent = own != nil;
+}
 - (void)closeTab:(id)sender { [self performClose:sender]; }
 - (void)cancelOperation:(id)sender { [self performClose:sender]; }
 @end
@@ -160,7 +173,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
         grid.rows = rows;
         valid = !problem && changed;
         status.stringValue = problem ? problem.localizedDescription : [NSString stringWithFormat:L(@"%lu of %lu names change"), changed, items.count];
-        status.textColor = problem ? NSColor.systemRedColor : MGTheme.quiet;
+        status.textColor = problem ? MGTheme.current.bad : MGTheme.quiet;
     };
     grid.color = ^NSColor *(NSInteger row) { return [items[row]->name isEqualToString:names[row]] ? MGTheme.quiet : nil; };
     for (NSTextField *f in @[find, replace, prefix]) f.delegate = watcher;
@@ -342,7 +355,7 @@ static NSError *RenameAll(NSArray<MGItem *> *items, NSArray<NSString *> *names, 
     show();
     NSTextField *name = MGField(@"", L(@"any name"), 220), *host = MGField(@"", @"ftp.example.com", 220), *port = MGField(@"21", nil, 60),
                 *user = MGField(@"", @"anonymous", 220), *path = MGField(@"/", nil, 220);
-    NSSecureTextField *password = [NSSecureTextField new];
+    NSTextField *password = MGSecretField();
     NSButton *remember = MGCheckbox(L(@"Remember in the Keychain"), NO);
     remember.toolTip = L(@"macOS keeps the password encrypted. After an update of MarGib Files it may ask for permission.");
     NSPopUpButton *protocol = [NSPopUpButton new];
@@ -509,7 +522,7 @@ static void Redraw(NSView *view) {
     MGThemePicker *theme = [MGThemePicker new];
     theme.selected = MGTheme.current.name;
     NSStackView *cards = MGColumn(@[
-        MGCard(L(@"Appearance"), @[@[L(@"Theme:"), theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
+        MGCard(L(@"Appearance"), @[@[theme], @[L(@"Toolbar icons:"), icons], @[L(@"Language:"), language], @[L(@"Text size:"), MGRow(@[size, stepper])]]),
         MGCard(L(@"File list"), @[@[L(@"Sort new folders by:"), sort], @[foldersName, folders], @[hiddenName, hidden], @[attributesName, attributes], @[sizesName, sizes], @[typingName, typing]]),
         MGCard(L(@"Operations"), @[@[confirmName, confirm], @[L(@"Copy buffer:"), buffer], @[L(@"Tooltip delay:"), delay], @[updatesName, updates]])]);
     enum { Margin = 20, Width = 560 };
@@ -523,12 +536,32 @@ static void Redraw(NSView *view) {
     window.releasedWhenClosed = NO;
     window.title = L(@"MarGib Files Settings");
     window.contentView = cards;
+    [window useTheme];
     [window setContentSize:cards.fittingSize];
+    CGFloat room = [window contentRectForFrameRect:(self.window.screen ?: NSScreen.mainScreen).visibleFrame].size.height, wide = cards.fittingSize.width;
+    if (cards.fittingSize.height > room) {   // a small screen: the same cards, to be scrolled
+        NSScrollView *scroll = [NSScrollView new];
+        NSView *page = [MGFlipped new];
+        scroll.hasVerticalScroller = YES;
+        scroll.drawsBackground = NO;
+        page.translatesAutoresizingMaskIntoConstraints = cards.translatesAutoresizingMaskIntoConstraints = NO;
+        [page addSubview:cards];
+        scroll.documentView = page;
+        window.contentView = scroll;
+        for (NSView *inside in @[page, cards]) {
+            NSView *around = inside == cards ? page : scroll.contentView;
+            [NSLayoutConstraint activateConstraints:@[[inside.topAnchor constraintEqualToAnchor:around.topAnchor], [inside.leadingAnchor constraintEqualToAnchor:around.leadingAnchor],
+                [inside.trailingAnchor constraintEqualToAnchor:around.trailingAnchor]]];
+        }
+        [cards.bottomAnchor constraintEqualToAnchor:page.bottomAnchor].active = YES;
+        [window setContentSize:NSMakeSize(wide + [NSScroller scrollerWidthForControlSize:NSControlSizeRegular scrollerStyle:NSScroller.preferredScrollerStyle] * (NSScroller.preferredScrollerStyle == NSScrollerStyleLegacy), room)];
+    }
     __weak MGMain *me = self;
-    __weak NSWindow *shown = window;
+    __weak MGSettingsWindow *shown = window;
     theme.changed = ^(NSString *name) {
         [MGTheme use:name];
         [me rebuild];
+        [shown useTheme];
         Redraw(shown.contentView);
     };
     MGFieldWatcher *watcher = window.watcher = [MGFieldWatcher new];

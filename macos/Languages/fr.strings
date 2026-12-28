@@ -404,6 +404,13 @@
 "Dark|theme" = "Sombre";
 "Dark Ocean" = "Océan sombre";
 "High Contrast" = "Contraste élevé";
+"Samurai" = "Samouraï";
+"Bamboo" = "Bambou";
+"Sakura" = "Sakura";
+"Sepia" = "Sépia";
+"Fjord" = "Fjord";
+"Lavender" = "Lavande";
+"Sahara" = "Sahara";
 
 /* Undo, all files in one list, filtering while typing */
 "Undo: %@" = "Annuler : %@";

@@ -14,8 +14,7 @@ enum { IconSide = 20 };
 static NSColor *IconColor(MGItem *it) {
     MGTheme *theme = MGTheme.current;
     if (it->isFolder) return [MGTheme colorForTag:it->tag] ?: theme.accent;
-    return it->kind == MGKindOther || it->kind == MGKindText ? [NSColor colorWithSRGBRed:0.5 green:0.54 blue:0.6 alpha:1]
-         : it->kind == MGKindDocument ? NSColor.systemBlueColor : it->kind == MGKindCode ? NSColor.systemIndigoColor : [theme colorForKind:it->kind];
+    return [theme colorForKind:it->kind];
 }
 
 static NSNotificationName const IconReady = @"MGIconReady";
@@ -194,8 +193,8 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     NSRect bounds = self.bounds;
     [row & 1 ? theme.stripe : theme.background set];
     NSRectFill(bounds);
-    NSColor *tint = it->compare == MGCompareUnique ? NSColor.systemGreenColor : it->compare == MGCompareNewer ? NSColor.systemBlueColor
-                  : it->compare == MGCompareDifferent ? NSColor.systemOrangeColor : nil;
+    NSColor *tint = it->compare == MGCompareUnique ? theme.uniqueTint : it->compare == MGCompareNewer ? theme.newerTint
+                  : it->compare == MGCompareDifferent ? theme.differentTint : nil;
     if (tint) { [[tint colorWithAlphaComponent:0.2] set]; [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill]; }
 
     if (self.hovered && !self.selected) {
@@ -209,7 +208,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(bounds, 4, 0.5) xRadius:6 yRadius:6] fill];
     }
     NSColor *dim = strong ? [over colorWithAlphaComponent:0.9] : tint ? theme.dimOnColor : theme.dim;
-    NSColor *text = strong ? over : it->marked ? NSColor.systemOrangeColor : it->isParent ? theme.dim : theme.text;
+    NSColor *text = strong ? over : it->marked ? theme.marked : it->isParent ? theme.dim : theme.text;
     if (it->attributes & MGAttrHidden) text = [text colorWithAlphaComponent:0.75];
     NSFont *font = MGTheme.font, *digits = MGTheme.digits;
 
@@ -524,8 +523,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _pathField.action = @selector(pathEntered:);
     _pathField.delegate = self;
     _pathField.hidden = YES;
-    _filter = [NSSearchField new];
-    _filter.placeholderString = L(@"Filter");
+    _filter = MGSearchField(L(@"Filter"));
     _filter.toolTip = L(@"Filter: part of a name, *.jpg, >10MB, <50KB (⌘F)");
     _filter.delegate = self;
     _filter.controlSize = NSControlSizeSmall;

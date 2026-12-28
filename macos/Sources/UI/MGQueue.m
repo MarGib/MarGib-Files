@@ -141,7 +141,7 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
     NSString *amount = total ? [NSString stringWithFormat:@"%@ / %@", MGFormatBytes(bytes), MGFormatBytes(total)] : @"";
     switch (state) {
         case MGJobRunning:
-            [self symbol:problem ? @"exclamationmark.circle.fill" : job.waiting ? @"hourglass" : job.symbol ?: job.moves ? @"arrow.right.circle.fill" : @"doc.on.doc.fill" color:problem ? NSColor.systemOrangeColor : theme.accent];
+            [self symbol:problem ? @"exclamationmark.circle.fill" : job.waiting ? @"hourglass" : job.symbol ?: job.moves ? @"arrow.right.circle.fill" : @"doc.on.doc.fill" color:problem ? MGTheme.current.warn : theme.accent];
             Put(_file, problem ?: job.waiting ? L(@"Waiting for another transfer on this disk") : job.current ?: @"");
             if (!resting && _speed > 1024) {
                 amount = [amount stringByAppendingFormat:@"  ·  %@/s", MGFormatBytes((int64_t)_speed)];
@@ -149,10 +149,10 @@ static void Put(NSTextField *field, NSString *text) { if (![field.stringValue is
             }
             Put(_numbers, amount);
             break;
-        case MGJobPaused: [self symbol:@"pause.circle.fill" color:NSColor.systemOrangeColor]; Put(_file, L(@"Paused")); Put(_numbers, amount); break;
-        case MGJobDone: [self symbol:@"checkmark.circle.fill" color:NSColor.systemGreenColor]; Put(_file, job.detail.length ? job.detail : L(@"Done")); Put(_numbers, @""); break;
-        case MGJobCancelled: [self symbol:@"xmark.circle.fill" color:NSColor.systemOrangeColor]; Put(_file, L(@"Cancelled")); Put(_numbers, amount); break;
-        case MGJobFailed: [self symbol:@"exclamationmark.triangle.fill" color:NSColor.systemRedColor]; Put(_file, job.detail); Put(_numbers, @""); break;
+        case MGJobPaused: [self symbol:@"pause.circle.fill" color:MGTheme.current.warn]; Put(_file, L(@"Paused")); Put(_numbers, amount); break;
+        case MGJobDone: [self symbol:@"checkmark.circle.fill" color:MGTheme.current.good]; Put(_file, job.detail.length ? job.detail : L(@"Done")); Put(_numbers, @""); break;
+        case MGJobCancelled: [self symbol:@"xmark.circle.fill" color:MGTheme.current.warn]; Put(_file, L(@"Cancelled")); Put(_numbers, amount); break;
+        case MGJobFailed: [self symbol:@"exclamationmark.triangle.fill" color:MGTheme.current.bad]; Put(_file, job.detail); Put(_numbers, @""); break;
     }
     _file.toolTip = _file.stringValue;
     if (job.finished && !self.finishedAt) self.finishedAt = now;

@@ -202,8 +202,9 @@ static void AddTags(NSMenu *menu) {
     Add(themes, L(@"Light / dark"), @"toggleDark:", @"", 0);
     Line(themes);
     [MGTheme.names enumerateObjectsUsingBlock:^(NSString *name, NSUInteger i, BOOL *stop) {
-        Add(themes, MGTheme.titles[i], @"useTheme:", @"", 0).representedObject = name;
         MGTheme *theme = [MGTheme themeNamed:name];
+        if (i && theme.dark != [MGTheme themeNamed:MGTheme.names[i - 1]].dark) Line(themes);
+        Add(themes, MGTheme.titles[i], @"useTheme:", @"", 0).representedObject = name;
         if (!theme.appearance) MGMenuImage(themes.itemArray.lastObject, MGSwatch(NSColor.whiteColor, NSColor.blackColor));   // follows macOS
         else [theme.appearance performAsCurrentDrawingAppearance:^{ MGMenuImage(themes.itemArray.lastObject, MGSwatch(theme.background, theme.accent)); }];
     }];

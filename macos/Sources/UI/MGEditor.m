@@ -52,6 +52,7 @@ static NSDate *DiskDate(NSString *path) { return [NSFileManager.defaultManager a
     w.representedFilename = path;
     w.title = path.lastPathComponent;
     w.backgroundColor = MGTheme.current.chrome;
+    w.titlebarAppearsTransparent = YES;
     _scroll = MGTextArea(text, YES);
     _text = _scroll.documentView;
     _text.delegate = self;

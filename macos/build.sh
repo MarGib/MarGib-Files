@@ -171,7 +171,7 @@ run_themes() {
     local status=0 jobs=() i=0 look theme name demo
     build_test_app
     # The Mac itself may be light or dark: NSRequiresAquaSystemAppearance makes it light for the application alone.
-    for look in Light Dark; do for theme in System Light Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast"; do
+    for look in Light Dark; do for theme in System Light Samurai Bamboo Sakura Sepia Fjord Lavender Dark "Dark Ocean" Dracula "Solarized Dark" "High Contrast" Matrix Orange Sahara; do
         name="ui-tests-theme-$((++i))"
         (
             demo=$(make_demo)

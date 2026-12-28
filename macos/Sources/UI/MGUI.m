@@ -123,9 +123,55 @@ NSTextField *MGNote(NSString *text) {
 
 CGFloat MGTitleWidth(NSTableColumn *column) { return ceil(column.headerCell.cellSize.width) + 6; }
 
-NSTextField *MGField(NSString *value, NSString *placeholder, CGFloat width) {
-    NSTextField *f = [NSTextField textFieldWithString:value ?: @""];
+/// The field of macOS is white or black. In a theme with colours of its own it has one of those and a thin line around.
+static BOOL DrawField(NSTextFieldCell *cell, NSRect frame, NSView *view, CGFloat radius) {
+    MGTheme *theme = MGTheme.current;
+    if (!theme.surface) return NO;
+    NSBezierPath *shape = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(frame, 0.5, 0.5) xRadius:radius yRadius:radius];
+    [cell.backgroundColor setFill];
+    [shape fill];
+    [theme.border setStroke];
+    [shape stroke];
+    [cell drawInteriorWithFrame:frame inView:view];
+    return YES;
+}
+#define FIELD(Name, Kind, Radius) \
+    @interface Name##Cell : Kind##Cell @end \
+    @implementation Name##Cell \
+    - (void)drawWithFrame:(NSRect)frame inView:(NSView *)view { if (!DrawField(self, frame, view, Radius)) [super drawWithFrame:frame inView:view]; } \
+    @end \
+    @interface Name : Kind @end \
+    @implementation Name \
+    + (Class)cellClass { return Name##Cell.class; } \
+    @end
+FIELD(MGPlainField, NSTextField, 6)
+FIELD(MGPasswordField, NSSecureTextField, 6)
+FIELD(MGFindField, NSSearchField, frame.size.height / 2)
+
+void MGColorField(NSTextField *f, NSString *placeholder, BOOL onChrome) {
+    MGTheme *theme = MGTheme.current;
     f.placeholderString = placeholder;
+    f.textColor = theme.surface ? theme.text : NSColor.controlTextColor;
+    f.backgroundColor = !theme.surface ? NSColor.textBackgroundColor : onChrome ? theme.background : theme.surface;
+    if (theme.surface && placeholder) f.placeholderAttributedString = [[NSAttributedString alloc] initWithString:placeholder attributes:@{
+        NSForegroundColorAttributeName: theme.dim, NSFontAttributeName: f.font ?: [NSFont systemFontOfSize:NSFont.systemFontSize] }];
+}
+
+NSTextField *MGSecretField(void) {
+    NSTextField *f = [MGPasswordField new];
+    MGColorField(f, nil, NO);
+    return f;
+}
+
+NSSearchField *MGSearchField(NSString *placeholder) {
+    NSSearchField *f = [MGFindField new];
+    MGColorField(f, placeholder, NO);
+    return f;
+}
+
+NSTextField *MGField(NSString *value, NSString *placeholder, CGFloat width) {
+    NSTextField *f = [MGPlainField textFieldWithString:value ?: @""];
+    MGColorField(f, placeholder, NO);
     [f.widthAnchor constraintGreaterThanOrEqualToConstant:width].active = YES;
     return f;
 }
@@ -275,6 +321,7 @@ NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
             line.boxType = NSBoxSeparator;
             [lines addObject:line];
         }
+        if (row.count == 1) { [lines addObject:row[0]]; continue; }   // speaks for itself
         NSTextField *name = MGLabel([row[0] stringByTrimmingCharactersInSet:ends], nil);
         [name setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
         NSStackView *line = MGRow(@[name, MGSpacer(), row[1]]);
@@ -326,6 +373,12 @@ NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *c
     if (![content isKindOfClass:NSStackView.class] && ![content isKindOfClass:NSScrollView.class])
         [content.widthAnchor constraintLessThanOrEqualToAnchor:all.widthAnchor constant:-40].active = YES;
     w.contentView = all;
+    MGTheme *theme = MGTheme.current;
+    if (theme.dialog) {   // macOS gives a sheet a ground of its own, so it lies on the content
+        all.wantsLayer = YES;
+        all.layer.backgroundColor = theme.dialog.CGColor;
+        if (!theme.dark && buttons.count > 1) buttons.firstObject.bezelColor = [theme selection:NULL];
+    }
     [w setContentSize:NSMakeSize(MAX(size.width, all.fittingSize.width), MAX(size.height, all.fittingSize.height))];
     w.contentMinSize = NSMakeSize(MIN(size.width, 420), all.fittingSize.height);
     if (parent.attachedSheet) parent = parent.attachedSheet;
@@ -340,12 +393,20 @@ void MGEndSheet(NSWindow *sheet) {
 
 static void Present(NSAlert *alert, NSWindow *parent, void (^done)(NSModalResponse)) {
     while (parent.attachedSheet) parent = parent.attachedSheet;
-    if (parent) [alert beginSheetModalForWindow:parent completionHandler:^(NSModalResponse r) {
+    NSColor *ground = MGTheme.current.dialog;
+    if (ground) {
+        [alert layout];
+        NSView *all = alert.window.contentView;
+        all.wantsLayer = YES;
+        all.layer.backgroundColor = ground.CGColor;
+        if (@available(macOS 26, *)) all.layer.cornerRadius = 26;   // as round as the window, which does not cut it there
+    }
+    if (!parent) { done([alert runModal]); return; }
+    [alert beginSheetModalForWindow:parent completionHandler:^(NSModalResponse r) {
         [alert.window orderOut:nil];
         // After this turn of the loop the parent is free for the next sheet.
         dispatch_async(dispatch_get_main_queue(), ^{ done(r); });
     }];
-    else done([alert runModal]);
 }
 
 void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
@@ -383,7 +444,8 @@ void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value
     a.informativeText = text ?: @"";
     [a addButtonWithTitle:action];
     [a addButtonWithTitle:L(@"Cancel")];
-    NSTextField *f = [[(secret ? NSSecureTextField.class : NSTextField.class) alloc] initWithFrame:NSMakeRect(0, 0, 300, 24)];
+    NSTextField *f = secret ? MGSecretField() : MGField(@"", nil, 300);
+    f.frame = NSMakeRect(0, 0, 300, 24);
     f.stringValue = value ?: @"";
     a.accessoryView = f;
     a.window.initialFirstResponder = f;
@@ -443,6 +505,7 @@ void MGBackground(MGBlock work, MGBlock done) {
     _table.delegate = self;
     _table.target = self;
     _table.doubleAction = @selector(open:);
+    if (MGTheme.current.surface) _table.backgroundColor = MGTheme.current.surface;
     self.documentView = _table;
     self.hasVerticalScroller = YES;
     self.borderType = NSNoBorder;

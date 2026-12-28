@@ -245,7 +245,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 # settings gearshape Nastavení
 !settings
 ^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako v Macu, dokud nevyberete jiný.
-| [Theme] | Systém, světlý, tmavý, Dark Ocean, Dracula, Solarized Dark a Vysoký kontrast.
+| [Theme] | Systém se řídí Macem. Světlé: Světlý, Samuraj, Bambus, Sakura, Sépie, Fjord, Levandule. Tmavé: Tmavý, Dark Ocean, Dracula, Solarized Dark, Vysoký kontrast, Matrix, Orange. Uprostřed: Sahara.
 | [Language] | Změní najednou celou aplikaci včetně této nápovědy.
 | [Typing filters the list] | Vypnuto: psaní skočí na název.
 | [Calculate folder sizes automatically] | U pomalých síťových disků vypněte.

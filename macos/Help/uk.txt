@@ -245,7 +245,7 @@ iCloud Drive, Google Drive, Dropbox і OneDrive є на боковій пане�
 # settings gearshape Параметри
 !settings
 ^settings: | Теми, іконки, мова, розмір тексту, сортування й запитання. Зміни діють одразу. Мова така сама, як на вашому Mac, доки ви не виберете іншу.
-| [Theme] | Системна, світла, темна, Dark Ocean, Dracula, Solarized Dark і Високий контраст.
+| [Theme] | Системна змінюється разом із Mac. Світлі: Світла, Самурай, Бамбук, Сакура, Сепія, Фіорд, Лаванда. Темні: Темна, Dark Ocean, Dracula, Solarized Dark, Високий контраст, Matrix, Orange. Середня: Сахара.
 | [Language] | Одразу змінює всю програму разом із цією довідкою.
 | [Typing filters the list] | Вимкнено: введення переходить до назви.
 | [Calculate folder sizes automatically] | Вимкніть для повільних мережевих дисків.

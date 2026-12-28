@@ -3,6 +3,7 @@
 #import "MGArchive.h"
 #import "MGDirectory.h"
 #import "MGFileOps.h"
+#import "MGLevels.h"
 #import "MGHistory.h"
 #import "MGImport.h"
 #import "MGLocalization.h"
@@ -995,6 +996,45 @@ static void TestUpdate(void) {
 @end
 
 /// Clean settings, every regional form, the next language on the list, English at the end, and the choice of the user.
+/// Music as loud as records are today, and the same much quieter: the bars move in the middle of the window and do not stick to its top.
+static void TestLevels(void) {
+    enum { Rate = 44100, Step = Rate / 60, Seconds = 12 };
+    float *music = calloc(Rate * Seconds, sizeof(float));
+    double low = 0, lower = 0;
+    srandom(7);
+    for (int i = 0; i < Rate * Seconds; i++) {   // noise that falls towards the heights like music, a beat twice a second, some notes
+        double noise = random() / (double)RAND_MAX * 2 - 1, beat = exp(-fmod(i / (double)Rate, 0.5) * 9), at = i / (double)Rate;
+        low += 0.02 * (noise - low); lower += 0.15 * (noise - lower);
+        double sum = 5 * low * (0.3 + beat) + lower * (0.2 + 0.8 * beat) + 0.1 * noise * beat + 0.8 * beat * sin(2 * M_PI * 60 * at);
+        for (int n = 0; n < 4; n++) sum += 0.15 * (1 + sin(at * (n + 2))) * sin(2 * M_PI * 220 * pow(2, n * 0.8) * at);
+        music[i] = MAX(-1, MIN(1, 1.4 * sum));
+    }
+    for (int quiet = 0; quiet < 2; quiet++) {
+        MGLevels *levels = [MGLevels new];
+        float window[MGLevelSamples];
+        double sum = 0, least[MGLevelBars], most[MGLevelBars], swing = 0;
+        int count = 0, top = 0;
+        for (int b = 0; b < MGLevelBars; b++) { least[b] = 1; most[b] = 0; }
+        for (int at = MGLevelSamples; at < Rate * Seconds; at += Step) {
+            for (int i = 0; i < MGLevelSamples; i++) window[i] = music[at - MGLevelSamples + i] * (quiet ? 0.05 : 1);
+            [levels take:window rate:Rate after:1 / 60.0];
+            if (at < Rate * 3) continue;
+            for (int b = 0; b < MGLevelBars; b++) {
+                double h = levels.bars[b];
+                sum += h; count++; top += h > 0.97;
+                least[b] = MIN(least[b], h); most[b] = MAX(most[b], h);
+                if (h > levels.caps[b] + 1e-6) CHECK(NO);
+            }
+        }
+        for (int b = 0; b < MGLevelBars; b++) swing += (most[b] - least[b]) / MGLevelBars;
+        printf("sound bars, %s music: %.0f%% high, %.0f%% of movement, %.2f%% at the top\n", quiet ? "quiet" : "loud", 100 * sum / count, 100 * swing, 100.0 * top / count);
+        CHECK(sum / count > 0.3 && sum / count < 0.75 && swing > 0.2 && top < count / 100);
+        for (int i = 0; i < 150; i++) [levels take:NULL rate:0 after:1 / 60.0];
+        for (int b = 0; b < MGLevelBars; b++) CHECK(levels.bars[b] < 0.01 && levels.caps[b] < 0.01);
+    }
+    free(music);
+}
+
 static void TestLanguage(void) {
     NSDictionary *expected = @{ @"pl-PL": @"pl", @"de-DE": @"de", @"de-AT": @"de", @"de-CH": @"de", @"fr-CA": @"fr", @"fr-BE": @"fr", @"it-CH": @"it", @"es-MX": @"es", @"es-419": @"es", @"nl-BE": @"nl",
         @"pt-PT": @"pt", @"pt-BR": @"pt", @"cs-CZ": @"cs", @"uk-UA": @"uk", @"en-GB": @"en", @"en-PL": @"en", @"ja-JP": @"en", @"xx": @"en", @"": @"en",
@@ -1051,7 +1091,7 @@ int main(void) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage();
+        TestLanguage(); TestLevels();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

@@ -1,5 +1,6 @@
 #import "MGPlayer.h"
 #import "MGItem.h"
+#import "MGLevels.h"
 #import "MGLocalization.h"
 #import "MGMovie.h"
 #import "MGSubtitles.h"
@@ -13,14 +14,12 @@
 #import <stdatomic.h>
 #import <sys/stat.h>
 
-enum { FFTSize = 2048, Bars = 56 };
-
 #pragma mark Sound samples
 
 /// The latest samples. Written by the audio thread, read by the screen: a torn read costs one odd frame, a lock could cost a click.
 @interface MGSamples : NSObject {
 @public
-    float ring[FFTSize];
+    float ring[MGLevelSamples];
     _Atomic(uint32_t) position;
     double rate;
 }
@@ -43,7 +42,7 @@ static void TapProcess(MTAudioProcessingTapRef tap, CMItemCount frames, MTAudioP
     if (!first->mData || !first->mNumberChannels) return;
     CMItemCount count = MIN(*framesOut, (CMItemCount)(first->mDataByteSize / sizeof(float) / first->mNumberChannels));
     uint32_t at = atomic_load_explicit(&s->position, memory_order_relaxed);
-    for (CMItemCount i = 0; i < count; i++) s->ring[at++ & (FFTSize - 1)] = ((const float *)first->mData)[i * first->mNumberChannels];
+    for (CMItemCount i = 0; i < count; i++) s->ring[at++ & (MGLevelSamples - 1)] = ((const float *)first->mData)[i * first->mNumberChannels];
     atomic_store_explicit(&s->position, at, memory_order_release);
 }
 
@@ -57,58 +56,93 @@ typedef NS_ENUM(NSInteger, MGSpectrumStyle) { MGSpectrumBars, MGSpectrumWave, MG
 @end
 
 @implementation MGSpectrum {
-    vDSP_DFT_Setup _dft;
-    float _window[FFTSize], _wave[FFTSize], _level[Bars], _cap[Bars];
+    MGLevels *_levels;
+    float _wave[MGLevelSamples];
+    uint32_t _seen;
+    CFAbsoluteTime _drawn, _moved;
+    CGImageRef _glow;
+    BOOL _light;
 }
 
-- (instancetype)initWithFrame:(NSRect)frame {
-    if ((self = [super initWithFrame:frame])) {
-        _dft = vDSP_DFT_zop_CreateSetup(NULL, FFTSize, vDSP_DFT_FORWARD);
-        vDSP_hann_window(_window, FFTSize, vDSP_HANN_NORM);
-    }
-    return self;
-}
-- (void)dealloc { if (_dft) vDSP_DFT_DestroySetup(_dft); }
-
-- (void)analyse {
+/// The sound since the last picture. When it stops, the bars sink instead of standing still.
+- (void)listen {
     MGSamples *s = self.samples;
-    if (!s || !_dft) return;
-    uint32_t at = atomic_load_explicit(&s->position, memory_order_acquire);
-    for (int i = 0; i < FFTSize; i++) _wave[i] = s->ring[(at + i) & (FFTSize - 1)];
-    float in[FFTSize], zero[FFTSize] = {0}, re[FFTSize], im[FFTSize];
-    vDSP_vmul(_wave, 1, _window, 1, in, 1, FFTSize);
-    vDSP_DFT_Execute(_dft, in, zero, re, im);
-    double bin = (s->rate ?: 44100) / FFTSize;
-    for (int b = 0; b < Bars; b++) {   // logarithmic bands from 40 Hz to 16 kHz
-        int from = MAX(1, (int)(40 * pow(400, (double)b / Bars) / bin)), to = MAX(from + 1, (int)(40 * pow(400, (b + 1.0) / Bars) / bin));
-        float peak = 0;
-        for (int i = from; i < to && i < FFTSize / 2; i++) peak = MAX(peak, hypotf(re[i], im[i]) / (FFTSize / 2));
-        float level = MIN(1, MAX(0, (20 * log10f(peak + 1e-7f) + 70) / 60));
-        _level[b] = level > _level[b] ? level : _level[b] * 0.86f;
-        _cap[b] = MAX(_level[b], _cap[b] - 0.012f);
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    uint32_t at = s ? atomic_load_explicit(&s->position, memory_order_acquire) : 0;
+    if (at != _seen) { _seen = at; _moved = now; }
+    BOOL sound = s && now - _moved < 0.25;
+    if (sound) for (int i = 0; i < MGLevelSamples; i++) _wave[i] = s->ring[(at + i) & (MGLevelSamples - 1)];
+    if (!_levels) _levels = [MGLevels new];
+    [_levels take:sound ? _wave : NULL rate:s ? s->rate : 0 after:MIN(0.1, now - _drawn)];
+    _drawn = now;
+}
+
+/// All bars at full height, pale at the foot and full at the top, so a bar glows when it rises. Drawn once; a picture only cuts out of it.
+- (CGImageRef)glow:(CGSize)size step:(CGFloat)step light:(BOOL)light {
+    CGFloat scale = self.window.backingScaleFactor ?: 2;
+    if (_glow && light == _light && CGImageGetWidth(_glow) == (size_t)ceil(size.width * scale) && CGImageGetHeight(_glow) == (size_t)ceil(size.height * scale)) return _glow;
+    CGImageRelease(_glow);
+    _light = light;
+    CGColorSpaceRef space = self.window.colorSpace.CGColorSpace;
+    CGColorSpaceRef colors = space ? CGColorSpaceRetain(space) : CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    CGContextRef c = CGBitmapContextCreate(NULL, ceil(size.width * scale), ceil(size.height * scale), 8, 0, colors, (CGBitmapInfo)kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host);
+    CGContextScaleCTM(c, scale, scale);
+    for (int b = 0; b < MGLevelBars; b++) {
+        NSColor *color = [self color:b light:light];
+        const CGFloat at[] = { 0, 0.45, 0.85, 1 };
+        CGGradientRef g = CGGradientCreateWithColors(colors, (__bridge CFArrayRef)@[(id)[color colorWithAlphaComponent:0.3].CGColor, (id)[color colorWithAlphaComponent:0.62].CGColor, (id)color.CGColor, (id)color.CGColor], at);
+        CGContextSaveGState(c);
+        CGContextClipToRect(c, CGRectMake(b * step, 0, step, size.height));
+        CGContextDrawLinearGradient(c, g, CGPointZero, CGPointMake(0, size.height), 0);
+        CGContextRestoreGState(c);
+        CGGradientRelease(g);
     }
+    _glow = CGBitmapContextCreateImage(c);
+    CGContextRelease(c);
+    CGColorSpaceRelease(colors);
+    return _glow;
+}
+- (void)dealloc { CGImageRelease(_glow); }
+
+- (NSColor *)color:(int)bar light:(BOOL)light {
+    return [NSColor colorWithHue:0.85 * bar / MGLevelBars saturation:light ? 0.85 : 0.75 brightness:light ? 0.72 : 1 alpha:1];
+}
+
+- (void)drawBars:(NSRect)r {
+    BOOL light = [[self.effectiveAppearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameAqua];
+    CGContextRef c = NSGraphicsContext.currentContext.CGContext;
+    CGFloat step = r.size.width / MGLevelBars, width = step * 0.72, full = r.size.height - 6;
+    if (step <= 0 || full <= 0) return;
+    // Only rectangles on whole pixels: such a cut costs far less than round shapes. Two short rows on top make a bar round.
+    CGRect cut[3 * MGLevelBars];
+    CGFloat pixel = 1 / (self.window.backingScaleFactor ?: 2);
+    for (int b = 0; b < MGLevelBars; b++) {
+        CGRect bar = [self backingAlignedRect:NSMakeRect(r.origin.x + b * step, r.origin.y, width, MAX(2, full * _levels.bars[b])) options:NSAlignAllEdgesNearest];
+        CGFloat side = pixel < 1 && bar.size.width > 6 ? 3 : 1, top = CGRectGetMaxY(bar);
+        cut[3 * b] = CGRectMake(bar.origin.x, bar.origin.y, bar.size.width, bar.size.height - side * pixel);
+        cut[3 * b + 1] = CGRectMake(bar.origin.x + pixel, top - side * pixel, bar.size.width - 2 * pixel, (side - 1) * pixel);
+        cut[3 * b + 2] = CGRectMake(bar.origin.x + side * pixel, top - pixel, bar.size.width - 2 * side * pixel, pixel);
+        [[self color:b light:light] set];
+        NSRectFill(NSMakeRect(bar.origin.x, r.origin.y + full * _levels.caps[b] + 4, bar.size.width, 2));
+    }
+    CGContextSaveGState(c);
+    CGContextClipToRects(c, cut, 3 * MGLevelBars);
+    CGContextDrawImage(c, CGRectMake(r.origin.x, r.origin.y, r.size.width, full), [self glow:CGSizeMake(r.size.width, full) step:step light:light]);
+    CGContextRestoreGState(c);
 }
 
 - (void)drawRect:(NSRect)dirty {
-    [self analyse];
+    [self listen];
     NSRect r = NSInsetRect(self.bounds, 12, 12);
-    if (self.style != MGSpectrumWave) {
-        CGFloat step = r.size.width / Bars;
-        for (int b = 0; b < Bars; b++) {
-            [[NSColor colorWithHue:0.85 * b / Bars saturation:0.75 brightness:1 alpha:1] set];
-            CGFloat x = r.origin.x + b * step;
-            NSRectFill(NSMakeRect(x, r.origin.y, step * 0.72, MAX(2, r.size.height * 0.94 * _level[b])));
-            NSRectFill(NSMakeRect(x, r.origin.y + r.size.height * 0.94 * _cap[b] + 4, step * 0.72, 2));
-        }
-    }
+    if (self.style != MGSpectrumWave) [self drawBars:r];
     if (self.style != MGSpectrumBars) {
         NSBezierPath *line = [NSBezierPath bezierPath];
-        for (int i = 0; i < FFTSize; i += 4) {
-            NSPoint p = NSMakePoint(r.origin.x + r.size.width * i / FFTSize, NSMidY(r) + _wave[i] * r.size.height * 0.45);
+        for (int i = 0; i < MGLevelSamples; i += 8) {
+            NSPoint p = NSMakePoint(r.origin.x + r.size.width * i / MGLevelSamples, NSMidY(r) + _wave[i] * r.size.height * 0.45);
             if (i) [line lineToPoint:p]; else [line moveToPoint:p];
         }
         line.lineWidth = 1.5;
-        [NSColor.whiteColor set];
+        [MGTheme.current.text set];
         [line stroke];
     }
 }
@@ -145,16 +179,15 @@ typedef NS_ENUM(NSInteger, MGSpectrumStyle) { MGSpectrumBars, MGSpectrumWave, MG
 @implementation MGPeek
 - (instancetype)initWithFrame:(NSRect)frame {
     if (!(self = [super initWithFrame:frame])) return nil;
-    self.wantsLayer = YES;
-    self.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:1].CGColor;
-    self.layer.cornerRadius = 8;
-    self.layer.borderWidth = 1;
-    self.layer.borderColor = [NSColor colorWithWhite:1 alpha:0.25].CGColor;
+    MGPlate *ground = [MGPlate color:MGTheme.current.chrome radius:8];
+    ground.frame = self.bounds;
+    ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [self addSubview:ground];
     _picture = [NSImageView new];
     _picture.imageScaling = NSImageScaleProportionallyUpOrDown;
     _time = [NSTextField labelWithString:@""];
     _time.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightSemibold];
-    _time.textColor = NSColor.whiteColor;
+    _time.textColor = MGTheme.current.text;
     _time.alignment = NSTextAlignmentCenter;
     [self addSubview:_picture];
     [self addSubview:_time];
@@ -215,6 +248,16 @@ typedef NS_ENUM(NSInteger, MGSpectrumStyle) { MGSpectrumBars, MGSpectrumWave, MG
 }
 @end
 
+/// What lies on the film has the colour of the window and lets only a trace of a bright picture through.
+static NSView *OnPlate(NSView *content, CGFloat radius) {
+    NSView *plate = [MGPlate color:MGFade(MGTheme.current.chrome, 0.96) radius:radius];
+    content.translatesAutoresizingMaskIntoConstraints = NO;
+    [plate addSubview:content];
+    [NSLayoutConstraint activateConstraints:@[[content.leadingAnchor constraintEqualToAnchor:plate.leadingAnchor], [content.trailingAnchor constraintEqualToAnchor:plate.trailingAnchor],
+        [content.topAnchor constraintEqualToAnchor:plate.topAnchor], [content.bottomAnchor constraintEqualToAnchor:plate.bottomAnchor]]];
+    return plate;
+}
+
 static double Seconds(CMTime t) { double s = CMTimeGetSeconds(t); return isfinite(s) ? s : 0; }
 
 static NSString *Clock(double t) {
@@ -265,7 +308,7 @@ static BOOL InCloud(NSString *path) {
     AVMediaSelectionGroup *_texts, *_voices;
 
     // Messages in the middle
-    NSStackView *_message;
+    NSView *_message;
     MGProgressBar *_bar;
     NSTextField *_amount;
     NSProgress *_download;
@@ -303,7 +346,8 @@ static NSMutableArray<MGPlayer *> *windows;
     w.delegate = self;
     w.title = path.lastPathComponent;
     w.representedURL = [NSURL fileURLWithPath:path];
-    w.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+    w.backgroundColor = MGTheme.current.chrome;
+    w.titlebarAppearsTransparent = YES;
     w.collectionBehavior = NSWindowCollectionBehaviorFullScreenPrimary;
     w.contentMinSize = NSMakeSize(700, 300);
     w.releasedWhenClosed = NO;
@@ -316,6 +360,10 @@ static NSMutableArray<MGPlayer *> *windows;
     NSView *content;
     if (_sound) {
         content = _spectrum = [MGSpectrum new];
+        NSView *ground = [MGPlate color:MGTheme.current.background radius:0];
+        ground.frame = _stage.bounds;
+        ground.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+        [_stage addSubview:ground];
         _spectrum.style = [NSUserDefaults.standardUserDefaults integerForKey:@"spectrum"];
     } else {
         content = _videoView = [MGVideoView new];
@@ -477,20 +525,18 @@ static NSMutableArray<MGPlayer *> *windows;
     [_message removeFromSuperview];
     NSImageView *image = [NSImageView imageViewWithImage:MGSymbol(symbol, nil)];
     image.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:40 weight:NSFontWeightLight];
-    image.contentTintColor = NSColor.secondaryLabelColor;
+    image.contentTintColor = MGTheme.current.dim;
     NSTextField *label = [NSTextField wrappingLabelWithString:text];
     label.selectable = NO;
     label.font = [NSFont systemFontOfSize:14];
-    label.textColor = NSColor.whiteColor;
+    label.textColor = MGTheme.current.text;
     label.alignment = NSTextAlignmentCenter;
     label.preferredMaxLayoutWidth = 440;
-    _message = [NSStackView stackViewWithViews:[@[image, label] arrayByAddingObjectsFromArray:views]];
-    _message.orientation = NSUserInterfaceLayoutOrientationVertical;
-    _message.spacing = 14;
-    _message.edgeInsets = NSEdgeInsetsMake(18, 18, 18, 18);
-    _message.wantsLayer = YES;   // dark, because a bright picture of the film may be behind it
-    _message.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:0.85].CGColor;
-    _message.layer.cornerRadius = 14;
+    NSStackView *all = [NSStackView stackViewWithViews:[@[image, label] arrayByAddingObjectsFromArray:views]];
+    all.orientation = NSUserInterfaceLayoutOrientationVertical;
+    all.spacing = 14;
+    all.edgeInsets = NSEdgeInsetsMake(18, 18, 18, 18);
+    _message = OnPlate(all, 14);
     _message.translatesAutoresizingMaskIntoConstraints = NO;
     [_stage addSubview:_message];
     [NSLayoutConstraint activateConstraints:@[[_message.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor],
@@ -529,7 +575,7 @@ static NSMutableArray<MGPlayer *> *windows;
     [_bar.heightAnchor constraintEqualToConstant:8].active = YES;
     _amount = [NSTextField labelWithString:MGFormatBytes(size)];
     _amount.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
-    _amount.textColor = [NSColor colorWithWhite:1 alpha:0.85];
+    _amount.textColor = MGTheme.current.dim;
     __weak MGPlayer *me = self;
     [self message:@"icloud.and.arrow.down" text:L(@"This file is only in the cloud, to save space on this Mac. macOS downloads all of it before it can be played. You can go on working meanwhile.")
             views:@[_bar, _amount, [MGButton title:L(@"Stop Download") run:^{ [me stopDownload]; }]]];
@@ -596,7 +642,7 @@ static NSMutableArray<MGPlayer *> *windows;
     _seek = [MGSeekBar sliderWithValue:0 minValue:0 maxValue:1 target:self action:@selector(seek:)];
     _seek.accessibilityLabel = L(@"Position|playback");
     _seek.pointed = ^(double fraction) { [me peek:fraction]; };
-    _time = MGLabel(@"0:00 / 0:00", NSColor.whiteColor);
+    _time = MGLabel(@"0:00 / 0:00", MGTheme.current.text);
     _time.font = [NSFont monospacedDigitSystemFontOfSize:12 weight:NSFontWeightRegular];
     [_time setContentCompressionResistancePriority:900 forOrientation:NSLayoutConstraintOrientationHorizontal];
     NSNumber *loud = [NSUserDefaults.standardUserDefaults objectForKey:@"volume"];
@@ -632,7 +678,7 @@ static NSMutableArray<MGPlayer *> *windows;
     }
     [views addObjectsFromArray:@[_mute, _volume]];
     for (MGButton *b in views) if ([b isKindOfClass:MGButton.class]) {
-        b.contentTintColor = NSColor.whiteColor;
+        b.contentTintColor = MGTheme.current.text;
         b.symbolConfiguration = [NSImageSymbolConfiguration configurationWithPointSize:b == _play ? 20 : 15 weight:NSFontWeightMedium];
         [b.widthAnchor constraintGreaterThanOrEqualToConstant:28].active = YES;
     }
@@ -640,15 +686,7 @@ static NSMutableArray<MGPlayer *> *windows;
     column.edgeInsets = NSEdgeInsetsMake(8, 14, 10, 14);
     for (NSLayoutConstraint *c in column.constraints) if (c.firstAttribute == NSLayoutAttributeWidth && c.secondItem == column) c.constant = -28;
     [column setHuggingPriority:900 forOrientation:NSLayoutConstraintOrientationVertical];
-    column.translatesAutoresizingMaskIntoConstraints = NO;
-    NSVisualEffectView *glass = [NSVisualEffectView new];
-    glass.material = NSVisualEffectMaterialHUDWindow;
-    glass.blendingMode = NSVisualEffectBlendingModeWithinWindow;
-    glass.state = NSVisualEffectStateActive;
-    [glass addSubview:column];
-    [NSLayoutConstraint activateConstraints:@[[column.leadingAnchor constraintEqualToAnchor:glass.leadingAnchor], [column.trailingAnchor constraintEqualToAnchor:glass.trailingAnchor],
-        [column.topAnchor constraintEqualToAnchor:glass.topAnchor], [column.bottomAnchor constraintEqualToAnchor:glass.bottomAnchor]]];
-    return glass;
+    return OnPlate(column, 0);
 }
 
 /// Over a film the controls go away after a moment without the pointer.
@@ -670,22 +708,19 @@ static NSMutableArray<MGPlayer *> *windows;
 /// A line at the top that goes away by itself.
 - (void)note:(NSString *)text button:(NSString *)title run:(MGBlock)run {
     [_note removeFromSuperview];
-    NSTextField *label = MGLabel(text, NSColor.whiteColor);
+    NSTextField *label = MGLabel(text, MGTheme.current.text);
     NSMutableArray *views = [NSMutableArray arrayWithObject:label];
     __weak MGPlayer *me = self;
     if (title) [views addObject:[MGButton title:title run:^{ MGPlayer *s = me; run(); if (s) [s->_note removeFromSuperview]; }]];
     NSStackView *row = [NSStackView stackViewWithViews:views];
     row.spacing = 12;
     row.edgeInsets = NSEdgeInsetsMake(8, 14, 8, title ? 8 : 14);
-    row.wantsLayer = YES;
-    row.layer.backgroundColor = [NSColor colorWithWhite:0.08 alpha:0.85].CGColor;
-    row.layer.cornerRadius = 10;
-    row.translatesAutoresizingMaskIntoConstraints = NO;
-    [_stage addSubview:row];
-    [NSLayoutConstraint activateConstraints:@[[row.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor], [row.topAnchor constraintEqualToAnchor:_stage.topAnchor constant:16],
-        [row.widthAnchor constraintLessThanOrEqualToAnchor:_stage.widthAnchor constant:-40]]];
-    _note = row;
-    __weak NSView *shown = row;
+    _note = OnPlate(row, 10);
+    _note.translatesAutoresizingMaskIntoConstraints = NO;
+    [_stage addSubview:_note];
+    [NSLayoutConstraint activateConstraints:@[[_note.centerXAnchor constraintEqualToAnchor:_stage.centerXAnchor], [_note.topAnchor constraintEqualToAnchor:_stage.topAnchor constant:16],
+        [_note.widthAnchor constraintLessThanOrEqualToAnchor:_stage.widthAnchor constant:-40]]];
+    __weak NSView *shown = _note;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (title ? 6 : 2) * (int64_t)NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [shown removeFromSuperview]; });
 }
 

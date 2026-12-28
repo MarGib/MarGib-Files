@@ -245,7 +245,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 # settings gearshape Réglages
 !settings
 ^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de votre Mac tant que vous n’en choisissez pas une autre.
-| [Theme] | Système, clair, sombre, Dark Ocean, Dracula, Solarized Dark et contraste élevé.
+| [Theme] | Système suit votre Mac. Clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande. Sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange. Entre les deux : Sahara.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.
 | [Calculate folder sizes automatically] | À désactiver pour les disques réseau lents.
