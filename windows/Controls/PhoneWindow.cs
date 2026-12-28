@@ -194,11 +194,21 @@ internal sealed class PhoneWindow : Window
             {
                 var plan = await Task.Run(() =>
                 {
-                    line.Ask(PhoneUrgency.Shown, (source, call) =>
+                    void Read() => line.Ask(PhoneUrgency.Shown, (source, call) =>
                     {
+                        files = new List<PhoneFile>();
                         source.List(f => { call.Beat(); files.Add(f); _found = files.Count; }, cancel.Token);
                         return true;
                     }, cancel.Token);
+                    Read();
+                    // A phone that has just been connected may give only a part of its list at first
+                    for (int before = -1; s.IsCable && before < files.Count && PortableDevices.SeenFor(s.Key) < TimeSpan.FromMinutes(2);)
+                    {
+                        before = files.Count;
+                        cancel.Token.WaitHandle.WaitOne(4000);
+                        line.Renew();
+                        Read();
+                    }
                     var all = PhoneChoice.Distinct(files);
                     return new PhonePlan(all, all.Select(f => f.Path.Split('/')[0]).Distinct().Skip(1).Any());
                 }, cancel.Token);
@@ -921,6 +931,12 @@ internal sealed class PhoneWindow : Window
         var page = Stack(Ui.Text($"{task.Job.PhoneName}  →  {task.Target}", size: 13));
         if (task.End != PhoneEnd.Done)
             page.Children.Add(Box("CmpDiffBg", task.End == PhoneEnd.Cancelled ? "AccentAmber" : "AccentRed", PhoneTexts.EndOf(task), left > 0 ? T("Not copied yet: {0}", left.ToString("N0")) + ". " + T("“Continue” goes on where it stopped.") : ""));
+        // What is missing comes first, so that nobody takes the copy for a whole one
+        if (missed.Count > 0)
+        {
+            string why = string.Join("\n", missed.GroupBy(e => PhoneTexts.Reason(e.Reason)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count():N0}: {g.Key}"));
+            page.Children.Add(Box("CmpDiffBg", "AccentRed", T("Not copied: {0}", Sum(missed)), why, Small(T("Show the list"), () => Report(task, 3))));
+        }
         if (good.Count > 0) page.Children.Add(Box("CmpUniqueBg", "AccentGreen", T("Files with a verified copy: {0}", Sum(good)), T("Each was read from the disk again and is identical to what the phone sent.")));
         if (copied.Count > 0) page.Children.Add(Box("BgSurface", "BorderSubtle", T("Copied: {0}", Sum(copied)), T("These copies were not compared.")));
         if (present.Count > 0) page.Children.Add(Box("BgSurface", "BorderSubtle", T("Were in the folder before: {0}", Sum(present)), T("They have the same name and size. Nobody compared their content."), Small(T("Compare with the phone"), () =>
@@ -931,11 +947,6 @@ internal sealed class PhoneWindow : Window
             PhoneTasks.Begin(task.Journal);
             Show_();
         })));
-        if (missed.Count > 0)
-        {
-            string why = string.Join("\n", missed.GroupBy(e => PhoneTexts.Reason(e.Reason)).OrderByDescending(g => g.Count()).Take(4).Select(g => $"{g.Count():N0}: {g.Key}"));
-            page.Children.Add(Box("CmpDiffBg", "AccentAmber", T("Not copied: {0}", missed.Count.ToString("N0")), why, Small(T("Show the list"), () => Report(task, 3))));
-        }
         if (entries.Any(e => e.IsConverted)) page.Children.Add(Box("BgSurface", "BorderSubtle", "", T("iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.")));
         if (good.Count > 0 && task.End == PhoneEnd.Done && !HasSecondCopy(task, good))
         {
@@ -1120,12 +1131,12 @@ internal sealed class PhoneWindow : Window
                 PhoneCopyState.Copied when e.Reason.StartsWith("#", StringComparison.Ordinal) => (1, T("copied, stays on the phone: {0}", PhoneTexts.Reason(e.Reason))),
                 PhoneCopyState.Copied => (1, e.IsChecked ? T("copied and verified") : T("copied")),
                 PhoneCopyState.Present => (2, T("was there before")),
-                PhoneCopyState.Missed => (3, PhoneTexts.Reason(e.Reason)),
+                PhoneCopyState.Missed => (3, T("Not copied: {0}", PhoneTexts.Reason(e.Reason))),
                 _ => (3, T("not copied yet"))
             };
             string path = e.Path.Split('\n')[0];
             return new ReportLine { Name = path.Substring(path.LastIndexOf('/') + 1), Phone = path, State = state, Copy = e.Copy, Bytes = e.Size, Kind = kind };
-        }).ToList();
+        }).OrderByDescending(l => l.Kind == 3).ToList();
         var win = Ui.Dialog(this, T("Report"), 820, 520);
         var table = Ui.Table((T("Name"), nameof(ReportLine.Name), 190), (T("Size"), nameof(ReportLine.Size), 80), (T("Result"), nameof(ReportLine.State), 0), (T("Copy|noun"), nameof(ReportLine.Copy), 240));
         table.Columns[1].SortMemberPath = nameof(ReportLine.Bytes);

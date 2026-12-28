@@ -637,6 +637,7 @@
 "The phone did not answer." = "Телефон не відповів.";
 "The phone did not send the file to the end." = "Телефон не надіслав файл до кінця.";
 "The phone does not answer now. Unlock it and refresh the panel." = "Телефон зараз не відповідає. Розблокуйте його й оновіть панель.";
+"The phone does not show this file any more. “Retry failed” looks for it again." = "Телефон більше не показує цей файл. «Повторити невдалі» пошукає його ще раз.";
 "The phone has less new space than that. Files in the bin of its gallery still take space: empty it on the phone." = "У телефоні додалося менше місця. Файли в кошику галереї досі його займають: спорожніть його в телефоні.";
 "The phone has no content for this file. The original is probably only in iCloud." = "Телефон не має вмісту цього файлу. Оригінал, імовірно, є лише в iCloud.";
 "The phone has several files with this name." = "У телефоні кілька файлів із такою назвою.";
@@ -649,7 +650,6 @@
 "The phone was disconnected or locked itself, so deleting stopped. It does not go on by itself." = "Телефон від’єднався або заблокувався, тож видалення зупинилося. Само воно не продовжиться.";
 "The phone was disconnected. Plug it in and copying continues by itself." = "Телефон від’єднався. Під’єднайте його, і копіювання саме продовжиться.";
 "The phone was not connected." = "Телефон не був під’єднаний.";
-"The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The previous version could not be put back. It is here: {0}" = "Не вдалося повернути попередню версію. Вона тут: {0}";
 "The program finds photos and films" = "Програма знайде фото й відео";

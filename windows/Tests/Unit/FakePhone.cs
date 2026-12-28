@@ -52,6 +52,9 @@ internal sealed class FakePhone
     public Action<Item, long>? OnRead;
     public string? Violation;
 
+    /// <summary>How many files the next lists have, as when a phone has just been connected.</summary>
+    public readonly Queue<int> Shows = new();
+
     /// <summary>What was deleted, to be compared with the copies.</summary>
     public readonly List<Item> Deleted = new();
     public bool LetsDelete;
@@ -171,7 +174,7 @@ internal sealed class FakePhone
             Check();
             if (_phone.States.Count > 0) return 0; // locked: it shows nothing
             var order = Enumerable.Range(0, _phone.Items.Count).OrderBy(i => (i * 31 + _salt * 17) % 101).ToList();
-            foreach (int i in order)
+            foreach (int i in _phone.Shows.Count > 0 && _phone.Connections > 1 ? order.Take(_phone.Shows.Dequeue()) : order)
             {
                 var item = _phone.Items[i];
                 if (item.Path.Length > 0) found(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Told >= 0 ? item.Told : item.Size, Modified = item.Modified });

@@ -251,8 +251,37 @@ public sealed class PhoneCopy
         }
     }
 
-    /// <summary>Reads the list of the phone. After a new connection files have other numbers, but the same paths.</summary>
+    /// <summary>The longest list that this phone has given.</summary>
+    private int _longest;
+
+    /// <summary>Files that are really not on the phone any more.</summary>
+    private readonly HashSet<string> _gone = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Reads the list of the phone. After a new connection files have other numbers, but the same paths. For a while the
+    /// phone may give only a part of them, so a file is called gone only when the list has stopped growing.
+    /// </summary>
     private void Learn()
+    {
+        var step = _now.Step;
+        int most = -1;
+        for (int same = 0; ; same++)
+        {
+            Read();
+            var missing = _journal.Entries.Where(e => e.State is (PhoneCopyState.None or PhoneCopyState.Begun or PhoneCopyState.Missed) && !_onPhone.ContainsKey(e.Path) && !_gone.Contains(e.Path)).Select(e => e.Path).ToList();
+            if (_onPhone.Count > most) (most, same) = (_onPhone.Count, 0);
+            _longest = Math.Max(_longest, _onPhone.Count);
+            // A few files may well have been deleted, but hardly many at once
+            if (missing.Count == 0 || same >= (missing.Count > 10 || _longest - _onPhone.Count > 10 ? 9 : 4)) { _gone.UnionWith(missing); break; }
+            _now.Step = PhoneStep.Listing;
+            Tell(true);
+            Sleep(Pause(same));
+            _line.Renew(); // Windows remembers the list of a connection
+        }
+        _now.Step = step;
+    }
+
+    private void Read()
     {
         for (int attempt = 0; ; attempt++)
         {

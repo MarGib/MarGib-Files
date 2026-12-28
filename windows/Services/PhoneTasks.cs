@@ -92,6 +92,9 @@ public sealed class PhoneTask
         Look();
     }
 
+    /// <summary>Files that could not be copied.</summary>
+    public int Missed => Journal.Entries.Count(e => e.State == PhoneCopyState.Missed);
+
     private void Finish(PhoneEnd end)
     {
         IsChecked = end == PhoneEnd.Done && _copy!.Checks;
@@ -112,7 +115,7 @@ public sealed class PhoneTask
             Row.Percent = end == PhoneEnd.Done ? 100 : Row.Percent;
             Row.SpeedText = "";
             Row.DetailText = PhoneTexts.EndOf(this);
-            if (end == PhoneEnd.Done) Row.IsDone = true; else Row.IsFailed = true;
+            if (end == PhoneEnd.Done && Missed == 0) Row.IsDone = true; else Row.IsFailed = true;
             _ended.TrySetResult(true);
             if (Job.BaseFolder != null) PhoneTasks.TellEnded(this);
         }
@@ -420,7 +423,7 @@ internal static class PhoneTexts
         PhoneEnd.Full => T("The disk is full. What was copied stays."),
         PhoneEnd.DiskLies => T("The disk does not store files correctly. Do not delete anything from the phone and choose another disk."),
         PhoneEnd.DiskFails => T("Nothing can be saved on the disk now. Check its cable and whether it is protected against writing. What was copied stays."),
-        _ => T("Done")
+        _ => task.Missed > 0 ? T("Not copied: {0}", task.Missed.ToString("N0")) : T("Done")
     };
 
     /// <summary>Why a file was not copied, or was not deleted.</summary>
@@ -430,7 +433,7 @@ internal static class PhoneTexts
         PhoneReason.Ended => T("The phone did not send the file to the end."),
         PhoneReason.Size => T("The phone sent more than the size of the file."),
         PhoneReason.Cloud => T("The phone has no content for this file. The original is probably only in iCloud."),
-        PhoneReason.Gone => T("The photo is no longer on the phone."),
+        PhoneReason.Gone => T("The phone does not show this file any more. “Retry failed” looks for it again."),
         PhoneReason.Changed => T("The file changed on the phone during copying."),
         PhoneReason.Different => T("The file was different in every reading."),
         PhoneReason.Away => T("The phone was not connected."),
