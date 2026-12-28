@@ -1,6 +1,18 @@
 # MarGib Files for Linux
 
-The Ubuntu version of MarGib Files, written in Rust with GTK 4. It is being built on this branch and is not released yet.
+The Ubuntu version of MarGib Files, written in Rust with GTK 4. It needs Ubuntu 24.04 or newer on a 64-bit Intel or AMD computer.
+
+![MarGib Files on Ubuntu](screenshots/01-dual-pane.png)
+
+## Installing
+
+Double-click `MarGibFiles-Ubuntu-amd64.deb`, or install it in the terminal, which also brings everything the player and the servers need:
+
+```sh
+sudo apt install ./MarGibFiles-Ubuntu-amd64.deb
+```
+
+New versions are found by the program itself and installed with one click, without a password.
 
 ## Building
 
@@ -21,6 +33,7 @@ cargo run --release
 | `src/core` | Everything that works on files and knows nothing about windows |
 | `src/ui` | Windows, panels, menus |
 | `Languages` | Texts of the program in ten languages |
+| `packaging` | The `.deb` package: `packaging/build-deb.sh` builds it |
 | `tests` | Checks of the work on files, of the languages and of the contrast in every theme |
 
 ## License
