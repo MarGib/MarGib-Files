@@ -148,8 +148,8 @@ public sealed class GitPlace : IEquatable<GitPlace>
         }
     }
 
-    /// <summary>When the server was asked for the last time.</summary>
-    public DateTime? LastFetch => File.Exists(Path.Combine(Own, "FETCH_HEAD")) ? File.GetLastWriteTime(Path.Combine(Own, "FETCH_HEAD")) : null;
+    /// <summary>When the server answered for the last time. Git empties the file when it begins, so an empty one means that nothing came.</summary>
+    public DateTime? LastFetch => new FileInfo(Path.Combine(Own, "FETCH_HEAD")) is { Exists: true, Length: > 0 } file ? file.LastWriteTime : null;
 
     /// <summary>The path as Git writes it, from the folder of the repository. The file itself may be missing.</summary>
     public string? Relative(string path)

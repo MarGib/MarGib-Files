@@ -114,6 +114,18 @@ public sealed class GitProgram
         catch (Exception ex) when (ex is Win32Exception or IOException or ArgumentException) { return null; }
     }
 
+    /// <summary>What to type to log in to GitHub: the tool of GitHub where there is one, else the manager of passwords that comes with Git for Windows.</summary>
+    public string LoginCommand
+    {
+        get
+        {
+            bool Has(string folder, string file) { try { return File.Exists(System.IO.Path.Combine(folder, file)); } catch (ArgumentException) { return false; } }
+            if ((System.Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Any(f => Has(f.Trim().Trim('"'), "gh.exe"))) return "gh auth login";
+            string top = System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(Path)!) ?? "";
+            return new[] { "mingw64", "clangarm64", "ucrt64" }.Any(f => Has(System.IO.Path.Combine(top, f, "bin"), "git-credential-manager.exe")) ? "git credential-manager github login" : "git fetch";
+        }
+    }
+
     /// <summary>"git version 2.47.1.windows.1"</summary>
     public static Version? ParseVersion(string text)
     {

@@ -324,7 +324,7 @@ public static class GitService
             case GitReason.NotOwner:
                 return (T("This folder belongs to another user of the computer, so Git does not open it. If you trust it, type this in a terminal:"), $"git config --global --add safe.directory \"{state.Place.Root.Replace('\\', '/')}\"", true);
             case GitReason.Busy: return (T("Another program is using this repository now. Try again in a moment."), null, false);
-            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Address.Kind == ServerKind.GitHub ? "gh auth login" : "git fetch", true);
+            case GitReason.Login: return (T("{0} did not let Git in. Log in once in a terminal:", server), state.Address.Kind == ServerKind.GitHub ? Program?.LoginCommand ?? "gh auth login" : "git fetch", true);
             case GitReason.ServerKey: return (T("Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key."), "git fetch", true);
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
             case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);
