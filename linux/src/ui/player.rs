@@ -82,6 +82,9 @@ pub struct Player {
     said: Cell<Instant>,
     moved: Cell<Instant>,
     stepped: Cell<Instant>,
+    is_dragged: Cell<bool>,
+    /// The number of the last movement of the time slider
+    drag: Cell<u32>,
     menu: glib::WeakRef<gtk::Popover>,
     awake: Cell<u32>,
 }
@@ -172,6 +175,8 @@ impl Player {
             said: Cell::new(Instant::now()),
             moved: Cell::new(Instant::now()),
             stepped: Cell::new(Instant::now()),
+            is_dragged: Cell::default(),
+            drag: Cell::default(),
             menu: glib::WeakRef::new(),
             awake: Cell::default(),
         });
@@ -269,7 +274,7 @@ impl Player {
         let own = Rc::downgrade(self);
         self.time.connect_change_value(move |slider, _, value| {
             if let Some(player) = own.upgrade() {
-                player.go(value.clamp(0.0, slider.adjustment().upper()), false);
+                player.go_roughly(value.clamp(0.0, slider.adjustment().upper()));
             }
             glib::Propagation::Proceed
         });
@@ -451,10 +456,13 @@ impl Player {
                 self.time.set_range(0.0, duration);
                 self.length.set_text(&clock(duration));
             }
-            self.time.set_value(now);
             let text = clock(now);
-            if self.now.text() != text {
-                self.now.set_text(&text);
+            // While it is dragged, the hand shows the place
+            if !self.is_dragged.get() {
+                self.time.set_value(now);
+                if self.now.text() != text {
+                    self.now.set_text(&text);
+                }
             }
         }
         if !self.is_audio {
@@ -522,9 +530,27 @@ impl Player {
     fn go(&self, seconds: f64, exactly: bool) {
         let Some(media) = self.media() else { return };
         let seconds = seconds.min(media.duration() - 0.05).max(0.0);
+        self.is_dragged.set(false);
         media.go(seconds, exactly);
         self.now.set_text(&clock(seconds));
         self.time.set_value(seconds);
+    }
+
+    /// At once to a picture that is near, and to the exact place when the hand rests.
+    fn go_roughly(self: &Rc<Self>, seconds: f64) {
+        self.go(seconds, false);
+        let drag = self.drag.get() + 1;
+        self.drag.set(drag);
+        self.is_dragged.set(true);
+        let (own, media) = (Rc::downgrade(self), self.media());
+        glib::timeout_add_local_once(Duration::from_millis(200), move || {
+            let Some(player) = own.upgrade().filter(|p| p.drag.get() == drag) else { return };
+            if player.is_dragged.take()
+                && let Some(media) = media
+            {
+                media.go(seconds.min(media.duration() - 0.05).max(0.0), true);
+            }
+        });
     }
 
     fn go_by(&self, seconds: f64) {
@@ -816,7 +842,7 @@ impl Player {
             gdk::Key::h if !self.is_audio => self.shift_subtitles(0.5),
             gdk::Key::c if !self.is_audio => self.show_languages(),
             other => match other.to_unicode().and_then(|c| c.to_digit(10)) {
-                Some(tenth) => self.go(duration * tenth as f64 / 10.0, false),
+                Some(tenth) => self.go(duration * tenth as f64 / 10.0, true),
                 None => return false,
             },
         }
