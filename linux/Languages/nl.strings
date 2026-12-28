@@ -10,6 +10,7 @@
 "a very large file" = "een heel groot bestand";
 "Add" = "Voeg toe";
 "After" = "Straks";
+"All Branches" = "Alle branches";
 "All Branches…" = "Alle branches…";
 "All files are intact." = "Alle bestanden zijn in orde.";
 "All Files in Subfolders" = "Alle bestanden in submappen";
@@ -24,6 +25,7 @@
 "Archive and Encryption" = "Archief en versleuteling";
 "Arriving" = "Inkomend";
 "As {0} • stays on this computer until you push it" = "Als {0} • blijft op deze computer tot je het verstuurt";
+"As {0}, {1}" = "Als {0}, {1}";
 "Ask before moving to Trash" = "Vragen voor verplaatsen naar Prullenbak";
 "Attr" = "Attr.";
 "Author" = "Auteur";
@@ -46,6 +48,7 @@
 "Branch: {0}" = "Branch: {0}";
 "Branches" = "Branches";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
+"By the author of the last commit in the branch" = "Volgens de auteur van de laatste commit in de branch";
 "Calculate Folder Sizes" = "Bereken mapgroottes";
 "Calculate folder sizes automatically" = "Bereken mapgroottes automatisch";
 "Calculating folder sizes…" = "Mapgroottes worden berekend…";
@@ -63,6 +66,7 @@
 "Changes" = "Wijzigingen";
 "Changes and Commit…" = "Wijzigingen en commit…";
 "changes inside" = "wijzigingen erin";
+"Changes not committed yet: {0}" = "Nog niet gecommitte wijzigingen: {0}";
 "Characters: {0}" = "Tekens: {0}";
 "Check Again" = "Opnieuw controleren";
 "Check for Differences Every 60 s" = "Controleer elke 60 s op verschillen";
@@ -113,7 +117,9 @@
 "Copied: {0}" = "Gekopieerd: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copy" = "Kopieer";
+"Copy Identifier" = "ID kopiëren";
 "Copy Link to File" = "Link naar bestand kopiëren";
+"Copy Name" = "Naam kopiëren";
 "Copy Path" = "Kopieer pad";
 "Copy photos and films…" = "Kopieer foto’s en films…";
 "Copy selected" = "Kopieer selectie";
@@ -125,6 +131,7 @@
 "Create" = "Maak aan";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Created" = "Aangemaakt";
+"Current Branch" = "Huidige branch";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
 "Cut" = "Knip";
 "Cut: {0}. Paste with Ctrl+V." = "Geknipt: {0}. Plak met Ctrl+V.";
@@ -162,6 +169,7 @@
 "Documents" = "Documenten";
 "Done" = "Klaar";
 "Don’t save" = "Bewaar niet";
+"Double-click or press Enter to see and commit them." = "Dubbelklik of druk op Enter om ze te bekijken en te committen.";
 "Downloading MarGib Files {0}…" = "MarGib Files {0} wordt gedownload…";
 "Downloads" = "Downloads";
 "Duplicate" = "Dupliceer";
@@ -186,6 +194,7 @@
 "Entries: {0}. Target: {1}" = "Onderdelen: {0}. Doel: {1}";
 "Errors" = "Fouten";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Elke 60 s worden de panelen vergeleken; kopiëren wacht altijd op jouw beslissing.";
+"Everyone" = "Iedereen";
 "Everything else has arrived. These files have not:" = "Al het andere is aangekomen. Deze bestanden niet:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Voorbeelden: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Schakel schermvullende weergave uit";
@@ -209,6 +218,7 @@
 "Find All" = "Alles zoeken";
 "Find Duplicates (Left + Right)" = "Zoek duplicaten (links + rechts)";
 "Find:" = "Zoek:";
+"Finish…" = "Afronden…";
 "First {0} results" = "Eerste {0} resultaten";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
@@ -267,6 +277,7 @@
 "How to Install Git…" = "Git installeren…";
 "I do not trust it" = "Ik vertrouw hem niet";
 "I trust it" = "Ik vertrouw hem";
+"Identifier copied." = "ID gekopieerd.";
 "ignored" = "genegeerd";
 "In Selection Only" = "Alleen in selectie";
 "In the list of files" = "In de bestandenlijst";
@@ -277,6 +288,7 @@
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: kies in Instellingen › Apps › Foto’s bij het overzetten op Mac of pc “Bewaar originelen” en kopieer opnieuw.";
 "It does not exist any more." = "Het bestaat niet meer.";
 "It is no longer in the Trash." = "Het staat niet meer in de Prullenbak.";
+"It stays on this computer until you push it." = "Blijft op deze computer tot je het verstuurt.";
 "Join Lines" = "Regels samenvoegen";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
@@ -317,7 +329,9 @@
 "Mark and go down" = "Markeer en ga omlaag";
 "Match Case" = "Hoofdlettergevoelig";
 "may hold a password or a key" = "bevat mogelijk een wachtwoord of sleutel";
+"merge" = "samenvoeging";
 "Metadata and EXIF…" = "Metagegevens en EXIF…";
+"Mine" = "Van mij";
 "Minify JSON" = "JSON verkleinen";
 "Minify XML" = "XML verkleinen";
 "Minimize" = "Minimaliseer";
@@ -340,9 +354,11 @@
 "My Commands…" = "Mijn opdrachten…";
 "Name" = "Naam";
 "Name before: {0}" = "Vorige naam: {0}";
+"Name copied." = "Naam gekopieerd.";
 "Name:" = "Naam:";
 "Network|menu" = "Netwerk";
 "New Branch" = "Nieuwe branch";
+"New Branch Here…" = "Nieuwe branch vanaf hier…";
 "New Branch…" = "Nieuwe branch…";
 "New file" = "Nieuw bestand";
 "New File…" = "Nieuw bestand…";
@@ -350,6 +366,8 @@
 "New folder" = "Nieuwe map";
 "New Folder…" = "Nieuwe map…";
 "New Tab" = "Nieuw tabblad";
+"New Tag" = "Nieuwe tag";
+"New Tag…" = "Nieuwe tag…";
 "Newer" = "Nieuwer";
 "newer, replaces the older" = "nieuwer, vervangt het oudere";
 "new|file" = "nieuw";
@@ -438,6 +456,7 @@
 "Purple" = "Paars";
 "Purple|icons" = "Paars";
 "Push" = "Versturen";
+"Push Branch" = "Branch versturen";
 "Quick Look" = "Snelle weergave";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
@@ -485,14 +504,18 @@
 "Save" = "Bewaar";
 "Save anyway" = "Bewaar toch";
 "Save as UTF-8" = "Opslaan als UTF-8";
+"Save Changes as Patch" = "Wijzigingen als patch opslaan";
+"Save Changes as Patch…" = "Wijzigingen als patch opslaan…";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
 "Saved: {0}" = "Bewaard: {0}";
 "Saving replaces those changes." = "Bewaren overschrijft die wijzigingen.";
 "Search" = "Zoek";
+"Search Branches" = "Branches zoeken";
 "Search by a part of the name, by the text inside, or by both." = "Zoek op een deel van de naam, op tekst in bestanden, of op beide.";
 "Search files" = "Zoek bestanden";
 "Search Files…" = "Zoek bestanden…";
 "Search results" = "Zoekresultaten";
+"Search: {0}" = "Zoeken: {0}";
 "Searching…" = "Zoeken…";
 "Select" = "Selecteer";
 "Select a file in each panel." = "Selecteer in elk paneel een bestand.";
@@ -504,6 +527,7 @@
 "Select by Pattern…" = "Selecteer op patroon…";
 "Select files or folders first." = "Selecteer eerst bestanden of mappen.";
 "Select one file." = "Selecteer één bestand.";
+"Selected commits: {0}" = "Geselecteerde commits: {0}";
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
 "Selected: {0}" = "Geselecteerd: {0}";
 "Selected: {0} of {1}" = "Geselecteerd: {0} van {1}";
@@ -516,13 +540,18 @@
 "Servers" = "Servers";
 "Server|column" = "Server";
 "Settings…" = "Instellingen…";
+"Show All ({0})" = "Alles tonen ({0})";
+"Show all, not only {0}" = "Alles tonen, niet alleen {0}";
+"Show Also in History" = "Ook in de geschiedenis tonen";
 "Show Command Line" = "Toon opdrachtregel";
 "Show details" = "Details tonen";
 "Show Function Keys" = "Toon functietoetsen";
 "Show Git in folders" = "Git in mappen tonen";
 "Show Hidden Files" = "Toon verborgen bestanden";
 "Show hidden files" = "Toon verborgen bestanden";
+"Show History" = "Geschiedenis tonen";
 "Show in Files" = "Tonen in Bestanden";
+"Show in History" = "In de geschiedenis tonen";
 "Show Only Changed Files" = "Alleen gewijzigde bestanden tonen";
 "Show Preview" = "Toon voorvertoning";
 "Show Sidebar" = "Toon navigatiekolom";
@@ -536,6 +565,7 @@
 "Skip these" = "Sla deze over";
 "Skipped, because it leads out of the folder: {0}" = "Overgeslagen, omdat het buiten de map leidt: {0}";
 "Smaller subtitles" = "Kleinere ondertitels";
+"Solve the Conflict" = "Conflict oplossen";
 "Some characters do not exist in this encoding." = "Sommige tekens bestaan niet in deze codering.";
 "Some files differ." = "Sommige bestanden zijn anders.";
 "Something with this name is already there." = "Er bestaat al iets met deze naam.";
@@ -558,12 +588,14 @@
 "Subtitles shifted by {0} s" = "Ondertiteling {0} s verschoven";
 "Swap Panels" = "Verwissel panelen";
 "Switch" = "Wisselen";
+"Switch to {0}" = "Wisselen naar {0}";
 "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Van branch wisselen verandert de bestanden in de map. Er gaat niets verloren: zitten je wijzigingen in de weg, dan weigert Git.";
 "Synchronize folders" = "Synchroniseer mappen";
 "Synchronize Folders…" = "Synchroniseer mappen…";
 "Syntax Colors" = "Syntaxiskleuren";
 "System disk" = "Systeemschijf";
 "Tabs to Spaces" = "Tabs naar spaties";
+"Tag: {0}" = "Tag: {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal hier";
 "text inside files (optional)" = "tekst in bestanden (optioneel)";
@@ -608,6 +640,7 @@
 "The system did not give permission to install the new version." = "Het systeem gaf geen toestemming om de nieuwe versie te installeren.";
 "The system has no codec for it: {0}." = "Het systeem heeft er geen codec voor: {0}.";
 "The system is installing something else now. Try again in a moment." = "Het systeem installeert nu iets anders. Probeer het zo nog eens.";
+"The tag marks {0}, for example as a version. It stays on this computer." = "De tag markeert {0}, bijvoorbeeld als versie. Hij blijft op deze computer.";
 "Theme" = "Thema";
 "Theme:" = "Thema:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Op de server en op deze computer staan verschillende wijzigingen. Ze moeten in de terminal worden samengevoegd:";
@@ -645,6 +678,7 @@
 "Tooltip delay:" = "Vertraging van tips:";
 "Transfers" = "Overdrachten";
 "Trusted: {0}" = "Vertrouwd: {0}";
+"Two commits can be compared: click them with the right button." = "Twee commits kun je vergelijken: klik er met rechts op.";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";
 "Ubuntu cannot play this file by itself." = "Ubuntu kan dit bestand niet zelf afspelen.";
@@ -670,6 +704,7 @@
 "What Changed in This File" = "Wat is er in dit bestand gewijzigd";
 "What’s New" = "Wat is er nieuw";
 "Where to" = "Waarheen";
+"Where to search" = "Waar zoeken";
 "Who commits?" = "Wie commit?";
 "Whole Repository" = "Hele repository";
 "Whole Words" = "Hele woorden";

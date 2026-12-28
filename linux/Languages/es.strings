@@ -10,6 +10,7 @@
 "a very large file" = "un archivo muy grande";
 "Add" = "Añadir";
 "After" = "Después";
+"All Branches" = "Todas las ramas";
 "All Branches…" = "Todas las ramas…";
 "All files are intact." = "Todos los archivos están intactos.";
 "All Files in Subfolders" = "Todos los archivos de las subcarpetas";
@@ -24,6 +25,7 @@
 "Archive and Encryption" = "Archivos comprimidos y cifrado";
 "Arriving" = "Llega";
 "As {0} • stays on this computer until you push it" = "Como {0} • queda en este ordenador hasta que lo envíes";
+"As {0}, {1}" = "Como {0}, {1}";
 "Ask before moving to Trash" = "Preguntar antes de mover a la Papelera";
 "Attr" = "Atr.";
 "Author" = "Autor";
@@ -46,6 +48,7 @@
 "Branch: {0}" = "Rama: {0}";
 "Branches" = "Ramas";
 "Browse Inside ZIP…" = "Explorar ZIP…";
+"By the author of the last commit in the branch" = "Según el autor del último commit de la rama";
 "Calculate Folder Sizes" = "Calcular tamaño de carpetas";
 "Calculate folder sizes automatically" = "Calcular automáticamente el tamaño de las carpetas";
 "Calculating folder sizes…" = "Calculando el tamaño de las carpetas…";
@@ -63,6 +66,7 @@
 "Changes" = "Cambios";
 "Changes and Commit…" = "Cambios y commit…";
 "changes inside" = "cambios dentro";
+"Changes not committed yet: {0}" = "Cambios aún sin commit: {0}";
 "Characters: {0}" = "Caracteres: {0}";
 "Check Again" = "Comprobar de nuevo";
 "Check for Differences Every 60 s" = "Buscar diferencias cada 60 s";
@@ -113,7 +117,9 @@
 "Copied: {0}" = "Copiado: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Pega con Ctrl+V.";
 "Copy" = "Copiar";
+"Copy Identifier" = "Copiar identificador";
 "Copy Link to File" = "Copiar enlace al archivo";
+"Copy Name" = "Copiar nombre";
 "Copy Path" = "Copiar ruta";
 "Copy photos and films…" = "Copiar fotos y vídeos…";
 "Copy selected" = "Copiar selección";
@@ -125,6 +131,7 @@
 "Create" = "Crear";
 "Create .sha256 Manifest" = "Crear lista .sha256";
 "Created" = "Creado";
+"Current Branch" = "Rama actual";
 "Customize Toolbar…" = "Personalizar barra de herramientas…";
 "Cut" = "Cortar";
 "Cut: {0}. Paste with Ctrl+V." = "Cortados: {0}. Pega con Ctrl+V.";
@@ -162,6 +169,7 @@
 "Documents" = "Documentos";
 "Done" = "Listo";
 "Don’t save" = "No guardar";
+"Double-click or press Enter to see and commit them." = "Haz doble clic o pulsa Intro para verlos y hacer commit.";
 "Downloading MarGib Files {0}…" = "Descargando MarGib Files {0}…";
 "Downloads" = "Descargas";
 "Duplicate" = "Duplicar";
@@ -186,6 +194,7 @@
 "Entries: {0}. Target: {1}" = "Elementos: {0}. Destino: {1}";
 "Errors" = "Errores";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Los paneles se comparan cada 60 s; la copia siempre espera tu decisión.";
+"Everyone" = "Todas las personas";
 "Everything else has arrived. These files have not:" = "Todo lo demás ha llegado. Estos archivos no:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Ejemplos: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Salir de pantalla completa";
@@ -209,6 +218,7 @@
 "Find All" = "Buscar todo";
 "Find Duplicates (Left + Right)" = "Buscar duplicados (izquierda + derecha)";
 "Find:" = "Buscar:";
+"Finish…" = "Terminar…";
 "First {0} results" = "Primeros {0} resultados";
 "Fjord" = "Fiordo";
 "Focal length" = "Distancia focal";
@@ -267,6 +277,7 @@
 "How to Install Git…" = "Cómo instalar Git…";
 "I do not trust it" = "No confío";
 "I trust it" = "Confío";
+"Identifier copied." = "Identificador copiado.";
 "ignored" = "ignorado";
 "In Selection Only" = "Solo en la selección";
 "In the list of files" = "En la lista de archivos";
@@ -277,6 +288,7 @@
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: en Ajustes › Apps › Fotos, para transferir a Mac o PC, elige “Conservar originales” y copia otra vez.";
 "It does not exist any more." = "Ya no existe.";
 "It is no longer in the Trash." = "Ya no está en la Papelera.";
+"It stays on this computer until you push it." = "Se queda en este equipo hasta que lo envíes.";
 "Join Lines" = "Unir líneas";
 "Join Parts (.001)" = "Unir partes (.001)";
 "Joined {0} parts: {1}" = "{0} partes unidas: {1}";
@@ -317,7 +329,9 @@
 "Mark and go down" = "Marcar y bajar";
 "Match Case" = "Distinguir mayúsculas";
 "may hold a password or a key" = "puede contener una contraseña o una clave";
+"merge" = "fusión";
 "Metadata and EXIF…" = "Metadatos y EXIF…";
+"Mine" = "Las mías";
 "Minify JSON" = "Compactar JSON";
 "Minify XML" = "Compactar XML";
 "Minimize" = "Minimizar";
@@ -340,9 +354,11 @@
 "My Commands…" = "Mis comandos…";
 "Name" = "Nombre";
 "Name before: {0}" = "Nombre anterior: {0}";
+"Name copied." = "Nombre copiado.";
 "Name:" = "Nombre:";
 "Network|menu" = "Red";
 "New Branch" = "Nueva rama";
+"New Branch Here…" = "Nueva rama desde aquí…";
 "New Branch…" = "Nueva rama…";
 "New file" = "Nuevo archivo";
 "New File…" = "Nuevo archivo…";
@@ -350,6 +366,8 @@
 "New folder" = "Nueva carpeta";
 "New Folder…" = "Nueva carpeta…";
 "New Tab" = "Nueva pestaña";
+"New Tag" = "Nueva etiqueta";
+"New Tag…" = "Nueva etiqueta…";
 "Newer" = "Más reciente";
 "newer, replaces the older" = "más reciente, reemplaza al antiguo";
 "new|file" = "nuevo";
@@ -438,6 +456,7 @@
 "Purple" = "Morado";
 "Purple|icons" = "Morado";
 "Push" = "Enviar";
+"Push Branch" = "Enviar rama";
 "Quick Look" = "Vista rápida";
 "Quitting cancels the transfer. Files copied so far stay." = "Al salir se cancela la transferencia. Los archivos ya copiados se conservan.";
 "Reading the list of photos…" = "Leyendo la lista de fotos…";
@@ -485,14 +504,18 @@
 "Save" = "Guardar";
 "Save anyway" = "Guardar igualmente";
 "Save as UTF-8" = "Guardar como UTF-8";
+"Save Changes as Patch" = "Guardar cambios como parche";
+"Save Changes as Patch…" = "Guardar cambios como parche…";
 "Save changes to “{0}”?" = "¿Guardar los cambios de «{0}»?";
 "Saved: {0}" = "Guardado: {0}";
 "Saving replaces those changes." = "Al guardar se reemplazan esos cambios.";
 "Search" = "Buscar";
+"Search Branches" = "Buscar ramas";
 "Search by a part of the name, by the text inside, or by both." = "Busca por una parte del nombre, por el texto interior o por ambos.";
 "Search files" = "Buscar archivos";
 "Search Files…" = "Buscar archivos…";
 "Search results" = "Resultados de la búsqueda";
+"Search: {0}" = "Buscar: {0}";
 "Searching…" = "Buscando…";
 "Select" = "Seleccionar";
 "Select a file in each panel." = "Selecciona un archivo en cada panel.";
@@ -504,6 +527,7 @@
 "Select by Pattern…" = "Seleccionar por patrón…";
 "Select files or folders first." = "Selecciona primero archivos o carpetas.";
 "Select one file." = "Selecciona un archivo.";
+"Selected commits: {0}" = "Commits seleccionados: {0}";
 "Selected {0} ({1}) · {2}" = "Selección: {0} ({1}) · {2}";
 "Selected: {0}" = "Seleccionados: {0}";
 "Selected: {0} of {1}" = "Seleccionados: {0} de {1}";
@@ -516,13 +540,18 @@
 "Servers" = "Servidores";
 "Server|column" = "Servidor";
 "Settings…" = "Ajustes…";
+"Show All ({0})" = "Mostrar todo ({0})";
+"Show all, not only {0}" = "Mostrar todo, no solo {0}";
+"Show Also in History" = "Mostrar también en el historial";
 "Show Command Line" = "Mostrar línea de comandos";
 "Show details" = "Mostrar detalles";
 "Show Function Keys" = "Mostrar teclas de función";
 "Show Git in folders" = "Mostrar Git en las carpetas";
 "Show Hidden Files" = "Mostrar archivos ocultos";
 "Show hidden files" = "Mostrar archivos ocultos";
+"Show History" = "Mostrar historial";
 "Show in Files" = "Mostrar en Archivos";
+"Show in History" = "Mostrar en el historial";
 "Show Only Changed Files" = "Mostrar solo archivos cambiados";
 "Show Preview" = "Mostrar previsualización";
 "Show Sidebar" = "Mostrar barra lateral";
@@ -536,6 +565,7 @@
 "Skip these" = "Omitir";
 "Skipped, because it leads out of the folder: {0}" = "Omitido porque lleva fuera de la carpeta: {0}";
 "Smaller subtitles" = "Subtítulos más pequeños";
+"Solve the Conflict" = "Resolver el conflicto";
 "Some characters do not exist in this encoding." = "Algunos caracteres no existen en esta codificación.";
 "Some files differ." = "Algunos archivos son distintos.";
 "Something with this name is already there." = "Ya existe algo con ese nombre.";
@@ -558,12 +588,14 @@
 "Subtitles shifted by {0} s" = "Subtítulos desplazados {0} s";
 "Swap Panels" = "Intercambiar paneles";
 "Switch" = "Cambiar";
+"Switch to {0}" = "Cambiar a {0}";
 "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Al cambiar de rama cambian los archivos de la carpeta. No se pierde nada: si tus cambios estorban, Git se niega.";
 "Synchronize folders" = "Sincronizar carpetas";
 "Synchronize Folders…" = "Sincronizar carpetas…";
 "Syntax Colors" = "Colores de sintaxis";
 "System disk" = "Disco del sistema";
 "Tabs to Spaces" = "Tabulaciones a espacios";
+"Tag: {0}" = "Etiqueta: {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal aquí";
 "text inside files (optional)" = "texto en los archivos (opcional)";
@@ -608,6 +640,7 @@
 "The system did not give permission to install the new version." = "El sistema no permitió instalar la nueva versión.";
 "The system has no codec for it: {0}." = "Al sistema le falta el códec necesario: {0}.";
 "The system is installing something else now. Try again in a moment." = "El sistema está instalando otra cosa. Inténtalo de nuevo en un momento.";
+"The tag marks {0}, for example as a version. It stays on this computer." = "La etiqueta marca {0}, por ejemplo como versión. Se queda en este equipo.";
 "Theme" = "Tema";
 "Theme:" = "Tema:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "El servidor y este ordenador tienen cambios distintos. Hay que fusionarlos en el terminal:";
@@ -645,6 +678,7 @@
 "Tooltip delay:" = "Retardo de las ayudas:";
 "Transfers" = "Transferencias";
 "Trusted: {0}" = "De confianza: {0}";
+"Two commits can be compared: click them with the right button." = "Se pueden comparar dos commits: haz clic derecho sobre ellos.";
 "Two files would be named {0}." = "Dos archivos se llamarían {0}.";
 "Typing filters the list" = "Al escribir se filtra la lista";
 "Ubuntu cannot play this file by itself." = "Ubuntu no puede reproducir este archivo por sí solo.";
@@ -670,6 +704,7 @@
 "What Changed in This File" = "Qué ha cambiado en este archivo";
 "What’s New" = "Novedades";
 "Where to" = "Destino";
+"Where to search" = "Dónde buscar";
 "Who commits?" = "¿Quién hace el commit?";
 "Whole Repository" = "Todo el repositorio";
 "Whole Words" = "Palabras completas";

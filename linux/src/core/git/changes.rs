@@ -256,10 +256,12 @@ impl Repository {
     }
 
     /// The name of the one who records, or nothing when Git does not know it.
-    pub fn author(&self) -> Result<Option<String>> {
+    pub fn author(&self) -> Result<Option<(String, String)>> {
         let answer = self.ask(["-c", "user.useConfigOnly=true", "var", "GIT_AUTHOR_IDENT"]).answer()?;
-        let name = String::from_utf8_lossy(&answer.out).split(" <").next().unwrap_or_default().to_string();
-        Ok((answer.code == 0).then_some(name))
+        let out = String::from_utf8_lossy(&answer.out);
+        let (name, rest) = out.split_once(" <").unwrap_or_default();
+        let email = rest.rsplit_once("> ").unwrap_or_default().0;
+        Ok((answer.code == 0).then(|| (name.to_string(), email.to_string())))
     }
 
     /// Only for this repository.

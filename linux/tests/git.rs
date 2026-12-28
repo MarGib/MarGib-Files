@@ -397,7 +397,7 @@ fn an_author_is_needed() {
     assert_eq!(listed(&status(&r)), "N a");
     assert!(status(&r).changes[0].is_untracked);
     r.set_author("Zażółć Gęślą", "z@example.org").unwrap();
-    assert_eq!(r.author().unwrap().as_deref(), Some("Zażółć Gęślą"));
+    assert_eq!(r.author().unwrap().unwrap().0, "Zażółć Gęślą");
     r.commit("x", &changes).unwrap();
 }
 

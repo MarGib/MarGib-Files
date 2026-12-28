@@ -10,6 +10,7 @@
 "a very large file" = "velmi velký soubor";
 "Add" = "Přidat";
 "After" = "Potom";
+"All Branches" = "Všechny větve";
 "All Branches…" = "Všechny větve…";
 "All files are intact." = "Všechny soubory jsou v pořádku.";
 "All Files in Subfolders" = "Všechny soubory v podsložkách";
@@ -24,6 +25,7 @@
 "Archive and Encryption" = "Archiv a šifrování";
 "Arriving" = "Příchozí";
 "As {0} • stays on this computer until you push it" = "Jako {0} • zůstane v tomto počítači, dokud to neodešlete";
+"As {0}, {1}" = "Jako {0}, {1}";
 "Ask before moving to Trash" = "Zeptat se před přesunem do koše";
 "Attr" = "Atr.";
 "Author" = "Autor";
@@ -46,6 +48,7 @@
 "Branch: {0}" = "Větev: {0}";
 "Branches" = "Větve";
 "Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
+"By the author of the last commit in the branch" = "Podle autora posledního commitu ve větvi";
 "Calculate Folder Sizes" = "Spočítat velikosti složek";
 "Calculate folder sizes automatically" = "Počítat velikosti složek automaticky";
 "Calculating folder sizes…" = "Počítání velikostí složek…";
@@ -63,6 +66,7 @@
 "Changes" = "Změny";
 "Changes and Commit…" = "Změny a commit…";
 "changes inside" = "změny uvnitř";
+"Changes not committed yet: {0}" = "Změny zatím bez commitu: {0}";
 "Characters: {0}" = "Znaky: {0}";
 "Check Again" = "Zkontrolovat znovu";
 "Check for Differences Every 60 s" = "Hledat rozdíly každých 60 s";
@@ -113,7 +117,9 @@
 "Copied: {0}" = "Zkopírováno: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copy" = "Kopírovat";
+"Copy Identifier" = "Kopírovat identifikátor";
 "Copy Link to File" = "Kopírovat odkaz na soubor";
+"Copy Name" = "Kopírovat název";
 "Copy Path" = "Kopírovat cestu";
 "Copy photos and films…" = "Kopírovat fotky a videa…";
 "Copy selected" = "Kopírovat vybrané";
@@ -125,6 +131,7 @@
 "Create" = "Vytvořit";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "Created" = "Vytvořeno";
+"Current Branch" = "Aktuální větev";
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
 "Cut" = "Vyjmout";
 "Cut: {0}. Paste with Ctrl+V." = "Vyjmuto: {0}. Vložte pomocí Ctrl+V.";
@@ -162,6 +169,7 @@
 "Documents" = "Dokumenty";
 "Done" = "Hotovo";
 "Don’t save" = "Neukládat";
+"Double-click or press Enter to see and commit them." = "Poklepejte nebo stiskněte Enter, chcete-li je zobrazit a potvrdit.";
 "Downloading MarGib Files {0}…" = "Stahování MarGib Files {0}…";
 "Downloads" = "Stažené";
 "Duplicate" = "Duplikovat";
@@ -186,6 +194,7 @@
 "Entries: {0}. Target: {1}" = "Položky: {0}. Cíl: {1}";
 "Errors" = "Chyby";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
+"Everyone" = "Všichni";
 "Everything else has arrived. These files have not:" = "Vše ostatní dorazilo. Tyto soubory ne:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Příklady: *.jpg   foto?.png   >10MB   <50KB";
 "Exit Full Screen" = "Ukončit režim celé obrazovky";
@@ -209,6 +218,7 @@
 "Find All" = "Najít vše";
 "Find Duplicates (Left + Right)" = "Najít duplikáty (vlevo + vpravo)";
 "Find:" = "Najít:";
+"Finish…" = "Dokončit…";
 "First {0} results" = "Prvních {0} výsledků";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
@@ -267,6 +277,7 @@
 "How to Install Git…" = "Jak nainstalovat Git…";
 "I do not trust it" = "Nedůvěřuji";
 "I trust it" = "Důvěřuji";
+"Identifier copied." = "Identifikátor zkopírován.";
 "ignored" = "ignorovaný";
 "In Selection Only" = "Jen ve výběru";
 "In the list of files" = "V seznamu souborů";
@@ -277,6 +288,7 @@
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: v Nastavení › Aplikace › Fotky zvolte u přenosu do Macu nebo PC „Ponechat originály“ a zkopírujte znovu.";
 "It does not exist any more." = "Už neexistuje.";
 "It is no longer in the Trash." = "Už to není v koši.";
+"It stays on this computer until you push it." = "Zůstává v tomto počítači, dokud to neodešlete.";
 "Join Lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
@@ -317,7 +329,9 @@
 "Mark and go down" = "Označit a přejít níž";
 "Match Case" = "Rozlišovat velikost písmen";
 "may hold a password or a key" = "může obsahovat heslo nebo klíč";
+"merge" = "sloučení";
 "Metadata and EXIF…" = "Metadata a EXIF…";
+"Mine" = "Moje";
 "Minify JSON" = "Zmenšit JSON";
 "Minify XML" = "Zmenšit XML";
 "Minimize" = "Minimalizovat";
@@ -340,9 +354,11 @@
 "My Commands…" = "Moje příkazy…";
 "Name" = "Název";
 "Name before: {0}" = "Předchozí název: {0}";
+"Name copied." = "Název zkopírován.";
 "Name:" = "Název:";
 "Network|menu" = "Síť";
 "New Branch" = "Nová větev";
+"New Branch Here…" = "Nová větev odsud…";
 "New Branch…" = "Nová větev…";
 "New file" = "Nový soubor";
 "New File…" = "Nový soubor…";
@@ -350,6 +366,8 @@
 "New folder" = "Nová složka";
 "New Folder…" = "Nová složka…";
 "New Tab" = "Nová karta";
+"New Tag" = "Nová značka";
+"New Tag…" = "Nová značka…";
 "Newer" = "Novější";
 "newer, replaces the older" = "novější, nahradí starší";
 "new|file" = "nový";
@@ -438,6 +456,7 @@
 "Purple" = "Fialová";
 "Purple|icons" = "Fialové";
 "Push" = "Odeslat";
+"Push Branch" = "Odeslat větev";
 "Quick Look" = "Rychlý náhled";
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
 "Reading the list of photos…" = "Načítání seznamu fotek…";
@@ -485,14 +504,18 @@
 "Save" = "Uložit";
 "Save anyway" = "Přesto uložit";
 "Save as UTF-8" = "Uložit jako UTF-8";
+"Save Changes as Patch" = "Uložit změny jako záplatu";
+"Save Changes as Patch…" = "Uložit změny jako záplatu…";
 "Save changes to “{0}”?" = "Uložit změny v „{0}“?";
 "Saved: {0}" = "Uloženo: {0}";
 "Saving replaces those changes." = "Uložením se tyto změny přepíšou.";
 "Search" = "Hledat";
+"Search Branches" = "Hledat větve";
 "Search by a part of the name, by the text inside, or by both." = "Hledejte podle části názvu, textu uvnitř nebo obojího.";
 "Search files" = "Hledat soubory";
 "Search Files…" = "Hledat soubory…";
 "Search results" = "Výsledky hledání";
+"Search: {0}" = "Hledat: {0}";
 "Searching…" = "Hledání…";
 "Select" = "Vybrat";
 "Select a file in each panel." = "Vyberte soubor v každém panelu.";
@@ -504,6 +527,7 @@
 "Select by Pattern…" = "Vybrat podle vzoru…";
 "Select files or folders first." = "Nejprve vyberte soubory nebo složky.";
 "Select one file." = "Vyberte jeden soubor.";
+"Selected commits: {0}" = "Vybrané commity: {0}";
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
@@ -516,13 +540,18 @@
 "Servers" = "Servery";
 "Server|column" = "Server";
 "Settings…" = "Nastavení…";
+"Show All ({0})" = "Zobrazit vše ({0})";
+"Show all, not only {0}" = "Zobrazit vše, nejen {0}";
+"Show Also in History" = "Zobrazit i v historii";
 "Show Command Line" = "Zobrazit příkazový řádek";
 "Show details" = "Zobrazit podrobnosti";
 "Show Function Keys" = "Zobrazit funkční klávesy";
 "Show Git in folders" = "Zobrazovat Git ve složkách";
 "Show Hidden Files" = "Zobrazit skryté soubory";
 "Show hidden files" = "Zobrazovat skryté soubory";
+"Show History" = "Zobrazit historii";
 "Show in Files" = "Zobrazit v Souborech";
+"Show in History" = "Zobrazit v historii";
 "Show Only Changed Files" = "Zobrazit jen změněné soubory";
 "Show Preview" = "Zobrazit náhled";
 "Show Sidebar" = "Zobrazit boční panel";
@@ -536,6 +565,7 @@
 "Skip these" = "Přeskočit tyto";
 "Skipped, because it leads out of the folder: {0}" = "Přeskočeno, protože vede mimo složku: {0}";
 "Smaller subtitles" = "Menší titulky";
+"Solve the Conflict" = "Vyřešit konflikt";
 "Some characters do not exist in this encoding." = "Některé znaky v tomto kódování neexistují.";
 "Some files differ." = "Některé soubory se liší.";
 "Something with this name is already there." = "Něco s tímto názvem už existuje.";
@@ -558,12 +588,14 @@
 "Subtitles shifted by {0} s" = "Titulky posunuty o {0} s";
 "Swap Panels" = "Prohodit panely";
 "Switch" = "Přepnout";
+"Switch to {0}" = "Přepnout na {0}";
 "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Přepnutí větve změní soubory ve složce. Nic se neztratí: pokud vaše změny překážejí, Git odmítne.";
 "Synchronize folders" = "Synchronizovat složky";
 "Synchronize Folders…" = "Synchronizovat složky…";
 "Syntax Colors" = "Barvy syntaxe";
 "System disk" = "Systémový disk";
 "Tabs to Spaces" = "Tabulátory na mezery";
+"Tag: {0}" = "Značka: {0}";
 "Terminal" = "Terminál";
 "Terminal Here" = "Terminal zde";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
@@ -608,6 +640,7 @@
 "The system did not give permission to install the new version." = "Systém nepovolil instalaci nové verze.";
 "The system has no codec for it: {0}." = "V systému k němu chybí kodek: {0}.";
 "The system is installing something else now. Try again in a moment." = "Systém právě instaluje něco jiného. Zkuste to za chvíli znovu.";
+"The tag marks {0}, for example as a version. It stays on this computer." = "Značka označuje {0}, například jako verzi. Zůstává v tomto počítači.";
 "Theme" = "Motiv";
 "Theme:" = "Motiv:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Na serveru a v tomto počítači jsou různé změny. Je třeba je sloučit v terminálu:";
@@ -645,6 +678,7 @@
 "Tooltip delay:" = "Prodleva popisků:";
 "Transfers" = "Přenosy";
 "Trusted: {0}" = "Důvěryhodné: {0}";
+"Two commits can be compared: click them with the right button." = "Dva commity lze porovnat: klepněte na ně pravým tlačítkem.";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
 "Typing filters the list" = "Psaním se filtruje seznam";
 "Ubuntu cannot play this file by itself." = "Ubuntu tento soubor samo přehrát neumí.";
@@ -670,6 +704,7 @@
 "What Changed in This File" = "Co se změnilo v tomto souboru";
 "What’s New" = "Co je nového";
 "Where to" = "Kam";
+"Where to search" = "Kde hledat";
 "Who commits?" = "Kdo commituje?";
 "Whole Repository" = "Celé úložiště";
 "Whole Words" = "Celá slova";

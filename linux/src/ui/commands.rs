@@ -481,6 +481,11 @@ pub const TOOLBAR: [(&str, u32, bool); 16] = [
     ("gitWindow", 0xf0573d, true),
 ];
 
+/// The color of a symbol in the toolbar, for other places where it stands.
+pub fn own_color(id: &str) -> u32 {
+    TOOLBAR.iter().find(|b| b.0 == id).map_or(0, |b| b.1)
+}
+
 /// The row at the bottom of the window.
 pub const KEY_BAR: [(&str, &str); 8] = [
     ("rename", "Rename"),

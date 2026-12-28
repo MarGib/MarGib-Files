@@ -10,6 +10,7 @@
 "a very large file" = "дуже великий файл";
 "Add" = "Додати";
 "After" = "Після";
+"All Branches" = "Усі гілки";
 "All Branches…" = "Усі гілки…";
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
@@ -24,6 +25,7 @@
 "Archive and Encryption" = "Архів і шифрування";
 "Arriving" = "Надходить";
 "As {0} • stays on this computer until you push it" = "Як {0} • лишається на цьому комп’ютері, доки не надішлете";
+"As {0}, {1}" = "Як {0}, {1}";
 "Ask before moving to Trash" = "Запитувати перед переміщенням до Смітника";
 "Attr" = "Атр.";
 "Author" = "Автор";
@@ -46,6 +48,7 @@
 "Branch: {0}" = "Гілка: {0}";
 "Branches" = "Гілки";
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
+"By the author of the last commit in the branch" = "За автором останнього коміту в гілці";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
 "Calculate folder sizes automatically" = "Обчислювати розміри папок автоматично";
 "Calculating folder sizes…" = "Обчислення розмірів папок…";
@@ -63,6 +66,7 @@
 "Changes" = "Зміни";
 "Changes and Commit…" = "Зміни та коміт…";
 "changes inside" = "зміни всередині";
+"Changes not committed yet: {0}" = "Ще не закомічені зміни: {0}";
 "Characters: {0}" = "Символи: {0}";
 "Check Again" = "Перевірити знову";
 "Check for Differences Every 60 s" = "Шукати відмінності кожні 60 с";
@@ -113,7 +117,9 @@
 "Copied: {0}" = "Скопійовано: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
 "Copy" = "Копіювати";
+"Copy Identifier" = "Копіювати ідентифікатор";
 "Copy Link to File" = "Копіювати посилання на файл";
+"Copy Name" = "Копіювати назву";
 "Copy Path" = "Копіювати шлях";
 "Copy photos and films…" = "Копіювати фото й відео…";
 "Copy selected" = "Копіювати вибрані";
@@ -125,6 +131,7 @@
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "Created" = "Створено";
+"Current Branch" = "Поточна гілка";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
 "Cut" = "Вирізати";
 "Cut: {0}. Paste with Ctrl+V." = "Вирізано: {0}. Вставте через Ctrl+V.";
@@ -162,6 +169,7 @@
 "Documents" = "Документи";
 "Done" = "Готово";
 "Don’t save" = "Не зберігати";
+"Double-click or press Enter to see and commit them." = "Двічі клацніть або натисніть Enter, щоб переглянути й закомітити їх.";
 "Downloading MarGib Files {0}…" = "Завантаження MarGib Files {0}…";
 "Downloads" = "Завантаження";
 "Duplicate" = "Дублювати";
@@ -186,6 +194,7 @@
 "Entries: {0}. Target: {1}" = "Елементів: {0}. Куди: {1}";
 "Errors" = "Помилки";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
+"Everyone" = "Усі люди";
 "Everything else has arrived. These files have not:" = "Усе інше скопійовано. Крім цих файлів:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Приклади: *.jpg   фото?.png   >10MB   <50KB";
 "Exit Full Screen" = "Вийти з повноекранного режиму";
@@ -209,6 +218,7 @@
 "Find All" = "Знайти все";
 "Find Duplicates (Left + Right)" = "Знайти дублікати (ліворуч + праворуч)";
 "Find:" = "Знайти:";
+"Finish…" = "Завершити…";
 "First {0} results" = "Перші {0} результатів";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
@@ -267,6 +277,7 @@
 "How to Install Git…" = "Як установити Git…";
 "I do not trust it" = "Не довіряю";
 "I trust it" = "Довіряю";
+"Identifier copied." = "Ідентифікатор скопійовано.";
 "ignored" = "ігнорований";
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
@@ -277,6 +288,7 @@
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
 "It does not exist any more." = "Більше не існує.";
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
+"It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
 "Join Lines" = "Об’єднати рядки";
 "Join Parts (.001)" = "З’єднати частини (.001)";
 "Joined {0} parts: {1}" = "З’єднано частин: {0}, {1}";
@@ -317,7 +329,9 @@
 "Mark and go down" = "Позначити й перейти нижче";
 "Match Case" = "Враховувати регістр";
 "may hold a password or a key" = "може містити пароль або ключ";
+"merge" = "злиття";
 "Metadata and EXIF…" = "Метадані та EXIF…";
+"Mine" = "Мої";
 "Minify JSON" = "Стиснути JSON";
 "Minify XML" = "Стиснути XML";
 "Minimize" = "Мінімізувати";
@@ -340,9 +354,11 @@
 "My Commands…" = "Мої команди…";
 "Name" = "Назва";
 "Name before: {0}" = "Попередня назва: {0}";
+"Name copied." = "Назву скопійовано.";
 "Name:" = "Назва:";
 "Network|menu" = "Мережа";
 "New Branch" = "Нова гілка";
+"New Branch Here…" = "Нова гілка звідси…";
 "New Branch…" = "Нова гілка…";
 "New file" = "Новий файл";
 "New File…" = "Новий файл…";
@@ -350,6 +366,8 @@
 "New folder" = "Нова папка";
 "New Folder…" = "Нова папка…";
 "New Tab" = "Нова вкладка";
+"New Tag" = "Новий тег";
+"New Tag…" = "Новий тег…";
 "Newer" = "Новіший";
 "newer, replaces the older" = "новіший, замінить старіший";
 "new|file" = "новий";
@@ -438,6 +456,7 @@
 "Purple" = "Фіолетовий";
 "Purple|icons" = "Фіолетові";
 "Push" = "Надіслати";
+"Push Branch" = "Надіслати гілку";
 "Quick Look" = "Швидкий перегляд";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
 "Reading the list of photos…" = "Читання списку фото…";
@@ -485,14 +504,18 @@
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
 "Save as UTF-8" = "Зберегти як UTF-8";
+"Save Changes as Patch" = "Зберегти зміни як латку";
+"Save Changes as Patch…" = "Зберегти зміни як латку…";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
 "Saved: {0}" = "Збережено: {0}";
 "Saving replaces those changes." = "Збереження замінить ці зміни.";
 "Search" = "Шукати";
+"Search Branches" = "Шукати гілки";
 "Search by a part of the name, by the text inside, or by both." = "Шукайте за частиною назви, за текстом усередині або за обома.";
 "Search files" = "Шукати файли";
 "Search Files…" = "Шукати файли…";
 "Search results" = "Результати пошуку";
+"Search: {0}" = "Шукати: {0}";
 "Searching…" = "Пошук…";
 "Select" = "Вибрати";
 "Select a file in each panel." = "Виберіть файл на кожній панелі.";
@@ -504,6 +527,7 @@
 "Select by Pattern…" = "Вибрати за шаблоном…";
 "Select files or folders first." = "Спочатку виберіть файли або папки.";
 "Select one file." = "Виберіть один файл.";
+"Selected commits: {0}" = "Вибрані коміти: {0}";
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
 "Selected: {0}" = "Виділено: {0}";
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
@@ -516,13 +540,18 @@
 "Servers" = "Сервери";
 "Server|column" = "Сервер";
 "Settings…" = "Параметри…";
+"Show All ({0})" = "Показати всі ({0})";
+"Show all, not only {0}" = "Показати все, не лише {0}";
+"Show Also in History" = "Показати також в історії";
 "Show Command Line" = "Показати командний рядок";
 "Show details" = "Показати подробиці";
 "Show Function Keys" = "Показати функціональні клавіші";
 "Show Git in folders" = "Показувати Git у теках";
 "Show Hidden Files" = "Показати приховані файли";
 "Show hidden files" = "Показувати приховані файли";
+"Show History" = "Показати історію";
 "Show in Files" = "Показати у Файлах";
+"Show in History" = "Показати в історії";
 "Show Only Changed Files" = "Показати лише змінені файли";
 "Show Preview" = "Показати перегляд";
 "Show Sidebar" = "Показати бокову панель";
@@ -536,6 +565,7 @@
 "Skip these" = "Пропустити ці";
 "Skipped, because it leads out of the folder: {0}" = "Пропущено, бо веде за межі папки: {0}";
 "Smaller subtitles" = "Менші субтитри";
+"Solve the Conflict" = "Розв’язати конфлікт";
 "Some characters do not exist in this encoding." = "Деяких символів немає в цьому кодуванні.";
 "Some files differ." = "Деякі файли відрізняються.";
 "Something with this name is already there." = "Тут уже є щось із такою назвою.";
@@ -558,12 +588,14 @@
 "Subtitles shifted by {0} s" = "Субтитри зсунуто на {0} с";
 "Swap Panels" = "Поміняти панелі місцями";
 "Switch" = "Перемкнути";
+"Switch to {0}" = "Перемкнути на {0}";
 "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Перемикання гілки змінює файли в теці. Нічого не губиться: якщо ваші зміни заважають, Git відмовить.";
 "Synchronize folders" = "Синхронізувати папки";
 "Synchronize Folders…" = "Синхронізувати папки…";
 "Syntax Colors" = "Кольори синтаксису";
 "System disk" = "Системний диск";
 "Tabs to Spaces" = "Табуляції на пробіли";
+"Tag: {0}" = "Тег: {0}";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
@@ -608,6 +640,7 @@
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
 "The system is installing something else now. Try again in a moment." = "Система зараз встановлює щось інше. Спробуйте ще раз за мить.";
+"The tag marks {0}, for example as a version. It stays on this computer." = "Тег позначає {0}, наприклад як версію. Він лишається на цьому комп’ютері.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "На сервері та на цьому комп’ютері різні зміни. Їх треба об’єднати в терміналі:";
@@ -645,6 +678,7 @@
 "Tooltip delay:" = "Затримка підказок:";
 "Transfers" = "Передавання";
 "Trusted: {0}" = "Довірений: {0}";
+"Two commits can be compared: click them with the right button." = "Два коміти можна порівняти: клацніть їх правою кнопкою.";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "Typing filters the list" = "Введення фільтрує список";
 "Ubuntu cannot play this file by itself." = "Ubuntu не може саме відтворити цей файл.";
@@ -670,6 +704,7 @@
 "What Changed in This File" = "Що змінилося в цьому файлі";
 "What’s New" = "Що нового";
 "Where to" = "Куди";
+"Where to search" = "Де шукати";
 "Who commits?" = "Хто робить коміт?";
 "Whole Repository" = "Увесь репозиторій";
 "Whole Words" = "Цілі слова";

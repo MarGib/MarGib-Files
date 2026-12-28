@@ -17,7 +17,7 @@ use margib_core::git::address::Address;
 use margib_core::git::branches::{Branch, Refs};
 use margib_core::git::run::{Progress, Step};
 use margib_core::git::server::Sent;
-use margib_core::git::status::{Change, Sign, Status};
+use margib_core::git::status::{Change, Next, Sign, Status};
 use margib_core::git::trust::{Found, Trusted};
 use margib_core::git::{self, Glance, Head, Place, Problem, Reason, Repository, Unfinished};
 use margib_core::names::{date_text, display_name};
@@ -44,6 +44,7 @@ pub struct Repo {
     pub status: RefCell<Option<Rc<Status>>>,
     pub refs: RefCell<Rc<Refs>>,
     guard: Cell<Guard>,
+    unfinished: Cell<Option<Unfinished>>,
     /// A look at it is planned, is under way, and is wanted once more
     waits: Cell<bool>,
     runs: Cell<bool>,
@@ -104,7 +105,21 @@ impl Repo {
         Some(self.place.last_fetch().map_or_else(|| t("The server has not been checked yet").into(), |time| tf("Server checked: {0}", &[&date_text(time)])))
     }
 
-    fn tip(&self) -> String {
+    /// What makes sense to do now.
+    pub fn next(&self) -> Option<Next> {
+        self.status.borrow().as_ref().filter(|s| !s.is_partial).and_then(|s| s.next(self.unfinished.get(), !self.is_only_here()))
+    }
+
+    pub fn is_on_github(&self) -> bool {
+        matches!(self.glance.borrow().address, Address::GitHub(..))
+    }
+
+    /// The page of the repository in the internet.
+    pub fn page(&self) -> Option<String> {
+        self.glance.borrow().address.page().filter(|p| p.starts_with("https://"))
+    }
+
+    pub fn tip(&self) -> String {
         let why = match self.guard.get() {
             Guard::Unusual => Some(t("This repository has its own programs. Click to decide whether you trust it.").to_string()),
             Guard::Foreign => Some(t("This folder belongs to another user, so Git does not open it.").to_string()),
@@ -265,6 +280,7 @@ impl App {
             status: Default::default(),
             refs: Default::default(),
             guard: Default::default(),
+            unfinished: Default::default(),
             waits: Default::default(),
             runs: Default::default(),
             again: Default::default(),
@@ -357,9 +373,10 @@ impl App {
         let Some(repository) = self.repository(repo) else { return };
         let shown = [self.active(), 1 - self.active()].into_iter().find(|side| self.repo_of(*side).is_some_and(|r| Rc::ptr_eq(&r, repo)));
         let folder = shown.map(|side| self.panel(side).git.inside.borrow().clone()).unwrap_or_default();
-        let look = move || (repository.place.glance(), repository.status(&folder), repository.refs());
-        let Ok((glance, status, refs)) = gio::spawn_blocking(look).await else { return };
+        let look = move || (repository.place.glance(), repository.status(&folder), repository.refs(), repository.place.unfinished());
+        let Ok((glance, status, refs, unfinished)) = gio::spawn_blocking(look).await else { return };
         repo.glance.replace(glance);
+        repo.unfinished.set(unfinished);
         repo.guard.set(match &status {
             Err(Problem::NotTrusted(_)) => Guard::Unusual,
             Err(Problem::Git(Reason::NotOwner, _)) => Guard::Foreign,
@@ -613,6 +630,10 @@ impl App {
         tell(&window, title, &text, command.as_deref(), &details, ways);
     }
 
+    pub fn explain_unfinished(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, what: Unfinished) {
+        self.explain(desk, repo, "Git", Problem::Unfinished(what));
+    }
+
     /// Git of the system is needed, and the user installs it.
     pub fn explain_install(self: &Rc<Self>, parent: &gtk::Window) {
         const COMMAND: &str = "sudo apt install git";
@@ -638,13 +659,13 @@ impl App {
             });
             return;
         }
-        let mut list = vec![Entry::Head(self.repo_head(&repo))];
+        let mut list = vec![Entry::Head(self.repo_head(&repo, &Desk::Main))];
         list.extend(commands::menu(self, "Git").into_iter().filter(|e| !matches!(e, Entry::Command(c) if matches!(c.id, "gitFetch" | "gitPull" | "gitPush"))));
         let place = (f64::from(at.x()), f64::from(at.y() + at.height()));
         menu::popup(self, &self.panel(side).path_bar, Some(place), list);
     }
 
-    fn repo_head(self: &Rc<Self>, repo: &Rc<Repo>) -> gtk::Widget {
+    pub fn repo_head(self: &Rc<Self>, repo: &Rc<Repo>, desk: &Desk) -> gtk::Widget {
         let head = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).css_classes(["repohead"]).build();
         let title = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         title.append(&Icon::new(if repo.badge().is_remote { "cloud" } else { "computer" }, 16));
@@ -660,11 +681,11 @@ impl App {
         if !repo.is_only_here() {
             let line = gtk::Box::builder().spacing(8).homogeneous(true).margin_top(6).build();
             for (id, _) in SERVER {
-                let own = self.clone();
-                let made = server_button(repo, id, move || {
-                    if let Some(command) = commands::find(id) {
-                        command.run(&own);
-                    }
+                let (app, desk, own) = (self.clone(), desk.clone(), repo.clone());
+                let made = server_button(repo, id, move || match id {
+                    "gitFetch" => app.git_fetch(desk.clone(), own.clone()),
+                    "gitPull" => app.git_pull(desk.clone(), own.clone()),
+                    _ => app.git_push(desk.clone(), own.clone()),
                 });
                 made.connect_clicked(|b| {
                     if let Some(menu) = b.ancestor(gtk::Popover::static_type()).and_downcast::<gtk::Popover>() {
@@ -679,16 +700,23 @@ impl App {
     }
 
     pub fn branch_menu(self: &Rc<Self>) -> Entry {
+        match self.repo().filter(|_| self.has_git()) {
+            Some(repo) => self.branch_list(&repo, &Desk::Main),
+            None => Entry::Group("gitWindow", t("Branch").into(), Vec::new()),
+        }
+    }
+
+    pub fn branch_list(self: &Rc<Self>, repo: &Rc<Repo>, desk: &Desk) -> Entry {
         let mut list = Vec::new();
-        if let Some(repo) = self.repo().filter(|_| self.has_git()) {
+        {
             for branch in repo.refs.borrow().here.iter().take(BRANCHES_IN_MENU) {
-                let (is_current, app, repo, own) = (branch.is_current, self.clone(), repo.clone(), branch.clone());
-                list.push(Entry::Choice(Choice::new(&branch.name, move || is_current, move || app.switch_branch(&Desk::Main, &repo, &own))));
+                let (is_current, app, repo, own, desk) = (branch.is_current, self.clone(), repo.clone(), branch.clone(), desk.clone());
+                list.push(Entry::Choice(Choice::new(&branch.name, move || is_current, move || app.switch_branch(&desk, &repo, &own))));
             }
             list.push(Entry::Line);
-            let (app, own) = (self.clone(), repo.clone());
-            list.push(Entry::Choice(Choice { symbol: "plus", ..Choice::new(t("New Branch…"), || false, move || app.new_branch(&Desk::Main, &own)) }));
-            let app = self.clone();
+            let (app, own, desk) = (self.clone(), repo.clone(), desk.clone());
+            list.push(Entry::Choice(Choice { symbol: "plus", ..Choice::new(t("New Branch…"), || false, move || app.new_branch(&desk, &own, None)) }));
+            let (app, repo) = (self.clone(), repo.clone());
             list.push(Entry::Choice(Choice { symbol: "gitWindow", ..Choice::new(t("All Branches…"), || false, move || GitWindow::open(&app, &repo, Page::Branches)) }));
         }
         Entry::Group("gitWindow", t("Branch").into(), list)
@@ -802,13 +830,14 @@ impl App {
         });
     }
 
-    pub fn new_branch(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>) {
+    /// A new branch from the present commit, or from another one, which has its short name.
+    pub fn new_branch(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, from: Option<(String, String)>) {
         let (app, desk, repo) = (self.clone(), desk.clone(), repo.clone());
         spawn(async move {
             let title = t("New Branch");
             let mut name = String::new();
             loop {
-                let prompt = tf("The new branch begins at {0}. Changes that are not committed go with you.", &[&repo.branch()]);
+                let prompt = tf("The new branch begins at {0}. Changes that are not committed go with you.", &[&from.as_ref().map_or_else(|| repo.branch(), |f| f.1.clone())]);
                 let known = repo.refs.borrow().clone();
                 let check = move |name: &str| match name {
                     "" => Some(t("Enter a name.").to_string()),
@@ -817,8 +846,8 @@ impl App {
                 };
                 let Some(typed) = dialogs::ask(&desk.window(&app), title, &prompt, &name, t("Create"), -1, check).await else { return };
                 name = typed;
-                let own = name.clone();
-                let create = move |r: &Repository, _: &Cancel| if r.is_branch_name(&own)? { r.create_branch(&own, None).map(|()| true) } else { Ok(false) };
+                let (own, id) = (name.clone(), from.as_ref().map(|f| f.0.clone()));
+                let create = move |r: &Repository, _: &Cancel| if r.is_branch_name(&own)? { r.create_branch(&own, id.as_deref()).map(|()| true) } else { Ok(false) };
                 match app.run_git(&desk, &repo, title, None, create).await {
                     Some(true) => break,
                     Some(false) => dialogs::info(&desk.window(&app), title, t("Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.")),
@@ -837,11 +866,11 @@ impl App {
     }
 
     pub fn repo_page(&self) -> Option<String> {
-        self.repo()?.glance.borrow().address.page().filter(|p| p.starts_with("https://"))
+        self.repo()?.page()
     }
 
     pub fn is_on_github(&self) -> bool {
-        self.repo().is_some_and(|r| matches!(r.glance.borrow().address, Address::GitHub(..)))
+        self.repo().is_some_and(|r| r.is_on_github())
     }
 
     pub fn copy_git_link(self: &Rc<Self>) {
@@ -916,10 +945,41 @@ pub fn show_server_button(button: &gtk::Button, repo: &Repo, id: &str) {
         "gitPush" => (ahead, ahead > 0 || !is_known && has_commit),
         _ => (0, true),
     };
-    let title = if count > 0 { format!("{} {count}", t(name)) } else { t(name).to_string() };
-    button.set_label(&title);
+    let next = repo.next();
+    let is_next = matches!((id, next), ("gitPull", Some(Next::Pull(_))) | ("gitPush", Some(Next::Push(_) | Next::PushBranch)));
+    let title = match next {
+        Some(Next::PushBranch) if id == "gitPush" => t("Push Branch").to_string(),
+        _ if count > 0 => format!("{} {count}", t(name)),
+        _ => t(name).to_string(),
+    };
+    set_face(button, id, &title, is_next);
     button.set_sensitive(can && !repo.is_only_here());
-    button.set_css_classes(&[if id == "gitPush" && ahead > 0 { "primary" } else { "button" }]);
+    if id == "gitFetch" {
+        button.set_tooltip_text(repo.checked().as_deref());
+    }
+}
+
+/// Always the same button; only what makes sense now has the color.
+pub fn show_commit_button(button: &gtk::Button, repo: &Repo) {
+    let next = repo.next();
+    let count = repo.status.borrow().as_ref().map_or(0, |s| s.changes.len());
+    let (symbol, title) = match next {
+        Some(Next::Solve) => ("warning", t("Solve the Conflict").to_string()),
+        Some(Next::Finish(_)) => ("warning", t("Finish…").into()),
+        _ if count > 0 => ("check", format!("{} {count}", t("Commit"))),
+        _ => ("check", t("Commit").into()),
+    };
+    set_face(button, symbol, &title, matches!(next, Some(Next::Solve | Next::Finish(_) | Next::Commit(_))));
+    button.set_sensitive(count > 0 || matches!(next, Some(Next::Finish(_))));
+}
+
+fn set_face(button: &gtk::Button, symbol: &str, title: &str, is_next: bool) {
+    let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
+    line.append(&Icon::new(symbol, 14));
+    line.append(&gtk::Label::builder().label(title).ellipsize(gtk::pango::EllipsizeMode::End).build());
+    button.set_child(Some(&line));
+    button.update_property(&[gtk::accessible::Property::Label(title)]);
+    button.set_css_classes(&[if is_next { "primary" } else { "button" }]);
 }
 
 fn server_button(repo: &Repo, id: &str, run: impl Fn() + 'static) -> gtk::Button {

@@ -3,6 +3,7 @@
 use super::style::spawn;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
+use margib_core::git::history::Counts;
 use margib_core::git::status::{Change, Sign};
 use margib_core::text::t;
 use std::cell::{Cell, RefCell};
@@ -14,6 +15,8 @@ pub struct File {
     pub checked: Cell<bool>,
     /// Why it is better not to choose it without a thought
     pub doubt: &'static str,
+    /// Lines that were added and removed
+    pub counts: Counts,
 }
 
 pub fn sign_class(sign: Sign) -> &'static str {
@@ -121,6 +124,10 @@ impl Files {
         folder.set_ellipsize(gtk::pango::EllipsizeMode::Start);
         folder.set_hexpand(true);
         line.append(&folder);
+        if !has_checks {
+            line.append(&make("added"));
+            line.append(&make("removed"));
+        }
         line
     }
 
@@ -146,7 +153,9 @@ impl Files {
             sign.set_text(change.sign.letter());
             sign.set_css_classes(&["sign", sign_class(change.sign)]);
         }
-        for text in [if change.is_folder { format!("{name}/") } else { name.into_owned() }, more] {
+        let count = |sign: char, n: u32| if n > 0 { format!("{sign}{n}") } else { String::new() };
+        let (added, removed) = file.counts.unwrap_or_default();
+        for text in [if change.is_folder { format!("{name}/") } else { name.into_owned() }, more, count('+', added), count('−', removed)] {
             if let Some(label) = parts.next().and_downcast::<gtk::Label>() {
                 label.set_text(&text);
             }

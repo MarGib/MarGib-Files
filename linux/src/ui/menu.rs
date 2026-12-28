@@ -29,12 +29,13 @@ pub struct Choice {
     pub run: Rc<dyn Fn()>,
     /// The menu stays open, for choosing several things
     pub stays: bool,
+    pub can: bool,
     pub keys: &'static str,
 }
 
 impl Choice {
     pub fn new(title: impl Into<String>, is_on: impl Fn() -> bool + 'static, run: impl Fn() + 'static) -> Self {
-        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, keys: "" }
+        Choice { title: title.into(), symbol: "", dot: Vec::new(), is_on: Rc::new(is_on), run: Rc::new(run), stays: false, can: true, keys: "" }
     }
 }
 
@@ -135,6 +136,7 @@ fn fill(app: &Rc<App>, popover: &gtk::Popover, entries: Vec<Entry>, open: Open, 
                 };
                 let row = row(symbol, &choice.title, &commands::show_keys(choice.keys), false);
                 row.mark.set_opacity(if (choice.is_on)() { 1.0 } else { 0.0 });
+                row.button.set_sensitive(choice.can);
                 let (close, mark) = (close.clone(), row.mark.clone());
                 row.button.connect_clicked(move |_| {
                     if !choice.stays {

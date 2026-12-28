@@ -142,3 +142,14 @@ pub fn spawn(work: impl Future<Output = ()> + 'static) {
 pub async fn background<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
     gtk::gio::spawn_blocking(work).await.unwrap_or_else(|panic| std::panic::resume_unwind(panic))
 }
+
+/// The symbol at the beginning of a field for searching.
+pub fn lens() -> super::icons::Icon {
+    let lens = super::icons::Icon::new("search", 13);
+    lens.set_halign(gtk::Align::Start);
+    lens.set_valign(gtk::Align::Center);
+    lens.set_margin_start(9);
+    lens.set_can_target(false);
+    lens.add_css_class("lens");
+    lens
+}

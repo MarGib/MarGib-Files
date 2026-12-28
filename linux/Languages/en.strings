@@ -10,6 +10,7 @@
 "a very large file" = "a very large file";
 "Add" = "Add";
 "After" = "After";
+"All Branches" = "All Branches";
 "All Branches…" = "All Branches…";
 "All files are intact." = "All files are intact.";
 "All Files in Subfolders" = "All Files in Subfolders";
@@ -24,6 +25,7 @@
 "Archive and Encryption" = "Archive and Encryption";
 "Arriving" = "Arriving";
 "As {0} • stays on this computer until you push it" = "As {0} • stays on this computer until you push it";
+"As {0}, {1}" = "As {0}, {1}";
 "Ask before moving to Trash" = "Ask before moving to Trash";
 "Attr" = "Attr";
 "Author" = "Author";
@@ -46,6 +48,7 @@
 "Branch: {0}" = "Branch: {0}";
 "Branches" = "Branches";
 "Browse Inside ZIP…" = "Browse Inside ZIP…";
+"By the author of the last commit in the branch" = "By the author of the last commit in the branch";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
 "Calculate folder sizes automatically" = "Calculate folder sizes automatically";
 "Calculating folder sizes…" = "Calculating folder sizes…";
@@ -63,6 +66,7 @@
 "Changes" = "Changes";
 "Changes and Commit…" = "Changes and Commit…";
 "changes inside" = "changes inside";
+"Changes not committed yet: {0}" = "Changes not committed yet: {0}";
 "Characters: {0}" = "Characters: {0}";
 "Check Again" = "Check Again";
 "Check for Differences Every 60 s" = "Check for Differences Every 60 s";
@@ -113,7 +117,9 @@
 "Copied: {0}" = "Copied: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copy" = "Copy";
+"Copy Identifier" = "Copy Identifier";
 "Copy Link to File" = "Copy Link to File";
+"Copy Name" = "Copy Name";
 "Copy Path" = "Copy Path";
 "Copy photos and films…" = "Copy photos and films…";
 "Copy selected" = "Copy selected";
@@ -125,6 +131,7 @@
 "Create" = "Create";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "Created" = "Created";
+"Current Branch" = "Current Branch";
 "Customize Toolbar…" = "Customize Toolbar…";
 "Cut" = "Cut";
 "Cut: {0}. Paste with Ctrl+V." = "Cut: {0}. Paste with Ctrl+V.";
@@ -162,6 +169,7 @@
 "Documents" = "Documents";
 "Done" = "Done";
 "Don’t save" = "Don’t save";
+"Double-click or press Enter to see and commit them." = "Double-click or press Enter to see and commit them.";
 "Downloading MarGib Files {0}…" = "Downloading MarGib Files {0}…";
 "Downloads" = "Downloads";
 "Duplicate" = "Duplicate";
@@ -186,6 +194,7 @@
 "Entries: {0}. Target: {1}" = "Entries: {0}. Target: {1}";
 "Errors" = "Errors";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
+"Everyone" = "Everyone";
 "Everything else has arrived. These files have not:" = "Everything else has arrived. These files have not:";
 "Examples: *.jpg   photo?.png   >10MB   <50KB" = "Examples: *.jpg   photo?.png   >10MB   <50KB";
 "Exit Full Screen" = "Exit Full Screen";
@@ -209,6 +218,7 @@
 "Find All" = "Find All";
 "Find Duplicates (Left + Right)" = "Find Duplicates (Left + Right)";
 "Find:" = "Find:";
+"Finish…" = "Finish…";
 "First {0} results" = "First {0} results";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
@@ -267,6 +277,7 @@
 "How to Install Git…" = "How to Install Git…";
 "I do not trust it" = "I do not trust it";
 "I trust it" = "I trust it";
+"Identifier copied." = "Identifier copied.";
 "ignored" = "ignored";
 "In Selection Only" = "In Selection Only";
 "In the list of files" = "In the list of files";
@@ -277,6 +288,7 @@
 "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
 "It does not exist any more." = "It does not exist any more.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
+"It stays on this computer until you push it." = "It stays on this computer until you push it.";
 "Join Lines" = "Join Lines";
 "Join Parts (.001)" = "Join Parts (.001)";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
@@ -317,7 +329,9 @@
 "Mark and go down" = "Mark and go down";
 "Match Case" = "Match Case";
 "may hold a password or a key" = "may hold a password or a key";
+"merge" = "merge";
 "Metadata and EXIF…" = "Metadata and EXIF…";
+"Mine" = "Mine";
 "Minify JSON" = "Minify JSON";
 "Minify XML" = "Minify XML";
 "Minimize" = "Minimize";
@@ -340,9 +354,11 @@
 "My Commands…" = "My Commands…";
 "Name" = "Name";
 "Name before: {0}" = "Name before: {0}";
+"Name copied." = "Name copied.";
 "Name:" = "Name:";
 "Network|menu" = "Network";
 "New Branch" = "New Branch";
+"New Branch Here…" = "New Branch Here…";
 "New Branch…" = "New Branch…";
 "New file" = "New file";
 "New File…" = "New File…";
@@ -350,6 +366,8 @@
 "New folder" = "New folder";
 "New Folder…" = "New Folder…";
 "New Tab" = "New Tab";
+"New Tag" = "New Tag";
+"New Tag…" = "New Tag…";
 "Newer" = "Newer";
 "newer, replaces the older" = "newer, replaces the older";
 "new|file" = "new";
@@ -438,6 +456,7 @@
 "Purple" = "Purple";
 "Purple|icons" = "Purple";
 "Push" = "Push";
+"Push Branch" = "Push Branch";
 "Quick Look" = "Quick Look";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
 "Reading the list of photos…" = "Reading the list of photos…";
@@ -485,14 +504,18 @@
 "Save" = "Save";
 "Save anyway" = "Save anyway";
 "Save as UTF-8" = "Save as UTF-8";
+"Save Changes as Patch" = "Save Changes as Patch";
+"Save Changes as Patch…" = "Save Changes as Patch…";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
 "Saved: {0}" = "Saved: {0}";
 "Saving replaces those changes." = "Saving replaces those changes.";
 "Search" = "Search";
+"Search Branches" = "Search Branches";
 "Search by a part of the name, by the text inside, or by both." = "Search by a part of the name, by the text inside, or by both.";
 "Search files" = "Search files";
 "Search Files…" = "Search Files…";
 "Search results" = "Search results";
+"Search: {0}" = "Search: {0}";
 "Searching…" = "Searching…";
 "Select" = "Select";
 "Select a file in each panel." = "Select a file in each panel.";
@@ -504,6 +527,7 @@
 "Select by Pattern…" = "Select by Pattern…";
 "Select files or folders first." = "Select files or folders first.";
 "Select one file." = "Select one file.";
+"Selected commits: {0}" = "Selected commits: {0}";
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
 "Selected: {0}" = "Selected: {0}";
 "Selected: {0} of {1}" = "Selected: {0} of {1}";
@@ -516,13 +540,18 @@
 "Servers" = "Servers";
 "Server|column" = "Server";
 "Settings…" = "Settings…";
+"Show All ({0})" = "Show All ({0})";
+"Show all, not only {0}" = "Show all, not only {0}";
+"Show Also in History" = "Show Also in History";
 "Show Command Line" = "Show Command Line";
 "Show details" = "Show details";
 "Show Function Keys" = "Show Function Keys";
 "Show Git in folders" = "Show Git in folders";
 "Show Hidden Files" = "Show Hidden Files";
 "Show hidden files" = "Show hidden files";
+"Show History" = "Show History";
 "Show in Files" = "Show in Files";
+"Show in History" = "Show in History";
 "Show Only Changed Files" = "Show Only Changed Files";
 "Show Preview" = "Show Preview";
 "Show Sidebar" = "Show Sidebar";
@@ -536,6 +565,7 @@
 "Skip these" = "Skip these";
 "Skipped, because it leads out of the folder: {0}" = "Skipped, because it leads out of the folder: {0}";
 "Smaller subtitles" = "Smaller subtitles";
+"Solve the Conflict" = "Solve the Conflict";
 "Some characters do not exist in this encoding." = "Some characters do not exist in this encoding.";
 "Some files differ." = "Some files differ.";
 "Something with this name is already there." = "Something with this name is already there.";
@@ -558,12 +588,14 @@
 "Subtitles shifted by {0} s" = "Subtitles shifted by {0} s";
 "Swap Panels" = "Swap Panels";
 "Switch" = "Switch";
+"Switch to {0}" = "Switch to {0}";
 "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses." = "Switching the branch changes the files in the folder. Nothing is lost: if your changes are in the way, Git refuses.";
 "Synchronize folders" = "Synchronize folders";
 "Synchronize Folders…" = "Synchronize Folders…";
 "Syntax Colors" = "Syntax Colors";
 "System disk" = "System disk";
 "Tabs to Spaces" = "Tabs to Spaces";
+"Tag: {0}" = "Tag: {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal Here";
 "text inside files (optional)" = "text inside files (optional)";
@@ -608,6 +640,7 @@
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
 "The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
 "The system is installing something else now. Try again in a moment." = "The system is installing something else now. Try again in a moment.";
+"The tag marks {0}, for example as a version. It stays on this computer." = "The tag marks {0}, for example as a version. It stays on this computer.";
 "Theme" = "Theme";
 "Theme:" = "Theme:";
 "There are different changes on the server and on this computer. They have to be merged in the terminal:" = "There are different changes on the server and on this computer. They have to be merged in the terminal:";
@@ -645,6 +678,7 @@
 "Tooltip delay:" = "Tooltip delay:";
 "Transfers" = "Transfers";
 "Trusted: {0}" = "Trusted: {0}";
+"Two commits can be compared: click them with the right button." = "Two commits can be compared: click them with the right button.";
 "Two files would be named {0}." = "Two files would be named {0}.";
 "Typing filters the list" = "Typing filters the list";
 "Ubuntu cannot play this file by itself." = "Ubuntu cannot play this file by itself.";
@@ -670,6 +704,7 @@
 "What Changed in This File" = "What Changed in This File";
 "What’s New" = "What’s New";
 "Where to" = "Where to";
+"Where to search" = "Where to search";
 "Who commits?" = "Who commits?";
 "Whole Repository" = "Whole Repository";
 "Whole Words" = "Whole Words";
