@@ -594,6 +594,8 @@
 "Not enough space: %@ needed, %@ free." = "Espace insuffisant : %@ nécessaires, %@ libres.";
 "%@ changed while it was being moved. The original stays." = "%@ a été modifié pendant le déplacement. L’original est conservé.";
 "%@ is a link to a folder and was skipped." = "%@ est un lien vers un dossier et a été ignoré.";
+"%@: the server does not let this file be replaced safely, so the old one was left as it was. Delete it there first, then send the new one again." = "%@ : le serveur ne permet pas de remplacer ce fichier sans risque, l’ancien est donc resté tel quel. Supprimez-le d’abord sur le serveur, puis envoyez de nouveau le nouveau fichier.";
+"%@: the server stopped answering while the file was being replaced. The old one may be there under the name %@." = "%@ : le serveur a cessé de répondre pendant le remplacement du fichier. L’ancien s’y trouve peut-être sous le nom %@.";
 "The phone did not send the file." = "Le téléphone n’a pas envoyé le fichier.";
 "The phone did not send the whole file." = "Le téléphone n’a pas envoyé le fichier entier.";
 "The photo is no longer on the phone." = "La photo n’est plus sur le téléphone.";
