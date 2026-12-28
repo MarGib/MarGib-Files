@@ -21,7 +21,10 @@ fn hash(path: &Path, kind: MessageDigest, cancel: &Cancel) -> Result<String> {
         cancel.check()?;
         match file.read(&mut buffer) {
             Ok(0) => break,
-            Ok(n) => hasher.update(&buffer[..n]).map_err(failed)?,
+            Ok(n) => {
+                hasher.update(&buffer[..n]).map_err(failed)?;
+                cancel.advance(n);
+            }
             Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
             Err(e) => return Err(e.into()),
         }
@@ -38,6 +41,7 @@ pub fn sha256(path: &Path, cancel: &Cancel) -> Result<String> {
 
 /// SHA-256 and MD5, counted at the same time.
 pub fn both(path: &Path, cancel: &Cancel) -> Result<(String, String)> {
+    cancel.expect(path.metadata()?.len() * 2);
     std::thread::scope(|scope| {
         let md5 = scope.spawn(|| hash(path, MessageDigest::md5(), cancel));
         let sha = sha256(path, cancel)?;
@@ -59,6 +63,8 @@ pub fn create_list(folder: &Path, list: &Path, cancel: &Cancel) -> Result<usize>
         }
     }
     names.sort();
+    let size = |name: &[u8]| folder.join(OsStr::from_bytes(name)).metadata().map_or(0, |m| m.len());
+    cancel.expect(names.iter().map(|(_, name)| size(name.to_bytes())).sum());
     let mut out = Vec::new();
     for (_, name) in &names {
         let name = name.to_bytes();
@@ -117,9 +123,12 @@ pub fn verify_list(list: &Path, cancel: &Cancel) -> Result<Verdict> {
     let text = text.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&text);
     let folder = list.parent().unwrap_or(Path::new("/"));
     let mut verdict = Verdict::default();
-    let mut any = false;
-    for (sum, name) in text.split(|b| *b == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l)).filter_map(parse) {
-        any = true;
+    let lines: Vec<_> = text.split(|b| *b == b'\n').map(|l| l.strip_suffix(b"\r").unwrap_or(l)).filter_map(parse).collect();
+    if lines.is_empty() {
+        return fail("This is not a SHA-256 list.");
+    }
+    cancel.expect(lines.iter().filter_map(|(_, name)| folder.join(OsStr::from_bytes(name)).metadata().ok()).filter(|m| m.is_file()).map(|m| m.len()).sum());
+    for (sum, name) in lines {
         let path = folder.join(OsStr::from_bytes(&name));
         let shown = String::from_utf8_lossy(&name).into_owned();
         if !path.is_file() {
@@ -132,5 +141,5 @@ pub fn verify_list(list: &Path, cancel: &Cancel) -> Result<Verdict> {
             _ => verdict.changed.push(shown),
         }
     }
-    if any { Ok(verdict) } else { fail("This is not a SHA-256 list.") }
+    Ok(verdict)
 }

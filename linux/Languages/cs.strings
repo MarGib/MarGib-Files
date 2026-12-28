@@ -62,6 +62,7 @@
 "Color of the theme" = "Barva motivu";
 "Color tag" = "Barevný štítek";
 "Column with attributes" = "Sloupec s atributy";
+"Command" = "Příkaz";
 "Command, or cd folder" = "Příkaz, nebo cd složka";
 "Command; {dir} is the current folder" = "Příkaz; {dir} je aktuální složka";
 "Commands" = "Příkazy";
@@ -155,6 +156,7 @@
 "Export File List…" = "Exportovat seznam souborů…";
 "Exposure" = "Expozice";
 "Ext" = "Příp.";
+"Extensions stay as they are." = "Přípony zůstávají beze změny.";
 "Feed to panel" = "Poslat do panelu";
 "File" = "Soubor";
 "File list" = "Seznam souborů";
@@ -441,6 +443,7 @@
 "Size" = "Velikost";
 "Size of one part in MB:" = "Velikost jedné části v MB:";
 "Skip these" = "Přeskočit tyto";
+"Skipped, because it leads out of the folder: {0}" = "Přeskočeno, protože vede mimo složku: {0}";
 "Smaller subtitles" = "Menší titulky";
 "Some characters do not exist in this encoding." = "Některé znaky v tomto kódování neexistují.";
 "Some files differ." = "Některé soubory se liší.";
@@ -557,6 +560,7 @@
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
 "{0}, files: {1}" = "{0}, soubory: {1}";
+"{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";

@@ -82,7 +82,12 @@ fn archive_keeps_folders_of_equal_names() {
     let p = Place::new("names");
     let (a, b, c) = (p.write("a/x.txt", "1"), p.write("b/x.txt", "2"), p.write("b/y.txt", "3"));
     let target = p.0.join("t.zip");
-    archive::pack(&[a, b, c], &target, &Cancel::default()).unwrap();
+    let watched = Cancel::default();
+    archive::pack(&[a, b, c.clone()], &target, &watched).unwrap();
+    assert_eq!(watched.percent(), Some(100));
+    let watched = Cancel::default();
+    archive::pack(&[p.0.join("a"), c], &p.0.join("t2.zip"), &watched).unwrap();
+    assert_eq!(watched.percent(), Some(100));
     let names: Vec<_> = Archive::open(&target).unwrap().entries().into_iter().map(|e| e.name).collect();
     assert_eq!(names, ["a/x.txt", "b/x.txt", "y.txt"]);
 }

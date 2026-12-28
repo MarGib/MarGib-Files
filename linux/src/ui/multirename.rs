@@ -82,7 +82,7 @@ pub fn show(app: &Rc<App>) {
                 apply.set_sensitive(problem.is_none() && count > 0);
             }
             note.set_css_classes(&[if problem.is_some() { "problem" } else { "small" }]);
-            note.set_text(&problem.unwrap_or_else(|| tf("{0} of {1} names change", &[&count, &plan.len()])));
+            note.set_text(&problem.unwrap_or_else(|| format!("{}. {}", tf("{0} of {1} names change", &[&count, &plan.len()]), t("Extensions stay as they are."))));
         })
     };
     refresh();

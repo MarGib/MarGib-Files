@@ -5,7 +5,7 @@ use crate::files::write_whole;
 use crate::folder::{entries, open_dir, with_path};
 use crate::names::{free_path, size_text, sort_key};
 use crate::text::tf;
-use crate::{Cancel, Error, Result, fail};
+use crate::{Cancel, Error, Result, fail, sizes};
 use gtk::glib;
 use rustix::io::Errno;
 use std::collections::{HashMap, HashSet};
@@ -63,6 +63,15 @@ pub fn pack(paths: &[PathBuf], target: &Path, cancel: &Cancel) -> Result<Vec<Str
     for path in &chosen {
         *count.entry(path.file_name().unwrap_or_default()).or_default() += 1;
     }
+    let mut size = 0;
+    for path in &chosen {
+        match sizes::of_tree(path, cancel) {
+            Err(Error::Cancelled) => return Err(Error::Cancelled),
+            // It counts what is in folders, and nothing for a file
+            tree => size += tree.unwrap_or(0) as u64 + path.symlink_metadata().map_or(0, |m| if m.is_file() { m.len() } else { 0 }),
+        }
+    }
+    cancel.expect(size);
     let mut skipped = Vec::new();
     write_whole(target, |file| {
         let info = file.metadata()?;
@@ -165,7 +174,10 @@ impl Packing<'_> {
             self.cancel.check()?;
             match source.read(&mut self.buffer) {
                 Ok(0) => return Ok(()),
-                Ok(n) => self.zip.write_all(&self.buffer[..n])?,
+                Ok(n) => {
+                    self.zip.write_all(&self.buffer[..n])?;
+                    self.cancel.advance(n);
+                }
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
                 // Half of a file must not look like the whole
                 Err(e) => {
@@ -257,6 +269,7 @@ impl Archive {
     pub fn unpack(&mut self, folder: &Path, only: Option<&HashSet<usize>>, cancel: &Cancel) -> Result<Vec<String>> {
         let chosen: Vec<usize> = (0..self.zip.len()).filter(|i| only.is_none_or(|o| o.contains(i))).collect();
         let needed = chosen.iter().filter_map(|i| self.zip.by_index_data(*i).ok()).fold(0u64, |all, e| all.saturating_add(e.size()));
+        cancel.expect(needed);
         std::fs::create_dir_all(folder)?;
         if let Some(space) = space(folder).filter(|s| (s.free as u64) < needed) {
             let _ = std::fs::remove_dir(folder); // only when it is empty
@@ -268,7 +281,7 @@ impl Archive {
             cancel.check()?;
             let name = self.name(index);
             let Some(inside) = safe_path(&name) else {
-                skipped.push(name);
+                skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&name]));
                 continue;
             };
             match self.unpack_one(index, &name, &inside, folder, &mut links, &mut buffer, cancel) {
@@ -281,7 +294,8 @@ impl Archive {
         for (inside, target) in links {
             let place = free_path(folder.join(&inside));
             if !stays_inside(&inside, &target) {
-                skipped.push(format!("{} → {}", inside.display(), target.display()));
+                let link = format!("{} → {}", inside.display(), target.display());
+                skipped.push(tf("Skipped, because it leads out of the folder: {0}", &[&link]));
             } else if let Err(e) = std::os::unix::fs::symlink(&target, &place) {
                 skipped.push(with_path(&place, e.into()));
             }
@@ -322,6 +336,7 @@ impl Archive {
                     return Ok(());
                 }
                 file.write_all(&buffer[..n])?;
+                cancel.advance(n);
             }
         };
         let result = write();

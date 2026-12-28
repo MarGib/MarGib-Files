@@ -3,6 +3,8 @@
 mod actions;
 mod code;
 mod commands;
+mod compare;
+mod convert;
 mod dialogs;
 mod editor;
 mod find;
@@ -66,6 +68,7 @@ pub struct App {
     toast_number: Cell<u32>,
     /// Longer operations under way, which Esc cancels
     works: tools::Works,
+    checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
 }
@@ -129,6 +132,7 @@ impl App {
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
             toast_number: Default::default(),
             works: Default::default(),
+            checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
         });
@@ -315,7 +319,7 @@ impl App {
     }
 
     pub fn activate(self: &Rc<Self>, side: usize, focus: bool) {
-        self.active.set(side);
+        let is_other = self.active.replace(side) != side;
         for (n, panel) in self.panels.iter().enumerate() {
             panel.set_active(n == side);
         }
@@ -323,6 +327,9 @@ impl App {
             self.panels[side].list.grab_focus();
         }
         self.show_place();
+        if is_other {
+            self.show_preview();
+        }
     }
 
     /// The title and the marked row of the sidebar follow the active panel.
@@ -476,6 +483,13 @@ impl App {
         self.toast.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
         self.toast_number.set(self.toast_number.get() + 1);
         self.toast_number.get()
+    }
+
+    /// Other words in a note that is still there.
+    fn change_note(&self, number: u32, text: &str) {
+        if self.toast_number.get() == number {
+            self.toast.set_text(text);
+        }
     }
 
     fn hide_note(&self, number: u32) {

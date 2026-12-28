@@ -62,6 +62,7 @@
 "Color of the theme" = "Farbe des Designs";
 "Color tag" = "Farb-Tag";
 "Column with attributes" = "Spalte mit Attributen";
+"Command" = "Befehl";
 "Command, or cd folder" = "Befehl oder cd Ordner";
 "Command; {dir} is the current folder" = "Befehl; {dir} ist der aktuelle Ordner";
 "Commands" = "Befehle";
@@ -155,6 +156,7 @@
 "Export File List…" = "Dateiliste exportieren …";
 "Exposure" = "Belichtung";
 "Ext" = "Typ";
+"Extensions stay as they are." = "Endungen bleiben unverändert.";
 "Feed to panel" = "Im Bereich zeigen";
 "File" = "Datei";
 "File list" = "Dateiliste";
@@ -441,6 +443,7 @@
 "Size" = "Größe";
 "Size of one part in MB:" = "Größe eines Teils in MB:";
 "Skip these" = "Überspringen";
+"Skipped, because it leads out of the folder: {0}" = "Übersprungen, weil es aus dem Ordner hinausführt: {0}";
 "Smaller subtitles" = "Kleinere Untertitel";
 "Some characters do not exist in this encoding." = "Einige Zeichen gibt es in dieser Kodierung nicht.";
 "Some files differ." = "Einige Dateien sind verschieden.";
@@ -557,6 +560,7 @@
 "{0} of {1}" = "{0} von {1}";
 "{0} of {1} names change" = "{0} von {1} Namen werden geändert";
 "{0}, files: {1}" = "{0}, Dateien: {1}";
+"{0}: all files of this folder, {1}" = "{0}: alle Dateien dieses Ordners, {1}";
 "“{0}” already contains:" = "„{0}“ enthält bereits:";
 "“{0}” already exists." = "„{0}“ existiert bereits.";
 "← Copy to Left Panel" = "← In den linken Bereich kopieren";

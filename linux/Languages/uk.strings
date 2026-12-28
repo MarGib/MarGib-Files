@@ -62,6 +62,7 @@
 "Color of the theme" = "Колір теми";
 "Color tag" = "Кольоровий тег";
 "Column with attributes" = "Стовпець з атрибутами";
+"Command" = "Команда";
 "Command, or cd folder" = "Команда або cd папка";
 "Command; {dir} is the current folder" = "Команда; {dir} — це поточна папка";
 "Commands" = "Команди";
@@ -155,6 +156,7 @@
 "Export File List…" = "Експортувати список файлів…";
 "Exposure" = "Витримка";
 "Ext" = "Розш.";
+"Extensions stay as they are." = "Розширення залишаються без змін.";
 "Feed to panel" = "Вивести на панель";
 "File" = "Файл";
 "File list" = "Список файлів";
@@ -441,6 +443,7 @@
 "Size" = "Розмір";
 "Size of one part in MB:" = "Розмір однієї частини в МБ:";
 "Skip these" = "Пропустити ці";
+"Skipped, because it leads out of the folder: {0}" = "Пропущено, бо веде за межі папки: {0}";
 "Smaller subtitles" = "Менші субтитри";
 "Some characters do not exist in this encoding." = "Деяких символів немає в цьому кодуванні.";
 "Some files differ." = "Деякі файли відрізняються.";
@@ -557,6 +560,7 @@
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
 "{0}, files: {1}" = "{0}, файлів: {1}";
+"{0}: all files of this folder, {1}" = "{0}: усі файли цієї папки, {1}";
 "“{0}” already contains:" = "«{0}» уже містить:";
 "“{0}” already exists." = "«{0}» уже існує.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";

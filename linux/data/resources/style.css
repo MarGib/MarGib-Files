@@ -144,6 +144,13 @@ progressbar.full progress { background: @bad; }
 .rows columnview listview > row > cell { padding: 3px 8px; border: none; }
 .rows columnview listview > row:hover { background: @hover; }
 .rows columnview listview > row:selected { background: @selection; color: @selection_text; }
+/* What differs keeps its color when the row is selected */
+.rows columnview listview > row.changed, .rows columnview listview > row.changed:selected { background: @different; color: @text; }
+.rows columnview listview > row.left, .rows columnview listview > row.left:selected { background: @unique; color: @text; }
+.rows columnview listview > row.right, .rows columnview listview > row.right:selected { background: @newer; color: @text; }
+.rows columnview listview > row.changed:selected, .rows columnview listview > row.left:selected, .rows columnview listview > row.right:selected { font-weight: 700; }
+.code columnview { font-family: monospace; font-size: 12px; }
+.code columnview listview > row > cell { padding: 1px 6px; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
 checkbutton check:checked { background: @button; border-color: @button; }
 

@@ -353,7 +353,10 @@ impl Bar {
         }
         self.mark(Some(n));
         self.popover.popup();
-        self.popover.child_focus(gtk::DirectionType::TabForward);
+        // It takes the first row by itself when it appears, but not when it only gets other rows
+        if self.popover.focus_child().is_none() {
+            self.popover.child_focus(gtk::DirectionType::TabForward);
+        }
     }
 
     fn mark(&self, now: Option<usize>) {

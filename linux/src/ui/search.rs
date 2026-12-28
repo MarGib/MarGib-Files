@@ -171,8 +171,14 @@ impl Search {
     /// Adds what was found since the last time.
     fn show_new(&self, is_end: bool) {
         let found = self.found.borrow();
-        let found = found.lock().unwrap();
-        let before = self.shown.replace(found.len());
+        let mut found = found.lock().unwrap();
+        let mut before = self.shown.replace(found.len());
+        let selected = self.table.selected().first().filter(|_| is_end).map(|row| found[*row].path.clone());
+        if is_end {
+            search::sort(&mut found);
+            self.table.set([]);
+            before = 0;
+        }
         let root = self.root.borrow();
         self.table.add(found[before..].iter().map(|f| {
             let folder = f.path.parent().map(|p| root.join(p)).unwrap_or_default();
@@ -183,6 +189,9 @@ impl Search {
             let folder = if folder.len() > 1 { folder.trim_end_matches('/') } else { &folder };
             vec![name, folder.to_string(), size, date_text(f.info.modified)]
         }));
+        if let Some(row) = selected.and_then(|path| found.iter().position(|f| f.path == path)) {
+            self.table.show_row(row);
+        }
         let count = found.len();
         self.note.set_text(&match count {
             0 => t(if is_end { "Nothing found" } else { "Searching…" }).to_string(),

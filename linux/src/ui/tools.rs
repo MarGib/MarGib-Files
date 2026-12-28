@@ -15,6 +15,7 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::Duration;
 
 /// The most problems that are listed in a window
 const SHOWN: usize = 12;
@@ -79,6 +80,14 @@ impl App {
         let cancel = Cancel::default();
         let number = self.show_note(&tf("{0}   Esc cancels", &[&note]));
         self.works.borrow_mut().push((number, cancel.clone()));
+        let (app, plain, own) = (Rc::downgrade(self), note.trim_end_matches('…').to_string(), cancel.clone());
+        glib::timeout_add_local(Duration::from_millis(250), move || {
+            let Some(app) = app.upgrade().filter(|a| a.works.borrow().iter().any(|w| w.0 == number)) else { return glib::ControlFlow::Break };
+            if let Some(percent) = own.percent() {
+                app.change_note(number, &tf("{0}   Esc cancels", &[&format!("{plain}: {percent} %")]));
+            }
+            glib::ControlFlow::Continue
+        });
         let result = gio::spawn_blocking(move || run(&cancel)).await;
         self.works.borrow_mut().retain(|w| w.0 != number);
         self.hide_note(number);
@@ -271,7 +280,7 @@ impl App {
             let file = list.clone();
             let Some(count) = app.work(title, t("Calculating…"), move |cancel| checksums::create_list(&folder, &file, cancel)).await else { return };
             app.refresh_both(side, Cursor { name: list.file_name().map(|n| n.to_os_string()), row: None }).await;
-            app.toast(&tf("{0}, files: {1}", &[&display_name(&list), &count]));
+            app.toast(&tf("{0}: all files of this folder, {1}", &[&display_name(&list), &count]));
         });
     }
 

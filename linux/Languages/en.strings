@@ -62,6 +62,7 @@
 "Color of the theme" = "Color of the theme";
 "Color tag" = "Color Tag";
 "Column with attributes" = "Column with attributes";
+"Command" = "Command";
 "Command, or cd folder" = "Command, or cd folder";
 "Command; {dir} is the current folder" = "Command; {dir} is the current folder";
 "Commands" = "Commands";
@@ -155,6 +156,7 @@
 "Export File List…" = "Export File List…";
 "Exposure" = "Exposure";
 "Ext" = "Ext";
+"Extensions stay as they are." = "Extensions stay as they are.";
 "Feed to panel" = "Feed to panel";
 "File" = "File";
 "File list" = "File list";
@@ -441,6 +443,7 @@
 "Size" = "Size";
 "Size of one part in MB:" = "Size of one part in MB:";
 "Skip these" = "Skip these";
+"Skipped, because it leads out of the folder: {0}" = "Skipped, because it leads out of the folder: {0}";
 "Smaller subtitles" = "Smaller subtitles";
 "Some characters do not exist in this encoding." = "Some characters do not exist in this encoding.";
 "Some files differ." = "Some files differ.";
@@ -557,6 +560,7 @@
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} names change" = "{0} of {1} names change";
 "{0}, files: {1}" = "{0}, files: {1}";
+"{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "← Copy to Left Panel" = "← Copy to Left Panel";

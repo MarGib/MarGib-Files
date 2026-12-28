@@ -188,6 +188,57 @@ pub async fn ask(
     receiver.await.ok()
 }
 
+/// Asks for a password, for a new one twice.
+pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str, yes: &str, is_new: bool) -> Option<String> {
+    let (window, content) = frame(parent, title, 460);
+    window.set_modal(true);
+    let (answer, receiver) = Answer::new(&window);
+    let problem = label("", "problem");
+    problem.set_visible(false);
+    let prompts = [prompt, t("Repeat the password")];
+    let fields: Vec<gtk::PasswordEntry> = prompts[..if is_new { 2 } else { 1 }]
+        .iter()
+        .map(|prompt| {
+            let field = gtk::PasswordEntry::builder().show_peek_icon(true).activates_default(true).css_classes(["field"]).build();
+            field.update_property(&[gtk::accessible::Property::Label(prompt)]);
+            let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(4).build();
+            column.append(&text(prompt));
+            column.append(&field);
+            content.append(&column);
+            field
+        })
+        .collect();
+    content.append(&problem);
+    let made = buttons(&content, &answer, &[(t("Cancel"), "button", None::<String>)]);
+    let accept = gtk::Button::builder().label(yes).css_classes(["primary"]).sensitive(false).build();
+    if let Some(line) = made[0].parent().and_downcast::<gtk::Box>() {
+        line.append(&accept);
+    }
+    window.set_default_widget(Some(&accept));
+    let (own, first) = (accept.clone(), fields[0].clone());
+    for field in &fields {
+        let (accept, first, problem) = (own.clone(), first.clone(), problem.clone());
+        field.connect_changed(move |_| {
+            accept.set_sensitive(!first.text().is_empty());
+            problem.set_visible(false);
+        });
+    }
+    accept.connect_clicked(move |_| {
+        let typed = fields[0].text();
+        if fields.iter().all(|f| f.text() == typed) {
+            return answer.give(typed.into());
+        }
+        problem.set_text(t("The passwords differ."));
+        problem.set_visible(true);
+        if let Some(last) = fields.last() {
+            last.grab_focus();
+        }
+    });
+    window.present();
+    first.grab_focus();
+    receiver.await.ok()
+}
+
 /// Shows all files that would be replaced and asks once for all of them.
 pub async fn conflicts(parent: &impl IsA<gtk::Window>, list: Vec<Conflict>) -> Choice {
     const SHOWN: usize = 200;

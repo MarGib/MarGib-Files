@@ -48,12 +48,13 @@ impl App {
     fn put_files(self: &Rc<Self>, paths: Vec<PathBuf>, target: PathBuf, moves: bool) {
         let sources: Vec<_> = paths.into_iter().filter_map(|from| Some(Source { to: target.join(from.file_name()?), from })).collect();
         if !sources.is_empty() {
-            self.run_transfer(sources, target, moves);
+            self.run_transfer(sources, target, moves, true);
         }
     }
 
     /// Puts a job into the queue. Problems with single files are shown together at the end.
-    pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool) {
+    /// Without questions existing files are replaced through the Trash.
+    pub fn run_transfer(self: &Rc<Self>, sources: Vec<Source>, target: PathBuf, moves: bool, asks: bool) {
         let app = self.clone();
         let (side, row) = (self.active(), self.list().cursor());
         let window = glib::SendWeakRef::from(self.window.downgrade());
@@ -72,7 +73,7 @@ impl App {
             receiver.recv().unwrap_or(Choice::Cancel)
         };
         spawn(async move {
-            let job = Arc::new(Job::new(sources, &target, moves, Some(Box::new(ask))));
+            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
             app.queue.add(job.clone());
             let work = job.clone();
             let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
@@ -258,7 +259,7 @@ impl App {
         // From a list of many folders each copy stays next to its original
         let sources: Vec<_> = paths.into_iter().map(|from| Source { to: free_path(from.clone()), from }).collect();
         if !sources.is_empty() {
-            self.run_transfer(sources, target, false);
+            self.run_transfer(sources, target, false, true);
         }
     }
 
@@ -270,7 +271,7 @@ impl App {
         let forever = forever || !paths.iter().all(|p| trash::is_available(p));
         let ask = forever || self.options().confirm_delete;
         spawn(async move {
-            let (side, row) = (app.active(), app.list().cursor());
+            let row = app.list().cursor();
             if ask {
                 let (title, question) = if forever {
                     (t("Delete Permanently…").trim_end_matches('…'), tf("Delete permanently: {0}?\nThis cannot be undone.", &[&what]))
@@ -281,32 +282,38 @@ impl App {
                     return;
                 }
             }
-            let title = format!("{}: {what}", t(if forever { "Delete" } else { "Move to Trash" }));
-            if forever {
-                app.toast(t("Deleting…"));
-            }
-            let work = gio::spawn_blocking(move || {
-                let (mut steps, mut errors) = (Vec::new(), Vec::new());
-                for path in paths {
-                    let result =
-                        if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
-                    sizes::forget(&path);
-                    sizes::forget_in(&path);
-                    if let Err(e) = result {
-                        errors.push(margib_core::folder::with_path(&path, e));
-                    }
-                }
-                history::record(title, steps);
-                errors
-            });
-            let errors = work.await.unwrap_or_default();
-            app.refresh_both(side, Cursor { name: None, row: Some(row) }).await;
-            if errors.is_empty() {
-                app.toast(&if forever { format!("{}: {what}", t("Deleted")) } else { tf("Moved to Trash: {0}", &[&what]) });
-            } else {
-                dialogs::info(&app.window, t("Delete"), &errors.join("\n\n"));
-            }
+            app.delete_now(paths, forever, Some(row)).await;
         });
+    }
+
+    /// Deletes without a question; a move to the Trash can be undone.
+    pub async fn delete_now(self: &Rc<Self>, paths: Vec<PathBuf>, forever: bool, row: Option<usize>) {
+        let side = self.active();
+        let what = if paths.len() == 1 { display_name(&paths[0]) } else { paths.len().to_string() };
+        let title = format!("{}: {what}", t(if forever { "Delete" } else { "Move to Trash" }));
+        if forever {
+            self.toast(t("Deleting…"));
+        }
+        let work = gio::spawn_blocking(move || {
+            let (mut steps, mut errors) = (Vec::new(), Vec::new());
+            for path in paths {
+                let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
+                sizes::forget(&path);
+                sizes::forget_in(&path);
+                if let Err(e) = result {
+                    errors.push(margib_core::folder::with_path(&path, e));
+                }
+            }
+            history::record(title, steps);
+            errors
+        });
+        let errors = work.await.unwrap_or_default();
+        self.refresh_both(side, Cursor { name: None, row }).await;
+        if errors.is_empty() {
+            self.toast(&if forever { format!("{}: {what}", t("Deleted")) } else { tf("Moved to Trash: {0}", &[&what]) });
+        } else {
+            dialogs::info(&self.window, t("Delete"), &super::tools::list_of_problems(&errors));
+        }
     }
 
     pub fn undo(self: &Rc<Self>, direction: Direction) {
