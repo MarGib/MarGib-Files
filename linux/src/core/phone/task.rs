@@ -20,35 +20,40 @@ const AVERAGED: Duration = Duration::from_secs(30);
 /// Before that the time left would only jump
 const SETTLED: Duration = Duration::from_secs(20);
 
+/// Opening a file takes as long as so many bytes: while they are copied, and while the copies are read again.
+/// Without that a thousand small photos would make the films after them seem endless.
+const OPENING: [u64; 2] = [2 << 20, 128 << 10];
+
 /// Speed over the last half a minute.
 #[derive(Default)]
 struct Pace {
     started: Option<Instant>,
-    marks: VecDeque<(Instant, u64)>,
+    /// With the bytes and the files at that time
+    marks: VecDeque<(Instant, u64, u64)>,
 }
 
 impl Pace {
-    fn add(&mut self, bytes: u64) {
+    fn add(&mut self, bytes: u64, files: u64) {
         let now = Instant::now();
         self.started.get_or_insert(now);
         if self.marks.back().is_none_or(|m| now.duration_since(m.0) > Duration::from_millis(250)) {
-            self.marks.push_back((now, bytes));
+            self.marks.push_back((now, bytes, files));
         }
         while self.marks.front().is_some_and(|m| now.duration_since(m.0) > AVERAGED) {
             self.marks.pop_front();
         }
     }
 
-    /// Bytes in a second.
-    fn speed(&self) -> Option<f64> {
+    /// Bytes in a second, with so many more for every file.
+    fn speed(&self, opening: u64) -> Option<f64> {
         let (first, last) = (self.marks.front()?, self.marks.back()?);
         let time = last.0.duration_since(first.0).as_secs_f64();
-        (time > 0.5).then(|| last.1.saturating_sub(first.1) as f64 / time)
+        (time > 0.5).then(|| (last.1.saturating_sub(first.1) + opening * last.2.saturating_sub(first.2)) as f64 / time)
     }
 
-    fn left(&self, bytes: u64) -> Option<Duration> {
+    fn left(&self, bytes: u64, files: u64, opening: u64) -> Option<Duration> {
         self.started.filter(|s| s.elapsed() > SETTLED)?;
-        self.speed().filter(|s| *s > 1.0).map(|s| Duration::from_secs_f64((bytes as f64 / s).min(1e7)))
+        self.speed(opening).filter(|s| *s > 1.0).map(|s| Duration::from_secs_f64(((bytes + opening * files) as f64 / s).min(1e7)))
     }
 }
 
@@ -115,6 +120,10 @@ impl View {
     /// "4 102 of 9 075 files, 96.2 of 192.4 GB. 38.1 MB/s, about 42 min left"
     pub fn detail(&self) -> String {
         let p = &self.progress;
+        // The list of an unfinished task is read first
+        if p.files == 0 {
+            return t("Reading…").into();
+        }
         let (files, all) = (grouped(p.files_done as i64), grouped(p.files as i64));
         let mut text = tf("{0} of {1} files, {2} of {3}", &[&files, &all, &size_text(p.bytes_done as i64), &size_text(p.bytes as i64)]);
         if let Some(speed) = self.speed {
@@ -156,9 +165,11 @@ impl Task {
         }
         // The time left stands still while the work waits
         if is_working {
-            inside.pace.add(progress.bytes_done);
-            inside.view.speed = inside.pace.speed();
-            inside.view.left = inside.pace.left(progress.bytes.saturating_sub(progress.bytes_done));
+            let opening = OPENING[usize::from(progress.now == Now::Checking)];
+            let files = progress.files.saturating_sub(progress.files_done) as u64;
+            inside.pace.add(progress.bytes_done, progress.files_done as u64);
+            inside.view.speed = inside.pace.speed(0);
+            inside.view.left = inside.pace.left(progress.bytes.saturating_sub(progress.bytes_done), files, opening);
         }
         inside.view.progress = progress.clone();
     }
@@ -234,6 +245,7 @@ impl Work for Task {
         }
         if let Some(outcome) = &inside.outcome {
             state.finished = true;
+            state.speed.clear();
             state.failed = !matches!(outcome.end, End::Done) || outcome.failed().next().is_some();
             state.detail = outcome.whole_text();
         }

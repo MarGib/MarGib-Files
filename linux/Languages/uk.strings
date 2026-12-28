@@ -414,6 +414,7 @@
 "Paste" = "Вставити";
 "Paste a checksum to compare:" = "Вставте суму для порівняння:";
 "Path copied." = "Шлях скопійовано.";
+"Pause" = "Призупинити";
 "Pause / resume" = "Призупинити / продовжити";
 "Paused" = "Призупинено";
 "Permissions" = "Дозволи";
@@ -481,6 +482,7 @@
 "Replaced: {0}" = "Замінено: {0}";
 "Report" = "Звіт";
 "Result" = "Результат";
+"Resume" = "Продовжити";
 "Retry failed" = "Повторити невдалі";
 "Right panel" = "Права панель";
 "Rotate (R, Shift+R)" = "Повернути (R, Shift+R)";
@@ -580,6 +582,7 @@
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
+"The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";

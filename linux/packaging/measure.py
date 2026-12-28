@@ -195,7 +195,9 @@ def copying(screen, folder, result):
     screen.drawn(1)
     screen.focus()
     screen.key("Return")
-    if not wait_for(target.exists, 5):
+    # On a slow disk only the unfinished file is there at first
+    unfinished = target.with_name(target.name + ".mgpart")
+    if not wait_for(lambda: unfinished.exists() or target.exists(), 5):
         sys.exit("Copying did not start.")
     screen.focus()
     screen.key("Home")
