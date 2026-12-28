@@ -173,9 +173,10 @@ Die unterste Zeile zeigt Sprache, Kodierung und Zeilenenden; ein Klick ändert s
 - Jede Kopie wird noch einmal vom Datenträger gelesen und mit dem verglichen, was das Telefon gesendet hat. Was schon im Ordner ist, wird nicht noch einmal kopiert.
 - Löst sich das Kabel oder schließt du das Programm oder den Computer, geht das Kopieren später mitten in derselben Datei weiter.
 - Reicht der Platz nicht, schlägt das Fenster einen anderen Datenträger vor oder einen Teil jetzt und den Rest später.
-- Um das Telefon freizugeben, wähle am Ende [Delete files with a verified copy from the phone]. Das Programm fragt noch einmal. Das lässt sich nicht rückgängig machen.
-- Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, `F6` löscht dort nach geprüfter Kopie und deiner Zustimmung auch, und die `Leertaste` zeigt eine Vorschau. [All photos and films] ist eine Liste mit den größten oben.
-- `F5` und `F6` bringen Dateien auch auf ein Android-Telefon, und `F2`, `F4`, `F7` und `F8` funktionieren dort ebenfalls. Jede gesendete Datei wird zurückgelesen und verglichen. Eine ersetzte Datei bleibt 30 Tage auf dem Computer. Was `F8` auf dem Telefon löscht, kommt nicht zurück; deshalb zeigt das Programm zuerst, welche Dateien eine geprüfte Kopie haben.
+@changes - Um das Telefon freizugeben, wähle am Ende [Delete files with a verified copy from the phone]. Das Programm fragt noch einmal. Das lässt sich nicht rückgängig machen.
+@changes - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, `F6` löscht dort nach geprüfter Kopie und deiner Zustimmung auch, und die `Leertaste` zeigt eine Vorschau. [All photos and films] ist eine Liste mit den größten oben.
+@copies - Ein Telefon in der Seitenleiste öffnet sich wie ein Datenträger. `F5` kopiert davon, und die `Leertaste` zeigt eine Vorschau. Dort wird nichts gelöscht oder geändert. [All photos and films] ist eine Liste mit den größten oben.
+@changes - `F5` und `F6` bringen Dateien auch auf ein Android-Telefon, und `F2`, `F4`, `F7` und `F8` funktionieren dort ebenfalls. Jede gesendete Datei wird zurückgelesen und verglichen. Eine ersetzte Datei bleibt 30 Tage auf dem Computer. Was `F8` auf dem Telefon löscht, kommt nicht zurück; deshalb zeigt das Programm zuerst, welche Dateien eine geprüfte Kopie haben.
 - Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“. Löschen lassen sich Dateien eines iPhones nur auf dem iPhone.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 

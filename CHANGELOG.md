@@ -6,10 +6,9 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 
 ### Windows
 
-- **A phone opens in a panel like a disk.** Files can be looked at, copied and moved, and all photos and films are shown in one list with the largest at the top.
+- **A phone opens in a panel like a disk.** Files can be looked at and copied, and all photos and films are shown in one list with the largest at the top.
 - **Copies from a phone are verified.** Every file is read again from the disk and compared with what the phone sent. Copying continues by itself after a pulled cable, a missing disk, a closed program or a power cut.
-- **A phone can be freed safely.** The app deletes from an Android phone only files with a verified copy, and asks before it does.
-- **Files on an Android phone can be changed** from the panel: sent, replaced, renamed, edited and deleted. A replaced file stays on the computer for 30 days.
+- This version only copies from phones: it deletes and changes nothing on them.
 - The list of disks opens in the panel whose button was clicked.
 - `Shift+Space` marks a file and moves on, and `+`, `-` and `*` of the main keyboard select files by a pattern or invert the selection.
 - A new list of checksums no longer replaces the one that is already in the folder.

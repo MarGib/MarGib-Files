@@ -26,7 +26,8 @@ internal sealed partial class PhoneInPanel
 
     /// <summary>The phone does one thing at a time, so nothing changes while a copy goes on.</summary>
     private string? WhyNoChange() =>
-        _device.Length == 0 && _folder.Length == 0 ? T("Connect the phone {0}", Title)
+        !PhoneRules.ChangesPhones ? T("This version only copies from phones and changes nothing on them.")
+        : _device.Length == 0 && _folder.Length == 0 ? T("Connect the phone {0}", Title)
         : IsBusy ? T("Files on the phone are being changed. The list comes back afterwards.")
         : PhoneTasks.RunningWith(_serial) != null ? T("A copy from this phone is going on. Wait until it ends.")
         : CablePhone.IsApple(_device) ? T("Files on an iPhone cannot be changed over the cable.") : null;

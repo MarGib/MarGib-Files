@@ -173,9 +173,10 @@ De onderste rij toont de taal, de codering en de regeleinden; klik om ze te wijz
 - Elke kopie wordt opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. Wat al in de map staat, wordt niet nog eens gekopieerd.
 - Raakt de kabel los, of sluit je het programma of de computer af, dan gaat het kopiëren later midden in hetzelfde bestand verder.
 - Is er te weinig ruimte, dan stelt het venster een andere schijf voor, of nu een deel en de rest later.
-- Kies aan het eind [Delete files with a verified copy from the phone] om de telefoon vrij te maken. Het programma vraagt het nog een keer. Dit kan niet ongedaan worden gemaakt.
-- Een telefoon in de navigatiekolom opent in een paneel als een schijf. `F5` kopieert ervan, `F6` verwijdert daar ook na een gecontroleerde kopie en met je toestemming, en `Spatie` toont een voorbeeld. [All photos and films] is één lijst met de grootste bovenaan.
-- `F5` en `F6` brengen ook bestanden naar een Android-telefoon, en `F2`, `F4`, `F7` en `F8` werken daar ook. Elk verzonden bestand wordt teruggelezen en vergeleken. Een vervangen bestand blijft 30 dagen op de computer. Wat `F8` op de telefoon verwijdert, komt niet terug; daarom toont het programma eerst welke bestanden een gecontroleerde kopie hebben.
+@changes - Kies aan het eind [Delete files with a verified copy from the phone] om de telefoon vrij te maken. Het programma vraagt het nog een keer. Dit kan niet ongedaan worden gemaakt.
+@changes - Een telefoon in de navigatiekolom opent in een paneel als een schijf. `F5` kopieert ervan, `F6` verwijdert daar ook na een gecontroleerde kopie en met je toestemming, en `Spatie` toont een voorbeeld. [All photos and films] is één lijst met de grootste bovenaan.
+@copies - Een telefoon in de navigatiekolom opent in een paneel als een schijf. `F5` kopieert ervan en `Spatie` toont een voorbeeld. Daar wordt niets verwijderd of gewijzigd. [All photos and films] is één lijst met de grootste bovenaan.
+@changes - `F5` en `F6` brengen ook bestanden naar een Android-telefoon, en `F2`, `F4`, `F7` en `F8` werken daar ook. Elk verzonden bestand wordt teruggelezen en vergeleken. Een vervangen bestand blijft 30 dagen op de computer. Wat `F8` op de telefoon verwijdert, komt niet terug; daarom toont het programma eerst welke bestanden een gecontroleerde kopie hebben.
 - Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc. Bestanden op een iPhone verwijder je alleen op de iPhone.
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 

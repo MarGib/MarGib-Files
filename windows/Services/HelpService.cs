@@ -118,6 +118,9 @@ public static class HelpService
 
     // ── Reading ──
 
+    /// <summary>In front of a line for a program that changes phones, or that only copies from them.</summary>
+    private const string MarkOn = "@changes ", MarkOff = "@copies ";
+
     private static List<Topic> Load(MainWindow owner)
     {
         string text = ReadPacked($"help-{CurrentCode}.txt") ?? ReadPacked("help-en.txt") ?? "# start Help";
@@ -130,6 +133,11 @@ public static class HelpService
             {
                 var parts = raw.Split(new[] { ' ' }, 3);
                 topics.Add(new Topic { Id = parts[1], Title = parts[2], Group = group });
+            }
+            else if (raw.StartsWith(MarkOff, StringComparison.Ordinal) || raw.StartsWith(MarkOn, StringComparison.Ordinal))
+            {
+                string mark = Phone.PhoneRules.ChangesPhones ? MarkOn : MarkOff;
+                if (raw.StartsWith(mark, StringComparison.Ordinal)) topics[topics.Count - 1].Lines.Add(raw.Substring(mark.Length));
             }
             else if (raw.Length > 0 && topics.Count > 0) topics[topics.Count - 1].Lines.Add(raw);
         }

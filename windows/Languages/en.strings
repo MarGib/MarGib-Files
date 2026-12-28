@@ -222,6 +222,7 @@
 "Files are still being copied." = "Files are still being copied.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices.";
 "Files on an iPhone cannot be changed over the cable." = "Files on an iPhone cannot be changed over the cable.";
+"This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "Files on the phone are being changed. The list comes back afterwards." = "Files on the phone are being changed. The list comes back afterwards.";
 "Files over {0} can only be viewed." = "Files over {0} can only be viewed.";
 "Files that already exist: {0}" = "Files that already exist: {0}";

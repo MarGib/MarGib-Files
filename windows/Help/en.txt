@@ -173,9 +173,10 @@ The bottom row shows the language, the encoding and the ends of lines; click one
 - Every copy is read from the disk again and compared with what the phone sent. Files that are already in the folder are not copied again.
 - If the cable comes loose, or you close the program or the computer, copying goes on later in the middle of the same file.
 - When there is not enough space, the window offers another disk, or copying a part now and the rest later.
-- To free the phone, choose [Delete files with a verified copy from the phone] at the end. The program asks once more. This cannot be undone.
-- A phone in the sidebar opens in a panel like a disk. `F5` copies from it, `F6` also deletes there after a verified copy and your consent, and `Space` shows a preview. [All photos and films] is one list with the largest at the top.
-- `F5` and `F6` also bring files to an Android phone, and `F2`, `F4`, `F7` and `F8` work there too. Every file sent is read back and compared. A replaced file stays on the computer for 30 days. What `F8` deletes on the phone does not come back, so the program first shows which files have a verified copy.
+@changes - To free the phone, choose [Delete files with a verified copy from the phone] at the end. The program asks once more. This cannot be undone.
+@changes - A phone in the sidebar opens in a panel like a disk. `F5` copies from it, `F6` also deletes there after a verified copy and your consent, and `Space` shows a preview. [All photos and films] is one list with the largest at the top.
+@copies - A phone in the sidebar opens in a panel like a disk. `F5` copies from it, and `Space` shows a preview. Nothing there is deleted or changed. [All photos and films] is one list with the largest at the top.
+@changes - `F5` and `F6` also bring files to an Android phone, and `F2`, `F4`, `F7` and `F8` work there too. Every file sent is read back and compared. A replaced file stays on the computer for 30 days. What `F8` deletes on the phone does not come back, so the program first shows which files have a verified copy.
 - An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC. Files on an iPhone can only be deleted on the iPhone.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 

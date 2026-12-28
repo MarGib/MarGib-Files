@@ -14,6 +14,12 @@ public static class PhoneRules
     public const string Allowed = "wolno";
 
     /// <summary>
+    /// Whether this version may delete or change anything on a phone. Off until that was tried on a real one; then only this
+    /// line changes, and the windows and the Help follow it.
+    /// </summary>
+    public static readonly bool ChangesPhones = false;
+
+    /// <summary>
     /// The only place that decides whether a file may disappear from a phone. The same order and codes are used by the
     /// programs for all systems. Whatever is not known to be true is a refusal.
     /// </summary>
