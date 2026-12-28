@@ -3,7 +3,7 @@
 //! A call that does not come back is stopped, and when even that does not help, its thread is left alone and a new
 //! one begins with a new connection. Whatever the old one still brings is thrown away.
 
-use super::{Entry, Phone, Session, Tried, Trouble};
+use super::{Away, Entry, Phone, Session, Tried, Trouble};
 use crate::Cancel;
 use gtk::gio;
 use gtk::prelude::CancellableExt;
@@ -140,9 +140,20 @@ impl Link {
 
     pub fn folder(&mut self, path: &str) -> Tried<Vec<Entry>> {
         self.stream = None;
+        let has_storages = self.phone.cable().is_some() && !self.phone.opens_whole();
         let (session, stop) = self.session()?;
         let entries = session.folder(path, stop)?;
         session.stayed(stop)?;
+        // A storage of an Android phone always has folders. While another program keeps the phone busy, it may show
+        // nothing at all and no error. A card may be empty, but not everything.
+        if entries.is_empty() && !path.is_empty() && !path.contains('/') && has_storages {
+            for storage in session.folder("", stop)?.iter().filter(|e| e.name != path) {
+                if !storage.is_folder || !session.folder(&storage.name, stop)?.is_empty() {
+                    return Ok(entries);
+                }
+            }
+            return Err(Trouble::Away(Away::Busy));
+        }
         Ok(entries)
     }
 

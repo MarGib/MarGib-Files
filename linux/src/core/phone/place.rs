@@ -11,16 +11,21 @@ use crate::text::{t, tf};
 use crate::theme::Kind;
 use crate::{Cancel, Error, Result};
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 /// The folder at the top with all photos and films
 pub const MEDIA: &str = ":media";
 /// Larger files are only fetched when someone asks for them
 const QUICK: i64 = 30 << 20;
+/// A folder that had files and shows nothing is believed after this time
+const DOUBT: Duration = Duration::from_secs(60);
+/// An empty folder is read once more after this time before it is copied
+const AGAIN: Duration = Duration::from_millis(500);
 const FOLDER: u32 = 0o040000;
 const FILE: u32 = 0o100000;
 
@@ -32,6 +37,8 @@ pub struct PhonePlace {
     only_storage: Mutex<Option<String>>,
     /// All photos and films, with the number of the cable connection in which they were read
     media: Mutex<Option<(u32, Arc<Vec<Item>>)>>,
+    /// Folders that had something in them, and since when they show nothing
+    full: Mutex<HashMap<String, Option<Instant>>>,
 }
 
 /// The beginning of all paths of a phone.
@@ -87,7 +94,7 @@ impl Read for Pieces<'_> {
 
 impl PhonePlace {
     pub fn new(address: &str, name: &str, line: Arc<Line>) -> Self {
-        PhonePlace { key: key_of(address), name: name.into(), line, only_storage: Mutex::default(), media: Mutex::default() }
+        PhonePlace { key: key_of(address), name: name.into(), line, only_storage: Mutex::default(), media: Mutex::default(), full: Mutex::default() }
     }
 
     /// The path on the phone. Nothing for the folder with all photos and films.
@@ -102,7 +109,19 @@ impl PhonePlace {
 
     fn list(&self, path: &str, cancel: &Cancel) -> Tried<Vec<Entry>> {
         let path = path.to_string();
-        self.line.ask(Rank::Look, cancel, move |link| link.folder(&path))
+        let key = path.clone();
+        let list = self.line.ask(Rank::Look, cancel, move |link| link.folder(&path))?;
+        let mut full = self.full.lock().unwrap();
+        if !list.is_empty() {
+            full.insert(key, None);
+        } else if let Some(since) = full.get_mut(&key) {
+            // It had files a moment ago. A busy phone shows nothing and no error, so only time tells that it is true.
+            if since.get_or_insert_with(Instant::now).elapsed() < DOUBT {
+                return Err(Trouble::Away(Away::Busy));
+            }
+            full.remove(&key);
+        }
+        Ok(list)
     }
 
     fn fill(&self, folder: &mut Folder, inside: &str, hidden: bool, cancel: &Cancel) -> Tried<()> {
@@ -138,7 +157,8 @@ impl PhonePlace {
             done(all.len());
         })?;
         let all = Arc::new(all);
-        *self.media.lock().unwrap() = Some((cable, all.clone()));
+        // No photos at all may be true only for a while
+        *self.media.lock().unwrap() = (!all.is_empty()).then(|| (cable, all.clone()));
         Ok(all)
     }
 
@@ -178,9 +198,15 @@ impl PhonePlace {
                 }
                 let mut waiting = vec![path];
                 while let Some(at) = waiting.pop() {
-                    let list = self.list(&at, cancel)?;
+                    let mut list = self.list(&at, cancel)?;
+                    if list.is_empty() {
+                        // A folder that only seems empty would be missing in the copy without a word
+                        std::thread::sleep(AGAIN);
+                        list = self.list(&at, cancel)?;
+                    }
                     inner.push(at.clone());
-                    for entry in list {
+                    // The camera leaves empty hidden files behind while it makes a film
+                    for entry in list.into_iter().filter(|e| e.size > 0 || !e.name.starts_with(".temp-")) {
                         let path = join(&at, &entry.name);
                         if entry.is_folder { waiting.push(path) } else { items.push(Item { path, size: entry.size, modified: entry.modified }) }
                     }
@@ -193,6 +219,7 @@ impl PhonePlace {
     /// Files were deleted, so the list has to be read anew.
     pub fn forget_media(&self) {
         *self.media.lock().unwrap() = None;
+        self.full.lock().unwrap().clear();
     }
 
     pub fn why(&self, trouble: Trouble) -> String {
