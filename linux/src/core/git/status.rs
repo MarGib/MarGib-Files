@@ -1,7 +1,7 @@
 //! What has changed since the last commit.
 
-use super::Repository;
 use super::run::{Problem, Result, paths};
+use super::{Repository, Unfinished};
 use std::collections::{HashMap, HashSet};
 use std::ffi::{OsStr, OsString};
 use std::os::unix::ffi::OsStrExt;
@@ -89,7 +89,40 @@ impl Signs {
     }
 }
 
+/// What makes sense to do now. The window gives this button its color, and never changes what a button does.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Next {
+    Solve,
+    Finish(Unfinished),
+    Pull(u32),
+    Commit(usize),
+    Push(u32),
+    /// The server does not know the branch yet
+    PushBranch,
+}
+
 impl Status {
+    pub fn next(&self, unfinished: Option<Unfinished>, has_server: bool) -> Option<Next> {
+        if self.changes.iter().any(|c| c.sign == Sign::Conflict) {
+            return Some(Next::Solve);
+        }
+        if let Some(what) = unfinished {
+            return Some(Next::Finish(what));
+        }
+        let (ahead, behind) = self.distance.unwrap_or_default();
+        if behind > 0 {
+            return Some(Next::Pull(behind));
+        }
+        if !self.changes.is_empty() {
+            return Some(Next::Commit(self.changes.len()));
+        }
+        if ahead > 0 {
+            return Some(Next::Push(ahead));
+        }
+        let is_new = has_server && self.distance.is_none() && self.branch.is_some() && self.commit.is_some();
+        is_new.then_some(Next::PushBranch)
+    }
+
     /// The output of `git status --porcelain=v2 -z --branch`. Lines of an unknown kind are passed over, as Git asks.
     pub fn parse(out: &[u8]) -> Status {
         let mut status = Status::default();

@@ -158,14 +158,14 @@
     {"what": "nothing", "output": "", "binary": false, "lines": []}
   ],
   "log": [
-    {"output": "1111111111111111111111111111111111111111\u001f2222222222222222222222222222222222222222 3333333333333333333333333333333333333333\u001fŻaneta\u001f1700000000\u001fOpis z\u001fznakiem\u00002222222222222222222222222222222222222222\u001f\u001fA\u001f0\u001f\u0000", "commits": [{"id": "1111111111111111111111111111111111111111", "parents": ["2222222222222222222222222222222222222222", "3333333333333333333333333333333333333333"], "author": "Żaneta", "time": 1700000000, "subject": "Opis z\u001fznakiem"}, {"id": "2222222222222222222222222222222222222222", "parents": [], "author": "A", "time": 0, "subject": ""}]},
+    {"output": "1111111111111111111111111111111111111111\u001f2222222222222222222222222222222222222222 3333333333333333333333333333333333333333\u001fŻaneta\u001fz@example.org\u001f1700000000\u001fOpis z\u001fznakiem\u00002222222222222222222222222222222222222222\u001f\u001fA\u001f\u001f0\u001f\u0000", "commits": [{"id": "1111111111111111111111111111111111111111", "parents": ["2222222222222222222222222222222222222222", "3333333333333333333333333333333333333333"], "author": "Żaneta", "email": "z@example.org", "time": 1700000000, "subject": "Opis z\u001fznakiem"}, {"id": "2222222222222222222222222222222222222222", "parents": [], "author": "A", "email": "", "time": 0, "subject": ""}]},
     {"output": "", "commits": []}
   ],
   "files": [
     {"output": "M\u0000a b\u0000A\u0000nowy\u0000D\u0000brak\u0000R096\u0000stary\u0000świeży\u0000T\u0000link\u0000", "changes": [{"path": "a b", "sign": "M"}, {"path": "nowy", "sign": "N"}, {"path": "brak", "sign": "D"}, {"path": "świeży", "sign": "R", "from": "stary"}, {"path": "link", "sign": "M"}]}
   ],
   "branches": [
-    {"remotes": ["origin", "team/a"], "output": "refs/heads/main\u0000*\u0000refs/remotes/origin/main\u0000\u000030\nrefs/heads/fix/1\u0000 \u0000refs/remotes/origin/fix/1\u0000\u000020\nrefs/heads/moja\u0000 \u0000\u0000\u000010\nrefs/remotes/origin/HEAD\u0000 \u0000\u0000refs/remotes/origin/main\u000030\nrefs/remotes/origin/main\u0000 \u0000\u0000\u000030\nrefs/remotes/team/a/x/y\u0000 \u0000\u0000\u00005\n", "branches": [{"name": "main", "remote": null, "current": true, "upstream": "origin/main", "gone": false, "time": 30}, {"name": "fix/1", "remote": null, "current": false, "upstream": "origin/fix/1", "gone": true, "time": 20}, {"name": "moja", "remote": null, "current": false, "upstream": null, "gone": false, "time": 10}, {"name": "main", "remote": "origin", "current": false, "upstream": null, "gone": false, "time": 30}, {"name": "x/y", "remote": "team/a", "current": false, "upstream": null, "gone": false, "time": 5}]}
+    {"remotes": ["origin", "team/a"], "output": "refs/heads/fix/1\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000refs/remotes/origin/fix/1\u0000gone\u0000Ola Nowak\u0000<ola@example.org>\u000040\u0000Opis\nrefs/heads/main\u00001111111111111111111111111111111111111111\u0000\u0000*\u0000refs/remotes/origin/main\u0000ahead 2, behind 3\u0000Jan Nowak\u0000<jan@example.org>\u000030\u0000Opis\nrefs/remotes/origin/HEAD\u00001111111111111111111111111111111111111111\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000030\u0000Opis\nrefs/remotes/origin/main\u00001111111111111111111111111111111111111111\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000030\u0000Opis\nrefs/tags/v2\u00003333333333333333333333333333333333333333\u00001111111111111111111111111111111111111111\u0000 \u0000\u0000\u0000\u0000\u000025\u0000Wydanie 2\nrefs/remotes/origin/stara-nazwa\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000022\u0000Opis\nrefs/heads/nowa-nazwa\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000refs/remotes/origin/stara-nazwa\u0000\u0000Ola Nowak\u0000<OLA@example.org>\u000020\u0000Opis\nrefs/heads/moja\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u000010\u0000Opis\nrefs/remotes/team/a/x/y\u00003333333333333333333333333333333333333333\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<inna@example.org>\u00005\u0000Opis\nrefs/tags/v1\u00002222222222222222222222222222222222222222\u0000\u0000 \u0000\u0000\u0000Ola Nowak\u0000<ola@example.org>\u00001\u0000Opis\n", "here": [{"name": "main", "remote": null, "current": true, "upstream": "origin/main", "gone": false, "ahead": 2, "behind": 3, "id": "1111111111111111111111111111111111111111", "author": "Jan Nowak", "email": "jan@example.org", "time": 30, "subject": "Opis"}, {"name": "fix/1", "remote": null, "current": false, "upstream": "origin/fix/1", "gone": true, "ahead": 0, "behind": 0, "id": "2222222222222222222222222222222222222222", "author": "Ola Nowak", "email": "ola@example.org", "time": 40, "subject": "Opis"}, {"name": "nowa-nazwa", "remote": null, "current": false, "upstream": "origin/stara-nazwa", "gone": false, "ahead": 0, "behind": 0, "id": "2222222222222222222222222222222222222222", "author": "Ola Nowak", "email": "OLA@example.org", "time": 20, "subject": "Opis"}, {"name": "moja", "remote": null, "current": false, "upstream": null, "gone": false, "ahead": 0, "behind": 0, "id": "2222222222222222222222222222222222222222", "author": "Ola Nowak", "email": "ola@example.org", "time": 10, "subject": "Opis"}], "server": [{"name": "x/y", "remote": "team/a", "current": false, "upstream": null, "gone": false, "ahead": 0, "behind": 0, "id": "3333333333333333333333333333333333333333", "author": "Ola Nowak", "email": "inna@example.org", "time": 5, "subject": "Opis"}], "tags": [{"name": "v2", "id": "1111111111111111111111111111111111111111", "time": 25}, {"name": "v1", "id": "2222222222222222222222222222222222222222", "time": 1}], "people": [["Ola Nowak", "ola@example.org", 3], ["Jan Nowak", "jan@example.org", 1], ["Ola Nowak", "inna@example.org", 1]]}
   ],
   "secret": [
     [".env", true],
@@ -180,5 +180,49 @@
     ["key.txt", false],
     ["monkey", false],
     ["pem", false]
+  ],
+  "counts": [
+    {"output": "4\t2\tindex.html\u0000-\t-\tzdjęcie.jpg\u00001\t0\t\u0000stary\u0000świeży\u00000\t0\ta\tb\u0000", "counts": {"index.html": [4, 2], "zdjęcie.jpg": null, "świeży": [1, 0], "a\tb": [0, 0]}}
+  ],
+  "initials": [
+    ["Alex Nowak", "AN"],
+    ["  żaneta  de la Cruz ", "ŻD"],
+    ["Ola", "O"],
+    ["(bot) x", "BX"],
+    ["", ""]
+  ],
+  "person_color": [
+    ["alex@example.org", 4],
+    ["ALEX@example.org", 4],
+    ["", 0]
+  ],
+  "branch_search": [
+    ["poprawki/Żółty-motyw", "zolty popr", true],
+    ["poprawki/Żółty-motyw", "motyw żół", true],
+    ["main", "mian", false],
+    ["main", "", true]
+  ],
+  "next_step": [
+    {"what": "konflikt przed wszystkim", "conflicts": 1, "changes": 3, "ahead": 2, "behind": 1, "unfinished": true, "server": true, "next": "solve"},
+    {"what": "niedokończona operacja", "conflicts": 0, "changes": 3, "ahead": 2, "behind": 1, "unfinished": true, "server": true, "next": "finish"},
+    {"what": "nowsze zmiany na serwerze", "conflicts": 0, "changes": 3, "ahead": 2, "behind": 1, "unfinished": false, "server": true, "next": "pull 1"},
+    {"what": "zmienione pliki", "conflicts": 0, "changes": 3, "ahead": 2, "behind": 0, "unfinished": false, "server": true, "next": "commit 3"},
+    {"what": "niewysłane zatwierdzenia", "conflicts": 0, "changes": 0, "ahead": 2, "behind": 0, "unfinished": false, "server": true, "next": "push 2"},
+    {"what": "gałąź bez serwera", "conflicts": 0, "changes": 0, "ahead": null, "behind": null, "unfinished": false, "server": true, "next": "push branch"},
+    {"what": "zmienione pliki na gałęzi bez serwera", "conflicts": 0, "changes": 1, "ahead": null, "behind": null, "unfinished": false, "server": true, "next": "commit 1"},
+    {"what": "wszystko wysłane", "conflicts": 0, "changes": 0, "ahead": 0, "behind": 0, "unfinished": false, "server": true, "next": null},
+    {"what": "repozytorium bez serwera", "conflicts": 0, "changes": 0, "ahead": null, "behind": null, "unfinished": false, "server": false, "next": null}
+  ],
+  "lanes": [
+    {"what": "jedno zatwierdzenie", "head": "a", "commits": [["a", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [], "past": []}]},
+    {"what": "prosta historia", "head": "c", "commits": [["c", ["b"]], ["b", ["a"]], ["a", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0]], "past": []}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [[0, 0]], "past": []}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [], "past": []}]},
+    {"what": "gałąź i połączenie", "head": "m", "commits": [["m", ["b", "c"]], ["c", ["a"]], ["b", ["a"]], ["a", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0], [1, 2]], "past": []}, {"lane": 1, "color": 2, "above": [[1, 2]], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [[0, 0]], "past": [[1, 2]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2]], "below": [], "past": []}]},
+    {"what": "bieżąca gałąź niżej niż inna", "head": "b", "commits": [["c", ["a"]], ["b", ["a"]], ["a", []]], "rows": [{"lane": 0, "color": 1, "above": [], "below": [[0, 1]], "past": []}, {"lane": 1, "color": 0, "above": [], "below": [[1, 0]], "past": [[0, 1]]}, {"lane": 0, "color": 0, "above": [[0, 1], [1, 0]], "below": [], "past": []}]},
+    {"what": "bieżąca gałąź zaczyna się w środku linii", "head": "b", "commits": [["c", ["b"]], ["b", ["a"]], ["a", []]], "rows": [{"lane": 0, "color": 1, "above": [], "below": [[0, 1]], "past": []}, {"lane": 0, "color": 0, "above": [[0, 1]], "below": [[0, 0]], "past": []}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [], "past": []}]},
+    {"what": "połączenie trzech gałęzi", "head": "m", "commits": [["m", ["a", "b", "c"]], ["c", ["x"]], ["b", ["x"]], ["a", ["x"]], ["x", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0], [1, 2], [2, 3]], "past": []}, {"lane": 2, "color": 3, "above": [[2, 3]], "below": [[2, 3]], "past": [[0, 0], [1, 2]]}, {"lane": 1, "color": 2, "above": [[1, 2]], "below": [[1, 2]], "past": [[0, 0], [2, 3]]}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [[0, 0]], "past": [[1, 2], [2, 3]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2], [2, 3]], "below": [], "past": []}]},
+    {"what": "dwa niezależne początki", "head": "b", "commits": [["b", ["a"]], ["d", ["c"]], ["c", []], ["a", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0]], "past": []}, {"lane": 1, "color": 2, "above": [], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 1, "color": 2, "above": [[1, 2]], "below": [], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [], "past": []}]},
+    {"what": "dwie gałęzie z tego samego miejsca łączą się po kolei", "head": "m2", "commits": [["m2", ["m1", "d"]], ["d", ["a"]], ["m1", ["c", "b"]], ["c", ["a"]], ["b", ["a"]], ["a", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0], [1, 2]], "past": []}, {"lane": 1, "color": 2, "above": [[1, 2]], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [[0, 0], [2, 3]], "past": [[1, 2]]}, {"lane": 0, "color": 0, "above": [[0, 0]], "below": [[0, 0]], "past": [[1, 2], [2, 3]]}, {"lane": 2, "color": 3, "above": [[2, 3]], "below": [[2, 3]], "past": [[0, 0], [1, 2]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2], [2, 3]], "below": [], "past": []}]},
+    {"what": "linia do tego samego poprzednika nie powstaje dwa razy", "head": "t", "commits": [["t", ["m"]], ["f", ["g", "m"]], ["g", ["m"]], ["m", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0]], "past": []}, {"lane": 1, "color": 2, "above": [], "below": [[1, 2], [0, 0]], "past": [[0, 0]]}, {"lane": 1, "color": 2, "above": [[1, 2]], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2]], "below": [], "past": []}]},
+    {"what": "wolne miejsce jest zajmowane ponownie", "head": "e", "commits": [["e", ["d"]], ["x", ["d"]], ["d", ["c"]], ["y", ["c"]], ["c", []]], "rows": [{"lane": 0, "color": 0, "above": [], "below": [[0, 0]], "past": []}, {"lane": 1, "color": 2, "above": [], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2]], "below": [[0, 0]], "past": []}, {"lane": 1, "color": 2, "above": [], "below": [[1, 2]], "past": [[0, 0]]}, {"lane": 0, "color": 0, "above": [[0, 0], [1, 2]], "below": [], "past": []}]}
   ]
 }

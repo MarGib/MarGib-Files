@@ -1,7 +1,19 @@
-//! Branches: the list of them, changing to another one and making a new one.
+//! Branches, tags and the people behind them: the lists, changing to another branch and making a new one.
 
 use super::run::{Problem, Reason, Result};
 use super::{Head, Repository};
+use crate::names::{folded, strip_diacritics};
+
+/// The last commit of a branch, or the one that a tag stands at.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Last {
+    pub id: String,
+    pub author: String,
+    pub email: String,
+    /// Seconds since 1970
+    pub time: i64,
+    pub subject: String,
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Branch {
@@ -13,33 +25,120 @@ pub struct Branch {
     pub upstream: Option<String>,
     /// That branch does not exist any more
     pub is_gone: bool,
-    /// The time of its last commit, in seconds since 1970
-    pub time: i64,
+    /// Commits to send and to get
+    pub distance: (u32, u32),
+    pub last: Last,
 }
 
-const FORMAT: &str = "--format=%(refname)%00%(HEAD)%00%(upstream)%00%(symref)%00%(committerdate:unix)";
+impl Branch {
+    /// The name by which Git finds exactly this one.
+    pub fn whole_name(&self) -> String {
+        match &self.remote {
+            Some(remote) => format!("refs/remotes/{remote}/{}", self.name),
+            None => format!("refs/heads/{}", self.name),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Tag {
+    pub name: String,
+    pub last: Last,
+}
+
+#[derive(Clone, Default, Debug, PartialEq)]
+pub struct Refs {
+    /// The present branch first, then the latest ones
+    pub here: Vec<Branch>,
+    pub server: Vec<Branch>,
+    pub tags: Vec<Tag>,
+}
+
+/// The one who made the last commit of some branches. Git does not know whose a branch is.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Person {
+    pub name: String,
+    pub email: String,
+    pub branches: usize,
+}
+
+/// A tag with a message has no author, so the time of its making is taken for all.
+const FIELDS: [&str; 10] =
+    ["refname", "objectname", "*objectname", "HEAD", "upstream", "upstream:track,nobracket", "authorname", "authoremail", "creatordate:unix", "contents:subject"];
 
 /// The output of `git for-each-ref` with the fields above. Names of remotes are needed, because they can have a slash.
-pub fn parse(out: &str, remotes: &[String]) -> Vec<Branch> {
-    let lines: Vec<Vec<&str>> = out.lines().map(|l| l.split('\0').collect()).filter(|l: &Vec<_>| l.len() == 5).collect();
-    let exists = |name: &str| lines.iter().any(|l| l[0] == name);
-    let split = |name: &str| {
-        let name = name.strip_prefix("refs/remotes/")?;
-        let remote = remotes.iter().filter(|r| name.strip_prefix(r.as_str()).is_some_and(|n| n.starts_with('/'))).max_by_key(|r| r.len())?;
-        Some((remote.clone(), name[remote.len() + 1..].to_string()))
-    };
-    let branch = |l: &Vec<&str>| {
-        let (remote, name) = match l[0].strip_prefix("refs/heads/") {
-            Some(name) => (None, name.to_string()),
-            // "origin/HEAD" is only another name of a branch
-            None if !l[3].is_empty() => return None,
-            None => split(l[0]).map(|(remote, name)| (Some(remote), name))?,
+pub fn parse(out: &str, remotes: &[String]) -> Refs {
+    let mut refs = Refs::default();
+    for line in out.lines() {
+        let parts: Vec<_> = line.splitn(FIELDS.len(), '\0').collect();
+        let &[full, id, commit, head, upstream, track, author, email, time, subject] = parts.as_slice() else { continue };
+        let last = Last {
+            id: if commit.is_empty() { id } else { commit }.into(),
+            author: author.into(),
+            email: email.trim_matches(['<', '>']).into(),
+            time: time.parse().unwrap_or(0),
+            subject: subject.into(),
         };
-        let short = |full: &str| full.strip_prefix("refs/remotes/").or(full.strip_prefix("refs/heads/")).unwrap_or(full).to_string();
-        let upstream = Some(l[2]).filter(|u| !u.is_empty());
-        Some(Branch { name, remote, is_current: l[1] == "*", is_gone: upstream.is_some_and(|u| !exists(u)), upstream: upstream.map(short), time: l[4].parse().unwrap_or(0) })
-    };
-    lines.iter().filter_map(branch).collect()
+        if let Some(name) = full.strip_prefix("refs/tags/") {
+            refs.tags.push(Tag { name: name.into(), last });
+        } else if let Some(name) = full.strip_prefix("refs/heads/") {
+            let count = |word| track.split(", ").find_map(|t| t.strip_prefix(word)?.trim().parse().ok()).unwrap_or(0);
+            refs.here.push(Branch {
+                name: name.into(),
+                remote: None,
+                is_current: head == "*",
+                upstream: Some(upstream).filter(|u| !u.is_empty()).map(|u| u.strip_prefix("refs/remotes/").or(u.strip_prefix("refs/heads/")).unwrap_or(u).into()),
+                is_gone: track == "gone",
+                distance: (count("ahead"), count("behind")),
+                last,
+            });
+        } else if let Some(name) = full.strip_prefix("refs/remotes/") {
+            let remote = remotes.iter().filter(|r| name.strip_prefix(r.as_str()).is_some_and(|n| n.starts_with('/'))).max_by_key(|r| r.len());
+            // "origin/HEAD" is only another name of a branch
+            if let Some((remote, name)) = remote.map(|r| (r, &name[r.len() + 1..])).filter(|(_, name)| *name != "HEAD") {
+                refs.server.push(Branch { name: name.into(), remote: Some(remote.clone()), is_current: false, upstream: None, is_gone: false, distance: (0, 0), last });
+            }
+        }
+    }
+    let here = &refs.here;
+    refs.server.retain(|b| !here.iter().any(|h| h.name == b.name || h.upstream.as_deref() == Some(&b.whole_name()["refs/remotes/".len()..])));
+    refs.here.sort_by_key(|b| !b.is_current);
+    refs
+}
+
+impl Refs {
+    /// Everybody by the address, with the most branches first.
+    pub fn people(&self) -> Vec<Person> {
+        let mut all: Vec<Person> = Vec::new();
+        for last in self.here.iter().chain(&self.server).map(|b| &b.last) {
+            match all.iter_mut().find(|p| p.email.eq_ignore_ascii_case(&last.email)) {
+                Some(person) => person.branches += 1,
+                None => all.push(Person { name: last.author.clone(), email: last.email.clone(), branches: 1 }),
+            }
+        }
+        all.sort_by_key(|p| (std::cmp::Reverse(p.branches), folded(&p.name)));
+        all
+    }
+}
+
+/// The first letters of the first two words.
+pub fn initials(name: &str) -> String {
+    name.split_whitespace().filter_map(|w| w.chars().find(|c| c.is_alphanumeric())).take(2).flat_map(char::to_uppercase).collect()
+}
+
+/// Which of the six colors of the graph a person has.
+pub fn color_of(email: &str) -> usize {
+    email.to_lowercase().bytes().map(usize::from).sum::<usize>() % 6
+}
+
+/// A name or words as they are searched for: without the size of letters and without marks on them.
+pub fn searched(text: &str) -> String {
+    folded(&strip_diacritics(text))
+}
+
+/// Whether every word is somewhere in the name. Both are expected from [`searched`].
+pub fn matches(name: &str, words: &str) -> bool {
+    words.split_whitespace().all(|w| name.contains(w))
 }
 
 impl Repository {
@@ -52,14 +151,36 @@ impl Repository {
         Ok(if answer.code == 0 { String::from_utf8_lossy(&answer.out).trim().into() } else { String::new() })
     }
 
-    /// First those of this computer, then those that are only on the server; the latest ones first.
-    pub fn branches(&self) -> Result<Vec<Branch>> {
-        let out = self.ask(["for-each-ref", "--sort=-committerdate", FORMAT, "refs/heads", "refs/remotes"]).run()?;
+    pub fn refs(&self) -> Result<Refs> {
+        let format = format!("--format=%({})", FIELDS.join(")%00%("));
+        let out = self.ask(["for-each-ref", "--sort=-creatordate", &format, "refs/heads", "refs/remotes", "refs/tags"]).run()?;
         let remotes: Vec<_> = self.place.config().remotes.into_iter().map(|r| r.name).collect();
-        let (mut here, mut there): (Vec<_>, Vec<_>) = parse(&String::from_utf8_lossy(&out), &remotes).into_iter().partition(|b| b.remote.is_none());
-        there.retain(|b| !here.iter().any(|h| h.name == b.name));
-        here.append(&mut there);
-        Ok(here)
+        Ok(parse(&String::from_utf8_lossy(&out), &remotes))
+    }
+
+    /// The branch that the others start from, by its whole name.
+    pub fn main_branch(&self) -> Result<Option<String>> {
+        let config = self.place.config();
+        if let Some(remote) = config.remote_for(&self.branch()?) {
+            let answer = self.ask(["symbolic-ref", "--quiet", &format!("refs/remotes/{}/HEAD", remote.name)]).answer()?;
+            if answer.code == 0 {
+                return Ok(Some(String::from_utf8_lossy(&answer.out).trim().into()));
+            }
+        }
+        for name in ["refs/heads/main", "refs/heads/master"] {
+            if self.ask(["show-ref", "--verify", "--quiet", name]).answer()?.code == 0 {
+                return Ok(Some(name.into()));
+            }
+        }
+        Ok(None)
+    }
+
+    /// How many commits only the second one has, and how many only the first.
+    pub fn distance(&self, from: &str, to: &str) -> Result<(u32, u32)> {
+        let out = self.ask(["rev-list", "--left-right", "--count", &format!("{from}...{to}"), "--"]).run()?;
+        let mut numbers = String::from_utf8_lossy(&out).split_whitespace().map(|n| n.parse().unwrap_or(0)).collect::<Vec<_>>().into_iter();
+        let (missing, new) = (numbers.next().unwrap_or(0), numbers.next().unwrap_or(0));
+        Ok((new, missing))
     }
 
     /// Changes the files to those of another branch. Git refuses when changes would be lost.
@@ -81,12 +202,26 @@ impl Repository {
         Ok(!name.is_empty() && !name.contains("@{") && self.ask(["check-ref-format", "--branch", name]).answer()?.code == 0)
     }
 
-    /// Starts a branch here and changes to it. Files stay as they are.
-    pub fn create_branch(&self, name: &str) -> Result<()> {
+    /// Starts a branch and changes to it: at the present commit, where files stay as they are, or at another one.
+    pub fn create_branch(&self, name: &str, at: Option<&str>) -> Result<()> {
         self.check_finished()?;
         if !self.is_branch_name(name)? {
             return Err(Problem::Git(Reason::Unknown, String::new()));
         }
-        self.act(["switch", "--quiet", "--no-guess", "--create", name]).run().map(drop)
+        self.act(["switch", "--quiet", "--no-guess", "--create", name].into_iter().chain(at)).run().map(drop)
+    }
+
+    pub fn is_tag_name(&self, name: &str) -> Result<bool> {
+        Ok(!name.is_empty() && !name.starts_with('-') && self.ask(["check-ref-format", &format!("refs/tags/{name}")]).answer()?.code == 0)
+    }
+
+    /// Stays on this computer. An empty message makes a plain tag.
+    pub fn create_tag(&self, name: &str, at: &str, message: &str) -> Result<()> {
+        if !self.is_tag_name(name)? {
+            return Err(Problem::Git(Reason::Unknown, String::new()));
+        }
+        let text = format!("--message={}", message.trim());
+        let how = if message.trim().is_empty() { vec!["tag", "--no-sign"] } else { vec!["-c", "user.useConfigOnly=true", "tag", "--no-sign", "--annotate", &text] };
+        self.act(how.into_iter().chain([name, at])).run().map(drop)
     }
 }

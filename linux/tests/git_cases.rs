@@ -3,11 +3,12 @@
 use margib_core::git::address::{self, Address};
 use margib_core::git::changes::{self, Diff, Kind};
 use margib_core::git::config::Config;
+use margib_core::git::lanes::{Lanes, Row};
 use margib_core::git::run::{self, Problem, Reason, Step};
 use margib_core::git::server::{self, Sent};
-use margib_core::git::status::{Change, Status};
-use margib_core::git::{Head, branches, head, history};
-use std::collections::HashMap;
+use margib_core::git::status::{Change, Next, Sign, Status};
+use margib_core::git::{Head, Unfinished, branches, head, history};
+use std::collections::{BTreeSet, HashMap};
 use std::ffi::OsStr;
 use std::path::Path;
 use tinyjson::JsonValue;
@@ -201,7 +202,7 @@ fn differences_and_history() {
         let (found, expected) = (history::parse(c.get("output").text().as_bytes()), c.get("commits").list());
         assert_eq!(found.len(), expected.len());
         for (a, b) in found.iter().zip(expected) {
-            assert_eq!((a.id.as_str(), a.author.as_str(), a.subject.as_str()), (b.get("id").text(), b.get("author").text(), b.get("subject").text()));
+            assert_eq!([&a.id, &a.author, &a.email, &a.subject], ["id", "author", "email", "subject"].map(|k| b.get(k).text()));
             assert_eq!((&a.parents.iter().map(String::as_str).collect(), a.time as usize), (&b.get("parents").texts(), b.get("time").number().unwrap()));
         }
     });
@@ -212,12 +213,85 @@ fn differences_and_history() {
 fn branches_and_names() {
     each("branches", |c| {
         let remotes: Vec<_> = c.get("remotes").texts().iter().map(|r| r.to_string()).collect();
-        let (found, expected) = (branches::parse(c.get("output").text(), &remotes), c.get("branches").list());
-        assert_eq!(found.len(), expected.len());
-        for (a, b) in found.iter().zip(expected) {
-            assert_eq!((&a.name, &a.remote, &a.upstream), (&b.get("name").owned().unwrap(), &b.get("remote").owned(), &b.get("upstream").owned()));
-            assert_eq!((a.is_current, a.is_gone, a.time as usize), (b.get("current").is(), b.get("gone").is(), b.get("time").number().unwrap()));
+        let refs = branches::parse(c.get("output").text(), &remotes);
+        for (found, expected) in [(&refs.here, c.get("here").list()), (&refs.server, c.get("server").list())] {
+            assert_eq!(found.len(), expected.len());
+            for (a, b) in found.iter().zip(expected) {
+                assert_eq!((&a.name, &a.remote, &a.upstream), (&b.get("name").owned().unwrap(), &b.get("remote").owned(), &b.get("upstream").owned()));
+                assert_eq!([&a.last.id, &a.last.author, &a.last.email, &a.last.subject], ["id", "author", "email", "subject"].map(|k| b.get(k).text()));
+                assert_eq!((a.is_current, a.is_gone), (b.get("current").is(), b.get("gone").is()));
+                assert_eq!([a.last.time as usize, a.distance.0 as usize, a.distance.1 as usize], ["time", "ahead", "behind"].map(|k| b.get(k).number().unwrap()));
+            }
         }
+        let tags: Vec<_> = refs.tags.iter().map(|t| (t.name.as_str(), t.last.id.as_str(), t.last.time as usize)).collect();
+        assert_eq!(tags, c.get("tags").list().iter().map(|t| (t.get("name").text(), t.get("id").text(), t.get("time").number().unwrap())).collect::<Vec<_>>());
+        let people: Vec<_> = refs.people().into_iter().map(|p| (p.name, p.email, p.branches)).collect();
+        assert_eq!(people, c.get("people").list().iter().map(|p| (p.at(0).owned().unwrap(), p.at(1).owned().unwrap(), p.at(2).number().unwrap())).collect::<Vec<_>>());
+    });
+    each("initials", |c| assert_eq!(branches::initials(c.at(0).text()), c.at(1).text()));
+    each("person_color", |c| assert_eq!(branches::color_of(c.at(0).text()), c.at(1).number().unwrap()));
+    each("branch_search", |c| {
+        let [name, words] = [0, 1].map(|n| branches::searched(c.at(n).text()));
+        assert_eq!(branches::matches(&name, &words), c.at(2).is(), "{name}: {words}");
     });
     each("secret", |c| assert_eq!(changes::is_secret(c.at(0).text()), c.at(1).is(), "{}", c.at(0).text()));
+}
+
+#[test]
+fn counts_of_lines() {
+    each("counts", |c| {
+        let found = history::parse_counts(c.get("output").text().as_bytes());
+        let expected = c.get("counts").0.get::<HashMap<String, JsonValue>>().unwrap();
+        assert_eq!(found.len(), expected.len());
+        for (path, count) in expected {
+            let count = count.get::<Vec<JsonValue>>().map(|_| [0, 1].map(|n| Case(count).at(n).number().unwrap() as u32));
+            assert_eq!(found[Path::new(path)].map(|(a, b)| [a, b]), count, "{path}");
+        }
+    });
+}
+
+#[test]
+fn one_step_makes_sense() {
+    each("next_step", |c| {
+        let change = |sign| Change { path: "x".into(), sign, from: None, is_untracked: false, is_partly_prepared: false, is_folder: false };
+        let mut changes = vec![change(Sign::Conflict); c.get("conflicts").number().unwrap()];
+        changes.resize(changes.len() + c.get("changes").number().unwrap(), change(Sign::Changed));
+        let distance = c.get("ahead").number().zip(c.get("behind").number()).map(|(a, b)| (a as u32, b as u32));
+        let status = Status { branch: Some("x".into()), commit: Some("1".into()), distance, changes, ..Status::default() };
+        let next = status.next(c.get("unfinished").is().then_some(Unfinished::Merge), c.get("server").is()).map(|n| match n {
+            Next::Solve => "solve".to_string(),
+            Next::Finish(_) => "finish".into(),
+            Next::Pull(n) => format!("pull {n}"),
+            Next::Commit(n) => format!("commit {n}"),
+            Next::Push(n) => format!("push {n}"),
+            Next::PushBranch => "push branch".into(),
+        });
+        assert_eq!(next, c.get("next").owned(), "{}", c.get("what").text());
+    });
+}
+
+#[test]
+fn lines_of_the_history() {
+    let pairs = |c: Case| c.list().iter().map(|l| (l.at(0).number().unwrap(), l.at(1).number().unwrap())).collect::<Vec<_>>();
+    each("lanes", |c| {
+        let mut lanes = Lanes::new(c.get("head").text());
+        let mut open = Vec::new();
+        for (commit, row) in c.get("commits").list().iter().zip(c.get("rows").list()) {
+            let parents: Vec<_> = commit.at(1).texts().iter().map(|p| p.to_string()).collect();
+            let found = lanes.next(commit.at(0).text(), &parents);
+            let expected = Row {
+                lane: row.get("lane").number().unwrap(),
+                color: row.get("color").number().unwrap(),
+                above: pairs(row.get("above")),
+                below: pairs(row.get("below")),
+                past: pairs(row.get("past")),
+            };
+            assert_eq!(found, expected, "{}: {}", c.get("what").text(), commit.at(0).text());
+            // What leaves one row comes into the next one
+            let ends = |a: &[(usize, usize)], b: &[(usize, usize)]| a.iter().chain(b).map(|l| l.0).collect::<BTreeSet<_>>().into_iter().collect::<Vec<_>>();
+            assert_eq!(ends(&found.above, &found.past), open);
+            open = ends(&found.below, &found.past);
+        }
+        assert!(open.is_empty());
+    });
 }

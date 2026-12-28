@@ -1,6 +1,7 @@
 //! Work with real repositories. Every one is made by the test itself in a temporary folder.
 
 use margib_core::git::changes::{Doubt, Kind};
+use margib_core::git::history::{Commit, Filter, Look};
 use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
 use margib_core::git::status::{Sign, Status};
@@ -98,6 +99,22 @@ fn status(of: &Repository) -> Status {
     of.status(Path::new("")).unwrap()
 }
 
+/// All commits that touched a path.
+fn commits(of: &Repository, path: impl AsRef<Path>, is_file: bool) -> Vec<Commit> {
+    let mut log = of.log(&Filter { path: path.as_ref().into(), is_file, ..Filter::default() }).unwrap();
+    log.next(usize::MAX).unwrap().into_iter().map(|c| c.0).collect()
+}
+
+fn found_by(of: &Repository, look: Look, text: &str) -> Vec<String> {
+    let mut ids = Vec::new();
+    for mut stream in of.search(&Filter::default(), look, text).unwrap() {
+        while let Some(id) = stream.next().unwrap() {
+            ids.push(String::from_utf8(id).unwrap());
+        }
+    }
+    ids
+}
+
 /// `N new.txt, M old.txt`
 fn listed(status: &Status) -> String {
     status.changes.iter().map(|c| format!("{} {}", c.sign.letter(), c.path.display())).collect::<Vec<_>>().join(", ")
@@ -191,7 +208,7 @@ fn a_look_starts_no_foreign_program() {
         // As long as before, so Git has to read it
         f.write(&format!("{name}/a.txt"), "ONE\nTWO\nTHREE\n");
         assert_eq!(found(r.status(Path::new(""))).len(), 1, "{key}");
-        assert_eq!(found(r.log(Path::new(""), false, 0)).len(), 1);
+        assert_eq!(found(r.log(&Filter::default())).len(), 1);
         assert_eq!(found(r.ignored(Path::new(""), ["a.txt".into()])).len(), 1);
         assert!(!f.has_run(), "{key}");
         assert_eq!(r.place.glance().head, Head::Branch("main".into()));
@@ -252,7 +269,7 @@ fn hooks_are_asked_about_before_a_change() {
     assert!(f.has_run());
     // Another content is another program
     f.program("r/.git/hooks/pre-commit", "exit 0");
-    assert_eq!(found(r.create_branch("x")).len(), 3);
+    assert_eq!(found(r.create_branch("x", None)).len(), 3);
 }
 
 #[test]
@@ -300,7 +317,7 @@ fn states_and_names() {
     assert_eq!(changes.len(), odd.len());
     for change in &changes {
         assert_eq!(r.diff(change).unwrap().lines.iter().map(|l| l.kind).collect::<Vec<_>>(), [Kind::Removed, Kind::Added], "{change:?}");
-        assert_eq!(r.log(&change.path, true, 0).unwrap().len(), 1, "{change:?}");
+        assert_eq!(commits(&r, &change.path, true).len(), 1, "{change:?}");
     }
     let id = f.git("r", &["rev-parse", "HEAD"]);
     assert_eq!(status(&r).commit, Some(id));
@@ -350,20 +367,18 @@ fn only_chosen_files_are_recorded() {
     r.commit("# Zażółć\n\n-- text  \n", &chosen).unwrap();
     assert_eq!(listed(&r.with_new_files(status(&r)).unwrap()), "N new/.env, N new/film, N other, N prepared");
     assert_eq!(f.git("r", &["diff", "--cached", "--name-only"]), "prepared");
-    let last = &r.log(Path::new(""), false, 0).unwrap()[0];
+    let last = &commits(&r, "", false)[0];
     assert_eq!((last.subject.as_str(), last.author.as_str()), ("# Zażółć", "Żaneta Test"));
     assert_eq!(r.message(last).unwrap(), "# Zażółć\n\n-- text");
     let files = r.files_of(last).unwrap();
-    assert_eq!(files.iter().map(|c| format!("{} {}", c.sign.letter(), c.path.display())).collect::<Vec<_>>(), ["M a.txt", "D gone", "R new name", "N new/deep/b.txt"]);
-    assert_eq!(r.diff_in(last, &files[0]).unwrap().lines.iter().filter(|l| l.kind == Kind::Added).map(|l| l.text.as_str()).collect::<Vec<_>>(), ["TWO"]);
+    assert_eq!(files.iter().map(|c| format!("{} {}", c.0.sign.letter(), c.0.path.display())).collect::<Vec<_>>(), ["M a.txt", "D gone", "R new name", "N new/deep/b.txt"]);
+    assert_eq!(r.diff_in(last, &files[0].0).unwrap().lines.iter().filter(|l| l.kind == Kind::Added).map(|l| l.text.as_str()).collect::<Vec<_>>(), ["TWO"]);
     // The first commit has nothing before it, and a file keeps its past under a new name
-    let all = r.log(Path::new(""), false, 0).unwrap();
+    let all = commits(&r, "", false);
     assert_eq!(all.len(), 3);
-    assert_eq!(r.files_of(&all[2]).unwrap()[0].sign, Sign::New);
-    assert_eq!(r.log(Path::new(""), false, 2).unwrap(), all[2..]);
-    assert_eq!(r.log(Path::new("new name"), true, 0).unwrap().len(), 2);
-    assert_eq!(r.log(Path::new("new name"), true, 1).unwrap().len(), 1);
-    assert_eq!(r.log(Path::new("new"), false, 0).unwrap().len(), 1);
+    assert_eq!(r.files_of(&all[2]).unwrap()[0].0.sign, Sign::New);
+    assert_eq!(commits(&r, "new name", true).len(), 2);
+    assert_eq!(commits(&r, "new", false).len(), 1);
 
     assert!(r.commit("x", &[]).is_err() && r.commit("  \n", &state.changes).is_err());
 }
@@ -375,7 +390,7 @@ fn an_author_is_needed() {
     f.git("r", &["init", "-q"]);
     let r = f.open("r");
     f.write("r/a", "x");
-    assert!(r.log(Path::new(""), false, 0).unwrap().is_empty());
+    assert!(commits(&r, "", false).is_empty());
     let changes = status(&r).changes;
     assert_eq!(r.author().unwrap(), None);
     assert_eq!(why(r.commit("x", &changes)), Reason::NoAuthor);
@@ -409,9 +424,9 @@ fn differences() {
     f.git("r", &["add", "wide"]);
     let wide = status(&r).changes.into_iter().find(|c| c.path == Path::new("wide")).unwrap();
     assert!(r.diff(&wide).unwrap().is_cut);
-    let image = &r.log(Path::new("image"), true, 0).unwrap()[0];
+    let image = &commits(&r, "image", true)[0];
     let file = r.files_of(image).unwrap().remove(0);
-    assert_eq!(r.diff_in(image, &file).unwrap().sizes, Some((0, 3)));
+    assert_eq!(r.diff_in(image, &file.0).unwrap().sizes, Some((0, 3)));
 }
 
 #[test]
@@ -452,13 +467,13 @@ fn branches_change_without_a_loss() {
     assert!(r.is_branch_name("fix/ą").unwrap());
     for name in ["", "a b", "-x", "a..b", "@{-1}", "x.lock"] {
         assert!(!r.is_branch_name(name).unwrap(), "{name}");
-        assert!(r.create_branch(name).is_err());
+        assert!(r.create_branch(name, None).is_err());
     }
-    r.create_branch("fix/ą").unwrap();
+    r.create_branch("fix/ą", None).unwrap();
     f.write("r/a.txt", "other\n");
     r.commit("On the branch", &status(&r).changes).unwrap();
-    let all = r.branches().unwrap();
-    assert_eq!(all.iter().map(|b| (b.name.as_str(), b.is_current)).collect::<Vec<_>>().len(), 2);
+    let all = r.refs().unwrap().here;
+    assert_eq!(all.iter().map(|b| (b.name.as_str(), b.is_current)).collect::<Vec<_>>(), [("fix/ą", true), ("main", false)]);
     let main = all.iter().find(|b| b.name == "main").unwrap();
     f.write("r/a.txt", "not recorded\n");
     let Err(Problem::WouldOverwrite(files)) = r.switch(main) else { panic!() };
@@ -467,7 +482,7 @@ fn branches_change_without_a_loss() {
     r.commit("Again", &status(&r).changes).unwrap();
     r.switch(main).unwrap();
     assert_eq!(status(&r).branch.as_deref(), Some("main"));
-    assert!(matches!(r.create_branch("fix/ą"), Err(Problem::Git(..))));
+    assert!(matches!(r.create_branch("fix/ą", None), Err(Problem::Git(..))));
 
     // In the middle of a merge
     f.write("r/a.txt", "third\n");
@@ -521,21 +536,21 @@ fn a_server_gets_and_gives() {
     f.git("two", &["checkout", "-q", "a.txt"]);
     two.pull(&cancel, &mut |_| ()).unwrap();
     assert_eq!(fs::read_to_string(f.0.join("two/a.txt")).unwrap(), "mine\n");
-    let merge = &two.log(Path::new(""), false, 0).unwrap()[0];
+    let merge = &commits(&two, "", false)[0];
     assert_eq!((merge.parents.len(), two.files_of(merge).unwrap().len()), (2, 1));
 
     // A branch that is only on the server, then gone from it
-    one.create_branch("extra").unwrap();
+    one.create_branch("extra", None).unwrap();
     one.push(&cancel, &mut |_| ()).unwrap();
     two.fetch(&cancel, &mut |_| ()).unwrap();
-    let extra = two.branches().unwrap().into_iter().find(|b| b.name == "extra").unwrap();
+    let extra = two.refs().unwrap().server.into_iter().find(|b| b.name == "extra").unwrap();
     assert_eq!(extra.remote.as_deref(), Some("origin"));
     two.switch(&extra).unwrap();
     assert_eq!(status(&two).upstream.as_deref(), Some("origin/extra"));
     f.git("one", &["push", "-q", "origin", ":extra"]);
     f.git("two", &["fetch", "-q", "--prune"]);
     assert_eq!(status(&two).distance, None);
-    assert!(two.branches().unwrap().iter().any(|b| b.name == "extra" && b.is_gone));
+    assert!(two.refs().unwrap().here.iter().any(|b| b.name == "extra" && b.is_gone));
 
     // The folder that stands in for a server can bring programs too
     f.program("server.git/hooks/pre-receive", "echo not today >&2; exit 1");
@@ -607,10 +622,99 @@ fn branches_in_tables() {
     assert_eq!(r.place.glance(), Glance { head: Head::Unknown, address: Address::GitHub("a".into(), "b".into()) });
     f.write("r/a.txt", "x");
     r.commit("First", &status(&r).changes).unwrap();
-    r.create_branch("fix").unwrap();
+    r.create_branch("fix", None).unwrap();
     assert_eq!(status(&r).branch.as_deref(), Some("fix"));
     assert_eq!(r.target().unwrap().unwrap().branch, "fix");
-    assert_eq!(r.branches().unwrap().len(), 2);
+    assert_eq!(r.refs().unwrap().here.len(), 2);
+}
+
+#[test]
+fn the_whole_history_with_its_lines() {
+    let f = Folder::new("graph");
+    let r = f.empty("r");
+    assert!(r.log(&Filter::default()).unwrap().next(10).unwrap().is_empty() && r.present().unwrap().is_none());
+    let commit = |text: &str, message: &str| {
+        f.write("r/a.txt", text);
+        f.git("r", &["add", "."]);
+        f.git("r", &["commit", "-qm", message]);
+        r.present().unwrap().unwrap()
+    };
+    let first = commit("one\n", "First\n\nMore about ŻÓŁW");
+    r.create_branch("side", None).unwrap();
+    f.write("r/b.txt", "side a+b(c)\n");
+    f.git("r", &["add", "."]);
+    f.git("r", &["-c", "user.name=Ola Nowak", "-c", "user.email=ola@example.org", "commit", "-qm", "Side"]);
+    let side = r.present().unwrap().unwrap();
+    f.git("r", &["switch", "-q", "main"]);
+    let main = commit("two\n", "Main");
+    f.git("r", &["merge", "-q", "--no-edit", "side"]);
+    f.write("r/a.txt", "put aside\n");
+    f.git("r", &["stash", "-q"]);
+
+    // What was put aside is not a part of the history
+    let rows = r.log(&Filter::default()).unwrap().next(10).unwrap();
+    assert_eq!(rows.len(), 4);
+    let merge = &rows[0];
+    assert_eq!((merge.0.parents.as_slice(), merge.1.as_ref().unwrap().below.len()), ([main.clone(), side.clone()].as_slice(), 2));
+    assert_eq!((rows[3].0.id.as_str(), rows[3].1.as_ref().unwrap().above.len()), (first.as_str(), 2));
+    let mut log = r.log(&Filter { from: Some("refs/heads/side".into()), ..Filter::default() }).unwrap();
+    assert_eq!((log.next(1).unwrap()[0].0.email.as_str(), log.next(5).unwrap().len(), log.next(5).unwrap().len()), ("ola@example.org", 1, 0));
+    let by = Filter { author: Some("OLA@example.org".into()), ..Filter::default() };
+    let hers = r.log(&by).unwrap().next(10).unwrap();
+    assert!(hers.len() == 1 && hers[0].1.is_none());
+
+    // One call for each place where words can be
+    assert_eq!(found_by(&r, Look::Words, "żółw"), [first.clone()]);
+    assert_eq!(found_by(&r, Look::Words, "ola nowak"), [side.clone()]);
+    assert_eq!(found_by(&r, Look::Changed, "a+b(c)"), [side.clone()]);
+    assert_eq!(found_by(&r, Look::Changed, "a.b"), [""; 0]);
+    f.git("r", &["tag", "-a", "-m", "Release", "v1", &main]);
+    for name in ["v1", &main[..8], "HEAD^1"] {
+        assert_eq!(r.find_commit(name).unwrap(), Some(main.clone()), "{name}");
+    }
+    assert!(["", "nothing", "--all", "v1:a.txt"].iter().all(|n| r.find_commit(n).unwrap().is_none()));
+
+    let refs = r.refs().unwrap();
+    assert_eq!((refs.tags[0].name.as_str(), &refs.tags[0].last.id), ("v1", &main));
+    assert_eq!(refs.people().iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Ola Nowak", "Żaneta Test"]);
+    assert_eq!(r.main_branch().unwrap().as_deref(), Some("refs/heads/main"));
+    assert_eq!(r.distance("refs/heads/main", "refs/heads/side").unwrap(), (0, 2));
+    assert!(!r.is_sent(&main).unwrap());
+
+    // From a commit of the past
+    r.create_tag("v0", &first, "").unwrap();
+    r.create_tag("v0.1", &first, "With words").unwrap();
+    assert!(r.create_tag("v0", &first, "").is_err() && r.create_tag("a b", &first, "").is_err() && !r.is_tag_name("-d").unwrap());
+    r.create_branch("old", Some(&first)).unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\n");
+    let patch = String::from_utf8(r.patch(&side).unwrap()).unwrap();
+    assert!(patch.starts_with("From ") && patch.contains("+side a+b(c)"));
+    let counts: Vec<_> = r.files_of(&rows[2].0).unwrap().into_iter().map(|c| c.1).collect();
+    assert_eq!(counts, [Some((1, u32::from(rows[2].0.id == main)))]);
+}
+
+/// The search and the history run no programs from the settings, and stop when nobody listens.
+#[test]
+fn a_search_starts_no_foreign_program() {
+    let f = Folder::new("search");
+    let r = f.repository("r");
+    let program = f.program("tool", "cat \"$1\"");
+    f.write("r/.gitattributes", "* diff=x\n");
+    f.git("r", &["config", "diff.x.textconv", program.to_str().unwrap()]);
+    f.git("r", &["config", "diff.external", program.to_str().unwrap()]);
+    let Err(Problem::NotTrusted(asked)) = r.check(Access::Look) else { panic!() };
+    r.trust(&asked).unwrap();
+    assert_eq!(found_by(&r, Look::Changed, "two").len(), 1);
+    let last = &commits(&r, "", false)[0];
+    r.files_of(last).unwrap();
+    r.patch(&last.id).unwrap();
+    assert!(!f.has_run());
+
+    let mut stream = r.search(&Filter::default(), Look::Words, "First").unwrap().remove(0);
+    stream.stopper().stop();
+    while let Some(id) = stream.next().unwrap() {
+        assert!(id.len() == 40);
+    }
 }
 
 #[test]

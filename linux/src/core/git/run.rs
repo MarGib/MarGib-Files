@@ -7,10 +7,10 @@ use super::{Repository, Unfinished};
 use crate::Cancel;
 use rustix::process::{Pid, Signal, kill_process, kill_process_group};
 use std::ffi::{OsStr, OsString};
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, ChildStdout, Command, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -271,6 +271,19 @@ impl<'a> Call<'a> {
         self.run_unchecked()
     }
 
+    /// Only for reading. Git waits when nobody takes what it has found.
+    pub fn stream(self) -> Result<Stream> {
+        self.repository.check(self.access)?;
+        if self.folder.parent().is_some_and(|p| p.as_os_str().as_bytes().contains(&b':')) {
+            self.check_top()?;
+        }
+        let mut child = self.command().spawn()?;
+        let (tell, err_ended) = channel();
+        let err = child.stderr.take().map(|pipe| gather(pipe, 1 << 20, tell, false)).unwrap_or_default();
+        let out = BufReader::with_capacity(1 << 16, child.stdout.take().ok_or(Problem::Cancelled)?);
+        Ok(Stream { child: Arc::new(Mutex::new(child)), out, err, err_ended, is_done: false })
+    }
+
     fn command(&self) -> Command {
         let program = &self.repository.git.program;
         let mut command = match self.access {
@@ -290,6 +303,8 @@ impl<'a> Call<'a> {
         // Git must not go on to a repository above, whose settings nobody has looked at
         command.env("GIT_CEILING_DIRECTORIES", self.folder.parent().unwrap_or(Path::new("/")));
         if self.access == Access::Look {
+            // Git itself takes ż and Ż for one letter only where the language of the system knows them
+            command.env("LC_ALL", "C.UTF-8");
             command.env("GIT_OPTIONAL_LOCKS", "0").arg("--no-optional-locks");
         }
         if self.is_literal {
@@ -429,6 +444,57 @@ fn gather(mut pipe: impl Read + Send + 'static, most: usize, tell: Sender<Event>
         let _ = tell.send(Event::End);
     });
     all
+}
+
+/// An output with a zero byte after each part, read only as fast as it is wanted.
+pub struct Stream {
+    child: Arc<Mutex<Child>>,
+    out: BufReader<ChildStdout>,
+    err: Arc<Mutex<Vec<u8>>>,
+    err_ended: Receiver<Event>,
+    is_done: bool,
+}
+
+/// Ends the reading from another thread.
+#[derive(Clone)]
+pub struct Stopper(Arc<Mutex<Child>>);
+
+impl Stopper {
+    pub fn stop(&self) {
+        let _ = self.0.lock().unwrap().kill();
+    }
+}
+
+impl Stream {
+    pub fn stopper(&self) -> Stopper {
+        Stopper(self.child.clone())
+    }
+
+    pub fn next(&mut self) -> Result<Option<Vec<u8>>> {
+        let mut part = Vec::new();
+        if self.is_done || self.out.read_until(0, &mut part)? == 0 {
+            if !std::mem::replace(&mut self.is_done, true) {
+                let status = self.child.lock().unwrap().wait()?;
+                // Without a code it was stopped from here
+                if let Some(code @ 1..) = status.code() {
+                    let _ = self.err_ended.recv_timeout(Duration::from_secs(1));
+                    let err = String::from_utf8_lossy(&self.err.lock().unwrap()).into_owned();
+                    return Err(Output { code, out: Vec::new(), err, is_cut: false }.problem());
+                }
+            }
+            return Ok(None);
+        }
+        part.pop_if(|b| *b == 0);
+        Ok(Some(part))
+    }
+}
+
+impl Drop for Stream {
+    fn drop(&mut self) {
+        let mut child = self.child.lock().unwrap();
+        let _ = child.kill();
+        let _ = child.wait();
+    }
 }
 
 /// Paths in an output with a zero byte after each.

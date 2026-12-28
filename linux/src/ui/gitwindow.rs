@@ -14,7 +14,10 @@ use margib_core::Cancel;
 use margib_core::git::Repository;
 use margib_core::git::branches::Branch;
 use margib_core::git::changes::Doubt;
-use margib_core::git::history::{Commit, PAGE};
+use margib_core::git::history::{Commit, Filter, Log};
+
+/// So many commits are read at once
+const PAGE: usize = 200;
 use margib_core::git::status::{Change, Sign};
 use margib_core::names::date_text;
 use margib_core::text::{t, tf};
@@ -79,6 +82,7 @@ pub struct GitWindow {
     log_path: RefCell<(PathBuf, bool)>,
     log_number: Cell<u32>,
     log_reads: Cell<bool>,
+    reader: RefCell<Option<Log>>,
     log_ended: Cell<bool>,
     words: gtk::Label,
     old_files: Rc<Files>,
@@ -166,6 +170,7 @@ impl GitWindow {
             log_path: Default::default(),
             log_number: Default::default(),
             log_reads: Default::default(),
+            reader: Default::default(),
             log_ended: Default::default(),
             words: wrapped("words"),
             old_files: Files::new(false),
@@ -636,6 +641,7 @@ impl GitWindow {
         self.log_number.set(self.log_number.get() + 1);
         self.log_ended.set(false);
         self.log_reads.set(false);
+        self.reader.take();
         self.commits.borrow_mut().clear();
         self.log.set([]);
         self.read_log();
@@ -650,12 +656,24 @@ impl GitWindow {
         let ((path, is_file), number, skip) = (self.log_path.borrow().clone(), self.log_number.get(), self.commits.borrow().len());
         let own = self.clone();
         spawn(async move {
-            let Ok(answer) = gio::spawn_blocking(move || repository.log(&path, is_file, skip)).await else { return };
+            let reader = own.reader.take();
+            let read = move || {
+                let filter = Filter { path, is_file, ..Filter::default() };
+                let mut log = reader.map_or_else(|| repository.log(&filter), Ok)?;
+                Ok::<_, margib_core::git::Problem>((log.next(PAGE)?, log))
+            };
+            let Ok(answer) = gio::spawn_blocking(read).await else { return };
             if own.log_number.get() != number {
                 return;
             }
             own.log_reads.set(false);
-            let page = answer.unwrap_or_default();
+            let page: Vec<_> = answer.map_or_else(
+                |_| Vec::new(),
+                |(page, log)| {
+                    own.reader.replace(Some(log));
+                    page.into_iter().map(|c| c.0).collect()
+                },
+            );
             own.log_ended.set(page.len() < PAGE);
             let rows: Vec<_> = page.iter().map(|c| vec![c.subject.clone(), c.author.clone(), date_text(c.time)]).collect();
             own.commits.borrow_mut().extend(page);
@@ -684,7 +702,7 @@ impl GitWindow {
             }
             let words = words.unwrap_or_else(|_| commit.subject.clone());
             own.words.set_text(&format!("{words}\n\n{} • {} • {}", commit.author, date_text(commit.time), &commit.id[..commit.id.len().min(7)]));
-            let files = files.unwrap_or_default().into_iter().map(|change| File { change, checked: Cell::new(false), doubt: "" }).collect();
+            let files = files.unwrap_or_default().into_iter().map(|(change, _)| File { change, checked: Cell::new(false), doubt: "" }).collect();
             own.old_files.set(files, Some(&path).filter(|p| !p.as_os_str().is_empty()).map(PathBuf::as_path));
         });
     }
@@ -712,7 +730,10 @@ impl GitWindow {
     // ── Branches ──
 
     fn show_branches(&self) {
-        let branches = self.repo.branches.borrow().clone();
+        let branches = {
+            let refs = self.repo.refs.borrow();
+            Rc::new(refs.here.iter().chain(&refs.server).cloned().collect::<Vec<_>>())
+        };
         if *self.listed.borrow() == branches {
             return;
         }
@@ -723,7 +744,7 @@ impl GitWindow {
                 (None, Some(upstream)) => upstream.clone(),
                 (None, None) => t("only on this computer").to_string(),
             };
-            vec![format!("{} {}", if b.is_current { "✓" } else { "   " }, b.name), server, date_text(b.time)]
+            vec![format!("{} {}", if b.is_current { "✓" } else { "   " }, b.name), server, date_text(b.last.time)]
         };
         self.listed.replace(branches.clone());
         self.branches.set(branches.iter().map(row));

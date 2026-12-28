@@ -14,7 +14,7 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::folder::{Folder, Mark};
 use margib_core::git::address::Address;
-use margib_core::git::branches::Branch;
+use margib_core::git::branches::{Branch, Refs};
 use margib_core::git::run::{Progress, Step};
 use margib_core::git::server::Sent;
 use margib_core::git::status::{Change, Sign, Status};
@@ -42,7 +42,7 @@ pub struct Repo {
     pub place: Place,
     pub glance: RefCell<Glance>,
     pub status: RefCell<Option<Rc<Status>>>,
-    pub branches: RefCell<Rc<Vec<Branch>>>,
+    pub refs: RefCell<Rc<Refs>>,
     guard: Cell<Guard>,
     /// A look at it is planned, is under way, and is wanted once more
     waits: Cell<bool>,
@@ -263,7 +263,7 @@ impl App {
             place,
             glance: RefCell::new(glance),
             status: Default::default(),
-            branches: Default::default(),
+            refs: Default::default(),
             guard: Default::default(),
             waits: Default::default(),
             runs: Default::default(),
@@ -357,15 +357,15 @@ impl App {
         let Some(repository) = self.repository(repo) else { return };
         let shown = [self.active(), 1 - self.active()].into_iter().find(|side| self.repo_of(*side).is_some_and(|r| Rc::ptr_eq(&r, repo)));
         let folder = shown.map(|side| self.panel(side).git.inside.borrow().clone()).unwrap_or_default();
-        let look = move || (repository.place.glance(), repository.status(&folder), repository.branches());
-        let Ok((glance, status, branches)) = gio::spawn_blocking(look).await else { return };
+        let look = move || (repository.place.glance(), repository.status(&folder), repository.refs());
+        let Ok((glance, status, refs)) = gio::spawn_blocking(look).await else { return };
         repo.glance.replace(glance);
         repo.guard.set(match &status {
             Err(Problem::NotTrusted(_)) => Guard::Unusual,
             Err(Problem::Git(Reason::NotOwner, _)) => Guard::Foreign,
             _ => Guard::None,
         });
-        repo.branches.replace(Rc::new(branches.unwrap_or_default()));
+        repo.refs.replace(Rc::new(refs.unwrap_or_default()));
         match status {
             Ok(status) => drop(repo.status.replace(Some(Rc::new(status)))),
             Err(_) if repo.guard.get() != Guard::None => drop(repo.status.take()),
@@ -681,7 +681,7 @@ impl App {
     pub fn branch_menu(self: &Rc<Self>) -> Entry {
         let mut list = Vec::new();
         if let Some(repo) = self.repo().filter(|_| self.has_git()) {
-            for branch in repo.branches.borrow().iter().filter(|b| b.remote.is_none()).take(BRANCHES_IN_MENU) {
+            for branch in repo.refs.borrow().here.iter().take(BRANCHES_IN_MENU) {
                 let (is_current, app, repo, own) = (branch.is_current, self.clone(), repo.clone(), branch.clone());
                 list.push(Entry::Choice(Choice::new(&branch.name, move || is_current, move || app.switch_branch(&Desk::Main, &repo, &own))));
             }
@@ -809,16 +809,16 @@ impl App {
             let mut name = String::new();
             loop {
                 let prompt = tf("The new branch begins at {0}. Changes that are not committed go with you.", &[&repo.branch()]);
-                let known = repo.branches.borrow().clone();
+                let known = repo.refs.borrow().clone();
                 let check = move |name: &str| match name {
                     "" => Some(t("Enter a name.").to_string()),
-                    name if known.iter().any(|b| b.name == name) => Some(t("This name is already taken.").to_string()),
+                    name if known.here.iter().any(|b| b.name == name) => Some(t("This name is already taken.").to_string()),
                     _ => None,
                 };
                 let Some(typed) = dialogs::ask(&desk.window(&app), title, &prompt, &name, t("Create"), -1, check).await else { return };
                 name = typed;
                 let own = name.clone();
-                let create = move |r: &Repository, _: &Cancel| if r.is_branch_name(&own)? { r.create_branch(&own).map(|()| true) } else { Ok(false) };
+                let create = move |r: &Repository, _: &Cancel| if r.is_branch_name(&own)? { r.create_branch(&own, None).map(|()| true) } else { Ok(false) };
                 match app.run_git(&desk, &repo, title, None, create).await {
                     Some(true) => break,
                     Some(false) => dialogs::info(&desk.window(&app), title, t("Git does not allow this name. Leave out spaces and signs such as ~ ^ : ? * [.")),

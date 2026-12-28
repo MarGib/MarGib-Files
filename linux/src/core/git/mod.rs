@@ -6,6 +6,7 @@ pub mod branches;
 pub mod changes;
 pub mod config;
 pub mod history;
+pub mod lanes;
 pub mod run;
 pub mod server;
 pub mod status;
