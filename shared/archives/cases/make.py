@@ -36,7 +36,7 @@ for folder in reversed(FOLDERS):
     os.utime(os.path.join(work, folder), (TIME, TIME))
 
 for old in os.listdir(HERE):
-    if old not in ("make.py", "README.md"):
+    if old not in ("make.py", "README.md", ".gitattributes"):
         os.remove(os.path.join(HERE, old))
 
 cases = []

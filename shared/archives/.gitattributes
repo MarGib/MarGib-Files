@@ -1,0 +1,3 @@
+# The patch has to fit on every system
+*.patch text eol=lf
+*.sh text eol=lf
