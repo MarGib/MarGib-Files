@@ -146,6 +146,7 @@ public static class DialogsService
         }
 
         public string To { get; }
+        public string FileKind => FileEntryItem.KindOf(System.IO.Path.GetExtension(Name));
         /// <summary>With the folders below the one that gets the files.</summary>
         public string Name { get; }
         public string Arriving { get; }
@@ -159,6 +160,7 @@ public static class DialogsService
     {
         var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
         var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 225), (T("Already there"), nameof(Conflict.There), 225));
+        Ui.AddIcons(table);
         table.MaxHeight = 300;
         table.ItemsSource = list;
         foreach (var (column, newer) in new[] { (1, nameof(Conflict.IsNewer)), (2, nameof(Conflict.IsOlder)) })
@@ -362,7 +364,7 @@ public static class DialogsService
         var files = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
         if (files.Count == 0) return 0;
         int renamed = 0;
-        var win = Ui.Dialog(owner, T("Rename many files"), 860, 580);
+        var win = Ui.Dialog(owner, T("Rename many files"), 920, 600);
 
         var find = Ui.Input();
         var replace = Ui.Input();
@@ -376,7 +378,8 @@ public static class DialogsService
             fields.Children.Add(f);
         }
 
-        var table = Ui.Table((T("Now"), "Key", 0), (T("After"), "Value", 0));
+        var table = Ui.Table((T("Now"), "Name", 0), (T("After"), "NewName", 0));
+        Ui.AddIcons(table);
         var note = Ui.Note("");
 
         List<(FileEntryItem Item, string NewName)> Plan()
@@ -404,7 +407,7 @@ public static class DialogsService
         void Refresh()
         {
             var plan = Plan();
-            table.ItemsSource = plan.Select(p => new KeyValuePair<string, string>(Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName)).ToList();
+            table.ItemsSource = plan.Select(p => new { Name = Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName, p.Item.FileKind }).ToList();
             var changes = plan.Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
             string? problem = FindRenameProblem(changes);
             note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count) + ". " + T("Extensions stay as they are.");

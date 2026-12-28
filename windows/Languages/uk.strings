@@ -258,7 +258,6 @@
 "Format {0}" = "Форматувати {0}";
 "Forward" = "Вперед";
 "Found: {0}" = "Знайдено: {0}";
-"free" = "вільно";
 "Free on the disk afterwards: {0}" = "Потім на диску залишиться: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Вільна програма: її можна використовувати з будь-якою метою, переглядати код, змінювати й поширювати за тією самою ліцензією. Без гарантії.";
 "Free {0}" = "Вільно {0}";
@@ -325,6 +324,7 @@
 "Last 30 days" = "Останні 30 днів";
 "Lavender" = "Лаванда";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
+"Will be freed: {0}" = "Звільниться: {0}";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
 "less than a minute" = "менше хвилини";

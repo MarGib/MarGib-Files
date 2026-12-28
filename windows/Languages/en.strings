@@ -258,7 +258,6 @@
 "Format {0}" = "Format {0}";
 "Forward" = "Forward";
 "Found: {0}" = "Found: {0}";
-"free" = "free";
 "Free on the disk afterwards: {0}" = "Free on the disk afterwards: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty.";
 "Free {0}" = "Free {0}";
@@ -325,6 +324,7 @@
 "Last 30 days" = "Last 30 days";
 "Lavender" = "Lavender";
 "Leave one copy in every group." = "Leave one copy in every group.";
+"Will be freed: {0}" = "Will be freed: {0}";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
 "less than a minute" = "less than a minute";

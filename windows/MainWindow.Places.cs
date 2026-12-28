@@ -63,7 +63,7 @@ public partial class MainWindow
                     bar.SetResourceReference(ForegroundProperty, bar.Value >= 90 ? "AccentRed" : "AccentBlue");
                     bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
                     info.Children.Add(bar);
-                    var left = Controls.Ui.Text((place.Storages.Count > 1 ? name + ": " : "") + $"{FileEntryItem.FormatBytes(free)} {T("free")}", "TextSecondary", 11);
+                    var left = Controls.Ui.Text((place.Storages.Count > 1 ? name + ": " : "") + T("Free {0}", FileEntryItem.FormatSpace(free)), "TextSecondary", 11);
                     info.Children.Add(left);
                 }
             else info.Children.Add(Controls.Ui.Text(T("does not share its files yet"), "AccentAmber", 11));

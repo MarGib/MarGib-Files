@@ -258,7 +258,6 @@
 "Format {0}" = "Maak {0} op";
 "Forward" = "Vooruit";
 "Found: {0}" = "Gevonden: {0}";
-"free" = "vrij";
 "Free on the disk afterwards: {0}" = "Daarna vrij op de schijf: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Vrije software: je mag het voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven onder dezelfde licentie. Zonder garantie.";
 "Free {0}" = "Vrij {0}";
@@ -325,6 +324,7 @@
 "Last 30 days" = "Laatste 30 dagen";
 "Lavender" = "Lavendel";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
+"Will be freed: {0}" = "Komt vrij: {0}";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
 "less than a minute" = "minder dan een minuut";

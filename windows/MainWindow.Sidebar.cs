@@ -225,8 +225,8 @@ public partial class MainWindow
             bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
             use.Children.Add(bar);
             info.Children.Add(use);
-            info.Children.Add(Line($"{FileEntryItemText(d.Total - d.Free)} / {FileEntryItemText(d.Total)}", 11, "TextSecondary"));
-            info.Children.Add(Line($"{FileEntryItemText(d.Free)} {T("free")}", 11, "TextSecondary"));
+            info.Children.Add(Line($"{Models.FileEntryItem.FormatSpace(d.Total - d.Free, d.Total)} / {Models.FileEntryItem.FormatSpace(d.Total)}", 11, "TextSecondary"));
+            info.Children.Add(Line(T("Free {0}", Models.FileEntryItem.FormatSpace(d.Free)), 11, "TextSecondary"));
         }
 
         var dock = new DockPanel();
@@ -254,7 +254,6 @@ public partial class MainWindow
             t.SetResourceReference(TextBlock.ForegroundProperty, color);
             return t;
         }
-        static string FileEntryItemText(long bytes) => Models.FileEntryItem.FormatBytes(bytes);
     }
 
     /// <summary>Marks the place in which the active panel is: the folder itself, or the disk that holds it.</summary>

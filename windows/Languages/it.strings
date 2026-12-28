@@ -258,7 +258,6 @@
 "Format {0}" = "Formatta {0}";
 "Forward" = "Avanti";
 "Found: {0}" = "Trovati: {0}";
-"free" = "liberi";
 "Free on the disk afterwards: {0}" = "Liberi poi sul disco: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Software libero: puoi usarlo per qualsiasi scopo, leggerne il codice, modificarlo e distribuirlo con la stessa licenza. Senza garanzia.";
 "Free {0}" = "Liberi: {0}";
@@ -325,6 +324,7 @@
 "Last 30 days" = "Ultimi 30 giorni";
 "Lavender" = "Lavanda";
 "Leave one copy in every group." = "Lascia una copia in ogni gruppo.";
+"Will be freed: {0}" = "Spazio liberato: {0}";
 "Left panel" = "Pannello sinistro";
 "Lens" = "Obiettivo";
 "less than a minute" = "meno di un minuto";

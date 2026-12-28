@@ -45,7 +45,7 @@ public partial class MainWindow
         static Visibility Shown(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private const double SidebarWidth = 204, NarrowestSidebar = 160;
+    private const double SidebarWidth = 203, NarrowestSidebar = 160;
     private double _sidebarWidth = SidebarWidth;
 
     private void SidebarSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) { _sidebarWidth = SidebarCol.ActualWidth; SavePreferences(); }
@@ -167,7 +167,7 @@ public partial class MainWindow
     private void UpdateTitle()
     {
         string name = ActiveTab.RemoteSite != null ? ActiveTab.RemoteSite.Name : ActiveTab.Label;
-        TxtTitle.Text = name;
+        TxtTitle.Text = TxtCmdFolder.Text = name;
         Title = $"{name} — MarGib Files";
     }
 
@@ -213,7 +213,7 @@ public partial class MainWindow
         }
         BtnLeftStar.ToolTip = BtnRightStar.ToolTip = T("Bookmarks");
         TxtLeftFilter.ToolTip = TxtRightFilter.ToolTip = T("Filter: part of a name, *.jpg, >10MB, <50KB");
-        TxtCmdBar.ToolTip = T("Command, or cd folder");
+        TxtCmdBar.ToolTip = TxtCmdHint.Text = T("Command, or cd folder");
         TxtQueueTitle.Text = T("Transfers");
         BtnClearQueue.Content = T("Clear finished");
         BtnHideQueue.ToolTip = T("Hide the queue");

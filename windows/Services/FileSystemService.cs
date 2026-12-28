@@ -181,11 +181,11 @@ public static class FileSystemService
             string root = Path.GetPathRoot(path) ?? "";
             if (string.IsNullOrEmpty(root)) return "";
             if (DriveFreeCache.TryGetValue(root, out var cached) && (DateTime.UtcNow - cached.At).TotalSeconds < 30)
-                return FileEntryItem.FormatBytes(cached.Free);
+                return FileEntryItem.FormatSpace(cached.Free);
             var d = new DriveInfo(root);
             if (!d.IsReady) return "";
             DriveFreeCache[root] = (d.AvailableFreeSpace, DateTime.UtcNow);
-            return FileEntryItem.FormatBytes(DriveFreeCache[root].Free);
+            return FileEntryItem.FormatSpace(DriveFreeCache[root].Free);
         }
         catch { return ""; }
     }

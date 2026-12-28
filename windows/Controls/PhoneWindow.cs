@@ -437,17 +437,11 @@ internal sealed class PhoneWindow : Window
 
     private void ChooseSource()
     {
-        if (AskFolder("") is not { } chosen) return;
+        if (Ui.AskFolder("") is not { } chosen) return;
         _own = FolderPhone.IsPhoneLink(chosen) ? new Source { Key = "link:" + chosen, Name = Path.GetFileName(chosen.TrimEnd('\\')), Badge = "Wi-Fi", IsLink = true } : new Source { Key = chosen, Name = chosen };
         if (_from.Items.Cast<Source>().FirstOrDefault(s => s.Key == _own.Key) is { } known) { _from.SelectedItem = known; return; }
         _from.Items.Add(_own);
         _from.SelectedItem = _own;
-    }
-
-    private static string? AskFolder(string selected)
-    {
-        using var dialog = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = selected, ShowNewFolderButton = true };
-        return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
     }
 
     // ── Page: how to connect the phone ──
@@ -597,7 +591,7 @@ internal sealed class PhoneWindow : Window
         var free = Ui.Note("");
         free.VerticalAlignment = VerticalAlignment.Center;
         _to.VerticalContentAlignment = VerticalAlignment.Center;
-        var field = Ui.Field(T("Where to"), Beside(_to, free, Small(T("Choose…"), () => _to.Text = AskFolder(_to.Text) ?? _to.Text)));
+        var field = Ui.Field(T("Where to"), Beside(_to, free, Small(T("Choose…"), () => _to.Text = Ui.AskFolder(_to.Text) ?? _to.Text)));
         _freeText = free;
         return field;
     }

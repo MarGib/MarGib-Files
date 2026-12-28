@@ -258,7 +258,6 @@
 "Format {0}" = "Zformátovat {0}";
 "Forward" = "Vpřed";
 "Found: {0}" = "Nalezeno: {0}";
-"free" = "volné";
 "Free on the disk afterwards: {0}" = "Pak na disku zbude: {0}";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Svobodný software: smíte ho používat k jakémukoli účelu, prohlížet kód, měnit ho a šířit pod stejnou licencí. Bez záruky.";
 "Free {0}" = "Volno {0}";
@@ -325,6 +324,7 @@
 "Last 30 days" = "Posledních 30 dní";
 "Lavender" = "Levandule";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
+"Will be freed: {0}" = "Uvolní se: {0}";
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
 "less than a minute" = "méně než minuta";

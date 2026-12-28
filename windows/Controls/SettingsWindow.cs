@@ -44,7 +44,7 @@ internal sealed class SettingsWindow : Window
     {
         (_read, _apply, _icons) = (read, apply, icons);
         Owner = owner;
-        Width = 760;
+        Width = 820;
         MaxHeight = SystemParameters.WorkArea.Height;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -237,7 +237,7 @@ internal sealed class SettingsWindow : Window
             tile.Checked += (_, _) => Change(s => s.Theme = id);
             var name = Ui.Text(ThemeService.Title(id), id == selected ? "TextPrimary" : "TextSecondary", 11, bold: id == selected);
             name.TextAlignment = TextAlignment.Center;
-            var both = new StackPanel { Width = 86, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+            var both = new StackPanel { Width = 93, Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
             both.Children.Add(tile);
             both.Children.Add(name);
             both.MouseLeftButtonUp += (_, _) => tile.IsChecked = true;

@@ -159,6 +159,29 @@ internal static class Ui
         return grid;
     }
 
+    /// <summary>The icon of the file before the name in a column. The rows say the kind of the file in "FileKind".</summary>
+    public static void AddIcons(DataGrid grid, int column = 0)
+    {
+        var plain = (DataGridTextColumn)grid.Columns[column];
+        var icon = new FrameworkElementFactory(typeof(FileIcon));
+        icon.SetBinding(FileIcon.KindProperty, new Binding("FileKind"));
+        icon.SetBinding(FileIcon.IsChosenProperty, new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(DataGridRow), 1) });
+        var name = new FrameworkElementFactory(typeof(TextBlock));
+        name.SetBinding(TextBlock.TextProperty, plain.Binding);
+        name.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+        name.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        var both = new FrameworkElementFactory(typeof(DockPanel));
+        both.AppendChild(icon);
+        both.AppendChild(name);
+        grid.Columns[column] = new DataGridTemplateColumn { Header = plain.Header, Width = plain.Width, CellTemplate = new DataTemplate { VisualTree = both }, SortMemberPath = plain.SortMemberPath, ClipboardContentBinding = plain.Binding };
+    }
+
+    public static string? AskFolder(string selected)
+    {
+        using var dialog = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = selected, ShowNewFolderButton = true };
+        return dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
+    }
+
     /// <summary>A column of check boxes that react to the first click.</summary>
     public static void AddCheckColumn(DataGrid grid, string property, Action? changed = null)
     {

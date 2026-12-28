@@ -452,7 +452,18 @@
             <StackPanel Grid.Row="4">
                 <DockPanel x:Name="CommandLine" Margin="0,6,0,0">
                     <TextBlock DockPanel.Dock="Left" Text=">_" FontFamily="Consolas" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource AccentBlue}" VerticalAlignment="Center" Margin="4,0,8,0" />
-                    <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
+                    <TextBlock x:Name="TxtCmdFolder" DockPanel.Dock="Left" FontSize="12" MaxWidth="220" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Grid>
+                        <TextBox x:Name="TxtCmdBar" Style="{StaticResource SearchFieldStyle}" FontFamily="Consolas" FontSize="12" Padding="7,3" KeyDown="TxtCmdBar_KeyDown" />
+                        <TextBlock x:Name="TxtCmdHint" FontSize="12" Foreground="{DynamicResource TextMuted}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="11,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=TxtCmdBar}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
                 </DockPanel>
                 <UniformGrid x:Name="KeyBar" Rows="1" Margin="0,6,0,0" />
             </StackPanel>

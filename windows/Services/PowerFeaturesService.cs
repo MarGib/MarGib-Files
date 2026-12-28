@@ -77,6 +77,7 @@ public static class PowerFeaturesService
         fields.Children.Add(second);
 
         var table = Ui.Table((T("Name"), "Name", 260), (T("Folder"), "Folder", 0), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
+        Ui.AddIcons(table);
         table.SelectionMode = DataGridSelectionMode.Single;
         var hint = Ui.Note(T("Search by a part of the name, by the text inside, or by both."));
         Button go = null!, feed = null!;
@@ -141,7 +142,14 @@ public static class PowerFeaturesService
             else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; QuickLookWindow.Show(win, it.FullPath); }
         };
         win.Closed += (_, _) => running?.Cancel();
-        win.Content = Ui.Rows(table, fields, Ui.Field(T("Folder"), place), table, Ui.Bottom(hint, Ui.Close(win), feed, go, Ui.Button(win, T("Search"), Search, main: true)));
+        var where = new DockPanel();
+        var choose = Ui.Button(win, T("Choose…"), () => place.Text = Ui.AskFolder(place.Text) ?? place.Text);
+        (choose.MinHeight, choose.Padding) = (0, new Thickness(12, 0, 12, 0)); // as high as the field
+        DockPanel.SetDock(choose, Dock.Right);
+        where.Children.Add(choose);
+        where.Children.Add(place);
+        System.Windows.Automation.AutomationProperties.SetName(place, T("Folder"));
+        win.Content = Ui.Rows(table, fields, Ui.Field(T("Folder"), where), table, Ui.Bottom(hint, Ui.Close(win), feed, go, Ui.Button(win, T("Search"), Search, main: true)));
         win.Loaded += (_, _) => name.Focus();
         win.ShowDialog();
         return (goTo, toPanel);
@@ -195,6 +203,8 @@ public static class PowerFeaturesService
         public string Direction { get; set; } = "";
         public string Reason { get; set; } = "";
         public string SizeDisplay { get; set; } = "";
+        public string ModifiedDisplay { get; set; } = "";
+        public string FileKind { get; set; } = "";
         internal TransferService.Source Source = null!;
     }
 
@@ -233,6 +243,7 @@ public static class PowerFeaturesService
             {
                 Name = name, Reason = reason, Direction = T(toRight ? "→ to right" : "← to left"),
                 SizeDisplay = from.IsDirectory ? T("folder") : FileEntryItem.FormatBytes(from.Size),
+                ModifiedDisplay = $"{from.Modified:yyyy-MM-dd HH:mm}", FileKind = from.IsDirectory ? "dir" : FileEntryItem.KindOf(Path.GetExtension(name)),
                 Source = new TransferService.Source(Path.Combine(toRight ? left : right, name), Path.Combine(toRight ? right : left, name), from.IsDirectory)
             });
         }
@@ -264,8 +275,9 @@ public static class PowerFeaturesService
         if (automatic && found == _told) return chosen;
         _told = found;
 
-        var win = Ui.Dialog(owner, title, 860, 540);
-        var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 130), (T("Reason"), "Reason", 230), (T("Size"), "SizeDisplay", 90));
+        var win = Ui.Dialog(owner, title, 920, 600);
+        var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 110), (T("Reason"), "Reason", 190), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
+        Ui.AddIcons(table);
         var copy = Ui.Button(win, T("Copy selected"), () =>
         {
             chosen.AddRange(rows.Where(r => r.IsSelected).Select(r => r.Source));

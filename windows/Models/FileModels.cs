@@ -66,9 +66,13 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     private string ComputeFileKind()
     {
         if (IsParentEntry) return "parent";
-        if (IsDirectory) return IsRemote ? "remote" : "dir";
-        string e = (Extension ?? "").TrimStart('.').ToLowerInvariant();
-        return e switch
+        return IsDirectory ? IsRemote ? "remote" : "dir" : KindOf(Extension);
+    }
+
+    /// <param name="extension">With a dot or without it.</param>
+    public static string KindOf(string extension)
+    {
+        return extension.TrimStart('.').ToLowerInvariant() switch
         {
             "exe" or "msi" or "bat" or "cmd" or "ps1" or "com" or "scr" or "vbs" or "sh" or "bash" or "run" or "appimage" or "deb" or "rpm" or "snap" or "flatpak" or "flatpakref" or "bin" or "apk" => "exe",
             "jpg" or "jpeg" or "png" or "bmp" or "gif" or "webp" or "ico" or "svg" or "tif" or "tiff" or "heic" or "heif" or "avif" or "jfif" or "xcf" or "raw" or "cr2" or "cr3" or "nef" or "arw" or "dng" => "img",
@@ -79,7 +83,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
             "mp3" or "flac" or "wav" or "ogg" or "oga" or "opus" or "m4a" or "aac" or "wma" => "audio",
             "mp4" or "mkv" or "avi" or "mov" or "webm" or "wmv" or "m4v" or "3gp" or "mts" or "m2ts" or "mpg" or "mpeg" or "ogv" => "video",
             "c" or "cc" or "cs" or "py" or "js" or "ts" or "jsx" or "tsx" or "json" or "xml" or "html" or "css" or "sql" or "yml" or "yaml" or "cpp" or "h" or "hpp" or "java" or "go" or "rs" or "rb" or "php" or "lua" or "pl" or "vue" or "kt" or "swift" or "m" => "code",
-            "txt" or "md" or "ini" or "log" or "cfg" or "conf" or "env" or "toml" => "text",
+            "txt" or "srt" or "vtt" or "ass" or "ssa" or "sub" or "md" or "ini" or "log" or "cfg" or "conf" or "env" or "toml" => "text",
             "lnk" or "url" or "desktop" => "lnk",
             _ => "other"
         };
@@ -96,6 +100,16 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         if (bytes >= 1024L * 1024) return $"{bytes / (1024.0 * 1024.0):0.0} MB";
         if (bytes >= 1024L) return $"{bytes / 1024.0:0.0} KB";
         return $"{bytes} B";
+    }
+
+    /// <summary>Room on a disk in at most three digits. With <paramref name="whole"/> the number alone, in the unit of the whole disk.</summary>
+    public static string FormatSpace(long bytes, long whole = 0)
+    {
+        int unit = 0;
+        double size = (whole > 0 ? whole : bytes) / 1024.0, n = bytes / 1024.0;
+        for (; size >= 1000 && unit < 4; unit++) (size, n) = (size / 1024, n / 1024);
+        string text = n.ToString(size < 99.5 ? "0.0" : "0");
+        return whole > 0 ? text : $"{text} {new[] { "KB", "MB", "GB", "TB", "PB" }[unit]}";
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
