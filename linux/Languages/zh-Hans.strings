@@ -1157,6 +1157,7 @@
 "Who commits?" = "提交者是谁？";
 "Whole Repository" = "整个仓库";
 "Whole Words" = "全字匹配";
+"Will be freed: {0}" = "将释放：{0}";
 "Without a copy" = "没有副本";
 "Without a description" = "无描述";
 "Without verification you cannot free up space on the phone." = "未经验证，无法释放手机空间。";

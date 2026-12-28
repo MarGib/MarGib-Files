@@ -1157,6 +1157,7 @@
 "Who commits?" = "Хто робить коміт?";
 "Whole Repository" = "Увесь репозиторій";
 "Whole Words" = "Цілі слова";
+"Will be freed: {0}" = "Звільниться: {0}";
 "Without a copy" = "Без копії";
 "Without a description" = "Без опису";
 "Without verification you cannot free up space on the phone." = "Без перевірки не можна звільнити місце в телефоні.";

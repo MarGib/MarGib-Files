@@ -97,6 +97,8 @@ pub struct App {
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
+    /// The folder in which a command would run
+    prompt: gtk::Label,
     command: gtk::Entry,
     key_bar: gtk::Box,
     toast: gtk::Label,
@@ -179,6 +181,7 @@ impl App {
             preview: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
+            prompt: label("", "prompt"),
             command: gtk::Entry::builder().hexpand(true).css_classes(["field", "mono"]).build(),
             key_bar: gtk::Box::builder().css_classes(["keybar"]).build(),
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
@@ -280,7 +283,8 @@ impl App {
         self.let_sidebar_be_resized(&body, &middle);
         body.append(&self.preview.root);
 
-        self.command_line.append(&label(">_", "prompt"));
+        self.prompt.set_max_width_chars(28);
+        self.command_line.append(&self.prompt);
         self.command_line.append(&self.command);
         self.command.connect_activate(glib::clone!(
             #[strong(rename_to = app)]
@@ -430,6 +434,7 @@ impl App {
         let path = self.panels[self.active()].path();
         let name = panel::place_name(&path);
         self.title.set_text(&name);
+        self.prompt.set_text(&format!("{name} ❯"));
         self.window.set_title(Some(&format!("{name} — MarGib Files")));
         self.sidebar.mark(&path);
         self.show_refusals();
@@ -508,7 +513,7 @@ impl App {
             let keys = commands::find("toggleSidebar").filter(|_| *tip == "Sidebar").map(|c| format!(" ({})", commands::show_keys(c.first_key())));
             set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
         }
-        self.command.set_tooltip_text(Some(t("Command, or cd folder")));
+        self.command.set_placeholder_text(Some(t("Command, or cd folder")));
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
             if panel.is_empty() {

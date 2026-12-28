@@ -1157,6 +1157,7 @@
 "Who commits?" = "Kdo commituje?";
 "Whole Repository" = "Celé úložiště";
 "Whole Words" = "Celá slova";
+"Will be freed: {0}" = "Uvolní se: {0}";
 "Without a copy" = "Bez kopie";
 "Without a description" = "Bez popisu";
 "Without verification you cannot free up space on the phone." = "Bez ověření nelze v telefonu uvolnit místo.";

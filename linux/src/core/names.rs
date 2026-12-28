@@ -12,6 +12,19 @@ pub fn size_text(bytes: i64) -> String {
     decimal(plain_size(bytes))
 }
 
+/// The room on a disk, "390 GB" or "7.4 GB": never four digits, and a decimal only where it says something.
+/// With the whole disk given it is the number alone, in the unit of the whole.
+pub fn space_text(bytes: i64, whole: Option<i64>) -> String {
+    const UNITS: [&str; 5] = ["KB", "MB", "GB", "TB", "PB"];
+    let (mut size, mut value, mut unit) = (whole.unwrap_or(bytes) as f64 / 1024.0, bytes as f64 / 1024.0, 0);
+    while size >= 1000.0 && unit < UNITS.len() - 1 {
+        (size, value, unit) = (size / 1024.0, value / 1024.0, unit + 1);
+    }
+    let digits = usize::from(size < 99.5);
+    let text = decimal(format!("{value:.digits$}"));
+    if whole.is_some() { text } else { format!("{text} {}", UNITS[unit]) }
+}
+
 /// The number as people write it in the language of the program.
 pub fn decimal(number: String) -> String {
     if matches!(text::language(), "en" | "ja" | "zh-Hans" | "ko") { number } else { number.replace('.', ",") }

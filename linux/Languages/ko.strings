@@ -1157,6 +1157,7 @@
 "Who commits?" = "누가 커밋합니까?";
 "Whole Repository" = "전체 저장소";
 "Whole Words" = "전체 단어";
+"Will be freed: {0}" = "확보되는 공간: {0}";
 "Without a copy" = "사본 없음";
 "Without a description" = "설명 없음";
 "Without verification you cannot free up space on the phone." = "확인하지 않으면 휴대전화의 공간을 확보할 수 없습니다.";

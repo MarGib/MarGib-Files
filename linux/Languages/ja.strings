@@ -1157,6 +1157,7 @@
 "Who commits?" = "コミットする人の情報";
 "Whole Repository" = "リポジトリ全体";
 "Whole Words" = "単語単位";
+"Will be freed: {0}" = "空く容量: {0}";
 "Without a copy" = "コピーなし";
 "Without a description" = "説明なし";
 "Without verification you cannot free up space on the phone." = "検証しないと、スマートフォンの空き容量を増やすことはできません。";

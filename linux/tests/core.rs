@@ -89,6 +89,10 @@ fn sizes_and_names_are_written_well() {
     assert_eq!(size_text(999), "999 B");
     assert_eq!(size_text(348_672), "340.5 KB");
     assert_eq!(size_text(3 << 30), "3.00 GB");
+    // The room on a disk: what is used has the unit of the whole disk
+    let gb = 1 << 30;
+    assert_eq!((space_text(390 * gb, None), space_text(1000 * gb, None), space_text(gb * 15 / 2, None)), ("390 GB".into(), "1.0 TB".into(), "7.5 GB".into()));
+    assert_eq!((space_text(536 * gb, Some(926 * gb)), space_text(gb / 2, Some(2048 * gb))), ("536".into(), "0.0".into()));
     assert_eq!(grouped(1_234_567), "1\u{a0}234\u{a0}567");
     assert_eq!(duration_text(3723.4), "1:02:03");
     assert_eq!(split_name("a.tar.gz"), ("a", ".tar.gz"));

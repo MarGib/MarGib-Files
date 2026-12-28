@@ -71,6 +71,8 @@ entry.field selection { background: @selection; color: @selection_text; }
 entry.field.searched { padding-left: 27px; }
 entry.field.filter { margin: 0 2px 0 4px; }
 .dialogbody entry.field { min-height: 30px; }
+/* As high as a field in a window */
+.button.beside { min-height: 22px; }
 .mono, .prompt { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
 .commandline { margin-top: 6px; }
 .prompt { color: @accent; font-weight: bold; margin: 0 8px 0 4px; }
@@ -411,3 +413,9 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .sites > row:selected, .sites > row:selected label { background: @selection; color: @selection_text; }
 .done { color: @good; }
 .lens { color: @dim; }
+
+/* Solving conflicts */
+.solvefoot { padding: 8px 12px; border-top: 1px solid @border; }
+.resulthead { border-top: 1px solid @border; }
+.firstside { border-right: 1px solid @border; }
+.button.chosen { border-color: @accent; color: @accent; }

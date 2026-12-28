@@ -4,17 +4,20 @@ use super::App;
 use super::label;
 use super::panel::Cursor;
 use super::projects::short_problem;
-use super::style::spawn;
+use super::style::{background, spawn};
 use super::table::{Table, column, number};
 use super::tools::{bottom, button, close_button, field, wide_frame};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::Cancel;
+use margib_core::disks::is_folder;
+use margib_core::folder::kind_of;
 use margib_core::git::past::{self, Seen};
 use margib_core::git::{self, Repository};
 use margib_core::names::{date_text, display_name, size_text};
 use margib_core::search::{self, Found, MOST};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -44,8 +47,8 @@ struct Search {
     found: RefCell<Arc<Mutex<Vec<Found>>>>,
     /// The text that was looked for
     asked: RefCell<String>,
-    /// How many results are in the table
-    shown: Cell<usize>,
+    /// What the results in the table are; their list itself is locked while the rows are made
+    kinds: RefCell<Vec<Kind>>,
     running: RefCell<Cancel>,
 }
 
@@ -82,21 +85,32 @@ pub fn open(app: &Rc<App>, version: Option<Seen>, text: &str) {
         root: RefCell::default(),
         found: RefCell::default(),
         asked: RefCell::default(),
-        shown: Cell::new(0),
+        kinds: RefCell::default(),
         running: RefCell::default(),
     });
     let first = gtk::Box::builder().spacing(14).homogeneous(true).build();
     first.append(&field(t("part of a name or *.jpg"), &search.name));
     first.append(&field(t("text inside files (optional)"), &search.text));
     content.append(&first);
-    let second = gtk::Box::builder().spacing(14).build();
-    let place = field(t("Folder"), &search.place);
-    place.set_hexpand(true);
-    second.append(&place);
+    let second = gtk::Box::builder().spacing(8).build();
+    second.append(&field(t("Folder"), &search.place));
+    let own = Rc::downgrade(&search);
+    let choose = button(t("Choose…"), "button", move || {
+        if let Some(search) = own.upgrade() {
+            search.choose_folder();
+        }
+    });
+    choose.set_valign(gtk::Align::End);
+    choose.add_css_class("beside");
+    choose.set_visible(search.version.is_none());
+    second.append(&choose);
     second.append(&search.is_git);
     content.append(&second);
-    search.tables.add_child(&search.table.root);
-    search.tables.add_child(&search.lines.root);
+    for table in [&search.table, &search.lines] {
+        let own = Rc::downgrade(&search);
+        table.add_icons(move |row| own.upgrade()?.kinds.borrow().get(row).copied());
+        search.tables.add_child(&table.root);
+    }
     content.append(&search.tables);
     search.allow(false);
 
@@ -184,6 +198,19 @@ impl Search {
         });
     }
 
+    fn choose_folder(self: &Rc<Self>) {
+        let dialog = gtk::FileDialog::builder().title(t("Folder")).build();
+        let near = self.app.full_path(self.side, &self.place.text());
+        let own = self.clone();
+        spawn(async move {
+            let near = background(move || is_folder(&near).then_some(near)).await;
+            dialog.set_initial_folder(near.map(gio::File::for_path).as_ref());
+            if let Some(path) = dialog.select_folder_future(own.window.upgrade().as_ref()).await.ok().and_then(|f| f.path()) {
+                own.place.set_text(&path.to_string_lossy());
+            }
+        });
+    }
+
     fn path_of(&self, row: usize) -> Option<PathBuf> {
         let found = self.found.borrow();
         let found = found.lock().unwrap();
@@ -208,7 +235,7 @@ impl Search {
         self.running.replace(cancel.clone());
         self.found.replace(found.clone());
         self.root.replace(root.clone());
-        self.shown.set(0);
+        self.kinds.take();
         self.now().set([]);
         self.allow(false);
         self.note.set_text(t("Searching…"));
@@ -254,7 +281,7 @@ impl Search {
     fn show_new(&self, is_end: bool) {
         let found = self.found.borrow();
         let mut found = found.lock().unwrap();
-        let mut before = self.shown.replace(found.len());
+        let mut before = self.kinds.borrow().len();
         let table = self.now();
         let is_lines = std::ptr::eq(table, &self.lines);
         let selected = table.selected().first().filter(|_| is_end).filter(|_| !is_lines).map(|row| found[*row].path.clone());
@@ -263,7 +290,9 @@ impl Search {
             search::sort(&mut found);
             table.set([]);
             before = 0;
+            self.kinds.take();
         }
+        self.kinds.borrow_mut().extend(found[before..].iter().map(|f| if f.info.is_folder() { Kind::Dir } else { kind_of(&f.path) }));
         let root = self.root.borrow();
         table.add(found[before..].iter().map(|f| {
             let folder = f.path.parent().map(|p| if is_lines { p.to_path_buf() } else { self.shown_root(&root).join(p) }).unwrap_or_default();

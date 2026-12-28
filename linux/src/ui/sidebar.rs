@@ -7,7 +7,7 @@ use super::{App, fit, icon_button, label, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use margib_core::disks::{self, Space};
-use margib_core::names::{display_name, is_place, set_places, size_text};
+use margib_core::names::{display_name, is_place, set_places, space_text};
 use margib_core::phone::usb::{self, Maker};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, place, sites, store};
@@ -145,7 +145,7 @@ impl Disk {
 }
 
 fn free_text(space: Space) -> String {
-    tf("Free {0}", &[&size_text(space.free)])
+    tf("Free {0}", &[&space_text(space.free, None)])
 }
 
 pub fn space_of(path: &Path) -> Option<Space> {
@@ -492,8 +492,8 @@ impl App {
             line.append(&bar);
             line.append(&gtk::Label::builder().label(format!("{:.0}%", part * 100.0)).css_classes(["small"]).build());
             info.append(&line);
-            info.append(&label(&format!("{} / {}", size_text(space.used), size_text(space.total)), "small"));
-            info.append(&label(&format!("{} {}", size_text(space.free), t("free")), "small"));
+            info.append(&label(&format!("{} / {}", space_text(space.used, Some(space.total)), space_text(space.total, None)), "small"));
+            info.append(&label(&free_text(space), "small"));
         }
         line.append(&info);
         if disk.mount.as_ref().is_some_and(|m| m.can_unmount() || m.can_eject()) {

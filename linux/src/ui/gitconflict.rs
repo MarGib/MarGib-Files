@@ -309,10 +309,6 @@ impl Conflicts {
         self.list.selected_row().is_some_and(|row| row.grab_focus())
     }
 
-    pub fn is_standing(&self) -> bool {
-        self.standing.borrow().is_some()
-    }
-
     // ── What is under way ──
 
     /// After the state of the repository was read again.

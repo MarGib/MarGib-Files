@@ -1157,6 +1157,7 @@
 "Who commits?" = "Qui valide ?";
 "Whole Repository" = "Tout le dépôt";
 "Whole Words" = "Mots entiers";
+"Will be freed: {0}" = "Espace libéré : {0}";
 "Without a copy" = "Sans copie";
 "Without a description" = "Sans description";
 "Without verification you cannot free up space on the phone." = "Sans vérification, vous ne pourrez pas libérer d’espace sur le téléphone.";
