@@ -17,6 +17,7 @@
 "After|version" = "之后";
 "All Branches" = "所有分支";
 "All Branches…" = "所有分支…";
+"All changes ({0})" = "所有更改 ({0})";
 "All dates" = "所有日期";
 "All files" = "所有文件";
 "All files are intact." = "所有文件均完好。";
@@ -28,6 +29,7 @@
 "Already there" = "已存在";
 "already there: {0}" = "已存在：{0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "其他程序在此处开始的操作尚未完成 ({0})。请先在终端中完成。";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "另一个程序还准备了其他文件中的更改，Git 会将它们一并搁置。要搁置所有更改吗？";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "其他程序只准备了部分更改。将提交整个文件。";
 "Another program is using it." = "其他程序正在使用它。";
 "Another program is using the phone" = "其他程序正在使用手机";
@@ -67,7 +69,9 @@
 "Branch" = "分支";
 "Branch on the server: {0}" = "服务器上的分支：{0}";
 "Branch: {0}" = "分支：{0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "分支：{0}。你的更改已搁置在 Git 窗口中。";
 "Branches" = "分支";
+"Bring Back" = "取回";
 "Browse Inside ZIP…" = "浏览 ZIP 内容…";
 "By the author of the last commit in the branch" = "按分支最近一次提交的作者";
 "Calculate Folder Sizes" = "计算文件夹大小";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "更改与提交…";
 "changes inside" = "内有更改";
 "Changes not committed yet: {0}" = "尚未提交的更改：{0}";
+"Changes put aside were deleted." = "已删除搁置的更改。";
+"Changes put aside. They wait in the list on the left." = "更改已搁置，在左侧列表中等待。";
 "Characters: {0}" = "字符数：{0}";
 "Check Again" = "重新检查";
 "Check for Differences Every 60 s" = "每 60 秒检查差异";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "已解密：{0}";
 "Decrypting…" = "正在解密…";
 "Delete" = "删除";
+"Delete Changes Put Aside" = "删除搁置的更改";
 "Delete files from the phone {0}?" = "要从手机“{0}”中删除文件吗？";
 "Delete files with a verified copy from the phone" = "从手机中删除已有经验证副本的文件";
 "Delete from the phone: {0}" = "从手机中删除：{0}";
@@ -211,6 +218,7 @@
 "deleted" = "已删除";
 "Deleted from the phone" = "已从手机中删除";
 "Deleted from the phone: {0} ({1} freed)" = "已从手机中删除：{0}（释放了 {1}）";
+"Delete…" = "删除…";
 "deleting a branch|undo" = "删除分支";
 "deleting a tag|undo" = "删除标签";
 "deleting changes put aside|undo" = "删除搁置的更改";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "需要重新连接手机后才能确定状态的文件：{0}。";
 "Files with identical content" = "内容相同的文件";
 "files: {0}" = "文件：{0}";
+"Files: {0}" = "文件：{0}";
 "Files: {0}, folders: {1}, together {2}" = "文件：{0}，文件夹：{1}，共 {2}";
 "files: {0}, {1}" = "文件：{0}，{1}";
 "Filter the list" = "过滤列表";
@@ -412,6 +421,7 @@
 "Joining…" = "正在合并…";
 "Jump to a name" = "跳到名称";
 "Keep both" = "保留两者";
+"Keep it here as well" = "同时保留在此处";
 "Keep on the phone" = "保留在手机上";
 "Keyboard Shortcuts" = "键盘快捷键";
 "Keys" = "按键";
@@ -621,6 +631,13 @@
 "Purple|icons" = "紫色";
 "Push" = "推送";
 "Push Branch" = "推送分支";
+"Put All Aside" = "全部搁置";
+"Put Aside" = "搁置";
+"Put Aside and Switch" = "搁置并切换";
+"Put Aside for Later" = "搁置";
+"Put Aside for Later…" = "搁置…";
+"Put Aside|git" = "已搁置";
+"Putting changes aside…" = "正在搁置更改…";
 "Quick Look" = "快速查看";
 "Quit" = "退出";
 "Quitting cancels the transfer. Files copied so far stay." = "退出会取消传输。已复制的文件会保留。";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "请先选择文件或文件夹。";
 "Select one file." = "请选择一个文件。";
 "Selected commits: {0}" = "已选择的提交：{0}";
+"Selected files ({0})" = "选中的文件 ({0})";
 "Selected {0} ({1}) · {2}" = "已选择 {0} 项 ({1}) · {2}";
 "Selected: {0}" = "已选择：{0}";
 "Selected: {0} of {1}" = "已选择：{0}/{1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "分卷数将超过 999 个。请选择更大的大小。";
 "The archive is damaged." = "归档文件已损坏。";
 "The cable carries data." = "此数据线可以传输数据。";
+"The changes are back." = "更改已取回。";
 "The checksums differ." = "校验和不一致。";
 "The checksums match." = "校验和一致。";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "所选文件需要 {0}。可用空间为 {1}，其中 {2} 必须留空。";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "文件已被其他程序更改。";
 "The files are identical." = "文件相同。";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "只有在副本通过验证并经您确认后，文件才会从手机中删除。";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "文件会恢复到最后一次提交，更改会在左侧列表中等待，直到你取回它们。";
 "The files stay on the phone." = "文件保留在手机上。";
 "The first {0} are shown." = "显示前 {0} 项。";
 "The identifier of a commit, or the name of a branch or a tag:" = "提交的标识符，或者分支或标签的名称：";
@@ -886,8 +906,10 @@
 "There is no such file" = "没有此文件";
 "There is no {0} in this repository." = "此仓库中没有 {0}。";
 "There is nothing to undo." = "没有可撤销的操作。";
+"There was nothing to put aside." = "没有可搁置的更改。";
 "These branches have nothing in common." = "这些分支没有共同的历史记录。";
 "These files go back to the last commit. The present versions go to the Trash." = "这些文件会恢复到上次提交的状态。当前版本会移到回收站。";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "这些文件在此期间已更改，因此现在同时包含两个版本，位于 <<<<<<< 和 >>>>>>> 标记之间。请选择要保留的内容。更改也仍在搁置列表中。";
 "These files have no copy. The list says which ones and why." = "这些文件没有副本。列表中会说明是哪些文件以及原因。";
 "They stay on the phone." = "它们保留在手机上。";
 "This branch has no server yet." = "此分支尚无服务器。";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "整个仓库";
 "Whole Words" = "全字匹配";
 "Without a copy" = "没有副本";
+"Without a description" = "无描述";
 "Without verification you cannot free up space on the phone." = "未经验证，无法释放手机空间。";
 "Words: {0}" = "字数：{0}";
 "Wrap lines" = "自动换行";

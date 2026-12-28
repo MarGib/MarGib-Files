@@ -76,9 +76,10 @@ pub struct Side {
     pub root: gtk::Box,
     app: Rc<App>,
     owner: OnceCell<Weak<GitWindow>>,
-    /// Changes and history
-    ways: [gtk::ToggleButton; 2],
+    /// Changes, history, and what was put aside
+    ways: [gtk::ToggleButton; 3],
     count: gtk::Label,
+    aside: gtk::Label,
     pub search: gtk::Entry,
     people: gtk::Button,
     person: gtk::Label,
@@ -115,8 +116,10 @@ impl Side {
             gtk::ToggleButton::builder().child(&line).css_classes(["way"]).build()
         };
         let count = label("", "waycount");
-        let ways = [way("pageText", t("Changes"), Some(&count)), way("gitHistory", t("History"), None)];
-        ways[1].set_group(Some(&ways[0]));
+        let aside = label("", "dim");
+        let ways = [way("pageText", t("Changes"), Some(&count)), way("gitHistory", t("History"), None), way("gitAside", t("Put Aside|git"), Some(&aside))];
+        ways[1..].iter().for_each(|w| w.set_group(Some(&ways[0])));
+        ways[2].set_visible(false);
         let rows = Rows::default();
         let selection = gtk::SingleSelection::builder().model(&rows).autoselect(false).can_unselect(true).build();
         let person = label("", "");
@@ -131,6 +134,7 @@ impl Side {
             owner: OnceCell::new(),
             ways,
             count,
+            aside,
             search: gtk::Entry::builder().placeholder_text(t("Search Branches")).css_classes(["field", "searched"]).build(),
             people: gtk::Button::builder().child(&line).css_classes(["way", "quiet"]).tooltip_text(t("By the author of the last commit in the branch")).build(),
             person,
@@ -164,6 +168,7 @@ impl Side {
         self.root.append(&scroll);
         super::set_tip(&self.ways[0], &format!("{}   Ctrl+1", t("Changes")));
         super::set_tip(&self.ways[1], &format!("{}   Ctrl+2", t("History")));
+        super::set_tip(&self.ways[2], &format!("{}   Ctrl+3", t("Put Aside|git")));
         super::set_tip(&self.search, &format!("{}   Ctrl+Shift+F", t("Search Branches")));
         self.view.update_property(&[gtk::accessible::Property::Label(t("Branches"))]);
     }
@@ -173,7 +178,7 @@ impl Side {
             let own = Rc::downgrade(self);
             way.connect_clicked(move |_| {
                 if let Some(owner) = own.upgrade().and_then(|s| s.owner()) {
-                    owner.go_to(if n == 0 { Page::Changes } else { Page::Log });
+                    owner.go_to([Page::Changes, Page::Log, Page::Aside].into_iter().nth(n).unwrap_or(Page::Changes));
                 }
             });
         }
@@ -273,6 +278,12 @@ impl Side {
 
     pub fn show_count(&self, count: usize) {
         self.count.set_text(&if count > 0 { count.to_string() } else { String::new() });
+    }
+
+    /// The way to them is there only as long as there are any.
+    pub fn show_aside(&self, count: usize) {
+        self.ways[2].set_visible(count > 0);
+        self.aside.set_text(&count.to_string());
     }
 
     pub fn set_mine(&self, email: Option<String>) {

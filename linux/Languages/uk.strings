@@ -17,6 +17,7 @@
 "After|version" = "Після";
 "All Branches" = "Усі гілки";
 "All Branches…" = "Усі гілки…";
+"All changes ({0})" = "Усі зміни ({0})";
 "All dates" = "Усі дати";
 "All files" = "Усі файли";
 "All files are intact." = "Усі файли цілі.";
@@ -28,6 +29,7 @@
 "Already there" = "Уже є";
 "already there: {0}" = "уже є: {0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Інша програма почала тут щось незавершене ({0}). Спершу завершіть це в терміналі.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Інша програма підготувала зміни також в інших файлах, і Git відклав би їх разом із цими. Відкласти всі зміни?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Інша програма підготувала лише частину змін. До коміту ввійде весь файл.";
 "Another program is using it." = "Це використовує інша програма.";
 "Another program is using the phone" = "Телефон використовує інша програма";
@@ -67,7 +69,9 @@
 "Branch" = "Гілка";
 "Branch on the server: {0}" = "Гілка на сервері: {0}";
 "Branch: {0}" = "Гілка: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Гілка: {0}. Ваші зміни відкладено у вікні Git.";
 "Branches" = "Гілки";
+"Bring Back" = "Повернути";
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "By the author of the last commit in the branch" = "За автором останнього коміту в гілці";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "Зміни та коміт…";
 "changes inside" = "зміни всередині";
 "Changes not committed yet: {0}" = "Ще не закомічені зміни: {0}";
+"Changes put aside were deleted." = "Відкладені зміни видалено.";
+"Changes put aside. They wait in the list on the left." = "Зміни відкладено. Вони чекають у списку ліворуч.";
 "Characters: {0}" = "Символи: {0}";
 "Check Again" = "Перевірити знову";
 "Check for Differences Every 60 s" = "Шукати відмінності кожні 60 с";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "Розшифровано: {0}";
 "Decrypting…" = "Розшифрування…";
 "Delete" = "Видалити";
+"Delete Changes Put Aside" = "Видалити відкладені зміни";
 "Delete files from the phone {0}?" = "Видалити файли з телефону {0}?";
 "Delete files with a verified copy from the phone" = "Видалити з телефону файли з перевіреною копією";
 "Delete from the phone: {0}" = "Видалити з телефону: {0}";
@@ -211,6 +218,7 @@
 "deleted" = "видалений";
 "Deleted from the phone" = "Видалено з телефона";
 "Deleted from the phone: {0} ({1} freed)" = "Видалено з телефону: {0} (звільнено {1})";
+"Delete…" = "Видалити…";
 "deleting a branch|undo" = "видалення гілки";
 "deleting a tag|undo" = "видалення тегу";
 "deleting changes put aside|undo" = "видалення відкладених змін";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "Файли, про які стане відомо лише після повторного підключення телефону: {0}.";
 "Files with identical content" = "Файли з однаковим вмістом";
 "files: {0}" = "файли: {0}";
+"Files: {0}" = "Файли: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Файли: {0}, папки: {1}, разом {2}";
 "files: {0}, {1}" = "файли: {0}, {1}";
 "Filter the list" = "Фільтрувати список";
@@ -412,6 +421,7 @@
 "Joining…" = "З’єднання…";
 "Jump to a name" = "Перейти до назви";
 "Keep both" = "Залишити обидва";
+"Keep it here as well" = "Залишити й тут";
 "Keep on the phone" = "Залишити в телефоні";
 "Keyboard Shortcuts" = "Клавіатурні скорочення";
 "Keys" = "Клавіші";
@@ -621,6 +631,13 @@
 "Purple|icons" = "Фіолетові";
 "Push" = "Надіслати";
 "Push Branch" = "Надіслати гілку";
+"Put All Aside" = "Відкласти все";
+"Put Aside" = "Відкласти";
+"Put Aside and Switch" = "Відкласти й перемкнути";
+"Put Aside for Later" = "Відкласти на потім";
+"Put Aside for Later…" = "Відкласти на потім…";
+"Put Aside|git" = "Відкладені";
+"Putting changes aside…" = "Відкладання змін…";
 "Quick Look" = "Швидкий перегляд";
 "Quit" = "Вийти";
 "Quitting cancels the transfer. Files copied so far stay." = "Завершення скасує передавання. Уже скопійовані файли залишаться.";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "Спочатку виберіть файли або папки.";
 "Select one file." = "Виберіть один файл.";
 "Selected commits: {0}" = "Вибрані коміти: {0}";
+"Selected files ({0})" = "Вибрані файли ({0})";
 "Selected {0} ({1}) · {2}" = "Вибрано {0} ({1}) · {2}";
 "Selected: {0}" = "Виділено: {0}";
 "Selected: {0} of {1}" = "Вибрано: {0} з {1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
 "The archive is damaged." = "Архів пошкоджено.";
 "The cable carries data." = "Кабель передає дані.";
+"The changes are back." = "Зміни повернуто.";
 "The checksums differ." = "Контрольні суми різні.";
 "The checksums match." = "Контрольні суми збігаються.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Вибрані файли займуть {0}. Вільно {1}, і {2} має залишитися вільним.";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The files are identical." = "Файли однакові.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Файли зникнуть з телефону лише після перевірки копій і вашого підтвердження.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Файли повертаються до останнього коміту, а зміни чекають у списку ліворуч, доки ви їх не повернете.";
 "The files stay on the phone." = "Файли залишаються в телефоні.";
 "The first {0} are shown." = "Показано перші {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Ідентифікатор коміту або назва гілки чи мітки:";
@@ -886,8 +906,10 @@
 "There is no such file" = "Такого файлу немає";
 "There is no {0} in this repository." = "У цьому репозиторії немає {0}.";
 "There is nothing to undo." = "Немає чого скасовувати.";
+"There was nothing to put aside." = "Не було чого відкладати.";
 "These branches have nothing in common." = "Ці гілки не мають нічого спільного.";
 "These files go back to the last commit. The present versions go to the Trash." = "Ці файли повернуться до останнього коміту. Теперішні версії потраплять до кошика.";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Ці файли тим часом змінилися, тож у них зараз обидві версії, між знаками <<<<<<< і >>>>>>>. Виберіть, що залишиться. Зміни також досі відкладені.";
 "These files have no copy. The list says which ones and why." = "Ці файли не мають копії. Список показує, які саме і чому.";
 "They stay on the phone." = "Вони залишаються в телефоні.";
 "This branch has no server yet." = "Ця гілка ще не має сервера.";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "Увесь репозиторій";
 "Whole Words" = "Цілі слова";
 "Without a copy" = "Без копії";
+"Without a description" = "Без опису";
 "Without verification you cannot free up space on the phone." = "Без перевірки не можна звільнити місце в телефоні.";
 "Words: {0}" = "Слова: {0}";
 "Wrap lines" = "Переносити рядки";

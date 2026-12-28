@@ -17,6 +17,7 @@
 "After|version" = "Depois";
 "All Branches" = "Todos os ramos";
 "All Branches…" = "Todos os ramos…";
+"All changes ({0})" = "Todas as alterações ({0})";
 "All dates" = "Todas as datas";
 "All files" = "Todos os arquivos";
 "All files are intact." = "Todos os arquivos estão intactos.";
@@ -28,6 +29,7 @@
 "Already there" = "Já existe";
 "already there: {0}" = "já existentes: {0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Outro programa começou algo aqui que não foi concluído ({0}). Conclua primeiro no terminal.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Outro programa também preparou alterações em outros arquivos, e o Git as guardaria junto com estas. Guardar todas as alterações?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Outro programa preparou só parte das alterações. O commit incluirá o arquivo inteiro.";
 "Another program is using it." = "Outro programa está usando isso.";
 "Another program is using the phone" = "Outro programa está usando o telefone";
@@ -67,7 +69,9 @@
 "Branch" = "Ramo";
 "Branch on the server: {0}" = "Ramo no servidor: {0}";
 "Branch: {0}" = "Ramo: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Suas alterações estão guardadas na janela do Git.";
 "Branches" = "Ramos";
+"Bring Back" = "Trazer de volta";
 "Browse Inside ZIP…" = "Ver Conteúdo do ZIP…";
 "By the author of the last commit in the branch" = "Pelo autor do último commit do ramo";
 "Calculate Folder Sizes" = "Calcular Tamanho das Pastas";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "Alterações e commit…";
 "changes inside" = "alterações dentro";
 "Changes not committed yet: {0}" = "Alterações ainda sem commit: {0}";
+"Changes put aside were deleted." = "Alterações guardadas excluídas.";
+"Changes put aside. They wait in the list on the left." = "Alterações guardadas. Elas esperam na lista à esquerda.";
 "Characters: {0}" = "Caracteres: {0}";
 "Check Again" = "Verificar de novo";
 "Check for Differences Every 60 s" = "Procurar Diferenças a Cada 60 s";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "Descriptografado: {0}";
 "Decrypting…" = "Descriptografando…";
 "Delete" = "Excluir";
+"Delete Changes Put Aside" = "Excluir alterações guardadas";
 "Delete files from the phone {0}?" = "Excluir arquivos do telefone {0}?";
 "Delete files with a verified copy from the phone" = "Excluir do telefone os arquivos com cópia verificada";
 "Delete from the phone: {0}" = "Excluir do telefone: {0}";
@@ -211,6 +218,7 @@
 "deleted" = "excluído";
 "Deleted from the phone" = "Apagado do telefone";
 "Deleted from the phone: {0} ({1} freed)" = "Excluídos do telefone: {0} ({1} liberados)";
+"Delete…" = "Excluir…";
 "deleting a branch|undo" = "exclusão de um branch";
 "deleting a tag|undo" = "exclusão de uma tag";
 "deleting changes put aside|undo" = "exclusão de alterações guardadas";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "Arquivos que só serão conhecidos quando o telefone for conectado de novo: {0}.";
 "Files with identical content" = "Arquivos com conteúdo idêntico";
 "files: {0}" = "arquivos: {0}";
+"Files: {0}" = "Arquivos: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Arquivos: {0}, pastas: {1}, no total {2}";
 "files: {0}, {1}" = "arquivos: {0}, {1}";
 "Filter the list" = "Filtrar a lista";
@@ -412,6 +421,7 @@
 "Joining…" = "Juntando…";
 "Jump to a name" = "Ir para um nome";
 "Keep both" = "Manter ambos";
+"Keep it here as well" = "Manter aqui também";
 "Keep on the phone" = "Manter no telefone";
 "Keyboard Shortcuts" = "Atalhos de Teclado";
 "Keys" = "Teclas";
@@ -621,6 +631,13 @@
 "Purple|icons" = "Roxo";
 "Push" = "Enviar";
 "Push Branch" = "Enviar ramo";
+"Put All Aside" = "Guardar tudo";
+"Put Aside" = "Guardar";
+"Put Aside and Switch" = "Guardar e trocar";
+"Put Aside for Later" = "Guardar para depois";
+"Put Aside for Later…" = "Guardar para depois…";
+"Put Aside|git" = "Guardadas";
+"Putting changes aside…" = "Guardando alterações…";
 "Quick Look" = "Visualização Rápida";
 "Quit" = "Sair";
 "Quitting cancels the transfer. Files copied so far stay." = "Encerrar cancela a transferência. Os arquivos já copiados permanecem.";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "Selecione primeiro arquivos ou pastas.";
 "Select one file." = "Selecione um arquivo.";
 "Selected commits: {0}" = "Commits selecionados: {0}";
+"Selected files ({0})" = "Arquivos selecionados ({0})";
 "Selected {0} ({1}) · {2}" = "Selecionados {0} ({1}) · {2}";
 "Selected: {0}" = "Selecionados: {0}";
 "Selected: {0} of {1}" = "Selecionados: {0} de {1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "Isso daria mais de 999 partes. Escolha um tamanho maior.";
 "The archive is damaged." = "O arquivo comprimido está danificado.";
 "The cable carries data." = "O cabo transmite dados.";
+"The changes are back." = "As alterações voltaram.";
 "The checksums differ." = "As somas de verificação são diferentes.";
 "The checksums match." = "As somas de verificação coincidem.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Os arquivos escolhidos ocupam {0}. Há {1} livres e {2} têm de ficar livres.";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "O arquivo foi alterado por outro programa.";
 "The files are identical." = "Os arquivos são idênticos.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Os arquivos só somem do telefone depois que as cópias são verificadas e você confirma.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Os arquivos voltam ao último commit, e as alterações esperam na lista à esquerda até você trazê-las de volta.";
 "The files stay on the phone." = "Os arquivos ficam no telefone.";
 "The first {0} are shown." = "São mostrados os primeiros {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Identificador de um commit, ou nome de um ramo ou etiqueta:";
@@ -886,8 +906,10 @@
 "There is no such file" = "Este arquivo não existe";
 "There is no {0} in this repository." = "Não há {0} neste repositório.";
 "There is nothing to undo." = "Não há nada para desfazer.";
+"There was nothing to put aside." = "Não havia nada para guardar.";
 "These branches have nothing in common." = "Estes ramos não têm nada em comum.";
 "These files go back to the last commit. The present versions go to the Trash." = "Estes arquivos voltam ao último commit. As versões atuais vão para a Lixeira.";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Estes arquivos mudaram nesse meio-tempo e agora contêm as duas versões, entre os sinais <<<<<<< e >>>>>>>. Escolha o que fica. As alterações também continuam guardadas.";
 "These files have no copy. The list says which ones and why." = "Estes arquivos não têm cópia. A lista mostra quais são e por quê.";
 "They stay on the phone." = "Ficam no telefone.";
 "This branch has no server yet." = "Este ramo ainda não tem servidor.";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "Repositório inteiro";
 "Whole Words" = "Palavras inteiras";
 "Without a copy" = "Sem cópia";
+"Without a description" = "Sem descrição";
 "Without verification you cannot free up space on the phone." = "Sem verificação não pode liberar espaço no telefone.";
 "Words: {0}" = "Palavras: {0}";
 "Wrap lines" = "Quebrar linhas";

@@ -17,6 +17,7 @@
 "After|version" = "Na";
 "All Branches" = "Alle branches";
 "All Branches…" = "Alle branches…";
+"All changes ({0})" = "Alle wijzigingen ({0})";
 "All dates" = "Alle datums";
 "All files" = "Alle bestanden";
 "All files are intact." = "Alle bestanden zijn in orde.";
@@ -28,6 +29,7 @@
 "Already there" = "Al aanwezig";
 "already there: {0}" = "al aanwezig: {0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Een ander programma is hier iets begonnen dat niet af is ({0}). Maak het eerst af in de terminal.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Een ander programma heeft ook wijzigingen in andere bestanden voorbereid, en Git zou ze samen met deze opzijzetten. Alle wijzigingen opzijzetten?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Een ander programma heeft maar een deel van de wijzigingen klaargezet. Het hele bestand komt in de commit.";
 "Another program is using it." = "Een ander programma gebruikt het.";
 "Another program is using the phone" = "Een ander programma gebruikt de telefoon";
@@ -67,7 +69,9 @@
 "Branch" = "Branch";
 "Branch on the server: {0}" = "Branch op de server: {0}";
 "Branch: {0}" = "Branch: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Je wijzigingen staan opzij in het Git-venster.";
 "Branches" = "Branches";
+"Bring Back" = "Terughalen";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "By the author of the last commit in the branch" = "Volgens de auteur van de laatste commit in de branch";
 "Calculate Folder Sizes" = "Bereken mapgroottes";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "Wijzigingen en commit…";
 "changes inside" = "wijzigingen erin";
 "Changes not committed yet: {0}" = "Nog niet gecommitte wijzigingen: {0}";
+"Changes put aside were deleted." = "Opzijgezette wijzigingen verwijderd.";
+"Changes put aside. They wait in the list on the left." = "Wijzigingen opzijgezet. Ze wachten in de lijst links.";
 "Characters: {0}" = "Tekens: {0}";
 "Check Again" = "Opnieuw controleren";
 "Check for Differences Every 60 s" = "Controleer elke 60 s op verschillen";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "Ontsleuteld: {0}";
 "Decrypting…" = "Ontsleutelen…";
 "Delete" = "Verwijder";
+"Delete Changes Put Aside" = "Opzijgezette wijzigingen verwijderen";
 "Delete files from the phone {0}?" = "Bestanden van de telefoon {0} verwijderen?";
 "Delete files with a verified copy from the phone" = "Bestanden met een gecontroleerde kopie van de telefoon verwijderen";
 "Delete from the phone: {0}" = "Van de telefoon verwijderen: {0}";
@@ -211,6 +218,7 @@
 "deleted" = "verwijderd";
 "Deleted from the phone" = "Van de telefoon verwijderd";
 "Deleted from the phone: {0} ({1} freed)" = "Van de telefoon verwijderd: {0} ({1} vrijgekomen)";
+"Delete…" = "Verwijderen…";
 "deleting a branch|undo" = "verwijderen van een branch";
 "deleting a tag|undo" = "verwijderen van een tag";
 "deleting changes put aside|undo" = "verwijderen van opzijgezette wijzigingen";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "Bestanden waarover pas duidelijkheid komt als de telefoon weer is aangesloten: {0}.";
 "Files with identical content" = "Bestanden met gelijke inhoud";
 "files: {0}" = "bestanden: {0}";
+"Files: {0}" = "Bestanden: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Bestanden: {0}, mappen: {1}, samen {2}";
 "files: {0}, {1}" = "bestanden: {0}, {1}";
 "Filter the list" = "Lijst filteren";
@@ -412,6 +421,7 @@
 "Joining…" = "Samenvoegen…";
 "Jump to a name" = "Naar een naam springen";
 "Keep both" = "Bewaar beide";
+"Keep it here as well" = "Ook hier bewaren";
 "Keep on the phone" = "Op de telefoon laten";
 "Keyboard Shortcuts" = "Toetscombinaties";
 "Keys" = "Toetsen";
@@ -621,6 +631,13 @@
 "Purple|icons" = "Paars";
 "Push" = "Versturen";
 "Push Branch" = "Branch versturen";
+"Put All Aside" = "Alles opzijzetten";
+"Put Aside" = "Opzijzetten";
+"Put Aside and Switch" = "Opzijzetten en wisselen";
+"Put Aside for Later" = "Opzijzetten";
+"Put Aside for Later…" = "Opzijzetten…";
+"Put Aside|git" = "Opzijgezet";
+"Putting changes aside…" = "Wijzigingen opzijzetten…";
 "Quick Look" = "Snelle weergave";
 "Quit" = "Afsluiten";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "Selecteer eerst bestanden of mappen.";
 "Select one file." = "Selecteer één bestand.";
 "Selected commits: {0}" = "Geselecteerde commits: {0}";
+"Selected files ({0})" = "Geselecteerde bestanden ({0})";
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
 "Selected: {0}" = "Geselecteerd: {0}";
 "Selected: {0} of {1}" = "Geselecteerd: {0} van {1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "Dat zouden meer dan 999 delen worden. Kies een grotere maat.";
 "The archive is damaged." = "Het archief is beschadigd.";
 "The cable carries data." = "De kabel geeft gegevens door.";
+"The changes are back." = "De wijzigingen zijn terug.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "De gekozen bestanden hebben {0} nodig. Er is {1} vrij en {2} moet vrij blijven.";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "De bestanden verdwijnen pas van de telefoon als de kopieën zijn gecontroleerd en jij het bevestigt.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "De bestanden gaan terug naar de laatste commit en de wijzigingen wachten in de lijst links tot je ze terughaalt.";
 "The files stay on the phone." = "De bestanden blijven op de telefoon.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
 "The identifier of a commit, or the name of a branch or a tag:" = "ID van een commit, of naam van een branch of tag:";
@@ -886,8 +906,10 @@
 "There is no such file" = "Dit bestand is er niet";
 "There is no {0} in this repository." = "{0} bestaat niet in deze repository.";
 "There is nothing to undo." = "Er is niets om ongedaan te maken.";
+"There was nothing to put aside." = "Er was niets om opzij te zetten.";
 "These branches have nothing in common." = "Deze branches hebben niets gemeen.";
 "These files go back to the last commit. The present versions go to the Trash." = "Deze bestanden gaan terug naar de laatste commit. De huidige versies gaan naar de prullenbak.";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Deze bestanden zijn intussen veranderd en bevatten nu beide versies, tussen de tekens <<<<<<< en >>>>>>>. Kies wat blijft. De wijzigingen staan ook nog opzij.";
 "These files have no copy. The list says which ones and why." = "Van deze bestanden is er geen kopie. De lijst zegt welke het zijn en waarom.";
 "They stay on the phone." = "Ze blijven op de telefoon.";
 "This branch has no server yet." = "Deze branch heeft nog geen server.";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "Hele repository";
 "Whole Words" = "Hele woorden";
 "Without a copy" = "Zonder kopie";
+"Without a description" = "Zonder beschrijving";
 "Without verification you cannot free up space on the phone." = "Zonder controle kunt u geen ruimte vrijmaken op de telefoon.";
 "Words: {0}" = "Woorden: {0}";
 "Wrap lines" = "Breek regels af";

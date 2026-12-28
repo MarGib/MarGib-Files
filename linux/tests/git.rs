@@ -6,6 +6,7 @@ use margib_core::git::history::{Commit, Filter, Look};
 use margib_core::git::parts::{Chosen, Last};
 use margib_core::git::run::{Access, Git, Problem, Reason};
 use margib_core::git::server::Sent;
+use margib_core::git::shelf::Unshelved;
 use margib_core::git::status::{Sign, Status};
 use margib_core::git::trust::Trusted;
 use margib_core::git::undo::{Operation, Way};
@@ -1105,4 +1106,101 @@ fn files_with_keys_and_ignored_ones() {
     let Err(Problem::NotTrusted(found)) = one.template() else { panic!() };
     one.trust(&found).unwrap();
     assert_eq!(without_comments(&one.template().unwrap().unwrap()), "What:");
+}
+
+#[test]
+fn changes_are_put_aside_and_come_back() {
+    let f = Folder::new("shelf");
+    let r = f.repository("r");
+    f.write("r/gone", "x\n");
+    f.write("r/old name", &"same\n".repeat(20));
+    r.commit("Second", &status(&r).changes).unwrap();
+    assert!(r.shelved().unwrap().is_empty());
+    assert!(!r.shelve("nothing", None).unwrap());
+
+    // Changed, deleted, renamed and new ones, of which one stays
+    f.write("r/a.txt", "one\nTWO\nthree\n");
+    f.git("r", &["rm", "-q", "gone"]);
+    f.git("r", &["mv", "old name", "new name"]);
+    f.write("r/ż new/b.txt", "b\n");
+    f.write("r/stays", "s\n");
+    let state = r.with_new_files(status(&r)).unwrap();
+    let chosen: Vec<_> = state.changes.iter().filter(|c| c.path != Path::new("stays")).cloned().collect();
+    assert_eq!(chosen.len(), 4);
+    assert!(!r.is_more_prepared(&chosen).unwrap());
+    f.git("r", &["add", "stays"]);
+    assert!(r.is_more_prepared(&chosen).unwrap());
+    f.git("r", &["reset", "-q", "stays"]);
+    assert!(r.shelve("Half: of it", Some(&chosen)).unwrap());
+    assert_eq!(listed(&status(&r)), "N stays");
+    let entry = r.shelved().unwrap().remove(0);
+    assert_eq!((entry.commit.subject.as_str(), entry.branch.as_str()), ("Half: of it", "main"));
+    let files = r.files_of_shelved(&entry).unwrap();
+    let names: Vec<_> = files.iter().map(|(c, _)| format!("{} {}", c.sign.letter(), c.path.display())).collect();
+    assert_eq!(names, ["M a.txt", "D gone", "N new name", "D old name", "N ż new/b.txt"]);
+    let diff = r.diff_of_shelved(&entry, &files[4].0).unwrap();
+    assert_eq!(diff.lines.iter().map(|l| (l.kind, l.text.as_str())).collect::<Vec<_>>(), [(Kind::Added, "b")]);
+    assert!(r.diff_of_shelved(&entry, &files[0].0).unwrap().lines.iter().any(|l| l.kind == Kind::Added && l.text == "TWO"));
+
+    // A new file in the way: nothing is touched
+    f.write("r/ż new/b.txt", "other\n");
+    let Err(Problem::WouldOverwrite(there)) = r.unshelve(&entry, false) else { panic!() };
+    assert_eq!(there, [PathBuf::from("ż new/b.txt")]);
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\ntwo\nthree\n");
+    fs::remove_dir_all(f.0.join("r/ż new")).unwrap();
+
+    // Another program adds one in between, and the right one goes away
+    f.write("r/a.txt", "one\ntwo\nthree\nfour\n");
+    f.git("r", &["stash", "push", "-q", "--", "a.txt"]);
+    assert_eq!(r.unshelve(&entry, false).unwrap(), Unshelved::Whole);
+    assert_eq!(listed(&r.with_new_files(status(&r)).unwrap()).matches(", ").count(), 5);
+    assert_eq!(fs::read_to_string(f.0.join("r/ż new/b.txt")).unwrap(), "b\n");
+    let left = r.shelved().unwrap();
+    assert_eq!((left.len(), left[0].commit.subject.as_str(), left[0].branch.as_str()), (1, "", "main"));
+
+    // The entry itself can be had back
+    let (step, way) = r.last_way().unwrap().unwrap();
+    assert_eq!((step.operation, way), (Operation::DropStash, Way::Free));
+    r.undo(&step).unwrap();
+    let back = r.shelved().unwrap();
+    assert_eq!((back.len(), &back[0].commit.id, back[0].commit.subject.as_str()), (2, &entry.commit.id, "Half: of it"));
+
+    // Changes that do not fit together
+    r.commit("Third", &r.with_new_files(status(&r)).unwrap().changes).unwrap();
+    f.write("r/a.txt", "one\nother\nthree\nfive\n");
+    r.commit("Fourth", &status(&r).changes).unwrap();
+    assert_eq!(r.unshelve(&left[0], false).unwrap(), Unshelved::Conflict(vec!["a.txt".into()]));
+    assert_eq!(r.shelved().unwrap().len(), 2);
+    assert!(r.unshelve(&left[0], false).is_err());
+    f.git("r", &["checkout", "-q", "HEAD", "--", "a.txt"]);
+
+    // Everything, and the branch is clean; kept entries stay
+    f.write("r/new", "n");
+    assert!(r.shelve("", None).unwrap());
+    assert_eq!(listed(&status(&r)), "");
+    let entry = r.shelved().unwrap().remove(0);
+    assert_eq!(r.unshelve(&entry, true).unwrap(), Unshelved::Whole);
+    assert_eq!((listed(&status(&r)).as_str(), r.shelved().unwrap().len()), ("N new", 3));
+}
+
+#[test]
+fn a_branch_is_changed_with_changes_put_aside() {
+    let f = Folder::new("aside");
+    let r = f.repository("r");
+    f.git("r", &["switch", "-qc", "other"]);
+    f.write("r/a.txt", "of the other\n");
+    r.commit("Other", &status(&r).changes).unwrap();
+    f.git("r", &["switch", "-q", "main"]);
+    f.write("r/a.txt", "mine\n");
+    let other = r.refs().unwrap().here.into_iter().find(|b| b.name == "other").unwrap();
+    assert!(matches!(r.switch(&other), Err(Problem::WouldOverwrite(_))));
+    r.shelve_and_switch(&other).unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "of the other\n");
+    assert_eq!(r.shelved().unwrap()[0].branch, "main");
+    // When the branch cannot be had after all, nothing waits aside
+    f.git("r", &["switch", "-q", "main"]);
+    f.write("r/a.txt", "again\n");
+    let gone = margib_core::git::branches::Branch { name: "gone".into(), ..other };
+    assert!(r.shelve_and_switch(&gone).is_err());
+    assert_eq!((fs::read_to_string(f.0.join("r/a.txt")).unwrap().as_str(), r.shelved().unwrap().len()), ("again\n", 1));
 }

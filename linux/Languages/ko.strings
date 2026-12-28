@@ -17,6 +17,7 @@
 "After|version" = "이후";
 "All Branches" = "모든 브랜치";
 "All Branches…" = "모든 브랜치…";
+"All changes ({0})" = "모든 변경 사항 ({0})";
 "All dates" = "모든 날짜";
 "All files" = "모든 파일";
 "All files are intact." = "모든 파일이 온전합니다.";
@@ -28,6 +29,7 @@
 "Already there" = "이미 있음";
 "already there: {0}" = "이미 있음: {0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "다른 프로그램이 여기에서 시작한 작업이 끝나지 않았습니다({0}). 먼저 터미널에서 완료하세요.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "다른 프로그램이 다른 파일의 변경 사항도 준비해 두어 Git이 함께 보관하게 됩니다. 모든 변경 사항을 보관할까요?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "다른 프로그램이 변경 사항의 일부만 준비했습니다. 파일 전체가 커밋됩니다.";
 "Another program is using it." = "다른 프로그램이 사용하고 있습니다.";
 "Another program is using the phone" = "다른 프로그램이 휴대전화를 사용 중";
@@ -67,7 +69,9 @@
 "Branch" = "브랜치";
 "Branch on the server: {0}" = "서버의 브랜치: {0}";
 "Branch: {0}" = "브랜치: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "브랜치: {0}. 변경 사항은 Git 창에 보관되어 있습니다.";
 "Branches" = "브랜치";
+"Bring Back" = "되돌려 놓기";
 "Browse Inside ZIP…" = "ZIP 내용 보기…";
 "By the author of the last commit in the branch" = "브랜치의 마지막 커밋 작성자 기준";
 "Calculate Folder Sizes" = "폴더 크기 계산";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "변경 사항 및 커밋…";
 "changes inside" = "안에 변경 사항 있음";
 "Changes not committed yet: {0}" = "아직 커밋하지 않은 변경 사항: {0}";
+"Changes put aside were deleted." = "보관한 변경 사항을 삭제했습니다.";
+"Changes put aside. They wait in the list on the left." = "변경 사항을 보관했습니다. 왼쪽 목록에 있습니다.";
 "Characters: {0}" = "문자 수: {0}";
 "Check Again" = "다시 확인";
 "Check for Differences Every 60 s" = "60초마다 차이 확인";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "복호화함: {0}";
 "Decrypting…" = "복호화하는 중…";
 "Delete" = "삭제";
+"Delete Changes Put Aside" = "보관한 변경 사항 삭제";
 "Delete files from the phone {0}?" = "휴대전화 “{0}”에서 파일을 삭제하시겠습니까?";
 "Delete files with a verified copy from the phone" = "확인된 사본이 있는 파일을 휴대전화에서 삭제";
 "Delete from the phone: {0}" = "휴대전화에서 삭제: {0}";
@@ -211,6 +218,7 @@
 "deleted" = "삭제됨";
 "Deleted from the phone" = "휴대전화에서 삭제됨";
 "Deleted from the phone: {0} ({1} freed)" = "휴대전화에서 삭제함: {0} ({1} 확보)";
+"Delete…" = "삭제…";
 "deleting a branch|undo" = "브랜치 삭제";
 "deleting a tag|undo" = "태그 삭제";
 "deleting changes put aside|undo" = "보관한 변경 사항 삭제";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "휴대전화를 다시 연결해야 상태를 알 수 있는 파일: {0}.";
 "Files with identical content" = "내용이 같은 파일";
 "files: {0}" = "파일: {0}";
+"Files: {0}" = "파일: {0}";
 "Files: {0}, folders: {1}, together {2}" = "파일: {0}, 폴더: {1}, 합계 {2}";
 "files: {0}, {1}" = "파일: {0}, {1}";
 "Filter the list" = "목록 필터링";
@@ -412,6 +421,7 @@
 "Joining…" = "합치는 중…";
 "Jump to a name" = "이름으로 이동";
 "Keep both" = "둘 다 유지";
+"Keep it here as well" = "여기에도 남겨 두기";
 "Keep on the phone" = "휴대전화에 그대로 두기";
 "Keyboard Shortcuts" = "키보드 단축키";
 "Keys" = "키";
@@ -621,6 +631,13 @@
 "Purple|icons" = "보라색";
 "Push" = "푸시";
 "Push Branch" = "브랜치 푸시";
+"Put All Aside" = "모두 보관";
+"Put Aside" = "보관";
+"Put Aside and Switch" = "보관하고 전환";
+"Put Aside for Later" = "나중을 위해 보관";
+"Put Aside for Later…" = "나중을 위해 보관…";
+"Put Aside|git" = "보관됨";
+"Putting changes aside…" = "변경 사항 보관 중…";
 "Quick Look" = "빠른 보기";
 "Quit" = "종료";
 "Quitting cancels the transfer. Files copied so far stay." = "종료하면 전송이 취소됩니다. 지금까지 복사한 파일은 남습니다.";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "먼저 파일이나 폴더를 선택하세요.";
 "Select one file." = "파일을 하나 선택하세요.";
 "Selected commits: {0}" = "선택한 커밋: {0}";
+"Selected files ({0})" = "선택한 파일 ({0})";
 "Selected {0} ({1}) · {2}" = "{0}개 선택됨 ({1}) · {2}";
 "Selected: {0}" = "선택됨: {0}";
 "Selected: {0} of {1}" = "선택됨: {0}/{1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "조각이 999개를 넘게 됩니다. 더 큰 크기를 선택하세요.";
 "The archive is damaged." = "압축 파일이 손상되었습니다.";
 "The cable carries data." = "이 케이블은 데이터를 전송합니다.";
+"The changes are back." = "변경 사항이 돌아왔습니다.";
 "The checksums differ." = "체크섬이 다릅니다.";
 "The checksums match." = "체크섬이 일치합니다.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "선택한 파일에는 {0}이(가) 필요합니다. 남은 공간은 {1}이고, 그중 {2}은(는) 비워 두어야 합니다.";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "다른 프로그램이 파일을 변경했습니다.";
 "The files are identical." = "파일이 동일합니다.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "사본이 확인되고 사용자가 승인한 후에만 파일이 휴대전화에서 삭제됩니다.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "파일은 마지막 커밋으로 돌아가고, 변경 사항은 되돌려 놓을 때까지 왼쪽 목록에 보관됩니다.";
 "The files stay on the phone." = "파일은 휴대전화에 남습니다.";
 "The first {0} are shown." = "처음 {0}개를 표시합니다.";
 "The identifier of a commit, or the name of a branch or a tag:" = "커밋의 식별자 또는 브랜치나 태그의 이름:";
@@ -886,8 +906,10 @@
 "There is no such file" = "이 파일이 없음";
 "There is no {0} in this repository." = "이 저장소에 {0}이(가) 없습니다.";
 "There is nothing to undo." = "실행 취소할 작업이 없습니다.";
+"There was nothing to put aside." = "보관할 변경 사항이 없었습니다.";
 "These branches have nothing in common." = "이 브랜치들에는 공통된 기록이 없습니다.";
 "These files go back to the last commit. The present versions go to the Trash." = "이 파일들을 마지막 커밋 상태로 되돌립니다. 현재 버전은 휴지통으로 이동합니다.";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "그사이 파일이 변경되어 이제 <<<<<<<와 >>>>>>> 기호 사이에 두 버전이 모두 들어 있습니다. 남길 내용을 고르세요. 변경 사항은 보관함에도 그대로 있습니다.";
 "These files have no copy. The list says which ones and why." = "이 파일들은 복사본이 없습니다. 어떤 파일인지와 그 이유는 목록에 나와 있습니다.";
 "They stay on the phone." = "휴대전화에 남습니다.";
 "This branch has no server yet." = "이 브랜치에는 아직 서버가 없습니다.";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "전체 저장소";
 "Whole Words" = "전체 단어";
 "Without a copy" = "사본 없음";
+"Without a description" = "설명 없음";
 "Without verification you cannot free up space on the phone." = "확인하지 않으면 휴대전화의 공간을 확보할 수 없습니다.";
 "Words: {0}" = "단어 수: {0}";
 "Wrap lines" = "자동 줄 바꿈";

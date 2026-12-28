@@ -223,6 +223,12 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .commits { background: none; color: @text; padding: 0 5px 4px; font-size: 12.5px; }
 .commits > row, .commits > row:hover, .commits > row:selected { background: none; padding: 0; outline: none; }
 .commits > row:focus-visible { outline: 1.5px solid @accent; outline-offset: -1.5px; border-radius: 6px; }
+.shelf { background: none; color: @text; padding: 5px; font-size: 13px; }
+.shelf > row { padding: 6px 9px; border-radius: 6px; outline: none; }
+.shelf > row:hover { background: @row_hover; }
+.shelf > row:selected { background: @selection; }
+.shelf > row:selected label { color: @selection_text; }
+.shelf > row:focus-visible { outline: 1.5px solid @accent; outline-offset: -1.5px; }
 .commithead { padding: 10px 12px 7px; }
 .commithead .words { padding: 5px 0 0; font-size: 12.5px; }
 .commithead link, .commithead label > link { color: @accent; }
@@ -266,7 +272,7 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .words { padding: 9px 12px; }
 .words selection { background: @selection; color: @selection_text; }
 .details { padding: 8px 10px; }
-.gitfoot { min-height: 28px; }
+.gitfoot { min-height: 30px; }
 .gitfoot .sign { font-size: 11px; }
 .gitfoot .button { padding: 2px 10px; }
 

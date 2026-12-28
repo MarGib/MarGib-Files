@@ -13,6 +13,7 @@ pub mod parts;
 pub mod run;
 pub mod server;
 pub mod setup;
+pub mod shelf;
 pub mod status;
 pub mod trust;
 pub mod undo;

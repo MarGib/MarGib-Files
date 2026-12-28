@@ -19,6 +19,7 @@ mod git;
 mod githistory;
 mod gitrows;
 mod gitsetup;
+mod gitshelf;
 mod gitside;
 mod gitwindow;
 mod help;

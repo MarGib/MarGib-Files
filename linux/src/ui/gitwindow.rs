@@ -5,6 +5,7 @@ use super::diff::{DiffPane, one_line};
 use super::files::{File, Files};
 use super::git::{Desk, Repo, SERVER, ask_author, show_commit_button, show_server_button};
 use super::githistory::History;
+use super::gitshelf::Shelf;
 use super::gitside::{Place, Side};
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
@@ -40,27 +41,31 @@ pub enum Page {
     /// Commits that touched a path, which is a file or a folder
     History(PathBuf, bool),
     Branches,
+    /// Changes put aside, as long as there are any
+    Aside,
 }
 
-/// The two pages of the window by their names, and the part of the width that the list gets on each
-const PAGES: [(&str, f64); 2] = [("changes", 0.42), ("history", 0.55)];
+/// The pages of the window by their names, and the part of the width that the list gets on each
+const PAGES: [(&str, f64); 3] = [("changes", 0.42), ("history", 0.55), ("aside", 0.42)];
 
 /// A longer first line of a description is cut in many places that show it
 const LONG: i32 = 72;
 
 pub struct GitWindow {
-    app: Rc<App>,
+    pub(super) app: Rc<App>,
     pub repo: Rc<Repo>,
     pub window: gtk::Window,
     name: PathBar,
     columns: Columns,
     pub side: Rc<Side>,
     history: Rc<History>,
+    shelf: Rc<Shelf>,
+    aside: gtk::Button,
     middle: gtk::Stack,
     right: gtk::Stack,
     page: Cell<usize>,
     /// The part of the width of the list, for each page
-    widths: Cell<[f64; 2]>,
+    widths: Cell<[f64; PAGES.len()]>,
     act: gtk::Button,
     server: Vec<(&'static str, gtk::Button)>,
     note: gtk::Label,
@@ -150,6 +155,7 @@ impl GitWindow {
         set_tip(&compare, &format!("{}   Ctrl+E", t("Compare Versions")));
         let side = Side::new(app);
         let history = History::new(app, repo);
+        let shelf = Shelf::new(app, repo);
         let stack = || gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         let (middle, right) = (stack(), stack());
         let own = Rc::new(GitWindow {
@@ -160,6 +166,8 @@ impl GitWindow {
             columns: Columns::new(side.root.upcast_ref(), middle.upcast_ref(), right.upcast_ref()),
             side,
             history,
+            shelf,
+            aside: make(t("Put Aside for Later…"), "link"),
             middle,
             right,
             page: Default::default(),
@@ -167,7 +175,7 @@ impl GitWindow {
             act: make("", "button"),
             server: SERVER.iter().map(|(id, _)| (*id, make("", "button"))).collect(),
             note: label("", "status"),
-            foot: gtk::Box::builder().spacing(10).css_classes(["gitfoot"]).visible(false).build(),
+            foot: gtk::Box::builder().spacing(10).css_classes(["gitfoot"]).build(),
             stop: make(t("Cancel"), "button"),
             back: make("", "button"),
             last: Default::default(),
@@ -201,6 +209,7 @@ impl GitWindow {
         own.side.belong_to(&own);
         own.side.show_person();
         own.history.belong_to(&own);
+        own.shelf.belong_to(&own);
         own.lay_out(&body);
         own.connect();
         own
@@ -221,8 +230,10 @@ impl GitWindow {
         body.append(&head);
         self.middle.add_named(&self.lay_out_changes(), Some(PAGES[0].0));
         self.middle.add_named(&self.history.middle, Some(PAGES[1].0));
+        self.middle.add_named(&self.shelf.middle, Some(PAGES[2].0));
         self.right.add_named(&self.diff.root, Some(PAGES[0].0));
         self.right.add_named(&self.history.right, Some(PAGES[1].0));
+        self.right.add_named(&self.shelf.right, Some(PAGES[2].0));
         let settings = self.app.settings.borrow();
         let mut widths = self.widths.get();
         for (width, (name, usual)) in widths.iter_mut().zip(PAGES) {
@@ -247,6 +258,9 @@ impl GitWindow {
         top.append(&self.all);
         self.all.update_property(&[gtk::accessible::Property::Label(t("Select All"))]);
         top.append(&self.count);
+        self.aside.set_hexpand(true);
+        self.aside.set_halign(gtk::Align::End);
+        top.append(&self.aside);
         left.append(&top);
         left.append(&self.files.root);
         left.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
@@ -291,6 +305,10 @@ impl GitWindow {
         when(&self.commit_and_push, |w| w.start_commit(true));
         when(&self.edit, |w| w.edit_file());
         when(&self.recent, |w| w.show_recent());
+        when(&self.aside, |w| {
+            let words = w.message_text().lines().next().unwrap_or_default().to_string();
+            w.put_aside(words, w.files.chosen(), w.files.list.borrow().len());
+        });
         when(&self.compare, |w| w.compare());
         when(&self.restore, |w| {
             if let Some(change) = w.files.current() {
@@ -398,6 +416,7 @@ impl GitWindow {
                 gdk::Key::z if ctrl && !shift && !own.is_typing() => own.undo(),
                 gdk::Key::_1 if ctrl => own.go_to(Page::Changes),
                 gdk::Key::_2 if ctrl => own.go_to(Page::Log),
+                gdk::Key::_3 if ctrl => own.go_to(Page::Aside),
                 gdk::Key::f if ctrl && shift => {
                     own.columns.open_left(true);
                     own.side.search.grab_focus();
@@ -444,6 +463,8 @@ impl GitWindow {
                 self.history.show_path(path, is_file);
                 self.show_page(1);
             }
+            Page::Aside if self.shelf.is_empty() => {}
+            Page::Aside => self.show_page(2),
             Page::Branches => {
                 self.go_to(Page::Log);
                 self.columns.open_left(true);
@@ -468,7 +489,11 @@ impl GitWindow {
     }
 
     fn focus_list(&self) -> bool {
-        if self.page.get() == 0 { self.files.view.grab_focus() } else { self.history.focus() }
+        match self.page.get() {
+            0 => self.files.view.grab_focus(),
+            1 => self.history.focus(),
+            _ => self.shelf.focus(),
+        }
     }
 
     /// The keyboard goes around: the left part, the list, and what it is about.
@@ -487,6 +512,7 @@ impl GitWindow {
             let is_there = match next {
                 1 => self.focus_list(),
                 2 if self.page.get() == 1 => self.history.focus_files(),
+                2 if self.page.get() == 2 => self.shelf.focus_files(),
                 n => parts[n].child_focus(gtk::DirectionType::TabForward),
             };
             if is_there {
@@ -505,7 +531,7 @@ impl GitWindow {
         });
         show_commit_button(&self.act, &self.repo);
         // Among the changes the button is below the description
-        self.act.set_visible(self.page.get() == 1 || matches!(self.repo.next(), Some(Next::Finish(_))));
+        self.act.set_visible(self.page.get() != 0 || matches!(self.repo.next(), Some(Next::Finish(_))));
     }
 
     /// Everything that depends on the state of the repository, after it was read again.
@@ -620,13 +646,12 @@ impl GitWindow {
         self.note.set_text(text);
         self.back.set_visible(back.is_some());
         self.back.set_label(back.unwrap_or_default());
-        self.foot.set_visible(true);
         self.note.announce(text, gtk::AccessibleAnnouncementPriority::Medium);
         let (own, number) = (Rc::downgrade(self), self.said.get());
         glib::timeout_add_local_once(time, move || {
             if let Some(own) = own.upgrade().filter(|w| w.said.get() == number) {
                 own.note.set_text("");
-                own.foot.set_visible(false);
+                own.back.set_visible(false);
             }
         });
     }
@@ -637,7 +662,6 @@ impl GitWindow {
         self.note.set_text(text);
         self.stop.set_visible(cancel.is_some());
         self.back.set_visible(false);
-        self.foot.set_visible(!text.is_empty());
         self.work.replace(cancel.cloned());
         self.show_buttons();
     }
@@ -721,14 +745,20 @@ impl GitWindow {
                     repository.last_way().ok().flatten(),
                     repository.last_commit()?,
                     repository.template().ok().flatten(),
+                    repository.shelved().unwrap_or_default(),
                 ))
             };
-            let Ok(Ok((changes, doubts, author, target, last, last_commit, template))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((changes, doubts, author, target, last, last_commit, template, shelved))) = gio::spawn_blocking(read).await else { return };
             if own.list_number.get() != number {
                 return;
             }
             own.set_last_commit(last_commit);
             own.set_template(template.unwrap_or_default());
+            own.side.show_aside(shelved.len());
+            own.shelf.set(shelved);
+            if own.page.get() == 2 && own.shelf.is_empty() {
+                own.go_to(Page::Changes);
+            }
             let is_broken = last.as_ref().is_some_and(|l| l.1 == Way::Broken);
             let was_broken = own.last.replace(last).is_some_and(|l| l.1 == Way::Broken);
             if is_broken && !was_broken && own.work.borrow().is_none() {
@@ -872,6 +902,9 @@ impl GitWindow {
         let (all, chosen) = (self.files.list.borrow().len(), self.files.chosen().len());
         self.count.set_text(&if all == 0 { t("No changes").into() } else { tf("Selected: {0} of {1}", &[&chosen, &all]) });
         self.all.set_sensitive(all > 0);
+        // Before the first commit there is nothing to return to
+        let has_commit = self.repo.status.borrow().as_ref().is_some_and(|s| s.commit.is_some());
+        self.aside.set_visible(all > 0 && has_commit);
         self.all.set_inconsistent(chosen > 0 && chosen < all || !self.parts.borrow().is_empty());
         self.all.set_active(chosen > 0 && chosen == all);
         let is_amend = self.amend.is_active();
@@ -1016,8 +1049,10 @@ impl GitWindow {
 
     /// The versions next to each other, in a window of their own.
     fn compare(self: &Rc<Self>) {
-        if self.page.get() != 0 {
-            return self.history.compare();
+        match self.page.get() {
+            0 => {}
+            1 => return self.history.compare(),
+            _ => return,
         }
         let file = self.files.current().map(|c| c.path);
         self.app.compare_versions(&self.repo, Asked { before: End::last(), after: End::disk(), paths: Vec::new(), file, note: String::new() });

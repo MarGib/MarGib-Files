@@ -644,10 +644,15 @@ impl App {
 
     /// Tells what went wrong and what can be done about it.
     fn explain(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, title: &str, problem: Problem) {
+        self.explain_with(desk, repo, title, problem, None);
+    }
+
+    /// The same with one more way out.
+    fn explain_with(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, title: &str, problem: Problem, more: Option<Way>) {
         let window = desk.window(self);
         let (app, own) = (self.clone(), repo.clone());
         let terminal: Way = (t("Terminal"), Box::new(move || app.terminal_in(&own.place.root, "")));
-        let (text, command, details, ways) = match problem {
+        let (text, command, details, mut ways) = match problem {
             Problem::Cancelled | Problem::NotTrusted(_) => return,
             Problem::TooLong => (t("Git did not answer in time.").to_string(), None, String::new(), vec![]),
             Problem::Other(e) => (e.to_string(), None, String::new(), vec![]),
@@ -707,6 +712,7 @@ impl App {
                 (text.to_string(), command, details, ways)
             }
         };
+        ways.extend(more);
         tell(&window, title, &text, command.as_deref(), &details, ways);
     }
 
@@ -926,8 +932,31 @@ impl App {
         let (app, desk, repo, branch) = (self.clone(), desk.clone(), repo.clone(), branch.clone());
         spawn(async move {
             let own = branch.clone();
-            if app.run_git(&desk, &repo, t("Branch"), None, move |r, _| r.switch(&own)).await.is_some() {
-                desk.say(&app, &tf("Branch: {0}", &[&branch.name]));
+            let switch = move |r: &Repository, _: &Cancel| match r.switch(&own) {
+                Err(Problem::WouldOverwrite(files)) => Ok(Some(files)),
+                done => done.map(|()| None),
+            };
+            match app.run_git(&desk, &repo, t("Branch"), None, switch).await {
+                None => {}
+                Some(None) => {
+                    desk.say(&app, &tf("Branch: {0}", &[&branch.name]));
+                    app.repo_changed(&repo);
+                }
+                Some(Some(files)) => {
+                    let (own, place, on) = (app.clone(), repo.clone(), desk.clone());
+                    let aside: Way = (t("Put Aside and Switch"), Box::new(move || own.put_aside_and_switch(&on, &place, &branch)));
+                    app.explain_with(&desk, &repo, t("Branch"), Problem::WouldOverwrite(files), Some(aside));
+                }
+            }
+        });
+    }
+
+    fn put_aside_and_switch(self: &Rc<Self>, desk: &Desk, repo: &Rc<Repo>, branch: &Branch) {
+        let (app, desk, repo, branch) = (self.clone(), desk.clone(), repo.clone(), branch.clone());
+        spawn(async move {
+            let own = branch.clone();
+            if app.run_git(&desk, &repo, t("Branch"), None, move |r, _| r.shelve_and_switch(&own)).await.is_some() {
+                desk.say(&app, &tf("Branch: {0}. Your changes are put aside in the Git window.", &[&branch.name]));
                 app.repo_changed(&repo);
             }
         });

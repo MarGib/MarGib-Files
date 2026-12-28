@@ -17,6 +17,7 @@
 "After|version" = "Po";
 "All Branches" = "Všechny větve";
 "All Branches…" = "Všechny větve…";
+"All changes ({0})" = "Všechny změny ({0})";
 "All dates" = "Všechna data";
 "All files" = "Všechny soubory";
 "All files are intact." = "Všechny soubory jsou v pořádku.";
@@ -28,6 +29,7 @@
 "Already there" = "Již na místě";
 "already there: {0}" = "už tu jsou: {0}";
 "Another program has begun something here that is not finished ({0}). Finish it in the terminal first." = "Jiný program tu začal něco, co není dokončené ({0}). Nejdříve to dokončete v terminálu.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Jiný program připravil změny i v dalších souborech a Git by je odložil spolu s těmito. Odložit všechny změny?";
 "Another program has prepared only a part of the changes. The whole file will be committed." = "Jiný program připravil jen část změn. Do commitu půjde celý soubor.";
 "Another program is using it." = "Používá to jiný program.";
 "Another program is using the phone" = "Telefon používá jiný program";
@@ -67,7 +69,9 @@
 "Branch" = "Větev";
 "Branch on the server: {0}" = "Větev na serveru: {0}";
 "Branch: {0}" = "Větev: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Větev: {0}. Vaše změny jsou odložené v okně Git.";
 "Branches" = "Větve";
+"Bring Back" = "Vrátit zpět";
 "Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
 "By the author of the last commit in the branch" = "Podle autora posledního commitu ve větvi";
 "Calculate Folder Sizes" = "Spočítat velikosti složek";
@@ -91,6 +95,8 @@
 "Changes and Commit…" = "Změny a commit…";
 "changes inside" = "změny uvnitř";
 "Changes not committed yet: {0}" = "Změny zatím bez commitu: {0}";
+"Changes put aside were deleted." = "Odložené změny smazány.";
+"Changes put aside. They wait in the list on the left." = "Změny odloženy. Čekají v seznamu vlevo.";
 "Characters: {0}" = "Znaky: {0}";
 "Check Again" = "Zkontrolovat znovu";
 "Check for Differences Every 60 s" = "Hledat rozdíly každých 60 s";
@@ -201,6 +207,7 @@
 "Decrypted: {0}" = "Dešifrováno: {0}";
 "Decrypting…" = "Dešifrování…";
 "Delete" = "Smazat";
+"Delete Changes Put Aside" = "Smazat odložené změny";
 "Delete files from the phone {0}?" = "Smazat soubory z telefonu {0}?";
 "Delete files with a verified copy from the phone" = "Smazat z telefonu soubory s ověřenou kopií";
 "Delete from the phone: {0}" = "Smazat z telefonu: {0}";
@@ -211,6 +218,7 @@
 "deleted" = "smazaný";
 "Deleted from the phone" = "Smazáno z telefonu";
 "Deleted from the phone: {0} ({1} freed)" = "Smazáno z telefonu: {0} (uvolněno {1})";
+"Delete…" = "Smazat…";
 "deleting a branch|undo" = "smazání větve";
 "deleting a tag|undo" = "smazání značky";
 "deleting changes put aside|undo" = "smazání odložených změn";
@@ -291,6 +299,7 @@
 "Files that will be known only when the phone is connected again: {0}." = "Soubory, o kterých bude jasno až po novém připojení telefonu: {0}.";
 "Files with identical content" = "Soubory se shodným obsahem";
 "files: {0}" = "soubory: {0}";
+"Files: {0}" = "Soubory: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Soubory: {0}, složky: {1}, celkem {2}";
 "files: {0}, {1}" = "soubory: {0}, {1}";
 "Filter the list" = "Filtrovat seznam";
@@ -412,6 +421,7 @@
 "Joining…" = "Spojování…";
 "Jump to a name" = "Přejít na název";
 "Keep both" = "Ponechat oba";
+"Keep it here as well" = "Ponechat i zde";
 "Keep on the phone" = "Ponechat v telefonu";
 "Keyboard Shortcuts" = "Klávesové zkratky";
 "Keys" = "Klávesy";
@@ -621,6 +631,13 @@
 "Purple|icons" = "Fialové";
 "Push" = "Odeslat";
 "Push Branch" = "Odeslat větev";
+"Put All Aside" = "Odložit vše";
+"Put Aside" = "Odložit";
+"Put Aside and Switch" = "Odložit a přepnout";
+"Put Aside for Later" = "Odložit na později";
+"Put Aside for Later…" = "Odložit na později…";
+"Put Aside|git" = "Odložené";
+"Putting changes aside…" = "Odkládání změn…";
 "Quick Look" = "Rychlý náhled";
 "Quit" = "Ukončit";
 "Quitting cancels the transfer. Files copied so far stay." = "Ukončením se přenos zruší. Dosud zkopírované soubory zůstanou.";
@@ -708,6 +725,7 @@
 "Select files or folders first." = "Nejprve vyberte soubory nebo složky.";
 "Select one file." = "Vyberte jeden soubor.";
 "Selected commits: {0}" = "Vybrané commity: {0}";
+"Selected files ({0})" = "Vybrané soubory ({0})";
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
@@ -797,6 +815,7 @@
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
 "The archive is damaged." = "Archiv je poškozený.";
 "The cable carries data." = "Kabel přenáší data.";
+"The changes are back." = "Změny jsou zpět.";
 "The checksums differ." = "Kontrolní součty se liší.";
 "The checksums match." = "Kontrolní součty souhlasí.";
 "The chosen files need {0}. There is {1} free, and {2} has to stay free." = "Vybrané soubory zaberou {0}. Volných je {1} a {2} musí zůstat volných.";
@@ -825,6 +844,7 @@
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Soubory zmizí z telefonu až po ověření kopií a vašem potvrzení.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Soubory se vrátí k poslednímu commitu a změny počkají v seznamu vlevo, dokud je nevrátíte.";
 "The files stay on the phone." = "Soubory zůstanou v telefonu.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Identifikátor commitu nebo název větve či značky:";
@@ -886,8 +906,10 @@
 "There is no such file" = "Tento soubor zde není";
 "There is no {0} in this repository." = "V tomto repozitáři není {0}.";
 "There is nothing to undo." = "Není co vrátit zpět.";
+"There was nothing to put aside." = "Nebylo co odložit.";
 "These branches have nothing in common." = "Tyto větve nemají nic společného.";
 "These files go back to the last commit. The present versions go to the Trash." = "Tyto soubory se vrátí k poslednímu commitu. Současné verze půjdou do koše.";
+"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Tyto soubory se mezitím změnily, takže jsou v nich teď obě verze mezi znaky <<<<<<< a >>>>>>>. Vyberte, co zůstane. Změny jsou také stále odložené.";
 "These files have no copy. The list says which ones and why." = "Tyto soubory nemají kopii. Seznam uvádí, které to jsou a proč.";
 "They stay on the phone." = "Zůstávají v telefonu.";
 "This branch has no server yet." = "Tato větev ještě nemá server.";
@@ -982,6 +1004,7 @@
 "Whole Repository" = "Celé úložiště";
 "Whole Words" = "Celá slova";
 "Without a copy" = "Bez kopie";
+"Without a description" = "Bez popisu";
 "Without verification you cannot free up space on the phone." = "Bez ověření nelze v telefonu uvolnit místo.";
 "Words: {0}" = "Slova: {0}";
 "Wrap lines" = "Zalamovat řádky";
