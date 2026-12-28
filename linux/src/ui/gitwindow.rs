@@ -181,7 +181,7 @@ impl GitWindow {
 
     fn lay_out(self: &Rc<Self>, body: &gtk::Box) {
         let head = gtk::CenterBox::new();
-        self.name.set_size_request(260, 32);
+        self.name.set_size_request(240, 32);
         self.name.show(vec![(self.repo.name(), self.repo.place.root.clone())]);
         head.set_start_widget(Some(&self.name));
         let tabs = gtk::Box::builder().css_classes(["segments"]).valign(gtk::Align::Center).build();
@@ -191,6 +191,7 @@ impl GitWindow {
         }
         head.set_center_widget(Some(&tabs));
         let server = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        server.set_margin_start(10);
         self.server.iter().for_each(|(_, b)| server.append(b));
         head.set_end_widget(Some(&server));
         body.append(&head);

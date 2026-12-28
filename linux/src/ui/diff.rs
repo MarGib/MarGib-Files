@@ -43,6 +43,9 @@ impl DiffPane {
             pane.head.append(part);
         }
         pane.name.set_ellipsize(gtk::pango::EllipsizeMode::Start);
+        pane.name.set_width_chars(10);
+        // In a narrow window a long title of a button gives way to the name
+        buttons.iter().filter_map(|b| b.child().and_downcast::<gtk::Label>()).for_each(|l| l.set_ellipsize(gtk::pango::EllipsizeMode::End));
         pane.head.append(&gtk::Box::builder().hexpand(true).build());
         buttons.iter().for_each(|b| pane.head.append(*b));
         pane.root.append(&pane.head);

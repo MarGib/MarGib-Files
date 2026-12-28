@@ -48,6 +48,7 @@ impl Command {
     pub fn symbol(&self) -> &'static str {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
+            "gitInstall" => "gitWindow",
             id => id,
         }
     }
