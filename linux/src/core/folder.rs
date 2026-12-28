@@ -29,6 +29,21 @@ pub enum Compared {
     Different,
 }
 
+/// What Git says about a file.
+#[derive(Clone, Copy, PartialEq, Eq, Default, Debug)]
+#[repr(u8)]
+pub enum Mark {
+    #[default]
+    None,
+    Changed,
+    New,
+    Renamed,
+    Conflict,
+    /// A folder with changes inside
+    Inside,
+    Ignored,
+}
+
 /// One file or folder. Its texts are kept by the folder it was read with.
 pub struct Item {
     name: Range<u32>,
@@ -43,6 +58,7 @@ pub struct Item {
     pub kind: Kind,
     tag: AtomicU8,
     compared: AtomicU8,
+    mark: AtomicU8,
     pub is_folder: bool,
     pub is_link: bool,
     pub is_hidden: bool,
@@ -62,6 +78,12 @@ impl Item {
     }
     pub fn set_tag(&self, tag: u8) {
         self.tag.store(tag, Relaxed);
+    }
+    pub fn mark(&self) -> Mark {
+        [Mark::None, Mark::Changed, Mark::New, Mark::Renamed, Mark::Conflict, Mark::Inside, Mark::Ignored][self.mark.load(Relaxed) as usize]
+    }
+    pub fn set_mark(&self, mark: Mark) {
+        self.mark.store(mark as u8, Relaxed);
     }
     pub fn compared(&self) -> Compared {
         [Compared::Same, Compared::OnlyHere, Compared::Newer, Compared::Different][self.compared.load(Relaxed) as usize]
@@ -169,6 +191,7 @@ impl Folder {
             kind: Kind::Other,
             tag: AtomicU8::new(0),
             compared: AtomicU8::new(0),
+            mark: Default::default(),
             is_folder: false,
             is_link: false,
             is_hidden: base.first() == Some(&b'.'),

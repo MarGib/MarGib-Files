@@ -125,6 +125,21 @@ const SYMBOLS: &[(&str, &str)] = &[
     ("wrap", "M3,6 H21 M3,12 H17.5 A3.2,3.2 0 0 1 17.5,18.4 H12 M14.5,15.8 L11.8,18.4 L14.5,21 M3,18.4 H8"),
     ("spaces", "M18,4.5 H10 A4,4 0 0 0 10,12.5 H12 M12,4.5 V20 M16.5,4.5 V20"),
     ("tidy", "M4,20 L14,10 M16,3 V8 M13.5,5.5 H18.5 M20,11 V14 M18.5,12.5 H21.5 M9,4 V6 M8,5 H10"),
+    (
+        "gitWindow",
+        "M7,8.2 V15.8 M7,8.2 A2.6,2.6 0 1,0 6.99,3 A2.6,2.6 0 1,0 7,8.2 M7,21 A2.6,2.6 0 1,0 6.99,15.8 A2.6,2.6 0 1,0 7,21 M17.5,9.7 A2.6,2.6 0 1,0 17.49,4.5 A2.6,2.6 0 1,0 17.5,9.7 V10.5 A3,3 0 0,1 14.5,13.5 H10 A3,3 0 0,0 7,15.8",
+    ),
+    ("gitDiff", "M2,12 C5,6.5 9,5 12,5 C15,5 19,6.5 22,12 C19,17.5 15,19 12,19 C9,19 5,17.5 2,12 Z M9,12 H15 M12,9 V15"),
+    ("gitHistory", "M12,3 A9,9 0 1,0 12.01,3 Z M12,7.5 V12 L15.5,14"),
+    ("gitChanged", "M9,6 H20 M9,12 H20 M9,18 H20 M4.5,6 V6.2 M4.5,12 V12.2 M4.5,18 V18.2"),
+    ("gitFetch", "M19.5,8 A8,8 0 0,0 5,8.5 M4.5,4.5 V9 H9 M4.5,16 A8,8 0 0,0 19,15.5 M19.5,19.5 V15 H15"),
+    ("gitPull", "M12,4 V15 M7,10.5 L12,15.5 L17,10.5 M5,20 H19"),
+    ("gitPush", "M12,20 V9 M7,13 L12,8 L17,13 M5,4 H19"),
+    ("gitWeb", "M12,3 A9,9 0 1,0 12.01,3 Z M3,12 H21 M12,3 C8,7.5 8,16.5 12,21 M12,3 C16,7.5 16,16.5 12,21"),
+    ("gitLink", "M10,14 L14,10 M8.5,11 L6,13.5 A3.3,3.3 0 0,0 10.5,18 L13,15.5 M11,8.5 L13.5,6 A3.3,3.3 0 0,1 18,10.5 L15.5,13"),
+    ("gitRestore", "M4,4.5 V9.5 H9 M4.5,9.5 A8.3,8.3 0 1,1 4,14"),
+    ("shield", "M12,3 L20,6 V11.5 C20,16.5 16.5,20 12,21.5 C7.5,20 4,16.5 4,11.5 V6 Z M12,8 V12.5 M12,16 V16.2"),
+    ("computer", "M5,5.5 H19 V16 H5 Z M2,19 H22"),
     ("back", "M14,6 L8,12 L14,18"),
     ("forward", "M10,6 L16,12 L10,18"),
     ("up", "M6,14.5 L12,8.5 L18,14.5"),
@@ -183,6 +198,16 @@ fn path(data: &'static str) -> gsk::Path {
 
 fn stroke(width: f32) -> gsk::Stroke {
     gsk::Stroke::builder(width).line_cap(gsk::LineCap::Round).line_join(gsk::LineJoin::Round).build()
+}
+
+/// Draws a symbol as lines of one color into a square.
+pub fn draw_symbol(snapshot: &gtk::Snapshot, name: &str, x: f32, y: f32, size: f32, color: &gdk::RGBA) {
+    let Some((_, data)) = SYMBOLS.iter().find(|s| s.0 == name) else { return };
+    snapshot.save();
+    snapshot.translate(&graphene::Point::new(x, y));
+    snapshot.scale(size / 24.0, size / 24.0);
+    snapshot.append_stroke(&path(data), &stroke(2.0), color);
+    snapshot.restore();
 }
 
 /// Draws the picture of a file into a square.

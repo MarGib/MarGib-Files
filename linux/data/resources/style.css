@@ -27,6 +27,7 @@ popover.menu > contents { background: @popup; border: 1px solid @control; border
 .menurow .symbol { margin: 0 9px 0 5px; }
 .menurow .keys { margin-left: 28px; font-size: 12px; color: @dim; }
 .menurow:focus, .menurow:hover, .menurow:active, .menurow.open { background: @selection; color: @selection_text; }
+.menurow:disabled { opacity: 0.45; }
 .menurow:focus .keys, .menurow:hover .keys, .menurow.open .keys { color: @selection_text; }
 popover.menu separator { margin: 4px 8px; background: @border; }
 

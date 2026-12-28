@@ -281,6 +281,7 @@ impl App {
                 // The name of the folder ends the list of all files inside
                 Click::Part(path) if app.panel(side).is_flat() && path == app.panel(side).path() => app.go_up(side),
                 Click::Part(path) => app.navigate(side, &path),
+                Click::Branch(_) => {}
                 Click::Empty => app.edit_path(side),
                 Click::More(parts) => {
                     let entry = |(name, path): (String, PathBuf)| {

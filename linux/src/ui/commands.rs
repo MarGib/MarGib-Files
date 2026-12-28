@@ -20,6 +20,8 @@ pub struct Command {
     pub keys: &'static str,
     run: fn(&Rc<App>),
     is_on: Option<fn(&App) -> bool>,
+    /// None when it always can be used
+    can_run: Option<fn(&App) -> bool>,
     /// The same keys mean something else while a text is being typed
     pub not_while_typing: bool,
 }
@@ -29,7 +31,12 @@ impl Command {
         t((self.title)(app))
     }
     pub fn run(&self, app: &Rc<App>) {
-        (self.run)(app);
+        if self.can_run(app) {
+            (self.run)(app);
+        }
+    }
+    pub fn can_run(&self, app: &App) -> bool {
+        self.can_run.is_none_or(|f| f(app))
     }
     pub fn is_on(&self, app: &App) -> bool {
         self.is_on.is_some_and(|f| f(app))
@@ -51,7 +58,7 @@ impl Command {
 }
 
 const fn command(id: &'static str, title: fn(&App) -> &'static str, keys: &'static str, run: fn(&Rc<App>)) -> Command {
-    Command { id, title, keys, run, is_on: None, not_while_typing: false }
+    Command { id, title, keys, run, is_on: None, can_run: None, not_while_typing: false }
 }
 
 impl Command {
@@ -61,6 +68,11 @@ impl Command {
     }
     const fn on(mut self, is_on: fn(&App) -> bool) -> Self {
         self.is_on = Some(is_on);
+        self
+    }
+    /// Gray when it cannot be used now.
+    const fn when(mut self, can_run: fn(&App) -> bool) -> Self {
+        self.can_run = Some(can_run);
         self
     }
 }

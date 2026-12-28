@@ -1,5 +1,6 @@
 //! The clickable path above a file list. When it does not fit, its beginning is replaced by "…", which opens the hidden parts.
 
+use super::badge::Badge;
 use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
@@ -15,6 +16,8 @@ pub enum Click {
     Part(PathBuf),
     /// The parts that do not fit
     More(Vec<(String, PathBuf)>),
+    /// The branch, with the place under which its menu opens
+    Branch(gtk::gdk::Rectangle),
     /// The empty place after the path
     Empty,
 }
@@ -23,6 +26,7 @@ pub enum Click {
 enum Spot {
     More,
     Part(usize),
+    Branch,
 }
 
 mod imp {
@@ -31,6 +35,7 @@ mod imp {
     #[derive(Default)]
     pub struct PathBar {
         pub parts: RefCell<Vec<(String, PathBuf)>>,
+        pub badge: RefCell<Option<Badge>>,
         pub(super) places: RefCell<Vec<(Spot, f64, f64)>>,
         pub(super) hover: Cell<Option<Spot>>,
         pub handler: RefCell<Option<Rc<dyn Fn(Click)>>>,
@@ -107,6 +112,15 @@ impl PathBar {
         self.queue_draw();
     }
 
+    /// The branch of the repository that holds the folder.
+    pub fn set_badge(&self, badge: Option<Badge>, tip: &str) {
+        self.set_tooltip_text(Some(tip).filter(|t| !t.is_empty()));
+        if *self.imp().badge.borrow() != badge {
+            *self.imp().badge.borrow_mut() = badge;
+            self.queue_draw();
+        }
+    }
+
     pub fn connect(&self, handler: impl Fn(Click) + 'static) {
         *self.imp().handler.borrow_mut() = Some(Rc::new(handler));
     }
@@ -125,10 +139,19 @@ impl PathBar {
             layout.set_text(text);
             layout.pixel_size().0 as f64
         };
-        let room = self.width() as f64;
+        let whole = self.width() as f64;
         let last = parts.len().saturating_sub(1);
         let widths: Vec<f64> = parts.iter().enumerate().map(|(n, (label, _))| write(label, n == last) + PAD * 2.0 + if n == last { 0.0 } else { ARROW }).collect();
         let more = write("…", false) + PAD * 2.0 + ARROW;
+        // The branch takes what the path leaves, and at least room for a short name
+        let badge = self.imp().badge.borrow();
+        let own = self.create_pango_layout(None);
+        let form = badge.as_ref().map(|b| {
+            let path: f64 = widths.iter().sum();
+            let least = widths.last().copied().unwrap_or(0.0).min(whole * 0.5) + if last > 0 { more } else { 0.0 };
+            b.width_within(&own, (whole - path - PAD).max((whole - least - PAD).min(b.smallest(&own))))
+        });
+        let room = whole - form.map_or(0.0, |f| f.0 + PAD);
         let mut first = 0;
         let mut total: f64 = widths.iter().sum();
         if total > room {
@@ -174,6 +197,11 @@ impl PathBar {
                 x += ARROW;
             }
         }
+        if let (Some(badge), Some((width, step))) = (badge.as_ref(), form) {
+            let x = x + PAD;
+            places.push((Spot::Branch, x, x + width));
+            badge.draw(snapshot, &own, x, width, middle, step, self.imp().hover.get() == Some(Spot::Branch));
+        }
         *self.imp().places.borrow_mut() = places;
     }
 
@@ -196,6 +224,10 @@ impl PathBar {
                 Some(Spot::More) => {
                     let first = self.imp().places.borrow().iter().find_map(|p| if let Spot::Part(n) = p.0 { Some(n) } else { None });
                     Click::More(parts[..first.unwrap_or(0)].to_vec())
+                }
+                Some(Spot::Branch) => {
+                    let (_, from, to) = *self.imp().places.borrow().last().expect("the branch is the last one");
+                    Click::Branch(gtk::gdk::Rectangle::new(from as i32, 0, (to - from) as i32, self.height()))
                 }
                 None => Click::Empty,
             }

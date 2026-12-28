@@ -6,7 +6,7 @@ use super::style::{rgba, theme};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
-use margib_core::folder::{By, Compared, Folder, Item, SharedFolder, Sort, mode_text};
+use margib_core::folder::{By, Compared, Folder, Item, Mark, SharedFolder, Sort, mode_text};
 use margib_core::names::{date_text, size_text};
 use margib_core::store::TAGS;
 use margib_core::text::t;
@@ -18,6 +18,8 @@ use std::time::Duration;
 const HEADER: f64 = 28.0;
 const INSET: f64 = 4.0;
 const GAP: f64 = 8.0;
+/// The room for a sign of Git
+const MARK: f64 = 18.0;
 const MIN_NAME: f64 = 130.0;
 const MIN_COLUMN: f64 = 36.0;
 
@@ -80,6 +82,8 @@ pub struct State {
     widths: [f64; 5],
     attributes: bool,
     tip_delay: Duration,
+    /// The folder is in a Git repository, so names leave room for its signs
+    versioned: bool,
 }
 
 impl Default for State {
@@ -102,6 +106,7 @@ impl Default for State {
             widths: WIDTHS,
             attributes: true,
             tip_delay: Duration::from_millis(1800),
+            versioned: false,
         }
     }
 }
@@ -278,6 +283,18 @@ glib::wrapper! {
     pub struct FileList(ObjectSubclass<imp::FileList>) @extends gtk::Widget, @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
 }
 
+/// The letter and the color of a sign.
+pub fn sign_of(mark: Mark, c: &margib_core::theme::Colors) -> Option<(&'static str, Color)> {
+    match mark {
+        Mark::None | Mark::Ignored => None,
+        Mark::Changed => Some(("M", c.warn)),
+        Mark::New => Some(("N", c.good)),
+        Mark::Renamed => Some(("R", c.info)),
+        Mark::Conflict => Some(("!", c.bad)),
+        Mark::Inside => Some(("•", c.warn)),
+    }
+}
+
 /// One color pencil for the rows of a frame.
 struct Pen<'a> {
     snapshot: &'a gtk::Snapshot,
@@ -302,6 +319,12 @@ impl Pen<'_> {
     fn size(&self, size: f64, weight: pango::Weight) {
         let mut font = self.layout.font_description().unwrap_or_default();
         font.set_absolute_size(size * pango::SCALE as f64);
+        font.set_weight(weight);
+        self.layout.set_font_description(Some(&font));
+    }
+
+    fn weight(&self, weight: pango::Weight) {
+        let mut font = self.layout.font_description().unwrap_or_default();
         font.set_weight(weight);
         self.layout.set_font_description(Some(&font));
     }
@@ -403,6 +426,11 @@ impl FileList {
 
     pub fn set_active(&self, active: bool) {
         self.change(|s| s.active = active);
+    }
+
+    /// Room for the signs of Git, which come later than the files.
+    pub fn set_versioned(&self, versioned: bool) {
+        self.change(|s| s.versioned = versioned);
     }
 
     pub fn set_look(&self, font_size: f64, widths: [f64; 5], attributes: bool, tip_delay: Duration) {
@@ -636,6 +664,12 @@ impl FileList {
         if s.focus == Some(row) && s.active && (!selected || s.marking) {
             pen.frame(if strong { c.selection_text } else { c.accent }, INSET, y, width, height, 5.0);
         }
+        let mark = item.mark();
+        // What Git ignores stands back
+        let faint = mark == Mark::Ignored && !strong;
+        if faint {
+            pen.snapshot.push_opacity(0.5);
+        }
         let main = if strong { c.selection_text } else { c.text };
         let side = if strong { c.selection_text } else { c.dim };
         let middle = y + height / 2.0;
@@ -656,11 +690,26 @@ impl FileList {
             }
         }
         let text_x = icon_x + icon + 8.0;
-        let mut text_width = name_x + name_width - text_x - GAP;
+        let mut name_end = name_x + name_width - GAP;
+        if s.versioned {
+            name_end -= MARK;
+            if let Some((sign, color)) = sign_of(mark, c) {
+                // Readable on every stripe and on the colors of compared files
+                let color = if strong { c.selection_text } else { color.readable(fill.unwrap_or(c.bg), 4.5) };
+                if mark == Mark::Inside {
+                    pen.block(color, name_end + MARK / 2.0 + 1.0, middle - 2.5, 5.0, 5.0, 2.5);
+                } else {
+                    pen.weight(pango::Weight::Bold);
+                    pen.text(sign, name_end + 4.0, middle, MARK, color, false);
+                    pen.weight(pango::Weight::Normal);
+                }
+            }
+        }
+        let mut text_width = name_end - text_x;
         if item.is_link {
             // A small arrow, as everywhere on this system
             text_width -= 14.0;
-            let x = name_x + name_width - GAP - 9.0;
+            let x = name_end - 9.0;
             pen.lines(side, 1.2, &[(x, middle + 3.5), (x + 7.0, middle - 3.5)]);
             pen.lines(side, 1.2, &[(x + 2.0, middle - 3.5), (x + 7.0, middle - 3.5), (x + 7.0, middle + 1.5)]);
         }
@@ -682,6 +731,9 @@ impl FileList {
         if columns[2].1 > 0.0 && part >= 0.03 {
             let wide = ((columns[2].1 - GAP * 2.0) * part).max(3.0);
             pen.block(if strong { side } else { c.size_bar }, columns[2].0 + columns[2].1 - GAP - wide, y + height - 3.5, wide, 2.0, 1.0);
+        }
+        if faint {
+            pen.snapshot.pop();
         }
     }
 
