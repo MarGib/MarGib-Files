@@ -88,10 +88,13 @@ NSString *MGWhyItStays(MGFact against) {
 
 /// What became of files whose deleting was begun: the list tells it, and nothing is deleted again for it.
 - (BOOL)settle {
-    NSMutableSet<NSString *> *there = nil;
-    for (MGCopy *c in _journal.copies) {
-        if (c->state != MGCopyDeleting) continue;
-        if (!there) { there = [NSMutableSet set]; for (MGPhoto *p in _photos) [there addObject:p->path]; }
+    NSArray<MGCopy *> *begun = [_journal.copies filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(MGCopy *c, id _) { return c->state == MGCopyDeleting; }]];
+    if (!begun.count) return YES;
+    // A list that is not complete yet would make deleted files of all that it lacks.
+    for (NSUInteger before = NSNotFound; before != _photos.count;) { before = _photos.count; if (![self readPhone:YES]) return YES; }
+    NSMutableSet<NSString *> *there = [NSMutableSet set];
+    for (MGPhoto *p in _photos) [there addObject:p->path];
+    for (MGCopy *c in begun) {
         if (![_journal copy:c became:[there containsObject:c->photo->path] ? MGCopyFound : MGCopyDeleted place:c->place why:nil]) return NO;
     }
     return YES;

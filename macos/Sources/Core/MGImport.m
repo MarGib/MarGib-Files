@@ -20,7 +20,7 @@ NSString *MGPhoneMessage(MGPhoneState state) {
     return nil;
 }
 
-enum { Tries = 3, MostLost = 5, MostRead = 3, Confirmed = 64 << 20 };
+enum { Tries = 3, MostLost = 5, Few = 20, MostRead = 3, Confirmed = 64 << 20 };
 static const double Pauses[] = { 2, 5, 15, 30, 60 };
 static double patience = 1;
 static double PauseFor(int n) { return Pauses[MIN(MAX(n, 0), 4)] * patience; }
@@ -70,7 +70,8 @@ typedef NS_ENUM(NSInteger, MGTried) {
     MGPhoto *_next;
     NSError *_error;                     // the reason of the last MGTried that was not good
     NSUInteger _wholeOnly;               // files in a row that could only be had as a whole
-    BOOL _lastRound;
+    BOOL _lastRound, _missing;           // the phone does not show the file that failed last
+    NSArray<MGPhoto *> *_settled;        // the list that did not change any more when it was read again
     int64_t _done, _total;
     CFAbsoluteTime _shown;
 }
@@ -223,11 +224,40 @@ static NSData *SumOf(const void *bytes, size_t length) {
     return !ok ? -1 : same < 0 ? -1 - same : same;
 }
 
+/// A phone that was plugged in again may show only a part of its files at first. Reads the list until it stays the same or has `path`.
+- (MGTried)readListFor:(NSString *)path {
+    self.current = MGPhoneMessage(MGPhoneListing);
+    NSUInteger missing = 0;
+    for (MGCopy *c in _copies) if (c->state == MGCopyFailed && ![_source at:c->photo->path].count && ++missing > Few) break;
+    int enough = missing > Few ? 3 : 1;   // one photo may well have been deleted, but hardly hundreds
+    for (int same = 0; same < enough;) {
+        NSArray<MGPhoto *> *before = _source.photos, *now = before;
+        if (![self rest:PauseFor(same)]) return MGCancelled;
+        [_source reconnect];
+        for (CFAbsoluteTime start = CFAbsoluteTimeGetCurrent(); now == before; now = [self phoneState] == MGPhoneReady ? _source.photos : before) {
+            MGPhoneState state = [self phoneState];
+            if ((state != MGPhoneReady && state != MGPhoneListing) || CFAbsoluteTimeGetCurrent() - start > 60 * patience) return MGPhoneFailed;
+            if (![self rest:MIN(0.2, patience / 4)]) return MGCancelled;
+        }
+        if ([_source at:path].count) return MGGood;
+        same = now.count == before.count ? same + 1 : 0;
+        _settled = now;
+    }
+    return MGGood;
+}
+
 /// The phone may have another file under this path after a while.
 - (MGTried)lookAgain:(MGCopy *)c {
     MGPhoto *was = c->photo, *now = nil;
-    for (MGPhoto *p in [_source at:was->path]) if (!now || (p->size == was->size && p->date == was->date)) now = p;
-    if (!now) return [self phoneState] == MGPhoneReady ? [self fileFailed:L(@"The photo is no longer on the phone.")] : MGPhoneFailed;
+    for (int look = 0; look < 2 && !now; look++) {
+        for (MGPhoto *p in [_source at:was->path]) if (!now || (p->size == was->size && p->date == was->date)) now = p;
+        if (now) break;
+        if ([self phoneState] != MGPhoneReady) return MGPhoneFailed;
+        // The others go first. Only at the end it matters whether the list is complete.
+        if (look || !_lastRound || _source.photos == _settled) { _missing = YES; return [self fileFailed:L(@"The photo is no longer on the phone.")]; }
+        MGTried tried = [self readListFor:was->path];
+        if (tried != MGGood) return tried;
+    }
     if (now->size == was->size && now->date == was->date) return MGGood;
     _total += MAX(0, now->size) - MAX(0, was->size);
     self.totalBytes = _total;
@@ -470,7 +500,9 @@ static NSData *SumOf(const void *bytes, size_t length) {
         NSUInteger had = c->sums.length;
         // A phone that never gives pieces, or the last try
         BOOL whole = (tries == Tries - 1 && (_lastRound || !c->sums.length)) || (_wholeOnly >= MostRead && !c->sums.length);
+        _missing = NO;
         MGTried tried = [self one:c whole:whole];
+        if (_missing) return tried;
         if (tried == MGGood) { if (c->converted && c->photo->size != MGUnknownSize) _wholeOnly++; else _wholeOnly = 0; return tried; }
         if (tried == MGCancelled || ![self proceed]) return MGCancelled;
         if (c->sums.length > had) tries = lost = refused = 0;
@@ -514,7 +546,7 @@ static NSData *SumOf(const void *bytes, size_t length) {
                 self.postponed = postponed.count;
                 if (last) _done += size;
                 // Three different files are not to blame, but the phone.
-                if (++inARow % Tries == 0) { [_source reconnect]; if (![self rest:PauseFor(1)]) return NO; }
+                if (!_missing && ++inARow % Tries == 0) { [_source reconnect]; if (![self rest:PauseFor(1)]) return NO; }
             }
             [self show:_done];
         }

@@ -47,6 +47,8 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
     double slow;
     void (^onRead)(int n, MGPhoto *p, int64_t at);
     void (^onReconnect)(void);
+    NSUInteger hides;      // so many files at the end of the list are not shown yet
+    NSArray<MGPhoto *> *shown;
 }
 @end
 
@@ -58,13 +60,20 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
 - (NSString *)name { return @"Test phone"; }
 - (NSString *)identity { return @"serial-1"; }
 - (MGPhoneState)state { @synchronized (self) { return hung ? MGPhoneStuck : now; } }
-- (NSArray *)photos { @synchronized (self) { return now == MGPhoneReady ? list.copy : @[]; } }
+- (NSArray *)photos {
+    @synchronized (self) {
+        if (now != MGPhoneReady) return @[];
+        NSArray *all = [list subarrayWithRange:NSMakeRange(0, list.count - MIN(hides, list.count))];
+        if (![shown isEqualToArray:all]) shown = all;
+        return shown;
+    }
+}
 - (NSUInteger)found { return list.count; }
 - (BOOL)usesCloud { return isCloud; }
 - (BOOL)mayDelete { return !isApple; }
 - (void)open { opened++; }
 - (void)close { opened--; }
-- (void)reconnect { reconnects++; if (onReconnect) onReconnect(); }
+- (void)reconnect { reconnects++; @synchronized (self) { shown = nil; } if (onReconnect) onReconnect(); }
 - (BOOL)remove:(MGPhoto *)p error:(NSError **)error {
     CHECK(++inside == 1, @"two calls at once");
     CHECK([[self at:p->path] containsObject:p] || [self at:p->path].count == 1, @"%@", p->path);
@@ -80,7 +89,7 @@ static void Fill(uint8_t *to, uint64_t seed, int64_t at, size_t length) {
 }
 - (NSArray<MGPhoto *> *)at:(NSString *)path {
     NSMutableArray *found = [NSMutableArray array];
-    @synchronized (self) { for (MGPhoto *p in list) if ([p->path isEqualToString:path]) [found addObject:p]; }
+    @synchronized (self) { for (NSUInteger i = 0; i + hides < list.count; i++) if ([list[i]->path isEqualToString:path]) [found addObject:list[i]]; }
     return found;
 }
 - (MGPhoto *)add:(NSString *)path size:(int64_t)size date:(time_t)date {
@@ -561,6 +570,48 @@ static void TestBadFiles(void) {
     evil->name = @"../../evil.jpg";
     i = Import(phone, @"g/h", nil, nil);
     CHECK(i.end == MGImportDone && ![MGFileOps exists:P(@"evil.jpg")] && [MGFileOps exists:P(@"g/h/.._.._evil.jpg")], @"%@", FilesIn(@"g"));
+}
+
+/// A phone that comes back and shows only a part of its files for a while.
+static void TestPartOfList(void) {
+    for (int healsAfter = 1; healsAfter <= 5; healsAfter++) {   // 5: never while the copy runs
+        MGFakePhone *phone = PhoneWith(200, 0);
+        __weak MGFakePhone *weak = phone;
+        phone->onRead = ^(int n, MGPhoto *p, int64_t at) {
+            if (n != 30) return;
+            MGFakePhone *me = weak;
+            me->hides = 150;
+            [me become:MGPhoneAway for:0.01];
+        };
+        phone->onReconnect = ^{
+            if (healsAfter == 5) return;
+            MGFakePhone *me = weak;
+            me->hides = me->reconnects >= healsAfter ? 0 : 150 - 30 * me->reconnects;   // it grows
+        };
+        NSString *to = [NSString stringWithFormat:@"part%d", healsAfter];
+        MGImport *i = Import(phone, to, nil, nil);
+        CheckCopies(phone, i, __LINE__);
+        if (healsAfter < 5) {
+            CHECK(i.end == MGImportDone && !i.failed.count && i.verified == 200, @"after %d: %lu failed, %lu verified", healsAfter, i.failed.count, i.verified);
+            CHECK(phone->reconnects <= healsAfter + 1, @"%d", phone->reconnects);
+            continue;
+        }
+        // What was never seen again is said, and is copied when it is there.
+        CHECK(i.end == MGImportDone && i.state == MGJobFailed && i.failed.count == 150 && i.errorCount == 150 && i.verified == 50, @"%lu failed, %lu verified", i.failed.count, i.verified);
+        CHECK(phone->reconnects >= 3 && phone->reconnects < 8, @"%d", phone->reconnects);
+        phone->hides = 0;
+        i = Begin(phone, [MGJournal open:i.journal.path], MGCopyDisk.real);
+        Wait(i);
+        CheckCopies(phone, i, __LINE__);
+        CHECK(i.end == MGImportDone && !i.failed.count && i.doneFiles == 200, @"%lu failed", i.failed.count);
+    }
+    // One photo was really deleted: that is soon clear, and all others are copied.
+    MGFakePhone *phone = PhoneWith(100, 0);
+    __weak MGFakePhone *weak = phone;
+    phone->onRead = ^(int n, MGPhoto *p, int64_t at) { MGFakePhone *me = weak; if (n == 5) @synchronized (me) { [me->list removeObjectAtIndex:50]; } };
+    MGImport *i = Import(phone, @"part-one", nil, nil);
+    CHECK(i.end == MGImportDone && i.failed.count == 1 && i.verified == 99 && phone->reconnects == 2, @"%lu failed, %lu verified, %d", i.failed.count, i.verified, phone->reconnects);
+    EQUAL(i.failed[0]->why, L(@"The photo is no longer on the phone."));
 }
 
 static void TestLeaving(void) {
@@ -1379,9 +1430,10 @@ int main(int count, const char **arguments) {
         else {
             MGLanguage.current = @"en";
             const char *only = getenv("MG_ONLY");
-            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing };
-            for (int i = 0; i < 16; i++) if (!only || atoi(only) == i) tests[i]();
-            if (!only || atoi(only) == 16) TestKilling(arguments[0]);
+            void (*tests[])(void) = { TestNames, TestDatesInFiles, TestAlbum, TestPlan, TestJournal, TestCopying, TestBadFiles, TestLeaving, TestDisks, TestSkipping, TestReplaced, TestPower, TestPulled, TestSpace, TestLine, TestErasing, TestPartOfList };
+            const int all = sizeof tests / sizeof *tests;
+            for (int i = 0; i < all; i++) if (!only || atoi(only) == i) tests[i]();
+            if (!only || atoi(only) == all) TestKilling(arguments[0]);
         }
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);

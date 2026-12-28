@@ -157,7 +157,7 @@ run_phone() {
         -framework Cocoa -framework ImageIO -o $out
     [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
     local pids=() failed=0 part
-    for part in {0..16}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
+    for part in {0..17}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
     for part in "${pids[@]}"; do wait "$part" || failed=1; done
     return $failed
 }

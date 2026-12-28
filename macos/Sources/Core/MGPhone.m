@@ -32,6 +32,8 @@
     NSMutableDictionary<NSString *, NSMutableArray<MGPhoto *> *> *_paths;   // guarded by self
     NSMapTable<MGPhoto *, ICCameraFile *> *_files;      // main thread only
     NSInteger _users;
+    int _adding;                                        // counts the news about files that came later
+    BOOL _listed;                                       // the phone said that its list is complete
     int _reading;                                       // counts the lists, only the last one is of use
     MGReply *_download;
     _Atomic(int64_t) _most;                             // one answer brings no more than this; 0 when that is not known
@@ -56,6 +58,7 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
 
 - (void)detach {
     _reading++;
+    _listed = NO;
     _device.delegate = nil;
     _device = nil;
     _files = nil;
@@ -79,6 +82,8 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
         if (!self->_device || (self.state != MGPhoneReady && self.state != MGPhoneSilent)) return;
         self.state = MGPhoneListing;
         self->_files = nil;
+        self->_listed = NO;
+        self->_reading++;
         if (self->_device.hasOpenSession) [self->_device requestCloseSession];   // opened again when it is closed
         else [self begin];
     });
@@ -131,6 +136,7 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
 
 - (void)deviceDidBecomeReadyWithCompleteContentCatalog:(ICCameraDevice *)device {
     if (device != _device || !_users) return;
+    _listed = YES;
     NSMapTable *files = [NSMapTable mapTableWithKeyOptions:NSMapTableStrongMemory | NSMapTableObjectPointerPersonality valueOptions:NSMapTableStrongMemory];
     NSHashTable *seen = [NSHashTable hashTableWithOptions:NSHashTableObjectPointerPersonality];
     NSMutableDictionary<NSString *, NSMutableArray<MGPhoto *> *> *paths = [NSMutableDictionary dictionary];
@@ -206,7 +212,16 @@ static void OnMain(dispatch_block_t block) { if (NSThread.isMainThread) block();
 - (void)reopen { [_device requestCloseSession]; }
 
 - (void)didRemoveDevice:(ICDevice *)device { if (device == _device) [self detach]; }
-- (void)cameraDevice:(ICCameraDevice *)camera didAddItems:(NSArray<ICCameraItem *> *)items {}
+/// Some phones call their list complete and go on with it. It is taken again when nothing more comes.
+- (void)cameraDevice:(ICCameraDevice *)camera didAddItems:(NSArray<ICCameraItem *> *)items {
+    if (camera != _device || !_listed) return;
+    int turn = ++_adding;
+    __weak MGPhone *me = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        MGPhone *phone = me;
+        if (phone && turn == phone->_adding && phone->_listed && phone->_device == camera && camera.hasOpenSession) [phone deviceDidBecomeReadyWithCompleteContentCatalog:camera];
+    });
+}
 - (void)cameraDevice:(ICCameraDevice *)camera didRemoveItems:(NSArray<ICCameraItem *> *)items {}
 - (void)cameraDevice:(ICCameraDevice *)camera didRenameItems:(NSArray<ICCameraItem *> *)items {}
 - (void)cameraDevice:(ICCameraDevice *)camera didReceiveThumbnail:(CGImageRef)thumbnail forItem:(ICCameraItem *)item error:(NSError *)error {}
