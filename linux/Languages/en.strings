@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Both folders hold the same files.";
 "Both panels hold the same files." = "Both panels hold the same files.";
 "Both panels show the same folder." = "Both panels show the same folder.";
+"Both|spectrum" = "Both";
 "Browse Inside ZIP…" = "Browse Inside ZIP…";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
 "Calculate folder sizes automatically" = "Calculate folder sizes automatically";
@@ -300,6 +301,7 @@
 "No limit" = "No limit";
 "No program is set for this kind of file." = "No program is set for this kind of file.";
 "No saved sites yet" = "No saved sites yet";
+"No sound, the system has no codec for it: {0}" = "No sound, the system has no codec for it: {0}";
 "No Subtitles" = "No Subtitles";
 "None|tag" = "None";
 "Not copied: {0}" = "Not copied: {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "The copy has a different size than the original.";
 "The disk with the photos is not there. Connect it and copying goes on." = "The disk with the photos is not there. Connect it and copying goes on.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "The downloaded file is damaged or does not come from the author. Nothing was changed.";
+"The file may be damaged, or it may need another program." = "The file may be damaged, or it may need another program.";
 "The file was changed by another program." = "The file was changed by another program.";
 "The files are identical." = "The files are identical.";
 "The first {0} are shown." = "The first {0} are shown.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "The photo is no longer on the phone.";
 "The picture of this film cannot be rotated." = "The picture of this film cannot be rotated.";
 "The same word: {0}" = "The same word: {0}";
+"The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
 "Theme" = "Theme";
 "Theme:" = "Theme:";
 "There are no files on the clipboard." = "There are no files on the clipboard.";
@@ -525,6 +529,7 @@
 "Transfers" = "Transfers";
 "Two files would be named {0}." = "Two files would be named {0}.";
 "Typing filters the list" = "Typing filters the list";
+"Ubuntu cannot play this file by itself." = "Ubuntu cannot play this file by itself.";
 "Undo" = "Undo";
 "Unlock the phone and tap “Trust” if it asks." = "Unlock the phone and tap “Trust” if it asks.";
 "Unpack" = "Unpack";

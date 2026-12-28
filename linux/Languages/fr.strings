@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Les deux dossiers contiennent les mêmes fichiers.";
 "Both panels hold the same files." = "Les deux panneaux contiennent les mêmes fichiers.";
 "Both panels show the same folder." = "Les deux panneaux affichent le même dossier.";
+"Both|spectrum" = "Les deux";
 "Browse Inside ZIP…" = "Parcourir le ZIP…";
 "Calculate Folder Sizes" = "Calculer la taille des dossiers";
 "Calculate folder sizes automatically" = "Calculer automatiquement la taille des dossiers";
@@ -300,6 +301,7 @@
 "No limit" = "Aucune limite";
 "No program is set for this kind of file." = "Aucun programme n’est défini pour ce type de fichier.";
 "No saved sites yet" = "Aucun serveur enregistré";
+"No sound, the system has no codec for it: {0}" = "Pas de son, il manque au système le codec : {0}";
 "No Subtitles" = "Sans sous-titres";
 "None|tag" = "Aucun";
 "Not copied: {0}" = "Non copiés : {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "La copie n’a pas la même taille que l’original.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Le disque contenant les photos n’est pas là. Connectez-le et la copie reprendra.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Le fichier téléchargé est endommagé ou ne vient pas de l’auteur. Rien n’a été modifié.";
+"The file may be damaged, or it may need another program." = "Le fichier est peut-être endommagé ou nécessite un autre programme.";
 "The file was changed by another program." = "Le fichier a été modifié par un autre programme.";
 "The files are identical." = "Les fichiers sont identiques.";
 "The first {0} are shown." = "Les premiers {0} sont affichés.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "La photo n’est plus sur le téléphone.";
 "The picture of this film cannot be rotated." = "L’image de ce film ne peut pas être pivotée.";
 "The same word: {0}" = "Même mot : {0}";
+"The system has no codec for it: {0}." = "Le système n’a pas le codec nécessaire : {0}.";
 "Theme" = "Thème";
 "Theme:" = "Thème :";
 "There are no files on the clipboard." = "Le presse-papiers ne contient aucun fichier.";
@@ -525,6 +529,7 @@
 "Transfers" = "Transferts";
 "Two files would be named {0}." = "Deux fichiers s’appelleraient {0}.";
 "Typing filters the list" = "La saisie filtre la liste";
+"Ubuntu cannot play this file by itself." = "Ubuntu ne peut pas lire ce fichier tout seul.";
 "Undo" = "Annuler l’action";
 "Unlock the phone and tap “Trust” if it asks." = "Déverrouillez le téléphone et touchez « Se fier » s’il le demande.";
 "Unpack" = "Extraire";

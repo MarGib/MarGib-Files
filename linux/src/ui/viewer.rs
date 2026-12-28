@@ -2,6 +2,7 @@
 
 use super::editor::{Editor, LARGEST};
 use super::pictures::{self, Pdf};
+use super::player::Player;
 use super::style::spawn;
 use super::{App, dialogs, icons, label};
 use gtk::prelude::*;
@@ -25,6 +26,8 @@ pub struct Viewer {
     body: gtk::Box,
     info: gtk::Label,
     editor: OnceCell<Rc<Editor>>,
+    player: OnceCell<Rc<Player>>,
+    bar: gtk::Box,
     closed: Cancel,
     may_close: Cell<bool>,
 }
@@ -82,11 +85,14 @@ impl Viewer {
             body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
             info: label("", "status"),
             editor: OnceCell::new(),
+            player: OnceCell::new(),
+            bar: gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build(),
             closed: Cancel::default(),
             may_close: Cell::new(false),
         });
         body.append(&viewer.body);
-        body.append(&viewer.bottom());
+        viewer.fill_bar();
+        body.append(&viewer.bar);
         viewer.describe("");
         viewer.watch();
         app.viewers.borrow_mut().push(viewer.clone());
@@ -101,10 +107,9 @@ impl Viewer {
         viewer.window.present();
     }
 
-    fn bottom(self: &Rc<Self>) -> gtk::Box {
-        let bar = gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build();
+    fn fill_bar(self: &Rc<Self>) {
         self.info.set_hexpand(true);
-        bar.append(&self.info);
+        self.bar.append(&self.info);
         for (title, act) in [("Show in Files", (|v| v.app.reveal_path(&v.path)) as fn(&Viewer)), ("Open", |v| v.app.open_file(&v.path))] {
             // Space closes the window, so buttons do not take the keyboard
             let button = gtk::Button::builder().label(t(title)).css_classes(["button"]).focusable(false).build();
@@ -114,9 +119,8 @@ impl Viewer {
                     act(&viewer);
                 }
             });
-            bar.append(&button);
+            self.bar.append(&button);
         }
-        bar
     }
 
     /// Size and time below the file; again after it was saved.
@@ -138,7 +142,7 @@ impl Viewer {
             let Some(viewer) = own.upgrade() else { return glib::Propagation::Proceed };
             let key = super::commands::plain_key(key, code);
             let editor = viewer.editor.get();
-            if editor.is_some_and(|e| e.key(key, state)) {
+            if editor.is_some_and(|e| e.key(key, state)) || viewer.player.get().is_some_and(|p| p.key(key, state)) {
                 return glib::Propagation::Stop;
             }
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
@@ -171,6 +175,9 @@ impl Viewer {
             return glib::Propagation::Stop;
         }
         self.closed.cancel();
+        if let Some(player) = self.player.get() {
+            player.close();
+        }
         let this = self.clone();
         self.app.viewers.borrow_mut().retain(|v| !Rc::ptr_eq(v, &this));
         self.app.window.present();
@@ -213,6 +220,12 @@ impl Viewer {
             let pages = pdf_view(pdf);
             self.set_body(&pages);
             pages.grab_focus();
+            return;
+        }
+        if matches!(kind, Kind::Video | Kind::Audio) && !edit {
+            let player = Player::new(&self.app, &self.window, &self.path, kind == Kind::Audio, &self.bar);
+            self.set_body(&player.root);
+            let _ = self.player.set(player);
             return;
         }
         let path = self.path.clone();
@@ -290,12 +303,12 @@ impl Viewer {
 }
 
 /// The icon of a file as a picture.
-pub fn file_picture(path: &Path, size: i32) -> gtk::Picture {
+pub fn file_picture(path: &Path, size: i32) -> gtk::Image {
     let kind = if path.is_dir() { Kind::Dir } else { kind_of(path) };
     let snapshot = gtk::Snapshot::new();
     icons::draw_file(&snapshot, kind, 0.0, 0.0, size as f32, false);
     let picture = snapshot.to_paintable(Some(&graphene::Size::new(size as f32, size as f32)));
-    gtk::Picture::builder().paintable(&picture.expect("An icon has a size")).can_shrink(false).halign(gtk::Align::Center).build()
+    gtk::Image::builder().paintable(&picture.expect("An icon has a size")).pixel_size(size).halign(gtk::Align::Center).build()
 }
 
 /// What fills a folder.

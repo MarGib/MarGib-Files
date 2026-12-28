@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Obě složky obsahují stejné soubory.";
 "Both panels hold the same files." = "Oba panely obsahují stejné soubory.";
 "Both panels show the same folder." = "Oba panely zobrazují stejnou složku.";
+"Both|spectrum" = "Obojí";
 "Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
 "Calculate Folder Sizes" = "Spočítat velikosti složek";
 "Calculate folder sizes automatically" = "Počítat velikosti složek automaticky";
@@ -300,6 +301,7 @@
 "No limit" = "Bez omezení";
 "No program is set for this kind of file." = "Pro tento druh souboru není nastaven žádný program.";
 "No saved sites yet" = "Zatím žádné uložené servery";
+"No sound, the system has no codec for it: {0}" = "Bez zvuku, v systému chybí kodek: {0}";
 "No Subtitles" = "Bez titulků";
 "None|tag" = "Žádná";
 "Not copied: {0}" = "Nezkopírováno: {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Disk s fotkami není připojen. Připojte ho a kopírování bude pokračovat.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Stažený soubor je poškozený nebo nepochází od autora. Nic se nezměnilo.";
+"The file may be damaged, or it may need another program." = "Soubor může být poškozený nebo vyžaduje jiný program.";
 "The file was changed by another program." = "Soubor změnil jiný program.";
 "The files are identical." = "Soubory jsou shodné.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "Fotka už v telefonu není.";
 "The picture of this film cannot be rotated." = "Obraz tohoto filmu nelze otočit.";
 "The same word: {0}" = "Stejné slovo: {0}";
+"The system has no codec for it: {0}." = "V systému k němu chybí kodek: {0}.";
 "Theme" = "Motiv";
 "Theme:" = "Motiv:";
 "There are no files on the clipboard." = "Ve schránce nejsou žádné soubory.";
@@ -525,6 +529,7 @@
 "Transfers" = "Přenosy";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
 "Typing filters the list" = "Psaním se filtruje seznam";
+"Ubuntu cannot play this file by itself." = "Ubuntu tento soubor samo přehrát neumí.";
 "Undo" = "Zpět";
 "Unlock the phone and tap “Trust” if it asks." = "Odemkněte telefon a klepněte na „Důvěřovat“, pokud se zeptá.";
 "Unpack" = "Rozbalit";

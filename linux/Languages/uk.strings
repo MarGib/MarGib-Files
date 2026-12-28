@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Обидві папки містять однакові файли.";
 "Both panels hold the same files." = "Обидві панелі містять однакові файли.";
 "Both panels show the same folder." = "Обидві панелі показують ту саму папку.";
+"Both|spectrum" = "Обидва";
 "Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
 "Calculate folder sizes automatically" = "Обчислювати розміри папок автоматично";
@@ -300,6 +301,7 @@
 "No limit" = "Без обмеження";
 "No program is set for this kind of file." = "Для цього типу файлів не вибрано програму.";
 "No saved sites yet" = "Збережених серверів ще немає";
+"No sound, the system has no codec for it: {0}" = "Без звуку, у системі бракує кодека: {0}";
 "No Subtitles" = "Без субтитрів";
 "None|tag" = "Немає";
 "Not copied: {0}" = "Не скопійовано: {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Диска з фото немає. Під’єднайте його, і копіювання продовжиться.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Завантажений файл пошкоджений або не від автора. Нічого не змінено.";
+"The file may be damaged, or it may need another program." = "Файл може бути пошкоджений або потребувати іншої програми.";
 "The file was changed by another program." = "Файл змінила інша програма.";
 "The files are identical." = "Файли однакові.";
 "The first {0} are shown." = "Показано перші {0}.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "Цього фото вже немає в телефоні.";
 "The picture of this film cannot be rotated." = "Зображення цього фільму не можна повернути.";
 "The same word: {0}" = "Те саме слово: {0}";
+"The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
@@ -525,6 +529,7 @@
 "Transfers" = "Передавання";
 "Two files would be named {0}." = "Два файли мали б назву {0}.";
 "Typing filters the list" = "Введення фільтрує список";
+"Ubuntu cannot play this file by itself." = "Ubuntu не може саме відтворити цей файл.";
 "Undo" = "Скасувати дію";
 "Unlock the phone and tap “Trust” if it asks." = "Розблокуйте телефон і торкніть «Довіряти», якщо він запитає.";
 "Unpack" = "Розпакувати";

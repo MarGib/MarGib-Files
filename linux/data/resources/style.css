@@ -227,3 +227,18 @@ entry.field.wrong { border-color: @bad; }
 .note { color: @dim; }
 .preview { padding: 10px 12px; }
 .previewtext { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 12.5px; }
+
+/* The player for films and music */
+.film { background: #000000; }
+.music { background: @bg; }
+.player .music > * { margin: 14px 18px 10px; }
+.deck { background: @surface; border-top: 1px solid @border; padding: 8px 16px 10px; }
+.film > .deck { background: alpha(@surface, 0.96); }
+.deck .button, .deck .primary { padding: 5px 10px; min-width: 20px; min-height: 20px; font-size: 12px; }
+.clock { font-size: 12px; font-feature-settings: "tnum"; }
+.say { font-size: 13px; }
+.subtitles { color: #ffffff; font-weight: 600; text-shadow: 0 1px 6px #000000, 0 0 3px #000000, 0 0 2px #000000; }
+scale { padding: 6px 8px; min-height: 16px; }
+scale trough { background: @control; border: none; border-radius: 3px; min-height: 5px; box-shadow: none; outline: none; }
+scale highlight { margin: 0; min-width: 0; background: @accent; border: none; border-radius: 3px; min-height: 5px; }
+scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border-radius: 8px; min-width: 16px; min-height: 14px; margin: -6px; box-shadow: 0 1px 3px alpha(black, 0.3); }

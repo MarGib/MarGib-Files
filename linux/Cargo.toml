@@ -29,6 +29,9 @@ tinyjson = "2.5"
 poppler = { package = "poppler-rs", version = "0.26" }
 rustix = { version = "1.1", features = ["fs", "mm", "process"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+gst = { version = "0.25", package = "gstreamer" }
+gst-app = { version = "0.25", package = "gstreamer-app" }
+gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_14", "waylandegl", "x11egl", "x11glx", "dmabuf"] }
 
 [build-dependencies]
 glib-build-tools = "0.22"

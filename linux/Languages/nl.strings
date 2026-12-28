@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Beide mappen bevatten dezelfde bestanden.";
 "Both panels hold the same files." = "Beide panelen bevatten dezelfde bestanden.";
 "Both panels show the same folder." = "Beide panelen tonen dezelfde map.";
+"Both|spectrum" = "Beide";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "Calculate Folder Sizes" = "Bereken mapgroottes";
 "Calculate folder sizes automatically" = "Bereken mapgroottes automatisch";
@@ -300,6 +301,7 @@
 "No limit" = "Geen limiet";
 "No program is set for this kind of file." = "Voor dit soort bestand is geen programma ingesteld.";
 "No saved sites yet" = "Nog geen bewaarde servers";
+"No sound, the system has no codec for it: {0}" = "Geen geluid, het systeem mist de codec: {0}";
 "No Subtitles" = "Geen ondertitels";
 "None|tag" = "Geen";
 "Not copied: {0}" = "Niet gekopieerd: {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";
 "The disk with the photos is not there. Connect it and copying goes on." = "De schijf met de foto’s is er niet. Sluit hem aan en het kopiëren gaat verder.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Het gedownloade bestand is beschadigd of komt niet van de auteur. Er is niets gewijzigd.";
+"The file may be damaged, or it may need another program." = "Het bestand is misschien beschadigd of heeft een ander programma nodig.";
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The files are identical." = "De bestanden zijn gelijk.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "De foto staat niet meer op de telefoon.";
 "The picture of this film cannot be rotated." = "Het beeld van deze film kan niet worden gedraaid.";
 "The same word: {0}" = "Hetzelfde woord: {0}";
+"The system has no codec for it: {0}." = "Het systeem heeft er geen codec voor: {0}.";
 "Theme" = "Thema";
 "Theme:" = "Thema:";
 "There are no files on the clipboard." = "Er staan geen bestanden op het klembord.";
@@ -525,6 +529,7 @@
 "Transfers" = "Overdrachten";
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";
+"Ubuntu cannot play this file by itself." = "Ubuntu kan dit bestand niet zelf afspelen.";
 "Undo" = "Herstel";
 "Unlock the phone and tap “Trust” if it asks." = "Ontgrendel de telefoon en tik op “Vertrouw” als daarom wordt gevraagd.";
 "Unpack" = "Pak uit";

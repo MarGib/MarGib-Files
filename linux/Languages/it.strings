@@ -31,6 +31,7 @@
 "Both folders hold the same files." = "Le due cartelle contengono gli stessi file.";
 "Both panels hold the same files." = "I due pannelli contengono gli stessi file.";
 "Both panels show the same folder." = "I due pannelli mostrano la stessa cartella.";
+"Both|spectrum" = "Entrambi";
 "Browse Inside ZIP…" = "Sfoglia ZIP…";
 "Calculate Folder Sizes" = "Calcola dimensioni cartelle";
 "Calculate folder sizes automatically" = "Calcola automaticamente le dimensioni delle cartelle";
@@ -300,6 +301,7 @@
 "No limit" = "Nessun limite";
 "No program is set for this kind of file." = "Nessun programma è impostato per questo tipo di file.";
 "No saved sites yet" = "Nessun server salvato";
+"No sound, the system has no codec for it: {0}" = "Nessun suono, nel sistema manca il codec: {0}";
 "No Subtitles" = "Nessun sottotitolo";
 "None|tag" = "Nessuno";
 "Not copied: {0}" = "Non copiati: {0}";
@@ -487,6 +489,7 @@
 "The copy has a different size than the original." = "La copia ha una dimensione diversa dall’originale.";
 "The disk with the photos is not there. Connect it and copying goes on." = "Il disco con le foto non c’è. Collegalo e la copia riprenderà.";
 "The downloaded file is damaged or does not come from the author. Nothing was changed." = "Il file scaricato è danneggiato o non proviene dall’autore. Nulla è stato modificato.";
+"The file may be damaged, or it may need another program." = "Il file può essere danneggiato o richiedere un altro programma.";
 "The file was changed by another program." = "Il file è stato modificato da un altro programma.";
 "The files are identical." = "I file sono identici.";
 "The first {0} are shown." = "Sono mostrati i primi {0}.";
@@ -500,6 +503,7 @@
 "The photo is no longer on the phone." = "La foto non è più sul telefono.";
 "The picture of this film cannot be rotated." = "L’immagine di questo film non si può ruotare.";
 "The same word: {0}" = "Stessa parola: {0}";
+"The system has no codec for it: {0}." = "Nel sistema manca il codec necessario: {0}.";
 "Theme" = "Tema";
 "Theme:" = "Tema:";
 "There are no files on the clipboard." = "Negli appunti non ci sono file.";
@@ -525,6 +529,7 @@
 "Transfers" = "Trasferimenti";
 "Two files would be named {0}." = "Due file avrebbero il nome {0}.";
 "Typing filters the list" = "Digitando si filtra l’elenco";
+"Ubuntu cannot play this file by itself." = "Ubuntu non può riprodurre da solo questo file.";
 "Undo" = "Annulla azione";
 "Unlock the phone and tap “Trust” if it asks." = "Sblocca il telefono e tocca “Autorizza” se lo chiede.";
 "Unpack" = "Estrai";

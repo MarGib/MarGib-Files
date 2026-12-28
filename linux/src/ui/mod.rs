@@ -1,6 +1,7 @@
 //! The main window.
 
 mod actions;
+mod bars;
 mod code;
 mod commands;
 mod compare;
@@ -17,6 +18,8 @@ mod options;
 mod panel;
 mod pathbar;
 mod pictures;
+mod playback;
+mod player;
 mod preview;
 mod queue;
 mod search;

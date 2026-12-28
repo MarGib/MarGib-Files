@@ -32,13 +32,15 @@ printf 'margib-files (%s) stable; urgency=medium\n\n  * See https://github.com/M
 mkdir -p "$work/debian" "$root/DEBIAN"
 printf 'Source: margib-files\n\nPackage: margib-files\nArchitecture: %s\n' "$arch" > "$work/debian/control"
 needs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/margib-files" | sed 's/^shlibs:Depends=//')
+# Codecs of the player: files of films, H.264 and HEVC, AAC, WMV, subtitles, and the picture in the window
+codecs=$(printf ', gstreamer1.0-%s' plugins-base plugins-good plugins-bad plugins-ugly libav gl x)
 cat > "$root/DEBIAN/control" <<END
 Package: margib-files
 Version: $version
 Architecture: $arch
 Maintainer: Mariusz Gibki <margib@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
-Depends: $needs
+Depends: $needs$codecs
 Recommends: gvfs, gvfs-backends
 Section: utils
 Priority: optional
@@ -46,7 +48,8 @@ Homepage: https://github.com/MarGib/MarGib-Files
 Description: Fast file manager with two panels
  MarGib Files shows two folders side by side and copies, moves and compares
  files between them. It has tabs, a queue of transfers, undo, folder sizes,
- color tags and 16 themes, and speaks ten languages.
+ color tags, a text editor, a player for films and music and 16 themes, and
+ speaks ten languages.
 END
 (cd "$root" && find usr -type f -exec md5sum {} + | LC_ALL=C sort -k2 > DEBIAN/md5sums)
 find "$root" -type d -exec chmod 755 {} +
