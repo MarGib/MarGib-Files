@@ -487,11 +487,13 @@ static NSString *caption, *captionKey;
 static NSMutableString *filmList;
 static int filmCount;
 static double filmLast;
+static BOOL filmHeld;   // the last picture stays while a window gets ready
 
 static NSDictionary *Written(CGFloat size, NSFontWeight weight, NSColor *color) { return @{ NSFontAttributeName: [NSFont systemFontOfSize:size weight:weight], NSForegroundColorAttributeName: color }; }
 
 /// One picture: the window with its sheets on a quiet background, below it what is being shown and the key for it.
 static void Frame(NSString *folder) {
+    if (filmHeld) return;
     CGImageRef (*capture)(CGRect, CFArrayRef, uint32_t) = dlsym(RTLD_DEFAULT, "CGWindowListCreateImageFromArray");
     NSMutableArray<NSNumber *> *mine = [NSMutableArray array];
     for (NSDictionary *w in CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID)))
@@ -578,9 +580,12 @@ static void RecordPreview(void) {
     Select(app.left, @[@"Mountains.jpg"]); Wait(1.9);
     Send(@"togglePreview:");
     Say(@"Space", @"Films with subtitles, MKV as well");
+    filmHeld = YES;   // black until the first picture of the film is there
     NSWindow *w = DemoFilm(20);
     [w setContentSize:NSMakeSize(860, 484)];
     [w setFrameOrigin:NSMakePoint(NSMidX(app.window.frame) - w.frame.size.width / 2, NSMidY(app.window.frame) - w.frame.size.height / 2)];
+    Wait(0.8);
+    filmHeld = NO;
     Wait(2.6);
     [w performClose:nil]; Wait(0.4);
     Say(@"F4", @"Code in colours, find and replace");
@@ -589,7 +594,7 @@ static void RecordPreview(void) {
     Wait(1.4);
     [(MGEditor *)w.windowController replaceAll]; Wait(1.4);
     Drop(w); Wait(0.3);
-    Say(nil, @"Sixteen themes, light and dark");
+    Say(nil, @"Fifteen themes, light and dark");
     for (NSString *theme in @[@"Samurai", @"Sakura", @"Sahara", @"Matrix", @"Dark Ocean"]) {
         [MGTheme use:theme]; [app rebuild];
         UNTIL(app.left.items.count > 3);

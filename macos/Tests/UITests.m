@@ -2134,7 +2134,15 @@ static void TestOtherCommands(void) {
     Select(app.left, @[@"whole.bin.001"]);
     Send(@"joinFiles:");
     UNTIL([[NSData dataWithContentsOfFile:P(a, @"whole.bin")] isEqualToData:whole]);
-    for (NSString *part in @[@"001", @"002", @"003"]) [fm removeItemAtPath:P(a, [@"whole.bin." stringByAppendingString:part]) error:nil];
+    [fm removeItemAtPath:P(a, @"whole.bin") error:nil];
+    [fm removeItemAtPath:P(a, @"whole.bin.002") error:nil];
+    UNTIL(!Shows(app.left, @"whole.bin") && !Shows(app.left, @"whole.bin.002"));
+    Select(app.left, @[@"whole.bin.001"]);
+    Send(@"joinFiles:");
+    UNTIL([said containsString:@"whole.bin.002"] || Sheet() != nil);
+    if (Sheet()) { CHECK(Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue containsString:@"whole.bin.002"]; }) != nil); Press(@"OK"); }
+    CHECK(!Exists(P(a, @"whole.bin")));
+    for (NSString *part in @[@"001", @"003"]) [fm removeItemAtPath:P(a, [@"whole.bin." stringByAppendingString:part]) error:nil];
     Select(app.left, @[@"two.txt"]);
     Send(@"encrypt:");
     Type(0, @"pass"); Press(@"Continue");
