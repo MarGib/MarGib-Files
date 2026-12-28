@@ -149,10 +149,23 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 - **Les sous-titres** se chargent seuls s’ils se trouvent à côté du film et portent le même nom : SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Les sous-titres contenus dans les fichiers MKV fonctionnent aussi.
 - Laissez le pointeur sur la barre de temps pour voir l’image à cet endroit.
 
-# editor doc.text Éditeur de texte
-^edit: | Ouvre un fichier texte dans l’éditeur. Au-delà de 2 Mo, les fichiers s’ouvrent dans la visionneuse.
-^saveDocument: | Enregistre les modifications.
-La ligne du bas indique la ligne, la colonne et l’encodage, avec les boutons [Wrap lines], [Find] et [Save]. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
+# editor doc.text Lire et modifier du texte
+!editor
+{space} ou `F3` sur un fichier de texte ou de code l’ouvre aussitôt avec les numéros de ligne et les couleurs de syntaxe de 29 langages. `Esc` ou {space} le ferme.
+^edit: | Active la modification, dans la même fenêtre et au même endroit. Le bouton [Edit] fait la même chose.
+^saveDocument: | Enregistre les modifications. L’encodage et les fins de ligne du fichier restent les mêmes.
+| `⌘F` | Recherche, indique le nombre d’occurrences et marque chaque endroit, aussi près de la barre de défilement
+| `⌥⌘F` | Recherche et remplace, un par un ou tout à la fois
+| `⌘G` `⇧⌘G` | Endroit suivant, endroit précédent
+| `⌘L` | Va à une ligne
+| `⌘D` `⇧⌘K` | Duplique ou supprime les lignes sélectionnées
+| `⌥↑` `⌥↓` | Déplace les lignes sélectionnées
+| `⌘/` | Transforme les lignes en commentaire et inversement
+| `⌘+` `⌘-` `⌘0` | Texte plus grand, plus petit ou normal
+- **La recherche** peut respecter les majuscules, les mots entiers et les expressions régulières, rester dans les lignes sélectionnées et montrer tous les endroits en liste. Sélectionnez un mot pour voir combien de fois il apparaît.
+- [Tidy Up] trie les lignes, supprime les répétées, les vides et les espaces en fin de ligne, change la casse et met en forme JSON et XML. `⌘Z` annule chaque étape.
+- La ligne du bas indique la position du curseur, le langage, l’encodage et les fins de ligne. Cliquez sur les trois derniers pour les changer. Le bouton aux deux lettres contient les numéros de ligne, le retour à la ligne et les statistiques.
+- Les fichiers jusqu’à 50 Mo peuvent être modifiés, les plus grands s’ouvrent en lecture. L’éditeur demande avant de fermer des modifications non enregistrées et prévient si une autre application a modifié le fichier.
 
 == Photos et cloud
 # phone iphone.gen2 Photos d’un téléphone

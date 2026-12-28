@@ -149,10 +149,23 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 - **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Funzionano anche quelli contenuti nei file MKV.
 - Tieni il puntatore sulla barra del tempo per vedere l’immagine in quel punto.
 
-# editor doc.text Editor di testo
-^edit: | Apre un file di testo nell’editor. I file oltre 2 MB si aprono nel visore.
-^saveDocument: | Salva le modifiche.
-La riga in basso mostra riga, colonna e codifica e ha i pulsanti [Wrap lines], [Find] e [Save]. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
+# editor doc.text Leggere e modificare testo
+!editor
+{space} o `F3` su un file di testo o di codice lo apre subito con i numeri di riga e i colori della sintassi di 29 linguaggi. `Esc` o {space} lo chiude.
+^edit: | Attiva la modifica, nella stessa finestra e nello stesso punto. Il pulsante [Edit] fa lo stesso.
+^saveDocument: | Salva le modifiche. La codifica e i fine riga del file restano com’erano.
+| `⌘F` | Trova, mostra quante volte compare il testo e segna ogni punto, anche accanto alla barra di scorrimento
+| `⌥⌘F` | Trova e sostituisce, uno alla volta o tutti insieme
+| `⌘G` `⇧⌘G` | Punto successivo, punto precedente
+| `⌘L` | Va a una riga
+| `⌘D` `⇧⌘K` | Duplica o elimina le righe selezionate
+| `⌥↑` `⌥↓` | Sposta le righe selezionate
+| `⌘/` | Trasforma le righe in commento e viceversa
+| `⌘+` `⌘-` `⌘0` | Testo più grande, più piccolo o normale
+- **La ricerca** può distinguere le maiuscole, cercare parole intere ed espressioni regolari, restare nelle righe selezionate e mostrare tutti i punti in un elenco. Seleziona una parola per vedere quante volte compare.
+- [Tidy Up] ordina le righe, toglie quelle ripetute, quelle vuote e gli spazi a fine riga, cambia maiuscole e minuscole e formatta JSON e XML. `⌘Z` annulla ogni passo.
+- La riga in basso mostra la posizione del cursore, il linguaggio, la codifica e i fine riga. Fai clic sugli ultimi tre per cambiarli. Il pulsante con due lettere contiene numeri di riga, a capo automatico e statistiche.
+- Si possono modificare file fino a 50 MB, quelli più grandi si aprono in lettura. L’editor chiede prima di chiudere modifiche non salvate e avvisa se un’altra app ha cambiato il file.
 
 == Foto e cloud
 # phone iphone.gen2 Foto da un telefono

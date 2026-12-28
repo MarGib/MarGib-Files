@@ -38,6 +38,21 @@ static NSWindow *DemoFilm(double at) {
     return w;
 }
 
+/// The editor while it finds a word.
+static NSWindow *DemoText(void) {
+    NSString *file = P(left, @"main.swift");
+    NSWindow *w = TextWindow(Exists(file) ? file : P(left, @"Projects/main.swift"), YES);
+    [w setContentSize:NSMakeSize(860, 488)];
+    [CodeIn(w) goToLine:8 column:1];
+    MGEditor *e = w.windowController;
+    [e showBar:YES];
+    [[e valueForKey:@"what"] setStringValue:@"file"];
+    [[e valueForKey:@"with"] setStringValue:@"item"];
+    [e search:YES];
+    [w makeFirstResponder:nil];
+    return w;
+}
+
 static void DemoSites(void) {
     NSMutableArray *sites = [NSMutableArray array];
     for (NSArray *row in @[@[@"Company website", @"FTPS", @"ftp.example.com", @"editor", @21], @[@"Photo archive", @"FTP", @"nas.example.net", @"photos", @21], @[@"Build server", @"SFTP", @"build.example.org", @"deploy", @22]]) {
@@ -121,14 +136,9 @@ static void TakeScreenshots(void) {
     UNTIL(!app.left.place.flat && app.left.items.count > 3);
 
     // Editor and player
-    Select(app.left, @[@"main.swift"]);
-    Send(@"edit:");
-    __block NSWindow *w;
-    UNTIL((w = WindowTitled(@"main.swift")) != nil);
-    [w setContentSize:NSMakeSize(860, 520)];
+    __block NSWindow *w = DemoText();
     ShotOf(w, @"14-editor");
-    [w performClose:nil];
-    UNTIL(!w.visible);
+    Drop(w);
     w = DemoFilm(21);
     [w setContentSize:NSMakeSize(1120, 630)];
     [w.windowController performSelector:@selector(togglePlay)];
@@ -251,10 +261,7 @@ static void WindowShots(NSString *theme) {
     MGAsk(app.window, @"Delete 3 items?", @"This cannot be undone.", @[@"Delete", L(@"Cancel")], YES, nil);
     shot(Sheet());
     CloseSheet();
-    Select(app.left, @[@"main.swift"]);
-    Send(@"edit:");
-    __block NSWindow *w;
-    UNTIL((w = WindowTitled(@"main.swift")) != nil);
+    __block NSWindow *w = DemoText();
     shot(w);
     [w performClose:nil];
     w = DemoFilm(21);
@@ -357,7 +364,10 @@ static void TakeHelpPictures(NSString *code) {
     Send(@"settings:");
     HelpShot(Settings(), nil, NSMakeSize(940, 790), @"settings");
     CloseSettings();
-    NSWindow *w = DemoFilm(21);
+    NSWindow *w = DemoText();
+    HelpShot(w, nil, NSMakeSize(860, 520), @"editor");
+    Drop(w);
+    w = DemoFilm(21);
     [w setContentSize:NSMakeSize(860, 484)];
     [w.windowController performSelector:@selector(togglePlay)];
     [(MGPlayer *)w.windowController seekTo:21 exact:YES];

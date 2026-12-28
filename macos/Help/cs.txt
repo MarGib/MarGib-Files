@@ -149,10 +149,23 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Fungují i titulky uvnitř souborů MKV.
 - Podržte ukazatel nad časovou osou a uvidíte obraz z toho místa.
 
-# editor doc.text Textový editor
-^edit: | Otevře textový soubor v editoru. Soubory nad 2 MB se otevřou v prohlížeči.
-^saveDocument: | Uloží změny.
-Spodní řádek ukazuje řádek, sloupec a kódování a má tlačítka [Wrap lines], [Find] a [Save]. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
+# editor doc.text Čtení a úpravy textu
+!editor
+{space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
+^edit: | Zapne úpravy ve stejném okně a na stejném místě. Totéž dělá tlačítko [Edit].
+^saveDocument: | Uloží změny. Kódování a konce řádků souboru zůstanou, jaké byly.
+| `⌘F` | Hledá, ukáže počet výskytů a označí každé místo, i vedle posuvníku
+| `⌥⌘F` | Najde a nahradí, po jednom nebo vše najednou
+| `⌘G` `⇧⌘G` | Další místo, předchozí místo
+| `⌘L` | Přejde na řádek
+| `⌘D` `⇧⌘K` | Duplikuje nebo smaže vybrané řádky
+| `⌥↑` `⌥↓` | Přesune vybrané řádky
+| `⌘/` | Změní řádky na komentář a zpět
+| `⌘+` `⌘-` `⌘0` | Větší, menší nebo běžný text
+- **Hledání** umí rozlišovat velikost písmen, celá slova a regulární výrazy, zůstat ve vybraných řádcích a ukázat všechna místa v seznamu. Vyberte slovo a uvidíte, kolikrát se vyskytuje.
+- [Tidy Up] seřadí řádky, odstraní opakované a prázdné i mezery na koncích, změní velikost písmen a naformátuje JSON a XML. `⌘Z` vrátí každý krok.
+- Spodní řádek ukazuje místo kurzoru, jazyk, kódování a konce řádků. Kliknutím na poslední tři je změníte. Tlačítko se dvěma písmeny má čísla řádků, zalamování a statistiku.
+- Upravovat lze soubory do 50 MB, větší se otevřou ke čtení. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
 
 == Fotky a cloud
 # phone iphone.gen2 Fotky z telefonu

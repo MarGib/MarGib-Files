@@ -149,10 +149,23 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Ondertitels in MKV-bestanden werken ook.
 - Houd de aanwijzer boven de tijdbalk om het beeld op die plek te zien.
 
-# editor doc.text Teksteditor
-^edit: | Opent een tekstbestand in de editor. Bestanden boven 2 MB openen in de viewer.
-^saveDocument: | Bewaart de wijzigingen.
-De onderste rij toont regel, kolom en codering en heeft de knoppen [Wrap lines], [Find] en [Save]. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
+# editor doc.text Tekst lezen en bewerken
+!editor
+{space} of `F3` op een tekst- of codebestand opent het meteen met regelnummers en syntaxiskleuren voor 29 talen. `Esc` of {space} sluit het.
+^edit: | Zet bewerken aan, in hetzelfde venster en op dezelfde plaats. De knop [Edit] doet hetzelfde.
+^saveDocument: | Bewaart de wijzigingen. De codering en regeleinden van het bestand blijven zoals ze waren.
+| `⌘F` | Zoekt, toont hoe vaak de tekst voorkomt en markeert elke plaats, ook naast de schuifbalk
+| `⌥⌘F` | Zoekt en vervangt, één voor één of alles tegelijk
+| `⌘G` `⇧⌘G` | Volgende plaats, vorige plaats
+| `⌘L` | Gaat naar een regel
+| `⌘D` `⇧⌘K` | Dupliceert of verwijdert de geselecteerde regels
+| `⌥↑` `⌥↓` | Verplaatst de geselecteerde regels
+| `⌘/` | Maakt van regels commentaar en terug
+| `⌘+` `⌘-` `⌘0` | Grotere, kleinere of normale tekst
+- **Zoeken** kan letten op hoofdletters, hele woorden en reguliere expressies, binnen de geselecteerde regels blijven en alle plaatsen in een lijst tonen. Selecteer een woord om te zien hoe vaak het voorkomt.
+- [Tidy Up] sorteert regels, verwijdert herhaalde en lege regels en spaties aan het einde, wijzigt hoofdletters en maakt JSON en XML op. `⌘Z` maakt elke stap ongedaan.
+- De onderste rij toont de plaats van de cursor, de taal, de codering en de regeleinden. Klik op de laatste drie om ze te wijzigen. De knop met twee letters bevat regelnummers, regelafbreking en statistieken.
+- Bestanden tot 50 MB kun je bewerken, grotere openen om te lezen. De editor vraagt het voordat niet-bewaarde wijzigingen worden gesloten, en waarschuwt als een ander programma het bestand heeft gewijzigd.
 
 == Foto’s en cloud
 # phone iphone.gen2 Foto’s van een telefoon

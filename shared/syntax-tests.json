@@ -1,0 +1,146 @@
+[
+ {"language": "json", "lines": [
+  ["{\"name\": \"Zażółć\", \"n\": -1.5e3, \"ok\": true, // note", "1,6,function", "9,8,string", "19,3,function", "25,5,number", "32,4,function", "38,4,number", "44,7,comment"],
+  ["  \"list\": [\"a\\\"b\", null], /* two", "2,6,function", "11,6,string", "19,4,number", "26,6,comment"],
+  ["  lines */ \"x\" : 0xFF}", "0,10,comment", "11,3,function", "17,4,number"]]},
+ {"language": "yaml", "lines": [
+  ["---", "0,3,keyword"],
+  ["# comment", "0,9,comment"],
+  ["name: MarGib Files # end", "0,4,function", "19,5,comment"],
+  ["url: http://example.com/#part", "0,3,function"],
+  ["- item: \"a: b\"", "2,4,function", "8,6,string"],
+  ["  \"quoted key\": yes", "2,12,function", "16,3,number"],
+  ["  base: &base {a: 1}", "2,4,function", "8,5,type", "18,1,number"],
+  ["  <<: *base", "2,2,function", "6,5,type"]]},
+ {"language": "toml", "lines": [
+  ["[package]", "0,9,type"],
+  ["name = \"files\" # c", "0,4,function", "7,7,string", "15,3,comment"],
+  ["text = \"\"\"two", "0,4,function", "7,6,string"],
+  ["lines\"\"\" ", "0,8,string"],
+  ["n = 1_000", "0,1,function", "4,5,number"]]},
+ {"language": "ini", "lines": [
+  ["; comment", "0,9,comment"],
+  ["[Section 1]", "0,11,type"],
+  ["Key = value 12", "0,3,function", "12,2,number"],
+  ["path: C:\\x", "0,4,function"]]},
+ {"language": "xml", "lines": [
+  ["<?xml version=\"1.0\"?>", "0,5,type", "6,7,function", "14,5,string", "19,2,type"],
+  ["<!-- two", "0,8,comment"],
+  ["lines --><a:item id=\"1\" name='x", "0,9,comment", "9,7,type", "17,2,function", "20,3,string", "24,4,function", "29,2,string"],
+  ["y'>text &amp; <b/></a:item>", "0,2,string", "2,1,type", "8,5,number", "14,2,type", "16,2,type", "18,8,type", "26,1,type"],
+  ["<![CDATA[ <no> ]]>", "0,18,string"]]},
+ {"language": "html", "lines": [
+  ["<!DOCTYPE html>", "0,9,type", "10,4,function", "14,1,type"],
+  ["<script type=\"module\">const a = \"</b>\"; // c", "0,7,type", "8,4,function", "13,8,string", "21,1,type", "22,5,keyword", "32,6,string", "40,4,comment"],
+  ["if (a) { run(1) }</script><style>", "0,2,keyword", "9,3,function", "13,1,number", "17,8,type", "25,1,type", "26,6,type", "32,1,type"],
+  ["a { color: #fff; }", "4,5,function", "11,4,number"],
+  ["</style><p class=big>Hello</p>", "0,7,type", "7,1,type", "8,2,type", "11,5,function", "17,3,function", "20,1,type", "26,3,type", "29,1,type"]]},
+ {"language": "css", "lines": [
+  ["/* c */ .big, #main > a.btn:hover {", "0,7,comment", "8,4,type", "14,5,number", "23,4,type"],
+  ["  --gap: 4px; margin: -1.5em auto; color: var(--gap);", "2,5,function", "9,3,number", "14,6,function", "25,3,number", "29,4,number", "35,5,function", "42,3,function", "46,5,function"],
+  ["}"],
+  ["@media (max-width: 600px) { }", "0,6,keyword", "8,9,function", "19,5,number"]]},
+ {"language": "javascript", "lines": [
+  ["import {a} from './b.js'; // c", "0,6,keyword", "11,4,keyword", "16,8,string", "26,4,comment"],
+  ["const f = async (x) => `two ${x}", "0,5,keyword", "10,5,keyword", "23,9,string"],
+  ["lines`; class Foo { #p = 0b11; get $v() { return null } }", "0,6,string", "8,5,keyword", "14,3,type", "20,2,function", "25,4,number", "31,3,keyword", "35,2,function", "42,6,keyword", "49,4,number"]]},
+ {"language": "typescript", "lines": [
+  ["export interface Item<T> { readonly id: number; name?: string }", "0,6,keyword", "7,9,keyword", "17,4,type", "27,8,keyword", "40,6,type", "55,6,type"],
+  ["@Component() abstract class A {}", "0,10,function", "13,8,keyword", "22,5,keyword"]]},
+ {"language": "python", "lines": [
+  ["@decorator", "0,10,function"],
+  ["def run(self, x: int = 0x1F) -> None:  # c", "0,3,keyword", "4,3,function", "8,4,number", "17,3,type", "23,4,number", "32,4,number", "39,3,comment"],
+  ["    \"\"\"two", "4,6,string"],
+  ["    lines\"\"\" + f'a\\'b' + name", "0,12,string", "16,6,string"],
+  ["    return Path(x).exists() or True", "4,6,keyword", "11,4,function", "19,6,function", "28,2,keyword", "31,4,number"]]},
+ {"language": "c", "lines": [
+  ["#include <stdio.h> // c", "0,8,keyword", "9,9,string", "19,4,comment"],
+  ["# define MAX 10", "0,8,keyword", "13,2,number"],
+  ["static int f(char *s) { return s[0] == '\\'' ? NULL : printf(\"%d\\n\", 1.5f); }", "0,6,keyword", "7,3,type", "11,1,function", "13,4,type", "24,6,keyword", "33,1,number", "39,4,string", "46,4,number", "53,6,function", "60,6,string", "68,4,number"]]},
+ {"language": "cpp", "lines": [
+  ["auto s = R\"(a \"b\"", "0,4,keyword", "9,8,string"],
+  ["c)\"; template <typename T> class A : public B {};", "0,3,string", "5,8,keyword", "15,8,keyword", "27,5,keyword", "37,6,keyword"]]},
+ {"language": "csharp", "lines": [
+  ["#region x", "0,7,keyword"],
+  ["var a = @\"c:\\\"\"x\"; string b = $\"{a}\"; public async Task<int> Run() => null;", "0,3,type", "8,9,string", "19,6,type", "30,6,string", "38,6,keyword", "45,5,keyword", "51,4,type", "56,3,type", "61,3,function", "70,4,number"]]},
+ {"language": "objectivec", "lines": [
+  ["@interface A : NSObject <B>", "0,10,keyword", "15,8,type"],
+  ["- (NSString *)x { return @\"a\"; } // YES", "3,8,type", "18,6,keyword", "25,4,string", "33,6,comment"],
+  ["@end", "0,4,keyword"]]},
+ {"language": "java", "lines": [
+  ["@Override public final String name() { return \"a\"; }", "0,9,function", "10,6,keyword", "17,5,keyword", "23,6,type", "30,4,function", "39,6,keyword", "46,3,string"]]},
+ {"language": "kotlin", "lines": [
+  ["/* a /* b */ c */ fun main(args: Array<String>) { val x = null }", "0,17,comment", "18,3,keyword", "22,4,function", "33,5,type", "39,6,type", "50,3,keyword", "58,4,number"]]},
+ {"language": "swift", "lines": [
+  ["@MainActor func f(_ a: Int) -> String? { \"\"\"", "0,10,function", "11,4,keyword", "16,1,function", "23,3,type", "31,6,type", "41,3,string"],
+  [" \"x\" \\(a)", "0,9,string"],
+  [" \"\"\"; guard let b = nil else { #if DEBUG } }", "0,4,string", "6,5,keyword", "12,3,keyword", "20,3,number", "24,4,keyword", "31,3,keyword"]]},
+ {"language": "go", "lines": [
+  ["func (s *Server) Run(n int64) error { return nil } // c", "0,4,keyword", "17,3,function", "23,5,type", "30,5,type", "38,6,keyword", "45,3,number", "51,4,comment"],
+  ["var q = `two", "0,3,keyword", "8,4,string"],
+  ["lines`", "0,6,string"]]},
+ {"language": "rust", "lines": [
+  ["fn f<'a>(s: &'a str) -> Option<char> { let c = '\\n'; Some('x') } #[derive(Debug)]", "0,2,keyword", "5,2,type", "13,2,type", "16,3,type", "24,6,type", "31,4,type", "39,3,keyword", "47,4,string", "53,4,function", "58,3,string", "67,6,function", "74,5,type"]]},
+ {"language": "php", "lines": [
+  ["<?php $a = strlen(\"x\"); # c", "0,5,keyword", "6,2,function", "11,6,function", "18,3,string", "24,3,comment"],
+  ["$t = <<<TXT", "0,2,function", "5,6,string"],
+  ["don't", "0,5,string"],
+  ["TXT;", "0,4,string"],
+  ["echo $a;", "0,4,keyword", "5,2,function"]]},
+ {"language": "ruby", "lines": [
+  ["class Foo < Bar # c", "0,5,keyword", "6,3,type", "12,3,type", "16,3,comment"],
+  ["  attr_reader :name", "2,11,keyword", "14,5,number"],
+  ["  def empty?; @list.nil? end", "2,3,keyword", "14,5,function", "25,3,keyword"],
+  ["=begin", "0,6,comment"],
+  ["doc", "0,3,comment"],
+  ["=end", "0,4,comment"],
+  ["  puts <<~EOS", "7,6,string"],
+  ["    don't", "0,9,string"],
+  ["  EOS", "0,5,string"],
+  ["end", "0,3,keyword"]]},
+ {"language": "sql", "lines": [
+  ["SELECT count(*) FROM [users] WHERE name = 'O''Brien' AND id = @id -- c", "0,6,keyword", "7,5,function", "16,4,keyword", "29,5,keyword", "42,10,string", "53,3,keyword", "62,3,function", "66,4,comment"],
+  ["insert into t VALUES (1, NULL);", "0,6,keyword", "7,4,keyword", "14,6,keyword", "22,1,number", "25,4,number"]]},
+ {"language": "bash", "lines": [
+  ["#!/bin/bash", "0,11,comment"],
+  ["for f in \"$@\"; do echo ${f#x} $HOME-dir; done # c", "0,3,keyword", "6,2,keyword", "9,4,string", "15,2,keyword", "18,4,keyword", "23,3,function", "30,5,function", "41,4,keyword", "46,3,comment"],
+  ["cat <<EOF", "4,5,string"],
+  ["don't", "0,5,string"],
+  ["EOF", "0,3,string"],
+  ["if [ $# -gt 0 ]; then run-it --all; fi", "0,2,keyword", "12,1,number", "17,4,keyword", "36,2,keyword"]]},
+ {"language": "powershell", "lines": [
+  ["function Get-Name { param([string]$Name) # c", "0,8,keyword", "9,8,type", "20,5,keyword", "34,5,function", "41,3,comment"],
+  ["  if ($Name -eq $true) { Write-Host \"a`\"b $Name\" } <# two", "2,2,keyword", "6,5,function", "12,3,type", "16,5,number", "25,10,type", "36,12,string", "51,6,comment"],
+  ["lines #> }", "0,8,comment"]]},
+ {"language": "batch", "lines": [
+  ["@echo off", "1,4,keyword", "6,3,keyword"],
+  ["rem comment", "0,11,comment"],
+  [":: another", "0,10,comment"],
+  [":start", "0,6,function"],
+  ["set \"A=%PATH%\" & if exist %1 goto start", "0,3,keyword", "4,10,string", "17,2,keyword", "20,5,keyword", "26,2,function", "29,4,keyword", "34,5,keyword"]]},
+ {"language": "markdown", "lines": [
+  ["# Title", "0,7,keyword"],
+  ["Some **bold**, `code`, snake_case and [link](http://a.b).", "5,8,type", "15,6,string", "38,18,function"],
+  ["> quote", "0,7,comment"],
+  ["- item 1", "0,1,number"],
+  ["```", "0,3,string"],
+  ["# not a title", "0,13,string"],
+  ["```", "0,3,string"]]},
+ {"language": "dockerfile", "lines": [
+  ["# c", "0,3,comment"],
+  ["FROM node:20 AS build", "0,4,keyword", "10,2,number", "13,2,keyword"],
+  ["RUN echo \"x\" && npm ci --silent $HOME", "0,3,keyword", "9,3,string", "23,8,type", "32,5,function"]]},
+ {"language": "makefile", "lines": [
+  ["CC := clang # c", "0,2,function", "12,3,comment"],
+  ["all: main.o", "0,3,function"],
+  ["\t$(CC) -o $@ \"x\"", "1,4,type", "13,3,string"],
+  ["ifeq ($(A),1)", "0,4,keyword", "11,1,number"]]},
+ {"language": "diff", "lines": [
+  ["diff --git a/x b/x", "0,18,keyword"],
+  ["--- a/x", "0,7,keyword"],
+  ["+++ b/x", "0,7,keyword"],
+  ["@@ -1,2 +1,2 @@", "0,15,type"],
+  ["-old", "0,4,error"],
+  ["+new", "0,4,string"],
+  [" same"]]}
+]

@@ -4,6 +4,9 @@
 #import "MGDirectory.h"
 #import "MGFileOps.h"
 #import "MGLevels.h"
+#import "MGLines.h"
+#import "MGSyntax.h"
+#import "MGText.h"
 #import "MGHistory.h"
 #import "MGImport.h"
 #import "MGLocalization.h"
@@ -1035,6 +1038,166 @@ static void TestLevels(void) {
     free(music);
 }
 
+/// The examples in shared/syntax-tests.json, which the Windows and Linux versions must colour in the same way.
+static void TestSyntax(void) {
+    static NSString *const names[] = { @"", @"comment", @"keyword", @"string", @"number", @"type", @"function", @"error" };
+    NSData *data = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"syntax-tests.json"]];
+    NSArray *tests = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    CHECK(tests.count >= 29 && MGSyntax.all.count >= 29);
+    MGPieces pieces = {0};
+    for (NSDictionary *test in tests) {
+        MGSyntax *language = [MGSyntax withID:test[@"language"]];
+        uint32_t state = 0;
+        for (NSArray<NSString *> *line in test[@"lines"]) {
+            NSUInteger n = line[0].length;
+            unichar *c = malloc(n * 2 + 2);   // exactly as long as the line, so that the checker sees every step too far
+            [line[0] getCharacters:c range:NSMakeRange(0, n)];
+            state = [language scan:c length:n state:state pieces:&pieces];
+            free(c);
+            NSMutableArray *got = [NSMutableArray arrayWithObject:line[0]];
+            for (NSUInteger i = 0; i < pieces.count; i++) [got addObject:[NSString stringWithFormat:@"%u,%u,%@", pieces.list[i].start, pieces.list[i].length, names[pieces.list[i].role]]];
+            if (![got isEqual:line]) printf("%s\n  want %s\n  got  %s\n", language.name.UTF8String, line.description.UTF8String, got.description.UTF8String);
+            CHECK([got isEqual:line]);
+        }
+    }
+    free(pieces.list);
+    #define IS(name, line, id) CHECK([[MGSyntax forFile:name firstLine:line].identifier ?: @"" isEqualToString:id])
+    IS(@"main.swift", nil, @"swift"); IS(@"Dockerfile", nil, @"dockerfile"); IS(@"Makefile", nil, @"makefile"); IS(@"A.JSON", nil, @"json");
+    IS(@"tool", @"#!/usr/bin/env python3", @"python"); IS(@"tool", @"#!/bin/bash -e", @"bash"); IS(@"data", @"<?xml version=\"1.0\"?>", @"xml"); IS(@"notes.txt", @"Hello", @"");
+}
+
+static void TestText(void) {
+    #define SAME(a, b) do { NSString *x = (a), *y = (b); if (![x ?: @"(nil)" isEqualToString:y]) printf("  got  %s\n  want %s\n", x.UTF8String, y.UTF8String); CHECK([x ?: @"(nil)" isEqualToString:y]); } while (0)
+    NSString *path = [root stringByAppendingPathComponent:@"coded.txt"], *polish = @"Zażółć gęślą jaźń\nĄĆĘ źle\n";
+    // Every encoding and every kind of line ends comes back byte for byte.
+    for (MGCoding c = 0; c < MGCodingLatin1; c++) for (MGLineEnd e = 0; e < 3; e++) {
+        MGTextFile *f = [MGTextFile new];
+        f.coding = c; f.end = e;
+        NSData *data = [f dataOf:polish unfit:NULL];
+        [data writeToFile:path atomically:NO];
+        MGTextFile *g = [MGTextFile read:path limit:1 << 20 error:nil];
+        CHECK(g.coding == c && g.end == e && !g.mixed && !g.cut && [g.text isEqualToString:polish] && [[g dataOf:g.text unfit:NULL] isEqualToData:data] && [MGTextFile isText:path]);
+    }
+    [@"a\r\nb\nc\r\n" writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    MGTextFile *f = [MGTextFile read:path limit:100 error:nil];
+    CHECK(f.mixed && f.end == MGLineEndCRLF && [f.text isEqualToString:@"a\nb\nc\n"]);
+    f = [MGTextFile read:path limit:4 error:nil];
+    CHECK(f.cut && [f.text isEqualToString:@"a\nb"]);
+    [@"żółw żółw" writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    f = [MGTextFile read:path limit:8 error:nil];   // through the middle of a letter
+    CHECK(f.cut && f.coding == MGCodingUTF8 && [f.text isEqualToString:@"żółw "]);
+    f = [MGTextFile new];
+    f.coding = MGCoding1250;
+    NSRange unfit;
+    CHECK(![f dataOf:@"cena 5 € i 😀 oraz ź" unfit:&unfit] && unfit.location == 11 && unfit.length == 2);
+    [[NSData dataWithBytes:"PK\3\4\0\0\0abc" length:10] writeToFile:path atomically:NO];
+    NSError *error;
+    CHECK(![MGTextFile isText:path] && ![MGTextFile read:path limit:100 error:&error] && error.localizedDescription.length);
+    [NSData.data writeToFile:path atomically:NO];
+    CHECK([MGTextFile isText:path] && [[MGTextFile read:path limit:100 error:nil].text isEqualToString:@""]);
+
+    // Finding and replacing
+    NSUInteger (^count)(NSString *, NSString *, MGFindOptions) = ^NSUInteger(NSString *what, NSString *text, MGFindOptions o) { return [MGText find:what in:text range:NSMakeRange(0, text.length) options:o cancelled:nil error:nil].count; };
+    CHECK(count(@"cat", @"Cat catalog cat_1 CAT", 0) == 4 && count(@"cat", @"Cat catalog cat_1 CAT", MGFindCase) == 2 && count(@"cat", @"Cat catalog cat_1 CAT", MGFindWords) == 2);
+    CHECK(count(@"ŻÓŁ", @"żółw ŻÓŁW", 0) == 2 && count(@"ŻÓŁ", @"żółw ŻÓŁW", MGFindCase) == 1 && count(@"aa", @"aaaaa", 0) == 2);
+    CHECK(count(@"^\\w+$", @"one\ntwo words\nthree", MGFindPattern) == 2 && count(@"x*", @"abc", MGFindPattern) == 0);
+    CHECK(![MGText find:@"(" in:@"(" range:NSMakeRange(0, 1) options:MGFindPattern cancelled:nil error:&error] && error);
+    NSMutableString *long1 = [NSMutableString string];   // places across the parts in which a long text is searched
+    while (long1.length < 300000) [long1 appendString:@"needle,"];
+    NSUInteger all = long1.length / 7;
+    CHECK(count(@"NEEDLE", long1, 0) == all && count(@"needle", long1, MGFindCase | MGFindWords) == all && count(@"needle,needle,", long1, 0) == all / 2);
+    NSString *(^replace)(NSString *, NSString *, NSString *, MGFindOptions) = ^(NSString *what, NSString *with, NSString *text, MGFindOptions o) {
+        NSRange whole = NSMakeRange(0, text.length);
+        return [MGText replace:[MGText find:what in:text range:whole options:o cancelled:nil error:nil] of:what with:with in:text range:whole options:o];
+    };
+    SAME(replace(@"a", @"$1", @"banana", 0), @"b$1n$1n$1");
+    SAME(replace(@"(\\w+)@(\\w+)", @"$2: $1\\n", @"ann@home bob@work", MGFindPattern), @"home: ann\n work: bob\n");
+    SAME(replace(@"^", @"x", @"a", MGFindPattern), @"a");
+    MGRanges *places = [MGText find:@"a" in:@"banana" range:NSMakeRange(2, 3) options:0 cancelled:nil error:nil];
+    CHECK(places.count == 1 && places.list[0].location == 3 && [places indexAfter:3] == 0 && [places indexAfter:4] == 1);
+
+    // Lines
+    SAME([MGText sorted:@"b10\na\nb9\nĆ\nC\nd" descending:NO], @"a\nb9\nb10\nC\nĆ\nd");
+    SAME([MGText sorted:@"1\n3\n2" descending:YES], @"3\n2\n1");
+    SAME([MGText unique:@"b\na\nb\nB"], @"b\na\nB");
+    SAME([MGText withoutEmpty:@"\na\n \t\nb\n"], @"a\nb");
+    SAME([MGText trimmed:@"a \t\n  b\n "], @"a\n  b\n");
+    SAME([MGText joined:@"  one\n   two\n\nthree "], @"  one two three");
+    SAME([MGText spacesFromTabs:@"\ta\tb\nab\tc" width:4], @"    a   b\nab  c");
+    SAME([MGText tabsFromSpaces:@"      a  b\n  \tc" width:4], @"\t  a  b\n\tc");
+    SAME([MGText comment:@"  a\n\n    b" with:@"//" open:nil close:nil], @"  // a\n\n  //   b");
+    SAME([MGText comment:@"  // a\n\n  //   b" with:@"//" open:nil close:nil], @"  a\n\n    b");
+    SAME([MGText comment:@"// a\nb" with:@"//" open:nil close:nil], @"// // a\n// b");
+    SAME([MGText comment:@"  <a/>" with:nil open:@"<!--" close:@"-->"], @"  <!-- <a/> -->");
+    SAME([MGText comment:@"  <!-- <a/> -->" with:nil open:@"<!--" close:@"-->"], @"  <a/>");
+    SAME([MGText indent:@"a\n\nb" by:@"  "], @"  a\n\n  b");
+    SAME([MGText outdent:@"\ta\n   b\n  c\nd" width:4], @"a\nb\nc\nd");
+    SAME([MGText indentOf:@"a {\n  b {\n    c\n  }\n}\n"], @"  ");
+    SAME([MGText indentOf:@"a\n\tb\n\t\tc\n"], @"\t");
+    SAME([MGText indentOf:@"plain"], @"    ");
+
+    // JSON keeps numbers and the order of keys as they are written
+    NSUInteger at = 0;
+    NSString *json = @"{\"b\":1.50,\"a\":[1,2 , {}],\"e\":[], \"t\\\"\\u00e9\":{\"x\":null,\"y\":-1E+3}}";
+    SAME([MGText json:json step:@"  " wrong:&at], @"{\n  \"b\": 1.50,\n  \"a\": [\n    1,\n    2,\n    {}\n  ],\n  \"e\": [],\n  \"t\\\"\\u00e9\": {\n    \"x\": null,\n    \"y\": -1E+3\n  }\n}");
+    SAME([MGText json:[MGText json:json step:@"\t" wrong:&at] step:nil wrong:&at], @"{\"b\":1.50,\"a\":[1,2,{}],\"e\":[],\"t\\\"\\u00e9\":{\"x\":null,\"y\":-1E+3}}");
+    const struct { const char *text; NSUInteger at; } wrong[] = { {"{\"a\":1,}", 7}, {"[1 2]", 3}, {"[1,2", 4}, {"{a:1}", 1}, {"[01]", 2}, {"[tru]", 1}, {"[\"a\nb\"]", 3}, {"[1]]", 3}, {"", 0}, {"{\"a\"}", 4}, {"[1.]", 3}, {"[1}", 2} };
+    for (NSUInteger i = 0; i < sizeof wrong / sizeof *wrong; i++) {
+        at = 99;
+        NSString *got = [MGText json:@(wrong[i].text) step:@"  " wrong:&at];
+        if (got || at != wrong[i].at) printf("  json %s: %s at %lu\n", wrong[i].text, got.UTF8String, at);
+        CHECK(!got && at == wrong[i].at);
+    }
+    NSMutableString *deep = [NSMutableString string];
+    for (int i = 0; i < 100000; i++) [deep appendString:@"["];
+    CHECK(![MGText json:deep step:nil wrong:&at] && at == 100000);
+
+    NSString *xml = @"<?xml version=\"1.0\" encoding=\"windows-1250\"?><!-- c --><a x='1>2'><b/><c>żółw <i>is</i> here</c><d>\n </d><e><f>1</f></e><![CDATA[<z>]]></a>";
+    SAME([MGText xml:@"<a><b x='1>2'/><!-- c --><c>one <i>two</i> </c><d>\n </d><e><f>1</f></e></a>" step:@"  " wrong:&at],
+         @"<a>\n  <b x='1>2'/>\n  <!-- c -->\n  <c>one <i>two</i> </c>\n  <d></d>\n  <e>\n    <f>1</f>\n  </e>\n</a>");
+    CHECK([[MGText xml:xml step:@"  " wrong:&at] hasPrefix:@"<?xml version=\"1.0\" encoding=\"windows-1250\"?>\n<!-- c -->\n<a x='1>2'><b/>"]);
+    SAME([MGText xml:@"<a>\n  <b> x </b>\n  <c/>\n</a>\n" step:nil wrong:&at], @"<a><b> x </b><c/></a>");
+    CHECK(![MGText xml:@"<a>\n<b>\n</a>" step:@"  " wrong:&at] && at >= 8);
+
+    NSUInteger characters, words, lines;
+    [MGText count:@"Zażółć 😀 gęślą -\nđone 2" characters:&characters words:&words lines:&lines];
+    CHECK(characters == 23 && words == 5 && lines == 2);
+    [NSFileManager.defaultManager removeItemAtPath:path error:nil];
+}
+
+/// After any changes the index says the same as a new one.
+static void TestLines(void) {
+    static NSString *const bits[] = { @"\n", @"/*", @"*/", @"int x = 1;", @"\"s\"", @"\n\n", @"// c\n", @"@\"", @"\"", @"żó", @"}\n{" };
+    NSMutableString *text = [@"int main() {\n  return 0; /* a\n b */ }\n" mutableCopy];
+    MGLines *lines = [[MGLines alloc] initWithText:text];
+    lines.syntax = [MGSyntax withID:@"csharp"];
+    MGPieces a = {0}, b = {0};
+    srandom(11);
+    BOOL right = YES;
+    for (int turn = 0; turn < 3000 && right; turn++) {
+        NSUInteger at = (NSUInteger)random() % (text.length + 1), length = random() % 3 ? 0 : MIN((NSUInteger)random() % 40, text.length - at);
+        NSString *new = random() % 4 ? bits[random() % 11] : @"";
+        if (text.length > 3000) { length = text.length - at; }
+        [text replaceCharactersInRange:NSMakeRange(at, length) withString:new];
+        [lines changed:text at:at length:length to:new.length];
+        if (random() % 3) { [lines pieces:&a ofLine:(NSUInteger)random() % lines.count in:text]; continue; }   // sometimes several changes come first
+        MGLines *fresh = [[MGLines alloc] initWithText:text];
+        fresh.syntax = lines.syntax;
+        right = fresh.count == lines.count;
+        for (NSUInteger i = 0; i < fresh.count && right; i++) {
+            [lines pieces:&a ofLine:i in:text];
+            [fresh pieces:&b ofLine:i in:text];
+            right = NSEqualRanges([lines rangeOf:i], [fresh rangeOf:i]) && a.count == b.count && (!a.count || !memcmp(a.list, b.list, a.count * sizeof *a.list));
+        }
+        if (!right) printf("  differs after change %d\n", turn);
+    }
+    CHECK(right);
+    free(a.list); free(b.list);
+    lines = [[MGLines alloc] initWithText:@"one\ntwo\n\nfour"];
+    CHECK(lines.count == 4 && [lines lineAt:3] == 0 && [lines lineAt:4] == 1 && [lines lineAt:13] == 3 && NSEqualRanges([lines rangeOf:2], NSMakeRange(8, 0)));
+    CHECK(NSEqualRanges([lines wholeLines:NSMakeRange(1, 3)], NSMakeRange(0, 3)) && NSEqualRanges([lines wholeLines:NSMakeRange(1, 4)], NSMakeRange(0, 7)) && NSEqualRanges([lines wholeLines:NSMakeRange(13, 0)], NSMakeRange(9, 4)));
+}
+
 static void TestLanguage(void) {
     NSDictionary *expected = @{ @"pl-PL": @"pl", @"de-DE": @"de", @"de-AT": @"de", @"de-CH": @"de", @"fr-CA": @"fr", @"fr-BE": @"fr", @"it-CH": @"it", @"es-MX": @"es", @"es-419": @"es", @"nl-BE": @"nl",
         @"pt-PT": @"pt", @"pt-BR": @"pt", @"cs-CZ": @"cs", @"uk-UA": @"uk", @"en-GB": @"en", @"en-PL": @"en", @"ja-JP": @"en", @"xx": @"en", @"": @"en",
@@ -1091,7 +1254,7 @@ int main(void) {
             [fm setAttributes:@{ NSFilePosixPermissions: @0755 } ofItemAtPath:place error:nil];
             CHECK(closed.length && image.length && ![closed isEqualToString:image]);
         }
-        TestLanguage(); TestLevels();
+        TestLanguage(); TestLevels(); TestSyntax(); TestText(); TestLines();
         [NSFileManager.defaultManager removeItemAtPath:root error:nil];
         printf("%d checks, %d failed\n", checks, failures);
     }

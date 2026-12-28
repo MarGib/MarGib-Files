@@ -48,6 +48,25 @@ static const Preset presets[] = {
         [MGKindVideo] = 0x0E4D48, [MGKindCode] = 0x34357E, [MGKindDocument] = 0x26407A, [MGKindText] = 0x443F34, [MGKindOther] = 0x443F34 } },
 };
 
+// Source code: keyword, string, number, type, function, error. Also the same on Windows and Linux. System takes Light or Dark.
+static const struct { const char *name; uint32_t colors[6]; } codes[] = {
+    { "Light", { 0x9B2393, 0x1C6B2E, 0x9A4A00, 0x1F5FB4, 0x4A4AA8, 0xB3261E } },
+    { "Samurai", { 0x8C1C24, 0x225238, 0x6A400A, 0x573868, 0x2B3F86, 0x7D2C54 } },
+    { "Bamboo", { 0x1D5436, 0x56482B, 0x763900, 0x22437A, 0x4F3E69, 0x862923 } },
+    { "Sakura", { 0xA33057, 0x2D6546, 0x74503A, 0x35568F, 0x54489C, 0x94410A } },
+    { "Sepia", { 0x9D4629, 0x46632F, 0x7E500C, 0x2A6260, 0x47558A, 0x8F3B52 } },
+    { "Fjord", { 0x17608C, 0x1E6650, 0x7C4E08, 0x64468F, 0x3A4DA0, 0x9C2A34 } },
+    { "Lavender", { 0x6A42B8, 0x276446, 0x824A0C, 0x1A6076, 0x454CAE, 0x9E2647 } },
+    { "Dark", { 0xFF7AB2, 0x7FD88F, 0xFFB55A, 0x6CC7F5, 0xB9A5FF, 0xFF8A80 } },
+    { "Dark Ocean", { 0x38BDF8, 0x7EE2A8, 0xFBBF6B, 0xC4B5FD, 0xF9A8D4, 0xFF8F8F } },
+    { "Dracula", { 0xFF79C6, 0xF1FA8C, 0xBD93F9, 0x8BE9FD, 0x50FA7B, 0xFF8A8A } },
+    { "Solarized Dark", { 0xA5B825, 0x3FBFB2, 0xE08A5A, 0x5FB0E8, 0xD9A92B, 0xF0837F } },
+    { "High Contrast", { 0xFFD60A, 0x5CFF7A, 0xFFA94D, 0x6FD3FF, 0xE0A6FF, 0xFF8A80 } },
+    { "Matrix", { 0x00FF41, 0xB6E36A, 0xFFB52E, 0x5CC8FF, 0x7CE0A0, 0xFF7A6B } },
+    { "Orange", { 0xFF8A1F, 0x9BD45A, 0xC6C94F, 0x6FC3FF, 0xFF9E80, 0xFF7466 } },
+    { "Sahara", { 0x0C464E, 0x2D481A, 0x6E2A08, 0x253E76, 0x5A2C58, 0x7A2030 } },
+};
+
 static NSColor *RGB(uint32_t v) {
     return [NSColor colorWithSRGBRed:(v >> 16 & 255) / 255.0 green:(v >> 8 & 255) / 255.0 blue:(v & 255) / 255.0 alpha:1];
 }
@@ -144,6 +163,20 @@ static MGTheme *current;
     _newerTint = p->dark ? _info : p->selection ? RGB(0x2F7DF6) : NSColor.systemBlueColor;
     _differentTint = p->dark ? _warn : p->selection ? RGB(0xFF9500) : NSColor.systemOrangeColor;
     return self;
+}
+
+- (NSColor *)colorForRole:(MGRole)role {
+    if (role == MGRolePlain) return self.text;
+    if (role == MGRoleComment) return self.dim;
+    uint32_t light = codes[0].colors[role - MGRoleKeyword], dark = 0, own = 0;
+    for (size_t i = 0; i < sizeof codes / sizeof *codes; i++) {
+        if (!strcmp(codes[i].name, "Dark")) dark = codes[i].colors[role - MGRoleKeyword];
+        if (!strcmp(codes[i].name, _name.UTF8String)) own = codes[i].colors[role - MGRoleKeyword];
+    }
+    if (own) return RGB(own);
+    return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        return RGB([[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua] ? dark : light);
+    }];
 }
 
 - (NSColor *)selection:(NSColor **)letters {
