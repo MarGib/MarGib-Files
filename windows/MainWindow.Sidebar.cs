@@ -140,7 +140,7 @@ public partial class MainWindow
 
         AddHeading(T("Phones"));
         foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
-        if (_phones.Count == 0) AddPhoneRow(T("Copy photos and films…"), null);
+        if (_phones.Count == 0) AddPhoneRow(T("Photo Import"), null);
         MarkSidebar();
     }
 

@@ -60,7 +60,7 @@ internal sealed class PdfFile
     /// <summary>Null when the file is damaged or needs a password.</summary>
     public static PdfFile? Open(string path)
     {
-        try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(path))))); }
+        try { return new PdfFile(Wait(PdfDocument.LoadFromFileAsync(Wait(StorageFile.GetFileFromPathAsync(Path.GetFullPath(path)))))); }
         catch (Exception) { return null; }
     }
 
