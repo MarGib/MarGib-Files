@@ -13,7 +13,7 @@ use margib_core::phone::gvfs::Device;
 use margib_core::phone::journal::{self, Head, Journal};
 use margib_core::phone::line::{Line, Patience};
 use margib_core::phone::place::PhonePlace;
-use margib_core::phone::target::{Disk, RealDisk};
+use margib_core::phone::target::{Disk, RealDisk, inside_of, target_of};
 use margib_core::phone::task::Task;
 use margib_core::phone::{self, Item};
 use margib_core::place::{self, Place};
@@ -40,10 +40,7 @@ pub struct Source {
 pub struct Unfinished {
     pub journal: PathBuf,
     pub is_stopped: bool,
-    pub phone: String,
-    pub name: String,
-    pub target: PathBuf,
-    pub volume: String,
+    pub head: Head,
 }
 
 #[derive(Default)]
@@ -169,14 +166,14 @@ impl App {
         self.start_task(task.clone(), move || {
             std::fs::create_dir_all(&head.target)?;
             let volume = RealDisk.volume(&head.target).ok_or(std::io::ErrorKind::NotFound)?;
-            Journal::create(&journal::folder(), Head { volume, ..head }, &items)
+            Journal::create(&journal::folder(), Head { volume, inside: inside_of(&head.target), ..head }, &items)
         });
         task
     }
 
     /// Goes on with a task that did not come to its end.
     fn finish_task(self: &Rc<Self>, unfinished: &Unfinished) -> Arc<Task> {
-        let Unfinished { phone, name, target, journal, .. } = unfinished.clone();
+        let Unfinished { journal, head: Head { phone, phone_name: name, target, .. }, .. } = unfinished.clone();
         self.phones.unfinished.borrow_mut().retain(|u| u.journal != journal);
         let source = Source { title: name, is_phone: is_phone(&phone), address: phone };
         let task = Task::new(self.line_to(&source), &source.address, &source.title, &target);
@@ -209,12 +206,12 @@ impl App {
         let list = background(|| {
             let read = |(path, is_stopped): (PathBuf, bool)| {
                 let head = Journal::head_of(&path)?;
-                Some(Unfinished { journal: path, is_stopped, phone: head.phone, name: head.phone_name, target: head.target, volume: head.volume })
+                Some(Unfinished { journal: path, is_stopped, head })
             };
             journal::unfinished(&journal::folder()).into_iter().filter_map(read).collect::<Vec<_>>()
         })
         .await;
-        let is_running = |u: &Unfinished| self.phones.tasks.borrow().iter().any(|t| t.phone == u.phone);
+        let is_running = |u: &Unfinished| self.phones.tasks.borrow().iter().any(|t| t.phone == u.head.phone);
         let list: Vec<_> = list.into_iter().filter(|u| !is_running(u)).collect();
         if list.len() != self.phones.unfinished.borrow().len() {
             *self.phones.unfinished.borrow_mut() = list;
@@ -238,13 +235,13 @@ impl App {
 
     /// Work that was interrupted goes on by itself as soon as its phone and its disk are there.
     fn go_on(self: &Rc<Self>, found: &[Source]) {
-        let is_there = |u: &Unfinished| !is_phone(&u.phone) || found.iter().any(|s| s.address == u.phone);
+        let is_there = |u: &Unfinished| !is_phone(&u.head.phone) || found.iter().any(|s| s.address == u.head.phone);
         let ready: Vec<Unfinished> = self.phones.unfinished.borrow().iter().filter(|u| !u.is_stopped && is_there(u)).cloned().collect();
         for unfinished in ready {
             let app = self.clone();
             spawn(async move {
-                let (target, volume) = (unfinished.target.clone(), unfinished.volume.clone());
-                let has_disk = background(move || RealDisk.volume(&target).as_ref() == Some(&volume)).await;
+                let head = unfinished.head.clone();
+                let has_disk = background(move || target_of(&RealDisk, &head).is_some()).await;
                 // Another change may have begun it meanwhile
                 if has_disk && app.phones.unfinished.borrow().iter().any(|u| u.journal == unfinished.journal) {
                     app.finish_task(&unfinished);

@@ -47,6 +47,8 @@ pub struct Head {
     /// The disk with the copies by its own number, see [`super::target::Disk::volume`]
     pub volume: String,
     pub target: PathBuf,
+    /// The same path without the place where the disk was attached
+    pub inside: Option<PathBuf>,
     pub started: i64,
     pub memo: String,
 }
@@ -168,7 +170,7 @@ impl Journal {
         };
         let mut journal = Journal { path, head, files: Vec::new(), is_finished: false, is_stopped: false, out: Some(out) };
         let h = &journal.head;
-        let line = object([
+        let mut line = object([
             ("k", text("head")),
             ("version", number(1)),
             ("phone", text(&h.phone)),
@@ -178,6 +180,9 @@ impl Journal {
             ("started", number(h.started)),
             ("memo", text(&h.memo)),
         ]);
+        if let Some(inside) = &h.inside {
+            line.insert("inside".into(), text(inside.to_string_lossy()));
+        }
         let mut lines = vec![line];
         lines.extend(items.iter().map(|i| object([("k", text("file")), ("path", text(&i.path)), ("size", number(i.size as i64)), ("modified", number(i.modified))])));
         // The number of files tells whether the list is whole
@@ -223,6 +228,7 @@ impl Journal {
                     phone_name: get_text(line, "name")?,
                     volume: get_text(line, "volume")?,
                     target: get_text(line, "target")?.into(),
+                    inside: get_text(line, "inside").map(PathBuf::from),
                     started: get_number(line, "started")?,
                     memo: get_text(line, "memo")?,
                 };

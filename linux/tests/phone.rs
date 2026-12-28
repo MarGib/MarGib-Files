@@ -8,7 +8,7 @@ use margib_core::phone::journal::{self, CHUNK, Head, History, Journal, State};
 use margib_core::phone::line::{Line, Patience, Rank};
 use margib_core::phone::order::{Folders, Order};
 use margib_core::phone::place::{MEDIA, PhonePlace};
-use margib_core::phone::target::{Disk, RealDisk, Room};
+use margib_core::phone::target::{Disk, RealDisk, Room, target_of};
 use margib_core::phone::{Away, Entry, Item, Phone, Session, Tried, Trouble, scan};
 use margib_core::place::Place as _;
 use margib_core::{Cancel, phone};
@@ -364,16 +364,29 @@ struct Bad {
     /// How many times it was taken out, or a cloud
     taken_out: AtomicUsize,
     is_cloud: bool,
+    /// Where it is attached, when a test moves it
+    place: Mutex<Option<PathBuf>>,
+    settled: AtomicUsize,
 }
 
 impl Disk for Bad {
-    fn volume(&self, _: &Path) -> Option<String> {
+    fn volume(&self, path: &Path) -> Option<String> {
+        if self.place.lock().unwrap().as_ref().is_some_and(|p| !path.starts_with(p)) {
+            return Some("system".into());
+        }
         let left = self.away_for.load(SeqCst);
         if left > 0 {
             self.away_for.store(left - 1, SeqCst);
             return self.other.load(SeqCst).then(|| "other".into());
         }
         Some("disk".into())
+    }
+    fn find(&self, volume: &str, inside: &Path) -> Option<PathBuf> {
+        self.place.lock().unwrap().as_ref().filter(|_| volume == "disk").map(|p| p.join(inside))
+    }
+    fn settle(&self, _: &Path) -> Result<()> {
+        self.settled.fetch_add(1, SeqCst);
+        Ok(())
     }
     fn attached(&self, _: &Path) -> Option<String> {
         (!self.is_cloud).then(|| format!("disk {}", self.taken_out.load(SeqCst)))
@@ -627,6 +640,96 @@ fn a_disk_that_is_full_away_or_lies() {
     let mut journal = start(&place, &phone);
     assert!(matches!(Work::default().run(&line, &Bad { fails: AtomicUsize::new(2), ..Default::default() }, &mut journal, &nothing).0, End::Done));
     assert_eq!(verify(&phone, &journal), 0);
+}
+
+#[test]
+fn the_disk_comes_back_at_another_place() {
+    let phone = Fake::new(8, mixed_set());
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let place = Place::new("moved");
+    let (first, second) = (place.0.join("DISK"), place.0.join("DISK1"));
+    fs::create_dir_all(first.join("Photos")).unwrap();
+    let head = Head { phone: "serial".into(), volume: "disk".into(), target: first.join("Photos"), inside: Some("Photos".into()), ..Default::default() };
+    let mut journal = Journal::create(&place.0.join("journal"), head, &phone.items()).unwrap();
+    let disk = Bad { place: Mutex::new(Some(first.clone())), ..Default::default() };
+    // Once while copying and once back again while the copies are being read
+    let tell = |p: &Progress| {
+        let (from, to) = if p.now == Now::Checking { (&second, &first) } else { (&first, &second) };
+        let is_time = p.files_done == 12 && disk.place.lock().unwrap().as_ref() == Some(from);
+        if is_time {
+            fs::rename(from, to).unwrap();
+            *disk.place.lock().unwrap() = Some(to.clone());
+        }
+    };
+    let (end, checked) = Work::default().run(&line, &disk, &mut journal, &tell);
+    assert!(matches!(end, End::Done), "{end:?}");
+    assert_eq!((verify(&phone, &journal), checked.len()), (0, journal.files.len()));
+    assert!(!second.exists() && journal.head.target == first.join("Photos"));
+    assert!(checked.iter().all(|c| c.copy.path.starts_with(&first)));
+
+    // The next start of the program finds it too
+    let journal = Journal::open(&journal.path).unwrap();
+    fs::rename(&first, &second).unwrap();
+    *disk.place.lock().unwrap() = Some(second.clone());
+    assert_eq!(target_of(&disk, &journal.head), Some(second.join("Photos")));
+}
+
+#[test]
+fn a_removed_work_folder_is_made_again() {
+    let phone = Fake::new(9, mixed_set());
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let place = Place::new("parts");
+    let mut journal = start(&place, &phone);
+    let (told, copies) = (AtomicUsize::new(0), place.0.join("copies"));
+    let tell = |p: &Progress| {
+        if p.now == Now::Copying && told.fetch_add(1, SeqCst) % 37 == 7 {
+            let _ = fs::remove_dir_all(copies.join(".margib-part"));
+        }
+    };
+    let (end, checked) = Work::default().run(&line, &Bad::default(), &mut journal, &tell);
+    assert!(matches!(end, End::Done), "{end:?}");
+    assert!(told.load(SeqCst) > 40);
+    assert_eq!((verify(&phone, &journal), checked.len()), (0, journal.files.len()));
+}
+
+/// After a power cut the journal can say more than the disk holds.
+#[test]
+fn copies_are_read_again_after_a_power_cut() {
+    let phone = Fake::new(10, mixed_set());
+    let line = Line::new(Arc::new(Phoned(phone.clone())), PATIENCE);
+    let place = Place::new("power");
+    let mut journal = start(&place, &phone);
+    let work = Work::default();
+    let tell = |p: &Progress| {
+        if p.files_done == 20 {
+            work.control.stop();
+        }
+    };
+    assert!(matches!(work.run(&line, &Bad::default(), &mut journal, &tell).0, End::Cancelled));
+    let mut journal = Journal::open(&journal.path).unwrap();
+    let copies: Vec<PathBuf> = journal.files.iter().filter_map(|f| f.state.place()).map(|p| journal.head.target.join(p)).collect();
+    assert!(copies.len() >= 15);
+    for (n, path) in copies.iter().enumerate() {
+        let file = File::options().write(true).open(path).unwrap();
+        let data = file.metadata().unwrap();
+        match n % 4 {
+            // Zeros of the right size and date, half of a file, no file
+            0 => {
+                file.set_len(0).unwrap();
+                file.set_len(data.len()).unwrap();
+            }
+            1 => file.set_len(data.len() / 2).unwrap(),
+            2 => fs::remove_file(path).unwrap(),
+            _ => {}
+        }
+        file.set_modified(data.modified().unwrap()).unwrap();
+    }
+    fs::remove_dir_all(journal.head.target.join(".margib-part")).unwrap();
+    let disk = Bad::default();
+    let (end, checked) = Work::default().run(&line, &disk, &mut journal, &nothing);
+    assert!(matches!(end, End::Done), "{end:?}");
+    assert_eq!((verify(&phone, &journal), checked.len()), (0, journal.files.len()));
+    assert!(disk.settled.load(SeqCst) >= 2);
 }
 
 #[test]
@@ -1135,7 +1238,7 @@ fn killed_while_deleting() {
         }
         nothing_is_lost(&before, &phone, &Journal::open(&journal.path).unwrap());
         let now = phone.files.lock().unwrap().len();
-        (killed, idle) = if now < left { (killed + usize::from(!is_done), idle) } else { (killed, idle + 1) };
+        (killed, idle) = if now < left { (killed + usize::from(!is_done), idle.saturating_sub(1)) } else { (killed, idle + 1) };
         assert!(idle < 100);
         left = now;
     }

@@ -168,6 +168,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 - Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
+- Das gilt auch für das Laufwerk mit den Kopien: Schließe es wieder an, und das Kopieren geht von selbst weiter. Nach einem Stromausfall macht die App beim nächsten Start weiter und liest alles noch einmal, was sie schon kopiert hatte.
 - Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].
 - Nach dem Kopieren wird jede Datei noch einmal vom Laufwerk gelesen und mit dem verglichen, was das Telefon gesendet hat. [Show the report] nennt jede Datei, auch die nicht kopierten, und den Grund.
 - Nach dem Kopieren entscheidest du, was mit den Dateien auf dem Telefon geschieht. Zuerst ist immer [Keep on the phone] gewählt. [Delete files with a verified copy from the phone] zeigt, wie viele Dateien es sind, und fragt noch einmal. Gelöschte Dateien kommen nicht in den Papierkorb des Telefons.

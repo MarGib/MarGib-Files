@@ -21,7 +21,7 @@ impl Mount {
     }
 }
 
-fn mounts() -> Vec<Mount> {
+pub fn mounts() -> Vec<Mount> {
     let list = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
     list.split(|b| *b == b'\n').filter_map(mount).collect()
 }

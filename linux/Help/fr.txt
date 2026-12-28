@@ -168,6 +168,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 - Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
+- Il en va de même pour le disque des copies : rebranchez-le et la copie reprend d’elle-même. Après une coupure de courant, l’application reprend à son prochain démarrage et relit tout ce qu’elle avait déjà copié.
 - Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
 - Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
 - Après la copie, vous décidez du sort des fichiers du téléphone. [Keep on the phone] est toujours choisi au départ. [Delete files with a verified copy from the phone] montre le nombre de fichiers et demande encore une fois. Les fichiers supprimés ne vont pas dans la corbeille du téléphone.

@@ -168,6 +168,7 @@ One window shows all files that exist on both sides, with date and size, and say
 - Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
+- The same goes for the disk with the copies: plug it in again and copying goes on by itself. After a power cut the app goes on at its next start and first reads again everything it had copied.
 - You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
 - After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
 - After copying you decide what happens to the files on the phone. [Keep on the phone] is always chosen at first. [Delete files with a verified copy from the phone] shows how many files there are and asks once more. Deleted files do not go to the Trash of the phone.

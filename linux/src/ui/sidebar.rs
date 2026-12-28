@@ -262,7 +262,7 @@ impl App {
         for unfinished in waiting.into_iter().filter(|u| u.is_stopped) {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
             line.append(&Icon::new("play", 17));
-            line.append(&label(&tf("Finish: {0}", &[&unfinished.name]), "name"));
+            line.append(&label(&tf("Finish: {0}", &[&unfinished.head.phone_name]), "name"));
             self.row(&line, t("Goes on with copying from where it stopped"), move |app, _| app.show_task(&unfinished));
         }
         bar.heading(t("Disks"));

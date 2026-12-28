@@ -168,6 +168,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 - Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. `Mezerník` soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
 - Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
 - Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
+- Totéž platí pro disk s kopiemi: znovu ho připojte a kopírování bude samo pokračovat. Po výpadku proudu aplikace pokračuje při dalším spuštění a znovu přečte vše, co už zkopírovala.
 - Okno můžete skrýt nebo program zavřít. Kopírování pokračuje tam, kde se zastavilo: klikněte na [Finish] v bočním panelu.
 - Po zkopírování se každý soubor znovu přečte z disku a porovná s tím, co telefon poslal. [Show the report] ukáže každý soubor, i ty, které se nepodařilo zkopírovat, a proč.
 - Po zkopírování rozhodnete, co bude se soubory v telefonu. Na začátku je vždy zvoleno [Keep on the phone]. [Delete files with a verified copy from the phone] ukáže, kolik souborů to je, a zeptá se ještě jednou. Smazané soubory nejdou do koše telefonu.

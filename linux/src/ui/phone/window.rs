@@ -1191,15 +1191,7 @@ impl Window {
     }
 
     fn go_on(self: &Rc<Self>, outcome: &Outcome) {
-        let head = &outcome.journal.head;
-        let unfinished = super::Unfinished {
-            journal: outcome.journal.path.clone(),
-            is_stopped: false,
-            phone: head.phone.clone(),
-            name: head.phone_name.clone(),
-            target: head.target.clone(),
-            volume: head.volume.clone(),
-        };
+        let unfinished = super::Unfinished { journal: outcome.journal.path.clone(), is_stopped: false, head: outcome.journal.head.clone() };
         let task = self.app.finish_task(&unfinished);
         self.follow(task);
     }

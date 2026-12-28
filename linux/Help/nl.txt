@@ -168,6 +168,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - Klik op de telefoon in de navigatiekolom om hem als een schijf in het paneel te openen. `Spatie` toont een bestand en `F5` kopieert het naar het andere paneel. Een groen vinkje in “Alle foto’s en video’s” betekent dat de kopie nog op de computer staat.
 - Foto’s die al in de map staan, worden overgeslagen. Je kunt de import dus altijd herhalen.
 - Als de kabel losraakt of de telefoon zich vergrendelt, wacht het kopiëren en gaat het midden in hetzelfde bestand verder.
+- Dat geldt ook voor de schijf met de kopieën: sluit hem weer aan en het kopiëren gaat vanzelf verder. Na een stroomstoring gaat de app bij de volgende start verder en leest alles wat al gekopieerd was opnieuw.
 - Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.
 - Na het kopiëren wordt elk bestand opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. [Show the report] toont elk bestand, ook wat niet kon worden gekopieerd, en waarom.
 - Na het kopiëren beslis je wat er met de bestanden op de telefoon gebeurt. Eerst is altijd [Keep on the phone] gekozen. [Delete files with a verified copy from the phone] toont hoeveel bestanden het zijn en vraagt het nog een keer. Verwijderde bestanden komen niet in de prullenbak van de telefoon.

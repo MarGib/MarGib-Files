@@ -5,7 +5,7 @@ use super::erase::Checked;
 use super::journal::{CHUNK, History, Journal, Known, State, Sum};
 use super::line::{Line, Rank};
 use super::order::{Folders, Order, date_of, is_film, safe_name};
-use super::target::{Disk, part_folder};
+use super::target::{Disk, part_folder, target_of};
 use super::there::{Stamp, There, key, known_in, stamp_of};
 use super::{Away, Item, Tried, Trouble, date};
 use crate::Cancel;
@@ -231,7 +231,6 @@ fn reason(trouble: Trouble) -> String {
 impl Run<'_> {
     fn everything(&mut self) -> Result<(), End> {
         self.wait_for_disk()?;
-        self.with_disk(|r| Ok(fs::create_dir_all(&r.parts)?))?;
         self.look_around();
         // The photo goes first, because its date is the date of the whole unit
         let rank = |n: &usize| match kind_of(self.item(*n).name()) {
@@ -255,10 +254,12 @@ impl Run<'_> {
             self.round(&postponed, false)?;
         }
         if self.task.checks && !self.task.control.skips_check() {
+            self.settle()?;
             self.check_all()?;
         }
         let _ = fs::remove_dir_all(self.parts.join("bad"));
         self.remove_parts();
+        self.settle()?;
         self.with_disk(|r| Ok(r.task.journal.finish()?))
     }
 
@@ -356,8 +357,29 @@ impl Run<'_> {
 
     // ── Patience ──
 
-    fn has_disk(&self) -> bool {
-        self.task.disk.volume(&self.target).as_ref() == Some(&self.task.journal.head.volume)
+    fn has_disk(&mut self) -> bool {
+        let Some(target) = target_of(self.task.disk, &self.task.journal.head) else { return false };
+        if target != self.target {
+            self.move_to(target);
+        }
+        true
+    }
+
+    /// The disk came back at another place.
+    fn move_to(&mut self, target: PathBuf) {
+        let old = std::mem::replace(&mut self.target, target.clone());
+        let moved = |path: &PathBuf| path.strip_prefix(&old).map_or_else(|_| path.clone(), |p| target.join(p));
+        self.used = self.used.iter().map(moved).collect();
+        self.bad = self.bad.iter().map(moved).collect();
+        self.parts = part_folder(&target);
+        if !self.is_plain() {
+            self.there = There::read(&target, &self.task.control.cancel);
+        }
+        self.task.journal.head.target = target;
+    }
+
+    fn settle(&mut self) -> Result<(), End> {
+        self.with_disk(|r| Ok(r.task.disk.settle(&r.target)?))
     }
 
     fn wait_for_disk(&mut self) -> Result<(), End> {
@@ -512,6 +534,8 @@ impl Run<'_> {
     // ── One file ──
 
     fn one(&mut self, n: usize, is_again: bool) -> Tried<()> {
+        // It is made again when somebody removed it, or when the disk was away
+        fs::create_dir_all(&self.parts)?;
         let item = self.item(n).clone();
         let has_begun = !self.task.journal.files[n].sums.is_empty();
         if !has_begun
@@ -838,6 +862,7 @@ impl Run<'_> {
         for (place, files) in bad {
             self.put_aside(&place, &files)?;
             let failed = self.round(&files, true)?;
+            self.settle()?;
             for n in files.iter().filter(|n| !failed.contains(n)) {
                 let Some(place) = self.task.journal.files[*n].state.place().map(str::to_string) else { continue };
                 if !self.is_good(&place, &[*n])? {
@@ -851,8 +876,9 @@ impl Run<'_> {
     /// Whether the disk holds what the phone sent.
     fn is_good(&mut self, place: &str, files: &[usize]) -> Result<bool, End> {
         let n = files[0];
-        let path = self.target.join(place);
+        let mut refusals = 0;
         loop {
+            let path = self.target.join(place);
             self.say(Now::Checking);
             self.task.control.gate(|| self.say(Now::Paused)).map_err(|_| End::Cancelled)?;
             let sums = &self.task.journal.files[n].sums;
@@ -877,6 +903,12 @@ impl Run<'_> {
             }
             if !self.has_disk() {
                 self.wait_for_disk()?;
+                continue;
+            }
+            // A disk that was away for a moment is not a wrong copy
+            if result.is_err() && refusals < ATTEMPTS && self.target.join(place).exists() {
+                self.sleep(self.task.pauses[refusals.min(self.task.pauses.len() - 1)])?;
+                refusals += 1;
                 continue;
             }
             if self.task.control.is_paused() && !is_all {

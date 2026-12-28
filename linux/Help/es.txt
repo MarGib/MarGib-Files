@@ -168,6 +168,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 - Haz clic en el teléfono de la barra lateral para abrirlo en el panel como un disco. `Espacio` muestra un archivo y `F5` lo copia al otro panel. Una marca verde en «Todas las fotos y vídeos» significa que la copia sigue en el ordenador.
 - Las fotos que ya están en la carpeta se omiten, así que puedes repetir la importación cuando quieras.
 - Si el cable se suelta o el teléfono se bloquea, la copia espera y sigue en medio del mismo archivo.
+- Lo mismo vale para el disco con las copias: vuelve a conectarlo y la copia sigue sola. Después de un corte de luz, la aplicación continúa la próxima vez que se inicia y vuelve a leer todo lo que ya había copiado.
 - Puedes ocultar la ventana o cerrar el programa. La copia sigue donde se detuvo: haz clic en [Finish] en la barra lateral.
 - Después de copiar, cada archivo se lee otra vez del disco y se compara con lo que envió el teléfono. [Show the report] muestra cada archivo, también los que no se pudieron copiar, y por qué.
 - Después de copiar decides qué pasa con los archivos del teléfono. Al principio siempre está elegido [Keep on the phone]. [Delete files with a verified copy from the phone] muestra cuántos archivos son y pregunta una vez más. Los archivos eliminados no van a la papelera del teléfono.

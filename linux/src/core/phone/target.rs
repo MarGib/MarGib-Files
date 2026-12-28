@@ -1,5 +1,6 @@
 //! The disk that gets the copies. It is asked to write for sure, and to read again what it really holds.
 
+use super::journal::Head;
 use crate::disks;
 use rustix::fs::{Advice, OFlags, fadvise};
 use std::fs::{File, OpenOptions};
@@ -26,12 +27,16 @@ pub struct Room {
 pub trait Disk: Sync {
     /// The disk itself, not the place where it is attached. None when it is not there.
     fn volume(&self, path: &Path) -> Option<String>;
+    /// Where a folder of a disk is now. A disk that comes back can get another place: "DISK1" after "DISK".
+    fn find(&self, volume: &str, inside: &Path) -> Option<PathBuf>;
     /// Changes when the disk was taken out. None when nobody can tell what is really stored: a server, a cloud.
     fn attached(&self, path: &Path) -> Option<String>;
     fn room(&self, path: &Path) -> Option<Room>;
     fn write(&self, file: &mut File, bytes: &[u8]) -> Result<()>;
     /// Only what this has confirmed may be written into the journal.
     fn sync(&self, file: &File) -> Result<()>;
+    /// Names, too, are on the disk for sure, so a power cut takes nothing away.
+    fn settle(&self, folder: &Path) -> Result<()>;
     /// Reads a file piece by piece past the memory of the system.
     fn read_again(&self, path: &Path, piece: usize, each: &mut dyn FnMut(&[u8]) -> bool) -> Result<()>;
 }
@@ -51,9 +56,30 @@ fn volume_of(path: &Path) -> Option<String> {
     Some(own.map_or_else(|| format!("{} {}", mount.source.display(), mount.point.display()), |l| l.file_name().to_string_lossy().into_owned()))
 }
 
+/// The path as its disk knows it, without the place where the disk is attached.
+pub fn inside_of(path: &Path) -> Option<PathBuf> {
+    let path = path.canonicalize().ok()?;
+    Some(path.strip_prefix(disks::mount_of(&path)?.point).ok()?.into())
+}
+
+/// Where the copies of a task are now. None while their disk is not there.
+pub fn target_of(disk: &dyn Disk, head: &Head) -> Option<PathBuf> {
+    if disk.volume(&head.target).as_ref() == Some(&head.volume) {
+        return Some(head.target.clone());
+    }
+    disk.find(&head.volume, head.inside.as_deref()?)
+}
+
 impl Disk for RealDisk {
     fn volume(&self, path: &Path) -> Option<String> {
         volume_of(existing(path)?)
+    }
+
+    fn find(&self, volume: &str, inside: &Path) -> Option<PathBuf> {
+        let device = std::fs::canonicalize(Path::new("/dev/disk/by-uuid").join(volume)).ok()?;
+        let is_its = |m: &disks::Mount| !disks::is_built_in(&m.point) && std::fs::canonicalize(&m.source).is_ok_and(|d| d == device);
+        let path = disks::mounts().into_iter().find(is_its)?.point.join(inside);
+        (self.volume(&path)? == volume).then_some(path)
     }
 
     fn attached(&self, path: &Path) -> Option<String> {
@@ -86,6 +112,10 @@ impl Disk for RealDisk {
 
     fn sync(&self, file: &File) -> Result<()> {
         file.sync_all()
+    }
+
+    fn settle(&self, folder: &Path) -> Result<()> {
+        Ok(rustix::fs::syncfs(File::open(folder)?)?)
     }
 
     fn read_again(&self, path: &Path, piece: usize, each: &mut dyn FnMut(&[u8]) -> bool) -> Result<()> {
