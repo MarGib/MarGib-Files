@@ -155,8 +155,8 @@ impl Viewer {
             glib::Propagation::Proceed
         });
         self.window.add_controller(keys);
-        let own = self.clone();
-        self.window.connect_close_request(move |_| own.close());
+        let own = Rc::downgrade(self);
+        self.window.connect_close_request(move |_| own.upgrade().map_or(glib::Propagation::Proceed, |viewer| viewer.close()));
     }
 
     fn close(self: &Rc<Self>) -> glib::Propagation {

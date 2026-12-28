@@ -538,11 +538,15 @@ impl CodeView {
     pub fn show_place(&self, span: &Span) {
         self.select(span);
         let buffer = self.buffer();
-        let area = self.iter_location(&buffer.iter_at_offset(span.start));
-        let screen = self.visible_rect();
-        let is_seen = area.y() >= screen.y() && area.y() + area.height() <= screen.y() + screen.height();
         let mark = buffer.get_insert();
-        self.scroll_to_mark(&mark, 0.02, !is_seen, 0.0, 0.4);
+        let (area, screen) = (self.iter_location(&buffer.iter_at_mark(&mark)), self.visible_rect());
+        if (area.y() < screen.y() || area.y() + area.height() > screen.y() + screen.height())
+            && let Some(vertical) = self.vadjustment()
+        {
+            // At once and not in an animation, which misses: lines on the way get their heights only as it goes on
+            vertical.set_value(area.y() as f64 - vertical.page_size() * 0.4);
+        }
+        self.scroll_mark_onscreen(&mark);
     }
 
     /// The lines that the selection touches, without the end of the last one. A selection that ends at the
