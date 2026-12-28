@@ -33,6 +33,17 @@ fn newest_version_with_a_package_is_found() {
     assert_eq!(newest("<html>", "1.0", None), None);
 }
 
+/// The first package for Ubuntu joins a release that had only the other systems.
+#[test]
+fn a_trial_version_finds_the_final_one() {
+    let sig = format!("{FILE}.sig");
+    let others = ["MarGibFiles-macOS.dmg", "MarGibFiles-macOS.dmg.sig", "MarGibFiles.exe"];
+    assert_eq!(newest(&format!("[{}]", release("v3.2.1", &others, "")), "3.2.1~beta9", None), None);
+    let answer = format!("[{}]", release("v3.2.1", &[&others[..], &[FILE, &sig]].concat(), ""));
+    assert_eq!(newest(&answer, "3.2.1~beta9", None).unwrap().version, "3.2.1");
+    assert_eq!(newest(&answer, "3.2.1", None), None);
+}
+
 #[test]
 fn versions_have_an_order() {
     assert_eq!(compare("3.10.0", "3.9"), Some(Greater));
