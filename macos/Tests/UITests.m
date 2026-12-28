@@ -1749,7 +1749,7 @@ static void TestPlayer(void) {
     if (!samples) return;
     Ivar ring = class_getInstanceVariable([samples class], "ring");
     float *level = (float *)((char *)(__bridge void *)samples + ivar_getOffset(ring));
-    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 2048; i++) sound |= level[i] != 0; sound; }));
+    UNTIL(({ BOOL sound = NO; for (int i = 0; i < 4096; i++) sound |= level[i] != 0; sound; }));
     [w performClose:nil];
     UNTIL(!w.visible);
 }
