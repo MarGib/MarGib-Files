@@ -154,6 +154,7 @@ progressbar.full progress { background: @bad; }
 .code columnview { font-family: monospace; font-size: 12px; }
 .code columnview listview > row > cell { padding: 1px 6px; }
 checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
+checkbutton check:indeterminate { background: @button; border-color: @button; -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); -gtk-icon-size: 11px; }
 checkbutton check:checked { background: @button; border-color: @button; }
 
 /* Git */

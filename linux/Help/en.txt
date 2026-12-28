@@ -234,6 +234,24 @@ Files encrypted here open in the version for macOS, and the other way round.
 - Passwords are saved only if you choose [Remember in the keyring]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
 - When the app cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
 
+# git Git
+When the folder belongs to a Git repository, the path shows its branch, for example `main ●5 ↑2`: 5 changed files and 2 commits to send. `↓` stands for commits to pull. Click it to check the server, pull, push or switch the branch.
+| `M` `N` `R` | A changed, new or renamed file. `•` marks a folder with changes inside.
+| `!` | A conflict: Git could not join two versions. Finish it in the Terminal.
+^gitWindow: | Shows the changes, records the ones you tick and keeps the history and the branches. `Ctrl+Enter` commits.
+^gitDiff: | Compares the selected file with the last commit.
+^gitHistory: | Lists the commits that touched the selected file or folder.
+^gitChanged: | Puts only the changed files into the panel.
+^gitFetch: | Asks the server whether there is anything new. It does not change your files.
+^gitPull: | Takes new commits from the server.
+^gitPush: | Sends your commits to the server.
+^gitLink: | Copies the address of the file on GitHub, to send it to somebody.
+^gitRestore: | Goes back to the version from the last commit. The present one goes to the Trash.
+- A commit stays on your computer until you push it. Files that may hold a password or a key are not ticked.
+- Some repositories run programs of their own. The app asks about them first: [Do you trust this repository?] You can take your trust back in the settings.
+- The app uses the Git of the system and never asks for your password. Log in once in the Terminal, for example with `gh auth login`.
+> Switches in {settings:}: [Show Git in folders] and [Files that Git ignores are pale].
+
 # commands Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in the Terminal.
 ^terminalHere: | Opens the Terminal in the current folder.

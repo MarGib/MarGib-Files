@@ -127,8 +127,8 @@ impl GitWindow {
         window.set_application(app.window.application().as_ref());
         window.add_css_class("git");
         body.set_spacing(8);
-        let plain = |title: &str, class: &str| button(title, class, || ());
-        let (edit, restore) = (plain(&format!("{} F4", t("Edit")), "button"), plain(t("Restore Last Version…"), "button"));
+        let make = |title: &str, class: &str| button(title, class, || ());
+        let (edit, restore) = (make(&format!("{} F4", t("Edit")), "button"), make(t("Restore Last Version…"), "button"));
         let wrapped = |class: &str| gtk::Label::builder().xalign(0.0).wrap(true).css_classes([class]).build();
         let own = Rc::new(GitWindow {
             app: app.clone(),
@@ -137,9 +137,9 @@ impl GitWindow {
             name: PathBar::default(),
             tabs: TABS.iter().map(|(_, title)| gtk::ToggleButton::builder().label(t(title)).css_classes(["segment"]).build()).collect(),
             pages: gtk::Stack::builder().vexpand(true).build(),
-            server: SERVER.iter().map(|(id, _)| (*id, plain("", "button"))).collect(),
+            server: SERVER.iter().map(|(id, _)| (*id, make("", "button"))).collect(),
             note: label("", "status"),
-            stop: plain(t("Cancel"), "button"),
+            stop: make(t("Cancel"), "button"),
             work: Default::default(),
             said: Default::default(),
             files: Files::new(true),
@@ -148,8 +148,8 @@ impl GitWindow {
             message: gtk::TextView::builder().wrap_mode(gtk::WrapMode::WordChar).accepts_tab(false).css_classes(["message"]).build(),
             hint: gtk::Label::builder().label(t("Describe the changes")).halign(gtk::Align::Start).valign(gtk::Align::Start).can_target(false).css_classes(["hint"]).build(),
             author: wrapped("small"),
-            commit: plain("", "primary"),
-            commit_and_push: plain(t("Commit and Push"), "button"),
+            commit: make("", "primary"),
+            commit_and_push: make(t("Commit and Push"), "button"),
             diff: DiffPane::new(app, &[&edit, &restore]),
             edit,
             restore,
@@ -159,9 +159,9 @@ impl GitWindow {
             is_committing: Default::default(),
             list_number: Default::default(),
             diff_number: Default::default(),
-            log: Table::new(&[column(t("Description"), 0), column(t("Author|column"), 110), column(t("Date|column"), 122)], false),
+            log: Table::new(&[column(t("Description"), 0), column(t("Author|column"), 104), column(t("Date|column"), 134)], false),
             log_name: label("", "dim"),
-            log_all: plain(t("Whole Repository"), "chip"),
+            log_all: make(t("Whole Repository"), "chip"),
             commits: Default::default(),
             log_path: Default::default(),
             log_number: Default::default(),
@@ -171,7 +171,7 @@ impl GitWindow {
             old_files: Files::new(false),
             old_diff: DiffPane::new(app, &[]),
             branches: Table::new(&[column(t("Branch"), 0), column(t("Server|column"), 300), column(t("Last commit"), 140)], false),
-            switch: plain(t("Switch"), "primary"),
+            switch: make(t("Switch"), "primary"),
             listed: Default::default(),
         });
         own.lay_out(&body);
@@ -181,7 +181,7 @@ impl GitWindow {
 
     fn lay_out(self: &Rc<Self>, body: &gtk::Box) {
         let head = gtk::CenterBox::new();
-        self.name.set_size_request(260, 28);
+        self.name.set_size_request(260, 32);
         self.name.show(vec![(self.repo.name(), self.repo.place.root.clone())]);
         head.set_start_widget(Some(&self.name));
         let tabs = gtk::Box::builder().css_classes(["segments"]).valign(gtk::Align::Center).build();
@@ -241,7 +241,7 @@ impl GitWindow {
         }
         below.append(&line);
         left.append(&below);
-        side_by_side(&left, &self.diff.root)
+        side_by_side(&left, &self.diff.root, 360)
     }
 
     fn lay_out_history(&self) -> gtk::Paned {
@@ -269,7 +269,7 @@ impl GitWindow {
         about.append(&self.old_files.root);
         right.append(&about);
         right.append(&self.old_diff.root);
-        side_by_side(&left, &right)
+        side_by_side(&left, &right, 470)
     }
 
     fn lay_out_branches(self: &Rc<Self>) -> gtk::Box {
@@ -738,10 +738,10 @@ impl GitWindow {
 }
 
 /// The lists on the left, narrower than what they show.
-fn side_by_side(left: &impl IsA<gtk::Widget>, right: &impl IsA<gtk::Widget>) -> gtk::Paned {
+fn side_by_side(left: &impl IsA<gtk::Widget>, right: &impl IsA<gtk::Widget>, width: i32) -> gtk::Paned {
     left.set_size_request(300, -1);
     right.set_size_request(420, -1);
-    let line = gtk::Paned::builder().shrink_start_child(false).shrink_end_child(false).resize_start_child(false).position(360).build();
+    let line = gtk::Paned::builder().shrink_start_child(false).shrink_end_child(false).resize_start_child(false).position(width).build();
     line.set_start_child(Some(left));
     line.set_end_child(Some(right));
     line

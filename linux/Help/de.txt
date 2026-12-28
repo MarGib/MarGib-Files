@@ -234,6 +234,24 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 - Passwörter werden nur gesichert, wenn du [Remember in the keyring] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
 - Kann die App das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
 
+# git Git
+Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beispiel `main ●5 ↑2`: 5 geänderte Dateien und 2 Commits zum Senden. `↓` steht für Commits zum Holen. Klicken Sie darauf, um den Server zu prüfen, zu holen, zu senden oder den Branch zu wechseln.
+| `M` `N` `R` | Eine geänderte, neue oder umbenannte Datei. `•` kennzeichnet einen Ordner mit Änderungen darin.
+| `!` | Ein Konflikt: Git konnte zwei Versionen nicht verbinden. Schließen Sie das im Terminal ab.
+^gitWindow: | Zeigt die Änderungen, nimmt die angehakten in einen Commit auf und enthält Verlauf und Branches. `Ctrl+Enter` committet.
+^gitDiff: | Vergleicht die ausgewählte Datei mit dem letzten Commit.
+^gitHistory: | Listet die Commits auf, die die ausgewählte Datei oder den Ordner betreffen.
+^gitChanged: | Zeigt im Fensterbereich nur die geänderten Dateien.
+^gitFetch: | Fragt den Server, ob es etwas Neues gibt. Ihre Dateien ändern sich nicht.
+^gitPull: | Holt neue Commits vom Server.
+^gitPush: | Sendet Ihre Commits an den Server.
+^gitLink: | Kopiert die Adresse der Datei auf GitHub, um sie jemandem zu schicken.
+^gitRestore: | Kehrt zur Version aus dem letzten Commit zurück. Die jetzige kommt in den Papierkorb.
+- Ein Commit bleibt auf Ihrem Computer, bis Sie ihn senden. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
+- Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen können Sie in den Einstellungen zurücknehmen.
+- Die App verwendet das Git des Systems und fragt nie nach Ihrem Passwort. Melden Sie sich einmal im Terminal an, zum Beispiel mit `gh auth login`.
+> Schalter unter {settings:}: [Show Git in folders] und [Files that Git ignores are pale].
+
 # commands Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd Ordner` wechselt den Ordner, alles andere läuft im Terminal.
 ^terminalHere: | Öffnet das Terminal im aktuellen Ordner.

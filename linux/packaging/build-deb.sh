@@ -45,7 +45,7 @@ Architecture: $arch
 Maintainer: Mariusz Gibki <margib@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
 Depends: $needs, pkexec, polkitd
-Recommends: gvfs, gvfs-backends, gvfs-fuse$codecs
+Recommends: git, gvfs, gvfs-backends, gvfs-fuse$codecs
 Section: utils
 Priority: optional
 Homepage: https://github.com/MarGib/MarGib-Files

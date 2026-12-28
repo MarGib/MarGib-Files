@@ -234,6 +234,24 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 - As senhas só são salvas se você escolher [Remember in the keyring]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
 - Quando o aplicativo não consegue verificar o certificado de um servidor FTPS, ele mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
 
+# git Git
+Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exemplo `main ●5 ↑2`: 5 arquivos alterados e 2 commits a enviar. `↓` indica commits a baixar. Clique para verificar o servidor, baixar, enviar ou mudar de ramo.
+| `M` `N` `R` | Um arquivo alterado, novo ou renomeado. `•` marca uma pasta com alterações dentro.
+| `!` | Um conflito: o Git não conseguiu juntar duas versões. Conclua no Terminal.
+^gitWindow: | Mostra as alterações, registra as que você marcar e contém o histórico e os ramos. `Ctrl+Enter` faz o commit.
+^gitDiff: | Compara o arquivo selecionado com o último commit.
+^gitHistory: | Lista os commits que envolvem o arquivo ou a pasta selecionada.
+^gitChanged: | Mostra no painel só os arquivos alterados.
+^gitFetch: | Pergunta ao servidor se há algo novo. Seus arquivos não mudam.
+^gitPull: | Baixa os commits novos do servidor.
+^gitPush: | Envia seus commits ao servidor.
+^gitLink: | Copia o endereço do arquivo no GitHub, para enviar a alguém.
+^gitRestore: | Volta à versão do último commit. A atual vai para a Lixeira.
+- Um commit fica no seu computador até você enviá-lo. Arquivos que podem conter uma senha ou chave não vêm marcados.
+- Alguns repositórios executam programas próprios. O aplicativo pergunta antes: [Do you trust this repository?] Você pode retirar a confiança nos ajustes.
+- O aplicativo usa o Git do sistema e nunca pede sua senha. Entre uma vez pelo Terminal, por exemplo com `gh auth login`.
+> Opções em {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
+
 # commands Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Terminal.
 ^terminalHere: | Abre o Terminal na pasta atual.

@@ -234,6 +234,24 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 - Las contraseñas solo se guardan si eliges [Remember in the keyring]. El FTP simple las envía sin cifrar; elige FTPS o SFTP si el servidor lo ofrece.
 - Si la app no puede comprobar el certificado de un servidor FTPS, la app muestra su huella y pregunta. La contraseña solo se envía cuando lo aceptas.
 
+# git Git
+Cuando la carpeta pertenece a un repositorio Git, la ruta muestra su rama, por ejemplo `main ●5 ↑2`: 5 archivos cambiados y 2 commits por enviar. `↓` indica commits por descargar. Haz clic para comprobar el servidor, descargar, enviar o cambiar de rama.
+| `M` `N` `R` | Un archivo cambiado, nuevo o renombrado. `•` marca una carpeta con cambios dentro.
+| `!` | Un conflicto: Git no pudo unir dos versiones. Termínalo en el Terminal.
+^gitWindow: | Muestra los cambios, registra los que marques y contiene el historial y las ramas. `Ctrl+Enter` hace el commit.
+^gitDiff: | Compara el archivo seleccionado con el último commit.
+^gitHistory: | Lista los commits que afectan al archivo o la carpeta seleccionada.
+^gitChanged: | Muestra en el panel solo los archivos cambiados.
+^gitFetch: | Pregunta al servidor si hay algo nuevo. No cambia tus archivos.
+^gitPull: | Descarga los commits nuevos del servidor.
+^gitPush: | Envía tus commits al servidor.
+^gitLink: | Copia la dirección del archivo en GitHub, para enviársela a alguien.
+^gitRestore: | Vuelve a la versión del último commit. La actual va a la papelera.
+- Un commit se queda en tu ordenador hasta que lo envíes. Los archivos que pueden contener una contraseña o una clave no están marcados.
+- Algunos repositorios ejecutan programas propios. La app pregunta antes: [Do you trust this repository?] Puedes retirar la confianza en los ajustes.
+- La app usa el Git del sistema y nunca pide tu contraseña. Inicia sesión una vez en el Terminal, por ejemplo con `gh auth login`.
+> Opciones en {settings:}: [Show Git in folders] y [Files that Git ignores are pale].
+
 # commands Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd carpeta` cambia de carpeta, todo lo demás se ejecuta en el Terminal.
 ^terminalHere: | Abre el Terminal en la carpeta actual.

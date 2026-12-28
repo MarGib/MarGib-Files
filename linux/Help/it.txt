@@ -234,6 +234,24 @@ I file crittografati qui si aprono nella versione per macOS, e viceversa.
 - Le password vengono salvate solo se scegli [Remember in the keyring]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
 - Se l’app non può verificare il certificato di un server FTPS, l’app ne mostra l’impronta e chiede. La password viene inviata solo dopo il tuo consenso.
 
+# git Git
+Quando la cartella appartiene a un repository Git, il percorso mostra il ramo, per esempio `main ●5 ↑2`: 5 file modificati e 2 commit da inviare. `↓` indica i commit da scaricare. Fai clic per controllare il server, scaricare, inviare o cambiare ramo.
+| `M` `N` `R` | Un file modificato, nuovo o rinominato. `•` indica una cartella con modifiche all’interno.
+| `!` | Un conflitto: Git non è riuscito a unire due versioni. Completa l’operazione nel Terminale.
+^gitWindow: | Mostra le modifiche, registra quelle selezionate e contiene la cronologia e i rami. `Ctrl+Enter` esegue il commit.
+^gitDiff: | Confronta il file selezionato con l’ultimo commit.
+^gitHistory: | Elenca i commit che riguardano il file o la cartella selezionata.
+^gitChanged: | Mostra nel pannello solo i file modificati.
+^gitFetch: | Chiede al server se c’è qualcosa di nuovo. I tuoi file non cambiano.
+^gitPull: | Scarica i nuovi commit dal server.
+^gitPush: | Invia i tuoi commit al server.
+^gitLink: | Copia l’indirizzo del file su GitHub, per mandarlo a qualcuno.
+^gitRestore: | Torna alla versione dell’ultimo commit. Quella attuale va nel Cestino.
+- Un commit resta sul tuo computer finché non lo invii. I file che possono contenere una password o una chiave non sono selezionati.
+- Alcuni repository eseguono programmi propri. L’app prima chiede: [Do you trust this repository?] Puoi revocare la fiducia nelle impostazioni.
+- L’app usa il Git del sistema e non chiede mai la password. Accedi una volta nel Terminale, per esempio con `gh auth login`.
+> Opzioni in {settings:}: [Show Git in folders] e [Files that Git ignores are pale].
+
 # commands Riga di comando
 ^toggleCommandLine: | Una riga per i comandi sotto i pannelli. `cd cartella` cambia cartella, tutto il resto viene eseguito nel Terminale.
 ^terminalHere: | Apre il Terminale nella cartella attuale.

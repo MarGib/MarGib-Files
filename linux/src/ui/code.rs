@@ -559,6 +559,7 @@ impl CodeView {
         let layout = self.create_pango_layout(None);
         let width = self.imp().numbers.width() as f32;
         let column = (width - SIGN_WIDTH as f32) / 2.0;
+        snapshot.append_color(&rgba(c.bg), &graphene::Rect::new(0.0, 0.0, width, self.imp().numbers.height() as f32));
         let buffer = self.buffer();
         for line in self.visible_lines() {
             let (Some(at), Some(row)) = (buffer.iter_at_line(line), rows.get(line as usize)) else { break };

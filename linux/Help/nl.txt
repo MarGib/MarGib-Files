@@ -234,6 +234,24 @@ Bestanden die hier zijn versleuteld, openen in de versie voor macOS en andersom.
 - Wachtwoorden worden alleen bewaard als je [Remember in the keyring] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
 - Als de app het certificaat van een FTPS-server niet kan controleren, toont de app de vingerafdruk en vraagt ze het je. Je wachtwoord wordt pas verstuurd als je akkoord gaat.
 
+# git Git
+Hoort de map bij een Git-repository, dan toont het pad de branch, bijvoorbeeld `main ●5 ↑2`: 5 gewijzigde bestanden en 2 commits om te versturen. `↓` staat voor commits om op te halen. Klik erop om de server te controleren, op te halen, te versturen of van branch te wisselen.
+| `M` `N` `R` | Een gewijzigd, nieuw of hernoemd bestand. `•` markeert een map met wijzigingen erin.
+| `!` | Een conflict: Git kon twee versies niet samenvoegen. Maak dit af in de Terminal.
+^gitWindow: | Toont de wijzigingen, commit wat je aanvinkt en bevat de geschiedenis en de branches. `Ctrl+Enter` maakt de commit.
+^gitDiff: | Vergelijkt het geselecteerde bestand met de laatste commit.
+^gitHistory: | Toont de commits voor het geselecteerde bestand of de map.
+^gitChanged: | Toont alleen de gewijzigde bestanden in het paneel.
+^gitFetch: | Vraagt de server of er iets nieuws is. Je bestanden veranderen niet.
+^gitPull: | Haalt nieuwe commits van de server op.
+^gitPush: | Verstuurt je commits naar de server.
+^gitLink: | Kopieert het adres van het bestand op GitHub, om het naar iemand te sturen.
+^gitRestore: | Gaat terug naar de versie uit de laatste commit. De huidige gaat naar de prullenbak.
+- Een commit blijft op je computer tot je hem verstuurt. Bestanden met mogelijk een wachtwoord of sleutel zijn niet aangevinkt.
+- Sommige repository’s voeren eigen programma’s uit. De app vraagt dit eerst: [Do you trust this repository?] Je kunt het vertrouwen intrekken in de instellingen.
+- De app gebruikt de Git van het systeem en vraagt nooit om je wachtwoord. Log één keer in via de Terminal, bijvoorbeeld met `gh auth login`.
+> Schakelaars in {settings:}: [Show Git in folders] en [Files that Git ignores are pale].
+
 # commands Opdrachtregel
 ^toggleCommandLine: | Een rij onder de panelen voor opdrachten. `cd map` wisselt van map, al het andere wordt in de Terminal uitgevoerd.
 ^terminalHere: | Opent de Terminal in de huidige map.

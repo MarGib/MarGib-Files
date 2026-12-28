@@ -234,6 +234,24 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the keyring]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
 - Gdy aplikacja nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
 
+# git Git
+Gdy folder należy do repozytorium Git, ścieżka pokazuje jego gałąź, na przykład `main ●5 ↑2`: 5 zmienionych plików i 2 zatwierdzenia do wysłania. `↓` oznacza zatwierdzenia do pobrania. Kliknij, aby sprawdzić serwer, pobrać, wysłać lub zmienić gałąź.
+| `M` `N` `R` | Plik zmieniony, nowy lub ze zmienioną nazwą. `•` oznacza folder ze zmianami w środku.
+| `!` | Konflikt: Git nie umiał połączyć dwóch wersji. Dokończ to w Terminalu.
+^gitWindow: | Pokazuje zmiany, zatwierdza te, które zaznaczysz, i przechowuje historię oraz gałęzie. `Ctrl+Enter` zatwierdza.
+^gitDiff: | Porównuje zaznaczony plik z ostatnim zatwierdzeniem.
+^gitHistory: | Wymienia zatwierdzenia, które dotyczyły zaznaczonego pliku lub folderu.
+^gitChanged: | Pokazuje w panelu tylko zmienione pliki.
+^gitFetch: | Pyta serwer, czy jest coś nowego. Nie zmienia Twoich plików.
+^gitPull: | Pobiera nowe zatwierdzenia z serwera.
+^gitPush: | Wysyła Twoje zatwierdzenia na serwer.
+^gitLink: | Kopiuje adres pliku na GitHubie, aby komuś go wysłać.
+^gitRestore: | Wraca do wersji z ostatniego zatwierdzenia. Obecna trafia do Kosza.
+- Zatwierdzenie zostaje na Twoim komputerze, dopóki go nie wyślesz. Pliki, w których może być hasło lub klucz, nie są zaznaczone.
+- Niektóre repozytoria uruchamiają własne programy. Aplikacja najpierw o nie pyta: [Do you trust this repository?] Zaufanie możesz cofnąć w ustawieniach.
+- Aplikacja używa Gita z systemu i nigdy nie pyta o hasło. Zaloguj się raz w Terminalu, na przykład poleceniem `gh auth login`.
+> Przełączniki w {settings:}: [Show Git in folders] oraz [Files that Git ignores are pale].
+
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.
 ^terminalHere: | Otwiera Terminal w bieżącym folderze.

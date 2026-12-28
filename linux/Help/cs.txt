@@ -234,6 +234,24 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 - Hesla se ukládají, jen když zvolíte [Remember in the keyring]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
 - Když aplikace nemůže ověřit certifikát serveru FTPS, ukáže jeho otisk a zeptá se. Heslo se odešle, až když souhlasíte.
 
+# git Git
+Když složka patří do úložiště Git, cesta ukazuje jeho větev, například `main ●5 ↑2`: 5 změněných souborů a 2 commity k odeslání. `↓` znamená commity ke stažení. Kliknutím zkontrolujete server, stáhnete, odešlete nebo přepnete větev.
+| `M` `N` `R` | Změněný, nový nebo přejmenovaný soubor. `•` označuje složku se změnami uvnitř.
+| `!` | Konflikt: Git nedokázal spojit dvě verze. Dokončete to v Terminálu.
+^gitWindow: | Ukazuje změny, commitne ty, které zaškrtnete, a obsahuje historii a větve. `Ctrl+Enter` provede commit.
+^gitDiff: | Porovná vybraný soubor s posledním commitem.
+^gitHistory: | Vypíše commity, které se týkají vybraného souboru nebo složky.
+^gitChanged: | Zobrazí v panelu jen změněné soubory.
+^gitFetch: | Zeptá se serveru, zda je něco nového. Vaše soubory nezmění.
+^gitPull: | Stáhne nové commity ze serveru.
+^gitPush: | Odešle vaše commity na server.
+^gitLink: | Zkopíruje adresu souboru na GitHubu, abyste ji mohli někomu poslat.
+^gitRestore: | Vrátí verzi z posledního commitu. Současná půjde do koše.
+- Commit zůstane ve vašem počítači, dokud ho neodešlete. Soubory, které mohou obsahovat heslo nebo klíč, nejsou zaškrtnuté.
+- Některá úložiště spouštějí vlastní programy. Aplikace se nejdříve zeptá: [Do you trust this repository?] Důvěru můžete odebrat v nastavení.
+- Aplikace používá Git systému a nikdy se neptá na heslo. Přihlaste se jednou v Terminálu, například příkazem `gh auth login`.
+> Přepínače v {settings:}: [Show Git in folders] a [Files that Git ignores are pale].
+
 # commands Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Terminálu.
 ^terminalHere: | Otevře Terminál v aktuální složce.
