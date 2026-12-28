@@ -23,6 +23,10 @@ pub mod usb;
 use gtk::gio;
 use std::io::Read;
 
+/// The only switch for deleting files from a phone. It stays off until that was tried with made-up files on a real
+/// phone. Without it nothing is deleted and nothing in the program or its Help speaks of it.
+pub const DELETES: bool = false;
+
 /// One file on the phone. The path begins with its storage and never changes; the numbers inside of the phone do.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Item {

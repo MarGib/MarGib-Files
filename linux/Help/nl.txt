@@ -175,8 +175,8 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 - Dat geldt ook voor de schijf met de kopieën: sluit hem weer aan en het kopiëren gaat vanzelf verder. Na een stroomstoring gaat de app bij de volgende start verder en leest alles wat al gekopieerd was opnieuw.
 - Je kunt het venster verbergen of het programma sluiten. Het kopiëren gaat verder waar het stopte: klik op [Finish] in de navigatiekolom.
 - Na het kopiëren wordt elk bestand opnieuw van de schijf gelezen en vergeleken met wat de telefoon stuurde. [Show the report] toont elk bestand, ook wat niet kon worden gekopieerd, en waarom.
-- Na het kopiëren beslis je wat er met de bestanden op de telefoon gebeurt. Eerst is altijd [Keep on the phone] gekozen. [Delete files with a verified copy from the phone] toont hoeveel bestanden het zijn en vraagt het nog een keer. Verwijderde bestanden komen niet in de prullenbak van de telefoon.
-- `F6` kopieert bestanden van de telefoon, controleert de kopieën en vraagt pas dan of ze verwijderd moeten worden. Dit werkt met Android-telefoons die op ‘Bestandsoverdracht’ staan, en alleen als de kopie op een schijf van deze computer staat, niet op een server of in een cloudmap.
+@deletes - Na het kopiëren beslis je wat er met de bestanden op de telefoon gebeurt. Eerst is altijd [Keep on the phone] gekozen. [Delete files with a verified copy from the phone] toont hoeveel bestanden het zijn en vraagt het nog een keer. Verwijderde bestanden komen niet in de prullenbak van de telefoon.
+@deletes - `F6` kopieert bestanden van de telefoon, controleert de kopieën en vraagt pas dan of ze verwijderd moeten worden. Dit werkt met Android-telefoons die op ‘Bestandsoverdracht’ staan, en alleen als de kopie op een schijf van deze computer staat, niet op een server of in een cloudmap.
 - Een iPhone zet foto’s om voor computers. Kies voor de originelen, die ook sneller kopiëren, “Bewaar originelen” in Instellingen › Apps › Foto’s, bij het overzetten op Mac of pc.
 > Met iCloud-foto’s aan staan sommige originelen alleen in iCloud en zijn ze niet via de kabel te lezen. Download ze eerst op de telefoon.
 

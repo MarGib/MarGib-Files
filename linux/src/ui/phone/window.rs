@@ -24,7 +24,7 @@ use margib_core::phone::target::{Disk, RealDisk};
 use margib_core::phone::task::{Outcome, Task, away_text, memo};
 use margib_core::phone::there::There;
 use margib_core::phone::usb::{self, Maker};
-use margib_core::phone::{Away, Item, Trouble};
+use margib_core::phone::{Away, DELETES, Item, Trouble};
 use margib_core::text::{t, tf};
 use margib_core::transfer::Work;
 use std::cell::{Cell, RefCell};
@@ -1073,10 +1073,14 @@ impl Window {
             steps.append(&under_way(t(if task.control.is_paused() { "Paused" } else { "Copying" })));
             steps.append(&step(None, t("Verifying the copy"), t("The program reads the files from the disk again and compares them with the phone.")));
         }
-        steps.append(&step(None, t("Result"), t("Then you decide whether the files stay on the phone.")));
+        steps.append(&step(None, t("Result"), t(if DELETES { "Then you decide whether the files stay on the phone." } else { "The files stay on the phone." })));
         self.work.append(&steps);
         self.work.append(&wrapped(
-            if is_checking { t("Without verification you cannot free up space on the phone.") } else { t("The computer does not fall asleep while files are being copied.") },
+            if is_checking && DELETES {
+                t("Without verification you cannot free up space on the phone.")
+            } else {
+                t("The computer does not fall asleep while files are being copied.")
+            },
             "note",
         ));
         self.note.set_text("");
@@ -1163,7 +1167,7 @@ impl Window {
             return None;
         }
         if !task.line.phone().may_delete() {
-            self.ended.append(&notice("info", "photosFromPhone", t("The files stay on the phone."), Refusal::Route.text()));
+            self.ended.append(&notice("info", "photosFromPhone", t("The files stay on the phone."), if DELETES { Refusal::Route.text() } else { "" }));
             return None;
         }
         let bytes: u64 = outcome.checked.iter().map(|c| c.item.size).sum();
