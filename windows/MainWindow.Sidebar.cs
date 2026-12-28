@@ -11,6 +11,7 @@ using MarGibFiles.Controls;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Button = System.Windows.Controls.Button;
+using ContextMenu = System.Windows.Controls.ContextMenu;
 using ProgressBar = System.Windows.Controls.ProgressBar;
 
 namespace MarGibFiles;
@@ -122,7 +123,8 @@ public partial class MainWindow
         if (bookmarks.Count > 0)
         {
             AddHeading(T("Bookmarks"));
-            foreach (string path in bookmarks) AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path);
+            foreach (string path in bookmarks)
+                AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
         }
 
         var clouds = new[] { ("OneDrive", "OneDrive"), ("Google Drive", "Google Drive"), ("Dropbox", "Dropbox"), ("iCloud Drive", "iCloudDrive"), ("MEGA", "MEGA") }
@@ -153,15 +155,26 @@ public partial class MainWindow
         if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path)) AddRow(icon, label, path);
     }
 
-    private void AddRow(string icon, string label, string path)
+    private void AddRow(string icon, string label, string path, Action<ContextMenu>? more = null)
     {
         var row = MakeRow(RowContent(icon, label), $"{path}\n{T("Click: active panel • Alt+click: opposite panel")}");
-        GoesTo(row, path);
+        GoesTo(row, path, more);
         SidebarStack.Children.Add(row);
     }
 
-    private void GoesTo(Button row, string path)
+    /// <param name="more">Adds to the menu of the right button what only this row can do.</param>
+    private void GoesTo(Button row, string path, Action<ContextMenu>? more = null)
     {
+        AcceptFiles(row, path);
+        row.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            var menu = new ContextMenu();
+            AddMenuItem(menu, T("Open"), () => NavigateAsync(_leftActive, path));
+            AddMenuItem(menu, T("Open in the Other Panel"), () => NavigateAsync(!_leftActive, path));
+            more?.Invoke(menu);
+            menu.IsOpen = true;
+        };
         row.Click += async (_, _) => await NavigateAsync(Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) ? !_leftActive : _leftActive, path);
         _sidebarRows.Add((row, path));
     }
@@ -221,7 +234,8 @@ public partial class MainWindow
         icon.VerticalAlignment = VerticalAlignment.Top;
         icon.Margin = new Thickness(0, 1, 10, 0);
         dock.Children.Add(icon);
-        if (d.Type is DriveType.Removable or DriveType.CDRom)
+        bool canEject = d.Type is DriveType.Removable or DriveType.CDRom;
+        if (canEject)
         {
             var eject = new Button { Content = "⏏", Style = (Style)FindResource("QuietButton"), VerticalAlignment = VerticalAlignment.Top, ToolTip = $"{T("Safely eject")} {d.Letter}" };
             eject.Click += async (_, e) => { e.Handled = true; await EjectDriveAsync(d.Root); };
@@ -231,7 +245,7 @@ public partial class MainWindow
         dock.Children.Add(info);
 
         var row = MakeRow(dock, T("Click: active panel • Alt+click: opposite panel"));
-        GoesTo(row, d.Root);
+        GoesTo(row, d.Root, menu => { if (canEject) AddMenuItem(menu, T("Eject"), () => EjectDriveAsync(d.Root)); });
         SidebarStack.Children.Add(row);
 
         static TextBlock Line(string text, double size, string color)

@@ -191,6 +191,7 @@
 "Edit" = "Edit";
 "Edit Text" = "Edit Text";
 "Edit|menu" = "Edit";
+"Eject" = "Eject";
 "Encrypt AES-256 (.mgenc)…" = "Encrypt AES-256 (.mgenc)…";
 "Encrypt with AES-256" = "Encrypt with AES-256";
 "Encrypted: {0}. The original stays." = "Encrypted: {0}. The original stays.";
@@ -408,6 +409,7 @@
 "Open" = "Open";
 "Open a folder of the phone first." = "Open a folder of the phone first.";
 "Open in another program" = "Open in another program";
+"Open in the Other Panel" = "Open in the Other Panel";
 "Open the folder" = "Open the folder";
 "Open the Microsoft Store" = "Open the Microsoft Store";
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
@@ -479,6 +481,7 @@
 "Remove" = "Remove";
 "Remove diacritics (ą → a)" = "Remove diacritics (ą → a)";
 "Remove empty lines" = "Remove empty lines";
+"Remove from Bookmarks" = "Remove from Bookmarks";
 "Remove repeated lines" = "Remove repeated lines";
 "Remove spaces at the ends of lines" = "Remove spaces at the ends of lines";
 "Remove This Folder from Bookmarks" = "Remove This Folder from Bookmarks";

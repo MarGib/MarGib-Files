@@ -141,10 +141,9 @@ public partial class MainWindow : Window
             await Task.WhenAll(
                 RefreshPanelAsync(isLeft: true, focusGrid: false),
                 RefreshPanelAsync(isLeft: false, focusGrid: false));
-            _leftActive = true;
             UpdateActiveBorder();
-            GridLeft.SelectedIndex = 0;
-            FocusGridRow(GridLeft);
+            if (ActiveGrid.SelectedIndex < 0) ActiveGrid.SelectedIndex = 0;
+            FocusGridRow(ActiveGrid);
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
@@ -314,8 +313,27 @@ public partial class MainWindow : Window
             AddMenuItem(menu, T("Reopen Closed Tab"), ReopenTabAsync, "Ctrl+Shift+T");
             menu.Opened += (_, _) => ((MenuItem)menu.Items[2]).IsEnabled = _closedTabs.Count > 0;
             btn.ContextMenu = menu;
+            AcceptFiles(btn, tabs[i].RemoteSite == null ? tabs[i].Path : null);
+            if (i != idx) OpenWhenHeld(btn, isLeft, cap);
             bar.Children.Add(btn);
         }
+    }
+
+    /// <summary>Files held over a tab for a while open it, to be let go in one of its folders.</summary>
+    private void OpenWhenHeld(Button tab, bool isLeft, int index)
+    {
+        var held = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        held.Tick += async (_, _) =>
+        {
+            held.Stop();
+            if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
+            await RefreshPanelAsync(isLeft);
+        };
+        tab.DragEnter += (_, _) => held.Start();
+        // Also told when the pointer goes over to the text inside
+        tab.DragLeave += (_, e) => { if (tab.InputHitTest(e.GetPosition(tab)) == null) held.Stop(); };
+        tab.Drop += (_, _) => held.Stop();
+        tab.Unloaded += (_, _) => held.Stop();
     }
 
     private async Task CloseTabAsync(bool isLeft, int index)
@@ -523,13 +541,18 @@ public partial class MainWindow : Window
         if (tab.RemoteSite == null)
             AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
             {
-                PowerFeaturesService.ToggleBookmark(tab.Path);
-                BuildSidebar();
-                UpdateNavButtons(true, Tab(true));
-                UpdateNavButtons(false, Tab(false));
+                ToggleBookmark(tab.Path);
                 return Task.CompletedTask;
             });
         menu.IsOpen = true;
+    }
+
+    private void ToggleBookmark(string path)
+    {
+        PowerFeaturesService.ToggleBookmark(path);
+        BuildSidebar();
+        UpdateNavButtons(true, Tab(true));
+        UpdateNavButtons(false, Tab(false));
     }
 
     /// <summary>Refresh asked for by the user: also counts folder sizes again.</summary>

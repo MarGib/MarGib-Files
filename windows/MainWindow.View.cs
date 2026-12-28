@@ -15,6 +15,7 @@ using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Brush = System.Windows.Media.Brush;
 using Button = System.Windows.Controls.Button;
+using SortDirection = System.ComponentModel.ListSortDirection;
 
 namespace MarGibFiles;
 
@@ -30,7 +31,8 @@ public partial class MainWindow
 
     private void ApplyBars()
     {
-        SidebarCol.Width = new GridLength(_sidebarVisible ? 204 : 0);
+        SidebarCol.MinWidth = _sidebarVisible ? NarrowestSidebar : 0;
+        SidebarCol.Width = new GridLength(_sidebarVisible ? _sidebarWidth : 0);
         SidebarGap.Width = new GridLength(_sidebarVisible ? 7 : 0);
         SidebarBorder.Visibility = Shown(_sidebarVisible);
         PreviewCol.Width = new GridLength(_showPreviewPane ? 300 : 0);
@@ -42,6 +44,14 @@ public partial class MainWindow
 
         static Visibility Shown(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private const double SidebarWidth = 204, NarrowestSidebar = 160;
+    private double _sidebarWidth = SidebarWidth;
+
+    private void SidebarSplitter_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e) { _sidebarWidth = SidebarCol.ActualWidth; SavePreferences(); }
+
+    /// <summary>A double click brings the first width back.</summary>
+    private void SidebarSplitter_DoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e) { _sidebarWidth = SidebarWidth; ApplyBars(); }
 
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
     private void ToggleSidebar() { _sidebarVisible = !_sidebarVisible; ApplyBars(); }
@@ -110,8 +120,9 @@ public partial class MainWindow
     {
         var tabs = isLeft ? _leftTabs : _rightTabs;
         var now = Tab(isLeft);
-        tabs.Add(path != null ? new PanelTabState { Path = path } : new PanelTabState { Path = now.Path, RemoteSite = now.RemoteSite, SessionPassword = now.SessionPassword });
-        if (isLeft) _leftTabIdx = tabs.Count - 1; else _rightTabIdx = tabs.Count - 1;
+        int index = (isLeft ? _leftTabIdx : _rightTabIdx) + 1; // next to the tab it comes from
+        tabs.Insert(index, path != null ? new PanelTabState { Path = path } : new PanelTabState { Path = now.Path, RemoteSite = now.RemoteSite, SessionPassword = now.SessionPassword });
+        if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }
 
@@ -306,6 +317,7 @@ public partial class MainWindow
         (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", StartValues.EditorNumbers), Flag("editorColors", StartValues.EditorColors));
         (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", StartValues.EditorWraps), Flag("editorMarks", StartValues.EditorMarks));
         EditorOptions.TextSize = Number("editorSize", StartValues.EditorTextSize, 8, 36);
+        _sidebarWidth = Number("sidebarWidth", SidebarWidth, NarrowestSidebar, SidebarCol.MaxWidth);
         _sidebarVisible = Flag("sidebar", StartValues.Sidebar);
         _showPreviewPane = Flag("preview", StartValues.Preview);
         _showCommandLine = Flag("commandLine", StartValues.CommandLine);
@@ -333,7 +345,14 @@ public partial class MainWindow
             tabs.AddRange(paths.Select(p => new PanelTabState { Path = p }));
             int index = (int)Number(key + "Tab", 0, 0, paths.Length - 1);
             if (key == "left") _leftTabIdx = index; else _rightTabIdx = index;
+            // No name has a slash in it
+            string[] sorts = Text(key + "Sorts", "").Split('/'), cursors = Text(key + "Cursors", "").Split('/');
+            for (int i = 0; i < paths.Length; i++)
+                if (i < sorts.Length && sorts[i].Split(',') is { Length: 2 } sort)
+                    _lastTime[paths[i]] = (sort[0], sort[1] == "1" ? SortDirection.Descending : SortDirection.Ascending, i < cursors.Length ? cursors[i] : "");
         }
+
+        _leftActive = Text("active", "left") != "right";
 
         double width = Number("width", 0, 700, 20_000), height = Number("height", 0, 400, 20_000);
         double x = Number("x", double.NaN, -20_000, 20_000), y = Number("y", double.NaN, -20_000, 20_000);
@@ -360,10 +379,11 @@ public partial class MainWindow
         {
             "startValues=1", $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"sidebarWidth={Number(_sidebarWidth)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",
+            $"active={(_leftActive ? "left" : "right")}",
             "columns=" + string.Join(",", GridLeft.Columns.Select(c => Number(c.Width))),
             "hiddenButtons=" + string.Join(",", ToolbarButtons.Where(b => b.Button.Visibility != Visibility.Visible).Select(b => b.Id))
         };
@@ -376,6 +396,9 @@ public partial class MainWindow
             lines.Add($"{key}={local[now].Path}");
             lines.Add($"{key}Tabs={string.Join("|", local.Select(t => t.Path))}");
             lines.Add($"{key}Tab={now}");
+            var last = local.Select(t => LastPlace(key == "left", t, t == tabs[index])).ToList();
+            lines.Add($"{key}Sorts=" + string.Join("/", last.Select(l => l is { } x ? $"{x.Member},{Flag(x.Direction == SortDirection.Descending)}" : "")));
+            lines.Add($"{key}Cursors=" + string.Join("/", last.Select(l => l?.Cursor)));
         }
         if (IsLoaded && !RestoreBounds.IsEmpty && !_fullScreen)
         {

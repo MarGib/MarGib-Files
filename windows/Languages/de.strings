@@ -191,6 +191,7 @@
 "Edit" = "Bearbeiten";
 "Edit Text" = "Text bearbeiten";
 "Edit|menu" = "Bearbeiten";
+"Eject" = "Auswerfen";
 "Encrypt AES-256 (.mgenc)…" = "Mit AES-256 verschlüsseln (.mgenc) …";
 "Encrypt with AES-256" = "Mit AES-256 verschlüsseln";
 "Encrypted: {0}. The original stays." = "Verschlüsselt: {0}. Das Original bleibt erhalten.";
@@ -408,6 +409,7 @@
 "Open" = "Öffnen";
 "Open a folder of the phone first." = "Öffne zuerst einen Ordner des Telefons.";
 "Open in another program" = "In anderem Programm öffnen";
+"Open in the Other Panel" = "Im anderen Bereich öffnen";
 "Open the folder" = "Ordner öffnen";
 "Open the Microsoft Store" = "Microsoft Store öffnen";
 "Opening “{0}”…   Esc cancels" = "„{0}“ wird geöffnet…   Esc bricht ab";
@@ -479,6 +481,7 @@
 "Remove" = "Entfernen";
 "Remove diacritics (ą → a)" = "Diakritische Zeichen entfernen (ä → a)";
 "Remove empty lines" = "Leere Zeilen entfernen";
+"Remove from Bookmarks" = "Aus Lesezeichen entfernen";
 "Remove repeated lines" = "Doppelte Zeilen entfernen";
 "Remove spaces at the ends of lines" = "Leerzeichen am Zeilenende entfernen";
 "Remove This Folder from Bookmarks" = "Diesen Ordner aus den Lesezeichen entfernen";

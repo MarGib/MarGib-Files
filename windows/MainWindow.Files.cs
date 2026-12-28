@@ -115,9 +115,7 @@ public partial class MainWindow
 
     private void Grid_DragOver(object sender, DragEventArgs e)
     {
-        var target = sender is FileListView grid ? DropTarget(grid, e) : null;
-        e.Effects = !e.Data.GetDataPresent(DataFormats.FileDrop) || target == null ? DragDropEffects.None
-            : e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey) ? DragDropEffects.Move : DragDropEffects.Copy;
+        e.Effects = EffectOf(e, sender is FileListView grid ? DropTarget(grid, e) : null);
         e.Handled = true;
     }
 
@@ -135,7 +133,29 @@ public partial class MainWindow
     private async Task HandleDropAsync(FileListView grid, DragEventArgs e)
     {
         string? dest = DropTarget(grid, e);
-        if (dest == null || e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
+        if (dest != null) await DropAsync(dest, e);
+    }
+
+    /// <summary>A place outside the lists, such as a tab or a row of the sidebar, takes files that are dropped on it.</summary>
+    private void AcceptFiles(FrameworkElement target, string? dest)
+    {
+        target.AllowDrop = true;
+        void Over(object sender, DragEventArgs e)
+        {
+            e.Effects = EffectOf(e, dest);
+            e.Handled = true;
+        }
+        target.DragEnter += Over;
+        target.DragOver += Over;
+        target.Drop += async (_, e) => { e.Handled = true; if (dest != null) await DropAsync(dest, e); };
+    }
+
+    private static DragDropEffects EffectOf(DragEventArgs e, string? dest) => !e.Data.GetDataPresent(DataFormats.FileDrop) || dest == null ? DragDropEffects.None
+        : e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey) ? DragDropEffects.Move : DragDropEffects.Copy;
+
+    private async Task DropAsync(string dest, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is not string[] { Length: > 0 } paths) return;
         bool isMove = e.KeyStates.HasFlag(DragDropKeyStates.ShiftKey);
         // Letting go over the same folder is a slip of the hand, not a wish for a second copy
         paths = paths.Where(p => !IsIn(p, dest) && !p.TrimEnd('\\').Equals(dest.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)).ToArray();

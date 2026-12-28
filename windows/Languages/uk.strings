@@ -191,6 +191,7 @@
 "Edit" = "Редагувати";
 "Edit Text" = "Редагувати текст";
 "Edit|menu" = "Редагування";
+"Eject" = "Вийняти";
 "Encrypt AES-256 (.mgenc)…" = "Зашифрувати AES-256 (.mgenc)…";
 "Encrypt with AES-256" = "Зашифрувати за допомогою AES-256";
 "Encrypted: {0}. The original stays." = "Зашифровано: {0}. Оригінал залишається.";
@@ -408,6 +409,7 @@
 "Open" = "Відкрити";
 "Open a folder of the phone first." = "Спочатку відкрийте папку телефону.";
 "Open in another program" = "Відкрити в іншій програмі";
+"Open in the Other Panel" = "Відкрити на іншій панелі";
 "Open the folder" = "Відкрити папку";
 "Open the Microsoft Store" = "Відкрити Microsoft Store";
 "Opening “{0}”…   Esc cancels" = "Відкриття «{0}»…   Esc скасовує";
@@ -479,6 +481,7 @@
 "Remove" = "Вилучити";
 "Remove diacritics (ą → a)" = "Прибрати діакритику (é → e)";
 "Remove empty lines" = "Вилучити порожні рядки";
+"Remove from Bookmarks" = "Вилучити із закладок";
 "Remove repeated lines" = "Вилучити повторені рядки";
 "Remove spaces at the ends of lines" = "Вилучити пробіли в кінцях рядків";
 "Remove This Folder from Bookmarks" = "Вилучити цю папку із закладок";

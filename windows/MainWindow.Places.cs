@@ -73,7 +73,7 @@ public partial class MainWindow
             dock.Children.Add(icon);
             dock.Children.Add(info);
             var row = MakeRow(dock, place != null ? T("Click: active panel • Alt+click: opposite panel") : T("Click to see how to connect the phone"));
-            if (place != null) GoesTo(row, PhoneInPanel.PathOf(place.Serial));
+            if (place != null) GoesTo(row, PhoneInPanel.PathOf(place.Serial), menu => AddMenuItem(menu, T("Copy photos and films…"), () => { ImportPhotos(device.Id); return Task.CompletedTask; }));
             else row.Click += (_, _) => ImportPhotos(device.Id);
             SidebarStack.Children.Add(row);
         }

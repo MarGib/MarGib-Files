@@ -191,6 +191,7 @@
 "Edit" = "Upravit";
 "Edit Text" = "Upravit text";
 "Edit|menu" = "Úpravy";
+"Eject" = "Vysunout";
 "Encrypt AES-256 (.mgenc)…" = "Zašifrovat AES-256 (.mgenc)…";
 "Encrypt with AES-256" = "Zašifrovat pomocí AES-256";
 "Encrypted: {0}. The original stays." = "Zašifrováno: {0}. Originál zůstává.";
@@ -408,6 +409,7 @@
 "Open" = "Otevřít";
 "Open a folder of the phone first." = "Nejprve otevřete složku telefonu.";
 "Open in another program" = "Otevřít v jiném programu";
+"Open in the Other Panel" = "Otevřít v druhém panelu";
 "Open the folder" = "Otevřít složku";
 "Open the Microsoft Store" = "Otevřít Microsoft Store";
 "Opening “{0}”…   Esc cancels" = "Otevírá se „{0}“…   Esc zruší";
@@ -479,6 +481,7 @@
 "Remove" = "Odebrat";
 "Remove diacritics (ą → a)" = "Odstranit diakritiku (č → c)";
 "Remove empty lines" = "Odstranit prázdné řádky";
+"Remove from Bookmarks" = "Odebrat ze záložek";
 "Remove repeated lines" = "Odstranit opakované řádky";
 "Remove spaces at the ends of lines" = "Odstranit mezery na koncích řádků";
 "Remove This Folder from Bookmarks" = "Odebrat tuto složku ze záložek";

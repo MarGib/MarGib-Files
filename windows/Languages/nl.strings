@@ -191,6 +191,7 @@
 "Edit" = "Bewerk";
 "Edit Text" = "Bewerk tekst";
 "Edit|menu" = "Wijzig";
+"Eject" = "Verwijder schijf";
 "Encrypt AES-256 (.mgenc)…" = "Versleutel met AES-256 (.mgenc)…";
 "Encrypt with AES-256" = "Versleutel met AES-256";
 "Encrypted: {0}. The original stays." = "Versleuteld: {0}. Het origineel blijft staan.";
@@ -408,6 +409,7 @@
 "Open" = "Open";
 "Open a folder of the phone first." = "Open eerst een map van de telefoon.";
 "Open in another program" = "Openen in een ander programma";
+"Open in the Other Panel" = "Open in ander paneel";
 "Open the folder" = "Open de map";
 "Open the Microsoft Store" = "Open de Microsoft Store";
 "Opening “{0}”…   Esc cancels" = "“{0}” wordt geopend…   Esc annuleert";
@@ -479,6 +481,7 @@
 "Remove" = "Verwijder";
 "Remove diacritics (ą → a)" = "Verwijder accenten (é → e)";
 "Remove empty lines" = "Verwijder lege regels";
+"Remove from Bookmarks" = "Verwijder uit bladwijzers";
 "Remove repeated lines" = "Verwijder herhaalde regels";
 "Remove spaces at the ends of lines" = "Verwijder spaties aan regeleinden";
 "Remove This Folder from Bookmarks" = "Verwijder deze map uit bladwijzers";

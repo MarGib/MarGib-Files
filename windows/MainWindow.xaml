@@ -251,7 +251,7 @@
             <!-- ROW 2: SIDEBAR + DUAL PANES + OPTIONAL INLINE PREVIEW -->
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="SidebarCol" Width="204" />
+                    <ColumnDefinition x:Name="SidebarCol" Width="204" MaxWidth="420" />
                     <ColumnDefinition x:Name="SidebarGap" Width="7" />
                     <ColumnDefinition x:Name="LeftCol" Width="*" MinWidth="320" />
                     <ColumnDefinition Width="7" />
@@ -265,6 +265,8 @@
                         <StackPanel x:Name="SidebarStack" />
                     </ScrollViewer>
                 </Border>
+
+                <GridSplitter x:Name="SidebarSplitter" Grid.Column="1" Width="7" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE" Focusable="False" DragCompleted="SidebarSplitter_DragCompleted" MouseDoubleClick="SidebarSplitter_DoubleClick" />
 
                 <!-- LEFT PANEL -->
                 <Border x:Name="LeftPanelBorder" Grid.Column="2" Style="{StaticResource CardStyle}" BorderBrush="{DynamicResource AccentBlue}" BorderThickness="1.6" MouseDown="LeftPanel_MouseDown">
