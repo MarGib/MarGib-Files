@@ -235,16 +235,9 @@ Na iPhonie opcja **Zachowaj oryginały** w **Ustawienia → Aplikacje → Zdjęc
 
 Na **Windows** podłączony telefon z paska bocznego otwiera się w panelu jak dysk. Na telefonie z Androidem wybierz w powiadomieniu o USB **Przesyłanie plików**. **Wszystkie zdjęcia i filmy** to jedna lista, największe na górze, a `Spacja` pokazuje podgląd.
 
-| Klawisz | Na telefonie |
-|---|---|
-| `F5` | Kopiuje do drugiego panelu albo stamtąd na telefon z Androidem |
-| `F6` | To samo, ale oryginały znikają: z telefonu dopiero po sprawdzeniu kopii i Twojej zgodzie, z komputera do Kosza |
-| `F2`, `F4`, `F7` | Zmiana nazwy, edycja tekstu, nowy folder. Tylko Android |
-| `F8` | Usuwa pliki i puste foldery. Tylko Android |
+`F5` kopiuje do drugiego panelu. Ta wersja tylko kopiuje z telefonów: niczego się w nich nie usuwa ani nie zmienia.
 
-- Każda kopia jest ponownie czytana z dysku i porównywana z tym, co wysłał telefon. Plik wysłany na telefon też jest z niego czytany z powrotem i porównywany.
-- Plik zastąpiony na telefonie zostaje przez 30 dni na komputerze.
-- Przez kabel telefon nie ma Kosza. Dlatego `F8` najpierw pokazuje, ile plików ma sprawdzoną kopię, a pozostałe usuwa tylko wtedy, gdy sam to zaznaczysz.
+- Każda kopia jest ponownie czytana z dysku i porównywana z tym, co wysłał telefon.
 - Kopiowanie rusza dalej samo po wyjęciu kabla, zniknięciu dysku, zamknięciu programu i zaniku prądu.
 
 ### Karta pamięci, dysk USB, folder aparatu

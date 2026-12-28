@@ -218,6 +218,7 @@
 "Files are still being copied." = "Ainda há arquivos sendo copiados.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Os arquivos de um iPhone só podem ser excluídos no próprio iPhone. Do Windows o programa não vê se o Fotos do iCloud está ativado, e nesse caso eles sumiriam de todos os seus dispositivos.";
 "Files on an iPhone cannot be changed over the cable." = "Os arquivos em um iPhone não podem ser alterados pelo cabo.";
+"This version only copies from phones and changes nothing on them." = "Esta versão só copia dos telefones e não altera nada neles.";
 "Files on the phone are being changed. The list comes back afterwards." = "Os arquivos no telefone estão sendo alterados. A lista volta depois.";
 "Files over {0} can only be viewed." = "Arquivos com mais de {0} só podem ser visualizados.";
 "Files with a copy on another disk are chosen too" = "Arquivos com cópia em outro disco também estão escolhidos";

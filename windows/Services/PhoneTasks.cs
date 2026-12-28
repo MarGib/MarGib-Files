@@ -169,6 +169,7 @@ public sealed class PhoneTask
     {
         bool isLocal = new PhoneDisk(Target, Job.Volume).IsLocal;
         var good = new HashSet<string>(StringComparer.Ordinal);
+        if (!PhoneRules.ChangesPhones) return good;
         foreach (var unit in PhoneChoice.Units(Journal.Entries.Where(e => !e.IsDeleted).Select(e => new PhoneFile { Path = e.Path, Name = e.Path.Substring(e.Path.LastIndexOf('/') + 1).Split('\n')[0], Size = e.Size })))
             if (unit.Files.All(f => PhoneRules.MayDelete(PhoneClean.FactsOf(Journal.Find(f.Path), Job.Route, isLocal)) == PhoneRules.Allowed)) good.UnionWith(unit.Files.Select(f => f.Path));
         return good;

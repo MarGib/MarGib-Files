@@ -24,7 +24,7 @@ public sealed class CablePhone : IPhoneSource
         foreach (var d in PortableDevices.List().OrderBy(d => d.Id != device))
         {
             if (serial.Length == 0 && d.Id != device) continue;
-            found = Try(() => new PortableDevices.Connection(d.Id, writes));
+            found = Try(() => new PortableDevices.Connection(d.Id, writes && PhoneRules.ChangesPhones));
             if (serial.Length == 0 || SerialOf(found, d.Id) == serial) { _device = d.Id; Name = d.Name; break; }
             found.Dispose();
             found = null;

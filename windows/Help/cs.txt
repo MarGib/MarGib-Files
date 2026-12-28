@@ -169,9 +169,10 @@ Spodní řádek ukazuje jazyk, kódování a konce řádků; kliknutím je změn
 - Každá kopie se znovu přečte z disku a porovná s tím, co poslal telefon. Co už ve složce je, se podruhé nekopíruje.
 - Když se kabel uvolní nebo zavřete program či počítač, kopírování bude později pokračovat uprostřed stejného souboru.
 - Když chybí místo, okno nabídne jiný disk, nebo část teď a zbytek později.
-- Chcete-li telefon uvolnit, zvolte na konci [Delete files with a verified copy from the phone]. Program se zeptá ještě jednou. Nelze to vrátit zpět.
-- Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje, `F6` tam po ověření kopie a s vaším souhlasem také maže a `Mezerník` ukáže náhled. [All photos and films] je jeden seznam, největší nahoře.
-- `F5` a `F6` přenášejí soubory i do telefonu s Androidem a `F2`, `F4`, `F7` a `F8` tam fungují také. Každý odeslaný soubor se přečte zpět a porovná. Nahrazený soubor zůstane 30 dní v počítači. Co `F8` v telefonu odstraní, se nevrátí, proto program nejprve ukáže, které soubory mají ověřenou kopii.
+@changes - Chcete-li telefon uvolnit, zvolte na konci [Delete files with a verified copy from the phone]. Program se zeptá ještě jednou. Nelze to vrátit zpět.
+@changes - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje, `F6` tam po ověření kopie a s vaším souhlasem také maže a `Mezerník` ukáže náhled. [All photos and films] je jeden seznam, největší nahoře.
+@copies - Telefon v bočním panelu se otevře v panelu jako disk. `F5` z něj kopíruje a `Mezerník` ukáže náhled. Nic se tam nemaže ani nemění. [All photos and films] je jeden seznam, největší nahoře.
+@changes - `F5` a `F6` přenášejí soubory i do telefonu s Androidem a `F2`, `F4`, `F7` a `F8` tam fungují také. Každý odeslaný soubor se přečte zpět a porovná. Nahrazený soubor zůstane 30 dní v počítači. Co `F8` v telefonu odstraní, se nevrátí, proto program nejprve ukáže, které soubory mají ověřenou kopii.
 - iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC. Soubory v iPhonu lze smazat jen v iPhonu.
 > Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
 

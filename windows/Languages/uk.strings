@@ -218,6 +218,7 @@
 "Files are still being copied." = "Файли ще копіюються.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Файли з iPhone можна видалити лише в самому iPhone. З Windows програма не бачить, чи ввімкнено Фото iCloud, а тоді вони зникли б з усіх ваших пристроїв.";
 "Files on an iPhone cannot be changed over the cable." = "Файли на iPhone не можна змінювати через кабель.";
+"This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
 "Files on the phone are being changed. The list comes back afterwards." = "Файли на телефоні змінюються. Після цього список повернеться.";
 "Files over {0} can only be viewed." = "Файли понад {0} можна лише переглядати.";
 "Files with a copy on another disk are chosen too" = "Вибрано й файли, які мають копію на іншому диску";

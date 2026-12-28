@@ -218,6 +218,7 @@
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Bestanden op een iPhone kunnen alleen op de iPhone zelf worden verwijderd. Vanuit Windows ziet het programma niet of iCloud-foto’s aanstaat, en dan zouden ze van al je apparaten verdwijnen.";
 "Files on an iPhone cannot be changed over the cable." = "Bestanden op een iPhone kunnen niet via de kabel worden gewijzigd.";
+"This version only copies from phones and changes nothing on them." = "Deze versie kopieert alleen van telefoons en verandert daar niets.";
 "Files on the phone are being changed. The list comes back afterwards." = "Bestanden op de telefoon worden gewijzigd. Daarna komt de lijst terug.";
 "Files over {0} can only be viewed." = "Bestanden boven {0} kunnen alleen worden bekeken.";
 "Files with a copy on another disk are chosen too" = "Bestanden met een kopie op een andere schijf zijn ook gekozen";

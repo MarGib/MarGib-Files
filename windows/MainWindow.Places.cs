@@ -120,7 +120,7 @@ public partial class MainWindow
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
     {
         if (OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
-        if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && place is not PhoneInPanel) { ShowToast(why); return; }
+        if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
         try { await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
