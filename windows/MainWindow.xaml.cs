@@ -308,12 +308,15 @@ public partial class MainWindow : Window
                 if (e.ChangedButton == MouseButton.Middle) await CloseTabAsync(isLeft, cap);
             };
             System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Title);
-            var menu = new ContextMenu();
-            AddMenuItem(menu, T("Close Tab"), () => CloseTabAsync(isLeft, cap), "Ctrl+W");
-            AddMenuItem(menu, T("Close Other Tabs"), () => CloseOtherTabsAsync(isLeft, cap));
-            AddMenuItem(menu, T("Reopen Closed Tab"), ReopenTabAsync, "Ctrl+Shift+T");
-            menu.Opened += (_, _) => ((MenuItem)menu.Items[2]).IsEnabled = _closedTabs.Count > 0;
-            btn.ContextMenu = menu;
+            btn.MouseRightButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                var menu = new ContextMenu { PlacementTarget = btn }; // made only when it is wanted
+                AddMenuItem(menu, T("Close Tab"), () => CloseTabAsync(isLeft, cap), "Ctrl+W");
+                AddMenuItem(menu, T("Close Other Tabs"), () => CloseOtherTabsAsync(isLeft, cap));
+                AddMenuItem(menu, T("Reopen Closed Tab"), ReopenTabAsync, "Ctrl+Shift+T").IsEnabled = _closedTabs.Count > 0;
+                menu.IsOpen = true;
+            };
             bar.Children.Add(btn);
         }
     }
