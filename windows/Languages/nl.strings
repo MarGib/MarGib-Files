@@ -650,6 +650,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Nu de oudste bestanden: {0}. De rest, {1}, kun je naar een andere schijf kopiëren.";
 "The passwords differ." = "De wachtwoorden zijn verschillend.";
 "The phone did not answer." = "De telefoon antwoordde niet.";
+"Another program is reading from the phone now." = "Een ander programma leest nu van de telefoon.";
 "The phone did not send the file to the end." = "De telefoon stuurde het bestand niet tot het einde.";
 "The phone does not answer now. Unlock it and refresh the panel." = "De telefoon antwoordt nu niet. Ontgrendel hem en vernieuw het paneel.";
 "The phone does not show this file any more. “Retry failed” looks for it again." = "De telefoon toont dit bestand niet meer. ‘Probeer mislukte opnieuw’ zoekt het nog eens.";

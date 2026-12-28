@@ -650,6 +650,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Зараз найстаріші файли: {0}. Решту, {1}, можна скопіювати на інший диск.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone did not answer." = "Телефон не відповів.";
+"Another program is reading from the phone now." = "Із телефону зараз читає інша програма.";
 "The phone did not send the file to the end." = "Телефон не надіслав файл до кінця.";
 "The phone does not answer now. Unlock it and refresh the panel." = "Телефон зараз не відповідає. Розблокуйте його й оновіть панель.";
 "The phone does not show this file any more. “Retry failed” looks for it again." = "Телефон більше не показує цей файл. «Повторити невдалі» пошукає його ще раз.";

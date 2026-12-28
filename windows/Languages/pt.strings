@@ -650,6 +650,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Agora os arquivos mais antigos: {0}. O resto, {1}, você pode copiar para outro disco.";
 "The passwords differ." = "As senhas são diferentes.";
 "The phone did not answer." = "O telefone não respondeu.";
+"Another program is reading from the phone now." = "Outro programa está lendo do telefone agora.";
 "The phone did not send the file to the end." = "O telefone não enviou o arquivo até o fim.";
 "The phone does not answer now. Unlock it and refresh the panel." = "O telefone não responde agora. Desbloqueie-o e atualize o painel.";
 "The phone does not show this file any more. “Retry failed” looks for it again." = "O telefone não mostra mais este arquivo. “Repetir os que falharam” procura por ele de novo.";

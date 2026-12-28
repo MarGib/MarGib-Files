@@ -650,6 +650,7 @@
 "The oldest files now: {0}. The rest, {1}, you can copy to another disk." = "Teď nejstarší soubory: {0}. Zbytek, {1}, můžete zkopírovat na jiný disk.";
 "The passwords differ." = "Hesla se liší.";
 "The phone did not answer." = "Telefon neodpověděl.";
+"Another program is reading from the phone now." = "Z telefonu teď čte jiný program.";
 "The phone did not send the file to the end." = "Telefon neposlal soubor až do konce.";
 "The phone does not answer now. Unlock it and refresh the panel." = "Telefon teď neodpovídá. Odemkněte ho a obnovte panel.";
 "The phone does not show this file any more. “Retry failed” looks for it again." = "Telefon už tento soubor neukazuje. „Zopakovat neúspěšné“ ho hledá znovu.";
