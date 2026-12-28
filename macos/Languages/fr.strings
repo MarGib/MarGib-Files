@@ -529,12 +529,9 @@
 "Nothing found" = "Aucun résultat";
 "No saved sites yet" = "Aucun serveur enregistré";
 "will be merged" = "seront fusionnés";
-"arriving|newer" = "celui qui arrive";
-"existing|newer" = "celui en place";
-"same date" = "même date";
+"newer" = "plus récent";
 "Arriving" = "Arrive";
 "Already there" = "Déjà en place";
-"Newer" = "Plus récent";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Les fichiers remplacés vont à la corbeille et ⌘Z les rétablit.";
 "Nothing matches the filter" = "Rien ne correspond au filtre";
 "This folder is empty" = "Ce dossier est vide";

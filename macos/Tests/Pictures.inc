@@ -179,7 +179,7 @@ static void TakeScreenshots(void) {
     Wait(0.6);
     Shot(@"11-sync");
     CloseSheet();
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
     Shot(@"12-conflict");
@@ -398,7 +398,7 @@ static void CompareShots(void) {
         Send(@"settings:");
         shot(Settings(), @"ustawienia");
         CloseSettings();
-        Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+        Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
         sheet(@"copyToOther:", @"konflikty");
         [app.left focusList];
         Send(@"search:");
@@ -487,7 +487,7 @@ static void TakeHelpPictures(NSString *code) {
     UNTIL(grid.rows.count >= 8);
     HelpShot(Sheet(), nil, NSMakeSize(780, 480), @"search");
     CloseSheet();
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
     HelpShot(Sheet(), nil, NSMakeSize(714, 340), @"conflict");
@@ -619,7 +619,7 @@ static void RecordPreview(void) {
     Send(@"comparePanels:"); Wait(2.2);
     Send(@"comparePanels:");
     Say(@"F5", @"Copy: nothing is replaced without asking");
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:"); Wait(2.2);
     CloseSheet();
     Say(nil, @"Transfers with speed and time left");

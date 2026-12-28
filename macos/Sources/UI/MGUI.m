@@ -207,6 +207,13 @@ NSView *MGSpacer(void) {
     return v;
 }
 
+NSStackView *MGNamed(NSString *name, NSView *control) {
+    NSStackView *both = MGColumn(@[MGLabel(name, MGTheme.quiet), control]);
+    both.spacing = 4;
+    if ([control isKindOfClass:NSControl.class]) control.accessibilityLabel = name;
+    return both;
+}
+
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows) {
     NSGridView *g = [NSGridView gridViewWithViews:rows];
     g.rowSpacing = 10;
@@ -357,7 +364,9 @@ NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *c
                                                 backing:NSBackingStoreBuffered defer:YES];
     w.releasedWhenClosed = NO;
     w.title = title;
-    buttons.lastObject.keyEquivalent = @"\e";
+    // Escape is for the button that says so, wherever it stands.
+    NSUInteger leave = [[buttons valueForKey:@"title"] indexOfObject:L(@"Cancel")];
+    (leave == NSNotFound ? buttons.lastObject : buttons[leave]).keyEquivalent = @"\e";
     if (buttons.count > 1) buttons.firstObject.keyEquivalent = @"\r";
     NSTextField *heading = MGLabel(title, nil);
     heading.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
@@ -487,6 +496,7 @@ void MGBackground(MGBlock work, MGBlock done) {
 - (void)keyDown:(NSEvent *)event {
     MGGrid *grid = (MGGrid *)self.dataSource;
     if (grid.looked && [event.charactersIgnoringModifiers isEqualToString:@" "]) { if (self.selectedRow >= 0) grid.looked(self.selectedRow); }
+    else if (grid.opened && [event.charactersIgnoringModifiers isEqualToString:@"\r"] && self.selectedRow >= 0) grid.opened(self.selectedRow);
     else [super keyDown:event];
 }
 @end
@@ -494,6 +504,8 @@ void MGBackground(MGBlock work, MGBlock done) {
 /// Two texts, one under the other.
 @interface MGTwoLines : NSTableCellView
 @property (readonly) NSTextField *upper, *lower;
+/// nil for its own colours.
+- (void)tint:(NSColor *)letters;
 @end
 @implementation MGTwoLines
 - (instancetype)initWithFrame:(NSRect)frame {
@@ -507,15 +519,47 @@ void MGBackground(MGBlock work, MGBlock done) {
     both.spacing = 2;
     both.translatesAutoresizingMaskIntoConstraints = NO;
     [self addSubview:both];
-    [NSLayoutConstraint activateConstraints:@[[both.leadingAnchor constraintEqualToAnchor:self.leadingAnchor], [both.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+    [NSLayoutConstraint activateConstraints:@[[both.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:8], [both.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-4],
                                               [both.centerYAnchor constraintEqualToAnchor:self.centerYAnchor]]];
     return self;
 }
-- (void)setBackgroundStyle:(NSBackgroundStyle)style {
-    [super setBackgroundStyle:style];
-    BOOL on = style == NSBackgroundStyleEmphasized;
-    _upper.textColor = on ? NSColor.alternateSelectedControlTextColor : NSColor.labelColor;
-    _lower.textColor = on ? NSColor.alternateSelectedControlTextColor : MGTheme.quiet;
+- (void)tint:(NSColor *)letters {
+    _upper.textColor = letters ?: NSColor.labelColor;
+    _lower.textColor = letters ?: MGTheme.quiet;
+}
+@end
+
+/// A text of a table, which has another colour while its row is selected.
+@interface MGGridText : NSTextField
+@property NSColor *own;
+@end
+@implementation MGGridText
+@end
+
+/// A selected row has the colours of the lists of files.
+@interface MGGridRow : NSTableRowView
+@end
+@implementation MGGridRow
+- (NSBackgroundStyle)interiorBackgroundStyle { return NSBackgroundStyleNormal; }
+- (void)drawSelectionInRect:(NSRect)dirty {
+    [[MGTheme.current selection:NULL] set];
+    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 4, 1) xRadius:6 yRadius:6] fill];
+}
+- (void)setSelected:(BOOL)selected {
+    [super setSelected:selected];
+    [self tint];
+}
+- (void)didAddSubview:(NSView *)view {
+    [super didAddSubview:view];
+    [self tint];
+}
+- (void)tint {
+    NSColor *letters;
+    [MGTheme.current selection:&letters];
+    for (NSView *v in self.subviews) {
+        if ([v isKindOfClass:MGTwoLines.class]) [(MGTwoLines *)v tint:self.selected ? letters : nil];
+        else if ([v isKindOfClass:MGGridText.class]) ((MGGridText *)v).textColor = self.selected ? letters : ((MGGridText *)v).own;
+    }
 }
 @end
 
@@ -568,6 +612,11 @@ void MGBackground(MGBlock work, MGBlock done) {
     _table.headerView = two ? nil : [NSTableHeaderView new];
     _table.rowHeight = two ? 34 : 17;
 }
+- (void)fitRows {
+    enum { Most = 10 };
+    CGFloat row = _table.rowHeight + _table.intercellSpacing.height;
+    self.leastHeight = NSHeight(_table.headerView.frame) + row * MIN(MAX(_rows.count, 1u), Most) + 2;
+}
 - (CGFloat)leastHeight { return _leastHeight.constant; }
 - (void)setLeastHeight:(CGFloat)height { _leastHeight.constant = height; }
 
@@ -607,6 +656,8 @@ void MGBackground(MGBlock work, MGBlock done) {
     [_hint symbol:symbol text:text];
     _hint.hidden = _rows.count > 0;
 }
+
+- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [MGGridRow new]; }
 
 /// Only rows that exist are striped.
 - (void)tableView:(NSTableView *)t didAddRowView:(NSTableRowView *)view forRow:(NSInteger)row {
@@ -667,15 +718,16 @@ void MGBackground(MGBlock work, MGBlock done) {
         v.toolTip = [_rows[row] componentsJoinedByString:@"\n"];
         return v;
     }
-    NSTextField *f = [t makeViewWithIdentifier:@"text" owner:nil];
+    MGGridText *f = [t makeViewWithIdentifier:@"text" owner:nil];
     if (!f) {
-        f = MGLabel(@"", nil);
+        f = [MGGridText labelWithString:@""];
+        f.lineBreakMode = NSLineBreakByTruncatingMiddle;
         f.identifier = @"text";
     }
     NSUInteger i = column.identifier.integerValue;
     f.stringValue = f.toolTip = i < _rows[row].count ? _rows[row][i] : @"";
     f.alignment = [self.numbers containsIndex:i] ? NSTextAlignmentRight : NSTextAlignmentNatural;
-    f.textColor = (self.color ? self.color(row) : nil) ?: NSColor.labelColor;
+    f.textColor = f.own = (self.color ? self.color(row, i) : nil) ?: NSColor.labelColor;
     return f;
 }
 @end

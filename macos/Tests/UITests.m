@@ -101,6 +101,15 @@ static NSWindow *Sheet(void) { NSWindow *w = app.window.attachedSheet; while (w.
 static NSWindow *Settings(void) { return app.settingsWindow.visible ? app.settingsWindow : nil; }
 static void CloseSettings(void) { [app.settingsWindow performClose:nil]; UNTIL(!Settings()); }
 
+static NSButton *ButtonNamed(NSView *view, NSString *title) { return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
+
+static NSWindow *PhoneWindow(void) { for (NSWindow *w in NSApp.windows) if (w.visible && [w.windowController isKindOfClass:MGPhoneWindow.class]) return w; return nil; }
+static NSString *AllTexts(NSWindow *w) {
+    NSMutableString *all = [NSMutableString string];
+    Find(w.contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class] && !v.hiddenOrHasHiddenAncestor) [all appendFormat:@"%@\n", ((NSTextField *)v).stringValue]; return NO; });
+    return all;
+}
+
 static void Press(NSString *title) {
     if (!Until(^BOOL { return Sheet() != nil; })) { printf("nothing to press %s in\n", title.UTF8String); CHECK(!"no sheet"); return; }
     NSButton *b = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; });
@@ -215,7 +224,8 @@ static void TestFiles(void) {
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
     MGGrid *both = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
-    CHECK(both.rows.count == 1 && [both.rows[0][3] isEqualToString:@"same date"]);
+    CHECK(ButtonNamed(Sheet().contentView, @"Cancel").keyEquivalent.UTF8String[0] == '\e');
+    CHECK(both.rows.count == 1 && both.rows[0].count == 3 && ![[both.rows[0] componentsJoinedByString:@" "] containsString:@"newer"]);
     Press(@"Keep both");
     UNTIL(Shows(app.right, @"notes (1).txt"));
 
@@ -344,6 +354,18 @@ static void TestTools(void) {
     MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     UNTIL(grid.rows.count >= 6);
     Shot(@"search-test");
+    // The first result is chosen and has the keyboard. A folder can be typed; one that is not there is not searched.
+    UNTIL(grid.table.selectedRow == 0 && Sheet().firstResponder == grid.table);
+    Type(2, @"~/no such folder");
+    [ButtonNamed(Sheet().contentView, @"Search") performClick:nil];
+    Wait(0.2);
+    CHECK(!grid.rows.count && [AllTexts(Sheet()) containsString:@"no such folder"]);
+    Type(2, P(left, @"Photos/"));
+    [ButtonNamed(Sheet().contentView, @"Search") performClick:nil];
+    UNTIL(grid.table.selectedRow == 0 && [grid.rows[0][1] isEqualToString:P(left, @"Photos")]);
+    Type(2, left);
+    [ButtonNamed(Sheet().contentView, @"Search") performClick:nil];
+    UNTIL(grid.table.selectedRow == 0 && grid.rows.count >= 6);
     Press(@"Feed to panel");
     UNTIL(app.left.place.found.count >= 6 && app.left.items.count >= 7);
     Send(@"goUp:");
@@ -353,7 +375,7 @@ static void TestTools(void) {
         Send(action);
         UNTIL(Sheet() != nil);
         Shot([action stringByAppendingString:@"test"]);
-        Press(@"Close");
+        Press([action isEqualToString:@"siteManager:"] ? @"Cancel" : @"Close");
         UNTIL(Sheet() == nil);
     }
     Send(@"togglePreview:");
@@ -1225,15 +1247,6 @@ static id Labelled(NSView *root, Class kind, NSString *name) {
 }
 - (BOOL)fetch:(MGPhoto *)p to:(NSString *)path progress:(void (^)(int64_t))progress error:(NSError **)error { return NO; }
 @end
-
-static NSButton *ButtonNamed(NSView *view, NSString *title) { return Find(view, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && [((NSButton *)v).title isEqualToString:title]; }); }
-
-static NSWindow *PhoneWindow(void) { for (NSWindow *w in NSApp.windows) if (w.visible && [w.windowController isKindOfClass:MGPhoneWindow.class]) return w; return nil; }
-static NSString *AllTexts(NSWindow *w) {
-    NSMutableString *all = [NSMutableString string];
-    Find(w.contentView, ^BOOL(NSView *v) { if ([v isKindOfClass:NSTextField.class] && !v.hiddenOrHasHiddenAncestor) [all appendFormat:@"%@\n", ((NSTextField *)v).stringValue]; return NO; });
-    return all;
-}
 static BOOL Says(NSWindow *w, NSString *text) { return [AllTexts(w) containsString:text]; }
 
 /// The pictures must not depend on the disk of this Mac.
@@ -1407,12 +1420,13 @@ static void TestPhonePanel(void) {
     CHECK([app.left.path isEqualToString:key]);   // the top
 
     // All photos with their filters
-    NSArray<NSButton *> *chips = [app.left valueForKey:@"chips"];
-    NSView *chipRow = [app.left valueForKey:@"chipRow"];
-    CHECK(chipRow.hidden);
+    CHECK(![app.left valueForKey:@"chipRow"]);   // made when it is needed
     Select(app.left, @[@"All photos and videos"]);
     Key(NSCarriageReturnCharacter, 0);
-    UNTIL(app.left.items.count == 34 && !chipRow.hidden);
+    UNTIL(app.left.items.count == 34 && [app.left valueForKey:@"chipRow"]);
+    NSArray<NSButton *> *chips = [app.left valueForKey:@"chips"];
+    NSView *chipRow = [app.left valueForKey:@"chipRow"];
+    CHECK(!chipRow.hidden && chipRow.frame.size.width > 200);
     CHECK([app.window.title isEqualToString:@"All photos and videos"]);
     [chips[1] performClick:nil];
     CHECK(app.left.items.count == 3 && [app.left.cursor->name hasSuffix:@".mov"]);
@@ -2525,7 +2539,7 @@ static void TestServer(void) {
     grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
     [ButtonNamed(Sheet().contentView, @"Remove") performClick:nil];
-    Press(@"Close");
+    Press(@"Cancel");
     method_setImplementation(keep, keeps); method_setImplementation(forget, forgets); method_setImplementation(get, gets);
     [app.right go:right];
     [app.left go:left];
@@ -2680,7 +2694,7 @@ static void TestStartValues(void) {
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
     NSString *protocol = ((NSPopUpButton *)Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSPopUpButton.class]; })).titleOfSelectedItem;
-    Press(@"Close");
+    Press(@"Cancel");
     NSSize size = MGMain.startSize;
     [NSFileManager.defaultManager createDirectoryAtPath:P(NSHomeDirectory(), @"Downloads") withIntermediateDirectories:YES attributes:nil error:nil];
     NSDictionary *seen = @{
@@ -2718,10 +2732,18 @@ static void TestStartValues(void) {
         [old setObject:c[0] forKey:@"toolbarColor"];
         [MGMain takeNewStart:old];
         NSDictionary *now = [old persistentDomainForName:suite];
-        CHECK([now[@"toolbarColor"] ?: @"-" isEqual:c[1]] && [now[@"startValues"] isEqual:@1]);
+        CHECK([now[@"toolbarColor"] ?: @"-" isEqual:c[1]] && [now[@"startValues"] isEqual:@2]);
         [old setObject:@"neutral" forKey:@"toolbarColor"];
         [MGMain takeNewStart:old];
         CHECK([[old persistentDomainForName:suite][@"toolbarColor"] isEqual:@"neutral"]);
+    }
+    NSString *frames = @"NSSplitView Subview Frames sidebar";
+    for (NSString *width in @[@"170", @"171", @"240"]) {   // as narrow as it began, or as wide as the user made it
+        [old removePersistentDomainForName:suite];
+        [old setObject:@1 forKey:@"startValues"];
+        [old setObject:@[[NSString stringWithFormat:@"0.000000, 0.000000, %@.000000, 897.000000, NO, NO", width], @"200.000000, 0.000000, 1342.000000, 897.000000, NO, NO"] forKey:frames];
+        [MGMain takeNewStart:old];
+        CHECK(([old persistentDomainForName:suite][frames] == nil) == [width isEqualToString:@"170"]);
     }
     [old removePersistentDomainForName:suite];
 }
@@ -3567,7 +3589,7 @@ static void TestLanguage(NSString *code) {
     MGSite.saved = @[site];
     // Files selected in the left panel, command, key of the button that closes its window.
     NSArray<NSArray *> *dialogs = @[
-        @[@[], @"siteManager:", @"Close"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
+        @[@[], @"siteManager:", @"Cancel"], @[@[], @"macros:", @"Close"], @[@[], @"shortcuts:", @"Close"], @[@[], @"search:", @"Close"],
         @[@[@"notes.txt", @"zażółć.txt"], @"multiRename:", @"Cancel"], @[@[], @"syncFolders:", @"Cancel"], @[@[@"photos.zip"], @"browseArchive:", @"Close"],
         @[@[@"notes.txt"], @"copyToOther:", @"Cancel"], @[@[@"notes.txt"], @"deleteForever:", @"Cancel"], @[@[@"notes.txt"], @"rename:", @"Cancel"],
         @[@[@"notes.txt"], @"encrypt:", @"Cancel"], @[@[@"notes.txt"], @"splitFile:", @"Cancel"], @[@[], @"selectPattern:", @"Cancel"], @[@[], @"deselectPattern:", @"Cancel"], @[@[], @"connectSMB:", @"Cancel"],

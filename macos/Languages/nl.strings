@@ -529,12 +529,9 @@
 "Nothing found" = "Niets gevonden";
 "No saved sites yet" = "Nog geen bewaarde servers";
 "will be merged" = "worden samengevoegd";
-"arriving|newer" = "inkomend";
-"existing|newer" = "bestaand";
-"same date" = "zelfde datum";
+"newer" = "nieuwer";
 "Arriving" = "Inkomend";
 "Already there" = "Al aanwezig";
-"Newer" = "Nieuwer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Vervangen bestanden gaan naar de prullenmand en ⌘Z haalt ze terug.";
 "Nothing matches the filter" = "Niets voldoet aan het filter";
 "This folder is empty" = "Deze map is leeg";

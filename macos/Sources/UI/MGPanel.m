@@ -18,6 +18,16 @@ static NSColor *IconColor(MGItem *it) {
     return [theme colorForKind:it->kind];
 }
 
+/// The title of the column that the list is sorted by stands out.
+static void Embolden(NSTableColumn *c, BOOL sorted) {
+    NSMutableParagraphStyle *line = [NSMutableParagraphStyle new];
+    line.alignment = c.headerCell.alignment;
+    line.lineBreakMode = NSLineBreakByTruncatingTail;
+    c.headerCell.attributedStringValue = [[NSAttributedString alloc] initWithString:c.title attributes:@{
+        NSFontAttributeName: [NSFont systemFontOfSize:NSFont.smallSystemFontSize weight:sorted ? NSFontWeightBold : NSFontWeightRegular],
+        NSForegroundColorAttributeName: NSColor.headerTextColor, NSParagraphStyleAttributeName: line }];
+}
+
 static NSNotificationName const IconReady = @"MGIconReady";
 
 /// The icon of a file, already drawn in the size of the list.
@@ -566,22 +576,6 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _tabBar.closed = ^(NSInteger tab) { [me closeTab:tab]; };
     _tabBar.menuFor = ^(NSInteger tab) { return [me menuForTab:tab]; };
 
-    NSMutableArray<NSView *> *chips = [NSMutableArray array];
-    for (NSString *title in @[L(@"Photos"), L(@"Videos"), L(@"Over 1 GB"), L(@"Without a copy")]) {
-        NSButton *chip = [NSButton buttonWithTitle:title target:self action:@selector(chipChanged:)];
-        chip.buttonType = NSButtonTypePushOnPushOff;
-        chip.bezelStyle = NSBezelStyleAccessoryBar;
-        chip.controlSize = NSControlSizeSmall;
-        chip.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
-        chip.refusesFirstResponder = YES;
-        [chips addObject:chip];
-    }
-    _chips = chips.copy;
-    [chips addObject:MGSpacer()];
-    _chipRow = MGRow(chips);
-    _chipRow.spacing = 6;
-    _chipRow.hidden = YES;
-
     _table = [MGTable new];
     _table.panel = self;
     _table.dataSource = self;
@@ -606,6 +600,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
         c.title = titles[i];
         c.width = widths[i] * (i ? MGTheme.font.pointSize / 13 : 1);
         if (i == ColSize) c.headerCell.alignment = NSTextAlignmentRight;
+        Embolden(c, YES);   // the widest it gets
         c.minWidth = i ? MAX(34, MGTitleWidth(c) + (i == ColAttributes ? 0 : SortArrow)) : 90;
         [_table addTableColumn:c];
     }
@@ -635,7 +630,7 @@ static void DrawText(NSString *text, NSRect cell, NSFont *font, NSColor *color, 
     _frame.cornerRadius = 12;
     _frame.borderWidth = 1;
     _frame.fillColor = theme.background;
-    NSStackView *all = MGColumn(@[navigation, _tabBar, _chipRow, scroll, footer]);
+    NSStackView *all = MGColumn(@[navigation, _tabBar, scroll, footer]);
     all.spacing = 4;
     all.detachesHiddenViews = YES;
     all.edgeInsets = NSEdgeInsetsMake(6, 1, 6, 1);
@@ -923,7 +918,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     id<MGSpace> space = place.space;
     if (space != _space) { [space enter]; [_space leave]; _space = space; }
     if (!keep) { for (NSButton *chip in _chips) chip.state = NSControlStateValueOff; }
-    _chipRow.hidden = ![space isAlbum:place.path];
+    [self showChips:[space isAlbum:place.path]];
     _listedHidden = hidden;
     if (!keep) { _filter.stringValue = @""; [self showFilterField:NO]; }
     [self show:items select:name keep:keep];
@@ -1085,6 +1080,29 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
     NSMutableArray *paths = [NSMutableArray array];
     for (MGTab *t in _tabs) [paths addObject:t.place.site ? NSHomeDirectory() : t.place.path];
     return paths;
+}
+
+/// Made for the first phone that is shown, not for everyone who never connects one.
+- (void)showChips:(BOOL)shown {
+    _chipRow.hidden = !shown;
+    if (!shown || _chipRow) return;
+    NSMutableArray<NSView *> *chips = [NSMutableArray array];
+    for (NSString *title in @[L(@"Photos"), L(@"Videos"), L(@"Over 1 GB"), L(@"Without a copy")]) {
+        NSButton *chip = [NSButton buttonWithTitle:title target:self action:@selector(chipChanged:)];
+        chip.buttonType = NSButtonTypePushOnPushOff;
+        chip.bezelStyle = NSBezelStyleAccessoryBar;
+        chip.controlSize = NSControlSizeSmall;
+        chip.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        chip.refusesFirstResponder = YES;
+        [chips addObject:chip];
+    }
+    _chips = chips.copy;
+    [chips addObject:MGSpacer()];
+    _chipRow = MGRow(chips);
+    _chipRow.spacing = 6;
+    NSStackView *all = (NSStackView *)_tabBar.superview;
+    [all insertArrangedSubview:_chipRow atIndex:[all.arrangedSubviews indexOfObject:_tabBar] + 1];
+    [_chipRow.widthAnchor constraintEqualToAnchor:all.widthAnchor constant:-16].active = YES;
 }
 
 - (void)showTabs {
@@ -1402,9 +1420,14 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 }
 
 - (void)showSortArrow {
-    for (NSTableColumn *c in _table.tableColumns)
-        [_table setIndicatorImage:columnSort[c.identifier.integerValue] == _sortKey ? [NSImage imageNamed:_ascending ? @"NSAscendingSortIndicator" : @"NSDescendingSortIndicator"] : nil
-                    inTableColumn:c];
+    NSImageSymbolConfiguration *look = [[NSImageSymbolConfiguration configurationWithPointSize:8 weight:NSFontWeightBold]
+        configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:MGTheme.current.accent]];
+    for (NSTableColumn *c in _table.tableColumns) {
+        BOOL on = columnSort[c.identifier.integerValue] == _sortKey;
+        Embolden(c, on);
+        [_table setIndicatorImage:on ? [MGSymbol(_ascending ? @"chevron.up" : @"chevron.down", nil) imageWithSymbolConfiguration:look] : nil inTableColumn:c];
+    }
+    _table.headerView.needsDisplay = YES;
 }
 
 - (void)selectMatching:(BOOL (^)(MGItem *))test {

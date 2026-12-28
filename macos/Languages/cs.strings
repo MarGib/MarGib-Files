@@ -529,12 +529,9 @@
 "Nothing found" = "Nic nenalezeno";
 "No saved sites yet" = "Zatím žádné uložené servery";
 "will be merged" = "budou sloučeny";
-"arriving|newer" = "příchozí";
-"existing|newer" = "stávající";
-"same date" = "stejné datum";
+"newer" = "novější";
 "Arriving" = "Příchozí";
 "Already there" = "Již na místě";
-"Newer" = "Novější";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Nahrazené soubory jdou do koše a ⌘Z je vrátí.";
 "Nothing matches the filter" = "Filtru nic neodpovídá";
 "This folder is empty" = "Tato složka je prázdná";

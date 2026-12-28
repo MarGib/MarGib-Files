@@ -529,12 +529,9 @@
 "Nothing found" = "Nothing found";
 "No saved sites yet" = "No saved sites yet";
 "will be merged" = "will be merged";
-"arriving|newer" = "arriving";
-"existing|newer" = "existing";
-"same date" = "same date";
+"newer" = "newer";
 "Arriving" = "Arriving";
 "Already there" = "Already there";
-"Newer" = "Newer";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Replaced files go to the Trash, and ⌘Z brings them back.";
 "Nothing matches the filter" = "Nothing matches the filter";
 "This folder is empty" = "This folder is empty";

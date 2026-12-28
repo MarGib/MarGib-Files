@@ -42,6 +42,9 @@
 
 enum { ToastWidth = 460 };
 
+/// Where macOS keeps the width of the sidebar.
+static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
+
 @implementation MGMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
@@ -74,9 +77,13 @@ enum { ToastWidth = 460 };
 
 /// Once: who still has the look with which an older version started gets the look of today. Whatever else was chosen stays.
 + (void)takeNewStart:(NSUserDefaults *)d {
-    if ([d integerForKey:@"startValues"] >= 1) return;
-    [d setInteger:1 forKey:@"startValues"];
-    if ([[d stringForKey:@"toolbarColor"] isEqualToString:@"neutral"]) [d removeObjectForKey:@"toolbarColor"];
+    NSInteger known = [d integerForKey:@"startValues"];
+    if (known >= 2) return;
+    [d setInteger:2 forKey:@"startValues"];
+    // The sidebar began as narrow as it can be.
+    NSArray<NSString *> *widths = [d arrayForKey:SidebarFrames];
+    if ([widths.firstObject hasPrefix:@"0.000000, 0.000000, 170.000000,"] && [widths.firstObject hasSuffix:@"NO, NO"]) [d removeObjectForKey:SidebarFrames];
+    if (known < 1 && [[d stringForKey:@"toolbarColor"] isEqualToString:@"neutral"]) [d removeObjectForKey:@"toolbarColor"];
 }
 
 + (NSSize)startSize { return NSMakeSize(1380, 840); }
@@ -457,8 +464,14 @@ enum { ToastWidth = 460 };
         [_toastBox.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
         [_toastBox.widthAnchor constraintLessThanOrEqualToConstant:ToastWidth], [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor constant:-40]]];
     NSRect frame = _window.frame;
+    BOOL chosen = _outer || [NSUserDefaults.standardUserDefaults objectForKey:SidebarFrames];   // the width of the sidebar
     [self arrange:content];
     [_window setFrame:frame display:NO];
+    if (!chosen) {
+        enum { SidebarStart = 203 };
+        [_window layoutIfNeeded];
+        [_outer.splitView setPosition:SidebarStart ofDividerAtIndex:0];
+    }
 
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main5-" stringByAppendingString:MGLanguage.current]];
     toolbar.delegate = self;

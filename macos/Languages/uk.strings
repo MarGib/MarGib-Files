@@ -529,12 +529,9 @@
 "Nothing found" = "Нічого не знайдено";
 "No saved sites yet" = "Збережених серверів ще немає";
 "will be merged" = "буде об’єднано";
-"arriving|newer" = "новий";
-"existing|newer" = "наявний";
-"same date" = "та сама дата";
+"newer" = "новіший";
 "Arriving" = "Надходить";
 "Already there" = "Уже є";
-"Newer" = "Новіший";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Замінені файли потрапляють у Смітник, а ⌘Z повертає їх.";
 "Nothing matches the filter" = "Фільтру нічого не відповідає";
 "This folder is empty" = "Ця папка порожня";

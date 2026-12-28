@@ -404,6 +404,30 @@ static void EndTurn(MGJob *job) {
     return names;
 }
 
+/// Two folders become one, so what matters is the files inside them. Only names that both have are looked at.
+static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMutableArray<NSArray<NSString *> *> *found) {
+    struct stat from, to;
+    if (found.count >= most || lstat(path.fileSystemRepresentation, &from) || lstat(target.fileSystemRepresentation, &to)) return;
+    if (from.st_dev == to.st_dev && from.st_ino == to.st_ino) return;
+    if (!S_ISDIR(from.st_mode) || !S_ISDIR(to.st_mode)) { [found addObject:@[path, target]]; return; }
+    @autoreleasepool {
+        for (NSString *name in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:path error:nil] sortedArrayUsingSelector:@selector(localizedStandardCompare:)])
+            FindClashes([path stringByAppendingPathComponent:name], [target stringByAppendingPathComponent:name], most, found);
+    }
+}
+
++ (NSArray<NSArray<NSString *> *> *)clashesOf:(NSArray<NSString *> *)paths in:(NSString *)folder most:(NSUInteger)most {
+    NSMutableArray<NSArray<NSString *> *> *found = [NSMutableArray array];
+    for (NSString *path in paths) {
+        NSString *target = [folder stringByAppendingPathComponent:path.lastPathComponent];
+        NSUInteger before = found.count;
+        FindClashes(path, target, most, found);
+        // A folder that only gets new files still says that it is there.
+        if (found.count == before && before < most && [MGFileOps exists:target] && ![MGFileOps isSameFile:path as:target]) [found addObject:@[path, target]];
+    }
+    return found;
+}
+
 + (int64_t)sizeOf:(NSString *)path files:(NSUInteger *)files job:(MGJob *)job {
     struct stat st;
     if (lstat(path.fileSystemRepresentation, &st)) return 0;

@@ -48,6 +48,8 @@ typedef NS_ENUM(NSInteger, MGProgressLook) { MGProgressActive, MGProgressResting
 /// A path in a dialog. Leaves out whole folders at the beginning instead of cutting letters; the tooltip has all of it.
 @interface MGPathLabel : NSTextField
 + (instancetype)path:(NSString *)path prefix:(NSString *)prefix;
+/// Only as wide as its path, so that something else can stand right after it.
++ (instancetype)tight:(NSString *)path;
 @property (nonatomic, copy) NSString *path;
 @end
 

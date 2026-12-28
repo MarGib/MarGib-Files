@@ -529,12 +529,9 @@
 "Nothing found" = "Nada encontrado";
 "No saved sites yet" = "Nenhum servidor salvo ainda";
 "will be merged" = "serão mescladas";
-"arriving|newer" = "o que chega";
-"existing|newer" = "o existente";
-"same date" = "mesma data";
+"newer" = "mais recente";
 "Arriving" = "Chegando";
 "Already there" = "Já existe";
-"Newer" = "Mais novo";
 "Replaced files go to the Trash, and ⌘Z brings them back." = "Os arquivos substituídos vão para o Lixo, e ⌘Z os traz de volta.";
 "Nothing matches the filter" = "Nada corresponde ao filtro";
 "This folder is empty" = "Esta pasta está vazia";

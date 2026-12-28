@@ -396,6 +396,17 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     return f;
 }
 
++ (instancetype)tight:(NSString *)path {
+    enum { Enough = 380 };
+    MGPathLabel *f = [self path:path prefix:nil];
+    CGFloat whole = ceil([f->_path sizeWithAttributes:@{ NSFontAttributeName: f.font }].width) + 8;
+    NSLayoutConstraint *wish = [f.widthAnchor constraintEqualToConstant:whole], *least = [f.widthAnchor constraintGreaterThanOrEqualToConstant:MIN(whole, Enough)];
+    wish.priority = 240;
+    least.priority = 490;   // the window may be made smaller
+    [NSLayoutConstraint activateConstraints:@[wish, least, [f.widthAnchor constraintLessThanOrEqualToConstant:whole]]];
+    return f;
+}
+
 - (NSString *)path { return self.accessibilityLabel; }
 - (void)setPath:(NSString *)path {
     _path = path.stringByAbbreviatingWithTildeInPath;
@@ -586,7 +597,7 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     }
     for (int i = 0; i < 2; i++) {
         NSStackView *row = [NSStackView stackViewWithViews:rows[i]];
-        row.spacing = 2;
+        row.spacing = 1;
         [self addArrangedSubview:row];
     }
     for (MGSwatch *s in tiles) if (s != tiles[0]) [s.widthAnchor constraintEqualToAnchor:tiles[0].widthAnchor].active = YES;

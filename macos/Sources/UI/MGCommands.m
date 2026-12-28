@@ -292,41 +292,56 @@ static BOOL undoWaits;
 
 #pragma mark Copying and moving
 
+/// So many are shown one by one before the question is only about "all of them".
+enum { MostClashes = 200 };
+
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     if (!paths.count) return;
     void (^start)(MGConflict) = ^(MGConflict conflict) { [self startTransfer:paths to:folder move:move conflict:conflict]; };
     NSArray<NSString *> *conflicts = [MGTransfer conflictsOf:paths in:folder];
     if (!conflicts.count) { start(MGConflictKeepBoth); return; }
-    NSSet *clashing = [NSSet setWithArray:conflicts];
     NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
-    for (NSString *path in paths) {
-        if (![clashing containsObject:path.lastPathComponent]) continue;
-        MGItem *new = [MGItem itemAtPath:path], *old = [MGItem itemAtPath:[folder stringByAppendingPathComponent:path.lastPathComponent]];
-        if (new && old) [pairs addObject:@[new, old]];
-    }
-    [self askAbout:pairs in:folder then:start];
+    MGBackground(^{
+        for (NSArray<NSString *> *clash in [MGTransfer clashesOf:paths in:folder most:MostClashes + 1]) {
+            MGItem *new = [MGItem itemAtPath:clash[0]], *old = [MGItem itemAtPath:clash[1]];
+            if (new && old) [pairs addObject:@[new, old]];
+        }
+    }, ^{ [self askAbout:pairs in:folder then:start]; });
 }
 
 /// Each new file next to the one that is there, so that nobody has to guess which one is worth keeping.
 - (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start {
     NSMutableArray *rows = [NSMutableArray array];
+    BOOL (^newer)(MGItem *, MGItem *) = ^BOOL(MGItem *it, MGItem *other) { return !it->isFolder && !other->isFolder && it->modified > other->modified; };
+    BOOL more = pairs.count > MostClashes;
+    if (more) pairs = [pairs subarrayWithRange:NSMakeRange(0, MostClashes)];
+    NSString *below = [folder isEqualToString:@"/"] ? folder : [folder stringByAppendingString:@"/"];
     for (NSArray<MGItem *> *pair in pairs) {
         MGItem *new = pair[0], *old = pair[1];
-        NSString *(^facts)(MGItem *) = ^(MGItem *it) { return it->isFolder ? L(@"folder") : [NSString stringWithFormat:@"%@ · %@", it.modifiedText, it.sizeText]; };
-        [rows addObject:@[new->name, facts(new), facts(old), new->isFolder && old->isFolder ? L(@"will be merged")
-            : new->modified > old->modified ? L(@"arriving|newer") : new->modified < old->modified ? L(@"existing|newer") : L(@"same date")]];
+        NSString *place = old.path;   // "Trip/photo.jpg" for one that is deeper
+        NSString *(^facts)(MGItem *, MGItem *) = ^(MGItem *it, MGItem *other) {
+            NSString *text = it->isFolder ? L(@"folder") : [NSString stringWithFormat:@"%@  %@", it.modifiedText, it.sizeText];
+            return newer(it, other) ? [text stringByAppendingFormat:@" · %@", L(@"newer")] : text;
+        };
+        NSString *there = facts(old, new);
+        if (new->isFolder && old->isFolder) there = [there stringByAppendingFormat:@" · %@", L(@"will be merged")];
+        [rows addObject:@[[place hasPrefix:below] ? [place substringFromIndex:below.length] : new->name, facts(new, old), there]];
     }
-    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there"), L(@"Newer")] widths:@[@150, @190, @190, @90] checkable:NO];
+    MGGrid *grid = [[MGGrid alloc] initWithColumns:@[L(@"Name"), L(@"Arriving"), L(@"Already there")] widths:@[@200, @230, @230] checkable:NO];
     grid.icon = ^(NSInteger row) { return MGIconFor(pairs[row][0]); };
+    grid.color = ^NSColor *(NSInteger row, NSUInteger column) { return column && newer(pairs[row][column - 1], pairs[row][2 - column]) ? [MGTheme.current ink:MGTheme.current.good] : nil; };
     grid.rows = rows;
+    [grid fitRows];
     __block __weak NSWindow *sheet;
     NSButton *older = MGCheckbox(L(@"Replace only files that are older"), NO);
+    NSMutableArray<NSView *> *views = [@[grid, older, MGNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))] mutableCopy];
+    if (more) [views insertObject:MGNote([NSString stringWithFormat:L(@"Only the first %@ are shown."), @(MostClashes)]) atIndex:1];
     MGButton *(^choice)(NSString *, MGConflict) = ^(NSString *title, MGConflict conflict) { return [MGButton title:title run:^{
         MGEndSheet(sheet);
         start(conflict == MGConflictReplace && older.state ? MGConflictReplaceOlder : conflict);
     }]; };
     sheet = MGSheet(self.window, @"doc.on.doc", [NSString stringWithFormat:L(@"“%@” already contains:"), folder.lastPathComponent],
-        MGColumn(@[grid, older, MGNote(L(@"Replaced files go to the Trash, and ⌘Z brings them back."))]), NSMakeSize(680, 340), @[
+        MGColumn(views), NSMakeSize(760, 0), @[
         choice(L(@"Keep both"), MGConflictKeepBoth), choice(L(@"Replace"), MGConflictReplace),
         choice(L(@"Skip these"), MGConflictSkip), [MGButton title:L(@"Cancel") run:^{ MGEndSheet(sheet); }]]);
 }
