@@ -112,6 +112,14 @@ public sealed class FileListView : FrameworkElement
         set { if (_showsAttributes != value) { _showsAttributes = value; InvalidateArrange(); InvalidateVisual(); } }
     }
     public Func<FileEntryItem, string>? TipProvider { get; set; }
+    private Func<FileEntryItem, (Git.GitSign? Sign, bool IsIgnored)>? _gitMarks;
+    /// <summary>What Git says about a row. There is room for its signs only where this is not null.</summary>
+    public Func<FileEntryItem, (Git.GitSign? Sign, bool IsIgnored)>? GitMarks
+    {
+        get => _gitMarks;
+        set { _gitMarks = value; InvalidateVisual(); Peer?.RowsChanged(); }
+    }
+
     public TimeSpan TipDelay { get; set; } = TimeSpan.FromSeconds(1.8);
 
     /// <summary>Text shown under the parent row when a folder is empty or cannot be read.</summary>
@@ -443,6 +451,10 @@ public sealed class FileListView : FrameworkElement
         var name = Columns[0];
         double iconX = name.X + TextGap - 2;
 
+        var (sign, isIgnored) = it.IsParentEntry || _gitMarks == null ? (null, false) : _gitMarks(it);
+        bool isPale = isIgnored && !strong;
+        if (isPale) dc.PushOpacity(0.5);
+
         if (it.IsParentEntry)
         {
             double cx = iconX + icon / 2;
@@ -459,10 +471,16 @@ public sealed class FileListView : FrameworkElement
         }
 
         double textX = iconX + icon + 8, textWidth = name.X + name.ActualWidth - textX - TextGap;
+        const double signWidth = 18;
+        if (_gitMarks != null && !it.IsParentEntry)
+        {
+            textWidth -= signWidth;
+            if (sign is { } known) DrawSign(dc, known, name.X + name.ActualWidth - TextGap - signWidth + 4, middle, size, strong);
+        }
         if (it.TagColor.Length > 0)
         {
             textWidth -= 14;
-            dc.DrawEllipse(TagBrush(it.TagColor), strong ? Line("SelectionText") : null, new Point(name.X + name.ActualWidth - TextGap - 5, middle), 4, 4);
+            dc.DrawEllipse(TagBrush(it.TagColor), strong ? Line("SelectionText") : null, new Point(textX + textWidth + 9, middle), 4, 4);
         }
         if (it.IsCloudOnly)
         {
@@ -484,6 +502,14 @@ public sealed class FileListView : FrameworkElement
             double w = Math.Max(3, (sizes.ActualWidth - TextGap * 2) * it.SizeRatio / 100);
             dc.DrawRoundedRectangle(strong ? side : Theme("SizeBar"), null, new Rect(sizes.X + sizes.ActualWidth - TextGap - w, y + rh - 3.5, w, 2), 1, 1);
         }
+        if (isPale) dc.Pop();
+    }
+
+    private void DrawSign(DrawingContext dc, Git.GitSign sign, double x, double middle, double size, bool strong)
+    {
+        var brush = Theme(strong ? "SelectionText" : Services.GitService.ColorOf(sign));
+        if (sign == Git.GitSign.Inside) dc.DrawEllipse(brush, null, new Point(x + 6, middle), 2.6, 2.6);
+        else _semibold!.Draw(dc, Git.GitChange.LetterOf(sign), x, middle, 14, size, brush, _dip);
     }
 
     private void DrawCell(DrawingContext dc, int column, string text, double middle, Brush brush)

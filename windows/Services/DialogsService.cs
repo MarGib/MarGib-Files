@@ -114,7 +114,7 @@ public static class DialogsService
         win.ShowDialog();
     }
 
-    private static UIElement MessageRow(Window win, string glyph, string color, string message)
+    internal static UIElement MessageRow(Window win, string glyph, string color, string message)
     {
         var accent = (SolidColorBrush)win.FindResource(color);
         var badge = new Border

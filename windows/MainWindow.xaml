@@ -162,6 +162,7 @@
                                             <Trigger Property="IsPressed" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BgBadge}" />
                                             </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.35" /></Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
                                 </Setter.Value>
@@ -245,6 +246,11 @@
                               Data="M3,4 H21 A2,2 0 0,1 23,6 V18 A2,2 0 0,1 21,20 H3 A2,2 0 0,1 1,18 V6 A2,2 0 0,1 3,4 Z M15,4 V20" />
                     </Button>
 
+                    <!-- Git (Orange Red) -->
+                    <Button x:Name="BtnGit" Style="{StaticResource MacToolbarBtn}" Tag="gitWindow" Click="ToolbarButton_Click">
+                        <Path Width="16" Height="17" Stretch="Uniform" Stroke="#F4623A" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M6,3 A2.6,2.6 0 1,0 6,8.2 A2.6,2.6 0 1,0 6,3 M6,8.2 V15.8 M6,15.8 A2.6,2.6 0 1,0 6,21 A2.6,2.6 0 1,0 6,15.8 M18,3 A2.6,2.6 0 1,0 18,8.2 A2.6,2.6 0 1,0 18,3 M18,8.2 C18,13 6,11 6,15.8" />
+                    </Button>
                 </WrapPanel>
             </Grid>
 
@@ -290,7 +296,10 @@
                             <Button x:Name="BtnLeftFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnLeftFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
                             <TextBox x:Name="TxtLeftFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtLeftFilter_TextChanged" LostKeyboardFocus="TxtLeftFilter_LostFocus" />
                             <Grid>
-                                <c:PathBar x:Name="LeftBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                <c:PathRow x:Name="LeftPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
+                                    <c:PathBar x:Name="LeftBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                    <c:GitBadge x:Name="LeftGit" x:FieldModifier="private" Click="LeftGit_Click" />
+                                </c:PathRow>
                                 <TextBox x:Name="TxtLeftPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtLeftPath_KeyDown" LostKeyboardFocus="TxtLeftPath_LostFocus" />
                             </Grid>
                         </DockPanel>
@@ -334,7 +343,10 @@
                             <Button x:Name="BtnRightFilter" DockPanel.Dock="Right" Style="{StaticResource PanelIconButton}" Click="BtnRightFilter_Click"><Path Style="{StaticResource PanelIcon}" Data="M5,8 H19 M7.5,12 H16.5 M10,16 H14" /></Button>
                             <TextBox x:Name="TxtRightFilter" DockPanel.Dock="Right" Width="130" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="4,2,2,2" Visibility="Collapsed" TextChanged="TxtRightFilter_TextChanged" LostKeyboardFocus="TxtRightFilter_LostFocus" />
                             <Grid>
-                                <c:PathBar x:Name="RightBreadcrumbs" Margin="2,0,4,0" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                <c:PathRow x:Name="RightPathRow" Margin="2,0,4,0" Background="Transparent" Cursor="IBeam">
+                                    <c:PathBar x:Name="RightBreadcrumbs" PartClicked="PathBar_PartClicked" MoreClicked="PathBar_MoreClicked" EmptyClicked="PathBar_EmptyClicked" />
+                                    <c:GitBadge x:Name="RightGit" x:FieldModifier="private" Click="RightGit_Click" />
+                                </c:PathRow>
                                 <TextBox x:Name="TxtRightPath" Style="{StaticResource SearchFieldStyle}" Padding="6,2" Margin="0,2" Visibility="Collapsed" KeyDown="TxtRightPath_KeyDown" LostKeyboardFocus="TxtRightPath_LostFocus" />
                             </Grid>
                         </DockPanel>

@@ -181,6 +181,13 @@ public static class ThemeService
         c["SyntaxType"] = Hex(code.Type);
         c["SyntaxFunction"] = Hex(code.Function);
         c["SyntaxError"] = Hex(code.Error);
+        // Rows that came and went in a comparison: as much color as the texts on them allow
+        foreach (var (row, sign) in new[] { ("DiffAddedBg", "AccentGreen"), ("DiffRemovedBg", "AccentRed") })
+        {
+            double amount = 0.24;
+            do c[row] = Mix(c["BgPrimary"], c[sign], amount -= 0.01);
+            while (amount > 0.05 && new[] { "TextPrimary", "TextSecondary", sign }.Any(t => Contrast(c[t], c[row]) < TextContrast));
+        }
         return c;
     }
 
@@ -429,6 +436,10 @@ public static class ThemeService
     /// <summary>The same color, deepened or lightened until an icon of it is clearly visible on the window background.</summary>
     public static System.Windows.Media.Brush IconBrush(System.Windows.Media.Brush brush) =>
         brush is SolidColorBrush b ? Frozen(new SolidColorBrush(Readable(b.Color, Find(Current).Chrome, 3.2))) : brush;
+
+    /// <summary>The color of a text, deepened or lightened until it can be read on a colored row.</summary>
+    internal static System.Windows.Media.Brush ReadableOn(System.Windows.Media.Brush text, System.Windows.Media.Brush row) =>
+        text is SolidColorBrush t && row is SolidColorBrush r ? Frozen(new SolidColorBrush(Readable(t.Color, r.Color, TextContrast))) : text;
 
     // ── Color math ──
 

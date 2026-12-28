@@ -51,18 +51,27 @@ public sealed class PathBar : FrameworkElement
         _parts = parts;
         _hover = null;
         AutomationProperties.SetName(this, fullPath);
+        InvalidateMeasure();
         InvalidateVisual();
     }
 
-    protected override void OnRender(DrawingContext dc)
+    /// <summary>Room for the last part and for "…" in place of the others.</summary>
+    internal double LeastWidth { get; private set; }
+
+    internal void ClickEmpty() => EmptyClicked?.Invoke(this, EventArgs.Empty);
+
+    protected override System.Windows.Size MeasureOverride(System.Windows.Size available)
     {
-        double width = ActualWidth, middle = ActualHeight / 2, dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, width, ActualHeight));
-        if (_parts.Count == 0 || width < 20) return;
+        double total = MeasureParts(VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        LeastWidth = _parts.Count == 0 ? 0 : Math.Min(total, Math.Min(150, _parts[_parts.Count - 1].Width) + More.Width);
+        return new System.Windows.Size(Math.Min(total, available.Width), double.IsInfinity(available.Height) ? 26 : available.Height);
+    }
+
+    private double MeasureParts(double dip)
+    {
         var family = new FontFamily("Segoe UI");
         _regular ??= new TextPainter(family, FontWeights.Normal);
         _semibold ??= new TextPainter(family, FontWeights.SemiBold);
-
         double total = 0;
         for (int i = 0; i < _parts.Count; i++)
         {
@@ -70,10 +79,19 @@ public sealed class PathBar : FrameworkElement
             _parts[i].Width = (last ? _semibold : _regular).Measure(_parts[i].Label, FontSize, dip) + Pad * 2 + (last ? 0 : Arrow);
             total += _parts[i].Width;
         }
+        More.Width = _regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
+        return total;
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        double width = ActualWidth, middle = ActualHeight / 2, dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, width, ActualHeight));
+        if (_parts.Count == 0 || width < 20) return;
+        double total = MeasureParts(dip);
         _first = 0;
-        if (total > width)
+        if (total > width + 0.5)
         {
-            More.Width = _regular.Measure(More.Label, FontSize, dip) + Pad * 2 + Arrow;
             total += More.Width;
             while (total > width && _first < _parts.Count - 1) total -= _parts[_first++].Width;
         }
@@ -131,7 +149,7 @@ public sealed class PathBar : FrameworkElement
         base.OnMouseLeftButtonUp(e);
         e.Handled = true;
         var part = PartAt(e.GetPosition(this));
-        if (part == null) EmptyClicked?.Invoke(this, EventArgs.Empty);
+        if (part == null) ClickEmpty();
         else if (ReferenceEquals(part, More)) MoreClicked?.Invoke(this, _parts.Take(_first).ToList());
         else PartClicked?.Invoke(this, part);
     }

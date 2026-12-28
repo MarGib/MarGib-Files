@@ -161,6 +161,7 @@ public partial class MainWindow
         UpdatePanelFooter(isLeft);
         if (focusGrid) FocusGridRow(grid);
 
+        _ = LookForGitAsync(isLeft);
         if (message.Length > 0) { _known.Remove(key); return; }
         if (flat) { StopWatching(view); return; }
         Remember(key, isLeft);
@@ -183,6 +184,7 @@ public partial class MainWindow
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
+        MoveGit(isLeft, tab);
         UpdateNavButtons(isLeft, tab);
         MarkSidebar();
         UpdateTitle();

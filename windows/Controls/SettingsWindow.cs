@@ -25,7 +25,7 @@ namespace MarGibFiles.Controls;
 public sealed record AppSetup
 {
     public string Theme = "system", Language = "en", Icons = "color", DefaultSort = "date_desc";
-    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, Attributes;
+    public bool ShowHidden, ConfirmDelete, FoldersFirst, TypingFilters, AutoSizes, CheckUpdates, Attributes, ShowGit, DimIgnored;
     public double SpeedLimit, FontSize = 12;
     public int TooltipDelayMs = 1800;
 }
@@ -108,6 +108,19 @@ internal sealed class SettingsWindow : Window
             Row(T("Copying speed limit:"), Choice("limit", new double[] { 0, 1, 5, 10, 25, 50, 100, 200 }.Select(x => (x, x == 0 ? T("No limit") : $"{x:0} MB/s")), now.SpeedLimit, (s, v) => s.SpeedLimit = v)),
             Row(T("Tooltip delay:"), Choice("delay", new[] { 400, 800, 1800, 3000 }.Select(x => (x, $"{x / 1000.0:0.0} s")), now.TooltipDelayMs, (s, v) => s.TooltipDelayMs = v)),
             Switch("Look for new versions by itself", now.CheckUpdates, (s, on) => s.CheckUpdates = on)));
+
+        var git = new List<FrameworkElement>
+        {
+            Switch("Show Git in folders", now.ShowGit, (s, on) => s.ShowGit = on),
+            Switch("Dim files that Git ignores", now.DimIgnored, (s, on) => s.DimIgnored = on)
+        };
+        foreach (string folder in GitService.Trusted.Folders)
+        {
+            var forget = new System.Windows.Controls.Button { Content = T("Do Not Trust"), Padding = new Thickness(10, 3, 10, 4), FontSize = 12, Tag = "trusted" };
+            forget.Click += (_, _) => { GitService.Trusted.Remove(folder); Build(); };
+            git.Add(Row(folder, forget));
+        }
+        cards.Children.Add(Card("Git", git.ToArray()));
 
         var scroll = new ScrollViewer { Content = cards, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         Content = scroll;

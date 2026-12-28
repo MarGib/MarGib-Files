@@ -137,6 +137,7 @@ public partial class MainWindow : Window
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
 
+            Activated += (_, _) => { _leftGitView.State?.Ask(); _rightGitView.State?.Ask(); };
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
             again.Tick += (_, _) => { if (_checkUpdates && _pendingUpdate == null) _ = CheckUpdatesSilentlyAsync(); };
@@ -150,6 +151,8 @@ public partial class MainWindow : Window
         GridRight.RefreshTheme();
         LeftBreadcrumbs.InvalidateVisual();
         RightBreadcrumbs.InvalidateVisual();
+        LeftGit.InvalidateVisual();
+        RightGit.InvalidateVisual();
         ApplyToolbarIconStyle(_toolbarIconStyle);
     }
 
@@ -183,6 +186,7 @@ public partial class MainWindow : Window
         RightPanelBorder.SetResourceReference(Border.BorderBrushProperty, _leftActive ? "BorderSubtle" : "AccentBlue");
         GridLeft.IsActivePanel = _leftActive;
         GridRight.IsActivePanel = !_leftActive;
+        UpdateGitButton();
         MarkSidebar();
         UpdateTitle();
     }
@@ -401,7 +405,7 @@ public partial class MainWindow : Window
         string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
         if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
         if (selected > 0) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
-        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
+        (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text + GitFooter(isLeft);
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
         if (tab.IsRemote) { free.Text = tab.RemoteSite!.Protocol; return; }
@@ -531,7 +535,7 @@ public partial class MainWindow : Window
         var box = isLeft ? TxtLeftPath : TxtRightPath;
         box.Text = tab.Path;
         box.Visibility = Visibility.Visible;
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Hidden;
+        (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Hidden;
         box.Focus();
         box.SelectAll();
     }
@@ -539,7 +543,7 @@ public partial class MainWindow : Window
     private void ClosePathBox(bool isLeft)
     {
         (isLeft ? TxtLeftPath : TxtRightPath).Visibility = Visibility.Collapsed;
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Visibility = Visibility.Visible;
+        (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Visible;
     }
 
     private async Task PathKeyAsync(bool isLeft, KeyEventArgs e)

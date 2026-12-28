@@ -99,6 +99,7 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.42" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -128,6 +129,7 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.82" />
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.42" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -251,6 +253,11 @@
             </Setter>
         </Style>
 
+        <Style TargetType="GridSplitter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+
         <Style TargetType="ListBox">
             <Setter Property="Background" Value="{DynamicResource BgInput}" />
             <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
@@ -369,7 +376,8 @@
                     <ControlTemplate TargetType="CheckBox">
                         <DockPanel Background="Transparent">
                             <Border x:Name="Box" Width="17" Height="17" CornerRadius="4.5" BorderThickness="1.3" VerticalAlignment="Center" Background="{DynamicResource BgInput}" BorderBrush="{DynamicResource TextMuted}">
-                                <Path x:Name="Mark" Data="M3.5,7.2 L6.3,10 L11.2,4.4" Stroke="{DynamicResource ButtonText}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+                                <Grid><Path x:Name="Mark" Data="M3.5,7.2 L6.3,10 L11.2,4.4" Stroke="{DynamicResource ButtonText}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+                                <Rectangle x:Name="Some" Width="8" Height="1.8" RadiusX="0.9" RadiusY="0.9" Fill="{DynamicResource ButtonText}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" /></Grid>
                             </Border>
                             <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
                         </DockPanel>
@@ -381,6 +389,11 @@
                                 <Setter TargetName="Box" Property="Background" Value="{DynamicResource ButtonBg}" />
                                 <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource ButtonBg}" />
                                 <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="{x:Null}">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource ButtonBg}" />
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource ButtonBg}" />
+                                <Setter TargetName="Some" Property="Visibility" Value="Visible" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5" /></Trigger>
                         </ControlTemplate.Triggers>
@@ -714,6 +727,7 @@
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
                 <!-- Top Menu Bar headers (Plik, Edycja, Polecenia, Widok, Sieć, Konfiguracja, Pomoc) -->
                 <Trigger Property="Role" Value="TopLevelHeader">
                     <Setter Property="Template">

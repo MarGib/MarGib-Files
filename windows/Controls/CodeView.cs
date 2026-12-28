@@ -156,6 +156,51 @@ internal sealed class CodeView : FrameworkElement
     public event Action? Edited;
     public event Action? TextSizeChanged;
 
+    // ── A comparison ──
+
+    private IReadOnlyList<Git.DiffLine>? _diff;
+
+    /// <summary>Lines of two versions one under another, with the numbers of both.</summary>
+    public void ShowDiff(Git.GitDiff diff, Syntax? grammar)
+    {
+        _diff = diff.Lines;
+        var lines = diff.Lines.Select(l => l.Text.TrimEnd('\r').Replace('\r', '\u240D'));
+        Document = new TextDocument(string.Join("\n", lines) + (diff.IsCut ? "\n\u2026" : ""));
+        Grammar = grammar;
+    }
+
+    private Git.DiffLine? DiffAt(int line) => _diff != null && line < _diff.Count ? _diff[line] : null;
+
+    private int DiffDigits => Math.Max(3, _diff!.Max(l => Math.Max(l.Old ?? 0, l.New ?? 0)).ToString(CultureInfo.InvariantCulture).Length);
+
+    private void DrawDiffGutter(DrawingContext dc, int line, double y, double width)
+    {
+        if (DiffAt(line) is not { } l) return;
+        if (l.Kind == Git.LineKind.Gap)
+        {
+            dc.DrawRectangle(Theme("BgSurface"), null, new Rect(0, y, width, _row));
+            var next = DiffAt(line + 1);
+            var text = new FormattedText("\u22EF  " + LocalizationService.T("line {0}|Git", next?.New ?? next?.Old ?? 0), CultureInfo.CurrentUICulture, System.Windows.FlowDirection.LeftToRight, new Typeface("Segoe UI"), _size - 1, Theme("TextSecondary"), _dip);
+            dc.DrawText(text, new Point(_gutter, y + (_row - text.Height) / 2));
+            return;
+        }
+        string? fill = l.Kind switch { Git.LineKind.Added => "DiffAddedBg", Git.LineKind.Removed => "DiffRemovedBg", _ => null };
+        if (fill != null) dc.DrawRectangle(Theme(fill), null, new Rect(0, y, width, _row));
+        double digits = DiffDigits * _cell;
+        if (l.Old is { } old) DrawPlain(dc, old.ToString(CultureInfo.InvariantCulture), Inset + digits - _cell, y, Theme("TextSecondary"), true);
+        if (l.New is { } now) DrawPlain(dc, now.ToString(CultureInfo.InvariantCulture), Inset * 2 + digits * 2 - _cell, y, Theme("TextSecondary"), true);
+        if (fill != null) DrawPlain(dc, l.Kind == Git.LineKind.Added ? "+" : "-", Inset * 3 + digits * 2, y, Theme(l.Kind == Git.LineKind.Added ? "AccentGreen" : "AccentRed"), false);
+    }
+
+    /// <summary>The color of a word, deeper where the row behind it is colored too.</summary>
+    private Brush ThemeOn(string key, int line)
+    {
+        string? row = DiffAt(line)?.Kind switch { Git.LineKind.Added => "DiffAddedBg", Git.LineKind.Removed => "DiffRemovedBg", _ => null };
+        if (row == null) return Theme(key);
+        string both = key + row;
+        return _brushes.TryGetValue(both, out var b) ? b : _brushes[both] = ThemeService.ReadableOn(Theme(key), Theme(row));
+    }
+
     // ── Cells ──
 
     private static bool IsWide(char c) => c >= 0x1100 && (c <= 0x115F || (c >= 0x2E80 && c <= 0xA4CF) || (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE6F) || (c >= 0xFF00 && c <= 0xFF60) || (c >= 0xFFE0 && c <= 0xFFE6) || char.IsHighSurrogate(c));
@@ -204,7 +249,7 @@ internal sealed class CodeView : FrameworkElement
         _dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         _cell = Math.Max(1, Math.Round(_font.AdvanceWidths[_font.CharacterToGlyphMap['0']] * _size * _dip)) / _dip;
         _row = Math.Ceiling(_font.Height * _size * 1.18 * _dip) / _dip;
-        _gutter = _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
+        _gutter = _diff is { Count: > 0 } ? (DiffDigits * 2 + 2) * _cell + Inset * 3 : _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
         int perRow = Math.Max(10, (int)((width - _gutter - BarSize - Inset) / _cell));
         if (_areRowsKnown && (!_wrap || perRow == _perRow)) return;
         _perRow = perRow;
@@ -401,7 +446,7 @@ internal sealed class CodeView : FrameworkElement
 
     private SyntaxState? StateAfter(int line)
     {
-        if (_text[line].Length > LongestColored) return null;
+        if (_text[line].Length > LongestColored || DiffAt(line)?.Kind == Git.LineKind.Gap) return null;
         _language!.Scan(_text[line], _before[line], out var after);
         return after;
     }
@@ -462,17 +507,18 @@ internal sealed class CodeView : FrameworkElement
         for (int row = first; row <= last; row++)
         {
             double y = Math.Round((row * _row - _bar.Value) * _dip) / _dip;
-            if (line == _text.Caret.Line && !_text.HasSelection) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            if (_diff != null) DrawDiffGutter(dc, line, y, width);
+            else if (line == _text.Caret.Line && !_text.HasSelection) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
             var (from, to) = PartOf(line, part);
             dc.PushClip(new RectangleGeometry(new Rect(_gutter - 2, 0, Math.Max(0, width - _gutter + 2), height)));
             DrawRow(dc, line, from, to, y, pair);
             dc.Pop();
-            if (_numbers && part == 0)
+            if (_numbers && part == 0 && _diff == null)
                 DrawPlain(dc, (line + 1).ToString(CultureInfo.InvariantCulture), _gutter - Inset * 2 - _cell, y, Theme(line == _text.Caret.Line ? "TextPrimary" : "TextSecondary"), true);
             part++;
             if (row + 1 >= FirstRow(line + 1)) { line++; part = 0; }
         }
-        if (_numbers) dc.DrawRectangle(Theme("BorderSubtle"), null, new Rect(_gutter - Inset, 0, 1 / _dip, height));
+        if (_numbers && _diff == null) dc.DrawRectangle(Theme("BorderSubtle"), null, new Rect(_gutter - Inset, 0, 1 / _dip, height));
         dc.Pop();
         DrawStrip(dc, width, height);
         DrawCaret(caretRow, caretFrom);
@@ -509,7 +555,7 @@ internal sealed class CodeView : FrameworkElement
             while (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column + _hits[hit].Length <= i) hit++;
             if (i >= left && i < right) brush = Theme("SelectionText");
             else if (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column <= i) brush = Theme("TextPrimary");
-            else brush = Theme(pieces != null && piece < pieces.Count && pieces[piece].Start <= i ? ColorOf(pieces[piece].Role) : "TextPrimary");
+            else brush = ThemeOn(pieces != null && piece < pieces.Count && pieces[piece].Start <= i ? ColorOf(pieces[piece].Role) : "TextPrimary", line);
             if (!ReferenceEquals(brush, now))
             {
                 if (now != null) DrawRun(dc, s, start, i, startCells, y, now);

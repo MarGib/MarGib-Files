@@ -233,7 +233,7 @@ public partial class MainWindow
     private AppSetup ReadSetup() => new()
     {
         Theme = ThemeService.Current, Language = CurrentCode, Icons = _toolbarIconStyle, DefaultSort = _defaultSort, ShowHidden = _showHidden, ConfirmDelete = _confirmDelete,
-        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, Attributes = GridLeft.ShowsAttributes,
+        FoldersFirst = _foldersFirst, TypingFilters = _typingFilters, AutoSizes = _autoSizes, CheckUpdates = _checkUpdates, Attributes = GridLeft.ShowsAttributes, ShowGit = _showGit, DimIgnored = _dimIgnored,
         SpeedLimit = TransferService.SpeedLimitMbps, FontSize = GridLeft.FontSize, TooltipDelayMs = (int)GridLeft.TipDelay.TotalMilliseconds
     };
 
@@ -263,6 +263,11 @@ public partial class MainWindow
         if (s.Language != before.Language) SetLanguage(s.Language);
         if (s.DefaultSort != before.DefaultSort) RestoreDefaultSort();
         else if (s.FoldersFirst != before.FoldersFirst) { SortPanel(true); SortPanel(false); }
+        if (s.ShowGit != before.ShowGit || s.DimIgnored != before.DimIgnored)
+        {
+            (_showGit, _dimIgnored) = (s.ShowGit, s.DimIgnored);
+            ApplyGitSettings();
+        }
         SavePreferences();
         if (s.ShowHidden != before.ShowHidden || s.AutoSizes != before.AutoSizes) await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
     }
@@ -301,6 +306,7 @@ public partial class MainWindow
         _typingFilters = Flag("typingFilters", true);
         _autoSizes = Flag("autoSizes", true);
         _checkUpdates = Flag("checkUpdates", true);
+        (_showGit, _dimIgnored) = (Flag("git", true), Flag("gitDim", true));
         GridLeft.ShowsAttributes = GridRight.ShowsAttributes = Flag("attributes", true);
         (EditorOptions.ShowsNumbers, EditorOptions.ShowsColors) = (Flag("editorNumbers", true), Flag("editorColors", true));
         (EditorOptions.Wraps, EditorOptions.ShowsMarks) = (Flag("editorWrap", false), Flag("editorMarks", false));
@@ -358,7 +364,7 @@ public partial class MainWindow
         {
             $"lang={CurrentCode}", $"theme={(ThemeService.IsDark ? "dark" : "light")}", $"theme2={ThemeService.Current}", $"toolbarIcons={_toolbarIconStyle}", $"defaultSort={_defaultSort}",
             $"hidden={Flag(_showHidden)}", $"confirmDelete={Flag(_confirmDelete)}", $"foldersFirst={Flag(_foldersFirst)}", $"typingFilters={Flag(_typingFilters)}",
-            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
+            $"autoSizes={Flag(_autoSizes)}", $"checkUpdates={Flag(_checkUpdates)}", $"git={Flag(_showGit)}", $"gitDim={Flag(_dimIgnored)}", $"attributes={Flag(GridLeft.ShowsAttributes)}", $"sidebar={Flag(_sidebarVisible)}", $"preview={Flag(_showPreviewPane)}",
             $"commandLine={Flag(_showCommandLine)}", $"keyBar={Flag(_showKeyBar)}", $"toolbar={Flag(_showToolbar)}",
             $"speedLimit={Number(TransferService.SpeedLimitMbps)}", $"fontSize={Number(GridLeft.FontSize)}", $"tooltipDelay={Number(GridLeft.TipDelay.TotalMilliseconds)}",
             $"editorNumbers={Flag(EditorOptions.ShowsNumbers)}", $"editorColors={Flag(EditorOptions.ShowsColors)}", $"editorWrap={Flag(EditorOptions.Wraps)}", $"editorMarks={Flag(EditorOptions.ShowsMarks)}", $"editorSize={Number(EditorOptions.TextSize)}",

@@ -144,6 +144,18 @@ public static class FileSystemService
         };
     }
 
+    /// <summary>One file or folder as in a list; null when it is not there.</summary>
+    public static FileEntryItem? EntryOf(string path)
+    {
+        try
+        {
+            FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+            if (!info.Exists) return null;
+            return MakeItem(new DirectoryEntry(info.Name, info.Attributes, (info as FileInfo)?.Length ?? 0, info.LastWriteTime.ToFileTime()), info.FullName, ProToolsService.LoadTags());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
+    }
+
     private static readonly ConcurrentDictionary<string, string> Extensions = new(StringComparer.Ordinal);
 
     // The same few extensions repeat thousands of times, so each upper-case text is made once

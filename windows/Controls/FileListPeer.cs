@@ -123,7 +123,12 @@ internal sealed class FileRowPeer : AutomationPeer, ISelectionItemProvider, IInv
     }
 
     protected override string GetNameCore() => _item.Name;
-    protected override string GetItemStatusCore() => $"{_item.SizeDisplay}, {_item.ModifiedDisplay}";
+    protected override string GetItemStatusCore()
+    {
+        var (sign, isIgnored) = _item.IsParentEntry ? default : _parent.List.GitMarks?.Invoke(_item) ?? default;
+        string git = sign is { } known ? ", " + Services.GitService.WordFor(known) : isIgnored ? ", " + Services.LocalizationService.T("ignored|Git") : "";
+        return $"{_item.SizeDisplay}, {_item.ModifiedDisplay}{git}";
+    }
     protected override string GetItemTypeCore() => _item.FileKind;
     protected override string GetClassNameCore() => "FileRow";
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;

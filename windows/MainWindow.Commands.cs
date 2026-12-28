@@ -32,6 +32,8 @@ public partial class MainWindow
         internal (Key Key, ModifierKeys Modifiers)[] Gestures = Array.Empty<(Key, ModifierKeys)>();
         public Func<Task> Run = () => Task.CompletedTask;
         public Func<bool>? IsOn;
+        /// <summary>Null for a command that always works.</summary>
+        public Func<bool>? CanRun;
         /// <summary>The same keys mean something else while a text is being typed.</summary>
         public bool NotWhileTyping;
     }
@@ -168,6 +170,19 @@ public partial class MainWindow
         Add("terminalHere", "Terminal Here", "", () => BtnTerminal_Click(this, none));
         Add("macros", "My Commands…", "", () => BtnMacros_Click(this, none));
 
+        // Git
+        Add("gitWindow", "Changes and Commit…", "Ctrl+G", ShowGitChanges);
+        Add("gitDiff", "What Has Changed in This File", "Ctrl+E", ShowGitDiff);
+        Add("gitHistory", "History of the File or Folder", "Ctrl+J", ShowGitHistory);
+        Add("gitOnlyChanged", "Show Only Changed Files", "", ShowOnlyChanged);
+        Add("gitFetch", "Check the Server", "", GitFetchAsync);
+        Add("gitPull", "Get from the Server", "", GitPullAsync);
+        Add("gitPush", "Send to the Server", "", GitPushAsync);
+        Add("gitOpenPage", () => T(ActiveGit is { Address.Kind: not Git.ServerKind.GitHub } ? "Open the Page of the Repository" : "Open on GitHub"), "", Do(OpenGitPage));
+        Add("gitCopyLink", "Copy Link to the File", "", CopyGitLinkAsync);
+        Add("gitRestore", "Restore Last Version…", "", GitRestoreAsync);
+        foreach (var c in _commands.Values.Where(c => c.Id.StartsWith("git", StringComparison.Ordinal))) c.CanRun = () => ActiveGit != null;
+
         // Network
         Add("siteManager", "FTP, FTPS and SFTP Sites…", "", () => BtnSites_Click(this, none));
         Add("connectSMB", "Connect to a Windows Share (SMB)…", "", () => BtnConnectSmb_Click(this, none));
@@ -221,6 +236,7 @@ public partial class MainWindow
         Top("Commands",
             "search", "photosFromPhone", "multiRename", "-", "comparePanels", "syncFolders", "toggleAutoSync", "diffFiles", "findDuplicates", "-",
             "folderSizes", "terminalHere", "macros");
+        Top("Git", GitItems(withServer: true));
         Top("Network|menu", "siteManager", "connectSMB", "-", "disconnect");
         Top("Help", "help", "shortcuts", "-", "checkForUpdates", "-", "aboutAuthor",
             Link("blog", "Blog: margib.blogspot.com", "https://margib.blogspot.com"), Link("github", "MarGib Files — GitHub", "https://github.com/MarGib/MarGib-Files"),
@@ -268,12 +284,12 @@ public partial class MainWindow
 
     private static MenuItem ItemFor(Command c)
     {
-        var item = new MenuItem { Header = c.Title(), InputGestureText = ShowKeys(c.KeyText), Tag = c, IsChecked = c.IsOn?.Invoke() == true };
+        var item = new MenuItem { Header = c.Title(), InputGestureText = ShowKeys(c.KeyText), Tag = c, IsChecked = c.IsOn?.Invoke() == true, IsEnabled = c.CanRun?.Invoke() != false };
         item.Click += async (_, _) => await c.Run();
         return item;
     }
 
-    private static void UpdateItems(ItemsControl menu)
+    private void UpdateItems(ItemsControl menu)
     {
         foreach (var item in menu.Items.OfType<MenuItem>())
         {
@@ -281,8 +297,10 @@ public partial class MainWindow
             {
                 item.Header = c.Title();
                 item.IsChecked = c.IsOn?.Invoke() == true;
+                item.IsEnabled = c.CanRun?.Invoke() != false;
             }
             else if (item.Tag is Func<bool> isOn) item.IsChecked = isOn();
+            else if (item.Tag as string == "gitBranch") item.IsEnabled = ActiveGit != null;
             UpdateItems(item);
         }
     }
@@ -380,11 +398,11 @@ public partial class MainWindow
     {
         (BtnNewFolderTop, "newFolder"), (BtnSearch, "search"), (BtnSites, "siteManager"), (BtnPhotosTop, "photosFromPhone"), (BtnCompare, "comparePanels"),
         (BtnSync, "syncFolders"), (BtnMultiRename, "multiRename"), (BtnZip, "pack"), (BtnUnzip, "unpack"), (BtnHash, "checksums"), (BtnFolderSizes, "folderSizes"),
-        (BtnTerminal, "terminalHere"), (BtnHidden, "toggleHidden"), (BtnToggleTheme, "toggleDark"), (BtnPreviewPane, "togglePreview")
+        (BtnTerminal, "terminalHere"), (BtnHidden, "toggleHidden"), (BtnToggleTheme, "toggleDark"), (BtnPreviewPane, "togglePreview"), (BtnGit, "gitWindow")
     };
 
     /// <summary>The first commands of the groups in the toolbar; a gap separates the groups, as on macOS.</summary>
-    private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere" };
+    private static readonly string[] ToolbarGroups = { "comparePanels", "pack", "terminalHere", "gitWindow" };
 
     private void SpaceToolbar()
     {
@@ -412,6 +430,7 @@ public partial class MainWindow
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             AddSymbols(menu);
         };
 

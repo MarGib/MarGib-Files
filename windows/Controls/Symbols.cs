@@ -36,11 +36,15 @@ internal static class Symbols
         ["switchPanel"] = "", ["sameFolder"] = "", ["swapPanels"] = "", ["nextTab"] = "", ["previousTab"] = "",
         ["toggleAutoSync"] = "", ["diffFiles"] = "", ["findDuplicates"] = "", ["macros"] = "",
         ["connectSMB"] = "", ["disconnect"] = "", ["help"] = "", ["shortcuts"] = "", ["checkForUpdates"] = "",
+        ["gitDiff"] = "\uE7B3", ["gitHistory"] = "\uE81C", ["gitOnlyChanged"] = "\uE8FD", ["gitFetch"] = "\uE895", ["gitPull"] = "\uE896", ["gitPush"] = "\uE898",
+        ["gitOpenPage"] = "\uE774", ["gitCopyLink"] = "\uE71B", ["gitRestore"] = "\uE7A7",
         ["aboutAuthor"] = "", ["blog"] = "", ["github"] = "", ["linkedin"] = "", ["license"] = ""
     };
 
     /// <summary>Commands of the toolbar have the same picture in both places.</summary>
     private static readonly Dictionary<string, Geometry> Shapes = new();
+
+    static Symbols() => Shapes["gitBranch"] = Geometry.Parse("M6,3 A2.6,2.6 0 1,0 6,8.2 A2.6,2.6 0 1,0 6,3 M6,8.2 V15.8 M6,15.8 A2.6,2.6 0 1,0 6,21 A2.6,2.6 0 1,0 6,15.8 M18,3 A2.6,2.6 0 1,0 18,8.2 A2.6,2.6 0 1,0 18,3 M18,8.2 C18,13 6,11 6,15.8");
 
     public static void Learn(string id, Geometry shape) => Shapes[id] = shape;
 
