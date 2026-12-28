@@ -46,13 +46,14 @@ NSError *MGPosixError(int code, NSString *path) {
     }
 }
 
-+ (NSString *)freePathFor:(NSString *)path {
-    if (![self exists:path]) return path;
++ (NSString *)freePathFor:(NSString *)path { return [self freePathFor:path taken:^BOOL(NSString *p) { return [self exists:p]; }]; }
++ (NSString *)freePathFor:(NSString *)path taken:(BOOL (^)(NSString *))taken {
+    if (!taken(path)) return path;
     NSString *stem = path.stringByDeletingPathExtension, *ext = path.pathExtension;
     for (int i = 1;; i++) {
         NSString *s = [stem stringByAppendingString:i == 1 ? @"_copy" : [NSString stringWithFormat:@"_copy%d", i]];
         if (ext.length) s = [s stringByAppendingPathExtension:ext];
-        if (![self exists:s]) return s;
+        if (!taken(s)) return s;
     }
 }
 

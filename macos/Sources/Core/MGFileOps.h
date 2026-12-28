@@ -15,6 +15,7 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
 /// "photo_copy.jpg", "photo_copy2.jpg"... whichever is free. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
++ (NSString *)freePathFor:(NSString *)path taken:(BOOL (^)(NSString *path))taken;
 
 /// Returns an error for names that cannot be used, nil when the name is fine.
 + (NSError *)validateName:(NSString *)name;
