@@ -215,12 +215,12 @@ internal sealed class SettingsWindow : Window
         return box;
     }
 
-    /// <summary>Light themes in one row and dark ones in the next, each with its name.</summary>
+    /// <summary>Light themes in one row, dark ones and the one in between in the next, each with its name.</summary>
     private StackPanel Themes(string selected)
     {
         var all = new StackPanel { Margin = new Thickness(0, 9, 0, 8) };
         all.Children.Add(Ui.Text(T("Theme:").TrimEnd(':', ' ', ' '), size: 13));
-        foreach (var ids in new[] { new[] { "system" }.Concat(ThemeService.LightIds), ThemeService.DarkIds })
+        foreach (var ids in new[] { new[] { "system" }.Concat(ThemeService.LightIds), ThemeService.DarkIds.Concat(ThemeService.MiddleIds) })
         {
             var row = new WrapPanel { Margin = new Thickness(-8, 6, -8, 0) };
             foreach (string id in ids) row.Children.Add(Tile(id));

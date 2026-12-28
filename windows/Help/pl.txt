@@ -231,7 +231,7 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 == Aplikacja
 # settings Ustawienia
 ^settings: | Motywy, ikony, język, rozmiar tekstu, sortowanie i pytania. Zmiany działają od razu. Język jest taki jak w Windows, dopóki nie wybierzesz innego.
-| [Theme] | Jak w Windows; jasne: Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda; ciemne: Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange.
+| [Theme] | Jak w Windows; jasne: Jasny, Samuraj, Bambus, Sakura, Sepia, Fiord, Lawenda; ciemne: Ciemny, Ciemny ocean, Dracula, Solarized Dark, Wysoki kontrast, Matrix, Orange; pośredni: Sahara.
 | [Language] | Zmienia od razu całą aplikację, razem z tą pomocą.
 | [Typing filters the list] | Wyłączone: pisanie przeskakuje do nazwy.
 | [Calculate folder sizes automatically] | Wyłącz przy wolnych dyskach sieciowych.

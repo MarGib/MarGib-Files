@@ -30,5 +30,5 @@ foreach ($id in $ids) {
     }
     Write-Output ("{0}: {1} pairs, least contrast {2:0.00}" -f $id, $all.Count, $least)
 }
-if ($ids.Count -lt 15) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
+if ($ids.Count -lt 16) { Write-Output "error: only $($ids.Count) themes were found"; $problems++ }
 if ($problems -gt 0) { exit 1 }

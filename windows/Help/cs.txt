@@ -231,7 +231,7 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 == Aplikace
 # settings Nastavení
 ^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako ve Windows, dokud nevyberete jiný.
-| [Theme] | Jako ve Windows; světlé: Světlý, Samuraj, Bambus, Sakura, Sépie, Fjord, Levandule; tmavé: Tmavý, Dark Ocean, Dracula, Solarized Dark, Vysoký kontrast, Matrix, Orange.
+| [Theme] | Jako ve Windows; světlé: Světlý, Samuraj, Bambus, Sakura, Sépie, Fjord, Levandule; tmavé: Tmavý, Dark Ocean, Dracula, Solarized Dark, Vysoký kontrast, Matrix, Orange; mezi nimi: Sahara.
 | [Language] | Změní najednou celou aplikaci včetně této nápovědy.
 | [Typing filters the list] | Vypnuto: psaní skočí na název.
 | [Calculate folder sizes automatically] | U pomalých síťových disků vypněte.

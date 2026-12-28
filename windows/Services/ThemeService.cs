@@ -129,6 +129,16 @@ public static class ThemeService
                 ["Dir"] = "#FF8A1F", ["Exe"] = "#D9A679", ["Img"] = "#FF9E80", ["Pdf"] = "#FF7466", ["Doc"] = "#FFCB8F", ["Sheet"] = "#C6C94F",
                 ["Zip"] = "#FFC23D", ["Audio"] = "#FF9A9A", ["Video"] = "#E8C08A", ["Code"] = "#FFA64D", ["Lnk"] = "#B98F69"
             }
+        },
+        new("sahara", false, "#D8B992", "#E2CAA8", "#CAA980", "#251A10", "#483420", "#0C464E")
+        {
+            Exact = new()
+            {
+                ["Stripe"] = "#D0B088", ["Hover"] = "#CDAF8A", ["Selection"] = "#0E4A52", ["SelectionText"] = "#FFFFFF", ["SelectionIdle"] = "#C6A985", ["Border"] = "#A68C6E",
+                ["Good"] = "#2D481A", ["Info"] = "#253E76", ["Warn"] = "#5C3A06", ["Bad"] = "#7A2030", ["CmpUnique"] = "#B7BC87", ["CmpNewer"] = "#B6ADA6", ["CmpDiff"] = "#E0B275",
+                ["Dir"] = "#0C464E", ["Exe"] = "#523A1E", ["Img"] = "#5A2C58", ["Pdf"] = "#7A2030", ["Doc"] = "#26407A", ["Sheet"] = "#2F4C1C",
+                ["Zip"] = "#5F3A05", ["Audio"] = "#74264A", ["Video"] = "#0E4D48", ["Code"] = "#34357E", ["Lnk"] = "#443F34"
+            }
         }
     };
 
@@ -140,10 +150,11 @@ public static class ThemeService
         ["Lnk"] = ("#64748B", "#94A3B8")
     };
 
-    /// <summary>In the order of the lists: like Windows, then the light ones, then the dark ones.</summary>
-    public static readonly string[] LightIds = Palettes.Where(p => !p.Dark).Select(p => p.Id).ToArray();
+    /// <summary>In the order of the lists: like Windows, the light ones, the dark ones, and at the end those in between, which work like light ones.</summary>
+    public static readonly string[] MiddleIds = { "sahara" };
+    public static readonly string[] LightIds = Palettes.Where(p => !p.Dark && !MiddleIds.Contains(p.Id)).Select(p => p.Id).ToArray();
     public static readonly string[] DarkIds = Palettes.Where(p => p.Dark).Select(p => p.Id).ToArray();
-    public static readonly string[] Ids = new[] { "system" }.Concat(LightIds).Concat(DarkIds).ToArray();
+    public static readonly string[] Ids = new[] { "system" }.Concat(LightIds).Concat(DarkIds).Concat(MiddleIds).ToArray();
 
     /// <summary>The chosen theme, which may be "system".</summary>
     public static string Current { get; private set; } = "ocean";
@@ -164,6 +175,7 @@ public static class ThemeService
         "sepia" => T("Sepia"),
         "fjord" => T("Fjord"),
         "lavender" => T("Lavender"),
+        "sahara" => T("Sahara"),
         "matrix" => "Matrix",
         "orange" => "Orange",
         _ => T("High Contrast")
@@ -262,7 +274,7 @@ public static class ThemeService
         foreach (string kind in KindColors.Keys)
         {
             c[$"Type{kind}Fg"] = Own(kind);
-            c[$"Type{kind}Bg"] = Mix(p.Background, Own(kind), 0.10);
+            c[$"Type{kind}Bg"] = Mix(p.Background, Own(kind), 0.08);
         }
         return c;
     }
