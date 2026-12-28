@@ -6,43 +6,44 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 
 The first release under the name MarGib Files, for macOS and Windows.
 
-### macOS
+### On both systems
 
-- A native app for Apple Silicon and Intel in one disk image. It offers to move itself to Applications.
-- Two panels with tabs, sidebar, bookmarks and a clickable path. The next start opens the same folders, tabs and file.
-- Under every disk in the sidebar: a bar with the percentage, used, total and free space.
+- Two panels with tabs, bookmarks, a clickable path and a sidebar with places, cloud folders, phones and disks. The next start opens the same folders, tabs and files.
+- Folders open in milliseconds, also those with 20,000 files. A folder seen before appears at once. `Esc` stops waiting for a disk that does not answer.
 - Filtering while you type, patterns such as `*.jpg` and `>10MB`, all files from subfolders in one list.
-- Transfer queue with speed graph, file counts, time left and pause. Conflicts are shown side by side.
-- Undo and redo for copying, moving, renaming, new files, packing and the Trash.
-- Photos from an iPhone, an Android phone (PTP) or a camera, with continuation after a pulled cable.
-- Player for MP4, MOV, MKV, WebM and some AVI files, with subtitles from the folder or from inside the file.
-- Files that are only in iCloud carry a cloud mark and are downloaded only when needed.
+- Transfer queue with speed, file counts, time left and pause. The computer stays awake until the copy is done.
+- A copy gets its final name only when it is complete. When files move to another disk, the originals go only after the copies have been checked. Too little space is reported before copying starts.
+- Undo and redo for copying, moving, renaming, new files and the Trash or Recycle Bin, replaced files included.
+- Photos and films from an iPhone, an Android phone (PTP) or a camera over the cable. After a pulled cable copying continues in the middle of the file.
+- Quick Look, preview pane and a text editor that keeps the encoding and warns when another program has changed the file.
+- Player that resumes where you stopped, with subtitles from the folder: SRT, VTT, ASS, MicroDVD, MPL2 and TMPlayer.
+- Files that are only in the cloud carry a mark and are downloaded only when needed.
+- Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files, folder sizes.
+- ZIP, also from files in several folders, checksums, splitting and joining, metadata and EXIF.
+- AES-256 encryption in a format shared by both systems (`.mgenc`). A wrong password or a damaged file is always detected.
+- FTP and FTPS in a panel, with whole folders in both directions, SFTP in a terminal, Windows shares. A server password is saved only if you choose it, in the Keychain or the Credential Manager.
+- Seven themes with text contrast of at least 4.5 : 1.
+- Ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian. The first start uses the language of the system.
+- A manual inside the app (`F1`) with every function, button and shortcut, a search field and a page about the author and license.
+- New versions are found by themselves and installed when you click. The file is checked first, and the old version comes back if the new one does not start.
+
+### Only on macOS
+
+- One disk image for Apple Silicon and Intel. The app offers to move itself to Applications.
 - One window for access to all protected folders.
-- Search, comparing and synchronizing folders, text comparison, duplicates, renaming many files.
-- ZIP, AES-256 encryption, checksums, splitting and joining, metadata and EXIF.
-- FTP and FTPS in a panel, SFTP in Terminal, Windows shares.
-- A manual inside the app (`F1`): every function, button and shortcut, with pictures and a search field, and a page about the author and license.
-- New versions are found by themselves and installed with one click. The app checks the author's signature, returns to the same folders and tabs, and brings the old version back if the new one does not start.
-- Seven themes and ten complete languages: English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech, Ukrainian. The first start uses the language of the Mac.
+- All conflicts in one window, a speed graph in the transfer queue.
+- Player: MKV, WebM and some AVI files through the app's own reader, subtitles and sound tracks from inside the file, a picture over the time bar.
+- Color tags are Finder tags.
 
-### Windows
+### Only on Windows
 
-- Sidebar with places, cloud folders and disks. USB disks appear at once and can be ejected with one click.
-- Undo and redo, side-by-side conflict window, filtering while you type.
-- All files from subfolders in one list (`Ctrl+B`).
-- Import of photos and films from memory cards and USB disks, with continuation of interrupted files.
-- The computer stays awake during transfers, and jobs on one slow disk wait for each other.
-- Player: iPhone films (`.mov`), rotation, subtitles, full screen and a sound spectrum.
-- New versions are found at each start and installed after you confirm. The checksum is verified first, and copying is finished first.
-- The sidebar, menu titles and some commands in ten languages; everything else in English and Polish. The first start uses the language of Windows.
-- Folders open much faster, above all large ones and those in the cloud.
-- Synchronizing moves replaced files to the Recycle Bin, and renaming many files can remove diacritics.
-- User guide inside the app (`F1`), in English and Polish, with topics and a search field. **Help → About** links to this page, the blog and LinkedIn.
-- The app no longer crashes when you close a playing film.
+- One portable file of 0.8 MB.
+- A list of disks for each panel (`Alt+F1`, `Alt+F2`) and a limit of the copying speed.
+- An unknown certificate of an FTPS server is shown and needs your consent.
 
 ### Known limits
 
 - The app carries no paid Apple or Microsoft signature, so both systems warn at the first launch. [What to do](docs/installation.md)
 - For the same reason macOS asks for access to folders again after every update.
-- FTP transfers files, not whole folders. Moving to and from a server is not supported.
-- On Windows photos are read from drives with a letter, not from phones connected over MTP.
+- Moving to and from a server is not supported; copying is.
+- Photo import over the cable was tested with simulated phones.

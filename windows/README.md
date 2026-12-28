@@ -27,7 +27,7 @@ No libraries are bundled. Everything comes from Windows or .NET.
 
 | Function | Implementation |
 |---|---|
-| Interface | WPF; the file list is drawn by the program itself, so a folder with 20,000 files opens in about 0.1 s |
+| Interface | WPF; the file list is drawn by the program itself |
 | ZIP | `System.IO.Compression` |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
 | SFTP | OpenSSH `sftp.exe` from Windows |
@@ -57,11 +57,28 @@ cd windows
 dotnet build MarGibFiles.csproj -c Release -o publish\ultra-portable
 ```
 
+## Speed
+
+Median time from the command to the finished window, on one computer, before and after the work on version 3.2.0.
+
+| | Before | 3.2.0 |
+|---|---|---|
+| Enter a folder of 120 files | 748 ms | 9 ms |
+| Enter a folder of 2,000 files | 786 ms | 8 ms |
+| Enter a folder of 20,000 files | 1006 ms | 65 ms |
+| Enter a folder with 600 subfolders | 698 ms | 12 ms |
+| Sort 120 files by name | 732 ms | 5 ms |
+| Sort 20,000 files by name | not measured | 26 ms |
+| Start of the program | 1.5 s | 1.1 s |
+
+Encrypting 200 MB takes 0.9 s and decrypting 0.8 s. When a network disk does not answer, the window goes on working and `Esc` stops the waiting. An idle program uses no processor time.
+
 ## Limits
 
 - SFTP opens in a console window.
 - Films play with the decoders that Windows has. Films of phones may need HEVC Video Extensions from the Microsoft Store.
 - Color tags are visible only in MarGib Files.
+- Photo import over the cable was tested with a simulated phone.
 
 ---
 **Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

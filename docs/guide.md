@@ -2,7 +2,7 @@
 
 # User guide
 
-This guide describes every function. **macOS** and **Windows** labels mark what differs or works on one system only. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). The app has its own manual as well: press `F1`. [More about it](#24-help-and-new-versions)
+This guide describes every function. Both versions have the same menus and functions; **macOS** and **Windows** labels mark what differs. Some pictures show the Mac and some Windows. Menu names are those of the English interface. All keys are in [Keyboard shortcuts](shortcuts.md). The app has its own manual as well: press `F1`. [More about it](#24-help-and-new-versions)
 
 **Everyday work**
 
@@ -44,15 +44,17 @@ This guide describes every function. **macOS** and **Windows** labels mark what 
 
 ## 1. The window
 
-![The window of MarGib Files](../macos/screenshots/01-dual-pane.png)
+| macOS | Windows |
+|---|---|
+| ![The window on macOS](../macos/screenshots/01-dual-pane.png) | ![The window on Windows](../windows/screenshots/01-dual-pane.png) |
 
 - **Two panels.** One is active and has a colored border. Commands work on the active panel, and copying goes to the other one. `Tab` or a click changes the active panel.
-- **Sidebar** on the left: places, bookmarks, cloud folders and disks. A click opens a place in the active panel, `⌥` click (**Windows:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see its free space; **macOS** also shows a bar with the percentage and how much is used, for example 536 / 926 GB, and keeps it up to date.
+- **Sidebar** on the left: places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click (**Windows:** `Alt` click) in the other one. Next to an external disk is a button that ejects it. Under a disk you see a bar with the percentage, how much is used and how much is free. `F9` hides and shows the sidebar.
 - **Above each panel:** back, forward, the clickable path, the filter, a star for bookmarks and `+` for a new tab.
 - **Below each panel:** the number and size of files, the size of the selection and the free space.
 - **Function keys** at the bottom show the most common commands and can be clicked.
 
-The next start opens the folders you left. **macOS** also restores all tabs, the sort order and the selected file, even after a power cut.
+The next start opens the same tabs, folders and files, even after a power cut.
 
 ## 2. Moving around
 
@@ -63,19 +65,21 @@ The next start opens the folders you left. **macOS** also restores all tabs, the
 | Go back and forward | the arrows above the panel |
 | Keep a folder at hand | the star above the panel adds it to bookmarks |
 | Work in several folders | `⌘T` / `Ctrl+T` opens a tab |
-| See the same folder in both panels | `⌥⌘→`, **Windows:** the `=` button |
-| Type a path (**macOS**) | `⌘L` |
-| Swap the panels (**macOS**) | `⌘U` |
+| See the same folder in both panels | `⌥⌘→` / `Ctrl+=` |
+| Type a path | `⌘L` / `Ctrl+L` |
+| Swap the panels | `⌘U` / `Ctrl+U` |
+| Choose a disk for a panel (**Windows**) | `Alt+F1` for the left one, `Alt+F2` for the right one |
+| Stop waiting for a disk or server that does not answer | `Esc` |
 
-**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. On **macOS** the same key, on **Windows** `Ctrl+R`, returns to the normal view.
+**All files in subfolders** (`⌘B` / `Ctrl+B`) turns a tree of folders into one list. It is handy with a filter, for example to find the largest film in a whole disk folder. The same key returns to the normal view.
 
-![All files from subfolders in one list](../macos/screenshots/22-subfolders.png)
+![All files from subfolders in one list](../windows/screenshots/22-subfolders.png)
 
-Click a column header to sort. Folders come before files; on **macOS** you can switch that off in Settings.
+Click a column header to sort. Folders come before files; you can switch that off in Settings.
 
 ## 3. Selecting and filtering
 
-**Filter: just start typing.** The list shrinks with every letter and `Esc` brings it back. On **macOS** the filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In Settings you can choose that typing jumps to a name instead.
+**Filter: just start typing.** The list shrinks with every letter and `Esc` brings it back. The filter also understands patterns: `*.jpg`, `>10MB`, `<50KB`. In Settings you can choose that typing jumps to a name instead.
 
 ![Filtering by typing](../macos/screenshots/21-filter.png)
 
@@ -83,8 +87,8 @@ Click a column header to sort. Folders come before files; on **macOS** you can s
 
 - `Insert` (**macOS** also `⇧Space`) marks the file and goes one row down.
 - `⌘` or `Ctrl` click adds single files, `Shift` click adds a range.
-- `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. On **macOS** `−` deselects by pattern.
-- `*` inverts the selection.
+- `+` selects by pattern: `*.jpg`, `photo?.png`, `>10MB`, `<50KB`. `−` deselects by pattern.
+- `*` inverts the selection. On **Windows** `+`, `−` and `*` are the keys of the number pad; the same commands are in the **Edit** menu.
 
 If nothing is marked, commands work on the row with the cursor.
 
@@ -94,14 +98,16 @@ If nothing is marked, commands work on the row with the cursor.
 2. Select files or folders in the source panel.
 3. Press `F5` to copy or `F6` to move.
 
-You can also drag files between the panels, or to and from Finder and File Explorer. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move.
+You can also drag files between the panels, or to and from Finder and File Explorer. Dragging copies; hold `Shift` (**macOS** also `⌘`) to move. Copying and pasting with `⌘C` and `⌘V`, or `Ctrl+C` and `Ctrl+V`, works between the app and Finder or File Explorer too.
 
-![Transfer queue](../macos/screenshots/03-transfers.png)
+![Transfer queue](../windows/screenshots/03-transfers.png)
 
-Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. **macOS** adds a speed graph and a small bar in the Dock. On **Windows** a finished transfer leaves the list after 15 seconds.
+Transfers run in the background, so you can go on working. For each one you see the progress, speed, number of files, remaining time, current file and buttons for **pause** and **cancel**. A small bar appears in the Dock or on the taskbar, and **macOS** adds a speed graph. On **Windows** you can limit the copying speed in the settings.
 
 - The computer does not fall asleep while files are being copied.
 - Jobs to the same external or network disk wait for each other, because that is faster than doing them at once.
+- A file gets its final name only when its copy is complete, so an interrupted copy leaves no half file.
+- When you move files to another disk, the originals go only after the copies have been checked. Too little space is reported before copying starts.
 - Files copied before you cancel stay in the target folder.
 
 ## 5. When a file already exists
@@ -113,18 +119,18 @@ The app shows the date and size of both files and marks the newer one. You choos
 | Choice | Result |
 |---|---|
 | **Keep both** | The arriving file gets a new name |
-| **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin |
-| **Replace only older** | Only files older than the arriving ones are replaced |
+| **Replace** | The arriving file takes its place; the old one goes to the Trash or Recycle Bin, and undo brings it back |
+| **Replace only older** (**Windows:** **Only older**) | Only files older than the arriving ones are replaced |
 | **Skip** | The existing file stays as it is |
 
-The window on **macOS** covers all conflicts at once. On **Windows** you decide file by file, or tick **Apply to all remaining conflicts**.
+The window on **macOS** covers all conflicts at once. On **Windows** you decide file by file, or tick **Do the same with all other files**.
 
 ## 6. Creating, renaming, deleting, undoing
 
 - **New folder:** `F7`. **New file:** `Shift+F4`.
 - **Rename:** `F2`. **Duplicate in the same folder:** `⌘D` / `Ctrl+D`.
 - **Trash or Recycle Bin:** `F8`. **Delete permanently:** `⇧F8`; this always asks and cannot be undone.
-- **Undo and redo:** `⌘Z` and `⇧⌘Z`, or `Ctrl+Z` and `Ctrl+Shift+Z`. Undo covers copying, moving, renaming, new files and folders and the Trash. On **Windows** it does not cover renaming many files at once.
+- **Undo and redo:** `⌘Z` and `⇧⌘Z`, or `Ctrl+Z` and `Ctrl+Shift+Z`. Undo covers copying, moving, renaming, also of many files, new files and folders and the Trash or Recycle Bin.
 
 ---
 
@@ -134,7 +140,7 @@ The window on **macOS** covers all conflicts at once. On **Windows** you decide 
 
 **Preview pane:** `⌥⌘P` or `Ctrl+Q` opens a column that follows the cursor, with the picture or text, dimensions and dates.
 
-![Preview pane in the light theme](../macos/screenshots/04-light-preview.png)
+![Preview pane in the light theme](../windows/screenshots/04-light-preview.png)
 
 ## 8. Audio and video player
 
@@ -145,19 +151,19 @@ Press `Space` or `F3` on a sound or video file.
 | | macOS | Windows |
 |---|---|---|
 | Video | MP4, MOV, M4V, 3GP; MKV, WebM and some AVI through the app's own reader | MP4, MOV, M4V, 3GP, WMV, AVI, MKV, WebM, if Windows has the codec |
-| Subtitles from the folder | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | SRT, VTT |
+| Subtitles from the folder | SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer | The same |
 | Subtitles and sound tracks inside the file | Yes | No |
 | Picture under the pointer on the timeline | Yes | No |
-| Continues where you stopped | Yes | No |
+| Continues where you stopped | Yes | Yes |
 | Sound spectrum | Yes | Yes |
-| Speed, rotation, full screen | Yes | Yes; MOV, M4V and 3GP without rotation |
+| Speed, rotation, full screen | Yes | Yes; some films cannot be rotated |
 
-- **Subtitles** load by themselves when they lie next to the film and have a similar name. On **macOS** press `C` to choose another file, language or sound, and `G` / `H` to shift subtitles by half a second.
-- **What macOS cannot decode** (most DivX and Xvid films, DTS and VP8, WMV) opens in another program with one click.
+- **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** also a language or sound), and `G` / `H` to shift subtitles by half a second.
+- **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs.
 
 ## 9. Text editor
 
-`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line and column. The editor asks before it closes unsaved changes; on **macOS** it also warns when another program has changed the file. Files over 2 MB open in the viewer.
+`F4` opens a text file. Save with `⌘S` / `Ctrl+S`, find with `⌘F` / `Ctrl+F`, switch line wrapping on or off. The bottom row shows the line, column and encoding, and the file keeps its encoding when you save it. The editor asks before it closes unsaved changes, and warns when another program has changed the file. Files over 2 MB open in the viewer.
 
 <img src="../macos/screenshots/14-editor.png" width="760" alt="Text editor">
 
@@ -165,11 +171,13 @@ Press `Space` or `F3` on a sound or video file.
 
 ## 10. Photos from a phone or card
 
-Menu **Commands → Photos from a Phone…**, on **Windows** **Commands → Import photos from phone / SD…**.
+Menu **Commands → Photos from a Phone…** (`⇧⌘I` / `Ctrl+Shift+I`), or click the phone in the sidebar.
 
-### macOS: iPhone, Android phone, camera
+### iPhone, Android phone, camera
 
-<img src="../macos/screenshots/07-phone.png" width="560" alt="Photos from a phone">
+| macOS | Windows |
+|---|---|
+| ![Photos from a phone on macOS](../macos/screenshots/07-phone.png) | ![Photos from a phone on Windows](../windows/screenshots/07-phone.png) |
 
 1. Connect the phone with a cable.
    - **iPhone:** unlock it and tap **Trust**.
@@ -183,13 +191,15 @@ The app copies the originals. Photos that are already in the folder are skipped,
 
 At the end you get a list of files that could not be copied, with the reason. The most common one: with iCloud Photos on, some originals are only in iCloud and cannot be read over the cable.
 
-### Windows: memory card, USB disk, camera folder
+On an iPhone, **Keep Originals** in **Settings → Apps → Photos** stops it from converting photos for computers. Copying is then faster too.
 
-The importer finds removable disks and `DCIM` folders by itself, or you enter the source folder. It copies photos and films, optionally into `YYYY-MM` folders, continues interrupted files, checks their size and lists the ones that failed. A phone that shows up without a drive letter (MTP) cannot be read directly; copy its photos to a folder with File Explorer first.
+### Memory card, USB disk, camera folder
+
+On **Windows** the same window copies from a card, a disk or any folder: click **Choose…** next to **From where**. On **macOS** open the card in a panel and copy the files with `F5`.
 
 ## 11. Files that are only in the cloud
 
-**macOS.** To save space, iCloud Drive keeps some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The tooltip and the preview pane explain why the file is not on the Mac.
+To save space, iCloud Drive, OneDrive and similar services keep some files only on the server. MarGib Files marks them with a small cloud. Nothing is downloaded until you open or copy the file, and then you see the progress. The preview pane says that the file is only in the cloud.
 
 ![Files with a cloud mark](../macos/screenshots/18-cloud-files.png)
 
@@ -197,33 +207,32 @@ The importer finds removable disks and `DCIM` folders by itself, or you enter th
 
 `⇧⌘F` or `Ctrl+Shift+F` searches the active folder and all its subfolders.
 
-<img src="../macos/screenshots/10-search.png" width="720" alt="Search window">
+<img src="../windows/screenshots/10-search.png" width="720" alt="Search window">
 
-- Enter a part of the name, a text from inside the files, or both.
-- On **macOS** the name can also be a pattern such as `*.pdf`.
+- Enter a part of the name or a pattern such as `*.pdf`, a text from inside the files, or both.
 - Text is searched in files up to 2 MB.
 - **Go to file** opens the folder of the result. **Feed to panel** puts all results into the panel, where you can copy, rename or delete them like ordinary files.
 
-The list ends at 5,000 results on **macOS** and 1,500 on **Windows**.
+The list ends at 5,000 results.
 
 ## 13. Comparing and synchronizing
 
-**Compare panels** (`⌘K`, **Windows:** **Commands → Compare panels**) colors the differences. Green files exist only on one side. For files with the same name but another size or date, the newer one is blue.
+**Compare panels** (`⌘K` / `Ctrl+K`) colors the differences. Green files exist only on one side. For files with the same name but another size or date, the newer one is blue.
 
 ![Two compared folders](../macos/screenshots/02-compare.png)
 
-**Synchronize folders** (`⇧⌘K`, **Windows:** **Commands → Sync directories…**) lists what is missing or newer on each side and in which direction it will be copied. Untick what you do not want, then confirm.
+**Synchronize folders** (`⇧⌘K` / `Ctrl+Shift+K`) lists what is missing or newer on each side and in which direction it will be copied. Untick what you do not want, then confirm.
 
-<img src="../macos/screenshots/11-sync.png" width="720" alt="Synchronization">
+<img src="../windows/screenshots/11-sync.png" width="720" alt="Synchronization">
 
 > [!WARNING]
-> Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin. On **Windows** network and some USB disks have no Recycle Bin, and there the old files are gone, so check the list first.
+> Synchronizing replaces older files with newer ones. The replaced files go to the Trash or Recycle Bin, and undo brings them back. Network and some USB disks have none, so check the list first.
 
-- The comparison covers the opened folders. Files inside a subfolder that exists on both sides are not compared; open that subfolder in both panels. On **Windows** synchronization handles files only, not subfolders.
+- The comparison covers the opened folders. Files inside a subfolder that exists on both sides are not compared; open that subfolder in both panels.
 - Synchronizing never deletes a file that is missing on the other side.
-- **Check every 60 s** (**Windows:** **Auto-Sync**) repeats the check and shows the list when something has changed. It never copies without your confirmation.
+- **Check for Differences Every 60 s** repeats the check and shows the list when something has changed. It never copies without your confirmation.
 
-**Compare text files:** select one file in each panel and choose **Commands → Compare Text Files**, on **Windows** **Diff selected text files**.
+**Compare text files:** select one file in each panel and choose **Commands → Compare Text Files**.
 
 <img src="../macos/screenshots/17-text-compare.png" width="600" alt="Comparing two text files">
 
@@ -231,15 +240,15 @@ The list ends at 5,000 results on **macOS** and 1,500 on **Windows**.
 
 **Find duplicates** (menu **Commands**) compares the contents of the files shown in both panels, not only their names. To check a whole tree, first show all files in subfolders with `⌘B` / `Ctrl+B`.
 
-<img src="../macos/screenshots/16-duplicates.png" width="700" alt="Duplicates">
+<img src="../windows/screenshots/16-duplicates.png" width="700" alt="Duplicates">
 
-On **macOS** you can move the extra copies to the Trash; the app makes sure that one copy of each file stays. On **Windows** you get a list.
+You can move the extra copies to the Trash or Recycle Bin; the app makes sure that one copy of each file stays.
 
 **Calculate folder sizes** (menu **Commands**) fills in the sizes of folders, and the bars show what takes the most space.
 
 ## 15. Renaming many files
 
-Select files and choose **Commands → Rename Many Files…** (`⇧⌘M`), on **Windows** **Edit → Multi-Rename tool…**
+Select files and choose **Commands → Rename Many Files…** (`⇧⌘M` / `Ctrl+Shift+M`).
 
 <img src="../macos/screenshots/05-multi-rename.png" width="640" alt="Renaming many files">
 
@@ -249,34 +258,34 @@ Select files and choose **Commands → Rename Many Files…** (`⇧⌘M`), on **
 | Prefix | `Trip_` | `Trip_IMG_12.jpg` |
 | Prefix with counter `[C]` | `Trip_[C]_` | `Trip_01_IMG_12.jpg` |
 
-The list shows every new name before you confirm. It can also remove diacritics (`ą` → `a`). **macOS** refuses names that would collide; on **Windows** such files keep their old names.
+The list shows every new name before you confirm. It can also remove diacritics (`ą` → `a`). Names that would collide are refused, and undo brings the old names back.
 
 ## 16. Color tags
 
-On **macOS** right-click a file and choose a color. These are Finder tags, visible in Finder too. On **Windows** choose **File → Set Color Tag**; the app remembers these colors itself.
+Right-click a file and choose a color, or use **File → Color tag**. On **macOS** these are Finder tags, visible in Finder too. On **Windows** only MarGib Files shows them; the file itself does not change.
 
 ---
 
 ## 17. ZIP archives
 
-Menu **File → Archive and Encryption** on **macOS**, the toolbar and the menu **File** on **Windows**.
+Menu **File → Archive and Encryption**.
 
-- **Pack** the selected files. The archive is created in the same folder on **macOS** and in the other panel on **Windows**.
-- **Unpack** into a new folder named after the archive.
+- **Pack** the selected files. The archive is created in the same folder. Files from several folders, for example from search results, go into one archive; when two have the same name, they keep their folders.
+- **Unpack** into a new folder named after the archive. On **Windows** it appears in the other panel.
 - **Browse inside** and take out only the files that you need.
 
 ## 18. Encryption
 
-**Encrypt AES-256** creates a new file with the extension `.ncenc`. The original stays, so delete it yourself if it should not remain. **Decrypt** asks for the password and restores the file. Files encrypted on a Mac open on Windows and the other way round.
+**Encrypt AES-256** creates a new file with the extension `.mgenc`. The original stays, so delete it yourself if it should not remain. **Decrypt** asks for the password and restores the file. A wrong password or a damaged file is always detected, and then no file is created. Files encrypted on a Mac open on Windows and the other way round.
 
 > [!CAUTION]
 > Nobody can recover a forgotten password. Before you delete the original, decrypt the copy once to check the password.
 
-The key comes from the password through PBKDF2-SHA256 with 100,000 rounds. The format protects the contents but does not detect whether someone has altered the encrypted file.
+The key comes from the password through PBKDF2-SHA256 with 600,000 rounds. A signature (HMAC-SHA256) over the whole file is checked before anything is decrypted. [The format in detail](../windows/Samples/README.md)
 
 ## 19. Splitting and joining
 
-**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. On **Windows** the result appears in the other panel.
+**Split file** cuts a large file into parts `.001`, `.002` and so on, of the size you enter in MB. Useful for services with a size limit. **Join parts:** select the `.001` file, with all parts in one folder. On **Windows** the parts and the joined file appear in the other panel.
 
 ## 20. Checksums, metadata, file lists
 
@@ -287,55 +296,57 @@ The key comes from the password through PBKDF2-SHA256 with 100,000 rounds. The f
 
 ## 21. FTP, SFTP and Windows shares
 
-<img src="../macos/screenshots/15-ftp-sites.png" width="580" alt="FTP sites">
+<img src="../windows/screenshots/15-ftp-sites.png" width="580" alt="FTP sites">
 
-- **FTP and FTPS** open in the active panel. Menu **Go → FTP, FTPS and SFTP Sites…**, on **Windows** **Network → FTP / FTPS / SFTP Site Manager…** `F5` downloads or uploads files; whole folders are not transferred.
+- **FTP and FTPS** open in the active panel. Menu **Network → FTP, FTPS and SFTP Sites…** `F5` downloads or uploads files and whole folders. Files with the same names are replaced only after a question. Moving is not supported: copy, check and then delete the originals.
 - **SFTP** opens in a terminal window with the `sftp` program of the system.
-- **Windows shares (SMB):** enter `\\server\share`; on **macOS** also `smb://server/share`.
+- **Windows shares (SMB):** **Network → Connect to a Windows Share (SMB)…**, then enter `\\server\share` or `smb://server/share`.
 
-The app saves the site but **never the password**. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
+The password is **saved only if you choose it**: on **macOS** in the Keychain, on **Windows** in the Credential Manager. When **Windows** does not know the certificate of an FTPS server, the app shows its fingerprint and sends the password only after you accept it. Plain FTP sends passwords unencrypted, so choose FTPS or SFTP when the server offers them.
 
 ## 22. Command line and your own commands
 
 - **Command line** under the panels: `cd folder` changes the folder in the panel, everything else runs in Terminal or in the Windows command prompt, in the current folder.
 - **Terminal here** opens Terminal or PowerShell in the current folder.
-- **My Commands** (**Windows:** **Custom Macros**) keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*`.
+- **My Commands** keeps the commands you use often. `{dir}` stands for the current folder, for example `du -sh {dir}/*` on **macOS** or `tree {dir}` on **Windows**.
 
 Commands run with your own rights, so add only those that you understand.
 
 ## 23. Settings, themes, languages
 
-**macOS:** `⌘,`. **Windows:** **Options → Setup / Configuration…**
+`⌘,` or `Ctrl+,`.
 
-<img src="../macos/screenshots/06-settings.png" width="520" alt="Settings">
+| macOS | Windows |
+|---|---|
+| ![Settings on macOS](../macos/screenshots/06-settings.png) | ![Settings on Windows](../windows/screenshots/06-settings.png) |
 
 | Setting | macOS | Windows |
 |---|---|---|
-| Theme | System, Light, Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast | Dark Ocean, Dracula, Solarized Dark, High Contrast, Light Clean |
-| Toolbar icons: black or white, one color, or each its own | Yes | – |
-| Text size | 10 to 20 | 11 to 14 |
-| Default sorting, hidden files, asking before the Trash, copy buffer, tooltip delay | Yes | Yes |
-| Automatic folder sizes, typing filters or jumps, folders before files | Yes | – |
-| Switching off the search for new versions | Yes | – |
+| Theme: System, Light, Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast | Yes | Yes |
+| Toolbar icons: black or white, one color, or each its own | Yes | Yes |
+| Text size | 10 to 20 | 10 to 18 |
+| Default sorting, hidden files, folders before files, asking before the Trash or Recycle Bin, tooltip delay | Yes | Yes |
+| Automatic folder sizes, typing filters or jumps | Yes | Yes |
+| Switching off the search for new versions | Yes | Yes |
+| Copy buffer | Yes | – |
+| Copying speed limit | – | Yes |
 
-![Themes](../macos/screenshots/23-themes.png)
+![Themes](../windows/screenshots/23-themes.png)
 
-**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. [Which ones are complete](../README.md#languages), [how to add one](../CONTRIBUTING.md#translations).
+**Languages:** English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), Czech and Ukrainian. The first start uses the language of your system. On a **Mac**, when that one is missing, the app takes the next language from the list in System Settings, and English at the end. Both versions and their manuals are complete in all ten. [How to add one](../CONTRIBUTING.md#translations).
 
 ## 24. Help and new versions
 
-![MarGib Files Help](../macos/screenshots/24-help.png)
+![MarGib Files Help](../windows/screenshots/24-help.png)
 
-**macOS:** `F1` or `⌘?` opens **MarGib Files Help**: every function, button and shortcut, with pictures, a search field and a list of topics, in all ten languages. The **Help** menu also has:
+`F1` (**macOS** also `⌘?`) opens **MarGib Files Help**: every function, button and shortcut, with a search field and a list of topics, in all ten languages. On **macOS** it has pictures too. The **Help** menu also has:
 
 - **Keyboard Shortcuts** (`⇧F1`): the list alone, with a search field
 - **Author and License**, and links to the blog, this page and LinkedIn
 - **Check for Updates…**
-- **GPL-3.0 License**: the full text
+- **GPL-3.0 License** (**macOS**): the full text
 
-**Windows:** `F1` opens a shorter guide in English and Polish, with topics and a search field. **Help → Keyboard shortcuts…** shows the list alone, and **Help → About MarGib Files…** the author, license and links.
-
-**New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button with the number of the version appears at the top. Folders and settings stay. [Details](installation.md#update)
+**New versions** are found by themselves, and nothing is installed until you click. On **macOS** a bar appears above the panels with **What’s New** and **Update and Restart**; on **Windows** a button at the top of the window. Folders and settings stay. [Details](installation.md#update)
 
 > After every update macOS asks for access to your folders again, because the app has no paid Apple signature.
 

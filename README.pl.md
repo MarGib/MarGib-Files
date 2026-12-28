@@ -17,16 +17,20 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 [**Pobierz**](#pobieranie) · [**Instrukcja**](docs/guide.pl.md) · [**Skróty**](docs/shortcuts.pl.md) · [**Pytania**](docs/faq.pl.md) · [**Zmiany**](CHANGELOG.md)
 
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg"><img src="docs/images/download-macos.pl.svg" height="56" alt="Pobierz na macOS"></a>
+&nbsp;
+<a href="https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe"><img src="docs/images/download-windows.pl.svg" height="56" alt="Pobierz na Windows"></a>
+
 <img src="macos/screenshots/preview.gif" width="900" alt="MarGib Files na macOS: dwa panele, filtrowanie, podgląd i transfery">
 
 </div>
 
 ## Pobieranie
 
-| System | Plik | Rozmiar | Instalacja |
-|---|---|---|---|
-| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**⬇ MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg) | około 2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**⬇ MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe) | około 0,4 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| System | Plik | Instalacja |
+|---|---|---|
+| **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>0,8 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego oba systemy raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)
@@ -34,75 +38,96 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 ## Dlaczego MarGib Files
 
 - **Wszystko obok siebie.** Źródło po lewej, cel po prawej. Jeden klawisz kopiuje, drugi przenosi.
-- **Szybki.** Na procesorze Apple M5 folder ze 100 000 plików otwiera się w około 0,13 s, a filtrowanie go trwa od 0,01 do 0,04 s. [Jak to zmierzono](macos/README.pl.md#szybkość-i-rozmiar)
-- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 2,5 MB, bo każda wersja korzysta z tego, co jej system już ma.
-- **Ostrożny z plikami.** Cofanie, konflikty pokazane obok siebie, zastąpione pliki w Koszu.
+- **Szybki.** Folder z 20 000 plików otwiera się w 10 ms na Macu i w 65 ms na Windows. [Jak to zmierzono](#szybkość)
+- **Mały.** Oba pliki do pobrania zajmują razem mniej niż 3 MB, bo każda wersja korzysta z tego, co jej system już ma.
+- **Ostrożny z plikami.** Kopia dostaje właściwą nazwę dopiero wtedy, gdy jest cała. Zastąpione pliki trafiają do Kosza, a cofnięcie je przywraca.
 - **Prywatny.** Bez konta, reklam i telemetrii. Aplikacja łączy się tylko z serwerami, które sam wpiszesz, i z GitHubem, żeby sprawdzić, czy jest nowa wersja.
 - **Otwarty.** Cały kod źródłowy jest tutaj, na licencji GPL-3.0.
 
+**To samo na Windows:**
+
+![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy i motywy](windows/screenshots/preview.gif)
+
 ## Co potrafi
 
-| | |
+| Obszar | Co dostajesz |
 |---|---|
-| **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z dyskami i miejscami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
+| **Panele** | Karty, historia, klikalna ścieżka, zakładki, pasek boczny z miejscami, chmurami, telefonami i dyskami, natychmiastowy filtr, wszystkie pliki z podfolderów na jednej liście |
 | **Transfery** | Kolejka w tle z prędkością, czasem do końca, pauzą i anulowaniem. Komputer nie zasypia, dopóki kopiowanie trwa |
-| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu na Macu, z kart pamięci i dysków USB na Windows. Przerwane kopiowanie rusza dalej |
-| **Zaglądanie do środka** | Szybki przegląd, panel podglądu, edytor tekstu, odtwarzacz audio i wideo z napisami |
+| **Zdjęcia** | Oryginały z iPhone'a, telefonu z Androidem lub aparatu, przez kabel. Przerwane kopiowanie rusza dalej |
+| **Zaglądanie do środka** | Szybki przegląd obrazów, PDF i tekstu, panel podglądu, edytor tekstu, odtwarzacz audio i wideo z napisami |
 | **Szukanie** | Po nazwie i po tekście w plikach, duplikaty, rozmiary folderów |
 | **Porządek** | Porównywanie i synchronizacja folderów, porównywanie plików tekstowych, zmiana wielu nazw z podglądem na żywo, kolorowe etykiety |
-| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
-| **Sieć** | FTP i FTPS w panelu, SFTP, udziały Windows (SMB) |
+| **Archiwa i ochrona** | ZIP, szyfrowanie AES-256 wspólne dla obu systemów, dzielenie i łączenie, sumy SHA-256 i MD5, metadane i EXIF |
+| **Sieć** | FTP i FTPS w panelu, z całymi folderami w obie strony, SFTP, udziały Windows (SMB) |
 | **Pomoc i aktualizacje** | Instrukcja w samej aplikacji, pod `F1`. Aplikacja sama znajduje nowe wersje i instaluje je po Twoim kliknięciu |
-| **Po Twojemu** | Motywy, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
+| **Po Twojemu** | Siedem motywów, skróty do wszystkich częstych czynności, własne polecenia, 10 języków |
 
-Obie wersje to osobne, natywne programy, więc różnią się szczegółami. [Instrukcja](docs/guide.pl.md) opisuje każdą funkcję i zaznacza, co działa tylko na jednym systemie.
+Obie wersje to osobne, natywne programy z takimi samymi menu i funkcjami. Nieliczne różnice zaznacza [instrukcja](docs/guide.pl.md).
 
 ## Z bliska
 
 ### Transfery, które mówią, co się dzieje
 
-Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do końca. Możesz wstrzymać kopiowanie i wznowić je, kiedy chcesz.
+Prędkość, bieżący plik, liczba plików gotowych i pozostałych, czas do końca. Możesz wstrzymać kopiowanie i wznowić je, kiedy chcesz. **Na obu systemach; obraz pokazuje Windows.**
 
-![Kolejka transferów](macos/screenshots/03-transfers.png)
+![Kolejka transferów na Windows](windows/screenshots/03-transfers.png)
 
 ### Bez zgadywania, gdy plik już istnieje
 
-Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć.
+Oba pliki widać obok siebie, z datą i rozmiarem. Możesz zachować oba, zastąpić, zastąpić tylko starsze albo pominąć. **Na obu systemach;** Mac pokazuje wszystkie konflikty w jednym oknie, a Windows pyta o każdy plik albo raz o wszystkie.
 
-<img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu">
+<img src="macos/screenshots/12-conflict.png" width="620" alt="Okno konfliktu na macOS">
 
 ### Zdjęcia z telefonu, do ostatniego pliku
 
-Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem.
+Poluzowany kabel albo zablokowany telefon tylko wstrzymuje kopiowanie. Rusza ono od tego samego miejsca, sprawdza rozmiar każdego pliku i wymienia to, czego nie udało się skopiować, razem z powodem. **Na obu systemach.**
 
-<img src="macos/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu">
+<img src="windows/screenshots/07-phone.png" width="620" alt="Zdjęcia z telefonu na Windows">
 
 ### Odtwarzacz, który sam znajduje napisy
 
-Na Macu odtwarza MP4, MOV, MKV, WebM i część plików AVI, wznawia film tam, gdzie go przerwano, i znajduje napisy w folderze.
+Wznawia film tam, gdzie go przerwano, i wczytuje napisy, które leżą obok filmu. **Na obu systemach;** Mac czyta też napisy i ścieżki dźwiękowe z wnętrza plików MKV.
 
-![Odtwarzacz](macos/screenshots/09-player.png)
+![Odtwarzacz na macOS](macos/screenshots/09-player.png)
 
 ### Instrukcja zawsze pod ręką
 
-`F1` otwiera opis każdej funkcji, przycisku i skrótu, ze zdjęciami i wyszukiwarką.
+`F1` otwiera opis każdej funkcji, przycisku i skrótu, z wyszukiwarką, w dziesięciu językach. **Na obu systemach.**
 
-<img src="macos/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files">
+<img src="windows/screenshots/24-help.png" width="720" alt="Pomoc MarGib Files na Windows">
+
+### Siedem motywów, jasnych i ciemnych
+
+W każdym z nich kontrast tekstu wynosi co najmniej 4,5 : 1. **Na obu systemach.**
+
+![Motywy na macOS](macos/screenshots/23-themes.png)
 
 <details>
-<summary><b>Więcej obrazów: porównywanie, zmiana nazw, szukanie, motywy</b></summary>
+<summary><b>Więcej obrazów: oba systemy obok siebie</b></summary>
 
-| | |
+| macOS | Windows |
 |---|---|
-| ![Porównywanie folderów](macos/screenshots/02-compare.png)<br>Porównywanie dwóch folderów | ![Zmiana wielu nazw](macos/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw |
-| ![Szukanie](macos/screenshots/10-search.png)<br>Szukanie po nazwie i tekście | ![Synchronizacja](macos/screenshots/11-sync.png)<br>Synchronizacja folderów |
-| ![Jasny motyw](macos/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu | ![Motywy](macos/screenshots/23-themes.png)<br>Motywy |
+| ![Dwa panele na macOS](macos/screenshots/01-dual-pane.png)<br>Dwa panele | ![Dwa panele na Windows](windows/screenshots/01-dual-pane.png)<br>Dwa panele |
+| ![Porównywanie na macOS](macos/screenshots/02-compare.png)<br>Porównywanie dwóch folderów | ![Porównywanie na Windows](windows/screenshots/02-compare.png)<br>Porównywanie dwóch folderów |
+| ![Jasny motyw na macOS](macos/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu | ![Jasny motyw na Windows](windows/screenshots/04-light-preview.png)<br>Jasny motyw z panelem podglądu |
+| ![Zmiana nazw na macOS](macos/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw | ![Zmiana nazw na Windows](windows/screenshots/05-multi-rename.png)<br>Zmiana wielu nazw |
+| ![Szukanie na macOS](macos/screenshots/10-search.png)<br>Szukanie po nazwie i tekście | ![Szukanie na Windows](windows/screenshots/10-search.png)<br>Szukanie po nazwie i tekście |
+| ![Synchronizacja na macOS](macos/screenshots/11-sync.png)<br>Synchronizacja folderów | ![Synchronizacja na Windows](windows/screenshots/11-sync.png)<br>Synchronizacja folderów |
 
 </details>
 
-### Na Windows
+## Szybkość
 
-![MarGib Files na Windows](windows/screenshots/preview.gif)
+Mediana czasu od polecenia do gotowej listy.
+
+| | macOS | Windows |
+|---|---|---|
+| Uruchomienie aplikacji | 0,26 s | 1,1 s |
+| Folder z 300 plikami (Windows: 120) | 9 ms | 9 ms |
+| Folder z 20 000 plików | 10 ms | 65 ms |
+
+Mac ma procesor Apple M5. To dwa różne komputery, więc kolumny nie porównują systemów. [Więcej o Macu](macos/README.pl.md#szybkość-i-rozmiar), [więcej o Windows](windows/README.pl.md#szybkość)
 
 ## Pierwsze kroki
 
@@ -134,7 +159,7 @@ Na większości Maców klawisze F wymagają `fn`. [Wszystkie skróty](docs/short
 
 Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, portugalski (brazylijski), czeski i ukraiński.
 
-Wersja na macOS jest kompletna we wszystkich dziesięciu, razem z instrukcją. Wersja na Windows jest po polsku i angielsku. W pozostałych ośmiu językach ma pasek boczny, tytuły menu, część poleceń, główne przyciski i kolumny, a reszta jest po angielsku. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
+Obie wersje są kompletne we wszystkich dziesięciu, razem z instrukcją. [Jak dodać lub poprawić tłumaczenie](CONTRIBUTING.md#translations)
 
 ## Zgłoś problem lub pomysł
 

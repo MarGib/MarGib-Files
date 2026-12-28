@@ -1,0 +1,11 @@
+// The transfer queue under the panels.
+#import <Cocoa/Cocoa.h>
+#import "MGTransfer.h"
+
+@interface MGQueue : NSStackView
+/// A job that is over at once gets no line; `finishedQuickly` is told instead.
+- (void)add:(MGJob *)job;
+@property (copy) void (^finishedQuickly)(MGJob *job);
+@property (readonly) BOOL busy;
+- (void)cancelAll;
+@end

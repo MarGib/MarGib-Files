@@ -78,13 +78,18 @@ The program has no paid certificate, so SmartScreen may show **Windows protected
 
 ### Update
 
-The program looks for a new version each time it starts. When there is one, a button with its number appears at the top of the window. Click it and confirm: the program waits until copying is finished, downloads the new file, compares its SHA-256 checksum with the one on GitHub, replaces itself and starts again with your settings. When the checksum differs, nothing changes. To look right away, choose **Help → Check for updates…**
+The program looks for a new version when it starts and then every six hours. When there is one, a button at the top of the window says so and waits for you. Click it and choose **Update and Restart**: the program downloads the new file, compares its SHA-256 checksum with the one on GitHub and opens again with the same folders, tabs, theme and settings.
+
+- Copying that is under way is finished first.
+- When the checksum differs, nothing changes.
+- If the new version does not start, the previous one comes back.
+- To look right away, choose **Help → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
 
 If the program is in a folder where you may not write, close it and replace the file by hand.
 
 ### Remove
 
-Delete `MarGibFiles.exe`. The settings are in `%LocalAppData%\MarGibFiles`; delete that folder to remove them too.
+Delete `MarGibFiles.exe`. The settings are in `%LocalAppData%\MarGibFiles`; delete that folder to remove them too. Server passwords, if you saved any, are in the Credential Manager of Windows. Your own translation files are in the folder `lang` next to the program.
 
 ## Checking the download
 

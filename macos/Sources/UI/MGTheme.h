@@ -1,0 +1,39 @@
+// Colours and fonts of the window. "System", "Light" and "Dark" use the colours of macOS itself.
+#import <Cocoa/Cocoa.h>
+#import "MGItem.h"
+
+/// A paler tone that still follows light and dark. -colorWithAlphaComponent: outside of drawing takes the colour of macOS,
+/// not that of the chosen theme: white on white when the two differ.
+NSColor *MGFade(NSColor *color, CGFloat alpha);
+
+@interface MGTheme : NSObject
+/// The names in the settings, and what the user sees, in the same order.
+@property (class, readonly) NSArray<NSString *> *names;
+@property (class, readonly) NSArray<NSString *> *titles;
+@property (class, readonly) MGTheme *current;
+/// Saves the choice and applies the appearance to the whole application.
++ (void)use:(NSString *)name;
+/// Any theme, to show what it looks like without using it.
++ (instancetype)themeNamed:(NSString *)name;
+/// The appearance of macOS that belongs to it; nil follows the system.
+@property (readonly) NSAppearance *appearance;
+
+@property (readonly) NSString *name;
+@property (readonly) NSColor *background, *stripe, *chrome, *text, *dim, *accent, *border;
+/// The highlight of a selected row: the accent, darker where white letters need it. `letters` gets their colour.
+- (NSColor *)selection:(NSColor **)letters;
+/// Quiet text on the coloured rows of a comparison.
+@property (readonly) NSColor *dimOnColor;
+- (NSColor *)colorForKind:(MGKind)kind;
++ (NSColor *)colorForTag:(MGTag)tag;
+
+/// For explanations and other text of less weight. Darker than the one of macOS, which is too faint for small letters (3.9 : 1).
+@property (class, readonly) NSColor *quiet;
+/// YES when the user asked macOS for more contrast. Lines and quiet texts get stronger.
+@property (class, readonly) BOOL strong;
+
+/// Interface font in the size chosen in Settings; `digits` keeps columns of numbers aligned.
++ (NSFont *)font;
++ (NSFont *)digits;
++ (CGFloat)rowHeight;
+@end

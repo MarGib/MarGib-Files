@@ -2,7 +2,7 @@
 
 # Skróty klawiszowe
 
-Na większości Maców klawisze F wymagają `fn`. Rząd na dole okna pokazuje, jak jest na Twoim. Kreska oznacza, że funkcja nie ma tam skrótu i jest w menu albo że nie ma jej w tym systemie. W aplikacji lista jest w menu **Pomoc → Skróty klawiszowe** (na Windows **Skróty klawiaturowe…**).
+Na większości Maców i na części laptopów z Windows klawisze F wymagają `fn`. Rząd na dole okna pokazuje, jak jest na Twoim Macu. Kreska oznacza, że funkcja nie ma tam skrótu i jest w menu albo że nie ma jej w tym systemie. W aplikacji lista jest w menu **Pomoc → Skróty klawiszowe**.
 
 Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` Backspace.
 
@@ -11,16 +11,17 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Działanie | macOS | Windows |
 |---|---|---|
 | Drugi panel | `Tab`, `⌘0` | `Tab` |
-| Otwórz folder lub plik | `Enter`, `⌘O` | `Enter` |
-| Folder nadrzędny | `⌫`, `⌘↑` | `Backspace` |
+| Otwórz folder lub plik | `Enter`, `⌘O` | `Enter`, `Ctrl+O` |
+| Folder nadrzędny | `⌫`, `⌘↑` | `Backspace`, `Alt+↑` |
 | Wstecz / dalej | `⌘[` / `⌘]` | `Alt+←` / `Alt+→` |
-| Folder domowy | `⇧⌘H` | – |
-| Wpisanie ścieżki | `⌘L`, `⇧⌘G` | – |
-| Ten sam folder w drugim panelu | `⌥⌘→` | przycisk `=` |
-| Zamiana paneli | `⌘U` | – |
+| Folder domowy | `⇧⌘H` | `Alt+Home` |
+| Wpisanie ścieżki | `⌘L`, `⇧⌘G` | `Ctrl+L` |
+| Dysk lewego / prawego panelu | – | `Alt+F1` / `Alt+F2` |
+| Ten sam folder w drugim panelu | `⌥⌘→` | `Ctrl+=` |
+| Zamiana paneli | `⌘U` | `Ctrl+U` |
 | Nowa / zamknij kartę | `⌘T` / `⌘W` | `Ctrl+T` / `Ctrl+W` |
 | Następna karta | `⇧⌘→`, `⌃Tab` | `Ctrl+Tab` |
-| Poprzednia karta | `⇧⌘←`, `⌃⇧Tab` | – |
+| Poprzednia karta | `⇧⌘←`, `⌃⇧Tab` | `Ctrl+Shift+Tab` |
 
 ## Zaznaczanie i filtrowanie
 
@@ -31,7 +32,7 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Zaznacz i przejdź niżej | `⇧Spacja`, `Insert` | `Insert` |
 | Zaznacz wszystko | `⌘A` | `Ctrl+A` |
 | Zaznacz według wzorca | `+`, `⌥⌘A` | `+` |
-| Odznacz według wzorca | `−`, `⌥⇧⌘A` | – |
+| Odznacz według wzorca | `−`, `⌥⇧⌘A` | `−` |
 | Odwróć zaznaczenie | `*` | `*` |
 
 ## Pliki
@@ -41,19 +42,19 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 | Szybki przegląd, odtwarzacz | `Spacja`, `⌘Y`, `F3` | `Spacja`, `F3` |
 | Edycja tekstu | `F4` | `F4` |
 | Nowy plik | `⇧F4` | `Shift+F4` |
-| Nowy folder | `F7`, `⇧⌘N` | `F7` |
+| Nowy folder | `F7`, `⇧⌘N` | `F7`, `Ctrl+Shift+N` |
 | Kopiuj do drugiego panelu | `F5` | `F5` |
 | Przenieś do drugiego panelu | `F6` | `F6` |
 | Zmień nazwę | `F2` | `F2` |
 | Duplikuj | `⌘D` | `Ctrl+D` |
-| Wytnij, kopiuj, wklej | `⌘X` `⌘C` `⌘V` | – |
-| Wklej, przenosząc | `⌥⌘V` | – |
-| Kopiuj ścieżkę | `⌥⌘C` | – |
+| Wytnij, kopiuj, wklej | `⌘X` `⌘C` `⌘V` | `Ctrl+X` `Ctrl+C` `Ctrl+V` |
+| Wklej, przenosząc | `⌥⌘V` | `Ctrl+Shift+V` |
+| Kopiuj ścieżkę | `⌥⌘C` | `Ctrl+Shift+C` |
 | Kosz | `F8`, `⌘⌫` | `F8`, `Delete` |
 | Usuń trwale | `⌥⌘⌫`, `⇧F8` | `Shift+F8`, `Shift+Delete` |
-| Cofnij / ponów | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z` |
-| Metadane i EXIF | `⌘I` | – |
-| Pokaż w Finderze | `⌥⌘R` | – |
+| Cofnij / ponów | `⌘Z` / `⇧⌘Z` | `Ctrl+Z` / `Ctrl+Shift+Z`, `Ctrl+Y` |
+| Metadane i EXIF | `⌘I` | `Ctrl+I` |
+| Pokaż w Finderze lub Eksploratorze | `⌥⌘R` | – |
 
 ## Narzędzia
 
@@ -61,9 +62,9 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 |---|---|---|
 | Szukaj plików | `⇧⌘F` | `Ctrl+Shift+F` |
 | Import zdjęć | `⇧⌘I` | `Ctrl+Shift+I` |
-| Zmień wiele nazw | `⇧⌘M` | – |
-| Porównaj panele | `⌘K` | – |
-| Synchronizuj foldery | `⇧⌘K` | – |
+| Zmień wiele nazw | `⇧⌘M` | `Ctrl+Shift+M` |
+| Porównaj panele | `⌘K` | `Ctrl+K` |
+| Synchronizuj foldery | `⇧⌘K` | `Ctrl+Shift+K` |
 
 ## Widok
 
@@ -71,16 +72,16 @@ Symbole na Macu: `⌘` Command, `⌥` Option, `⇧` Shift, `⌃` Control, `⌫` 
 |---|---|---|
 | Wszystkie pliki z podfolderów | `⌘B` | `Ctrl+B` |
 | Panel podglądu | `⌥⌘P` | `Ctrl+Q` |
-| Pasek boczny | `⌃⌘S` | `Ctrl+Shift+L` |
+| Pasek boczny | `F9`, `⌃⌘S` | `F9`, `Ctrl+Shift+L` |
 | Ukryte pliki | `⇧⌘.` | `Ctrl+H` |
-| Wiersz poleceń | `⌥⌘L` | zawsze widoczny |
+| Wiersz poleceń | `⌥⌘L` | – |
 | Pasek narzędzi | `⌥⌘T` | – |
 | Sortowanie | od `⌃⌘1` do `⌃⌘6` | nagłówek kolumny |
 | Odśwież | `⌘R` | `Ctrl+R`, `Ctrl+F5` |
-| Pełny ekran | `⌃⌘F` | – |
-| Ustawienia | `⌘,` | – |
+| Pełny ekran | `⌃⌘F` | `F11` |
+| Ustawienia | `⌘,` | `Ctrl+,` |
 | Pomoc | `F1`, `⌘?` | `F1` |
-| Lista skrótów | `⇧F1` | – |
+| Lista skrótów | `⇧F1` | `Shift+F1` |
 
 Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` i `⌃W`.
 
@@ -91,15 +92,13 @@ Na Macu w panelach działają też przyzwyczajenia z Windows: `⌃H`, `⌃Q`, `�
 | Odtwórz / pauza | `Spacja` | `Spacja`, `P`, `K` |
 | 10 s wstecz / dalej | `←` / `→` | `←` / `→` |
 | 60 s wstecz / dalej | `⇧←` / `⇧→` | `Shift+←` / `Shift+→` |
-| Początek / blisko końca | `Home` / `End` | – |
-| Skok do 0–90% | od `0` do `9` | – |
-| Klatka wstecz / dalej | `,` / `.` | – |
-| Głośność | `↑` / `↓` | suwak |
-| Wycisz | `M` | przycisk |
+| Początek / blisko końca | `Home` / `End` | `Home` / `End` |
+| Skok do 0–90% | od `0` do `9` | od `0` do `9` |
+| Klatka wstecz / dalej | `,` / `.` | `,` / `.` |
+| Głośność | `↑` / `↓` | `↑` / `↓` |
+| Wycisz | `M` | `M` |
 | Obróć | `R`, `⇧R` | `R`, `Shift+R` |
 | Napisy | `C` | `C` |
-| Napisy 0,5 s wcześniej / później | `G` / `H` | – |
+| Napisy 0,5 s wcześniej / później | `G` / `H` | `G` / `H` |
 | Pełny ekran | `F` | `F` |
 | Zamknij | `Esc` | `Esc` |
-
-Przy plikach dźwiękowych na Windows `Spacja` zamyka okno. Pauza jest pod `P` lub `K`.

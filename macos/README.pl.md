@@ -15,7 +15,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | **Podpis** | ad hoc, bez konta Apple Developer i bez notaryzacji, dlatego [pierwsze uruchomienie trzeba zatwierdzić](../docs/installation.pl.md#pierwsze-uruchomienie) |
 | **Dostępność** | według Human Interface Guidelines: kontrast tekstu co najmniej 4,5 : 1 w każdym motywie, Return nigdy nie zatwierdza trwałego usunięcia, żadna informacja nie jest przekazywana samym kolorem, działają ustawienia Zwiększ kontrast i Redukuj ruch |
 | **Aktualizacje** | z wydań na GitHubie; obraz dysku musi mieć podpis autora (ECDSA P-256), a obie wersje zamieniają się miejscami w jednym kroku |
-| **Hasła** | nigdy nie są zapisywane; do programu `curl` trafiają poza wierszem poleceń, gdzie mógłby je odczytać inny użytkownik Maca |
+| **Hasła** | zapisywane w Pęku kluczy i tylko na Twoje życzenie; do programu `curl` trafiają poza wierszem poleceń, gdzie mógłby je odczytać inny użytkownik Maca |
 
 ## Układ kodu
 
@@ -35,14 +35,26 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 | Dyski | Woluminy |
 | Atrybuty R, H, S, A | R (tylko do odczytu), H (ukryty), L (dowiązanie), X (wykonywalny) |
 | Etykiety kolorów zapisane w aplikacji | Tagi Findera |
+| Pyta o konflikty plik po pliku albo raz o wszystkie | Pokazuje wszystkie konflikty w jednym oknie |
 | PowerShell | Terminal |
 | Odtwarza to, co Windows | Odtwarza to, co macOS, a także MKV, WebM i proste AVI. DivX, Xvid i WMV otwierają się w innej aplikacji |
 
-Transfery FTP obejmują pliki, nie całe foldery.
+Zaszyfrowane pliki są takie same na obu systemach. [Format (po angielsku)](../windows/Samples/README.md)
 
 ## Szybkość i rozmiar
 
-Zmierzone na Apple M5 z macOS 27: aplikacja otwiera okno w 0,45–0,5 s. Folder ze 100 000 plików otwiera się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2 MB, z czego około połowy zajmują zdjęcia instrukcji.
+Zmierzone na Apple M5 z macOS 27:
+
+| | Mediana |
+|---|---|
+| Uruchomienie, aż widać pliki | 0,26 s |
+| Wejście do folderu, 300 plików | 9 ms |
+| Wejście do folderu, 20 000 plików | 10 ms |
+| Powrót do znanego folderu | 6 ms |
+| Zmiana karty | 15 ms |
+| Wyjście z dysku, który nie odpowiada | 20 ms |
+
+Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2 MB, z czego około połowy zajmują zdjęcia instrukcji.
 
 ## Budowanie ze źródeł
 
