@@ -465,7 +465,7 @@
                         </TextBlock>
                     </Grid>
                 </DockPanel>
-                <UniformGrid x:Name="KeyBar" Rows="1" Margin="0,6,0,0" />
+                <Grid x:Name="KeyBar" Margin="0,6,0,0" />
             </StackPanel>
         </Grid>
 

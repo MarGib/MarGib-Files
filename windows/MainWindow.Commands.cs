@@ -440,6 +440,7 @@ public partial class MainWindow
     private void BuildKeyBar()
     {
         KeyBar.Children.Clear();
+        KeyBar.ColumnDefinitions.Clear();
         foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
@@ -453,6 +454,10 @@ public partial class MainWindow
             row.Children.Add(text);
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
             button.Click += async (_, _) => await command.Run();
+            // Every key gets as much place as its text needs, and what is left is divided equally
+            KeyBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(button, KeyBar.ColumnDefinitions.Count - 1);
+            KeyBar.ColumnDefinitions.Add(new ColumnDefinition());
             KeyBar.Children.Add(button);
         }
     }

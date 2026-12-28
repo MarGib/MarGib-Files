@@ -150,6 +150,7 @@ internal static class Ui
         foreach (var (title, property, width) in columns)
         {
             var column = new DataGridTextColumn { Header = title, Binding = new Binding(property), Width = width > 0 ? width : new DataGridLength(1, DataGridLengthUnitType.Star), IsReadOnly = true };
+            column.ElementStyle = new Style(typeof(TextBlock), column.ElementStyle) { Setters = { new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis) } };
             grid.Columns.Add(column);
             if (property is not ("Size" or "SizeText" or "SizeDisplay" or "Packed")) continue;
             // Numbers are compared more easily when they end in one line

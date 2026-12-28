@@ -159,7 +159,7 @@ public static class DialogsService
     public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list)
     {
         var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
-        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 225), (T("Already there"), nameof(Conflict.There), 225));
+        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 245), (T("Already there"), nameof(Conflict.There), 245));
         Ui.AddIcons(table);
         table.MaxHeight = 300;
         table.ItemsSource = list;

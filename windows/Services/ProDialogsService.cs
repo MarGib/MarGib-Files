@@ -243,6 +243,7 @@ public static class ProDialogsService
         var win = Ui.Dialog(owner, T("Files with identical content"), 920, 600);
         var table = Ui.Table((T("Group"), "Group", 70), (T("Name"), "Name", 240), (T("Folder"), "Folder", 0), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
         Ui.AddIcons(table, 1);
+        table.Margin = new Thickness(0);
         var note = Ui.Note("");
         System.Windows.Controls.Button remove = null!;
         void Update()

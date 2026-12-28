@@ -276,7 +276,7 @@ public static class PowerFeaturesService
         _told = found;
 
         var win = Ui.Dialog(owner, title, 920, 600);
-        var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 110), (T("Reason"), "Reason", 190), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
+        var table = Ui.Table((T("Name"), "Name", 0), (T("Direction"), "Direction", 130), (T("Reason"), "Reason", 215), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
         Ui.AddIcons(table);
         var copy = Ui.Button(win, T("Copy selected"), () =>
         {
