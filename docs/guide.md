@@ -158,6 +158,9 @@ Press `Space` or `F3` on a sound or video file.
 | Sound spectrum | Yes | Yes |
 | Speed, rotation, full screen | Yes | Yes; some films cannot be rotated |
 
+<img src="../windows/screenshots/26-sound.png" width="620" alt="Player with moving sound bars">
+
+- **Music** is shown as moving bars, a wave or both; the button next to the speed switches them.
 - **Subtitles** load by themselves when they lie next to the film and have a similar name. Press `C` to choose another file (**macOS** also a language or sound), and `G` / `H` to shift subtitles by half a second.
 - **What the system cannot decode** opens in another program with one click. On **macOS** these are most DivX and Xvid films, DTS and VP8, and WMV; on **Windows** it depends on the installed codecs.
 

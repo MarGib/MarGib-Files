@@ -46,7 +46,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 
 **To samo na Windows:**
 
-![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy i motywy](windows/screenshots/preview.gif)
+![MarGib Files na Windows: dwa panele, filtrowanie, porównywanie, zmiana nazw, filmy, muzyka, edytor tekstu i motywy](windows/screenshots/preview.gif)
 
 ## Co potrafi
 
