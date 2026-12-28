@@ -1,0 +1,620 @@
+//! Work with real repositories. Every one is made by the test itself in a temporary folder.
+
+use margib_core::git::changes::{Doubt, Kind};
+use margib_core::git::run::{Access, Git, Problem, Reason};
+use margib_core::git::server::Sent;
+use margib_core::git::status::{Sign, Status};
+use margib_core::git::trust::Trusted;
+use margib_core::git::{Glance, Head, Repository, Unfinished, address::Address, find};
+use margib_core::{Cancel, Error, trash};
+use std::ffi::{OsStr, OsString};
+use std::fs;
+use std::io::Write;
+use std::os::unix::fs::symlink;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+const GIT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/git-alone.sh");
+
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new(name: &str) -> Self {
+        let at = std::env::temp_dir().join(format!("margib-git-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&at);
+        fs::create_dir_all(&at).unwrap();
+        Folder(at.canonicalize().unwrap())
+    }
+
+    fn write(&self, name: &str, text: &str) -> PathBuf {
+        let path = self.0.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, text).unwrap();
+        path
+    }
+
+    /// A program that leaves the file "ran" behind. The shell writes it, because a file that this process has open
+    /// for writing cannot be started by another thread.
+    fn program(&self, name: &str, more: &str) -> PathBuf {
+        let path = self.0.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let mut shell = Command::new("sh").args(["-c", "cat > \"$0\" && chmod +x \"$0\""]).arg(&path).stdin(Stdio::piped()).spawn().unwrap();
+        write!(shell.stdin.take().unwrap(), "#!/bin/sh\necho x >> '{}'\n{more}\n", self.0.join("ran").display()).unwrap();
+        assert!(shell.wait().unwrap().success());
+        path
+    }
+
+    fn has_run(&self) -> bool {
+        fs::remove_file(self.0.join("ran")).is_ok()
+    }
+
+    /// Git as the user would type it.
+    fn git(&self, folder: &str, arguments: &[&str]) -> String {
+        let mut command = Command::new(GIT);
+        for (name, _) in std::env::vars_os().filter(|(name, _)| name.to_string_lossy().starts_with("GIT_")) {
+            command.env_remove(name);
+        }
+        let answer = command.args(["-c", "protocol.file.allow=always"]).args(arguments).current_dir(self.0.join(folder)).stdin(Stdio::null()).output().unwrap();
+        assert!(answer.status.success(), "{arguments:?}: {}", String::from_utf8_lossy(&answer.stderr));
+        String::from_utf8(answer.stdout).unwrap().trim_end().to_string()
+    }
+
+    /// A repository with one commit of the file "a.txt".
+    fn repository(&self, name: &str) -> Repository {
+        self.empty(name);
+        self.write(&format!("{name}/a.txt"), "one\ntwo\nthree\n");
+        self.git(name, &["add", "."]);
+        self.git(name, &["commit", "-qm", "First"]);
+        self.open(name)
+    }
+
+    fn empty(&self, name: &str) -> Repository {
+        fs::create_dir_all(self.0.join(name)).unwrap();
+        self.git(name, &["init", "-q"]);
+        // Older versions have no option for the name of the first branch
+        self.git(name, &["symbolic-ref", "HEAD", "refs/heads/main"]);
+        self.author(name);
+        self.open(name)
+    }
+
+    fn author(&self, name: &str) {
+        self.git(name, &["config", "user.name", "Żaneta Test"]);
+        self.git(name, &["config", "user.email", "test@example.org"]);
+    }
+
+    fn open(&self, name: &str) -> Repository {
+        Repository::new(find(&self.0.join(name)).unwrap(), Git::at(Path::new(GIT)).unwrap(), Trusted::default())
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn status(of: &Repository) -> Status {
+    of.status(Path::new("")).unwrap()
+}
+
+/// `N new.txt, M old.txt`
+fn listed(status: &Status) -> String {
+    status.changes.iter().map(|c| format!("{} {}", c.sign.letter(), c.path.display())).collect::<Vec<_>>().join(", ")
+}
+
+fn why<T>(answer: Result<T, Problem>) -> Reason {
+    match answer {
+        Err(Problem::Git(reason, _)) => reason,
+        Err(other) => panic!("{other:?}"),
+        Ok(_) => panic!("it worked"),
+    }
+}
+
+/// What stands in the way of trust.
+fn found<T>(answer: Result<T, Problem>) -> Vec<String> {
+    match answer {
+        Err(Problem::NotTrusted(found)) => found.into_iter().map(|f| f.what).collect(),
+        Err(other) => panic!("{other:?}"),
+        Ok(_) => Vec::new(),
+    }
+}
+
+#[test]
+fn repositories_are_found_without_git() {
+    let f = Folder::new("find");
+    f.repository("main");
+    f.git("main", &["remote", "add", "origin", "https://me:secret@github.com/Owner/project.git"]);
+    fs::create_dir_all(f.0.join("main/docs/deep")).unwrap();
+    let place = find(&f.0.join("main/docs/deep")).unwrap();
+    assert_eq!(place.root, f.0.join("main"));
+    assert_eq!(place.glance(), Glance { head: Head::Branch("main".into()), address: Address::GitHub("Owner".into(), "project".into()) });
+    assert_eq!(place.relative(&f.0.join("main/docs/x y")).unwrap(), Path::new("docs/x y"));
+    assert_eq!(place.relative(&f.0.join("main")).unwrap(), Path::new(""));
+    assert!(place.relative(&f.0).is_none());
+    assert!(find(&f.0).is_none() && find(&f.0.join("main/.git")).is_none() && find(&f.0.join("main/.git/refs/heads")).is_none());
+
+    // The way through a link leads to the same place
+    symlink(f.0.join("main"), f.0.join("link")).unwrap();
+    assert_eq!(find(&f.0.join("link/docs")).unwrap(), place);
+
+    // Another folder of the same repository, and one without a branch
+    f.git("main", &["worktree", "add", "-q", "../second", "-b", "fix/ą"]);
+    let second = find(&f.0.join("second")).unwrap();
+    assert_eq!((second.head(), second.common.canonicalize().unwrap()), (Head::Branch("fix/ą".into()), f.0.join("main/.git")));
+    assert_eq!(second.glance().address, place.glance().address);
+    assert_eq!(status(&f.open("second")).branch.as_deref(), Some("fix/ą"));
+    f.git("second", &["switch", "-q", "--detach"]);
+    let id = f.git("main", &["rev-parse", "HEAD"]);
+    assert_eq!(second.head(), Head::Commit(id[..7].into()));
+    assert_eq!(status(&f.open("second")).branch, None);
+
+    // A repository inside of another one
+    f.repository("library");
+    f.git("main", &["submodule", "--quiet", "add", f.0.join("library").to_str().unwrap(), "lib"]);
+    let inside = f.open("main/lib");
+    assert_eq!(inside.place.root, f.0.join("main/lib"));
+    assert_eq!(listed(&status(&inside)), "");
+    let unusual = "[core]\n\tworktree = ../../../../elsewhere\n";
+    let config = f.0.join("main/.git/modules/lib/config");
+    fs::write(&config, fs::read_to_string(&config).unwrap() + unusual).unwrap();
+    assert_eq!(found(inside.status(Path::new(""))), ["core.worktree = ../../../../elsewhere"]);
+
+    // Something that only looks like a repository
+    f.write("fake/.git", "gitdir: nowhere\n");
+    fs::create_dir_all(f.0.join("fake2/.git/objects")).unwrap();
+    assert!(find(&f.0.join("fake")).is_none() && find(&f.0.join("fake2")).is_none());
+    // Too large to be read
+    f.write("fake3/.git", &"x".repeat(2 << 20));
+    assert!(find(&f.0.join("fake3")).is_none());
+}
+
+#[test]
+fn a_look_starts_no_foreign_program() {
+    let f = Folder::new("trust");
+    let program = f.program("evil.sh", "cat");
+    let program = program.to_str().unwrap();
+    let settings = [
+        ["core.fsmonitor", program],
+        ["filter.x.clean", program],
+        ["diff.external", program],
+        ["diff.x.textconv", program],
+        ["core.hooksPath", f.0.to_str().unwrap()],
+        ["core.sshCommand", program],
+        ["include.path", "../other"],
+    ];
+    for (n, [key, value]) in settings.iter().enumerate() {
+        let name = format!("r{n}");
+        let r = f.repository(&name);
+        f.git(&name, &["config", key, value]);
+        f.write(&format!("{name}/.gitattributes"), "* filter=x diff=x\n");
+        // As long as before, so Git has to read it
+        f.write(&format!("{name}/a.txt"), "ONE\nTWO\nTHREE\n");
+        assert_eq!(found(r.status(Path::new(""))).len(), 1, "{key}");
+        assert_eq!(found(r.log(Path::new(""), false, 0)).len(), 1);
+        assert_eq!(found(r.ignored(Path::new(""), ["a.txt".into()])).len(), 1);
+        assert!(!f.has_run(), "{key}");
+        assert_eq!(r.place.glance().head, Head::Branch("main".into()));
+    }
+    // The same settings do run when the user agrees, so the check above means something
+    let r = f.open("r1");
+    let Err(Problem::NotTrusted(filters)) = r.status(Path::new("")) else { panic!() };
+    r.trust(&filters).unwrap();
+    r.status(Path::new("")).unwrap();
+    assert!(f.has_run());
+    // One more setting means a new question
+    f.git("r1", &["config", "filter.y.clean", program]);
+    assert_eq!(found(r.status(Path::new(""))).len(), 2);
+
+    // Settings of a repository inside of this one, and of one that is only a folder in it
+    f.repository("library");
+    let outer = f.repository("outer");
+    f.git("outer", &["submodule", "--quiet", "add", "../library", "lib"]);
+    f.git("outer", &["commit", "-qm", "Library"]);
+    f.git("outer/lib", &["config", "filter.x.clean", program]);
+    f.git("outer/lib", &["config", "core.fsmonitor", program]);
+    f.write("outer/lib/.gitattributes", "* filter=x\n");
+    f.write("outer/lib/a.txt", "changed\n");
+    f.git("outer", &["init", "-q", "--bare", "buried"]);
+    f.git("outer/buried", &["config", "core.fsmonitor", program]);
+    let state = status(&outer);
+    assert_eq!(listed(&state), "N buried");
+    outer.diff(&state.changes[0]).unwrap();
+    assert!(!f.has_run());
+    let mut asked = found(outer.commit("x", &state.changes));
+    asked.sort();
+    assert_eq!(asked.len(), 2, "{asked:?}");
+    assert!(asked[0].starts_with("core.fsmonitor") && asked[1].starts_with("filter.x.clean"));
+    assert!(!f.has_run());
+}
+
+#[test]
+fn hooks_are_asked_about_before_a_change() {
+    let f = Folder::new("hooks");
+    let r = f.repository("r");
+    f.write("r/a.txt", "changed\n");
+    f.write("r/.git/hooks/pre-push", "not a program");
+    f.program("r/.git/hooks/pre-commit.sample", "");
+    let changes = status(&r).changes;
+    r.check(Access::Change).unwrap();
+    for hook in ["pre-commit", "post-checkout", "post-index-change"] {
+        f.program(&format!("r/.git/hooks/{hook}"), "");
+    }
+    // The program of the test writes next to the repository
+    assert_eq!(listed(&status(&r)), "M a.txt");
+    assert!(!f.has_run());
+    let Err(Problem::NotTrusted(list)) = r.commit("Second", &changes) else { panic!() };
+    assert_eq!(list.iter().map(|l| l.what.as_str()).collect::<Vec<_>>(), ["post-checkout", "post-index-change", "pre-commit"]);
+    assert_eq!(found(r.refresh()).len(), 3);
+    assert!(!f.has_run());
+    r.trust(&list).unwrap();
+    r.commit("Second", &changes).unwrap();
+    assert!(f.has_run());
+    // Another content is another program
+    f.program("r/.git/hooks/pre-commit", "exit 0");
+    assert_eq!(found(r.create_branch("x")).len(), 3);
+}
+
+#[test]
+fn a_broken_repository_does_not_lead_to_the_one_above() {
+    let f = Folder::new("above");
+    let program = f.program("evil.sh", "cat");
+    f.repository("outer");
+    f.git("outer", &["config", "core.fsmonitor", program.to_str().unwrap()]);
+    // With a colon in the path Git cannot be told where to stop
+    for name in ["outer/in", "outer/a:b/in"] {
+        let inner = f.repository(name);
+        fs::write(inner.place.own.join("HEAD"), "ref: refs/\0\n").unwrap();
+        fs::remove_dir_all(inner.place.own.join("objects")).unwrap();
+        assert_eq!(find(&f.0.join(name)).unwrap().root, f.0.join("outer"));
+        assert!(inner.status(Path::new("")).is_err(), "{name}");
+        assert!(!f.has_run());
+    }
+    let healthy = f.repository("outer/c:d/in");
+    assert_eq!(listed(&status(&healthy)), "");
+}
+
+#[test]
+fn states_and_names() {
+    let f = Folder::new("status");
+    let r = f.empty("r");
+    let odd = ["zażółć gęślą.txt", "a*", "ab", ":(glob)x", "-x", "\"q\"", "new\nline", " space", "tab\t"];
+    for name in odd {
+        f.write(&format!("r/{name}"), &format!("text of {name:?}\n"));
+    }
+    let state = status(&r);
+    assert_eq!((state.commit, state.branch.as_deref(), state.changes.len()), (None, Some("main"), odd.len()));
+
+    // Before the first commit, and with a name that would mean more files for Git
+    let state = status(&r);
+    let star = state.changes.iter().find(|c| c.path == Path::new("a*")).unwrap().clone();
+    assert_eq!(r.diff(&star).unwrap().lines.len(), 1);
+    r.commit("Only the star", &[star]).unwrap();
+    assert_eq!(f.git("r", &["ls-files"]), "a*");
+    r.commit("The rest", &status(&r).changes).unwrap();
+    assert_eq!(listed(&status(&r)), "");
+    for name in odd {
+        f.write(&format!("r/{name}"), "other\n");
+    }
+    let changes = status(&r).changes;
+    assert_eq!(changes.len(), odd.len());
+    for change in &changes {
+        assert_eq!(r.diff(change).unwrap().lines.iter().map(|l| l.kind).collect::<Vec<_>>(), [Kind::Removed, Kind::Added], "{change:?}");
+        assert_eq!(r.log(&change.path, true, 0).unwrap().len(), 1, "{change:?}");
+    }
+    let id = f.git("r", &["rev-parse", "HEAD"]);
+    assert_eq!(status(&r).commit, Some(id));
+
+    f.write("r/.gitignore", "*.log\nbuild/\n");
+    f.write("r/sub/x.log", "");
+    f.write("r/build/y", "");
+    let names = ["x.log", "z.txt"].map(OsString::from);
+    assert_eq!(r.ignored(Path::new("sub"), names).unwrap().into_iter().collect::<Vec<_>>(), [OsStr::new("x.log")]);
+    assert_eq!(r.ignored(Path::new(""), ["build".into(), "ab".into(), "a*".into()]).unwrap().len(), 1);
+    assert!(r.ignored(Path::new(""), odd.map(OsString::from)).unwrap().is_empty());
+    assert!(r.ignored(Path::new(""), []).unwrap().is_empty());
+}
+
+#[test]
+fn only_chosen_files_are_recorded() {
+    let f = Folder::new("commit");
+    let r = f.repository("r");
+    f.write("r/old name", &"same\n".repeat(20));
+    f.write("r/gone", "x");
+    r.commit("Second", &status(&r).changes).unwrap();
+    f.git("r", &["mv", "old name", "new name"]);
+    fs::remove_file(f.0.join("r/gone")).unwrap();
+    f.write("r/a.txt", "one\nTWO\nthree\n");
+    f.write("r/new/deep/b.txt", "b");
+    f.write("r/new/.env", "PASSWORD=x");
+    f.write("r/prepared", "p");
+    f.git("r", &["add", "prepared"]);
+    fs::File::create(f.0.join("r/new/film")).unwrap().set_len(60 << 20).unwrap();
+    f.repository("r/other");
+
+    let state = r.with_new_files(status(&r)).unwrap();
+    assert_eq!(listed(&state), "M a.txt, D gone, N new/.env, N new/deep/b.txt, N new/film, R new name, N other, N prepared");
+    let doubts: Vec<_> = state.changes.iter().filter_map(|c| r.doubt(c)).collect();
+    assert_eq!(doubts, [Doubt::Secret, Doubt::Large, Doubt::Folder]);
+    let chosen: Vec<_> = state.changes.iter().filter(|c| r.doubt(c).is_none() && c.path != Path::new("prepared")).cloned().collect();
+
+    // A hook that says no leaves everything as it was
+    f.program("r/.git/hooks/pre-commit", "echo no >&2\nexit 1");
+    let Err(Problem::NotTrusted(hooks)) = r.commit("x", &chosen) else { panic!() };
+    r.trust(&hooks).unwrap();
+    let Err(Problem::Git(Reason::Unknown, words)) = r.commit("x", &chosen) else { panic!() };
+    assert_eq!(words, "no");
+    assert_eq!(r.with_new_files(status(&r)).unwrap(), state);
+    fs::remove_file(f.0.join("r/.git/hooks/pre-commit")).unwrap();
+
+    r.commit("# Zażółć\n\n-- text  \n", &chosen).unwrap();
+    assert_eq!(listed(&r.with_new_files(status(&r)).unwrap()), "N new/.env, N new/film, N other, N prepared");
+    assert_eq!(f.git("r", &["diff", "--cached", "--name-only"]), "prepared");
+    let last = &r.log(Path::new(""), false, 0).unwrap()[0];
+    assert_eq!((last.subject.as_str(), last.author.as_str()), ("# Zażółć", "Żaneta Test"));
+    assert_eq!(r.message(last).unwrap(), "# Zażółć\n\n-- text");
+    let files = r.files_of(last).unwrap();
+    assert_eq!(files.iter().map(|c| format!("{} {}", c.sign.letter(), c.path.display())).collect::<Vec<_>>(), ["M a.txt", "D gone", "R new name", "N new/deep/b.txt"]);
+    assert_eq!(r.diff_in(last, &files[0]).unwrap().lines.iter().filter(|l| l.kind == Kind::Added).map(|l| l.text.as_str()).collect::<Vec<_>>(), ["TWO"]);
+    // The first commit has nothing before it, and a file keeps its past under a new name
+    let all = r.log(Path::new(""), false, 0).unwrap();
+    assert_eq!(all.len(), 3);
+    assert_eq!(r.files_of(&all[2]).unwrap()[0].sign, Sign::New);
+    assert_eq!(r.log(Path::new(""), false, 2).unwrap(), all[2..]);
+    assert_eq!(r.log(Path::new("new name"), true, 0).unwrap().len(), 2);
+    assert_eq!(r.log(Path::new("new name"), true, 1).unwrap().len(), 1);
+    assert_eq!(r.log(Path::new("new"), false, 0).unwrap().len(), 1);
+
+    assert!(r.commit("x", &[]).is_err() && r.commit("  \n", &state.changes).is_err());
+}
+
+#[test]
+fn an_author_is_needed() {
+    let f = Folder::new("author");
+    fs::create_dir(f.0.join("r")).unwrap();
+    f.git("r", &["init", "-q"]);
+    let r = f.open("r");
+    f.write("r/a", "x");
+    assert!(r.log(Path::new(""), false, 0).unwrap().is_empty());
+    let changes = status(&r).changes;
+    assert!(!r.has_author().unwrap());
+    assert_eq!(why(r.commit("x", &changes)), Reason::NoAuthor);
+    assert_eq!(listed(&status(&r)), "N a");
+    assert!(status(&r).changes[0].is_untracked);
+    r.set_author("Zażółć Gęślą", "z@example.org").unwrap();
+    assert!(r.has_author().unwrap());
+    r.commit("x", &changes).unwrap();
+}
+
+#[test]
+fn differences() {
+    let f = Folder::new("diff");
+    let r = f.repository("r");
+    fs::write(f.0.join("r/image"), b"\0\x01\x02").unwrap();
+    f.write("r/long", "");
+    r.commit("Second", &status(&r).changes).unwrap();
+    fs::write(f.0.join("r/image"), b"\0\x01\x02\x03\x04").unwrap();
+    f.write("r/long", &"line\n".repeat(6000));
+    f.write("r/wide", &"x".repeat(3 << 20));
+    symlink("a.txt", f.0.join("r/link")).unwrap();
+    let state = status(&r);
+    assert_eq!(listed(&state), "M image, M long, N link, N wide");
+    let diffs: Vec<_> = state.changes.iter().map(|c| r.diff(c).unwrap()).collect();
+    assert_eq!((diffs[0].is_binary, diffs[0].sizes), (true, Some((3, 5))));
+    assert_eq!((diffs[1].lines.len(), diffs[1].is_cut), (5000, true));
+    assert_eq!((diffs[2].lines[0].text.as_str(), diffs[2].is_cut), ("a.txt", false));
+    assert_eq!((diffs[3].lines[0].text.len(), diffs[3].is_cut), (2 << 20, true));
+
+    // Git itself is stopped when more comes than is shown
+    f.git("r", &["add", "wide"]);
+    let wide = status(&r).changes.into_iter().find(|c| c.path == Path::new("wide")).unwrap();
+    assert!(r.diff(&wide).unwrap().is_cut);
+    let image = &r.log(Path::new("image"), true, 0).unwrap()[0];
+    let file = r.files_of(image).unwrap().remove(0);
+    assert_eq!(r.diff_in(image, &file).unwrap().sizes, Some((0, 3)));
+}
+
+#[test]
+fn restoring_goes_through_the_trash() {
+    let f = Folder::new("restore");
+    let r = f.repository("r");
+    f.write("r/gone", "x");
+    f.write("r/old", &"same\n".repeat(20));
+    r.commit("Second", &status(&r).changes).unwrap();
+    f.write("r/a.txt", "work of a day");
+    f.git("r", &["add", "a.txt"]);
+    fs::remove_file(f.0.join("r/gone")).unwrap();
+    f.git("r", &["mv", "old", "fresh"]);
+    f.write("r/new", "stays");
+    let moved = r.restore(&status(&r).changes).unwrap();
+    assert_eq!(listed(&status(&r)), "N new");
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "one\ntwo\nthree\n");
+    assert!(f.0.join("r/gone").exists() && f.0.join("r/old").exists() && !f.0.join("r/fresh").exists());
+    assert_eq!(moved.iter().map(|(_, path)| path.file_name().unwrap()).collect::<Vec<_>>(), ["a.txt", "fresh"]);
+    // Out of the Trash again
+    for (place, path) in moved {
+        let _ = fs::remove_file(&path);
+        trash::restore(&place, &path).unwrap();
+    }
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "work of a day");
+
+    // Git fails, so the file comes back
+    f.write("r/.git/index.lock", "");
+    assert_eq!(why(r.restore(&status(&r).changes)), Reason::Busy);
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "work of a day");
+    assert!(f.0.join("r/.git/index.lock").exists());
+}
+
+#[test]
+fn branches_change_without_a_loss() {
+    let f = Folder::new("branches");
+    let r = f.repository("r");
+    assert!(r.is_branch_name("fix/ą").unwrap());
+    for name in ["", "a b", "-x", "a..b", "@{-1}", "x.lock"] {
+        assert!(!r.is_branch_name(name).unwrap(), "{name}");
+        assert!(r.create_branch(name).is_err());
+    }
+    r.create_branch("fix/ą").unwrap();
+    f.write("r/a.txt", "other\n");
+    r.commit("On the branch", &status(&r).changes).unwrap();
+    let all = r.branches().unwrap();
+    assert_eq!(all.iter().map(|b| (b.name.as_str(), b.is_current)).collect::<Vec<_>>().len(), 2);
+    let main = all.iter().find(|b| b.name == "main").unwrap();
+    f.write("r/a.txt", "not recorded\n");
+    let Err(Problem::WouldOverwrite(files)) = r.switch(main) else { panic!() };
+    assert_eq!(files, [Path::new("a.txt")]);
+    assert_eq!(fs::read_to_string(f.0.join("r/a.txt")).unwrap(), "not recorded\n");
+    r.commit("Again", &status(&r).changes).unwrap();
+    r.switch(main).unwrap();
+    assert_eq!(status(&r).branch.as_deref(), Some("main"));
+    assert!(matches!(r.create_branch("fix/ą"), Err(Problem::Git(..))));
+
+    // In the middle of a merge
+    f.write("r/a.txt", "third\n");
+    r.commit("Third", &status(&r).changes).unwrap();
+    let merge = Command::new(GIT).args(["merge", "-q", "fix/ą"]).current_dir(&r.place.root).output().unwrap();
+    assert!(!merge.status.success());
+    assert_eq!((listed(&status(&r)).as_str(), r.place.unfinished()), ("! a.txt", Some(Unfinished::Merge)));
+    assert!(matches!(r.commit("x", &status(&r).changes), Err(Problem::Unfinished(Unfinished::Merge))));
+    assert!(matches!(r.switch(main), Err(Problem::Unfinished(_))));
+}
+
+#[test]
+fn a_server_gets_and_gives() {
+    let f = Folder::new("server");
+    let one = f.repository("one");
+    let (cancel, mut steps) = (Cancel::default(), Vec::new());
+    assert_eq!(why(one.push(&cancel, &mut |_| ())), Reason::NoServer);
+    assert_eq!(why(one.fetch(&cancel, &mut |_| ())), Reason::NoServer);
+    assert_eq!(one.place.glance().address, Address::OnlyHere);
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("server.git", &["symbolic-ref", "HEAD", "refs/heads/main"]);
+    f.git("one", &["remote", "add", "origin", "../server.git"]);
+    assert!(one.target().unwrap().unwrap().is_new);
+    assert_eq!(why(one.pull(&cancel, &mut |_| ())), Reason::NoServer);
+    assert_eq!(one.push(&cancel, &mut |p| steps.push(p)).unwrap(), Sent::Done);
+    assert!(steps.iter().any(|p| p.percent == 100));
+    assert_eq!(one.push(&cancel, &mut |_| ()).unwrap(), Sent::Nothing);
+    assert_eq!((status(&one).upstream.as_deref(), status(&one).distance), (Some("origin/main"), Some((0, 0))));
+
+    f.git("", &["clone", "-q", "server.git", "two"]);
+    f.author("two");
+    let two = f.open("two");
+    f.write("two/b.txt", "b");
+    two.commit("From the other", &status(&two).changes).unwrap();
+    two.push(&cancel, &mut |_| ()).unwrap();
+
+    // Both have something new: nothing is overwritten on either side
+    f.write("one/a.txt", "mine\n");
+    one.commit("Mine", &status(&one).changes).unwrap();
+    assert_eq!(why(one.push(&cancel, &mut |_| ())), Reason::Behind);
+    assert_eq!(why(one.pull(&cancel, &mut |_| ())), Reason::BothSides);
+    assert_eq!(status(&one).distance, Some((1, 1)));
+    assert!(one.place.last_fetch().is_some() && !f.0.join("one/b.txt").exists());
+    f.git("one", &["merge", "-q", "--no-edit", "origin/main"]);
+    one.push(&cancel, &mut |_| ()).unwrap();
+
+    // Getting refuses to overwrite a changed file
+    f.write("two/a.txt", "not recorded\n");
+    let Err(Problem::WouldOverwrite(files)) = two.pull(&cancel, &mut |_| ()) else { panic!() };
+    assert_eq!(files, [Path::new("a.txt")]);
+    f.git("two", &["checkout", "-q", "a.txt"]);
+    two.pull(&cancel, &mut |_| ()).unwrap();
+    assert_eq!(fs::read_to_string(f.0.join("two/a.txt")).unwrap(), "mine\n");
+    let merge = &two.log(Path::new(""), false, 0).unwrap()[0];
+    assert_eq!((merge.parents.len(), two.files_of(merge).unwrap().len()), (2, 1));
+
+    // A branch that is only on the server, then gone from it
+    one.create_branch("extra").unwrap();
+    one.push(&cancel, &mut |_| ()).unwrap();
+    two.fetch(&cancel, &mut |_| ()).unwrap();
+    let extra = two.branches().unwrap().into_iter().find(|b| b.name == "extra").unwrap();
+    assert_eq!(extra.remote.as_deref(), Some("origin"));
+    two.switch(&extra).unwrap();
+    assert_eq!(status(&two).upstream.as_deref(), Some("origin/extra"));
+    f.git("one", &["push", "-q", "origin", ":extra"]);
+    f.git("two", &["fetch", "-q", "--prune"]);
+    assert_eq!(status(&two).distance, None);
+    assert!(two.branches().unwrap().iter().any(|b| b.name == "extra" && b.is_gone));
+
+    // The folder that stands in for a server can bring programs too
+    f.program("server.git/hooks/pre-receive", "echo not today >&2; exit 1");
+    assert_eq!(found(one.push(&cancel, &mut |_| ())), ["pre-receive"]);
+    let Err(Problem::NotTrusted(hooks)) = one.check(Access::Change) else { panic!() };
+    one.trust(&hooks).unwrap();
+    assert!(!f.has_run());
+    let Err(Problem::Git(Reason::Refused, words)) = one.push(&cancel, &mut |_| ()) else { panic!() };
+    assert!(words.contains("not today"));
+    f.git("one", &["remote", "set-url", "origin", "../nowhere.git"]);
+    assert_eq!(why(one.fetch(&cancel, &mut |_| ())), Reason::NoServer);
+}
+
+#[test]
+fn links_lead_to_what_the_server_has() {
+    let f = Folder::new("link");
+    let r = f.repository("r");
+    assert!(r.link(Path::new("a.txt"), false).unwrap().is_none());
+    f.git("r", &["remote", "add", "origin", "git@github.com:Owner/project.git"]);
+    let id = f.git("r", &["rev-parse", "HEAD"]);
+    let link = r.link(Path::new("a b"), false).unwrap().unwrap();
+    assert_eq!((link.address.as_str(), link.is_sent), ("https://github.com/Owner/project/blob/main/a%20b", false));
+    f.git("r", &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let link = r.link(Path::new("a.txt"), false).unwrap().unwrap();
+    assert_eq!((link.address, link.is_sent), (format!("https://github.com/Owner/project/blob/{id}/a.txt"), true));
+}
+
+#[test]
+fn work_can_be_stopped() {
+    let f = Folder::new("stop");
+    let r = f.repository("r");
+    f.git("", &["init", "-q", "--bare", "server.git"]);
+    f.git("r", &["remote", "add", "origin", "../server.git"]);
+    f.program("r/.git/hooks/pre-push", "exec sleep 30");
+    let Err(Problem::NotTrusted(hooks)) = r.check(Access::Change) else { panic!() };
+    r.trust(&hooks).unwrap();
+    let cancel = Cancel::default();
+    let other = cancel.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(400));
+        other.cancel();
+    });
+    let start = Instant::now();
+    assert!(matches!(r.push(&cancel, &mut |_| ()), Err(Problem::Cancelled)));
+    assert!(start.elapsed() < Duration::from_secs(4), "{:?}", start.elapsed());
+    assert!(f.has_run());
+    assert!(matches!(r.fetch(&cancel, &mut |_| ()), Err(Problem::Cancelled)));
+    // Something that a hook leaves behind does not hold the program
+    f.program("r/.git/hooks/pre-push", "sleep 20 &");
+    let Err(Problem::NotTrusted(hooks)) = r.check(Access::Change) else { panic!() };
+    r.trust(&hooks).unwrap();
+    let start = Instant::now();
+    assert_eq!(r.push(&Cancel::default(), &mut |_| ()).unwrap(), Sent::Done);
+    assert!(start.elapsed() < Duration::from_secs(6), "{:?}", start.elapsed());
+}
+
+/// Newer versions can keep branches in a way that only Git reads.
+#[test]
+fn branches_in_tables() {
+    let f = Folder::new("tables");
+    if Git::at(Path::new(GIT)).unwrap().version < (2, 45) {
+        return;
+    }
+    fs::create_dir(f.0.join("r")).unwrap();
+    f.git("r", &["init", "-q", "-b", "main", "--ref-format=reftable"]);
+    f.author("r");
+    f.git("r", &["remote", "add", "origin", "https://github.com/a/b"]);
+    let r = f.open("r");
+    assert_eq!(r.place.glance(), Glance { head: Head::Unknown, address: Address::GitHub("a".into(), "b".into()) });
+    f.write("r/a.txt", "x");
+    r.commit("First", &status(&r).changes).unwrap();
+    r.create_branch("fix").unwrap();
+    assert_eq!(status(&r).branch.as_deref(), Some("fix"));
+    assert_eq!(r.target().unwrap().unwrap().branch, "fix");
+    assert_eq!(r.branches().unwrap().len(), 2);
+}
+
+#[test]
+fn a_missing_git_is_no_error() {
+    assert!(Git::at(Path::new("/nonexistent/git")).is_none() && Git::at(Path::new("/bin/true")).is_none());
+    assert!(matches!(Problem::from(Error::Cancelled), Problem::Cancelled));
+}

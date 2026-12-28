@@ -9,6 +9,7 @@ pub mod documents;
 pub mod export;
 pub mod files;
 pub mod folder;
+pub mod git;
 pub mod history;
 pub mod lines;
 pub mod manual;
