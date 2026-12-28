@@ -19,7 +19,7 @@ public sealed class WasapiLoopbackService : IDisposable
     {
         if (_running) return;
         _running = true;
-        _thread = new Thread(CaptureLoop) { IsBackground = true, Name = "NovaWasapiLoopback" };
+        _thread = new Thread(CaptureLoop) { IsBackground = true, Name = "MarGibFilesLoopback" };
         _thread.Start();
     }
 
