@@ -47,7 +47,7 @@ static void Wait(double seconds) { [NSRunLoop.mainRunLoop runUntilDate:[NSDate d
 
 /// Runs the event loop until the condition holds, at most five seconds.
 static BOOL Until(BOOL (^condition)(void)) {
-    for (int i = 0; i < 250; i++) { if (condition()) return YES; Wait(0.02); }
+    for (int i = 0; i < 250; i++) @autoreleasepool { if (condition()) return YES; Wait(0.02); }   // looking must not keep anything alive
     return condition();
 }
 #define UNTIL(x) CHECK(Until(^BOOL { return (BOOL)(x); }))
@@ -1998,7 +1998,7 @@ static void TestOtherCommands(void) {
     }
     NSHashTable *panels = [NSHashTable weakObjectsHashTable];
     for (int i = 0; i < 5; i++) @autoreleasepool { [panels addObject:app.left]; [panels addObject:app.right]; [app rebuild]; Wait(0.1); }
-    UNTIL(panels.allObjects.count < 3);   // they do not pile up in memory; AppKit may hold on to the last ones for a while
+    UNTIL(!panels.allObjects.count);   // nothing piles up in memory
 
     method_setImplementation(toast, (IMP)speak);
     [app.left go:left]; [app.right go:right];
