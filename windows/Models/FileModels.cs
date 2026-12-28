@@ -15,6 +15,9 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     public bool IsDirectory { get; set; }
     public bool IsParentEntry { get; set; }
     public bool IsRemote { get; set; }
+
+    /// <summary>Stands above all others in every order.</summary>
+    public bool IsFirst { get; set; }
     public bool IsHidden { get; set; }
 
     /// <summary>What the place that made this item needs to find it again. Panels only give it back.</summary>

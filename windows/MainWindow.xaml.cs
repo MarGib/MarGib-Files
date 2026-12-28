@@ -369,6 +369,7 @@ public partial class MainWindow : Window
         return (a, b) =>
         {
             if (a.IsParentEntry != b.IsParentEntry) return a.IsParentEntry ? -1 : 1;
+            if (a.IsFirst != b.IsFirst) return a.IsFirst ? -1 : 1;
             if (foldersFirst && a.IsDirectory != b.IsDirectory) return a.IsDirectory ? -1 : 1;
             int c = by(a, b);
             return c != 0 ? c * sign : names.Compare(a.Name, b.Name) * nameSign;

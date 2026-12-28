@@ -86,12 +86,18 @@ internal sealed class PhoneInPanel : IPlace
     /// <summary>After the cable was taken out and put in again the old connection is dead, so the question is asked twice.</summary>
     private T Ask<T>(Func<IPhoneSource, PhoneCall, T> work, CancellationToken cancel = default)
     {
-        try { return Line().Ask(PhoneUrgency.Shown, work, cancel); }
+        try { return Once(PhoneUrgency.Shown, work, cancel); }
         catch (PhoneException ex) when (ex.Message != PhoneReason.Silent)
         {
             Line().Renew();
-            return Line().Ask(PhoneUrgency.Shown, work, cancel);
+            return Once(PhoneUrgency.Shown, work, cancel);
         }
+    }
+
+    private T Once<T>(PhoneUrgency urgency, Func<IPhoneSource, PhoneCall, T> work, CancellationToken cancel)
+    {
+        try { return Line().Ask(urgency, work, cancel); }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new PhoneException(PhoneReason.Away); } // the line was closed because the phone has gone
     }
 
     private PhoneLine Line() => _line ??= PhoneTasks.LineOf(_serial, _folder);
@@ -146,9 +152,10 @@ internal sealed class PhoneInPanel : IPlace
             if (files == null) return (new(), T("This folder is no longer on the phone."));
             var items = files.Select(ItemOf).ToList();
             if (Above(path) is { } above) items.Insert(0, Parent(above.Path));
-            else items.Insert(0, new FileEntryItem { Name = T("All photos and films"), FullPath = $"{_id}/{Media}", IsRemote = true, IsDirectory = true });
+            else items.Insert(0, new FileEntryItem { Name = T("All photos and films"), FullPath = $"{_id}/{Media}", IsRemote = true, IsDirectory = true, IsFirst = true });
             return (items, "");
         }
+        catch (OperationCanceledException) { return (new(), ""); } // the panel shows something else already
         catch (PhoneException ex) { return (new(), ex.Message == PhoneReason.Silent ? PhoneTexts.Missing(PhoneState.Stuck) : T("The phone does not answer now. Unlock it and refresh the panel.") + "\n" + PhoneTexts.Reason(ex.Message)); }
     }
 
@@ -217,7 +224,7 @@ internal sealed class PhoneInPanel : IPlace
         try
         {
             using (var to = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
-                Line().Ask(urgency, (s, call) =>
+                Once(urgency, (s, call) =>
                 {
                     // The numbers of files are other ones after every new connection, so the file is looked for by its path
                     var now = s.Browse(file.Folder)?.Find(f => f.Name == file.Name && !f.IsFolder && f.Size == file.Size) ?? throw new PhoneException(PhoneReason.Gone);

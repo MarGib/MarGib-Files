@@ -97,11 +97,11 @@ public static class QuickLookService
         };
         win.Closed += (_, _) => { closed.Cancel(); player?.Dispose(); };
         if (isFolder) win.Loaded += async (_, _) => await ShowFolderAsync(body, path, closed.Token);
-        else if (player == null) win.Loaded += async (_, _) => await ShowFileAsync(win, body, path, kind, Describe, closed.Token);
+        else if (player == null) win.Loaded += async (_, _) => await ShowFileAsync(win, body, path, kind, Describe, OpenElsewhere, closed.Token);
         win.ShowDialog();
     }
 
-    private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, CancellationToken closed)
+    private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, Action openElsewhere, CancellationToken closed)
     {
         body.Child = Center(Ui.Note(T("Opening…")));
         int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(win).DpiScaleX);
@@ -114,6 +114,13 @@ public static class QuickLookService
             var image = new Image { Source = picture, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12) };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
             body.Child = image;
+            return;
+        }
+
+        if (kind == "img" && await Task.Run(() => Codecs.MissingFor(path)) is { Count: > 0 } missing)
+        {
+            if (closed.IsCancellationRequested) return;
+            body.Child = Codecs.Explain(win, path, missing, openElsewhere, async () => await ShowFileAsync(win, body, path, kind, describe, openElsewhere, closed));
             return;
         }
 
