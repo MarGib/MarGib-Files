@@ -237,13 +237,10 @@ public sealed class PhoneCopy
                 {
                     session = _line.Session;
                     _mayConvert = s.MayConvert;
-                    var all = new List<PhoneFile>();
-                    s.List(f => { call.Beat(); all.Add(f); }, _cancel);
-                    return all;
+                    return PhoneChoice.ReadFor(_journal.Job, _journal.Entries, s, call, _cancel);
                 }, _cancel);
                 // An empty list often means that the phone has locked itself
                 if (files.Count == 0 && WaitForPhone()) continue;
-                files = PhoneChoice.Distinct(files);
                 PhoneChoice.Units(files);
                 (_onPhone, _session) = (files.ToDictionary(f => f.Path, StringComparer.Ordinal), session);
                 return;
@@ -271,6 +268,7 @@ public sealed class PhoneCopy
             if (e.IsDeleted || (e.State == PhoneCopyState.Copied || e.State == PhoneCopyState.Present && !Compares) && IsThere(e)) continue;
             if (_onPhone.Count == 0) Learn();
             if (!_onPhone.TryGetValue(e.Path, out var file)) _journal.Missed(FileOf(e), PhoneReason.Gone);
+            else if (_journal.Job.BaseFolder != null) left.Add(file); // the user has said where it goes, whatever is there elsewhere
             else if (_known.FromJournals(file) is { } known) { _journal.TakeOver(file, known); Remember(e); }
             else if (e.State != PhoneCopyState.Begun && _known.Present(file, _mayConvert) is { } place && !Compares) _journal.Present(file, place);
             else

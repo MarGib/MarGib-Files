@@ -305,6 +305,21 @@ internal static class PhoneChecks
         Check.True(!b["I/DCIM/Camera/a.jpg"].IsChecked, "nobody compared it");
     }
 
+    public static void FilesFromThePanel()
+    {
+        using var b = new Bench();
+        (b.Job.Layout, b.Job.BaseFolder, b.Job.KeepsDuplicates) = (PhoneLayout.FromPanel, "I/DCIM", true);
+        b.Phone.Add("I/DCIM/Camera/a.jpg", 5000, seed: 5);
+        b.Phone.Add("I/DCIM/Camera/2026/a.jpg", 5000, seed: 5);
+        b.Phone.Add("I/DCIM/notes.txt", 77);
+        Directory.CreateDirectory(Path.Combine(b.Target, "Camera"));
+        File.WriteAllText(Path.Combine(b.Target, @"Camera\a.jpg"), "mine");
+        b.Phone.Faults.Add(("I/DCIM/Camera/2026/a.jpg", 1000, Fault.Cut));
+        b.Run().Verify();
+        Check.Same(@"Camera\a (1).jpg Camera\2026\a.jpg notes.txt", string.Join(" ", b.Phone.Items.Select(i => b[i.Path].Copy)));
+        Check.Same("mine", File.ReadAllText(Path.Combine(b.Target, @"Camera\a.jpg")));
+    }
+
     public static void AnotherTaskKnowsTheSums()
     {
         using var b = new Bench();

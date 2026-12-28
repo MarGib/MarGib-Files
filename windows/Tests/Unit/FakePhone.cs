@@ -161,6 +161,18 @@ internal sealed class FakePhone
             return 0;
         });
 
+        public List<PhoneFile>? Browse(string path) => Inside(() =>
+        {
+            Check();
+            var all = new List<PhoneFile>();
+            for (int i = 0; i < _phone.Items.Count; i++)
+            {
+                var item = _phone.Items[i];
+                if (item.Path.StartsWith(path + "/", StringComparison.Ordinal) && item.Path.IndexOf('/', path.Length + 1) < 0) all.Add(new PhoneFile { Path = item.Path, Name = item.Name, Id = $"{_salt}:{i}", Size = item.Size, Modified = item.Modified });
+            }
+            return all;
+        });
+
         public Stream Open(PhoneFile file, long from, out long begins)
         {
             long start = _phone.CannotGoOn ? 0 : from;

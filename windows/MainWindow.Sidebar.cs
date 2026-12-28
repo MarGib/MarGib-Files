@@ -74,25 +74,6 @@ public partial class MainWindow
         }
     }
 
-    private List<PortableDevices.Device> _phones = new();
-    private int _phoneLook;
-
-    /// <summary>Phones and cameras without a letter. Windows announces every device many times, so only the last one counts.</summary>
-    private async Task RefreshPhonesAsync()
-    {
-        int look = ++_phoneLook;
-        await Task.Delay(700);
-        if (look != _phoneLook) return;
-        var found = await Task.Run(PortableDevices.List);
-        if (look != _phoneLook) return;
-        if (!found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id)))
-        {
-            _phones = found;
-            BuildSidebar();
-        }
-        await PhoneTasks.ResumeAsync();
-    }
-
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
     {
         _drives = drives.Where(d => d != null).Select(d => d!).ToList();
@@ -141,21 +122,12 @@ public partial class MainWindow
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
-        AddHeading(T("Phones"));
-        foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
-        if (_phones.Count == 0) AddPhoneRow(T("Photo Import"), null);
+        AddPhones();
 
         AddHeading(T("Disks"));
         foreach (var d in _drives) AddDrive(d);
 
         MarkSidebar();
-    }
-
-    private void AddPhoneRow(string name, string? device)
-    {
-        var row = MakeRow(RowContent(IconPhone, name), T("Copy photos and films…"));
-        row.Click += (_, _) => ImportPhotos(device);
-        SidebarStack.Children.Add(row);
     }
 
     private void AddHeading(string text)
@@ -264,11 +236,11 @@ public partial class MainWindow
     private void MarkSidebar()
     {
         if (_leftTabs.Count == 0 || _rightTabs.Count == 0) return;
-        string path = ActiveTab.IsRemote ? "" : ActiveTab.Path;
+        string path = ActiveTab.RemoteSite != null ? "" : ActiveTab.Path;
         var best = _sidebarRows.FirstOrDefault(r => string.Equals(r.Path.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         if (best.Row == null && path.Length > 0)
         {
-            string root = Path.GetPathRoot(path) ?? "";
+            string root = ActiveTab.Place != null ? PhoneInPanel.IdOf(path) + "/" : Path.GetPathRoot(path) ?? "";
             best = _sidebarRows.LastOrDefault(r => r.Path.Equals(root, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (row, _) in _sidebarRows)

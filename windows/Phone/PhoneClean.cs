@@ -73,11 +73,8 @@ public sealed class PhoneClean
             {
                 if (s.Look() != PhoneState.Ready) throw new PhoneException(PhoneReason.Away);
                 FreeBefore = s.Free;
-                var list = new List<PhoneFile>();
-                s.List(f => { call.Beat(); list.Add(f); }, _cancel);
-                return (s.Route, s.MayDelete, list);
+                return (s.Route, s.MayDelete, PhoneChoice.ReadFor(_journal.Job, _journal.Entries, s, call, _cancel));
             });
-            files = PhoneChoice.Distinct(files);
             Settle(files);
             var units = PhoneChoice.Units(files).Where(u => u.Files.Any(f => confirmed.Contains(f.Path))).ToList();
             int all = units.Sum(u => u.Files.Count), done = 0, refusals = 0;

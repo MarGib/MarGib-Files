@@ -52,12 +52,12 @@ public partial class MainWindow
     private PanelTabState Tab(bool isLeft) => isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
     private FileListView List(bool isLeft) => isLeft ? GridLeft : GridRight;
     private (string Member, SortDirection Direction) Sorting(bool isLeft) => isLeft ? (_leftSortMember, _leftSortDir) : (_rightSortMember, _rightSortDir);
-    private static string KeyOf(PanelTabState tab) => tab.IsRemote ? $"{tab.RemoteSite!.Host}:{tab.RemoteSite.Port}{tab.Path}" : tab.Path;
+    private static string KeyOf(PanelTabState tab) => tab.RemoteSite != null ? $"{tab.RemoteSite.Host}:{tab.RemoteSite.Port}{tab.Path}" : tab.Path;
 
     private async Task NavigateAsync(bool isLeft, string path, RemoteSite? remote = null, string? password = null, bool recordHistory = true)
     {
         var tab = Tab(isLeft);
-        if (recordHistory && !tab.IsRemote && remote == null && tab.Path.Length > 0 && !string.Equals(tab.Path, path, StringComparison.OrdinalIgnoreCase))
+        if (recordHistory && tab.RemoteSite == null && remote == null && tab.Path.Length > 0 && !string.Equals(tab.Path, path, StringComparison.OrdinalIgnoreCase))
         {
             tab.BackStack.Push(tab.Path);
             tab.ForwardStack.Clear();
@@ -89,7 +89,7 @@ public partial class MainWindow
         if (isNew) RememberPlace(isLeft);
         _known.TryGetValue(key, out var known);
         if (known != null && (known.Hidden != _showHidden || flat)) known = null;
-        var (member, dir) = !isNew ? Sorting(isLeft) : known != null ? (known.Member, known.Direction) : ParseSortPreset(_defaultSort);
+        var (member, dir) = !isNew ? Sorting(isLeft) : known != null ? (known.Member, known.Direction) : PhoneInPanel.IsMedia(tab.Path) ? ("SizeBytes", SortDirection.Descending) : ParseSortPreset(_defaultSort);
 
         bool shown = !isNew;
         if (isNew && known != null)
@@ -106,7 +106,13 @@ public partial class MainWindow
         _ = ShowBusyLaterAsync(isLeft, load, tab.Path);
         List<FileEntryItem> items;
         string message = "";
-        if (tab.IsRemote)
+        if (tab.Place is { } place)
+        {
+            using var cancel = new CancellationTokenSource();
+            (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
+            items.Sort(Order(member, dir));
+        }
+        else if (tab.IsRemote)
         {
             try { items = await RemoteClientService.ListFtpAsync(tab.RemoteSite!, tab.Path, tab.SessionPassword); }
             catch (UnknownCertificateException ex)
@@ -184,6 +190,7 @@ public partial class MainWindow
 
         RenderTabs(isLeft);
         RenderBreadcrumbs(isLeft);
+        RenderMediaBar(isLeft);
         UpdateNavButtons(isLeft, tab);
         MarkSidebar();
         UpdateTitle();
@@ -365,9 +372,9 @@ public partial class MainWindow
     {
         (isLeft ? BtnLeftBack : BtnRightBack).IsEnabled = tab.BackStack.Count > 0;
         (isLeft ? BtnLeftForward : BtnRightForward).IsEnabled = tab.ForwardStack.Count > 0;
-        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
+        (isLeft ? BtnLeftUp : BtnRightUp).IsEnabled = tab.Place != null ? tab.Place.Above(tab.Path) != null : tab.IsRemote ? tab.Path.Trim('/').Length > 0 : Path.GetPathRoot(tab.Path) != tab.Path;
         var star = isLeft ? LeftStarIcon : RightStarIcon;
-        bool marked = !tab.IsRemote && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
+        bool marked = tab.RemoteSite == null && PowerFeaturesService.LoadBookmarks().Contains(tab.Path, StringComparer.OrdinalIgnoreCase);
         if (marked) star.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBlue");
         else star.ClearValue(System.Windows.Shapes.Shape.FillProperty);
     }

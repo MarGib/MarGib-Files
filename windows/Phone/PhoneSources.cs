@@ -43,6 +43,10 @@ public sealed class CablePhone : IPhoneSource
     public PhoneFile? Stat(PhoneFile file) => Try(() => _connection.Look(file.Id)) is { } e ? FileOf(e, file.Path) : null;
     public long Free => Try(() => _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList().Sum(s => _connection.SpaceOf(s.Id).Free));
 
+    /// <summary>The storages, each with its free space and its size.</summary>
+    public List<(string Name, long Free, long Total)> Spaces() => Try(() => _connection.Read(PortableDevices.Connection.Root).Where(e => e.IsFolder).ToList()
+        .Select(s => _connection.SpaceOf(s.Id) is var space ? (s.Name, space.Free, space.Total) : default).ToList());
+
     public static bool IsApple(string device) => device.IndexOf("vid_05ac", StringComparison.OrdinalIgnoreCase) >= 0;
 
     /// <summary>Some cameras have no number of their own, and then the socket has to do.</summary>
@@ -90,7 +94,34 @@ public sealed class CablePhone : IPhoneSource
         return true;
     });
 
-    private static PhoneFile FileOf(PortableDevices.Entry e, string path) => new() { Path = path, Id = e.Id, Name = e.Name, Size = e.Size, Modified = e.Modified };
+    /// <summary>The numbers of folders seen in this connection.</summary>
+    private readonly Dictionary<string, string> _folders = new(StringComparer.Ordinal) { [""] = PortableDevices.Connection.Root };
+
+    public List<PhoneFile>? Browse(string path) => Try(() => Find(path) is { } id ? ReadFolder(path, id) : null);
+
+    private List<PhoneFile> ReadFolder(string path, string id)
+    {
+        var all = new List<PhoneFile>();
+        foreach (var e in path.Length == 0 ? _connection.Read(id).Where(e => e.IsFolder).ToList() : Entries(id))
+        {
+            var file = FileOf(e, path.Length == 0 ? e.Name : path + "/" + e.Name);
+            if (file.IsFolder) _folders[file.Path] = e.Id;
+            all.Add(file);
+        }
+        return all;
+    }
+
+    private string? Find(string path)
+    {
+        if (_folders.TryGetValue(path, out string known)) return known;
+        int at = path.LastIndexOf('/');
+        string parent = at < 0 ? "" : path.Substring(0, at);
+        if (Find(parent) is not { } id) return null;
+        ReadFolder(parent, id);
+        return _folders.TryGetValue(path, out known) ? known : null;
+    }
+
+    private static PhoneFile FileOf(PortableDevices.Entry e, string path) => new() { Path = path, Id = e.Id, Name = e.Name, Size = e.Size, Modified = e.Modified, IsFolder = e.IsFolder };
 
     private List<PortableDevices.Entry> Entries(string folder)
     {
@@ -196,9 +227,8 @@ public sealed class FolderPhone : IPhoneSource
     public void List(Action<PhoneFile> found, CancellationToken cancel)
     {
         if (!Directory.Exists(_folder)) throw new PhoneException(PhoneReason.Away);
-        string top = Path.GetFileName(_folder) is { Length: > 0 } name ? name : _folder.TrimEnd('\\', ':');
         var folders = new Stack<(string Full, string Path)>();
-        folders.Push((_folder, top));
+        folders.Push((_folder, Top));
         while (folders.Count > 0)
         {
             cancel.ThrowIfCancellationRequested();
@@ -214,6 +244,23 @@ public sealed class FolderPhone : IPhoneSource
                 else if ((e.Attributes & FileAttributes.ReparsePoint) == 0) folders.Push((Path.Combine(full, e.Name), path + "/" + e.Name));
             }
         }
+    }
+
+    private string Top => Path.GetFileName(_folder) is { Length: > 0 } name ? name : _folder.TrimEnd('\\', ':');
+
+    public List<PhoneFile>? Browse(string path)
+    {
+        if (path.Length == 0) return new List<PhoneFile> { new() { Path = Top, Id = _folder, Name = Top, IsFolder = true } };
+        string folder = Path.Combine(_folder, path.Substring(Math.Min(path.Length, Top.Length)).TrimStart('/').Replace('/', '\\'));
+        try
+        {
+            return new DirectoryInfo(PhoneDisk.Long(folder)).EnumerateFileSystemInfos().Select(e => new PhoneFile
+            {
+                Path = path + "/" + e.Name, Id = Path.Combine(folder, e.Name), Name = e.Name, IsFolder = e is DirectoryInfo, Size = (e as FileInfo)?.Length ?? 0, Modified = e.LastWriteTime
+            }).ToList();
+        }
+        catch (DirectoryNotFoundException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new PhoneException(ex.Message, ex); }
     }
 
     public Stream Open(PhoneFile file, long from, out long begins)

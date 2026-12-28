@@ -114,7 +114,7 @@ internal sealed class PhoneWindow : Window
             _readCancel?.Cancel();
             Follow(null);
         };
-        if (PhoneTasks.All.LastOrDefault(t => t.IsRunning || t.IsPaused || t.End != null) is { } task) Follow(task);
+        if (PhoneTasks.All.LastOrDefault(t => t.Job.BaseFolder == null && (t.IsRunning || t.IsPaused || t.End != null)) is { } task) Follow(task);
         Show_();
     }
 
@@ -282,6 +282,14 @@ internal sealed class PhoneWindow : Window
     }
 
     // ── Pages ──
+
+    /// <summary>A task that was started from a panel and needs an answer, or has something to tell.</summary>
+    public void ShowTask(PhoneTask task, bool asksToDelete)
+    {
+        Follow(task);
+        Show_();
+        if (asksToDelete && task.MayBeDeleted().Count > 0) Dispatcher.BeginInvoke(new Action(() => AskToDelete(task)));
+    }
 
     private void Follow(PhoneTask? task)
     {
@@ -1138,45 +1146,5 @@ internal sealed class PhoneWindow : Window
         });
         win.Content = Ui.Rows(table, kinds, table, Ui.Bottom(null, save, Ui.Close(win)));
         win.ShowDialog();
-    }
-}
-
-/// <summary>What was chosen for a phone the last time.</summary>
-internal sealed class PhoneSettings
-{
-    public WantedKind Kind;
-    public PhoneLayout Layout;
-    public bool IsSplit;
-    public string Target = "";
-    public List<string> Folders = new();
-
-    private static string FileOf(string serial) => Path.Combine(PhoneTasks.Folder, PhoneJournal.SumOf(serial).Substring(0, 16) + ".choice");
-
-    public static PhoneSettings Load(string serial)
-    {
-        try
-        {
-            if (File.Exists(FileOf(serial)) && JsonLine.Read(File.ReadAllText(FileOf(serial))) is { } line)
-            {
-                string Text(string key) => line.TryGetValue(key, out var v) && v is string s ? s : "";
-                return new PhoneSettings
-                {
-                    Kind = Enum.TryParse(Text("kind"), out WantedKind kind) ? kind : WantedKind.All, Layout = Enum.TryParse(Text("layout"), out PhoneLayout layout) ? layout : PhoneLayout.YearAndMonth,
-                    IsSplit = line.TryGetValue("split", out var split) && split is true, Target = Text("target"), Folders = Text("folders").Split('\n').Where(f => f.Length > 0).ToList()
-                };
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-        return new PhoneSettings();
-    }
-
-    public static void Save(string serial, PhoneSettings s)
-    {
-        try
-        {
-            Directory.CreateDirectory(PhoneTasks.Folder);
-            File.WriteAllText(FileOf(serial), JsonLine.Write(("kind", s.Kind.ToString()), ("layout", s.Layout.ToString()), ("split", s.IsSplit), ("target", s.Target), ("folders", string.Join("\n", s.Folders))));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }

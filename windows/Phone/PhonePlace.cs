@@ -37,6 +37,7 @@ public static class PhonePlace
             PhoneLayout.Month => taken.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             PhoneLayout.Year => taken.ToString("yyyy", CultureInfo.InvariantCulture),
             PhoneLayout.AsOnPhone => string.Join("\\", file.Folder.Split('/').Where(p => p.Length > 0).Select(SafeName)),
+            PhoneLayout.FromPanel => string.Join("\\", file.Folder.Substring(Math.Min(file.Folder.Length, job.BaseFolder?.Length ?? 0)).Split('/').Where(p => p.Length > 0).Select(SafeName)),
             _ => ""
         };
         return kind.Length == 0 ? date : date.Length == 0 ? SafeName(kind) : SafeName(kind) + "\\" + date;

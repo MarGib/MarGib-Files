@@ -48,6 +48,7 @@ public sealed class PhoneFile
     public string Name = "";
     public long Size;
     public DateTime Modified;
+    public bool IsFolder;
 
     /// <summary>A film of its own, and not the short one that belongs to a photo.</summary>
     public bool IsFilm;
@@ -139,6 +140,12 @@ public interface IPhoneSource : IDisposable
 
     /// <summary>All files that can be copied, told one after another. Folders of programs and thumbnails are left out.</summary>
     void List(Action<PhoneFile> found, CancellationToken cancel);
+
+    /// <summary>
+    /// Everything in one folder, also files of other kinds and hidden ones. An empty path gives the storages. Null when there
+    /// is no such folder.
+    /// </summary>
+    List<PhoneFile>? Browse(string path);
 
     /// <summary>The content from a place, or from the beginning (<paramref name="begins"/> is 0) when the phone cannot do that.</summary>
     Stream Open(PhoneFile file, long from, out long begins);

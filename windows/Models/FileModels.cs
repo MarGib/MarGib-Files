@@ -16,6 +16,10 @@ public sealed class FileEntryItem : INotifyPropertyChanged
     public bool IsParentEntry { get; set; }
     public bool IsRemote { get; set; }
     public bool IsHidden { get; set; }
+
+    /// <summary>What the place that made this item needs to find it again. Panels only give it back.</summary>
+    public object? Handle { get; set; }
+
     /// <summary>The content is only in the cloud; reading it would download the file.</summary>
     public bool IsCloudOnly { get; set; }
     public DateTime Modified { get; set; }
@@ -77,7 +81,7 @@ public sealed class FileEntryItem : INotifyPropertyChanged
         };
     }
 
-    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : FormatBytes(SizeBytes);
+    public string SizeDisplay => _cachedSizeDisplay ??= IsParentEntry ? "" : (IsDirectory && SizeBytes <= 0) ? "<DIR>" : SizeBytes < 0 ? "" : FormatBytes(SizeBytes);
 
     public string ModifiedDisplay => _cachedModifiedDisplay ??= IsParentEntry ? "" : Modified == DateTime.MinValue ? "—" : Modified.ToString("yyyy-MM-dd HH:mm");
 
@@ -144,10 +148,14 @@ public sealed class TransferJob : INotifyPropertyChanged
 
 public sealed class PanelTabState
 {
-    public string Path { get; set; } = string.Empty;
+    private string _path = string.Empty;
+    public string Path { get => _path; set { _path = value; Place = Services.Places.Of(value); } }
+
+    /// <summary>Set when the tab shows something else than a folder of a disk or a server.</summary>
+    public Services.IPlace? Place { get; private set; }
     public System.Collections.Generic.Stack<string> BackStack { get; } = new();
     public System.Collections.Generic.Stack<string> ForwardStack { get; } = new();
-    public string Label => string.IsNullOrWhiteSpace(Path)
+    public string Label => Place != null ? Place.Parts(Path)[Place.Parts(Path).Count - 1].Name : string.IsNullOrWhiteSpace(Path)
         ? "Home"
         : System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is string n && n.Length > 0
             ? n
@@ -155,5 +163,5 @@ public sealed class PanelTabState
     public string Title => RemoteSite != null ? "🌐 " + RemoteSite.Host : Label;
     public RemoteSite? RemoteSite { get; set; }
     public string? SessionPassword { get; set; }
-    public bool IsRemote => RemoteSite != null;
+    public bool IsRemote => RemoteSite != null || Place != null;
 }

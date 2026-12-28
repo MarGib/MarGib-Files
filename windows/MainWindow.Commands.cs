@@ -454,7 +454,7 @@ public partial class MainWindow
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var mods = Keyboard.Modifiers;
 
-        if (key == Key.Escape && CancelOpening(_leftActive)) { e.Handled = true; return; }
+        if (key == Key.Escape && (StopFetching() || CancelOpening(_leftActive))) { e.Handled = true; return; }
         var filter = _leftActive ? TxtLeftFilter : TxtRightFilter;
         if (filter.IsKeyboardFocused && key is (Key.Escape or Key.Enter or Key.Down))
         {

@@ -30,6 +30,8 @@ public partial class MainWindow
         using var work = BeginFileWork();
         if (work == null) return;
 
+        if (ActiveTab.Place is { CopiesItself: true } from) { work.Dispose(); await CopyFromPlaceAsync(from, items, isMove); return; }
+        if (OppositeTab.Place?.WhyNot(PlaceAction.Write) is { } why) { ShowToast(why); return; }
         if (ActiveTab.IsRemote || OppositeTab.IsRemote) { await TransferWithServerAsync(items, isMove); return; }
 
         bool isLeft = _leftActive;
@@ -239,13 +241,14 @@ public partial class MainWindow
 
     private async void BtnF4Edit_Click(object sender, RoutedEventArgs e)
     {
+        if (IsRefused(PlaceAction.Edit)) return;
         if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsDirectory: false } item) { ShowToast(NothingSelected); return; }
         if (EditorService.OpenEditor(this, item.FullPath)) await RefreshPanelAsync(_leftActive);
     }
 
     private async void BtnF7MkDir_Click(object sender, RoutedEventArgs e)
     {
-        if (ActiveTab.IsRemote) return;
+        if (IsRefused(PlaceAction.NewFolder) || ActiveTab.IsRemote) return;
         string? name = AskName(T("New folder"), T("Name:"), T("New folder"));
         if (name == null) { FocusGridRow(ActiveGrid); return; }
         string path = Path.Combine(ActiveTab.Path, name);
@@ -264,7 +267,7 @@ public partial class MainWindow
 
     private async void BtnF2Rename_Click(object sender, RoutedEventArgs e)
     {
-        if (ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsParentEntry: false } item) return;
+        if (IsRefused(PlaceAction.Rename) || ActiveTab.IsRemote || ActiveGrid.SelectedItem is not { IsParentEntry: false } item) return;
         string old = Path.GetFileName(item.FullPath.TrimEnd('\\'));
         string? name = AskName(T("Rename"), T("Name:"), old);
         if (name == null || name == old) { FocusGridRow(ActiveGrid); return; }
@@ -299,7 +302,7 @@ public partial class MainWindow
     private async Task DeleteAsync(bool forever)
     {
         var items = GetSelectedItems(ActiveGrid);
-        if (ActiveTab.IsRemote || items.Count == 0) return;
+        if (IsRefused(PlaceAction.Delete) || ActiveTab.IsRemote || items.Count == 0) return;
         bool isLeft = _leftActive;
         string folder = ActiveTab.Path;
         // USB sticks, memory cards and network disks have no Recycle Bin, and Windows would delete without a word

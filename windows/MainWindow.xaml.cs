@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         ListTransfers.ItemsSource = TransferService.Jobs;
         TransferService.Jobs.CollectionChanged += (_, _) => ShowTaskbarProgress();
         PhoneTasks.Started += _ => QueueBorder.Visibility = Visibility.Visible;
+        PhoneTasks.PanelTaskEnded += OnPhoneTaskEnded;
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
@@ -113,7 +114,7 @@ public partial class MainWindow : Window
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
-            if (!e.Cancel) PhoneTasks.Close();
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); }
         };
         StateChanged += (_, _) =>
         {
@@ -221,6 +222,7 @@ public partial class MainWindow : Window
     private static List<PathPart> PathParts(PanelTabState tab)
     {
         var result = new List<PathPart>();
+        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select(p => new PathPart(p.Name, p.Path)).ToList();
         if (tab.IsRemote)
         {
             result.Add(new PathPart(tab.RemoteSite!.Host, "/"));
@@ -423,11 +425,11 @@ public partial class MainWindow : Window
     {
         var src = isLeft ? _leftItems : _rightItems;
         string q = (isLeft ? TxtLeftFilter : TxtRightFilter).Text.Trim();
-        var shown = src;
+        var shown = OnlyMedia(isLeft, src);
         if (q.Length > 0)
         {
             bool pattern = q.IndexOfAny(new[] { '*', '?', '>', '<' }) >= 0;
-            shown = src.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
+            shown = shown.FindAll(x => x.IsParentEntry || (pattern ? ProToolsService.MatchesPattern(x, q) : x.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0));
             if (shown.Count == 0 || (shown.Count == 1 && shown[0].IsParentEntry))
                 message = T("Nothing matches the filter.");
         }
@@ -455,14 +457,14 @@ public partial class MainWindow : Window
         (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
-        if (tab.IsRemote) { free.Text = tab.RemoteSite!.Protocol; return; }
+        if (tab.IsRemote) { free.Text = tab.Place != null ? tab.Place.Footer(tab.Path) : tab.RemoteSite!.Protocol; return; }
         string path = tab.Path, amount = await Task.Run(() => FileSystemService.GetDriveFreeText(path));
         if (Tab(isLeft).Path == path) free.Text = amount.Length > 0 ? T("Free {0}", amount) : "";
     }
 
     private async void Grid_ItemMiddleClicked(object? sender, FileEntryItem item)
     {
-        if (item.IsDirectory && !item.IsRemote) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
+        if (item.IsDirectory && (!item.IsRemote || Tab(ReferenceEquals(sender, GridLeft)).Place != null)) await AddTabAsync(ReferenceEquals(sender, GridLeft), item.FullPath);
     }
 
     private void Grid_ColumnsResized(object? sender, EventArgs e)
@@ -501,7 +503,7 @@ public partial class MainWindow : Window
         var bookmarks = PowerFeaturesService.LoadBookmarks();
         foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
         if (bookmarks.Count > 0) menu.Items.Add(new Separator());
-        if (!tab.IsRemote)
+        if (tab.RemoteSite == null)
             AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
             {
                 PowerFeaturesService.ToggleBookmark(tab.Path);
@@ -545,6 +547,14 @@ public partial class MainWindow : Window
         {
             View(isLeft).IsFlat = false;
             await RefreshPanelAsync(isLeft, focusGrid: true);
+            return;
+        }
+        if (tab.Place != null)
+        {
+            if (tab.Place.Above(tab.Path) is not { } above) return;
+            tab.BackStack.Push(tab.Path);
+            tab.Path = above.Path;
+            await RefreshPanelAsync(isLeft, focusGrid: true, selectName: above.Select);
             return;
         }
         string leavingName = tab.IsRemote ? tab.Path.TrimEnd('/').Split('/').Last() : Path.GetFileName(tab.Path.TrimEnd('\\'));
@@ -603,7 +613,7 @@ public partial class MainWindow : Window
         string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
         grid.Focus();
         if (path.Length == 0) return;
-        if (tab.IsRemote) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
+        if (tab.RemoteSite != null || Places.Of(path) != null) { await NavigateAsync(isLeft, path, tab.RemoteSite, tab.SessionPassword); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
         string? select = null;
         if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
@@ -675,6 +685,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
+        if (tab.Place != null) { await LookIntoPlaceAsync(tab.Place, item); return; }
         if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace MarGibFiles.Phone;
 
@@ -52,6 +53,24 @@ public static class PhoneChoice
 
     public static bool Fits(PhoneUnit unit, WantedKind kind, DateTime from, DateTime to) =>
         (kind == WantedKind.All || unit.IsFilm == (kind == WantedKind.Films)) && unit.Taken >= from && unit.Taken < to;
+
+    /// <summary>
+    /// The files that a task is about, as they are on the phone now. For files taken from the panel only their folders are
+    /// read, and everything in them counts, not only photos and films.
+    /// </summary>
+    public static List<PhoneFile> ReadFor(PhoneJob job, IEnumerable<PhoneEntry> entries, IPhoneSource source, PhoneCall call, CancellationToken cancel)
+    {
+        var all = new List<PhoneFile>();
+        if (job.BaseFolder == null) source.List(f => { call.Beat(); all.Add(f); }, cancel);
+        else
+            foreach (string folder in entries.Select(e => e.Path.Substring(0, Math.Max(0, e.Path.LastIndexOf('/')))).Distinct(StringComparer.Ordinal))
+            {
+                cancel.ThrowIfCancellationRequested();
+                call.Beat();
+                if (source.Browse(folder) is { } files) all.AddRange(files.Where(f => !f.IsFolder));
+            }
+        return Distinct(all);
+    }
 
     /// <summary>
     /// Phones may have several files with one name in a folder. Each gets a path of its own, always the same as long as they

@@ -40,6 +40,14 @@ public sealed class PhoneTask
     /// <summary>Whether the copies were compared after they had arrived.</summary>
     public bool IsChecked { get; private set; }
 
+    /// <summary>Files that leave the phone afterwards, when their copies are verified and the user agrees.</summary>
+    public bool IsMove { get; set; }
+
+    private readonly TaskCompletionSource<bool> _ended = new();
+
+    /// <summary>Completes when the task has ended for the first time.</summary>
+    public Task Ended => _ended.Task;
+
     /// <summary>Something is different than a moment ago.</summary>
     public event Action? Changed;
 
@@ -106,6 +114,8 @@ public sealed class PhoneTask
             Row.SpeedText = "";
             Row.DetailText = PhoneTexts.EndOf(this);
             if (end == PhoneEnd.Done) Row.IsDone = true; else Row.IsFailed = true;
+            _ended.TrySetResult(true);
+            if (Job.BaseFolder != null) PhoneTasks.TellEnded(this);
         }
         Changed?.Invoke();
     }
@@ -221,6 +231,10 @@ public static class PhoneTasks
 
     public static List<PhoneTask> All { get; } = new();
     public static event Action<PhoneTask>? Started;
+
+    /// <summary>A copy that was started from a panel has ended.</summary>
+    public static event Action<PhoneTask>? PanelTaskEnded;
+    internal static void TellEnded(PhoneTask task) => PanelTaskEnded?.Invoke(task);
 
     public static PhoneTask? RunningWith(string serial) => All.LastOrDefault(t => t.Job.Serial == serial && (t.IsRunning || t.IsPaused));
     public static bool IsAnyRunning => All.Any(t => t.IsRunning);
