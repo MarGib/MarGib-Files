@@ -2,12 +2,14 @@
 
 "(not shown now: {0})" = "(nu niet zichtbaar: {0})";
 "+ {0} more" = "+ nog {0}";
+"A copy from this phone is going on. Wait until it ends." = "Er wordt gekopieerd vanaf deze telefoon. Wacht tot dat klaar is.";
 "A disk that you connect now appears here by itself." = "Een schijf die je nu aansluit, verschijnt hier vanzelf.";
 "A file that belongs to it has no verified copy." = "Een bestand dat erbij hoort, heeft geen gecontroleerde kopie.";
 "A file with this name has appeared in the meantime." = "Er is intussen een bestand met deze naam verschenen.";
 "A folder cannot be put inside itself." = "Een map kan niet in zichzelf worden geplaatst.";
 "A gallery with a cloud" = "Een galerij met een cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Een naam mag geen \\ / : * ? \" < > | bevatten en niet op een punt eindigen.";
+"A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via een kabel heeft een telefoon geen prullenbak. Wat verwijderd is, komt niet terug.";
 "about {0} left" = "nog ongeveer {0}";
 "Add" = "Voeg toe";
 "After" = "Straks";
@@ -112,6 +114,7 @@
 "Copied|files" = "Gekopieerd";
 "Copy" = "Kopieer";
 "Copy and verify" = "Kopieer en controleer";
+"Copy first" = "Eerst kopiëren";
 "Copy more" = "Kopieer meer";
 "Copy Path" = "Kopieer pad";
 "Copy photos and films…" = "Kopieer foto’s en films…";
@@ -145,6 +148,7 @@
 "Decrypted: {0}" = "Ontsleuteld: {0}";
 "Decrypting…" = "Ontsleutelen…";
 "Delete" = "Verwijder";
+"Delete also the files without a verified copy: {0}" = "Ook de bestanden zonder gecontroleerde kopie verwijderen: {0}";
 "Delete files with a verified copy from the phone" = "Verwijder bestanden met een gecontroleerde kopie van de telefoon";
 "Delete from the phone" = "Verwijder van de telefoon";
 "Delete from the phone: {0}" = "Verwijder van de telefoon: {0}";
@@ -152,6 +156,7 @@
 "Delete permanently: {0}?\nThis cannot be undone." = "Definitief verwijderen: {0}?\nDit kan niet ongedaan worden gemaakt.";
 "Delete Permanently…" = "Verwijder definitief…";
 "Delete {0} files from {1}?" = "{0} bestanden verwijderen van {1}?";
+"Delete: {0}" = "Verwijderen: {0}";
 "Deleted" = "Verwijderd";
 "deleted from the phone" = "verwijderd van de telefoon";
 "Deleted from the phone" = "Verwijderd van de telefoon";
@@ -210,14 +215,15 @@
 "Fetching {0}…" = "{0} wordt opgehaald…";
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
-"Files are being deleted from the phone. The list comes back afterwards." = "Er worden bestanden van de telefoon verwijderd. Daarna komt de lijst terug.";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
-"Files on a phone can be looked at and copied. Changing them there comes in a later version." = "Bestanden op een telefoon kun je bekijken en kopiëren. Ze daar wijzigen komt in een latere versie.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Bestanden op een iPhone kunnen alleen op de iPhone zelf worden verwijderd. Vanuit Windows ziet het programma niet of iCloud-foto’s aanstaat, en dan zouden ze van al je apparaten verdwijnen.";
+"Files on an iPhone cannot be changed over the cable." = "Bestanden op een iPhone kunnen niet via de kabel worden gewijzigd.";
+"Files on the phone are being changed. The list comes back afterwards." = "Bestanden op de telefoon worden gewijzigd. Daarna komt de lijst terug.";
 "Files over {0} can only be viewed." = "Bestanden boven {0} kunnen alleen worden bekeken.";
 "Files with a copy on another disk are chosen too" = "Bestanden met een kopie op een andere schijf zijn ook gekozen";
 "Files with a verified copy: {0}" = "Bestanden met een gecontroleerde kopie: {0}";
 "Files with identical content" = "Bestanden met gelijke inhoud";
+"Files without a verified copy: {0}" = "Bestanden zonder gecontroleerde kopie: {0}";
 "files: {0}" = "bestanden: {0}";
 "files: {0} of {1}" = "bestanden: {0} van {1}";
 "Files: {0}, folders: {1}, together {2}" = "Bestanden: {0}, mappen: {1}, samen {2}";
@@ -291,7 +297,9 @@
 "Is there no USB message?" = "Geen melding over USB?";
 "Issued to" = "Uitgegeven aan";
 "It changed on the phone after copying." = "Het is na het kopiëren op de telefoon veranderd.";
+"It has changed on the phone. Refresh the panel." = "Dit is op de telefoon gewijzigd. Vernieuw het paneel.";
 "It is no longer in the Recycle Bin." = "Het staat niet meer in de Prullenbak.";
+"It is no longer on the phone. Refresh the panel." = "Dit staat niet meer op de telefoon. Vernieuw het paneel.";
 "Join lines" = "Voeg regels samen";
 "Join Parts (.001)" = "Voeg delen samen (.001)";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
@@ -399,6 +407,7 @@
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
 "Only older" = "Alleen oudere";
 "Open" = "Open";
+"Open a folder of the phone first." = "Open eerst een map van de telefoon.";
 "Open in another program" = "Openen in een ander programma";
 "Open the folder" = "Open de map";
 "Open the Microsoft Store" = "Open de Microsoft Store";
@@ -487,6 +496,7 @@
 "Replace files on the server?" = "Bestanden op de server vervangen?";
 "Replace with:" = "Vervang door:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Vervangen bestanden gaan naar de Prullenbak; Ctrl+Z haalt ze terug.";
+"Replaced files stay on this computer for 30 days: {0}" = "Vervangen bestanden blijven 30 dagen op deze computer: {0}";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Verslag";
 "Result" = "Resultaat";
@@ -503,6 +513,7 @@
 "Save anyway" = "Bewaar toch";
 "Save as UTF-8" = "Bewaar als UTF-8";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
+"Saved on the phone: {0}" = "Opgeslagen op de telefoon: {0}";
 "Saved: {0}" = "Bewaard: {0}";
 "Save…" = "Bewaar…";
 "Saving replaces those changes." = "Bewaren overschrijft die wijzigingen.";
@@ -631,6 +642,7 @@
 "The phone has several files with this name." = "De telefoon heeft meerdere bestanden met deze naam.";
 "The phone has stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "De telefoon antwoordt niet meer. Haal de kabel los, wacht 5 seconden en sluit hem weer aan. Er is niets verloren.";
 "The phone is charging but not sharing its files. Unlock it, tap the USB message and choose “File transfer”." = "De telefoon laadt op, maar deelt zijn bestanden niet. Ontgrendel hem, tik op de melding over USB en kies “Bestandsoverdracht”.";
+"The phone refused this change. What was there is still there." = "De telefoon weigerde deze wijziging. Wat er stond, staat er nog.";
 "The phone refused three times in a row, so deleting stopped." = "De telefoon weigerde drie keer achter elkaar, dus het verwijderen is gestopt.";
 "The phone refused to delete it." = "De telefoon weigerde het te verwijderen.";
 "The phone sent more than the size of the file." = "De telefoon stuurde meer dan de grootte van het bestand.";
@@ -655,12 +667,15 @@
 "There are no subtitles in this file." = "Dit bestand bevat geen ondertitels.";
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
 "There is no verified copy." = "Er is geen gecontroleerde kopie.";
+"There is not enough space on the phone." = "Er is niet genoeg ruimte op de telefoon.";
+"There is something in this folder. Open it and select the files." = "Er staat iets in deze map. Open die en selecteer de bestanden.";
 "These copies were not compared." = "Deze kopieën zijn niet vergeleken.";
 "These files are already in the folder" = "Deze bestanden staan al in de map";
 "They have the same name and size. Nobody compared their content." = "Ze hebben dezelfde naam en grootte. Hun inhoud is niet vergeleken.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Dit kan niet ongedaan worden gemaakt. Bestanden die via de kabel worden verwijderd, komen niet in de prullenbak van de telefoon.";
 "This disk has no Recycle Bin." = "Dit station heeft geen Prullenbak.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Deze schijf heeft de indeling FAT32, waar ze niet op passen, dus blijven ze op de telefoon. Kies een schijf met exFAT of NTFS.";
+"This file changed on the phone in the meantime. Save yours next to it?" = "Dit bestand is intussen op de telefoon gewijzigd. Jouw versie ernaast opslaan?";
 "This file is only in the cloud. Open it to download it." = "Dit bestand staat alleen in de cloud. Open het om het te downloaden.";
 "This file is too large for colors." = "Dit bestand is te groot voor kleuren.";
 "This film is in the {0} format." = "Deze film heeft de indeling {0}.";
@@ -680,7 +695,6 @@
 "This year" = "Dit jaar";
 "To copy: {0}" = "Te kopiëren: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Kies “Bestandsoverdracht” in de melding over USB om hier ruimte op de telefoon vrij te maken.";
-"To free the phone, move files with F6: they disappear from it only after their copy was verified." = "Verplaats bestanden met F6 om de telefoon vrij te maken: ze verdwijnen pas als hun kopie is gecontroleerd.";
 "Toolbar Icons" = "Knoppen in de balk";
 "Toolbar icons:" = "Knoppen in de balk:";
 "Tooltip delay:" = "Vertraging van tips:";
@@ -743,6 +757,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
 "You stopped it. Nothing goes on by itself." = "Je hebt het gestopt. Niets gaat vanzelf verder.";
 "You will see what was copied and verified." = "Je ziet wat er is gekopieerd en gecontroleerd.";
+"Your version stayed on the computer: {0}" = "Jouw versie is op de computer gebleven: {0}";
 "Zoom" = "Vergroot/verklein";
 "{0} - files" = "{0} - bestanden";
 "{0} free" = "{0} vrij";

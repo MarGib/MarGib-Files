@@ -17,14 +17,14 @@ public sealed class CablePhone : IPhoneSource
     private readonly PortableDevices.Connection _connection;
 
     /// <param name="serial">Empty for any phone; otherwise this very one is looked for, in whatever socket it is now.</param>
-    /// <param name="deletes">Asks Windows for the right to change the phone, which copying never does.</param>
-    public CablePhone(string device, string serial = "", bool deletes = false)
+    /// <param name="writes">Asks Windows for the right to change the phone, which copying never does.</param>
+    public CablePhone(string device, string serial = "", bool writes = false)
     {
         PortableDevices.Connection? found = null;
         foreach (var d in PortableDevices.List().OrderBy(d => d.Id != device))
         {
             if (serial.Length == 0 && d.Id != device) continue;
-            found = Try(() => new PortableDevices.Connection(d.Id, deletes));
+            found = Try(() => new PortableDevices.Connection(d.Id, writes));
             if (serial.Length == 0 || SerialOf(found, d.Id) == serial) { _device = d.Id; Name = d.Name; break; }
             found.Dispose();
             found = null;

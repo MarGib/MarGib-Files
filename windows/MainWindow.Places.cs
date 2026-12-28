@@ -128,6 +128,37 @@ public partial class MainWindow
         await RefreshPanelAsync(!isLeft);
     }
 
+    // ── Changing ──
+
+    /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
+    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    {
+        QueueBorder.Visibility = Visibility.Visible;
+        try
+        {
+            if (await place.SendAsync(this, items, to, isMove) is { } job)
+            {
+                if (job.Errors.Count > 0) ShowErrors(job);
+                RemoveJobLater(job);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+        await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+    }
+
+    /// <summary>One change in the place of the active panel, and the panel shows it.</summary>
+    private async Task ChangePlaceAsync(IPlace place, Func<Task> change, string? select = null)
+    {
+        bool isLeft = _leftActive;
+        using (var work = BeginFileWork())
+        {
+            if (work == null) return;
+            try { await change(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+        }
+        await RefreshPanelAsync(isLeft, focusGrid: _leftActive == isLeft, selectName: select);
+    }
+
     private CancellationTokenSource? _fetching;
 
     /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>

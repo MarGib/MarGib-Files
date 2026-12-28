@@ -2,12 +2,14 @@
 
 "(not shown now: {0})" = "(not shown now: {0})";
 "+ {0} more" = "+ {0} more";
+"A copy from this phone is going on. Wait until it ends." = "A copy from this phone is going on. Wait until it ends.";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
 "A file that belongs to it has no verified copy." = "A file that belongs to it has no verified copy.";
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
 "A gallery with a cloud" = "A gallery with a cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "A name cannot contain \\ / : * ? \" < > | or end with a dot.";
+"A phone has no Recycle Bin over a cable. What is deleted does not come back." = "A phone has no Recycle Bin over a cable. What is deleted does not come back.";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
 "After" = "After";
@@ -112,6 +114,7 @@
 "Copied|files" = "Copied";
 "Copy" = "Copy";
 "Copy and verify" = "Copy and verify";
+"Copy first" = "Copy first";
 "Copy more" = "Copy more";
 "Copy Path" = "Copy Path";
 "Copy photos and films…" = "Copy photos and films…";
@@ -145,6 +148,7 @@
 "Decrypted: {0}" = "Decrypted: {0}";
 "Decrypting…" = "Decrypting…";
 "Delete" = "Delete";
+"Delete also the files without a verified copy: {0}" = "Delete also the files without a verified copy: {0}";
 "Delete files with a verified copy from the phone" = "Delete files with a verified copy from the phone";
 "Delete from the phone" = "Delete from the phone";
 "Delete from the phone: {0}" = "Delete from the phone: {0}";
@@ -152,6 +156,7 @@
 "Delete permanently: {0}?\nThis cannot be undone." = "Delete permanently: {0}?\nThis cannot be undone.";
 "Delete Permanently…" = "Delete Permanently…";
 "Delete {0} files from {1}?" = "Delete {0} files from {1}?";
+"Delete: {0}" = "Delete: {0}";
 "Deleted" = "Deleted";
 "deleted from the phone" = "deleted from the phone";
 "Deleted from the phone" = "Deleted from the phone";
@@ -210,14 +215,15 @@
 "Fetching {0}…" = "Fetching {0}…";
 "File" = "File";
 "File list" = "File list";
-"Files are being deleted from the phone. The list comes back afterwards." = "Files are being deleted from the phone. The list comes back afterwards.";
 "Files are still being copied." = "Files are still being copied.";
-"Files on a phone can be looked at and copied. Changing them there comes in a later version." = "Files on a phone can be looked at and copied. Changing them there comes in a later version.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices.";
+"Files on an iPhone cannot be changed over the cable." = "Files on an iPhone cannot be changed over the cable.";
+"Files on the phone are being changed. The list comes back afterwards." = "Files on the phone are being changed. The list comes back afterwards.";
 "Files over {0} can only be viewed." = "Files over {0} can only be viewed.";
 "Files with a copy on another disk are chosen too" = "Files with a copy on another disk are chosen too";
 "Files with a verified copy: {0}" = "Files with a verified copy: {0}";
 "Files with identical content" = "Files with identical content";
+"Files without a verified copy: {0}" = "Files without a verified copy: {0}";
 "files: {0}" = "files: {0}";
 "files: {0} of {1}" = "files: {0} of {1}";
 "Files: {0}, folders: {1}, together {2}" = "Files: {0}, folders: {1}, together {2}";
@@ -291,7 +297,9 @@
 "Is there no USB message?" = "Is there no USB message?";
 "Issued to" = "Issued to";
 "It changed on the phone after copying." = "It changed on the phone after copying.";
+"It has changed on the phone. Refresh the panel." = "It has changed on the phone. Refresh the panel.";
 "It is no longer in the Recycle Bin." = "It is no longer in the Recycle Bin.";
+"It is no longer on the phone. Refresh the panel." = "It is no longer on the phone. Refresh the panel.";
 "Join lines" = "Join lines";
 "Join Parts (.001)" = "Join Parts (.001)";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
@@ -399,6 +407,7 @@
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "Only older" = "Only older";
 "Open" = "Open";
+"Open a folder of the phone first." = "Open a folder of the phone first.";
 "Open in another program" = "Open in another program";
 "Open the folder" = "Open the folder";
 "Open the Microsoft Store" = "Open the Microsoft Store";
@@ -487,6 +496,7 @@
 "Replace files on the server?" = "Replace files on the server?";
 "Replace with:" = "Replace with:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back.";
+"Replaced files stay on this computer for 30 days: {0}" = "Replaced files stay on this computer for 30 days: {0}";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
 "Result" = "Result";
@@ -503,6 +513,7 @@
 "Save anyway" = "Save anyway";
 "Save as UTF-8" = "Save as UTF-8";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
+"Saved on the phone: {0}" = "Saved on the phone: {0}";
 "Saved: {0}" = "Saved: {0}";
 "Save…" = "Save…";
 "Saving replaces those changes." = "Saving replaces those changes.";
@@ -631,6 +642,7 @@
 "The phone has several files with this name." = "The phone has several files with this name.";
 "The phone has stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "The phone has stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost.";
 "The phone is charging but not sharing its files. Unlock it, tap the USB message and choose “File transfer”." = "The phone is charging but not sharing its files. Unlock it, tap the USB message and choose “File transfer”.";
+"The phone refused this change. What was there is still there." = "The phone refused this change. What was there is still there.";
 "The phone refused three times in a row, so deleting stopped." = "The phone refused three times in a row, so deleting stopped.";
 "The phone refused to delete it." = "The phone refused to delete it.";
 "The phone sent more than the size of the file." = "The phone sent more than the size of the file.";
@@ -655,12 +667,15 @@
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "There is no verified copy." = "There is no verified copy.";
+"There is not enough space on the phone." = "There is not enough space on the phone.";
+"There is something in this folder. Open it and select the files." = "There is something in this folder. Open it and select the files.";
 "These copies were not compared." = "These copies were not compared.";
 "These files are already in the folder" = "These files are already in the folder";
 "They have the same name and size. Nobody compared their content." = "They have the same name and size. Nobody compared their content.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "This cannot be undone. Files deleted over the cable do not go to the phone's trash.";
 "This disk has no Recycle Bin." = "This disk has no Recycle Bin.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.";
+"This file changed on the phone in the meantime. Save yours next to it?" = "This file changed on the phone in the meantime. Save yours next to it?";
 "This file is only in the cloud. Open it to download it." = "This file is only in the cloud. Open it to download it.";
 "This file is too large for colors." = "This file is too large for colors.";
 "This film is in the {0} format." = "This film is in the {0} format.";
@@ -680,7 +695,6 @@
 "This year" = "This year";
 "To copy: {0}" = "To copy: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "To free the phone here, choose “File transfer” in its USB message.";
-"To free the phone, move files with F6: they disappear from it only after their copy was verified." = "To free the phone, move files with F6: they disappear from it only after their copy was verified.";
 "Toolbar Icons" = "Toolbar Icons";
 "Toolbar icons:" = "Toolbar icons:";
 "Tooltip delay:" = "Tooltip delay:";
@@ -743,6 +757,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
 "You stopped it. Nothing goes on by itself." = "You stopped it. Nothing goes on by itself.";
 "You will see what was copied and verified." = "You will see what was copied and verified.";
+"Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";
 "Zoom" = "Zoom";
 "{0} - files" = "{0} - files";
 "{0} free" = "{0} free";

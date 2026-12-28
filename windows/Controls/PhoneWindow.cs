@@ -1046,9 +1046,7 @@ internal sealed class PhoneWindow : Window
         }
         bool isAgreed = false;
         var yes = Ui.Button(win, T("Delete from the phone: {0}", count), () => { isAgreed = true; win.Close(); });
-        yes.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "DangerBg");
-        yes.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
-        yes.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
+        Ui.Danger(yes);
         var no = Ui.Button(win, T("Cancel"), win.Close, main: true);
         no.IsCancel = true;
         var all = Stack(Ui.Text(T("Delete {0} files from {1}?", count, task.Job.PhoneName), size: 15, bold: true), Ui.Text(T("This cannot be undone. Files deleted over the cable do not go to the phone's trash.")),

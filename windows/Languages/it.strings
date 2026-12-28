@@ -2,12 +2,14 @@
 
 "(not shown now: {0})" = "(ora non visibili: {0})";
 "+ {0} more" = "+ altri {0}";
+"A copy from this phone is going on. Wait until it ends." = "È in corso una copia da questo telefono. Attendi che finisca.";
 "A disk that you connect now appears here by itself." = "Un disco collegato adesso compare qui da solo.";
 "A file that belongs to it has no verified copy." = "Un file che gli appartiene non ha una copia verificata.";
 "A file with this name has appeared in the meantime." = "Nel frattempo è comparso un file con questo nome.";
 "A folder cannot be put inside itself." = "Una cartella non può essere inserita in sé stessa.";
 "A gallery with a cloud" = "Una galleria con il cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Un nome non può contenere \\ / : * ? \" < > | né finire con un punto.";
+"A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via cavo un telefono non ha un cestino. Ciò che elimini non torna indietro.";
 "about {0} left" = "circa {0} rimanenti";
 "Add" = "Aggiungi";
 "After" = "Dopo";
@@ -112,6 +114,7 @@
 "Copied|files" = "Copiati";
 "Copy" = "Copia";
 "Copy and verify" = "Copia e verifica";
+"Copy first" = "Prima copia";
 "Copy more" = "Copia altro";
 "Copy Path" = "Copia percorso";
 "Copy photos and films…" = "Copia foto e video…";
@@ -145,6 +148,7 @@
 "Decrypted: {0}" = "Decifrato: {0}";
 "Decrypting…" = "Decifratura…";
 "Delete" = "Elimina";
+"Delete also the files without a verified copy: {0}" = "Elimina anche i file senza copia verificata: {0}";
 "Delete files with a verified copy from the phone" = "Elimina dal telefono i file con copia verificata";
 "Delete from the phone" = "Elimina dal telefono";
 "Delete from the phone: {0}" = "Elimina dal telefono: {0}";
@@ -152,6 +156,7 @@
 "Delete permanently: {0}?\nThis cannot be undone." = "Eliminare definitivamente: {0}?\nNon si può annullare.";
 "Delete Permanently…" = "Elimina definitivamente…";
 "Delete {0} files from {1}?" = "Eliminare {0} file da {1}?";
+"Delete: {0}" = "Elimina: {0}";
 "Deleted" = "Eliminati";
 "deleted from the phone" = "eliminato dal telefono";
 "Deleted from the phone" = "Eliminati dal telefono";
@@ -210,14 +215,15 @@
 "Fetching {0}…" = "Recupero di {0}…";
 "File" = "File";
 "File list" = "Elenco dei file";
-"Files are being deleted from the phone. The list comes back afterwards." = "È in corso l’eliminazione di file dal telefono. L’elenco tornerà dopo.";
 "Files are still being copied." = "Alcuni file sono ancora in copia.";
-"Files on a phone can be looked at and copied. Changing them there comes in a later version." = "I file di un telefono si possono guardare e copiare. Modificarli lì arriverà in una versione successiva.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "I file di un iPhone si possono eliminare solo sull’iPhone stesso. Da Windows il programma non vede se Foto di iCloud è attivo, e in quel caso sparirebbero da tutti i tuoi dispositivi.";
+"Files on an iPhone cannot be changed over the cable." = "I file su un iPhone non si possono modificare via cavo.";
+"Files on the phone are being changed. The list comes back afterwards." = "I file sul telefono sono in fase di modifica. L’elenco tornerà al termine.";
 "Files over {0} can only be viewed." = "I file oltre {0} si possono solo visualizzare.";
 "Files with a copy on another disk are chosen too" = "Sono scelti anche i file con una copia su un altro disco";
 "Files with a verified copy: {0}" = "File con copia verificata: {0}";
 "Files with identical content" = "File con contenuto identico";
+"Files without a verified copy: {0}" = "File senza copia verificata: {0}";
 "files: {0}" = "file: {0}";
 "files: {0} of {1}" = "file: {0} di {1}";
 "Files: {0}, folders: {1}, together {2}" = "File: {0}, cartelle: {1}, in tutto {2}";
@@ -291,7 +297,9 @@
 "Is there no USB message?" = "Non compare la notifica USB?";
 "Issued to" = "Rilasciato a";
 "It changed on the phone after copying." = "È cambiato sul telefono dopo la copia.";
+"It has changed on the phone. Refresh the panel." = "È cambiato sul telefono. Aggiorna il pannello.";
 "It is no longer in the Recycle Bin." = "Non è più nel Cestino.";
+"It is no longer on the phone. Refresh the panel." = "Non è più sul telefono. Aggiorna il pannello.";
 "Join lines" = "Unisci righe";
 "Join Parts (.001)" = "Unisci parti (.001)";
 "Joined {0} parts: {1}" = "{0} parti unite: {1}";
@@ -399,6 +407,7 @@
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Solo a sinistra: {0} · solo a destra: {1} (verde) · diversi: {2} (blu = più recente)";
 "Only older" = "Solo più vecchi";
 "Open" = "Apri";
+"Open a folder of the phone first." = "Apri prima una cartella del telefono.";
 "Open in another program" = "Apri in un altro programma";
 "Open the folder" = "Apri la cartella";
 "Open the Microsoft Store" = "Apri Microsoft Store";
@@ -487,6 +496,7 @@
 "Replace files on the server?" = "Sostituire i file sul server?";
 "Replace with:" = "Sostituisci con:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "I file sostituiti vanno nel Cestino e Ctrl+Z li ripristina.";
+"Replaced files stay on this computer for 30 days: {0}" = "I file sostituiti restano su questo computer per 30 giorni: {0}";
 "Replaced: {0}" = "Sostituzioni: {0}";
 "Report" = "Rapporto";
 "Result" = "Risultato";
@@ -503,6 +513,7 @@
 "Save anyway" = "Salva comunque";
 "Save as UTF-8" = "Salva come UTF-8";
 "Save changes to “{0}”?" = "Salvare le modifiche a “{0}”?";
+"Saved on the phone: {0}" = "Salvato sul telefono: {0}";
 "Saved: {0}" = "Salvato: {0}";
 "Save…" = "Salva…";
 "Saving replaces those changes." = "Salvando si sostituiscono quelle modifiche.";
@@ -631,6 +642,7 @@
 "The phone has several files with this name." = "Il telefono ha più file con questo nome.";
 "The phone has stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Il telefono non risponde più. Stacca il cavo, aspetta 5 secondi e ricollegalo. Nulla è perso.";
 "The phone is charging but not sharing its files. Unlock it, tap the USB message and choose “File transfer”." = "Il telefono si carica ma non condivide i suoi file. Sbloccalo, tocca la notifica USB e scegli “Trasferimento file”.";
+"The phone refused this change. What was there is still there." = "Il telefono ha rifiutato questa modifica. Quello che c’era è ancora lì.";
 "The phone refused three times in a row, so deleting stopped." = "Il telefono ha rifiutato tre volte di seguito, quindi l’eliminazione si è fermata.";
 "The phone refused to delete it." = "Il telefono ha rifiutato di eliminarlo.";
 "The phone sent more than the size of the file." = "Il telefono ha inviato più della dimensione del file.";
@@ -655,12 +667,15 @@
 "There are no subtitles in this file." = "In questo file non ci sono sottotitoli.";
 "There is no preview for this kind of file." = "Per questo tipo di file non c’è un’anteprima.";
 "There is no verified copy." = "Non c’è una copia verificata.";
+"There is not enough space on the phone." = "Sul telefono non c’è abbastanza spazio.";
+"There is something in this folder. Open it and select the files." = "In questa cartella c’è qualcosa. Aprila e seleziona i file.";
 "These copies were not compared." = "Queste copie non sono state confrontate.";
 "These files are already in the folder" = "Questi file sono già nella cartella";
 "They have the same name and size. Nobody compared their content." = "Hanno lo stesso nome e la stessa dimensione. Il contenuto non è stato confrontato.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Non si può annullare. I file eliminati via cavo non vanno nel cestino del telefono.";
 "This disk has no Recycle Bin." = "Questo disco non ha un Cestino.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Questo disco ha il formato FAT32, che non può contenerli, quindi restano sul telefono. Scegli un disco exFAT o NTFS.";
+"This file changed on the phone in the meantime. Save yours next to it?" = "Nel frattempo questo file è cambiato sul telefono. Salvare la tua versione accanto?";
 "This file is only in the cloud. Open it to download it." = "Questo file è solo nel cloud. Aprilo per scaricarlo.";
 "This file is too large for colors." = "Questo file è troppo grande per i colori.";
 "This film is in the {0} format." = "Questo filmato è in formato {0}.";
@@ -680,7 +695,6 @@
 "This year" = "Quest’anno";
 "To copy: {0}" = "Da copiare: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Per liberare il telefono da qui, scegli “Trasferimento file” nella sua notifica USB.";
-"To free the phone, move files with F6: they disappear from it only after their copy was verified." = "Per liberare il telefono, sposta i file con F6: spariscono solo dopo la verifica della copia.";
 "Toolbar Icons" = "Icone della barra strumenti";
 "Toolbar icons:" = "Icone della barra strumenti:";
 "Tooltip delay:" = "Ritardo suggerimenti:";
@@ -743,6 +757,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Hai la versione {0}. Cartelle, schede, tema e impostazioni restano.";
 "You stopped it. Nothing goes on by itself." = "Hai interrotto tu. Nulla riprende da solo.";
 "You will see what was copied and verified." = "Vedrai che cosa è stato copiato e verificato.";
+"Your version stayed on the computer: {0}" = "La tua versione è rimasta sul computer: {0}";
 "Zoom" = "Ridimensiona";
 "{0} - files" = "{0} - file";
 "{0} free" = "{0} liberi";

@@ -15,7 +15,7 @@ namespace MarGibFiles.Services;
 /// A phone in a panel, with everything that it shows over the cable, and a list of all its photos and films. A path is
 /// "phone:number/storage/folder". Everything asked from the phone goes through its one line, before a copy that goes on.
 /// </summary>
-internal sealed class PhoneInPanel : IPlace
+internal sealed partial class PhoneInPanel : IPlace
 {
     public const string Scheme = "phone:";
     private const string Media = "*";
@@ -47,8 +47,8 @@ internal sealed class PhoneInPanel : IPlace
     public string Device => _device;
     public IReadOnlyList<(string Name, long Free, long Total)> Storages => _storages;
 
-    /// <summary>Files are being deleted, and the phone does one thing at a time.</summary>
-    private bool IsBusy => PhoneTasks.All.Any(t => t.Job.Serial == _serial && t.IsCleaning);
+    /// <summary>Files are being deleted or changed, and the phone does one thing at a time.</summary>
+    private bool IsBusy => _isChanging || PhoneTasks.All.Any(t => t.Job.Serial == _serial && t.IsCleaning);
 
     // ── Connecting ──
 
@@ -141,7 +141,7 @@ internal sealed class PhoneInPanel : IPlace
 
     public async Task<(List<FileEntryItem> Items, string Message)> ListAsync(string path, Action<int> found, CancellationToken cancel)
     {
-        if (IsBusy) return (new(), T("Files are being deleted from the phone. The list comes back afterwards."));
+        if (IsBusy) return (new(), T("Files on the phone are being changed. The list comes back afterwards."));
         if (_device.Length == 0 && _folder.Length == 0) return (new(), T("Connect the phone {0}", Title));
         string inside = Inside(path);
         try
@@ -214,7 +214,7 @@ internal sealed class PhoneInPanel : IPlace
     private string Fetch(FileEntryItem item, Action<long, long> progress, CancellationToken cancel)
     {
         if (item.Handle is not PhoneFile file) throw new PhoneException(PhoneReason.Gone);
-        if (IsBusy) throw new PhoneException(T("Files are being deleted from the phone. The list comes back afterwards."));
+        if (IsBusy) throw new PhoneException(T("Files on the phone are being changed. The list comes back afterwards."));
         string folder = Path.Combine(Cache, PhoneJournal.SumOf($"{_serial}\n{file.Path}\n{file.Size}\n{file.Modified.Ticks}").Substring(0, 16)), target = Path.Combine(folder, PhonePlace.SafeName(file.Name));
         if (new FileInfo(target) is { Exists: true } known && known.Length == file.Size) return target;
         MakeRoom(file.Size);
@@ -273,15 +273,14 @@ internal sealed class PhoneInPanel : IPlace
     public string? WhyNot(PlaceAction action, FileEntryItem? item = null) => action switch
     {
         PlaceAction.SearchText => T("The content of files on a phone cannot be searched."),
-        PlaceAction.Delete => T("To free the phone, move files with F6: they disappear from it only after their copy was verified."),
-        _ => T("Files on a phone can be looked at and copied. Changing them there comes in a later version.")
+        _ => WhyNoChange()
     };
 
     public bool CopiesItself => true;
 
     public async Task CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
     {
-        if (IsBusy) throw new IOException(T("Files are being deleted from the phone. The list comes back afterwards."));
+        if (IsBusy) throw new IOException(T("Files on the phone are being changed. The list comes back afterwards."));
         bool isMedia = IsMedia(from);
         string shown = RealFolder(isMedia ? "" : Inside(from));
         var disk = new PhoneDisk(to);
@@ -297,10 +296,10 @@ internal sealed class PhoneInPanel : IPlace
 
         var taken = files.Where(f => disk.Look(PhonePlace.Numbered(PhonePlace.FolderOf(job, f, DateTime.MinValue), PhonePlace.SafeName(f.Name), 0)) != null).ToList();
         if (taken.Count > 0)
-            switch (AskAboutTaken(owner, taken))
+            switch (AskAboutTaken(owner, taken.Select(f => f.Name).ToList(), replaces: false))
             {
                 case null: return;
-                case false: files = files.Except(taken).ToList(); break;
+                case Taken.Skip: files = files.Except(taken).ToList(); break;
             }
         if (files.Count == 0) return;
         long needed = files.Sum(f => PhoneChoice.OnDisk(f.Size, PhoneDisk.ClusterOf(Path.GetPathRoot(disk.Target)))), free = disk.Free;
@@ -329,15 +328,20 @@ internal sealed class PhoneInPanel : IPlace
         return (PhoneChoice.Distinct(files), folders, s.Route);
     });
 
-    /// <summary>True to keep both, false to skip these, null to do nothing. A copy from a phone never replaces a file.</summary>
-    private static bool? AskAboutTaken(Window owner, List<PhoneFile> taken)
+    private enum Taken { KeepBoth, Skip, Replace }
+
+    /// <summary>Null to do nothing. A copy from a phone never replaces a file.</summary>
+    private static Taken? AskAboutTaken(Window owner, List<string> taken, bool replaces)
     {
-        bool? answer = null;
+        Taken? answer = null;
         const int shown = 10;
-        string names = string.Join("\n", taken.Take(shown).Select(f => f.Name)) + (taken.Count > shown ? "\n" + T("+ {0} more", taken.Count - shown) : "");
+        string names = string.Join("\n", taken.Take(shown)) + (taken.Count > shown ? "\n" + T("+ {0} more", taken.Count - shown) : "");
         var win = Controls.Ui.Dialog(owner, T("These files are already in the folder"), 560);
-        win.Content = Controls.Ui.Rows(null, Controls.Ui.Text(names), Controls.Ui.Bottom(null, Controls.Ui.Cancel(win),
-            Controls.Ui.Button(win, T("Keep both"), () => { answer = true; win.Close(); }), Controls.Ui.Button(win, T("Skip these"), () => { answer = false; win.Close(); }, main: true)));
+        System.Windows.Controls.Button Way(string text, Taken way, bool main = false) => Controls.Ui.Button(win, text, () => { answer = way; win.Close(); }, main);
+        var buttons = new List<System.Windows.Controls.Button> { Controls.Ui.Cancel(win), Way(T("Keep both"), Taken.KeepBoth), Way(T("Skip these"), Taken.Skip, main: true) };
+        if (replaces) buttons.Insert(1, Way(T("Replace"), Taken.Replace));
+        var note = replaces ? Controls.Ui.Note(T("Replaced files stay on this computer for 30 days: {0}", Backups)) : null;
+        win.Content = Controls.Ui.Rows(null, new UIElement?[] { Controls.Ui.Text(names), note, Controls.Ui.Bottom(null, buttons.ToArray()) }.OfType<UIElement>().ToArray());
         win.ShowDialog();
         return answer;
     }

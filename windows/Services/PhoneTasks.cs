@@ -188,7 +188,7 @@ public sealed class PhoneTask
         (CleanEnd, CleanStep) = (null, (0, confirmed.Count));
         var cancel = _cleanCancel = new CancellationTokenSource();
         // A connection of its own that may delete, for this time only
-        var line = new PhoneLine(() => new CablePhone("", Job.Serial, deletes: true));
+        var line = new PhoneLine(() => new CablePhone("", Job.Serial, writes: true));
         var disk = new PhoneDisk(Target, Job.Volume);
         Clean = new PhoneClean(line, disk, Journal, disk.IsLocal, cancel.Token) { Report = (done, all) => CleanStep = (done, all) };
         _timer.Tick += Tell;
@@ -434,6 +434,10 @@ internal static class PhoneTexts
         PhoneReason.Changed => T("The file changed on the phone during copying."),
         PhoneReason.Different => T("The file was different in every reading."),
         PhoneReason.Away => T("The phone was not connected."),
+        PhoneReason.Taken => T("Something with this name is already there."),
+        PhoneReason.Full => T("There is not enough space on the phone."),
+        PhoneReason.Refused => T("The phone refused this change. What was there is still there."),
+        PhoneReason.NotEmpty => T("There is something in this folder. Open it and select the files."),
         "#telefon-zmieniony" => T("It changed on the phone after copying."),
         "#kopia-zmieniona" or "#kopia-inna" => T("The copy on the disk has changed."),
         "#kopia-niesprawdzona" => T("The copy was not verified."),

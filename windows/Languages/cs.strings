@@ -2,12 +2,14 @@
 
 "(not shown now: {0})" = "(teď není vidět: {0})";
 "+ {0} more" = "+ dalších {0}";
+"A copy from this phone is going on. Wait until it ends." = "Z tohoto telefonu se právě kopíruje. Počkejte, až to skončí.";
 "A disk that you connect now appears here by itself." = "Disk, který teď připojíte, se tu objeví sám.";
 "A file that belongs to it has no verified copy." = "Soubor, který k němu patří, nemá ověřenou kopii.";
 "A file with this name has appeared in the meantime." = "Mezitím se objevil soubor s tímto názvem.";
 "A folder cannot be put inside itself." = "Složku nelze vložit do ní samotné.";
 "A gallery with a cloud" = "Galerie s cloudem";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Název nesmí obsahovat \\ / : * ? \" < > | ani končit tečkou.";
+"A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Přes kabel telefon nemá koš. Co odstraníte, se nevrátí.";
 "about {0} left" = "zbývá asi {0}";
 "Add" = "Přidat";
 "After" = "Potom";
@@ -112,6 +114,7 @@
 "Copied|files" = "Zkopírované";
 "Copy" = "Kopírovat";
 "Copy and verify" = "Kopírovat a ověřit";
+"Copy first" = "Nejprve zkopírovat";
 "Copy more" = "Kopírovat další";
 "Copy Path" = "Kopírovat cestu";
 "Copy photos and films…" = "Kopírovat fotky a videa…";
@@ -145,6 +148,7 @@
 "Decrypted: {0}" = "Dešifrováno: {0}";
 "Decrypting…" = "Dešifrování…";
 "Delete" = "Smazat";
+"Delete also the files without a verified copy: {0}" = "Odstranit i soubory bez ověřené kopie: {0}";
 "Delete files with a verified copy from the phone" = "Smazat z telefonu soubory s ověřenou kopií";
 "Delete from the phone" = "Smazat z telefonu";
 "Delete from the phone: {0}" = "Smazat z telefonu: {0}";
@@ -152,6 +156,7 @@
 "Delete permanently: {0}?\nThis cannot be undone." = "Trvale smazat: {0}?\nTuto akci nelze vrátit.";
 "Delete Permanently…" = "Smazat trvale…";
 "Delete {0} files from {1}?" = "Smazat soubory ({0}) z telefonu {1}?";
+"Delete: {0}" = "Odstranit: {0}";
 "Deleted" = "Smazáno";
 "deleted from the phone" = "smazaný z telefonu";
 "Deleted from the phone" = "Smazané z telefonu";
@@ -210,14 +215,15 @@
 "Fetching {0}…" = "Načítá se {0}…";
 "File" = "Soubor";
 "File list" = "Seznam souborů";
-"Files are being deleted from the phone. The list comes back afterwards." = "Z telefonu se mažou soubory. Seznam se pak vrátí.";
 "Files are still being copied." = "Soubory se ještě kopírují.";
-"Files on a phone can be looked at and copied. Changing them there comes in a later version." = "Soubory v telefonu lze prohlížet a kopírovat. Měnit je tam půjde v některé další verzi.";
 "Files on an iPhone can only be deleted on the iPhone itself. The program cannot see from Windows whether iCloud Photos are on, and then they would disappear from all your devices." = "Soubory v iPhonu lze smazat jen přímo v iPhonu. Program z Windows nevidí, zda jsou zapnuté Fotky na iCloudu, a pak by zmizely ze všech vašich zařízení.";
+"Files on an iPhone cannot be changed over the cable." = "Soubory v iPhonu nelze měnit přes kabel.";
+"Files on the phone are being changed. The list comes back afterwards." = "Soubory v telefonu se právě mění. Seznam se poté vrátí.";
 "Files over {0} can only be viewed." = "Soubory nad {0} lze jen prohlížet.";
 "Files with a copy on another disk are chosen too" = "Vybrané jsou i soubory, které mají kopii na jiném disku";
 "Files with a verified copy: {0}" = "Soubory s ověřenou kopií: {0}";
 "Files with identical content" = "Soubory se shodným obsahem";
+"Files without a verified copy: {0}" = "Soubory bez ověřené kopie: {0}";
 "files: {0}" = "soubory: {0}";
 "files: {0} of {1}" = "soubory: {0} z {1}";
 "Files: {0}, folders: {1}, together {2}" = "Soubory: {0}, složky: {1}, celkem {2}";
@@ -291,7 +297,9 @@
 "Is there no USB message?" = "Zpráva o USB se neobjevila?";
 "Issued to" = "Vydán pro";
 "It changed on the phone after copying." = "Po zkopírování se v telefonu změnil.";
+"It has changed on the phone. Refresh the panel." = "V telefonu se to změnilo. Obnovte panel.";
 "It is no longer in the Recycle Bin." = "Už to není v koši.";
+"It is no longer on the phone. Refresh the panel." = "V telefonu to už není. Obnovte panel.";
 "Join lines" = "Spojit řádky";
 "Join Parts (.001)" = "Spojit části (.001)";
 "Joined {0} parts: {1}" = "Spojené části: {0}, {1}";
@@ -399,6 +407,7 @@
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Jen vlevo: {0} · jen vpravo: {1} (zelené) · odlišné: {2} (modré je novější)";
 "Only older" = "Jen starší";
 "Open" = "Otevřít";
+"Open a folder of the phone first." = "Nejprve otevřete složku telefonu.";
 "Open in another program" = "Otevřít v jiném programu";
 "Open the folder" = "Otevřít složku";
 "Open the Microsoft Store" = "Otevřít Microsoft Store";
@@ -487,6 +496,7 @@
 "Replace files on the server?" = "Nahradit soubory na serveru?";
 "Replace with:" = "Nahradit za:";
 "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." = "Nahrazené soubory jdou do koše a Ctrl+Z je vrátí.";
+"Replaced files stay on this computer for 30 days: {0}" = "Nahrazené soubory zůstanou 30 dní v tomto počítači: {0}";
 "Replaced: {0}" = "Nahrazeno: {0}";
 "Report" = "Zpráva";
 "Result" = "Výsledek";
@@ -503,6 +513,7 @@
 "Save anyway" = "Přesto uložit";
 "Save as UTF-8" = "Uložit jako UTF-8";
 "Save changes to “{0}”?" = "Uložit změny v „{0}“?";
+"Saved on the phone: {0}" = "Uloženo v telefonu: {0}";
 "Saved: {0}" = "Uloženo: {0}";
 "Save…" = "Uložit…";
 "Saving replaces those changes." = "Uložením se tyto změny přepíšou.";
@@ -631,6 +642,7 @@
 "The phone has several files with this name." = "V telefonu je více souborů s tímto názvem.";
 "The phone has stopped answering. Unplug the cable, wait 5 seconds and plug it in again. Nothing is lost." = "Telefon přestal odpovídat. Odpojte kabel, počkejte 5 sekund a znovu ho připojte. Nic se neztratilo.";
 "The phone is charging but not sharing its files. Unlock it, tap the USB message and choose “File transfer”." = "Telefon se nabíjí, ale nesdílí své soubory. Odemkněte ho, klepněte na zprávu o USB a zvolte „Přenos souborů“.";
+"The phone refused this change. What was there is still there." = "Telefon tuto změnu odmítl. Co tam bylo, tam stále je.";
 "The phone refused three times in a row, so deleting stopped." = "Telefon třikrát po sobě odmítl, takže se mazání zastavilo.";
 "The phone refused to delete it." = "Telefon ho odmítl smazat.";
 "The phone sent more than the size of the file." = "Telefon poslal víc, než je velikost souboru.";
@@ -655,12 +667,15 @@
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no verified copy." = "Neexistuje ověřená kopie.";
+"There is not enough space on the phone." = "V telefonu není dost místa.";
+"There is something in this folder. Open it and select the files." = "V této složce něco je. Otevřete ji a vyberte soubory.";
 "These copies were not compared." = "Tyto kopie se neporovnávaly.";
 "These files are already in the folder" = "Tyto soubory už ve složce jsou";
 "They have the same name and size. Nobody compared their content." = "Mají stejný název a velikost. Jejich obsah nikdo neporovnal.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Toto nelze vrátit zpět. Soubory smazané přes kabel nejdou do koše telefonu.";
 "This disk has no Recycle Bin." = "Tento disk nemá koš.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Tento disk má formát FAT32, na který se nevejdou, takže zůstanou v telefonu. Vyberte disk s exFAT nebo NTFS.";
+"This file changed on the phone in the meantime. Save yours next to it?" = "Tento soubor se mezitím v telefonu změnil. Uložit vaši verzi vedle něj?";
 "This file is only in the cloud. Open it to download it." = "Tento soubor je jen v cloudu. Otevřením ho stáhnete.";
 "This file is too large for colors." = "Tento soubor je na barvy příliš velký.";
 "This film is in the {0} format." = "Tento film je ve formátu {0}.";
@@ -680,7 +695,6 @@
 "This year" = "Letos";
 "To copy: {0}" = "Ke zkopírování: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Chcete-li tu uvolnit telefon, zvolte v jeho zprávě o USB „Přenos souborů“.";
-"To free the phone, move files with F6: they disappear from it only after their copy was verified." = "Chcete-li uvolnit telefon, přesuňte soubory klávesou F6: zmizí z něj až po ověření kopie.";
 "Toolbar Icons" = "Ikony panelu nástrojů";
 "Toolbar icons:" = "Ikony panelu nástrojů:";
 "Tooltip delay:" = "Prodleva popisků:";
@@ -743,6 +757,7 @@
 "You have version {0}. Folders, tabs, theme and settings stay." = "Máte verzi {0}. Složky, karty, motiv i nastavení zůstanou.";
 "You stopped it. Nothing goes on by itself." = "Zastavili jste to. Samo nic nepokračuje.";
 "You will see what was copied and verified." = "Uvidíte, co se zkopírovalo a ověřilo.";
+"Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";
 "Zoom" = "Změnit velikost";
 "{0} - files" = "{0} - soubory";
 "{0} free" = "volno {0}";

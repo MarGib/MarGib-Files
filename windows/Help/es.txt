@@ -171,6 +171,7 @@ La fila inferior muestra el lenguaje, la codificación y los finales de línea; 
 - Si falta espacio, la ventana propone otro disco, o una parte ahora y el resto después.
 - Para liberar el teléfono, elige al final [Delete files with a verified copy from the phone]. El programa pregunta otra vez. No se puede deshacer.
 - Un teléfono de la barra lateral se abre en un panel como un disco. `F5` copia desde él, `F6` además borra allí tras comprobar la copia y con tu permiso, y `Espacio` muestra una vista previa. [All photos and films] es una sola lista con los más grandes arriba.
+- `F5` y `F6` también llevan archivos a un teléfono Android, y `F2`, `F4`, `F7` y `F8` funcionan allí igualmente. Cada archivo enviado se vuelve a leer y se compara. Un archivo reemplazado se guarda 30 días en el ordenador. Lo que `F8` elimina en el teléfono no se recupera, por eso el programa muestra antes qué archivos tienen una copia verificada.
 - Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC. Los archivos de un iPhone solo se borran en el iPhone.
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
 
