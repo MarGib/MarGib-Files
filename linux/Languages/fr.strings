@@ -665,6 +665,7 @@
 "View|menu" = "Présentation";
 "Volume|sound" = "Volume";
 "Waiting for" = "En attente de";
+"Waiting for the server…" = "En attente du serveur…";
 "Wave" = "Onde";
 "What Changed in This File" = "Ce qui a changé dans ce fichier";
 "What’s New" = "Nouveautés";

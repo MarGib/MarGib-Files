@@ -154,7 +154,8 @@ impl App {
                 name += ".csv";
             }
             let target = place.join(&name);
-            if exists(&target) && !dialogs::confirm(&app.window, title, &tf("“{0}” already exists.", &[&name]), t("Replace"), false).await {
+            let own = target.clone();
+            if background(move || exists(&own)).await && !dialogs::confirm(&app.window, title, &tf("“{0}” already exists.", &[&name]), t("Replace"), false).await {
                 return;
             }
             let order = folder.order(app.panel(side).sort());
