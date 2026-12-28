@@ -123,6 +123,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^view: | Zeigt den Text einer Datei. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
+- `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -137,6 +138,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `C` | Untertitel
 | `G` `H` | Untertitel eine halbe Sekunde früher oder später
 | `F` | Vollbild
+| `N` `B` | Nächste Datei, vorige Datei
 | `Esc` | Schließt den Player
 - **Filme:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI und WMV, soweit dieses Windows einen Decoder dafür hat. Fehlt er, sagt der Player das und öffnet den Film mit einem Klick in einem anderen Programm.
 - **Untertitel** laden von selbst, wenn sie neben dem Film liegen und gleich heißen: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

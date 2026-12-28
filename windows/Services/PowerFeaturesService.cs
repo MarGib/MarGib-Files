@@ -138,7 +138,7 @@ public static class PowerFeaturesService
         table.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter) { e.Handled = true; Go(); }
-            else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; QuickLookService.Show(win, it.FullPath); }
+            else if (e.Key == Key.Space && table.SelectedItem is FileEntryItem it) { e.Handled = true; QuickLookWindow.Show(win, it.FullPath); }
         };
         win.Closed += (_, _) => running?.Cancel();
         win.Content = Ui.Rows(table, fields, Ui.Field(T("Folder"), place), table, Ui.Bottom(hint, Ui.Close(win), feed, go, Ui.Button(win, T("Search"), Search, main: true)));

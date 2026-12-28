@@ -55,16 +55,6 @@ public static class EditorService
             DialogsService.ShowInfo(owner, Path.GetFileName(path), T("This is not a text file."), "⚠", "#F59E0B");
             return false;
         }
-        return Open(owner, path, true);
-    }
-
-    /// <summary>Quick Look of a text: nothing can be changed until F4 is pressed.</summary>
-    public static bool View(Window owner, string path) => Open(owner, path, false);
-
-    private static bool Open(Window owner, string path, bool edits)
-    {
-        var window = new EditorWindow(owner, path, edits);
-        window.ShowDialog();
-        return window.WasSaved;
+        return QuickLookWindow.Show(owner, path, edits: true);
     }
 }

@@ -123,6 +123,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 ^view: | Mostra il testo di un file. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
+- `N` e `B` passano al file successivo e al precedente nella stessa finestra. Lo fanno anche `Ctrl+→` `Ctrl+←` e, con le immagini, le sole frecce.
 
 # player Lettore
 {space} o `F3` su un file audio o video apre il lettore. Riprende da dove avevi interrotto l’ultima volta.
@@ -137,6 +138,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 | `C` | Sottotitoli
 | `G` `H` | Sottotitoli mezzo secondo prima o dopo
 | `F` | Schermo intero
+| `N` `B` | File successivo, file precedente
 | `Esc` | Chiude il lettore
 - **Film:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, se questo Windows ha un decodificatore adatto. Se manca, il lettore lo dice e apre il film in un altro programma con un clic.
 - **I sottotitoli** si caricano da soli se si trovano accanto al film con lo stesso nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

@@ -367,15 +367,20 @@
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock x:Name="TxtPreviewTitle" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBlue}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
-                        <Grid Grid.Row="1">
-                            <Image x:Name="ImgLivePreview" Stretch="Uniform" Visibility="Collapsed" />
+                        <TextBlock x:Name="TxtPreviewTitle" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <Grid x:Name="PreviewFacts" Grid.Row="1" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                        <Grid Grid.Row="2">
+                            <Image x:Name="ImgLivePreview" Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top" Visibility="Collapsed" />
                             <TextBox x:Name="TxtLivePreview" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="{DynamicResource BgInput}" Foreground="{DynamicResource TextPrimary}" FontFamily="Consolas" FontSize="11" BorderThickness="0" Padding="8" Visibility="Collapsed" />
                         </Grid>
-                        <TextBlock x:Name="TxtPreviewMeta" Grid.Row="2" Text="" FontSize="10.5" Foreground="{DynamicResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" />
                     </Grid>
                 </Border>
             </Grid>

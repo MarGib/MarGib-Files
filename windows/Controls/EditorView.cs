@@ -31,13 +31,14 @@ using TextSearch = MarGibFiles.Editing.TextSearch;
 namespace MarGibFiles.Controls;
 
 /// <summary>
-/// One window for looking at a text and for changing it. It opens for looking, where Space and Esc close it;
+/// A text for looking at and for changing. It opens for looking, where Space and Esc close the window;
 /// F4 begins editing in the same place. Nothing is ever changed before that.
 /// </summary>
-internal sealed class EditorWindow : Window
+internal sealed class EditorView : DockPanel
 {
     private const int SearchedAtOnce = 1_500_000;
 
+    private readonly Window _window;
     private readonly string _path, _name;
     private readonly CodeView _view = new();
     private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
@@ -49,18 +50,13 @@ internal sealed class EditorWindow : Window
     private DateTime _onDisk;
 
     public bool WasSaved { get; private set; }
+    /// <summary>Keys are not typed into anything, so they can mean something else.</summary>
+    public bool IsOnlyRead => !_edits && _view.IsKeyboardFocusWithin;
     private TextDocument Text => _view.Document;
 
-    public EditorWindow(Window owner, string path, bool edits)
+    public EditorView(Window window, string path, bool edits)
     {
-        (_path, _name, _edits) = (path, Path.GetFileName(path), edits);
-        var area = SystemParameters.WorkArea;
-        (Owner, Title, WindowStartupLocation, ShowInTaskbar) = (owner, _name, WindowStartupLocation.CenterOwner, false);
-        (Width, Height, MinWidth, MinHeight) = (Math.Min(area.Width, 1040), Math.Min(area.Height, 720), 720, 360);
-        FontFamily = new System.Windows.Media.FontFamily("Segoe UI");
-        SetResourceReference(BackgroundProperty, "BgPrimary");
-        SetResourceReference(ForegroundProperty, "TextPrimary");
-        ThemeService.UseDialogColors(this);
+        (_window, _path, _name, _edits) = (window, path, Path.GetFileName(path), edits);
         AutomationProperties.SetName(_view, _name);
 
         _view.ShowsNumbers = EditorOptions.ShowsNumbers;
@@ -83,7 +79,7 @@ internal sealed class EditorWindow : Window
         var status = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (UIElement part in new UIElement[] { _place, _languageButton, _encodingButton, _endsButton }) status.Children.Add(part);
         var bottom = new DockPanel { Margin = new Thickness(14, 8, 14, 9) };
-        DockPanel.SetDock(_buttons, Dock.Right);
+        SetDock(_buttons, Dock.Right);
         bottom.Children.Add(_buttons);
         bottom.Children.Add(status);
         var bar = new Border { Child = bottom, BorderThickness = new Thickness(0, 1, 0, 0) };
@@ -95,23 +91,27 @@ internal sealed class EditorWindow : Window
         MakeFindBar();
         MakeResults();
 
-        var root = new DockPanel();
         foreach (var (part, side) in new (UIElement, Dock)[] { (_findBar, Dock.Top), (_noticeBar, Dock.Top), (bar, Dock.Bottom), (_resultsBox, Dock.Bottom) })
         {
-            DockPanel.SetDock(part, side);
-            root.Children.Add(part);
+            SetDock(part, side);
+            Children.Add(part);
         }
-        root.Children.Add(_view);
-        Content = root;
+        Children.Add(_view);
 
         MakeButtons();
         _view.ContextMenu = new ContextMenu();
         _view.ContextMenuOpening += (_, _) => FillContextMenu(_view.ContextMenu);
-        PreviewKeyDown += OnKey;
         Loaded += async (_, _) => { _view.Focus(); await LoadAsync(); };
-        Activated += (_, _) => LookAtDisk();
-        Closing += OnClosing;
-        Closed += (_, _) => _stop.Cancel();
+        window.Activated += LookAtDisk;
+        window.Closing += OnClosing;
+    }
+
+    /// <summary>The window closes, or shows another file.</summary>
+    public void Leave()
+    {
+        _window.Activated -= LookAtDisk;
+        _window.Closing -= OnClosing;
+        _stop.Cancel();
     }
 
     private Button Flat(Action action)
@@ -126,7 +126,7 @@ internal sealed class EditorWindow : Window
         _buttons.Children.Clear();
         void Add(string title, Action action, string tip, bool main = false)
         {
-            var b = Ui.Button(this, title, action, main);
+            var b = Ui.Button(_window, title, action, main);
             b.IsDefault = false; // Enter belongs to the text
             b.Focusable = false; // and so does Space
             if (tip.Length > 0) b.ToolTip = MainWindow.ShowKeys(tip);
@@ -154,13 +154,13 @@ internal sealed class EditorWindow : Window
     private void OpenElsewhere()
     {
         try { Process.Start(new ProcessStartInfo(_path) { UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, _name, ex.Message, "✕", "#EF4444"); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(_window, _name, ex.Message, "✕", "#EF4444"); }
     }
 
     private void BeginEditing()
     {
         if (_edits || !_isLoaded) return;
-        if (_isCut) { DialogsService.ShowInfo(this, _name, T("Files over {0} can only be viewed.", FileEntryItem.FormatBytes(EditorService.LargestEdited))); return; }
+        if (_isCut) { DialogsService.ShowInfo(_window, _name, T("Files over {0} can only be viewed.", FileEntryItem.FormatBytes(EditorService.LargestEdited))); return; }
         _edits = true;
         MakeButtons();
         _view.Focus();
@@ -212,7 +212,7 @@ internal sealed class EditorWindow : Window
     }
 
     /// <summary>A file that another program has changed is read again, unless there is something to lose here.</summary>
-    private async void LookAtDisk()
+    private async void LookAtDisk(object? sender, EventArgs e)
     {
         try { if (!_isLoaded || Text.IsChanged || !File.Exists(_path) || File.GetLastWriteTimeUtc(_path) == _onDisk) return; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return; }
@@ -225,14 +225,14 @@ internal sealed class EditorWindow : Window
         try
         {
             if (File.Exists(_path) && File.GetLastWriteTimeUtc(_path) != _onDisk
-                && !DialogsService.ShowConfirm(this, T("The file was changed by another program."), T("Saving replaces those changes."), isDanger: true, yes: T("Save anyway"), enterCancels: true)) return false;
+                && !DialogsService.ShowConfirm(_window, T("The file was changed by another program."), T("Saving replaces those changes."), isDanger: true, yes: T("Save anyway"), enterCancels: true)) return false;
             for (int i = 0; i < Text.Count; i++)
             {
                 int lost = TextFiles.FirstLost(Text[i], _encoding);
                 if (lost < 0) continue;
                 Text.Select(new Place(i, lost), Text.Next(new Place(i, lost)));
                 _view.Settle(inMiddle: true);
-                if (!DialogsService.ShowConfirm(this, T("Save"), T("“{0}” in line {1} does not exist in {2}.", Text.SelectedText, i + 1, TextFiles.NameOf(_encoding)), yes: T("Save as UTF-8"))) return false;
+                if (!DialogsService.ShowConfirm(_window, T("Save"), T("“{0}” in line {1} does not exist in {2}.", Text.SelectedText, i + 1, TextFiles.NameOf(_encoding)), yes: T("Save as UTF-8"))) return false;
                 _encoding = TextFiles.Utf8;
                 break;
             }
@@ -245,7 +245,7 @@ internal sealed class EditorWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            DialogsService.ShowInfo(this, _name, ex.Message, "✕", "#EF4444");
+            DialogsService.ShowInfo(_window, _name, ex.Message, "✕", "#EF4444");
             return false;
         }
     }
@@ -253,7 +253,7 @@ internal sealed class EditorWindow : Window
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (!_edits || !Text.IsChanged) return;
-        switch (DialogsService.AskToSave(this, T("Save changes to “{0}”?", _name)))
+        switch (DialogsService.AskToSave(_window, T("Save changes to “{0}”?", _name)))
         {
             case true: e.Cancel = !Save(); break;
             case null: e.Cancel = true; break;
@@ -262,7 +262,7 @@ internal sealed class EditorWindow : Window
 
     // ── Keys ──
 
-    private void OnKey(object sender, KeyEventArgs e)
+    public void OnKey(KeyEventArgs e)
     {
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var mods = Keyboard.Modifiers;
@@ -273,10 +273,10 @@ internal sealed class EditorWindow : Window
             case Key.Escape when mods == ModifierKeys.None:
                 if (_findBar.Visibility == Visibility.Visible) HideFind();
                 else if (_resultsBox.Visibility == Visibility.Visible) HideResults();
-                else Close();
+                else _window.Close();
                 return;
-            case Key.Space when !_edits && inText && mods == ModifierKeys.None: Close(); return;
-            case Key.F3 when !_edits && mods == ModifierKeys.None && _findBar.Visibility != Visibility.Visible: Close(); return; // F3 opened it
+            case Key.Space when !_edits && inText && mods == ModifierKeys.None: _window.Close(); return;
+            case Key.F3 when !_edits && mods == ModifierKeys.None && _findBar.Visibility != Visibility.Visible: _window.Close(); return; // F3 opened it
             case Key.F4 when mods == ModifierKeys.None: BeginEditing(); return;
             case Key.S when mods == ModifierKeys.Control: if (_edits) Save(); return;
             case Key.F when mods == ModifierKeys.Control: ShowFind(false); return;
@@ -291,7 +291,7 @@ internal sealed class EditorWindow : Window
 
     private void AskForLine()
     {
-        string? answer = DialogsService.PromptText(this, T("Go to Line…"), T("Line number, from 1 to {0}:", Text.Count), (Text.Caret.Line + 1).ToString());
+        string? answer = DialogsService.PromptText(_window, T("Go to Line…"), T("Line number, from 1 to {0}:", Text.Count), (Text.Caret.Line + 1).ToString());
         if (int.TryParse(answer, out int number)) _view.GoToLine(number);
         _view.Focus();
     }
@@ -330,7 +330,7 @@ internal sealed class EditorWindow : Window
         _languageButton.Content = _view.Grammar?.Name ?? T("Plain text");
         _encodingButton.Content = TextFiles.NameOf(_encoding);
         _endsButton.Content = EndName(Text.NewLine) + (Text.HasMixedEnds ? " +" : "");
-        Title = _edits && Text.IsChanged ? "● " + _name : _name;
+        _window.Title = _edits && Text.IsChanged ? "● " + _name : _name;
     }
 
     private static string EndName(LineEnd end) => end switch { LineEnd.Lf => "LF", LineEnd.Cr => "CR", _ => "CRLF" };
@@ -521,7 +521,7 @@ internal sealed class EditorWindow : Window
             var at = ex.At.Line == 0 ? new Place(from.Line, from.Column + ex.At.Column) : new Place(from.Line + ex.At.Line, ex.At.Column);
             Text.MoveTo(at);
             _view.Settle(inMiddle: true);
-            DialogsService.ShowInfo(this, T("This is not correct {0}.", kind), T("Line {0}, column {1}", at.Line + 1, at.Column + 1) + (ex.Message.Length > 0 ? "\n" + T("Expected: {0}", ex.Message) : ""), "⚠", "#F59E0B");
+            DialogsService.ShowInfo(_window, T("This is not correct {0}.", kind), T("Line {0}, column {1}", at.Line + 1, at.Column + 1) + (ex.Message.Length > 0 ? "\n" + T("Expected: {0}", ex.Message) : ""), "⚠", "#F59E0B");
         }
     }
 
@@ -530,7 +530,7 @@ internal sealed class EditorWindow : Window
         string Row((int Characters, int Words, int Lines) c) => T("Characters: {0}\nWords: {1}\nLines: {2}", c.Characters.ToString("N0"), c.Words.ToString("N0"), c.Lines.ToString("N0"));
         string text = Row(TextTools.Count(Text, new Place(0, 0), Text.End));
         if (Text.HasSelection) text = T("In the whole file") + "\n" + text + "\n\n" + T("In the selection") + "\n" + Row(TextTools.Count(Text, Text.From, Text.To));
-        DialogsService.ShowInfo(this, T("Statistics"), text);
+        DialogsService.ShowInfo(_window, T("Statistics"), text);
         _view.Focus();
     }
 
@@ -567,7 +567,7 @@ internal sealed class EditorWindow : Window
         }
         Button Sign(string sign, string tip, Action action)
         {
-            var b = Ui.Button(this, sign, action);
+            var b = Ui.Button(_window, sign, action);
             (b.MinWidth, b.ToolTip, b.Focusable, b.Padding) = (34, tip, false, new Thickness(8, 5, 8, 6));
             AutomationProperties.SetName(b, tip);
             return b;
@@ -588,7 +588,7 @@ internal sealed class EditorWindow : Window
         rows.Children.Add(row);
         rows.Children.Add(_replaceRow);
         var all = new DockPanel();
-        DockPanel.SetDock(close, Dock.Right);
+        SetDock(close, Dock.Right);
         all.Children.Add(close);
         all.Children.Add(rows);
         _findBar.Child = all;

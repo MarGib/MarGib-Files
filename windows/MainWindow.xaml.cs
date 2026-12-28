@@ -747,7 +747,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
-        if (tab.Place != null) { await LookIntoPlaceAsync(tab.Place, item); return; }
+        if (tab.Place != null) { await LookAsync(); return; }
         if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

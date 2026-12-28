@@ -123,6 +123,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^view: | Toont de tekst van een bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
+- `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -137,6 +138,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 | `C` | Ondertitels
 | `G` `H` | Ondertitels een halve seconde eerder of later
 | `F` | Volledig scherm
+| `N` `B` | Volgend bestand, vorig bestand
 | `Esc` | Sluit de speler
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI en WMV, voor zover deze Windows er een decoder voor heeft. Ontbreekt die, dan meldt de speler dat en opent hij de film met één klik in een ander programma.
 - **Ondertitels** laden vanzelf als ze naast de film staan en dezelfde naam hebben: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

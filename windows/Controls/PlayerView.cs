@@ -49,6 +49,7 @@ internal sealed class PlayerView : Grid, IDisposable
     private bool _isNative, _triedBoth, _isPlaying = true, _isMoving, _isShowing, _isFailed, _isFullScreen, _isResumed;
     private int _angle, _messageTicks;
     private double _shift;
+    private readonly System.Windows.Input.MouseEventHandler _onMouse;
     private Subtitles? _subtitles;
 
     public PlayerView(Window window, string path, bool isAudio, Action openElsewhere)
@@ -166,14 +167,13 @@ internal sealed class PlayerView : Grid, IDisposable
         };
         _stage.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) FullScreen(!_isFullScreen); };
         System.Windows.Point last = default;
-        window.PreviewMouseMove += (_, e) =>
+        window.PreviewMouseMove += _onMouse = (_, e) =>
         {
             var at = e.GetPosition(window);
             if (at == last) return; // a change of the layout is reported as a movement too
             last = at;
             ShowDeck();
         };
-        window.PreviewKeyDown += OnKey;
     }
 
     /// <summary>The player takes the whole screen, or gives it back.</summary>
@@ -362,14 +362,20 @@ internal sealed class PlayerView : Grid, IDisposable
 
     // ── Full screen ──
 
-    private void FullScreen(bool on)
+    public bool IsFullScreen => _isFullScreen;
+
+    public void FullScreen(bool on)
     {
         if (_isAudio || on == _isFullScreen) return;
         _isFullScreen = on;
-        _window.WindowState = WindowState.Normal;
-        _window.WindowStyle = on ? WindowStyle.None : WindowStyle.SingleBorderWindow;
-        _window.ResizeMode = on ? ResizeMode.NoResize : ResizeMode.CanResize;
-        if (on) _window.WindowState = WindowState.Maximized;
+        // It is so already when the film before this one was
+        if (_window.WindowStyle == WindowStyle.None != on)
+        {
+            _window.WindowState = WindowState.Normal;
+            _window.WindowStyle = on ? WindowStyle.None : WindowStyle.SingleBorderWindow;
+            _window.ResizeMode = on ? ResizeMode.NoResize : ResizeMode.CanResize;
+            if (on) _window.WindowState = WindowState.Maximized;
+        }
         SetRow(_deck, on && _media.AllowsOverlay ? 0 : 2);
         FullScreenChanged?.Invoke(on);
         ShowDeck();
@@ -444,7 +450,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     // ── Keys ──
 
-    private void OnKey(object sender, KeyEventArgs e)
+    public void OnKey(KeyEventArgs e)
     {
         if (e.Key == Key.Escape && _isFullScreen) { e.Handled = true; FullScreen(false); return; }
         if (_isFailed || (Keyboard.Modifiers & ~ModifierKeys.Shift) != 0) return;
@@ -485,6 +491,8 @@ internal sealed class PlayerView : Grid, IDisposable
         _timer.Stop();
         _hide.Stop();
         _spectrum?.Dispose();
+        _window.PreviewMouseMove -= _onMouse;
+        _window.Cursor = null;
         if (_isFailed) return;
         double duration = _media.Duration.TotalSeconds;
         if (duration > 0) PlaybackPositions.Set(_path, _media.Position.TotalSeconds, duration);

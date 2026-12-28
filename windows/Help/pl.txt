@@ -123,6 +123,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^view: | Pokazuje tekst pliku. Dźwięk i wideo otwierają się w odtwarzaczu.
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
+- `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -137,6 +138,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 | `C` | Napisy
 | `G` `H` | Napisy o pół sekundy wcześniej lub później
 | `F` | Pełny ekran
+| `N` `B` | Następny plik, poprzedni plik
 | `Esc` | Zamyka odtwarzacz
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI i WMV, o ile ten Windows ma dla nich dekoder. Gdy go brakuje, odtwarzacz mówi o tym i jednym kliknięciem otwiera film w innym programie.
 - **Napisy** wczytują się same, gdy leżą obok filmu i mają tę samą nazwę: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

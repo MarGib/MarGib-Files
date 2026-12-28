@@ -123,6 +123,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^view: | Shows the text of a file. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
+- `N` and `B` turn to the next and the previous file in the same window. `Ctrl+→` `Ctrl+←` do so as well, and with pictures the arrows alone.
 
 # player Player
 {space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
@@ -137,6 +138,7 @@ One window shows all files that exist on both sides, with date and size, and say
 | `C` | Subtitles
 | `G` `H` | Subtitles half a second earlier or later
 | `F` | Full screen
+| `N` `B` | Next file, previous file
 | `Esc` | Closes the player
 - **Films:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI and WMV, as far as this Windows has a decoder for them. When it has none, the player says so and opens the film in another program with one click.
 - **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

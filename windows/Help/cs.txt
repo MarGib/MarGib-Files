@@ -123,6 +123,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 ^view: | Zobrazí text souboru. Zvuk a video se otevřou v přehrávači.
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
 ^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
+- `N` a `B` přejdou na další a předchozí soubor ve stejném okně. Totéž udělají `Ctrl+→` `Ctrl+←` a u obrázků samotné šipky.
 
 # player Přehrávač
 {space} nebo `F3` na zvukovém či obrazovém souboru otevře přehrávač. Pokračuje tam, kde jste minule skončili.
@@ -137,6 +138,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 | `C` | Titulky
 | `G` `H` | Titulky o půl sekundy dříve nebo později
 | `F` | Celá obrazovka
+| `N` `B` | Další soubor, předchozí soubor
 | `Esc` | Zavře přehrávač
 - **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI a WMV, pokud pro ně tato Windows mají dekodér. Když chybí, přehrávač to oznámí a jedním kliknutím otevře film v jiném programu.
 - **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

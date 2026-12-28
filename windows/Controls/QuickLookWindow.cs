@@ -10,42 +10,136 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using MarGibFiles.Controls;
+using MarGibFiles.Services;
 using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
+using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Image = System.Windows.Controls.Image;
 using Orientation = System.Windows.Controls.Orientation;
 using RichTextBox = System.Windows.Controls.RichTextBox;
 using TextBox = System.Windows.Controls.TextBox;
 
-namespace MarGibFiles.Services;
+namespace MarGibFiles.Controls;
 
-/// <summary>Shows a file large without opening its program: pictures, PDF, sound, films, and what fills a folder. Texts have a window of their own.</summary>
-public static class QuickLookService
+/// <summary>Shows a file large without opening its program: texts, pictures, PDF, sound, films, and what fills a folder.</summary>
+internal sealed class QuickLookWindow : Window
 {
-    public static void Show(Window owner, string path)
+    private readonly Func<bool, FileEntryItem?>? _step;
+    private readonly Func<Window, FileEntryItem, Task<string?>>? _fetch;
+    private CancellationTokenSource _closed = new();
+    private EditorView? _text;
+    private PlayerView? _player;
+    private string _path = "", _kind = "";
+    private int _turns;
+    private bool _wasSaved;
+
+    /// <param name="step">Moves the cursor of the list to the next (true) or the previous file.</param>
+    /// <param name="fetch">Where that file is on this computer; null when it could not come here.</param>
+    /// <returns>True when a text was saved.</returns>
+    public static bool Show(Window owner, string path, bool edits = false, Func<bool, FileEntryItem?>? step = null, Func<Window, FileEntryItem, Task<string?>>? fetch = null)
     {
+        if (!edits && !File.Exists(path) && !Directory.Exists(path)) return false;
+        var win = new QuickLookWindow(owner, path, edits, step, fetch);
+        win.ShowDialog();
+        return win._wasSaved;
+    }
+
+    private QuickLookWindow(Window owner, string path, bool edits, Func<bool, FileEntryItem?>? step, Func<Window, FileEntryItem, Task<string?>>? fetch)
+    {
+        (Owner, WindowStartupLocation, _step, _fetch) = (owner, WindowStartupLocation.CenterOwner, step, fetch);
+        SetResourceReference(BackgroundProperty, "BgPrimary");
+        SetResourceReference(ForegroundProperty, "TextPrimary");
+        ThemeService.UseDialogColors(this);
+        Fill(path, edits);
+        var area = SystemParameters.WorkArea;
+        (Width, Height) = _text != null ? (1040, 720) : _kind == "audio" ? (620, 350) : (980, 680);
+        (Width, Height, ShowInTaskbar) = (Math.Min(area.Width, Width), Math.Min(area.Height, Height), _text == null);
+        PreviewKeyDown += (_, e) => OnKey(e);
+        Closed += (_, _) => Leave();
+    }
+
+    private void Leave()
+    {
+        _closed.Cancel();
+        _player?.Dispose();
+        _text?.Leave();
+        _wasSaved |= _text?.WasSaved == true;
+        (_player, _text) = (null, null);
+    }
+
+    // ── Keys and the next file ──
+
+    private void OnKey(KeyEventArgs e)
+    {
+        _player?.OnKey(e);
+        if (!e.Handled && Forward(e.Key) is { } forward)
+        {
+            e.Handled = true;
+            TurnAsync(forward);
+        }
+        if (!e.Handled) _text?.OnKey(e);
+        if (e.Handled || _text != null || Keyboard.Modifiers != ModifierKeys.None) return;
+        if (e.Key == Key.F4 && IsRichText(_path)) Fill(_path, true);
+        else if (e.Key is Key.Escape or Key.F3 || e.Key == Key.Space && _player == null) Close();
+        else return;
+        e.Handled = true;
+    }
+
+    /// <summary>Whether the key asks for the next (true) or the previous file. The arrows alone do it where nothing else needs them.</summary>
+    private bool? Forward(Key key)
+    {
+        if (_step == null || _text is { IsOnlyRead: false }) return null;
+        bool isPicture = _kind == "img" && _text == null;
+        return (key, Keyboard.Modifiers) switch
+        {
+            (Key.N, ModifierKeys.None) or (Key.Right, ModifierKeys.Control) => true,
+            (Key.B, ModifierKeys.None) or (Key.Left, ModifierKeys.Control) => false,
+            (Key.Right, ModifierKeys.None) when isPicture || _kind == "pdf" => true,
+            (Key.Left, ModifierKeys.None) when isPicture || _kind == "pdf" => false,
+            (Key.Down, ModifierKeys.None) when isPicture => true,
+            (Key.Up, ModifierKeys.None) when isPicture => false,
+            (Key.PageDown, ModifierKeys.None) when isPicture || _player != null => true,
+            (Key.PageUp, ModifierKeys.None) when isPicture || _player != null => false,
+            _ => null
+        };
+    }
+
+    /// <summary>Only the cursor of the list moves with a key that is held; the file opens when it rests.</summary>
+    private async void TurnAsync(bool forward)
+    {
+        if (_step!(forward) is not { } next) return;
+        int turn = ++_turns;
+        Title = next.Name;
+        await Task.Delay(next.FileKind is "audio" or "video" ? 250 : 80);
+        if (turn != _turns || !IsVisible) return;
+        string? path = await _fetch!(this, next);
+        if (turn != _turns || !IsVisible) return;
+        if (path != null && File.Exists(path)) Fill(path); else Title = Path.GetFileName(_path);
+    }
+
+    // ── What it shows ──
+
+    private static bool IsRichText(string path) => path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase);
+
+    private void Fill(string path, bool edits = false)
+    {
+        bool isFull = _player?.IsFullScreen == true;
+        var before = _player;
         bool isFolder = Directory.Exists(path);
-        if (!isFolder && !File.Exists(path)) return;
         var file = new FileInfo(path);
         string name = Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } own ? own : path;
         string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension.TrimStart('.').ToUpperInvariant() }.FileKind;
-        bool isRichText = file.Extension.Equals(".rtf", StringComparison.OrdinalIgnoreCase);
-        if (!isFolder && !isRichText && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
+        if (isFull && kind != "video") before!.FullScreen(false);
+        Leave();
+        (_path, _kind, Title, _closed) = (path, kind, name, new CancellationTokenSource());
+        if (edits || !isFolder && !IsRichText(path) && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
         {
-            EditorService.View(owner, path);
+            (MinWidth, MinHeight) = (720, 360);
+            Content = _text = new EditorView(this, path, edits);
             return;
         }
-
-        var area = SystemParameters.WorkArea;
-        var win = new Window
-        {
-            Title = name, Owner = owner, WindowStartupLocation = WindowStartupLocation.CenterOwner, MinWidth = 520, MinHeight = 300,
-            Width = Math.Min(area.Width, kind == "audio" ? 620 : 980), Height = Math.Min(area.Height, kind == "audio" ? 350 : 680)
-        };
-        win.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "BgPrimary");
-        win.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "TextPrimary");
+        (MinWidth, MinHeight) = (520, 300);
 
         var info = Ui.Note("");
         info.TextWrapping = TextWrapping.NoWrap;
@@ -58,11 +152,11 @@ public static class QuickLookService
         void OpenElsewhere()
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
-            catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(win, name, ex.Message, "✕", "#EF4444"); }
+            catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, name, ex.Message, "✕", "#EF4444"); }
         }
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        buttons.Children.Add(Ui.Button(win, T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{path}\"")));
-        buttons.Children.Add(Ui.Button(win, T("Open"), OpenElsewhere));
+        buttons.Children.Add(Ui.Button(this, T("Show in Explorer"), () => Process.Start("explorer.exe", $"/select,\"{path}\"")));
+        buttons.Children.Add(Ui.Button(this, T("Open"), OpenElsewhere));
         foreach (UIElement b in buttons.Children) b.Focusable = false; // Space closes the window
         var bottom = new DockPanel { Margin = new Thickness(14, 8, 14, 9) };
         DockPanel.SetDock(buttons, Dock.Right);
@@ -77,36 +171,34 @@ public static class QuickLookService
         DockPanel.SetDock(bar, Dock.Bottom);
         root.Children.Add(bar);
         root.Children.Add(body);
-        win.Content = root;
+        Content = root;
+        Focus();
 
-        using var closed = new CancellationTokenSource();
-        PlayerView? player = null;
         if (kind is "audio" or "video")
         {
-            player = new PlayerView(win, path, kind == "audio", OpenElsewhere);
-            player.FullScreenChanged += on => bar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-            body.Child = player;
+            _player = new PlayerView(this, path, kind == "audio", OpenElsewhere);
+            _player.FullScreenChanged += on => bar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+            body.Child = _player;
+            if (isFull) _player.FullScreen(true);
+            return;
         }
-        win.PreviewKeyDown += (_, e) =>
+        var closed = _closed.Token;
+        async void Load(object? sender, RoutedEventArgs? e)
         {
-            bool edits = e.Key == Key.F4 && isRichText;
-            if (e.Handled || Keyboard.Modifiers != ModifierKeys.None || (e.Key is not (Key.Escape or Key.F3) && (e.Key != Key.Space || player != null) && !edits)) return;
-            e.Handled = true;
-            win.Close();
-            if (edits) EditorService.OpenEditor(owner, path);
-        };
-        win.Closed += (_, _) => { closed.Cancel(); player?.Dispose(); };
-        if (isFolder) win.Loaded += async (_, _) => await ShowFolderAsync(body, path, closed.Token);
-        else if (player == null) win.Loaded += async (_, _) => await ShowFileAsync(win, body, path, kind, Describe, OpenElsewhere, closed.Token);
-        win.ShowDialog();
+            Loaded -= Load;
+            if (isFolder) await ShowFolderAsync(body, path, closed);
+            else await ShowFileAsync(this, body, path, kind, Describe, OpenElsewhere, closed);
+        }
+        if (IsLoaded) Load(null, null); else Loaded += Load;
     }
 
     private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, Action openElsewhere, CancellationToken closed)
     {
-        body.Child = Center(Ui.Note(T("Opening…")));
         int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(win).DpiScaleX);
         string size = "";
-        var picture = kind == "img" ? await Task.Run(() => Pictures.Load(path, width, out size)) : null;
+        var loading = Task.Run(() => kind == "img" ? Pictures.Load(path, width, out size) : null);
+        if (await Task.WhenAny(loading, Task.Delay(300)) != loading && !closed.IsCancellationRequested) body.Child = Center(Ui.Note(T("Opening…")));
+        var picture = await loading;
         if (closed.IsCancellationRequested) return;
         if (picture != null)
         {
@@ -134,7 +226,7 @@ public static class QuickLookService
             return;
         }
 
-        if (Path.GetExtension(path).Equals(".rtf", StringComparison.OrdinalIgnoreCase) && await ReadRichText(path) is { } page)
+        if (IsRichText(path) && await ReadRichText(path) is { } page)
         {
             if (closed.IsCancellationRequested) return;
             body.Child = page;

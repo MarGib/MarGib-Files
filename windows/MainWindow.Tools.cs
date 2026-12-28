@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Services;
@@ -61,15 +62,15 @@ public partial class MainWindow
 
     // ── Looking ──
 
-    private void BtnQuickLook_Click(object sender, RoutedEventArgs e)
+    private async void BtnQuickLook_Click(object sender, RoutedEventArgs e) => await LookAsync();
+
+    private async Task LookAsync()
     {
-        if (ActiveTab.Place is { } place)
-        {
-            if (ActiveGrid.SelectedItem is { IsParentEntry: false } there) _ = LookIntoPlaceAsync(place, there);
-            return;
-        }
-        if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
-        if (ActiveGrid.SelectedItem is { IsParentEntry: false } item) QuickLookService.Show(this, item.FullPath);
+        var (grid, place) = (ActiveGrid, ActiveTab.Place);
+        if (ActiveTab.IsRemote && place == null) { ShowToast(T("This works on local folders only.")); return; }
+        if (grid.SelectedItem is not { IsParentEntry: false } item || place != null && item.IsDirectory) return;
+        Task<string?> Fetch(Window window, FileEntryItem file) => place == null ? Task.FromResult<string?>(file.FullPath) : FetchFromPlaceAsync(window, place, file);
+        if (await Fetch(this, item) is { } path) QuickLookWindow.Show(this, path, step: grid.StepFile, fetch: Fetch);
     }
 
     private void MiReveal_Click(object sender, RoutedEventArgs e)

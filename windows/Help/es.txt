@@ -123,6 +123,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 ^view: | Muestra el texto de un archivo. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
+- `N` y `B` pasan al archivo siguiente y al anterior en la misma ventana. También `Ctrl+→` `Ctrl+←` y, con las imágenes, las flechas solas.
 
 # player Reproductor
 {space} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
@@ -137,6 +138,7 @@ Una sola ventana muestra todos los archivos que están en ambos lados, con fecha
 | `C` | Subtítulos
 | `G` `H` | Subtítulos medio segundo antes o después
 | `F` | Pantalla completa
+| `N` `B` | Archivo siguiente, archivo anterior
 | `Esc` | Cierra el reproductor
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI y WMV, siempre que este Windows tenga un decodificador. Si no lo tiene, el reproductor lo indica y abre la película en otro programa con un clic.
 - **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

@@ -123,6 +123,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^view: | Mostra o texto de um arquivo. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
+- `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -137,6 +138,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `C` | Legendas
 | `G` `H` | Legendas meio segundo antes ou depois
 | `F` | Tela cheia
+| `N` `B` | Próximo arquivo, arquivo anterior
 | `Esc` | Fecha o reprodutor
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI e WMV, desde que este Windows tenha um decodificador. Se não tiver, o reprodutor avisa e abre o vídeo em outro programa com um clique.
 - **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.

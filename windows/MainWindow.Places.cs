@@ -162,10 +162,9 @@ public partial class MainWindow
     private CancellationTokenSource? _fetching;
 
     /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>
-    private async Task LookIntoPlaceAsync(IPlace place, FileEntryItem item)
+    private async Task<string?> FetchFromPlaceAsync(Window window, IPlace place, FileEntryItem item)
     {
-        if (item.IsDirectory) return;
-        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(this, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return;
+        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(window, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return null;
         _fetching?.Cancel();
         var cancel = _fetching = new CancellationTokenSource();
         _toastTimer.Stop();
@@ -174,11 +173,11 @@ public partial class MainWindow
         string? file = null, why = null;
         try { (_, file, why) = (await place.FetchAsync(new[] { item }, (done, all) => ((IProgress<(long, long)>)progress).Report((done, all)), cancel.Token))[0]; }
         catch (OperationCanceledException) { }
-        if (_fetching != cancel) return;
+        if (_fetching != cancel) return null;
         _fetching = null;
         ToastBorder.Visibility = Visibility.Collapsed;
-        if (file != null) QuickLookService.Show(this, file);
-        else if (why != null) ShowToast(why);
+        if (why != null) ShowToast(why);
+        return file;
     }
 
     private void SayFetching(FileEntryItem item, long done, long all)
