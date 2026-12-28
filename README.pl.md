@@ -30,7 +30,7 @@ Napisany natywnie dla każdego systemu, bez dołączanych bibliotek.
 | System | Plik | Instalacja |
 |---|---|---|
 | **macOS 13 lub nowszy**<br>Apple Silicon i Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2 MB | Przeciągnij do Aplikacji, potem [zezwól na pierwsze uruchomienie](docs/installation.pl.md#macos) |
-| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>0,8 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
+| **Windows 10 lub 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1 MB | Bez instalacji, [jeden przenośny plik](docs/installation.pl.md#windows) |
 
 > [!IMPORTANT]
 > Aplikacja jest darmowa i nie ma płatnego podpisu Apple ani Microsoftu, dlatego oba systemy raz przed nią ostrzegają. Na Macu: otwórz aplikację, zamknij komunikat, a potem wybierz **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**. [Krok po kroku](docs/installation.pl.md)

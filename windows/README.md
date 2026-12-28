@@ -11,7 +11,7 @@ This page is for developers and for those who like details. To use the app, see 
 | | |
 |---|---|
 | **System** | Windows 10 or 11 |
-| **Program** | one portable `.exe` of about 0.8 MB, with ten languages and the manual |
+| **Program** | one portable `.exe` of about 1 MB, with ten languages and the manual |
 | **Built with** | C#, WPF and .NET Framework 4.8, which Windows normally already contains |
 | **Signature** | none, so [SmartScreen may ask once](../docs/installation.md#first-launch-1) |
 | **Updates** | from GitHub releases, checked at each start and every six hours; the file must match the SHA-256 digest that GitHub gives for it |

@@ -39,7 +39,7 @@ The first release under the name MarGib Files, for macOS and Windows.
 
 ### Only on Windows
 
-- One portable file of 0.8 MB.
+- One portable file of 1 MB.
 - A list of disks for each panel (`Alt+F1`, `Alt+F2`) and a limit of the copying speed.
 - An unknown certificate of an FTPS server is shown and needs your consent.
 
