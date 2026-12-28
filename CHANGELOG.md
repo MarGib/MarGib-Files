@@ -10,7 +10,7 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 
 ### Ubuntu
 
-- **The program no longer closes by itself after a click in a menu.** It could happen when the mouse moved right after a click in a submenu, such as the color tags.
+- **Corrected an error that could close the program after a click in a menu.** It could happen when the mouse moved right after a click in a submenu, such as the color tags.
 - **Two files with the same name no longer replace each other.** When both came from different subfolders and were copied or moved together, the second one quietly took the place of the first. Now the next one gets a number, such as "(1)".
 - **Photos of an iPhone (HEIC) open** in Quick Look and in the preview pane. The two packages of Ubuntu that this needs are installed together with the app.
 
