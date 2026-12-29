@@ -18,6 +18,8 @@
 #import "MGUpdateBar.h"
 #import "MGMain.h"
 #import "MGPhoneWindow.h"
+#import "MGPhotoFolder.h"
+#import "MGPhotoTable.h"
 #import "MGPhone.h"
 #import "MGPhoneSpace.h"
 #import "MGFetched.h"
@@ -1274,6 +1276,7 @@ static void ShowRoom(int64_t room) {
 }
 
 @interface MGPhoneWindow (Pages)
+- (void)usePhone:(id<MGPhotoSource>)phone;
 - (void)buildWork:(NSString *)problem paused:(BOOL)paused checking:(BOOL)checking;
 @end
 
@@ -1381,6 +1384,13 @@ static void EachPhonePage(MGDemoPhone *phone, void (^look)(NSWindow *w, NSString
     [app photosFrom:phone];
     ShowRoom(900LL << 30);
     look(PhoneWindow(), @"phone-choice");
+    NSSegmentedControl *views = Labelled(PhoneWindow().contentView, NSSegmentedControl.class, L(@"View"));
+    views.selectedSegment = 1;
+    [views sendAction:views.action to:views.target];
+    look(PhoneWindow(), @"phone-table");
+    views = Labelled(PhoneWindow().contentView, NSSegmentedControl.class, L(@"View"));
+    views.selectedSegment = 0;
+    [views sendAction:views.action to:views.target];
     // Room for only a part, and another disk for all
     MGTarget *target = [PhoneWindow().windowController valueForKey:@"target"];
     target.room = (MGRoom){ 60LL << 30, 4096, INT64_MAX, 10LL << 30 };
@@ -1591,6 +1601,99 @@ static void TestPhonePanel(void) {
     bar.phones = @[];
 }
 
+/// Every file in one table: one choice in two views, filters that hide and never drop, and single photos.
+static void TestPhotoTable(MGDemoPhone *phone) {
+    MGPhoneWindow *w = PhoneWindow().windowController;
+    NSUInteger (^chosen)(void) = ^NSUInteger { return ((MGPlan *)[w valueForKey:@"plan"]).chosen.count; };
+    void (^view)(NSInteger) = ^(NSInteger n) {
+        NSSegmentedControl *c = Labelled(w.window.contentView, NSSegmentedControl.class, @"View");
+        c.selectedSegment = n;
+        [c sendAction:c.action to:c.target];
+    };
+    CHECK(chosen() == 30);
+    view(1);
+    MGPhotoTable *table = [w valueForKey:@"table"];
+    NSTableView *list = table.table;
+    NSString *(^name)(NSInteger) = ^(NSInteger row) { return ((NSTableCellView *)[list viewAtColumn:1 row:row makeIfNecessary:YES]).textField.stringValue; };
+    CHECK(table && list.numberOfRows == 30 && chosen() == 30 && [name(0) isEqualToString:@"IMG_0030.HEIC"]);   // the largest on top
+    ShotOf(w.window, @"phone-table");
+    // The box of a line, and all boxes of a selection.
+    [(NSButton *)[list viewAtColumn:0 row:0 makeIfNecessary:YES] performClick:nil];
+    CHECK(chosen() == 29 && ![table.chosen containsIndex:29]);
+    [list selectRowIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 3)] byExtendingSelection:NO];
+    [(NSButton *)[list viewAtColumn:0 row:2 makeIfNecessary:YES] performClick:nil];
+    CHECK(chosen() == 26);
+    // What a filter hides stays chosen, and the window says so.
+    NSSearchField *search = Labelled(table, NSSearchField.class, @"Search in names");
+    search.stringValue = @"img_000";
+    [search sendAction:search.action to:search.target];
+    CHECK(list.numberOfRows == 9 && chosen() == 26 && Says(w.window, @"Chosen but not shown now: 17."));
+    [list selectAll:nil];   // all of them are chosen, so none is any more
+    CHECK(chosen() == 17);
+    [list selectAll:nil];
+    CHECK(chosen() == 26);
+    search.stringValue = @"";
+    [search sendAction:search.action to:search.target];
+    NSButton *films = ButtonNamed(table, @"Videos"), *photos = ButtonNamed(table, @"Photos"), *without = ButtonNamed(table, @"Without a copy");
+    [films performClick:nil];
+    CHECK(!list.numberOfRows);
+    [photos performClick:nil];   // both are the same as none
+    CHECK(list.numberOfRows == 30);
+    [films performClick:nil];
+    [photos performClick:nil];
+    [without performClick:nil];
+    CHECK(list.numberOfRows == 30);
+    [without performClick:nil];
+    NSPopUpButton *sizes = Labelled(table, NSPopUpButton.class, @"Size"), *places = Labelled(table, NSPopUpButton.class, @"Folder");
+    [sizes selectItemAtIndex:1];
+    [sizes sendAction:sizes.action to:sizes.target];
+    CHECK(!list.numberOfRows && chosen() == 26);
+    [sizes selectItemAtIndex:0];
+    [sizes sendAction:sizes.action to:sizes.target];
+    CHECK(places.numberOfItems == 2);
+    [places selectItemAtIndex:1];
+    [places sendAction:places.action to:places.target];
+    CHECK(list.numberOfRows == 30);
+    // A click on a heading sorts.
+    list.sortDescriptors = @[[NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES]];
+    CHECK([name(0) isEqualToString:@"IMG_0001.HEIC"] && [name(29) isEqualToString:@"IMG_0030.HEIC"]);
+    // The other view shows the folders, and what was chosen here is still there.
+    view(0);
+    CHECK(![w valueForKey:@"table"] && chosen() == 30);
+    view(1);
+    CHECK(chosen() == 26);
+    view(0);
+    // A folder is a source as well. Its copies may not go into itself.
+    NSString *card = P(NSTemporaryDirectory(), NSUUID.UUID.UUIDString);
+    [NSFileManager.defaultManager createDirectoryAtPath:P(card, @"DCIM/100CARD") withIntermediateDirectories:YES attributes:nil error:nil];
+    for (int i = 0; i < 3; i++) [[NSMutableData dataWithLength:5000 + i] writeToFile:P(card, ([NSString stringWithFormat:@"DCIM/100CARD/P%d.JPG", i])) atomically:NO];
+    [@"x" writeToFile:P(card, @"notes.txt") atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [w usePhone:[MGPhotoFolder at:card]];
+    UNTIL(chosen() == 3);
+    [w setValue:P(card, @"copies") forKey:@"folder"];
+    [w performSelector:@selector(count)];
+    CHECK(!ButtonNamed(w.window.contentView, @"Copy and verify").enabled && Says(w.window, @"The copies cannot go into the folder that they come from."));
+    NSString *to = P(NSTemporaryDirectory(), NSUUID.UUID.UUIDString);
+    [w setValue:to forKey:@"folder"];
+    [w setValue:@(MGLayoutNone) forKey:@"layout"];
+    [w performSelector:@selector(readFolder)];
+    UNTIL([w valueForKey:@"target"] && ButtonNamed(w.window.contentView, @"Copy and verify").enabled);
+    MGPlan *plan = [w valueForKey:@"plan"];
+    CHECK(plan.chosen.count == 3);
+    [ButtonNamed(w.window.contentView, @"Copy and verify") performClick:nil];
+    UNTIL(Exists(P(to, @"P0.JPG")) && Exists(P(to, @"P2.JPG")) && !MGPhoneWork.shared.running.count);
+    CHECK([[NSData dataWithContentsOfFile:P(to, @"P1.JPG")] isEqualToData:[NSData dataWithContentsOfFile:P(card, @"DCIM/100CARD/P1.JPG")]] && Exists(P(card, @"DCIM/100CARD/P1.JPG")));
+    [PhoneWindow() performClose:nil];
+    UNTIL(!PhoneWindow());
+    [NSFileManager.defaultManager removeItemAtPath:card error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:to error:nil];
+    [NSFileManager.defaultManager removeItemAtPath:MGJournal.folder error:nil];
+    [app photosFrom:phone];
+    UNTIL(ButtonNamed(PhoneWindow().contentView, @"Copy and verify").enabled);
+    [(NSPopUpButton *)[PhoneWindow().windowController valueForKey:@"layouts"] selectItemWithTag:MGLayoutNone];
+    [PhoneWindow().windowController setValue:@(MGLayoutNone) forKey:@"layout"];
+}
+
 static void TestPhotos(void) {
     MGDemoPhone *phone = [MGDemoPhone new];
     MGSidebar *bar = [app valueForKey:@"sidebar"];
@@ -1622,6 +1725,9 @@ static void TestPhotos(void) {
     [check performClick:nil];
     CHECK(!copy.enabled && Says(PhoneWindow(), @"Choose at least one folder."));
     [check performClick:nil];
+    CHECK(copy.enabled);
+    TestPhotoTable(phone);
+    copy = ButtonNamed(PhoneWindow().contentView, @"Copy and verify");
     CHECK(copy.enabled);
     NSUInteger (^count)(void) = ^NSUInteger { NSUInteger n = 0; for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:to]) n += [f hasSuffix:@".HEIC"]; return n; };
     [copy performClick:nil];
@@ -2821,6 +2927,19 @@ static void TestServer(void) {
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     [app.right focusList];
+    Shot(@"server-panel");
+    // Without a connection the last list stays, in grey, with a way back.
+    [server disconnect];
+    site.port = 1; site.password = @"p\"a\\ss";
+    NSUInteger before = app.right.items.count;
+    [app.right reload];
+    __block NSButton *again;
+    UNTIL((again = ButtonNamed(app.right, @"Connect Again")) && !again.hiddenOrHasHiddenAncestor);
+    CHECK(!Sheet() && app.right.items.count == before && app.right.place.server);
+    Shot(@"server-lost");
+    site.port = port.integerValue;
+    [again performClick:nil];
+    UNTIL(again.hiddenOrHasHiddenAncestor && server.isConnected);
 
     // The sidebar and the list of disks know the server; leaving it sends the panels home.
     CHECK([[[Sidebar() valueForKey:@"servers"] valueForKey:@"key"] isEqual:@[space.key]]);
@@ -2850,6 +2969,7 @@ static void TestServer(void) {
     };
     ask(@"The authenticity of host 'example.org (192.0.2.1)' can't be established.\nED25519 key fingerprint is SHA256:abcDEF123.\nAre you sure you want to continue connecting (yes/no/[fingerprint])? ");
     UNTIL(Sheet() && Holds(Sheet().contentView, @"First connection to example.org") && Holds(Sheet().contentView, @"SHA256:abcDEF123"));
+    Shot(@"server-key");
     CHECK(![ButtonNamed(Sheet().contentView, @"Connect").keyEquivalent isEqualToString:@"\r"]);
     Press(@"Cancel");
     UNTIL([said isEqualToString:@"refused"]);
@@ -2906,6 +3026,7 @@ static void TestServer(void) {
     secret.stringValue = @"wrong";
     grid.opened(0);
     UNTIL(Holds(Sheet().contentView, @"did not accept the user name"));
+    Shot(@"server-window");
     CHECK([secret.stringValue isEqualToString:@"wrong"] && ButtonNamed(Sheet().contentView, @"Connect").enabled);
     secret.stringValue = @"p\"a\\ss";
     grid.opened(0);

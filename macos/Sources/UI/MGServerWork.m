@@ -498,15 +498,13 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
 - (void)upload:(NSString *)file as:(NSString *)path stat:(struct stat)st {
     BOOL own = [path isEqualToString:_path];
     MGMain *app = _app;
-    MGJob *job = [MGTransfer transfer:@[file] to:path.stringByDeletingLastPathComponent move:NO conflict:own ? MGConflictReplace : MGConflictSkip completion:^(MGJob *j) {
+    [app.queue add:[MGTransfer transfer:@[file] to:path.stringByDeletingLastPathComponent move:NO conflict:own ? MGConflictReplace : MGConflictSkip completion:^(MGJob *j) {
         if (j.state != MGJobDone || j.errorCount) {
             if ([j.detail containsString:[MGServer unsafe:path.lastPathComponent]]) [self offerOverwrite:st]; else [self failed:j.detail ?: @""];
             return;
         }
         [self landed:path stat:st];
-    }];
-    job.title = [NSString stringWithFormat:L(@"Saved on the server: %@"), path.lastPathComponent];
-    [app.queue add:job];
+    }]];
 }
 
 - (void)landed:(NSString *)path stat:(struct stat)st {
@@ -516,7 +514,9 @@ static BOOL Same(struct stat a, struct stat b) { return a.st_size == b.st_size &
         self->_path = path;
         if (now) { self->_size = now->size; self->_modified = now->modified; }
         [self note:st];
-        [MGEditor tell:[NSString stringWithFormat:L(@"Saved on the server: %@"), self.name] bad:NO about:self->_here];
+        NSString *text = [NSString stringWithFormat:L(@"Saved on the server: %@"), self.name];
+        if ([MGEditor windowOf:self->_here]) [MGEditor tell:text bad:NO about:self->_here];
+        else [self->_app toast:text];
         for (MGPanel *p in self->_app ? @[self->_app.left, self->_app.right] : @[]) if ([p.path isEqualToString:path.stringByDeletingLastPathComponent]) [p reload];
         [self goOn];
     });

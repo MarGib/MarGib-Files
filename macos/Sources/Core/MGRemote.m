@@ -99,7 +99,7 @@ static void AddOption(NSMutableString *config, NSString *key, NSString *value) {
 static NSError *Problem(int code, NSString *text) {
     NSInteger meaning = code == 67 ? MGSftpWrongLogin : code == 5 || code == 6 || code == 7 || code == 28 ? MGSftpNoServer : 0;
     if (!meaning) return MGError(text);
-    return [NSError errorWithDomain:MGSftpDomain code:meaning userInfo:@{ NSLocalizedDescriptionKey: meaning == MGSftpWrongLogin ? L(@"The server did not accept the user name or the password.") : text }];
+    return [NSError errorWithDomain:MGSftpDomain code:meaning userInfo:@{ NSLocalizedDescriptionKey: meaning == MGSftpWrongLogin ? L(@"The server did not accept the user name or the password.") : L(@"The server does not answer.") }];
 }
 
 + (NSError *)errorOf:(MGProcess *)p { return p.status ? Problem(p.status, p.errorText.length ? p.errorText : [NSString stringWithFormat:@"curl: %d", p.status]) : nil; }

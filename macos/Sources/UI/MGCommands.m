@@ -480,7 +480,7 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     MGServerSpace *server = panel.place.server;
     NSMutableSet *names = [NSMutableSet set];
     for (MGItem *it in server ? panel.items : nil) [names addObject:it->name];
-    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value] like:folder taken:^BOOL(NSString *p) { return server ? [names containsObject:p.lastPathComponent] : [MGFileOps exists:p]; }].lastPathComponent;
+    value = [MGFileOps freePathFor:[folder stringByAppendingPathComponent:value] like:@"" taken:^BOOL(NSString *p) { return server ? [names containsObject:p.lastPathComponent] : [MGFileOps exists:p]; }].lastPathComponent;
     MGPrompt(self.window, title, server ? [server addressOf:folder] : folder, value, L(@"Create"), NO, ^(NSString *name) {
         NSError *error = [MGFileOps validateName:name];
         NSString *path = [folder stringByAppendingPathComponent:name];

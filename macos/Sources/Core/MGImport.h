@@ -47,6 +47,8 @@ typedef NS_ENUM(NSInteger, MGPhoneState) {
 @optional
 /// A small picture that the phone has ready.
 - (NSData *)pictureOf:(MGPhoto *)photo;
+/// What to tell while it is away; otherwise it is a phone.
+@property (readonly) NSString *awayText;
 @end
 
 /// What to tell the user while copying waits; nil when ready.
