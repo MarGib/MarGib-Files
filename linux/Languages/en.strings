@@ -624,6 +624,7 @@
 "The chosen folders have no such files from this time." = "The chosen folders have no such files from this time.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "The connection was lost. The file is safe, but it may be called now: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";

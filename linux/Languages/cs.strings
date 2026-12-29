@@ -624,6 +624,7 @@
 "The chosen folders have no such files from this time." = "Vybrané složky neobsahují žádné takové soubory z tohoto období.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "Spojení se přerušilo. Soubor je v bezpečí, ale teď se možná jmenuje: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";

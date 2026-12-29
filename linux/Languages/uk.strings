@@ -624,6 +624,7 @@
 "The chosen folders have no such files from this time." = "У вибраних папках немає таких файлів за цей період.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "З’єднання розірвано. Файл у безпеці, але тепер він може називатися: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";

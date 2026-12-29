@@ -1,6 +1,6 @@
 //! Copying and moving with progress, pause and undo. One bad file does not stop the rest.
 
-use crate::disks::{disk_of, is_built_in, same_disk, space};
+use crate::disks::{disk_of, is_built_in, is_near, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
@@ -380,7 +380,7 @@ impl Run<'_> {
             // Files from different folders may get one name; some disks do not tell capital letters either
             let same = taken.entry(glib::casefold(task.to.to_string_lossy())).or_default();
             let is_taken = same.iter().any(|(path, disk, number)| *path == task.to || (*disk, *number) == (there.dev(), there.ino()));
-            if is_taken {
+            if is_taken || is_same_file(&task.from, &task.to) {
                 continue;
             }
             same.push((task.to.clone(), there.dev(), there.ino()));
@@ -425,14 +425,18 @@ impl Run<'_> {
             // What came during the job was not part of the question, so it stays
             let choice = if task.meets_old { choice } else { Choice::KeepBoth };
             let older_only = choice == Choice::ReplaceOlder && task.info.mtime() <= there.mtime();
-            if choice == Choice::Skip || older_only || (moves && is_same_file(&task.from, &to)) {
+            if choice == Choice::Skip || older_only || is_same_file(&task.from, &to) {
                 return Ok(());
             }
-            if choice == Choice::KeepBoth || there.is_dir() {
+            if choice == Choice::KeepBoth || there.is_dir() || self.leads_to(task, &there) {
                 to = free_name(&to);
             } else {
                 replace = true;
             }
+        }
+        // One file can be on two disks for the system, when a server is this computer or a disk is attached twice
+        if replace && task.info.dev() != task.to.symlink_metadata()?.dev() && files::is_hidden_same(&task.from, &to)? {
+            return Ok(());
         }
         // The file that is replaced waits in the Trash where its disk has one, otherwise it is swapped in one step
         let mut kept = None;
@@ -440,6 +444,10 @@ impl Run<'_> {
             kept = Some(bin.clone());
             self.undo.push(Step::Trashed { from: to.clone(), bin });
             replace = false;
+        }
+        // Without a Trash nothing would bring the file back if it was the one that is being moved
+        if replace && moves && files::is_hidden_same(&task.from, &to)? {
+            return Ok(());
         }
         if let Err(e) = self.put(task, &to, replace) {
             // What was put aside comes back
@@ -455,6 +463,15 @@ impl Run<'_> {
             self.undo.push(Step::Created { from: Some(task.from.clone()), to, is_folder: false, bin: None });
         }
         Ok(())
+    }
+
+    /// Whether a link would take the place of the file that it leads to. With a server nobody can tell, so any file stays.
+    fn leads_to(&self, task: &Task, there: &Metadata) -> bool {
+        if there.is_symlink() || !(task.info.is_symlink() || task.link.is_some()) {
+            return false;
+        }
+        let is_target = task.from.metadata().is_ok_and(|m| (m.dev(), m.ino()) == (there.dev(), there.ino()));
+        is_target || !(is_near(&task.from) && is_near(&task.to)) && !matches!(links::target(&task.to), Ok(Some(_)))
     }
 
     fn put(&mut self, task: &Task, to: &Path, replace: bool) -> Result<()> {
@@ -517,7 +534,11 @@ impl Run<'_> {
                 let _ = std::fs::set_permissions(&task.to, std::fs::Permissions::from_mode(task.info.mode() & 0o7777));
             }
             if self.job.moves {
-                let _ = std::fs::remove_dir(&task.from); // refuses when something is still inside
+                let is_gone = std::fs::remove_dir(&task.from).is_ok(); // refuses when something is still inside
+                // An empty folder that a server shows under both paths went away with its other name
+                if is_gone && !task.made && links::is_there(&task.to).is_ok_and(|there| !there) {
+                    let _ = files::make_folder(&task.to);
+                }
             }
         }
     }
