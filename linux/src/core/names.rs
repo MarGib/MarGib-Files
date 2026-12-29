@@ -1,7 +1,7 @@
 //! Names, sizes, dates and patterns.
 
-use crate::place;
 use crate::text::{self, t};
+use crate::{place, sites};
 use gtk::glib;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -181,6 +181,12 @@ pub fn display_name(path: &Path) -> String {
     if let Some(place) = place::of(path) {
         let is_top = path == Path::new(place.key());
         return if is_top { place.name() } else { place.title(path.file_name().unwrap_or_default()).into_owned() };
+    }
+    // The top of a server that is not attached now
+    if path.parent().is_some_and(|p| p.ends_with("gvfs"))
+        && let Some(address) = sites::address_of(path)
+    {
+        return sites::host_of(&address).into();
     }
     path.file_name().map_or_else(|| path.display().to_string(), |n| n.to_string_lossy().into_owned())
 }

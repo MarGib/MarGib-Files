@@ -5,7 +5,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::*;
 use margib_core::theme::{self, Color, Kind, Theme};
 use margib_core::transfer::{Choice, Job, Source};
-use margib_core::{Cancel, archive, files, sizes, trash};
+use margib_core::{Cancel, archive, files, sizes, textfile, trash, unsent};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -306,11 +306,60 @@ fn a_failed_result_leaves_nothing() {
     assert_eq!(fs::read_dir(&p.at).unwrap().count(), 0);
 }
 
+/// Ends the copying once, and does something before it goes on.
+struct Break<'a> {
+    at: i64,
+    seen: Vec<i64>,
+    meanwhile: Option<Box<dyn FnOnce() + 'a>>,
+}
+
+impl files::Watch for Break<'_> {
+    fn progress(&mut self, done: i64) -> margib_core::Result<()> {
+        self.seen.push(done);
+        if done >= self.at && self.meanwhile.is_some() { margib_core::fail("Cancelled") } else { Ok(()) }
+    }
+    fn again(&mut self, why: margib_core::Error) -> margib_core::Result<()> {
+        self.meanwhile.take().map(|act| act()).ok_or(why)
+    }
+}
+
+#[test]
+fn an_interrupted_copy_goes_on() {
+    const MB: usize = 1 << 20;
+    let p = place("again");
+    let (from, to, part) = (p.path("big"), p.path("copy"), p.path("copy.mgpart"));
+    let text: Vec<u8> = (0..40 * MB).map(|n| (n / 7 + n / 4099) as u8).collect();
+    let newer: Vec<u8> = text.iter().map(|b| b ^ 1).collect();
+    let copy = |meanwhile: Box<dyn FnOnce() + '_>| {
+        fs::write(&from, &text).unwrap();
+        let _ = fs::remove_file(&to);
+        let mut watch = Break { at: 20 * MB as i64, seen: Vec::new(), meanwhile: Some(meanwhile) };
+        files::copy_file(&from, &to, files::Copy::default(), &Cancel::default(), &mut watch).unwrap();
+        assert!(fs::read(&to).unwrap() == fs::read(&from).unwrap() && !part.exists());
+        watch.seen.windows(2).all(|w| w[0] < w[1])
+    };
+    assert!(copy(Box::new(|| {})), "goes on from where it ended");
+    assert!(!copy(Box::new(|| fs::write(&from, &newer).unwrap())), "another file is copied from its beginning");
+    let damage = || {
+        let mut bytes = fs::read(&part).unwrap();
+        let last = bytes.len() - 9;
+        bytes[last] ^= 1;
+        fs::write(&part, bytes).unwrap();
+    };
+    assert!(!copy(Box::new(damage)), "so is one whose copy is damaged");
+    assert!(!copy(Box::new(|| fs::remove_file(&part).unwrap())), "or gone");
+    // Without anybody who would connect again nothing is left behind
+    let mut stop = |done: i64| if done > 0 { margib_core::fail("Cancelled") } else { Ok(()) };
+    fs::remove_file(&to).unwrap();
+    assert!(files::copy_file(&from, &to, files::Copy::default(), &Cancel::default(), &mut stop).is_err());
+    assert!(!to.exists() && !part.exists());
+}
+
 #[test]
 fn folders_are_compared() {
     let p = place("compare");
     p.write("l/same", "1");
-    files::copy_file(&p.path("l/same"), &p.path("same"), files::Copy::default(), &Cancel::default(), &mut |_| Ok(())).unwrap();
+    files::copy_file(&p.path("l/same"), &p.path("same"), files::Copy::default(), &Cancel::default(), &mut |_: i64| Ok(())).unwrap();
     fs::create_dir(p.path("r")).unwrap();
     fs::rename(p.path("same"), p.path("r/same")).unwrap();
     p.write("l/only", "1");
@@ -506,4 +555,20 @@ fn order_is_kept_in_settings() {
         }
     }
     assert_eq!(Sort::read("", true), None);
+}
+
+#[test]
+fn a_draft_waits_for_its_server() {
+    let place = place("draft");
+    let path = place.write("two\nlines.txt", "there");
+    let before = textfile::modified(&path);
+    let draft = unsent::Draft::new(&path, b"mine", before).unwrap();
+    assert!(!draft.is_there());
+    // As after the next start of the program
+    let left = unsent::left().into_iter().find(|d| d.path == path).unwrap();
+    assert_eq!((fs::read(left.file()).unwrap(), left.before), (b"mine".to_vec(), before));
+    left.send(&path).unwrap();
+    assert!(left.is_there());
+    left.discard();
+    assert!(!draft.file().exists() && unsent::left().iter().all(|d| d.path != path));
 }

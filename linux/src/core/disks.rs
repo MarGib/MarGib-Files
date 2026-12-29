@@ -113,7 +113,7 @@ pub fn is_folder(path: &Path) -> bool {
 }
 
 /// The folder of a server. All servers are one disk for the system.
-fn server_of(path: &Path) -> Option<PathBuf> {
+pub fn server_of(path: &Path) -> Option<PathBuf> {
     let at = path.components().position(|c| c.as_os_str() == "gvfs")?;
     Some(path.components().take(at + 2).collect())
 }

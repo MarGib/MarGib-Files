@@ -11,14 +11,17 @@ use super::{App, commands, dialogs, icon_button, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::lines::{self, Tool};
-use margib_core::names::{grouped, size_text};
+use margib_core::names::{display_name, grouped, size_text};
+use margib_core::sites;
 use margib_core::syntax::{Language, detect};
 use margib_core::text::{t, tf};
 use margib_core::textfile::{self, ENCODINGS, Encoding, LineEnd, TextFile};
 use margib_core::theme::Color;
+use margib_core::unsent::Draft;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 /// Larger files are shown only in part, and only for reading.
@@ -83,6 +86,8 @@ pub struct Editor {
     /// The part of the text to search, kept by marks so it moves with changes
     within: RefCell<Option<(gtk::TextMark, gtk::TextMark)>>,
     wait: Cell<u32>,
+    /// What the server does not have yet
+    draft: RefCell<Option<Arc<Draft>>>,
 }
 
 fn tool_button(symbol: &str, title: &str, keys: &str) -> gtk::Button {
@@ -148,6 +153,7 @@ impl Editor {
             found: Default::default(),
             within: Default::default(),
             wait: Default::default(),
+            draft: Default::default(),
             file: RefCell::new(file),
         });
         editor.build();
@@ -345,7 +351,13 @@ impl Editor {
 
     fn show_title(&self) {
         let sign = if self.view.buffer().is_modified() { "● " } else { "" };
-        super::viewer::set_title(&self.window, &format!("{sign}{}", self.name()));
+        super::viewer::set_title(
+            &self.window,
+            &match sites::address_of(&self.path) {
+                Some(address) => format!("{sign}{}", tf("{0} on {1}", &[&self.name(), &sites::host_of(&address)])),
+                None => format!("{sign}{}", self.name()),
+            },
+        );
     }
 
     fn show_status(&self) {
@@ -393,15 +405,14 @@ impl Editor {
             let file = self.file.borrow();
             (file.modified, file.encoding, file.line_end)
         };
+        let on_server = sites::address_of(&self.path).is_some();
         let path = self.path.clone();
-        let now = background(move || textfile::modified(&path)).await;
-        if now.is_some()
-            && now != before
-            && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await
-        {
+        // The one on a server is compared when it is replaced
+        let is_replaced = !on_server && background(move || textfile::modified(&path)).await.is_some_and(|now| Some(now) != before);
+        let text = self.view.text();
+        if is_replaced && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await {
             return false;
         }
-        let text = self.view.text();
         if encoding.encode(&text).is_none() {
             let question = match encoding.first_missing(&text) {
                 Some((sign, line)) => tf("“{0}” in line {1} does not exist in {2}.", &[&sign, &line, &encoding.name()]),
@@ -413,6 +424,12 @@ impl Editor {
             encoding = Encoding::Utf8;
         }
         let path = self.path.clone();
+        if on_server {
+            let (own, text) = (path.clone(), text.clone());
+            if let Ok(draft) = background(move || Draft::new(&own, &textfile::bytes(&text, encoding, line_end)?, before)).await {
+                return self.send(draft, encoding).await;
+            }
+        }
         // What is typed while a slow disk writes would be taken for saved
         self.view.set_editable(false);
         let saved = background(move || textfile::save(&path, &text, encoding, line_end)).await;
@@ -422,18 +439,44 @@ impl Editor {
                 let mut file = self.file.borrow_mut();
                 (file.modified, file.encoding) = (modified, encoding);
                 drop(file);
-                self.view.buffer().set_modified(false);
-                self.show_status();
-                self.say(&tf("Saved: {0}", &[&title]));
-                self.app.viewers.borrow().iter().for_each(|v| v.describe(""));
-                (0..2).for_each(|side| self.app.reload(side));
+                self.saved(&title);
                 true
             }
             Err(e) => {
-                dialogs::info(&self.window, &title, &e.to_string());
+                dialogs::info(&self.window, if on_server { t("Not saved on the server") } else { &title }, &e.to_string());
                 false
             }
         }
+    }
+
+    /// Whether the server has the text now. Until then it waits on this computer as well.
+    async fn send(self: &Rc<Self>, draft: Draft, encoding: Encoding) -> bool {
+        let draft = Arc::new(draft);
+        if let Some(old) = self.draft.replace(Some(draft.clone())) {
+            old.discard();
+        }
+        self.view.set_editable(false);
+        let sent = self.app.send_draft(&self.window, &draft).await;
+        self.view.set_editable(self.editing.get());
+        let Some(path) = sent else { return false };
+        self.draft.take();
+        // Under another name it is another file, and the window stays with its own
+        if path == self.path {
+            let own = path.clone();
+            let modified = self.app.work_at(&path, move || textfile::modified(&own)).await;
+            let mut file = self.file.borrow_mut();
+            (file.modified, file.encoding) = (modified, encoding);
+        }
+        self.saved(&display_name(&path));
+        true
+    }
+
+    fn saved(&self, name: &str) {
+        self.view.buffer().set_modified(false);
+        self.show_status();
+        self.say(&tf("Saved: {0}", &[&name]));
+        self.app.viewers.borrow().iter().for_each(|v| v.describe(""));
+        (0..2).for_each(|side| self.app.reload(side));
     }
 
     pub fn is_changed(&self) -> bool {
@@ -454,7 +497,12 @@ impl Editor {
         made[2].grab_focus();
         match receiver.await {
             Ok(true) => self.save().await,
-            Ok(false) => true,
+            Ok(false) => {
+                if let Some(draft) = self.draft.take() {
+                    draft.discard();
+                }
+                true
+            }
             Err(_) => false,
         }
     }

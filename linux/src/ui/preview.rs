@@ -20,6 +20,8 @@ use std::time::Duration;
 
 const WIDTH: i32 = 300;
 const LARGEST_PICTURE: i32 = 560;
+/// Larger pictures of a server are fetched only with Space
+const LARGEST_FROM_SERVER: i64 = 5 << 20;
 const TEXT_BYTES: u64 = 16 << 10;
 
 /// What the table says about a file. A fact that is not known takes its line away.
@@ -86,6 +88,7 @@ impl App {
         preview.title.set_tooltip_text(Some(&readable(&path)));
         let is_folder = item.is_folder;
         let is_far = folder.place.is_some();
+        let bytes = item.size();
         let size = (item.size() >= 0).then(|| size_text(item.size()));
         let mut facts = [kind_text(&path, is_folder), size, None, None, None, Some(date_text(item.modified))];
         preview.show_facts(&facts);
@@ -94,6 +97,15 @@ impl App {
             glib::timeout_future(Duration::from_millis(60)).await;
             if app.preview.load.get() != load {
                 return;
+            }
+            let own = path.clone();
+            let on_server = !is_far && !gio::spawn_blocking(move || is_near(&own)).await.unwrap_or(true);
+            if on_server {
+                // Servers are asked only about the file where the cursor rests
+                glib::timeout_future(Duration::from_millis(240)).await;
+                if app.preview.load.get() != load {
+                    return;
+                }
             }
             if !is_far {
                 let own = path.clone();
@@ -111,7 +123,11 @@ impl App {
                 }
             }
             let mut found = Found::default();
-            if !is_folder && let Some(path) = app.local_file(&folder, n, false).await {
+            let is_heavy = on_server && bytes > LARGEST_FROM_SERVER && matches!(kind_of(&path), Kind::Img | Kind::Pdf);
+            if !is_folder
+                && !is_heavy
+                && let Some(path) = app.local_file(&folder, n, false).await
+            {
                 found = read(&path).await;
             }
             if app.preview.load.get() == load {

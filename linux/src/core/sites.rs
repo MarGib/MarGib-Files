@@ -2,6 +2,7 @@
 
 use crate::store::{read_lines, write_lines};
 use gtk::glib;
+use std::path::{Component, Path};
 
 const FILE: &str = "sites.ini";
 pub const PROTOCOLS: [&str; 3] = ["SFTP", "FTPS", "FTP"];
@@ -41,7 +42,7 @@ impl Site {
             _ => "ftp",
         };
         let host = if self.host.contains(':') && !self.host.starts_with('[') { format!("[{}]", self.host) } else { self.host.clone() };
-        let user = if self.is_anonymous() { String::new() } else { format!("{}@", glib::Uri::escape_string(&self.user, None, false)) };
+        let user = if self.user.is_empty() || self.is_anonymous() { String::new() } else { format!("{}@", glib::Uri::escape_string(&self.user, None, false)) };
         let port = if self.port == usual_port(&self.protocol) { String::new() } else { format!(":{}", self.port) };
         format!("{scheme}://{user}{host}{port}")
     }
@@ -50,8 +51,9 @@ impl Site {
         self.address() + &glib::Uri::escape_string(&self.folder, Some("/"), false)
     }
 
+    /// SFTP has no guests: without a name, the settings of ssh or the name of the account decide.
     pub fn is_anonymous(&self) -> bool {
-        self.user.is_empty() || self.user == "anonymous"
+        self.protocol != "SFTP" && (self.user.is_empty() || self.user == "anonymous")
     }
 }
 
@@ -84,9 +86,72 @@ pub fn share_address(text: &str) -> Option<String> {
     Some(format!("smb://{host}/{}", glib::Uri::escape_string(path.trim_end_matches('/'), Some("/"), false)))
 }
 
+/// The address of a path on a server that the system shows as a folder: `sftp://jan@example.org/folder/file`. It never holds a password.
+pub fn address_of(path: &Path) -> Option<String> {
+    let mut parts = path.components().skip_while(|c| c.as_os_str() != "gvfs").skip(1);
+    // "sftp:host=example.org,port=2222,user=jan", with the values written as in addresses
+    let (kind, rest) = parts.next()?.as_os_str().to_str()?.split_once(':')?;
+    let value = |key: &str| rest.split(',').find_map(|part| part.strip_prefix(key)?.strip_prefix('=')).filter(|v| !v.is_empty());
+    let (scheme, host, share) = match kind {
+        "sftp" | "ftp" | "ftps" | "ftpis" => (kind, value("host")?, String::new()),
+        "smb-share" => ("smb", value("server")?, format!("/{}", value("share")?)),
+        _ => return None,
+    };
+    let domain = value("domain").map(|d| format!("{d};")).unwrap_or_default();
+    let user = value("user").filter(|u| *u != "anonymous").map(|u| format!("{domain}{u}@")).unwrap_or_default();
+    let port = value("port").map(|p| format!(":{p}")).unwrap_or_default();
+    let host = glib::Uri::unescape_string(host, None)?;
+    let mut address = format!("{scheme}://{user}{host}{port}{share}");
+    for part in parts {
+        let Component::Normal(name) = part else { return None };
+        address.push('/');
+        address += &match name.to_str() {
+            Some(name) => glib::Uri::escape_string(name, None, true),
+            None => glib::Uri::escape_bytes(name.as_encoded_bytes(), None),
+        };
+    }
+    Some(address)
+}
+
+/// The name of the computer in an address.
+pub fn host_of(address: &str) -> &str {
+    let rest = address.split_once("://").map_or(address, |(_, rest)| rest);
+    let place = rest.split('/').next().unwrap_or(rest);
+    place.rsplit_once('@').map_or(place, |(_, host)| host)
+}
+
+/// Whether the text is an address of a server that can be opened.
+pub fn is_address(text: &str) -> bool {
+    ["sftp://", "ftp://", "ftps://", "ftpis://", "smb://"].iter().any(|s| text.starts_with(s) && text.len() > s.len())
+}
+
+/// The fingerprint in a question about the key of a server.
+pub fn fingerprint(question: &str) -> Option<&str> {
+    let start = &question[question.find("SHA256:")?..];
+    let end = start[7..].find(|c: char| !c.is_ascii_alphanumeric() && c != '+' && c != '/').map_or(start.len(), |n| n + 7);
+    (end > 7).then(|| &start[..end])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn addresses_of_paths() {
+        let of = |p: &str| address_of(Path::new(p));
+        assert_eq!(of("/run/user/1000/gvfs/sftp:host=example.org,user=jan/www/zdjęcia 1/a#b").as_deref(), Some("sftp://jan@example.org/www/zdjęcia%201/a%23b"));
+        assert_eq!(of("/run/user/1000/gvfs/ftp:host=%5B::1%5D,port=2121,user=anonymous").as_deref(), Some("ftp://[::1]:2121"));
+        assert_eq!(of("/run/user/1000/gvfs/smb-share:domain=firm,server=nas,share=my%20files,user=jan/a").as_deref(), Some("smb://firm;jan@nas/my%20files/a"));
+        assert!(of("/home/jan/gvfs").is_none() && of("/home/jan/gvfs/a").is_none() && of("/run/user/1000/gvfs/mtp:host=Pixel/DCIM").is_none());
+        assert_eq!(host_of("sftp://jan@example.org:2222/a@b"), "example.org:2222");
+        assert!(is_address("sftp://nas") && !is_address("sftp://") && !is_address("/sftp://nas"));
+    }
+
+    #[test]
+    fn keys_of_servers() {
+        assert_eq!(fingerprint("tożsamość to „ED25519 SHA256:wBZnPLRqi/dKu77+zhIRQDOk”. Jeśli"), Some("SHA256:wBZnPLRqi/dKu77+zhIRQDOk"));
+        assert!(fingerprint("differs from the key for the IP address").is_none() && fingerprint("SHA256:").is_none());
+    }
 
     #[test]
     fn addresses() {
@@ -95,6 +160,9 @@ mod tests {
         let site = Site { protocol: "FTPS".into(), port: 2121, user: String::new(), folder: "/".into(), ..site };
         assert_eq!(site.uri(), "ftps://example.org:2121/");
         assert_eq!(Site { host: "::1".into(), port: 990, ..site }.uri(), "ftpis://[::1]:990/");
+        // Without a name ssh decides, so nothing is sent
+        let own = Site { protocol: "SFTP".into(), host: "nas".into(), port: 22, folder: "/".into(), ..Default::default() };
+        assert!(own.uri() == "sftp://nas/" && !own.is_anonymous());
         assert_eq!(clean_host(" ftp://example.org/ ").as_deref(), Some("example.org"));
         assert!(clean_host("a b").is_none() && clean_host("-oProxy").is_none() && clean_host("x@y").is_none() && clean_host("").is_none());
         assert_eq!(share_address(r"\\server\My files").as_deref(), Some("smb://server/My%20files"));

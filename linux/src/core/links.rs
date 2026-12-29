@@ -1,13 +1,14 @@
 //! Links to folders on servers. The system shows them in its folder for servers as if they were the folders themselves, so
 //! whoever goes through a tree of folders would leave it through them. Only the service for servers tells what they are.
 
-use crate::disks::{is_near, mount_of};
-use crate::folder::entries;
+use crate::disks::{is_near, mount_of, server_of};
+use crate::folder::{Info, entries, look};
 use crate::{Cancel, Error, Result, fail};
 use gtk::{gio, glib, prelude::*};
 use rustix::fs::{Dir, FileType};
 use rustix::io::Errno;
 use std::ffi::CString;
+use std::os::fd::BorrowedFd;
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
 
@@ -46,6 +47,17 @@ pub fn target(path: &Path) -> Result<Option<PathBuf>> {
     Ok(is_link(&info).then(|| info.symlink_target().unwrap_or_default()))
 }
 
+/// The file that a link leads to in the end, on a disk and on a server.
+pub fn real(path: &Path) -> PathBuf {
+    let mut path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    for _ in 0..8 {
+        let Ok(Some(target)) = target(&path) else { break };
+        let folder = if target.is_absolute() { server_of(&path) } else { path.parent().map(Into::into) };
+        path = folder.unwrap_or_default().join(target.strip_prefix("/").unwrap_or(&target));
+    }
+    path
+}
+
 /// Asks the server itself, because the system remembers its files for a moment. It asks anew when a file is opened.
 pub fn is_there(path: &Path) -> Result<bool> {
     let Some(file) = on_server(path)? else {
@@ -57,6 +69,32 @@ pub fn is_there(path: &Path) -> Result<bool> {
         Err(e) if e.matches(gio::IOErrorEnum::NotFound) => Ok(false),
         answer => answer.map(|_| true).map_err(error),
     }
+}
+
+/// Everything in a folder of a server, in one answer of the server. The system would ask it about every file, and would
+/// show links to folders as folders.
+pub fn list(folder: &Path, fd: BorrowedFd, cancel: &Cancel) -> Option<Vec<(CString, Info)>> {
+    let file = on_server(folder).ok()??;
+    let asked = format!("{ASKED},standard::size,time::modified,unix::mode");
+    let mut all = Vec::new();
+    for info in file.enumerate_children(&asked, OWN, NOTHING).ok()? {
+        let info = info.ok()?;
+        if cancel.is_set() {
+            break;
+        }
+        let name = CString::new(info.name().into_os_string().into_vec()).ok()?;
+        let is_link = is_link(&info);
+        let told = if is_link { look(fd, &name).unwrap_or_default() } else { of_server(&info) };
+        all.push((name, Info { is_link, ..told }));
+    }
+    Some(all)
+}
+
+fn of_server(info: &gio::FileInfo) -> Info {
+    let kind = if info.file_type() == gio::FileType::Directory { FileType::Directory } else { FileType::RegularFile };
+    // Servers of Windows know no rights
+    let mode = Some(info.attribute_uint32("unix::mode")).filter(|m| *m != 0).unwrap_or(kind.as_raw_mode() | 0o700);
+    Info { mode, size: info.size(), modified: info.attribute_uint64("time::modified") as i64, is_link: false }
 }
 
 /// The names in an open folder with their types. A link is always a link here.
@@ -109,6 +147,11 @@ pub fn delete_alone(path: &Path) -> bool {
 /// folder leads, so the user has to know it before the folder is deleted.
 pub fn is_silent(path: &Path) -> bool {
     path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("smb-share:")) && !is_near(path)
+}
+
+/// Whether a link never looks like the file that it leads to. That is so on disks and on servers with SFTP.
+pub fn are_known(path: &Path) -> bool {
+    path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("sftp:")) || is_near(path)
 }
 
 /// Deletes something on a server, and tells whether the path was on one. A link is removed itself.

@@ -150,7 +150,8 @@ progressbar.full progress { background: @bad; }
 .place-field { background: @input; border: 1px solid @control; border-radius: 6px; padding: 4px 10px; min-height: 22px; }
 .place-field icon { color: @accent; }
 .groups { background: @bg; color: @text; }
-.groups > row { padding: 4px 11px; }
+.groups > row { padding: 4px 11px; min-height: 22px; }
+.groups > row:nth-child(even) { background: @stripe; }
 .groups > row:hover { background: @hover; }
 .steps > .step-row { padding: 10px 12px; }
 .steps > .step-row:not(:first-child) { border-top: 1px solid @border; }

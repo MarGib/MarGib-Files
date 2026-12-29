@@ -3,6 +3,7 @@
 use crate::disks::{is_built_in, is_near};
 use crate::folder::entries;
 use crate::names::{exists, free_name};
+use crate::sites::address_of;
 use crate::text::tf;
 use crate::{Cancel, Error, Result, fail, links};
 use rustix::fs::{Advice, AtFlags, CWD, Dir, FileType, Mode, OFlags, RenameFlags, Timespec, Timestamps, XattrFlags};
@@ -23,8 +24,23 @@ const CHUNK: usize = 1 << 20;
 /// How much a slow disk may still have to write while copying goes on
 const WINDOW: i64 = 32 << 20;
 
-/// Gets the bytes copied so far. It may block to pause; an error ends the copying.
-pub type Progress<'a> = &'a mut dyn FnMut(i64) -> Result<()>;
+/// Whoever looks after the copying of one file.
+pub trait Watch {
+    /// Gets the bytes copied so far. It may block to pause; an error ends the copying.
+    fn progress(&mut self, done: i64) -> Result<()>;
+    /// Something went wrong. Ok means that a lost server is back, and that the copying goes on from where it ended.
+    fn again(&mut self, why: Error) -> Result<()> {
+        Err(why)
+    }
+}
+
+impl<F: FnMut(i64) -> Result<()>> Watch for F {
+    fn progress(&mut self, done: i64) -> Result<()> {
+        self(done)
+    }
+}
+
+pub type Progress<'a> = &'a mut dyn Watch;
 
 pub fn is_other_disk(e: &Error) -> bool {
     matches!(e, Error::Io(e) if e.raw_os_error() == Some(Errno::XDEV.raw_os_error()))
@@ -44,20 +60,24 @@ fn keep_attributes(from: &File, to: &File) {
     }
 }
 
-fn copy_bytes(from: &mut File, to: &mut File, size: i64, slow: bool, progress: Progress) -> Result<()> {
+/// `start` is how much the copy has already.
+fn copy_bytes(from: &mut File, to: &mut File, start: i64, size: i64, slow: bool, watch: Progress) -> Result<()> {
     // Some disks can use the same blocks for both files, then there is nothing to copy
-    if size > 0 && rustix::fs::ioctl_ficlone(&*to, &*from).is_ok() {
-        return progress(size);
+    if start == 0 && size > 0 && rustix::fs::ioctl_ficlone(&*to, &*from).is_ok() {
+        return watch.progress(size);
+    }
+    if start > 0 {
+        from.seek(std::io::SeekFrom::Start(start as u64))?;
     }
     let _ = rustix::fs::fadvise(&*from, 0, None, Advice::Sequential);
-    let mut done = 0;
+    let mut done = start;
     let mut buffer = Vec::new();
     loop {
         let count = if buffer.is_empty() {
             match rustix::fs::copy_file_range(&*from, None, &*to, None, if slow { CHUNK } else { 8 * CHUNK }) {
                 Err(Errno::INTR) => continue,
                 Err(e @ (Errno::NOSPC | Errno::IO | Errno::DQUOT)) => return Err(e.into()),
-                Err(e) if done > 0 => return Err(e.into()),
+                Err(e) if done > start => return Err(e.into()),
                 // Not every disk can do it, and files made up by the kernel seem to be empty
                 Err(_) => 0,
                 Ok(n) => n,
@@ -71,7 +91,7 @@ fn copy_bytes(from: &mut File, to: &mut File, size: i64, slow: bool, progress: P
             n
         };
         if count == 0 {
-            if done == 0 && buffer.is_empty() {
+            if done == start && buffer.is_empty() {
                 buffer = vec![0; CHUNK];
                 continue;
             }
@@ -83,7 +103,7 @@ fn copy_bytes(from: &mut File, to: &mut File, size: i64, slow: bool, progress: P
         if slow && before / WINDOW != done / WINDOW {
             to.sync_data()?;
         }
-        progress(done)?;
+        watch.progress(done)?;
     }
 }
 
@@ -169,8 +189,58 @@ pub struct Copy {
     pub verify: bool,
 }
 
+/// A smaller file is copied from its beginning again.
+const WORTH_KEEPING: u64 = 5 << 20;
+
+/// A copy that has been started.
+struct Begun {
+    info: std::fs::Metadata,
+    /// It was about to get its name, and nobody knows whether it has it
+    is_named: bool,
+}
+
+fn is_unchanged(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    (a.len(), a.mtime(), a.mtime_nsec()) == (b.len(), b.mtime(), b.mtime_nsec())
+}
+
+/// How many bytes of an interrupted copy are good. Its end is compared, because it may not have arrived as it was sent.
+fn kept(from: &Path, part: &Path, size: u64) -> Result<u64> {
+    let length = part.symlink_metadata().ok().filter(|m| m.is_file()).map_or(0, |m| m.len());
+    // The system reads and writes files over FTP only from their beginning
+    let is_ftp = |path: &Path| address_of(path).is_some_and(|a| a.starts_with("ftp"));
+    if size < WORTH_KEEPING || length == 0 || length > size || is_ftp(from) || is_ftp(part) {
+        return Ok(0);
+    }
+    let end = |path: &Path| -> Result<Vec<u8>> {
+        let count = length.min(CHUNK as u64);
+        let (mut file, mut bytes) = (File::open(path)?, Vec::with_capacity(CHUNK));
+        file.seek(std::io::SeekFrom::Start(length - count))?;
+        file.take(count).read_to_end(&mut bytes)?;
+        Ok(bytes)
+    };
+    Ok(if end(from)? == end(part)? { length } else { 0 })
+}
+
 /// The copy grows under a temporary name and gets its own only when it is complete.
-pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
+pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, watch: Progress) -> Result<()> {
+    copy(from, to, how, cancel, watch).map(drop)
+}
+
+/// Gives back what the original was like, unless it is a link.
+fn copy(from: &Path, to: &Path, how: Copy, cancel: &Cancel, watch: Progress) -> Result<Option<std::fs::Metadata>> {
+    let (part, mut begun) = (part_path(to), None);
+    loop {
+        let Err(why) = try_copy(from, to, &part, &mut begun, how, cancel, watch) else { return Ok(begun.map(|b| b.info)) };
+        if let Err(why) = watch.again(why) {
+            if begun.is_some() {
+                remove_part(part);
+            }
+            return Err(why);
+        }
+    }
+}
+
+fn try_copy(from: &Path, to: &Path, part: &Path, begun: &mut Option<Begun>, how: Copy, cancel: &Cancel, watch: Progress) -> Result<()> {
     let info = from.symlink_metadata()?;
     if info.is_symlink() {
         return copy_link(from, &std::fs::read_link(from)?, to, how, false);
@@ -178,31 +248,48 @@ pub fn copy_file(from: &Path, to: &Path, how: Copy, cancel: &Cancel, progress: P
     if !info.is_file() {
         return Err(Errno::OPNOTSUPP.into());
     }
-    let mut source = File::open(from)?;
-    let part = part_path(to);
-    LEFT.lock().unwrap().remove(&part);
-    let _ = std::fs::remove_file(&part);
-    let target = new_file(&part, 0o600)?;
-    let result = fill(from, &mut source, target, to, &info, how, cancel, progress).and_then(|()| {
-        if how.replace {
-            return Ok(std::fs::rename(&part, to)?);
+    let mut start = 0;
+    if let Some(begun) = begun.as_ref().filter(|b| is_unchanged(&b.info, &info)) {
+        // The answer of the server may have got lost after it did what it was asked for
+        if begun.is_named && !links::is_there(part)? && to.symlink_metadata().is_ok_and(|m| m.is_file() && m.len() == info.len()) {
+            return if how.verify { verify(from, &mut File::open(to)?, cancel) } else { Ok(()) };
         }
-        match rename_new(&part, to) {
-            Err(Errno::EXIST) => fail("A file with this name has appeared in the meantime."),
-            result => Ok(result?),
-        }
-    });
-    if result.is_err() {
-        remove_part(part);
+        start = kept(from, part, info.len())?;
     }
-    result
+    let mut source = File::open(from)?;
+    // A server may let a file be made and read, but not changed
+    let old = (start > 0).then(|| File::options().read(true).append(true).open(part).ok()).flatten();
+    let mut target = match old {
+        Some(file) => file,
+        None => {
+            start = 0;
+            LEFT.lock().unwrap().remove(part);
+            let _ = std::fs::remove_file(part);
+            new_file(part, 0o600)?
+        }
+    };
+    let begun = begun.insert(Begun { info, is_named: false });
+    copy_bytes(&mut source, &mut target, start as i64, begun.info.size() as i64, !is_built_in(to), watch)?;
+    finish(from, &mut source, target, to, &begun.info, how, cancel)?;
+    begun.is_named = true;
+    if how.replace {
+        return Ok(std::fs::rename(part, to)?);
+    }
+    match rename_new(part, to) {
+        Err(Errno::EXIST) => fail("A file with this name has appeared in the meantime."),
+        result => Ok(result?),
+    }
 }
 
-fn fill(from: &Path, source: &mut File, mut target: File, to: &Path, info: &std::fs::Metadata, how: Copy, cancel: &Cancel, progress: Progress) -> Result<()> {
-    copy_bytes(source, &mut target, info.size() as i64, !is_built_in(to), progress)?;
+fn finish(from: &Path, source: &mut File, mut target: File, to: &Path, info: &std::fs::Metadata, how: Copy, cancel: &Cancel) -> Result<()> {
     // The file may have grown meanwhile
     let size = source.seek(std::io::SeekFrom::End(0)).or_else(|_| source.metadata().map(|m| m.len()))?;
-    if target.metadata()?.len() != size {
+    let copied = target.metadata()?.len();
+    if copied < size && !(is_near(from) && is_near(to)) {
+        // With FTP a broken connection looks like the end of the file
+        return Err(Errno::NOTCONN.into());
+    }
+    if copied != size {
         return fail("The copy has a different size than the original.");
     }
     if how.verify {
@@ -234,9 +321,18 @@ pub fn copy_link(from: &Path, target: &Path, to: &Path, how: Copy, moves: bool) 
 }
 
 /// To another disk: the original is deleted only after the copy was written there and compared with it.
-pub fn move_to_other_disk(from: &Path, to: &Path, replace: bool, cancel: &Cancel, progress: Progress) -> Result<()> {
-    copy_file(from, to, Copy { replace, verify: true }, cancel, progress)?;
-    delete(from, cancel)
+pub fn move_to_other_disk(from: &Path, to: &Path, replace: bool, cancel: &Cancel, watch: Progress) -> Result<()> {
+    let info = copy(from, to, Copy { replace, verify: true }, cancel, watch)?;
+    while let Err(why) = delete(from, cancel) {
+        watch.again(why)?;
+        if !links::is_there(from)? {
+            break;
+        }
+        if info.as_ref().is_some_and(|old| from.symlink_metadata().is_ok_and(|now| !is_unchanged(old, &now))) {
+            return fail("The copy differs from the original. The original was kept.");
+        }
+    }
+    Ok(())
 }
 
 /// A new name on the same disk; never replaces anything. See [`is_other_disk`].
@@ -303,6 +399,24 @@ pub fn is_same_file(a: &Path, b: &Path) -> bool {
     x.nlink() == 1 || x.is_dir() || (folder(a) == folder(b) && lower(a) == lower(b))
 }
 
+/// Whether both paths are one folder although the system does not know it: what is made in one cannot be made in the
+/// other again. Only this reaches the server for sure, because the system answers other questions from memory. At worst
+/// an empty folder is left behind.
+pub fn is_hidden_same_folder(a: &Path, b: &Path) -> Result<bool> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let name = format!(".{:x}{:x}{PART}", std::process::id(), now.as_nanos());
+    let (a, b) = (a.join(&name), b.join(&name));
+    make_folder(&b)?;
+    let second = std::fs::create_dir(&a);
+    // Some servers do not say why they refuse
+    let is_same = second.as_ref().is_err_and(|e| e.kind() == std::io::ErrorKind::AlreadyExists || std::fs::remove_dir(&a).is_ok());
+    if second.is_ok() {
+        let _ = std::fs::remove_dir(&a);
+    }
+    let _ = std::fs::remove_dir(&b);
+    Ok(is_same)
+}
+
 /// Whether both paths are one file although the system does not know it, as through a link on a server. The second
 /// one gets another name for a moment, and then the first one is gone as well.
 pub fn is_hidden_same(a: &Path, b: &Path) -> Result<bool> {
@@ -340,7 +454,7 @@ pub fn write_whole(path: &Path, write: impl FnOnce(&mut File) -> Result<()>) -> 
 /// permissions only when they are complete.
 pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
     // A link stays a link: what it points to is replaced
-    let path = &path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    let path = &links::real(path);
     let old = path.metadata().ok();
     let part = part_path(path);
     let _ = std::fs::remove_file(&part);

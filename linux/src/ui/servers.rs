@@ -1,16 +1,23 @@
 //! Servers: the list of saved ones, and connecting. The system attaches them, so a panel shows them like any folder.
 
-use super::style::spawn;
+use super::panel::Cursor;
+use super::style::{background, spawn};
 use super::tools::field;
 use super::{App, dialogs, label};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::connection::{self, Contact, server_with};
+use margib_core::disks;
 use margib_core::names::add_place;
 use margib_core::sites::{self, PROTOCOLS, Site, clean_host, share_address, usual_port};
-use margib_core::text::t;
+use margib_core::text::{t, tf};
+use margib_core::transfer::Refusal;
 use std::cell::{Cell, RefCell};
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 /// What the user typed for one connection.
 #[derive(Clone)]
@@ -21,14 +28,173 @@ struct Login {
     is_anonymous: bool,
 }
 
+impl Login {
+    fn of(site: &Site, password: &str) -> Self {
+        Self { user: site.user.clone(), password: password.into(), keep: site.keeps_password, is_anonymous: site.is_anonymous() }
+    }
+}
+
+/// Why a server is not connected, in words for the user.
+enum Failure {
+    /// The user knows already
+    GaveUp,
+    /// Only the user can help
+    Refused(String),
+    Silent(String),
+}
+
+/// Servers of this run of the program.
+#[derive(Default)]
+pub struct Servers {
+    /// By their folders. None is one that the user has left
+    logins: RefCell<HashMap<PathBuf, Option<Login>>>,
+    /// When they answered last
+    heard: RefCell<HashMap<PathBuf, Instant>>,
+    /// Being connected right now
+    busy: RefCell<HashSet<PathBuf>>,
+}
+
+/// A server that has just answered is not asked whether it is there
+const FRESH: Duration = Duration::from_secs(60);
+
 impl App {
+    /// Makes sure that the server of a path is there, and connects it once more when it is not. Asks the user nothing
+    /// unless `asks`. The error says why it is not there. Whatever is not on a server is there at once.
+    pub async fn reach(self: &Rc<Self>, path: &Path, asks: bool) -> Result<(), Refusal> {
+        let Some(server) = server_with(path) else { return Ok(()) };
+        // An SFTP server disappears a moment after its connection, and another panel may have connected it again by then
+        let mut failures = 0;
+        loop {
+            if self.servers.busy.borrow().contains(&server) {
+                glib::timeout_future(Duration::from_millis(100)).await;
+                continue;
+            }
+            if !disks::is_attached(&server) {
+                break;
+            }
+            if self.servers.heard.borrow().get(&server).is_some_and(|when| when.elapsed() < FRESH) {
+                return Ok(());
+            }
+            let own = server.clone();
+            let contact = background(move || {
+                let contact = connection::contact(&own);
+                if contact == Contact::Silent {
+                    connection::cut(&own);
+                }
+                contact
+            });
+            if contact.await == Contact::Here {
+                self.hear(&server);
+                return Ok(());
+            }
+            // The system keeps SMB and FTP servers attached, whether they answer or not
+            failures += 1;
+            if failures == 30 {
+                return Err(Refusal { why: silence().into(), is_final: false });
+            }
+            glib::timeout_future(Duration::from_millis(100)).await;
+        }
+        let address = sites::address_of(&server).unwrap_or_default();
+        let site = site_of(&address);
+        let login = match self.servers.logins.borrow().get(&server) {
+            Some(None) if !asks => return Err(Refusal { why: t("Connection interrupted").into(), is_final: true }),
+            Some(Some(login)) => Some(login.clone()),
+            _ => site.as_ref().map(|s| Login::of(s, "")),
+        };
+        let name = site.map_or_else(|| sites::host_of(&address).to_string(), |s| s.name);
+        self.servers.busy.borrow_mut().insert(server.clone());
+        let mut result = self.attach(&address, &name, login.clone(), asks).await;
+        // The password has been changed since then
+        if asks
+            && matches!(result, Err(Failure::Refused(_)))
+            && let Some(old) = login.filter(|l| !l.password.is_empty())
+        {
+            self.servers.logins.borrow_mut().remove(&server);
+            result = self.attach(&address, &name, Some(Login { password: String::new(), ..old }), asks).await;
+        }
+        self.servers.busy.borrow_mut().remove(&server);
+        match result {
+            Ok(_) => Ok(()),
+            Err(Failure::Silent(why)) => Err(Refusal { why, is_final: false }),
+            Err(Failure::Refused(why)) => Err(Refusal { why, is_final: true }),
+            Err(Failure::GaveUp) => Err(Refusal { why: t("The server asks for a password or a code.").into(), is_final: true }),
+        }
+    }
+
+    /// Work that may wait for the server of the path. When the server says nothing at all, it is cut off, so the work ends with an error.
+    pub async fn work_at<T: Send + 'static>(self: &Rc<Self>, path: &Path, work: impl FnOnce() -> T + Send + 'static) -> T {
+        const SILENCE: Duration = Duration::from_secs(10);
+        let is_done = Rc::new(Cell::new(false));
+        if let Some(server) = server_with(path) {
+            let is_done = is_done.clone();
+            spawn(async move {
+                loop {
+                    glib::timeout_future(SILENCE).await;
+                    if is_done.get() {
+                        return;
+                    }
+                    let own = server.clone();
+                    background(move || {
+                        if connection::contact(&own) == Contact::Silent {
+                            connection::cut(&own);
+                        }
+                    })
+                    .await;
+                }
+            });
+        }
+        let result = background(work).await;
+        is_done.set(true);
+        result
+    }
+
+    /// The server of the path has just answered.
+    pub fn hear(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.heard.borrow_mut().insert(server, Instant::now());
+        }
+    }
+
+    /// Something went wrong on the server of the path, so it is asked before the next thing.
+    pub fn doubt(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.heard.borrow_mut().remove(&server);
+        }
+    }
+
+    /// The user does not want this server any more, so nothing connects it by itself.
+    pub fn forget_server(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.logins.borrow_mut().insert(server, None);
+        }
+    }
+
+    /// Shows a folder. A server that is not attached any more is connected first.
+    pub fn visit(self: &Rc<Self>, side: usize, path: &Path) {
+        match sites::address_of(path).filter(|_| !disks::is_attached(path)) {
+            Some(address) => self.open_server(side, address),
+            None => self.navigate(side, path),
+        }
+    }
+
+    /// Opens an address such as `sftp://jan@example.org/folder`, with what is saved about its server.
+    pub fn open_server(self: &Rc<Self>, side: usize, address: String) {
+        let site = site_of(&address);
+        let name = site.as_ref().map_or_else(|| sites::host_of(&address).to_string(), |s| s.name.clone());
+        let app = self.clone();
+        spawn(async move {
+            if let Err(why) = app.connect_to(side, &address, &name, site.map(|s| Login::of(&s, ""))).await {
+                dialogs::info(&app.window, &name, &why);
+            }
+        });
+    }
+
     pub fn show_sites(self: &Rc<Self>) {
         let app = self.clone();
         spawn(async move {
             let mut failed = None;
             while let Some((site, password)) = choose(&app, failed.take()).await {
-                let login = Login { user: site.user.clone(), password: password.clone(), keep: site.keeps_password, is_anonymous: site.is_anonymous() };
-                match app.connect_to(&site.uri(), &site.name, Some(login)).await {
+                match app.connect_to(app.active(), &site.uri(), &site.name, Some(Login::of(&site, &password))).await {
                     Ok(()) => break,
                     Err(why) => failed = Some(Failed { site, password, why }),
                 }
@@ -43,23 +209,41 @@ impl App {
             let title = t("Connect to a Windows share");
             let Some(typed) = dialogs::ask(&app.window, title, t("Enter the server and the share."), "smb://", t("Connect"), 0, check).await else { return };
             if let Some(address) = share_address(&typed)
-                && let Err(why) = app.connect_to(&address, &typed, None).await
+                && let Err(why) = app.connect_to(app.active(), &address, &typed, None).await
             {
                 dialogs::info(&app.window, &typed, &why);
             }
         });
     }
 
-    /// Attaches the server when it is not there yet, and shows its folder in the active panel.
+    /// Attaches the server when it is not there yet, and shows its folder in a panel.
     /// The error is for the user, who gets none after giving up.
-    async fn connect_to(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>) -> Result<(), String> {
-        let side = self.active();
+    async fn connect_to(self: &Rc<Self>, side: usize, address: &str, name: &str, login: Option<Login>) -> Result<(), String> {
+        match self.attach(address, name, login, true).await {
+            Ok(path) => {
+                // An address can also be the one of a file
+                let own = path.clone();
+                if let (true, Some(folder)) = (background(move || own.is_file()).await, path.parent()) {
+                    self.navigate_to(side, folder, Cursor { name: path.file_name().map(Into::into), row: None });
+                } else {
+                    self.navigate(side, &path);
+                }
+                Ok(())
+            }
+            Err(Failure::GaveUp) => Ok(()),
+            Err(Failure::Refused(why) | Failure::Silent(why)) => Err(why),
+        }
+    }
+
+    /// Gives back the folder of the address. Without `asks` nobody is there to answer questions.
+    async fn attach(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>, asks: bool) -> Result<PathBuf, Failure> {
         let file = gio::File::for_uri(address);
-        let note = self.show_note(t("Connecting…"));
+        let note = asks.then(|| self.show_note(t("Connecting…")));
         let is_wrong = Rc::new(Cell::new(false));
-        let operation = self.answers(name, login, is_wrong.clone());
+        let used = Rc::new(RefCell::new(login.clone()));
+        let operation = self.answers(address, name, login, asks, is_wrong.clone(), used.clone());
         let result = file.mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&operation)).await;
-        self.hide_note(note);
+        note.into_iter().for_each(|n| self.hide_note(n));
         let why = match result {
             Err(e) if !e.matches(gio::IOErrorEnum::AlreadyMounted) => e,
             _ => match file.path() {
@@ -69,46 +253,83 @@ impl App {
                     if let Some(root) = gio::spawn_blocking(top).await.ok().flatten() {
                         add_place(root, name.into());
                     }
-                    self.navigate(side, &path);
-                    return Ok(());
+                    if let Some(server) = server_with(&path) {
+                        let login = used.take().unwrap_or_else(|| Login { user: String::new(), password: String::new(), keep: false, is_anonymous: false });
+                        self.servers.logins.borrow_mut().insert(server, Some(login));
+                    }
+                    self.hear(&path);
+                    return Ok(path);
                 }
                 None => glib::Error::new(gio::IOErrorEnum::NotSupported, ""),
             },
         };
         if is_wrong.get() {
-            return Err(t("The server did not accept the user or the password.").into());
+            return Err(Failure::Refused(t("The server did not accept the user or the password.").into()));
         }
         if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
-            return Ok(());
+            return Err(Failure::GaveUp);
         }
         // Ubuntu has these packages from the beginning, but they can be removed
         if why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::NotMounted) {
             let command = "sudo apt install gvfs-backends gvfs-fuse";
-            return Err(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:")));
+            return Err(Failure::Refused(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:"))));
         }
-        Err(no_answer(&why))
+        // Only the words tell that the key has changed: the error is the same as for a broken connection
+        const REFUSED: &str = "Host key verification failed";
+        if [REFUSED, &glib::dgettext(Some("gvfs"), REFUSED)].contains(&why.message()) {
+            let text = tf(
+                "The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect.",
+                &[&sites::host_of(address)],
+            );
+            if !asks {
+                return Err(Failure::Refused(text));
+            }
+            dialogs::info(&self.window, name, &text);
+            return Err(Failure::GaveUp);
+        }
+        Err(if why.matches(gio::IOErrorEnum::PermissionDenied) { Failure::Refused(no_answer(&why)) } else { Failure::Silent(no_answer(&why)) })
     }
 
     /// Gives the server what was typed, or asks for it, and lets the user decide about unknown servers.
-    fn answers(self: &Rc<Self>, name: &str, login: Option<Login>, is_wrong: Rc<Cell<bool>>) -> gio::MountOperation {
+    fn answers(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>, asks: bool, is_wrong: Rc<Cell<bool>>, used: Rc<RefCell<Option<Login>>>) -> gio::MountOperation {
         let operation = gio::MountOperation::new();
         let (app, name, is_saved) = (self.clone(), name.to_string(), login.is_some());
         let (login, tried) = (RefCell::new(login), Cell::new(false));
-        operation.connect_ask_password(move |operation, _, user, _, flags| {
+        operation.connect_ask_password(move |operation, question, user, _, flags| {
             // Otherwise the default handler would refuse in the meantime
             operation.stop_signal_emission_by_name("ask-password");
+            let is_key = is_one_of(question, &KEY);
+            if is_key || is_one_of(question, &CODE) {
+                if !asks {
+                    return operation.reply(gio::MountOperationResult::Aborted);
+                }
+                // A password in the form is the one of the account. Without an answer the next key comes, and at last the account
+                let is_left_out = is_key && login.borrow().as_ref().is_some_and(|l| !l.password.is_empty());
+                let (app, operation, name) = (app.clone(), operation.clone(), name.clone());
+                return spawn(async move {
+                    let prompt = t(if is_key { "Password of the key:" } else { "One-time code:" });
+                    let typed = if is_left_out { Some(String::new()) } else { dialogs::password(&app.window, &name, prompt, t("Connect"), false).await };
+                    operation.set_password(typed.as_deref());
+                    operation.set_password_save(gio::PasswordSave::Never);
+                    operation.reply(if typed.is_some() { gio::MountOperationResult::Handled } else { gio::MountOperationResult::Aborted });
+                });
+            }
             let again = tried.replace(true);
             if again && is_saved {
                 is_wrong.set(true);
                 return operation.reply(gio::MountOperationResult::Aborted);
             }
-            let (app, operation, login) = (app.clone(), operation.clone(), login.take());
+            let is_known = login.borrow().as_ref().is_some_and(|l| !l.password.is_empty() || l.is_anonymous);
+            if !asks && !is_known {
+                return operation.reply(gio::MountOperationResult::Aborted);
+            }
+            let (app, operation, login, used) = (app.clone(), operation.clone(), login.take(), used.clone());
             let (name, user) = (name.clone(), user.to_string());
             spawn(async move {
                 let login = match login {
                     Some(mut login) => {
                         if login.password.is_empty() && !login.is_anonymous && flags.contains(gio::AskPasswordFlags::NEED_PASSWORD) {
-                            match dialogs::password(&app.window, &login.user, t("Password:"), t("Connect"), false).await {
+                            match dialogs::password(&app.window, if login.user.is_empty() { &name } else { &login.user }, t("Password:"), t("Connect"), false).await {
                                 Some(typed) => login.password = typed,
                                 None => return operation.reply(gio::MountOperationResult::Aborted),
                             }
@@ -126,21 +347,37 @@ impl App {
                     operation.set_domain(Some(domain));
                 }
                 operation.set_anonymous(login.is_anonymous && flags.contains(gio::AskPasswordFlags::ANONYMOUS_SUPPORTED));
-                operation.set_username(Some(if login.is_anonymous { "anonymous" } else { user }));
+                if login.is_anonymous || !user.is_empty() {
+                    operation.set_username(Some(if login.is_anonymous { "anonymous" } else { user }));
+                }
                 operation.set_password(Some(&login.password));
+                used.replace(Some(login.clone()));
                 operation.set_password_save(if login.keep { gio::PasswordSave::Permanently } else { gio::PasswordSave::Never });
                 operation.reply(gio::MountOperationResult::Handled);
             });
         });
-        let app = self.clone();
+        let (app, host) = (self.clone(), sites::host_of(address).to_string());
         operation.connect_local("ask-question", false, move |values| {
             let operation = values[0].get::<gio::MountOperation>().ok()?;
             operation.stop_signal_emission_by_name("ask-question");
+            if !asks {
+                operation.reply(gio::MountOperationResult::Aborted);
+                return None;
+            }
             let question = values[1].get::<String>().unwrap_or_default();
             let choices = values[2].get::<Vec<String>>().unwrap_or_default();
-            let app = app.clone();
+            let (app, host) = (app.clone(), host.clone());
             spawn(async move {
-                match ask(&app, &question, &choices).await {
+                // The system asks in long words, and names the server in them. Another name is of a server on the way there
+                let key = sites::fingerprint(&question).filter(|_| question.contains(host.split(':').next().unwrap_or_default()));
+                let answer = match key {
+                    Some(key) => {
+                        let text = tf("Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives.", &[&key]);
+                        dialogs::confirm_unlikely(&app.window, &tf("First connection to {0}", &[&host]), &text, t("Connect")).await.then_some(0)
+                    }
+                    None => ask(&app, &question, &choices).await,
+                };
+                match answer {
                     Some(choice) => {
                         operation.set_choice(choice);
                         operation.reply(gio::MountOperationResult::Handled);
@@ -162,12 +399,36 @@ impl App {
     }
 }
 
+/// The system asks for these with the same signal as for the password of an account, and only the words differ.
+const KEY: [&str; 2] = ["Authentication Required\nEnter passphrase for secure key for “%s” on “%s”:", "Authentication Required\nEnter passphrase for secure key for “%s”:"];
+const CODE: [&str; 2] = ["Enter verification code for %s on %s", "Enter verification code for %s"];
+
+fn is_one_of(question: &str, texts: &[&str]) -> bool {
+    let fits = |text: &str| {
+        text.split('%')
+            .enumerate()
+            .all(|(n, part)| question.contains(if n == 0 { part } else { part.trim_start_matches(|c: char| c.is_ascii_digit() || c == '$').trim_start_matches('s') }))
+    };
+    texts.iter().any(|text| fits(text) || fits(&glib::dgettext(Some("gvfs"), *text)))
+}
+
+fn silence() -> &'static str {
+    t("The server does not answer. Check the address, the port and the network.")
+}
+
+/// What is saved about the server of an address.
+fn site_of(address: &str) -> Option<Site> {
+    sites::load().into_iter().find(|s| address.strip_prefix(&s.address()).is_some_and(|rest| rest.is_empty() || rest.starts_with('/')))
+}
+
 /// Why a server was not reached. The words of the system are added when they say more than that.
 fn no_answer(why: &glib::Error) -> String {
     use gio::IOErrorEnum::*;
-    let silent = t("The server does not answer. Check the address, the port and the network.");
     if [HostNotFound, ConnectionRefused, TimedOut, HostUnreachable, NetworkUnreachable].iter().any(|kind| why.matches(*kind)) || why.message() == "Connection failed" {
-        return silent.into();
+        return silence().into();
+    }
+    if why.matches(PermissionDenied) {
+        return t("The server did not accept the user or the password.").into();
     }
     why.message().into()
 }
@@ -188,7 +449,11 @@ async fn ask_login(app: &Rc<App>, name: &str, user: &str, again: bool) -> Option
     let (answer, receiver) = dialogs::Answer::new(&window);
     dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Connect"), "primary", Some(()))]);
     window.present();
-    user.grab_focus();
+    if user.text().is_empty() {
+        user.grab_focus()
+    } else {
+        password.grab_focus()
+    };
     receiver.await.ok()?;
     let user = user.text().trim().to_string();
     Some(Login { is_anonymous: user.is_empty(), user, password: password.text().into(), keep: keep.is_active() })
@@ -234,7 +499,8 @@ struct Form {
     password: gtk::PasswordEntry,
     keep: gtk::CheckButton,
     folder: gtk::Entry,
-    warning: gtk::Label,
+    /// About the password of the chosen protocol
+    hint: gtk::Label,
     /// Why the last attempt did not succeed
     problem: gtk::Label,
     sender: RefCell<Option<oneshot::Sender<(Site, String)>>>,
@@ -270,7 +536,7 @@ async fn choose(app: &Rc<App>, failed: Option<Failed>) -> Option<(Site, String)>
         password: gtk::PasswordEntry::builder().show_peek_icon(true).activates_default(true).css_classes(["field"]).build(),
         keep: gtk::CheckButton::with_label(t("Remember in the keyring")),
         folder: entry("/"),
-        warning: gtk::Label::builder().label(t("Plain FTP sends passwords unencrypted.")).css_classes(["problem"]).xalign(0.0).wrap(true).build(),
+        hint: gtk::Label::builder().xalign(0.0).wrap(true).build(),
         problem: gtk::Label::builder().css_classes(["problem"]).xalign(0.0).wrap(true).visible(false).selectable(true).focusable(false).build(),
         sender: RefCell::new(Some(sender)),
     });
@@ -293,9 +559,9 @@ async fn choose(app: &Rc<App>, failed: Option<Failed>) -> Option<(Site, String)>
     fields.append(&line);
     fields.append(&field(t("User:"), &form.user));
     fields.append(&titled(t("Password:"), &form.password));
+    fields.append(&form.hint);
     fields.append(&form.keep);
     fields.append(&field(t("Folder:"), &form.folder));
-    fields.append(&form.warning);
     both.append(&fields);
     content.append(&both);
     content.append(&form.problem);
@@ -368,7 +634,13 @@ impl Form {
     }
 
     fn show_protocol(&self) {
-        self.warning.set_opacity(if self.protocol() == "FTP" { 1.0 } else { 0.0 });
+        let (hint, class) = match self.protocol() {
+            "SFTP" => (t("Leave empty if you log in with a key."), "note"),
+            "FTP" => (t("Plain FTP sends passwords unencrypted."), "problem"),
+            _ => ("", "note"),
+        };
+        self.hint.set_text(hint);
+        self.hint.set_css_classes(&[class]);
         if matches!(self.port.text().as_str(), "" | "21" | "22") {
             self.port.set_text(&usual_port(self.protocol()).to_string());
         }

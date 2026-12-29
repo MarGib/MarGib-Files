@@ -170,6 +170,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 4. Klikněte na [Copy and verify]. Z telefonu nic nezmizí.
 ^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
 - Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. `Mezerník` soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
+- [All files] ukáže všechny fotky a videa v jedné tabulce. Hledejte v názvech, filtrujte podle velikosti, data, složky nebo [Without a copy] a označujte jednotlivé soubory. `Mezerník` soubor ukáže.
 - Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
 - Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
 - Totéž platí pro disk s kopiemi: znovu ho připojte a kopírování bude samo pokračovat. Po výpadku proudu aplikace pokračuje při dalším spuštění a znovu přečte vše, co už zkopírovala.
@@ -246,6 +247,11 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 - {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.
 - Hesla se ukládají, jen když zvolíte [Remember in the keyring]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
 - Když aplikace nemůže ověřit certifikát serveru FTPS, ukáže jeho otisk a zeptá se. Heslo se odešle, až když souhlasíte.
+- SFTP se přihlašuje heslem, klíčem nebo přes agenta SSH a zná názvy z vašeho souboru `~/.ssh/config`. U klíče nechte heslo prázdné. Při prvním spojení aplikace ukáže otisk klíče serveru.
+- Napište nebo vložte adresu, například `sftp://user@server/folder`, do pole cesty a otevře se. Záložka na server se připojí sama.
+- Když se spojení přeruší, aplikace se sama připojí znovu a kopírování pokračuje. Přes SFTP a ze sdílených složek Windows velký soubor pokračuje od místa, kde se zastavil, přes FTP začíná od začátku. [Connect again] nad seznamem to udělá hned.
+- Editor ukládá přímo na server. Pokud tam soubor mezitím někdo změnil, aplikace se zeptá, co dělat. Změny, které se nepodařilo odeslat, zůstanou v tomto počítači a aplikace je nabídne k odeslání znovu, i po novém spuštění.
+- Na serveru není koš. Co tam smažete nebo nahradíte, už se nevrátí.
 
 # commands Příkazový řádek
 ^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Terminálu.

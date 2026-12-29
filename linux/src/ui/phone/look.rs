@@ -108,7 +108,16 @@ impl App {
     pub async fn local_file(self: &Rc<Self>, folder: &SharedFolder, n: u32, is_asked: bool) -> Option<PathBuf> {
         let item = &folder.items[n as usize];
         let path = folder.path_of(item);
-        let Some(place) = place::of(&path) else { return Some(path) };
+        let Some(place) = place::of(&path) else {
+            return match self.reach(&path, false).await {
+                Ok(()) => Some(path),
+                Err(refusal) if is_asked => {
+                    dialogs::info(&self.window, &display_name(&path), &refusal.why);
+                    None
+                }
+                Err(_) => None,
+            };
+        };
         let size = item.size().max(0);
         let key = (path.clone(), size, item.modified);
         self.phones.fetched.borrow().preview.cancel();

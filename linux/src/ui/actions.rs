@@ -11,8 +11,8 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict, Job, Source};
-use margib_core::{Cancel, files, links, sizes, store, trash};
+use margib_core::transfer::{Choice, Conflict, Job, Refusal, Source};
+use margib_core::{Cancel, files, links, sites, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
@@ -78,6 +78,18 @@ impl App {
             });
             receiver.recv().unwrap_or(Choice::Cancel)
         };
+        let connect = move |server: &Path, asks: bool| {
+            let (sender, receiver) = mpsc::channel();
+            let server = server.to_path_buf();
+            glib::MainContext::default().invoke(move || {
+                spawn(async move {
+                    let Some(app) = App::running() else { return };
+                    app.doubt(&server);
+                    let _ = sender.send(app.reach(&server, asks).await);
+                });
+            });
+            receiver.recv().unwrap_or(Err(Refusal { why: String::new(), is_final: true }))
+        };
         spawn(async move {
             if moves && sources.iter().any(|s| links::is_silent(&s.from)) {
                 let own = sources.clone();
@@ -87,7 +99,7 @@ impl App {
                     return;
                 }
             }
-            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)));
+            let job = Arc::new(Job::new(sources, &target, moves, asks.then(|| Box::new(ask) as _)).connecting(Box::new(connect)));
             app.queue.add(job.clone());
             let work = job.clone();
             let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
@@ -199,7 +211,7 @@ impl App {
     pub fn copy_path(self: &Rc<Self>) {
         let paths = self.selected_paths();
         if !paths.is_empty() {
-            let text = paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n");
+            let text = paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| p.to_string_lossy().into())).collect::<Vec<_>>().join("\n");
             self.window.clipboard().set_text(&text);
             self.toast(t("Path copied."));
         }
@@ -232,8 +244,11 @@ impl App {
             let (side, folder) = (app.active(), app.panel(app.active()).path());
             let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
             let path = folder.join(&name);
+            if let Err(refusal) = app.reach(&folder, false).await {
+                return dialogs::info(&app.window, title, &refusal.why);
+            }
             let new = path.clone();
-            match background(move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
+            match app.work_at(&folder, move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
@@ -279,8 +294,11 @@ impl App {
                 return;
             }
             let to = folder.join(&name);
+            if let Err(refusal) = app.reach(&folder, false).await {
+                return dialogs::info(&app.window, t("Rename"), &refusal.why);
+            }
             let (own, new) = (path.clone(), to.clone());
-            match background(move || files::rename(&own, &new)).await {
+            match app.work_at(&folder, move || files::rename(&own, &new)).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -364,7 +382,14 @@ impl App {
                 }
             });
         }
-        let work = gio::spawn_blocking(move || {
+        if let Some(path) = paths.first()
+            && let Err(refusal) = self.reach(path, false).await
+        {
+            note.into_iter().for_each(|n| self.hide_note(n));
+            return dialogs::info(&self.window, t("Delete"), &refusal.why);
+        }
+        let place = paths.first().cloned().unwrap_or_default();
+        let work = self.work_at(&place, move || {
             let (mut steps, mut errors) = (Vec::new(), Vec::new());
             for path in paths {
                 let result = if forever { files::delete(&path, &Cancel::default()) } else { trash::put(&path).map(|bin| steps.push(Step::Trashed { from: path.clone(), bin })) };
@@ -377,7 +402,7 @@ impl App {
             history::record(title, steps);
             errors
         });
-        let errors = work.await.unwrap_or_default();
+        let errors = work.await;
         self.refresh_both(side, Cursor { name: None, row }).await;
         note.into_iter().for_each(|n| self.hide_note(n));
         if errors.is_empty() {
@@ -479,6 +504,7 @@ impl App {
     /// The terminal of the system in the folder of the active panel, with a command or without.
     pub fn terminal(self: &Rc<Self>, command: &str) {
         let folder = self.panel(self.active()).path();
+        let there = folder.clone();
         // After the command the shell stays open, so its output can be read
         let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
         let start = move || {
@@ -505,6 +531,9 @@ impl App {
         };
         let app = self.clone();
         spawn(async move {
+            if let Err(refusal) = app.reach(&there, true).await {
+                return app.toast(&refusal.why);
+            }
             // A new program begins only when it is in its folder, and a silent server lets it wait
             if !background(start).await {
                 app.toast(t("No program is set for this kind of file."));

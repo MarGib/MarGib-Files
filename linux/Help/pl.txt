@@ -170,6 +170,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
 - Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
+- [All files] pokazuje każde zdjęcie i film w jednej tabeli. Szukaj w nazwach, filtruj według rozmiaru, daty, folderu lub [Without a copy] i zaznaczaj pojedyncze pliki. `Spacja` pokazuje plik.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
 - Tak samo jest z dyskiem na kopie: podłącz go ponownie, a kopiowanie ruszy dalej samo. Po zaniku prądu program wznawia pracę przy następnym uruchomieniu i na nowo odczytuje wszystko, co już skopiował.
@@ -246,6 +247,11 @@ Pliki zaszyfrowane tutaj otwierają się w wersji dla macOS i odwrotnie.
 - {copyToOther:} pobiera i wysyła pliki oraz całe foldery. Pliki o tych samych nazwach na serwerze są zastępowane dopiero po pytaniu.
 - Hasła są zapisywane tylko wtedy, gdy zaznaczysz [Remember in the keyring]. Zwykły FTP wysyła je bez szyfrowania, więc wybierz FTPS lub SFTP, jeśli serwer to umożliwia.
 - Gdy aplikacja nie może sprawdzić certyfikatu serwera FTPS, aplikacja pokazuje jego odcisk i pyta. Hasło zostanie wysłane dopiero po Twojej zgodzie.
+- SFTP loguje się hasłem, kluczem lub przez agenta SSH i zna nazwy z Twojego pliku `~/.ssh/config`. Przy kluczu zostaw hasło puste. Przy pierwszym połączeniu aplikacja pokazuje odcisk klucza serwera.
+- Wpisz lub wklej adres, na przykład `sftp://user@server/folder`, w polu ścieżki, aby go otworzyć. Zakładka do serwera łączy się sama.
+- Gdy połączenie się zerwie, aplikacja łączy się sam, a kopiowanie trwa dalej. Przez SFTP i z udziałów Windows duży plik jest kończony od miejsca przerwania, przez FTP od początku. [Connect again] nad listą robi to od razu.
+- Edytor zapisuje od razu na serwerze. Jeśli ktoś w międzyczasie zmienił tam ten plik, aplikacja pyta, co zrobić. Zmiany, których nie udało się wysłać, zostają na tym komputerze, a aplikacja proponuje je wysłać ponownie, także po ponownym uruchomieniu.
+- Na serwerze nie ma kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
 # commands Wiersz poleceń
 ^toggleCommandLine: | Pasek poleceń pod panelami. `cd folder` zmienia folder, wszystko inne działa w Terminalu.
