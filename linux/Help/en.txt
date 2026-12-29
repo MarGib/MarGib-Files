@@ -89,6 +89,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 ^copyToOther: | Copies the marked files to the folder in the other panel.
 ^moveToOther: | Moves them there.
 ^copy: | Remembers the files. You can paste them here or in Files.
+^copyImage: | Remembers only what is seen in the picture, without its name and the data of the camera, for programs that take no files.
 ^cut: | Remembers the files to move them.
 ^paste: | Copies the remembered files into this folder.
 ^pasteMove: | Moves the remembered files into this folder.
@@ -125,6 +126,7 @@ One window shows all files that exist on both sides, with date and size, and say
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates. A film shows one of its frames.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
 - `N` and `B` turn to the next and the previous file in the same window. `Ctrl+→` `Ctrl+←` do so as well, and with pictures the arrows alone.
+- `Ctrl+C` copies the photo you are looking at, as a file. The right mouse button also offers [Copy Image].
 
 # player Player
 {space} or `F3` on a sound or video file opens the player. It goes on where you stopped last time.
@@ -200,7 +202,8 @@ Green files exist only on one side. When files with the same name differ, the ne
 ^diffFiles: | Shows the differences between two text files. Select one in each panel.
 - Synchronizing never deletes files. Older files that are replaced go to the Trash.
 - Hidden files are left out as long as the panels do not show them. The window says how many of them differ.
-- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
 
 # space Duplicates and folder sizes
 ^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Trash; one copy of each file always stays.

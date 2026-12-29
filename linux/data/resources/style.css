@@ -178,6 +178,8 @@ progressbar.work progress { background: @good; }
 .table { padding: 8px 12px; }
 .tablehead { font-size: 11.5px; font-weight: 600; color: @dim; }
 .table .name { font-size: 12.5px; }
+.table .icon, .table label { margin: 3px 0; }
+.table .odd { background: @stripe; margin: 0 -6px; border-radius: 4px; }
 .newer { font-size: 11px; color: @good; font-weight: 600; }
 .rows columnview { background: none; color: @text; font-size: 12.5px; }
 .rows columnview > header { background: @surface; border-bottom: 1px solid @border; }
@@ -185,6 +187,7 @@ progressbar.work progress { background: @good; }
 .rows columnview listview { background: none; }
 .rows columnview listview > row { padding: 0; outline: none; border: none; background: none; color: @text; }
 .rows columnview listview > row > cell { padding: 3px 8px; border: none; }
+.rows columnview listview > row.odd { background: @stripe; }
 .rows columnview listview > row:hover { background: @hover; }
 .rows columnview listview > row:selected { background: @selection; color: @selection_text; }
 /* What differs keeps its color when the row is selected */
@@ -307,9 +310,12 @@ window.git .dialogbody { padding: 10px 12px 8px; }
 .settingsrow { min-height: 38px; }
 .settingsrow dropdown { margin: 5px 0; }
 .themes { padding: 9px 0 8px; }
-.theme { padding: 4px 2px; border-radius: 9px; border: 2px solid transparent; }
+.theme { padding: 4px 2px; border-radius: 9px; }
+.theme .sample { border: 2px solid transparent; border-radius: 9px; padding: 1px; }
 .theme:hover { background: @hover; }
-.theme:checked { border-color: @accent; background: @selection_idle; }
+.theme:checked { background: none; }
+.theme:checked .sample { border-color: @accent; }
+.theme:checked .themename { font-weight: 700; }
 .theme:focus-visible { outline: 1.5px dashed @accent; outline-offset: 1px; }
 .themename { font-size: 11px; }
 .sample { border-radius: 7px; box-shadow: 0 0 0 1px @control; }
@@ -319,7 +325,8 @@ switch > slider { background: @muted; border: none; box-shadow: none; min-width:
 switch:checked > slider { background: @button_text; }
 switch image { color: transparent; }
 switch:focus-visible { outline: 2px solid @accent; outline-offset: 2px; }
-dropdown > button { background: @bg; border: 1px solid @control; border-radius: 6px; padding: 3px 9px; min-height: 22px; }
+dropdown > button { background: @bg; border: 1px solid @control; border-radius: 6px; padding: 3px 9px; min-height: 22px; color: @text; font-weight: 400; }
+dropdown > button label { color: @text; }
 dropdown > button:hover { background: @hover; }
 dropdown > button:focus-visible { border-color: @accent; }
 dropdown popover > contents { background: @popup; border: 1px solid @control; border-radius: 9px; padding: 4px; }

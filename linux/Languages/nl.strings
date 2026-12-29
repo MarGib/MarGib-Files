@@ -3,6 +3,7 @@
 "+ {0} more" = "+ nog {0}";
 "@@ next: line {0}" = "@@ verder: regel {0}";
 "A disk that you connect now appears here by itself." = "Een schijf die u nu aansluit, verschijnt hier vanzelf.";
+"a file on one side, a folder on the other" = "bestand aan de ene kant, map aan de andere";
 "A file with this name has appeared in the meantime." = "Er is intussen een bestand met deze naam verschenen.";
 "A folder cannot be put inside itself." = "Een map kan niet in zichzelf worden geplaatst.";
 "A name cannot contain “/”." = "Een naam mag geen “/” bevatten.";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Gekopieerd en gecontroleerd";
 "Copied, but not verified." = "Gekopieerd, maar niet gecontroleerd.";
 "Copied." = "Gekopieerd.";
+"Copied. Paste with {0}" = "Gekopieerd. Plakken met {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copy" = "Kopieer";
 "Copy a part" = "Een deel kopiëren";
 "Copy also what another disk already has ({0})" = "Ook kopiëren wat al op een andere schijf staat ({0})";
 "Copy and verify" = "Kopiëren en controleren";
 "Copy Identifier" = "ID kopiëren";
+"Copy Image" = "Afbeelding kopiëren";
 "Copy Link to File" = "Link naar bestand kopiëren";
 "Copy Name" = "Naam kopiëren";
 "Copy only the photos" = "Alleen de foto's kopiëren";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "de laatste commit verbeteren";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nGewijzigd: {1}\nOntbreekt: {2}";
 "correction of a commit|undo" = "correctie van een commit";
+"could not be checked" = "kon niet worden gecontroleerd";
 "Create" = "Maak aan";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "create a branch and change to it|git" = "een branch maken en erheen gaan";
@@ -305,6 +309,7 @@
 "Desktop" = "Bureaublad";
 "Details" = "Details";
 "Difference {0} of {1}" = "Verschil {0} van {1}";
+"differs inside: {0}" = "verschilt vanbinnen: {0}";
 "Dimensions" = "Afmetingen";
 "Direction" = "Richting";
 "Discard Changes" = "Wijzigingen weggooien";
@@ -505,6 +510,7 @@
 "In the list of files" = "In de bestandenlijst";
 "In the selection:" = "In de selectie:";
 "In this folder" = "In deze map";
+"In what was checked there are no differences." = "In wat is gecontroleerd zijn er geen verschillen.";
 "Install and Log In" = "Installeren en inloggen";
 "Install Git" = "Git installeren";
 "Install Git…" = "Git installeren…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Regels: {0}";
 "Link copied." = "Link gekopieerd.";
 "Link copied. It will work after you send your commits." = "Link gekopieerd. Hij werkt zodra je je commits hebt verstuurd.";
+"Links that were skipped: {0}" = "Overgeslagen koppelingen: {0}";
 "list or change servers|git" = "servers tonen of wijzigen";
 "list, create or delete branches|git" = "branches tonen, maken of verwijderen";
 "Log In to GitHub…" = "Inloggen bij GitHub…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "op een andere commit";
 "Open" = "Open";
 "Open Changes" = "Wijzigingen openen";
+"Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
 "Open in another program" = "Openen in een ander programma";
 "Open in the Editor" = "Openen in de editor";
 "Open in the Other Panel" = "Open in ander paneel";
@@ -889,6 +897,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Gelijk aan een ander bestand";
 "same date" = "zelfde datum";
+"same date, different size" = "zelfde datum, andere grootte";
 "Same text with other line ends: {0}" = "Zelfde tekst met andere regeleinden: {0}";
 "Samurai" = "Samoerai";
 "Save" = "Bewaar";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "De inhoud zit niet in deze repository.";
 "The content is on the LFS server and not in the repository." = "De inhoud staat op de LFS-server en niet in de repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "De inhoud is gelijk. Alleen de rechten of de regeleinden zijn gewijzigd.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copy differs from the file on the phone." = "De kopie verschilt van het bestand op de telefoon.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";

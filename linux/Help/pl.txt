@@ -89,6 +89,7 @@ Transfery działają w tle, więc możesz dalej pracować. Każdy pokazuje post�
 ^copyToOther: | Kopiuje zaznaczone pliki do folderu w drugim panelu.
 ^moveToOther: | Przenosi je tam.
 ^copy: | Zapamiętuje pliki. Wkleisz je tutaj albo w Plikach.
+^copyImage: | Zapamiętuje tylko to, co widać na zdjęciu, bez nazwy i danych aparatu, dla programów, które nie przyjmują plików.
 ^cut: | Zapamiętuje pliki do przeniesienia.
 ^paste: | Kopiuje zapamiętane pliki do tego folderu.
 ^pasteMove: | Przenosi zapamiętane pliki do tego folderu.
@@ -125,6 +126,7 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 ^togglePreview: | Kolumna, która podąża za kursorem: obraz lub tekst, wymiary i daty. Film pokazuje jedną ze swoich klatek.
 ^metadata: | Wymiary, aparat, obiektyw, ekspozycja i data zrobienia zdjęcia.
 - `N` i `B` przechodzą do następnego i poprzedniego pliku w tym samym oknie. Tak samo działają `Ctrl+→` `Ctrl+←`, a przy obrazach same strzałki.
+- `Ctrl+C` kopiuje oglądane zdjęcie jako plik. Pod prawym przyciskiem myszy jest też [Copy Image].
 
 # player Odtwarzacz
 {space} lub `F3` na pliku dźwiękowym albo wideo otwiera odtwarzacz. Rusza od miejsca, w którym ostatnio przerwano.
@@ -200,7 +202,8 @@ Zielone pliki są tylko po jednej stronie. Gdy pliki o tej samej nazwie się ró
 ^diffFiles: | Pokazuje różnice między dwoma plikami tekstowymi. Zaznacz po jednym w każdym panelu.
 - Synchronizacja nigdy nie usuwa plików. Zastąpione starsze pliki trafiają do Kosza.
 - Ukryte pliki są pomijane, dopóki panele ich nie pokazują. Okno podaje, ile z nich się różni.
-- Pliki wewnątrz podfolderu, który jest po obu stronach, nie są porównywane. Otwórz ten podfolder w obu panelach.
+- Foldery, które są po obu stronach, program sprawdza w środku, na każdą głębokość. Taki, który się różni, ma własny wiersz z liczbą różnic; podwójne kliknięcie otwiera go w obu panelach.
+- Dwa pliki z tą samą datą i innym rozmiarem nie są zaznaczone, bo nie wiadomo, który jest dobry.
 
 # space Duplikaty i rozmiary folderów
 ^findDuplicates: | Porównuje zawartość plików w obu panelach, a nie tylko nazwy. Zbędne kopie mogą trafić do Kosza; jedna kopia każdego pliku zawsze zostaje.

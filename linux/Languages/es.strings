@@ -3,6 +3,7 @@
 "+ {0} more" = "+ {0} más";
 "@@ next: line {0}" = "@@ sigue: línea {0}";
 "A disk that you connect now appears here by itself." = "Un disco que conectes ahora aparecerá aquí solo.";
+"a file on one side, a folder on the other" = "archivo en un lado, carpeta en el otro";
 "A file with this name has appeared in the meantime." = "Mientras tanto ha aparecido un archivo con este nombre.";
 "A folder cannot be put inside itself." = "Una carpeta no puede ponerse dentro de sí misma.";
 "A name cannot contain “/”." = "Un nombre no puede contener «/».";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Copiado y verificado";
 "Copied, but not verified." = "Copiado, pero sin verificar.";
 "Copied." = "Copiado.";
+"Copied. Paste with {0}" = "Copiado. Pega con {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Pega con Ctrl+V.";
 "Copy" = "Copiar";
 "Copy a part" = "Copiar una parte";
 "Copy also what another disk already has ({0})" = "Copiar también lo que ya está en otro disco ({0})";
 "Copy and verify" = "Copiar y verificar";
 "Copy Identifier" = "Copiar identificador";
+"Copy Image" = "Copiar imagen";
 "Copy Link to File" = "Copiar enlace al archivo";
 "Copy Name" = "Copiar nombre";
 "Copy only the photos" = "Copiar solo las fotos";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "corregir el último commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correctos: {0}\nModificados: {1}\nAusentes: {2}";
 "correction of a commit|undo" = "corrección de un commit";
+"could not be checked" = "no se pudo comprobar";
 "Create" = "Crear";
 "Create .sha256 Manifest" = "Crear lista .sha256";
 "create a branch and change to it|git" = "crear una rama y cambiar a ella";
@@ -305,6 +309,7 @@
 "Desktop" = "Escritorio";
 "Details" = "Detalles";
 "Difference {0} of {1}" = "Diferencia {0} de {1}";
+"differs inside: {0}" = "distinta por dentro: {0}";
 "Dimensions" = "Dimensiones";
 "Direction" = "Dirección";
 "Discard Changes" = "Descartar cambios";
@@ -505,6 +510,7 @@
 "In the list of files" = "En la lista de archivos";
 "In the selection:" = "En la selección:";
 "In this folder" = "En esta carpeta";
+"In what was checked there are no differences." = "En lo que se ha comprobado no hay diferencias.";
 "Install and Log In" = "Instalar e iniciar sesión";
 "Install Git" = "Instalar Git";
 "Install Git…" = "Instalar Git…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Líneas: {0}";
 "Link copied." = "Enlace copiado.";
 "Link copied. It will work after you send your commits." = "Enlace copiado. Funcionará cuando envíes tus commits.";
+"Links that were skipped: {0}" = "Enlaces omitidos: {0}";
 "list or change servers|git" = "ver o cambiar servidores";
 "list, create or delete branches|git" = "ver, crear o eliminar ramas";
 "Log In to GitHub…" = "Iniciar sesión en GitHub…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "sobre otro commit";
 "Open" = "Abrir";
 "Open Changes" = "Abrir Cambios";
+"Open folders that differ inside with a double click." = "Abre con doble clic las carpetas distintas por dentro.";
 "Open in another program" = "Abrir en otro programa";
 "Open in the Editor" = "Abrir en el editor";
 "Open in the Other Panel" = "Abrir en el otro panel";
@@ -889,6 +897,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Igual que otro archivo";
 "same date" = "misma fecha";
+"same date, different size" = "misma fecha, otro tamaño";
 "Same text with other line ends: {0}" = "Mismo texto con otros finales de línea: {0}";
 "Samurai" = "Samurái";
 "Save" = "Guardar";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "El contenido no está en este repositorio.";
 "The content is on the LFS server and not in the repository." = "El contenido está en el servidor LFS y no en el repositorio.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "El contenido es igual. Solo han cambiado los permisos o los finales de línea.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "El contenido de las carpetas comunes ({0}) no se ha comparado. Lo hace la sincronización.";
 "The copy differs from the file on the phone." = "La copia es distinta del archivo del teléfono.";
 "The copy differs from the original. The original was kept." = "La copia difiere del original. Se ha conservado el original.";
 "The copy has a different size than the original." = "La copia tiene un tamaño distinto del original.";

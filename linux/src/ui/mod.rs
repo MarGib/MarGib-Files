@@ -31,7 +31,7 @@ mod help;
 mod icons;
 mod keys;
 mod list;
-pub mod memory;
+mod memory;
 mod menu;
 mod multirename;
 mod options;

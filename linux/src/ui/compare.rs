@@ -13,23 +13,28 @@ use margib_core::names::{date_text, display_name, size_text};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind as FileKind;
 use margib_core::transfer::Source;
-use margib_core::twins::{self, Difference, Twin};
-use margib_core::{Error, textfile, trash};
+use margib_core::twins::{self, Difference, Differences, Reason, Twin};
+use margib_core::{Cancel, Error, textfile, trash};
 use std::cell::{Cell, RefCell};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Texts larger than this are not compared
 const MOST: u64 = 5 << 20;
+/// The check that runs by itself every minute gives up after this time
+const LONGEST_CHECK: Duration = Duration::from_secs(10);
 
 #[derive(Default)]
 pub struct Checking {
     timer: RefCell<Option<glib::SourceId>>,
     /// One window about differences is enough
     is_shown: Cell<bool>,
-    /// What was shown last: the same differences are not shown by themselves again
-    last: RefCell<Vec<PathBuf>>,
+    /// The check that runs by itself now. A slow disk may hold it, but never a second one.
+    quiet: RefCell<Option<Cancel>>,
+    /// What was found last: the same differences are not shown by themselves again
+    last: RefCell<HashSet<(PathBuf, Reason)>>,
 }
 
 impl App {
@@ -61,7 +66,8 @@ impl App {
     pub fn synchronize(self: &Rc<Self>, by_itself: bool) {
         let [left, right] = [0, 1].map(|side| self.panel(side).path());
         let title = t("Synchronize folders");
-        if self.checking.is_shown.get() || by_itself && (!self.window.is_active() || self.queue.is_working()) {
+        let is_quiet = self.checking.quiet.borrow().is_some();
+        if self.checking.is_shown.get() || by_itself && (is_quiet || !self.window.is_active() || self.queue.is_working()) {
             return;
         }
         if left == right {
@@ -71,61 +77,82 @@ impl App {
             return;
         }
         let app = self.clone();
+        let (l, r, hidden) = (left.clone(), right.clone(), self.options().hidden);
+        if by_itself {
+            let cancel = Cancel::default();
+            self.checking.quiet.replace(Some(cancel.clone()));
+            spawn(async move {
+                let own = cancel.clone();
+                let run = move || twins::differences(&l, &r, hidden, Some(Instant::now() + LONGEST_CHECK), &own);
+                let found = gtk::gio::spawn_blocking(run).await.ok().and_then(Result::ok);
+                app.checking.quiet.take();
+                let Some(found) = found.filter(|_| !cancel.is_set() && !app.checking.is_shown.get() && app.window.is_active()) else { return };
+                let now = keys(&found.list);
+                let is_new = !now.is_subset(&app.checking.last.borrow());
+                if is_new || !found.is_late {
+                    app.checking.last.replace(now);
+                }
+                if is_new {
+                    app.show_differences(&left, &right, found);
+                }
+            });
+            return;
+        }
+        if let Some(quiet) = &*self.checking.quiet.borrow() {
+            quiet.cancel();
+        }
         self.checking.is_shown.set(true);
         spawn(async move {
-            let (l, r) = (left.clone(), right.clone());
-            let hidden = app.options().hidden;
-            let found = if by_itself {
-                gtk::gio::spawn_blocking(move || twins::differences(&l, &r, hidden, &Default::default())).await.ok().and_then(Result::ok)
-            } else {
-                app.work(title, t("Comparing contents…"), move |cancel| twins::differences(&l, &r, hidden, cancel)).await
-            };
-            let (list, skipped) = found.unwrap_or_else(|| {
-                app.checking.is_shown.set(false);
-                Default::default()
-            });
-            let skipped = if skipped > 0 { tf("Hidden files that differ and were skipped: {0}", &[&skipped]) } else { String::new() };
-            if !app.checking.is_shown.get() {
-                return;
+            let found = app.work(title, t("Comparing contents…"), move |cancel| twins::differences(&l, &r, hidden, None, cancel)).await;
+            app.checking.is_shown.set(false);
+            let Some(found) = found else { return };
+            app.checking.last.replace(keys(&found.list));
+            if !found.list.is_empty() {
+                return app.show_differences(&left, &right, found);
             }
-            let targets: Vec<PathBuf> = list.iter().map(|d| d.source.to.clone()).collect();
-            let is_known = *app.checking.last.borrow() == targets;
-            if list.is_empty() || by_itself && (is_known || !app.window.is_active()) {
-                app.checking.is_shown.set(false);
-                if !by_itself {
-                    dialogs::info(&app.window, title, format!("{}\n{skipped}", t("Both folders hold the same files.")).trim_end());
-                }
-                return;
-            }
-            app.checking.last.replace(targets);
-            app.show_differences(&left, &right, list, &skipped);
+            let left_out = left_out(&found);
+            let result = t(if left_out.is_empty() { "Both folders hold the same files." } else { "In what was checked there are no differences." });
+            dialogs::info(&app.window, title, format!("{result}\n{left_out}").trim_end());
         });
     }
 
-    fn show_differences(self: &Rc<Self>, left: &Path, right: &Path, list: Vec<Difference>, skipped: &str) {
+    fn show_differences(self: &Rc<Self>, left: &Path, right: &Path, found: Differences) {
+        self.checking.is_shown.set(true);
+        let mut notes = left_out(&found);
+        let list = Rc::new(found.list);
+        if list.iter().any(|d| matches!(d.reason, Reason::Inside(_))) {
+            notes = format!("{}\n{notes}", t("Open folders that differ inside with a double click."));
+        }
         let (window, content) = wide_frame(self, t("Synchronize folders"), 920, 600);
         window.set_modal(true);
         let paths = label(&format!("{}   ⇄   {}", left.display(), right.display()), "small");
         paths.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
         content.append(&paths);
-        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 200), number(t("Size"), 85), column(t("Modified"), 135)], true);
+        let table = Table::new(&[column(t("Name"), 0), column(t("Direction"), 110), column(t("Reason"), 230), number(t("Size"), 85), column(t("Modified"), 140)], true);
         table.set(list.iter().map(|d| {
             vec![
                 d.name.clone(),
-                t(if d.to_right { "→ to right" } else { "← to left" }).into(),
-                t(if d.replaces { "newer, replaces the older" } else { "missing on the other side" }).into(),
+                if d.can_be_copied() { t(if d.to_right { "→ to right" } else { "← to left" }).into() } else { String::new() },
+                match d.reason {
+                    Reason::Missing => t("missing on the other side").into(),
+                    Reason::Newer => t("newer, replaces the older").into(),
+                    Reason::SameDate => t("same date, different size").into(),
+                    Reason::OtherKind => t("a file on one side, a folder on the other").into(),
+                    Reason::Inside(count) => tf("differs inside: {0}", &[&count]),
+                    Reason::Unread => t("could not be checked").into(),
+                },
                 d.size.map_or_else(|| t("folder").to_string(), size_text),
-                date_text(d.modified),
+                if d.can_be_copied() { date_text(d.modified) } else { String::new() },
             ]
         }));
         let kinds: Vec<FileKind> = list.iter().map(|d| if d.size.is_none() { FileKind::Dir } else { kind_of(&d.source.from) }).collect();
         table.add_icons(move |row| kinds.get(row).copied());
         content.append(&table.root);
-        if !skipped.is_empty() {
-            content.append(&label(skipped, "small"));
+        if !notes.is_empty() {
+            content.append(&label(notes.trim_end(), "small"));
         }
 
-        let replaces: Vec<&Difference> = list.iter().filter(|d| d.replaces).collect();
+        let replaces: Vec<&Difference> = list.iter().filter(|d| d.replaces()).collect();
         let is_kept = replaces.iter().all(|d| trash::is_available(&d.source.to));
         let note = label(
             if replaces.is_empty() {
@@ -137,9 +164,8 @@ impl App {
             },
             "small",
         );
-        let count = list.len();
         let copy = {
-            let (app, table, own, left, right) = (self.clone(), table.clone(), window.downgrade(), left.to_path_buf(), right.to_path_buf());
+            let (app, table, own, list, left, right) = (self.clone(), table.clone(), window.downgrade(), list.clone(), left.to_path_buf(), right.to_path_buf());
             button(t("Copy selected"), "primary", move || {
                 let chosen: Vec<&Difference> = table.checked().into_iter().map(|row| &list[row]).collect();
                 let Some(first) = chosen.first() else { return };
@@ -152,7 +178,21 @@ impl App {
             })
         };
         let own = copy.clone();
-        table.add_checks(vec![true; count], move |checked| own.set_sensitive(checked.contains(&true)));
+        // Nothing is chosen when it is not known which file is the good one
+        let checked: Vec<bool> = list.iter().map(|d| matches!(d.reason, Reason::Missing | Reason::Newer)).collect();
+        copy.set_sensitive(checked.contains(&true));
+        let rows = list.clone();
+        table.add_checks(checked, move |row| rows[row].can_be_copied(), move |checked| own.set_sensitive(checked.contains(&true)));
+        let (app, own) = (self.clone(), window.downgrade());
+        table.on_open(move |row| {
+            let d = &list[row];
+            if let (Reason::Inside(_), Some(window)) = (d.reason, own.upgrade()) {
+                window.close();
+                let sides = if d.to_right { [&d.source.from, &d.source.to] } else { [&d.source.to, &d.source.from] };
+                sides.into_iter().enumerate().for_each(|(side, path)| app.navigate(side, path));
+                app.synchronize(false);
+            }
+        });
         content.append(&bottom(&note, &[&cancel_button(&window), &copy]));
         let app = self.clone();
         window.connect_close_request(move |_| {
@@ -176,7 +216,7 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let (l, r) = (left.clone(), right.clone());
-            let work = move |_: &margib_core::Cancel| {
+            let work = move |_: &Cancel| {
                 let texts = [read_text(&l)?, read_text(&r)?];
                 let [a, b] = [0, 1].map(|n| texts[n].split('\n').collect::<Vec<_>>());
                 let rows = diff::compare(&a, &b);
@@ -232,7 +272,7 @@ impl App {
         let app = self.clone();
         spawn(async move {
             let title = t("Files with identical content");
-            let work = move |cancel: &margib_core::Cancel| twins::same_files(&[&folders[0], &folders[1]], cancel);
+            let work = move |cancel: &Cancel| twins::same_files(&[&folders[0], &folders[1]], cancel);
             let Some(groups) = app.work(title, t("Comparing contents…"), work).await else { return };
             if groups.is_empty() {
                 return app.toast(t("No duplicates."));
@@ -244,7 +284,7 @@ impl App {
     fn show_duplicates(self: &Rc<Self>, title: &str, groups: Vec<Vec<Twin>>) {
         let (window, content) = wide_frame(self, title, 920, 600);
         window.set_modal(true);
-        let table = Table::new(&[number(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 130)], true);
+        let table = Table::new(&[column(t("Group"), 64), column(t("Name"), 230), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)], true);
         // The first one of each group stays, unless the user says otherwise
         let checks: Vec<bool> = groups.iter().flat_map(|g| (0..g.len()).map(|n| n > 0)).collect();
         let twins: Rc<Vec<(usize, Twin)>> = Rc::new(groups.into_iter().enumerate().flat_map(|(n, g)| g.into_iter().map(move |t| (n, t))).collect());
@@ -284,7 +324,7 @@ impl App {
             }
         };
         tell(&checks);
-        table.add_checks(checks, tell);
+        table.add_checks(checks, |_| true, tell);
         let app = self.clone();
         let own = window.downgrade();
         table.on_open(move |row| {
@@ -298,6 +338,16 @@ impl App {
         window.present();
         table.focus();
     }
+}
+
+fn keys(list: &[Difference]) -> HashSet<(PathBuf, Reason)> {
+    list.iter().map(|d| (d.source.to.clone(), d.reason)).collect()
+}
+
+/// What was not compared, one line for each reason.
+fn left_out(found: &Differences) -> String {
+    let lines = [("Hidden files that differ and were skipped: {0}", found.hidden), ("Links that were skipped: {0}", found.links)];
+    lines.iter().filter(|l| l.1 > 0).map(|l| tf(l.0, &[&l.1])).collect::<Vec<_>>().join("\n")
 }
 
 fn read_text(path: &Path) -> margib_core::Result<String> {

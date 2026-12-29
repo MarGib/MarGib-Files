@@ -3,6 +3,7 @@
 "+ {0} more" = "ほか{0}件";
 "@@ next: line {0}" = "@@ 次: {0}行目";
 "A disk that you connect now appears here by itself." = "ここで接続したディスクは自動的に表示されます。";
+"a file on one side, a folder on the other" = "片方はファイル、もう片方はフォルダー";
 "A file with this name has appeared in the meantime." = "この間に同じ名前のファイルが作成されました。";
 "A folder cannot be put inside itself." = "フォルダーをそれ自身の中に入れることはできません。";
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
@@ -207,12 +208,14 @@
 "Copied and verified" = "コピーして検証済み";
 "Copied, but not verified." = "コピーしましたが、未検証です。";
 "Copied." = "コピーしました。";
+"Copied. Paste with {0}" = "コピーしました。貼り付け: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "コピーしました: {0}。Ctrl+Vで貼り付けます。";
 "Copy" = "コピー";
 "Copy a part" = "一部をコピー";
 "Copy also what another disk already has ({0})" = "別のディスクに既にあるファイルもコピー ({0})";
 "Copy and verify" = "コピーして検証";
 "Copy Identifier" = "IDをコピー";
+"Copy Image" = "画像をコピー";
 "Copy Link to File" = "ファイルへのリンクをコピー";
 "Copy Name" = "名前をコピー";
 "Copy only the photos" = "写真だけをコピー";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "直前のコミットを修正";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "一致: {0}\n変更あり: {1}\n見つからない: {2}";
 "correction of a commit|undo" = "コミットの修正";
+"could not be checked" = "確認できませんでした";
 "Create" = "作成";
 "Create .sha256 Manifest" = ".sha256チェックサム一覧を作成";
 "create a branch and change to it|git" = "ブランチを作って切り替える";
@@ -305,6 +309,7 @@
 "Desktop" = "デスクトップ";
 "Details" = "詳細";
 "Difference {0} of {1}" = "相違点 {0}/{1}";
+"differs inside: {0}" = "中に違い: {0}";
 "Dimensions" = "寸法";
 "Direction" = "方向";
 "Discard Changes" = "変更を破棄";
@@ -505,6 +510,7 @@
 "In the list of files" = "ファイルのリストで";
 "In the selection:" = "選択範囲内:";
 "In this folder" = "このフォルダー内";
+"In what was checked there are no differences." = "確認した範囲に違いはありません。";
 "Install and Log In" = "インストールしてログイン";
 "Install Git" = "Gitをインストール";
 "Install Git…" = "Gitをインストール…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "行数: {0}";
 "Link copied." = "リンクをコピーしました。";
 "Link copied. It will work after you send your commits." = "リンクをコピーしました。コミットをプッシュすると使えるようになります。";
+"Links that were skipped: {0}" = "省略したリンク: {0}";
 "list or change servers|git" = "サーバーの一覧と変更";
 "list, create or delete branches|git" = "ブランチの一覧、作成、削除";
 "Log In to GitHub…" = "GitHubにログイン…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "別のコミットの上に";
 "Open" = "開く";
 "Open Changes" = "変更を開く";
+"Open folders that differ inside with a double click." = "中に違いがあるフォルダーは、ダブルクリックで開きます。";
 "Open in another program" = "別のプログラムで開く";
 "Open in the Editor" = "エディタで開く";
 "Open in the Other Panel" = "反対側のパネルで開く";
@@ -889,6 +897,7 @@
 "Sakura" = "桜";
 "Same as another file" = "別のファイルと同じ";
 "same date" = "同じ日付";
+"same date, different size" = "同じ日付、違うサイズ";
 "Same text with other line ends: {0}" = "改行コードだけが違う同じテキスト: {0}";
 "Samurai" = "侍";
 "Save" = "保存";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "内容がこのリポジトリにありません。";
 "The content is on the LFS server and not in the repository." = "内容はリポジトリではなく LFS サーバーにあります。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容は同じです。アクセス権または改行コードだけが変わりました。";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "共通のフォルダー ({0}) の中身は比較していません。同期で確認できます。";
 "The copy differs from the file on the phone." = "コピーがスマートフォン内のファイルと異なります。";
 "The copy differs from the original. The original was kept." = "コピーが元のファイルと異なります。元のファイルは残してあります。";
 "The copy has a different size than the original." = "コピーのサイズが元のファイルと異なります。";

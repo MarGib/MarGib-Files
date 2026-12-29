@@ -549,6 +549,14 @@ pub struct Differences {
     pub different: usize,
     /// Files that only their content tells apart, by their numbers
     pub open: Vec<(u32, u32)>,
+    /// Folders that are on both sides; what is in them was not compared
+    pub folders: usize,
+}
+
+impl Differences {
+    pub fn is_none(&self) -> bool {
+        self.only_left + self.only_right + self.different == 0
+    }
 }
 
 /// Marks what differs between two folders.
@@ -565,15 +573,21 @@ pub fn compare(left: &Folder, right: &Folder) -> Differences {
             count.only_left += 1;
             continue;
         };
+        if a.is_folder && b.is_folder {
+            count.folders += 1;
+            continue;
+        }
         let marks = [has_mark(left, a), has_mark(right, b)];
         if !a.is_folder && !b.is_folder && (marks[0] || is_on_disk(left)) && (marks[1] || is_on_disk(right)) && marks != [false; 2] {
             count.open.push((n as u32, m as u32));
             continue;
         }
-        if a.is_folder || b.is_folder || same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
+        let is_one_kind = a.is_folder == b.is_folder;
+        if is_one_kind && same_time_and_size(a.modified, a.size(), b.modified, b.size()) {
             continue;
         }
-        let mark = |this: &Item, other: &Item| this.set_compared(if this.modified > other.modified { Compared::Newer } else { Compared::Different });
+        let is_newer = |this: &Item, other: &Item| is_one_kind && this.modified > other.modified && !same_time(this.modified, other.modified);
+        let mark = |this: &Item, other: &Item| this.set_compared(if is_newer(this, other) { Compared::Newer } else { Compared::Different });
         mark(a, b);
         mark(b, a);
         count.different += 1;
@@ -602,8 +616,12 @@ pub fn clear_compared(folder: &Folder) {
 }
 
 /// FAT keeps time in steps of 2 seconds.
+pub fn same_time(a: i64, b: i64) -> bool {
+    a.abs_diff(b) <= 2
+}
+
 pub fn same_time_and_size(time_a: i64, size_a: i64, time_b: i64, size_b: i64) -> bool {
-    size_a == size_b && (time_a - time_b).abs() <= 2
+    size_a == size_b && same_time(time_a, time_b)
 }
 
 /// "rwxr-xr--"

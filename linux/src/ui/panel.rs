@@ -11,7 +11,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 pub use margib_core::folder::Sort;
 use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
-use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text};
+use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
 use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
@@ -1004,7 +1004,7 @@ impl App {
             let path = Some(folder.path.clone()).filter(|_| folder.error.is_none());
             let free = background(move || space_of(&path.filter(|p| !p.is_absolute() || disks::is_near(p))?)).await;
             if app.panel(side).state.borrow().folder.path == folder.path {
-                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&size_text(f.free)])).unwrap_or_default());
+                app.panel(side).free.set_text(&free.map(|f| tf("Free {0}", &[&space_text(f.free, None)])).unwrap_or_default());
             }
         });
     }
@@ -1371,11 +1371,14 @@ impl App {
     }
 
     fn tell_differences(self: &Rc<Self>, d: &Differences, line_ends: usize) {
-        let mut text = if *d == Differences::default() {
-            t("Both panels hold the same files.").to_string()
-        } else {
-            tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different])
+        let mut text = match d.folders {
+            0 if d.is_none() => t("Both panels hold the same files.").to_string(),
+            _ if d.is_none() => t("In what was checked there are no differences.").to_string(),
+            _ => tf("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", &[&d.only_left, &d.only_right, &d.different]),
         };
+        if d.folders > 0 {
+            text += &format!("\n{}", tf("The contents of common folders ({0}) were not compared. Synchronizing does that.", &[&d.folders]));
+        }
         if line_ends > 0 {
             text += &format!("\n{}", tf("Same text with other line ends: {0}", &[&line_ends]));
         }

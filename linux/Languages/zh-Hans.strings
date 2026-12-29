@@ -3,6 +3,7 @@
 "+ {0} more" = "另外 {0} 项";
 "@@ next: line {0}" = "@@ 下一处：第 {0} 行";
 "A disk that you connect now appears here by itself." = "现在连接的磁盘会自动显示在这里。";
+"a file on one side, a folder on the other" = "一侧是文件，另一侧是文件夹";
 "A file with this name has appeared in the meantime." = "在此期间出现了同名文件。";
 "A folder cannot be put inside itself." = "无法将文件夹放入其自身中。";
 "A name cannot contain “/”." = "名称不能包含“/”。";
@@ -207,12 +208,14 @@
 "Copied and verified" = "已复制并验证";
 "Copied, but not verified." = "已复制，但未验证。";
 "Copied." = "已复制。";
+"Copied. Paste with {0}" = "已复制。按 {0} 粘贴";
 "Copied: {0}. Paste with Ctrl+V." = "已复制：{0}。按 Ctrl+V 粘贴。";
 "Copy" = "复制";
 "Copy a part" = "复制一部分";
 "Copy also what another disk already has ({0})" = "同时复制其他磁盘上已有的文件 ({0})";
 "Copy and verify" = "复制并验证";
 "Copy Identifier" = "复制标识符";
+"Copy Image" = "复制图像";
 "Copy Link to File" = "复制文件链接";
 "Copy Name" = "复制名称";
 "Copy only the photos" = "仅复制照片";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "修正上一个提交";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "一致：{0}\n已更改：{1}\n缺失：{2}";
 "correction of a commit|undo" = "修正提交";
+"could not be checked" = "无法检查";
 "Create" = "创建";
 "Create .sha256 Manifest" = "创建 .sha256 校验清单";
 "create a branch and change to it|git" = "新建分支并切换过去";
@@ -305,6 +309,7 @@
 "Desktop" = "桌面";
 "Details" = "详细信息";
 "Difference {0} of {1}" = "第 {0} 处差异，共 {1} 处";
+"differs inside: {0}" = "内部有差异：{0}";
 "Dimensions" = "尺寸";
 "Direction" = "方向";
 "Discard Changes" = "放弃更改";
@@ -505,6 +510,7 @@
 "In the list of files" = "在文件列表中";
 "In the selection:" = "所选内容中：";
 "In this folder" = "在此文件夹中";
+"In what was checked there are no differences." = "已检查的部分没有差异。";
 "Install and Log In" = "安装并登录";
 "Install Git" = "安装 Git";
 "Install Git…" = "安装 Git…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "行数：{0}";
 "Link copied." = "已复制链接。";
 "Link copied. It will work after you send your commits." = "已复制链接。推送提交后链接才会生效。";
+"Links that were skipped: {0}" = "已跳过的链接：{0}";
 "list or change servers|git" = "查看或更改服务器";
 "list, create or delete branches|git" = "查看、新建或删除分支";
 "Log In to GitHub…" = "登录 GitHub…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "移到另一个提交上";
 "Open" = "打开";
 "Open Changes" = "打开更改";
+"Open folders that differ inside with a double click." = "双击可打开内部有差异的文件夹。";
 "Open in another program" = "用其他程序打开";
 "Open in the Editor" = "在编辑器中打开";
 "Open in the Other Panel" = "在另一面板中打开";
@@ -889,6 +897,7 @@
 "Sakura" = "樱花";
 "Same as another file" = "与另一个文件相同";
 "same date" = "日期相同";
+"same date, different size" = "日期相同，大小不同";
 "Same text with other line ends: {0}" = "文本相同但换行符不同：{0}";
 "Samurai" = "武士";
 "Save" = "保存";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "内容不在此仓库中。";
 "The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容相同。仅权限或换行符有更改。";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "未比较共同文件夹（{0}）的内容。同步时会比较。";
 "The copy differs from the file on the phone." = "副本与手机上的文件不同。";
 "The copy differs from the original. The original was kept." = "副本与原文件不同。原文件已保留。";
 "The copy has a different size than the original." = "副本的大小与原文件不同。";

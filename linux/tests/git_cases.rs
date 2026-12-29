@@ -86,6 +86,8 @@ fn name(reason: Reason) -> &'static str {
         Reason::Refused => "refused",
         Reason::NoAuthor => "no author",
         Reason::NoServer => "no server",
+        Reason::Sent => "sent",
+        Reason::HasMerges => "has merges",
         Reason::Unknown => "unknown",
     }
 }

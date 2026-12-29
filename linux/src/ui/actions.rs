@@ -3,6 +3,7 @@
 use super::App;
 use super::dialogs;
 use super::panel::Cursor;
+use super::pictures;
 use super::style::{background, spawn};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -11,6 +12,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::{Pattern, display_name, exists, free_path, name_problem};
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use margib_core::transfer::{Ask, Choice, Conflict, Job, Source};
 use margib_core::{Cancel, files, sizes, store, trash};
 use std::path::{Path, PathBuf};
@@ -159,6 +161,42 @@ impl App {
             Ok(()) => tf("Copied: {0}. Paste with Ctrl+V.", &[&paths.len()]),
             Err(e) => e.to_string(),
         });
+    }
+
+    /// The only selected file, when it is a picture.
+    pub fn chosen_image(&self) -> Option<u32> {
+        let [n] = self.list().selected()[..] else { return None };
+        (self.list().folder().items[n as usize].kind == Kind::Img).then_some(n)
+    }
+
+    pub fn copy_image(self: &Rc<Self>) {
+        let Some(n) = self.chosen_image() else { return };
+        let (app, folder) = (self.clone(), self.list().folder());
+        spawn(async move {
+            if let Some(path) = app.local_file(&folder, n, true).await {
+                app.toast(&app.put_image(&path).await);
+            }
+        });
+    }
+
+    /// Puts the file itself on the clipboard, for a folder, a messenger or a page. Returns what to tell the user.
+    pub fn put_file(&self, path: &Path) -> String {
+        match self.window.clipboard().set_content(Some(&file_content(&[path.to_path_buf()], false))) {
+            Ok(()) => tf("Copied. Paste with {0}", &[&"Ctrl+V"]),
+            Err(e) => e.to_string(),
+        }
+    }
+
+    /// Puts only what is seen on the clipboard, without the name and the data of the camera. Returns what to tell the user.
+    pub async fn put_image(&self, path: &Path) -> String {
+        let path = path.to_path_buf();
+        match background(move || pictures::whole(&path)).await {
+            Some(picture) => {
+                self.window.clipboard().set_texture(&picture);
+                tf("Copied. Paste with {0}", &[&"Ctrl+V"])
+            }
+            None => t("There is no preview for this kind of file.").into(),
+        }
     }
 
     pub fn paste(self: &Rc<Self>, moves: bool) {

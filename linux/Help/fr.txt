@@ -89,6 +89,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^copyToOther: | Copie les fichiers marqués dans le dossier de l’autre panneau.
 ^moveToOther: | Les y déplace.
 ^copy: | Retient les fichiers. Vous pouvez les coller ici ou dans Fichiers.
+^copyImage: | Retient seulement ce que montre l’image, sans son nom ni les données de l’appareil, pour les programmes qui n’acceptent pas de fichiers.
 ^cut: | Retient les fichiers pour les déplacer.
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
@@ -125,6 +126,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates. Un film montre une de ses images.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
 - `N` et `B` passent au fichier suivant et au précédent dans la même fenêtre. `Ctrl+→` `Ctrl+←` aussi, et pour les images les flèches seules.
+- `Ctrl+C` copie la photo affichée, comme fichier. Le clic droit propose aussi [Copy Image].
 
 # player Lecteur
 {space} ou `F3` sur un fichier audio ou vidéo ouvre le lecteur. Il reprend là où vous vous étiez arrêté la dernière fois.
@@ -200,7 +202,8 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la Corbeille.
 - Les fichiers cachés sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
-- Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
+- Les dossiers présents des deux côtés sont vérifiés à l’intérieur, à tous les niveaux. Un dossier qui diffère a sa propre ligne avec le nombre de différences ; un double-clic l’ouvre dans les deux panneaux.
+- Deux fichiers de même date et de tailles différentes ne sont pas cochés, car on ne sait pas lequel est le bon.
 
 # space Doublons et taille des dossiers
 ^findDuplicates: | Compare le contenu des fichiers des deux panneaux, pas seulement leurs noms. Les copies en trop peuvent aller dans la Corbeille ; une copie de chaque fichier reste toujours.

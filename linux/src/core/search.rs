@@ -2,7 +2,7 @@
 
 use crate::Cancel;
 use crate::folder::{Folder, Info, entries, look, open_dir};
-use crate::names::{Pattern, sort_key};
+use crate::names::{Pattern, path_key};
 use crate::textfile::{self, looks_like_text};
 use rustix::fs::FileType;
 use std::collections::VecDeque;
@@ -147,13 +147,9 @@ impl Work<'_> {
     }
 }
 
-/// Puts the results in the order of names.
+/// The folder that was searched comes first, then what is below it.
 pub fn sort(found: &mut [Found]) {
-    found.sort_by_cached_key(|f| {
-        let mut key = Vec::new();
-        sort_key(&f.path.file_name().unwrap_or_default().to_string_lossy(), &mut key);
-        (key, f.path.clone())
-    });
+    found.sort_by_cached_key(|f| (path_key(&f.path), f.path.clone()));
 }
 
 /// The results as a list for a panel.

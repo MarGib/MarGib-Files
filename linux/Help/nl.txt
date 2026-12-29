@@ -89,6 +89,7 @@ Overdrachten lopen op de achtergrond, dus je kunt doorwerken. Elke overdracht to
 ^copyToOther: | Kopieert de gemarkeerde bestanden naar de map in het andere paneel.
 ^moveToOther: | Verplaatst ze daarheen.
 ^copy: | Onthoudt de bestanden. Je kunt ze hier of in Bestanden plakken.
+^copyImage: | Onthoudt alleen wat er op de afbeelding te zien is, zonder naam en cameragegevens, voor programma’s die geen bestanden aannemen.
 ^cut: | Onthoudt de bestanden om ze te verplaatsen.
 ^paste: | Kopieert de onthouden bestanden naar deze map.
 ^pasteMove: | Verplaatst de onthouden bestanden naar deze map.
@@ -125,6 +126,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums. Een film toont een van zijn beelden.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
 - `N` en `B` gaan in hetzelfde venster naar het volgende en vorige bestand. `Ctrl+→` `Ctrl+←` doen dat ook, en bij afbeeldingen de pijltoetsen alleen.
+- `Ctrl+C` kopieert de getoonde foto als bestand. Met de rechtermuisknop is er ook [Copy Image].
 
 # player Speler
 {space} of `F3` op een geluids- of videobestand opent de speler. Die gaat verder waar je de vorige keer stopte.
@@ -200,7 +202,8 @@ Groene bestanden bestaan maar aan één kant. Als bestanden met dezelfde naam ve
 ^diffFiles: | Toont de verschillen tussen twee tekstbestanden. Selecteer er een in elk paneel.
 - Synchroniseren verwijdert nooit bestanden. Oudere bestanden die worden vervangen, gaan naar de Prullenbak.
 - Verborgen bestanden worden overgeslagen zolang de panelen ze niet tonen. Het venster zegt hoeveel ervan verschillen.
-- Bestanden in een submap die aan beide kanten bestaat, worden niet vergeleken. Open die submap in beide panelen.
+- Mappen die aan beide kanten bestaan, worden vanbinnen gecontroleerd, op elk niveau. Een map die verschilt heeft een eigen rij met het aantal verschillen; een dubbelklik opent hem in beide panelen.
+- Twee bestanden met dezelfde datum en een andere grootte zijn niet aangevinkt, want niemand weet welke de goede is.
 
 # space Duplicaten en mapgroottes
 ^findDuplicates: | Vergelijkt de inhoud van de bestanden in beide panelen, niet alleen hun namen. Extra kopieën kunnen naar de Prullenbak; van elk bestand blijft altijd één exemplaar over.

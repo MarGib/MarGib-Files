@@ -89,6 +89,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^copyToOther: | Kopiert die markierten Dateien in den Ordner des anderen Bereichs.
 ^moveToOther: | Bewegt sie dorthin.
 ^copy: | Merkt sich die Dateien. Du kannst sie hier oder in Dateien einfügen.
+^copyImage: | Merkt sich nur, was auf dem Bild zu sehen ist, ohne Namen und Kameradaten, für Programme, die keine Dateien annehmen.
 ^cut: | Merkt sich die Dateien zum Bewegen.
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
 ^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
@@ -125,6 +126,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten. Ein Film zeigt eines seiner Bilder.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
 - `N` und `B` wechseln im selben Fenster zur nächsten und vorigen Datei. Das tun auch `Ctrl+→` `Ctrl+←` und bei Bildern die Pfeiltasten allein.
+- `Ctrl+C` kopiert das gezeigte Foto als Datei. Die rechte Maustaste bietet auch [Copy Image].
 
 # player Player
 {space} oder `F3` auf einer Ton- oder Videodatei öffnet den Player. Er macht dort weiter, wo du zuletzt aufgehört hast.
@@ -200,7 +202,8 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
 - Versteckte Dateien bleiben außen vor, solange die Bereiche sie nicht zeigen. Das Fenster nennt, wie viele davon sich unterscheiden.
-- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+- Ordner, die es auf beiden Seiten gibt, werden auch innen geprüft, auf jeder Ebene. Ein Ordner mit Unterschieden hat eine eigene Zeile mit ihrer Anzahl; ein Doppelklick öffnet ihn in beiden Bereichen.
+- Zwei Dateien mit gleichem Datum und verschiedener Größe sind nicht angehakt, denn niemand weiß, welche die gute ist.
 
 # space Duplikate und Ordnergrößen
 ^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer.

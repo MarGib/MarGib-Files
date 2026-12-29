@@ -3,6 +3,7 @@
 "+ {0} more" = "+ dalších {0}";
 "@@ next: line {0}" = "@@ dále: řádek {0}";
 "A disk that you connect now appears here by itself." = "Disk, který teď připojíte, se tu objeví sám.";
+"a file on one side, a folder on the other" = "na jedné straně soubor, na druhé složka";
 "A file with this name has appeared in the meantime." = "Mezitím se objevil soubor s tímto názvem.";
 "A folder cannot be put inside itself." = "Složku nelze vložit do ní samotné.";
 "A name cannot contain “/”." = "Název nesmí obsahovat „/“.";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Zkopírováno a ověřeno";
 "Copied, but not verified." = "Zkopírováno, ale neověřeno.";
 "Copied." = "Zkopírováno.";
+"Copied. Paste with {0}" = "Zkopírováno. Vložit: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copy" = "Kopírovat";
 "Copy a part" = "Zkopírovat část";
 "Copy also what another disk already has ({0})" = "Zkopírovat i to, co už je na jiném disku ({0})";
 "Copy and verify" = "Zkopírovat a ověřit";
 "Copy Identifier" = "Kopírovat identifikátor";
+"Copy Image" = "Kopírovat obrázek";
 "Copy Link to File" = "Kopírovat odkaz na soubor";
 "Copy Name" = "Kopírovat název";
 "Copy only the photos" = "Zkopírovat jen fotky";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "opravit poslední commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Správné: {0}\nZměněné: {1}\nChybějící: {2}";
 "correction of a commit|undo" = "oprava commitu";
+"could not be checked" = "nepodařilo se zkontrolovat";
 "Create" = "Vytvořit";
 "Create .sha256 Manifest" = "Vytvořit seznam .sha256";
 "create a branch and change to it|git" = "založit větev a přejít na ni";
@@ -305,6 +309,7 @@
 "Desktop" = "Plocha";
 "Details" = "Podrobnosti";
 "Difference {0} of {1}" = "Rozdíl {0} z {1}";
+"differs inside: {0}" = "liší se uvnitř: {0}";
 "Dimensions" = "Rozměry";
 "Direction" = "Směr";
 "Discard Changes" = "Zahodit změny";
@@ -505,6 +510,7 @@
 "In the list of files" = "V seznamu souborů";
 "In the selection:" = "Ve výběru:";
 "In this folder" = "V této složce";
+"In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou žádné rozdíly.";
 "Install and Log In" = "Nainstalovat a přihlásit";
 "Install Git" = "Nainstalovat Git";
 "Install Git…" = "Nainstalovat Git…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Řádky: {0}";
 "Link copied." = "Odkaz zkopírován.";
 "Link copied. It will work after you send your commits." = "Odkaz zkopírován. Bude fungovat, až odešlete své commity.";
+"Links that were skipped: {0}" = "Vynechané odkazy: {0}";
 "list or change servers|git" = "vypsat nebo změnit servery";
 "list, create or delete branches|git" = "vypsat, založit nebo smazat větve";
 "Log In to GitHub…" = "Přihlásit ke GitHubu…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "na jiný commit";
 "Open" = "Otevřít";
 "Open Changes" = "Otevřít změny";
+"Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
 "Open in another program" = "Otevřít v jiném programu";
 "Open in the Editor" = "Otevřít v editoru";
 "Open in the Other Panel" = "Otevřít v druhém panelu";
@@ -889,6 +897,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Stejný jako jiný soubor";
 "same date" = "stejné datum";
+"same date, different size" = "stejné datum, jiná velikost";
 "Same text with other line ends: {0}" = "Stejný text s jinými konci řádků: {0}";
 "Samurai" = "Samuraj";
 "Save" = "Uložit";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "Obsah v tomto repozitáři není.";
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Obsah je stejný. Změnila se jen oprávnění nebo konce řádků.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
 "The copy differs from the file on the phone." = "Kopie se liší od souboru v telefonu.";
 "The copy differs from the original. The original was kept." = "Kopie se liší od originálu. Originál zůstal zachován.";
 "The copy has a different size than the original." = "Kopie má jinou velikost než originál.";

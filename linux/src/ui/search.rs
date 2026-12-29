@@ -60,7 +60,7 @@ pub fn show(app: &Rc<App>) {
 pub fn open(app: &Rc<App>, version: Option<Seen>, text: &str) {
     let side = app.active();
     let (window, content) = wide_frame(app, t("Search files"), 920, 600);
-    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 135)];
+    let columns = [column(t("Name"), 260), column(t("Folder"), 0), number(t("Size"), 90), column(t("Modified"), 140)];
     let (go, feed) = (button(t("Go to file"), "button", || ()), button(t("Feed to panel"), "button", || ()));
     let lines = Table::new(&[column(t("Name"), 220), number(t("Line"), 60), column(t("Text"), 0), column(t("Folder"), 210)], false);
     let place = version.as_ref().map_or_else(

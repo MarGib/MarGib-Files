@@ -89,6 +89,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 ^copyToOther: | Copia os arquivos marcados para a pasta do outro painel.
 ^moveToOther: | Move para lá.
 ^copy: | Memoriza os arquivos. Você pode colá-los aqui ou em Arquivos.
+^copyImage: | Guarda só o que se vê na imagem, sem o nome e os dados da câmera, para programas que não aceitam arquivos.
 ^cut: | Memoriza os arquivos para movê-los.
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
@@ -125,6 +126,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas. Um filme mostra um dos seus quadros.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
 - `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
+- `Ctrl+C` copia a foto exibida como arquivo. Com o botão direito há também [Copy Image].
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -200,7 +202,8 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 ^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
 - A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para a Lixeira.
 - Os arquivos ocultos são ignorados enquanto os painéis não os mostram. A janela diz quantos deles são diferentes.
-- Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
+- As pastas que existem dos dois lados são verificadas por dentro, em todos os níveis. A que difere tem sua própria linha com o número de diferenças; um clique duplo a abre nos dois painéis.
+- Dois arquivos com a mesma data e tamanhos diferentes não ficam marcados, porque não se sabe qual é o bom.
 
 # space Duplicados e tamanho das pastas
 ^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para a Lixeira; sempre fica uma cópia de cada arquivo.

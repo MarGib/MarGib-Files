@@ -23,6 +23,15 @@ pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     Some((texture.upcast(), width, height))
 }
 
+/// The picture for the clipboard, in its full size up to 50 million points.
+pub fn whole(path: &Path) -> Option<gdk::Texture> {
+    const MOST: f64 = 50e6;
+    let (_, width, height) = gdk_pixbuf::Pixbuf::file_info(path)?;
+    let points = f64::from(width) * f64::from(height);
+    let largest = if points > MOST { (f64::from(width.max(height)) * (MOST / points).sqrt()) as i32 } else { i32::MAX };
+    load(path, largest).map(|p| p.0)
+}
+
 /// The same for a picture that is not a file. The library reads the size only from a file, so it becomes one for a moment.
 pub fn load_bytes(bytes: &[u8], largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     let (file, path) = glib::file_open_tmp(Some("margib-XXXXXX")).ok()?;

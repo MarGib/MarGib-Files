@@ -1,6 +1,7 @@
 //! Shows a file large without opening its program: pictures, PDF, text, and what fills a folder.
 
 use super::editor::{Editor, LARGEST};
+use super::menu::{self, Choice, Entry};
 use super::phone::look::is_fetched;
 use super::pictures::{self, Pdf};
 use super::player::Player;
@@ -39,6 +40,9 @@ pub struct Viewer {
     info: gtk::Label,
     /// How many times it was asked what the file is; only the last answer counts
     described: Cell<u32>,
+    /// What the line below said before a short message took its place
+    before: RefCell<Option<glib::GString>>,
+    is_picture: Cell<bool>,
     editor: OnceCell<Rc<Editor>>,
     player: OnceCell<Rc<Player>>,
     bar: gtk::Box,
@@ -153,6 +157,8 @@ impl Viewer {
             body: gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(true).build(),
             info: label("", "status"),
             described: Cell::new(0),
+            before: RefCell::default(),
+            is_picture: Cell::default(),
             editor: OnceCell::new(),
             player: OnceCell::new(),
             bar: gtk::Box::builder().css_classes(["viewbar"]).spacing(8).build(),
@@ -278,8 +284,46 @@ impl Viewer {
             use std::os::unix::fs::MetadataExt;
             let size = if file.is_dir() { String::new() } else { size_text(file.len() as i64) };
             let parts = [size, more, date_text_long(file.mtime())];
+            own.before.take();
             own.info.set_text(&parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join("   •   "));
         });
+    }
+
+    /// A short message in the line below the picture.
+    fn say(self: &Rc<Self>, text: &str) {
+        self.before.borrow_mut().get_or_insert_with(|| self.info.text());
+        self.info.set_text(text);
+        let (own, text) = (Rc::downgrade(self), text.to_string());
+        glib::timeout_add_local_once(Duration::from_secs(3), move || {
+            if let Some(own) = own.upgrade().filter(|v| v.info.text() == text)
+                && let Some(before) = own.before.take()
+            {
+                own.info.set_text(&before);
+            }
+        });
+    }
+
+    fn copy_image(self: &Rc<Self>) {
+        let own = self.clone();
+        spawn(async move { own.say(&own.app.put_image(&own.path).await) });
+    }
+
+    /// The file itself. One that was fetched from a phone or from the past lies here only for a moment, so there it is the picture.
+    fn copy(self: &Rc<Self>) {
+        if is_fetched(&self.path) {
+            return self.copy_image();
+        }
+        self.say(&self.app.put_file(&self.path));
+    }
+
+    fn show_menu(self: &Rc<Self>, picture: &gtk::Picture, at: (f64, f64)) {
+        let entry = |title: &'static str, keys, act: Act| {
+            let own = self.clone();
+            Entry::Choice(Choice { symbol: "copy", keys, ..Choice::new(t(title), || false, move || act(&own)) })
+        };
+        let image = entry("Copy Image", "", Viewer::copy_image);
+        let list = if is_fetched(&self.path) { vec![image] } else { vec![entry("Copy", "Ctrl+C", Viewer::copy), image] };
+        menu::popup(&self.app, picture, Some(at), list);
     }
 
     fn watch(self: &Rc<Self>) {
@@ -294,6 +338,11 @@ impl Viewer {
             let plain = !state.intersects(gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::ALT_MASK);
             if key == gdk::Key::F4 && plain && has_look(&viewer.path) && !is_fetched(&viewer.path) && editor.is_none() {
                 spawn(async move { viewer.show_file(true).await });
+                return glib::Propagation::Stop;
+            }
+            let is_copy = key == gdk::Key::c && state.contains(gdk::ModifierType::CONTROL_MASK) && !state.intersects(gdk::ModifierType::ALT_MASK | gdk::ModifierType::SHIFT_MASK);
+            if is_copy && viewer.is_picture.get() {
+                viewer.copy();
                 return glib::Propagation::Stop;
             }
             if let Some(forward) = viewer.turn_of(key, state) {
@@ -375,6 +424,7 @@ impl Viewer {
     }
 
     async fn show_file(self: &Rc<Self>, edit: bool) {
+        self.is_picture.set(false);
         let kind = kind_of(&self.path);
         if kind == Kind::Img && !edit {
             let (path, largest) = (self.path.clone(), self.app.screen().width() * self.window.scale_factor());
@@ -383,6 +433,15 @@ impl Viewer {
                 self.describe(&format!("{width} × {height}"));
                 self.arrows.set(Arrows::All);
                 let picture = gtk::Picture::builder().paintable(&texture).content_fit(gtk::ContentFit::ScaleDown).css_classes(["picture"]).build();
+                self.is_picture.set(true);
+                let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+                let (own, shown) = (Rc::downgrade(self), picture.downgrade());
+                click.connect_pressed(move |_, _, x, y| {
+                    if let (Some(viewer), Some(picture)) = (own.upgrade(), shown.upgrade()) {
+                        viewer.show_menu(&picture, (x, y));
+                    }
+                });
+                picture.add_controller(click);
                 return self.set_body(&picture);
             }
         }

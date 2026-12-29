@@ -3,6 +3,7 @@
 "+ {0} more" = "+ {0} weitere";
 "@@ next: line {0}" = "@@ weiter: Zeile {0}";
 "A disk that you connect now appears here by itself." = "Ein jetzt angeschlossenes Laufwerk erscheint hier von selbst.";
+"a file on one side, a folder on the other" = "auf einer Seite Datei, auf der anderen Ordner";
 "A file with this name has appeared in the meantime." = "Inzwischen gibt es eine Datei mit diesem Namen.";
 "A folder cannot be put inside itself." = "Ein Ordner kann nicht in sich selbst liegen.";
 "A name cannot contain “/”." = "Ein Name darf kein „/“ enthalten.";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Kopiert und geprüft";
 "Copied, but not verified." = "Kopiert, aber nicht geprüft.";
 "Copied." = "Kopiert.";
+"Copied. Paste with {0}" = "Kopiert. Einfügen mit {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Kopiert: {0}. Einfügen mit Strg+V.";
 "Copy" = "Kopieren";
 "Copy a part" = "Einen Teil kopieren";
 "Copy also what another disk already has ({0})" = "Auch kopieren, was schon auf einem anderen Laufwerk ist ({0})";
 "Copy and verify" = "Kopieren und prüfen";
 "Copy Identifier" = "Kennung kopieren";
+"Copy Image" = "Bild kopieren";
 "Copy Link to File" = "Link zur Datei kopieren";
 "Copy Name" = "Namen kopieren";
 "Copy only the photos" = "Nur die Fotos kopieren";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "den letzten Commit korrigieren";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Korrekt: {0}\nGeändert: {1}\nFehlend: {2}";
 "correction of a commit|undo" = "Korrektur eines Commits";
+"could not be checked" = "konnte nicht geprüft werden";
 "Create" = "Erstellen";
 "Create .sha256 Manifest" = ".sha256-Liste erstellen";
 "create a branch and change to it|git" = "Zweig anlegen und dorthin wechseln";
@@ -305,6 +309,7 @@
 "Desktop" = "Schreibtisch";
 "Details" = "Details";
 "Difference {0} of {1}" = "Unterschied {0} von {1}";
+"differs inside: {0}" = "innen verschieden: {0}";
 "Dimensions" = "Abmessungen";
 "Direction" = "Richtung";
 "Discard Changes" = "Änderungen verwerfen";
@@ -505,6 +510,7 @@
 "In the list of files" = "In der Dateiliste";
 "In the selection:" = "In der Auswahl:";
 "In this folder" = "In diesem Ordner";
+"In what was checked there are no differences." = "In dem, was geprüft wurde, gibt es keine Unterschiede.";
 "Install and Log In" = "Installieren und anmelden";
 "Install Git" = "Git installieren";
 "Install Git…" = "Git installieren…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Zeilen: {0}";
 "Link copied." = "Link kopiert.";
 "Link copied. It will work after you send your commits." = "Link kopiert. Er funktioniert, sobald Sie Ihre Commits gesendet haben.";
+"Links that were skipped: {0}" = "Übersprungene Verknüpfungen: {0}";
 "list or change servers|git" = "Server anzeigen oder ändern";
 "list, create or delete branches|git" = "Zweige anzeigen, anlegen oder löschen";
 "Log In to GitHub…" = "Bei GitHub anmelden…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "auf einen anderen Commit";
 "Open" = "Öffnen";
 "Open Changes" = "Änderungen öffnen";
+"Open folders that differ inside with a double click." = "Ordner, die innen verschieden sind, öffnest du mit einem Doppelklick.";
 "Open in another program" = "In anderem Programm öffnen";
 "Open in the Editor" = "Im Editor öffnen";
 "Open in the Other Panel" = "Im anderen Bereich öffnen";
@@ -889,6 +897,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Gleich wie eine andere Datei";
 "same date" = "gleiches Datum";
+"same date, different size" = "gleiches Datum, andere Größe";
 "Same text with other line ends: {0}" = "Gleicher Text mit anderen Zeilenenden: {0}";
 "Samurai" = "Samurai";
 "Save" = "Sichern";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "Der Inhalt ist nicht in diesem Repository.";
 "The content is on the LFS server and not in the repository." = "Der Inhalt liegt auf dem LFS-Server und nicht im Repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Der Inhalt ist gleich. Nur die Zugriffsrechte oder die Zeilenenden haben sich geändert.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Der Inhalt gemeinsamer Ordner ({0}) wurde nicht verglichen. Das macht das Synchronisieren.";
 "The copy differs from the file on the phone." = "Die Kopie unterscheidet sich von der Datei auf dem Telefon.";
 "The copy differs from the original. The original was kept." = "Die Kopie weicht vom Original ab. Das Original wurde behalten.";
 "The copy has a different size than the original." = "Die Kopie hat eine andere Größe als das Original.";

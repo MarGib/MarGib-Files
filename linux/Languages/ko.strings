@@ -3,6 +3,7 @@
 "+ {0} more" = "외 {0}개";
 "@@ next: line {0}" = "@@ 다음: {0}행";
 "A disk that you connect now appears here by itself." = "지금 연결하는 디스크가 여기에 자동으로 나타납니다.";
+"a file on one side, a folder on the other" = "한쪽은 파일, 다른 쪽은 폴더";
 "A file with this name has appeared in the meantime." = "그사이에 같은 이름의 파일이 생겼습니다.";
 "A folder cannot be put inside itself." = "폴더를 자기 자신 안에 넣을 수 없습니다.";
 "A name cannot contain “/”." = "이름에는 “/”를 쓸 수 없습니다.";
@@ -207,12 +208,14 @@
 "Copied and verified" = "복사 및 확인됨";
 "Copied, but not verified." = "복사했지만 확인하지 않았습니다.";
 "Copied." = "복사했습니다.";
+"Copied. Paste with {0}" = "복사했습니다. 붙여넣기: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "복사함: {0}. Ctrl+V로 붙여넣으세요.";
 "Copy" = "복사";
 "Copy a part" = "일부만 복사";
 "Copy also what another disk already has ({0})" = "다른 디스크에 이미 있는 파일도 복사 ({0})";
 "Copy and verify" = "복사하고 확인";
 "Copy Identifier" = "식별자 복사";
+"Copy Image" = "이미지 복사";
 "Copy Link to File" = "파일 링크 복사";
 "Copy Name" = "이름 복사";
 "Copy only the photos" = "사진만 복사";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "마지막 커밋 고치기";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "일치: {0}\n변경됨: {1}\n누락됨: {2}";
 "correction of a commit|undo" = "커밋 수정";
+"could not be checked" = "확인하지 못했습니다";
 "Create" = "만들기";
 "Create .sha256 Manifest" = ".sha256 체크섬 목록 만들기";
 "create a branch and change to it|git" = "브랜치를 만들어 전환";
@@ -305,6 +309,7 @@
 "Desktop" = "바탕 화면";
 "Details" = "세부사항";
 "Difference {0} of {1}" = "차이점 {0}/{1}";
+"differs inside: {0}" = "안에 다른 점: {0}";
 "Dimensions" = "크기(픽셀)";
 "Direction" = "방향";
 "Discard Changes" = "변경 사항 버리기";
@@ -505,6 +510,7 @@
 "In the list of files" = "파일 목록에서";
 "In the selection:" = "선택 영역에서:";
 "In this folder" = "이 폴더에 있음";
+"In what was checked there are no differences." = "확인한 범위에는 다른 점이 없습니다.";
 "Install and Log In" = "설치하고 로그인";
 "Install Git" = "Git 설치";
 "Install Git…" = "Git 설치…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "행 수: {0}";
 "Link copied." = "링크를 복사했습니다.";
 "Link copied. It will work after you send your commits." = "링크를 복사했습니다. 커밋을 푸시한 후에 작동합니다.";
+"Links that were skipped: {0}" = "건너뛴 링크: {0}";
 "list or change servers|git" = "서버 보기 또는 변경";
 "list, create or delete branches|git" = "브랜치 보기, 만들기, 삭제";
 "Log In to GitHub…" = "GitHub에 로그인…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "다른 커밋 위로";
 "Open" = "열기";
 "Open Changes" = "변경 사항 열기";
+"Open folders that differ inside with a double click." = "안에 다른 점이 있는 폴더는 두 번 클릭해 여세요.";
 "Open in another program" = "다른 프로그램에서 열기";
 "Open in the Editor" = "편집기에서 열기";
 "Open in the Other Panel" = "다른 패널에서 열기";
@@ -889,6 +897,7 @@
 "Sakura" = "벚꽃";
 "Same as another file" = "다른 파일과 같음";
 "same date" = "날짜 같음";
+"same date, different size" = "날짜는 같고 크기가 다름";
 "Same text with other line ends: {0}" = "줄 끝만 다른 같은 텍스트: {0}";
 "Samurai" = "사무라이";
 "Save" = "저장";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "내용이 이 저장소에 없습니다.";
 "The content is on the LFS server and not in the repository." = "내용이 저장소가 아니라 LFS 서버에 있습니다.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "내용은 같습니다. 권한이나 줄 끝 문자만 변경되었습니다.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "공통 폴더({0})의 내용은 비교하지 않았습니다. 동기화가 비교합니다.";
 "The copy differs from the file on the phone." = "사본이 휴대전화의 파일과 다릅니다.";
 "The copy differs from the original. The original was kept." = "복사본이 원본과 다릅니다. 원본은 그대로 두었습니다.";
 "The copy has a different size than the original." = "복사본의 크기가 원본과 다릅니다.";

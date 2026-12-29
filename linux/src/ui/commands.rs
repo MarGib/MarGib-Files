@@ -70,6 +70,7 @@ impl Command {
     pub fn symbol(&self) -> &'static str {
         match self.id {
             "leftDisk" | "rightDisk" => "disk",
+            "copyImage" => "copy",
             "gitInstall" => "gitWindow",
             "gitPast" => "gitHistory",
             "gitProject" => "bookmark",
@@ -155,6 +156,7 @@ static COMMANDS: &[Command] = &[
     command("redo", |_| "Redo", "Ctrl+Shift+Z Ctrl+Y", |a| a.undo(margib_core::history::Direction::Redo)).list_only(),
     command("cut", |_| "Cut", "Ctrl+X", |a| a.copy_to_clipboard(true)).list_only(),
     command("copy", |_| "Copy", "Ctrl+C", |a| a.copy_to_clipboard(false)).list_only(),
+    command("copyImage", |_| "Copy Image", "", |a| a.copy_image()).when(|a| a.chosen_image().is_some()),
     command("paste", |_| "Paste", "Ctrl+V", |a| a.paste(false)).list_only(),
     command("pasteMove", |_| "Move Here", "Ctrl+Shift+V", |a| a.paste(true)).list_only(),
     command("copyPath", |_| "Copy Path", "Ctrl+Shift+C", |a| a.copy_path()).list_only(),
@@ -377,6 +379,7 @@ pub fn menu(app: &Rc<App>, name: &str) -> Vec<Entry> {
             "-",
             "cut",
             "copy",
+            "copyImage",
             "paste",
             "pasteMove",
             "copyPath",
@@ -434,7 +437,11 @@ pub fn context_menu(app: &Rc<App>, side: usize) -> Vec<Entry> {
     {
         list.extend(find(id).map(|c| Entry::Renamed(c, title)));
     }
-    list.extend(menu::entries(&["cut", "copy", "paste", "-", "rename", "duplicate"]));
+    list.extend(menu::entries(&["cut", "copy"]));
+    if app.chosen_image().is_some() {
+        list.extend(menu::entries(&["copyImage"]));
+    }
+    list.extend(menu::entries(&["paste", "-", "rename", "duplicate"]));
     list.push(tag_menu(app));
     if app.has_history() {
         list.push(Entry::Group("gitWindow", "Git".into(), menu::entries(&["gitDiff", "gitHistory", "gitLink", "-", "gitRestore"])));

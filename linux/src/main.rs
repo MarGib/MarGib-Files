@@ -23,7 +23,6 @@ fn choose_characters() {
 }
 
 fn main() -> glib::ExitCode {
-    ui::memory::start();
     choose_characters();
     gio::resources_register_include!("margib.gresource").expect("The resources are part of the program");
     glib::set_application_name("MarGib Files");

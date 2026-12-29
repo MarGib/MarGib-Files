@@ -3,6 +3,7 @@
 "+ {0} more" = "+ ще {0}";
 "@@ next: line {0}" = "@@ далі: рядок {0}";
 "A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
+"a file on one side, a folder on the other" = "з одного боку файл, з іншого папка";
 "A file with this name has appeared in the meantime." = "Тим часом з’явився файл із цією назвою.";
 "A folder cannot be put inside itself." = "Папку не можна помістити в саму себе.";
 "A name cannot contain “/”." = "Назва не може містити «/».";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Скопійовано й перевірено";
 "Copied, but not verified." = "Скопійовано, але не перевірено.";
 "Copied." = "Скопійовано.";
+"Copied. Paste with {0}" = "Скопійовано. Вставити: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Скопійовано: {0}. Вставте через Ctrl+V.";
 "Copy" = "Копіювати";
 "Copy a part" = "Скопіювати частину";
 "Copy also what another disk already has ({0})" = "Скопіювати й те, що вже є на іншому диску ({0})";
 "Copy and verify" = "Копіювати й перевірити";
 "Copy Identifier" = "Копіювати ідентифікатор";
+"Copy Image" = "Копіювати зображення";
 "Copy Link to File" = "Копіювати посилання на файл";
 "Copy Name" = "Копіювати назву";
 "Copy only the photos" = "Скопіювати лише фото";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "виправити останній коміт";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Правильних: {0}\nЗмінених: {1}\nВідсутніх: {2}";
 "correction of a commit|undo" = "виправлення коміту";
+"could not be checked" = "не вдалося перевірити";
 "Create" = "Створити";
 "Create .sha256 Manifest" = "Створити список .sha256";
 "create a branch and change to it|git" = "створити гілку й перейти на неї";
@@ -305,6 +309,7 @@
 "Desktop" = "Робочий стіл";
 "Details" = "Подробиці";
 "Difference {0} of {1}" = "Відмінність {0} з {1}";
+"differs inside: {0}" = "відрізняється всередині: {0}";
 "Dimensions" = "Розміри";
 "Direction" = "Напрямок";
 "Discard Changes" = "Відкинути зміни";
@@ -505,6 +510,7 @@
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
 "In this folder" = "У цій папці";
+"In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
 "Install and Log In" = "Встановити й увійти";
 "Install Git" = "Встановити Git";
 "Install Git…" = "Встановити Git…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Рядки: {0}";
 "Link copied." = "Посилання скопійовано.";
 "Link copied. It will work after you send your commits." = "Посилання скопійовано. Воно запрацює, коли ви надішлете коміти.";
+"Links that were skipped: {0}" = "Пропущені посилання: {0}";
 "list or change servers|git" = "показати або змінити сервери";
 "list, create or delete branches|git" = "показати, створити або видалити гілки";
 "Log In to GitHub…" = "Увійти в GitHub…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "на інший коміт";
 "Open" = "Відкрити";
 "Open Changes" = "Відкрити зміни";
+"Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
 "Open in another program" = "Відкрити в іншій програмі";
 "Open in the Editor" = "Відкрити в редакторі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
@@ -889,6 +897,7 @@
 "Sakura" = "Сакура";
 "Same as another file" = "Такий самий, як інший файл";
 "same date" = "та сама дата";
+"same date, different size" = "та сама дата, інший розмір";
 "Same text with other line ends: {0}" = "Той самий текст з іншими кінцями рядків: {0}";
 "Samurai" = "Самурай";
 "Save" = "Зберегти";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "Вмісту немає в цьому репозиторії.";
 "The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Вміст той самий. Змінилися лише права доступу або кінці рядків.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copy differs from the file on the phone." = "Копія відрізняється від файлу в телефоні.";
 "The copy differs from the original. The original was kept." = "Копія відрізняється від оригіналу. Оригінал збережено.";
 "The copy has a different size than the original." = "Копія має інший розмір, ніж оригінал.";

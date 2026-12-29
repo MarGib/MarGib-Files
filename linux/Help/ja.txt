@@ -89,6 +89,7 @@ MarGib Filesは2つのフォルダーを左右に並べて表示します。片�
 ^copyToOther: | マークしたファイルを、もう片方のパネルのフォルダーにコピーします。
 ^moveToOther: | もう片方のパネルに移動します。
 ^copy: | ファイルを記憶します。ここまたは「ファイル」アプリで貼り付けられます。
+^copyImage: | 画像に写っているものだけをコピーします。名前とカメラの情報は含みません。ファイルを受け取れないプログラム向けです。
 ^cut: | 移動するファイルを記憶します。
 ^paste: | 記憶したファイルをこのフォルダーにコピーします。
 ^pasteMove: | 記憶したファイルをこのフォルダーに移動します。
@@ -125,6 +126,7 @@ MarGib Filesは2つのフォルダーを左右に並べて表示します。片�
 ^togglePreview: | カーソル位置のファイルの画像やテキスト、寸法、日付を表示する列です。動画では、その中の1コマを表示します。
 ^metadata: | 寸法、カメラ、レンズ、露出、写真の撮影日。
 - `N`と`B`で、同じウィンドウのまま次のファイルと前のファイルに移ります。`Ctrl+→`と`Ctrl+←`でも同じです。画像では矢印キーだけで移れます。
+- `Ctrl+C` は表示中の写真をファイルとしてコピーします。右クリックには [Copy Image] もあります。
 
 # player プレーヤー
 音声またはビデオのファイルで{space}か`F3`を押すとプレーヤーが開きます。前回停止したところから再生します。
@@ -200,7 +202,8 @@ Google Drive、Dropbox、OneDrive、Nextcloud、MEGAは、そのフォルダー�
 ^diffFiles: | 2つのテキストファイルの違いを表示します。各パネルで1つずつ選択してください。
 - 同期でファイルが削除されることはありません。置き換えられた古いファイルはゴミ箱に入ります。
 - パネルに隠しファイルが表示されていない間は、隠しファイルは対象になりません。内容が異なる隠しファイルの数はウィンドウに表示されます。
-- 両側にあるサブフォルダーの中のファイルは比較されません。両方のパネルでそのサブフォルダーを開いてください。
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
 
 # space 重複とフォルダーのサイズ
 ^findDuplicates: | 両方のパネルのファイルを、名前だけでなく内容で比較します。余分なコピーはゴミ箱に入れることができ、各ファイルのコピーが必ず1つ残ります。

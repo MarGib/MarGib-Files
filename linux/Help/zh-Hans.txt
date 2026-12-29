@@ -89,6 +89,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 ^copyToOther: | 将已标记的文件复制到另一面板的文件夹中。
 ^moveToOther: | 将它们移到另一面板。
 ^copy: | 记住文件。您可以在此处或“文件”应用中粘贴。
+^copyImage: | 只复制画面本身，不含名称和相机数据，适用于不接受文件的程序。
 ^cut: | 记住要移动的文件。
 ^paste: | 将记住的文件复制到此文件夹。
 ^pasteMove: | 将记住的文件移到此文件夹。
@@ -125,6 +126,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 ^togglePreview: | 随光标变化的一列，显示图片或文本、尺寸和日期。对于视频，会显示其中一帧画面。
 ^metadata: | 尺寸、相机、镜头、曝光以及照片的拍摄日期。
 - 按 `N` 和 `B` 可在同一窗口中转到下一个和上一个文件。`Ctrl+→` 和 `Ctrl+←` 也可以；查看图片时，只按箭头键即可。
+- `Ctrl+C` 将正在查看的照片作为文件复制。右键菜单中还有 [Copy Image]。
 
 # player 播放器
 在声音或视频文件上按 {space} 或 `F3` 可打开播放器。它会从上次停止的地方继续。
@@ -200,7 +202,8 @@ Google Drive、Dropbox、OneDrive、Nextcloud 和 MEGA 的文件夹位于您的�
 ^diffFiles: | 显示两个文本文件之间的差异。请在每个面板中各选择一个。
 - 同步绝不会删除文件。被替换的旧文件会移到回收站。
 - 只要面板不显示隐藏文件，这些文件就会被略过。窗口会显示其中有多少个存在差异。
-- 不会比较两侧都存在的子文件夹中的文件。请在两个面板中都打开该子文件夹。
+- Folders that exist on both sides are checked inside, on every level. One that differs has its own row with the number of differences; a double click opens it in both panels.
+- Two files with the same date and different sizes are not ticked, because nobody knows which one is good.
 
 # space 重复文件与文件夹大小
 ^findDuplicates: | 比较两个面板中文件的内容，而不仅是名称。多余的副本可移到回收站；每个文件始终会保留一份。

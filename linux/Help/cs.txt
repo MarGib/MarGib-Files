@@ -89,6 +89,7 @@ Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje prů
 ^copyToOther: | Zkopíruje označené soubory do složky v druhém panelu.
 ^moveToOther: | Přesune je tam.
 ^copy: | Zapamatuje si soubory. Vložit je můžete zde nebo v Souborech.
+^copyImage: | Zapamatuje si jen to, co je na obrázku vidět, bez názvu a údajů fotoaparátu, pro programy, které nepřijímají soubory.
 ^cut: | Zapamatuje si soubory k přesunu.
 ^paste: | Zkopíruje zapamatované soubory do této složky.
 ^pasteMove: | Přesune zapamatované soubory do této složky.
@@ -125,6 +126,7 @@ Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a ve
 ^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty. Film ukáže jeden ze svých snímků.
 ^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
 - `N` a `B` přejdou na další a předchozí soubor ve stejném okně. Totéž udělají `Ctrl+→` `Ctrl+←` a u obrázků samotné šipky.
+- `Ctrl+C` zkopíruje zobrazenou fotku jako soubor. Pod pravým tlačítkem myši je také [Copy Image].
 
 # player Přehrávač
 {space} nebo `F3` na zvukovém či obrazovém souboru otevře přehrávač. Pokračuje tam, kde jste minule skončili.
@@ -200,7 +202,8 @@ Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem
 ^diffFiles: | Ukáže rozdíly mezi dvěma textovými soubory. Vyberte po jednom v každém panelu.
 - Synchronizace nikdy nemaže soubory. Starší soubory, které se nahradí, jdou do koše.
 - Skryté soubory se vynechají, dokud je panely nezobrazují. Okno uvede, kolik z nich se liší.
-- Soubory v podsložce, která je na obou stranách, se neporovnávají. Otevřete tuto podsložku v obou panelech.
+- Složky, které jsou na obou stranách, se kontrolují i uvnitř, na všech úrovních. Složka, která se liší, má vlastní řádek s počtem rozdílů; dvojí kliknutí ji otevře v obou panelech.
+- Dva soubory se stejným datem a různou velikostí nejsou zaškrtnuté, protože nikdo neví, který je ten správný.
 
 # space Duplikáty a velikosti složek
 ^findDuplicates: | Porovná obsah souborů v obou panelech, nejen názvy. Nadbytečné kopie mohou jít do koše; jedna kopie každého souboru vždy zůstane.

@@ -3,6 +3,7 @@
 "+ {0} more" = "+ {0} more";
 "@@ next: line {0}" = "@@ next: line {0}";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
+"a file on one side, a folder on the other" = "a file on one side, a folder on the other";
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
 "A name cannot contain “/”." = "A name cannot contain “/”.";
@@ -207,12 +208,14 @@
 "Copied and verified" = "Copied and verified";
 "Copied, but not verified." = "Copied, but not verified.";
 "Copied." = "Copied.";
+"Copied. Paste with {0}" = "Copied. Paste with {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copy" = "Copy";
 "Copy a part" = "Copy a part";
 "Copy also what another disk already has ({0})" = "Copy also what another disk already has ({0})";
 "Copy and verify" = "Copy and verify";
 "Copy Identifier" = "Copy Identifier";
+"Copy Image" = "Copy Image";
 "Copy Link to File" = "Copy Link to File";
 "Copy Name" = "Copy Name";
 "Copy only the photos" = "Copy only the photos";
@@ -236,6 +239,7 @@
 "correct the last commit|git" = "correct the last commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
 "correction of a commit|undo" = "correction of a commit";
+"could not be checked" = "could not be checked";
 "Create" = "Create";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "create a branch and change to it|git" = "create a branch and change to it";
@@ -305,6 +309,7 @@
 "Desktop" = "Desktop";
 "Details" = "Details";
 "Difference {0} of {1}" = "Difference {0} of {1}";
+"differs inside: {0}" = "differs inside: {0}";
 "Dimensions" = "Dimensions";
 "Direction" = "Direction";
 "Discard Changes" = "Discard Changes";
@@ -505,6 +510,7 @@
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
 "In this folder" = "In this folder";
+"In what was checked there are no differences." = "In what was checked there are no differences.";
 "Install and Log In" = "Install and Log In";
 "Install Git" = "Install Git";
 "Install Git…" = "Install Git…";
@@ -571,6 +577,7 @@
 "Lines: {0}" = "Lines: {0}";
 "Link copied." = "Link copied.";
 "Link copied. It will work after you send your commits." = "Link copied. It will work after you send your commits.";
+"Links that were skipped: {0}" = "Links that were skipped: {0}";
 "list or change servers|git" = "list or change servers";
 "list, create or delete branches|git" = "list, create or delete branches";
 "Log In to GitHub…" = "Log In to GitHub…";
@@ -729,6 +736,7 @@
 "onto another commit|git" = "onto another commit";
 "Open" = "Open";
 "Open Changes" = "Open Changes";
+"Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
 "Open in another program" = "Open in another program";
 "Open in the Editor" = "Open in the Editor";
 "Open in the Other Panel" = "Open in the Other Panel";
@@ -889,6 +897,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Same as another file";
 "same date" = "same date";
+"same date, different size" = "same date, different size";
 "Same text with other line ends: {0}" = "Same text with other line ends: {0}";
 "Samurai" = "Samurai";
 "Save" = "Save";
@@ -1064,6 +1073,7 @@
 "The content is not in this repository." = "The content is not in this repository.";
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "The contents are the same. Only the permissions or the ends of lines have changed.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
