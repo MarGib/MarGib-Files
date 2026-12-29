@@ -977,3 +977,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "Dysk ze zdjęciami nie jest podłączony. Podłącz go, a kopiowanie samo ruszy dalej.";
 "Dates" = "Daty";
 "verified|photo" = "sprawdzona";
+"%@ may be a link to another folder, so nothing in it was touched." = "Folder %@ może być łączem do innego folderu, dlatego nic w nim nie zostało ruszone.";

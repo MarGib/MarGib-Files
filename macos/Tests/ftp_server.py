@@ -2,7 +2,8 @@
 
 Some folders behave like servers that are not so kind: in /slow files arrive slowly, in /broken the connection ends in the middle
 of a large file, in /full there is no room for one, /fixed renames nothing, /careful does not rename to a name that is taken,
-/strange does not give a new file another name, and /strict takes no hidden files.
+/strange does not give a new file another name, and /strict takes no hidden files. "SITE LINK target name" makes a link, "SITE HIDE" one that
+the server shows as a folder.
 
 With a file that holds a certificate and its key as the argument, the server also speaks TLS (FTPS)."""
 import posixpath, socketserver, socket, ssl, sys
@@ -16,6 +17,23 @@ FILES = {}
 FOLDERS = {"/", "/slow", "/broken", "/full", "/fixed", "/careful", "/strange", "/strict"}
 KIND = set(FOLDERS)   # not listed
 MODES = {}
+LINKS = {}   # path: (target, shown as a link)
+
+
+def real(path):
+    """Where a path leads, through links."""
+    place = "/"
+    for part in path.strip("/").split("/"):
+        place = posixpath.join(place, part)
+        if place in LINKS:
+            place = LINKS[place][0]
+    return place
+
+
+def itself(path):
+    """The same, but the last one is taken as it is."""
+    return posixpath.join(real(posixpath.dirname(path)), posixpath.basename(path)) if path != "/" else path
+
 LOGINS = [0]   # a file named "logins" tells how many there were
 
 
@@ -27,6 +45,9 @@ class Handler(socketserver.StreamRequestHandler):
         for path in sorted(FOLDERS - KIND):
             if posixpath.dirname(path) == folder:
                 yield f"drwxr-xr-x 2 u g 0 Jan 1 2024 {posixpath.basename(path)}"
+        for path, (target, shown) in LINKS.items():
+            if posixpath.dirname(path) == folder:
+                yield f"{'l' if shown else 'd'}rwxr-xr-x 1 u g 9 Jan 1 2024 {posixpath.basename(path)}" + (f" -> {target}" if shown else "")
         for path, content in FILES.items():
             if posixpath.dirname(path) == folder:
                 yield f"-{MODES.get(path, 'rw-r--r--')} 1 u g {len(content)} Jan 1 2024 {posixpath.basename(path)}"
@@ -38,7 +59,7 @@ class Handler(socketserver.StreamRequestHandler):
         private = False
         while raw := self.rfile.readline():
             command, _, arg = raw.decode().rstrip("\r\n").partition(" ")
-            command, path = command.upper(), posixpath.normpath(posixpath.join(here, arg))
+            command, path = command.upper(), itself(posixpath.normpath(posixpath.join(here, arg)))
             if command == "AUTH" and TLS:
                 self.say("234 go")
                 self.connection = TLS.wrap_socket(self.connection, server_side=True)
@@ -61,6 +82,7 @@ class Handler(socketserver.StreamRequestHandler):
             elif command == "TYPE":
                 self.say("200 ok")
             elif command == "CWD":
+                path = real(path)
                 if path not in FOLDERS:
                     self.say("550 no such folder")
                     continue
@@ -72,10 +94,13 @@ class Handler(socketserver.StreamRequestHandler):
                     continue
                 FOLDERS.add(path)
                 self.say("257 made")
+            elif command == "DELE" and path in LINKS:
+                del LINKS[path]
+                self.say("250 ok")
             elif command == "DELE":
                 self.say("250 ok" if FILES.pop(path, None) is not None else "550 missing")
             elif command == "RMD":
-                empty = path in FOLDERS and not any(posixpath.dirname(p) == path for p in [*FOLDERS, *FILES])
+                empty = path in FOLDERS and not any(posixpath.dirname(p) == path for p in [*FOLDERS, *FILES, *LINKS])
                 self.say("250 ok" if empty else "550 no")
                 if empty:
                     FOLDERS.remove(path)
@@ -98,6 +123,10 @@ class Handler(socketserver.StreamRequestHandler):
                 FILES[path] = FILES.pop(source)
                 MODES[path] = MODES.pop(source, "rw-r--r--")
                 self.say("250 ok")
+            elif command == "SITE" and arg[:5] in ("LINK ", "HIDE "):
+                _, target, name = arg.split(" ")
+                LINKS[name] = (target, arg.startswith("LINK"))
+                self.say("200 ok")
             elif command == "SITE":
                 mode, _, name = arg.removeprefix("CHMOD ").partition(" ")
                 bits = int(mode, 8)

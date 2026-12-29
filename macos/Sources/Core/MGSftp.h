@@ -8,6 +8,7 @@ extern NSErrorDomain const MGSftpDomain;
 typedef NS_ENUM(NSInteger, MGSftpCode) {
     MGSftpMissing = 2, MGSftpRefused = 3, MGSftpFailure = 4, MGSftpUnsupported = 8,
     MGSftpExists = 100, MGSftpNotEmpty,       // what the server only calls a failure
+    MGSftpElsewhere,                          // maybe a link to another folder
     MGSftpLost = 200, MGSftpCancelled,
     MGSftpWrongLogin = 300, MGSftpChangedKey, MGSftpUnknownKey, MGSftpNoServer, MGSftpNoFiles,   // why there is no connection
 };

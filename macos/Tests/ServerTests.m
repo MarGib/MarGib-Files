@@ -498,6 +498,23 @@ static void TestCarrying(int port, int other) {
     CHECK(!job.errorCount && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"tree ż")] && Tree(In(there, @"d")).count > 4, "%@", job.detail);
     printf("deleted in %.2f s\n", Now() - start);
 
+    // Where a folder really is; a folder behind a link is one of its own there.
+    Folder(In(there, @"apart/in")); Put(In(there, @"apart/in/dear"), @"dear"); Folder(In(there, @"holds/deep")); Put(In(there, @"holds/deep/f"), @"f");
+    symlink("../../apart", In(there, @"holds/deep/way").fileSystemRepresentation);
+    NSString *way = In(there, @"holds/deep/way");
+    NSDictionary<NSString *, NSNumber *> *standing = [space.server standing:@[In(there, @"holds"), In(there, @"holds/deep"), way, In(way, @"in"), In(there, @"none")] care:MGCareDelete];
+    CHECK([standing isEqual:(@{ In(there, @"holds"): @(MGStandingOwn), In(there, @"holds/deep"): @(MGStandingOwn), In(way, @"in"): @(MGStandingOwn) })], "%@", standing);
+    // F6 to this Mac and within the server, also into a folder with the same names, and F8: what the link leads to stays.
+    BOOL (^dear)(void) = ^BOOL { return [Text(In(there, @"apart/in/dear")) isEqualToString:@"dear"]; };
+    job = Go(@[[t stringByAppendingPathComponent:@"holds"]], In(here, @"some"), MGConflictSkip, YES);
+    CHECK(job.errorCount && dear() && ![NSFileManager.defaultManager fileExistsAtPath:In(here, @"some/holds/deep/way")], "%@", job.detail);
+    Folder(In(there, @"closer/holds/deep/way")); Put(In(there, @"closer/holds/deep/way/mine"), @"mine"); Put(In(there, @"holds/deep/f"), @"f2");
+    job = Go(@[[t stringByAppendingPathComponent:@"holds"]], [t stringByAppendingPathComponent:@"closer"], MGConflictReplace, YES);
+    CHECK(job.errorCount && dear() && [Text(In(there, @"closer/holds/deep/way/mine")) isEqualToString:@"mine"] && [Text(In(there, @"closer/holds/deep/f")) isEqualToString:@"f2"], "%@", job.detail);
+    for (NSString *f in [NSFileManager.defaultManager enumeratorAtPath:there]) CHECK(![f.lastPathComponent hasPrefix:@".mg-"], "%@", f);
+    job = Finished(^(void (^done)(MGJob *)) { return [MGCarry remove:chosen(@"holds") completion:done]; }, nil);
+    CHECK(!job.errorCount && dear() && ![NSFileManager.defaultManager fileExistsAtPath:In(there, @"holds")], "%@", job.detail);
+
     // The connection breaks in the middle, and nobody has to do anything.
     Noise(In(here, @"large"), 60 << 20);
     for (int round = 0; round < 2; round++) {

@@ -977,3 +977,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "Disk s fotkami není připojený. Připojte ho a kopírování bude samo pokračovat.";
 "Dates" = "Data";
 "verified|photo" = "ověřená";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ může být odkaz na jinou složku, proto se jejího obsahu nic nedotklo.";

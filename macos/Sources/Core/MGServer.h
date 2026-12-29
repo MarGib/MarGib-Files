@@ -65,7 +65,15 @@
 - (NSMutableArray<MGItem *> *)list:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error;
 /// nil when there is nothing; `error` stays empty then.
 - (MGItem *)itemAt:(NSString *)path error:(NSError **)error;
-/// Everything below these folders, folders before what is in them. Never follows a link.
+/// Some servers show a link to a folder as the folder itself, and what looks like its content belongs to another one. Before anything
+/// in a folder is deleted or moved away, the server is asked where it really is.
+typedef NS_ENUM(uint8_t, MGStanding) { MGStandingDoubt, MGStandingOwn, MGStandingGone };
+/// How far the look goes: not at all, only at it, or also at taking away a link while it is asked.
+typedef NS_ENUM(uint8_t, MGCare) { MGCareNone, MGCareMove, MGCareDelete };
+- (NSDictionary<NSString *, NSNumber *> *)standing:(NSArray<NSString *> *)folders care:(MGCare)care;
+- (NSError *)elsewhere:(NSString *)folder;
+/// Everything below these folders, folders before what is in them. Never follows a link. A folder in doubt fails with MGSftpElsewhere.
+- (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders care:(MGCare)care cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *folder, NSError *error))failed;
 - (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *folder, NSError *error))failed;
 - (int64_t)freeAt:(NSString *)path;
 /// Does something for each number, as many at the same time as the server takes well.

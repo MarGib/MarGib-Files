@@ -977,3 +977,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "De schijf met de foto’s is niet aangesloten. Sluit hem aan en het kopiëren gaat vanzelf verder.";
 "Dates" = "Datums";
 "verified|photo" = "gecontroleerd";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ is misschien een koppeling naar een andere map, dus de inhoud is niet aangeraakt.";

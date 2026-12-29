@@ -113,6 +113,46 @@ static NSError *Problem(int code, NSString *text) {
     for (NSString *c in commands) AddOption(config, @"quote", c);
     return [self errorOf:[self run:config watch:nil]];
 }
+/// First where the user arrives, then for each @[folder, take]: its place, NSNull when there is no way in, @YES when `take` has already
+/// deleted it. A list that ends early means that the server has.
++ (NSArray *)placesOf:(NSArray<NSArray *> *)folders on:(MGSite *)site {
+    NSMutableString *config = [self settingsFor:site];
+    [config appendString:@"verbose\n"];
+    AddOption(config, @"url", [self address:@"/" on:site]);
+    AddOption(config, @"output", @"/dev/null");
+    AddOption(config, @"quote", @"*PWD");
+    for (NSArray *f in folders) {
+        if ([f[1] boolValue]) AddOption(config, @"quote", [@"*RMD " stringByAppendingString:f[0]]);
+        AddOption(config, @"quote", [@"*CWD " stringByAppendingString:f[0]]);
+        AddOption(config, @"quote", @"*PWD");
+    }
+    MGProcess *p = [self run:config watch:nil];
+    // "> command" and "< answer", whose last line has a space after the number. curl asks PWD once by itself, after signing in.
+    NSMutableArray *all = [NSMutableArray array];
+    NSString *asked;
+    BOOL inside = NO, gone = NO;
+    int own = 0;
+    for (NSString *line in [[MGTools textFromData:[p.errorText dataUsingEncoding:NSUTF8StringEncoding] encoding:NULL] componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
+        if ([line hasPrefix:@"> "]) { asked = [line substringFromIndex:2]; continue; }
+        if (!asked || line.length < 6 || ![line hasPrefix:@"< "] || [line characterAtIndex:5] != ' ') continue;
+        int code = [line substringWithRange:NSMakeRange(2, 3)].intValue;
+        if (code < 200) continue;
+        BOOL good = code < 300;
+        if ([asked hasPrefix:@"RMD "]) gone = good;
+        else if ([asked hasPrefix:@"CWD "]) inside = good;
+        else if ([asked isEqualToString:@"PWD"] && own++) {
+            // 257 "/a ""quoted"" name" and more words
+            NSRange from = [line rangeOfString:@"\""], to = [line rangeOfString:@"\"" options:NSBackwardsSearch];
+            NSString *place = good && to.location > from.location && to.length ? [[line substringWithRange:NSMakeRange(NSMaxRange(from), to.location - NSMaxRange(from))] stringByReplacingOccurrencesOfString:@"\"\"" withString:@"\""] : nil;
+            [all addObject:gone ? @YES : place && (inside || !all.count) ? place : NSNull.null];
+            inside = gone = NO;
+            if (all.count == folders.count + 1) break;
+        }
+        asked = nil;
+    }
+    return all;
+}
+
 /// For commands a path begins where the user arrives, as in addresses.
 static NSString *There(NSString *folder, NSString *name) {
     NSString *path = [folder stringByAppendingPathComponent:name];

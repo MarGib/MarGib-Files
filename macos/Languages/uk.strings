@@ -977,3 +977,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "Диск із фото не під’єднано. Під’єднайте його, і копіювання продовжиться саме.";
 "Dates" = "Дати";
 "verified|photo" = "перевірена";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ може бути посиланням на іншу папку, тому її вміст не змінено.";
