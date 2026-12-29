@@ -9,9 +9,9 @@ Escribe una palabra en el campo de búsqueda de la izquierda para encontrar una 
 
 # window La ventana
 | Dos paneles | El activo tiene un borde de color. Los comandos actúan sobre él y las copias van al otro. `Tab` o un clic cambia el panel activo.
-| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `Alt` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre. `F9` la oculta y la muestra.
+| Barra lateral | Lugares, marcadores, carpetas en la nube, teléfonos y discos. Un clic abre un lugar en el panel activo, `Alt` clic en el otro. El botón junto a un disco externo lo expulsa. Debajo de un disco se ve cuánto está usado, también en porcentaje, y cuánto queda libre. `F9` la oculta y la muestra. Arrastra su borde para cambiar el ancho; un doble clic recupera el normal.
 | Encima de un panel | Atrás, adelante, arriba, la ruta, el filtro, una estrella para los marcadores y + para una pestaña nueva. Se puede hacer clic en cada parte de la ruta.
-| Títulos de las columnas | Un clic ordena, otro invierte el orden.
+| Títulos de las columnas | Un clic ordena, otro invierte el orden. `Ctrl+1` … `Ctrl+6` hacen lo mismo con el teclado.
 | Debajo de un panel | Número y tamaño de los archivos, tamaño de la selección y espacio libre.
 | Fila inferior | Los comandos más habituales con sus teclas. Puedes hacer clic en ellos.
 El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras un corte de luz.
@@ -19,6 +19,7 @@ El próximo inicio abre las mismas pestañas, carpetas y archivos, incluso tras 
 ^togglePreview: | Muestra u oculta la columna con la imagen o el texto del archivo actual.
 ^toggleKeyBar: | Muestra u oculta la fila de teclas de abajo.
 ^switchToolbar: | Muestra u oculta los botones de arriba.
+^customizeToolbar: | Elige los botones y su orden. También se abre con un clic derecho en la barra.
 ^switchFullScreen: | Usa toda la pantalla.
 ^performClose: | Cierra la ventana.
 
@@ -35,7 +36,7 @@ Cada botón de arriba hace lo mismo que un comando de los menús. Deja el punter
 ^unpack: | Descomprime el ZIP en una carpeta nueva.
 ^checksums: | Muestra SHA-256 y MD5 de un archivo.
 ^folderSizes: | Calcula cuánto ocupa cada carpeta.
-^terminalHere: | Abre PowerShell en la carpeta actual.
+^terminalHere: | Abre el Terminal en la carpeta actual.
 ^toggleHidden: | Muestra u oculta los archivos ocultos.
 ^toggleDark: | Cambia entre un tema claro y uno oscuro.
 ^togglePreview: | Abre la previsualización junto a la lista.
@@ -91,29 +92,29 @@ Las transferencias se hacen en segundo plano y puedes seguir trabajando. Cada un
 ^paste: | Copia en esta carpeta los archivos recordados.
 ^pasteMove: | Mueve a esta carpeta los archivos recordados.
 ^copyPath: | Copia la ruta del archivo como texto.
-**Con el ratón:** arrastra archivos al otro panel, a una carpeta, una pestaña o la barra lateral, también desde el Explorador y hacia él. Arrastrar copia; mantén `Shift` para mover.
+**Con el ratón:** arrastra archivos al otro panel, a una carpeta, una pestaña o la barra lateral, también desde el Explorador y hacia él. Arrastrar copia; mantén `Shift` para mover. Mantén los archivos un momento sobre una pestaña y se abre.
 - El equipo no entra en suspensión mientras se copian archivos.
 - Las transferencias en el mismo disco externo o de red se esperan entre sí, porque así es más rápido.
 - Lo que se copió antes de cancelar se queda en la carpeta de destino.
 - Al mover archivos a otro disco, los originales desaparecen solo cuando las copias están bien guardadas allí. La falta de espacio se avisa antes de copiar.
 
 # conflict Cuando un archivo ya existe
-La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es más reciente. [Do the same with all other files] responde también por los demás.
+Una sola ventana muestra todos los archivos que están en ambos lados, con fecha y tamaño, e indica cuál es más reciente.
 | [Keep both] | El archivo que llega recibe un nombre nuevo.
 | [Replace] | El archivo que llega ocupa el lugar del antiguo.
-| [Only older] | Los archivos más recientes se quedan como están.
-| [Skip] | Estos archivos no se copian, los demás sí.
+| [Replace only files that are older] | Los archivos más recientes se quedan como están.
+| [Skip these] | Estos archivos no se copian, los demás sí.
 | [Cancel] | No se copia nada.
 > Los archivos reemplazados van a la Papelera y {undo:} los recupera.
 
 # create Crear, renombrar, eliminar
 ^newFolder: | Crea una carpeta.
 ^newFile: | Crea un archivo de texto vacío.
-^rename: | Cambia el nombre. La extensión queda fuera de la selección.
+^rename: | Cambia el nombre. La extensión queda fuera de la selección. Con varios archivos seleccionados cambia todos los nombres a la vez.
 ^duplicate: | Crea una copia en la misma carpeta.
 ^moveToTrash: | Traslada archivos a la Papelera. En los ajustes puedes elegir que pregunte antes.
 ^deleteForever: | Elimina sin pasar por la Papelera. Siempre pregunta y no se puede deshacer.
-^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera.
+^undo: | Deshace copias, movimientos, cambios de nombre, archivos y carpetas nuevos, y la Papelera. También comprimir y extraer: lo que crearon va a la Papelera.
 ^redo: | Repite lo que se deshizo.
 
 == Ver el contenido
@@ -122,6 +123,7 @@ La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es má
 ^view: | Muestra el texto de un archivo. El sonido y el vídeo se abren en el reproductor.
 ^togglePreview: | Una columna que sigue al cursor, con la imagen o el texto, las dimensiones y las fechas.
 ^metadata: | Dimensiones, cámara, objetivo, exposición y fecha en que se hizo la foto.
+- `N` y `B` pasan al archivo siguiente y al anterior en la misma ventana. También `Ctrl+→` `Ctrl+←` y, con las imágenes, las flechas solas.
 
 # player Reproductor
 {space} o `F3` en un archivo de sonido o vídeo abre el reproductor. Sigue donde lo dejaste la última vez.
@@ -136,9 +138,11 @@ La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es má
 | `C` | Subtítulos
 | `G` `H` | Subtítulos medio segundo antes o después
 | `F` | Pantalla completa
+| `N` `B` | Archivo siguiente, archivo anterior
 | `Esc` | Cierra el reproductor
+- Mantén el puntero sobre la barra de tiempo para ver la imagen de ese momento.
 - **Películas:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI y WMV, siempre que este Windows tenga un decodificador. Si no lo tiene, el reproductor lo indica y abre la película en otro programa con un clic.
-- **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+- **Los subtítulos** se cargan solos si están junto a la película y tienen el mismo nombre: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Los que están dentro de las películas MKV y MP4, y las demás pistas de sonido, están en el menú de la tecla `C`.
 
 # editor Editor de texto
 ^edit: | Abre un archivo de texto para cambiarlo. {space} y {view:} solo lo muestran, con los mismos números de línea y colores; allí `F4` o [Edit] empieza a editar en el mismo sitio.
@@ -155,7 +159,7 @@ La ventana muestra los dos archivos con su fecha y tamaño e indica cuál es má
 | `Ctrl++` `Ctrl+-` `Ctrl+0` | Texto más grande, más pequeño, normal.
 La búsqueda puede distinguir mayúsculas, palabras completas o una expresión regular. Una palabra seleccionada muestra sus otros sitios y cuántos son.
 
-[View|menu] activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Text] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
+**Aa** activa los números de línea, los colores, el ajuste de línea y las marcas de espacios y finales de línea. [Tidy Up] ordena líneas, quita las repetidas y las vacías, cambia mayúsculas y minúsculas, convierte tabuladores en espacios, da formato a JSON y XML, y cuenta caracteres y palabras.
 
 La fila inferior muestra el lenguaje, la codificación y los finales de línea; haz clic para cambiarlos. El editor pregunta antes de cerrar cambios sin guardar y avisa si otra app ha cambiado el archivo o si una letra no existe en la codificación. Los archivos de más de 50 MB solo se pueden ver, y se muestran los primeros 100 MB.
 
@@ -163,15 +167,15 @@ La fila inferior muestra el lenguaje, la codificación y los finales de línea; 
 # phone Fotos de un teléfono
 1. Conecta el teléfono con un cable. **iPhone:** desbloquéalo y toca “Confiar”. **Android:** en el aviso de USB elige “Transferencia de archivos”.
 2. Elige [Photos from a Phone…]. La ventana dice qué falta todavía y avanza sola.
-3. Elige carpetas, fechas, [Photos only] o [Films only] y el lugar para las copias. [All files] muestra una tabla en la que puedes elegir archivos sueltos.
+3. Elige carpetas, fechas, [Photos only] o [Videos only] y el lugar para las copias. [All files] muestra una tabla en la que puedes elegir archivos sueltos.
 4. Haz clic en [Copy and verify]. Mientras tanto los paneles funcionan como siempre y la ventana se puede ocultar.
 ^photosFromPhone: | Copia fotos y vídeos de un teléfono, una cámara o una tarjeta de memoria.
 - Cada copia se vuelve a leer del disco y se compara con lo que envió el teléfono. Lo que ya está en la carpeta no se copia otra vez.
 - Si el cable se suelta, o cierras el programa o el ordenador, la copia sigue después en medio del mismo archivo.
 - Si falta espacio, la ventana propone otro disco, o una parte ahora y el resto después.
 @changes - Para liberar el teléfono, elige al final [Delete files with a verified copy from the phone]. El programa pregunta otra vez. No se puede deshacer.
-@changes - Un teléfono de la barra lateral se abre en un panel como un disco. `F5` copia desde él, `F6` además borra allí tras comprobar la copia y con tu permiso, y `Espacio` muestra una vista previa. [All photos and films] es una sola lista con los más grandes arriba.
-@copies - Un teléfono de la barra lateral se abre en un panel como un disco. `F5` copia desde él y `Espacio` muestra una vista previa. Allí no se elimina ni se cambia nada. [All photos and films] es una sola lista con los más grandes arriba.
+@changes - Un teléfono de la barra lateral se abre en un panel como un disco. `F5` copia desde él, `F6` además borra allí tras comprobar la copia y con tu permiso, y `Espacio` muestra una vista previa. [All photos and videos] es una sola lista con los más grandes arriba.
+@copies - Un teléfono de la barra lateral se abre en un panel como un disco. `F5` copia desde él y `Espacio` muestra una vista previa. Allí no se elimina ni se cambia nada. [All photos and videos] es una sola lista con los más grandes arriba.
 @changes - `F5` y `F6` también llevan archivos a un teléfono Android, y `F2`, `F4`, `F7` y `F8` funcionan allí igualmente. Cada archivo enviado se vuelve a leer y se compara. Un archivo reemplazado se guarda 30 días en el ordenador. Lo que `F8` elimina en el teléfono no se recupera, por eso el programa muestra antes qué archivos tienen una copia verificada.
 - Un iPhone convierte las fotos para los ordenadores. Para obtener los originales, que además se copian más rápido, elige “Conservar originales” en Ajustes › Apps › Fotos, para transferir a Mac o PC. Los archivos de un iPhone solo se borran en el iPhone.
 > Con Fotos en iCloud, algunos originales están solo en iCloud y no se pueden leer por cable. Descárgalos antes en el teléfono.
@@ -195,7 +199,9 @@ Los archivos verdes solo existen en un lado. Si archivos con el mismo nombre son
 ^toggleAutoSync: | Repite la comprobación cada 60 segundos y muestra la lista si algo ha cambiado. Nunca copia por su cuenta.
 ^diffFiles: | Muestra las diferencias entre dos archivos de texto. Selecciona uno en cada panel.
 - La sincronización nunca elimina archivos. Los archivos antiguos reemplazados van a la Papelera.
-- Los archivos de una subcarpeta que existe en ambos lados no se comparan. Abre esa subcarpeta en los dos paneles.
+- Los archivos ocultos se omiten mientras los paneles no los muestren. La ventana indica cuántos de ellos son distintos.
+- Las carpetas que están en ambos lados se comprueban por dentro, en todos los niveles. La que es distinta tiene su propia fila con el número de diferencias; un doble clic la abre en ambos paneles.
+- Dos archivos con la misma fecha y distinto tamaño no se marcan, porque no se sabe cuál es el bueno.
 
 # space Duplicados y tamaño de las carpetas
 ^findDuplicates: | Compara el contenido de los archivos de ambos paneles, no solo los nombres. Las copias sobrantes pueden ir a la Papelera; siempre queda una copia de cada archivo.
@@ -204,7 +210,7 @@ Los archivos verdes solo existen en un lado. Si archivos con el mismo nombre son
 
 # renaming Renombrar muchos archivos
 ^multiRename: | Marca primero los archivos. La lista muestra cada nombre nuevo antes de cambiar nada.
-| [Find:] / [Replace with:] | `IMG_` y `Rome ` convierten `IMG_12.jpg` en `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` y `Rome ` convierten `IMG_12.jpg` en `Rome 12.jpg`. Las mayúsculas y las minúsculas cuentan como iguales.
 | [Prefix:] | `Trip_` da `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un contador: `Trip_[C]_` da `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Para servidores y dispositivos que no admiten esas letras.
@@ -227,7 +233,7 @@ Haz clic derecho en un archivo y elige un color. Solo MarGib Files muestra estas
 Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # checksums Sumas de comprobación y división
-^checksums: | Muestra SHA-256 y MD5, por ejemplo para comprobar una descarga.
+^checksums: | Muestra SHA-256 y MD5, por ejemplo para comprobar una descarga. Con varios archivos seleccionados muestra una lista; pega una suma y encuentra el archivo que le corresponde.
 ^createManifest: | Escribe las sumas de comprobación de los archivos en una lista.
 ^verifyManifest: | Comprueba más tarde si un archivo ha cambiado o falta. Útil para archivos históricos y discos de copia de seguridad.
 ^splitFile: | Divide un archivo grande en partes del tamaño indicado: .001, .002 y así sucesivamente.
@@ -243,14 +249,14 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 
 # commands Línea de comandos
 ^toggleCommandLine: | Una fila para comandos debajo de los paneles. `cd carpeta` cambia de carpeta, todo lo demás se ejecuta en el Símbolo del sistema.
-^terminalHere: | Abre PowerShell en la carpeta actual.
+^terminalHere: | Abre el Terminal en la carpeta actual.
 ^macros: | Guarda los comandos que usas a menudo. `{dir}` es la carpeta actual, por ejemplo `tree {dir}`.
 > Los comandos se ejecutan con tus propios permisos. Añade solo los que entiendas.
 
 == La app
 # settings Ajustes
 ^settings: | Temas, iconos, idioma, tamaño del texto, orden y preguntas. Los cambios se aplican al momento. El idioma es el de Windows hasta que elijas otro.
-| [Theme] | Como Windows; claros: Claro, Samurái, Bambú, Sakura, Sepia, Fiordo, Lavanda; oscuros: Oscuro, Océano oscuro, Dracula, Solarized Dark, Alto contraste, Matrix, Orange; intermedio: Sáhara.
+| [Theme] | Como el sistema; claros: Claro, Samurái, Bambú, Sakura, Sepia, Fiordo, Lavanda; oscuros: Oscuro, Océano oscuro, Dracula, Solarized Dark, Alto contraste, Matrix, Orange; intermedio: Sáhara.
 | [Language] | Cambia al momento toda la app, también esta ayuda.
 | [Typing filters the list] | Desactivado: al escribir se salta a un nombre.
 | [Calculate folder sizes automatically] | Desactívalo con discos de red lentos.
@@ -260,6 +266,7 @@ Los archivos cifrados aquí se abren en la versión para macOS, y al revés.
 ^toggleDark: | Cambia entre un tema claro y uno oscuro.
 
 # keys Todos los atajos de teclado
+^shortcuts: | La misma lista en su propia ventana, con búsqueda.
 @keys
 
 # updates Versiones nuevas

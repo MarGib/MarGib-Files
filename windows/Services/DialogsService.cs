@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -130,52 +131,59 @@ public static class DialogsService
 
     public enum ConflictResolution { Replace, KeepBoth, ReplaceOlder, Skip, Cancel }
 
-    public static (ConflictResolution Action, bool ApplyAll) ShowConflictDialog(Window owner, string sourcePath, string targetPath)
+    /// <summary>A file that arrives and the one that is already there.</summary>
+    public sealed class Conflict
     {
-        var source = new FileInfo(SafeCopy.Long(sourcePath));
-        var target = new FileInfo(SafeCopy.Long(targetPath));
-        double difference = (source.LastWriteTimeUtc - target.LastWriteTimeUtc).TotalSeconds;
-        var win = Ui.Dialog(owner, T("Copy"), 680);
-
-        Border Card(string label, FileInfo file, string path, bool newer)
+        public Conflict(string name, string to, long size, long oldSize, DateTime time, DateTime oldTime)
         {
-            var s = new StackPanel();
-            s.Children.Add(Ui.Text(label + (newer ? " · " + T("Newer") : Math.Abs(difference) <= 2 ? " · " + T("same date") : ""), newer ? "AccentGreen" : "TextSecondary", 12, bold: true));
-            var size = Ui.Text(FileEntryItem.FormatBytes(file.Length), size: 15, bold: true);
-            size.Margin = new Thickness(0, 6, 0, 2);
-            s.Children.Add(size);
-            s.Children.Add(Ui.Note(file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")));
-            var folder = Ui.Note(Path.GetDirectoryName(path) ?? "");
-            folder.TextWrapping = TextWrapping.NoWrap;
-            folder.TextTrimming = TextTrimming.CharacterEllipsis;
-            folder.ToolTip = folder.Text;
-            folder.Margin = new Thickness(0, 6, 0, 0);
-            s.Children.Add(folder);
-            var card = new Border { Child = s, CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 12), BorderThickness = new Thickness(newer ? 2 : 1) };
-            card.SetResourceReference(Border.BackgroundProperty, "BgSurface");
-            card.SetResourceReference(Border.BorderBrushProperty, newer ? "AccentGreen" : "BorderSubtle");
-            return card;
+            To = to;
+            Name = name;
+            double newer = (time - oldTime).TotalSeconds;
+            (IsNewer, IsOlder) = (newer > 2, newer < -2);
+            string Words(long bytes, DateTime when, bool stands) => $"{when:yyyy-MM-dd HH:mm}  {FileEntryItem.FormatBytes(bytes)}"
+                + (stands ? " · " + T("Newer").ToLower() : IsNewer || IsOlder ? "" : " · " + T("same date"));
+            (Arriving, There) = (Words(size, time, IsNewer), Words(oldSize, oldTime, IsOlder));
         }
 
-        var cards = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(-5, 14, -5, 0) };
-        foreach (var card in new[] { Card(T("Arriving"), source, sourcePath, difference > 2), Card(T("Already there"), target, targetPath, difference < -2) })
-        {
-            card.Margin = new Thickness(5, 0, 5, 0);
-            cards.Children.Add(card);
-        }
+        public string To { get; }
+        public string FileKind => FileEntryItem.KindOf(System.IO.Path.GetExtension(Name));
+        /// <summary>With the folders below the one that gets the files.</summary>
+        public string Name { get; }
+        public string Arriving { get; }
+        public string There { get; }
+        public bool IsNewer { get; }
+        public bool IsOlder { get; }
+    }
 
-        var all = Ui.Check(T("Do the same with all other files"), false);
-        all.Margin = new Thickness(0, 14, 0, 0);
-        var note = Ui.Note(T("Replaced files go to the Recycle Bin, and Ctrl+Z brings them back."));
+    /// <summary>Shows all files that would be replaced and asks once for all of them.</summary>
+    public static ConflictResolution ShowConflicts(Window owner, string folder, List<Conflict> list)
+    {
+        var win = Ui.Dialog(owner, T("Files that already exist: {0}", list.Count), 760);
+        var table = Ui.Table((T("Name"), nameof(Conflict.Name), 0), (T("Arriving"), nameof(Conflict.Arriving), 245), (T("Already there"), nameof(Conflict.There), 245));
+        Ui.AddIcons(table);
+        table.MaxHeight = 300;
+        table.ItemsSource = list;
+        foreach (var (column, newer) in new[] { (1, nameof(Conflict.IsNewer)), (2, nameof(Conflict.IsOlder)) })
+        {
+            var stands = new DataTrigger { Binding = new System.Windows.Data.Binding(newer), Value = true };
+            stands.Setters.Add(new Setter(TextBlock.ForegroundProperty, new DynamicResourceExtension("AccentGreen")));
+            var look = new Style(typeof(TextBlock), ((DataGridTextColumn)table.Columns[column]).ElementStyle);
+            look.Triggers.Add(stands);
+            ((DataGridTextColumn)table.Columns[column]).ElementStyle = look;
+        }
+        var older = Ui.Check(T("Replace only files that are older"), false);
+        older.Margin = new Thickness(0, 14, 0, 0);
+        var note = Ui.Note(T(FileSystemService.HasRecycleBin(list[0].To) ? "Replaced files go to the Recycle Bin, and Ctrl+Z brings them back." : "This disk has no Recycle Bin. Replaced files cannot be brought back."));
         note.Margin = new Thickness(0, 10, 0, 0);
-        if (!FileSystemService.HasRecycleBin(targetPath)) note.Text = T("This disk has no Recycle Bin.");
 
         var chosen = ConflictResolution.Cancel;
         Button Choose(string text, ConflictResolution r, bool main = false) => Ui.Button(win, text, () => { chosen = r; win.DialogResult = true; }, main);
-        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already exists here.", Path.GetFileName(targetPath)), size: 15, bold: true), cards, all, note,
-            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip"), ConflictResolution.Skip), Choose(T("Only older"), ConflictResolution.ReplaceOlder), Choose(T("Keep both"), ConflictResolution.KeepBoth), Choose(T("Replace"), ConflictResolution.Replace, main: true)));
+        var both = Choose(T("Keep both"), ConflictResolution.KeepBoth, main: true);
+        win.Content = Ui.Rows(null, Ui.Text(T("“{0}” already contains:", Path.GetFileName(folder.TrimEnd('\\')) is { Length: > 0 } name ? name : folder)), table, older, note,
+            Ui.Bottom(null, Ui.Cancel(win), Choose(T("Skip these"), ConflictResolution.Skip), Choose(T("Replace"), ConflictResolution.Replace), both));
+        win.Loaded += (_, _) => both.Focus();
         win.ShowDialog();
-        return (chosen, all.IsChecked == true);
+        return chosen == ConflictResolution.Replace && older.IsChecked == true ? ConflictResolution.ReplaceOlder : chosen;
     }
 
     /// <returns>True to replace, false to leave out the files that exist, null to cancel.</returns>
@@ -198,9 +206,19 @@ public static class DialogsService
         string? password = null;
         var win = Ui.Dialog(owner, T("FTP, FTPS and SFTP sites"), 740);
 
-        var list = new ListBox { DisplayMemberPath = "Name", Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
+        var site = new FrameworkElementFactory(typeof(StackPanel));
+        foreach (var (property, size, strength) in new[] { (nameof(RemoteSite.Name), 12.0, 1.0), (nameof(RemoteSite.Address), 11.0, 0.8) })
+        {
+            var text = new FrameworkElementFactory(typeof(TextBlock));
+            text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(property));
+            text.SetValue(TextBlock.FontSizeProperty, size);
+            text.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+            text.SetValue(UIElement.OpacityProperty, strength);
+            site.AppendChild(text);
+        }
+        var list = new ListBox { ItemTemplate = new DataTemplate { VisualTree = site }, Margin = new Thickness(0, 0, 18, 0), MinHeight = 300 };
         var name = Ui.Input();
-        var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, "FTPS");
+        var protocol = Ui.Choice(new[] { ("FTPS", "FTPS"), ("FTP", "FTP"), ("SFTP", "SFTP") }, StartValues.Protocol);
         var host = Ui.Input();
         var port = Ui.Input("21");
         var user = Ui.Input();
@@ -346,7 +364,7 @@ public static class DialogsService
         var files = items.Where(i => !i.IsParentEntry && !i.IsRemote).ToList();
         if (files.Count == 0) return 0;
         int renamed = 0;
-        var win = Ui.Dialog(owner, T("Rename many files"), 860, 580);
+        var win = Ui.Dialog(owner, T("Rename many files"), 920, 600);
 
         var find = Ui.Input();
         var replace = Ui.Input();
@@ -360,7 +378,8 @@ public static class DialogsService
             fields.Children.Add(f);
         }
 
-        var table = Ui.Table((T("Now"), "Key", 0), (T("After"), "Value", 0));
+        var table = Ui.Table((T("Now"), "Name", 0), (T("After"), "NewName", 0));
+        Ui.AddIcons(table);
         var note = Ui.Note("");
 
         List<(FileEntryItem Item, string NewName)> Plan()
@@ -370,7 +389,7 @@ public static class DialogsService
             {
                 string old = Path.GetFileName(it.FullPath.TrimEnd('\\'));
                 string stem = it.IsDirectory ? old : Path.GetFileNameWithoutExtension(old), ext = it.IsDirectory ? "" : Path.GetExtension(old);
-                if (find.Text.Length > 0) stem = stem.Replace(find.Text, replace.Text);
+                if (find.Text.Length > 0) stem = Regex.Replace(stem, Regex.Escape(find.Text), _ => replace.Text, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 stem = prefix.Text.Replace("[C]", (number++).ToString(new string('0', digits))) + stem;
                 if (strip.IsChecked == true) stem = ProToolsService.StripDiacritics(stem);
                 return (it, stem + ext);
@@ -388,10 +407,10 @@ public static class DialogsService
         void Refresh()
         {
             var plan = Plan();
-            table.ItemsSource = plan.Select(p => new KeyValuePair<string, string>(Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName)).ToList();
+            table.ItemsSource = plan.Select(p => new { Name = Path.GetFileName(p.Item.FullPath.TrimEnd('\\')), p.NewName, p.Item.FileKind }).ToList();
             var changes = plan.Where(p => p.NewName != Path.GetFileName(p.Item.FullPath.TrimEnd('\\'))).ToList();
             string? problem = FindRenameProblem(changes);
-            note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count);
+            note.Text = problem ?? T("{0} of {1} names change", changes.Count, plan.Count) + ". " + T("Extensions stay as they are.");
             note.SetResourceReference(TextBlock.ForegroundProperty, problem != null ? "AccentRed" : "TextSecondary");
             apply.IsEnabled = problem == null && changes.Count > 0;
         }
@@ -476,7 +495,41 @@ public static class DialogsService
             result.SetResourceReference(TextBlock.ForegroundProperty, same ? "AccentGreen" : "AccentRed");
         };
         win.Content = Ui.Rows(null, Ui.Field("SHA-256", sha, 0), Ui.Field("MD5", Line(md5)), Ui.Field(T("Paste a checksum to compare:"), expected), result,
-            Ui.Bottom(null, Ui.Button(win, T("Copy") + " SHA-256", () => { try { System.Windows.Clipboard.SetText(sha256); } catch (System.Runtime.InteropServices.ExternalException) { } }), Ui.Button(win, T("Close"), win.Close, main: true)));
+            Ui.Bottom(null, CopySums(win, sha256), Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.ShowDialog();
+    }
+
+    private static Button CopySums(Window win, string text) => Ui.Button(win, T("Copy") + " SHA-256", () => { try { System.Windows.Clipboard.SetText(text); } catch (System.Runtime.InteropServices.ExternalException) { } });
+
+    public sealed class FileSums
+    {
+        public string Name { get; set; } = "";
+        /// <summary>Or why the file could not be read.</summary>
+        public string Sha256 { get; set; } = "";
+        public string Md5 { get; set; } = "";
+    }
+
+    /// <summary>The sums of many files. A pasted sum finds the file that it belongs to.</summary>
+    public static void ShowHashesDialog(Window owner, IReadOnlyList<FileSums> files)
+    {
+        var win = Ui.Dialog(owner, T("Checksums"), 1080, 480);
+        var table = Ui.Table((T("Name"), nameof(FileSums.Name), 0), ("SHA-256", nameof(FileSums.Sha256), 500), ("MD5", nameof(FileSums.Md5), 260));
+        foreach (var column in table.Columns.Skip(1).Cast<DataGridTextColumn>()) (column.FontFamily, column.FontSize) = (new System.Windows.Media.FontFamily("Consolas"), 12);
+        table.ItemsSource = files;
+        var expected = Ui.Input();
+        var result = Ui.Note("");
+        expected.TextChanged += (_, _) =>
+        {
+            string e = expected.Text.Trim();
+            var found = e.Length == 0 ? null : files.FirstOrDefault(f => f.Md5.Length > 0 && (e.Equals(f.Sha256, StringComparison.OrdinalIgnoreCase) || e.Equals(f.Md5, StringComparison.OrdinalIgnoreCase)));
+            result.Text = e.Length == 0 ? "" : found != null ? $"{T("The checksums match.")} {found.Name}" : T("The checksums differ.");
+            result.SetResourceReference(TextBlock.ForegroundProperty, found != null ? "AccentGreen" : "AccentRed");
+            table.SelectedItem = found;
+            if (found != null) table.ScrollIntoView(found);
+        };
+        win.Content = Ui.Rows(table, table, Ui.Field(T("Paste a checksum to compare:"), expected),
+            Ui.Bottom(result, CopySums(win, string.Concat(files.Where(f => f.Md5.Length > 0).Select(f => $"{f.Sha256}  {f.Name}\r\n"))), Ui.Button(win, T("Close"), win.Close, main: true)));
+        win.Loaded += (_, _) => expected.Focus();
         win.ShowDialog();
     }
 }

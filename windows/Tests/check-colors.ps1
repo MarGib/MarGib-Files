@@ -17,7 +17,7 @@ $allowed = @(
     @('Controls\FileListView.cs', '"\w+" => Brushes|_ => Brushes|\?\? Brushes\.Gray', 'color tags'),
     @('Controls\PathBar.cs', '\?\? Brushes\.Gray', 'only without a theme'),
     @('Controls\PdfView.cs', 'Brushes\.White', 'the paper of a page'),
-    @('Services\QuickLookService.cs', 'Brushes\.(Black|White)', 'the paper of a document'),
+    @('Controls\QuickLookWindow.cs', 'Brushes\.(Black|White)', 'the paper of a document'),
     @('Controls\PlayerView.cs', 'Brushes\.(Black|White)', 'the film and the subtitles on it'),
     @('Controls\TextPainter.cs', 'Brushes\.Black', 'only measures the text'),
     @('Services\DialogsService.cs', 'accentHex', 'chooses one of the signal colors of the theme'),

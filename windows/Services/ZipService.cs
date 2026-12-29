@@ -60,6 +60,9 @@ public static class ZipService
                     else AddFile(zip, path, NameOf(path), skipped);
                 }
             File.Move(part, target);
+            var made = new UndoAction { Title = $"{T("Pack to ZIP")}: {Path.GetFileName(target)}" };
+            made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = target });
+            HistoryService.Record(made);
         }
         catch
         {
@@ -108,6 +111,7 @@ public static class ZipService
     public static List<string> Unpack(string archive, string folder, Func<ZipArchiveEntry, bool>? only = null)
     {
         var skipped = new List<string>();
+        var made = new UndoAction { Title = $"{T("Unpack")}: {Path.GetFileName(archive)}" };
         ZipArchive zip;
         try { zip = ZipFile.OpenRead(archive); }
         catch (InvalidDataException) { throw new InvalidDataException(T("This is not a ZIP archive.")); }
@@ -118,7 +122,21 @@ public static class ZipService
             string disk = Path.GetPathRoot(root) ?? "";
             if (!disk.StartsWith(@"\\", StringComparison.Ordinal) && new DriveInfo(disk).AvailableFreeSpace is var free && free < needed)
                 throw new IOException(T("Not enough space: {0} needed, {1} free.", Models.FileEntryItem.FormatBytes(needed), Models.FileEntryItem.FormatBytes(free)));
-            Directory.CreateDirectory(root);
+            // A new folder goes away as a whole. In one that was there before, only what came from the archive
+            bool isNew = !Directory.Exists(root);
+            void MakeFolder(string path)
+            {
+                path = path.TrimEnd('\\');
+                if (Directory.Exists(path)) return;
+                MakeFolder(Path.GetDirectoryName(path)!);
+                Directory.CreateDirectory(path);
+                if (!isNew) made.Steps.Add(new UndoStep { Kind = UndoStepKind.CreatedFolder, To = path, IsDirectory = true });
+            }
+            if (isNew)
+            {
+                Directory.CreateDirectory(root);
+                made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = root.TrimEnd('\\'), IsDirectory = true });
+            }
             foreach (var entry in zip.Entries)
             {
                 if (only != null && !only(entry)) continue;
@@ -126,10 +144,11 @@ public static class ZipService
                 {
                     string target = Path.GetFullPath(root + entry.FullName.Replace('/', '\\'));
                     if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) { skipped.Add(entry.FullName); continue; }
-                    if (entry.Name.Length == 0) { Directory.CreateDirectory(target); continue; }
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                    if (entry.Name.Length == 0) { MakeFolder(target); continue; }
+                    MakeFolder(Path.GetDirectoryName(target)!);
                     if (File.Exists(target)) target = TransferService.FreeName(target);
                     entry.ExtractToFile(target, overwrite: false);
+                    if (!isNew) made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = target });
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidDataException)
                 {
@@ -137,6 +156,7 @@ public static class ZipService
                 }
             }
         }
+        HistoryService.Record(made);
         return skipped;
     }
 }

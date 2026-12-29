@@ -15,6 +15,7 @@ public sealed class MediaFoundationPlayer : HwndHost
     private IntPtr _hwndChild = IntPtr.Zero;
     private IMFPMediaPlayer? _player;
     private readonly string _pendingPath;
+    private readonly int _voice, _voices;
     private bool _isPlaying;
     private bool _isMuted;
     private volatile bool _disposed;
@@ -25,10 +26,14 @@ public sealed class MediaFoundationPlayer : HwndHost
     public bool IsPlaying => _isPlaying;
     public string? LastError { get; private set; }
 
-    public MediaFoundationPlayer(string path)
-    {
-        _pendingPath = path;
-    }
+    /// <summary>
+    /// The film opens and waits for the start. With <paramref name="voice"/> below zero Windows chooses its sound, otherwise
+    /// Windows has to know as many voices as the film has.
+    /// </summary>
+    public MediaFoundationPlayer(string path, int voice, int voices) => (_pendingPath, _voice, _voices) = (path, voice, voices);
+
+    /// <summary>The film is open and waits for the start.</summary>
+    public bool IsWaiting => IsPlayerReady && _player!.GetState(out int state) >= 0 && state == 1;
 
     protected override HandleRef BuildWindowCore(HandleRef hwndParent)
     {
@@ -41,13 +46,14 @@ public sealed class MediaFoundationPlayer : HwndHost
         try
         {
             int hr = MFPCreateMediaPlayer(
-                _pendingPath,
-                true, // fStartPlayback
+                null,
+                false, // fStartPlayback
                 MFP_CREATION_OPTIONS.None,
                 IntPtr.Zero,
                 _hwndChild,
                 out _player);
 
+            if (hr == 0 && _player != null) hr = Open(_player);
             if (hr == 0 && _player != null)
             {
                 _isPlaying = true;
@@ -64,6 +70,35 @@ public sealed class MediaFoundationPlayer : HwndHost
         }
 
         return new HandleRef(this, _hwndChild);
+    }
+
+    /// <summary>Another voice has to be chosen before the film is given to the player.</summary>
+    private int Open(IMFPMediaPlayer player)
+    {
+        int hr = player.CreateMediaItemFromURL(_pendingPath, true, UIntPtr.Zero, out var item);
+        if (hr < 0) return hr;
+        var film = (IMFPMediaItem)Marshal.GetObjectForIUnknown(item);
+        IntPtr value = Marshal.AllocCoTaskMem(24);
+        try
+        {
+            film.GetNumberOfStreams(out int count);
+            int voice = 0;
+            for (int i = 0; i < count && _voice >= 0; i++)
+            {
+                ZeroMemory24(value);
+                if (film.GetStreamAttribute(i, MF_MT_MAJOR_TYPE, value) < 0 || Marshal.ReadInt16(value) != 72) continue; // VT_CLSID
+                bool isSound = Marshal.PtrToStructure<Guid>(Marshal.ReadIntPtr(value, 8)) == MFMediaType_Audio;
+                PropVariantClear(value);
+                if (isSound) film.SetStreamSelection(i, voice++ == _voice);
+            }
+            return _voice < 0 || voice == _voices ? player.SetMediaItem(item) : -1;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(value);
+            Marshal.ReleaseComObject(film);
+            Marshal.Release(item);
+        }
     }
 
     protected override void OnWindowPositionChanged(System.Windows.Rect rcBoundingBox)
@@ -222,6 +257,7 @@ public sealed class MediaFoundationPlayer : HwndHost
     // ────────────────────────── Native MFPlay / Win32 Interop ──────────────────────────
 
     private static readonly Guid MFP_POSITIONTYPE_100NS = Guid.Empty;
+    private static readonly Guid MF_MT_MAJOR_TYPE = new("48EBA18E-F8C9-4687-BF11-0A74C9F96A8F"), MFMediaType_Audio = new("73647561-0000-0010-8000-00AA00389B71");
     private const int WS_CHILD = 0x40000000;
     private const int WS_VISIBLE = 0x10000000;
     private const int WS_CLIPCHILDREN = 0x02000000;
@@ -235,7 +271,7 @@ public sealed class MediaFoundationPlayer : HwndHost
 
     [DllImport("mfplay.dll", CharSet = CharSet.Unicode, PreserveSig = true)]
     private static extern int MFPCreateMediaPlayer(
-        [MarshalAs(UnmanagedType.LPWStr)] string pwszURL,
+        [MarshalAs(UnmanagedType.LPWStr)] string? pwszURL,
         [MarshalAs(UnmanagedType.Bool)] bool fStartPlayback,
         MFP_CREATION_OPTIONS creationOptions,
         IntPtr pCallback,
@@ -254,6 +290,22 @@ public sealed class MediaFoundationPlayer : HwndHost
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandle(string? lpModuleName);
+
+    [DllImport("ole32.dll")]
+    private static extern int PropVariantClear(IntPtr value);
+
+    [ComImport]
+    [Guid("90EB3E6B-ECBF-45CC-B1DA-C6FE3EA70D57")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IMFPMediaItem
+    {
+        void GetMediaPlayer(); void GetURL(); void GetObject(); void GetUserData(); void SetUserData(); void GetStartStopPosition(); void SetStartStopPosition();
+        void HasVideo(); void HasAudio(); void IsProtected(); void GetDuration();
+        [PreserveSig] int GetNumberOfStreams(out int count);
+        void GetStreamSelection();
+        [PreserveSig] int SetStreamSelection(int stream, [MarshalAs(UnmanagedType.Bool)] bool selected);
+        [PreserveSig] int GetStreamAttribute(int stream, in Guid attribute, IntPtr value);
+    }
 
     [ComImport]
     [Guid("A714590A-58AF-430A-85BF-44F5EC838D85")]

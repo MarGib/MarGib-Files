@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     private bool _showHidden;
     private bool _showPreviewPane;
     private bool _confirmDelete = true;
-    private string _defaultSort = "date_desc";
+    private string _defaultSort = StartValues.Sort;
     private string _leftSortMember = "Modified";
     private System.ComponentModel.ListSortDirection _leftSortDir = System.ComponentModel.ListSortDirection.Descending;
     private string _rightSortMember = "Modified";
@@ -65,12 +65,8 @@ public partial class MainWindow : Window
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
         _autoSyncTimer.Tick += async (_, _) =>
         {
-            // Never on top of a dialog or of copying that is under way
-            if (OwnedWindows.OfType<Window>().Any(w => w is not (Controls.SettingsWindow or Controls.PhoneWindow)) || !FileWorkGate.IsIdle || Tab(true).IsRemote || Tab(false).IsRemote || Tab(true).Path == Tab(false).Path) return;
-            using var work = FileWorkGate.TryEnter();
-            if (work == null) return;
             _autoSyncTimer.Stop();
-            await SynchronizeAsync(automatic: true);
+            await SynchronizeByItselfAsync();
             if (_autoSyncEnabled) _autoSyncTimer.Start();
         };
         ListTransfers.ItemsSource = TransferService.Jobs;
@@ -85,7 +81,7 @@ public partial class MainWindow : Window
 
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         _leftTabs.Add(new PanelTabState { Path = home });
-        _rightTabs.Add(new PanelTabState { Path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) is { Length: > 0 } desktop ? desktop : home });
+        _rightTabs.Add(new PanelTabState { Path = Path.Combine(home, "Downloads") is var downloads && Directory.Exists(downloads) ? downloads : home });
 
         DefineCommands();
         foreach (var (button, id) in ToolbarButtons) Controls.Symbols.Learn(id, ((System.Windows.Shapes.Path)button.Content).Data);
@@ -141,10 +137,9 @@ public partial class MainWindow : Window
             await Task.WhenAll(
                 RefreshPanelAsync(isLeft: true, focusGrid: false),
                 RefreshPanelAsync(isLeft: false, focusGrid: false));
-            _leftActive = true;
             UpdateActiveBorder();
-            GridLeft.SelectedIndex = 0;
-            FocusGridRow(GridLeft);
+            if (ActiveGrid.SelectedIndex < 0) ActiveGrid.SelectedIndex = 0;
+            FocusGridRow(ActiveGrid);
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
@@ -308,6 +303,8 @@ public partial class MainWindow : Window
                 if (e.ChangedButton == MouseButton.Middle) await CloseTabAsync(isLeft, cap);
             };
             System.Windows.Automation.AutomationProperties.SetName(btn, tabs[i].Title);
+            AcceptFiles(btn, tabs[i].RemoteSite == null ? tabs[i].Path : null);
+            if (i != idx) OpenWhenHeld(btn, isLeft, cap);
             btn.MouseRightButtonUp += (_, e) =>
             {
                 e.Handled = true;
@@ -319,6 +316,24 @@ public partial class MainWindow : Window
             };
             bar.Children.Add(btn);
         }
+    }
+
+    /// <summary>Files held over a tab for a while open it, to be let go in one of its folders.</summary>
+    private void OpenWhenHeld(Button tab, bool isLeft, int index)
+    {
+        var held = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        held.Tick += async (_, _) =>
+        {
+            held.Stop();
+            if (isLeft) _leftTabIdx = index; else _rightTabIdx = index;
+            await RefreshPanelAsync(isLeft);
+        };
+        // The preview events, because the others end where the files are accepted
+        tab.PreviewDragEnter += (_, _) => held.Start();
+        // Also told when the pointer goes over to the text inside
+        tab.PreviewDragLeave += (_, e) => { if (tab.InputHitTest(e.GetPosition(tab)) == null) held.Stop(); };
+        tab.PreviewDrop += (_, _) => held.Stop();
+        tab.Unloaded += (_, _) => held.Stop();
     }
 
     private async Task CloseTabAsync(bool isLeft, int index)
@@ -466,14 +481,14 @@ public partial class MainWindow : Window
         {
             if (it.IsParentEntry) { all--; continue; }
             if (it.IsDirectory) folders++; else files++;
-            total += it.SizeBytes;
+            total += Math.Max(0, it.SizeBytes);
             if (!grid.IsSelected(it)) continue;
             selected++;
-            chosen += it.SizeBytes;
+            chosen += Math.Max(0, it.SizeBytes);
         }
         string size = FileEntryItem.FormatBytes(total), text = T("Folders: {0}, files: {1} · {2}", folders, files, size);
         if (folders + files < all) text = T("Shown: {0}, Esc clears the filter · {1}", folders + files, size);
-        if (selected > 0) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
+        if (selected > 1) text = T("Selected {0} ({1}) · {2}", selected, FileEntryItem.FormatBytes(chosen), text);
         (isLeft ? TxtLeftStatus : TxtRightStatus).Text = text;
 
         var free = isLeft ? TxtLeftFree : TxtRightFree;
@@ -526,13 +541,18 @@ public partial class MainWindow : Window
         if (tab.RemoteSite == null)
             AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
             {
-                PowerFeaturesService.ToggleBookmark(tab.Path);
-                BuildSidebar();
-                UpdateNavButtons(true, Tab(true));
-                UpdateNavButtons(false, Tab(false));
+                ToggleBookmark(tab.Path);
                 return Task.CompletedTask;
             });
         menu.IsOpen = true;
+    }
+
+    private void ToggleBookmark(string path)
+    {
+        PowerFeaturesService.ToggleBookmark(path);
+        BuildSidebar();
+        UpdateNavButtons(true, Tab(true));
+        UpdateNavButtons(false, Tab(false));
     }
 
     /// <summary>Refresh asked for by the user: also counts folder sizes again.</summary>
@@ -727,7 +747,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
-        if (tab.Place != null) { await LookIntoPlaceAsync(tab.Place, item); return; }
+        if (tab.Place != null) { await LookAsync(); return; }
         if (tab.IsRemote) { ShowToast(T("Press F5 to copy the file to the other panel.")); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

@@ -27,6 +27,7 @@ public static class ProDialogsService
         public string Name { get; set; } = "";
         public string Size { get; set; } = "";
         public string Packed { get; set; } = "";
+        public string FileKind => FileEntryItem.KindOf(Path.GetExtension(Name));
     }
 
     public static void ShowZipBrowser(Window owner, string archive, string target)
@@ -38,6 +39,7 @@ public static class ProDialogsService
 
         var win = Ui.Dialog(owner, Path.GetFileName(archive), 780, 540);
         var table = Ui.Table((T("Name"), "Name", 0), (T("Size"), "Size", 100), (T("Packed"), "Packed", 130));
+        Ui.AddIcons(table);
         table.ItemsSource = rows;
         var note = Ui.Note(T("Entries: {0}. Target: {1}", rows.Count, target));
 
@@ -226,6 +228,7 @@ public static class ProDialogsService
         public string Folder { get; set; } = "";
         public string SizeDisplay { get; set; } = "";
         public string ModifiedDisplay { get; set; } = "";
+        public string FileKind => Item.FileKind;
         public FileEntryItem Item = null!;
     }
 
@@ -237,14 +240,16 @@ public static class ProDialogsService
         {
             Group = i + 1, Name = Path.GetFileName(it.FullPath), Folder = it.Folder, SizeDisplay = it.SizeDisplay, ModifiedDisplay = it.ModifiedDisplay, Item = it, IsSelected = k > 0
         })).ToList();
-        var win = Ui.Dialog(owner, T("Files with identical content"), 900, 560);
+        var win = Ui.Dialog(owner, T("Files with identical content"), 920, 600);
         var table = Ui.Table((T("Group"), "Group", 70), (T("Name"), "Name", 240), (T("Folder"), "Folder", 0), (T("Size"), "SizeDisplay", 90), (T("Modified"), "ModifiedDisplay", 130));
+        Ui.AddIcons(table, 1);
+        table.Margin = new Thickness(0);
         var note = Ui.Note("");
         System.Windows.Controls.Button remove = null!;
         void Update()
         {
             bool whole = rows.GroupBy(r => r.Group).Any(g => g.All(r => r.IsSelected));
-            note.Text = whole ? T("Leave one copy in every group.") : FileEntryItem.FormatBytes(rows.Where(r => r.IsSelected).Sum(r => r.Item.SizeBytes));
+            note.Text = whole ? T("Leave one copy in every group.") : T("Will be freed: {0}", FileEntryItem.FormatBytes(rows.Where(r => r.IsSelected).Sum(r => r.Item.SizeBytes)));
             remove.IsEnabled = !whole && rows.Any(r => r.IsSelected);
         }
         remove = Ui.Button(win, T("Move checked to Recycle Bin"), () => { chosen.AddRange(rows.Where(r => r.IsSelected).Select(r => r.Item)); win.DialogResult = true; }, main: true);

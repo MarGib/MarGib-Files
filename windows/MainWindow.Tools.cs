@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Services;
@@ -61,15 +62,15 @@ public partial class MainWindow
 
     // ── Looking ──
 
-    private void BtnQuickLook_Click(object sender, RoutedEventArgs e)
+    private async void BtnQuickLook_Click(object sender, RoutedEventArgs e) => await LookAsync();
+
+    private async Task LookAsync()
     {
-        if (ActiveTab.Place is { } place)
-        {
-            if (ActiveGrid.SelectedItem is { IsParentEntry: false } there) _ = LookIntoPlaceAsync(place, there);
-            return;
-        }
-        if (ActiveTab.IsRemote) { ShowToast(T("This works on local folders only.")); return; }
-        if (ActiveGrid.SelectedItem is { IsParentEntry: false } item) QuickLookService.Show(this, item.FullPath);
+        var (grid, place) = (ActiveGrid, ActiveTab.Place);
+        if (ActiveTab.IsRemote && place == null) { ShowToast(T("This works on local folders only.")); return; }
+        if (grid.SelectedItem is not { IsParentEntry: false } item || place != null && item.IsDirectory) return;
+        Task<string?> Fetch(Window window, FileEntryItem file) => place == null ? Task.FromResult<string?>(file.FullPath) : FetchFromPlaceAsync(window, place, file);
+        if (await Fetch(this, item) is { } path) QuickLookWindow.Show(this, path, step: grid.StepFile, fetch: Fetch);
     }
 
     private void MiReveal_Click(object sender, RoutedEventArgs e)
@@ -91,6 +92,22 @@ public partial class MainWindow
 
     private async void BtnHash_Click(object sender, RoutedEventArgs e)
     {
+        var files = GetSelectedItems(ActiveGrid).Where(i => !i.IsDirectory && !i.IsRemote).ToList();
+        if (files.Count > 1)
+        {
+            await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
+            {
+                var sums = new List<DialogsService.FileSums>();
+                foreach (var f in files)
+                {
+                    try { var (sha, md5) = await FileSystemService.ComputeHashesAsync(f.FullPath); sums.Add(new() { Name = f.Name, Sha256 = sha, Md5 = md5 }); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { sums.Add(new() { Name = f.Name, Sha256 = ex.Message }); }
+                }
+                DialogsService.ShowHashesDialog(this, sums);
+                return "";
+            });
+            return;
+        }
         if (!OneLocalFile(out var item)) return;
         await WorkAsync(T("Checksums"), T("Calculating…"), async () =>
         {
@@ -114,9 +131,11 @@ public partial class MainWindow
         await WorkAsync(T("Checksums"), T("Checking…"), async () =>
         {
             var (ok, changed, missing) = await ProToolsService.VerifySha256ManifestAsync(item.FullPath);
-            if (ok + changed + missing == 0) throw new InvalidDataException(T("This is not a SHA-256 list."));
-            bool good = changed + missing == 0;
-            DialogsService.ShowInfo(this, T(good ? "All files are intact." : "Some files differ."), T("Correct: {0}\nChanged: {1}\nMissing: {2}", ok, changed, missing), good ? "✓" : "⚠", good ? "#22C55E" : "#F59E0B");
+            if (ok + changed.Count + missing.Count == 0) throw new InvalidDataException(T("This is not a SHA-256 list."));
+            var wrong = changed.Concat(missing).ToList();
+            bool good = wrong.Count == 0;
+            string names = string.Join("\n", wrong.Take(10)) + (wrong.Count > 10 ? "\n" + T("+ {0} more", wrong.Count - 10) : "");
+            DialogsService.ShowInfo(this, T(good ? "All files are intact." : "Some files differ."), T("Correct: {0}\nChanged: {1}\nMissing: {2}", ok, changed.Count, missing.Count) + (good ? "" : "\n\n" + names), good ? "✓" : "⚠", good ? "#22C55E" : "#F59E0B");
             return "";
         });
     }
@@ -167,7 +186,7 @@ public partial class MainWindow
     private async void BtnSplit_Click(object sender, RoutedEventArgs e)
     {
         if (!OneLocalFile(out var item)) return;
-        string? answer = DialogsService.PromptText(this, T("Split file"), T("Size of one part in MB:"), "10");
+        string? answer = DialogsService.PromptText(this, T("Split file"), T("Size of one part in MB:"), StartValues.SplitMegabytes.ToString());
         if (answer == null) return;
         if (!int.TryParse(answer, out int mb) || mb < 1) { ShowToast(T("Enter a number of megabytes.")); return; }
         if (item.SizeBytes / (mb * 1024L * 1024) >= 999) { ShowProblem(T("Split file"), T("That would make more than 999 parts. Choose a larger size.")); return; }
@@ -249,7 +268,7 @@ public partial class MainWindow
 
     private void SelectByPattern(bool select)
     {
-        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), "*.jpg");
+        string? pattern = DialogsService.PromptText(this, T(select ? "Select by pattern" : "Deselect by pattern"), T("Examples: *.jpg   photo?.png   >10MB   <50KB"), StartValues.Pattern);
         ActiveGrid.Focus();
         if (string.IsNullOrWhiteSpace(pattern)) return;
         var grid = ActiveGrid;
@@ -290,8 +309,10 @@ public partial class MainWindow
             if (string.Equals(View(true).Key, View(false).Key, StringComparison.OrdinalIgnoreCase)) { _comparing = false; ShowToast(T("Both panels show the same folder.")); }
             else
             {
-                var (left, right, different) = FileSystemService.ComparePanels(_leftItems, _rightItems);
-                ShowToast(left + right + different == 0 ? T("Both panels hold the same files.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different));
+                var (left, right, different, folders) = FileSystemService.ComparePanels(_leftItems, _rightItems);
+                bool isSame = left + right + different == 0;
+                ShowToast((isSame ? T(folders == 0 ? "Both panels hold the same files." : "In what was checked there are no differences.") : T("Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)", left, right, different))
+                    + (folders > 0 ? "\n" + T("The contents of common folders ({0}) were not compared. Synchronizing does that.", folders) : ""));
             }
         }
         else ShowToast(T("Comparison off."));
@@ -303,13 +324,63 @@ public partial class MainWindow
     {
         if (Tab(true).IsRemote || Tab(false).IsRemote) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
-        if (work != null) await SynchronizeAsync(automatic: false);
+        if (work != null) await SynchronizeAsync();
     }
 
-    private async Task SynchronizeAsync(bool automatic)
+    /// <summary>The check that runs by itself now.</summary>
+    private CancellationTokenSource? _quietCheck;
+
+    /// <summary>What was found last. The same differences are not shown by themselves again.</summary>
+    private HashSet<string> _toldDifferences = new();
+
+    private static HashSet<string> KeysOf(string left, string right, FolderDifferences found) => new(found.List.Select(d => $"{left}|{right}|{d.Name}|{d.Reason}|{d.IsToRight}|{d.From.Size}|{d.Count}"));
+
+    private async Task SynchronizeAsync()
     {
+        _quietCheck?.Cancel();
+        string left = Tab(true).Path, right = Tab(false).Path, title = T("Synchronize folders");
+        if (left.Equals(right, StringComparison.OrdinalIgnoreCase)) { DialogsService.ShowInfo(this, title, T("Both panels show the same folder."), "✓", "#22C55E"); return; }
+        bool withHidden = _showHidden;
+        FolderDifferences? found;
+        try { found = await Ui.WaitAsync(this, title, T("Comparing contents…"), cancel => FolderDifferences.Find(left, right, withHidden, cancel)); }
+        catch (System.ComponentModel.Win32Exception ex) { DialogsService.ShowInfo(this, title, ex.Message, "⚠", "#F59E0B"); return; }
+        if (found == null) return;
+        _toldDifferences = KeysOf(left, right, found);
+        if (found.List.Count > 0) { await ShowDifferencesAsync(left, right, found); return; }
+        string leftOut = PowerFeaturesService.LeftOut(found);
+        DialogsService.ShowInfo(this, title, (T(leftOut.Length == 0 ? "Both folders hold the same files." : "In what was checked there are no differences.") + "\n" + leftOut).TrimEnd(), "✓", "#22C55E");
+    }
+
+    /// <summary>Never on top of a dialog or of copying that is under way, and it gives up after 10 seconds.</summary>
+    private async Task SynchronizeByItselfAsync()
+    {
+        bool MayRun() => !OwnedWindows.OfType<Window>().Any(w => w is not (SettingsWindow or PhoneWindow)) && FileWorkGate.IsIdle && !Tab(true).IsRemote && !Tab(false).IsRemote;
         string left = Tab(true).Path, right = Tab(false).Path;
-        var chosen = PowerFeaturesService.ShowSyncDialog(this, left, right, silentWhenSame: automatic);
+        if (!MayRun() || left.Equals(right, StringComparison.OrdinalIgnoreCase)) return;
+        bool withHidden = _showHidden;
+        var stop = _quietCheck = new CancellationTokenSource();
+        FolderDifferences found;
+        try { found = await Task.Run(() => FolderDifferences.Find(left, right, withHidden, stop.Token, TimeSpan.FromSeconds(10))); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or OperationCanceledException) { return; }
+        if (stop.IsCancellationRequested || !_autoSyncEnabled || !MayRun() || Tab(true).Path != left || Tab(false).Path != right) return;
+        var now = KeysOf(left, right, found);
+        bool isNew = !now.IsSubsetOf(_toldDifferences);
+        if (isNew || !found.IsLate) _toldDifferences = now;
+        if (!isNew) return;
+        using var work = FileWorkGate.TryEnter();
+        if (work != null) await ShowDifferencesAsync(left, right, found);
+    }
+
+    private async Task ShowDifferencesAsync(string left, string right, FolderDifferences found)
+    {
+        var (chosen, folder) = PowerFeaturesService.ShowSyncDialog(this, left, right, found);
+        if (folder != null)
+        {
+            (left, right) = (Path.Combine(left, folder), Path.Combine(right, folder));
+            await Task.WhenAll(NavigateAsync(true, left), NavigateAsync(false, right));
+            if (Tab(true).Path == left && Tab(false).Path == right) await SynchronizeAsync();
+            return;
+        }
         if (chosen.Count == 0) return;
         bool toRight = chosen[0].Target.StartsWith(right.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
         await RunTransferAsync(chosen, toRight ? right : left, isMove: false, askAboutConflicts: false);
@@ -402,7 +473,8 @@ public partial class MainWindow
 
     private void BtnTerminal_Click(object sender, RoutedEventArgs e)
     {
-        if (!ActiveTab.IsRemote) StartIn(ActiveTab.Path, "powershell.exe", "-NoExit");
+        // Windows Terminal is a part of Windows 11 only, and can be removed there too
+        if (!ActiveTab.IsRemote && !StartIn(ActiveTab.Path, "wt.exe", "-d .", isSure: false)) StartIn(ActiveTab.Path, "powershell.exe", "-NoExit");
     }
 
     private void BtnMacros_Click(object sender, RoutedEventArgs e)
@@ -411,10 +483,10 @@ public partial class MainWindow
     }
 
     // The folder is passed as a working directory and never becomes a part of a command
-    private void StartIn(string folder, string program, string arguments)
+    private bool StartIn(string folder, string program, string arguments, bool isSure = true)
     {
-        try { Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder, UseShellExecute = true }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        try { Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = folder, UseShellExecute = true }); return true; }
+        catch (System.ComponentModel.Win32Exception ex) { if (isSure) ShowToast(ex.Message); return false; }
     }
 
     private async void TxtCmdBar_KeyDown(object sender, KeyEventArgs e)
