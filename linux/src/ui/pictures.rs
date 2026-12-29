@@ -4,7 +4,7 @@ use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{cairo, gdk, gdk_pixbuf, glib, graphene, gsk};
 use std::path::{Path, PathBuf};
-use std::sync::mpsc;
+use std::sync::{Mutex, PoisonError, mpsc};
 
 /// The picture as the camera was held, with its full size. None when it is damaged or nothing on this computer reads it.
 pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
@@ -19,6 +19,16 @@ pub fn load(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
     let is_on_side = (turned.width() > turned.height()) != (picture.width() > picture.height());
     let (width, height) = if is_on_side { (height, width) } else { (width, height) };
     Some((texture(&turned), width, height))
+}
+
+/// A picture that nobody waits for yet. Only one large one is read at a time, because each needs memory for all its points.
+/// A JPEG does not: it is made smaller while it is read.
+pub fn load_aside(path: &Path, largest: i32) -> Option<(gdk::Texture, i32, i32)> {
+    static LARGE: Mutex<()> = Mutex::new(());
+    const MANY: i64 = 4_000_000;
+    let is_large = gdk_pixbuf::Pixbuf::file_info(path).is_some_and(|(kind, w, h)| i64::from(w) * i64::from(h) > MANY && kind.name().as_deref() != Some("jpeg"));
+    let _turn = is_large.then(|| LARGE.lock().unwrap_or_else(PoisonError::into_inner));
+    load(path, largest)
 }
 
 pub fn texture(picture: &gdk_pixbuf::Pixbuf) -> gdk::Texture {

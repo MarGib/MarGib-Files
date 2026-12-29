@@ -194,7 +194,7 @@ impl Viewer {
                 continue;
             }
             let largest = self.largest();
-            let read = gio::spawn_blocking(move || pictures::load(&path, largest)).await.ok().flatten();
+            let read = gio::spawn_blocking(move || pictures::load_aside(&path, largest)).await.ok().flatten();
             if let Some((picture, width, height)) = read {
                 self.keep(id, Ready { picture, size: (width, height) });
             }

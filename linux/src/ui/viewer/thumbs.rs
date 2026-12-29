@@ -106,7 +106,7 @@ async fn work(own: Weak<Thumbs>) {
 
 fn read(path: &Path, kind: Kind, modified: i64) -> Thumb {
     match kind {
-        Kind::Img => Thumb { picture: of_system(path, modified).or_else(|| pictures::load(path, READ).map(|p| p.0)), length: 0.0 },
+        Kind::Img => Thumb { picture: of_system(path, modified).or_else(|| pictures::load_aside(path, READ).map(|p| p.0)), length: 0.0 },
         Kind::Video => frames::look(path, READ).map_or(Thumb::default(), |l| Thumb { picture: Some(l.picture), length: l.length }),
         _ => Thumb { picture: None, length: media::probe(path).map_or(0.0, |a| a.length) },
     }
