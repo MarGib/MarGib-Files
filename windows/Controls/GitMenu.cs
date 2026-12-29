@@ -103,9 +103,14 @@ internal static class GitMenu
                 lines.Children.Add(login);
             }
         }
-        // Drawn without the background and the highlight of other rows
+        return Plain(lines);
+    }
+
+    /// <summary>A row without the background and the highlight of the others.</summary>
+    public static MenuItem Plain(UIElement content)
+    {
         var host = new FrameworkElementFactory(typeof(ContentPresenter));
         host.SetValue(ContentPresenter.ContentSourceProperty, "Header");
-        return new MenuItem { Header = lines, Template = new ControlTemplate(typeof(MenuItem)) { VisualTree = host }, Focusable = false, StaysOpenOnClick = true };
+        return new MenuItem { Header = content, Template = new ControlTemplate(typeof(MenuItem)) { VisualTree = host }, Focusable = false, StaysOpenOnClick = true };
     }
 }

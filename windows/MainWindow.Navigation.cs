@@ -113,14 +113,14 @@ public partial class MainWindow
         {
             using var cancel = new CancellationTokenSource();
             (items, message) = await place.ListAsync(tab.Path, n => { if (load != view.Load) cancel.Cancel(); }, cancel.Token);
-            if (load == view.Load && place is PastPlace past && await Task.Run(() => past.Instead(tab.Path)) is { } now && load == view.Load)
+            if (load == view.Load && place is ServerPlace { Refusal: not null } fixedPlace && await Task.Run(() => fixedPlace.Instead(tab.Path)) is { } now && load == view.Load)
             {
                 ShowToast(message);
                 await NavigateAsync(isLeft, now, recordHistory: false);
                 return;
             }
             // A server can also be connected by going back to it, or by a bookmark
-            if (place is ServerPlace { Server.IsOpen: true } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
+            if (place is ServerPlace { Server.IsOpen: true, Refusal: null } server && _sidebarRows.All(r => r.Path != server.Home)) BuildSidebar();
             if (!_showHidden) items.RemoveAll(x => x.IsHidden);
             items.Sort(Order(member, dir));
         }
@@ -171,6 +171,7 @@ public partial class MainWindow
         if (focusGrid) FocusGridRow(grid);
 
         _ = LookForGitAsync(isLeft);
+        KeepArchives();
         if (message.Length > 0) { _known.Remove(key); return; }
         if (flat) { StopWatching(view); return; }
         Remember(key, isLeft);

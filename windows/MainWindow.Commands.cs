@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using MarGibFiles.Archives;
 using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Services;
@@ -106,8 +107,8 @@ public partial class MainWindow
         Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
         Add("duplicate", "Duplicate", "Ctrl+D", () => BtnDuplicateHere_Click(this, none));
         Add("pack", "Pack to ZIP…", "", () => BtnPackZip_Click(this, none));
-        Add("unpack", "Unpack", "", () => BtnUnpackZip_Click(this, none));
-        Add("browseArchive", "Browse Inside ZIP…", "", () => BtnBrowseZip_Click(this, none));
+        Add("unpack", "Unpack", "", UnpackChosenAsync);
+        Add("browseArchive", "Open Archive", "", async () => { if (OneFileOnly(out var file)) await EnterArchiveAsync(_leftActive, file); });
         Add("splitFile", "Split File…", "", () => BtnSplit_Click(this, none));
         Add("joinFiles", "Join Parts (.001)", "", () => BtnJoin_Click(this, none));
         Add("encrypt", "Encrypt AES-256 (.mgenc)…", "", () => BtnEncrypt_Click(this, none));
@@ -472,11 +473,29 @@ public partial class MainWindow
         {
             menu.Items.Clear();
             bool any = grid.SelectedItem is { IsParentEntry: false };
+            if (Tab(isLeft).Place is ArchivePlace)
+            {
+                if (any)
+                {
+                    Fill(menu, "openSelected", "quickLook", "-");
+                    menu.Items.Add(Renamed("copyToOther", isLeft ? "Unpack to Right Panel →" : "← Unpack to Left Panel"));
+                    Fill(menu, "copy", "-", "checksums", "copyPath");
+                }
+                else Fill(menu, "unpack", "comparePanels", "-", "refresh");
+                AddSymbols(menu);
+                return;
+            }
             if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); AddSymbols(menu); return; }
             Fill(menu, "openSelected", "quickLook", "edit", "share", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
+            if (Tab(isLeft).Place == null && grid.SelectedItem is { IsDirectory: false } file && ArchiveFormat.LooksLikeOne(file.Name))
+            {
+                int at = menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["pack"]));
+                menu.Items.Insert(at + 1, ItemFor(_commands["unpack"]));
+                menu.Items.Insert(1, GitMenu.Item(T("Open in Another Program"), () => OpenWithWindows(file.FullPath)));
+            }
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
             if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
@@ -498,6 +517,8 @@ public partial class MainWindow
         KeyBar.Children.Clear();
         KeyBar.ColumnDefinitions.Clear();
         _targets.Clear();
+        _barKeys.Clear();
+        _isKeyBarOfArchive = false;
         foreach (var (id, title) in StartValues.Keys.Zip(new[] { "Rename", "View", "Edit", "Copy", "Move", "New Folder", "Delete", "Sidebar", "Quick Look" }, (id, title) => (id, title)))
         {
             var command = _commands[id];
@@ -517,12 +538,14 @@ public partial class MainWindow
             var button = new Button { Content = row, Style = (Style)FindResource("KeyBarButton") };
             System.Windows.Automation.AutomationProperties.SetName(button, T(title));
             button.Click += async (_, _) => await command.Run();
+            _barKeys.Add((id, title, button, text));
             // Every key gets as much place as its text needs, and what is left is divided equally
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             Grid.SetColumn(button, KeyBar.ColumnDefinitions.Count - 1);
             KeyBar.ColumnDefinitions.Add(new ColumnDefinition());
             KeyBar.Children.Add(button);
         }
+        ShowKeysOfPlace();
         FitTargets();
     }
 

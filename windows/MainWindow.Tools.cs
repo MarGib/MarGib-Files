@@ -54,7 +54,7 @@ public partial class MainWindow
     }
 
     /// <summary>Where the results of tools go: the other panel, or this one when the other shows a phone.</summary>
-    private string ResultFolder => IsOnDiskOrServer(OppositeTab) && OppositeTab.Place is not PastPlace ? OppositeTab.Path : ActiveTab.Path;
+    private string ResultFolder => IsOnDiskOrServer(OppositeTab) && !IsFixed(OppositeTab) ? OppositeTab.Path : ActiveTab.Path;
 
     /// <summary>A path for a result that takes the place of nothing.</summary>
     private static string FreeIn(string folder, string name) => Path.Combine(folder, name) is var path && (File.Exists(path) || Directory.Exists(path)) ? TransferService.FreeName(path) : path;
@@ -79,7 +79,7 @@ public partial class MainWindow
     private void MiCopyPath_Click(object sender, RoutedEventArgs e)
     {
         var items = GetSelectedItems(ActiveGrid);
-        string text = items.Count > 0 ? string.Join(Environment.NewLine, items.Select(i => i.FullPath)) : ActiveTab.Path;
+        string text = items.Count > 0 ? string.Join(Environment.NewLine, items.Select(i => ArchivePlace.Shown(i.FullPath))) : ArchivePlace.Shown(ActiveTab.Path);
         CopyPath(text);
     }
 
@@ -176,8 +176,8 @@ public partial class MainWindow
         var items = GetSelectedItems(ActiveGrid);
         if (!IsOnDiskOrServer(ActiveTab)) { ShowToast(T("This works on local folders only.")); return; }
         if (items.Count == 0) { ShowToast(NothingSelected); return; }
-        bool isPast = ActivePast != null;
-        if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace or PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
+        bool isPast = IsFixed(ActiveTab);
+        if (isPast && OppositeTab.IsRemote && OppositeTab.Place is not ServerPlace { Refusal: null }) { ShowToast(((ServerPlace)ActiveTab.Place!).Refusal!); return; }
         string first = NameIn(items[0].FullPath);
         string? name = AskName(T("Pack to ZIP"), T("Name:"), (items.Count == 1 ? (items[0].IsDirectory ? first : Path.GetFileNameWithoutExtension(PhonePlace.SafeName(first))) : ActiveTab.Label).Trim(':') + ".zip");
         if (name == null) return;
@@ -189,32 +189,6 @@ public partial class MainWindow
             var skipped = await Task.Run(() => ZipService.Pack(files, target));
             if (skipped.Count > 0) ShowProblem(T("Pack to ZIP"), string.Join("\n", skipped.Take(12)));
             return T("Packed: {0} ({1})", Path.GetFileName(target), FileEntryItem.FormatBytes(new FileInfo(target).Length));
-        });
-    }
-
-    private async void BtnUnpackZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (!OneFileOnly(out var item)) return;
-        string folder = ResultFolder;
-        await ToolAsync(T("Unpack"), T("Unpacking…"), new[] { item }, folder, async (files, to) =>
-        {
-            string target = FreeIn(to, Path.GetFileNameWithoutExtension(files[0]));
-            var skipped = await Task.Run(() => ZipService.Unpack(files[0], target));
-            if (skipped.Count > 0) ShowProblem(T("Unpack"), string.Join("\n", skipped.Take(12)));
-            return T("Unpacked to: {0}", DirectoryReader.Slashed(folder) + Path.GetFileName(target));
-        });
-    }
-
-    private async void BtnBrowseZip_Click(object sender, RoutedEventArgs e)
-    {
-        if (!OneFileOnly(out var item)) return;
-        string folder = ResultFolder;
-        await ToolAsync(T("Browse Inside ZIP…").TrimEnd('…'), T("Unpacking…"), new[] { item }, folder, (files, to) =>
-        {
-            ToastBorder.Visibility = Visibility.Collapsed;
-            try { ProDialogsService.ShowZipBrowser(this, files[0], to, to == folder ? null : folder); }
-            catch (InvalidDataException) { ShowProblem(item.Name, T("This is not a ZIP archive.")); }
-            return Task.FromResult("");
         });
     }
 
@@ -386,7 +360,7 @@ public partial class MainWindow
 
     private async void BtnSync_Click(object sender, RoutedEventArgs e)
     {
-        if (ActivePast != null || OppositeTab.Place is PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
+        if (IsFixed(ActiveTab) || IsFixed(OppositeTab)) { ShowToast(((ServerPlace)(IsFixed(ActiveTab) ? ActiveTab : OppositeTab).Place!).Refusal!); return; }
         if (!IsOnDiskOrServer(Tab(true)) || !IsOnDiskOrServer(Tab(false))) { ShowToast(T("Synchronization needs a local folder in both panels.")); return; }
         using var work = BeginFileWork();
         if (work != null) await SynchronizeAsync();
@@ -486,7 +460,7 @@ public partial class MainWindow
             var groups = await Task.Run(() => ProToolsService.SameContent(sums));
             if (groups.Count == 0) return T("No duplicates.");
             var extra = ProDialogsService.ShowDuplicatesDialog(this, groups);
-            foreach (var there in extra.Where(x => x.IsRemote && Places.Of(x.FullPath) is not PastPlace).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
+            foreach (var there in extra.Where(x => x.IsRemote && Places.Of(x.FullPath) is not ServerPlace { Refusal: not null }).GroupBy(x => (ServerPlace)Places.Of(x.FullPath)!)) await there.Key.DeleteAsync(this, there.ToList());
             extra.RemoveAll(x => x.IsRemote);
             if (extra.Count == 0) return "";
             var (deleted, errors) = await Task.Run(() => FileSystemService.DeleteItems(extra, forever: false));

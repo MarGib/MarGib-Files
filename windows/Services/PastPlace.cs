@@ -42,12 +42,13 @@ public sealed class PastPlace : ServerPlace
 
     public GitPast Past => _past;
     public static string ReadOnly => T("A version from the past can only be read.");
+    public override string? Refusal => ReadOnly;
 
     /// <summary>The same folder on the disk, now.</summary>
     public string Now(string path) => Path.Combine(_past.Root, GitPast.Inside(path).Replace('/', '\\')).TrimEnd('\\') is var now && now.EndsWith(":", StringComparison.Ordinal) ? now + "\\" : now;
 
     /// <summary>The nearest folder on the disk when the version or its repository is gone, as after a tidying up; null while it can be read.</summary>
-    public string? Instead(string path)
+    public override string? Instead(string path)
     {
         if (!_files.IsGone) return null;
         string? now = Now(path);

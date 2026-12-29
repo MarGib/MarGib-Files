@@ -315,7 +315,7 @@ public partial class MainWindow
     /// <summary>The symbol and the name of the disk, the phone, the server or the cloud in which a folder is.</summary>
     private (string Icon, string Name) DiskOf(PanelTabState tab)
     {
-        if (tab.Place is { } place) return (place is PhoneInPanel ? IconPhone : place is PastPlace ? IconPast : IconNetwork, place.Title);
+        if (tab.Place is { } place) return (place is PhoneInPanel ? IconPhone : place is PastPlace ? IconPast : place is ArchivePlace ? IconArchive : IconNetwork, place.Title);
         string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         foreach (var (name, folder) in CloudFolders)
             if ((tab.Path + "\\").StartsWith(Path.Combine(user, folder) + "\\", StringComparison.OrdinalIgnoreCase)) return (IconCloud, name);
@@ -335,7 +335,7 @@ public partial class MainWindow
             int tabs = (side ? _leftTabs : _rightTabs).Count;
             StripPlace.Data = Geometry.Parse(icon);
             StripName.Show(name, string.Join("   ", new[] { disk == name || disk.TrimEnd('\\') == name.TrimEnd('\\') ? "" : disk, tabs > 1 ? T("Tabs: {0}", tabs) : "" }.Where(x => x.Length > 0)));
-            FoldStrip.ToolTip = $"{tab.Path}\n{ShowKeys("Shift+F9")}";
+            FoldStrip.ToolTip = $"{ArchivePlace.Shown(tab.Path)}\n{ShowKeys("Shift+F9")}";
             System.Windows.Automation.AutomationProperties.SetName(FoldStrip, T("Expand Panel {0}", name));
             if (HintBorder.Tag is string told && told != name) HideHint();
         }

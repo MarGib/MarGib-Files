@@ -90,7 +90,7 @@ public class ServerPlace : IPlace
     public virtual string Title => Server.Site.Name;
     public virtual string Badge => Server.Site.Protocol;
 
-    public IReadOnlyList<(string Name, string Path)> Parts(string path)
+    public virtual IReadOnlyList<(string Name, string Path)> Parts(string path)
     {
         var parts = new List<(string, string)> { (Title, _id + "/") };
         string at = _id;
@@ -98,7 +98,7 @@ public class ServerPlace : IPlace
         return parts;
     }
 
-    public (string Path, string Select)? Above(string path)
+    public virtual (string Path, string Select)? Above(string path)
     {
         string inside = Trim(Inside(path));
         if (inside == "/") return null;
@@ -107,6 +107,12 @@ public class ServerPlace : IPlace
     }
 
     public virtual string Footer(string path) => Badge + (_free >= 0 ? " · " + T("Free {0}", FileEntryItem.FormatBytes(_free)) : "");
+
+    /// <summary>Why nothing can be changed here; null on a real server, which decides by itself.</summary>
+    public virtual string? Refusal => null;
+
+    /// <summary>Where to go when the place is not there any more; null while it can be read.</summary>
+    public virtual string? Instead(string path) => null;
 
     // ── Lists ──
 
@@ -412,7 +418,7 @@ public class ServerPlace : IPlace
 
     public bool CopiesItself => true;
 
-    public Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
+    public virtual Task<TransferJob?> CopyAsync(Window owner, IReadOnlyList<FileEntryItem> items, string from, string to, bool isMove)
     {
         var other = Places.Of(to) as ServerPlace;
         if (other == null && Places.Of(to) != null) throw new IOException(T("Copy through a local folder."));

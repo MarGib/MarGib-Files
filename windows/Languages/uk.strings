@@ -15,6 +15,7 @@
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Назва не може містити \\ / : * ? \" < > | або закінчуватися крапкою.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Новий коміт скасує все, що змінив «{0}». В історії залишаться обидва.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Через кабель телефон не має кошика. Видалене не повернеться.";
+"A program in an archive is not started. Unpack it first." = "Програма в архіві не запускається. Спочатку розпакуйте її.";
 "A program on this computer" = "Програма на цьому комп’ютері";
 "A quotation mark has no other half." = "Бракує другої лапки.";
 "A repository of its own" = "Окремий репозиторій";
@@ -26,6 +27,7 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Мітка дає коміту назву, наприклад номер версії. Вона залишається на цьому комп’ютері.";
 "a typed command|undo" = "введена команда";
 "A version from the past can only be read." = "Версію з минулого можна лише читати.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Архів ZIP, розрізаний на файли .z01, .z02, не можна відкрити. Спочатку з’єднайте його програмою, якою він створений.";
 "about {0} left" = "залишилося близько {0}";
 "Add" = "Додати";
 "Add to my places" = "Додати до моїх місць";
@@ -112,7 +114,6 @@
 "Bring Back" = "Повернути";
 "bring back files as they were|git" = "повернути файли до попереднього стану";
 "Bring Them" = "Отримати";
-"Browse Inside ZIP…" = "Переглянути вміст ZIP…";
 "Cable" = "Кабель";
 "Calculate Folder Sizes" = "Обчислити розміри папок";
 "Calculate folder sizes automatically" = "Обчислювати розміри папок автоматично";
@@ -285,6 +286,7 @@
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
 "Cut" = "Вирізати";
 "Cut: {0}. Paste with Ctrl+V." = "Вирізано: {0}. Вставте через Ctrl+V.";
+"Damaged files: {0}" = "Пошкоджені файли: {0}";
 "Dark" = "Темна";
 "Dark Ocean" = "Dark Ocean";
 "Data rate" = "Швидкість даних";
@@ -401,7 +403,6 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Введіть адресу, що починається з https:// або ssh://, чи у вигляді git@сервер:шлях.";
 "Enter Full Screen" = "На весь екран";
 "Enter the server and the share." = "Введіть сервер і спільну папку.";
-"Entries: {0}. Target: {1}" = "Елементів: {0}. Куди: {1}";
 "Errors" = "Помилки";
 "Errors: {0}. {1}" = "Помилок: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
@@ -577,6 +578,7 @@
 "It is no longer on the server. Refresh the panel." = "Цього вже немає на сервері. Оновіть панель.";
 "It is no longer on this computer." = "Цього вже немає на цьому комп’ютері.";
 "It is not known what will disappear." = "Невідомо, що зникне.";
+"It is remembered only while the archive is open." = "Він запам’ятовується, лише поки архів відкритий.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Потрібні назва й адреса, що починається з https://, або програма на цьому комп’ютері.";
 "It stays on this computer until you push it." = "Лишається на цьому комп’ютері, доки не надішлете.";
 "it will go as one ZIP" = "піде одним ZIP";
@@ -613,6 +615,7 @@
 "Leave it empty when you log in with a key." = "Залиште порожнім, якщо входите за допомогою ключа.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Leave Out" = "Пропустити";
+"Left out, because their names lead out of the archive: {0}" = "Пропущено, бо їхні назви ведуть за межі архіву: {0}";
 "left out|Git" = "пропущено";
 "Left panel" = "Ліва панель";
 "Length" = "Тривалість";
@@ -620,6 +623,7 @@
 "less than a minute" = "менше хвилини";
 "letters" = "літери";
 "Letters and spaces" = "Літери й пробіли";
+"Letters in Names" = "Літери в назвах";
 "Light" = "Світла";
 "Light / dark" = "Світла / темна";
 "Like the system" = "Як у системі";
@@ -713,6 +717,7 @@
 "Name of a branch or a tag, or an identifier" = "Назва гілки чи мітки або ідентифікатор";
 "Name of the branch:" = "Назва гілки:";
 "Name:" = "Назва:";
+"Names changed for Windows: {0}" = "Назви, змінені для Windows: {0}";
 "Network|menu" = "Мережа";
 "New Branch from Here…" = "Нова гілка звідси…";
 "New Branch…" = "Нова гілка…";
@@ -805,9 +810,11 @@
 "onto another commit|git" = "на інший коміт";
 "Open" = "Відкрити";
 "Open a folder of the phone first." = "Спочатку відкрийте папку телефону.";
+"Open Archive" = "Відкрити архів";
 "Open Changes" = "Відкрити зміни";
 "Open folders that differ inside with a double click." = "Папки, що відрізняються всередині, відкрийте подвійним клацанням.";
 "Open in another program" = "Відкрити в іншій програмі";
+"Open in Another Program" = "Відкрити в іншій програмі";
 "Open in the Editor" = "Відкрити в редакторі";
 "Open in the Other Panel" = "Відкрити на іншій панелі";
 "Open on GitHub" = "Відкрити на GitHub";
@@ -836,6 +843,7 @@
 "Parent folder" = "Папка вище";
 "Parent Folder" = "Папка вище";
 "part of a name or *.jpg" = "частина назви або *.jpg";
+"Part {0} is missing." = "Бракує частини {0}.";
 "Parts created: {0}" = "Створено частин: {0}";
 "Passphrase of the key {0}:" = "Пароль ключа {0}:";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
@@ -895,6 +903,7 @@
 "program" = "програма";
 "Programs of this repository" = "Програми цього репозиторію";
 "Program…" = "Програма…";
+"Protected with a password" = "Захищено паролем";
 "Protocol:" = "Протокол:";
 "Public, everyone can see" = "Публічно, бачать усі";
 "Pull from the Server" = "Отримати із сервера";
@@ -1028,7 +1037,6 @@
 "Search the history: words, person, text" = "Шукати в історії: опис, людина, текст";
 "Searching…" = "Пошук…";
 "Select a file in each panel." = "Виберіть файл на кожній панелі.";
-"Select a file or folder first." = "Спочатку виберіть файл або папку.";
 "Select a part such as name.001." = "Виберіть частину, наприклад назва.001.";
 "Select All" = "Вибрати все";
 "Select an .mgenc file." = "Виберіть файл .mgenc.";
@@ -1077,6 +1085,7 @@
 "Show the file" = "Показати файл";
 "show the history|git" = "показати історію";
 "Show the list" = "Показати список";
+"Show the password" = "Показати пароль";
 "Show the report" = "Показати звіт";
 "Show This Folder in the Other Panel" = "Показати цю папку на іншій панелі";
 "Show Toolbar" = "Показати панель інструментів";
@@ -1094,6 +1103,7 @@
 "Skip" = "Пропустити";
 "Skip these" = "Пропустити ці";
 "Skip verification" = "Пропустити перевірку";
+"Skipped, because it is not a usual file: {0}" = "Пропущено, бо це не звичайний файл: {0}";
 "Smaller subtitles" = "Менші субтитри";
 "Smaller text" = "Менший текст";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Стільки з цих комітів уже на сервері: {0}. Потім їх можна буде надіслати лише примусово.";
@@ -1161,11 +1171,16 @@
 "taken {0}" = "знято {0}";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
+"Test Archive" = "Перевірити архів";
 "Text" = "Текст";
 "text inside files (optional)" = "текст усередині файлів (необов’язково)";
 "Text size:" = "Розмір тексту:";
 "Texts larger than {0} cannot be edited on a server." = "Тексти, більші за {0}, не можна редагувати на сервері.";
 "That would make more than 999 parts. Choose a larger size." = "Вийшло б понад 999 частин. Виберіть більший розмір.";
+"The archive could not be read from the disk." = "Не вдалося прочитати архів із диска.";
+"The archive is damaged." = "Архів пошкоджено.";
+"The archive is protected with a password. Refresh the panel to enter it." = "Архів захищено паролем. Оновіть панель, щоб ввести його.";
+"The archive is whole. All files can be read." = "Архів цілий. Усі файли можна прочитати.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "Гілка {0} зникне із сервера {1} для всіх, хто з нею працює.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "Гілка {0} зникне з цього комп’ютера. Усі її коміти є також на інших гілках.";
 "The branch {0} has commits that are nowhere else: {1}" = "Гілка {0} має коміти, яких більше ніде немає: {1}";
@@ -1194,6 +1209,7 @@
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
 "The connection with the server was lost." = "З’єднання із сервером втрачено.";
 "The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
+"The content of files in an archive cannot be searched." = "Вміст файлів в архіві не можна шукати.";
 "The content of files on a phone cannot be searched." = "У вмісті файлів на телефоні не можна шукати.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Вміст спільних папок ({0}) не порівняно. Це зробить синхронізація.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Копії в мережі або в хмарі, і там не можна перевірити, що справді збережено. Щоб звільнити телефон, скопіюйте файли ще й на диск цього комп’ютера.";
@@ -1241,6 +1257,8 @@
 "The other panel shows the same folder." = "Друга панель показує ту саму папку.";
 "The Other|side" = "Інше";
 "The panel “{0}” is folded to this strip." = "Панель «{0}» згорнуто до цієї смужки.";
+"The part of the program that reads archives is missing. Install the program again." = "Бракує частини програми, яка читає архіви. Встановіть програму ще раз.";
+"The password is not right." = "Пароль неправильний.";
 "The passwords differ." = "Паролі відрізняються.";
 "The phone did not answer." = "Телефон не відповів.";
 "The phone did not send the file to the end." = "Телефон не надіслав файл до кінця.";
@@ -1303,6 +1321,8 @@
 "There are no subtitles in this file." = "У цьому файлі немає субтитрів.";
 "There are no unsent commits that can be put in order." = "Немає ненадісланих комітів, які можна впорядкувати.";
 "There are six already. Take one away first." = "Уже є шість. Спершу приберіть одне.";
+"There are too many archives in one another." = "Забагато архівів один в одному.";
+"There are too many files in this archive." = "У цьому архіві забагато файлів.";
 "There is already something with this name on the server." = "На сервері вже є щось із такою назвою.";
 "There is no command {0}." = "Команди {0} немає.";
 "There is no command {0}. Did you mean {1}?" = "Команди {0} немає. Можливо, ви мали на увазі {1}?";
@@ -1337,6 +1357,8 @@
 "They can be brought back from the Recycle Bin." = "Їх можна повернути з Кошика.";
 "They go away with it. Undo brings the branch back." = "Вони зникнуть разом із нею. Скасування поверне гілку.";
 "They have the same name and size. Nobody compared their content." = "Вони мають однакову назву й розмір. Їхній вміст ніхто не порівнював.";
+"This archive can only be read." = "Цей архів можна лише читати.";
+"This archive needs more memory than an archive may take." = "Цей архів потребує більше пам’яті, ніж дозволено.";
 "This branch has no server to work with." = "Ця гілка не має сервера.";
 "This cannot be undone on a server." = "На сервері це не можна скасувати.";
 "This cannot be undone." = "Це не можна скасувати.";
@@ -1365,6 +1387,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Ця папка є репозиторієм Git. Щоб показати гілки й зміни, потрібна програма Git. Вона безкоштовна.";
 "This folder is a repository of its own, so its files are not in this version." = "Ця папка є окремим репозиторієм, тому її файлів немає в цій версії.";
 "This folder is empty." = "Ця папка порожня.";
+"This folder is no longer in the archive." = "Цієї папки вже немає в архіві.";
 "This folder is no longer on the phone." = "Цієї папки вже немає в телефоні.";
 "This folder is no longer on the server." = "Цієї папки вже немає на сервері.";
 "This folder is not in a Git repository." = "Ця папка не належить до репозиторію Git.";
@@ -1376,12 +1399,13 @@
 "This is a Wi-Fi connection, not the cable" = "Це з’єднання через Wi-Fi, а не кабель";
 "This is not a SHA-256 list." = "Це не список SHA-256.";
 "This is not a text file." = "Це не текстовий файл.";
-"This is not a ZIP archive." = "Це не архів ZIP.";
+"This is not an archive that can be opened here." = "Це не архів, який можна тут відкрити.";
 "This is not correct {0}." = "Це неправильний {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "Це єдина копія, про яку знає програма. Друга, на іншому диску, захищає від його поломки.";
 "This is what was there at the last look at the server: {0}." = "За останньою перевіркою сервера: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Цей рядок лише для команд git. Конвеєри та змінні працюють у терміналі.";
 "This message may not arrive" = "Це повідомлення може не дійти";
+"This password does not fit. Try again." = "Цей пароль не підходить. Спробуйте ще раз.";
 "This photo is in the {0} format." = "Це фото у форматі {0}.";
 "This photo records where it was taken" = "У цьому фото записано, де його зроблено";
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Цей випуск не має файлу або контрольної суми для Windows. Нічого не замінено.";
@@ -1397,6 +1421,8 @@
 "This version only copies from phones and changes nothing on them." = "Ця версія лише копіює з телефонів і нічого в них не змінює.";
 "This video is in the {0} format." = "Це відео у форматі {0}.";
 "This video records where it was made" = "У цьому відео записано, де його знято";
+"This way of compression is not supported." = "Цей спосіб стиснення не підтримується.";
+"This way of compression is not supported: {0}" = "Цей спосіб стиснення не підтримується: {0}";
 "This works on local folders only." = "Це працює лише в локальних папках.";
 "This year" = "Цей рік";
 "throw changes away|git" = "відкинути зміни";
@@ -1434,10 +1460,13 @@
 "Unlock the phone and tap “Trust” if it asks." = "Розблокуйте телефон і торкніть «Довіряти», якщо він запитає.";
 "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”." = "Розблокуйте телефон, проведіть пальцем від верху екрана, торкніть повідомлення про USB і виберіть «Передавання файлів». Якщо він запитає про доступ, торкніть «Дозволити».";
 "Unpack" = "Розпакувати";
-"Unpack all" = "Розпакувати всі";
-"Unpack selected" = "Розпакувати вибрані";
+"Unpack to a Folder" = "Розпакувати до папки";
+"Unpack to a New Folder Here" = "Розпакувати тут до нової папки";
+"Unpack to Right Panel →" = "Розпакувати на праву панель →";
+"Unpack to {0}" = "Розпакувати до {0}";
+"Unpack to…" = "Розпакувати до…";
 "Unpacked to: {0}" = "Розпаковано в: {0}";
-"Unpacking failed." = "Не вдалося розпакувати.";
+"Unpacked: {0}" = "Після розпакування: {0}";
 "Unpacking…" = "Розпакування…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "Від’єднайте кабель і під’єднайте знову, найкраще просто до комп’ютера. Деякі кабелі лише заряджають: спробуйте інший.";
 "until {0}" = "до {0}";
@@ -1501,6 +1530,7 @@
 "with this description|git" = "з цим описом";
 "Without a copy" = "Без копії";
 "Without a description" = "Без опису";
+"Without a password" = "Без пароля";
 "without differences in spaces|git" = "без відмінностей у пробілах";
 "Without verifying, space on the phone cannot be freed." = "Без перевірки не можна звільнити місце в телефоні.";
 "word by word|git" = "слово за словом";
@@ -1537,6 +1567,7 @@
 "Zoom" = "Масштабувати";
 "{0} - files" = "{0} - файли";
 "{0} cannot be reached. Check the network and try again." = "{0} недоступний. Перевірте мережу та спробуйте ще раз.";
+"{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "З архіву розміром {1} вийде {0}. Так виглядають архіви, що шкодять комп’ютерам. Розпакувати?";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} не впустив Git. Увійдіть один раз у терміналі:";
 "{0} free, everything fits" = "вільно {0}, уміститься все";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Файл {0} тим часом змінився. Перегляньте зміни й виберіть частини знову.";
@@ -1562,9 +1593,12 @@
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "«{0}» має власні програми або налаштування, які запустив би Git. Довіряєте йому?";
 "“{0}” has not changed since the last commit." = "«{0}» не змінився від останнього коміту.";
 "“{0}” has {1}. Download it to look at it?" = "«{0}» має {1}. Завантажити, щоб переглянути?";
+"“{0}” has {1}. Unpack it to look at it?" = "«{0}» має {1}. Розпакувати, щоб переглянути?";
 "“{0}” in line {1} does not exist in {2}." = "Символу «{0}» з рядка {1} немає в {2}.";
+"“{0}” is protected with a password." = "«{0}» захищено паролем.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "«{0}» змінено на цьому комп’ютері, а зміни не дійшли до сервера {1}.";
 "← Copy to Left Panel" = "← Копіювати на ліву панель";
 "← Move to Left Panel" = "← Перемістити на ліву панель";
 "← to left" = "← ліворуч";
+"← Unpack to Left Panel" = "← Розпакувати на ліву панель";
 "→ to right" = "→ праворуч";

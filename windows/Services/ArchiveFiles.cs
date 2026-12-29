@@ -1,0 +1,229 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using MarGibFiles.Archives;
+using MarGibFiles.Servers;
+using static MarGibFiles.Services.LocalizationService;
+
+namespace MarGibFiles.Services;
+
+/// <summary>Reads an archive in the way of a server, and keeps what was taken out of it to be looked at.</summary>
+internal sealed class ArchiveFiles : IServerFiles
+{
+    /// <summary>Asks the user. Called on other threads than that of the windows.</summary>
+    public static AskPassword AskUser = (_, _) => null;
+
+    private readonly string[] _chain;
+    private readonly ArchivePasswords _passwords;
+    private readonly object _opening = new(), _taking = new();
+    private volatile Lists? _lists;
+
+    /// <summary>The files lie here as in the archive, so parts of an inner one and pictures of a page find one another.</summary>
+    private readonly string _cache = Path.Combine(Mine, Guid.NewGuid().ToString("N").Substring(0, 8));
+
+    public ArchiveFiles(string[] chain, ArchivePasswords passwords) => (_chain, _passwords) = (chain, passwords);
+
+    private sealed class Lists
+    {
+        public Archive Archive = null!;
+        public readonly Dictionary<string, List<ArchiveEntry>> Folders = new(StringComparer.OrdinalIgnoreCase);
+        public readonly Dictionary<string, ArchiveEntry> Entries = new(StringComparer.OrdinalIgnoreCase);
+        public readonly Dictionary<string, long> Sizes = new(StringComparer.OrdinalIgnoreCase);
+        public readonly HashSet<ArchiveEntry> Taken = new();
+    }
+
+    public Archive? Known => _lists?.Archive;
+    public bool HasPassword => _passwords.HasAny;
+    public string? Ask(string name, bool wasWrong) => AskUser(Path.GetFileName(_chain[_chain.Length - 1].Replace('/', '\\')), wasWrong);
+
+    // ── The list ──
+
+    /// <summary>Reads the list when it is not known yet, or when the file is another one now.</summary>
+    public Archive Open(CancellationToken cancel = default, Action? beat = null) => Now(cancel, beat).Archive;
+
+    private Lists Now(CancellationToken cancel = default, Action? beat = null)
+    {
+        lock (_opening)
+        {
+            if (_lists is { } known && !known.Archive.HasChanged) return known;
+            if (_lists != null) Clear();
+            _lists = null;
+            string file = _chain[0];
+            if (_chain.Length > 1)
+            {
+                var outer = ArchivePlace.Of("arc://" + string.Join(":", _chain.Take(_chain.Length - 1).Select(Uri.EscapeDataString)))!;
+                file = outer.TakeInner(_chain[_chain.Length - 1], cancel);
+            }
+            return _lists = Listed(Archive.Open(file, _passwords, Ask, (_, _) => beat?.Invoke(), cancel));
+        }
+    }
+
+    private static Lists Listed(Archive archive)
+    {
+        var lists = new Lists { Archive = archive };
+        lists.Folders[""] = new();
+        foreach (var e in archive.Entries.Where(e => e.IsFolder)) lists.Folders[e.Path] = new();
+        foreach (var e in archive.Entries)
+        {
+            lists.Entries[e.Path] = e;
+            lists.Folders[FolderOf(e.Path)].Add(e);
+            if (e.Size > 0)
+                for (string folder = FolderOf(e.Path); folder.Length > 0; folder = FolderOf(folder)) lists.Sizes[folder] = (lists.Sizes.TryGetValue(folder, out long size) ? size : 0) + e.Size;
+        }
+        return lists;
+    }
+
+    public void ReadNamesAs(CultureInfo language)
+    {
+        lock (_opening)
+        {
+            if (_lists is not { } known) return;
+            known.Archive.ReadNamesAs(language);
+            Clear();
+            _lists = Listed(known.Archive);
+        }
+    }
+
+    private static string Bare(string path) => path.Trim('/');
+    private static string FolderOf(string path) => path.LastIndexOf('/') is > 0 and var at ? path.Substring(0, at) : "";
+
+    public List<ArchiveEntry> In(string folder) => Now().Folders.TryGetValue(Bare(folder), out var list) ? list : throw new IOException(T("This folder is no longer in the archive."));
+    public long SizeOfFolder(string path) => _lists is { } lists && lists.Sizes.TryGetValue(path, out long size) ? size : 0;
+
+    /// <summary>What is at a path, without opening the archive.</summary>
+    public ArchiveEntry? Find(string path) => _lists is { } lists && lists.Entries.TryGetValue(Bare(path), out var entry) ? entry : null;
+
+    public static ServerEntry Shown(ArchiveEntry e) => new() { Name = e.Name, IsFolder = e.IsFolder, IsLink = e.Kind is EntryKind.Link or EntryKind.Special, Size = e.Size, Modified = e.Time ?? DateTime.MinValue };
+
+    // ── Files that are looked at ──
+
+    private static string Base => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarGibFiles", "archives");
+
+    /// <summary>Two windows of the program must not tidy up after one another.</summary>
+    private static string Mine => Path.Combine(Base, Process.GetCurrentProcess().Id.ToString());
+
+    /// <summary>The files in the cache, all taken out in one go, in the order of the paths.</summary>
+    public List<(string? File, Exception? Why)> Bring(IReadOnlyList<string> paths, Action<long, long> progress, CancellationToken cancel)
+    {
+        var lists = Now(cancel);
+        var wanted = paths.Select(p => lists.Entries.TryGetValue(Bare(p), out var entry) ? entry : null).ToList();
+        string PlaceOf(ArchiveEntry e) => Path.Combine(_cache, e.Path.Replace('/', '\\'));
+        lock (_taking)
+        {
+            var missing = wanted.OfType<ArchiveEntry>().Distinct().Where(e => e.HasContent && !(lists.Taken.Contains(e) && File.Exists(SafeCopy.Long(PlaceOf(e))))).ToList();
+            var why = new Dictionary<string, Exception?>();
+            if (missing.Count > 0)
+            {
+                var done = lists.Archive.Unpack(missing.ConvertAll(e => (e, e.Path)), _cache, new UnpackHelp { Password = Ask, Clashes = all => { foreach (var c in all) c.Answer = ClashAnswer.Replace; return true; }, Progress = (now, all, _) => progress(now, all) }, cancel);
+                if (done.EndedBy is OperationCanceledException) throw done.EndedBy;
+                foreach (var e in done.Places.Keys)
+                {
+                    lists.Taken.Add(e);
+                    // A change would be lost, and the program that shows it can say so
+                    File.SetAttributes(SafeCopy.Long(PlaceOf(e)), FileAttributes.ReadOnly);
+                }
+                foreach (var (name, reason) in done.Skipped) why[name] = reason;
+                foreach (var e in missing.Where(e => !done.Places.ContainsKey(e) && !why.ContainsKey(e.Path))) why[e.Path] = done.EndedBy;
+            }
+            return wanted.ConvertAll(e => e == null ? (null, new ServerException(ServerTrouble.Missing))
+                : lists.Taken.Contains(e) ? (PlaceOf(e), (Exception?)null) : ((string?)null, (why.TryGetValue(e.Path, out var reason) ? reason : null) ?? new IOException(T("Skipped, because it is not a usual file: {0}", e.Name))));
+        }
+    }
+
+    /// <summary>An archive in this one, with all its parts, as a file of the disk.</summary>
+    public string TakeInner(string path, CancellationToken cancel)
+    {
+        var (stem, way, _) = ArchiveFormat.Cut(path);
+        var parts = way == ArchiveFormat.Way.None ? new List<string> { path } : In(FolderOf(path)).Where(e => ArchiveFormat.Cut(e.Path) is var other && other.Way == way && other.Stem.Equals(stem, StringComparison.OrdinalIgnoreCase)).Select(e => e.Path).ToList();
+        if (parts.Count == 0) parts.Add(path);
+        var found = Bring(parts, (_, _) => { }, cancel);
+        int at = Math.Max(0, parts.FindIndex(p => p.Equals(path, StringComparison.OrdinalIgnoreCase)));
+        return found[at].File ?? throw found[at].Why!;
+    }
+
+    private void Clear() { lock (_taking) Remove(_cache); }
+
+    /// <summary>The archive is in no tab any more.</summary>
+    public void Close()
+    {
+        lock (_opening) _lists = null;
+        Clear();
+    }
+
+    private static void Remove(string folder)
+    {
+        try
+        {
+            if (!Directory.Exists(folder)) return;
+            foreach (string file in Directory.EnumerateFiles(SafeCopy.Long(folder), "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        ServerFolders.Remove(folder);
+    }
+
+    /// <summary>What this run of the program has left, and earlier ones that ended suddenly.</summary>
+    public static void ClearAll(bool withMine)
+    {
+        if (!Directory.Exists(Base)) return;
+        foreach (string folder in Directory.GetDirectories(Base))
+            if (folder == Mine ? withMine : !int.TryParse(Path.GetFileName(folder), out int id) || !IsRunning(id)) Remove(folder);
+
+        static bool IsRunning(int id)
+        {
+            try { using var other = Process.GetProcessById(id); return other.ProcessName == Process.GetCurrentProcess().ProcessName; }
+            catch (ArgumentException) { return false; }
+        }
+    }
+
+    // ── In the way of a server ──
+
+    private static T Told<T>(Func<T> work)
+    {
+        try { return work(); }
+        catch (ArchiveException ex) { throw new IOException(ArchivePlace.Say(ex), ex); }
+    }
+
+    public bool IsAlive => true;
+    public string FullPath(string path, CancellationToken cancel = default) => "/" + Bare(path);
+    public string RealPath(string path, CancellationToken cancel = default) => "/" + Bare(path);
+    public string PlaceOf(string folder, CancellationToken cancel = default) => "/" + Bare(folder);
+    public List<ServerEntry> List(string folder, CancellationToken cancel = default) => Told(() => In(folder).ConvertAll(Shown));
+    public ServerEntry? Look(string path, CancellationToken cancel = default) => Told(() => { Now(cancel); return Find(path) is { } e ? Shown(e) : null; });
+    public long SizeOf(string path) => Told(() => { Now(); return Find(path) is { IsFolder: false } e ? e.Size : -1; });
+    public long FreeSpace(string folder) => -1;
+
+    public void Read(string path, long from, long size, Stream to, Action<int> got, CancellationToken cancel)
+    {
+        string file = Told(() => Bring(new[] { path }, (_, _) => { }, cancel)[0] is var (found, why) && found != null ? found : throw why!);
+        using var source = new FileStream(SafeCopy.Long(file), FileMode.Open, FileAccess.Read, FileShare.Read);
+        source.Position = from;
+        var part = new byte[1 << 17];
+        // Its size is not always known before
+        for (long left = size > 0 ? size : long.MaxValue; left > 0;)
+        {
+            cancel.ThrowIfCancellationRequested();
+            int count = source.Read(part, 0, (int)Math.Min(part.Length, left));
+            if (count == 0) return;
+            to.Write(part, 0, count);
+            left -= count;
+            got(count);
+        }
+    }
+
+    /// <summary>The place itself decides when the archive is closed.</summary>
+    public void Dispose() { }
+
+    private static ServerException No() => new(ServerTrouble.Denied);
+    public void NewFolder(string path) => throw No();
+    public void Rename(string from, string to) => throw No();
+    public void DeleteFile(string path) => throw No();
+    public void DeleteFolder(string path) => throw No();
+    public void Write(string path, Stream from, long at, Action<int> sent, CancellationToken cancel) => throw No();
+    public bool Replace(string from, string to) => throw No();
+    public bool SetAbout(string path, int rights, DateTime modified) => throw No();
+    public bool CopyInside(string from, string to, CancellationToken cancel) => throw No();
+}

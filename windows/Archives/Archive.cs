@@ -30,6 +30,9 @@ public sealed class ArchiveEntry
 
     /// <summary>Of the entry with the content: for another name of an earlier file it is that file.</summary>
     internal int? Source;
+
+    /// <summary>Windows does not accept the name as it was, so another one is used.</summary>
+    public bool IsRenamed;
     public bool IsFolder => Kind == EntryKind.Folder;
     public bool HasContent => Kind is EntryKind.File or EntryKind.Copy && Source != null;
     public string Name => Path.Substring(Path.LastIndexOf('/') + 1);
@@ -45,6 +48,8 @@ public sealed class ArchivePasswords
 {
     private readonly List<string> _list = new();
 
+    public bool HasAny { get { lock (_list) return _list.Count > 0; } }
+    public void Clear() { lock (_list) _list.Clear(); }
     internal List<string> List() { lock (_list) return _list.ToList(); }
 
     /// <summary>The last one that worked comes first next time.</summary>
@@ -107,22 +112,21 @@ public sealed partial class Archive
     /// <summary>"zip", "7z", "rar", "tar", "iso" and so on, or "raw" for a single packed file.</summary>
     public string Format { get; private set; } = "";
 
+    /// <summary>How the whole was packed, as "gzip" around a TAR; empty for none.</summary>
+    public string Filter { get; private set; } = "";
+
     /// <summary>The first part that is not there: files from the parts before it can still be read.</summary>
     public string? Missing { get; private set; }
 
     /// <summary>Entries with names that lead out of any folder, a known trick of harmful archives. They are never unpacked.</summary>
     public List<string> UnsafeNames { get; } = new();
 
-    /// <summary>Names that Windows does not accept and that were changed.</summary>
-    public List<string> ChangedNames { get; } = new();
-
     /// <summary>Names were written in an old code page, which had to be guessed.</summary>
     public bool HasOldNames => _raw.Count > 0;
     public bool IsEncrypted => Entries.Any(e => e.IsEncrypted);
-    public long PackedSize => _parts.Sum(p => new FileInfo(SafeName(p)).Length);
+    public long PackedSize => _parts.Sum(p => new FileInfo(DirectoryReader.LongPath(p)).Length);
 
-    private static string SafeName(string path) => SafePath.Long(path);
-    private static HashSet<string> Stamps(IEnumerable<string> parts) => new(parts.Select(p => new FileInfo(SafeName(p)) is { Exists: true } f ? $"{p}|{f.Length}|{f.LastWriteTimeUtc.Ticks}" : p));
+    private static HashSet<string> Stamps(IEnumerable<string> parts) => new(parts.Select(p => new FileInfo(DirectoryReader.LongPath(p)) is { Exists: true } f ? $"{p}|{f.Length}|{f.LastWriteTimeUtc.Ticks}" : p));
 
     /// <summary>The file on the disk is another one now, so the numbers of the entries mean nothing any more.</summary>
     public bool HasChanged => !_stamps.SetEquals(Stamps(_parts));
@@ -147,7 +151,7 @@ public sealed partial class Archive
             catch (ArchiveException) when (reader.About.IsPartMissing && headers.Count > 0) { }
             catch (ArchiveException) when (missing != null) { throw new ArchiveException(ArchiveTrouble.PartMissing, missing); }
             keys.Worked();
-            var archive = new Archive(path, parts, passwords, headers) { Format = reader.About.Format, Missing = missing ?? (reader.About.IsPartMissing ? ArchiveFormat.NextName(parts) : null) };
+            var archive = new Archive(path, parts, passwords, headers) { Format = reader.About.Format, Filter = reader.About.Filter, Missing = missing ?? (reader.About.IsPartMissing ? ArchiveFormat.NextName(parts) : null) };
             archive.ReadNames(CultureInfo.CurrentCulture);
             var utf8 = new UTF8Encoding(false, true);
             if (headers.All(h => ZipNames.IsWhole(utf8, h.Name))) archive._raw = new();
@@ -170,7 +174,6 @@ public sealed partial class Archive
 
         var entries = new List<ArchiveEntry>(_raw.Count);
         UnsafeNames.Clear();
-        ChangedNames.Clear();
         // First names of copies; a later file wins over an earlier one with the same name
         var firsts = _raw.Any(h => h.Kind == 3) ? new Dictionary<string, (int Number, long Size)>(StringComparer.Ordinal) : null;
         // Two names can be one for Windows, and archives can repeat names
@@ -186,10 +189,10 @@ public sealed partial class Archive
 
             if (PlainPath(name) is not { } path) { UnsafeNames.Add(name); continue; }
             if (path.Length == 0) continue; // the folder itself, as in "tar c ."
-            if (path != name.Replace('\\', '/').Trim('/') && !name.StartsWith("./", StringComparison.Ordinal)) ChangedNames.Add(name);
+            bool isRenamed = path != string.Join("/", PartsOf(name));
             if (kind == EntryKind.Folder) { if (!folders.Add(path)) continue; }
             else path = Free(path, taken);
-            entries.Add(new ArchiveEntry { Number = header.Number, Path = path, Kind = kind, Size = first?.Size ?? -1, Time = header.Time, IsEncrypted = header.IsEncrypted, Crc = kind == EntryKind.File ? header.Crc : null, Source = first?.Number });
+            entries.Add(new ArchiveEntry { Number = header.Number, Path = path, IsRenamed = isRenamed, Kind = kind, Size = first?.Size ?? -1, Time = header.Time, IsEncrypted = header.IsEncrypted, Crc = kind == EntryKind.File ? header.Crc : null, Source = first?.Number });
         }
         // Many archives name only files
         int count = entries.Count;
@@ -218,14 +221,19 @@ public sealed partial class Archive
         // The beginning of a path of Windows, with a disk or a server
         bool hasDisk = name.Length > 1 && name[1] == ':' && name[0] is >= 'a' and <= 'z' or >= 'A' and <= 'Z' && (name.Length == 2 || name[2] is '/' or '\\');
         if (hasDisk || name.StartsWith(@"\\", StringComparison.Ordinal) || name.StartsWith("//", StringComparison.Ordinal) || name.IndexOf('\0') >= 0) return null;
-        var parts = name.Split('/', '\\').Where(p => p is not ("" or ".")).ToList();
+        var parts = PartsOf(name);
         return parts.Contains("..") ? null : string.Join("/", parts.Select(PhonePlace.SafeName));
     }
+
+    private static List<string> PartsOf(string name) => name.Split('/', '\\').Where(p => p is not ("" or ".")).ToList();
 
     /// <summary>The only folder at the top, when everything lies in it: unpacking needs no other one around it.</summary>
     public string? SingleFolder => Entries.Where(e => e.Path.IndexOf('/') < 0).Take(2).ToList() is { Count: 1 } top && top[0].IsFolder ? top[0].Path : null;
 
     // ── Contents ──
+
+    /// <summary>How much has to be unpacked before this file comes, in archives that are packed as one piece.</summary>
+    public long Before(ArchiveEntry entry) => Format is "7z" or "rar" || Format is "tar" or "cpio" && Filter is not ("" or "none") ? Entries.Where(e => e.Number < entry.Source).Sum(e => Math.Max(0, e.Size)) : 0;
 
     /// <summary>Reads everything and compares the sums.</summary>
     /// <returns>What is damaged, with the reason.</returns>

@@ -15,6 +15,7 @@
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "이름에는 \\ / : * ? \" < > | 문자를 쓸 수 없으며 마침표로 끝날 수 없습니다.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "새 커밋이 “{0}”의 모든 변경을 되돌립니다. 기록에는 둘 다 남습니다.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "케이블 연결에서는 휴대전화에 휴지통이 없습니다. 삭제한 것은 되돌릴 수 없습니다.";
+"A program in an archive is not started. Unpack it first." = "압축 파일 안의 프로그램은 실행하지 않습니다. 먼저 압축을 푸세요.";
 "A program on this computer" = "이 컴퓨터의 프로그램";
 "A quotation mark has no other half." = "따옴표의 짝이 없습니다.";
 "A repository of its own" = "별도의 저장소";
@@ -26,6 +27,7 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "태그는 커밋에 버전과 같은 이름을 붙입니다. 이 컴퓨터에만 남습니다.";
 "a typed command|undo" = "입력한 명령";
 "A version from the past can only be read." = "과거 버전은 읽기만 할 수 있습니다.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "파일 .z01, .z02로 나뉜 ZIP 압축 파일은 열 수 없습니다. 먼저 만든 프로그램으로 합치세요.";
 "about {0} left" = "약 {0} 남음";
 "Add" = "추가";
 "Add to my places" = "내 공유 대상에 추가";
@@ -112,7 +114,6 @@
 "Bring Back" = "되돌려 놓기";
 "bring back files as they were|git" = "파일을 이전 상태로 되돌리기";
 "Bring Them" = "가져오기";
-"Browse Inside ZIP…" = "ZIP 내용 보기…";
 "Cable" = "케이블";
 "Calculate Folder Sizes" = "폴더 크기 계산";
 "Calculate folder sizes automatically" = "폴더 크기 자동 계산";
@@ -285,6 +286,7 @@
 "Customize Toolbar…" = "도구 막대 사용자 지정…";
 "Cut" = "잘라내기";
 "Cut: {0}. Paste with Ctrl+V." = "잘라냄: {0}. Ctrl+V로 붙여넣으세요.";
+"Damaged files: {0}" = "손상된 파일: {0}";
 "Dark" = "다크";
 "Dark Ocean" = "어두운 바다";
 "Data rate" = "비트 전송률";
@@ -401,7 +403,6 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "https:// 또는 ssh://로 시작하거나 git@server:path 형식인 주소를 입력하세요.";
 "Enter Full Screen" = "전체 화면 시작";
 "Enter the server and the share." = "서버와 공유 이름을 입력하세요.";
-"Entries: {0}. Target: {1}" = "항목: {0}. 대상: {1}";
 "Errors" = "오류";
 "Errors: {0}. {1}" = "오류: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "60초마다 패널을 비교합니다. 복사는 항상 사용자의 결정을 기다립니다.";
@@ -577,6 +578,7 @@
 "It is no longer on the server. Refresh the panel." = "서버에 더 이상 없습니다. 패널을 새로 고치세요.";
 "It is no longer on this computer." = "이 컴퓨터에 더 이상 없습니다.";
 "It is not known what will disappear." = "무엇이 사라질지 알 수 없습니다.";
+"It is remembered only while the archive is open." = "압축 파일이 열려 있는 동안에만 기억합니다.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "이름과 https://로 시작하는 주소 또는 이 컴퓨터의 프로그램이 필요합니다.";
 "It stays on this computer until you push it." = "푸시하기 전까지 이 컴퓨터에만 있습니다.";
 "it will go as one ZIP" = "ZIP 하나로 보냅니다";
@@ -613,6 +615,7 @@
 "Leave it empty when you log in with a key." = "키로 로그인할 때는 비워 두세요.";
 "Leave one copy in every group." = "각 그룹에 사본을 하나는 남겨 두세요.";
 "Leave Out" = "제외";
+"Left out, because their names lead out of the archive: {0}" = "이름이 압축 파일 밖을 가리켜 제외됨: {0}";
 "left out|Git" = "제외됨";
 "Left panel" = "왼쪽 패널";
 "Length" = "길이";
@@ -620,6 +623,7 @@
 "less than a minute" = "1분 미만";
 "letters" = "문자 키";
 "Letters and spaces" = "대소문자 및 공백";
+"Letters in Names" = "이름의 문자";
 "Light" = "라이트";
 "Light / dark" = "라이트/다크";
 "Like the system" = "시스템 설정";
@@ -713,6 +717,7 @@
 "Name of a branch or a tag, or an identifier" = "브랜치나 태그 이름 또는 식별자";
 "Name of the branch:" = "브랜치 이름:";
 "Name:" = "이름:";
+"Names changed for Windows: {0}" = "Windows에 맞게 바꾼 이름: {0}";
 "Network|menu" = "네트워크";
 "New Branch from Here…" = "여기서 새 브랜치…";
 "New Branch…" = "새 브랜치…";
@@ -805,9 +810,11 @@
 "onto another commit|git" = "다른 커밋 위로";
 "Open" = "열기";
 "Open a folder of the phone first." = "먼저 휴대전화의 폴더를 여세요.";
+"Open Archive" = "압축 파일 열기";
 "Open Changes" = "변경 사항 열기";
 "Open folders that differ inside with a double click." = "안에 다른 점이 있는 폴더는 두 번 클릭해 여세요.";
 "Open in another program" = "다른 프로그램에서 열기";
+"Open in Another Program" = "다른 프로그램에서 열기";
 "Open in the Editor" = "편집기에서 열기";
 "Open in the Other Panel" = "다른 패널에서 열기";
 "Open on GitHub" = "GitHub에서 열기";
@@ -836,6 +843,7 @@
 "Parent Folder" = "상위 폴더";
 "Parent folder" = "상위 폴더";
 "part of a name or *.jpg" = "이름 일부 또는 *.jpg";
+"Part {0} is missing." = "분할 파일 {0}이(가) 없습니다.";
 "Parts created: {0}" = "만든 조각: {0}";
 "Passphrase of the key {0}:" = "키 {0}의 암호:";
 "Password. There is no way to recover it." = "암호. 잊어버리면 복구할 방법이 없습니다.";
@@ -895,6 +903,7 @@
 "program" = "프로그램";
 "Programs of this repository" = "이 저장소의 프로그램";
 "Program…" = "프로그램…";
+"Protected with a password" = "암호로 보호됨";
 "Protocol:" = "프로토콜:";
 "Public, everyone can see" = "공개, 모두가 볼 수 있음";
 "Pull from the Server" = "서버에서 풀";
@@ -1028,7 +1037,6 @@
 "Search the history: words, person, text" = "기록 검색: 설명, 사람, 텍스트";
 "Searching…" = "검색하는 중…";
 "Select a file in each panel." = "각 패널에서 파일을 하나씩 선택하세요.";
-"Select a file or folder first." = "먼저 파일이나 폴더를 선택하세요.";
 "Select a part such as name.001." = "name.001 같은 조각 파일을 선택하세요.";
 "Select All" = "전체 선택";
 "Select an .mgenc file." = ".mgenc 파일을 선택하세요.";
@@ -1077,6 +1085,7 @@
 "Show the file" = "파일 보기";
 "show the history|git" = "기록 보기";
 "Show the list" = "목록 보기";
+"Show the password" = "암호 표시";
 "Show the report" = "보고서 보기";
 "Show This Folder in the Other Panel" = "이 폴더를 다른 패널에 표시";
 "Show Toolbar" = "도구 막대 보기";
@@ -1094,6 +1103,7 @@
 "Skip" = "건너뛰기";
 "Skip these" = "이 파일들 건너뛰기";
 "Skip verification" = "확인 건너뛰기";
+"Skipped, because it is not a usual file: {0}" = "일반 파일이 아니므로 건너뜀: {0}";
 "Smaller subtitles" = "자막 작게";
 "Smaller text" = "텍스트 작게";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "이 중 이미 서버에 있는 커밋: {0}. 이후에는 강제로만 보낼 수 있습니다.";
@@ -1161,11 +1171,16 @@
 "taken {0}" = "촬영 {0}";
 "Terminal" = "터미널";
 "Terminal Here" = "여기에서 터미널 열기";
+"Test Archive" = "압축 파일 검사";
 "Text" = "텍스트";
 "text inside files (optional)" = "파일 안의 텍스트(선택 사항)";
 "Text size:" = "텍스트 크기:";
 "Texts larger than {0} cannot be edited on a server." = "{0}보다 큰 텍스트는 서버에서 편집할 수 없습니다.";
 "That would make more than 999 parts. Choose a larger size." = "조각이 999개를 넘게 됩니다. 더 큰 크기를 선택하세요.";
+"The archive could not be read from the disk." = "디스크에서 압축 파일을 읽을 수 없습니다.";
+"The archive is damaged." = "압축 파일이 손상되었습니다.";
+"The archive is protected with a password. Refresh the panel to enter it." = "압축 파일이 암호로 보호되어 있습니다. 암호를 입력하려면 패널을 새로 고치세요.";
+"The archive is whole. All files can be read." = "압축 파일에 문제가 없습니다. 모든 파일을 읽을 수 있습니다.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "브랜치 {0}이(가) 서버 {1}에서, 함께 쓰는 모든 사람에게서 사라집니다.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "브랜치 {0}이(가) 이 컴퓨터에서 사라집니다. 커밋은 모두 다른 브랜치에도 있습니다.";
 "The branch {0} has commits that are nowhere else: {1}" = "브랜치 {0}에 다른 곳에는 없는 커밋이 있습니다: {1}";
@@ -1194,6 +1209,7 @@
 "The connection ended before the whole file arrived." = "파일 전체가 도착하기 전에 연결이 끊어졌습니다.";
 "The connection with the server was lost." = "서버와의 연결이 끊어졌습니다.";
 "The content is on the LFS server and not in the repository." = "내용이 저장소가 아니라 LFS 서버에 있습니다.";
+"The content of files in an archive cannot be searched." = "압축 파일 안에 있는 파일의 내용은 검색할 수 없습니다.";
 "The content of files on a phone cannot be searched." = "휴대전화의 파일 내용은 검색할 수 없습니다.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "공통 폴더({0})의 내용은 비교하지 않았습니다. 동기화가 비교합니다.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "사본이 네트워크나 클라우드에 있어 실제로 무엇이 저장되었는지 확인할 수 없습니다. 휴대전화의 공간을 확보하려면 이 컴퓨터의 디스크에도 파일을 복사하세요.";
@@ -1241,6 +1257,8 @@
 "The other panel shows the same folder." = "다른 패널이 같은 폴더를 표시하고 있습니다.";
 "The Other|side" = "상대 것";
 "The panel “{0}” is folded to this strip." = "‘{0}’ 패널이 이 띠로 접혀 있습니다.";
+"The part of the program that reads archives is missing. Install the program again." = "압축 파일을 읽는 프로그램 구성 요소가 없습니다. 프로그램을 다시 설치하세요.";
+"The password is not right." = "암호가 올바르지 않습니다.";
 "The passwords differ." = "암호가 서로 다릅니다.";
 "The phone did not answer." = "휴대전화가 응답하지 않았습니다.";
 "The phone did not send the file to the end." = "휴대전화가 파일을 끝까지 보내지 않았습니다.";
@@ -1303,6 +1321,8 @@
 "There are no subtitles in this file." = "이 파일에 자막이 없습니다.";
 "There are no unsent commits that can be put in order." = "정리할 수 있는 보내지 않은 커밋이 없습니다.";
 "There are six already. Take one away first." = "이미 6개입니다. 먼저 하나를 빼세요.";
+"There are too many archives in one another." = "압축 파일이 너무 여러 겹으로 들어 있습니다.";
+"There are too many files in this archive." = "이 압축 파일에는 파일이 너무 많습니다.";
 "There is already something with this name on the server." = "서버에 이 이름의 항목이 이미 있습니다.";
 "There is no command {0}." = "{0} 명령이 없습니다.";
 "There is no command {0}. Did you mean {1}?" = "{0} 명령이 없습니다. {1}을(를) 찾으셨나요?";
@@ -1337,6 +1357,8 @@
 "They can be brought back from the Recycle Bin." = "휴지통에서 되돌릴 수 있습니다.";
 "They go away with it. Undo brings the branch back." = "함께 사라집니다. 실행 취소로 브랜치를 되살릴 수 있습니다.";
 "They have the same name and size. Nobody compared their content." = "이름과 크기는 같지만 내용은 비교하지 않았습니다.";
+"This archive can only be read." = "이 압축 파일은 읽기만 할 수 있습니다.";
+"This archive needs more memory than an archive may take." = "이 압축 파일은 허용된 것보다 많은 메모리가 필요합니다.";
 "This branch has no server to work with." = "이 브랜치에는 연결된 서버가 없습니다.";
 "This cannot be undone on a server." = "서버에서는 되돌릴 수 없습니다.";
 "This cannot be undone." = "이 작업은 되돌릴 수 없습니다.";
@@ -1365,6 +1387,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "이 폴더는 Git 저장소입니다. 브랜치와 변경 사항을 표시하려면 무료 프로그램 Git이 필요합니다.";
 "This folder is a repository of its own, so its files are not in this version." = "이 폴더는 별도의 저장소이므로 파일이 이 버전에 없습니다.";
 "This folder is empty." = "이 폴더는 비어 있습니다.";
+"This folder is no longer in the archive." = "이 폴더는 더 이상 압축 파일에 없습니다.";
 "This folder is no longer on the phone." = "이 폴더는 휴대전화에 더 이상 없습니다.";
 "This folder is no longer on the server." = "이 폴더는 서버에 더 이상 없습니다.";
 "This folder is not in a Git repository." = "이 폴더는 Git 저장소에 속해 있지 않습니다.";
@@ -1376,12 +1399,13 @@
 "This is a Wi-Fi connection, not the cable" = "케이블이 아니라 Wi-Fi 연결입니다";
 "This is not a SHA-256 list." = "SHA-256 목록이 아닙니다.";
 "This is not a text file." = "텍스트 파일이 아닙니다.";
-"This is not a ZIP archive." = "ZIP 압축 파일이 아닙니다.";
+"This is not an archive that can be opened here." = "여기에서 열 수 있는 압축 파일이 아닙니다.";
 "This is not correct {0}." = "올바른 {0} 형식이 아닙니다.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "프로그램이 아는 유일한 사본입니다. 다른 디스크에 하나 더 있으면 고장에 대비할 수 있습니다.";
 "This is what was there at the last look at the server: {0}." = "마지막으로 서버를 확인한 시점 기준: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "이 줄은 git 명령 전용입니다. 파이프와 변수는 터미널에서 쓸 수 있습니다.";
 "This message may not arrive" = "이 메일이 도착하지 않을 수 있습니다";
+"This password does not fit. Try again." = "이 암호는 맞지 않습니다. 다시 시도하세요.";
 "This photo is in the {0} format." = "이 사진은 {0} 형식입니다.";
 "This photo records where it was taken" = "이 사진에 촬영 장소가 기록되어 있습니다";
 "This release has no file or no checksum for Windows. Nothing was replaced." = "이 릴리스에는 Windows용 파일이나 체크섬이 없습니다. 아무것도 교체하지 않았습니다.";
@@ -1397,6 +1421,8 @@
 "This version only copies from phones and changes nothing on them." = "이 버전은 휴대전화에서 복사만 하고 휴대전화의 내용은 바꾸지 않습니다.";
 "This video is in the {0} format." = "이 동영상은 {0} 형식입니다.";
 "This video records where it was made" = "이 동영상에 촬영 장소가 기록되어 있습니다";
+"This way of compression is not supported." = "지원하지 않는 압축 방식입니다.";
+"This way of compression is not supported: {0}" = "지원하지 않는 압축 방식입니다: {0}";
 "This works on local folders only." = "이 기능은 로컬 폴더에서만 작동합니다.";
 "This year" = "올해";
 "throw changes away|git" = "변경 사항 버리기";
@@ -1434,10 +1460,13 @@
 "Unlock the phone and tap “Trust” if it asks." = "휴대전화의 잠금을 해제하고 물어보면 “신뢰”를 탭하세요.";
 "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”." = "휴대전화의 잠금을 해제하고 화면 위에서 아래로 쓸어내린 다음 USB 알림을 탭하여 “파일 전송”을 선택하세요. 접근 권한을 물으면 “허용”을 탭하세요.";
 "Unpack" = "압축 풀기";
-"Unpack all" = "모두 압축 풀기";
-"Unpack selected" = "선택 항목 압축 풀기";
+"Unpack to a Folder" = "폴더에 압축 풀기";
+"Unpack to a New Folder Here" = "여기 새 폴더에 압축 풀기";
+"Unpack to Right Panel →" = "오른쪽 패널에 압축 풀기 →";
+"Unpack to {0}" = "{0}에 압축 풀기";
+"Unpack to…" = "압축을 풀 위치…";
 "Unpacked to: {0}" = "압축을 푼 위치: {0}";
-"Unpacking failed." = "압축을 풀지 못했습니다.";
+"Unpacked: {0}" = "압축을 푼 크기: {0}";
 "Unpacking…" = "압축을 푸는 중…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "케이블을 뽑았다가 되도록 컴퓨터에 직접 다시 연결하세요. 충전만 되는 케이블도 있으니 다른 케이블을 사용해 보세요.";
 "until {0}" = "{0}까지";
@@ -1501,6 +1530,7 @@
 "with this description|git" = "이 설명으로";
 "Without a copy" = "사본 없음";
 "Without a description" = "설명 없음";
+"Without a password" = "암호 없음";
 "without differences in spaces|git" = "공백 차이 제외";
 "Without verifying, space on the phone cannot be freed." = "확인하지 않으면 휴대전화의 공간을 확보할 수 없습니다.";
 "word by word|git" = "낱말 단위로";
@@ -1537,6 +1567,7 @@
 "Zoom" = "확대/축소";
 "{0} - files" = "{0} - 파일";
 "{0} cannot be reached. Check the network and try again." = "{0}에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요.";
+"{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "{1} 압축 파일에서 {0}이(가) 나옵니다. 컴퓨터에 해를 주는 압축 파일이 이렇습니다. 압축을 풀까요?";
 "{0} did not let Git in. Log in once in a terminal:" = "{0}이(가) Git의 접근을 허용하지 않았습니다. 터미널에서 한 번 로그인하세요:";
 "{0} free, everything fits" = "{0} 사용 가능, 모두 들어갑니다";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "그사이 {0} 파일이 변경되었습니다. 변경 사항을 확인하고 부분을 다시 선택하세요.";
@@ -1562,9 +1593,12 @@
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "“{0}”에는 Git이 실행할 자체 프로그램이나 설정이 있습니다. 신뢰하시겠습니까?";
 "“{0}” has not changed since the last commit." = "마지막 커밋 이후 “{0}”에 변경된 내용이 없습니다.";
 "“{0}” has {1}. Download it to look at it?" = "“{0}”의 크기는 {1}입니다. 다운로드하여 볼까요?";
+"“{0}” has {1}. Unpack it to look at it?" = "“{0}”의 크기는 {1}입니다. 보기 위해 압축을 풀까요?";
 "“{0}” in line {1} does not exist in {2}." = "{1}행의 “{0}”은(는) {2}에 없습니다.";
+"“{0}” is protected with a password." = "“{0}”은(는) 암호로 보호되어 있습니다.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”을(를) 이 컴퓨터에서 변경했지만 변경 내용이 서버 {1}에 도달하지 않았습니다.";
 "← Copy to Left Panel" = "← 왼쪽 패널로 복사";
 "← Move to Left Panel" = "← 왼쪽 패널로 이동";
 "← to left" = "← 왼쪽으로";
+"← Unpack to Left Panel" = "← 왼쪽 패널에 압축 풀기";
 "→ to right" = "→ 오른쪽으로";

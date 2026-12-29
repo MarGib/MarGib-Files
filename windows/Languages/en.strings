@@ -15,6 +15,7 @@
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "A name cannot contain \\ / : * ? \" < > | or end with a dot.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "A new commit takes back everything that “{0}” has changed. The history keeps both.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "A phone has no Recycle Bin over a cable. What is deleted does not come back.";
+"A program in an archive is not started. Unpack it first." = "A program in an archive is not started. Unpack it first.";
 "A program on this computer" = "A program on this computer";
 "A quotation mark has no other half." = "A quotation mark has no other half.";
 "A repository of its own" = "A repository of its own";
@@ -26,6 +27,7 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "A tag gives a commit a name, such as a version. It stays on this computer.";
 "a typed command|undo" = "a typed command";
 "A version from the past can only be read." = "A version from the past can only be read.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it.";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
 "Add to my places" = "Add to my places";
@@ -112,7 +114,6 @@
 "Bring Back" = "Bring Back";
 "bring back files as they were|git" = "bring back files as they were";
 "Bring Them" = "Bring Them";
-"Browse Inside ZIP…" = "Browse Inside ZIP…";
 "Cable" = "Cable";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
 "Calculate folder sizes automatically" = "Calculate folder sizes automatically";
@@ -285,6 +286,7 @@
 "Customize Toolbar…" = "Customize Toolbar…";
 "Cut" = "Cut";
 "Cut: {0}. Paste with Ctrl+V." = "Cut: {0}. Paste with Ctrl+V.";
+"Damaged files: {0}" = "Damaged files: {0}";
 "Dark" = "Dark";
 "Dark Ocean" = "Dark Ocean";
 "Data rate" = "Data rate";
@@ -401,7 +403,6 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Enter an address that begins with https:// or ssh://, or like git@server:path.";
 "Enter Full Screen" = "Enter Full Screen";
 "Enter the server and the share." = "Enter the server and the share.";
-"Entries: {0}. Target: {1}" = "Entries: {0}. Target: {1}";
 "Errors" = "Errors";
 "Errors: {0}. {1}" = "Errors: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
@@ -577,6 +578,7 @@
 "It is no longer on the server. Refresh the panel." = "It is no longer on the server. Refresh the panel.";
 "It is no longer on this computer." = "It is no longer on this computer.";
 "It is not known what will disappear." = "It is not known what will disappear.";
+"It is remembered only while the archive is open." = "It is remembered only while the archive is open.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "It needs a name, and an address that begins with https:// or a program from this computer.";
 "It stays on this computer until you push it." = "It stays on this computer until you push it.";
 "it will go as one ZIP" = "it will go as one ZIP";
@@ -613,6 +615,7 @@
 "Leave it empty when you log in with a key." = "Leave it empty when you log in with a key.";
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Leave Out" = "Leave Out";
+"Left out, because their names lead out of the archive: {0}" = "Left out, because their names lead out of the archive: {0}";
 "left out|Git" = "left out";
 "Left panel" = "Left panel";
 "Length" = "Length";
@@ -620,6 +623,7 @@
 "less than a minute" = "less than a minute";
 "letters" = "letters";
 "Letters and spaces" = "Letters and spaces";
+"Letters in Names" = "Letters in Names";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
@@ -713,6 +717,7 @@
 "Name of a branch or a tag, or an identifier" = "Name of a branch or a tag, or an identifier";
 "Name of the branch:" = "Name of the branch:";
 "Name:" = "Name:";
+"Names changed for Windows: {0}" = "Names changed for Windows: {0}";
 "Network|menu" = "Network";
 "New Branch from Here…" = "New Branch from Here…";
 "New Branch…" = "New Branch…";
@@ -805,9 +810,11 @@
 "onto another commit|git" = "onto another commit";
 "Open" = "Open";
 "Open a folder of the phone first." = "Open a folder of the phone first.";
+"Open Archive" = "Open Archive";
 "Open Changes" = "Open Changes";
 "Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
 "Open in another program" = "Open in another program";
+"Open in Another Program" = "Open in Another Program";
 "Open in the Editor" = "Open in the Editor";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Open on GitHub" = "Open on GitHub";
@@ -836,6 +843,7 @@
 "Parent folder" = "Parent folder";
 "Parent Folder" = "Parent Folder";
 "part of a name or *.jpg" = "part of a name or *.jpg";
+"Part {0} is missing." = "Part {0} is missing.";
 "Parts created: {0}" = "Parts created: {0}";
 "Passphrase of the key {0}:" = "Passphrase of the key {0}:";
 "Password. There is no way to recover it." = "Password. There is no way to recover it.";
@@ -895,6 +903,7 @@
 "program" = "program";
 "Programs of this repository" = "Programs of this repository";
 "Program…" = "Program…";
+"Protected with a password" = "Protected with a password";
 "Protocol:" = "Protocol:";
 "Public, everyone can see" = "Public, everyone can see";
 "Pull from the Server" = "Pull from the Server";
@@ -1028,7 +1037,6 @@
 "Search the history: words, person, text" = "Search the history: words, person, text";
 "Searching…" = "Searching…";
 "Select a file in each panel." = "Select a file in each panel.";
-"Select a file or folder first." = "Select a file or folder first.";
 "Select a part such as name.001." = "Select a part such as name.001.";
 "Select All" = "Select All";
 "Select an .mgenc file." = "Select an .mgenc file.";
@@ -1077,6 +1085,7 @@
 "Show the file" = "Show the file";
 "show the history|git" = "show the history";
 "Show the list" = "Show the list";
+"Show the password" = "Show the password";
 "Show the report" = "Show the report";
 "Show This Folder in the Other Panel" = "Show This Folder in the Other Panel";
 "Show Toolbar" = "Show Toolbar";
@@ -1094,6 +1103,7 @@
 "Skip" = "Skip";
 "Skip these" = "Skip these";
 "Skip verification" = "Skip verification";
+"Skipped, because it is not a usual file: {0}" = "Skipped, because it is not a usual file: {0}";
 "Smaller subtitles" = "Smaller subtitles";
 "Smaller text" = "Smaller text";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force.";
@@ -1161,11 +1171,16 @@
 "taken {0}" = "taken {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal Here";
+"Test Archive" = "Test Archive";
 "Text" = "Text";
 "text inside files (optional)" = "text inside files (optional)";
 "Text size:" = "Text size:";
 "Texts larger than {0} cannot be edited on a server." = "Texts larger than {0} cannot be edited on a server.";
 "That would make more than 999 parts. Choose a larger size." = "That would make more than 999 parts. Choose a larger size.";
+"The archive could not be read from the disk." = "The archive could not be read from the disk.";
+"The archive is damaged." = "The archive is damaged.";
+"The archive is protected with a password. Refresh the panel to enter it." = "The archive is protected with a password. Refresh the panel to enter it.";
+"The archive is whole. All files can be read." = "The archive is whole. All files can be read.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "The branch {0} goes away from the server {1}, for everybody who works with it.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "The branch {0} goes away from this computer. All of its commits are on other branches as well.";
 "The branch {0} has commits that are nowhere else: {1}" = "The branch {0} has commits that are nowhere else: {1}";
@@ -1194,6 +1209,7 @@
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
 "The connection with the server was lost." = "The connection with the server was lost.";
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
+"The content of files in an archive cannot be searched." = "The content of files in an archive cannot be searched.";
 "The content of files on a phone cannot be searched." = "The content of files on a phone cannot be searched.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too.";
@@ -1241,6 +1257,8 @@
 "The other panel shows the same folder." = "The other panel shows the same folder.";
 "The Other|side" = "The Other|side";
 "The panel “{0}” is folded to this strip." = "The panel “{0}” is folded to this strip.";
+"The part of the program that reads archives is missing. Install the program again." = "The part of the program that reads archives is missing. Install the program again.";
+"The password is not right." = "The password is not right.";
 "The passwords differ." = "The passwords differ.";
 "The phone did not answer." = "The phone did not answer.";
 "The phone did not send the file to the end." = "The phone did not send the file to the end.";
@@ -1303,6 +1321,8 @@
 "There are no subtitles in this file." = "There are no subtitles in this file.";
 "There are no unsent commits that can be put in order." = "There are no unsent commits that can be put in order.";
 "There are six already. Take one away first." = "There are six already. Take one away first.";
+"There are too many archives in one another." = "There are too many archives in one another.";
+"There are too many files in this archive." = "There are too many files in this archive.";
 "There is already something with this name on the server." = "There is already something with this name on the server.";
 "There is no command {0}." = "There is no command {0}.";
 "There is no command {0}. Did you mean {1}?" = "There is no command {0}. Did you mean {1}?";
@@ -1337,6 +1357,8 @@
 "They can be brought back from the Recycle Bin." = "They can be brought back from the Recycle Bin.";
 "They go away with it. Undo brings the branch back." = "They go away with it. Undo brings the branch back.";
 "They have the same name and size. Nobody compared their content." = "They have the same name and size. Nobody compared their content.";
+"This archive can only be read." = "This archive can only be read.";
+"This archive needs more memory than an archive may take." = "This archive needs more memory than an archive may take.";
 "This branch has no server to work with." = "This branch has no server to work with.";
 "This cannot be undone on a server." = "This cannot be undone on a server.";
 "This cannot be undone." = "This cannot be undone.";
@@ -1365,6 +1387,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free.";
 "This folder is a repository of its own, so its files are not in this version." = "This folder is a repository of its own, so its files are not in this version.";
 "This folder is empty." = "This folder is empty.";
+"This folder is no longer in the archive." = "This folder is no longer in the archive.";
 "This folder is no longer on the phone." = "This folder is no longer on the phone.";
 "This folder is no longer on the server." = "This folder is no longer on the server.";
 "This folder is not in a Git repository." = "This folder is not in a Git repository.";
@@ -1376,12 +1399,13 @@
 "This is a Wi-Fi connection, not the cable" = "This is a Wi-Fi connection, not the cable";
 "This is not a SHA-256 list." = "This is not a SHA-256 list.";
 "This is not a text file." = "This is not a text file.";
-"This is not a ZIP archive." = "This is not a ZIP archive.";
+"This is not an archive that can be opened here." = "This is not an archive that can be opened here.";
 "This is not correct {0}." = "This is not correct {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "This is the only copy that the program knows about. A second one, on another disk, protects against its failure.";
 "This is what was there at the last look at the server: {0}." = "This is what was there at the last look at the server: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "This line is only for commands of Git. Pipes and variables work in the Terminal.";
 "This message may not arrive" = "This message may not arrive";
+"This password does not fit. Try again." = "This password does not fit. Try again.";
 "This photo is in the {0} format." = "This photo is in the {0} format.";
 "This photo records where it was taken" = "This photo records where it was taken";
 "This release has no file or no checksum for Windows. Nothing was replaced." = "This release has no file or no checksum for Windows. Nothing was replaced.";
@@ -1397,6 +1421,8 @@
 "This version only copies from phones and changes nothing on them." = "This version only copies from phones and changes nothing on them.";
 "This video is in the {0} format." = "This video is in the {0} format.";
 "This video records where it was made" = "This video records where it was made";
+"This way of compression is not supported." = "This way of compression is not supported.";
+"This way of compression is not supported: {0}" = "This way of compression is not supported: {0}";
 "This works on local folders only." = "This works on local folders only.";
 "This year" = "This year";
 "throw changes away|git" = "throw changes away";
@@ -1434,10 +1460,13 @@
 "Unlock the phone and tap “Trust” if it asks." = "Unlock the phone and tap “Trust” if it asks.";
 "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”." = "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”.";
 "Unpack" = "Unpack";
-"Unpack all" = "Unpack all";
-"Unpack selected" = "Unpack selected";
+"Unpack to a Folder" = "Unpack to a Folder";
+"Unpack to a New Folder Here" = "Unpack to a New Folder Here";
+"Unpack to Right Panel →" = "Unpack to Right Panel →";
+"Unpack to {0}" = "Unpack to {0}";
+"Unpack to…" = "Unpack to…";
 "Unpacked to: {0}" = "Unpacked to: {0}";
-"Unpacking failed." = "Unpacking failed.";
+"Unpacked: {0}" = "Unpacked: {0}";
 "Unpacking…" = "Unpacking…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one.";
 "until {0}" = "until {0}";
@@ -1501,6 +1530,7 @@
 "with this description|git" = "with this description";
 "Without a copy" = "Without a copy";
 "Without a description" = "Without a description";
+"Without a password" = "Without a password";
 "without differences in spaces|git" = "without differences in spaces";
 "Without verifying, space on the phone cannot be freed." = "Without verifying, space on the phone cannot be freed.";
 "word by word|git" = "word by word";
@@ -1537,6 +1567,7 @@
 "Zoom" = "Zoom";
 "{0} - files" = "{0} - files";
 "{0} cannot be reached. Check the network and try again." = "{0} cannot be reached. Check the network and try again.";
+"{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} did not let Git in. Log in once in a terminal:";
 "{0} free, everything fits" = "{0} free, everything fits";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
@@ -1562,9 +1593,12 @@
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "“{0}” has its own programs or settings that Git would run. Do you trust it?";
 "“{0}” has not changed since the last commit." = "“{0}” has not changed since the last commit.";
 "“{0}” has {1}. Download it to look at it?" = "“{0}” has {1}. Download it to look at it?";
+"“{0}” has {1}. Unpack it to look at it?" = "“{0}” has {1}. Unpack it to look at it?";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";
+"“{0}” is protected with a password." = "“{0}” is protected with a password.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” was changed on this computer, and the changes have not reached the server {1}.";
 "← Copy to Left Panel" = "← Copy to Left Panel";
 "← Move to Left Panel" = "← Move to Left Panel";
 "← to left" = "← to left";
+"← Unpack to Left Panel" = "← Unpack to Left Panel";
 "→ to right" = "→ to right";

@@ -121,7 +121,7 @@ public partial class MainWindow : Window
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
             System.Windows.Input.Mouse.Capture(null); // an open menu would keep the program running without a window
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ShareCopy.Tidy(); }
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); ArchiveFiles.ClearAll(withMine: true); ShareCopy.Tidy(); }
         };
         StateChanged += (_, _) =>
         {
@@ -210,7 +210,7 @@ public partial class MainWindow : Window
     private void RenderBreadcrumbs(bool isLeft)
     {
         var tab = isLeft ? _leftTabs[_leftTabIdx] : _rightTabs[_rightTabIdx];
-        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), tab.Path);
+        (isLeft ? LeftBreadcrumbs : RightBreadcrumbs).Show(PathParts(tab), ArchivePlace.Shown(tab.Path));
         if (_folded == isLeft) ShowStrip();
     }
 
@@ -236,7 +236,7 @@ public partial class MainWindow : Window
     private static List<PathPart> PathParts(PanelTabState tab)
     {
         var result = new List<PathPart>();
-        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select(p => new PathPart(p.Name, p.Path)).ToList();
+        if (tab.Place != null) return tab.Place.Parts(tab.Path).Select((p, i) => new PathPart(p.Name, p.Path) { IsArchive = tab.Place is ArchivePlace archive && i == archive.PartOfArchive }).ToList();
         string root = Path.GetPathRoot(tab.Path) ?? "";
         if (root.Length == 0) return result;
         result.Add(new PathPart(root.TrimEnd('\\'), root));
@@ -298,7 +298,7 @@ public partial class MainWindow : Window
                 FontSize = 11.5,
                 Margin = new Thickness(0, 0, 4, 2),
                 Focusable = false,
-                ToolTip = tabs[i].Path
+                ToolTip = ArchivePlace.Shown(tabs[i].Path)
             };
             btn.Click += async (_, _) =>
             {
@@ -543,7 +543,7 @@ public partial class MainWindow : Window
         var tab = Tab(isLeft);
         var menu = new ContextMenu { PlacementTarget = isLeft ? BtnLeftStar : BtnRightStar, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         var bookmarks = PowerFeaturesService.LoadBookmarks();
-        foreach (string path in bookmarks) AddMenuItem(menu, path, () => NavigateAsync(isLeft, path));
+        foreach (string path in bookmarks) AddMenuItem(menu, ArchivePlace.Shown(path), () => NavigateAsync(isLeft, path));
         if (bookmarks.Count > 0) menu.Items.Add(new Separator());
         AddMenuItem(menu, T(bookmarks.Contains(tab.Path, StringComparer.OrdinalIgnoreCase) ? "Remove This Folder from Bookmarks" : "Bookmark This Folder"), () =>
         {
@@ -628,7 +628,7 @@ public partial class MainWindow : Window
         UpdateActiveBorder();
         var tab = ActiveTab;
         var box = isLeft ? TxtLeftPath : TxtRightPath;
-        box.Text = tab.Path;
+        box.Text = ArchivePlace.Shown(tab.Path);
         box.Visibility = Visibility.Visible;
         (isLeft ? LeftPathRow : RightPathRow).Visibility = Visibility.Hidden;
         box.Focus();
@@ -651,9 +651,10 @@ public partial class MainWindow : Window
         string path = Environment.ExpandEnvironmentVariables((isLeft ? TxtLeftPath : TxtRightPath).Text.Trim().Trim('"'));
         grid.Focus();
         if (path.Length == 0) return;
-        if (tab.Place is ServerPlace and not PastPlace && path[0] == '/') path = ((ServerPlace)tab.Place).PathOf(path);
+        if (tab.Place is ServerPlace { Refusal: null } server && path[0] == '/') path = server.PathOf(path);
         if (Places.Of(path) != null) { await NavigateAsync(isLeft, path); return; }
         if (path.Length == 2 && path[1] == ':') path += "\\";
+        if (await InArchiveAsync(path) is { } inside) { await NavigateAsync(isLeft, inside); FocusGridRow(grid); return; }
         string? select = null;
         if (await Task.Run(() => File.Exists(path))) { select = Path.GetFileName(path); path = Path.GetDirectoryName(path)!; }
         await NavigateAsync(isLeft, path);
@@ -742,15 +743,11 @@ public partial class MainWindow : Window
             FocusGridRow(grid);
             return;
         }
-        if (!tab.IsRemote && item.Extension.Equals("ZIP", StringComparison.OrdinalIgnoreCase))
-        {
-            BtnBrowseZip_Click(this, new RoutedEventArgs());
-            return;
-        }
-        if (tab.Place is ServerPlace server and not PastPlace) { await OpenFromServerAsync(server, item); return; }
+        if (await OpensAsFolderAsync(item)) { await EnterArchiveAsync(isLeft, item); return; }
+        if (tab.Place is ArchivePlace archive) { await OpenFromArchiveAsync(archive, item); return; }
+        if (tab.Place is ServerPlace { Refusal: null } server) { await OpenFromServerAsync(server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
-        try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        OpenWithWindows(item.FullPath);
     }
 
     private string _typed = "";

@@ -39,6 +39,7 @@ public partial class MainWindow
         {
             // Only pictures that come quickly, and only when the cursor stays on them
             ShowPreview(null, item.IsDirectory ? "" : T("Press Space for Quick Look."));
+            if (place is ArchivePlace archive && (item.SizeBytes > 64L << 20 || !archive.IsQuick(item))) return;
             bool isText = kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg";
             if (item.IsDirectory || !isText && (kind != "img" || item.SizeBytes > (place is ServerPlace ? 5L << 20 : PhoneInPanel.SmallFile))) return;
             await Task.Delay(300);

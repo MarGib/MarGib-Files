@@ -168,7 +168,7 @@ public partial class MainWindow
 
     private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
     {
-        if (OppositeTab.Place is PastPlace) { ShowToast(PastPlace.ReadOnly); return; }
+        if (IsFixed(OppositeTab)) { await RefuseAsync(OppositeTab); return; }
         if (place is PhoneInPanel && OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
         if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
         bool isLeft = _leftActive;
@@ -244,12 +244,9 @@ public partial class MainWindow
     private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
     {
         if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
-        // What Windows would start, and not open
-        if ((Environment.GetEnvironmentVariable("PATHEXT") + ";.lnk;.url;.ps1;.scr;.msi;.reg;.hta;.jar;.appref-ms;.pif;.msc;.chm").Split(';').Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
-            && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+        if (IsProgram(file) && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
         draft.Watch();
-        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
-        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+        OpenWithWindows(file);
     }
 
     /// <summary>A file was saved on its server, from the editor or from another program.</summary>

@@ -99,7 +99,7 @@ public partial class MainWindow
     {
         var git = GitOf(isLeft);
         var badge = isLeft ? LeftGit : RightGit;
-        if (Tab(isLeft).Place is PastPlace past) badge.Show(past); else badge.Show(git.State);
+        if (Tab(isLeft).Place is PastPlace past) badge.Show(past); else if (Tab(isLeft).Place is ArchivePlace archive) badge.Show(archive); else badge.Show(git.State);
         badge.IsActive = isLeft == _leftActive;
         (isLeft ? LeftPathRow : RightPathRow).InvalidateMeasure();
         git.OtherFolders.Clear();
@@ -155,6 +155,7 @@ public partial class MainWindow
 
     private void UpdateGitButton()
     {
+        ShowKeysOfPlace();
         bool isRepository = HasHistory;
         if ((BtnGit.Visibility == Visibility.Visible) != (isRepository && !_hiddenButtons.Contains("gitWindow"))) ShowToolbarButtons();
         if (_gitMenu != null) _gitMenu.Visibility = isRepository ? Visibility.Visible : Visibility.Collapsed;
@@ -328,6 +329,7 @@ public partial class MainWindow
             _leftActive = isLeft;
             UpdateActiveBorder();
         }
+        if (ActiveTab.Place is ArchivePlace archive) { ShowArchiveMenu(isLeft, archive); return; }
         if (ActivePast != null) { _ = ChooseVersionAsync(); return; }
         if (ActiveGit is not { } state) return;
         if (GitService.IsMissing || state.Problem?.Reason is GitReason.NotTrusted or GitReason.NotOwner) { NeedGit(); return; }

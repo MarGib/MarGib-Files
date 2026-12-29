@@ -90,7 +90,7 @@ public static class Places
     /// <summary>The place that a path belongs to, and null for a folder of a disk.</summary>
     public static IPlace? Of(string path)
     {
-        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return PastPlace.Of(path) ?? (ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null);
+        if (!path.StartsWith(PhoneInPanel.Scheme, StringComparison.Ordinal)) return PastPlace.Of(path) ?? ArchivePlace.Of(path) ?? (ServerPlace.SiteOf(path) is { } site ? ServerOf(site) : null);
         string id = PhoneInPanel.IdOf(path);
         return Known.TryGetValue(id, out var place) ? place : Known[id] = new PhoneInPanel(id);
     }

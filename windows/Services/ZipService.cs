@@ -7,7 +7,7 @@ using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
 
-/// <summary>Packs and unpacks ZIP archives.</summary>
+/// <summary>Packs ZIP archives.</summary>
 public static class ZipService
 {
     /// <summary>The nearest folder that holds everything on the list, or null when the files are on different disks.</summary>
@@ -106,58 +106,5 @@ public static class ZipService
             using var to = entry.Open();
             source.CopyTo(to, 1 << 18);
         }
-    }
-
-    /// <summary>Unpacks into a new folder. Entries that point outside of it, a known trick of harmful archives, are left out.</summary>
-    public static List<string> Unpack(string archive, string folder, Func<ZipArchiveEntry, bool>? only = null)
-    {
-        var skipped = new List<string>();
-        var made = new UndoAction { Title = $"{T("Unpack")}: {Path.GetFileName(archive)}" };
-        ZipArchive zip;
-        try { zip = ZipNames.OpenRead(archive); }
-        catch (InvalidDataException) { throw new InvalidDataException(T("This is not a ZIP archive.")); }
-        using (zip)
-        {
-            string root = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
-            long needed = zip.Entries.Sum(e => e.Length);
-            string disk = Path.GetPathRoot(root) ?? "";
-            if (!disk.StartsWith(@"\\", StringComparison.Ordinal) && new DriveInfo(disk).AvailableFreeSpace is var free && free < needed)
-                throw new IOException(T("Not enough space: {0} needed, {1} free.", Models.FileEntryItem.FormatBytes(needed), Models.FileEntryItem.FormatBytes(free)));
-            // A new folder goes away as a whole. In one that was there before, only what came from the archive
-            bool isNew = !Directory.Exists(root);
-            void MakeFolder(string path)
-            {
-                path = path.TrimEnd('\\');
-                if (Directory.Exists(path)) return;
-                MakeFolder(Path.GetDirectoryName(path)!);
-                Directory.CreateDirectory(path);
-                if (!isNew) made.Steps.Add(new UndoStep { Kind = UndoStepKind.CreatedFolder, To = path, IsDirectory = true });
-            }
-            if (isNew)
-            {
-                Directory.CreateDirectory(root);
-                made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = root.TrimEnd('\\'), IsDirectory = true });
-            }
-            foreach (var entry in zip.Entries)
-            {
-                if (only != null && !only(entry)) continue;
-                try
-                {
-                    string target = Path.GetFullPath(root + entry.FullName.Replace('/', '\\'));
-                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) { skipped.Add(entry.FullName); continue; }
-                    if (entry.Name.Length == 0) { MakeFolder(target); continue; }
-                    MakeFolder(Path.GetDirectoryName(target)!);
-                    if (File.Exists(target)) target = TransferService.FreeName(target);
-                    entry.ExtractToFile(target, overwrite: false);
-                    if (!isNew) made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = target });
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException or InvalidDataException)
-                {
-                    skipped.Add($"{entry.FullName}: {ex.Message}");
-                }
-            }
-        }
-        HistoryService.Record(made);
-        return skipped;
     }
 }

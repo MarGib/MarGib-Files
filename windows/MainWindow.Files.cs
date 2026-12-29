@@ -32,6 +32,7 @@ public partial class MainWindow
         if (ActiveTab.Place is { CopiesItself: true } from) { work.Dispose(); await CopyFromPlaceAsync(from, items, isMove); return; }
         if (OppositeTab.Place is { } to)
         {
+            if (IsFixed(OppositeTab)) { work.Dispose(); await RefuseAsync(OppositeTab); return; }
             await SendToPlaceAsync(to, items, OppositeTab.Path, isMove);
             return;
         }

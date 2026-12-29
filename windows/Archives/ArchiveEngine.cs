@@ -16,7 +16,7 @@ internal static class ArchiveEngine
     private const string Resource = "read-archive.gz";
 
     /// <summary>Another place than the usual one, for the checks.</summary>
-    internal static string? Other;
+    internal static string? Other { get; set; }
 
     private static readonly Lazy<(byte[] Program, string Path)?> Own = new(() =>
     {

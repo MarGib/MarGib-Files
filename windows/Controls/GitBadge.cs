@@ -26,6 +26,7 @@ internal static class GitShapes
     public static readonly Geometry Laptop = Parse("M3.2,4 H12.8 V10.6 H3.2 Z M1.4,13 H14.6");
     public static readonly Geometry Folder = Parse("M2,4.4 H6.4 L7.8,6 H14 V12.8 H2 Z");
     public static readonly Geometry Shield = Parse("M8,2.2 L13,4 V8 C13,11 10.8,13 8,14 C5.2,13 3,11 3,8 V4 Z M8,5.4 V8.8 M8,11 V11.1");
+    public static readonly Geometry Archive = Parse("M3,3.6 H13 V13.4 H3 Z M8,3.6 V4.8 M8,6.4 V7.6 M7,9.4 H9 V11.2 H7 Z");
     public static readonly Geometry Lock = Parse("M4,7.4 H12 V13.4 H4 Z M5.6,7.4 V5.4 A2.4,2.4 0 0 1 10.4,5.4 V7.4");
 
     public static readonly Geometry Tag = Parse("M2.4,2.4 H8 L14,8.4 L8.4,14 L2.4,8 Z M5.4,5.4 V5.5");
@@ -60,6 +61,8 @@ internal sealed class GitBadge : FrameworkElement
     private int _count, _ahead, _behind;
     private bool _isKnown, _hasConflict, _isPartial, _isHovered;
     private Geometry? _place;
+    /// <summary>Set only for an archive.</summary>
+    private string? _files;
     private int _level;
 
     public GitBadge()
@@ -79,7 +82,7 @@ internal sealed class GitBadge : FrameworkElement
 
     public void Show(GitState? state)
     {
-        _state = state;
+        (_state, _files) = (state, null);
         if (state == null) { Visibility = Visibility.Collapsed; return; }
         var status = state.Status;
         // Without Git there is only this to say; a click helps
@@ -105,9 +108,22 @@ internal sealed class GitBadge : FrameworkElement
     internal void Show(PastPlace past)
     {
         (_state, _name, _isKnown, _count, _ahead, _behind) = (null, past.Badge, false, 0, 0, 0);
-        (_hasConflict, _isPartial, _place) = (false, false, null);
+        (_hasConflict, _isPartial, _place, _files) = (false, false, null, null);
         ToolTip = $"{past.Title}\n{PastPlace.ReadOnly}";
         System.Windows.Automation.AutomationProperties.SetName(this, "Git: " + past.Badge);
+        Visibility = Visibility.Visible;
+        InvalidateMeasure();
+        InvalidateVisual();
+    }
+
+    /// <summary>What kind of archive a panel shows, how many files it has, and whether it has a password.</summary>
+    internal void Show(ArchivePlace place)
+    {
+        int files = place.Archive?.Entries.Count(e => !e.IsFolder) ?? 0;
+        (_state, _name, _isKnown, _count, _ahead, _behind) = (null, place.Badge, false, 0, 0, 0);
+        (_hasConflict, _isPartial, _place, _files) = (false, false, place.Archive?.IsEncrypted == true ? GitShapes.Lock : null, place.Archive == null ? "" : T("Files: {0}", files));
+        ToolTip = place.Title + (_files.Length > 0 ? "\n" + _files : "") + (_place != null ? "\n" + T("Protected with a password") : "") + "\n" + ArchivePlace.ReadOnly;
+        System.Windows.Automation.AutomationProperties.SetName(this, ((string)ToolTip).Replace("\n", ", "));
         Visibility = Visibility.Visible;
         InvalidateMeasure();
         InvalidateVisual();
@@ -143,7 +159,7 @@ internal sealed class GitBadge : FrameworkElement
     private List<Part> PartsOf(int level, double dip)
     {
         string main = _isActive ? "AccentBlue" : "TextSecondary";
-        var parts = new List<Part> { new() { Shape = GitShapes.Branch, Color = main } };
+        var parts = new List<Part> { new() { Shape = _files != null ? GitShapes.Archive : GitShapes.Branch, Color = main } };
         if (level < 4 && _name.Length > 0) parts.Add(new Part { Text = level >= 2 ? Shortened(_name) : _name, IsBold = true, Color = _isActive ? "AccentBlue" : "TextPrimary" });
         if (_count > 0)
         {
@@ -151,6 +167,7 @@ internal sealed class GitBadge : FrameworkElement
             parts.Add(new Part { IsDot = true, Color = color });
             if (level < 4 && !_isPartial) parts.Add(new Part { Text = _count > 9999 ? "9999+" : _count.ToString(), IsBold = true, Color = color });
         }
+        if (level < 2 && _files is { Length: > 0 }) parts.Add(new Part { Text = _files, Color = "TextSecondary" });
         if (level < 4)
         {
             if (_isPartial) parts.Add(new Part { Text = level == 0 ? T("Large repository") : "…", Color = "TextSecondary" });

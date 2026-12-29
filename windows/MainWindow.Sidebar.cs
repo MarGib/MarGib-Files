@@ -129,7 +129,7 @@ public partial class MainWindow
         {
             AddHeading(T("Bookmarks"));
             foreach (string path in bookmarks)
-                AddRow(IconBookmark, Path.GetFileName(path.TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
+                AddRow(IconBookmark, Path.GetFileName(ArchivePlace.Shown(path).TrimEnd('\\')) is { Length: > 0 } n ? n : path, path, menu => AddMenuItem(menu, T("Remove from Bookmarks"), () => { ToggleBookmark(path); return Task.CompletedTask; }));
         }
 
         AddProjects();

@@ -72,7 +72,7 @@ public partial class MainWindow
     {
         QueueBorder.Visibility = Visibility.Visible;
         var sizes = await Ui.WaitAsync(this, title, T("Calculating folder sizes…"), cancel => items.Select(i => i.IsDirectory ? FileSystemService.SizeOfTree(i, cancel) : Math.Max(0, i.SizeBytes)).ToList());
-        if (sizes == null || !MayFetch(title, sizes.Sum())) return null;
+        if (sizes == null || from is not ArchivePlace && !MayFetch(title, sizes.Sum())) return null;
         // Files of several folders, from a list of found ones, keep these folders
         var parents = items.GroupBy(i => DirectoryReader.ParentOf(i.FullPath)).ToList();
         string root = parents.Select(p => p.Key).Aggregate((a, b) =>
@@ -105,7 +105,7 @@ public partial class MainWindow
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { sums[item] = new FileSum(item, "", "", ex); }
                 continue;
             }
-            if (!MayFetch(title, group.Sum(i => Math.Max(0, i.SizeBytes)))) throw new OperationCanceledException();
+            if (place is not ArchivePlace && !MayFetch(title, group.Sum(i => Math.Max(0, i.SizeBytes)))) throw new OperationCanceledException();
             QueueBorder.Visibility = Visibility.Visible;
             var job = new TransferJob { Title = title, DetailText = T("Connecting…") };
             TransferService.Jobs.Insert(0, job);

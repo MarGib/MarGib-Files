@@ -15,6 +15,7 @@
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Nazwa nie może zawierać \\ / : * ? \" < > | ani kończyć się kropką.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Nowe zatwierdzenie cofnie wszystko, co zmieniło „{0}”. W historii zostaną oba.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Telefon nie ma kosza przez kabel. Tego, co usuniesz, nie da się odzyskać.";
+"A program in an archive is not started. Unpack it first." = "Program z archiwum nie jest uruchamiany. Najpierw go rozpakuj.";
 "A program on this computer" = "Program na tym komputerze";
 "A quotation mark has no other half." = "Brakuje drugiego cudzysłowu.";
 "A repository of its own" = "Osobne repozytorium";
@@ -26,6 +27,7 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Etykieta nadaje zatwierdzeniu nazwę, na przykład numer wersji. Zostaje na tym komputerze.";
 "a typed command|undo" = "wpisane polecenie";
 "A version from the past can only be read." = "Wersję z przeszłości można tylko czytać.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Archiwum ZIP pociętego na pliki .z01, .z02 nie można otworzyć. Najpierw połącz je programem, w którym powstało.";
 "about {0} left" = "zostało około {0}";
 "Add" = "Dodaj";
 "Add to my places" = "Dodaj do moich miejsc";
@@ -112,7 +114,6 @@
 "Bring Back" = "Przywróć";
 "bring back files as they were|git" = "przywróć pliki do wcześniejszej postaci";
 "Bring Them" = "Pobierz je";
-"Browse Inside ZIP…" = "Przeglądaj ZIP…";
 "Cable" = "Kabel";
 "Calculate Folder Sizes" = "Oblicz rozmiary folderów";
 "Calculate folder sizes automatically" = "Automatycznie obliczaj rozmiary folderów";
@@ -285,6 +286,7 @@
 "Customize Toolbar…" = "Dostosuj pasek narzędzi…";
 "Cut" = "Wytnij";
 "Cut: {0}. Paste with Ctrl+V." = "Wycięto: {0}. Wklej przez Ctrl+V.";
+"Damaged files: {0}" = "Uszkodzone pliki: {0}";
 "Dark" = "Ciemny";
 "Dark Ocean" = "Ciemny ocean";
 "Data rate" = "Przepływność";
@@ -401,7 +403,6 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Wpisz adres, który zaczyna się od https:// albo ssh://, lub w postaci git@serwer:ścieżka.";
 "Enter Full Screen" = "Włącz pełny ekran";
 "Enter the server and the share." = "Wpisz serwer i udział.";
-"Entries: {0}. Target: {1}" = "Pozycje: {0}. Cel: {1}";
 "Errors" = "Błędy";
 "Errors: {0}. {1}" = "Błędy: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Co 60 s panele są porównywane; kopiowanie zawsze czeka na Twoją decyzję.";
@@ -577,6 +578,7 @@
 "It is no longer on the server. Refresh the panel." = "Tego już nie ma na serwerze. Odśwież panel.";
 "It is no longer on this computer." = "Tego już nie ma na tym komputerze.";
 "It is not known what will disappear." = "Nie wiem, co zniknie.";
+"It is remembered only while the archive is open." = "Jest pamiętane tylko, dopóki archiwum jest otwarte.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Potrzebna jest nazwa oraz adres zaczynający się od https:// albo program z tego komputera.";
 "It stays on this computer until you push it." = "Zostaje na tym komputerze, dopóki nie wyślesz.";
 "it will go as one ZIP" = "pójdzie jako jeden ZIP";
@@ -613,6 +615,7 @@
 "Leave it empty when you log in with a key." = "Zostaw puste, gdy logujesz się kluczem.";
 "Leave one copy in every group." = "Zostaw jedną kopię w każdej grupie.";
 "Leave Out" = "Pomiń";
+"Left out, because their names lead out of the archive: {0}" = "Pominięto, bo ich nazwy prowadzą poza archiwum: {0}";
 "left out|Git" = "pominięte";
 "Left panel" = "Lewy panel";
 "Length" = "Czas trwania";
@@ -620,6 +623,7 @@
 "less than a minute" = "mniej niż minuta";
 "letters" = "litery";
 "Letters and spaces" = "Litery i spacje";
+"Letters in Names" = "Litery w nazwach";
 "Light" = "Jasny";
 "Light / dark" = "Jasny / ciemny";
 "Like the system" = "Jak w systemie";
@@ -713,6 +717,7 @@
 "Name of a branch or a tag, or an identifier" = "Nazwa gałęzi lub etykiety albo identyfikator";
 "Name of the branch:" = "Nazwa gałęzi:";
 "Name:" = "Nazwa:";
+"Names changed for Windows: {0}" = "Nazwy zmienione dla Windows: {0}";
 "Network|menu" = "Sieć";
 "New Branch from Here…" = "Nowa gałąź stąd…";
 "New Branch…" = "Nowa gałąź…";
@@ -805,9 +810,11 @@
 "onto another commit|git" = "na inne zatwierdzenie";
 "Open" = "Otwórz";
 "Open a folder of the phone first." = "Najpierw otwórz folder na telefonie.";
+"Open Archive" = "Otwórz archiwum";
 "Open Changes" = "Otwórz Zmiany";
 "Open folders that differ inside with a double click." = "Foldery, które różnią się w środku, otwórz podwójnym kliknięciem.";
 "Open in another program" = "Otwórz w innym programie";
+"Open in Another Program" = "Otwórz w innym programie";
 "Open in the Editor" = "Otwórz w edytorze";
 "Open in the Other Panel" = "Otwórz w drugim panelu";
 "Open on GitHub" = "Otwórz na GitHubie";
@@ -836,6 +843,7 @@
 "Parent folder" = "Folder nadrzędny";
 "Parent Folder" = "Folder nadrzędny";
 "part of a name or *.jpg" = "część nazwy albo *.jpg";
+"Part {0} is missing." = "Brakuje części {0}.";
 "Parts created: {0}" = "Utworzone części: {0}";
 "Passphrase of the key {0}:" = "Hasło klucza {0}:";
 "Password. There is no way to recover it." = "Hasło. Nie da się go odzyskać.";
@@ -895,6 +903,7 @@
 "program" = "program";
 "Programs of this repository" = "Programy tego repozytorium";
 "Program…" = "Program…";
+"Protected with a password" = "Chronione hasłem";
 "Protocol:" = "Protokół:";
 "Public, everyone can see" = "Publicznie, widzą wszyscy";
 "Pull from the Server" = "Pobierz z serwera";
@@ -1028,7 +1037,6 @@
 "Search the history: words, person, text" = "Szukaj w historii: opis, osoba, tekst";
 "Searching…" = "Szukam…";
 "Select a file in each panel." = "Zaznacz po jednym pliku w każdym panelu.";
-"Select a file or folder first." = "Najpierw zaznacz plik lub folder.";
 "Select a part such as name.001." = "Zaznacz część, np. nazwa.001.";
 "Select All" = "Zaznacz wszystko";
 "Select an .mgenc file." = "Zaznacz plik .mgenc.";
@@ -1077,6 +1085,7 @@
 "Show the file" = "Pokaż plik";
 "show the history|git" = "pokaż historię";
 "Show the list" = "Pokaż listę";
+"Show the password" = "Pokaż hasło";
 "Show the report" = "Pokaż raport";
 "Show This Folder in the Other Panel" = "Pokaż ten folder w drugim panelu";
 "Show Toolbar" = "Pokaż pasek narzędzi";
@@ -1094,6 +1103,7 @@
 "Skip" = "Pomiń";
 "Skip these" = "Pomiń te";
 "Skip verification" = "Pomiń sprawdzanie";
+"Skipped, because it is not a usual file: {0}" = "Pominięto, bo to nie jest zwykły plik: {0}";
 "Smaller subtitles" = "Mniejsze napisy";
 "Smaller text" = "Mniejszy tekst";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Tyle z tych zatwierdzeń jest już na serwerze: {0}. Potem trzeba będzie wymuszać wysłanie.";
@@ -1161,11 +1171,16 @@
 "taken {0}" = "zrobiono {0}";
 "Terminal" = "Terminal";
 "Terminal Here" = "Terminal tutaj";
+"Test Archive" = "Sprawdź, czy archiwum jest całe";
 "Text" = "Tekst";
 "text inside files (optional)" = "tekst w plikach (opcjonalnie)";
 "Text size:" = "Wielkość tekstu:";
 "Texts larger than {0} cannot be edited on a server." = "Tekstów większych niż {0} nie można edytować na serwerze.";
 "That would make more than 999 parts. Choose a larger size." = "Powstałoby ponad 999 części. Wybierz większy rozmiar.";
+"The archive could not be read from the disk." = "Nie udało się odczytać archiwum z dysku.";
+"The archive is damaged." = "Archiwum jest uszkodzone.";
+"The archive is protected with a password. Refresh the panel to enter it." = "Archiwum jest chronione hasłem. Odśwież panel, żeby je wpisać.";
+"The archive is whole. All files can be read." = "Archiwum jest całe. Wszystkie pliki da się odczytać.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "Gałąź {0} zniknie z serwera {1}, dla wszystkich, którzy z nią pracują.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "Gałąź {0} zniknie z tego komputera. Wszystkie jej zatwierdzenia są też na innych gałęziach.";
 "The branch {0} has commits that are nowhere else: {1}" = "Gałąź {0} ma zatwierdzenia, których nie ma nigdzie indziej: {1}";
@@ -1194,6 +1209,7 @@
 "The connection ended before the whole file arrived." = "Połączenie zakończyło się, zanim dotarł cały plik.";
 "The connection with the server was lost." = "Utracono połączenie z serwerem.";
 "The content is on the LFS server and not in the repository." = "Treść jest na serwerze LFS, a nie w repozytorium.";
+"The content of files in an archive cannot be searched." = "Treści plików w archiwum nie można przeszukiwać.";
 "The content of files on a phone cannot be searched." = "Nie można przeszukiwać treści plików na telefonie.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Zawartości wspólnych folderów ({0}) nie porównano. Zrobi to synchronizacja.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Kopie są w sieci lub w chmurze i nie da się tam sprawdzić, co naprawdę zapisano. Aby zwolnić telefon, skopiuj pliki także na dysk tego komputera.";
@@ -1241,6 +1257,8 @@
 "The other panel shows the same folder." = "Drugi panel pokazuje ten sam folder.";
 "The Other|side" = "Drugie";
 "The panel “{0}” is folded to this strip." = "Panel „{0}” jest zwinięty do tego paska.";
+"The part of the program that reads archives is missing. Install the program again." = "Brakuje części programu, która czyta archiwa. Zainstaluj program ponownie.";
+"The password is not right." = "Hasło jest nieprawidłowe.";
 "The passwords differ." = "Hasła są różne.";
 "The phone did not answer." = "Telefon nie odpowiedział.";
 "The phone did not send the file to the end." = "Telefon nie wysłał pliku do końca.";
@@ -1303,6 +1321,8 @@
 "There are no subtitles in this file." = "W tym pliku nie ma napisów.";
 "There are no unsent commits that can be put in order." = "Nie ma niewysłanych zatwierdzeń, które można uporządkować.";
 "There are six already. Take one away first." = "Jest już sześć. Najpierw usuń jedno.";
+"There are too many archives in one another." = "Zbyt wiele archiwów jest jedno w drugim.";
+"There are too many files in this archive." = "W tym archiwum jest zbyt wiele plików.";
 "There is already something with this name on the server." = "Na serwerze jest już coś o tej nazwie.";
 "There is no command {0}." = "Nie ma polecenia {0}.";
 "There is no command {0}. Did you mean {1}?" = "Nie ma polecenia {0}. Czy chodzi o {1}?";
@@ -1337,6 +1357,8 @@
 "They can be brought back from the Recycle Bin." = "Można je przywrócić z Kosza.";
 "They go away with it. Undo brings the branch back." = "Znikną razem z nią. Cofnij przywróci gałąź.";
 "They have the same name and size. Nobody compared their content." = "Mają tę samą nazwę i rozmiar. Nikt nie porównał ich zawartości.";
+"This archive can only be read." = "To archiwum jest tylko do odczytu.";
+"This archive needs more memory than an archive may take." = "To archiwum potrzebuje więcej pamięci, niż wolno zająć archiwum.";
 "This branch has no server to work with." = "Ta gałąź nie ma serwera.";
 "This cannot be undone on a server." = "Na serwerze nie da się tego cofnąć.";
 "This cannot be undone." = "Tego nie da się cofnąć.";
@@ -1365,6 +1387,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Ten folder jest repozytorium Git. Żeby pokazać gałęzie i zmiany, potrzebny jest program Git. Jest bezpłatny.";
 "This folder is a repository of its own, so its files are not in this version." = "Ten folder jest osobnym repozytorium, więc jego plików nie ma w tej wersji.";
 "This folder is empty." = "Ten folder jest pusty.";
+"This folder is no longer in the archive." = "Tego folderu nie ma już w archiwum.";
 "This folder is no longer on the phone." = "Tego folderu nie ma już na telefonie.";
 "This folder is no longer on the server." = "Tego folderu nie ma już na serwerze.";
 "This folder is not in a Git repository." = "Ten folder nie należy do repozytorium Git.";
@@ -1376,12 +1399,13 @@
 "This is a Wi-Fi connection, not the cable" = "To połączenie przez Wi-Fi, a nie przez kabel";
 "This is not a SHA-256 list." = "To nie jest lista SHA-256.";
 "This is not a text file." = "To nie jest plik tekstowy.";
-"This is not a ZIP archive." = "To nie jest archiwum ZIP.";
+"This is not an archive that can be opened here." = "To nie jest archiwum, które można tu otworzyć.";
 "This is not correct {0}." = "To nie jest poprawny {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "To jedyna kopia, o której wie program. Druga, na innym dysku, chroni przed jego awarią.";
 "This is what was there at the last look at the server: {0}." = "Według ostatniego sprawdzenia serwera: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "To jest linia tylko dla poleceń git. Potoki i zmienne działają w Terminalu.";
 "This message may not arrive" = "Ta wiadomość może nie dojść";
+"This password does not fit. Try again." = "To hasło nie pasuje. Spróbuj ponownie.";
 "This photo is in the {0} format." = "To zdjęcie jest w formacie {0}.";
 "This photo records where it was taken" = "W tym zdjęciu zapisano, gdzie je zrobiono";
 "This release has no file or no checksum for Windows. Nothing was replaced." = "To wydanie nie ma pliku albo sumy kontrolnej dla Windows. Niczego nie zastąpiono.";
@@ -1397,6 +1421,8 @@
 "This version only copies from phones and changes nothing on them." = "Ta wersja tylko kopiuje z telefonów i niczego w nich nie zmienia.";
 "This video is in the {0} format." = "Ten film jest w formacie {0}.";
 "This video records where it was made" = "W tym filmie zapisano, gdzie go nagrano";
+"This way of compression is not supported." = "Ten sposób kompresji nie jest obsługiwany.";
+"This way of compression is not supported: {0}" = "Ten sposób kompresji nie jest obsługiwany: {0}";
 "This works on local folders only." = "To działa tylko na folderach lokalnych.";
 "This year" = "Ten rok";
 "throw changes away|git" = "odrzuć zmiany";
@@ -1434,10 +1460,13 @@
 "Unlock the phone and tap “Trust” if it asks." = "Odblokuj telefon i stuknij „Zaufaj”, jeśli zapyta.";
 "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”." = "Odblokuj telefon, przeciągnij palcem z góry ekranu, dotknij powiadomienia o USB i wybierz „Przesyłanie plików”. Jeśli zapyta o dostęp, dotknij „Zezwól”.";
 "Unpack" = "Rozpakuj";
-"Unpack all" = "Rozpakuj wszystko";
-"Unpack selected" = "Rozpakuj zaznaczone";
+"Unpack to a Folder" = "Rozpakuj do folderu";
+"Unpack to a New Folder Here" = "Rozpakuj do nowego folderu tutaj";
+"Unpack to Right Panel →" = "Wypakuj do prawego panelu →";
+"Unpack to {0}" = "Rozpakuj obok, do {0}";
+"Unpack to…" = "Rozpakuj do…";
 "Unpacked to: {0}" = "Rozpakowano do: {0}";
-"Unpacking failed." = "Rozpakowanie nie powiodło się.";
+"Unpacked: {0}" = "Po rozpakowaniu: {0}";
 "Unpacking…" = "Rozpakowuję…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "Wyjmij kabel i włóż go ponownie, najlepiej prosto do komputera. Niektóre kable tylko ładują: spróbuj innego.";
 "until {0}" = "do {0}";
@@ -1501,6 +1530,7 @@
 "with this description|git" = "z tym opisem";
 "Without a copy" = "Bez kopii";
 "Without a description" = "Bez opisu";
+"Without a password" = "Bez hasła";
 "without differences in spaces|git" = "bez różnic w spacjach";
 "Without verifying, space on the phone cannot be freed." = "Bez sprawdzenia nie można zwolnić miejsca na telefonie.";
 "word by word|git" = "słowo po słowie";
@@ -1537,6 +1567,7 @@
 "Zoom" = "Powiększ";
 "{0} - files" = "{0} - pliki";
 "{0} cannot be reached. Check the network and try again." = "{0} nie odpowiada. Sprawdź sieć i spróbuj ponownie.";
+"{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "Z archiwum o rozmiarze {1} powstanie {0}. Tak wyglądają archiwa, które szkodzą komputerom. Rozpakować?";
 "{0} did not let Git in. Log in once in a terminal:" = "{0}: odmowa logowania. Zaloguj się raz w terminalu:";
 "{0} free, everything fits" = "{0} wolne, zmieści się wszystko";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "Plik {0} zmienił się w międzyczasie. Obejrzyj zmiany i wybierz fragmenty ponownie.";
@@ -1562,9 +1593,12 @@
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "Repozytorium „{0}” ma własne programy lub ustawienia, które Git uruchomi. Ufasz mu?";
 "“{0}” has not changed since the last commit." = "„{0}” nie zmienił się od ostatniego zatwierdzenia.";
 "“{0}” has {1}. Download it to look at it?" = "„{0}” ma {1}. Pobrać, aby go obejrzeć?";
+"“{0}” has {1}. Unpack it to look at it?" = "„{0}” ma {1}. Rozpakować, żeby obejrzeć?";
 "“{0}” in line {1} does not exist in {2}." = "Znaku „{0}” z wiersza {1} nie ma w {2}.";
+"“{0}” is protected with a password." = "„{0}” jest chronione hasłem.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "„{0}” zmieniono na tym komputerze, a zmiany nie dotarły na serwer {1}.";
 "← Copy to Left Panel" = "← Kopiuj do lewego panelu";
 "← Move to Left Panel" = "← Przenieś do lewego panelu";
 "← to left" = "← do lewego";
+"← Unpack to Left Panel" = "← Wypakuj do lewego panelu";
 "→ to right" = "→ do prawego";

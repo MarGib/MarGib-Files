@@ -22,58 +22,6 @@ public static class ProDialogsService
 {
     // ── Inside a ZIP ──
 
-    private sealed class ZipRow
-    {
-        public string Name { get; set; } = "";
-        public string Size { get; set; } = "";
-        public string Packed { get; set; } = "";
-        public string FileKind => FileEntryItem.KindOf(Path.GetExtension(Name));
-    }
-
-    public static void ShowZipBrowser(Window owner, string archive, string target, string? address = null)
-    {
-        // The files go to a temporary folder first when the target is a server
-        string Shown(string folder) => address == null ? folder : DirectoryReader.Slashed(address) + folder.Substring(target.Length).TrimStart('\\');
-        List<ZipRow> rows;
-        using (var zip = ZipNames.OpenRead(archive))
-            rows = zip.Entries.Where(e => e.Name.Length > 0).OrderBy(e => e.FullName, ProToolsService.NaturalSortComparer.Instance)
-                .Select(e => new ZipRow { Name = e.FullName, Size = FileEntryItem.FormatBytes(e.Length), Packed = FileEntryItem.FormatBytes(e.CompressedLength) }).ToList();
-
-        var win = Ui.Dialog(owner, Path.GetFileName(archive), 780, 540);
-        var table = Ui.Table((T("Name"), "Name", 0), (T("Size"), "Size", 100), (T("Packed"), "Packed", 130));
-        Ui.AddIcons(table);
-        table.ItemsSource = rows;
-        var note = Ui.Note(T("Entries: {0}. Target: {1}", rows.Count, address ?? target));
-
-        async Task Unpack(bool all)
-        {
-            var wanted = all ? null : new HashSet<string>(table.SelectedItems.Cast<ZipRow>().Select(r => r.Name));
-            if (wanted is { Count: 0 }) { note.Text = T("Select a file or folder first."); return; }
-            using var work = FileWorkGate.TryEnter();
-            if (work == null) { note.Text = FileWorkGate.BlockedMessage; return; }
-            note.Text = T("Unpacking…");
-            win.IsEnabled = false;
-            try
-            {
-                string folder = all ? Path.Combine(target, Path.GetFileNameWithoutExtension(archive)) : target;
-                if (all && (Directory.Exists(folder) || File.Exists(folder))) folder = TransferService.FreeName(folder);
-                var skipped = await Task.Run(() => ZipService.Unpack(archive, folder, wanted == null ? null : e => wanted.Contains(e.FullName)));
-                note.Text = T("Unpacked to: {0}", Shown(folder));
-                if (skipped.Count > 0) DialogsService.ShowInfo(win, T("Unpack"), string.Join("\n", skipped.Take(12)), "⚠", "#F59E0B");
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-            {
-                note.Text = T("Unpacking failed.");
-                DialogsService.ShowInfo(win, T("Unpack"), ex.Message, "✕", "#EF4444");
-            }
-            finally { win.IsEnabled = true; }
-        }
-
-        win.Content = Ui.Rows(table, table, Ui.Bottom(note, Ui.Close(win),
-            Ui.Button(win, T("Unpack selected"), async () => await Unpack(false)), Ui.Button(win, T("Unpack all"), async () => await Unpack(true), main: true)));
-        win.ShowDialog();
-    }
-
     // ── Metadata ──
 
     public static void ShowMetadataDialog(Window owner, string path, string? address = null)

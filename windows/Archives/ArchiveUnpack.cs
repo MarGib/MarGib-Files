@@ -69,18 +69,18 @@ public sealed partial class Archive
     /// <summary>More than this, packed 200 times smaller, is hardly ever honest.</summary>
     private const long Huge = 10_000_000_000, HugeRatio = 200;
 
-    /// <summary>The entries at these paths with everything below them; without paths all of them.</summary>
-    public List<ArchiveEntry> Below(ICollection<string> paths)
+    /// <summary>The entries at these paths with everything below them, each with the path that it gets in the target folder. Without paths all of them.</summary>
+    public List<(ArchiveEntry Entry, string Path)> Below(ICollection<string> paths)
     {
-        if (paths.Count == 0) return Entries;
         var chosen = new HashSet<string>(paths, StringComparer.OrdinalIgnoreCase);
-        bool IsChosen(string path)
+        var found = new List<(ArchiveEntry, string)>();
+        foreach (var e in Entries)
         {
-            for (; ; path = path.Substring(0, path.LastIndexOf('/')))
-                if (chosen.Contains(path)) return true;
-                else if (path.IndexOf('/') < 0) return false;
+            if (chosen.Count == 0) { found.Add((e, e.Path)); continue; }
+            for (string path = e.Path; path.Length > 0; path = path.LastIndexOf('/') is > 0 and var at ? path.Substring(0, at) : "")
+                if (chosen.Contains(path)) { found.Add((e, e.Path.Substring(path.LastIndexOf('/') + 1))); break; }
         }
-        return Entries.Where(e => IsChosen(e.Path)).ToList();
+        return found;
     }
 
     private static long SizeOf(IEnumerable<ArchiveEntry> entries) => (long)Math.Min(entries.Sum(e => (decimal)Math.Max(0, e.Size)), long.MaxValue);
@@ -95,28 +95,25 @@ public sealed partial class Archive
         public bool Replaces;
     }
 
-    /// <summary>Unpacks the given entries into a folder, as they lie below <paramref name="top"/> in the archive, all in one go.</summary>
+    /// <summary>Unpacks the given entries to their paths in a folder, all in one go.</summary>
     /// <exception cref="ArchiveException">Nothing was written, for example because there is not enough space.</exception>
-    public Unpacked Unpack(IReadOnlyCollection<ArchiveEntry> entries, string top, string folder, UnpackHelp help, CancellationToken cancel)
+    public Unpacked Unpack(IReadOnlyList<(ArchiveEntry Entry, string Path)> entries, string folder, UnpackHelp help, CancellationToken cancel)
     {
         var result = new Unpacked();
         folder = Path.GetFullPath(folder).TrimEnd('\\');
-        string PlaceOf(ArchiveEntry e) => folder + "\\" + (top.Length > 0 ? e.Path.Substring(top.Length + 1) : e.Path).Replace('/', '\\');
-        var inside = top.Length == 0 ? entries : entries.Where(e => e.Path.StartsWith(top + "/", StringComparison.OrdinalIgnoreCase)).ToList();
+        string PlaceOf(string path) => folder + "\\" + path.Replace('/', '\\');
+        var folders = entries.Where(e => e.Entry.IsFolder).Select(e => (e.Entry, Path: PlaceOf(e.Path))).ToList();
         var files = new SortedDictionary<int, List<Target>>();
-        foreach (var e in inside.Where(e => !e.IsFolder))
+        foreach (var (e, path) in entries.Where(e => !e.Entry.IsFolder))
             if (!e.HasContent) result.Skipped.Add((e.Path, null));
             else
             {
                 if (!files.TryGetValue(e.Source!.Value, out var targets)) files[e.Source.Value] = targets = new();
-                targets.Add(new Target { Entry = e, Path = PlaceOf(e) });
+                targets.Add(new Target { Entry = e, Path = PlaceOf(path) });
             }
-        // Only a whole archive has to tell about them
-        if (entries.Count == Entries.Count) result.Skipped.AddRange(UnsafeNames.Select(n => (n, (Exception?)null)));
-
-        if (Directory.Exists(SafePath.Long(folder)))
+        if (Directory.Exists(DirectoryReader.LongPath(folder)))
         {
-            var clashes = files.Values.SelectMany(t => t).Where(t => System.IO.File.Exists(SafePath.Long(t.Path))).ToDictionary(t => t, t => new ArchiveClash { Entry = t.Entry, Target = t.Path });
+            var clashes = files.Values.SelectMany(t => t).Where(t => System.IO.File.Exists(DirectoryReader.LongPath(t.Path))).ToDictionary(t => t, t => new ArchiveClash { Entry = t.Entry, Target = t.Path });
             if (clashes.Count > 0 && !help.Clashes(clashes.Values.ToList())) throw new OperationCanceledException();
             foreach (var pair in clashes) pair.Key.Replaces = pair.Value.Answer == ClashAnswer.Replace;
             foreach (int number in files.Keys.ToList())
@@ -125,17 +122,17 @@ public sealed partial class Archive
         var written = files.Values.SelectMany(t => t).Select(t => t.Entry).ToList();
         long needed = SizeOf(written);
         string there = folder;
-        while (!Directory.Exists(SafePath.Long(there)) && Path.GetDirectoryName(there) is { } up) there = up;
+        while (!Directory.Exists(DirectoryReader.LongPath(there)) && Path.GetDirectoryName(there) is { } up) there = up;
         if (SafePath.FreeSpace(there) is >= 0 and var free && free < needed) throw new ArchiveException(ArchiveTrouble.NoSpace, $"{needed} {free}");
 
         var work = new Work(this, folder, help, result, needed, written.All(e => e.Size >= 0), cancel);
         try
         {
             work.MakeFolder(folder);
-            foreach (var e in inside.Where(e => e.IsFolder))
+            foreach (var (e, path) in folders)
             {
                 cancel.ThrowIfCancellationRequested();
-                try { work.MakeFolder(PlaceOf(e)); }
+                try { work.MakeFolder(path); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { result.Skipped.Add((e.Path, ex)); }
             }
             work.Files(files);
@@ -143,8 +140,8 @@ public sealed partial class Archive
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException) { result.EndedBy = ex; }
         // Folders get their dates when nothing changes in them any more
         var made = new HashSet<string>(result.Made, StringComparer.OrdinalIgnoreCase);
-        foreach (var e in inside.Where(e => e.IsFolder && e.Time != null && made.Contains(PlaceOf(e))))
-            try { Directory.SetLastWriteTime(SafePath.Long(PlaceOf(e)), e.Time!.Value); }
+        foreach (var (e, path) in folders.Where(f => f.Entry.Time != null && made.Contains(f.Path)))
+            try { Directory.SetLastWriteTime(DirectoryReader.LongPath(path), e.Time!.Value); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
         return result;
     }
@@ -163,6 +160,9 @@ public sealed partial class Archive
         private readonly long _all;
         private long _done, _untilLook = LookEvery;
 
+        /// <summary>Files of two folders of the archive can come to one place, and then none of them replaces the other.</summary>
+        private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
+
         /// <summary>Folders that are no links.</summary>
         private readonly HashSet<string> _safe = new(StringComparer.OrdinalIgnoreCase);
 
@@ -174,11 +174,11 @@ public sealed partial class Archive
             if (_safe.Contains(path)) return;
             bool isInside = path.Length > _root.Length;
             if (isInside) MakeFolder(Path.GetDirectoryName(path)!);
-            var info = new DirectoryInfo(SafePath.Long(path));
+            var info = new DirectoryInfo(DirectoryReader.LongPath(path));
             if (!info.Exists)
             {
-                if (!isInside && Path.GetDirectoryName(path) is { } up && !Directory.Exists(SafePath.Long(up))) MakeOuter(up);
-                Directory.CreateDirectory(SafePath.Long(path));
+                if (!isInside && Path.GetDirectoryName(path) is { } up && !Directory.Exists(DirectoryReader.LongPath(up))) MakeOuter(up);
+                Directory.CreateDirectory(DirectoryReader.LongPath(path));
                 _result.Made.Add(path);
             }
             // The folder itself may be a link: it is the one that the user has chosen. One inside could lead anywhere
@@ -188,8 +188,8 @@ public sealed partial class Archive
 
         private void MakeOuter(string path)
         {
-            if (Path.GetDirectoryName(path) is { } up && !Directory.Exists(SafePath.Long(up))) MakeOuter(up);
-            Directory.CreateDirectory(SafePath.Long(path));
+            if (Path.GetDirectoryName(path) is { } up && !Directory.Exists(DirectoryReader.LongPath(up))) MakeOuter(up);
+            Directory.CreateDirectory(DirectoryReader.LongPath(path));
             _result.Made.Add(path);
         }
 
@@ -260,7 +260,7 @@ public sealed partial class Archive
                 {
                     MakeFolder(Path.GetDirectoryName(target.Path)!);
                     part = PartIn(target.Path);
-                    file = new FileStream(SafePath.Long(part), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1);
+                    file = new FileStream(DirectoryReader.LongPath(part), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !IsFinal(ex)) { failure = ex; }
                 char kind;
@@ -316,7 +316,7 @@ public sealed partial class Archive
             {
                 MakeFolder(Path.GetDirectoryName(target.Path)!);
                 part = PartIn(target.Path);
-                System.IO.File.Copy(SafePath.Long(from), SafePath.Long(part), overwrite: false);
+                System.IO.File.Copy(DirectoryReader.LongPath(from), DirectoryReader.LongPath(part), overwrite: false);
                 Name(part, target);
                 part = "";
             }
@@ -329,10 +329,10 @@ public sealed partial class Archive
         {
             try
             {
-                if (target.Entry.Time is { } time) try { System.IO.File.SetLastWriteTime(SafePath.Long(part), time); } catch (ArgumentException) { }
+                if (target.Entry.Time is { } time) try { System.IO.File.SetLastWriteTime(DirectoryReader.LongPath(part), time); } catch (ArgumentException) { }
                 if (_mark != null) SafePath.Mark(part, _mark);
                 string path = target.Path;
-                bool replaces = target.Replaces && System.IO.File.Exists(SafePath.Long(path));
+                bool replaces = target.Replaces && _written.Add(path) && System.IO.File.Exists(DirectoryReader.LongPath(path));
                 if (replaces) _help.Save(path);
                 while (!SafePath.Move(part, path, replaces))
                 {
@@ -352,28 +352,21 @@ public sealed partial class Archive
 /// <summary>What .NET cannot do with files, or does only with short paths.</summary>
 internal static class SafePath
 {
-    /// <summary>The form of a path that Windows accepts beyond 260 characters.</summary>
-    public static string Long(string path)
-    {
-        if (path.Length < 240 || path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
-        return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path.Substring(2) : @"\\?\" + path;
-    }
-
-    public static bool IsLink(string folder) => new DirectoryEntry("", File.GetAttributes(Long(folder)), 0, 0).IsLink;
+    public static bool IsLink(string folder) => new DirectoryEntry("", File.GetAttributes(DirectoryReader.LongPath(folder)), 0, 0).IsLink;
     public static long FreeSpace(string folder) => GetDiskFreeSpaceExW(folder.TrimEnd('\\') + "\\", out ulong free, out _, out _) ? (long)Math.Min(free, long.MaxValue) : -1;
 
     public static void TryDelete(string path)
     {
-        try { File.Delete(Long(path)); }
+        try { File.Delete(DirectoryReader.LongPath(path)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>False when the name is taken.</summary>
     public static bool Move(string from, string to, bool replaces)
     {
-        if (MoveFileExW(Long(from), Long(to), replaces ? 1 : 0)) return true;
+        if (MoveFileExW(DirectoryReader.LongPath(from), DirectoryReader.LongPath(to), replaces ? 1 : 0)) return true;
         int error = Marshal.GetLastWin32Error();
-        if (!replaces && (error is 80 or 183 || Directory.Exists(Long(to)))) return false;
+        if (!replaces && (error is 80 or 183 || Directory.Exists(DirectoryReader.LongPath(to)))) return false;
         throw new IOException(new Win32Exception(error).Message, unchecked((int)0x80070000) | error);
     }
 
@@ -384,7 +377,7 @@ internal static class SafePath
     /// <summary>What Windows wrote beside a file that was downloaded; null for others.</summary>
     public static byte[]? MarkOf(string path)
     {
-        using var handle = CreateFileW(Long(path) + Zone, 0x80000000, 7, IntPtr.Zero, 3, 0, IntPtr.Zero);
+        using var handle = CreateFileW(DirectoryReader.LongPath(path) + Zone, 0x80000000, 7, IntPtr.Zero, 3, 0, IntPtr.Zero);
         if (handle.IsInvalid) return null;
         using var file = new FileStream(handle, FileAccess.Read);
         var bytes = new byte[4096];
@@ -394,7 +387,7 @@ internal static class SafePath
 
     public static void Mark(string path, byte[] mark)
     {
-        using var handle = CreateFileW(Long(path) + Zone, 0x40000000, 0, IntPtr.Zero, 2, 0, IntPtr.Zero);
+        using var handle = CreateFileW(DirectoryReader.LongPath(path) + Zone, 0x40000000, 0, IntPtr.Zero, 2, 0, IntPtr.Zero);
         if (handle.IsInvalid) return; // disks such as FAT have no place for it
         using var file = new FileStream(handle, FileAccess.Write);
         file.Write(mark, 0, mark.Length);

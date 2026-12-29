@@ -15,6 +15,7 @@
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Název nesmí obsahovat \\ / : * ? \" < > | ani končit tečkou.";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "Nový commit vrátí vše, co změnil „{0}“. V historii zůstanou oba.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Přes kabel telefon nemá koš. Co odstraníte, se nevrátí.";
+"A program in an archive is not started. Unpack it first." = "Program v archivu se nespouští. Nejprve jej rozbalte.";
 "A program on this computer" = "Program v tomto počítači";
 "A quotation mark has no other half." = "Chybí druhá uvozovka.";
 "A repository of its own" = "Samostatný repozitář";
@@ -26,6 +27,7 @@
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Značka dává commitu jméno, například číslo verze. Zůstává v tomto počítači.";
 "a typed command|undo" = "napsaný příkaz";
 "A version from the past can only be read." = "Verzi z minulosti lze jen číst.";
+"A ZIP archive cut into files .z01, .z02 cannot be opened. Join it first with the program that made it." = "Archiv ZIP rozdělený na soubory .z01, .z02 nelze otevřít. Nejprve jej spojte v programu, který jej vytvořil.";
 "about {0} left" = "zbývá asi {0}";
 "Add" = "Přidat";
 "Add to my places" = "Přidat do mých míst";
@@ -112,7 +114,6 @@
 "Bring Back" = "Vrátit zpět";
 "bring back files as they were|git" = "vrátit soubory do původní podoby";
 "Bring Them" = "Stáhnout";
-"Browse Inside ZIP…" = "Prohlížet obsah ZIP…";
 "Cable" = "Kabel";
 "Calculate Folder Sizes" = "Spočítat velikosti složek";
 "Calculate folder sizes automatically" = "Počítat velikosti složek automaticky";
@@ -285,6 +286,7 @@
 "Customize Toolbar…" = "Přizpůsobit panel nástrojů…";
 "Cut" = "Vyjmout";
 "Cut: {0}. Paste with Ctrl+V." = "Vyjmuto: {0}. Vložte pomocí Ctrl+V.";
+"Damaged files: {0}" = "Poškozené soubory: {0}";
 "Dark" = "Tmavý";
 "Dark Ocean" = "Dark Ocean";
 "Data rate" = "Datový tok";
@@ -401,7 +403,6 @@
 "Enter an address that begins with https:// or ssh://, or like git@server:path." = "Zadejte adresu, která začíná https:// nebo ssh://, nebo ve tvaru git@server:cesta.";
 "Enter Full Screen" = "Na celou obrazovku";
 "Enter the server and the share." = "Zadejte server a sdílenou složku.";
-"Entries: {0}. Target: {1}" = "Položky: {0}. Cíl: {1}";
 "Errors" = "Chyby";
 "Errors: {0}. {1}" = "Chyby: {0}. {1}";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Každých 60 s se panely porovnají; kopírování vždy čeká na vaše rozhodnutí.";
@@ -577,6 +578,7 @@
 "It is no longer on the server. Refresh the panel." = "Na serveru už to není. Obnovte panel.";
 "It is no longer on this computer." = "V tomto počítači už to není.";
 "It is not known what will disappear." = "Není známo, co zmizí.";
+"It is remembered only while the archive is open." = "Pamatuje se jen po dobu, kdy je archiv otevřený.";
 "It needs a name, and an address that begins with https:// or a program from this computer." = "Je potřeba název a adresa začínající https:// nebo program v tomto počítači.";
 "It stays on this computer until you push it." = "Zůstane v tomto počítači, dokud to neodešlete.";
 "it will go as one ZIP" = "odejde jako jeden ZIP";
@@ -613,6 +615,7 @@
 "Leave it empty when you log in with a key." = "Nechte prázdné, když se přihlašujete klíčem.";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
 "Leave Out" = "Vynechat";
+"Left out, because their names lead out of the archive: {0}" = "Vynecháno, protože jejich názvy vedou mimo archiv: {0}";
 "left out|Git" = "vynecháno";
 "Left panel" = "Levý panel";
 "Length" = "Délka";
@@ -620,6 +623,7 @@
 "less than a minute" = "méně než minuta";
 "letters" = "písmena";
 "Letters and spaces" = "Písmena a mezery";
+"Letters in Names" = "Písmena v názvech";
 "Light" = "Světlý";
 "Light / dark" = "Světlý / tmavý";
 "Like the system" = "Jako systém";
@@ -713,6 +717,7 @@
 "Name of a branch or a tag, or an identifier" = "Název větve nebo značky, nebo identifikátor";
 "Name of the branch:" = "Název větve:";
 "Name:" = "Název:";
+"Names changed for Windows: {0}" = "Názvy změněné pro Windows: {0}";
 "Network|menu" = "Síť";
 "New Branch from Here…" = "Nová větev odsud…";
 "New Branch…" = "Nová větev…";
@@ -805,9 +810,11 @@
 "onto another commit|git" = "na jiný commit";
 "Open" = "Otevřít";
 "Open a folder of the phone first." = "Nejprve otevřete složku telefonu.";
+"Open Archive" = "Otevřít archiv";
 "Open Changes" = "Otevřít změny";
 "Open folders that differ inside with a double click." = "Složky, které se liší uvnitř, otevřete dvojím kliknutím.";
 "Open in another program" = "Otevřít v jiném programu";
+"Open in Another Program" = "Otevřít v jiném programu";
 "Open in the Editor" = "Otevřít v editoru";
 "Open in the Other Panel" = "Otevřít v druhém panelu";
 "Open on GitHub" = "Otevřít na GitHubu";
@@ -836,6 +843,7 @@
 "Parent folder" = "Nadřazená složka";
 "Parent Folder" = "Nadřazená složka";
 "part of a name or *.jpg" = "část názvu nebo *.jpg";
+"Part {0} is missing." = "Chybí část {0}.";
 "Parts created: {0}" = "Vytvořené části: {0}";
 "Passphrase of the key {0}:" = "Heslo klíče {0}:";
 "Password. There is no way to recover it." = "Heslo. Nelze ho obnovit.";
@@ -895,6 +903,7 @@
 "program" = "program";
 "Programs of this repository" = "Programy tohoto repozitáře";
 "Program…" = "Program…";
+"Protected with a password" = "Chráněno heslem";
 "Protocol:" = "Protokol:";
 "Public, everyone can see" = "Veřejně, uvidí to všichni";
 "Pull from the Server" = "Stáhnout ze serveru";
@@ -1028,7 +1037,6 @@
 "Search the history: words, person, text" = "Hledat v historii: popis, osoba, text";
 "Searching…" = "Hledání…";
 "Select a file in each panel." = "Vyberte soubor v každém panelu.";
-"Select a file or folder first." = "Nejprve vyberte soubor nebo složku.";
 "Select a part such as name.001." = "Vyberte část, například název.001.";
 "Select All" = "Vybrat vše";
 "Select an .mgenc file." = "Vyberte soubor .mgenc.";
@@ -1077,6 +1085,7 @@
 "Show the file" = "Zobrazit soubor";
 "show the history|git" = "ukázat historii";
 "Show the list" = "Zobrazit seznam";
+"Show the password" = "Zobrazit heslo";
 "Show the report" = "Zobrazit zprávu";
 "Show This Folder in the Other Panel" = "Zobrazit tuto složku v druhém panelu";
 "Show Toolbar" = "Zobrazit panel nástrojů";
@@ -1094,6 +1103,7 @@
 "Skip" = "Přeskočit";
 "Skip these" = "Přeskočit tyto";
 "Skip verification" = "Přeskočit ověření";
+"Skipped, because it is not a usual file: {0}" = "Přeskočeno, protože to není běžný soubor: {0}";
 "Smaller subtitles" = "Menší titulky";
 "Smaller text" = "Menší text";
 "So many of these commits are on the server already: {0}. Afterwards they can only be sent by force." = "Tolik z těchto commitů už je na serveru: {0}. Potom je půjde odeslat jen vynuceně.";
@@ -1161,11 +1171,16 @@
 "taken {0}" = "pořízeno {0}";
 "Terminal" = "Terminál";
 "Terminal Here" = "Terminal zde";
+"Test Archive" = "Zkontrolovat archiv";
 "Text" = "Text";
 "text inside files (optional)" = "text uvnitř souborů (nepovinné)";
 "Text size:" = "Velikost textu:";
 "Texts larger than {0} cannot be edited on a server." = "Texty větší než {0} nelze na serveru upravovat.";
 "That would make more than 999 parts. Choose a larger size." = "Vzniklo by víc než 999 částí. Zvolte větší velikost.";
+"The archive could not be read from the disk." = "Archiv se nepodařilo přečíst z disku.";
+"The archive is damaged." = "Archiv je poškozený.";
+"The archive is protected with a password. Refresh the panel to enter it." = "Archiv je chráněn heslem. Obnovte panel a zadejte je.";
+"The archive is whole. All files can be read." = "Archiv je v pořádku. Všechny soubory lze přečíst.";
 "The branch {0} goes away from the server {1}, for everybody who works with it." = "Větev {0} zmizí ze serveru {1}, pro všechny, kdo s ní pracují.";
 "The branch {0} goes away from this computer. All of its commits are on other branches as well." = "Větev {0} zmizí z tohoto počítače. Všechny její commity jsou i na jiných větvích.";
 "The branch {0} has commits that are nowhere else: {1}" = "Větev {0} má commity, které nikde jinde nejsou: {1}";
@@ -1194,6 +1209,7 @@
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
 "The connection with the server was lost." = "Spojení se serverem bylo ztraceno.";
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
+"The content of files in an archive cannot be searched." = "Obsah souborů v archivu nelze prohledávat.";
 "The content of files on a phone cannot be searched." = "V obsahu souborů v telefonu nelze hledat.";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Obsah společných složek ({0}) nebyl porovnán. Udělá to synchronizace.";
 "The copies are on the network or in the cloud, and nobody can check there what is really stored. To free the phone, copy the files to a disk of this computer too." = "Kopie jsou v síti nebo v cloudu a tam nelze zjistit, co se opravdu uložilo. Chcete-li uvolnit telefon, zkopírujte soubory i na disk tohoto počítače.";
@@ -1241,6 +1257,8 @@
 "The other panel shows the same folder." = "Druhý panel ukazuje stejnou složku.";
 "The Other|side" = "Druhé";
 "The panel “{0}” is folded to this strip." = "Panel „{0}“ je sbalený do tohoto proužku.";
+"The part of the program that reads archives is missing. Install the program again." = "Chybí část programu, která čte archivy. Nainstalujte program znovu.";
+"The password is not right." = "Heslo není správné.";
 "The passwords differ." = "Hesla se liší.";
 "The phone did not answer." = "Telefon neodpověděl.";
 "The phone did not send the file to the end." = "Telefon neposlal soubor až do konce.";
@@ -1303,6 +1321,8 @@
 "There are no subtitles in this file." = "V tomto souboru nejsou žádné titulky.";
 "There are no unsent commits that can be put in order." = "Nejsou tu žádné neodeslané commity k uspořádání.";
 "There are six already. Take one away first." = "Už jich je šest. Nejprve jedno odeberte.";
+"There are too many archives in one another." = "Je příliš mnoho archivů vnořených do sebe.";
+"There are too many files in this archive." = "V tomto archivu je příliš mnoho souborů.";
 "There is already something with this name on the server." = "Na serveru už něco s tímto názvem je.";
 "There is no command {0}." = "Příkaz {0} neexistuje.";
 "There is no command {0}. Did you mean {1}?" = "Příkaz {0} neexistuje. Měli jste na mysli {1}?";
@@ -1337,6 +1357,8 @@
 "They can be brought back from the Recycle Bin." = "Dají se obnovit z koše.";
 "They go away with it. Undo brings the branch back." = "Zmizí s ní. Zpět větev vrátí.";
 "They have the same name and size. Nobody compared their content." = "Mají stejný název a velikost. Jejich obsah nikdo neporovnal.";
+"This archive can only be read." = "Tento archiv lze jen číst.";
+"This archive needs more memory than an archive may take." = "Tento archiv potřebuje více paměti, než smí archiv zabrat.";
 "This branch has no server to work with." = "Tato větev nemá server.";
 "This cannot be undone on a server." = "Na serveru to nelze vrátit zpět.";
 "This cannot be undone." = "Tohle nejde vrátit zpět.";
@@ -1365,6 +1387,7 @@
 "This folder is a Git repository. To show its branches and changes, the program Git is needed. It is free." = "Tato složka je repozitář Git. K zobrazení větví a změn je potřeba program Git. Je zdarma.";
 "This folder is a repository of its own, so its files are not in this version." = "Tato složka je samostatný repozitář, proto její soubory v této verzi nejsou.";
 "This folder is empty." = "Tato složka je prázdná.";
+"This folder is no longer in the archive." = "Tato složka už v archivu není.";
 "This folder is no longer on the phone." = "Tato složka už v telefonu není.";
 "This folder is no longer on the server." = "Tato složka už na serveru není.";
 "This folder is not in a Git repository." = "Tato složka není v repozitáři Git.";
@@ -1376,12 +1399,13 @@
 "This is a Wi-Fi connection, not the cable" = "Toto je připojení přes Wi-Fi, ne kabel";
 "This is not a SHA-256 list." = "Toto není seznam SHA-256.";
 "This is not a text file." = "Toto není textový soubor.";
-"This is not a ZIP archive." = "Toto není archiv ZIP.";
+"This is not an archive that can be opened here." = "Toto není archiv, který lze zde otevřít.";
 "This is not correct {0}." = "Toto není správný {0}.";
 "This is the only copy that the program knows about. A second one, on another disk, protects against its failure." = "Toto je jediná kopie, o které program ví. Druhá na jiném disku chrání před jeho poruchou.";
 "This is what was there at the last look at the server: {0}." = "Podle poslední kontroly serveru: {0}.";
 "This line is only for commands of Git. Pipes and variables work in the Terminal." = "Tento řádek je jen pro příkazy git. Roury a proměnné fungují v terminálu.";
 "This message may not arrive" = "Tato zpráva možná nedorazí";
+"This password does not fit. Try again." = "Toto heslo nesedí. Zkuste to znovu.";
 "This photo is in the {0} format." = "Tato fotka je ve formátu {0}.";
 "This photo records where it was taken" = "V této fotce je zapsáno, kde vznikla";
 "This release has no file or no checksum for Windows. Nothing was replaced." = "Toto vydání nemá soubor nebo kontrolní součet pro Windows. Nic nebylo nahrazeno.";
@@ -1397,6 +1421,8 @@
 "This version only copies from phones and changes nothing on them." = "Tato verze z telefonů pouze kopíruje a nic v nich nemění.";
 "This video is in the {0} format." = "Tento film je ve formátu {0}.";
 "This video records where it was made" = "V tomto videu je zapsáno, kde vzniklo";
+"This way of compression is not supported." = "Tento způsob komprese není podporován.";
+"This way of compression is not supported: {0}" = "Tento způsob komprese není podporován: {0}";
 "This works on local folders only." = "Funguje to jen v místních složkách.";
 "This year" = "Letos";
 "throw changes away|git" = "zahodit změny";
@@ -1434,10 +1460,13 @@
 "Unlock the phone and tap “Trust” if it asks." = "Odemkněte telefon a klepněte na „Důvěřovat“, pokud se zeptá.";
 "Unlock the phone, swipe down from the top of the screen, tap the USB message and choose “File transfer”. If it asks for access, tap “Allow”." = "Odemkněte telefon, přejeďte prstem od horního okraje obrazovky, klepněte na zprávu o USB a zvolte „Přenos souborů“. Pokud se zeptá na přístup, klepněte na „Povolit“.";
 "Unpack" = "Rozbalit";
-"Unpack all" = "Rozbalit vše";
-"Unpack selected" = "Rozbalit vybrané";
+"Unpack to a Folder" = "Rozbalit do složky";
+"Unpack to a New Folder Here" = "Rozbalit zde do nové složky";
+"Unpack to Right Panel →" = "Rozbalit do pravého panelu →";
+"Unpack to {0}" = "Rozbalit do: {0}";
+"Unpack to…" = "Rozbalit do…";
 "Unpacked to: {0}" = "Rozbaleno do: {0}";
-"Unpacking failed." = "Rozbalení se nezdařilo.";
+"Unpacked: {0}" = "Po rozbalení: {0}";
 "Unpacking…" = "Rozbalování…";
 "Unplug the cable and plug it in again, best straight into the computer. Some cables only charge: try another one." = "Odpojte kabel a znovu ho připojte, nejlépe přímo do počítače. Některé kabely jen nabíjejí: zkuste jiný.";
 "until {0}" = "do {0}";
@@ -1501,6 +1530,7 @@
 "with this description|git" = "s tímto popisem";
 "Without a copy" = "Bez kopie";
 "Without a description" = "Bez popisu";
+"Without a password" = "Bez hesla";
 "without differences in spaces|git" = "bez rozdílů v mezerách";
 "Without verifying, space on the phone cannot be freed." = "Bez ověření nelze v telefonu uvolnit místo.";
 "word by word|git" = "slovo po slovu";
@@ -1537,6 +1567,7 @@
 "Zoom" = "Změnit velikost";
 "{0} - files" = "{0} - soubory";
 "{0} cannot be reached. Check the network and try again." = "{0} není dostupný. Zkontrolujte síť a zkuste to znovu.";
+"{0} come out of an archive of {1}. Archives that harm computers look like this. Unpack it?" = "Z archivu o velikosti {1} vznikne {0}. Takto vypadají archivy, které škodí počítačům. Rozbalit?";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} nepustil Git dovnitř. Přihlaste se jednou v terminálu:";
 "{0} free, everything fits" = "volno {0}, vejde se všechno";
 "{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} se mezitím změnil. Prohlédněte si změny a vyberte části znovu.";
@@ -1562,9 +1593,12 @@
 "“{0}” has its own programs or settings that Git would run. Do you trust it?" = "„{0}“ má vlastní programy nebo nastavení, které by Git spustil. Důvěřujete mu?";
 "“{0}” has not changed since the last commit." = "„{0}“ se od posledního commitu nezměnil.";
 "“{0}” has {1}. Download it to look at it?" = "„{0}“ má {1}. Stáhnout, abyste si ho prohlédli?";
+"“{0}” has {1}. Unpack it to look at it?" = "„{0}“ má {1}. Rozbalit k prohlédnutí?";
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
+"“{0}” is protected with a password." = "„{0}“ je chráněn heslem.";
 "“{0}” was changed on this computer, and the changes have not reached the server {1}." = "Soubor „{0}“ byl v tomto počítači změněn a změny se nedostaly na server {1}.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";
 "← Move to Left Panel" = "← Přesunout do levého panelu";
 "← to left" = "← doleva";
+"← Unpack to Left Panel" = "← Rozbalit do levého panelu";
 "→ to right" = "→ doprava";

@@ -118,7 +118,7 @@ public static class DirectoryReader
         catch (Win32Exception ex) when (ex.NativeErrorCode != Gone) { return new List<DirectoryEntry>(); }
     }
 
-    private static string LongPath(string path)
+    internal static string LongPath(string path)
     {
         if (path.Length < 248 || path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
         return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path.Substring(2) : @"\\?\" + path;
