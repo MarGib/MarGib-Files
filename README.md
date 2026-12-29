@@ -34,7 +34,7 @@ Written natively for each system.
 |---|---|---|
 | **macOS 13 or newer**<br>Apple Silicon and Intel | [**MarGibFiles-macOS.dmg**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-macOS.dmg)<br>2.6 MB | Drag to Applications, then [allow the first launch](docs/installation.md#macos) |
 | **Windows 10 or 11** | [**MarGibFiles.exe**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles.exe)<br>1.3 MB | None, [one portable file](docs/installation.md#windows) |
-| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.5 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
+| **Ubuntu 24.04 or newer**<br>64-bit Intel and AMD | [**MarGibFiles-Ubuntu-amd64.deb**](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb)<br>1.6 MB | `sudo apt install ./MarGibFiles-Ubuntu-amd64.deb`, [step by step](docs/installation.md#ubuntu) |
 
 > [!IMPORTANT]
 > The app is free and carries no paid Apple or Microsoft signature, so macOS and Windows warn you once. On a Mac: open the app, close the message, then choose **System Settings → Privacy & Security → Open Anyway**. [Step by step](docs/installation.md)
