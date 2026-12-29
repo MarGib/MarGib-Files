@@ -46,6 +46,7 @@ The three versions now have the same functions and the same look: each function 
 
 ### Ubuntu
 
+- **Important fix: deleting a folder on an SFTP server no longer reaches outside of it.** When the folder held a link to another folder, the app also deleted the contents of that other folder. Now only the link is removed. Update before you delete or move folders from a server. Folders on ordinary disks were not affected.
 - A picture over the time bar of the player, and a frame of a video in the preview pane, with a table of data about the file.
 - `Ctrl+1` to `Ctrl+6` sort, `Ctrl+F9` hides the command line and `Ctrl+Shift+F9` the toolbar. When typing does not filter, a letter jumps to a name.
 - A window with all shortcuts and a search (`Shift+F1`), and toolbar buttons in the order you choose.
@@ -91,6 +92,7 @@ The three versions now have the same functions and the same look: each function 
 ### Known issues
 
 - **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. Corrected in 3.2.4.
+- **Ubuntu:** deleting or moving a folder from an SFTP server also deletes the contents of folders that it links to. Earlier versions do the same. Corrected in 3.2.4.
 
 ## 3.2.2
 
