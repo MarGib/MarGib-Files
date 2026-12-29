@@ -81,7 +81,7 @@ Encrypting 200 MB takes 0.9 s and decrypting 0.8 s. When a network disk does not
 - SFTP opens in a console window.
 - Films play with the decoders that Windows has. Films of phones may need HEVC Video Extensions from the Microsoft Store.
 - Color tags are visible only in MarGib Files.
-- Photo import over the cable was tested with a simulated phone.
+- Copying from a phone over the cable was tried on one real phone, a Samsung Galaxy. Other phones and the iPhone were tested only as simulated ones.
 
 ---
 **Author:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)

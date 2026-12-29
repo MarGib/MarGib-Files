@@ -81,7 +81,7 @@ Szyfrowanie 200 MB trwa 0,9 s, a odszyfrowanie 0,8 s. Gdy dysk sieciowy nie odpo
 - SFTP otwiera się w oknie konsoli.
 - Filmy odtwarzają dekodery, które ma Windows. Filmy z telefonów mogą wymagać rozszerzenia HEVC Video Extensions z Microsoft Store.
 - Kolorowe etykiety widać tylko w MarGib Files.
-- Import zdjęć przez kabel sprawdzono na symulowanym telefonie.
+- Kopiowanie z telefonu przez kabel wypróbowano na jednym prawdziwym telefonie, Samsungu Galaxy. Inne telefony i iPhone sprawdzono tylko jako symulowane.
 
 ---
 **Autor:** Mariusz Gibki (MarGib) • [GitHub](https://github.com/MarGib/MarGib-Files) • [Blog: margib.blogspot.com](https://margib.blogspot.com)
