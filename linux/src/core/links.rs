@@ -58,9 +58,13 @@ pub fn real(path: &Path) -> PathBuf {
     path
 }
 
-/// Asks the server itself, because the system remembers its files for a moment.
+/// Asks the server itself, because the system remembers its files for a moment. It asks anew when a file is opened.
 pub fn is_there(path: &Path) -> Result<bool> {
-    let Some(file) = on_server(path)? else { return Ok(path.symlink_metadata().is_ok()) };
+    let Some(file) = on_server(path)? else {
+        let is_file = path.symlink_metadata().map(|info| info.is_file());
+        let is_gone = |e: std::io::Error| matches!(Errno::from_io_error(&e), Some(Errno::NOENT | Errno::STALE));
+        return Ok(is_file.is_ok_and(|is_file| !is_file || !std::fs::File::open(path).is_err_and(is_gone)));
+    };
     match file.query_info("standard::name", OWN, NOTHING) {
         Err(e) if e.matches(gio::IOErrorEnum::NotFound) => Ok(false),
         answer => answer.map(|_| true).map_err(error),
@@ -143,6 +147,11 @@ pub fn delete_alone(path: &Path) -> bool {
 /// folder leads, so the user has to know it before the folder is deleted.
 pub fn is_silent(path: &Path) -> bool {
     path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("smb-share:")) && !is_near(path)
+}
+
+/// Whether a link never looks like the file that it leads to. That is so on disks and on servers with SFTP.
+pub fn are_known(path: &Path) -> bool {
+    path.components().any(|c| c.as_os_str().to_string_lossy().starts_with("sftp:")) || is_near(path)
 }
 
 /// Deletes something on a server, and tells whether the path was on one. A link is removed itself.

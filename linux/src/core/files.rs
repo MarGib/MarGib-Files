@@ -303,6 +303,24 @@ pub fn is_same_file(a: &Path, b: &Path) -> bool {
     x.nlink() == 1 || x.is_dir() || (folder(a) == folder(b) && lower(a) == lower(b))
 }
 
+/// Whether both paths are one folder although the system does not know it: what is made in one cannot be made in the
+/// other again. Only this reaches the server for sure, because the system answers other questions from memory. At worst
+/// an empty folder is left behind.
+pub fn is_hidden_same_folder(a: &Path, b: &Path) -> Result<bool> {
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+    let name = format!(".{:x}{:x}{PART}", std::process::id(), now.as_nanos());
+    let (a, b) = (a.join(&name), b.join(&name));
+    make_folder(&b)?;
+    let second = std::fs::create_dir(&a);
+    // Some servers do not say why they refuse
+    let is_same = second.as_ref().is_err_and(|e| e.kind() == std::io::ErrorKind::AlreadyExists || std::fs::remove_dir(&a).is_ok());
+    if second.is_ok() {
+        let _ = std::fs::remove_dir(&a);
+    }
+    let _ = std::fs::remove_dir(&b);
+    Ok(is_same)
+}
+
 /// Whether both paths are one file although the system does not know it, as through a link on a server. The second
 /// one gets another name for a moment, and then the first one is gone as well.
 pub fn is_hidden_same(a: &Path, b: &Path) -> Result<bool> {

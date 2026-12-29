@@ -141,6 +141,7 @@ impl Job {
             done: 0,
             lost: 0,
             later: Vec::new(),
+            pair: None,
             files: 0,
             files_done: 0,
             started: Instant::now(),
@@ -214,6 +215,8 @@ struct Run<'a> {
     lost: i64,
     /// Files that are copied and have yet to be deleted where they were
     later: Vec<PathBuf>,
+    /// The last two folders between which a file was replaced, and whether they are one
+    pair: Option<(PathBuf, PathBuf, bool)>,
     files: usize,
     files_done: usize,
     started: Instant,
@@ -435,7 +438,7 @@ impl Run<'_> {
             }
         }
         // One file can be on two disks for the system, when a server is this computer or a disk is attached twice
-        if replace && task.info.dev() != task.to.symlink_metadata()?.dev() && files::is_hidden_same(&task.from, &to)? {
+        if replace && task.info.dev() != task.to.symlink_metadata()?.dev() && self.is_itself(&task.from, &to)? {
             return Ok(());
         }
         // The file that is replaced waits in the Trash where its disk has one, otherwise it is swapped in one step
@@ -446,7 +449,7 @@ impl Run<'_> {
             replace = false;
         }
         // Without a Trash nothing would bring the file back if it was the one that is being moved
-        if replace && moves && files::is_hidden_same(&task.from, &to)? {
+        if replace && moves && self.is_itself(&task.from, &to)? {
             return Ok(());
         }
         if let Err(e) = self.put(task, &to, replace) {
@@ -472,6 +475,20 @@ impl Run<'_> {
         }
         let is_target = task.from.metadata().is_ok_and(|m| (m.dev(), m.ino()) == (there.dev(), there.ino()));
         is_target || !(is_near(&task.from) && is_near(&task.to)) && !matches!(links::target(&task.to), Ok(Some(_)))
+    }
+
+    /// Whether a file would replace itself, which the system does not know when it has it under two paths.
+    fn is_itself(&mut self, from: &Path, to: &Path) -> Result<bool> {
+        let (Some(a), Some(b)) = (from.parent(), to.parent()) else { return Ok(false) };
+        if self.pair.as_ref().is_none_or(|(x, y, _)| (x.as_path(), y.as_path()) != (a, b)) {
+            self.pair = Some((a.into(), b.into(), files::is_hidden_same_folder(a, b)?));
+        }
+        let is_one = self.pair.as_ref().is_some_and(|p| p.2);
+        if is_one && from.file_name() == to.file_name() {
+            return Ok(true);
+        }
+        // Capital letters, or a link that looks like a file, can still be the reason
+        Ok((is_one || !(links::are_known(from) && links::are_known(to))) && files::is_hidden_same(from, to)?)
     }
 
     fn put(&mut self, task: &Task, to: &Path, replace: bool) -> Result<()> {
