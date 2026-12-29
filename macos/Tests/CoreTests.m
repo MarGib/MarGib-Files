@@ -279,6 +279,78 @@ static MGAction *Perform(MGAction *action, BOOL undo, BOOL expected) {
     return rest;
 }
 
+/// A link is one small file, wherever it leads, and a file that is reached in two ways is still one file. Neither may cost
+/// anything, on one disk or between two.
+static void TestLinksAndItself(void) {
+    NSArray<NSArray<NSString *> *> *disks = @[@[@"", @"l/here"], @[@"ExFAT", @"l/exfat"], @[@"MS-DOS FAT32", @"l/fat"], @[@"Case-sensitive APFS", @"l/case"]];
+    for (NSArray<NSString *> *disk in disks) {
+        NSString *there = disk[1], *image = [P(there) stringByAppendingPathExtension:@"dmg"];
+        MakeFolder(there);
+        if (disk[0].length && ([MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"create", @"-size", @"60m", @"-fs", disk[0], @"-volname", @"MGLINKS", image] folder:nil input:nil].status
+            || [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"attach", image, @"-nobrowse", @"-mountpoint", P(there)] folder:nil input:nil].status)) { fprintf(stderr, "skipped: no disk image\n"); continue; }
+        NSString *(^at)(NSString *) = ^(NSString *path) { return [there stringByAppendingPathComponent:path]; };
+        BOOL (^isLink)(NSString *) = ^BOOL(NSString *path) { struct stat st; return !lstat(P(path).fileSystemRepresentation, &st) && S_ISLNK(st.st_mode); };
+        void (^link)(NSString *, NSString *) = ^(NSString *to, NSString *path) { unlink(P(path).fileSystemRepresentation); CHECK(!symlink(P(to).fileSystemRepresentation, P(path).fileSystemRepresentation), @"%@", path); };
+        for (NSNumber *conflict in @[@(MGConflictSkip), @(MGConflictReplace), @(MGConflictReplaceOlder), @(MGConflictKeepBoth)]) {
+            for (NSNumber *move in @[@NO, @YES]) {
+                NSString *what = [NSString stringWithFormat:@"%@ %@ %@", there, conflict, move];
+                NSString *n = [NSString stringWithFormat:@"%@%@", conflict, move], *from = [NSString stringWithFormat:@"l/from%@-%@", disk[1].lastPathComponent, n], *to = at(n);
+                NSString *(^in)(NSString *) = ^(NSString *name) { return [from stringByAppendingPathComponent:name]; };
+                NSString *(^out)(NSString *) = ^(NSString *name) { return [to stringByAppendingPathComponent:name]; };
+                // 1. A link to a folder, where a folder of that name is already, also deep inside of a folder.
+                Write(in(@"real/photo.jpg"), @"photo"); Write(in(@"real/deep/more.jpg"), @"more");
+                link(in(@"real"), in(@"trip"));
+                MakeFolder(in(@"album")); link(in(@"real"), in(@"album/trip")); Write(in(@"album/own.txt"), @"own");
+                Write(out(@"trip/theirs.txt"), @"theirs"); Write(out(@"album/trip/theirs.txt"), @"theirs");
+                Transfer(@[in(@"trip"), in(@"album")], to, move.boolValue, conflict.integerValue);
+                CHECK([Read(in(@"real/photo.jpg")) isEqual:@"photo"] && [Read(in(@"real/deep/more.jpg")) isEqual:@"more"], @"%@", what);
+                CHECK([Read(out(@"trip/theirs.txt")) isEqual:@"theirs"] && [Read(out(@"album/trip/theirs.txt")) isEqual:@"theirs"], @"%@", what);
+                CHECK(![MGFileOps exists:P(out(@"trip/photo.jpg"))] && ![MGFileOps exists:P(out(@"album/trip/photo.jpg"))], @"%@", what);
+                CHECK(isLink(in(@"trip")) || (move.boolValue && conflict.integerValue == MGConflictKeepBoth && isLink(out(@"trip (1)"))), @"%@", what);
+                // 2. With a free name the link itself goes, and nothing else.
+                link(in(@"real"), in(@"free"));
+                Transfer(@[in(@"free")], to, move.boolValue, conflict.integerValue);
+                CHECK(isLink(out(@"free")) && isLink(in(@"free")) == !move.boolValue && [Read(in(@"real/photo.jpg")) isEqual:@"photo"], @"%@", what);
+                // 3. A real folder, where a link of that name leads elsewhere: nothing goes through it.
+                Write(in(@"way/a.txt"), @"a"); Write(out(@"elsewhere/b.txt"), @"b");
+                link(out(@"elsewhere"), out(@"way"));
+                Transfer(@[in(@"way")], to, move.boolValue, conflict.integerValue);
+                CHECK(isLink(out(@"way")) && ![MGFileOps exists:P(out(@"elsewhere/a.txt"))] && [Read(out(@"elsewhere/b.txt")) isEqual:@"b"], @"%@", what);
+                CHECK([Read(in(@"way/a.txt")) isEqual:@"a"] || [Read(out(@"way (1)/a.txt")) isEqual:@"a"], @"%@", what);
+                // 4. The same folder in both panels: through a link, and with other capitals.
+                Write(out(@"same/file.txt"), @"only one"); Write(out(@"same/folder/x.txt"), @"x");
+                link(out(@"same"), out(@"alias"));
+                for (NSString *way in @[@"alias", @"SAME"]) {
+                    if (![MGFileOps exists:P(out(way))]) continue;   // a disk where capitals matter
+                    for (NSString *start in @[@"same", way]) {
+                        NSString *end = [start isEqualToString:way] ? @"same" : way;
+                        struct stat before, after;
+                        lstat(P(out(@"same/file.txt")).fileSystemRepresentation, &before);
+                        CHECK(![MGTransfer conflictsOf:@[P(out([start stringByAppendingPathComponent:@"file.txt"]))] in:P(out(end))].count, @"%@", what);
+                        MGJob *job = Transfer(@[out([start stringByAppendingPathComponent:@"file.txt"]), out([start stringByAppendingPathComponent:@"folder"])], out(end), move.boolValue, conflict.integerValue);
+                        lstat(P(out(@"same/file.txt")).fileSystemRepresentation, &after);
+                        CHECK([Read(out(@"same/file.txt")) isEqual:@"only one"] && [Read(out(@"same/folder/x.txt")) isEqual:@"x"] && before.st_ino == after.st_ino, @"%@ %@", what, way);
+                        for (MGStep *s in job.action.steps) CHECK(s->kind != MGStepTrashed && s->kind != MGStepMoved, @"%@ %@", what, way);
+                    }
+                }
+                // A link onto the file that it leads to.
+                Write(out(@"own/file.txt"), @"only one"); link(out(@"own/file.txt"), in(@"file.txt"));
+                MGJob *onto = Transfer(@[in(@"file.txt")], out(@"own"), move.boolValue, conflict.integerValue);
+                CHECK([Read(out(@"own/file.txt")) isEqual:@"only one"], @"%@", what);
+                for (MGStep *s in onto.action.steps) CHECK(s->kind != MGStepTrashed, @"%@", what);
+                unlink(P(in(@"file.txt")).fileSystemRepresentation);
+                // 5. Empty files have no place on some disks, and must not be taken for one another.
+                Write(in(@"empty.txt"), @""); Write(out(@"other/empty.txt"), @""); Write(out(@"empties/one.txt"), @""); Write(out(@"empties/deeper/one.txt"), @"");
+                Transfer(@[out(@"empties/one.txt")], out(@"empties/deeper"), move.boolValue, conflict.integerValue);
+                CHECK([MGFileOps exists:P(out(@"empties/deeper/one.txt"))], @"%@", what);
+                if (move.boolValue && conflict.integerValue == MGConflictReplace) CHECK(![MGFileOps exists:P(out(@"empties/one.txt"))], @"%@", what);
+            }
+        }
+        if (disk[0].length) [MGProcess run:@"/usr/bin/hdiutil" arguments:@[@"detach", P(there), @"-force"] folder:nil input:nil];
+    }
+    CheckNoTemporaryFiles();
+}
+
 /// Another volume, where neither cloning nor renaming works. Skipped when a disk image cannot be attached.
 static void TestOtherVolume(void) {
     NSString *image = P(@"disk.dmg"), *mount = P(@"disk");
@@ -1303,7 +1375,7 @@ int main(void) {
         TestUndo();
         TestTree();
         TestSearchKeys(); TestSizes(); TestCopy(); TestInside();
-        TestMove(); TestOtherVolume(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
+        TestMove(); TestOtherVolume(); TestLinksAndItself(); TestWrite(); TestFileOps(); TestSubtitles(); TestTools(); TestSpeedLimit();
         TestSearchAndDuplicates(); TestCompare(); TestArchive(); TestShell(); TestRemote(); TestKeychain();
         TestFileCount(); TestUpdate();
         CHECK([L(@"No such text|context") isEqualToString:@"No such text"] && [[MGLanguage nameOf:@"pl"] isEqualToString:@"Polski"]);

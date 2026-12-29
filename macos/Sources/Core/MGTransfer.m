@@ -108,6 +108,7 @@ static os_unfair_lock gate = OS_UNFAIR_LOCK_INIT;
     NSString *current;
     NSString *asideName;
     NSString *aside;                          // the file being replaced, on a disk without a Trash
+    NSMutableDictionary<NSString *, NSNumber *> *twins;   // pairs of folders, and whether they are one
     NSMutableArray<MGLeftover *> *leftovers;  // originals of a move to another disk, in the order of their deletion
     int64_t unsaved;                          // bytes of their copies that the disk may still hold in its memory
 }
@@ -223,6 +224,21 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     if (move) [job.action moved:src to:dst]; else [job.action created:dst];
 }
 
+static NSError *IsItself(NSString *path) { return MGError([NSString stringWithFormat:L(@"%@: source and destination are the same"), path.lastPathComponent]); }
+
+/// A disk that is reached in two ways, such as a shared folder that was connected twice, has other numbers for the same file. Moving
+/// it onto itself would delete the only one. Files that differ are not the same, so the disks are seldom asked.
+- (MGTwins)twins:(NSString *)src :(struct stat)from :(NSString *)dst :(struct stat)to {
+    struct statfs a, b;
+    BOOL alike = from.st_size == to.st_size && from.st_mode == to.st_mode && from.st_mtimespec.tv_sec == to.st_mtimespec.tv_sec;
+    if (!alike && !statfs(src.fileSystemRepresentation, &a) && !statfs(dst.fileSystemRepresentation, &b) && (a.f_flags & b.f_flags & MNT_LOCAL)) return MGTwinsNo;
+    NSString *one = src.stringByDeletingLastPathComponent, *other = dst.stringByDeletingLastPathComponent, *pair = [NSString stringWithFormat:@"%@\n%@", one, other];
+    twins = twins ?: [NSMutableDictionary dictionary];
+    if (!twins[pair]) twins[pair] = @([MGFileOps make:^BOOL(NSString *n) { return !mkdir([other stringByAppendingPathComponent:n].fileSystemRepresentation, 0700); }
+        takeOther:^BOOL(NSString *n) { return !rmdir([one stringByAppendingPathComponent:n].fileSystemRepresentation); } take:^BOOL(NSString *n) { return !rmdir([other stringByAppendingPathComponent:n].fileSystemRepresentation); }]);
+    return twins[pair].unsignedCharValue;
+}
+
 /// Copies or moves one item, merging folders. YES when everything inside went through.
 - (BOOL)process:(NSString *)src to:(NSString *)dst {
     if (![job proceed]) return NO;
@@ -231,7 +247,13 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
     BOOL exists = !lstat(dst.fileSystemRepresentation, &to);
 
     if (exists && from.st_dev == to.st_dev && from.st_ino == to.st_ino) {
-        [job report:MGError([NSString stringWithFormat:L(@"%@: source and destination are the same"), src.lastPathComponent])];
+        [job report:IsItself(src)];
+        return NO;
+    }
+    // A link in the place of the file that it leads to would lead to itself.
+    struct stat led;
+    if (exists && S_ISLNK(from.st_mode) && !stat(src.fileSystemRepresentation, &led) && led.st_dev == to.st_dev && led.st_ino == to.st_ino && conflict != MGConflictSkip) {
+        [job report:IsItself(src)];
         return NO;
     }
     BOOL merge = exists && S_ISDIR(from.st_mode) && S_ISDIR(to.st_mode);
@@ -243,6 +265,9 @@ static int CopyProgress(int what, int stage, copyfile_state_t state, const char 
             return NO;
         }
     }
+    MGTwins one = exists && move ? [self twins:src :from :dst :to] : MGTwinsNo;
+    if (one == MGTwinsYes) return NO;   // it is where it was to go
+    if (one == MGTwinsDoubt) { [job report:MGPosixError(EACCES, dst.stringByDeletingLastPathComponent)]; return NO; }
     if (move && !merge) {
         BOOL oneVolume = !exists || from.st_dev == to.st_dev, replaced = exists && oneVolume && [self makeRoomAt:dst];
         if (oneVolume && [MGFileOps rename:src to:dst error:nil]) { if (replaced) [self forgetOld]; [job.action moved:src to:dst]; return YES; }
@@ -484,6 +509,8 @@ static void FindClashes(NSString *path, NSString *target, NSUInteger most, NSMut
             if (same && move) continue;
             NSString *name = p.lastPathComponent.precomposedStringWithCanonicalMapping.lowercaseString;
             BOOL taken = !lstat(target.fileSystemRepresentation, &dst);
+            // A copy beside itself makes sense, a new name after a move does not.
+            if (taken && move && conflict == MGConflictKeepBoth && !lstat(p.fileSystemRepresentation, &src) && [w twins:p :src :target :dst] == MGTwinsYes) continue;
             if (same || conflict == MGConflictKeepBoth || (taken && ([arrived containsObject:@(dst.st_ino)] || [arrived containsObject:name]))) { target = [MGFileOps freePathFor:target]; taken = NO; }
             [w process:p to:target];
             if (!lstat(target.fileSystemRepresentation, &src) && (!taken || src.st_ino != dst.st_ino || S_ISDIR(src.st_mode))) [arrived addObjectsFromArray:@[@(src.st_ino), name]];

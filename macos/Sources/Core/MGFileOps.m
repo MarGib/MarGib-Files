@@ -36,6 +36,13 @@ NSError *MGPosixError(int code, NSString *path) {
         && x.st_dev == y.st_dev && x.st_ino == y.st_ino;
 }
 
++ (MGTwins)make:(BOOL (^)(NSString *))make takeOther:(BOOL (^)(NSString *))other take:(BOOL (^)(NSString *))take {
+    NSString *name = [@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString];
+    if (!make(name)) return MGTwinsDoubt;
+    BOOL same = other(name), was = take(name);
+    return same == was ? MGTwinsDoubt : same ? MGTwinsYes : MGTwinsNo;
+}
+
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor {
     struct stat top, st;
     if (stat(ancestor.fileSystemRepresentation, &top)) return NO;
