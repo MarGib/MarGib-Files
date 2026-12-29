@@ -148,6 +148,10 @@ impl Table {
             if let Some(check) = item.child().and_downcast::<gtk::CheckButton>() {
                 check.set_active(is_on);
                 check.set_visible(has(row));
+                if let Some(texts) = item.item().and_downcast::<glib::BoxedAnyObject>() {
+                    let texts = texts.borrow::<Row>();
+                    check.update_property(&[gtk::accessible::Property::Label(&texts.join(" "))]);
+                }
                 shown.borrow_mut().insert(row, check);
             }
         });

@@ -372,6 +372,7 @@ impl Conflicts {
                 row.append(&folder);
             }
             let row = gtk::ListBoxRow::builder().child(&row).tooltip_text(file.path.to_string_lossy()).sensitive(!is_done).build();
+            row.update_property(&[gtk::accessible::Property::Label(&format!("{} {}", file.path.display(), if *is_done { "✓" } else { "!" }))]);
             self.list.append(&row);
         }
         let files = self.files.borrow();

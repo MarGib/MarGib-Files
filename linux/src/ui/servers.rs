@@ -654,7 +654,7 @@ impl Form {
             let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
             row.append(&label(&site.name, "name"));
             row.append(&label(&format!("{}  {}", site.protocol, site.host), "small"));
-            self.list.append(&row);
+            super::add_row(&self.list, &row, &format!("{} {} {}", site.name, site.protocol, site.host));
         }
         let at = selected.and_then(|name| self.sites.borrow().iter().position(|s| s.name == name));
         if let Some(row) = at.and_then(|n| self.list.row_at_index(n as i32)) {

@@ -124,6 +124,7 @@ impl DiffPane {
         self.boxes.borrow_mut().clear();
         self.head.set_visible(true);
         self.name.set_text(&change.path.to_string_lossy());
+        self.view.update_property(&[gtk::accessible::Property::Label(&change.path.to_string_lossy())]);
         let count = |kind: Kind| diff.lines.iter().filter(|l| l.kind == kind).count();
         let (added, removed) = (count(Kind::Added), count(Kind::Removed));
         self.added.set_text(&if added > 0 { format!("+{added}") } else { String::new() });

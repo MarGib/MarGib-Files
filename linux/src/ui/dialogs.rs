@@ -158,6 +158,7 @@ pub async fn ask(
         content.append(&text(prompt));
     }
     let field = gtk::Entry::builder().text(suggestion).css_classes(["field"]).build();
+    field.update_property(&[gtk::accessible::Property::Label(if prompt.is_empty() { title } else { prompt })]);
     content.append(&field);
     let problem = label("", "problem");
     problem.set_visible(false);

@@ -133,6 +133,13 @@ pub fn set_tip(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>), text: &s
     widget.update_property(&[gtk::accessible::Property::Label(text)]);
 }
 
+/// A row of a list, with the name that a screen reader says.
+pub fn add_row(list: &gtk::ListBox, child: &impl IsA<gtk::Widget>, name: &str) {
+    let row = gtk::ListBoxRow::builder().child(child).build();
+    row.update_property(&[gtk::accessible::Property::Label(name)]);
+    list.append(&row);
+}
+
 pub fn label(text: &str, class: &str) -> gtk::Label {
     gtk::Label::builder().label(text).css_classes([class]).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build()
 }
@@ -525,6 +532,7 @@ impl App {
             set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
         }
         self.command.set_placeholder_text(Some(t("Command, or cd folder")));
+        self.command.update_property(&[gtk::accessible::Property::Label(t("Command, or cd folder"))]);
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
             if panel.is_empty() {
