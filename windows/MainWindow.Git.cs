@@ -213,6 +213,7 @@ public partial class MainWindow
             AddProject(state);
         }
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+        window.TakeFolder(ActiveTab.Path);
         window.Activate();
         return window;
     }

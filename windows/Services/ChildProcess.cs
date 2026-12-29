@@ -35,14 +35,15 @@ internal sealed class ChildProcess : IDisposable
     /// <param name="onLine">Gets every line of the second output, also those that replace one another.</param>
     /// <param name="most">How much of the first output is kept; null when <see cref="Output"/> is read instead.</param>
     /// <param name="isHelper">It ends together with this program, and has no console: ssh would wait for ever for an answer in one that nobody sees. Git needs one, or it could not be asked to stop.</param>
-    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper)
+    /// <param name="tell">Gets both outputs in the order in which they come, and nothing of them is kept.</param>
+    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper, Action<byte[], int>? tell = null)
     {
         var (stdin, read) = isHelper ? QuietPipe() : UsualPipe();
         var stdout = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, isHelper ? 1 << 18 : 1 << 16);
         var stderr = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, 1 << 16);
         try
         {
-            var handles = new[] { read, stdout.ClientSafePipeHandle, stderr.ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
+            var handles = new[] { read, stdout.ClientSafePipeHandle, (tell == null ? stderr : stdout).ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
             (_process, _job, _id) = Start(program, arguments, folder, environment, handles, isHelper);
         }
         catch
@@ -57,7 +58,7 @@ internal sealed class ChildProcess : IDisposable
             stderr.DisposeLocalCopyOfClientHandle();
         }
         (Input, _isHelper) = (stdin, isHelper);
-        if (most is { } kept) _out = new Reader(stdout, kept, null);
+        if (most is { } kept) _out = new Reader(stdout, kept, null, tell);
         else Output = stdout;
         _err = new Reader(stderr, isHelper ? 1 << 16 : 1 << 20, onLine);
     }
@@ -129,9 +130,9 @@ internal sealed class ChildProcess : IDisposable
     /// <param name="limit">In milliseconds; -1 for none.</param>
     /// <param name="isGentle">Something may be half done, so the program is asked to stop and gets time for it.</param>
     internal static (int Code, byte[] Out, string Err, End End) Run(string program, string arguments, string folder, IDictionary<string, string> environment,
-        byte[] input, int most, int limit, bool isGentle, CancellationToken cancel, Action<string>? onLine)
+        byte[] input, int most, int limit, bool isGentle, CancellationToken cancel, Action<string>? onLine, Action<byte[], int>? tell = null)
     {
-        using var child = new ChildProcess(program, arguments, folder, environment, most, onLine, false);
+        using var child = new ChildProcess(program, arguments, folder, environment, most, onLine, false, tell);
         child.Send(input);
         var clock = Stopwatch.StartNew();
         var end = End.ByItself;
@@ -172,17 +173,17 @@ internal sealed class ChildProcess : IDisposable
         private readonly Thread _thread;
         private readonly int _most;
 
-        public Reader(Stream pipe, int most, Action<string>? onLine)
+        public Reader(Stream pipe, int most, Action<string>? onLine, Action<byte[], int>? tell = null)
         {
             _most = most;
             _thread = new Thread(() =>
             {
-                using (pipe) Read(pipe, onLine);
+                using (pipe) Read(pipe, onLine, tell);
             }) { IsBackground = true };
             _thread.Start();
         }
 
-        private void Read(Stream pipe, Action<string>? onLine)
+        private void Read(Stream pipe, Action<string>? onLine, Action<byte[], int>? tell)
         {
             var part = new byte[1 << 16];
             var line = new List<byte>();
@@ -190,6 +191,11 @@ internal sealed class ChildProcess : IDisposable
             {
                 for (int size; (size = pipe.Read(part, 0, part.Length)) > 0;)
                 {
+                    if (tell != null)
+                    {
+                        tell(part, size);
+                        continue;
+                    }
                     lock (_kept)
                         if (_kept.Length <= _most)
                         {
@@ -250,13 +256,16 @@ internal sealed class ChildProcess : IDisposable
         IntPtr size = IntPtr.Zero;
         InitializeProcThreadAttributeList(IntPtr.Zero, 1, 0, ref size);
         IntPtr attributes = Marshal.AllocHGlobal(size), text = Marshal.StringToHGlobalUni(block.ToString());
-        var pinned = GCHandle.Alloc(handles, GCHandleType.Pinned);
+        // The same one twice would be refused
+        var pinned = GCHandle.Alloc(handles.Distinct().ToArray(), GCHandleType.Pinned);
         try
         {
             Check(InitializeProcThreadAttributeList(attributes, 1, 0, ref size));
-            Check(UpdateProcThreadAttribute(attributes, 0, handleList, pinned.AddrOfPinnedObject(), new IntPtr(IntPtr.Size * handles.Length), IntPtr.Zero, IntPtr.Zero));
+            Check(UpdateProcThreadAttribute(attributes, 0, handleList, pinned.AddrOfPinnedObject(), new IntPtr(IntPtr.Size * handles.Distinct().Count()), IntPtr.Zero, IntPtr.Zero));
             var info = new StartupInfo { Flags = useHandles, StdIn = handles[0], StdOut = handles[1], StdErr = handles[2], Attributes = attributes };
             info.Size = Marshal.SizeOf(info);
+            // Whoever started this program may have switched off Ctrl+C, and Git would inherit it and could not be asked to stop
+            SetConsoleCtrlHandler(null, false);
             IntPtr job = CreateJobObjectW(IntPtr.Zero, null);
             if (isHelper)
             {
@@ -356,5 +365,5 @@ internal sealed class ChildProcess : IDisposable
     [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool AttachConsole(uint process);
     [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool FreeConsole();
     [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GenerateConsoleCtrlEvent(uint what, uint group);
-    [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetConsoleCtrlHandler(ConsoleHandler handler, [MarshalAs(UnmanagedType.Bool)] bool add);
+    [DllImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool SetConsoleCtrlHandler(ConsoleHandler? handler, [MarshalAs(UnmanagedType.Bool)] bool add);
 }

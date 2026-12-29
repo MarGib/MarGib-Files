@@ -171,7 +171,7 @@ public sealed class GitState
 /// <summary>What the windows of Git remember. The main window keeps it with the other preferences.</summary>
 public static class GitOptions
 {
-    public static double WindowWidth = 1366, WindowHeight = 720, LeftWidth = 206, FilesWidth = 380, DetailsWidth = 500, DiffFilesWidth = 240;
+    public static double WindowWidth = 1366, WindowHeight = 720, LeftWidth = 206, FilesWidth = 380, DetailsWidth = 500, DiffFilesWidth = 240, OutputHeight = 230;
 
     /// <summary>Null as long as the width of the window decides.</summary>
     public static bool? SideBySide;
@@ -190,11 +190,12 @@ public static class GitOptions
 
     public static string Widths
     {
-        get => string.Join(",", new[] { WindowWidth, WindowHeight, LeftWidth, FilesWidth, DetailsWidth, DiffFilesWidth }.Select(w => Math.Round(w).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        get => string.Join(",", new[] { WindowWidth, WindowHeight, LeftWidth, FilesWidth, DetailsWidth, DiffFilesWidth, OutputHeight }.Select(w => Math.Round(w).ToString(System.Globalization.CultureInfo.InvariantCulture)));
         set
         {
             var w = value.Split(',').Select(p => double.TryParse(p, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out double d) ? d : 0).ToArray();
-            if (w.Length == 6 && w.All(x => x is >= 100 and <= 8000)) (WindowWidth, WindowHeight, LeftWidth, FilesWidth, DetailsWidth, DiffFilesWidth) = (Math.Max(900, w[0]), Math.Max(560, w[1]), w[2], w[3], w[4], w[5]);
+            if (w.Length is 6 or 7 && w.All(x => x is >= 100 and <= 8000)) (WindowWidth, WindowHeight, LeftWidth, FilesWidth, DetailsWidth, DiffFilesWidth) = (Math.Max(900, w[0]), Math.Max(560, w[1]), w[2], w[3], w[4], w[5]);
+            if (w.Length == 7) OutputHeight = w[6];
         }
     }
 
@@ -718,8 +719,9 @@ public static partial class GitService
         public void Put(string path)
         {
             if (!FileSystemService.HasRecycleBin(path)) throw new IOException(T("This disk has no Recycle Bin."));
-            FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
-            if (File.Exists(path)) throw new IOException(path);
+            if (Directory.Exists(path)) FileSystem.DeleteDirectory(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            else FileSystem.DeleteFile(path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            if (File.Exists(path) || Directory.Exists(path)) throw new IOException(path);
         }
 
         public void Restore(string path) => RecycleBin.Restore(path);

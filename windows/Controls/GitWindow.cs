@@ -90,7 +90,7 @@ internal sealed partial class GitWindow : Window
     private readonly GitShelfView _shelf;
     private readonly GitConflictView _conflicts;
     private readonly Border _leftCard, _middleCard, _rightCard;
-    private readonly Grid _body = new() { Margin = new Thickness(16, 0, 16, 16) };
+    private readonly Grid _body = new() { Margin = new Thickness(16, 0, 16, 10) };
     private readonly GridSplitter _leftSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch }, _middleSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
     private Page _page;
     private bool _isLeftOpen;
@@ -200,7 +200,7 @@ internal sealed partial class GitWindow : Window
         var pages = new Grid();
         foreach (UIElement part in new UIElement[] { _body, _conflicts.Root, _note }) pages.Children.Add(part);
         root.Children.Add(pages);
-        Content = root;
+        Content = MakeLine(root);
 
         PreviewKeyDown += OnKey;
         PreviewMouseDown += (_, e) => { if (_isLeftOpen && !_leftCard.IsMouseOver && !_badge.IsMouseOver) OpenLeft(false); };
@@ -342,6 +342,7 @@ internal sealed partial class GitWindow : Window
     {
         _badge.Show(_state);
         ShowButtons();
+        RefreshLine();
         string notice = _state.Problem != null ? GitService.TextOf(_state, _state.Problem) : "";
         _ = _conflicts.RefreshAsync(GitAdvisor.For(_state.Status, _state.Place.Unfinished, false) is GitAdvice.Resolve or GitAdvice.Finish);
         _notice.Text = notice;
@@ -448,6 +449,7 @@ internal sealed partial class GitWindow : Window
     {
         var mods = Keyboard.Modifiers;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (LineKey(key, mods)) { e.Handled = true; return; }
         switch (key)
         {
             case Key.Escape when mods == ModifierKeys.None:
@@ -468,6 +470,7 @@ internal sealed partial class GitWindow : Window
             case Key.F when mods == ModifierKeys.Control: Open(Page.History); _history.FocusSearch(); break;
             case Key.F when mods == (ModifierKeys.Control | ModifierKeys.Shift): OpenLeft(true); _branches.FocusSearch(); break;
             case Key.E when mods == ModifierKeys.Control: if (_page == Page.History) _history.OpenDiff(); else if (_page == Page.Changes) OpenDiff(); else _shelf.OpenDiff(); break;
+            case Key.L when mods == ModifierKeys.Control: FocusLine(); break;
             case Key.F5: _known = ""; _state.Ask(now: true); if (_isHistoryRead) _history.Reload(); break;
             case Key.F6: NextPart(mods == ModifierKeys.Shift); break;
             case Key.Enter when mods == ModifierKeys.Control && _page == Page.Changes: if (_commit.IsEnabled) _ = CommitAsync(false); break;
@@ -490,8 +493,10 @@ internal sealed partial class GitWindow : Window
         {
             (_leftCard, () => { OpenLeft(true); if (_branches.Rows.Items.Count > 0) { if (_branches.Rows.SelectedItem == null) _branches.Rows.SelectedIndex = Math.Min(1, _branches.Rows.Items.Count - 1); Ui.FocusRow(_branches.Rows); } else _branches.FocusSearch(); }),
             (middle, focusList),
-            (_rightCard, focusView)
+            (_rightCard, focusView),
+            (_lineField, FocusLine)
         };
+        if (_pane.IsVisible && _output.IsVisible) parts.Add((_pane, () => _output.Focus()));
         int now = parts.FindIndex(p => p.Part.IsKeyboardFocusWithin);
         if (now == 0) OpenLeft(false);
         parts[((now < 0 ? isBack ? 0 : -1 : now) + (isBack ? parts.Count - 1 : 1)) % parts.Count].Focus();

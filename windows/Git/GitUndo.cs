@@ -226,6 +226,7 @@ public sealed partial class GitRepository
     public GitWay WayBack(GitPoint step)
     {
         if (step.Operation == GitOperation.DropStash) return GitWay.Free;
+        if (step.Operation == GitOperation.Typed) return WayBefore(step);
         bool isHere = step.Reference == Present;
         string now = TargetOf(step.Reference) ?? "";
         // After a break the branch can stand anywhere, so only what no server has may go
@@ -245,7 +246,7 @@ public sealed partial class GitRepository
         if (way is not (GitWay.Free or GitWay.Broken)) throw new GitException(GitReason.Unknown);
         // Another program may have been faster
         var now = CommitsAt(Chain, step.Reference);
-        if (now[0] != step.Newest || step.After != null && step.Operation != GitOperation.DropStash && (now[1] ?? "") != step.After) throw new GitException(GitReason.Unknown);
+        if (now[0] != step.Newest || step.After != null && step.Operation is not (GitOperation.DropStash or GitOperation.Typed) && (now[1] ?? "") != step.After) throw new GitException(GitReason.Unknown);
         string? words = null;
         switch (step.Operation)
         {
@@ -272,7 +273,7 @@ public sealed partial class GitRepository
             case GitOperation.DropStash:
                 Act("stash", "store", "--quiet", "-m", step.More, step.Copy ?? throw new GitException(GitReason.Unknown)).Run();
                 break;
-            case GitOperation.Typed: throw new GitException(GitReason.Unknown);
+            case GitOperation.Typed: GoBefore(step); break;
             default: // keeps changes that are not recorded, or refuses and touches nothing
                 Act("reset", "--quiet", "--keep", step.Before, "--").Run();
                 break;

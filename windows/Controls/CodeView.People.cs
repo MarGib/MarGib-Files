@@ -22,7 +22,7 @@ internal sealed partial class CodeView
     private DispatcherTimer? _tipWait;
     private int _tipLine = -1;
 
-    /// <summary>A line of the column was clicked; tells the identifier of its commit.</summary>
+    /// <summary>A line of the column, or an identifier in an output, was clicked; tells the commit.</summary>
     public event Action<string>? CommitWanted;
 
     public GitBlame? People

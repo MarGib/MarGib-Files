@@ -249,6 +249,12 @@ internal sealed class GitCall
     /// <summary>There is no repository yet.</summary>
     public bool IsOutside;
 
+    /// <summary>The folder of the repository, for a call in a folder inside of it.</summary>
+    public string? Top;
+
+    /// <summary>Gets everything that Git prints, as it comes; nothing of it is kept then.</summary>
+    public Action<byte[], int>? Tell;
+
     public CancellationToken Cancel = CancellationToken.None;
     public Action<GitProgress>? OnProgress;
 
@@ -335,7 +341,7 @@ internal sealed class GitCall
     private void CheckAbove()
     {
         if (IsOutside) return;
-        string above = Path.GetDirectoryName(_folder) ?? "";
+        string above = Path.GetDirectoryName(Top ?? _folder) ?? "";
         // A semicolon divides the folders that Git may not enter, and it never stops at the top of a disk
         if (above.Contains(";") || above.Length == 3 && (Directory.Exists(above + ".git") || File.Exists(above + ".git"))) CheckTop();
     }
@@ -344,7 +350,7 @@ internal sealed class GitCall
     {
         get
         {
-            var all = _repository.Program.Environment(IsOutside ? "" : Path.GetDirectoryName(_folder) ?? "", _access == GitAccess.Look);
+            var all = _repository.Program.Environment(IsOutside ? "" : Path.GetDirectoryName(Top ?? _folder) ?? "", _access == GitAccess.Look);
             foreach (var pair in More) all[pair.Key] = pair.Value;
             return all;
         }
@@ -366,7 +372,7 @@ internal sealed class GitCall
         Action<string>? onLine = OnProgress == null ? null : line => { if (GitProgress.Parse(line) is { } p) OnProgress(p); };
         try
         {
-            var (code, bytes, errors, end) = ChildProcess.Run(_repository.Program.Path, Line(arguments), _folder, Surroundings, _input.ToArray(), Most, Limit, _access != GitAccess.Look, Cancel, onLine);
+            var (code, bytes, errors, end) = ChildProcess.Run(_repository.Program.Path, Line(arguments), _folder, Surroundings, _input.ToArray(), Most, Limit, _access != GitAccess.Look, Cancel, onLine, Tell);
             return end switch
             {
                 ChildProcess.End.Cancelled => throw new OperationCanceledException(Cancel),
@@ -381,6 +387,6 @@ internal sealed class GitCall
     private void CheckTop()
     {
         var answer = new GitCall(_repository, _folder, GitAccess.Look, new string[0]).Start(new[] { "rev-parse", "--show-toplevel" });
-        if (answer.Code != 0 || !answer.Text.TrimEnd('\n').Replace('/', '\\').Equals(_folder, StringComparison.OrdinalIgnoreCase)) throw answer.Problem();
+        if (answer.Code != 0 || !answer.Text.TrimEnd('\n').Replace('/', '\\').Equals(Top ?? _folder, StringComparison.OrdinalIgnoreCase)) throw answer.Problem();
     }
 }

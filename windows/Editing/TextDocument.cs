@@ -244,6 +244,27 @@ public sealed class TextDocument
         else if (rows.Length > same) _rows.InsertRange(first + same, new ArraySegment<Row>(rows, same, rows.Length - same));
     }
 
+    /// <summary>Adds lines to a text that only grows, such as an output. There is no way back.</summary>
+    /// <param name="isFirst">Nothing is there yet.</param>
+    public void Grow(IReadOnlyList<string> lines, bool isFirst)
+    {
+        int first = isFirst ? 0 : Count, removed = isFirst ? 1 : 0;
+        if (isFirst) _rows.Clear();
+        else _rows[Count - 1] = new Row(_rows[Count - 1].Text, LineEnd.CrLf);
+        for (int i = 0; i < lines.Count; i++) _rows.Add(new Row(lines[i], i < lines.Count - 1 ? LineEnd.CrLf : LineEnd.None));
+        Version++;
+        Changed?.Invoke(first, removed, lines.Count);
+    }
+
+    /// <summary>Takes the first lines away. There is no way back.</summary>
+    public void Shrink(int count)
+    {
+        _rows.RemoveRange(0, count);
+        Select(new Place(Math.Max(0, Anchor.Line - count), Anchor.Line < count ? 0 : Anchor.Column), new Place(Math.Max(0, Caret.Line - count), Caret.Line < count ? 0 : Caret.Column));
+        Version++;
+        Changed?.Invoke(0, count, 0);
+    }
+
     // ── Undo ──
 
     public bool CanUndo => _undo.Count > 0;

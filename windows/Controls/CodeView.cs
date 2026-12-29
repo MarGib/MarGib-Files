@@ -458,6 +458,9 @@ internal sealed partial class CodeView : FrameworkElement
         _hit = -1;
         ChangeStates(first, removed, added);
         if (_areRowsKnown && removed == 1 && added == 1 && _starts == null) _widest = Math.Max(_widest, CellsBefore(_text[first], 0, _text[first].Length));
+        else if (_areRowsKnown && _printed != null && _starts == null)
+            // An output only grows, and is long
+            for (int i = first; i < first + added; i++) _widest = Math.Max(_widest, CellsBefore(_text[i], 0, _text[i].Length));
         else if (_areRowsKnown && _starts != null && removed == added && added < 50)
         {
             // Typing in a wrapped text moves only the rows below
@@ -582,7 +585,7 @@ internal sealed partial class CodeView : FrameworkElement
         {
             double y = Math.Round((row * _row - _bar.Value) * _dip) / _dip;
             if (_diff != null) DrawDiffGutter(dc, line, y, width);
-            else if (line == _text.Caret.Line && !_text.HasSelection) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            else if (line == _text.Caret.Line && !_text.HasSelection && _printed == null) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
             if (_bands.Count > 0) DrawBand(dc, line, y, width);
             var (from, to) = PartOf(line, part);
             dc.PushClip(new RectangleGeometry(new Rect(_gutter - 2, 0, Math.Max(0, width - _gutter + 2), height)));
@@ -623,27 +626,35 @@ internal sealed partial class CodeView : FrameworkElement
 
         // Letters, in runs of one color
         var pieces = IsColored ? PiecesOf(line) : null;
-        int piece = 0, hit = firstHit, cells = 0, start = from, startCells = 0;
+        var looks = _printed != null && line < _printed.Count ? _printed[line].Looks : null;
+        if (looks != null)
+            for (int l = 0; l < looks.Length; l++)
+                if (looks[l].Look.IsReversed) Band(looks[l].Start, l + 1 < looks.Length ? looks[l + 1].Start : s.Length, ColorOf(looks[l].Look), null);
+        int piece = 0, hit = firstHit, cells = 0, start = from, startCells = 0, look = -1;
         Brush? now = null;
+        bool isBold = false;
         double end = ActualWidth - _gutter + _side.Value;
         for (int i = from; i < to; i++)
         {
             Brush brush;
+            while (looks != null && look + 1 < looks.Length && looks[look + 1].Start <= i) look++;
+            var style = look >= 0 ? looks![look].Look : default;
             while (pieces != null && piece < pieces.Count && pieces[piece].Start + pieces[piece].Length <= i) piece++;
             while (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column + _hits[hit].Length <= i) hit++;
             if (i >= left && i < right) brush = Theme("SelectionText");
             else if (hit < _hits.Count && _hits[hit].Line == line && _hits[hit].Column <= i) brush = Theme("TextPrimary");
             else if (marks != null && marks.Exists(m => m.Start <= i && i < m.Start + m.Length)) brush = Theme("TextPrimary");
+            else if (looks != null) brush = Theme(style.IsReversed ? "BgPrimary" : ColorOf(style));
             else brush = Theme(pieces != null && piece < pieces.Count && pieces[piece].Start <= i ? ColorOf(pieces[piece].Role) : "TextPrimary");
-            if (!ReferenceEquals(brush, now))
+            if (!ReferenceEquals(brush, now) || style.IsBold != isBold)
             {
-                if (now != null) DrawRun(dc, s, start, i, startCells, y, now);
-                (now, start, startCells) = (brush, i, cells);
+                if (now != null) DrawRun(dc, s, start, i, startCells, y, now, isBold);
+                (now, start, startCells, isBold) = (brush, i, cells, style.IsBold);
             }
             cells += CellsOf(s, i, cells);
             if (cells * _cell > end) { to = i + 1; break; }
         }
-        if (now != null) DrawRun(dc, s, start, to, startCells, y, now);
+        if (now != null) DrawRun(dc, s, start, to, startCells, y, now, isBold);
         if (_marks) DrawMarks(dc, line, from, to, y);
 
         void Band(int a, int b, string? fill, string? frame, bool takesEnd = false)
@@ -677,8 +688,9 @@ internal sealed partial class CodeView : FrameworkElement
     }
 
     /// <summary>Letters of one color. Those that the font does not have are drawn by the slower way of Windows, each in its cells.</summary>
-    private void DrawRun(DrawingContext dc, string s, int from, int to, int cells, double y, Brush brush)
+    private void DrawRun(DrawingContext dc, string s, int from, int to, int cells, double y, Brush brush, bool isBold = false)
     {
+        var font = isBold ? Bold : _font;
         var glyphs = new List<ushort>();
         var widths = new List<double>();
         int start = cells;
@@ -688,7 +700,7 @@ internal sealed partial class CodeView : FrameworkElement
             if (glyphs.Count > 0)
             {
                 var origin = new Point(Snap(XOf(start)), Snap(y + (_row - _font.Height * _size) / 2 + _font.Baseline * _size));
-                dc.DrawGlyphRun(brush, new GlyphRun(_font, 0, false, _size, (float)_dip, glyphs, origin, widths, null, null, null, null, null, null));
+                dc.DrawGlyphRun(brush, new GlyphRun(font, 0, false, _size, (float)_dip, glyphs, origin, widths, null, null, null, null, null, null));
                 glyphs = new List<ushort>();
                 widths = new List<double>();
             }
@@ -895,6 +907,7 @@ internal sealed partial class CodeView : FrameworkElement
                 if (shift) { Cut(); return !_isReadOnly; }
                 return Edit(() => { if (_text.HasSelection) _text.ReplaceSelection(""); else _text.Replace(c, _text.Next(c), "", 'b'); });
             case Key.Insert when shift: Paste(); return !_isReadOnly;
+            case Key.Enter when CommitAt(c) is { } commit: CommitWanted?.Invoke(commit); return true;
             case Key.Enter: return Edit(() => EditCommands.NewLine(_text, Indent, _language is { IndentAfter.Length: > 0 } l ? l.IndentAfter : "{[("));
             case Key.Tab: return Edit(() => { if (shift) EditCommands.Outdent(_text, Indent); else EditCommands.Indent(_text, Indent); });
             default: return false;
@@ -1053,11 +1066,18 @@ internal sealed partial class CodeView : FrameworkElement
     {
         base.OnMouseMove(e);
         PointAtPeople(e.GetPosition(this));
-        Cursor = GapAt(e.GetPosition(this)) != null || e.GetPosition(this).X < PeopleWidth || IsBoxAt(e.GetPosition(this)) ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
+        Cursor = GapAt(e.GetPosition(this)) != null || e.GetPosition(this).X < PeopleWidth || IsBoxAt(e.GetPosition(this)) || _printed != null && CommitAt(PlaceAt(e.GetPosition(this))) != null ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
         if (IsMouseCaptured) DragTo(e.GetPosition(this));
     }
 
-    protected override void OnMouseUp(MouseButtonEventArgs e) { base.OnMouseUp(e); if (e.ChangedButton == MouseButton.Left) ReleaseMouseCapture(); }
+    protected override void OnMouseUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.ChangedButton != MouseButton.Left) return;
+        bool isClick = IsMouseCaptured && _clicks == 1 && !_text.HasSelection;
+        ReleaseMouseCapture();
+        if (isClick && CommitAt(_text.Caret) is { } commit) CommitWanted?.Invoke(commit);
+    }
     protected override void OnLostMouseCapture(MouseEventArgs e) { base.OnLostMouseCapture(e); _drag.Stop(); }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)
