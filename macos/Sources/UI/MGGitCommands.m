@@ -243,7 +243,10 @@ static MGGitVersions *versions;
 }
 - (void)gitSwitch:(NSMenuItem *)item {
     MGGitRepo *repo = self.active.repo;
-    if (repo && item.representedObject) [MGGitWork switchTo:item.representedObject of:repo in:self.window then:^(BOOL done) { [self gitArrived:done in:repo]; }];
+    if (repo && item.representedObject) [MGGitWork switchTo:item.representedObject of:repo in:self.window then:^(BOOL done, BOOL aside) {
+        [self gitArrived:done in:repo];
+        if (done && aside) [self good:[NSString stringWithFormat:L(@"Branch: %@. Your changes are put aside in the Git window."), [repo.place head:NULL] ?: @""]];
+    }];
 }
 - (void)gitNewBranch:(id)sender {
     MGGitRepo *repo = self.active.repo;
@@ -275,6 +278,21 @@ static MGGitVersions *versions;
         [self good:[NSString stringWithFormat:L(@"Restored, files: %lu"), (unsigned long)files.count]];
     }];
 }
+- (void)gitIgnore:(id)sender {
+    BOOL isFolder;
+    NSString *path = [self gitPath:&isFolder];
+    MGGitRepo *repo = self.active.repo;
+    if (!path.length) return;
+    MGGit *git = repo.git;
+    __block BOOL isKept;
+    // A folder is only ignored for what is new in it; Git goes on with the files that it has.
+    [repo run:^{ isKept = !isFolder && [git keeps:path]; } then:^{
+        [MGGitWork ignore:isFolder ? [path stringByAppendingString:@"/"] : path ending:NO kept:isKept of:repo in:self.window then:^(NSString *pattern) {
+            [self reloadBoth];
+            [self good:[NSString stringWithFormat:L(@"Added to .gitignore: %@"), pattern]];
+        }];
+    }];
+}
 - (void)gitProject:(id)sender {
     NSString *root = self.active.repo.place.root;
     if ([MGProjects.shared has:root]) [MGProjects.shared remove:root]; else [MGProjects.shared add:root];
@@ -303,6 +321,7 @@ static MGGitVersions *versions;
     if ([action isEqualToString:@"gitNewBranch:"]) return !repo.look.unfinished;
     if ([action isEqualToString:@"gitWeb:"]) return repo.look.address.page != nil;
     if ([action isEqualToString:@"gitCopyLink:"]) return repo.look.address.kind == MGGitServerGitHub;
+    if ([action isEqualToString:@"gitIgnore:"]) { BOOL folder; return self.active.cursor && [self gitPath:&folder].length > 0 && !self.active.cursor->isParent; }
     if ([action isEqualToString:@"gitRestore:"]) return self.restorable.count > 0;
     return YES;
 }

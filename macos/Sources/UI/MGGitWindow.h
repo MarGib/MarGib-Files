@@ -3,8 +3,8 @@
 #import "MGHistory.h"
 #import "MGUI.h"
 
-typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory };
-@class MGGitSide, MGGitChanges, MGGitHistory;
+typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory, MGGitPageAside };
+@class MGGitSide, MGGitChanges, MGGitHistory, MGGitAside, MGGitShelved;
 
 @class MGGitVersion;
 @interface MGGitWindow : NSWindowController
@@ -24,8 +24,15 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory };
 @property (readonly) MGGitSide *side;
 @property (readonly) MGGitChanges *changes;
 @property (readonly) MGGitHistory *history;
+@property (readonly) MGGitAside *aside;
 /// The column on the left does not fit and stands behind the sign of the branch.
 @property (readonly) BOOL isNarrow;
+@property (readonly) NSArray<MGGitShelved *> *shelved;
+@property (readonly) NSArray<MGGitBranch *> *references;
+@property (readonly) BOOL isBusy;
+- (void)switchTo:(MGGitBranch *)branch;
+/// Takes the last operation back.
+- (void)undo;
 /// Goes to the search of branches, wherever it is now.
 - (void)findBranch;
 @end

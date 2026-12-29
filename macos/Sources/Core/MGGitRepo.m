@@ -66,6 +66,7 @@ static void Changed(ConstFSEventStreamRef stream, void *info, size_t count, void
     _place = place;
     _folder = @"";
     _choices = [NSMutableDictionary dictionary];
+    _parts = [NSMutableDictionary dictionary];
     _ignored = [NSCache new];
     _ignored.countLimit = 200;
     _queue = dispatch_queue_create("git", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));

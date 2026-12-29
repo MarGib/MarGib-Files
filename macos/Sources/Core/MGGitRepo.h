@@ -1,6 +1,7 @@
 // What the windows know about a repository. Both panels, all tabs and the window of Git share one of these, so Git is asked
 // once and not by each of them. All of it belongs on the main thread, except +[MGGitLook at:].
 #import "MGGit.h"
+@class MGGitPatch;
 
 /// What the files of a repository say by themselves, without Git.
 @interface MGGitLook : NSObject
@@ -48,6 +49,8 @@ extern NSNotificationName const MGGitInstalled;
 /// What the user has written about the next commit, and which files were ticked or not, against the usual choice.
 @property (copy) NSString *draft;
 @property (readonly) NSMutableDictionary<NSString *, NSNumber *> *choices;
+/// Files of which only some parts are chosen.
+@property (readonly) NSMutableDictionary<NSString *, MGGitPatch *> *parts;
 /// The branches as they were when somebody asked for the last time.
 @property (copy) NSArray<MGGitBranch *> *branches;
 /// What is spoken with the server now; one thing at a time.

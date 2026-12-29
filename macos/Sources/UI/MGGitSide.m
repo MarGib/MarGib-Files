@@ -59,7 +59,7 @@
 
 @implementation MGGitSide {
     __weak id<MGGitHost> _host;
-    MGGitEntry *_changes, *_history;
+    MGGitEntry *_changes, *_history, *_aside;
     MGGitWho *_who;
     NSArray<MGGitBranch *> *_all;
     NSArray<MGGitPerson *> *_people;
@@ -81,6 +81,12 @@ enum { MostRows = 200 };
     _history = [MGGitEntry symbol:@"clock" tip:[L(@"History|git") stringByAppendingString:@" (⌘2)"] run:^{ [me go:MGGitPageHistory]; }];
     _changes.title = _changes.accessibilityLabel = L(@"Changes|git");
     _history.title = _history.accessibilityLabel = L(@"History|git");
+    _aside = [MGGitEntry symbol:@"tray" tip:[L(@"Put Aside|git") stringByAppendingString:@" (⌘3)"] run:^{ [me go:MGGitPageAside]; }];
+    _aside.title = _aside.accessibilityLabel = L(@"Put Aside|git");
+    NSStackView *pages = MGColumn(@[_changes, _history, _aside]);
+    pages.spacing = 5;
+    pages.detachesHiddenViews = YES;
+    for (NSView *v in pages.views) [v.widthAnchor constraintEqualToAnchor:pages.widthAnchor].active = YES;
     _field = MGSearchField(L(@"Find a branch"));
     _field.toolTip = [L(@"Find a branch") stringByAppendingString:@" (⇧⌘F)"];
     _field.controlSize = NSControlSizeRegular;
@@ -97,7 +103,7 @@ enum { MostRows = 200 };
     _list.pressed = ^(NSUInteger row) { [me press:row]; };
     _list.opened = ^{ [me open]; };
     _list.menuFor = ^NSMenu *(NSUInteger row) { return [me menuFor:row]; };
-    NSView *all = MGGitBelow(@[_changes, _history, MGGitRule(), _field, _who, _list], @[@7, @7, @9, @8, @7, @0], 7, 5, 0);
+    NSView *all = MGGitBelow(@[pages, MGGitRule(), _field, _who, _list], @[@7, @9, @8, @7, @0], 7, 5, 0);
     all.frame = self.bounds;
     all.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [self addSubview:all];
@@ -118,6 +124,11 @@ enum { MostRows = 200 };
 - (void)update {
     _changes.on = _host.page == MGGitPageChanges;
     _history.on = _host.page == MGGitPageHistory;
+    NSUInteger aside = _host.shelved.count;
+    _aside.on = _host.page == MGGitPageAside;
+    _aside.hidden = !aside;
+    _aside.count = MGFormatCount(aside);
+    _aside.accessibilityLabel = [NSString stringWithFormat:@"%@, %lu", L(@"Put Aside|git"), (unsigned long)aside];
     MGGitStatus *status = _host.repo.status;
     _changes.count = status.changes.count ? MGFormatCount(status.changes.count) : nil;
     _changes.accessibilityLabel = status.changes.count ? [NSString stringWithFormat:@"%@, %lu", L(@"Changes|git"), (unsigned long)status.changes.count] : L(@"Changes|git");

@@ -153,6 +153,7 @@ static NSString *Escaped(NSString *name) {
     return [file writeData:[[NSString stringWithFormat:@"%@%@%@", isEnded ? @"" : end, pattern, end] dataUsingEncoding:NSUTF8StringEncoding] error:error];
 }
 
+- (BOOL)keeps:(NSString *)path { return [[self ask:@[@"ls-files", @"-z", @"--", path]] run:nil].length > 0; }
 - (BOOL)stopKeeping:(NSArray<NSString *> *)paths error:(NSError **)error { return [[self act:@"rm --quiet --cached --force" on:paths] run:error] != nil; }
 
 #pragma mark - Descriptions

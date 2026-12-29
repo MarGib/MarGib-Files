@@ -299,6 +299,10 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     NSPoint at = [self convertPoint:event.locationInWindow fromView:nil];
     NSInteger row = [self rowAtPoint:at];
     if (row >= 0 && self.list.ticked && at.x < 34) { [self.list tick:[NSIndexSet indexSetWithIndex:row]]; return; }
+    if (row >= 0 && self.list.touched) {
+        NSRect r = [self rectOfRow:row];
+        if (self.list.touched(row, NSMakePoint(at.x - r.origin.x, at.y - r.origin.y), r.size)) return;
+    }
     [super mouseDown:event];
 }
 - (NSMenu *)menuForEvent:(NSEvent *)event { return [self.list menuOf:[self rowAtPoint:[self convertPoint:event.locationInWindow fromView:nil]]]; }
@@ -398,6 +402,7 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
 - (void)doubleClicked:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(); }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _count; }
+- (CGFloat)tableView:(NSTableView *)t heightOfRow:(NSInteger)row { return self.heightOf ? self.heightOf(row) : t.rowHeight; }
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)c row:(NSInteger)row { return nil; }
 - (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row {
     MGGitRowView *v = [t makeViewWithIdentifier:@"row" owner:nil];

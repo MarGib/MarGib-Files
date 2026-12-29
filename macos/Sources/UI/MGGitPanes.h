@@ -3,6 +3,8 @@
 #import "MGGitViews.h"
 #import "MGGitWindow.h"
 #import "MGGitWork.h"
+#import "MGGitCare.h"
+#import "MGGitShelf.h"
 
 @class MGGitVersion;
 @protocol MGGitHost <NSObject>
@@ -10,6 +12,8 @@
 @property (readonly) NSWindow *window;
 /// All branches and tags, as they were read last; nil until then.
 @property (readonly) NSArray<MGGitBranch *> *references;
+/// Changes that were put aside; nil until they are read.
+@property (readonly) NSArray<MGGitShelved *> *shelved;
 /// Name and address of who commits here; nil when Git does not know.
 @property (readonly) NSString *author, *mail;
 /// Something is being changed, or spoken with the server.
@@ -20,6 +24,8 @@
 @property (nonatomic) MGGitSheet page;
 /// A sentence for some seconds.
 - (void)say:(NSString *)text;
+/// The same with a button that takes the operation back.
+- (void)sayDone:(NSString *)text;
 /// Work that changes something, with the buttons off until it is done.
 - (void)work:(BOOL (^)(MGGit *git, NSError **error))work then:(void (^)(BOOL done))then;
 - (void)server:(MGGitAsk)what then:(MGBlock)then;
@@ -86,6 +92,13 @@
 @property (copy) NSString *wanted;
 - (void)commitAndSend:(BOOL)send;
 - (void)keepDraft;
+/// The description of a commit that is no more.
+- (void)putBack:(NSString *)message;
+@end
+
+/// Changes that wait for later.
+@interface MGGitAside : MGGitPane
+@property (readonly) MGGitList *list, *files;
 @end
 
 @interface MGGitHistory : MGGitPane

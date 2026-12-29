@@ -24,6 +24,8 @@ typedef NS_ENUM(NSInteger, MGGitLast) { MGGitLastUnknown, MGGitLastNone, MGGitLa
 + (NSString *)patternForEndingOf:(NSString *)path;
 /// Adds a line to ".gitignore" at the top of the repository, unless it is there.
 - (BOOL)ignore:(NSString *)pattern error:(NSError **)error;
+/// Whether Git has the file, or something in the folder.
+- (BOOL)keeps:(NSString *)path;
 /// Git keeps the file no more, and it stays on the disk.
 - (BOOL)stopKeeping:(NSArray<NSString *> *)paths error:(NSError **)error;
 /// Descriptions that the user has written here before, the newest first.

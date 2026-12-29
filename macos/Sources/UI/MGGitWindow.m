@@ -13,6 +13,7 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
 @property NSTextField *name;
 @property MGGitPill *pill;
 @property NSArray<MGGitButton *> *buttons;
+@property MGGitButton *back;   // never has words
 @end
 @implementation MGGitHeader
 - (void)layout {
@@ -20,6 +21,7 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
     enum { Gap = 8, LeastName = 60, LeastPill = 90 };
     CGFloat width = self.bounds.size.width, middle = self.bounds.size.height / 2, left = self.window.styleMask & NSWindowStyleMaskFullScreen ? 16 : 90, right = width - Side, all = 0;
     NSMutableArray<MGGitButton *> *seen = [NSMutableArray array];
+    if (!self.back.hidden) { [seen addObject:self.back]; all += 34 + Gap; }
     for (MGGitButton *b in self.buttons) if (!b.hidden) { [seen addObject:b]; b.imagePosition = NSImageLeading; b.title = b.accessibilityLabel; all += b.fittingSize.width + Gap; }
     CGFloat name = self.name.intrinsicContentSize.width + 6;
     // The stressed one keeps its words the longest.
@@ -61,11 +63,14 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
     MGJob *_job;            // what is spoken with the server now
     BOOL _told;             // why Git may not work here
     BOOL _working;          // something is being changed
+    MGGitPoint *_last;      // what can be taken back
+    MGGitWayBack _way;
+    MGButton *_undo;        // in the foot, after an operation
     NSUInteger _turn;       // of messages in the foot
     NSPopover *_popover;    // the column of a narrow window
     MGGitSide *_popSide;
 }
-@synthesize references = _references, author = _author, mail = _mail;
+@synthesize references = _references, author = _author, mail = _mail, shelved = _shelved;
 
 static NSMutableArray<MGGitWindow *> *windows;
 static void (^record)(MGAction *);
@@ -166,7 +171,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 - (BOOL)isNarrow { return self.window.contentView.frame.size.width < WideFrom; }
 - (void)fit { _split.hidesFirst = self.isNarrow; if (!self.isNarrow) [_popover close]; }
 
-- (MGGitPane *)pane { return _page == MGGitPageChanges ? _changes : _history; }
+- (MGGitPane *)pane { return @[_changes, _history, _aside][_page]; }
 
 - (BOOL)pressed:(unichar)key flags:(NSEventModifierFlags)flags {
     BOOL shift = flags == NSEventModifierFlagShift, isReturn = key == '\r' || key == NSEnterCharacter;
@@ -191,6 +196,8 @@ static void (^search)(NSString *, NSString *, NSWindow *);
         case 'w': [self.window performClose:nil]; return YES;
         case '1': case 'g': self.page = MGGitPageChanges; return YES;
         case '2': case 'j': self.page = MGGitPageHistory; return YES;
+        case '3': if (_shelved.count) self.page = MGGitPageAside; return YES;
+        case 'z': if ([self.window.firstResponder isKindOfClass:NSText.class]) return NO; [self undo]; return YES;
         case 'f': if (![pane find]) { self.page = MGGitPageHistory; [_history find]; } return YES;
         case 'e': [pane compare]; return YES;
         case 'r': [_repo refresh]; [self readReferences]; return YES;
@@ -232,7 +239,8 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     NSMutableArray *buttons = [NSMutableArray arrayWithObject:MGGitPush(@"", @"checkmark.circle", ^{ [me goOn]; })];
     for (MGGitAsk what = MGGitAskServer; what <= MGGitSend; what++) [buttons addObject:MGGitPush(@"", [MGGitWork symbolOf:what], ^{ [me server:what then:nil]; })];
     _header.buttons = buttons;
-    for (NSView *v in [@[_header.sign, _header.name, _header.pill] arrayByAddingObjectsFromArray:buttons]) [_header addSubview:v];
+    _header.back = MGGitPush(@"", @"arrow.uturn.backward", ^{ [me undo]; });
+    for (NSView *v in [@[_header.sign, _header.name, _header.pill, _header.back] arrayByAddingObjectsFromArray:buttons]) [_header addSubview:v];
 
     _foot = MGLabel(@"", theme.dim);
     _legend = MGLabel(@"", theme.dim);
@@ -241,7 +249,11 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     _bar = [MGProgressBar new];
     [_bar.widthAnchor constraintEqualToConstant:150].active = YES;
     _stop = [MGButton symbol:@"xmark.circle.fill" tip:L(@"Cancel") run:^{ [me stop]; }];
-    NSStackView *foot = MGRow(@[_bar, _stop, _foot, MGSpacer(), _legend]);
+    _undo = [MGButton title:L(@"Undo") run:^{ [me undo]; }];
+    _undo.bordered = NO;
+    _undo.contentTintColor = [theme ink:theme.accent];
+    _undo.hidden = YES;
+    NSStackView *foot = MGRow(@[_bar, _stop, _foot, _undo, MGSpacer(), _legend]);
     foot.detachesHiddenViews = YES;
     [foot.heightAnchor constraintEqualToConstant:18].active = YES;
     _bar.hidden = _stop.hidden = !_job;
@@ -250,6 +262,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [self watch:_side];
     _changes = [[MGGitChanges alloc] initWithHost:self];
     _history = [[MGGitHistory alloc] initWithHost:self];
+    _aside = [[MGGitAside alloc] initWithHost:self];
     _history.cleared = ^{ MGGitWindow *w = me; [w->_side forget]; [w->_popSide forget]; };
 
     _body = [NSView new];
@@ -278,7 +291,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 #pragma mark Pages
 
 - (void)setPage:(MGGitSheet)page {
-    if (_page == page) return;
+    if (_page == page || (page == MGGitPageAside && !_shelved.count)) return;
     [_changes keepDraft];
     _page = page;
     [self showPage];
@@ -295,7 +308,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [pane.center removeFromSuperview];
     [pane.right removeFromSuperview];
     _split = [MGGitSplit with:@[[MGGitBox with:_side], [MGGitBox with:pane.center], [MGGitBox with:pane.right]]
-                       widths:history ? @[@[@180, @206, @340], @[@360, @0, @0], @[@340, @440, @760]] : @[@[@180, @206, @340], @[@300, @380, @520], @[@400, @0, @0]] name:history ? @"history" : @"changes"];
+                       widths:history ? @[@[@180, @206, @340], @[@360, @0, @0], @[@340, @440, @760]] : @[@[@180, @206, @340], @[@300, @380, @520], @[@400, @0, @0]] name:@[@"changes", @"history", @"aside"][_page]];
     _split.frame = _body.bounds;
     _split.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [_body addSubview:_split];
@@ -303,7 +316,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [self showHeader];
     [_side update];
     [_popSide update];
-    [self say:nil];
+    if (_undo.hidden) [self say:nil];   // the way back stays in sight
 }
 
 /// What was read about the repository is another thing now.
@@ -326,6 +339,13 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     first.enabled = stuck || changes;
     first.stressed = stuck || next == MGGitNextCommit;
     first.toolTip = stuck ? L(@"A merge or something like it was begun here and is not finished.") : L(@"Go to the changes");
+    BOOL free = _way == MGGitWayFree || _way == MGGitWayBroken;
+    _header.back.hidden = !free;
+    _header.back.enabled = !self.isBusy;
+    if (free) {
+        _header.back.accessibilityLabel = _way == MGGitWayBroken ? L(@"Return to the State Before") : [NSString stringWithFormat:L(@"Undo: %@"), [MGGitWork nameOf:_last.what]];
+        _header.back.toolTip = [_header.back.accessibilityLabel stringByAppendingString:@" (⌘Z)"];
+    }
     for (MGGitAsk what = MGGitAskServer; what <= MGGitSend; what++) {
         MGGitButton *b = _header.buttons[what + 1];
         b.title = b.accessibilityLabel = [MGGitWork titleOf:what for:_repo];
@@ -377,12 +397,21 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     if (!git) { [self.pane update]; return; }
     __block NSArray<MGGitBranch *> *found;
     __block NSString *author, *mail;
+    __block NSArray<MGGitShelved *> *shelved;
+    __block MGGitPoint *last;
+    __block MGGitWayBack way = MGGitWayUnknown;
     __weak MGGitWindow *me = self;
-    [_repo run:^{ found = [git references:nil]; NSString *m; author = [git authorName:&m]; mail = m; } then:^{
+    [_repo run:^{ found = [git references:nil]; NSString *m; author = [git authorName:&m]; mail = m; shelved = [git shelved:nil]; MGGitWayBack w = MGGitWayUnknown; last = [git lastPoint:&w error:nil]; way = last ? w : MGGitWayUnknown; } then:^{
         MGGitWindow *w = me;
         if (!w) return;
         w->_author = author;
         w->_mail = mail;
+        if (shelved && ![[shelved valueForKeyPath:@"commit.identifier"] isEqual:[w->_shelved valueForKeyPath:@"commit.identifier"]]) w->_shelved = shelved;
+        BOOL broken = way == MGGitWayBroken && w->_way != way && !w->_repo.look.unfinished && !w.isBusy;
+        w->_last = last;
+        w->_way = way;
+        if (broken) [w say:L(@"The last operation was interrupted.") back:L(@"Return to the State Before") for:60];
+        if (w->_page == MGGitPageAside && !w->_shelved.count) w.page = MGGitPageChanges;
         // The same ones keep their place on the screen.
         if (!w->_references || !Same(found, w->_references)) w->_references = found ?: w->_references ?: @[];
         [w update];
@@ -398,9 +427,13 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
     return YES;
 }
 
-- (void)say:(NSString *)text {
+- (void)say:(NSString *)text { [self say:text back:nil for:6]; }
+- (void)sayDone:(NSString *)text { [self say:text back:L(@"Undo") for:10]; }
+- (void)say:(NSString *)text back:(NSString *)back for:(int)seconds {
     NSUInteger turn = ++_turn;
-    NSArray *usual = @[L(@"Here you see what has changed since the last commit."), L(@"All commits, the latest ones first.")];
+    NSArray *usual = @[L(@"Here you see what has changed since the last commit."), L(@"All commits, the latest ones first."), L(@"Changes that wait until you bring them back.")];
+    _undo.hidden = !back;
+    if (back) _undo.title = back;
     _foot.stringValue = text ?: _job ? text ?: _job.title : usual[_page];
     _foot.textColor = text ? MGTheme.current.text : MGTheme.current.dim;
     NSMutableArray *legend = [NSMutableArray array];
@@ -410,7 +443,7 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
     if (!text) return;
     NSAccessibilityPostNotificationWithUserInfo(self.window, NSAccessibilityAnnouncementRequestedNotification, @{ NSAccessibilityAnnouncementKey: text });
     __weak MGGitWindow *me = self;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 6 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ MGGitWindow *w = me; if (w && w->_turn == turn) [w say:nil]; });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, seconds * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ MGGitWindow *w = me; if (w && w->_turn == turn) [w say:nil]; });
 }
 
 - (NSString *)trouble {
@@ -435,19 +468,42 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
     [self begin];
     [MGGitWork with:_repo in:self.window do:work then:^(BOOL done) { [self end]; if (then) then(done); }];
 }
-- (void)arrived:(BOOL)done {
+- (void)undo {
+    if (self.isBusy) return;
+    __block MGGitPoint *point;
+    __block MGGitWayBack way = MGGitWayUnknown;
+    __block NSString *words;
+    // What it is, is asked again: another program may have been here.
+    [self work:^BOOL(MGGit *git, NSError **error) {
+        NSError *e;
+        MGGitWayBack w = MGGitWayUnknown;
+        NSString *message;
+        point = [git lastPoint:&w error:&e];
+        way = w;
+        if (!point) { if (error) *error = e; return !e; }
+        BOOL done = way == MGGitWayChanged || way == MGGitWaySent || [git undo:point message:&message error:error];
+        words = message;
+        return done;
+    } then:^(BOOL done) {
+        if (!done) return;
+        [self say:!point ? L(@"There is nothing to undo.") : way == MGGitWaySent ? L(@"It is already on the server, so it cannot be undone.") : way == MGGitWayChanged ? L(@"Something has changed since then, so it is not undone automatically.")
+            : [NSString stringWithFormat:L(@"Undone: %@"), [MGGitWork nameOf:point.what]]];
+        if (words.length) [self->_changes putBack:words];
+    }];
+}
+- (void)arrived:(BOOL)done aside:(BOOL)aside {
     [self end];
-    if (done) [self say:[NSString stringWithFormat:L(@"This is the branch %@ now."), [_repo.place head:NULL] ?: @""]];
+    if (done) [self say:aside ? [NSString stringWithFormat:L(@"Branch: %@. Your changes are put aside in the Git window."), [_repo.place head:NULL] ?: @""] : [NSString stringWithFormat:L(@"This is the branch %@ now."), [_repo.place head:NULL] ?: @""]];
 }
 - (void)switchTo:(MGGitBranch *)branch {
     if (self.isBusy || _repo.look.unfinished || branch.isCurrent) return;
     [_popover close];
     [self begin];
-    [MGGitWork switchTo:branch of:_repo in:self.window then:^(BOOL done) { [self arrived:done]; }];
+    [MGGitWork switchTo:branch of:_repo in:self.window then:^(BOOL done, BOOL aside) { [self arrived:done aside:aside]; }];
 }
 - (void)newBranchAt:(NSString *)commit called:(NSString *)place {
     [_popover close];
-    [MGGitWork newBranchAt:commit called:place of:_repo in:self.window then:^(BOOL done) { [self arrived:done]; }];
+    [MGGitWork newBranchAt:commit called:place of:_repo in:self.window then:^(BOOL done) { [self arrived:done aside:NO]; }];
 }
 - (void)showHistoryOf:(MGGitBranch *)branch {
     [_history showBranch:branch];
@@ -473,7 +529,7 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
         self->_job = nil;
         [self follow];
         [self showHeader];
-        [self say:result];
+        if (what == MGGitGet && result && ![result isEqualToString:L(@"There is nothing new on the server.")]) [self sayDone:result]; else [self say:result];
         if (result && then) then();
     }];
     if (!job || job.finished) return;

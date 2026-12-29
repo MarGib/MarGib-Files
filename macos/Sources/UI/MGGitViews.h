@@ -49,6 +49,10 @@ typedef struct { NSRect frame; BOOL selected; __unsafe_unretained NSColor *lette
 @property (copy) void (^pressed)(NSUInteger row);
 /// The commands for a row: right click, or Control and Return.
 @property (copy) NSMenu *(^menuFor)(NSUInteger row);
+/// Rows can have different heights; `rowHeight` is meant when this is not there.
+@property (copy) CGFloat (^heightOf)(NSUInteger row);
+/// A press somewhere in a row that does not select it when the answer is YES. `at` counts from the corner of the row.
+@property (copy) BOOL (^touched)(NSUInteger row, NSPoint at, NSSize size);
 /// The selected row only gets a tone and a bar, so that all of its colours stay.
 @property (nonatomic) BOOL isSoft;
 /// The end comes into view.

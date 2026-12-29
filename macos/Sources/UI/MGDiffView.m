@@ -1,14 +1,23 @@
 #import "MGDiffView.h"
+#import "MGGitViews.h"
 #import "MGLocalization.h"
 #import "MGSyntax.h"
 #import "MGVisuals.h"
 
-enum { MostSigns = 2000, Margin = 10, TabWidth = 4, Around = 3, LeastFold = 2, MostHits = 10000 };
+enum { MostSigns = 2000, Margin = 10, TabWidth = 4, Around = 3, LeastFold = 2, MostHits = 10000, BoxRoom = 26, BoxSide = 14 };
 static const uint32_t None = UINT32_MAX;
 
 /// A row of the view. Below each other only `left` is used; `count` lines from `left` on are folded.
 typedef struct { uint32_t left, right, count; } Row;
 typedef struct { uint32_t line; NSRange range; } Hit;
+
+/// A box for those who hear the window.
+@interface MGDiffBox : NSAccessibilityElement
+@property (copy) MGBlock run;
+@end
+@implementation MGDiffBox
+- (BOOL)accessibilityPerformPress { self.run(); return YES; }
+@end
 
 @interface MGDiffLines : NSView
 @property (weak) MGDiffView *view;
@@ -28,6 +37,9 @@ typedef struct { uint32_t line; NSRange range; } Hit;
     BOOL _two, _right;          // `_right`: the side of the selection
     NSInteger _place, _hit;
     NSUInteger _anchor, _end;   // selected rows; NSNotFound for none
+    NSArray<NSNumber *> *_boxes;
+    NSIndexSet *_ticked;
+    NSUInteger _box;            // the one for the keyboard
 }
 
 - (BOOL)isFlipped { return YES; }
@@ -50,6 +62,7 @@ static NSString *Shown(NSString *text) {
     _words = [NSMutableDictionary dictionary];
     _hits = nil;
     _hit = -1;
+    _boxes = nil;
     _font = [NSFont monospacedSystemFontOfSize:MGTheme.font.pointSize - 1 weight:NSFontWeightRegular];
     _bold = [NSFont monospacedSystemFontOfSize:_font.pointSize weight:NSFontWeightBold];
     _advance = [@"0" sizeWithAttributes:@{ NSFontAttributeName: _font }].width;
@@ -129,7 +142,8 @@ static NSString *Shown(NSString *text) {
     return plain ? n + tabs * TabWidth : (NSUInteger)ceil([Shown(text) sizeWithAttributes:@{ NSFontAttributeName: _font }].width / _advance) + tabs * TabWidth;
 }
 - (CGFloat)wholeHeight { return self.count * _height + 2 * Margin; }
-- (CGFloat)gutter { return (_two ? 1 : 2) * _numbers + 3 * _advance + Margin; }
+- (CGFloat)gutter { return self.boxRoom + (_two ? 1 : 2) * _numbers + 3 * _advance + Margin; }
+- (CGFloat)boxRoom { return _boxes && !_two ? BoxRoom : 0; }
 /// How wide this has to be for all of the longest line to be reached.
 - (CGFloat)widthIn:(CGFloat)room { return room + MAX(0, _longest + self.gutter - (_two ? floor(room / 2) : room)); }
 
@@ -174,6 +188,20 @@ static NSString *Shown(NSString *text) {
     CGFloat y = frame.origin.y + floor((_height - (_font.ascender - _font.descender)) / 2), x = frame.origin.x;
     NSColor *dim = tone ? theme.dimOnColor : theme.dim;
     NSDictionary *quiet = @{ NSFontAttributeName: _font, NSForegroundColorAttributeName: dim, NSParagraphStyleAttributeName: toRight };
+    if (self.boxRoom) {
+        NSUInteger box = [_boxes indexOfObject:@(index)];
+        if (box != NSNotFound) {
+            NSRect r = NSMakeRect(x + 8, frame.origin.y + floor((_height - BoxSide) / 2), BoxSide, BoxSide);
+            MGGitTick(r, [_ticked containsIndex:box], nil);
+            if (box == _box && self.window.firstResponder == self) {
+                NSBezierPath *ring = [NSBezierPath bezierPathWithRoundedRect:NSInsetRect(r, -2, -2) xRadius:5.5 yRadius:5.5];
+                ring.lineWidth = 2;
+                [[theme.accent colorWithAlphaComponent:0.7] set];
+                [ring stroke];
+            }
+        }
+        x += BoxRoom;
+    }
     if (!_two || !right) { if (line.old) [@(line.old).stringValue drawInRect:NSMakeRect(x, y, _numbers, _height) withAttributes:quiet]; x += _numbers; }
     if (!_two || right) { if (line.new) [@(line.new).stringValue drawInRect:NSMakeRect(x, y, _numbers, _height) withAttributes:quiet]; x += _numbers; }
     if (tone) [line.kind == MGLineAdded ? @"+" : @"−" drawAtPoint:NSMakePoint(x + _advance, y) withAttributes:@{ NSFontAttributeName: _bold, NSForegroundColorAttributeName: [theme ink:tone] }];
@@ -299,6 +327,11 @@ static NSString *Shown(NSString *text) {
     if (!self.count) return;
     NSUInteger row = [self rowAt:event];
     if ([self row:row].count) { [self open:row]; return; }
+    if (self.boxRoom && [self convertPoint:event.locationInWindow fromView:nil].x - self.visibleRect.origin.x < BoxRoom) {
+        NSUInteger box = [_boxes indexOfObject:@([self row:row].left)];
+        if (box != NSNotFound) [self press:box];
+        return;
+    }
     _end = row;
     if (!(event.modifierFlags & NSEventModifierFlagShift) || _anchor == NSNotFound) {
         _anchor = row;
@@ -329,6 +362,14 @@ static NSString *Shown(NSString *text) {
     NSScrollView *scroll = self.enclosingScrollView;
     unichar key = event.charactersIgnoringModifiers.length ? [event.charactersIgnoringModifiers characterAtIndex:0] : 0;
     NSPoint at = scroll.contentView.bounds.origin;
+    if (_boxes.count && (key == ' ' || key == '\r' || key == NSEnterCharacter)) {
+        NSInteger next = key == ' ' ? (NSInteger)_box : (NSInteger)_box + (event.modifierFlags & NSEventModifierFlagShift ? -1 : 1);
+        _box = (next + _boxes.count) % _boxes.count;
+        [self showLine:_boxes[_box].unsignedIntegerValue];
+        if (key == ' ') [self press:_box];
+        self.needsDisplay = YES;
+        return;
+    }
     if (key == NSUpArrowFunctionKey || key == NSDownArrowFunctionKey) {
         at.y = MAX(0, MIN(at.y + (key == NSUpArrowFunctionKey ? -3 : 3) * _height, MAX(0, self.frame.size.height - scroll.contentView.bounds.size.height)));
         [self scrollPoint:at];
@@ -342,8 +383,32 @@ static NSString *Shown(NSString *text) {
     else [super keyDown:event];
 }
 
+- (void)press:(NSUInteger)box { _box = box; self.needsDisplay = YES; if (self.view.boxPressed) self.view.boxPressed(box); }
+- (BOOL)becomeFirstResponder { self.needsDisplay = YES; return [super becomeFirstResponder]; }
+- (BOOL)resignFirstResponder { self.needsDisplay = YES; return [super resignFirstResponder]; }
+
+- (NSArray *)accessibilityChildren {
+    NSMutableArray *all = [NSMutableArray array];
+    for (NSUInteger i = 0; i < (self.boxRoom ? _boxes.count : 0); i++) {
+        MGDiffBox *box = [MGDiffBox new];
+        NSUInteger row = [self rowOfLine:_boxes[i].unsignedIntegerValue];
+        box.accessibilityParent = self;
+        box.accessibilityRole = NSAccessibilityCheckBoxRole;
+        box.accessibilityLabel = [NSString stringWithFormat:L(@"Part %lu of %lu"), (unsigned long)i + 1, (unsigned long)_boxes.count];
+        box.accessibilityValue = @([_ticked containsIndex:i]);
+        box.accessibilityFrame = [self.window convertRectToScreen:[self convertRect:NSMakeRect(self.visibleRect.origin.x, Margin + row * _height, BoxRoom, _height) toView:nil]];
+        __weak MGDiffLines *me = self;
+        box.run = ^{ [me press:i]; };
+        [all addObject:box];
+    }
+    return all;
+}
+- (NSUInteger)rowOfLine:(NSUInteger)line {
+    for (NSUInteger i = 0; i < self.count; i++) if (![self row:i].count && [self row:i].left == line) return i;
+    return 0;
+}
 - (BOOL)isAccessibilityElement { return YES; }
-- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityStaticTextRole; }
+- (NSAccessibilityRole)accessibilityRole { return self.boxRoom ? NSAccessibilityGroupRole : NSAccessibilityStaticTextRole; }
 - (NSString *)accessibilityLabel { return L(@"Changes of the file"); }
 - (id)accessibilityValue {
     NSMutableString *all = [NSMutableString string];
@@ -394,7 +459,7 @@ static NSString *Shown(NSString *text) {
     _added = _removed = 0;
     for (MGDiffLine *line in diff.lines) { _added += line.kind == MGLineAdded; _removed += line.kind == MGLineRemoved; }
     _hint.hidden = YES;
-    if (!same) _lines->_place = -1;
+    if (!same) { _lines->_place = -1; _lines->_box = 0; }
     [_lines show:diff file:name];
     [self tile];
     if (!same) [_lines scrollPoint:NSZeroPoint];
@@ -403,6 +468,14 @@ static NSString *Shown(NSString *text) {
     [self show:nil file:@""];
     [_hint symbol:symbol text:text];
     _hint.hidden = NO;
+}
+- (void)setBoxes:(NSArray<NSNumber *> *)lines ticked:(NSIndexSet *)ticked {
+    BOOL other = lines.count != _lines->_boxes.count;
+    _lines->_boxes = lines.count ? [lines copy] : nil;
+    _lines->_ticked = [ticked copy];
+    if (_lines->_box >= lines.count) _lines->_box = 0;
+    _lines.needsDisplay = YES;
+    if (other) [self tile];
 }
 - (NSString *)selectedText { return _lines.selectedText; }
 - (void)setSideBySide:(BOOL)on {

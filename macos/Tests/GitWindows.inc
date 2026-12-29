@@ -129,6 +129,7 @@ static void TestGitProjects(NSString *blog);
 static void TestGitFind(NSString *shop);
 static void TestGitPeople(NSString *shop);
 static void TestGitBegin(NSString *shop);
+static void TestGitDaily(void);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -286,6 +287,18 @@ static void TestGit(void) {
     Send(@"undo:");
     UNTIL([[NSString stringWithContentsOfFile:P(blog, @"about.html") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"<p>Wrong</p>\n"]);
 
+    // Ignored from the panel
+    Put(blog, @"trash[1].tmp", @"1");
+    UNTIL(Row(app.left, @"trash[1].tmp") && Row(app.left, @"trash[1].tmp")->sign == MGSignNew);
+    Select(app.left, @[@"trash[1].tmp"]);
+    Send(@"gitIgnore:");
+    UNTIL(Row(app.left, @"trash[1].tmp")->sign != MGSignNew);
+    CHECK([[NSString stringWithContentsOfFile:P(blog, @".gitignore") encoding:NSUTF8StringEncoding error:nil] hasSuffix:@"/trash\\[1\\].tmp\n"] && !Sheet());
+    [NSFileManager.defaultManager removeItemAtPath:P(blog, @"trash[1].tmp") error:nil];
+    GitIn(blog, @"status");
+    if ([GitIn(blog, @"ls-files .gitignore") length]) GitIn(blog, @"checkout -q .gitignore"); else [NSFileManager.defaultManager removeItemAtPath:P(blog, @".gitignore") error:nil];
+    UNTIL(!Row(app.left, @"trash[1].tmp"));
+
     // Programs of a repository do not run before the user agrees.
     GitIn(blog, @"config core.fsmonitor /usr/bin/false");
     UNTIL(repo.problem.code == MGGitNotTrusted && !repo.status);
@@ -310,6 +323,7 @@ static void TestGit(void) {
     TestGitFind(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitBegin(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitPeople(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
+    TestGitDaily();
     TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
@@ -393,6 +407,176 @@ static void TestGitFind(NSString *shop) {
     UNTIL(Sheet());
     CHECK(!ButtonIn(Sheet(), @"Only files kept in Git") && !ButtonIn(Sheet(), @"Choose…"));
     Press(@"Close");
+}
+
+/// What makes a day with the window of Git: warnings, parts of files, the last commit once more, the way back, and what waits aside.
+static void TestGitDaily(void) {
+    NSString *folder = P(home, @"Daily/garden"), *server = P(home, @"Daily/server.git");
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    GitIn(folder, @"init -q -b main");
+    GitIn(folder, @"config user.name Alex");
+    GitIn(folder, @"config user.email alex@example.com");
+    NSMutableString *text = [NSMutableString string];
+    for (int i = 1; i <= 40; i++) [text appendFormat:@"line %d\n", i];
+    Put(folder, @"plan.txt", text);
+    Put(folder, @"notes.txt", @"one\n");
+    GitIn(folder, @"add .");
+    GitIn(folder, @"commit -q -m Begin");
+    GitIn(folder, [NSString stringWithFormat:@"clone -q --bare %@ %@", folder, server]);
+    GitIn(folder, [@"remote add origin " stringByAppendingString:server]);
+    GitIn(folder, @"fetch -q");
+    GitIn(folder, @"branch -q -u origin/main");
+    Put(folder, @"plan.txt", [[[text stringByReplacingOccurrencesOfString:@"line 3\n" withString:@"third line\n"] stringByReplacingOccurrencesOfString:@"line 20\n" withString:@"line 20\nline 20 and a half\n"] stringByReplacingOccurrencesOfString:@"line 38\n" withString:@""]);
+    Put(folder, @"notes.txt", @"one\ntwo\n");
+    Put(folder, @"access.txt", [@"AKIA" stringByAppendingString:@"ABCDEFGHIJKLMNOP\n"]);
+    Put(folder, @"server.pem", @"x\n");
+    Put(folder, @"debug.log", @"x\n");
+    [app.left go:folder];
+    UNTIL(app.left.repo.status.changes.count == 5 && Row(app.left, @"plan.txt"));
+    MGGitRepo *repo = app.left.repo;
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageChanges path:@"plan.txt"];
+    [git.window setContentSize:NSMakeSize(1240, 760)];
+    MGGitList *list = git.changes.list;
+    MGDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
+    NSTextView *message = Find(git.changes.center, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    NSInteger (^row)(NSString *) = ^NSInteger(NSString *name) { for (NSUInteger i = 0; i < list.count; i++) if ([list.spoken(i) hasPrefix:name]) return i; return -1; };
+    void (^type)(NSString *) = ^(NSString *words) { [message insertText:words replacementRange:NSMakeRange(0, message.string.length)]; };
+    NSArray *(^boxes)(void) = ^{ return [diff.documentView accessibilityChildren]; };
+    UNTIL(list.count == 5 && row(@"plan.txt") >= 0 && boxes().count == 3);
+    CHECK([list.tip(row(@"access.txt")) containsString:@"looks like a key"] && [list.spoken(row(@"access.txt")) containsString:@"not chosen"] && [list.spoken(row(@"server.pem")) containsString:@"not chosen"]);
+    CHECK(ButtonIn(git.window, @"Commit (3)") && list.heightOf(row(@"access.txt")) > list.heightOf(row(@"plan.txt")));
+
+    // Parts
+    CHECK([[boxes()[0] accessibilityLabel] isEqualToString:@"Part 1 of 3"] && [[boxes()[1] accessibilityValue] boolValue]);
+    [boxes()[1] accessibilityPerformPress];
+    CHECK(![[boxes()[1] accessibilityValue] boolValue] && [[boxes()[0] accessibilityValue] boolValue] && [list.spoken(row(@"plan.txt")) containsString:@"chosen in part"]);
+    type(@"Only two of three");
+    ShotOf(git.window, @"git-parts");
+    CheckFits(git.window.contentView, @"window of Git, parts and warnings");
+    [git.window setContentSize:NSMakeSize(900, 560)];
+    [git.window layoutIfNeeded];
+    CheckFits(git.window.contentView, @"smallest window of Git, parts and warnings");
+    ShotOf(git.window, @"git-parts-small");
+    [git.window setContentSize:NSMakeSize(1240, 760)];
+    list.ticked([NSIndexSet indexSetWithIndex:row(@"notes.txt")]);
+    list.ticked([NSIndexSet indexSetWithIndex:row(@"debug.log")]);
+    [ButtonIn(git.window, @"Commit (1)") performClick:nil];
+    UNTIL(repo.status.ahead == 1 && ButtonIn(git.window, @"Undo"));
+    NSString *kept = GitIn(folder, @"show HEAD:plan.txt");
+    CHECK([kept containsString:@"third line"] && ![kept containsString:@"half"] && ![kept containsString:@"line 38"] && !message.string.length);
+    UNTIL(boxes().count == 1);
+    CHECK(![[boxes()[0] accessibilityValue] boolValue] && [list.spoken(row(@"plan.txt")) containsString:@"not chosen"]);   // what was left out stays out
+    ShotOf(git.window, @"git-undo");
+    CheckFits(git.window.contentView, @"window of Git, a way back");
+
+    // Back again: the description returns, and the files are as they were.
+    [ButtonIn(git.window, @"Undo") performClick:nil];
+    UNTIL(repo.status.ahead == 0 && [message.string isEqualToString:@"Only two of three"] && boxes().count == 3);
+    CHECK([[NSString stringWithContentsOfFile:P(folder, @"plan.txt") encoding:NSUTF8StringEncoding error:nil] containsString:@"half"]);
+
+    // A file that changes after its parts were chosen
+    [boxes()[0] accessibilityPerformPress];
+    UNTIL([list.spoken(row(@"plan.txt")) containsString:@"chosen in part"] || [list.spoken(row(@"plan.txt")) containsString:@", chosen"]);
+    [boxes()[1] accessibilityPerformPress];
+    if (![list.spoken(row(@"plan.txt")) containsString:@"chosen in part"]) [boxes()[2] accessibilityPerformPress];
+    CHECK([list.spoken(row(@"plan.txt")) containsString:@"chosen in part"]);
+    Put(folder, @"plan.txt", [text stringByReplacingOccurrencesOfString:@"line 9\n" withString:@"line nine\n"]);
+    UNTIL([list.spoken(row(@"plan.txt")) containsString:@"not chosen"] && boxes().count == 1);
+    CHECK(Holds(git.window.contentView, @"has changed in the meantime"));
+
+    // The last commit once more. One that a server has cannot be corrected.
+    NSButton *amend = ButtonIn(git.window, @"Correct the last commit");
+    CHECK(amend && !amend.enabled && [amend.toolTip containsString:@"already on the server"]);
+    for (NSString *name in @[@"plan.txt", @"notes.txt"]) if ([list.spoken(row(name)) containsString:@"not chosen"]) list.ticked([NSIndexSet indexSetWithIndex:row(name)]);
+    type([@"" stringByPaddingToLength:80 withString:@"long " startingAtIndex:0]);
+    CHECK(Holds(git.window.contentView, @"80"));
+    type(@"Lines of the plan");
+    [ButtonIn(git.window, @"Commit (2)") performClick:nil];
+    UNTIL(repo.status.ahead == 1 && amend.enabled);
+    type(@"next idea");
+    [amend performClick:nil];
+    CHECK([message.string isEqualToString:@"Lines of the plan"] && ButtonIn(git.window, @"Correct Commit").enabled);
+    ShotOf(git.window, @"git-correct");
+    type(@"Lines of the garden plan");
+    [ButtonIn(git.window, @"Correct Commit") performClick:nil];
+    UNTIL([GitIn(folder, @"log -1 --format=%s") isEqualToString:@"Lines of the garden plan"] && !amend.state);
+    CHECK([message.string isEqualToString:@"next idea"] && [GitIn(folder, @"rev-list --count HEAD") isEqualToString:@"2"]);
+    UNTIL(!git.isBusy);
+    [git.window makeFirstResponder:list.table];
+    [git undo];
+    UNTIL([GitIn(folder, @"log -1 --format=%s") isEqualToString:@"Lines of the plan"] && !git.isBusy);
+    type(@"");
+
+    // Risky files are asked about.
+    UNTIL(row(@"access.txt") >= 0);
+    list.ticked([NSIndexSet indexSetWithIndex:row(@"access.txt")]);
+    type(@"Access");
+    [ButtonIn(git.window, @"Commit (1)") performClick:nil];
+    UNTIL(git.window.attachedSheet != nil);
+    CHECK(Holds(git.window.attachedSheet.contentView, @"looks like a key"));
+    [ButtonIn(git.window.attachedSheet, @"Cancel") performClick:nil];
+    UNTIL(!git.window.attachedSheet);
+    CHECK(repo.status.ahead == 1);
+    type(@"");
+
+    // Ignored
+    NSUInteger at = row(@"access.txt");
+    NSRect r = [list.table rectOfRow:at];
+    CHECK(!list.touched(at, NSMakePoint(60, 5), r.size));
+    CHECK(list.touched(at, NSMakePoint(r.size.width - 20, r.size.height - 8), r.size));
+    UNTIL(row(@"access.txt") < 0 && row(@".gitignore") >= 0);
+    CHECK([[NSString stringWithContentsOfFile:P(folder, @".gitignore") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"/access.txt\n"]);
+    NSMenu *menu = list.menuFor(row(@"debug.log"));
+    [menu performActionForItemAtIndex:[menu indexOfItemWithTitle:@"Ignore All *.log"]];
+    UNTIL(row(@"debug.log") < 0);
+    Put(folder, @"notes.txt", @"one\ntwo\nthree\n");
+    UNTIL(row(@"notes.txt") >= 0);
+    menu = list.menuFor(row(@"notes.txt"));
+    [menu performActionForItemAtIndex:[menu indexOfItemWithTitle:@"Ignore"]];
+    UNTIL(git.window.attachedSheet != nil);
+    [ButtonIn(git.window.attachedSheet, @"Cancel") performClick:nil];
+    UNTIL(!git.window.attachedSheet);
+
+    // Put aside, look at it, delete it, take that back, and bring it back.
+    [ButtonIn(git.window, @"Put Aside") performClick:nil];
+    UNTIL(git.window.attachedSheet != nil);
+    ShotOf(git.window.attachedSheet, @"git-put-aside");
+    CheckFits(git.window.attachedSheet.contentView, @"putting aside");
+    NSTextField *name = Find(git.window.attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && ((NSTextField *)v).editable; });
+    name.stringValue = @"Third line";
+    NSButton *every = ButtonIn(git.window.attachedSheet, [NSString stringWithFormat:@"All changes (%lu)", (unsigned long)list.count]);
+    [every performClick:nil];
+    [ButtonIn(git.window.attachedSheet, @"Put Aside") performClick:nil];
+    UNTIL(row(@".gitignore") < 0 && row(@"debug.log") >= 0 && git.shelved.count == 1);   // the list of ignored files waits too
+    CHECK([[NSString stringWithContentsOfFile:P(folder, @"notes.txt") encoding:NSUTF8StringEncoding error:nil] isEqualToString:@"one\ntwo\n"]);
+    CHECK(ButtonIn(git.window, @"Put Aside|git") == nil);
+    git.page = MGGitPageAside;
+    UNTIL(git.aside.list.count == 1 && git.aside.files.count == 3 && [git.aside.list.spoken(0) hasPrefix:@"Third line"]);
+    Wait(0.3);
+    ShotOf(git.window, @"git-aside");
+    CheckFits(git.window.contentView, @"window of Git, put aside");
+    [ButtonIn(git.window, @"Delete…") performClick:nil];
+    UNTIL(git.window.attachedSheet != nil);
+    [ButtonIn(git.window.attachedSheet, @"Delete") performClick:nil];
+    UNTIL(git.shelved.count == 0 && git.page == MGGitPageChanges && ButtonIn(git.window, @"Undo"));
+    [git undo];
+    UNTIL(git.shelved.count == 1);
+    git.page = MGGitPageAside;
+    UNTIL(git.aside.files.count == 3);
+    [ButtonIn(git.window, @"Bring Back") performClick:nil];
+    UNTIL(git.shelved.count == 0 && list.count == 3 && git.page == MGGitPageChanges);
+
+    // A branch that would overwrite something
+    GitIn(folder, @"branch -q old HEAD~1");
+    [git.changes update];
+    UNTIL([git.references filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"name = 'old'"]].count == 1);
+    [git switchTo:[git.references filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"name = 'old'"]].firstObject];
+    UNTIL(git.window.attachedSheet != nil);
+    [ButtonIn(git.window.attachedSheet, @"Put Aside and Switch") performClick:nil];
+    UNTIL([repo.branch isEqualToString:@"old"] && git.shelved.count == 1);
+    CHECK(Holds(git.window.contentView, @"put aside in the Git window"));
+    [git.window close];
+    [MGProjects.shared remove:repo.place.root];
 }
 
 /// Cloning, and beginning a repository.

@@ -23,6 +23,10 @@
 - (NSUInteger)find:(NSString *)text;
 @property (readonly) NSInteger hit;
 - (void)stepHit:(NSInteger)by;
+/// Boxes before parts of the text: the line of `diff` where each of them stands, and which are ticked. nil takes them away.
+/// Return goes to the next one, Space ticks it.
+- (void)setBoxes:(NSArray<NSNumber *> *)lines ticked:(NSIndexSet *)ticked;
+@property (copy) void (^boxPressed)(NSUInteger box);
 /// The present place or the visible part is another one.
 @property (copy) MGBlock moved;
 @end

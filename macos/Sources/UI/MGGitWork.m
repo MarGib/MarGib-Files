@@ -1,6 +1,8 @@
 #import "MGGitWork.h"
 #import "MGGitPill.h"
 #import "MGGitWindow.h"
+#import "MGGitCare.h"
+#import "MGGitShelf.h"
 #import "MGFileOps.h"
 #import "MGLocalization.h"
 #import "MGProcess.h"
@@ -41,6 +43,15 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
     return [lines componentsJoinedByString:@"\n"];
 }
 
+static NSString *Names(NSArray<NSString *> *names) {
+    NSString *list = [[names subarrayWithRange:NSMakeRange(0, MIN(names.count, 8u))] componentsJoinedByString:@"\n"];
+    return names.count > 8 ? [list stringByAppendingString:@"\n…"] : list;
+}
+static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<NSArray *> *actions) {
+    NSArray *commit = @[L(@"Changes and Commit…"), ^{ [MGGitWindow open:repo page:MGGitPageChanges path:nil]; }];
+    Say(window, error, L(@"Your changes in these files would be lost, so nothing was done."), [NSString stringWithFormat:@"%@\n\n%@", Names(error.gitFiles), L(@"Commit them first.")], [actions arrayByAddingObject:commit]);
+}
+
 + (void)explain:(NSError *)error of:(MGGitRepo *)repo in:(NSWindow *)window again:(MGBlock)again {
     if (!error) return;
     if (![error.domain isEqualToString:MGGitDomain]) { MGShowError(window, error); return; }
@@ -68,13 +79,9 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
             Say(window, error, [NSString stringWithFormat:L(@"An operation was begun here and is not finished: %@."), names[repo.place.unfinished]], L(@"Finish it where it was begun, or in Terminal."), @[terminal]);
             return;
         }
-        case MGGitWouldOverwrite: {
-            NSArray<NSString *> *files = error.gitFiles;
-            NSString *list = [[files subarrayWithRange:NSMakeRange(0, MIN(files.count, 8u))] componentsJoinedByString:@"\n"];
-            if (files.count > 8) list = [list stringByAppendingString:@"\n…"];
-            Say(window, error, L(@"Your changes in these files would be lost, so nothing was done."), [NSString stringWithFormat:@"%@\n\n%@", list, L(@"Commit them first.")], @[@[L(@"Changes and Commit…"), ^{ [MGGitWindow open:repo page:MGGitPageChanges path:nil]; }]]);
-            return;
-        }
+        case MGGitWouldOverwrite: InTheWay(error, repo, window, @[]); return;
+        case MGGitMeanwhile: MGAlert(window, [NSString stringWithFormat:L(@"%@ has changed in the meantime. Look at the changes and choose the parts again."), error.gitFiles.firstObject ?: @""], nil); return;
+        case MGGitSentAlready: MGAlert(window, L(@"This commit is already on the server. Make a new one."), nil); return;
         case MGGitBusy: Say(window, error, L(@"Another program is using this repository now."), L(@"Try again in a moment."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitLogin: {
             repo.refused = YES;
@@ -110,7 +117,9 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
 
 #pragma mark Commands
 
-+ (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then {
++ (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then { [self with:repo in:window do:work then:then unless:nil]; }
+/// `known` may have an answer of its own to an error.
++ (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then unless:(BOOL (^)(NSError *))known {
     if (MGGitRepo.isMissing) { [self howToInstallIn:window]; if (then) then(NO); return; }
     MGGit *git = repo.git;
     __block NSError *error;
@@ -118,7 +127,7 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
     [repo run:^{ NSError *e; done = git && work(git, &e); error = e; } then:^{
         [repo refresh];
         if (then) then(done);
-        if (!done) [self explain:error of:repo in:window again:^{ [self with:repo in:window do:work then:then]; }];
+        if (!done && !(known && known(error))) [self explain:error of:repo in:window again:^{ [self with:repo in:window do:work then:then unless:known]; }];
     }];
 }
 
@@ -200,8 +209,14 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
 
 #pragma mark Branches
 
-+ (void)switchTo:(MGGitBranch *)branch of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL))then {
-    [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return [git switchTo:branch error:error]; } then:then];
++ (void)switchTo:(MGGitBranch *)branch of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(BOOL, BOOL))then {
+    [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return [git switchTo:branch error:error]; } then:^(BOOL done) { then(done, NO); } unless:^BOOL(NSError *error) {
+        if (![error.domain isEqualToString:MGGitDomain] || error.code != MGGitWouldOverwrite) return NO;
+        InTheWay(error, repo, window, @[@[L(@"Put Aside and Switch"), ^{
+            [self with:repo in:window do:^BOOL(MGGit *git, NSError **e) { return [git shelveAndSwitchTo:branch error:e]; } then:^(BOOL done) { then(done, YES); }];
+        }]]);
+        return YES;
+    }];
 }
 
 /// Spaces are not allowed, and a dash is what people put there.
@@ -245,10 +260,24 @@ static NSString *Name(NSString *text) { return [[text stringByTrimmingCharacters
 
 #pragma mark Files
 
++ (NSString *)nameOf:(MGGitDid)what {
+    return @[L(@"commit|undo"), L(@"correction of a commit|undo"), L(@"pull|undo"), L(@"merge|undo"), L(@"moving a branch|undo"), L(@"tidying up commits|undo"), L(@"safe undoing|undo"), L(@"copying commits|undo"),
+             L(@"deleting a branch|undo"), L(@"deleting a tag|undo"), L(@"deleting changes put aside|undo"), L(@"a typed command|undo")][what];
+}
+
++ (void)ignore:(NSString *)path ending:(BOOL)ending kept:(BOOL)isKept of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
+    NSString *pattern = ending ? [MGGit patternForEndingOf:path] : [MGGit patternFor:path];
+    MGBlock write = ^{
+        [self with:repo in:window do:^BOOL(MGGit *git, NSError **error) { return [git ignore:pattern error:error] && (!isKept || [git stopKeeping:@[path] error:error]); } then:^(BOOL done) { if (done) then(ending ? pattern : path); }];
+    };
+    if (!isKept) { write(); return; }
+    MGAsk(window, L(@"Ignore"), L(@"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository."),
+          @[L(@"Stop Keeping"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) write(); });
+}
+
 + (void)restore:(NSArray<MGGitChange *> *)changes of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(MGAction *))then {
     NSArray<NSString *> *names = [changes valueForKey:@"path"];
-    NSString *list = [[names subarrayWithRange:NSMakeRange(0, MIN(names.count, 8u))] componentsJoinedByString:@"\n"];
-    if (names.count > 8) list = [list stringByAppendingString:@"\n…"];
+    NSString *list = Names(names);
     MGAsk(window, L(@"Restore the last version?"), [NSString stringWithFormat:@"%@\n\n%@", list, L(@"The present files go to the Trash, and the ones from the last commit take their place.")],
           @[L(@"Restore"), L(@"Cancel")], YES, ^(NSInteger i) {
         if (i) return;
