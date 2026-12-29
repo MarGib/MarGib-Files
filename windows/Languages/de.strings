@@ -390,6 +390,7 @@
 "Feed to panel" = "Im Bereich zeigen";
 "Fetch for the preview" = "Für die Vorschau laden";
 "Fetching {0}…" = "{0} wird geladen…";
+"Fewer" = "Weniger";
 "File" = "Datei";
 "File list" = "Dateiliste";
 "Files are still being copied." = "Es werden noch Dateien kopiert.";
@@ -627,6 +628,7 @@
 "Modified" = "Geändert";
 "Month" = "Monat";
 "more working folders for one repository|git" = "mehr Arbeitsordner für ein Repository";
+"More…" = "Mehr…";
 "Move" = "Bewegen";
 "Move checked to Recycle Bin" = "Markierte in den Papierkorb";
 "move commits onto another branch|git" = "Commits auf einen anderen Zweig setzen";

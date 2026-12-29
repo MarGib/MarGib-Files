@@ -390,6 +390,7 @@
 "Feed to panel" = "Вивести на панель";
 "Fetch for the preview" = "Завантажити для перегляду";
 "Fetching {0}…" = "Завантажується {0}…";
+"Fewer" = "Менше";
 "File" = "Файл";
 "File list" = "Список файлів";
 "Files are still being copied." = "Файли ще копіюються.";
@@ -627,6 +628,7 @@
 "Modified" = "Змінено";
 "Month" = "Місяць";
 "more working folders for one repository|git" = "кілька робочих папок для одного репозиторію";
+"More…" = "Більше…";
 "Move" = "Перемістити";
 "Move checked to Recycle Bin" = "Позначені до Кошика";
 "move commits onto another branch|git" = "перенести коміти на іншу гілку";

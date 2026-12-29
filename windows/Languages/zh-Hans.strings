@@ -390,6 +390,7 @@
 "Feed to panel" = "在面板中显示";
 "Fetch for the preview" = "获取以供预览";
 "Fetching {0}…" = "正在获取 {0}…";
+"Fewer" = "收起";
 "File" = "文件";
 "File list" = "文件列表";
 "Files are still being copied." = "文件仍在复制中。";
@@ -627,6 +628,7 @@
 "Modified" = "修改日期";
 "Month" = "月";
 "more working folders for one repository|git" = "一个仓库使用多个工作文件夹";
+"More…" = "更多…";
 "Move" = "移动";
 "Move checked to Recycle Bin" = "将勾选的项目移到回收站";
 "move commits onto another branch|git" = "把提交移到其他分支上";

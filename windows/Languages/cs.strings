@@ -390,6 +390,7 @@
 "Feed to panel" = "Poslat do panelu";
 "Fetch for the preview" = "Načíst pro náhled";
 "Fetching {0}…" = "Načítá se {0}…";
+"Fewer" = "Méně";
 "File" = "Soubor";
 "File list" = "Seznam souborů";
 "Files are still being copied." = "Soubory se ještě kopírují.";
@@ -627,6 +628,7 @@
 "Modified" = "Změněno";
 "Month" = "Měsíc";
 "more working folders for one repository|git" = "více pracovních složek pro jeden repozitář";
+"More…" = "Více…";
 "Move" = "Přesunout";
 "Move checked to Recycle Bin" = "Zaškrtnuté do koše";
 "move commits onto another branch|git" = "přenést commity na jinou větev";

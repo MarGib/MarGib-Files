@@ -390,6 +390,7 @@
 "Feed to panel" = "패널에 표시";
 "Fetch for the preview" = "미리 보기용으로 가져오기";
 "Fetching {0}…" = "{0} 가져오는 중…";
+"Fewer" = "접기";
 "File" = "파일";
 "File list" = "파일 목록";
 "Files are still being copied." = "파일을 아직 복사하고 있습니다.";
@@ -627,6 +628,7 @@
 "Modified" = "수정한 날짜";
 "Month" = "월";
 "more working folders for one repository|git" = "저장소 하나에 여러 작업 폴더";
+"More…" = "더 보기…";
 "Move" = "이동";
 "Move checked to Recycle Bin" = "선택한 항목을 휴지통으로 이동";
 "move commits onto another branch|git" = "커밋을 다른 브랜치 위로 옮기기";

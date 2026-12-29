@@ -390,6 +390,7 @@
 "Feed to panel" = "Zet in paneel";
 "Fetch for the preview" = "Ophalen voor de weergave";
 "Fetching {0}…" = "{0} wordt opgehaald…";
+"Fewer" = "Minder";
 "File" = "Bestand";
 "File list" = "Bestandenlijst";
 "Files are still being copied." = "Er worden nog bestanden gekopieerd.";
@@ -627,6 +628,7 @@
 "Modified" = "Gewijzigd";
 "Month" = "Maand";
 "more working folders for one repository|git" = "meer werkmappen voor één repository";
+"More…" = "Meer…";
 "Move" = "Verplaats";
 "Move checked to Recycle Bin" = "Aangevinkte naar Prullenbak";
 "move commits onto another branch|git" = "commits op een andere branch zetten";

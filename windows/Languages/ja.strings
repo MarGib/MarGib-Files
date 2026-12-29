@@ -390,6 +390,7 @@
 "Feed to panel" = "パネルに表示";
 "Fetch for the preview" = "プレビュー用に取得";
 "Fetching {0}…" = "{0} を取得中…";
+"Fewer" = "表示を減らす";
 "File" = "ファイル";
 "File list" = "ファイル一覧";
 "Files are still being copied." = "ファイルをまだコピーしています。";
@@ -627,6 +628,7 @@
 "Modified" = "変更日";
 "Month" = "月";
 "more working folders for one repository|git" = "1 つのリポジトリに複数の作業フォルダー";
+"More…" = "さらに表示…";
 "Move" = "移動";
 "Move checked to Recycle Bin" = "チェックした項目をごみ箱に移動";
 "move commits onto another branch|git" = "コミットを別のブランチの上に移す";
