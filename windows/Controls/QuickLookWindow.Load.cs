@@ -188,7 +188,8 @@ internal sealed partial class QuickLookWindow
         };
         picture.ContextMenu = MakeMenu(isAtPicture: true);
         Fill(shown, picture);
-        if (!_list.IsKeyboardFocusWithin) picture.Focus();
+        // The field for a name may have been opened while the picture was being read
+        if (!_list.IsKeyboardFocusWithin && !_bar.Field.IsOpen) picture.Focus();
         return true;
     }
 
