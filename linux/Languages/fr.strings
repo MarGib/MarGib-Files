@@ -40,7 +40,6 @@
 "Already in this folder: {0}." = "Déjà dans ce dossier : {0}.";
 "already on the server" = "déjà sur le serveur";
 "Already there" = "Déjà en place";
-"already there: {0}" = "déjà présents : {0}";
 "also from before a file was renamed|git" = "même avant le renommage du fichier";
 "always with a commit of its own|git" = "toujours avec un commit à part";
 "and {0} more" = "et {0} de plus";
@@ -59,14 +58,12 @@
 "Arriving" = "Arrive";
 "As on the phone" = "Comme sur le téléphone";
 "as one change that is not recorded yet|git" = "comme un seul changement pas encore enregistré";
-"As {0} • stays on this computer until you push it" = "En tant que {0} • reste sur cet ordinateur jusqu’à l’envoi";
 "As {0}, {1}" = "En tant que {0}, {1}";
 "Ask before moving to Trash" = "Demander avant de placer dans la Corbeille";
 "Asking GitHub for a code…" = "Demande d’un code à GitHub…";
 "Attr" = "Attr.";
 "Author" = "Auteur";
 "Author and License" = "Auteur et licence";
-"Author|column" = "Auteur";
 "Automatic checking is off." = "La vérification automatique est désactivée.";
 "Back" = "Précédent";
 "Bamboo" = "Bambou";
@@ -255,7 +252,6 @@
 "Date taken" = "Date de prise de vue";
 "Date, newest first" = "Date, plus récents d’abord";
 "Date, oldest first" = "Date, plus anciens d’abord";
-"Date|column" = "Date";
 "Decrypt" = "Déchiffrer";
 "Decrypt (.mgenc)…" = "Déchiffrer (.mgenc)…";
 "Decrypted: {0}" = "Déchiffré : {0}";
@@ -358,7 +354,6 @@
 "Errors" = "Erreurs";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Les panneaux sont comparés toutes les 60 s ; la copie attend toujours votre décision.";
 "Everyone" = "Tout le monde";
-"Everything else has arrived. These files have not:" = "Tout le reste est arrivé, sauf ces fichiers :";
 "Everything goes back to the state before, and what was solved until now is gone." = "Tout revient à l’état d’avant, et ce qui a déjà été résolu disparaît.";
 "Everything is as it was before." = "Tout est comme avant.";
 "Everything is solved. Finish it with the button at the top." = "Tout est résolu. Terminez avec le bouton en haut.";
@@ -519,7 +514,6 @@
 "Into Folder" = "Dans le dossier";
 "Invalid name." = "Nom non valide.";
 "Invert Selection" = "Inverser la sélection";
-"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone : dans Réglages › Apps › Photos, pour le transfert vers Mac ou PC, choisissez « Conserver les originaux », puis recopiez.";
 "Is there no message?" = "Pas de notification ?";
 "It belongs together with a file that has no verified copy." = "Il va avec un fichier sans copie vérifiée.";
 "It could not be installed." = "L’installation a échoué.";
@@ -556,7 +550,6 @@
 "large repository" = "gros dépôt";
 "Larger subtitles" = "Sous-titres plus grands";
 "Last 30 days" = "30 derniers jours";
-"Last commit" = "Dernier commit";
 "Last Commit" = "Dernier commit";
 "Latest Commits" = "Derniers commits";
 "Lavender" = "Lavande";
@@ -944,7 +937,6 @@
 "Server:" = "Serveur :";
 "Server: folder {0}" = "Serveur : dossier {0}";
 "Servers" = "Serveurs";
-"Server|column" = "Serveur";
 "Settings…" = "Réglages…";
 "Should these files really be committed? After a push, others can see them." = "Faut-il vraiment enregistrer ces fichiers ? Une fois envoyés, d’autres pourront les voir.";
 "show a commit or a file in a version|git" = "montrer un commit ou un fichier dans une version";
@@ -1160,9 +1152,7 @@
 "Then you decide whether the files stay on the phone." = "Vous décidez ensuite si les fichiers restent sur le téléphone.";
 "There are different changes on the server and here. Commits there: {0}, here: {1}." = "Le serveur et cet ordinateur ont des modifications différentes. Commits là-bas : {0}, ici : {1}.";
 "There are different changes on the server and on this computer." = "Le serveur et cet ordinateur ont des modifications différentes.";
-"There are different changes on the server and on this computer. They have to be merged in the terminal:" = "Le serveur et cet ordinateur ont des modifications différentes. Il faut les fusionner dans le terminal :";
 "There are no branches to clean up." = "Il n’y a pas de branche à nettoyer.";
-"There are no commits here yet." = "Il n’y a pas encore de commits ici.";
 "There are no commits yet." = "Il n’y a encore aucun commit.";
 "There are no differences." = "Il n’y a aucune différence.";
 "There are no files on the clipboard." = "Le presse-papiers ne contient aucun fichier.";
@@ -1192,7 +1182,6 @@
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Ces fichiers ne sont pas dans Git et seront écrasés. Ils vont d’abord dans la corbeille : {0}";
 "These files go back to the last commit. The present versions go to the Trash." = "Ces fichiers reviennent au dernier commit. Les versions actuelles vont à la corbeille.";
 "These files go to the Trash and out of Git: {0}" = "Ces fichiers vont dans la corbeille et sortent de Git : {0}";
-"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Ces fichiers ont changé entre-temps et contiennent maintenant les deux versions, entre les signes <<<<<<< et >>>>>>>. Choisissez ce qui reste. Les changements sont aussi toujours mis de côté.";
 "These files have no copy. The list says which ones and why." = "Ces fichiers n’ont pas de copie. La liste indique lesquels et pourquoi.";
 "These files lose their changes: {0}" = "Ces fichiers perdent leurs changements : {0}";
 "They can be brought back from the Trash." = "Vous pouvez les récupérer dans la corbeille.";
@@ -1317,7 +1306,6 @@
 "Where to search" = "Où chercher";
 "Who Changed the Lines" = "Qui a modifié les lignes";
 "Who commits?" = "Qui valide ?";
-"Whole Repository" = "Tout le dépôt";
 "Whole Words" = "Mots entiers";
 "Will be freed: {0}" = "Espace libéré : {0}";
 "with a word in the description|git" = "avec un mot dans la description";

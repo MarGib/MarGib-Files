@@ -252,27 +252,35 @@ Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
 # git Git
 Když složka patří do úložiště Git, cesta ukazuje jeho větev, například `main ●5 ↑2`: 5 změněných souborů a 2 commity k odeslání. `↓` znamená commity ke stažení. Kliknutím zkontrolujete server, stáhnete, odešlete nebo přepnete větev.
 | `M` `N` `R` | Změněný, nový nebo přejmenovaný soubor. `•` označuje složku se změnami uvnitř.
-| `!` | Konflikt: Git nedokázal spojit dvě verze. Dokončete to v Terminálu.
+| `!` | Konflikt: Git nedokázal spojit dvě verze. Okno Git ukáže obě a vy vyberete, co zůstane.
 ^gitWindow: | Ukazuje změny, commitne ty, které zaškrtnete, a obsahuje historii a větve. `Ctrl+Enter` provede commit.
 ^gitDiff: | Ukáže vybraný soubor v současné podobě vedle verze z posledního commitu.
 ^gitHistory: | Vypíše commity, které se týkají vybraného souboru nebo složky.
+^gitPast: | Ukáže složku tak, jak vypadala ve starší verzi. Můžete ji procházet, hledat v ní a kopírovat z ní. Na disku se nic nemění.
 ^gitChanged: | Zobrazí v panelu jen změněné soubory.
 ^gitFetch: | Zeptá se serveru, zda je něco nového. Vaše soubory nezmění.
 ^gitPull: | Stáhne nové commity ze serveru.
 ^gitPush: | Odešle vaše commity na server.
 ^gitLink: | Zkopíruje adresu souboru na GitHubu, abyste ji mohli někomu poslat.
 ^gitRestore: | Vrátí verzi z posledního commitu. Současná půjde do koše.
+^gitClone: | Stáhne repozitář ze zadané adresy, nebo založí nový v aktuální složce.
+^gitProject: | Přidá repozitář do bočního panelu s počtem změněných souborů a commitů k odeslání.
 - **Okno Git** má vlevo větve a značky, uprostřed historii nakreslenou jako graf a vpravo vybraný commit. Klikněte pravým tlačítkem na větev, commit nebo soubor a uvidíte, co s ním lze udělat.
 - [Put Aside for Later…] odloží změny (v Gitu: `stash`) a vrátí soubory k poslednímu commitu. Čekají vlevo v části [Put Aside|git] (Ctrl+3) a [Bring Back] je vrátí. Přepnutí větve nabídne totéž, když soubory překážejí.
 - Soubory, které mohou obsahovat hesla nebo klíče, a velmi velké soubory nejsou zaškrtnuté a uvádějí proč. [Ignore] zapíše takový soubor do `.gitignore`. Pravým tlačítkem na souboru lze ignorovat všechny se stejnou příponou.
 - Když má soubor změny na více místech, má každá část v porovnání zaškrtávací políčko. Zapíšou se jen zaškrtnuté a soubor na disku zůstane, jak je. [Correct the last commit] změní jeho popis a přidá zaškrtnuté soubory, dokud není na serveru.
 - Okno Git si zapisuje stav před každou operací. `Ctrl+Z` nebo [Undo] dole v okně vrátí poslední z nich, i po restartu, dokud není na serveru. Vaše soubory se neztratí. Programy, které ukazují vše v repozitáři, ukážou o jednu položku víc, `refs/margib/undo`; nikdy se neodesílá.
+- **Slučování**: klikněte pravým tlačítkem na větev a spojte ji se svou. Okno předem řekne, ve kterých souborech bude konflikt. Při konfliktu vyberte [Take Mine], [Take the Other] nebo [Take Both], nebo výsledek napište sami. [Break Off and Return] vrátí předchozí stav.
+- [Put in Order] nad historií mění pořadí, popisy a počet commitů, které ještě nejsou odeslané. Pro ty na serveru je tu [Revert Safely…]: vytvoří nový commit, který změny vrátí zpět.
+- **Příkazový řádek Gitu** je dole v okně Git (`Ctrl+L`). `Tab` přijme návrh, `↑` se vrací k dřívějším příkazům. Před příkazem, kterým by se něco ztratilo, program ukáže, co přesně. Funguje tu jen Git; roury a jiné programy patří do Terminálu.
 | `Ctrl+1` `Ctrl+2` | Změny, nebo historie
 | `Ctrl+F` `Ctrl+Shift+F` | Hledá v historii, nebo mezi větvemi
 | `F6` | Přejde na další část okna
 - [Side by Side] porovná libovolné dva commity, větve nebo značky, případně jeden z nich se soubory na disku. Stejné řádky jsou sbalené.
 | `Enter` `Shift+Enter` | Další nebo předchozí rozdíl
 | `Space` | Rozbalí řádky pod kurzorem
+- [Who Changed the Lines] v náhledu ukáže vedle každého řádku, kdo a kdy ho naposledy změnil. Kliknutím zobrazíte commit.
+- [Only files kept in Git] v okně hledání vynechá to, co Git ignoruje. Vyhledávací pole historie najde i text v souborech některé verze.
 - Commit zůstane ve vašem počítači, dokud ho neodešlete. Soubory, které mohou obsahovat heslo nebo klíč, nejsou zaškrtnuté.
 - Některá úložiště spouštějí vlastní programy. Aplikace se nejdříve zeptá: [Do you trust this repository?] Důvěru můžete odebrat v nastavení.
 - Když Git chybí, u cesty je [Install Git]. Jedno kliknutí ho nainstaluje.

@@ -40,7 +40,6 @@
 "Already in this folder: {0}." = "Already in this folder: {0}.";
 "already on the server" = "already on the server";
 "Already there" = "Already there";
-"already there: {0}" = "already there: {0}";
 "also from before a file was renamed|git" = "also from before a file was renamed";
 "always with a commit of its own|git" = "always with a commit of its own";
 "and {0} more" = "and {0} more";
@@ -59,14 +58,12 @@
 "Arriving" = "Arriving";
 "As on the phone" = "As on the phone";
 "as one change that is not recorded yet|git" = "as one change that is not recorded yet";
-"As {0} • stays on this computer until you push it" = "As {0} • stays on this computer until you push it";
 "As {0}, {1}" = "As {0}, {1}";
 "Ask before moving to Trash" = "Ask before moving to Trash";
 "Asking GitHub for a code…" = "Asking GitHub for a code…";
 "Attr" = "Attr";
 "Author" = "Author";
 "Author and License" = "Author and License";
-"Author|column" = "Author";
 "Automatic checking is off." = "Automatic checking is off.";
 "Back" = "Back";
 "Bamboo" = "Bamboo";
@@ -255,7 +252,6 @@
 "Date taken" = "Date taken";
 "Date, newest first" = "Date, newest first";
 "Date, oldest first" = "Date, oldest first";
-"Date|column" = "Date";
 "Decrypt" = "Decrypt";
 "Decrypt (.mgenc)…" = "Decrypt (.mgenc)…";
 "Decrypted: {0}" = "Decrypted: {0}";
@@ -358,7 +354,6 @@
 "Errors" = "Errors";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Every 60 s the panels are compared; copying always waits for your decision.";
 "Everyone" = "Everyone";
-"Everything else has arrived. These files have not:" = "Everything else has arrived. These files have not:";
 "Everything goes back to the state before, and what was solved until now is gone." = "Everything goes back to the state before, and what was solved until now is gone.";
 "Everything is as it was before." = "Everything is as it was before.";
 "Everything is solved. Finish it with the button at the top." = "Everything is solved. Finish it with the button at the top.";
@@ -519,7 +514,6 @@
 "Into Folder" = "Into Folder";
 "Invalid name." = "Invalid name.";
 "Invert Selection" = "Invert Selection";
-"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again.";
 "Is there no message?" = "Is there no message?";
 "It belongs together with a file that has no verified copy." = "It belongs together with a file that has no verified copy.";
 "It could not be installed." = "It could not be installed.";
@@ -556,7 +550,6 @@
 "large repository" = "large repository";
 "Larger subtitles" = "Larger subtitles";
 "Last 30 days" = "Last 30 days";
-"Last commit" = "Last commit";
 "Last Commit" = "Last Commit";
 "Latest Commits" = "Latest Commits";
 "Lavender" = "Lavender";
@@ -944,7 +937,6 @@
 "Server:" = "Server:";
 "Server: folder {0}" = "Server: folder {0}";
 "Servers" = "Servers";
-"Server|column" = "Server";
 "Settings…" = "Settings…";
 "Should these files really be committed? After a push, others can see them." = "Should these files really be committed? After a push, others can see them.";
 "show a commit or a file in a version|git" = "show a commit or a file in a version";
@@ -1160,9 +1152,7 @@
 "Then you decide whether the files stay on the phone." = "Then you decide whether the files stay on the phone.";
 "There are different changes on the server and here. Commits there: {0}, here: {1}." = "There are different changes on the server and here. Commits there: {0}, here: {1}.";
 "There are different changes on the server and on this computer." = "There are different changes on the server and on this computer.";
-"There are different changes on the server and on this computer. They have to be merged in the terminal:" = "There are different changes on the server and on this computer. They have to be merged in the terminal:";
 "There are no branches to clean up." = "There are no branches to clean up.";
-"There are no commits here yet." = "There are no commits here yet.";
 "There are no commits yet." = "There are no commits yet.";
 "There are no differences." = "There are no differences.";
 "There are no files on the clipboard." = "There are no files on the clipboard.";
@@ -1192,7 +1182,6 @@
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "These files are not in Git and are written over. They go to the Trash first: {0}";
 "These files go back to the last commit. The present versions go to the Trash." = "These files go back to the last commit. The present versions go to the Trash.";
 "These files go to the Trash and out of Git: {0}" = "These files go to the Trash and out of Git: {0}";
-"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside.";
 "These files have no copy. The list says which ones and why." = "These files have no copy. The list says which ones and why.";
 "These files lose their changes: {0}" = "These files lose their changes: {0}";
 "They can be brought back from the Trash." = "They can be brought back from the Trash.";
@@ -1317,7 +1306,6 @@
 "Where to search" = "Where to search";
 "Who Changed the Lines" = "Who Changed the Lines";
 "Who commits?" = "Who commits?";
-"Whole Repository" = "Whole Repository";
 "Whole Words" = "Whole Words";
 "Will be freed: {0}" = "Will be freed: {0}";
 "with a word in the description|git" = "with a word in the description";

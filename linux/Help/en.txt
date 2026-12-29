@@ -252,27 +252,35 @@ Files encrypted here open in the version for macOS, and the other way round.
 # git Git
 When the folder belongs to a Git repository, the path shows its branch, for example `main ●5 ↑2`: 5 changed files and 2 commits to send. `↓` stands for commits to pull. Click it to check the server, pull, push or switch the branch.
 | `M` `N` `R` | A changed, new or renamed file. `•` marks a folder with changes inside.
-| `!` | A conflict: Git could not join two versions. Finish it in the Terminal.
+| `!` | A conflict: Git could not join two versions. The Git window shows both, and you choose what stays.
 ^gitWindow: | Shows the changes, records the ones you tick and keeps the history and the branches. `Ctrl+Enter` commits.
 ^gitDiff: | Shows the selected file as it is now beside its version from the last commit.
 ^gitHistory: | Lists the commits that touched the selected file or folder.
+^gitPast: | Shows the folder as it was in an older version. You can look, search and copy from it. Nothing on the disk changes.
 ^gitChanged: | Puts only the changed files into the panel.
 ^gitFetch: | Asks the server whether there is anything new. It does not change your files.
 ^gitPull: | Takes new commits from the server.
 ^gitPush: | Sends your commits to the server.
 ^gitLink: | Copies the address of the file on GitHub, to send it to somebody.
 ^gitRestore: | Goes back to the version from the last commit. The present one goes to the Trash.
+^gitClone: | Downloads a repository from its address, or makes a new one in the current folder.
+^gitProject: | Puts the repository into the sidebar, with the number of changed files and of commits to send.
 - **The Git window** has the branches and tags on the left, the history drawn as a graph in the middle, and the chosen commit on the right. Right-click a branch, commit or file to see what can be done with it.
 - [Put Aside for Later…] sets changes aside (in Git: `stash`) and returns the files to the last commit. They wait on the left under [Put Aside|git] (Ctrl+3), and [Bring Back] returns them. Changing branches offers the same when files are in the way.
 - Files that may hold passwords or keys, and very large ones, are not ticked and say why. [Ignore] writes such a file into `.gitignore`. Right-click a file to ignore all with the same ending.
 - When a file has changes in several places, each part has a box in the comparison. Only the checked ones are committed, and the file on the disk stays as it is. [Correct the last commit] changes its description and adds the files you tick, as long as it is not on the server.
 - The Git window writes down the state before each operation. `Ctrl+Z` or [Undo] below the window takes the last one back, also after a restart, as long as it is not on the server. Your files are not lost. Programs that show everything in the repository show one more entry, `refs/margib/undo`; it is never sent.
+- **Merging**: right-click a branch and join it with yours. The window tells beforehand which files will have a conflict. In a conflict choose [Take Mine], [Take the Other] or [Take Both], or write the result yourself. [Break Off and Return] brings back the state before.
+- [Put in Order] above the history changes the order, the descriptions and the number of commits that are not sent yet. For those on the server there is [Revert Safely…]: it makes a new commit that takes the changes back.
+- **The command line of Git** is at the bottom of the Git window (`Ctrl+L`). `Tab` takes a suggestion, `↑` goes back through earlier commands. Before a command that would lose something, the app shows what exactly. It runs only Git; pipes and other programs belong in the Terminal.
 | `Ctrl+1` `Ctrl+2` | Changes, or history
 | `Ctrl+F` `Ctrl+Shift+F` | Searches in the history, or among the branches
 | `F6` | Goes to the next part of the window
 - [Side by Side] compares any two commits, branches or tags, or one of them with the files on the disk. Lines that are the same are folded.
 | `Enter` `Shift+Enter` | Next or previous difference
 | `Space` | Unfolds the lines under the cursor
+- [Who Changed the Lines] in the preview shows beside each line who changed it last and when. Click it to see the commit.
+- [Only files kept in Git] in the search window leaves out what Git ignores. The search field of the history can also look for a text in the files of a version.
 - A commit stays on your computer until you push it. Files that may hold a password or a key are not ticked.
 - Some repositories run programs of their own. The app asks about them first: [Do you trust this repository?] You can take your trust back in the settings.
 - If Git is missing, the path shows [Install Git]. One click installs it.

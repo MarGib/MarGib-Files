@@ -40,7 +40,6 @@
 "Already in this folder: {0}." = "Уже в цій папці: {0}.";
 "already on the server" = "уже на сервері";
 "Already there" = "Уже є";
-"already there: {0}" = "уже є: {0}";
 "also from before a file was renamed|git" = "також до перейменування файлу";
 "always with a commit of its own|git" = "завжди з окремим комітом";
 "and {0} more" = "і ще {0}";
@@ -59,14 +58,12 @@
 "Arriving" = "Надходить";
 "As on the phone" = "Як у телефоні";
 "as one change that is not recorded yet|git" = "як одна ще не зафіксована зміна";
-"As {0} • stays on this computer until you push it" = "Як {0} • лишається на цьому комп’ютері, доки не надішлете";
 "As {0}, {1}" = "Як {0}, {1}";
 "Ask before moving to Trash" = "Запитувати перед переміщенням до Смітника";
 "Asking GitHub for a code…" = "Запит коду в GitHub…";
 "Attr" = "Атр.";
 "Author" = "Автор";
 "Author and License" = "Автор і ліцензія";
-"Author|column" = "Автор";
 "Automatic checking is off." = "Автоматичну перевірку вимкнено.";
 "Back" = "Назад";
 "Bamboo" = "Бамбук";
@@ -255,7 +252,6 @@
 "Date taken" = "Дата знімання";
 "Date, newest first" = "Дата, спочатку найновіші";
 "Date, oldest first" = "Дата, спершу найстаріші";
-"Date|column" = "Дата";
 "Decrypt" = "Розшифрувати";
 "Decrypt (.mgenc)…" = "Розшифрувати (.mgenc)…";
 "Decrypted: {0}" = "Розшифровано: {0}";
@@ -358,7 +354,6 @@
 "Errors" = "Помилки";
 "Every 60 s the panels are compared; copying always waits for your decision." = "Кожні 60 с панелі порівнюються; копіювання завжди чекає на ваше рішення.";
 "Everyone" = "Усі люди";
-"Everything else has arrived. These files have not:" = "Усе інше скопійовано. Крім цих файлів:";
 "Everything goes back to the state before, and what was solved until now is gone." = "Усе повернеться до попереднього стану, а вже вирішене зникне.";
 "Everything is as it was before." = "Усе як було раніше.";
 "Everything is solved. Finish it with the button at the top." = "Усе вирішено. Завершіть кнопкою вгорі.";
@@ -519,7 +514,6 @@
 "Into Folder" = "У папку";
 "Invalid name." = "Неприпустима назва.";
 "Invert Selection" = "Інвертувати вибір";
-"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone: у Параметрах › Програми › Фото для передавання на Mac або ПК виберіть «Зберігати оригінали» і скопіюйте ще раз.";
 "Is there no message?" = "Немає повідомлення?";
 "It belongs together with a file that has no verified copy." = "Він пов’язаний із файлом, що не має перевіреної копії.";
 "It could not be installed." = "Не вдалося встановити.";
@@ -556,7 +550,6 @@
 "large repository" = "великий репозиторій";
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
-"Last commit" = "Останній коміт";
 "Last Commit" = "Останній коміт";
 "Latest Commits" = "Останні коміти";
 "Lavender" = "Лаванда";
@@ -944,7 +937,6 @@
 "Server:" = "Сервер:";
 "Server: folder {0}" = "Сервер: тека {0}";
 "Servers" = "Сервери";
-"Server|column" = "Сервер";
 "Settings…" = "Параметри…";
 "Should these files really be committed? After a push, others can see them." = "Справді записати ці файли? Після надсилання їх побачать інші.";
 "show a commit or a file in a version|git" = "показати коміт або файл у певній версії";
@@ -1160,9 +1152,7 @@
 "Then you decide whether the files stay on the phone." = "Потім ви вирішите, чи залишити файли в телефоні.";
 "There are different changes on the server and here. Commits there: {0}, here: {1}." = "На сервері й тут є різні зміни. Комітів там: {0}, тут: {1}.";
 "There are different changes on the server and on this computer." = "На сервері та на цьому комп’ютері є різні зміни.";
-"There are different changes on the server and on this computer. They have to be merged in the terminal:" = "На сервері та на цьому комп’ютері різні зміни. Їх треба об’єднати в терміналі:";
 "There are no branches to clean up." = "Немає гілок, які треба прибрати.";
-"There are no commits here yet." = "Тут ще немає комітів.";
 "There are no commits yet." = "Комітів ще немає.";
 "There are no differences." = "Відмінностей немає.";
 "There are no files on the clipboard." = "У буфері обміну немає файлів.";
@@ -1192,7 +1182,6 @@
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "Цих файлів немає в Git, і їх буде перезаписано. Спершу вони потраплять до смітника: {0}";
 "These files go back to the last commit. The present versions go to the Trash." = "Ці файли повернуться до останнього коміту. Теперішні версії потраплять до кошика.";
 "These files go to the Trash and out of Git: {0}" = "Ці файли потраплять до смітника й зникнуть із Git: {0}";
-"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "Ці файли тим часом змінилися, тож у них зараз обидві версії, між знаками <<<<<<< і >>>>>>>. Виберіть, що залишиться. Зміни також досі відкладені.";
 "These files have no copy. The list says which ones and why." = "Ці файли не мають копії. Список показує, які саме і чому.";
 "These files lose their changes: {0}" = "Ці файли втратять зміни: {0}";
 "They can be brought back from the Trash." = "Їх можна повернути зі смітника.";
@@ -1317,7 +1306,6 @@
 "Where to search" = "Де шукати";
 "Who Changed the Lines" = "Хто змінив рядки";
 "Who commits?" = "Хто робить коміт?";
-"Whole Repository" = "Увесь репозиторій";
 "Whole Words" = "Цілі слова";
 "Will be freed: {0}" = "Звільниться: {0}";
 "with a word in the description|git" = "зі словом в описі";

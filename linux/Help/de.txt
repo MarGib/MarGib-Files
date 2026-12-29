@@ -250,34 +250,42 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 - Kann die App das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
 
 # git Git
-Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beispiel `main ●5 ↑2`: 5 geänderte Dateien und 2 Commits zum Senden. `↓` steht für Commits zum Holen. Klicken Sie darauf, um den Server zu prüfen, zu holen, zu senden oder den Branch zu wechseln.
+Gehört der Ordner zu einem Git-Repository, zeigt der Pfad den Branch, zum Beispiel `main ●5 ↑2`: 5 geänderte Dateien und 2 Commits zum Senden. `↓` steht für Commits zum Holen. Klicke darauf, um den Server zu prüfen, zu holen, zu senden oder den Branch zu wechseln.
 | `M` `N` `R` | Eine geänderte, neue oder umbenannte Datei. `•` kennzeichnet einen Ordner mit Änderungen darin.
-| `!` | Ein Konflikt: Git konnte zwei Versionen nicht verbinden. Schließen Sie das im Terminal ab.
+| `!` | Ein Konflikt: Git konnte zwei Versionen nicht verbinden. Das Git-Fenster zeigt beide, und du wählst, was bleibt.
 ^gitWindow: | Zeigt die Änderungen, nimmt die angehakten in einen Commit auf und enthält Verlauf und Branches. `Ctrl+Enter` committet.
 ^gitDiff: | Zeigt die ausgewählte Datei im jetzigen Zustand neben ihrer Version aus dem letzten Commit.
 ^gitHistory: | Listet die Commits auf, die die ausgewählte Datei oder den Ordner betreffen.
+^gitPast: | Zeigt den Ordner so, wie er in einer älteren Version war. Du kannst darin blättern, suchen und daraus kopieren. Auf der Festplatte ändert sich nichts.
 ^gitChanged: | Zeigt im Fensterbereich nur die geänderten Dateien.
-^gitFetch: | Fragt den Server, ob es etwas Neues gibt. Ihre Dateien ändern sich nicht.
+^gitFetch: | Fragt den Server, ob es etwas Neues gibt. Deine Dateien ändern sich nicht.
 ^gitPull: | Holt neue Commits vom Server.
-^gitPush: | Sendet Ihre Commits an den Server.
+^gitPush: | Sendet deine Commits an den Server.
 ^gitLink: | Kopiert die Adresse der Datei auf GitHub, um sie jemandem zu schicken.
 ^gitRestore: | Kehrt zur Version aus dem letzten Commit zurück. Die jetzige kommt in den Papierkorb.
+^gitClone: | Lädt ein Repository von seiner Adresse oder legt im aktuellen Ordner ein neues an.
+^gitProject: | Nimmt das Repository in die Seitenleiste auf, mit der Zahl geänderter Dateien und noch nicht gesendeter Commits.
 - **Das Git-Fenster** zeigt links die Branches und Tags, in der Mitte den Verlauf als Graph und rechts den gewählten Commit. Ein Rechtsklick auf Branch, Commit oder Datei zeigt, was damit möglich ist.
 - [Put Aside for Later…] legt Änderungen beiseite (in Git: `stash`) und setzt die Dateien auf den letzten Commit zurück. Sie warten links unter [Put Aside|git] (Strg+3), und [Bring Back] holt sie zurück. Beim Wechsel des Branches wird dasselbe angeboten, wenn Dateien im Weg sind.
 - Dateien, die Passwörter oder Schlüssel enthalten können, und sehr große sind nicht markiert und sagen, warum. [Ignore] schreibt eine solche Datei in `.gitignore`. Ein Rechtsklick auf eine Datei ignoriert alle mit derselben Endung.
 - Hat eine Datei Änderungen an mehreren Stellen, hat jeder Teil im Vergleich ein Kästchen. Nur die markierten werden übernommen, und die Datei auf der Festplatte bleibt, wie sie ist. [Correct the last commit] ändert seine Beschreibung und fügt die markierten Dateien hinzu, solange er nicht auf dem Server ist.
 - Das Git-Fenster merkt sich den Zustand vor jedem Vorgang. `Ctrl+Z` oder [Undo] unten im Fenster macht den letzten rückgängig, auch nach einem Neustart, solange er nicht auf dem Server ist. Deine Dateien gehen nicht verloren. Programme, die alles im Repository zeigen, zeigen einen Eintrag mehr, `refs/margib/undo`; er wird nie gesendet.
+- **Zusammenführen**: Klicke einen Branch mit rechts an und verbinde ihn mit deinem. Das Fenster sagt vorher, welche Dateien einen Konflikt haben werden. Wähle bei einem Konflikt [Take Mine], [Take the Other] oder [Take Both], oder schreibe das Ergebnis selbst. [Break Off and Return] stellt den Stand davor wieder her.
+- [Put in Order] über dem Verlauf ändert Reihenfolge, Beschreibungen und Zahl der Commits, die noch nicht gesendet sind. Für die auf dem Server gibt es [Revert Safely…]: Das legt einen neuen Commit an, der die Änderungen zurücknimmt.
+- **Die Befehlszeile von Git** ist unten im Git-Fenster (`Ctrl+L`). `Tab` übernimmt einen Vorschlag, `↑` holt frühere Befehle zurück. Vor einem Befehl, durch den etwas verloren ginge, zeigt das Programm genau, was. Hier läuft nur Git; Pipes und andere Programme gehören ins Terminal.
 | `Ctrl+1` `Ctrl+2` | Änderungen oder Verlauf
 | `Ctrl+F` `Ctrl+Shift+F` | Sucht im Verlauf oder in den Branches
 | `F6` | Geht zum nächsten Teil des Fensters
 - [Side by Side] vergleicht zwei beliebige Commits, Branches oder Tags, oder einen davon mit den Dateien auf dem Datenträger. Gleiche Zeilen sind eingeklappt.
 | `Enter` `Shift+Enter` | Nächster oder vorheriger Unterschied
 | `Space` | Klappt die Zeilen unter dem Cursor auf
-- Ein Commit bleibt auf Ihrem Computer, bis Sie ihn senden. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
-- Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen können Sie in den Einstellungen zurücknehmen.
+- [Who Changed the Lines] in der Vorschau zeigt neben jeder Zeile, wer sie zuletzt geändert hat und wann. Ein Klick zeigt den Commit.
+- [Only files kept in Git] im Suchfenster lässt aus, was Git ignoriert. Das Suchfeld im Verlauf findet auch Text in den Dateien einer Version.
+- Ein Commit bleibt auf deinem Computer, bis du ihn sendest. Dateien, die ein Passwort oder einen Schlüssel enthalten könnten, sind nicht angehakt.
+- Manche Repositorys führen eigene Programme aus. Die App fragt vorher: [Do you trust this repository?] Das Vertrauen kannst du in den Einstellungen zurücknehmen.
 - Fehlt Git, steht beim Pfad [Install Git]. Ein Klick installiert es.
-- Die App verwendet das Git des Systems und sieht Ihr Passwort nie. Wenn GitHub Git nicht einlässt, wählen Sie [Log In with the Browser].
-- Mit einem SSH-Schlüssel beginnt die Adresse des Repositorys mit `git@github.com:`. Zum Ändern geben Sie im Terminal ein: `git remote set-url origin git@github.com:name/repository.git`
+- Die App verwendet das Git des Systems und sieht dein Passwort nie. Wenn GitHub Git nicht einlässt, wähle [Log In with the Browser].
+- Mit einem SSH-Schlüssel beginnt die Adresse des Repositorys mit `git@github.com:`. Zum Ändern gib im Terminal ein: `git remote set-url origin git@github.com:name/repository.git`
 > Schalter unter {settings:}: [Show Git in folders] und [Files that Git ignores are pale].
 
 # commands Befehlszeile

@@ -40,7 +40,6 @@
 "Already in this folder: {0}." = "此文件夹中已有：{0}。";
 "already on the server" = "已在服务器上";
 "Already there" = "已存在";
-"already there: {0}" = "已存在：{0}";
 "also from before a file was renamed|git" = "包括文件重命名之前的";
 "always with a commit of its own|git" = "总是单独生成一个提交";
 "and {0} more" = "还有 {0} 个";
@@ -59,14 +58,12 @@
 "Arriving" = "传入";
 "As on the phone" = "与手机相同";
 "as one change that is not recorded yet|git" = "作为一个尚未提交的更改";
-"As {0} • stays on this computer until you push it" = "身份：{0} • 推送前仅保留在此计算机上";
 "As {0}, {1}" = "身份：{0}，{1}";
 "Ask before moving to Trash" = "移到回收站前先询问";
 "Asking GitHub for a code…" = "正在向 GitHub 请求代码…";
 "Attr" = "属性";
 "Author" = "作者";
 "Author and License" = "作者与许可证";
-"Author|column" = "作者";
 "Automatic checking is off." = "自动检查已关闭。";
 "Back" = "后退";
 "Bamboo" = "竹林";
@@ -255,7 +252,6 @@
 "Date taken" = "拍摄日期";
 "Date, newest first" = "日期，最新的在前";
 "Date, oldest first" = "日期，最早的在前";
-"Date|column" = "日期";
 "Decrypt" = "解密";
 "Decrypt (.mgenc)…" = "解密 (.mgenc)…";
 "Decrypted: {0}" = "已解密：{0}";
@@ -358,7 +354,6 @@
 "Errors" = "错误";
 "Every 60 s the panels are compared; copying always waits for your decision." = "每 60 秒比较一次面板；复制始终等待您的决定。";
 "Everyone" = "所有人";
-"Everything else has arrived. These files have not:" = "其他文件均已复制。以下文件未能复制：";
 "Everything goes back to the state before, and what was solved until now is gone." = "一切将恢复到之前的状态，已解决的内容会丢失。";
 "Everything is as it was before." = "一切已恢复原样。";
 "Everything is solved. Finish it with the button at the top." = "已全部解决。请用上方的按钮完成。";
@@ -519,7 +514,6 @@
 "Into Folder" = "目标文件夹";
 "Invalid name." = "名称无效。";
 "Invert Selection" = "反向选择";
-"iPhone: in Settings › Apps › Photos › Transfer to Mac or PC choose “Keep Originals”, then copy again." = "iPhone：在“设置”›“App”›“照片”›“传输到 Mac 或 PC”中选择“保留原片”，然后重新复制。";
 "Is there no message?" = "没有出现通知？";
 "It belongs together with a file that has no verified copy." = "它与一个没有经验证副本的文件是一对。";
 "It could not be installed." = "无法安装。";
@@ -556,7 +550,6 @@
 "large repository" = "大型仓库";
 "Larger subtitles" = "放大字幕";
 "Last 30 days" = "最近 30 天";
-"Last commit" = "上次提交";
 "Last Commit" = "上次提交";
 "Latest Commits" = "最近的提交";
 "Lavender" = "薰衣草";
@@ -944,7 +937,6 @@
 "Server:" = "服务器：";
 "Server: folder {0}" = "服务器：文件夹 {0}";
 "Servers" = "服务器";
-"Server|column" = "服务器";
 "Settings…" = "设置…";
 "Should these files really be committed? After a push, others can see them." = "确定要提交这些文件吗？推送后其他人就能看到它们。";
 "show a commit or a file in a version|git" = "显示提交或某版本的文件";
@@ -1160,9 +1152,7 @@
 "Then you decide whether the files stay on the phone." = "之后由您决定是否将文件保留在手机上。";
 "There are different changes on the server and here. Commits there: {0}, here: {1}." = "服务器与本机上的更改不同。提交数：服务器 {0}，本机 {1}。";
 "There are different changes on the server and on this computer." = "服务器与本机上的更改不同。";
-"There are different changes on the server and on this computer. They have to be merged in the terminal:" = "服务器与此计算机上有不同的更改，需要在终端中合并：";
 "There are no branches to clean up." = "没有需要清理的分支。";
-"There are no commits here yet." = "此处尚无提交。";
 "There are no commits yet." = "尚无提交。";
 "There are no differences." = "没有差异。";
 "There are no files on the clipboard." = "剪贴板中没有文件。";
@@ -1192,7 +1182,6 @@
 "These files are not in Git and are written over. They go to the Trash first: {0}" = "这些文件不在 Git 中且将被覆盖，会先移到回收站：{0}";
 "These files go back to the last commit. The present versions go to the Trash." = "这些文件会恢复到上次提交的状态。当前版本会移到回收站。";
 "These files go to the Trash and out of Git: {0}" = "移到回收站并从 Git 中移除的文件：{0}";
-"These files have changed in the meantime, so both versions are in them now, between the signs <<<<<<< and >>>>>>>. Choose what stays. The changes are also still put aside." = "这些文件在此期间已更改，因此现在同时包含两个版本，位于 <<<<<<< 和 >>>>>>> 标记之间。请选择要保留的内容。更改也仍在搁置列表中。";
 "These files have no copy. The list says which ones and why." = "这些文件没有副本。列表中会说明是哪些文件以及原因。";
 "These files lose their changes: {0}" = "将丢失更改的文件：{0}";
 "They can be brought back from the Trash." = "可以从回收站恢复。";
@@ -1317,7 +1306,6 @@
 "Where to search" = "搜索位置";
 "Who Changed the Lines" = "谁更改了各行";
 "Who commits?" = "提交者是谁？";
-"Whole Repository" = "整个仓库";
 "Whole Words" = "全字匹配";
 "Will be freed: {0}" = "将释放：{0}";
 "with a word in the description|git" = "说明中包含某词";

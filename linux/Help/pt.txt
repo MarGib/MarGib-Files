@@ -252,27 +252,35 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 # git Git
 Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exemplo `main ●5 ↑2`: 5 arquivos alterados e 2 commits a enviar. `↓` indica commits a baixar. Clique para verificar o servidor, baixar, enviar ou mudar de ramo.
 | `M` `N` `R` | Um arquivo alterado, novo ou renomeado. `•` marca uma pasta com alterações dentro.
-| `!` | Um conflito: o Git não conseguiu juntar duas versões. Conclua no Terminal.
+| `!` | Um conflito: o Git não conseguiu juntar duas versões. A janela Git mostra as duas e você escolhe o que fica.
 ^gitWindow: | Mostra as alterações, registra as que você marcar e contém o histórico e os ramos. `Ctrl+Enter` faz o commit.
 ^gitDiff: | Mostra o arquivo selecionado como está agora ao lado da versão do último commit.
 ^gitHistory: | Lista os commits que envolvem o arquivo ou a pasta selecionada.
+^gitPast: | Mostra a pasta como era em uma versão mais antiga. Dá para navegar, pesquisar e copiar dela. Nada muda no disco.
 ^gitChanged: | Mostra no painel só os arquivos alterados.
 ^gitFetch: | Pergunta ao servidor se há algo novo. Seus arquivos não mudam.
 ^gitPull: | Baixa os commits novos do servidor.
 ^gitPush: | Envia seus commits ao servidor.
 ^gitLink: | Copia o endereço do arquivo no GitHub, para enviar a alguém.
 ^gitRestore: | Volta à versão do último commit. A atual vai para a Lixeira.
+^gitClone: | Baixa um repositório do endereço informado ou cria um novo na pasta atual.
+^gitProject: | Coloca o repositório na barra lateral, com o número de arquivos alterados e de commits a enviar.
 - **A janela Git** tem à esquerda os ramos e as etiquetas, no meio o histórico desenhado como gráfico e à direita o commit escolhido. Clique com o botão direito em um ramo, commit ou arquivo para ver o que dá para fazer.
 - [Put Aside for Later…] guarda as alterações (no Git: `stash`) e devolve os arquivos ao último commit. Elas esperam à esquerda em [Put Aside|git] (Ctrl+3), e [Bring Back] as devolve. A troca de branch oferece o mesmo quando há arquivos no caminho.
 - Arquivos que podem conter senhas ou chaves, e os muito grandes, não ficam marcados e dizem por quê. [Ignore] escreve esse arquivo no `.gitignore`. Clique com o botão direito em um arquivo para ignorar todos com a mesma extensão.
 - Quando um arquivo tem alterações em vários lugares, cada parte tem uma caixa na comparação. Só as marcadas são registradas, e o arquivo no disco fica como está. [Correct the last commit] muda a descrição dele e adiciona os arquivos marcados, enquanto ele não estiver no servidor.
 - A janela do Git anota o estado antes de cada operação. `Ctrl+Z` ou [Undo] na parte de baixo da janela desfaz a última, mesmo depois de reiniciar, enquanto ela não estiver no servidor. Seus arquivos não se perdem. Programas que mostram tudo no repositório mostram uma entrada a mais, `refs/margib/undo`; ela nunca é enviada.
+- **Mesclar**: clique com o botão direito em um ramo e junte-o ao seu. A janela avisa antes em quais arquivos haverá conflito. Em um conflito, escolha [Take Mine], [Take the Other] ou [Take Both], ou escreva você mesmo o resultado. [Break Off and Return] traz de volta o estado anterior.
+- [Put in Order] acima do histórico muda a ordem, as descrições e o número de commits ainda não enviados. Para os que estão no servidor existe [Revert Safely…]: cria um novo commit que desfaz as alterações.
+- **A linha de comando do Git** fica na parte de baixo da janela Git (`Ctrl+L`). `Tab` aceita uma sugestão, `↑` volta aos comandos anteriores. Antes de um comando que faria perder algo, o aplicativo mostra exatamente o quê. Aqui só o Git funciona; pipes e outros programas ficam para o Terminal.
 | `Ctrl+1` `Ctrl+2` | Alterações ou histórico
 | `Ctrl+F` `Ctrl+Shift+F` | Procura no histórico ou entre os ramos
 | `F6` | Passa para a próxima parte da janela
 - [Side by Side] compara dois commits, ramos ou etiquetas quaisquer, ou um deles com os arquivos do disco. As linhas iguais ficam recolhidas.
 | `Enter` `Shift+Enter` | Diferença seguinte ou anterior
 | `Space` | Abre as linhas sob o cursor
+- [Who Changed the Lines] na visualização mostra ao lado de cada linha quem a alterou por último e quando. Clique para ver o commit.
+- [Only files kept in Git] na janela de pesquisa deixa de fora o que o Git ignora. O campo de pesquisa do histórico também encontra um texto nos arquivos de uma versão.
 - Um commit fica no seu computador até você enviá-lo. Arquivos que podem conter uma senha ou chave não vêm marcados.
 - Alguns repositórios executam programas próprios. O aplicativo pergunta antes: [Do you trust this repository?] Você pode retirar a confiança nos ajustes.
 - Se faltar o Git, o caminho mostra [Install Git]. Um clique o instala.
