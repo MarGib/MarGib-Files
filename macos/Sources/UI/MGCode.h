@@ -5,6 +5,13 @@
 #import "MGText.h"
 #import "MGUI.h"
 
+/// Lines that belong together. The place is given in letters.
+@interface MGCodeBand : NSObject
++ (instancetype)band:(NSRange)range color:(NSColor *)color;
+@property (readonly) NSRange range;
+@property (readonly) NSColor *color;
+@end
+
 @interface MGCode : NSView <NSTextViewDelegate, NSTextStorageDelegate>
 - (instancetype)initWithText:(NSString *)text syntax:(MGSyntax *)syntax editable:(BOOL)editable;
 @property (readonly) NSTextView *view;
@@ -22,6 +29,14 @@
 @property (copy) NSString *step;
 /// After every change of the text, and of the selection.
 @property (copy) MGBlock changed, moved;
+
+/// Whole lines with a ground of their own. An empty place is a thin line.
+@property (nonatomic, copy) NSArray<MGCodeBand *> *bands;
+/// Another number for a line (counted from 0) than its place; 0 for none.
+@property (copy) NSUInteger (^numberOf)(NSUInteger line);
+/// After letters were put in, `length` of them, and `delta` more than there were before. The bands do not follow by themselves.
+@property (copy) void (^edited)(NSUInteger at, NSUInteger length, NSInteger delta);
+@property (readonly) NSScrollView *scroll;
 
 /// What a search found, the one that is shown now (NSNotFound for none), and where it looked (length 0: everywhere).
 - (void)mark:(MGRanges *)found current:(NSUInteger)current scope:(NSRange)scope;

@@ -16,6 +16,8 @@ typedef NS_ENUM(NSInteger, MGGitAsk) { MGGitAskServer, MGGitGet, MGGitSend };
 + (void)with:(MGGitRepo *)repo in:(NSWindow *)window do:(BOOL (^)(MGGit *git, NSError **error))work then:(void (^)(BOOL done))then;
 /// Speaks with the server. `then` gets what to say about it, nil when it did not work or was cancelled.
 + (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *result))then;
+/// Anything else that speaks with the server; `work` returns what to say about it.
++ (MGJob *)speak:(NSString *)title of:(MGGitRepo *)repo in:(NSWindow *)window do:(NSString *(^)(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **error))work then:(void (^)(NSString *result))then;
 /// `again` is what failed; it is done once more when the user has removed the cause.
 + (void)explain:(NSError *)error of:(MGGitRepo *)repo in:(NSWindow *)window again:(MGBlock)again;
 /// The same for a repository that is not here yet.

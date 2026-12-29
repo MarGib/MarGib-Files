@@ -434,7 +434,16 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     if (status.ahead > 0) say([NSString stringWithFormat:L(@"Commits to send: %lu"), (unsigned long)status.ahead]);
     if (status.behind > 0) say([NSString stringWithFormat:L(@"Commits to get: %lu"), (unsigned long)status.behind]);
     if (address.kind != MGGitServerNone) say([MGGitPill askedText:repo.look.lastFetch]);
-    if (repo.look.unfinished) { NSTextField *note = MGNote(L(@"A merge or something like it was begun here and is not finished. Finish it in Terminal first.")); note.textColor = [theme ink:theme.warn]; [views addObject:note]; }
+    if ([MGGitWork nextFor:repo] == MGGitNextFinish) {
+        NSUInteger conflicts = 0;
+        for (MGGitChange *c in status.changes) conflicts += c.sign == MGSignConflict;
+        NSTextField *note = MGNote(conflicts ? [NSString stringWithFormat:L(@"Files with a conflict: %@. You choose what stays."), MGFormatCount(conflicts)] : L(@"A merge or something like it was begun here and is not finished."));
+        note.textColor = [theme ink:theme.warn];
+        MGGitButton *solve = [MGGitButton title:conflicts ? L(@"Solve the Conflict…") : L(@"Finish…") run:^{ after(^{ [MGGitWindow open:repo page:MGGitPageConflicts path:nil]; }); }];
+        solve.stressed = YES;
+        [stops addObject:solve];
+        [views addObjectsFromArray:@[note, solve]];
+    }
     NSError *problem = [repo.problem.domain isEqualToString:MGGitDomain] ? repo.problem : nil;
     if (problem.code == MGGitNotTrusted || problem.code == MGGitNotOwner) {
         NSTextField *note = MGNote(problem.code == MGGitNotTrusted ? L(@"Git waits until you trust this repository.") : L(@"The folder belongs to another user."));

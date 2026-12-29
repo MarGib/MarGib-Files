@@ -2,6 +2,7 @@
 #import "MGGitPill.h"
 #import "MGGitWindow.h"
 #import "MGGitCare.h"
+#import "MGGitJoining.h"
 #import "MGGitShelf.h"
 #import "MGFileOps.h"
 #import "MGLocalization.h"
@@ -76,12 +77,12 @@ static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<
         }
         case MGGitUnfinished: {
             NSString *names[] = { @"", @"merge", @"rebase", @"cherry-pick", @"revert", @"bisect" };
-            Say(window, error, [NSString stringWithFormat:L(@"An operation was begun here and is not finished: %@."), names[repo.place.unfinished]], L(@"Finish it where it was begun, or in Terminal."), @[terminal]);
+            Say(window, error, [NSString stringWithFormat:L(@"An operation was begun here and is not finished: %@."), names[repo.place.unfinished]], L(@"You can finish it or break it off in the Git window."), @[@[L(@"Show…"), ^{ [MGGitWindow open:repo page:MGGitPageConflicts path:nil]; }]]);
             return;
         }
         case MGGitWouldOverwrite: InTheWay(error, repo, window, @[]); return;
         case MGGitMeanwhile: MGAlert(window, [NSString stringWithFormat:L(@"%@ has changed in the meantime. Look at the changes and choose the parts again."), error.gitFiles.firstObject ?: @""], nil); return;
-        case MGGitSentAlready: MGAlert(window, L(@"This commit is already on the server. Make a new one."), nil); return;
+        case MGGitSentAlready: MGAlert(window, L(@"The server has these commits already, so they are not changed any more."), nil); return;
         case MGGitBusy: Say(window, error, L(@"Another program is using this repository now."), L(@"Try again in a moment."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitLogin: {
             repo.refused = YES;
@@ -94,7 +95,9 @@ static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<
         case MGGitServerKey: Say(window, error, L(@"The key of this server is not known yet."), L(@"Connect to it once in Terminal, where you can check the key:\n\ngit fetch"), @[@[L(@"Copy the Command"), ^{ MGCopyText(@"git fetch"); }], terminal]); return;
         case MGGitUnreachable: Say(window, error, L(@"The server cannot be reached."), L(@"Check the internet connection."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitBehind: Say(window, error, L(@"Get the changes from the server first."), L(@"It has something that is not on this Mac yet."), @[]); return;
-        case MGGitBothSides: Say(window, error, L(@"The server and this Mac have different changes. They have to be merged."), L(@"No file was changed. You can merge them in Terminal:\n\ngit merge"), @[terminal]); return;
+        case MGGitBothSides: { Say(window, error, L(@"The server and this Mac have different changes. They have to be merged."), L(@"No file was changed."), @[@[L(@"Merge…"), ^{ [self bothSidesOf:repo in:window then:^(NSString *text, BOOL undo) { MGGitWindow *w = [MGGitWindow windowOf:repo]; if (text && w.window == window) [w sayDone:text]; }]; }]]); return; }
+        case MGGitConflicted: { Say(window, error, L(@"Some files have a conflict. Choose what stays."), Names(error.gitFiles ?: @[]), @[@[L(@"Show…"), ^{ [MGGitWindow open:repo page:MGGitPageConflicts path:nil]; }]]); return; }
+        case MGGitHasMerges: MGAlert(window, L(@"Branches are joined among these commits, and that would be lost. Use Merge."), nil); return;
         case MGGitRefused: Say(window, error, L(@"The changes were refused."), L(@"A rule of the server or a hook of this repository said no."), @[]); return;
         case MGGitNoServer: Say(window, error, L(@"This branch has no server."), L(@"The repository is only on this Mac."), @[]); return;
         case MGGitTooLong: Say(window, error, L(@"Git took too long and was stopped."), nil, @[]); return;
@@ -133,12 +136,15 @@ static void InTheWay(NSError *error, MGGitRepo *repo, NSWindow *window, NSArray<
 
 static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; }
 
-+ (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
++ (MGJob *)speak:(NSString *)title of:(MGGitRepo *)repo in:(NSWindow *)window do:(NSString *(^)(MGGit *, MGGitStop, MGGitProgress, NSError **))work then:(void (^)(NSString *))then {
+    return [self speak:title symbol:@"arrow.up.circle.fill" of:repo in:window do:work then:then unless:nil];
+}
+/// `known` may have an answer of its own to an error.
++ (MGJob *)speak:(NSString *)title symbol:(NSString *)symbol of:(MGGitRepo *)repo in:(NSWindow *)window do:(NSString *(^)(MGGit *, MGGitStop, MGGitProgress, NSError **))work then:(void (^)(NSString *))then unless:(BOOL (^)(NSError *))known {
     if (MGGitRepo.isMissing) { [self howToInstallIn:window]; then(nil); return nil; }
     MGJob *job = [MGJob new];
-    NSString *name = repo.look.address.name.lastPathComponent ?: repo.place.root.lastPathComponent;
-    job.title = [NSString stringWithFormat:@"%@: %@", @[L(@"Ask the Server"), L(@"Get|git"), L(@"Send|git")][what], name];
-    job.symbol = @[@"arrow.triangle.2.circlepath", @"arrow.down.circle.fill", @"arrow.up.circle.fill"][what];
+    job.title = [NSString stringWithFormat:@"%@: %@", title, NameOf(repo)];
+    job.symbol = symbol;
     job.cannotPause = YES;
     MGGit *git = repo.git;
     MGGitStop stop = ^{ return (BOOL)(job.state == MGJobCancelled); };
@@ -151,27 +157,41 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
     repo.work = job;
     [repo run:^{
         NSError *e;
-        if (what == MGGitAskServer && [git fetch:stop progress:progress error:&e]) {
-            NSInteger behind = [git status:@"" error:nil].behind;
-            result = behind > 0 ? [NSString stringWithFormat:L(@"New on the server, commits: %lu"), (unsigned long)behind] : L(@"There is nothing new on the server.");
-        } else if (what == MGGitGet) {
-            NSString *before = Commit(git);
-            if ([git pull:stop progress:progress error:&e]) result = [before isEqualToString:Commit(git)] ? L(@"There is nothing new on the server.") : L(@"The changes from the server are here.");
-        } else if (what == MGGitSend) {
-            MGGitSent sent = [git push:stop progress:progress error:&e];
-            if (sent) result = sent == MGGitSentNothing ? L(@"The server has everything already.") : [NSString stringWithFormat:L(@"Sent: %@"), name];
-        }
+        result = work(git, stop, progress, &e);
         error = e;
-        if (!result && !(e.code == MGGitCancelled && [e.domain isEqualToString:MGGitDomain])) [job report:MGError(L(@"Git could not do this."))];
+        if (!result && !([e.domain isEqualToString:MGGitDomain] && (e.code == MGGitCancelled || (known && e.code == MGGitBothSides)))) [job report:MGError(L(@"Git could not do this."))];
         [job endWithDetail:result];
     } then:^{
         repo.work = nil;
         if (result) repo.refused = NO;
         [repo refresh];
         then(result);
-        if (!result) [self explain:error of:repo in:window again:^{ [self server:what of:repo in:window then:then]; }];
+        if (!result && !(known && known(error))) [self explain:error of:repo in:window again:^{ [self speak:title symbol:symbol of:repo in:window do:work then:then unless:known]; }];
     }];
     return job;
+}
+static NSString *NameOf(MGGitRepo *repo) { return repo.look.address.name.lastPathComponent ?: repo.place.root.lastPathComponent; }
+
++ (MGJob *)server:(MGGitAsk)what of:(MGGitRepo *)repo in:(NSWindow *)window then:(void (^)(NSString *))then {
+    NSString *name = NameOf(repo);
+    return [self speak:@[L(@"Ask the Server"), L(@"Get|git"), L(@"Send|git")][what] symbol:@[@"arrow.triangle.2.circlepath", @"arrow.down.circle.fill", @"arrow.up.circle.fill"][what] of:repo in:window
+                    do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **e) {
+        if (what == MGGitAskServer && [git fetch:stop progress:progress error:e]) {
+            NSInteger behind = [git status:@"" error:nil].behind;
+            return behind > 0 ? [NSString stringWithFormat:L(@"New on the server, commits: %lu"), (unsigned long)behind] : L(@"There is nothing new on the server.");
+        } else if (what == MGGitGet) {
+            NSString *before = Commit(git);
+            if ([git pull:stop progress:progress error:e]) return [before isEqualToString:Commit(git)] ? L(@"There is nothing new on the server.") : L(@"The changes from the server are here.");
+        } else if (what == MGGitSend) {
+            MGGitSent sent = [git push:stop progress:progress error:e];
+            if (sent) return sent == MGGitSentNothing ? L(@"The server has everything already.") : [NSString stringWithFormat:L(@"Sent: %@"), name];
+        }
+        return nil;
+    } then:then unless:what != MGGitGet ? nil : ^BOOL(NSError *error) {
+        if (![error.domain isEqualToString:MGGitDomain] || error.code != MGGitBothSides) return NO;
+        [self bothSidesOf:repo in:window then:^(NSString *text, BOOL undo) { if (text) then(text); }];
+        return YES;
+    }];
 }
 
 + (BOOL)can:(MGGitAsk)what of:(MGGitRepo *)repo {

@@ -15,6 +15,10 @@
 
 static const CGFloat MGCodeSpacing = 1.15;
 
+@implementation MGCodeBand
++ (instancetype)band:(NSRange)range color:(NSColor *)color { MGCodeBand *b = [self new]; b->_range = range; b->_color = color; return b; }
+@end
+
 #pragma mark Text view
 
 /// The rest of a long line starts under its text, not at the left edge.
@@ -199,7 +203,7 @@ static NSString *Day(time_t time) {
     [MGTheme.current.background set];
     NSRectFill(self.bounds);
     NSDictionary *plain = [self look:NO], *strong = [self look:YES];
-    NSUInteger here = [self.code.lines lineAt:self.code.lineShown.location];
+    NSUInteger here = self.code.numberOf ? NSNotFound : [self.code.lines lineAt:self.code.lineShown.location];
     CGFloat right = self.bounds.size.width - 12;
     // On the same base line as the text.
     NSFont *font = [NSFont monospacedSystemFontOfSize:self.code.size weight:NSFontWeightRegular];
@@ -207,7 +211,9 @@ static NSString *Day(time_t time) {
     [self visible:^(NSUInteger line, NSRect row, NSRect all) {
         if (line == here) { [MGTheme.current.stripe set]; NSRectFillUsingOperation(NSMakeRect(0, all.origin.y, self.bounds.size.width, all.size.height), NSCompositingOperationSourceOver); }
         if (!self.code.numbers) return;
-        NSString *number = @(line + 1).stringValue;
+        NSUInteger shown = self.code.numberOf ? self.code.numberOf(line) : line + 1;
+        if (!shown) return;
+        NSString *number = @(shown).stringValue;
         NSDictionary *look = line == here ? strong : plain;
         NSSize size = [number sizeWithAttributes:look];
         [number drawAtPoint:NSMakePoint(right - size.width, row.origin.y + base - [look[NSFontAttributeName] ascender]) withAttributes:look];
@@ -286,6 +292,7 @@ enum { LongLine = 20000 };   // such a line is coloured only where it can be see
     NSRange _scope, _pair[2];
     NSUInteger _turn;                     // of the search for the selected word
     BOOL _changing;
+    NSUndoManager *_undo;
 }
 
 - (instancetype)initWithText:(NSString *)text syntax:(MGSyntax *)syntax editable:(BOOL)editable {
@@ -349,6 +356,8 @@ enum { LongLine = 20000 };   // such a line is coloured only where it can be see
 - (void)dealloc { free(_pieces.list); }
 
 - (NSTextView *)view { return _view; }
+- (NSScrollView *)scroll { return _scroll; }
+- (void)setBands:(NSArray<MGCodeBand *> *)bands { _bands = [bands copy]; _view.needsDisplay = YES; }
 - (NSString *)text { return _view.textStorage.string; }
 - (BOOL)isFlipped { return YES; }
 
@@ -441,7 +450,28 @@ enum { LongLine = 20000 };   // such a line is coloured only where it can be see
 
 - (NSRange)lineShown { return [_lines rangeOf:[_lines lineAt:MIN(_view.selectedRange.location, self.text.length)]]; }
 
+- (void)drawBandsIn:(NSRect)dirty {
+    if (!_bands.count) return;
+    CGFloat top = _view.textContainerOrigin.y;
+    NSRange seen = [_layout characterRangeForGlyphRange:[_layout glyphRangeForBoundingRect:NSOffsetRect(dirty, 0, -top) inTextContainer:_view.textContainer] actualGlyphRange:NULL];
+    NSUInteger length = self.text.length;
+    for (MGCodeBand *band in _bands) {
+        NSRange r = band.range;
+        if (NSMaxRange(r) > length || r.location > NSMaxRange(seen) || NSMaxRange(r) < seen.location) continue;
+        NSRange part = NSIntersectionRange(r, seen);
+        NSRect box = !r.length ? r.location >= length ? _layout.extraLineFragmentRect : [_layout lineFragmentRectForGlyphAtIndex:[_layout glyphIndexForCharacterAtIndex:r.location] effectiveRange:NULL]
+            : !part.length ? NSZeroRect : [_layout boundingRectForGlyphRange:[_layout glyphRangeForCharacterRange:part actualCharacterRange:NULL] inTextContainer:_view.textContainer];
+        if (r.length && box.size.height <= 0) continue;
+        [band.color set];
+        NSRectFillUsingOperation(NSMakeRect(0, box.origin.y + top - (r.length ? 0 : 1), _view.bounds.size.width, r.length ? box.size.height : 2), NSCompositingOperationSourceOver);
+    }
+}
 - (void)drawLineIn:(NSRect)dirty {
+    if (!self.numberOf) [self drawHereIn:dirty];
+    [self drawBandsIn:dirty];
+}
+/// The line with the cursor.
+- (void)drawHereIn:(NSRect)dirty {
     if (_view.selectedRange.length && NSMaxRange(_view.selectedRange) > NSMaxRange(self.lineShown)) return;   // several lines
     NSRange r = self.lineShown;
     NSRect box;
@@ -516,8 +546,12 @@ static NSRange Within(NSRange a, NSRange b) { NSRange r = NSIntersectionRange(a,
     [_lines changed:storage.string at:range.location length:(NSUInteger)((NSInteger)range.length - delta) to:range.length];
     NSUInteger first = [_lines lineAt:range.location];
     [_painted removeIndexesInRange:NSMakeRange(first, NSNotFound - 1 - first)];
+    if (self.edited) self.edited(range.location, range.length, delta);
     if (_lines.count != before) self.needsLayout = YES;
 }
+
+/// Undo belongs to this text only, and goes with it.
+- (NSUndoManager *)undoManagerForTextView:(NSTextView *)view { return _undo ?: (_undo = [NSUndoManager new]); }
 
 - (void)textDidChange:(NSNotification *)n {
     if (_changing) return;   // once, after the whole change

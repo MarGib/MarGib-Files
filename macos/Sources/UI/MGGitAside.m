@@ -128,6 +128,7 @@ static NSString *About(MGGitShelved *s) { NSString *when = MGGitWhen(s.commit.ti
     [host work:^BOOL(MGGit *git, NSError **error) { return (result = [git unshelve:entry keep:keep error:error]) != MGGitUnshelvedNot; } then:^(BOOL done) {
         if (!done) return;
         self->_keep.state = 0;
+        if (result == MGGitUnshelvedConflict) { host.page = MGGitPageConflicts; [host say:L(@"Your own changes do not fit any more. Choose what stays.")]; return; }
         host.page = MGGitPageChanges;
         [host say:result == MGGitUnshelvedWhole ? L(@"The changes are back.") : L(@"Your changes are still put aside.")];
     }];

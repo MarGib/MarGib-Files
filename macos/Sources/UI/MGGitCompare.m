@@ -22,6 +22,12 @@ static NSString *Short(NSString *commit) { return [commit substringToIndex:MIN(7
 @end
 
 /// Two pictures next to each other, each with its size.
+BOOL MGGitIsPicture(NSString *path) {
+    static NSSet *kinds;
+    if (!kinds) kinds = [NSSet setWithArray:[@"png jpg jpeg gif tif tiff bmp webp heic heif ico icns avif psd" componentsSeparatedByString:@" "]];
+    return [kinds containsObject:path.pathExtension.lowercaseString];
+}
+
 @interface MGGitPictures : NSView
 @property NSArray *images;   // NSNull for none
 @property NSArray<NSNumber *> *bytes;
@@ -373,9 +379,7 @@ static NSString *const BesideKey = @"gitSideBySide";
 - (BOOL)showPictures {
     enum { Most = 40 << 20 };
     MGGitChange *c = self.file;
-    static NSSet *kinds;
-    if (!kinds) kinds = [NSSet setWithArray:[@"png jpg jpeg gif tif tiff bmp webp heic heif ico icns avif psd" componentsSeparatedByString:@" "]];
-    if (![kinds containsObject:c.path.pathExtension.lowercaseString]) return NO;
+    if (!MGGitIsPicture(c.path)) return NO;
     MGGit *git = _repo.git;
     NSString *root = _repo.place.root, *versions[2] = { _versions[0].reference, _versions[1].reference };
     NSString *first = versions[0], *second = versions[1];

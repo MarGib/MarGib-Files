@@ -13,7 +13,8 @@ enum { Largest = 5 << 20 };   // larger files are taken whole from one side
 @property NSString *path;
 @end
 @implementation MGGitClash
-- (BOOL)has:(MGGitSide)side { return _ids[side] != nil; }
+- (NSString *)key { return [NSString stringWithFormat:@"%@ %@ %@ %@ %d", _path, _ids[0], _ids[1], _ids[2], _turned]; }
+- (BOOL)has:(MGGitWhose)side { return _ids[side] != nil; }
 - (BOOL)isRepository { for (int i = 0; i < 3; i++) if (_ids[i] && _modes[i] == 0160000) return YES; return NO; }
 @end
 
@@ -32,6 +33,7 @@ enum { Largest = 5 << 20 };   // larger files are taken whole from one side
 @property NSArray<MGGitPiece *> *pieces;
 @end
 @implementation MGGitMerged
+- (NSString *)key { return [NSString stringWithFormat:@"%ld.%ld", _modified.tv_sec, _modified.tv_nsec]; }
 @end
 
 /// Text with simple ends of lines. nil for what is better taken whole. `ends`: 0 for none, 1 for \n, 2 for \r\n.
@@ -122,7 +124,7 @@ static NSArray<MGGitPiece *> *Pieces(NSString *output, NSUInteger size, NSArray<
 }
 
 - (NSData *)blob:(NSString *)identifier error:(NSError **)error { return identifier ? [[self ask:@[@"cat-file", @"blob", identifier]] run:error] : NSData.data; }
-- (NSData *)contentsOf:(MGGitClash *)file side:(MGGitSide)side error:(NSError **)error { return file->_ids[side] ? [self blob:file->_ids[side] error:error] : nil; }
+- (NSData *)contentsOf:(MGGitClash *)file side:(MGGitWhose)side error:(NSError **)error { return file->_ids[side] ? [self blob:file->_ids[side] error:error] : nil; }
 
 - (MGGitMerged *)merged:(MGGitClash *)file error:(NSError **)error {
     if (!file->_ids[0] || !file->_ids[1]) return nil;
@@ -198,7 +200,7 @@ static NSArray<MGGitPiece *> *Pieces(NSString *output, NSUInteger size, NSArray<
     return [self accept:file.path error:error];
 }
 
-- (BOOL)take:(MGGitSide)side of:(MGGitClash *)file error:(NSError **)error {
+- (BOOL)take:(MGGitWhose)side of:(MGGitClash *)file error:(NSError **)error {
     if ([file has:side]) {
         BOOL ours = (side == MGGitMine) != file->_turned;
         return [[self act:ours ? @"checkout --quiet --ours" : @"checkout --quiet --theirs" on:@[file.path]] run:error] && [self accept:file.path error:error];

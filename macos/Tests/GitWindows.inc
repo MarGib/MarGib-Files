@@ -130,6 +130,8 @@ static void TestGitFind(NSString *shop);
 static void TestGitPeople(NSString *shop);
 static void TestGitBegin(NSString *shop);
 static void TestGitDaily(void);
+static void TestGitJoining(void);
+static void TestJoiningWords(NSString *code);
 static void TestGit(void) {
     MGLanguage.current = @"en";
     [app rebuild];
@@ -324,6 +326,7 @@ static void TestGit(void) {
     TestGitBegin(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitPeople(P(folder.stringByDeletingLastPathComponent, @"Past/shop"));
     TestGitDaily();
+    TestGitJoining();
     TestGitProjects(blog);
     [app.left go:left];
     [app.right go:right];
@@ -1042,6 +1045,7 @@ static void TestGitWords(NSString *code) {
     [w close];
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left] && !app.left.repo);
+    TestJoiningWords(code);
 }
 
 /// How much later a folder opens because it is a repository: 20 000 files, by turns with Git and without it.
@@ -1129,6 +1133,387 @@ static void MeasureHistory(void) {
     printf("search in 2000 branches    worst %6.1f ms a letter\n", worst);
     CHECK(worst < 50);
     [git close];
+}
+
+#pragma mark - Bringing together
+
+/// A cookbook with a branch that changes the same lines, deletes a file that is changed here, and has another picture.
+static NSString *MakeCookbook(NSString *folder) {
+    NSString *book = P(folder, @"cookbook");
+    [NSFileManager.defaultManager createDirectoryAtPath:book withIntermediateDirectories:YES attributes:nil error:nil];
+    NSData *(^picture)(NSColor *) = ^(NSColor *color) {
+        NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:240 pixelsHigh:160 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+        [NSGraphicsContext saveGraphicsState];
+        NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:rep];
+        [color set];
+        NSRectFill(NSMakeRect(0, 0, 240, 160));
+        [NSGraphicsContext restoreGraphicsState];
+        return [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+    };
+    NSString *(^menu)(NSString *, NSString *, NSString *) = ^(NSString *title, NSString *soup, NSString *price) {
+        NSMutableString *text = [NSMutableString stringWithFormat:@"/* Menu of the week */\nconst title = \"%@\";\n\nfunction menu() {\n    const soups = [];\n", title];
+        [text appendString:soup];
+        [text appendString:@"    return soups;\n}\n"];
+        for (int i = 1; i <= 30; i++) [text appendFormat:@"add(\"Dish number %d\", %d);\n", i, 10 + i];
+        [text appendFormat:@"const price = %@;\nshow(menu(), price);\n", price];
+        return text;
+    };
+    GitIn(book, @"init -q -b main");
+    GitIn(book, @"config user.name Alex");
+    GitIn(book, @"config user.email alex@example.com");
+    Put(book, @"menu.js", menu(@"Menu", @"    soups.push(\"tomato\");\n", @"20"));
+    Put(book, @"notes.txt", @"Buy flour.\n");
+    [picture(NSColor.systemOrangeColor) writeToFile:P(book, @"cover.png") atomically:YES];
+    GitIn(book, @"add .");
+    GitIn(book, @"commit -q -m First-recipes");
+    GitIn(book, @"checkout -q -b summer");
+    Put(book, @"menu.js", menu(@"Summer menu", @"    soups.push(\"gazpacho\");\n    soups.push(\"cold beetroot\");\n", @"24"));
+    GitIn(book, @"rm -q notes.txt");
+    [picture(NSColor.systemGreenColor) writeToFile:P(book, @"cover.png") atomically:YES];
+    GitIn(book, @"commit -q -a -m Summer-dishes");
+    GitIn(book, @"checkout -q main");
+    Put(book, @"menu.js", menu(@"Menu of Alex", @"    soups.push(\"tomato with basil\");\n", @"22"));
+    Put(book, @"notes.txt", @"Buy flour and yeast.\n");
+    [picture(NSColor.systemRedColor) writeToFile:P(book, @"cover.png") atomically:YES];
+    GitIn(book, @"commit -q -a -m Basil");
+    return book;
+}
+
+static MGGitBranch *BranchOf(MGGitWindow *git, NSString *name) { for (MGGitBranch *b in git.references) if ([b.shown isEqualToString:name]) return b; return nil; }
+/// Presses a command in the menu of a branch.
+static BOOL PressBranch(MGGitWindow *git, NSString *name, NSString *title) {
+    for (NSUInteger i = 0; i < git.side.list.count; i++) {
+        if (![git.side.list.spoken(i) hasPrefix:name]) continue;
+        NSMenu *menu = git.side.list.menuFor(i);
+        NSInteger at = [menu indexOfItemWithTitle:title];
+        if (at < 0 || ![menu itemAtIndex:at].enabled) continue;
+        [menu performActionForItemAtIndex:at];
+        return YES;
+    }
+    return NO;
+}
+static NSMenuItem *CommitItem(MGGitWindow *git, NSUInteger row, NSString *title) { return [git.history.list.menuFor(row) itemWithTitle:title]; }
+static void PressItem(NSMenuItem *item) { [item.menu performActionForItemAtIndex:[item.menu indexOfItem:item]]; }
+
+@interface MGGitWindow (Tests)
+- (void)join:(void (^)(MGGitSaid said))work;
+@end
+
+/// The questions and pages for bringing together, in one language.
+static void TestJoiningWords(NSString *code) {
+    NSString *folder = P(home, @"JoinWords"), *book = P(folder, @"cookbook");
+    if (!Exists(book)) {
+        MakeCookbook(folder);
+        for (NSString *name in @[@"bread", @"cake"]) { Put(book, [name stringByAppendingString:@".txt"], @"1\n"); GitIn(book, @"add ."); GitIn(book, [@"commit -q -m Recipe-for-" stringByAppendingString:name]); }
+        GitIn(book, @"branch old HEAD~1");
+        Put(book, @"notes.txt", @"Buy flour, yeast and salt.\n");
+    }
+    NSString *was = app.left.path;
+    [app.left go:book];
+    UNTIL(app.left.repo.status && Row(app.left, @"menu.js"));
+    MGGitRepo *repo = app.left.repo;
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageHistory path:nil];
+    NSWindow *w = git.window;
+    [w setContentSize:NSMakeSize(900, 560)];
+    UNTIL(BranchOf(git, @"summer") && Holds(w.contentView, [L(@"Commits not sent yet: %@") substringToIndex:6]));
+    [w layoutIfNeeded];
+    CheckFits(w.contentView, [code stringByAppendingString:@", Git, commits to be sent"]);
+    void (^look)(NSString *, NSString *, void (^)(MGGitSaid)) = ^(NSString *what, NSString *button, void (^ask)(MGGitSaid)) {
+        [git join:ask];
+        UNTIL(w.attachedSheet != nil);
+        [w.attachedSheet layoutIfNeeded];
+        CheckFits(w.attachedSheet.contentView, [NSString stringWithFormat:@"%@, Git, %@", code, what]);
+        ShotOf(w.attachedSheet, [NSString stringWithFormat:@"%@-git-%@", code, what]);
+        [ButtonIn(w.attachedSheet, button) performClick:nil];
+        UNTIL(!w.attachedSheet && !git.isBusy);
+    };
+    NSString *cancel = L(@"Cancel");
+    MGGitCommit *last = [repo.git unsent:nil].firstObject;
+    look(@"move", cancel, ^(MGGitSaid said) { [MGGitWork moveOnto:BranchOf(git, @"summer") of:repo in:w then:said]; });
+    look(@"order", cancel, ^(MGGitSaid said) { [MGGitWork orderOf:repo in:w then:said]; });
+    look(@"clean", cancel, ^(MGGitSaid said) { [MGGitWork cleanUp:repo in:w then:said]; });
+    look(@"remove", cancel, ^(MGGitSaid said) { [MGGitWork remove:BranchOf(git, @"summer") of:repo in:w then:said]; });
+    look(@"revert", cancel, ^(MGGitSaid said) { [MGGitWork revert:last of:repo in:w then:said]; });
+    look(@"take", cancel, ^(MGGitSaid said) { [MGGitWork takeOver:@[last] of:repo in:w then:said]; });
+    [git join:^(MGGitSaid said) { [MGGitWork merge:BranchOf(git, @"summer") of:repo in:w then:said]; }];
+    UNTIL(w.attachedSheet != nil);
+    CheckFits(w.attachedSheet.contentView, [code stringByAppendingString:@", Git, merging"]);
+    ShotOf(w.attachedSheet, [code stringByAppendingString:@"-git-merge"]);
+    [ButtonIn(w.attachedSheet, L(@"Merge")) performClick:nil];
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && !git.isBusy);
+    for (NSNumber *width in @[@900, @1240]) for (NSUInteger i = 0; i < 3; i++) {
+        [w setContentSize:NSMakeSize(width.doubleValue, width.intValue == 900 ? 560 : 760)];
+        git.conflicts.list.selected = i;
+        git.conflicts.list.chosen();
+        UNTIL((git.conflicts.result != nil) == (i == 1) && Holds(git.conflicts.right, @[@"cover", @"menu", @"notes"][i]));
+        [w layoutIfNeeded];
+        CheckFits(w.contentView, [NSString stringWithFormat:@"%@, Git, conflict %lu, %@ wide", code, (unsigned long)i, width]);
+        ShotOf(w, [NSString stringWithFormat:@"%@-git-conflict-%lu-%@", code, (unsigned long)i, width]);
+    }
+    git.conflicts.list.selected = 1;
+    git.conflicts.list.chosen();
+    UNTIL(git.conflicts.result != nil);
+    [ButtonIn(w, L(@"Mine Everywhere")) performClick:nil];
+    [git.conflicts finishFile];
+    UNTIL(git.conflicts.open == 2 && !git.isBusy);
+    [ButtonIn(w, L(@"Break Off and Return")) performClick:nil];
+    UNTIL(w.attachedSheet != nil);
+    [ButtonIn(w.attachedSheet, L(@"Break Off and Return")) performClick:nil];
+    UNTIL(!git.standing && !git.isBusy && [[NSString stringWithContentsOfFile:P(book, @"notes.txt") encoding:NSUTF8StringEncoding error:nil] hasSuffix:@"salt.\n"]);
+    [git.window close];
+    [MGProjects.shared remove:repo.place.root];
+    [app.left go:was];
+    UNTIL([app.left.path isEqualToString:was] && app.left.items.count);
+}
+
+static void TestGitJoining(void) {
+    NSString *book = MakeCookbook(P(home, @"Joins")), *server = P(home, @"Joins/server.git");
+    [app.left go:book];
+    UNTIL(app.left.repo.status && Row(app.left, @"menu.js"));
+    MGGitRepo *repo = app.left.repo;
+    MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageHistory path:nil];
+    NSWindow *w = git.window;
+    [w setContentSize:NSMakeSize(1240, 760)];
+    NSWindow *(^sheet)(void) = ^{ return w.attachedSheet; };
+    NSString *(^file)(NSString *) = ^NSString *(NSString *name) { return [NSString stringWithContentsOfFile:P(book, name) encoding:NSUTF8StringEncoding error:nil]; };
+    MGGitList *files = git.conflicts.list;
+    NSInteger (^row)(NSString *) = ^NSInteger(NSString *name) { for (NSUInteger i = 0; i < files.count; i++) if ([files.spoken(i) hasPrefix:name]) return i; return -1; };
+    void (^choose)(NSString *) = ^(NSString *name) { files.selected = row(name); files.chosen(); };
+    UNTIL(BranchOf(git, @"summer") != nil && git.side.list.count > 2);
+
+    // The question says beforehand what will not fit.
+    CHECK(PressBranch(git, @"summer", @"Merge into main…"));
+    UNTIL(sheet() != nil);
+    CHECK(Holds(sheet().contentView, @"From summer into main come commits: 1") && Holds(sheet().contentView, @"Files with a conflict: 3") && Holds(sheet().contentView, @"menu.js"));
+    [ButtonIn(sheet(), @"Merge") performClick:nil];
+    UNTIL(git.page == MGGitPageConflicts && files.count == 3 && git.conflicts.open == 3);
+    CHECK(Holds(w.contentView, @"The branch summer is being merged into main.") && !git.conflicts.isReady);
+    // Its picture
+    choose(@"cover.png");
+    UNTIL(Find(git.conflicts.right, ^BOOL(NSView *v) { return [v isKindOfClass:NSImageView.class] && ((NSImageView *)v).image.size.width == 240; }));
+    CHECK(ButtonIn(w, @"Take the Other") && !git.conflicts.result);
+    ShotOf(w, @"git-conflict-picture");
+    CheckFits(w.contentView, @"window of Git, conflict of pictures");
+    // The text: two places from the title to the soup, and the price
+    choose(@"menu.js");
+    UNTIL(git.conflicts.result != nil);
+    NSTextView *result = git.conflicts.result;
+    NSButton *done = ButtonIn(w, @"Done, Next File");
+    CHECK(done && !done.enabled && Holds(w.contentView, @"conflict 1 of 3") && [result.string containsString:@"Menu of Alex"] && [result.string containsString:@"Summer menu"]);
+    ShotOf(w, @"git-conflict");
+    CheckFits(w.contentView, @"window of Git, conflict");
+    [ButtonIn(w, @"Take Mine") performClick:nil];
+    CHECK(![result.string containsString:@"Summer menu"] && [result.string containsString:@"Menu of Alex"] && !done.enabled);
+    [result.undoManager undo];
+    CHECK([result.string containsString:@"Summer menu"]);
+    [ButtonIn(w, @"Take the Other") performClick:nil];
+    CHECK([result.string containsString:@"Summer menu"] && ![result.string containsString:@"Menu of Alex"]);
+    [ButtonIn(w, @"Next Conflict") performClick:nil];
+    CHECK(Holds(w.contentView, @"conflict 2 of 3"));
+    [ButtonIn(w, @"Take Both") performClick:nil];
+    NSRange basil = [result.string rangeOfString:@"tomato with basil"];
+    CHECK(basil.length && [result.string containsString:@"gazpacho"]);
+    [git.conflicts goToNext];
+    CHECK(Holds(w.contentView, @"conflict 3 of 3") && !done.enabled);
+    // Written by hand, which is a choice as well
+    [result insertText:@"const price = 23;" replacementRange:[result.string rangeOfString:@"const price = 22;\nconst price = 24;"]];
+    CHECK(done.enabled);
+    [result insertText:@"basil and cream" replacementRange:[result.string rangeOfString:@"basil"]];
+    CHECK(done.enabled);
+    ShotOf(w, @"git-conflict-chosen");
+    // Another program may look at the repository in the meantime: what is chosen stays.
+    [repo refresh];
+    Wait(0.4);
+    CHECK(git.conflicts.result == result && [result.string containsString:@"basil and cream"]);
+    [w setContentSize:NSMakeSize(900, 560)];
+    [w layoutIfNeeded];
+    CheckFits(w.contentView, @"smallest window of Git, conflict");
+    ShotOf(w, @"git-conflict-small");
+    [w setContentSize:NSMakeSize(1240, 760)];
+    [done performClick:nil];
+    UNTIL(git.conflicts.open == 2 && files.count == 3);
+    CHECK([file(@"menu.js") containsString:@"const price = 23;"] && [file(@"menu.js") containsString:@"basil and cream"] && ![file(@"menu.js") containsString:@"<<<<"]);
+    CHECK([files.spoken(row(@"menu.js")) hasSuffix:@", solved"] && Holds(w.contentView, @"Solved files: 1 of 3"));
+
+    // Breaking off asks, because something is solved.
+    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    UNTIL(sheet() != nil);
+    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    UNTIL(git.page == MGGitPageChanges && !git.standing && !git.isBusy);
+    UNTIL(!repo.status.changes.count);
+    CHECK([file(@"menu.js") containsString:@"Menu of Alex"] && Holds(w.contentView, @"Everything is as it was before."));
+
+    // Once more, to the end
+    CHECK(PressBranch(git, @"summer", @"Merge into main…"));
+    UNTIL(sheet() != nil);
+    [ButtonIn(sheet(), @"Merge") performClick:nil];
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.open == 3 && !git.isBusy);
+    choose(@"menu.js");
+    UNTIL(git.conflicts.result != nil);
+    [ButtonIn(w, @"Mine Everywhere") performClick:nil];
+    [git.conflicts finishFile];
+    UNTIL(git.conflicts.open == 2 && !git.isBusy);
+    choose(@"notes.txt");
+    UNTIL(ButtonIn(w, @"Delete the File") != nil);
+    CHECK(Holds(w.contentView, @"One side has deleted the file") && ButtonIn(w, @"Keep the File"));
+    ShotOf(w, @"git-conflict-deleted");
+    CheckFits(w.contentView, @"window of Git, a deleted file");
+    [ButtonIn(w, @"Keep the File") performClick:nil];
+    UNTIL(git.conflicts.open == 1 && !git.isBusy);
+    choose(@"cover.png");
+    UNTIL(ButtonIn(w, @"Take the Other") != nil);
+    [ButtonIn(w, @"Take the Other") performClick:nil];
+    UNTIL(git.conflicts.isReady && !git.isBusy && ButtonIn(w, @"Finish").enabled && ButtonIn(w, @"Finish…").enabled);
+    CHECK(!Holds(w.contentView, @"was interrupted"));
+    ShotOf(w, @"git-conflict-solved");
+    CheckFits(w.contentView, @"window of Git, everything solved");
+    [ButtonIn(w, @"Finish") performClick:nil];
+    UNTIL(!git.standing && git.page == MGGitPageChanges && !git.isBusy && ButtonIn(w, @"Undo"));
+    CHECK([GitIn(book, @"log -1 --format=%s") isEqualToString:@"Merge branch 'summer'"] && [file(@"notes.txt") isEqualToString:@"Buy flour and yeast.\n"]);
+
+    // All of it is in main now, so the branch can go without a loss, and come back.
+    UNTIL(PressBranch(git, @"summer", @"Delete Branch…"));
+    UNTIL(sheet() != nil);
+    CHECK(Holds(sheet().contentView, @"on other branches as well"));
+    [ButtonIn(sheet(), @"Delete") performClick:nil];
+    UNTIL(!BranchOf(git, @"summer") && !git.isBusy);
+    [git undo];
+    UNTIL(BranchOf(git, @"summer") && !git.isBusy);
+    UNTIL(PressBranch(git, @"summer", @"Clean Up Merged Branches…"));
+    UNTIL(sheet() != nil);
+    CHECK(ButtonIn(sheet(), @"Delete Checked").enabled);
+    CheckFits(sheet().contentView, @"cleaning up branches");
+    ShotOf(sheet(), @"git-clean-up");
+    [ButtonIn(sheet(), @"Delete Checked") performClick:nil];
+    UNTIL(!BranchOf(git, @"summer") && !git.isBusy);
+
+    // A server, and commits that it does not know
+    GitIn(book, [NSString stringWithFormat:@"clone -q --bare %@ %@", book, server]);
+    GitIn(book, [@"remote add origin " stringByAppendingString:server]);
+    GitIn(book, @"fetch -q");
+    GitIn(book, @"branch -q -u origin/main");
+    for (NSString *name in @[@"bread", @"cake", @"typo", @"pie"]) { Put(book, [name stringByAppendingString:@".txt"], @"1\n"); GitIn(book, @"add ."); GitIn(book, [@"commit -q -m Recipe-for-" stringByAppendingString:name]); }
+    git.page = MGGitPageHistory;
+    NSButton *order = ButtonIn(w, @"Put in Order…");
+    UNTIL(ButtonIn(w, @"Put in Order…") != nil && Holds(w.contentView, @"Commits not sent yet: 4") && !git.isBusy);
+    order = ButtonIn(w, @"Put in Order…");
+    CheckFits(w.contentView, @"window of Git, commits to be sent");
+    [order performClick:nil];
+    UNTIL(sheet() != nil);
+    NSWindow *tidy = sheet();
+    MGGitList *(^lists)(NSUInteger) = ^MGGitList *(NSUInteger wanted) { __block NSUInteger n = 0; return Find(tidy.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitList.class] && n++ == wanted; }); };
+    MGGitList *commits = lists(0), *outcome = lists(1);
+    NSButton *go = ButtonIn(tidy, @"Put in Order");
+    CHECK(commits.count == 5 && outcome.count == 5 && !go.enabled && [commits.spoken(4) hasSuffix:@"already on the server"] && [commits.spoken(0) isEqualToString:@"Recipe-for-pie"]);
+    commits.selected = 1;   // "typo" becomes a part of "cake"
+    commits.chosen();
+    [ButtonIn(tidy, @"Join with Previous") performClick:nil];
+    CHECK(outcome.count == 4 && [commits.spoken(1) hasSuffix:@"Joined with Previous"] && go.enabled && ButtonIn(tidy, @"Keep Separate") && [outcome.spoken(1) containsString:@"together with “Recipe-for-typo”"]);
+    commits.moved(0, 3);
+    CHECK([commits.spoken(3) isEqualToString:@"Recipe-for-pie"] && commits.selected == 3 && Holds(tidy.contentView, @"3 instead of 4"));
+    commits.selected = 1;
+    commits.chosen();
+    [ButtonIn(tidy, @"Reword…") performClick:nil];
+    UNTIL(tidy.attachedSheet != nil);
+    NSTextView *words = Find(tidy.attachedSheet.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
+    [words insertText:@"Cake without a mistake" replacementRange:NSMakeRange(0, words.string.length)];
+    ShotOf(tidy.attachedSheet, @"git-reword");
+    CheckFits(tidy.attachedSheet.contentView, @"rewording a commit");
+    [ButtonIn(tidy.attachedSheet, @"Change") performClick:nil];
+    UNTIL(!tidy.attachedSheet);
+    commits.selected = 2;
+    commits.chosen();
+    [ButtonIn(tidy, @"Leave Out") performClick:nil];
+    CHECK(Holds(tidy.contentView, @"The changes from “Recipe-for-bread” will be gone from the files."));
+    ShotOf(tidy, @"git-order");
+    CheckFits(tidy.contentView, @"putting commits in order");
+    [ButtonIn(tidy, @"Bring Back") performClick:nil];
+    [go performClick:nil];
+    UNTIL(!git.isBusy && repo.status.ahead == 3 && ButtonIn(w, @"Undo"));
+    CHECK([GitIn(book, @"log -3 --format=%s") isEqualToString:@"Cake without a mistake\nRecipe-for-bread\nRecipe-for-pie"] && file(@"typo.txt"));
+
+    // Taken back by a new commit, and taken over from another branch
+    UNTIL([git.history.list.spoken(0) containsString:@"Cake without"]);
+    PressItem(CommitItem(git, 0, @"Revert Safely…"));
+    UNTIL(sheet() != nil);
+    [ButtonIn(sheet(), @"Revert") performClick:nil];
+    UNTIL(!git.isBusy && !file(@"cake.txt") && repo.status.ahead == 4 && ButtonIn(w, @"Undo"));
+    GitIn(book, @"checkout -q -b winter HEAD~1");
+    UNTIL([repo.branch isEqualToString:@"winter"] && !git.isBusy && [git.history.list.spoken(0) containsString:@"Revert"]);
+    GitIn(book, @"checkout -q main");
+    GitIn(book, @"checkout -q -b autumn HEAD~3");
+    UNTIL([repo.branch isEqualToString:@"autumn"] && !git.isBusy);
+    Wait(0.4);
+    [git.history.list.table selectRowIndexes:[NSIndexSet indexSetWithIndexesInRange:NSMakeRange(1, 2)] byExtendingSelection:NO];
+    PressItem(CommitItem(git, 1, @"Take Over to the Current Branch…"));
+    UNTIL(sheet() != nil);
+    CHECK(Holds(sheet().contentView, @"once more on the branch autumn"));
+    [ButtonIn(sheet(), @"Take Over") performClick:nil];
+    UNTIL(!git.isBusy && file(@"cake.txt") && ButtonIn(w, @"Undo"));
+    CHECK([GitIn(book, @"log -2 --format=%s") isEqualToString:@"Cake without a mistake\nRecipe-for-bread"]);
+
+    // Both sides have something new, and changes that wait aside do not fit in the end.
+    GitIn(book, @"checkout -q -f main");
+    GitIn(book, @"reset -q --hard origin/main");
+    NSString *other = P(home, @"Joins/other");
+    GitIn(book, [NSString stringWithFormat:@"clone -q %@ %@", server, other]);
+    Put(other, @"notes.txt", @"Buy rye flour.\n");
+    GitIn(other, @"commit -q -a -m Rye");
+    GitIn(other, @"push -q");
+    Put(book, @"bread.txt", @"2\n");
+    GitIn(book, @"add .");
+    GitIn(book, @"commit -q -m Bread");
+    Put(book, @"notes.txt", @"Buy nothing.\n");
+    UNTIL([repo.branch isEqualToString:@"main"] && repo.status.ahead == 1 && repo.status.changes.count == 1 && !git.isBusy);
+    [MGGitWork server:MGGitGet of:repo in:w then:^(NSString *result) { [git sayDone:result ?: @""]; }];
+    UNTIL(sheet() != nil);
+    CHECK(Holds(sheet().contentView, @"Commits there: 1, here: 1.") && Holds(sheet().contentView, @"put aside for this time") && ButtonIn(sheet(), @"Mine on Top") && ButtonIn(sheet(), @"Merge"));
+    [ButtonIn(sheet(), @"Mine on Top") performClick:nil];
+    UNTIL(git.page == MGGitPageConflicts && files.count == 1 && git.conflicts.result && !git.isBusy);
+    CHECK(Holds(w.contentView, @"Changes that were put aside are coming back.") && [GitIn(book, @"log -2 --format=%s") isEqualToString:@"Bread\nRye"]);
+    ShotOf(w, @"git-conflict-aside");
+    CheckFits(w.contentView, @"window of Git, changes that come back");
+    [ButtonIn(w, @"Take Mine") performClick:nil];
+    [git.conflicts finishFile];
+    UNTIL(!git.standing && !git.isBusy && git.page == MGGitPageChanges);   // nothing has to be pressed after the last file
+    CHECK([file(@"notes.txt") isEqualToString:@"Buy nothing.\n"] && repo.status.changes.count == 1);
+
+    // Tags, there and here
+    GitIn(book, @"tag v1");
+    [git.changes update];
+    UNTIL(BranchOf(git, @"v1") != nil && PressBranch(git, @"v1", @"Send Tag"));
+    UNTIL([GitIn(server, @"tag") isEqualToString:@"v1"] && !git.isBusy);
+    UNTIL(PressBranch(git, @"v1", @"Delete Tag"));
+    UNTIL(!BranchOf(git, @"v1") && !git.isBusy);
+    // A branch of the server
+    GitIn(book, @"push -q origin winter");
+    UNTIL(BranchOf(git, @"origin/winter") != nil);
+    UNTIL(PressBranch(git, @"winter", @"Delete Branch on the Server…"));
+    UNTIL(sheet() != nil);
+    [ButtonIn(sheet(), @"Delete on the Server") performClick:nil];
+    UNTIL(!git.isBusy && ![GitIn(server, @"branch") containsString:@"winter"]);
+
+    // Begun by another program: breaking off asks.
+    GitIn(book, @"checkout -q -f -b mine");
+    Put(book, @"notes.txt", @"Buy sugar.\n");
+    GitIn(book, @"commit -q -a -m Sugar");
+    GitIn(book, @"checkout -q main");
+    Put(book, @"notes.txt", @"Buy salt.\n");
+    GitIn(book, @"commit -q -a -m Salt");
+    GitIn(book, @"merge -q mine");
+    UNTIL(git.standing && !git.isBusy);
+    CHECK(git.page == MGGitPageChanges && ButtonIn(w, @"Finish…") && Holds(w.contentView, @"The branch mine is being merged into main."));
+    ShotOf(w, @"git-stuck");
+    CheckFits(w.contentView, @"window of Git, something half way");
+    [ButtonIn(w, @"Finish…") performClick:nil];
+    UNTIL(git.page == MGGitPageConflicts && git.conflicts.result);
+    [ButtonIn(w, @"Break Off and Return") performClick:nil];
+    UNTIL(sheet() != nil);
+    CHECK(Holds(sheet().contentView, @"Another program has begun this."));
+    [ButtonIn(sheet(), @"Break Off and Return") performClick:nil];
+    UNTIL(!git.standing && !git.isBusy);
+    [w close];
+    [MGProjects.shared remove:repo.place.root];
 }
 
 /// By hand, with a real server: MG_LIVE is a repository with one commit that was never sent, MG_LIVE_HOME the home folder whose

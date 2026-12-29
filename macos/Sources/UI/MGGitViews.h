@@ -19,6 +19,10 @@ NSView *MGGitRule(void);
 
 /// A name, what stands behind it, and buttons. When the words are too long, the buttons keep only their pictures, from the left.
 @interface MGGitHead : NSView
+/// The first two buttons belong together.
+@property BOOL areTwins;
+/// Another one beside it, whose buttons look the same.
+@property (weak) MGGitHead *partner;
 - (instancetype)initWithButtons:(NSArray<MGGitButton *> *)buttons;
 @property (readonly) NSTextField *name, *more;
 @property (readonly) NSArray<MGGitButton *> *buttons;
@@ -53,6 +57,8 @@ typedef struct { NSRect frame; BOOL selected; __unsafe_unretained NSColor *lette
 @property (copy) CGFloat (^heightOf)(NSUInteger row);
 /// A press somewhere in a row that does not select it when the answer is YES. `at` counts from the corner of the row.
 @property (copy) BOOL (^touched)(NSUInteger row, NSPoint at, NSSize size);
+/// Rows can be dragged to another place: from there to here, counted without the dragged one.
+@property (nonatomic, copy) void (^moved)(NSUInteger from, NSUInteger to);
 /// The selected row only gets a tone and a bar, so that all of its colours stay.
 @property (nonatomic) BOOL isSoft;
 /// The end comes into view.

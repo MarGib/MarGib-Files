@@ -437,7 +437,7 @@
     _commit.stressed = [MGGitWork nextFor:repo] == MGGitNextCommit;
     _commit.toolTip = ticked && !said && !busy ? L(@"Write first what you have changed.") : L(@"Records the chosen files on this Mac (⌘Return)");
     NSString *stays = repo.hasServer ? L(@"It stays on this Mac until you send it.") : L(@"The repository is only on this Mac.");
-    _as.stringValue = repo.look.unfinished ? L(@"A merge or something like it was begun here and is not finished. Finish it in Terminal first.")
+    _as.stringValue = repo.look.unfinished ? L(@"A merge or something like it was begun here and is not finished. Finish it with the button at the top.")
         : host.author ? [NSString stringWithFormat:@"%@\n%@", [NSString stringWithFormat:L(@"As %@"), host.mail.length ? [NSString stringWithFormat:@"%@, %@", host.author, host.mail] : host.author], stays] : stays;
     MGGitChange *c = self.file;
     _edit.enabled = c && !c.isFolder && c.sign != MGSignDeleted;

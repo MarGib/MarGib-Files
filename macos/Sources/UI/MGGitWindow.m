@@ -59,6 +59,12 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
     MGGitSplit *_split;
     NSTextField *_foot, *_legend;
     MGProgressBar *_bar;
+    NSView *_strip;         // what stopped half way
+    NSTextField *_stripWords;
+    MGGitButton *_breakOff;
+    NSLayoutConstraint *_stripHeight;
+    BOOL _speaks;           // something was said that goes away by itself
+    BOOL _awaited;          // the conflicts are to be shown as soon as they are known
     MGButton *_stop;
     MGJob *_job;            // what is spoken with the server now
     BOOL _told;             // why Git may not work here
@@ -70,7 +76,7 @@ enum { HeaderHeight = 52, Side = 12, LeastWidth = 900, LeastHeight = 560, WideFr
     NSPopover *_popover;    // the column of a narrow window
     MGGitSide *_popSide;
 }
-@synthesize references = _references, author = _author, mail = _mail, shelved = _shelved;
+@synthesize references = _references, author = _author, mail = _mail, shelved = _shelved, standing = _standing, clashes = _clashes;
 
 static NSMutableArray<MGGitWindow *> *windows;
 static void (^record)(MGAction *);
@@ -96,7 +102,8 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     MGGitWindow *w = [self windowOf:repo];
     BOOL fresh = !w;
     if (fresh) { w = [[self alloc] initWithRepo:repo page:page]; [windows addObject:w]; }
-    if (page == MGGitPageChanges) { w.changes.wanted = path; if (!fresh) [w.changes update]; }
+    if (page == MGGitPageConflicts) w->_awaited = YES;
+    else if (page == MGGitPageChanges) { w.changes.wanted = path; if (!fresh) [w.changes update]; }
     else {
         NSString *whole = path.length ? [repo.place.root stringByAppendingPathComponent:path] : nil;
         BOOL folder = NO;
@@ -104,7 +111,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
         BOOL file = whole && !([NSFileManager.defaultManager fileExistsAtPath:whole isDirectory:&folder] && folder);
         [w.history showPath:path isFile:file];
     }
-    w.page = page;
+    if (page != MGGitPageConflicts) w.page = page; else if (!fresh) [w readReferences];
     [w.window makeKeyAndOrderFront:nil];
     if (fresh) { [w focus]; [w remember]; }
     return w;
@@ -157,6 +164,12 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     return self;
 }
 
+/// What was chosen in a file that is not done yet would be lost.
+- (BOOL)windowShouldClose:(NSWindow *)w {
+    if (!_conflicts.isEdited) return YES;
+    MGAsk(w, L(@"Close the window?"), L(@"What was chosen in this file is not written yet."), @[L(@"Close"), L(@"Cancel")], YES, ^(NSInteger i) { if (!i) [w close]; });
+    return NO;
+}
 - (void)windowWillClose:(NSNotification *)n {
     [_changes keepDraft];
     [_popover close];
@@ -171,7 +184,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 - (BOOL)isNarrow { return self.window.contentView.frame.size.width < WideFrom; }
 - (void)fit { _split.hidesFirst = self.isNarrow; if (!self.isNarrow) [_popover close]; }
 
-- (MGGitPane *)pane { return @[_changes, _history, _aside][_page]; }
+- (MGGitPane *)pane { return @[_changes, _history, _aside, _conflicts][_page]; }
 
 - (BOOL)pressed:(unichar)key flags:(NSEventModifierFlags)flags {
     BOOL shift = flags == NSEventModifierFlagShift, isReturn = key == '\r' || key == NSEnterCharacter;
@@ -182,6 +195,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
         if (shift) return NO;
         if (key == NSDownArrowFunctionKey && _side.field.currentEditor) return [_side down];
         if (key == NSF4FunctionKey) { [pane edit]; return YES; }
+        if (key == NSF7FunctionKey && _page == MGGitPageConflicts) { [_conflicts goToNext]; return YES; }
         if (key == NSF6FunctionKey) { [self nextStop]; return YES; }
         if (key != 27) return NO;
         if (_side.field.currentEditor && _side.field.stringValue.length) { _side.field.stringValue = @""; [_side.field.delegate controlTextDidChange:[NSNotification notificationWithName:NSControlTextDidChangeNotification object:_side.field]]; return YES; }
@@ -191,12 +205,13 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     }
     if (flags == (NSEventModifierFlagCommand | NSEventModifierFlagShift) && key == 'f') { [self findBranch]; return YES; }
     if (flags != NSEventModifierFlagCommand) return NO;
-    if (isReturn) { if (_page == MGGitPageChanges) [_changes commitAndSend:NO]; return YES; }
+    if (isReturn) { if (_page == MGGitPageChanges) [_changes commitAndSend:NO]; else if (_page == MGGitPageConflicts) [_conflicts finishFile]; return YES; }
     switch (key) {
         case 'w': [self.window performClose:nil]; return YES;
         case '1': case 'g': self.page = MGGitPageChanges; return YES;
         case '2': case 'j': self.page = MGGitPageHistory; return YES;
         case '3': if (_shelved.count) self.page = MGGitPageAside; return YES;
+        case '4': self.page = MGGitPageConflicts; return YES;
         case 'z': if ([self.window.firstResponder isKindOfClass:NSText.class]) return NO; [self undo]; return YES;
         case 'f': if (![pane find]) { self.page = MGGitPageHistory; [_history find]; } return YES;
         case 'e': [pane compare]; return YES;
@@ -264,15 +279,31 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     _changes = [[MGGitChanges alloc] initWithHost:self];
     _history = [[MGGitHistory alloc] initWithHost:self];
     _aside = [[MGGitAside alloc] initWithHost:self];
+    _conflicts = [[MGGitSolve alloc] initWithHost:self];
+    _stripWords = MGLabel(@"", theme.text);
+    _stripWords.font = [NSFont systemFontOfSize:NSFont.systemFontSize weight:NSFontWeightSemibold];
+    _breakOff = MGGitPush(L(@"Break Off and Return"), @"arrow.uturn.backward", ^{ [me breakOff]; });
+    NSImageView *sign = [NSImageView imageViewWithImage:MGSymbol(@"exclamationmark.triangle.fill", nil)];
+    sign.contentTintColor = [theme ink:theme.warn];
+    [_stripWords setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
+    NSStackView *strip = MGRow(@[sign, _stripWords, _breakOff]);
+    strip.edgeInsets = NSEdgeInsetsMake(0, 6, 0, 0);
+    _strip = [NSView new];
+    _strip.clipsToBounds = YES;
+    strip.translatesAutoresizingMaskIntoConstraints = NO;
+    [_strip addSubview:strip];
+    [NSLayoutConstraint activateConstraints:@[[strip.leadingAnchor constraintEqualToAnchor:_strip.leadingAnchor], [strip.trailingAnchor constraintEqualToAnchor:_strip.trailingAnchor], [strip.topAnchor constraintEqualToAnchor:_strip.topAnchor]]];
+    _stripHeight = [_strip.heightAnchor constraintEqualToConstant:0];
     _history.cleared = ^{ MGGitWindow *w = me; [w->_side forget]; [w->_popSide forget]; };
 
     _body = [NSView new];
     NSView *all = [NSView new];
-    for (NSView *v in @[_header, _body, foot]) { v.translatesAutoresizingMaskIntoConstraints = NO; [all addSubview:v]; }
+    for (NSView *v in @[_header, _strip, _body, foot]) { v.translatesAutoresizingMaskIntoConstraints = NO; [all addSubview:v]; }
     [NSLayoutConstraint activateConstraints:@[
         [_header.topAnchor constraintEqualToAnchor:all.topAnchor], [_header.leadingAnchor constraintEqualToAnchor:all.leadingAnchor], [_header.trailingAnchor constraintEqualToAnchor:all.trailingAnchor],
         [_header.heightAnchor constraintEqualToConstant:HeaderHeight],
-        [_body.topAnchor constraintEqualToAnchor:_header.bottomAnchor], [_body.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_body.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side],
+        [_strip.topAnchor constraintEqualToAnchor:_header.bottomAnchor], [_strip.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_strip.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side], _stripHeight,
+        [_body.topAnchor constraintEqualToAnchor:_strip.bottomAnchor], [_body.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side], [_body.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side],
         [foot.topAnchor constraintEqualToAnchor:_body.bottomAnchor constant:7], [foot.leadingAnchor constraintEqualToAnchor:all.leadingAnchor constant:Side + 6], [foot.trailingAnchor constraintEqualToAnchor:all.trailingAnchor constant:-Side - 6],
         [foot.bottomAnchor constraintEqualToAnchor:all.bottomAnchor constant:-8]]];
     NSSize size = self.window.contentView.frame.size;
@@ -292,6 +323,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
 #pragma mark Pages
 
 - (void)setPage:(MGGitSheet)page {
+    if (page == MGGitPageConflicts && !_standing) { _awaited = YES; [self readReferences]; return; }
     if (_page == page || (page == MGGitPageAside && !_shelved.count)) return;
     [_changes keepDraft];
     _page = page;
@@ -309,7 +341,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [pane.center removeFromSuperview];
     [pane.right removeFromSuperview];
     _split = [MGGitSplit with:@[[MGGitBox with:_side], [MGGitBox with:pane.center], [MGGitBox with:pane.right]]
-                       widths:history ? @[@[@180, @206, @340], @[@360, @0, @0], @[@340, @440, @760]] : @[@[@180, @206, @340], @[@300, @380, @520], @[@400, @0, @0]] name:@[@"changes", @"history", @"aside"][_page]];
+                       widths:history ? @[@[@180, @206, @340], @[@360, @0, @0], @[@340, @440, @760]] : @[@[@180, @206, @340], _page == MGGitPageConflicts ? @[@200, @250, @420] : @[@300, @380, @520], @[@400, @0, @0]] name:@[@"changes", @"history", @"aside", @"conflicts"][_page]];
     _split.frame = _body.bounds;
     _split.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     [_body addSubview:_split];
@@ -317,7 +349,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [self showHeader];
     [_side update];
     [_popSide update];
-    if (_undo.hidden) [self say:nil];   // the way back stays in sight
+    if (!_speaks) [self say:nil];   // what was just said stays in sight
 }
 
 /// What was read about the repository is another thing now.
@@ -325,7 +357,22 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [self showHeader];
     [_side update];
     [_popSide update];
+    [self showStrip];
     [self.pane update];
+    if (_page != MGGitPageConflicts) [_conflicts update];   // it remembers what is solved already
+    if (_standing) [self showHeader];   // only now it is known whether everything is solved
+}
+- (void)showStrip {
+    _strip.hidden = !_standing;
+    _stripHeight.constant = _standing ? 34 : 0;
+    _stripWords.stringValue = _standing ? [MGGitWork wordsOf:_standing] : @"";
+    _stripWords.toolTip = _stripWords.stringValue;
+    _breakOff.hidden = _standing.isForeign;
+    _breakOff.enabled = !self.isBusy;
+}
+- (void)breakOff {
+    if (self.isBusy || !_standing) return;
+    [self join:^(MGGitSaid said) { [MGGitWork abort:self->_standing hasWork:self->_conflicts.hasWork of:self->_repo in:self.window then:said]; }];
 }
 
 - (void)showHeader {
@@ -337,9 +384,9 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     // In the changes the button for that stands below the message.
     first.hidden = _page == MGGitPageChanges && !stuck;
     first.title = first.accessibilityLabel = stuck ? L(@"Finish…") : !changes ? L(@"Commit") : [NSString stringWithFormat:L(@"Commit (%lu)"), (unsigned long)changes];
-    first.enabled = stuck || changes;
+    first.enabled = stuck ? _page != MGGitPageConflicts || (_conflicts.isReady && !self.isBusy) : changes;
     first.stressed = stuck || next == MGGitNextCommit;
-    first.toolTip = stuck ? L(@"A merge or something like it was begun here and is not finished.") : L(@"Go to the changes");
+    first.toolTip = stuck ? _page == MGGitPageConflicts && _conflicts.open ? L(@"Choose first what stays in every file.") : L(@"A merge or something like it was begun here and is not finished.") : L(@"Go to the changes");
     BOOL free = _way == MGGitWayFree || _way == MGGitWayBroken;
     _header.back.hidden = !free;
     _header.back.enabled = !self.isBusy;
@@ -359,7 +406,7 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     [self.pane showButtons];
 }
 - (void)goOn {
-    if ([MGGitWork nextFor:_repo] == MGGitNextFinish) MGAlert(self.window, L(@"A merge or something like it was begun here and is not finished."), L(@"Finish it where it was begun, or in Terminal."));
+    if ([MGGitWork nextFor:_repo] == MGGitNextFinish) { if (_page == MGGitPageConflicts || _conflicts.isReady) [_conflicts finish]; else self.page = MGGitPageConflicts; }
     else self.page = MGGitPageChanges;
 }
 
@@ -401,22 +448,35 @@ static void (^search)(NSString *, NSString *, NSWindow *);
     __block NSArray<MGGitShelved *> *shelved;
     __block MGGitPoint *last;
     __block MGGitWayBack way = MGGitWayUnknown;
+    __block MGGitStanding *standing;
+    __block BOOL half;   // something that stopped has a way back of its own
+    __block NSArray<MGGitClash *> *clashes;
+    BOOL wanted = _awaited, stuck = wanted || _standing || [MGGitWork nextFor:_repo] == MGGitNextFinish;
     __weak MGGitWindow *me = self;
-    [_repo run:^{ found = [git references:nil]; NSString *m; author = [git authorName:&m]; mail = m; shelved = [git shelved:nil]; MGGitWayBack w = MGGitWayUnknown; last = [git lastPoint:&w error:nil]; way = last ? w : MGGitWayUnknown; } then:^{
+    [_repo run:^{ found = [git references:nil]; NSString *m; author = [git authorName:&m]; mail = m; shelved = [git shelved:nil]; MGGitWayBack w = MGGitWayUnknown; half = git.place.unfinished; last = [git lastPoint:&w error:nil]; half |= git.place.unfinished != 0; way = last ? w : MGGitWayUnknown; if (stuck) { standing = [git standing:nil]; clashes = standing ? [git clashes:nil] : nil; } } then:^{
         MGGitWindow *w = me;
         if (!w) return;
         w->_author = author;
         w->_mail = mail;
         if (shelved && ![[shelved valueForKeyPath:@"commit.identifier"] isEqual:[w->_shelved valueForKeyPath:@"commit.identifier"]]) w->_shelved = shelved;
-        BOOL broken = way == MGGitWayBroken && w->_way != way && !w->_repo.look.unfinished && !w.isBusy;
+        // What was read before it stopped knows nothing of it.
+        BOOL counts = stuck || [MGGitWork nextFor:w->_repo] != MGGitNextFinish;
+        if (counts && ![KeyOf(standing, clashes) isEqualToString:KeyOf(w->_standing, w->_clashes)]) { w->_standing = standing; w->_clashes = clashes; }
+        BOOL broken = way == MGGitWayBroken && w->_way != way && !half && !w->_standing && !w->_repo.look.unfinished && !w.isBusy;
         w->_last = last;
         w->_way = way;
         if (broken) [w say:L(@"The last operation was interrupted.") back:L(@"Return to the State Before") for:60];
         if (w->_page == MGGitPageAside && !w->_shelved.count) w.page = MGGitPageChanges;
+        if (wanted) w->_awaited = NO;
+        if (wanted && w->_standing) w.page = MGGitPageConflicts;
+        if (w->_page == MGGitPageConflicts && !w->_standing && !w->_awaited) w.page = MGGitPageChanges;
         // The same ones keep their place on the screen.
         if (!w->_references || !Same(found, w->_references)) w->_references = found ?: w->_references ?: @[];
         [w update];
     }];
+}
+static NSString *KeyOf(MGGitStanding *s, NSArray<MGGitClash *> *files) {
+    return s ? [NSString stringWithFormat:@"%ld %@ %@ %ld %ld %d %d %@", (long)s.what, s.mine, s.other, (long)s.turn, (long)s.turns, s.isOwn, s.isForeign, [[files valueForKey:@"key"] componentsJoinedByString:@"\n"]] : @"";
 }
 static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
     if (a.count != b.count) return NO;
@@ -432,7 +492,8 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
 - (void)sayDone:(NSString *)text { [self say:text back:L(@"Undo") for:10]; }
 - (void)say:(NSString *)text back:(NSString *)back for:(int)seconds {
     NSUInteger turn = ++_turn;
-    NSArray *usual = @[L(@"Here you see what has changed since the last commit."), L(@"All commits, the latest ones first."), L(@"Changes that wait until you bring them back.")];
+    NSArray *usual = @[L(@"Here you see what has changed since the last commit."), L(@"All commits, the latest ones first."), L(@"Changes that wait until you bring them back."), L(@"Both sides have changed these files at the same place. Choose what stays.")];
+    _speaks = text != nil;
     _undo.hidden = !back;
     if (back) _undo.title = back;
     _foot.stringValue = text ?: _job ? text ?: _job.title : usual[_page];
@@ -468,6 +529,15 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
 - (void)work:(BOOL (^)(MGGit *, NSError **))work then:(void (^)(BOOL))then {
     [self begin];
     [MGGitWork with:_repo in:self.window do:work then:^(BOOL done) { [self end]; if (then) then(done); }];
+}
+- (void)join:(void (^)(MGGitSaid))work {
+    if (self.isBusy) return;
+    [_popover close];
+    [self begin];
+    work(^(NSString *text, BOOL undo) {
+        [self end];
+        if (undo) [self sayDone:text]; else if (text) [self say:text];
+    });
 }
 - (void)undo {
     if (self.isBusy) return;
@@ -525,14 +595,21 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
 }
 
 - (void)server:(MGGitAsk)what then:(MGBlock)then {
+    [self speak:^MGJob *(void (^said)(NSString *)) { return [MGGitWork server:what of:self->_repo in:self.window then:said]; } then:^(NSString *result) {
+        if (what == MGGitGet && result && !self->_standing && ![result isEqualToString:L(@"There is nothing new on the server.")]) [self sayDone:result];
+        if (result && then) then();
+    }];
+}
+- (void)speak:(MGJob *(^)(void (^)(NSString *)))start then:(void (^)(NSString *))then {
     if (self.isBusy) return;
-    MGJob *job = [MGGitWork server:what of:_repo in:self.window then:^(NSString *result) {
+    [_popover close];
+    MGJob *job = start(^(NSString *result) {
         self->_job = nil;
         [self follow];
         [self showHeader];
-        if (what == MGGitGet && result && ![result isEqualToString:L(@"There is nothing new on the server.")]) [self sayDone:result]; else [self say:result];
-        if (result && then) then();
-    }];
+        [self say:result];
+        if (then) then(result);
+    });
     if (!job || job.finished) return;
     _job = job;
     [self showHeader];

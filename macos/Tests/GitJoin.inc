@@ -32,7 +32,7 @@ static MGGitClash *ClashOf(MGGit *git, NSString *name) {
     return nil;
 }
 static MGGitMerged *TextOf(MGGit *git, NSString *name) { NSError *e; MGGitMerged *m = [git merged:ClashOf(git, name) error:&e]; CHECK(m != nil, @"%@ %@", name, e); return m; }
-static void SolveAll(MGGit *git, MGGitSide side) { NSError *e; for (MGGitClash *c in [git clashes:nil]) CHECK([git take:side of:c error:&e], @"%@ %@", c.path, e.gitDetails); }
+static void SolveAll(MGGit *git, MGGitWhose side) { NSError *e; for (MGGitClash *c in [git clashes:nil]) CHECK([git take:side of:c error:&e], @"%@ %@", c.path, e.gitDetails); }
 static MGGitBranch *BranchOf(MGGit *git, NSString *name) { for (MGGitBranch *b in [git references:nil]) if (b.kind == MGGitHere && [b.name isEqualToString:name]) return b; return nil; }
 static MGGitCommit *CommitOf(MGGit *git, NSString *what, NSString *subject) {
     for (MGGitCommit *c in [git log:@[what, @"--"] error:nil]) if ([c.subject isEqualToString:subject]) return c;

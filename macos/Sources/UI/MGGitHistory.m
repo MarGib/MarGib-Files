@@ -58,6 +58,9 @@
     MGGitFileView *_file;
     MGGitProse *_about;
     MGFieldWatcher *_watcher;
+    NSTextField *_unsent;
+    NSStackView *_unsentRow;
+    MGGitButton *_order;
 
     // What is wanted
     NSString *_path, *_person, *_mail;
@@ -113,10 +116,14 @@ enum { Column = 14, FirstCommits = 500, MostLabels = 3 };
     [_field setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     _limits = MGLabel(@"", theme.text);
     _limitRow = MGRow(@[_limits, [MGButton symbol:@"xmark.circle.fill" tip:L(@"Show the history of the whole repository") run:^{ [me clear]; }], MGSpacer()]);
-    NSStackView *head = MGColumn(@[top, _limitRow]);
+    _unsent = MGLabel(@"", theme.text);
+    _order = MGGitPush([L(@"Put in Order") stringByAppendingString:@"…"], @"list.number", ^{ id<MGGitHost> h = me.host; [h join:^(MGGitSaid said) { [MGGitWork orderOf:h.repo in:h.window then:said]; }]; });
+    _unsentRow = MGRow(@[_unsent, MGSpacer(), _order]);
+    _unsentRow.hidden = YES;
+    NSStackView *head = MGColumn(@[top, _limitRow, _unsentRow]);
     head.detachesHiddenViews = YES;
     head.spacing = 5;
-    [top.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = [_limitRow.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = YES;
+    [top.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = [_limitRow.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = [_unsentRow.widthAnchor constraintEqualToAnchor:head.widthAnchor].active = YES;
 
     _list = [MGGitList new];
     _list.rowHeight = MGTheme.rowHeight + 2;
@@ -230,6 +237,7 @@ enum { Column = 14, FirstCommits = 500, MostLabels = 3 };
     if (!git || !self.host.references) return;
     [_next stop];
     _state = self.stateNow;
+    [self countUnsent];
     MGGitLog *log = [[MGGitLog alloc] initWithGit:git];
     log.path = _path;
     log.isFile = _isFile;
@@ -242,6 +250,19 @@ enum { Column = 14, FirstCommits = 500, MostLabels = 3 };
     _next = log;
     [log read:MAX((NSUInteger)FirstCommits, MIN(_log.commits.count, 20000u))];
 }
+/// Two and more of them can be put in order.
+- (void)countUnsent {
+    MGGit *git = self.repo.git;
+    NSString *state = _state;
+    __block NSArray<MGGitCommit *> *unsent;
+    if (self.repo.look.unfinished) { _unsentRow.hidden = YES; return; }
+    [self.repo run:^{ unsent = [git unsent:nil]; } then:^{
+        if (self->_state != state) return;
+        self->_unsentRow.hidden = ![MGGitWork canOrder:unsent];
+        self->_unsent.stringValue = [NSString stringWithFormat:L(@"Commits not sent yet: %@"), MGFormatCount(unsent.count)];
+    }];
+}
+- (void)showButtons { _order.enabled = !self.host.isBusy && !self.repo.look.unfinished; }
 - (void)readOn { if (!_log.isDone) [_log read:_log.commits.count + 1000]; }
 
 - (void)changed:(MGGitLog *)log {
@@ -566,9 +587,14 @@ static CGFloat DateWidth(void) {
     MGGitRepo *repo = self.repo;
     NSMenu *menu = [NSMenu new];
     menu.autoenablesItems = NO;
-    if (self.pair) { MGGitItem(menu, L(@"Compare the Selected Ones"), @"rectangle.split.2x1", ^{ [me compare]; }); return menu; }
-    if (!c.identifier.length) { MGGitItem(menu, L(@"Go to the changes"), @"doc.text", ^{ host.page = MGGitPageChanges; }); return menu; }
     BOOL can = !host.isBusy && !repo.look.unfinished;
+    NSArray<MGGitCommit *> *chosen = [_log.commits objectsAtIndexes:[_list.table.selectedRowIndexes indexesPassingTest:^BOOL(NSUInteger i, BOOL *stop) { return i < self->_log.commits.count; }]];
+    if (chosen.count > 1) {
+        if (self.pair) MGGitItem(menu, L(@"Compare the Selected Ones"), @"rectangle.split.2x1", ^{ [me compare]; });
+        [self addTakeOver:chosen to:menu can:can];
+        return menu;
+    }
+    if (!c.identifier.length) { MGGitItem(menu, L(@"Go to the changes"), @"doc.text", ^{ host.page = MGGitPageChanges; }); return menu; }
     MGGitVersion *this = [MGGitVersion commit:c], *marked = MGGitCompare.marked;
     MGGitItem(menu, L(@"Compare with the Files on Disk"), @"rectangle.split.2x1", ^{ [MGGitCompare open:repo from:this to:MGGitVersion.disk paths:nil file:nil]; });
     MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:this]; });
@@ -580,11 +606,20 @@ static CGFloat DateWidth(void) {
     MGGitItem(menu, L(@"New Tag…"), @"tag", can ? ^{ [MGGitWork newTagAt:c.identifier called:name of:repo in:host.window then:^(BOOL done) { if (done) [repo refresh]; }]; } : nil);
     for (MGGitBranch *b in _labels[c.identifier]) if (b.kind == MGGitHere && !b.isCurrent) MGGitItem(menu, [NSString stringWithFormat:L(@"Switch to %@"), b.name], @"arrow.triangle.swap", can ? ^{ [host switchTo:b]; } : nil);
     [menu addItem:NSMenuItem.separatorItem];
+    [self addTakeOver:@[c] to:menu can:can];
+    MGGitItem(menu, L(@"Revert Safely…"), @"arrow.uturn.backward", can ? ^{ [host join:^(MGGitSaid said) { [MGGitWork revert:c of:repo in:host.window then:said]; }]; } : nil);
+    [menu addItem:NSMenuItem.separatorItem];
     MGGitItem(menu, L(@"Copy Number"), @"doc.on.doc", ^{ MGCopyText(c.identifier); [host say:L(@"Copied|text")]; });
     MGGitItem(menu, L(@"Save Changes as a Patch…"), @"square.and.arrow.down", c.parents.count < 2 ? ^{ [me savePatch:c]; } : nil);
     MGGitAddress *address = repo.look.address;
     if (address.kind == MGGitServerGitHub) MGGitItem(menu, L(@"Open on GitHub"), @"safari", ^{ [me openPage:c]; });
     return menu;
+}
+/// A joined branch cannot be taken over as one commit. The newest ones come first in the list.
+- (void)addTakeOver:(NSArray<MGGitCommit *> *)commits to:(NSMenu *)menu can:(BOOL)can {
+    id<MGGitHost> host = self.host;
+    for (MGGitCommit *c in commits) if (!c.identifier.length || c.parents.count > 1) can = NO;
+    MGGitItem(menu, L(@"Take Over to the Current Branch…"), @"square.and.arrow.down.on.square", can ? ^{ [host join:^(MGGitSaid said) { [MGGitWork takeOver:commits.reverseObjectEnumerator.allObjects of:host.repo in:host.window then:said]; }]; } : nil);
 }
 - (void)openPage:(MGGitCommit *)c {
     MGGitRepo *repo = self.repo;

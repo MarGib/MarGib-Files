@@ -5,11 +5,11 @@
 #import "MGVisuals.h"
 
 /// One of the pages.
-@interface MGGitEntry : MGHoverButton
+@interface MGGitDoor : MGHoverButton
 @property (nonatomic) BOOL on;
 @property (nonatomic, copy) NSString *count;
 @end
-@implementation MGGitEntry
+@implementation MGGitDoor
 - (void)setOn:(BOOL)on { _on = on; self.needsDisplay = YES; self.accessibilityValue = on ? @1 : @0; }
 - (void)setCount:(NSString *)count { _count = [count copy]; self.needsDisplay = YES; }
 - (NSSize)intrinsicContentSize { return NSMakeSize(NSViewNoIntrinsicMetric, MGTheme.rowHeight + 6); }
@@ -59,7 +59,7 @@
 
 @implementation MGGitSide {
     __weak id<MGGitHost> _host;
-    MGGitEntry *_changes, *_history, *_aside;
+    MGGitDoor *_changes, *_history, *_aside, *_conflicts;
     MGGitWho *_who;
     NSArray<MGGitBranch *> *_all;
     NSArray<MGGitPerson *> *_people;
@@ -77,13 +77,15 @@ enum { MostRows = 200 };
     _host = host;
     _whole = [NSMutableIndexSet indexSet];
     __weak MGGitSide *me = self;
-    _changes = [MGGitEntry symbol:@"doc.text" tip:[L(@"Changes|git") stringByAppendingString:@" (⌘1)"] run:^{ [me go:MGGitPageChanges]; }];
-    _history = [MGGitEntry symbol:@"clock" tip:[L(@"History|git") stringByAppendingString:@" (⌘2)"] run:^{ [me go:MGGitPageHistory]; }];
+    _changes = [MGGitDoor symbol:@"doc.text" tip:[L(@"Changes|git") stringByAppendingString:@" (⌘1)"] run:^{ [me go:MGGitPageChanges]; }];
+    _history = [MGGitDoor symbol:@"clock" tip:[L(@"History|git") stringByAppendingString:@" (⌘2)"] run:^{ [me go:MGGitPageHistory]; }];
     _changes.title = _changes.accessibilityLabel = L(@"Changes|git");
     _history.title = _history.accessibilityLabel = L(@"History|git");
-    _aside = [MGGitEntry symbol:@"tray" tip:[L(@"Put Aside|git") stringByAppendingString:@" (⌘3)"] run:^{ [me go:MGGitPageAside]; }];
+    _aside = [MGGitDoor symbol:@"tray" tip:[L(@"Put Aside|git") stringByAppendingString:@" (⌘3)"] run:^{ [me go:MGGitPageAside]; }];
+    _conflicts = [MGGitDoor symbol:@"exclamationmark.triangle" tip:[L(@"Conflicts|git") stringByAppendingString:@" (⌘4)"] run:^{ [me go:MGGitPageConflicts]; }];
+    _conflicts.title = L(@"Conflicts|git");
     _aside.title = _aside.accessibilityLabel = L(@"Put Aside|git");
-    NSStackView *pages = MGColumn(@[_changes, _history, _aside]);
+    NSStackView *pages = MGColumn(@[_conflicts, _changes, _history, _aside]);
     pages.spacing = 5;
     pages.detachesHiddenViews = YES;
     for (NSView *v in pages.views) [v.widthAnchor constraintEqualToAnchor:pages.widthAnchor].active = YES;
@@ -129,6 +131,11 @@ enum { MostRows = 200 };
     _aside.hidden = !aside;
     _aside.count = MGFormatCount(aside);
     _aside.accessibilityLabel = [NSString stringWithFormat:@"%@, %lu", L(@"Put Aside|git"), (unsigned long)aside];
+    NSUInteger open = _host.clashes.count;
+    _conflicts.on = _host.page == MGGitPageConflicts;
+    _conflicts.hidden = !_host.standing;
+    _conflicts.count = open ? MGFormatCount(open) : nil;
+    _conflicts.accessibilityLabel = open ? [NSString stringWithFormat:@"%@, %lu", L(@"Conflicts|git"), (unsigned long)open] : L(@"Conflicts|git");
     MGGitStatus *status = _host.repo.status;
     _changes.count = status.changes.count ? MGFormatCount(status.changes.count) : nil;
     _changes.accessibilityLabel = status.changes.count ? [NSString stringWithFormat:@"%@, %lu", L(@"Changes|git"), (unsigned long)status.changes.count] : L(@"Changes|git");
@@ -273,6 +280,8 @@ static NSString *Heading(MGGitKind group) { return @[L(@"On this Mac"), L(@"On t
     if (b.kind != MGGitTag && !b.isCurrent) [_host switchTo:b];
 }
 
+static BOOL IsMain(NSString *name) { return [@[@"main", @"master"] containsObject:name]; }
+
 - (NSMenu *)menuFor:(NSUInteger)index {
     MGGitPlaceRow *row = _rows[index];
     MGGitBranch *b = row->branch;
@@ -286,12 +295,45 @@ static NSString *Heading(MGGitKind group) { return @[L(@"On this Mac"), L(@"On t
         MGGitItem(menu, L(@"Compare with the Files on Disk"), @"rectangle.split.2x1", ^{ [MGGitCompare open:host.repo from:[MGGitVersion branch:b] to:MGGitVersion.disk paths:nil file:nil]; });
         MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:[MGGitVersion branch:b]]; });
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.identifier called:b.name]; } : nil);
+        [menu addItem:NSMenuItem.separatorItem];
+        if (host.repo.look.address.kind != MGGitServerNone) MGGitItem(menu, L(@"Send Tag"), @"arrow.up.to.line", can ? ^{
+            [host speak:^MGJob *(void (^then)(NSString *)) {
+                return [MGGitWork speak:L(@"Send Tag") of:host.repo in:host.window do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **error) {
+                    return [git sendTag:b stop:stop progress:progress error:error] ? [NSString stringWithFormat:L(@"The tag %@ is on the server."), b.name] : nil;
+                } then:then];
+            } then:nil];
+        } : nil);
+        MGGitItem(menu, L(@"Delete Tag"), @"trash", can ? ^{ [host join:^(MGGitSaid said) { [MGGitWork remove:b of:host.repo in:host.window then:said]; }]; } : nil);
     } else {
         MGGitItem(menu, L(@"Switch to This Branch"), @"arrow.triangle.swap", can && !b.isCurrent ? ^{ [host switchTo:b]; } : nil);
         MGGitItem(menu, L(@"Show History"), @"clock", ^{ [host showHistoryOf:b]; });
         MGGitItem(menu, L(@"Compare with the Main Branch"), @"rectangle.split.2x1", ^{ [host compareWithMain:b]; });
         MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:[MGGitVersion branch:b]]; });
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.isCurrent ? nil : b.identifier called:b.shown]; } : nil);
+        [menu addItem:NSMenuItem.separatorItem];
+        NSString *here = host.repo.branch ?: @"";
+        if (!b.isCurrent) {
+            BOOL on = can && !host.repo.look.isDetached;
+            MGGitItem(menu, [NSString stringWithFormat:L(@"Merge into %@…"), here], @"arrow.triangle.merge", on ? ^{ [host join:^(MGGitSaid said) { [MGGitWork merge:b of:host.repo in:host.window then:said]; }]; } : nil);
+            MGGitItem(menu, [NSString stringWithFormat:L(@"Move %@ onto It…"), here], @"arrow.up.to.line.compact", on ? ^{ [host join:^(MGGitSaid said) { [MGGitWork moveOnto:b of:host.repo in:host.window then:said]; }]; } : nil);
+        }
+        BOOL isMain = IsMain(b.name);
+        if (b.kind == MGGitHere) {
+            if (!b.isCurrent && !isMain) MGGitItem(menu, L(@"Delete Branch…"), @"trash", can ? ^{ [host join:^(MGGitSaid said) { [MGGitWork remove:b of:host.repo in:host.window then:said]; }]; } : nil);
+            MGGitItem(menu, L(@"Clean Up Merged Branches…"), @"wand.and.stars", can ? ^{ [host join:^(MGGitSaid said) { [MGGitWork cleanUp:host.repo in:host.window then:said]; }]; } : nil);
+        }
+        // Only the exact one of the server can be deleted there.
+        MGGitBranch *far = b.kind == MGGitThere ? b : nil;
+        if (!far) for (MGGitBranch *one in host.references) if (one.kind == MGGitThere && (b.upstream ? !b.isGone && [one.shown isEqualToString:b.upstream] : [one.name isEqualToString:b.name])) far = one;
+        if (far && !isMain && !IsMain(far.name)) MGGitItem(menu, L(@"Delete Branch on the Server…"), @"trash", can ? ^{
+            [MGGitWork askToRemove:far.name from:far.remote in:host.window then:^{
+                [host speak:^MGJob *(void (^then)(NSString *)) {
+                    return [MGGitWork speak:L(@"Delete Branch on the Server") of:host.repo in:host.window do:^NSString *(MGGit *git, MGGitStop stop, MGGitProgress progress, NSError **error) {
+                        return [git deleteOnServer:far stop:stop progress:progress error:error] ? [NSString stringWithFormat:L(@"Deleted: %@"), far.shown] : nil;
+                    } then:then];
+                } then:nil];
+            }];
+        } : nil);
     }
     [menu addItem:NSMenuItem.separatorItem];
     MGGitItem(menu, L(@"Copy Name"), @"doc.on.doc", ^{ MGCopyText(b.name); [host say:L(@"Copied|text")]; });

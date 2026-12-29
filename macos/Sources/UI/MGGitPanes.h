@@ -5,6 +5,8 @@
 #import "MGGitWork.h"
 #import "MGGitCare.h"
 #import "MGGitShelf.h"
+#import "MGGitConflict.h"
+#import "MGGitJoining.h"
 
 @class MGGitVersion;
 @protocol MGGitHost <NSObject>
@@ -14,6 +16,9 @@
 @property (readonly) NSArray<MGGitBranch *> *references;
 /// Changes that were put aside; nil until they are read.
 @property (readonly) NSArray<MGGitShelved *> *shelved;
+/// Something that stopped half way, and its files with a conflict; the same objects as long as nothing is different.
+@property (readonly) MGGitStanding *standing;
+@property (readonly) NSArray<MGGitClash *> *clashes;
 /// Name and address of who commits here; nil when Git does not know.
 @property (readonly) NSString *author, *mail;
 /// Something is being changed, or spoken with the server.
@@ -28,7 +33,11 @@
 - (void)sayDone:(NSString *)text;
 /// Work that changes something, with the buttons off until it is done.
 - (void)work:(BOOL (^)(MGGit *git, NSError **error))work then:(void (^)(BOOL done))then;
+/// Work with questions of its own, which says in the end what was done.
+- (void)join:(void (^)(MGGitSaid said))work;
 - (void)server:(MGGitAsk)what then:(MGBlock)then;
+/// Anything else that speaks with a server.
+- (void)speak:(MGJob *(^)(void (^then)(NSString *result)))start then:(void (^)(NSString *result))then;
 - (void)switchTo:(MGGitBranch *)branch;
 - (void)newBranchAt:(NSString *)commit called:(NSString *)place;
 - (void)showHistoryOf:(MGGitBranch *)branch;
@@ -101,6 +110,23 @@
 @property (readonly) MGGitList *list, *files;
 @end
 
+/// Files that both sides have changed at the same place.
+@interface MGGitSolve : MGGitPane
+@property (readonly) MGGitList *list;
+/// The text that becomes the file; nil for files that are taken whole.
+@property (readonly) NSTextView *result;
+/// Files that are not solved yet.
+@property (readonly) NSUInteger open;
+@property (readonly) BOOL isReady;
+/// Something was chosen or solved already.
+@property (readonly) BOOL hasWork;
+/// Something was chosen in the file on the right, which is not solved yet.
+@property (readonly) BOOL isEdited;
+- (void)finish;
+- (void)finishFile;
+- (void)goToNext;
+@end
+
 @interface MGGitHistory : MGGitPane
 /// Only commits that touched it; "" for all.
 - (void)showPath:(NSString *)path isFile:(BOOL)isFile;
@@ -166,6 +192,9 @@
 @property (readonly) MGDiffView *diff;
 @property (readonly) MGGitList *list;
 @end
+
+/// Files that are shown as pictures.
+BOOL MGGitIsPicture(NSString *path);
 
 /// A window with keys of its own; those of the main menu belong to the main window.
 @interface MGGitFrame : NSWindow

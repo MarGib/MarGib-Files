@@ -62,6 +62,10 @@ extern const NSUInteger MGGitMostInOrder;
 /// Writes them anew in this order, the oldest first. `same` is NO when the files are different, though nothing was left out.
 - (MGGitJoined)tidy:(NSArray<MGGitEntry *> *)entries aside:(BOOL)aside same:(BOOL *)same error:(NSError **)error;
 
+- (NSString *)subjectOf:(NSString *)commit;
+/// A branch that is there, or the subject of the commit.
+- (NSString *)titleOf:(NSString *)commit;
+
 /// What has not come to its end; nil for nothing.
 - (MGGitStanding *)standing:(NSError **)error;
 /// Goes on after all conflicts are solved, to the end or to the next conflict.

@@ -71,6 +71,7 @@ NSView *MGGitBelow(NSArray<NSView *> *views, NSArray<NSNumber *> *sides, CGFloat
     return all;
 }
 
+enum { Gap = 7, LeastName = 90 };
 @implementation MGGitHead
 - (instancetype)initWithButtons:(NSArray<MGGitButton *> *)buttons {
     self = [super initWithFrame:NSZeroRect];
@@ -83,15 +84,32 @@ NSView *MGGitBelow(NSArray<NSView *> *views, NSArray<NSNumber *> *sides, CGFloat
     return self;
 }
 - (NSSize)intrinsicContentSize { return NSMakeSize(NSViewNoIntrinsicMetric, 30); }
+/// Not all of it fits in words.
+- (BOOL)tight {
+    CGFloat all = MIN(ceil(self.name.intrinsicContentSize.width) + 6, LeastName) + 10 + (self.more.stringValue.length ? ceil(self.more.intrinsicContentSize.width) + 6 : 0);
+    for (MGGitButton *b in self.buttons) {
+        if (b.hidden) continue;
+        NSString *title = b.title;
+        NSCellImagePosition position = b.imagePosition;
+        b.title = b.accessibilityLabel;
+        b.imagePosition = NSImageLeading;
+        all += b.fittingSize.width + Gap;
+        b.title = title;
+        b.imagePosition = position;
+    }
+    return all > self.bounds.size.width;
+}
 - (void)layout {
     [super layout];
-    enum { Gap = 7, LeastName = 90 };
     CGFloat width = self.bounds.size.width, middle = self.bounds.size.height / 2, all = 0;
     CGFloat more = self.more.stringValue.length ? ceil(self.more.intrinsicContentSize.width) + 6 : 0, name = ceil(self.name.intrinsicContentSize.width) + 6;
     NSMutableArray<MGGitButton *> *seen = [NSMutableArray array];
     for (MGGitButton *b in self.buttons) if (!b.hidden) { [seen addObject:b]; b.title = b.accessibilityLabel; b.imagePosition = NSImageLeading; all += b.fittingSize.width + Gap; }
-    for (MGGitButton *b in seen) {
-        if (all + MIN(name, LeastName) + more + 10 <= width) break;
+    // Buttons that belong together lose their words together.
+    BOOL partnerTight = self.partner && !self.partner.hiddenOrHasHiddenAncestor && [self.partner tight];
+    for (NSUInteger i = 0; i < seen.count; i++) {
+        MGGitButton *b = seen[i];
+        if (!partnerTight && !(self.areTwins && i == 1 && !seen[0].title.length) && all + MIN(name, LeastName) + more + 10 <= width) break;
         all -= b.fittingSize.width;
         b.title = @"";
         b.imagePosition = NSImageOnly;
@@ -292,6 +310,12 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
         [[self.list menuOf:self.selectedRow] popUpMenuPositioningItem:nil atLocation:NSMakePoint(NSMinX(row) + 30, NSMaxY(row)) inView:self];
         return;
     }
+    unichar arrow = text.length && self.list.moved && event.modifierFlags & NSEventModifierFlagOption ? [text characterAtIndex:0] : 0;
+    if ((arrow == NSUpArrowFunctionKey || arrow == NSDownArrowFunctionKey) && self.selectedRow >= 0) {
+        NSInteger to = self.selectedRow + (arrow == NSUpArrowFunctionKey ? -1 : 1);
+        if (to >= 0 && to < self.numberOfRows) self.list.moved(self.selectedRow, to); else NSBeep();
+        return;
+    }
     BOOL plain = !(event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl | NSEventModifierFlagOption));
     if (!plain || !text.length || ![self.list key:[text characterAtIndex:0]]) [super keyDown:event];
 }
@@ -338,6 +362,8 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     return row >= 0 && self.list.spoken ? self.list.spoken(row) : nil;
 }
 @end
+
+static NSPasteboardType const RowType = @"com.margib.git.row";
 
 @implementation MGGitList { MGHint *_hint; BOOL _quiet; }
 - (instancetype)initWithFrame:(NSRect)frame {
@@ -410,6 +436,29 @@ void MGGitTick(NSRect r, NSControlStateValue state, NSColor *letters) {
     v.toolTip = self.tip ? self.tip(row) : nil;
     v.needsDisplay = YES;
     return v;
+}
+- (void)setMoved:(void (^)(NSUInteger, NSUInteger))moved {
+    _moved = [moved copy];
+    [_table registerForDraggedTypes:moved ? @[RowType] : @[]];
+    [_table setDraggingSourceOperationMask:NSDragOperationMove forLocal:YES];
+}
+- (id<NSPasteboardWriting>)tableView:(NSTableView *)t pasteboardWriterForRow:(NSInteger)row {
+    if (!self.moved) return nil;
+    NSPasteboardItem *item = [NSPasteboardItem new];
+    [item setString:@(row).stringValue forType:RowType];
+    return item;
+}
+- (NSDragOperation)tableView:(NSTableView *)t validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)how {
+    if (info.draggingSource != t) return NSDragOperationNone;
+    [t setDropRow:row dropOperation:NSTableViewDropAbove];
+    return NSDragOperationMove;
+}
+- (BOOL)tableView:(NSTableView *)t acceptDrop:(id<NSDraggingInfo>)info row:(NSInteger)row dropOperation:(NSTableViewDropOperation)how {
+    NSInteger from = [info.draggingPasteboard stringForType:RowType].integerValue;
+    if (info.draggingSource != t || !self.moved) return NO;
+    if (row > from) row--;
+    if (row != from) self.moved(from, row);
+    return YES;
 }
 - (void)tableViewSelectionDidChange:(NSNotification *)n { if (!_quiet && self.chosen) self.chosen(); }
 @end
