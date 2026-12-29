@@ -2,6 +2,18 @@
 
 What a user notices in each version. Downloads: [Releases](https://github.com/MarGib/MarGib-Files/releases).
 
+## 3.2.5
+
+### Windows
+
+- **SFTP opens in a panel**, like FTP and FTPS, instead of a console window. It logs in with a password, a key or an SSH agent, and knows the names from `.ssh\config`.
+- **On a server you work as on a disk:** rename, edit, copy, move, new folder, delete, Quick Look, and also searching in texts, comparing, synchronizing, checksums, ZIP and encryption.
+- **Files of a server open in their programs,** and every save goes back. When somebody has changed the file on the server in the meantime, the app asks. Changes that could not be sent are offered again later.
+- **A broken connection loses nothing.** A file on the server is replaced only by a whole one, copying connects again by itself, and the panel keeps its list with a button to connect again.
+- Servers have a place in the sidebar, with a button that ends the connection.
+- The window of photos from a phone is as high as its contents, and the folders stand in columns.
+- The speed limit of copying is kept also with many small files and after a pause.
+
 ## 3.2.4
 
 ### Windows

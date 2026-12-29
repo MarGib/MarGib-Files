@@ -30,7 +30,7 @@ No libraries are bundled. Everything comes from Windows or .NET.
 | Interface | WPF; the file list is drawn by the program itself |
 | ZIP | `System.IO.Compression` |
 | FTP and FTPS | `System.Net.FtpWebRequest` |
-| SFTP | OpenSSH `sftp.exe` from Windows |
+| SFTP | OpenSSH `ssh.exe` from Windows makes the connection; the protocol for files is written in the program |
 | Checksums and AES-256 | `System.Security.Cryptography` and `bcrypt.dll`; the file format is described in [`Samples`](Samples) |
 | Copying | `CopyFileEx` to a temporary name, then a rename, so a broken copy never replaces a file |
 | Photos from phones | Windows Portable Devices |
@@ -78,7 +78,8 @@ Encrypting 200 MB takes 0.9 s and decrypting 0.8 s. When a network disk does not
 
 ## Limits
 
-- SFTP opens in a console window.
+- SFTP was checked on Windows 11. A password may not work with the older OpenSSH of Windows 10; a key does not depend on that.
+- Servers have no Recycle Bin. Color tags, Terminal and the command line work only on disks.
 - Videos play with the decoders that Windows has. Videos of phones may need HEVC Video Extensions from the Microsoft Store.
 - Color tags are visible only in MarGib Files.
 - Photo import over the cable was tested with a real Android phone (Samsung Galaxy S25 Ultra), but not yet with a real iPhone.
