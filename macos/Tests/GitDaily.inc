@@ -416,6 +416,148 @@ static void TestGitShelf(void) {
     EQUAL(Read(@"git/aside/a.txt"), @"again\n");
 }
 
+static NSArray<NSString *> *NamesOf(NSArray<MGItem *> *items) {
+    NSMutableArray *names = [NSMutableArray array];
+    for (MGItem *it in items) if (!it->isParent) [names addObject:it->name];
+    return [names sortedArrayUsingSelector:@selector(compare:)];
+}
+static MGItem *Named(NSArray<MGItem *> *items, NSString *name) { for (MGItem *it in items) if ([it->name isEqualToString:name]) return it; return nil; }
+static NSString *ObjectOf(NSString *folder, NSString *kind, NSString *text) {
+    MGProcess *p = [MGProcess run:gitScript arguments:[kind isEqualToString:@"blob"] ? @[@"hash-object", @"-w", @"--stdin"] : @[@"mktree"] folder:P(folder) input:Bytes(text)];
+    CHECK(p.status == 0, @"%@", p.errorText);
+    return [MGUTF8(p.output) stringByTrimmingCharactersInSet:NSCharacterSet.newlineCharacterSet];
+}
+
+/// Out of a version, whose paths are not of this disk.
+static MGJob *Bring(NSArray<NSString *> *paths, NSString *to, BOOL move, MGConflict conflict) {
+    __block BOOL done = NO;
+    MGJob *job = [MGTransfer transfer:paths to:P(to) move:move conflict:conflict completion:^(MGJob *j) { done = YES; }];
+    while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+    return job;
+}
+
+static void TestGitSpace(void) {
+    [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    MGGitSpace.opens = ^MGGit *(NSString *root) { MGGitPlace *place = [MGGitPlace find:root]; return place ? [[MGGit alloc] initWithPlace:place program:[MGGitProgram at:gitScript] trust:[[MGGitTrust alloc] initWithKey:nil]] : nil; };
+    NSString *f = @"git/space";
+    MGGit *git = Repository(f);
+    MakeFolder(@"git/space/posts/deep");
+    Write(@"git/space/posts/ż ó.md", @"old\n");
+    Write(@"git/space/posts/deep/x.txt", @"x");
+    Write(@"git/space/run.sh", @"#!/bin/sh\n");
+    chmod(P(@"git/space/run.sh").fileSystemRepresentation, 0755);
+    symlink("posts/ż ó.md", P(@"git/space/link").fileSystemRepresentation);
+    Write(@"git/space/lfs.bin", @"version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 5\n");
+    Write(@"git/space/empty", @"");
+    Write(@"git/space/large", [@"" stringByPaddingToLength:3 << 20 withString:@"0123456789\n" startingAtIndex:0]);
+    Sh(f, @"add .");
+    Sh(f, @"commit -qm Second");
+    NSString *commit = Sh(f, @"rev-parse HEAD"), *root = git.place.root;
+    time_t time = Sh(f, @"log -1 --format=%at").longLongValue;
+    [NSFileManager.defaultManager removeItemAtPath:P(@"git/space/posts") error:nil];
+    Write(@"git/space/a.txt", @"one\r\ntwo\r\nthree\r\n");
+
+    NSString *top = [MGGitSpace pathOf:@"" in:root commit:commit called:@"v 1/x:ż"], *posts = [top stringByAppendingPathComponent:@"posts"];
+    MGGitSpace *space = [MGGitSpace at:top];
+    CHECK(space && [MGGitSpace at:posts] == space);
+    EQUAL(space.root, root);
+    EQUAL(space.name, @"v 1/x:ż");
+    EQUAL([space inside:posts], @"posts");
+    EQUAL([MGGitSpace pathOf:@"posts" in:root commit:commit called:@"v 1/x:ż"], posts);
+    NSError *error;
+    NSArray<MGItem *> *list = [space list:top flat:NO cancelled:nil error:&error];
+    NSArray *all = @[@"a.txt", @"empty", @"large", @"lfs.bin", @"link", @"posts", @"run.sh"];
+    EQUAL(NamesOf(list), all);
+    for (MGItem *it in list) CHECK(it->isParent || it->isFolder || (it->modified == time && it->sizeKnown), @"%@", it->name);
+    EQUAL(list[0].path, root);
+    EQUAL([space titleOf:top], @"space @ v 1/x:ż");
+    EQUAL([space titleOf:posts], @"posts");
+    EQUAL([space above:posts], top);
+    EQUAL(space.facts.subject, @"Second");
+    NSArray<MGItem *> *below = [space list:posts flat:NO cancelled:nil error:nil];
+    EQUAL(NamesOf(below), (@[@"deep", @"ż ó.md"]));
+    EQUAL(below[0].path, top);
+    EQUAL(NamesOf([space list:Named(below, @"deep").path flat:NO cancelled:nil error:nil]), @[@"x.txt"]);
+    NSArray *flat = NamesOf([space list:top flat:YES cancelled:nil error:nil]);
+    CHECK(flat.count == 8 && [flat containsObject:@"x.txt"], @"%@", flat);
+    CHECK([space measure:posts cancelled:nil] == 5);
+    CHECK(![space list:[top stringByAppendingPathComponent:@"none"] flat:NO cancelled:nil error:&error] && error.localizedDescription.length);
+    CHECK([space refuses:MGNeedWrite] && [space refuses:MGNeedDelete] && [space refuses:MGNeedMove] && [space refuses:MGNeedRealPath] && ![space refuses:MGNeedCopy]);
+    CHECK(![space instead:posts]);
+    for (NSString *key in @[@"git:", @"git:%2Fx:12:x", @"git:x:0000000000000000000000000000000000000000:x", @"git:%2Fx:000000000000000000000000000000000000000g:x"]) CHECK(![MGGitSpace new:key], @"%@", key);
+
+    // Copying gives exactly what Git has.
+    MakeFolder(@"git/to");
+    NSArray *chosen = @[posts, [top stringByAppendingPathComponent:@"run.sh"], [top stringByAppendingPathComponent:@"link"], [top stringByAppendingPathComponent:@"lfs.bin"], [top stringByAppendingPathComponent:@"empty"], [top stringByAppendingPathComponent:@"large"], [top stringByAppendingPathComponent:@"a.txt"]];
+    MGJob *job = Bring(chosen, @"git/to", NO, MGConflictReplace);
+    CHECK(job.errorCount == 1 && [job.detail containsString:@"LFS"], @"%@", job.detail);
+    EQUAL(Read(@"git/to/posts/ż ó.md"), @"old\n");
+    EQUAL(Read(@"git/to/posts/deep/x.txt"), @"x");
+    EQUAL(Read(@"git/to/empty"), @"");
+    EQUAL(Read(@"git/to/a.txt"), @"one\ntwo\nthree\n");
+    CHECK([Read(@"git/to/large") isEqualToString:Read(@"git/space/large")]);
+    EQUAL([NSFileManager.defaultManager destinationOfSymbolicLinkAtPath:P(@"git/to/link") error:nil].precomposedStringWithCanonicalMapping, @"posts/ż ó.md");
+    struct stat st;
+    CHECK(!stat(P(@"git/to/run.sh").fileSystemRepresentation, &st) && st.st_mode & 0100 && st.st_mtime == time);
+    CHECK(!stat(P(@"git/to/a.txt").fileSystemRepresentation, &st) && !(st.st_mode & 0111));
+    Write(@"git/to/run.sh", @"mine");
+    job = Bring(@[chosen[1]], @"git/to", YES, MGConflictKeepBoth);   // moving is copying here
+    CHECK(!job.errorCount, @"%@", job.detail);
+    EQUAL(Read(@"git/to/run.sh"), @"mine");
+    EQUAL(Read(@"git/to/run (1).sh"), @"#!/bin/sh\n");
+    EQUAL(NamesOf([MGDirectory list:P(@"git/to") showHidden:YES error:nil]), (@[@"a.txt", @"empty", @"large", @"link", @"posts", @"run (1).sh", @"run.sh"]));
+    NSString *one = P(@"git/one/run.sh");
+    CHECK([space fetch:Named(list, @"run.sh") to:one cancelled:nil error:&error], @"%@", error);
+    EQUAL(Read(@"git/one/run.sh"), @"#!/bin/sh\n");
+    CHECK([space fetch:Named(list, @"link") to:P(@"git/one/link") cancelled:nil error:&error], @"%@", error);
+    EQUAL(Read(@"git/one/link"), @"posts/ż ó.md");
+    CHECK(![space fetch:Named(list, @"lfs.bin") to:P(@"git/one/lfs") cancelled:nil error:&error] && [error.localizedDescription containsString:@"LFS"], @"%@", error);
+    CHECK(![MGFileOps exists:P(@"git/one/lfs")] && ![MGFileOps exists:P(@"git/one/lfs.part")]);
+
+    // By what is in them, whatever their dates.
+    MGLikeness (^like)(NSString *, NSString *) = ^(NSString *name, NSString *file) { return [space item:Named(list, name) like:P(file) cancelled:nil]; };
+    CHECK(like(@"a.txt", @"git/space/a.txt") == MGLikeLineEnds && like(@"a.txt", @"git/to/a.txt") == MGLikeSame && like(@"run.sh", @"git/to/run.sh") == MGLikeDifferent);
+    CHECK(like(@"link", @"git/space/link") == MGLikeSame && like(@"large", @"git/space/large") == MGLikeSame && like(@"empty", @"git/to/empty") == MGLikeSame && like(@"posts", @"git/to/posts") == MGLikeDifferent);
+
+    // The branch goes on, and the version stays.
+    Sh(f, @"commit -qam Third");
+    EQUAL(NamesOf([space list:top flat:NO cancelled:nil error:nil]), all);
+    NSString *gone = [MGGitSpace pathOf:@"posts" in:root commit:[@"" stringByPaddingToLength:40 withString:@"0" startingAtIndex:0] called:@"x"];
+    CHECK(![[MGGitSpace at:gone] list:gone flat:NO cancelled:nil error:&error]);
+    EQUAL([[MGGitSpace at:gone] instead:gone], [root stringByAppendingPathComponent:@"posts"]);
+}
+
+/// Names and links that no program should follow. Git itself makes no such commit, but a server can send one.
+static void TestGitSpaceTraps(void) {
+    NSString *f = @"git/traps";
+    MGGit *git = Repository(f);
+    NSString *bad = ObjectOf(f, @"blob", @"bad"), *good = ObjectOf(f, @"blob", @"good"), *away = ObjectOf(f, @"blob", @"../../outside"), *near = ObjectOf(f, @"blob", @"../good.txt");
+    NSString *(^tree)(NSArray *) = ^(NSArray *lines) { return ObjectOf(f, @"tree", [[lines componentsJoinedByString:@"\n"] stringByAppendingString:@"\n"]); };
+    NSString *(^file)(NSString *, NSString *, NSString *) = ^(NSString *mode, NSString *object, NSString *name) { return [NSString stringWithFormat:@"%@ %@ %@\t%@", mode, [mode isEqualToString:@"040000"] ? @"tree" : [mode isEqualToString:@"160000"] ? @"commit" : @"blob", object, name]; };
+    NSString *inner = tree(@[file(@"100644", bad, @"caught.txt")]);
+    NSString *below = tree(@[file(@"040000", inner, @".."), file(@"120000", near, @"near")]);
+    NSString *whole = tree(@[file(@"040000", inner, @".."), file(@"040000", inner, @".GIT"), file(@"040000", inner, @".g\u200cit"), file(@"120000", away, @"away"), file(@"100644", good, @"good.txt"), file(@"160000", Sh(f, @"rev-parse HEAD"), @"module"), file(@"040000", below, @"sub")]);
+    NSString *commit = RunGit(f, @[@"commit-tree", whole, @"-m", @"Trap"]), *top = [MGGitSpace pathOf:@"" in:git.place.root commit:commit called:@"trap"];
+    MGGitSpace *space = [MGGitSpace at:top];
+    NSError *error;
+    NSArray<MGItem *> *list = [space list:top flat:NO cancelled:nil error:&error];
+    EQUAL(NamesOf(list), (@[@"away", @"good.txt", @"module", @"sub"]));
+    CHECK(Named(list, @"module")->ignored && ![space list:[top stringByAppendingPathComponent:@"module"] flat:NO cancelled:nil error:&error] && error);
+    for (MGItem *it in [space list:top flat:YES cancelled:nil error:nil]) CHECK(![it->name isEqualToString:@"caught.txt"]);
+    MakeFolder(@"git/deep/to");
+    MakeFolder(@"git/outside");
+    MGJob *job = Bring(@[[top stringByAppendingPathComponent:@"sub"], [top stringByAppendingPathComponent:@"away"], [top stringByAppendingPathComponent:@"good.txt"], [top stringByAppendingPathComponent:@".GIT"]], @"git/deep/to", NO, MGConflictReplace);
+    CHECK(job.errorCount == 2, @"%lu: %@", job.errorCount, job.detail);   // "near" stays inside of what was copied
+    EQUAL(NamesOf([MGDirectory list:P(@"git/deep/to") showHidden:YES error:nil]), (@[@"good.txt", @"sub"]));
+    EQUAL(NamesOf([MGDirectory list:P(@"git/deep") showHidden:YES error:nil]), @[@"to"]);
+    // A link in the way of a folder is not followed.
+    [NSFileManager.defaultManager removeItemAtPath:P(@"git/deep/to/sub") error:nil];
+    symlink(P(@"git/outside").fileSystemRepresentation, P(@"git/deep/to/sub").fileSystemRepresentation);
+    job = Bring(@[[top stringByAppendingPathComponent:@"sub"]], @"git/deep/to", NO, MGConflictReplace);
+    CHECK(job.errorCount == 1, @"%@", job.detail);
+    CHECK(NamesOf([MGDirectory list:P(@"git/outside") showHidden:YES error:nil]).count == 0);
+}
+
 static void TestGitDaily(void) {
-    TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf();
+    TestGitUndo(); TestGitUndoServer(); TestGitUndoChain(); TestGitParts(); TestGitAmend(); TestGitCare(); TestGitShelf(); TestGitSpace(); TestGitSpaceTraps();
 }

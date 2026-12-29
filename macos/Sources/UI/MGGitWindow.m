@@ -71,6 +71,10 @@ static void (^record)(MGAction *);
 + (void (^)(MGAction *))record { return record; }
 + (void)setRecord:(void (^)(MGAction *))block { record = [block copy]; }
 
+static void (^visit)(MGGitRepo *, MGGitVersion *);
++ (void (^)(MGGitRepo *, MGGitVersion *))visit { return visit; }
++ (void)setVisit:(void (^)(MGGitRepo *, MGGitVersion *))block { visit = [block copy]; }
+
 + (instancetype)windowOf:(MGGitRepo *)repo {
     for (MGGitWindow *w in windows) if ([w.repo.place isEqual:repo.place]) return w;
     return nil;
@@ -416,6 +420,8 @@ static BOOL Same(NSArray<MGGitBranch *> *a, NSArray<MGGitBranch *> *b) {
 - (BOOL)isBusy { return _working || _job != nil; }
 - (BOOL)isSpeaking { return _job != nil; }
 - (void)record:(MGAction *)action { if (record) record(action); }
+
+- (void)visit:(MGGitVersion *)version { [_popover close]; if (visit) visit(_repo, version); }
 
 - (void)begin { _working = YES; [self showHeader]; }
 - (void)end { _working = NO; [self showHeader]; }

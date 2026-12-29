@@ -4,6 +4,7 @@
 #import "MGGitWindow.h"
 #import "MGGitWork.h"
 
+@class MGGitVersion;
 @protocol MGGitHost <NSObject>
 @property (readonly) MGGitRepo *repo;
 @property (readonly) NSWindow *window;
@@ -27,6 +28,8 @@
 - (void)showHistoryOf:(MGGitBranch *)branch;
 - (void)compareWithMain:(MGGitBranch *)branch;
 - (void)record:(MGAction *)action;
+/// Shows the files of a version in a panel of the main window.
+- (void)visit:(MGGitVersion *)version;
 @end
 
 /// Parts next to each other. One of them takes what the others leave; the gaps can be dragged, and the widths are kept.
@@ -123,6 +126,15 @@
 + (instancetype)before:(MGGitCommit *)commit;
 + (instancetype)named:(NSString *)name reference:(NSString *)reference;
 @property (readonly) NSString *name, *reference, *symbol;   // `reference` is nil for the disk
+@end
+
+/// The menu that asks for a version: branches, tags, the latest commits, or anything that is typed.
+@interface MGGitVersions : NSObject
++ (instancetype)of:(MGGitRepo *)repo;
+/// Read when nobody has them yet.
+@property (copy) NSArray<MGGitBranch *> *references;
+/// `now` has the tick, and `disk` offers the files on the disk, too. `action` is the button of the window that asks for a name.
+- (void)showAt:(NSView *)view now:(MGGitVersion *)now disk:(BOOL)disk action:(NSString *)action chosen:(void (^)(MGGitVersion *version))chosen;
 @end
 
 /// The window of differences. There is only one of them.

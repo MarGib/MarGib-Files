@@ -273,11 +273,13 @@ static NSString *Heading(MGGitKind group) { return @[L(@"On this Mac"), L(@"On t
     if (b.kind == MGGitTag) {
         MGGitItem(menu, L(@"Show in History"), @"clock", ^{ [host showHistoryOf:b]; });
         MGGitItem(menu, L(@"Compare with the Files on Disk"), @"rectangle.split.2x1", ^{ [MGGitCompare open:host.repo from:[MGGitVersion branch:b] to:MGGitVersion.disk paths:nil file:nil]; });
+        MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:[MGGitVersion branch:b]]; });
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.identifier called:b.name]; } : nil);
     } else {
         MGGitItem(menu, L(@"Switch to This Branch"), @"arrow.triangle.swap", can && !b.isCurrent ? ^{ [host switchTo:b]; } : nil);
         MGGitItem(menu, L(@"Show History"), @"clock", ^{ [host showHistoryOf:b]; });
         MGGitItem(menu, L(@"Compare with the Main Branch"), @"rectangle.split.2x1", ^{ [host compareWithMain:b]; });
+        MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:[MGGitVersion branch:b]]; });
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.isCurrent ? nil : b.identifier called:b.shown]; } : nil);
     }
     [menu addItem:NSMenuItem.separatorItem];

@@ -12,14 +12,17 @@
 /// Where files come from, or go to: this Mac or a server. It remembers folders that it has read.
 @interface MGSide : NSObject {
 @public
-    MGServerSpace *space;   // nil: this Mac
+    id<MGLoads> place;      // nil: this Mac
+    MGServerSpace *space;   // the same when it is a server
     NSError *problem;       // the first folder that could not be read
     NSMutableDictionary<NSString *, NSMutableDictionary<NSString *, MGItem *> *> *read;
     NSMutableDictionary<NSString *, NSError *> *closed;   // folders in doubt, which nobody opens
 }
 @end
+static id<MGLoads> Loads(NSString *path) { id<MGSpace> s = [MGSpaces of:path]; return [(id)s conformsToProtocol:@protocol(MGLoads)] ? (id<MGLoads>)s : nil; }
+
 @implementation MGSide
-+ (instancetype)of:(NSString *)path { MGSide *s = [self new]; s->space = [MGServerSpace at:path]; s->read = [NSMutableDictionary dictionary]; s->closed = [NSMutableDictionary dictionary]; return s; }
++ (instancetype)of:(NSString *)path { MGSide *s = [self new]; s->space = [MGServerSpace at:path]; s->place = Loads(path); s->read = [NSMutableDictionary dictionary]; s->closed = [NSMutableDictionary dictionary]; return s; }
 
 static NSString *Plain(NSString *name) { return name.precomposedStringWithCanonicalMapping; }
 
@@ -39,17 +42,17 @@ static MGItem *Known(MGItem *it) {
     if (all) return all;
     if (closed[folder]) { problem = closed[folder]; return nil; }
     NSError *e;
-    NSArray<MGItem *> *items = space ? [space list:folder flat:NO cancelled:nil error:&e] : [MGDirectory list:folder showHidden:YES error:&e];
-    if (!items || (!space && e)) { problem = problem ?: e; if (!items) return nil; }
+    NSArray<MGItem *> *items = place ? [place list:folder flat:NO cancelled:nil error:&e] : [MGDirectory list:folder showHidden:YES error:&e];
+    if (!items || (!place && e)) { problem = problem ?: e; if (!items) return nil; }
     all = [NSMutableDictionary dictionaryWithCapacity:items.count];
-    for (MGItem *it in items) if (!it->isParent) all[Plain(it->name)] = space ? it : Known(it);
+    for (MGItem *it in items) if (!it->isParent) all[Plain(it->name)] = place ? it : Known(it);
     return read[folder] = all;
 }
 
 /// What has this path; nil when nothing has it.
 - (MGItem *)at:(NSString *)path {
-    if (!space) return Known([MGItem itemAtPath:path]);
-    if (path.length <= space.key.length + 1) return nil;
+    if (!place) return Known([MGItem itemAtPath:path]);
+    if (path.length <= place.key.length + 1) return nil;
     return [self inside:path.stringByDeletingLastPathComponent][Plain(path.lastPathComponent)];
 }
 @end
@@ -145,6 +148,8 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     if (it->isFolder && IsLink(it)) { [self report:L(@"%@ is a link to a folder and was skipped."), it->name]; return NO; }
     MGItem *old = fresh ? nil : [target at:to];
     if (old && it->isFolder != old->isFolder) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
+    // What it leads to is somewhere else.
+    if (old && it->isFolder && !target->space && IsLink(old)) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
     if (!old || !it->isFolder) {
         if (old && (conflict == MGConflictSkip || (conflict == MGConflictReplaceOlder && old->modified >= it->modified))) return NO;
         if (move && !fresh && [self isTaken:to by:old] && [self stays:it at:to]) return NO;
@@ -176,10 +181,26 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     return all;
 }
 
+- (void)readBelow:(NSArray<MGItem *> *)items {
+    if (![source->place respondsToSelector:@selector(below:cancelled:error:)]) return;
+    MGJob *j = job;
+    for (MGItem *it in items) {
+        if (!it->isFolder || IsLink(it)) continue;
+        NSArray<MGItem *> *all = [source->place below:it.path cancelled:^BOOL { return ![j proceed]; } error:nil];
+        if (!all) continue;   // asked again, and then it says why
+        source->read[it.path] = [NSMutableDictionary dictionary];
+        for (MGItem *f in all) {
+            NSMutableDictionary *folder = source->read[f->directory] ?: (source->read[f->directory] = [NSMutableDictionary dictionary]);
+            folder[Plain(f->name)] = f;
+            if (f->isFolder && !f->ignored && !source->read[f.path]) source->read[f.path] = [NSMutableDictionary dictionary];
+        }
+    }
+}
+
 /// Reads all folders of the server at once, several at a time, before the plan asks for them one by one.
 - (void)readAhead:(NSArray<MGItem *> *)items {
     MGServerSpace *space = source->space;
-    if (!space) return;
+    if (!space) { [self readBelow:items]; return; }
     NSMutableArray<NSString *> *tops_ = [NSMutableArray array];
     for (MGItem *it in items) if (it->isFolder && !IsLink(it)) [tops_ addObject:[space inside:it.path]];
     if (!tops_.count) return;
@@ -238,7 +259,7 @@ static BOOL TakeFolder(MGSide *side, NSString *path) {
     if (![self makeFolders]) return;
     NSMutableSet<MGFreight *> *arrived = [NSMutableSet set];
     void (^there)(MGFreight *) = ^(MGFreight *f) { @synchronized (arrived) { [arrived addObject:f]; } };
-    if (!source->space) [self send:files tally:tally arrived:there];
+    if (!source->place) [self send:files tally:tally arrived:there];
     else if (!target->space) [self fetch:files into:folder tally:tally arrived:there];
     else [self pass:files tally:tally arrived:there];
 
@@ -282,6 +303,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
     MGLoad *l = [MGLoad new];
     l->there = there;
     l->here = here;
+    l->item = it;
     l->size = it->size;
     l->modified = it->modified;
     l->mode = it->isRemote ? it->mode : -1;
@@ -303,17 +325,19 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
 }
 
 - (void)fetch:(NSArray<MGFreight *> *)some into:(NSString *)folder tally:(MGTally *)tally arrived:(void (^)(MGFreight *))arrived {
-    MGServerSpace *space = source->space;
+    id<MGLoads> space = source->place;
     NSMapTable<MGLoad *, MGFreight *> *all = [NSMapTable strongToStrongObjectsMapTable];
     NSMutableArray<MGLoad *> *loads = [NSMutableArray array];
+    NSUInteger top = folder.pathComponents.count + 1;
     for (MGFreight *f in some) {
         // Under another name until it is complete, so that a broken connection never leaves half a file.
         MGLoad *l = Load([space inside:f->from.path], [f->to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[@".mg-" stringByAppendingString:NSUUID.UUID.UUIDString]], f->from);
+        l->deep = (int)(f->to.pathComponents.count - top);
         [all setObject:f forKey:l];
         [loads addObject:l];
     }
     MGJob *j = job;
-    [space.server fetch:loads tally:tally arrived:^(MGLoad *l) {
+    [space fetch:loads tally:tally arrived:^(MGLoad *l) {
         MGFreight *f = [all objectForKey:l];
         NSError *e;
         @synchronized (all) {   // the list of what was done is not made for many threads
@@ -373,13 +397,14 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
             for (NSUInteger i = at; i < end; i++) {
                 MGFreight *f = some[i];
                 f->temp = [place stringByAppendingPathComponent:@(i).stringValue];
-                MGLoad *l = Load([source->space inside:f->from.path], f->temp, f->from);
+                MGLoad *l = Load([source->place inside:f->from.path], f->temp, f->from);
+                l->deep = -1;
                 [all setObject:f forKey:l];
                 [loads addObject:l];
             }
             // Counted as done only at the other end.
             MGTally *half = [tally half];
-            [source->space.server fetch:loads tally:half arrived:^(MGLoad *l) { @synchronized (here) { [here addObject:[all objectForKey:l]]; } }];
+            [source->place fetch:loads tally:half arrived:^(MGLoad *l) { @synchronized (here) { [here addObject:[all objectForKey:l]]; } }];
             NSMutableArray<MGFreight *> *ready = [NSMutableArray array];
             for (NSUInteger i = at; i < end; i++) if ([here containsObject:some[i]]) [ready addObject:some[i]];
             if (ready.count && [job proceed]) [self send:ready tally:tally arrived:arrived];
@@ -507,7 +532,7 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
 
 @implementation MGCarry
 
-+ (BOOL)carries:(NSArray<NSString *> *)paths to:(NSString *)folder { return [MGServerSpace at:folder] || [MGServerSpace at:paths.firstObject]; }
++ (BOOL)carries:(NSArray<NSString *> *)paths to:(NSString *)folder { return Loads(folder) || Loads(paths.firstObject); }
 
 static BOOL FindClashes(MGItem *it, NSString *to, MGSide *source, MGSide *target, NSUInteger most, NSMutableArray<NSArray<MGItem *> *> *found) {
     if (found.count >= most) return YES;
@@ -554,9 +579,9 @@ static void Finish(MGJob *job, void (^completion)(MGJob *)) {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         MGCarrier *c = [MGCarrier new];
         c->job = job;
-        c->move = move;
         c->conflict = conflict;
         c->source = [MGSide of:paths.firstObject];
+        c->move = move && !(c->source->place && !c->source->space);   // what can only be read stays
         c->target = [MGSide of:folder];
         c->twins = [NSMutableDictionary dictionary];
         c->files = [NSMutableArray array];

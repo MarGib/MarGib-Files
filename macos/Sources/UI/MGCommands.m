@@ -1,4 +1,5 @@
 #import <sys/stat.h>
+#import "MGGitSpace.h"
 #import "MGCarry.h"
 #import "MGServerWork.h"
 #import "MGEditor.h"
@@ -90,13 +91,14 @@ NSString *MGShortcutText(NSMenuItem *item) {
     if (!it || it->isFolder) return;
     MGFetched *fetched = MGFetched.shared;
     MGServerSpace *server = [MGServerSpace at:it.path];
+    BOOL phone = ![MGSpaces canCopy:it.path];
     void (^bring)(void) = ^{
-        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : L(@"Fetching from the phone…") symbol:server ? @"network" : @"iphone" color:MGTheme.current.accent busy:YES];
+        if (![fetched known:it]) [self toast:server ? L(@"Fetching from the server…") : phone ? L(@"Fetching from the phone…") : L(@"Reading the version…") symbol:[MGSpaces of:it.path].symbol color:MGTheme.current.accent busy:YES];
         [fetched bring:it asked:YES then:^(NSString *path, NSError *error) {
             [self hideToast];
             if (error) { [self refuse:error]; return; }
             if (!path) return;
-            MGItem *here = server ? [MGItem itemAtPath:path] : nil;
+            MGItem *here = !phone ? [MGItem itemAtPath:path] : nil;
             if (here && [MGEditor reads:here]) { [self read:here]; return; }
             if ([MGPlayer canPlay:path]) { [MGPlayer open:path]; return; }
             fetched.shown = path;
@@ -105,6 +107,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
         }];
     };
     if ([fetched known:it] || [[MGSpaces of:it.path] isQuick:it]) bring();
+    else if ([MGGitSpace at:it.path]) [self roomFor:it->size then:bring];
     else if (server) [self roomFor:it->size then:^{ MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the server first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); }); }];
     else if (it->size > Largest || !it->sizeKnown) MGAlert(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@. Copy it to the computer first (F5)."), it.sizeText]);
     else MGAsk(self.window, it->name, [NSString stringWithFormat:L(@"This file has %@ and has to be fetched from the phone first."), it.sizeText], @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) bring(); });
@@ -207,7 +210,7 @@ NSString *MGShortcutText(NSMenuItem *item) {
 
 - (void)edit:(id)sender {
     MGItem *it = self.toolFile;
-    if (!it) return;
+    if (!it || ![self allows:MGNeedWrite]) return;
     if (it->isRemote) { [self openAway:it editing:YES]; return; }
     __weak typeof(self) me = self;
     [MGEditor open:it.path editing:YES failed:^(NSError *error) { [me refuse:error]; }];
@@ -405,9 +408,8 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
     NSArray<NSString *> *paths = from.targetPaths;
     if (!paths.count) { [self toast:L(@"Select a file or folder first.")]; return; }
     if (to.place.found) { [self toast:L(@"The other panel shows search results, not a folder.")]; return; }
-    if (![self allows:MGNeedWrite in:to]) return;
-    if (from.place.space && !from.place.server) {
-        if (move && ![self allows:MGNeedMove]) return;
+    if (![self allows:MGNeedWrite in:to] || (move && ![self allows:MGNeedMove])) return;
+    if (from.place.space && ![MGSpaces canCopy:from.path]) {
         if (to.place.server) [self toast:L(@"Copy through a local folder.")];
         else [self copyFromPhone:from.targets to:to.path move:move];
         return;
@@ -904,9 +906,58 @@ static BOOL SameFolder(NSString *a, NSString *b) { return [a isEqualToString:b] 
         else if (!shared) [said addObject:L(@"Both panels hold the same files.")];
         if (shared) [said addObject:[NSString stringWithFormat:L(@"What is inside the folders on both sides (%lu) was not compared. Synchronizing does that."), shared]];
         [self toast:[said componentsJoinedByString:@"\n"]];
+        [self compareContents];
     }
     [self.left redraw];
     [self.right redraw];
+}
+
+/// Files of a version have no dates of their own, so what is in them counts. This takes a moment longer.
+- (void)compareContents {
+    MGPanel *here = self.left, *there = self.right;
+    MGGitSpace *one = [MGGitSpace at:here.path], *two = [MGGitSpace at:there.path];
+    if (!one && !two) return;
+    if (!one) { MGPanel *p = here; here = there; there = p; one = two; two = nil; }
+    NSArray<MGItem *> *items = here.items, *others = there.items;
+    NSMutableDictionary<NSString *, MGItem *> *twins = [NSMutableDictionary dictionary];
+    for (MGItem *it in others) if (!it->isFolder) twins[MGNameKey(it->name)] = it;
+    NSMutableArray<NSArray<MGItem *> *> *pairs = [NSMutableArray array];
+    for (MGItem *it in items) { MGItem *twin = it->isFolder ? nil : twins[MGNameKey(it->name)]; if (twin) [pairs addObject:@[it, twin]]; }
+    if (!pairs.count) return;
+    [self toast:L(@"Comparing the content…") symbol:@"rectangle.split.2x1" color:MGTheme.current.accent busy:YES];
+    __weak MGPanel *a = here, *b = there;
+    BOOL (^gone)(void) = ^BOOL { return a.items != items || b.items != others; };
+    __block _Atomic(BOOL) stop = NO;
+    NSMutableData *found = [NSMutableData dataWithLength:pairs.count];
+    MGLikeness *likeness = found.mutableBytes;
+    NSTimer *watch = [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer *t) { if (gone()) stop = YES; }];
+    MGBackground(^{
+        dispatch_apply(pairs.count, DISPATCH_APPLY_AUTO, ^(size_t i) {
+            MGItem *x = pairs[i][0], *y = pairs[i][1];
+            (void)found;
+            likeness[i] = two ? [x->handle isEqual:y->handle] ? MGLikeSame : MGLikeDifferent : y->isRemote ? MGLikeUnknown : [one item:x like:y.path cancelled:^BOOL { return stop; }];
+        });
+    }, ^{
+        [watch invalidate];
+        [self hideToast];
+        if (gone()) return;
+        NSUInteger different = 0, ends = 0, unknown = 0, onlyLeft = 0, onlyRight = 0;
+        for (NSUInteger i = 0; i < pairs.count; i++) {
+            MGLikeness l = likeness[i];
+            different += l == MGLikeDifferent; ends += l == MGLikeLineEnds; unknown += l == MGLikeUnknown;
+            for (MGItem *it in pairs[i]) it->compare = l == MGLikeDifferent ? MGCompareDifferent : MGCompareNone;
+        }
+        for (MGItem *it in self.left.items) onlyLeft += it->compare == MGCompareUnique;
+        for (MGItem *it in self.right.items) onlyRight += it->compare == MGCompareUnique;
+        NSMutableArray<NSString *> *said = [NSMutableArray array];
+        if (onlyLeft + onlyRight + different) [said addObject:[NSString stringWithFormat:L(@"Only left: %lu · only right: %lu (green) · different content: %lu"), onlyLeft, onlyRight, different]];
+        else [said addObject:L(@"The files have the same content.")];
+        if (ends) [said addObject:[NSString stringWithFormat:L(@"Same text, other line ends: %lu"), ends]];
+        if (unknown) [said addObject:[NSString stringWithFormat:L(@"Could not be read: %lu"), unknown]];
+        [self toast:[said componentsJoinedByString:@"\n"]];
+        [here redraw];
+        [there redraw];
+    });
 }
 
 - (void)diffFiles:(id)sender {

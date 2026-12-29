@@ -570,6 +570,7 @@ static CGFloat DateWidth(void) {
     BOOL can = !host.isBusy && !repo.look.unfinished;
     MGGitVersion *this = [MGGitVersion commit:c], *marked = MGGitCompare.marked;
     MGGitItem(menu, L(@"Compare with the Files on Disk"), @"rectangle.split.2x1", ^{ [MGGitCompare open:repo from:this to:MGGitVersion.disk paths:nil file:nil]; });
+    MGGitItem(menu, L(@"Open in the Other Panel"), @"clock.arrow.circlepath", ^{ [host visit:this]; });
     if (marked && ![marked.reference isEqualToString:c.identifier]) MGGitItem(menu, [NSString stringWithFormat:L(@"Compare with %@"), marked.name], nil, ^{ [MGGitCompare open:repo from:marked to:this paths:nil file:nil]; });
     MGGitItem(menu, L(@"Mark as First for Comparing"), @"flag", ^{ MGGitCompare.marked = this; [host say:[NSString stringWithFormat:L(@"Marked: %@"), this.name]]; });
     [menu addItem:NSMenuItem.separatorItem];

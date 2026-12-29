@@ -12,6 +12,7 @@ static NSMutableDictionary<NSString *, id<MGSpace> (^)(NSString *)> *makers;
     makers = [NSMutableDictionary dictionary];
 }
 
++ (BOOL)canCopy:(NSString *)path { return [(id)[self of:path] conformsToProtocol:@protocol(MGLoads)]; }
 + (id<MGSpace>)of:(NSString *)path {
     if (!path.length || [path characterAtIndex:0] == '/') return nil;
     NSUInteger slash = [path rangeOfString:@"/"].location, colon = [path rangeOfString:@":"].location;

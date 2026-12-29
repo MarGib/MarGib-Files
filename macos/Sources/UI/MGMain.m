@@ -4,6 +4,7 @@
 #import "MGPhoneSpace.h"
 #import "MGPhoneWindow.h"
 #import "MGEditor.h"
+#import "MGGitSpace.h"
 #import "MGGitWindow.h"
 #import "MGFetched.h"
 #import "MGServerWork.h"
@@ -114,6 +115,8 @@ static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
         return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
     };
     [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
+    [MGSpaces kind:@"git:" made:^id<MGSpace>(NSString *key) { return [MGGitSpace new:key]; }];
+    MGGitWindow.visit = ^(MGGitRepo *repo, MGGitVersion *version) { [me.window makeKeyAndOrderFront:nil]; [me visit:version of:repo folder:@"" in:me.other]; };
     MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
     MGEditor.titled = ^NSString *(NSString *path) {
         for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];

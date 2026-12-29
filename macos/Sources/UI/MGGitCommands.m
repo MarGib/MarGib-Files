@@ -1,3 +1,4 @@
+#import "MGGitSpace.h"
 #import "MGMain.h"
 #import "MGGitPill.h"
 #import "MGGitPanes.h"
@@ -131,7 +132,51 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
 
 - (void)gitWindow:(id)sender { MGGitRepo *repo = self.active.repo; [self whenGitCan:^{ [MGGitWindow open:repo page:MGGitPageChanges path:nil]; }]; }
 
+/// The folder of a panel as it was at a version. Asked for from the files of today, or from another version.
+- (void)visit:(MGGitVersion *)version of:(MGGitRepo *)repo folder:(NSString *)folder in:(MGPanel *)panel {
+    MGGit *git = repo.git;
+    NSString *root = repo.place.root, *name = [version.reference isEqualToString:@"HEAD"] || [version.reference hasPrefix:[version.name componentsSeparatedByString:@" "].firstObject] ? nil : version.name;
+    __block NSString *commit;
+    __block NSError *error;
+    [repo run:^{ NSError *e; commit = [git commitOf:version.reference error:&e]; error = e; } then:^{
+        if (!commit) { MGShowError(self.window, error ?: MGError([NSString stringWithFormat:L(@"There is no version “%@”."), version.name])); return; }
+        MGItem *cursor = panel.cursor;
+        [panel goTo:[MGPlace path:[MGGitSpace pathOf:folder in:root commit:commit called:name ?: [commit substringToIndex:7]]] select:cursor && !cursor->isParent ? cursor->name : nil];
+        [self panelBecameActive:panel];
+        [panel focusList];
+    }];
+}
+
+/// The repository whose past a panel shows, or the one of its folder.
+- (MGGitRepo *)repoOf:(MGPanel *)panel {
+    MGGitSpace *past = [MGGitSpace at:panel.path];
+    if (!past) return panel.repo;
+    MGGitLook *look = [MGGitLook at:past.root];
+    return look ? [MGGitRepo with:look] : nil;
+}
+
+static MGGitVersions *versions;
+- (void)gitPast:(id)sender {
+    MGPanel *panel = self.active;
+    MGGitSpace *past = [MGGitSpace at:panel.path];
+    MGGitRepo *repo = [self repoOf:panel];
+    NSString *folder = past ? [past inside:panel.path] : panel.folderInRepository;
+    MGBlock show = ^{
+        versions = [MGGitVersions of:repo];
+        [versions showAt:panel.pathBar now:past ? [MGGitVersion named:past.name reference:past.commit] : nil disk:NO action:L(@"Open") chosen:^(MGGitVersion *v) { [self visit:v of:repo folder:folder in:panel]; }];
+    };
+    if (past) { if (repo) show(); } else [self whenGitCan:show];
+}
+
 - (void)gitDiff:(id)sender {
+    MGGitSpace *past = [MGGitSpace at:self.active.path];
+    if (past) {
+        MGItem *it = self.active.cursor;
+        NSString *inside = [past inside:it && !it->isParent ? it.path : self.active.path];
+        MGGitRepo *old = [self repoOf:self.active];
+        if (old) [MGGitCompare open:old from:[MGGitVersion named:past.name reference:past.commit] to:MGGitVersion.disk paths:inside.length ? @[inside] : nil file:it && !it->isFolder ? inside : nil];
+        return;
+    }
     MGGitRepo *repo = self.active.repo;
     NSString *path = [self gitPath:NULL];
     [self whenGitCan:^{
@@ -234,6 +279,7 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
 - (BOOL)canGit:(NSString *)action {
     MGGitRepo *repo = self.active.repo;
     if ([action isEqualToString:@"gitInstall:"]) return YES;
+    if ([MGGitSpace at:self.active.path]) return [@[@"gitPast:", @"gitDiff:"] containsObject:action];
     if (!repo) return NO;
     if ([action isEqualToString:@"gitFetch:"]) return [MGGitWork can:MGGitAskServer of:repo];
     if ([action isEqualToString:@"gitPull:"]) return [MGGitWork can:MGGitGet of:repo];

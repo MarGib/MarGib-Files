@@ -1,5 +1,6 @@
 // Drives the real application through its menus and keyboard, in a throwaway home folder. Run by "./build.sh test".
 // The same program takes the pictures of the README: "./build.sh screenshots".
+#import "MGGitSpace.h"
 #import "MGCode.h"
 #import "MGDiffView.h"
 #import "MGEditor.h"

@@ -96,7 +96,7 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board) {
     NSMutableArray<NSString *> *paths = [NSMutableArray array];
     for (NSPasteboardItem *item in board.pasteboardItems) {
         NSString *path = [item stringForType:MGServerPaths];
-        if (path && [MGServerSpace at:path]) [paths addObject:path];
+        if (path && [MGSpaces canCopy:path]) [paths addObject:path];
     }
     return paths.count ? paths : [[board readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }] valueForKey:@"path"];
 }
@@ -1054,6 +1054,9 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
         [self load:[MGPlace path:p] record:NO select:nil keep:NO];
         return;
     }
+    // A version that is not there any more: the folder of today, at the start without a word.
+    NSString *instead = [place.space respondsToSelector:@selector(instead:)] ? [place.space instead:place.path] : nil;
+    if (instead && !_all) { [self load:[MGPlace path:instead] record:NO select:nil keep:NO]; return; }
     if (!_all) [self show:@[[MGItem parentItemForDirectory:place.path remote:place.space != nil]] select:nil keep:NO];
     [self showStatus];
     [self placeChanged];
@@ -1078,7 +1081,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 - (void)showFreeSpace {
     MGPlace *place = self.place;
     id<MGSpace> space = place.space;
-    if (place.found || (space && ![space respondsToSelector:@selector(freeAt:)])) { _free.stringValue = @""; _free.toolTip = nil; return; }
+    if (place.found || (space && ![space respondsToSelector:@selector(freeAt:)])) { _free.stringValue = !place.found && [space respondsToSelector:@selector(note)] && space.note ? space.note : @""; _free.toolTip = nil; return; }
     NSString *path = place.path;
     __block NSString *free, *shorter;
     __weak MGPanel *me = self;
@@ -1100,6 +1103,8 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
         panel->_free.toolTip = free;
     });
 }
+
+- (NSView *)pathBar { return _crumbs; }
 
 - (void)showCrumbs {
     MGPlace *place = self.place;
@@ -1845,7 +1850,7 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
 
 - (id<NSPasteboardWriting>)tableView:(NSTableView *)t pasteboardWriterForRow:(NSInteger)row {
     MGItem *it = _items[row];
-    if (!it->isParent && it->isRemote && [MGServerSpace at:it.path]) return [MGServerFile of:it];
+    if (!it->isParent && it->isRemote && [MGSpaces canCopy:it.path]) return [MGServerFile of:it];
     return it->isParent || it->isRemote ? nil : [NSURL fileURLWithPath:it.path isDirectory:it->isFolder];
 }
 

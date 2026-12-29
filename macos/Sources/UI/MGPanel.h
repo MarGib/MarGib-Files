@@ -70,6 +70,8 @@ NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
 /// The repository that the folder belongs to, nil for none, and the way there from its own folder.
 @property (readonly) MGGitRepo *repo;
 @property (readonly) NSString *folderInRepository;
+/// Where menus about the folder open.
+@property (readonly) NSView *pathBar;
 /// Asks Git again, because time has passed.
 - (void)refreshGit;
 

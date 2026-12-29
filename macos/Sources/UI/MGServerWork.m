@@ -1,3 +1,4 @@
+#import "MGGitSpace.h"
 #import "MGServerWork.h"
 #import "MGCarry.h"
 #import "MGEditor.h"
@@ -213,12 +214,14 @@ static NSString *Called(NSArray<MGItem *> *items) { return items.count == 1 ? it
 
 - (void)borrow:(NSArray<MGItem *> *)items then:(void (^)(NSArray<MGItem *> *, MGBlock))then {
     NSMutableArray<MGItem *> *far = [NSMutableArray array];
-    for (MGItem *it in items) if ([MGServerSpace at:it.path]) [far addObject:it];
+    for (MGItem *it in items) if ([MGSpaces canCopy:it.path]) [far addObject:it];
     if (!far.count) { then(items, ^{}); return; }
     __block int64_t size = 0;
     MGBackground(^{
-        for (MGItem *it in far) size += it->isFolder ? MAX(0, [[MGServerSpace at:it.path] measure:it.path cancelled:nil]) : it->size;
+        for (MGItem *it in far) size += it->isFolder ? MAX(0, [[MGSpaces of:it.path] measure:it.path cancelled:nil]) : it->size;
     }, ^{
+        BOOL server = NO;   // a version of a repository is on this Mac already
+        for (MGItem *it in far) server |= [MGServerSpace at:it.path] != nil;
         MGBlock start = ^{
             // Two files of one name need two folders.
             NSString *top = MGFetched.shared.newFolder;
@@ -241,7 +244,7 @@ static NSString *Called(NSArray<MGItem *> *items) { return items.count == 1 ? it
                 places[@(i)] = [parts[n][1] stringByAppendingPathComponent:items[i]->name];
             }
             MGBlock done = ^{ [NSFileManager.defaultManager removeItemAtPath:top error:nil]; };
-            [self fetch:parts title:[NSString stringWithFormat:L(@"From the server: %@"), Called(far)] then:^(BOOL whole) {
+            [self fetch:parts title:server ? [NSString stringWithFormat:L(@"From the server: %@"), Called(far)] : [NSString stringWithFormat:@"%@ %@", L(@"Copy:"), Called(far)] then:^(BOOL whole) {
                 NSMutableArray<MGItem *> *here = [items mutableCopy];
                 for (NSNumber *i in places) {
                     MGItem *it = whole ? [MGItem itemAtPath:places[i]] : nil;
@@ -253,14 +256,14 @@ static NSString *Called(NSArray<MGItem *> *items) { return items.count == 1 ? it
         };
         enum { Much = 200 << 20 };
         [self roomFor:size then:^{
-            if (size <= Much) { start(); return; }
+            if (size <= Much || !server) { start(); return; }
             MGAsk(self.window, [NSString stringWithFormat:L(@"Fetch %@ from the server?"), MGFormatBytes(size)], L(@"This needs copies of the files on this Mac. They are deleted when it is done."), @[L(@"Fetch"), L(@"Cancel")], NO, ^(NSInteger i) { if (!i) start(); });
         }];
     });
 }
 
 - (void)borrowFolder:(MGPanel *)panel then:(void (^)(NSString *, MGBlock))then {
-    MGServerSpace *server = panel.place.server;
+    id<MGSpace> server = [MGSpaces canCopy:panel.path] ? panel.place.space : nil;
     if (!server) { then(panel.path, ^{}); return; }
     __block NSMutableArray<MGItem *> *items;
     __block NSError *error;

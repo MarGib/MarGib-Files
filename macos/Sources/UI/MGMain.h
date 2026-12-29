@@ -139,7 +139,10 @@ NSArray<MGToolColor *> *MGToolColors(void);
 - (void)openFolderSettings;
 @end
 
+@class MGGitVersion;
 @interface MGMain (Git) <NSMenuDelegate>
+/// Shows a folder as it was at a version.
+- (void)visit:(MGGitVersion *)version of:(MGGitRepo *)repo folder:(NSString *)folder in:(MGPanel *)panel;
 - (void)watchGit;
 - (void)showGitCommands;
 /// Opens and closes the card with the commands under the branch of a panel.

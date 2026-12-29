@@ -1,7 +1,6 @@
 // The window of differences between any two versions: branches, tags, commits, and the files on the disk.
 #import "MGGitPanes.h"
 #import "MGEditor.h"
-#import "MGGitLog.h"
 #import "MGLocalization.h"
 #import "MGVisuals.h"
 
@@ -104,8 +103,7 @@ static NSString *Short(NSString *commit) { return [commit substringToIndex:MIN(7
     NSString *_wanted, *_about;
     NSArray<MGGitChange *> *_files;
     NSArray<MGGitBranch *> *_references;
-    NSArray<MGGitCommit *> *_latest;
-    MGGitLog *_log;
+    MGGitVersions *_menu;
     NSUInteger _asked;
     BOOL _fromEnd, _fresh;
     MGGitCompareHead *_head;
@@ -132,7 +130,7 @@ static MGGitVersion *marked;
     if (!repo.git) return nil;
     if (!shared) shared = [[self alloc] initWithNothing];
     MGGitCompare *w = shared;
-    if (w->_repo != repo) { w->_references = nil; w->_latest = nil; }
+    if (w->_repo != repo) { w->_references = nil; w->_menu = nil; }
     w->_repo = repo;
     w->_versions[0] = from;
     w->_versions[1] = to;
@@ -178,7 +176,7 @@ static MGGitVersion *marked;
     frame.frameAutosaveName = @"gitCompare";
     return self;
 }
-- (void)windowWillClose:(NSNotification *)n { [_log stop]; dispatch_async(dispatch_get_main_queue(), ^{ if (shared == self) shared = nil; }); }
+- (void)windowWillClose:(NSNotification *)n { dispatch_async(dispatch_get_main_queue(), ^{ if (shared == self) shared = nil; }); }
 - (void)windowDidBecomeKey:(NSNotification *)n { if (_files && self.hasDisk) [self read]; }   // somebody may have saved a file
 - (void)windowDidEnterFullScreen:(NSNotification *)n { _head.needsLayout = YES; }
 - (void)windowDidExitFullScreen:(NSNotification *)n { _head.needsLayout = YES; }
@@ -410,65 +408,9 @@ static NSString *const BesideKey = @"gitSideBySide";
 - (void)take:(MGGitVersion *)version for:(int)side { _versions[side] = version; _about = nil; [self again]; }
 
 - (void)choose:(int)side {
-    enum { Most = 40 };
     __weak MGGitCompare *me = self;
-    NSMenu *menu = [NSMenu new];
-    menu.autoenablesItems = NO;
-    NSString *now = _versions[side].reference;
-    void (^add)(NSMenu *, MGGitVersion *) = ^(NSMenu *in, MGGitVersion *v) {
-        NSString *title = v.name.length > 70 ? [[v.name substringToIndex:[v.name rangeOfComposedCharacterSequenceAtIndex:68].location] stringByAppendingString:@"…"] : v.name;
-        MGGitItem(in, title, v.symbol, ^{ [me take:v for:side]; }).state = now ? [now isEqualToString:v.reference] : !v.reference;
-    };
-    add(menu, MGGitVersion.disk);
-    add(menu, MGGitVersion.last);
-    if (marked) add(menu, marked);
-    [menu addItem:NSMenuItem.separatorItem];
-    NSMenu *(^sub)(NSString *, NSString *) = ^(NSString *title, NSString *symbol) {
-        NSMenu *under = [NSMenu new];
-        under.autoenablesItems = NO;
-        NSMenuItem *item = MGGitItem(menu, title, symbol, nil);
-        item.submenu = under;
-        return under;
-    };
-    NSMenu *branches = sub(L(@"Branches|git"), @"arrow.triangle.branch"), *tags = sub(L(@"Tags|git"), @"tag"), *commits = sub(L(@"Latest Commits"), @"clock");
-    for (MGGitBranch *b in [MGGitBranch listed:_references ?: @[]]) { NSMenu *in = b.kind == MGGitTag ? tags : branches; if (in.numberOfItems < Most) add(in, [MGGitVersion branch:b]); }
-    for (MGGitCommit *c in _latest) add(commits, [MGGitVersion commit:c]);
-    for (NSMenu *m in @[branches, tags, commits]) if (!m.numberOfItems) MGGitItem(m, m == commits && !_latest ? L(@"Git is reading the history…") : L(@"None|versions"), nil, nil);
-    [menu addItem:NSMenuItem.separatorItem];
-    MGGitItem(menu, L(@"Another Version…"), @"magnifyingglass", ^{ [me ask:side]; });
-    if (!_latest) [self readLatest:^{
-        MGGitCompare *w = me;
-        [commits removeAllItems];
-        for (MGGitCommit *c in w->_latest) add(commits, [MGGitVersion commit:c]);
-    }];
-    NSView *button = _head.versions[side];
-    [menu popUpMenuPositioningItem:nil atLocation:NSMakePoint(0, button.flipped ? NSMaxY(button.bounds) + 4 : -4) inView:button];
-}
-- (void)readLatest:(MGBlock)then {
-    MGGitLog *log = [[MGGitLog alloc] initWithGit:_repo.git];
-    _log = log;
-    __weak MGGitCompare *me = self;
-    __weak MGGitLog *weak = log;
-    log.changed = ^{
-        MGGitCompare *w = me;
-        MGGitLog *l = weak;
-        if (!w || !l || w->_log != l || w->_latest || (l.commits.count < 25 && !l.isDone)) return;
-        w->_latest = [l.commits subarrayWithRange:NSMakeRange(0, MIN(25u, l.commits.count))];
-        [l stop];
-        then();
-    };
-    [log read:25];
-}
-- (void)ask:(int)side {
-    __weak MGGitCompare *me = self;
-    MGPrompt(self.window, L(@"Another version"), L(@"The number of a commit, a branch or a tag."), @"", L(@"Compare"), NO, ^(NSString *text) {
-        MGGitCompare *w = me;
-        MGGit *git = w->_repo.git;
-        __block NSString *commit;
-        [w->_repo run:^{ commit = [git commitOf:text error:nil]; } then:^{
-            if (commit) [w take:[MGGitVersion named:[text hasPrefix:Short(commit)] ? Short(commit) : text reference:commit] for:side];
-            else MGAlert(w.window, [NSString stringWithFormat:L(@"There is no version “%@”."), text], nil);
-        }];
-    });
+    _menu = _menu ?: [MGGitVersions of:_repo];
+    if (_references) _menu.references = _references;
+    [_menu showAt:_head.versions[side] now:_versions[side] disk:YES action:L(@"Compare") chosen:^(MGGitVersion *v) { [me take:v for:side]; }];
 }
 @end

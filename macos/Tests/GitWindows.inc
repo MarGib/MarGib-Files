@@ -306,6 +306,57 @@ static void TestGit(void) {
 }
 
 /// People, branches, search and comparing in a repository with a past.
+/// A folder as it was: shown, copied, compared, and never changed.
+static void TestGitPast(MGGitRepo *repo) {
+    NSString *root = repo.place.root, *here = P(home, @"PastCopies");
+    [NSFileManager.defaultManager createDirectoryAtPath:here withIntermediateDirectories:YES attributes:nil error:nil];
+    MGGitWindow.visit(repo, [MGGitVersion named:@"HEAD~1" reference:@"HEAD~1"]);
+    UNTIL([MGGitSpace at:app.left.path] || [MGGitSpace at:app.right.path]);
+    MGPanel *past = [MGGitSpace at:app.right.path] ? app.right : app.left, *now = past == app.right ? app.left : app.right;
+    UNTIL(past.items.count > 1);
+    CHECK(app.active == past);
+    CHECK(!past.repo);
+    CHECK(!Allowed(@"newFolder:"));
+    CHECK(!Allowed(@"rename:") && !Allowed(@"moveToTrash:"));
+    CHECK(!Allowed(@"moveToOther:"));
+    CHECK(Allowed(@"gitPast:") && !Allowed(@"gitPush:"));
+    [app.window layoutIfNeeded];
+    CheckFits(app.window.contentView, @"a folder from the past");
+    ShotOf(app.window, @"git-folder-past");
+    MGItem *file;
+    for (MGItem *it in past.items) if (!it->isFolder && !it->isParent) { file = it; break; }
+    CHECK(file != nil);
+    if (!file) return;
+    [past goTo:past.place select:file->name];
+    UNTIL([past.cursor->name isEqualToString:file->name]);
+    CHECK(Allowed(@"copyToOther:") && Allowed(@"gitDiff:") && Allowed(@"copy:"));
+    [now go:here];
+    UNTIL([now.path isEqualToString:here]);
+    [app panelBecameActive:past];
+    [NSApp sendAction:@selector(copyToOther:) to:app from:nil];
+    NSString *copied = P(here, file->name);
+    UNTIL([MGFileOps exists:copied]);
+    NSData *is = [NSData dataWithContentsOfFile:copied], *was = [MGProcess run:MGGitProgram.find.path arguments:@[@"show", [@"HEAD~1:" stringByAppendingString:file->name]] folder:root input:nil].output;
+    CHECK([is isEqual:was]);
+    // The same content counts as the same, though the dates differ.
+    UNTIL(now.items.count == 2);
+    [NSApp sendAction:@selector(comparePanels:) to:app from:nil];
+    __block MGItem *twin;
+    UNTIL((twin = Row(past, file->name)) && twin->compare == MGCompareNone);
+    [@"other" writeToFile:copied atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    [now reload];
+    UNTIL(Row(now, file->name)->size == 5);
+    [NSApp sendAction:@selector(comparePanels:) to:app from:nil];   // the old signs go
+    [NSApp sendAction:@selector(comparePanels:) to:app from:nil];
+    UNTIL(Row(past, file->name)->compare == MGCompareDifferent);
+    // A version that is gone leads to the folder of today.
+    [now newTab:[MGGitSpace pathOf:@"" in:root commit:@"0123456789012345678901234567890123456789" called:@"gone"]];
+    UNTIL([now.path isEqualToString:root]);
+    [NSApp sendAction:@selector(closeTab:) to:app from:nil];
+    [past go:root];
+    UNTIL([past.path isEqualToString:root]);
+}
+
 static void TestGitHistory(void) {
     NSString *shop = MakeHistory(P(home, @"Past"));
     [app.left go:shop];
@@ -370,6 +421,7 @@ static void TestGitHistory(void) {
     ShotOf(column(), @"git-past-column");
     [w close];
     UNTIL(!column());
+    TestGitPast(repo);
 }
 
 /// Everything that can go wrong is said in a window of its own, with and without the words of Git.

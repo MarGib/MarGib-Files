@@ -6,6 +6,7 @@
 typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory };
 @class MGGitSide, MGGitChanges, MGGitHistory;
 
+@class MGGitVersion;
 @interface MGGitWindow : NSWindowController
 /// One window for each repository. `path` is chosen in the changes, or the history is only about it.
 + (instancetype)open:(MGGitRepo *)repo page:(MGGitSheet)page path:(NSString *)path;
@@ -14,6 +15,8 @@ typedef NS_ENUM(NSInteger, MGGitSheet) { MGGitPageChanges, MGGitPageHistory };
 + (void)refresh;
 /// What was done with files, for Undo in the main window.
 @property (class, copy) void (^record)(MGAction *action);
+/// Shows the files of a version in a panel.
+@property (class, copy) void (^visit)(MGGitRepo *repo, MGGitVersion *version);
 @property (readonly) MGGitRepo *repo;
 @property (nonatomic) MGGitSheet page;
 @property (readonly) MGGitSide *side;
