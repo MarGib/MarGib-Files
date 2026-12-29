@@ -106,7 +106,7 @@ impl Shelf {
             id: Cell::default(),
         };
         let line = gtk::Box::builder().spacing(10).build();
-        let place = gtk::Box::builder().width_request(WIDTH).height_request(HEIGHT).valign(gtk::Align::Center).build();
+        let place = gtk::Box::builder().width_request(WIDTH).height_request(HEIGHT).valign(gtk::Align::Center).hexpand(false).hexpand_set(true).build();
         row.icon.set_hexpand(true);
         place.append(&row.picture);
         place.append(&row.icon);
@@ -152,6 +152,14 @@ impl Shelf {
         let row = self.made.borrow().iter().find(|r| r.id.get() == id).cloned();
         if let Some(row) = row {
             self.fill(&row);
+        }
+    }
+
+    /// Reads again what had no picture.
+    pub fn look_again(&self) {
+        self.thumbs.borrow().forget_empty();
+        for row in self.made.borrow().iter().filter(|r| r.id.get() > 0) {
+            self.fill(row);
         }
     }
 

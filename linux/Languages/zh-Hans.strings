@@ -517,6 +517,7 @@
 "In the selection:" = "所选内容中：";
 "In this folder" = "在此文件夹中";
 "In what was checked there are no differences." = "已检查的部分没有差异。";
+"Install" = "安装";
 "Install and Log In" = "安装并登录";
 "Install Git" = "安装 Git";
 "Install Git…" = "安装 Git…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "此文件大小为 {0}。请先将其复制到计算机 (F5)。";
 "This file is being copied now." = "正在复制此文件。";
 "This file is no longer here." = "此文件已不在这里。";
+"This file needs an addition from Ubuntu. It is free." = "此文件需要 Ubuntu 的附加组件。它是免费的。";
+"This file needs an addition from Ubuntu. Press Space to add it." = "此文件需要 Ubuntu 的附加组件。按空格键即可添加。";
 "This folder already belongs to a repository: {0}" = "此文件夹已属于一个仓库：{0}";
 "This folder belongs to another user, so Git does not open it." = "此文件夹属于其他用户，因此 Git 不会打开它。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "此文件夹属于其他用户，因此 Git 不会打开它。如果您信任它，请在终端中运行以下命令：";
@@ -1291,7 +1294,6 @@
 "Title" = "标题";
 "Title Case" = "单词首字母大写";
 "To" = "结束日期";
-"To add codecs, open Terminal and enter this command:" = "要添加编解码器，请打开终端并输入以下命令：";
 "To copy: {0}" = "待复制：{0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "要通过浏览器登录，需要 GitHub 的一个免费小程序，名为 gh。";
 "To open servers, open Terminal and enter this command:" = "要打开服务器，请打开终端并输入以下命令：";

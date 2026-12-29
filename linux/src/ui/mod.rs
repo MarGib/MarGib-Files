@@ -1,6 +1,7 @@
 //! The main window.
 
 mod actions;
+mod addons;
 mod badge;
 mod bars;
 mod clone;

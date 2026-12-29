@@ -1,5 +1,6 @@
 //! Opens the file that the preview stands on, whatever it is.
 
+use super::super::addons;
 use super::super::editor::{Editor, LARGEST};
 use super::super::menu::{self, Choice, Entry};
 use super::super::pictures::{self, Pdf};
@@ -386,7 +387,7 @@ impl Viewer {
         let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).valign(gtk::Align::Center).halign(gtk::Align::Center).build();
         about.append(&file_picture(&path, 96));
         about.append(&label(&display_name(&path), "big"));
-        about.append(&gtk::Label::builder().label(why).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).build());
+        about.append(&gtk::Label::builder().label(why).visible(!why.is_empty()).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).build());
         shown.arrows.set(Arrows::All);
         about
     }
@@ -402,9 +403,26 @@ impl Viewer {
         self.show_nothing(shown, t("This file is no longer here."));
     }
 
-    /// Photos from phones need a package of the system.
+    /// Photos from phones need two packages of the system.
     fn show_no_photo(self: &Rc<Self>, shown: &Shown) {
-        self.show_nothing(shown, t("There is no preview for this kind of file."));
+        let path = shown.path();
+        let missing = addons::missing_for(&path, Kind::Img);
+        if missing.is_empty() {
+            return self.show_nothing(shown, t("There is no preview for this kind of file."));
+        }
+        self.clear_deck();
+        let about = self.about(shown, "");
+        let own = Rc::downgrade(self);
+        about.append(&addons::offer(Kind::Img, missing, move || own.upgrade().iter().for_each(|v| v.open_again())));
+        self.set_body(shown, &about);
+        self.show_place();
+    }
+
+    /// After something was installed.
+    pub fn open_again(self: &Rc<Self>) {
+        self.start(&self.shown().path(), false, Duration::ZERO, true);
+        self.shelf.look_again();
+        self.app.show_preview();
     }
 
     /// Counts everything inside and lists the largest files; the numbers grow while the disk is being read.

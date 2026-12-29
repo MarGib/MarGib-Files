@@ -3,7 +3,7 @@
 use super::pictures::{self, Pdf};
 use super::player::clock;
 use super::style::spawn;
-use super::{App, frames, label, memory};
+use super::{App, addons, frames, label, memory};
 use gtk::prelude::*;
 use gtk::{gdk, gdk_pixbuf, gio, glib};
 use margib_core::disks::is_near;
@@ -121,7 +121,13 @@ impl App {
                     facts[3] = (length > 0.0).then(|| clock(length));
                     app.preview.show_facts(&facts);
                 }
-                let hint = t(if is_folder { "Press Space to see what is inside." } else { "Press Space for Quick Look." });
+                let hint = if is_folder {
+                    t("Press Space to see what is inside.")
+                } else if kind_of(&path) == Kind::Img && picture.is_none() && !addons::missing_for(&path, Kind::Img).is_empty() {
+                    t("This file needs an addition from Ubuntu. Press Space to add it.")
+                } else {
+                    t("Press Space for Quick Look.")
+                };
                 // Lines of a file stay as they are
                 app.preview.text.set_wrap(text.is_none());
                 let text = text.as_deref().unwrap_or(if picture.is_some() { "" } else { hint });

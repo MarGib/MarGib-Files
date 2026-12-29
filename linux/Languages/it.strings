@@ -517,6 +517,7 @@
 "In the selection:" = "Nella selezione:";
 "In this folder" = "In questa cartella";
 "In what was checked there are no differences." = "In ciò che è stato controllato non ci sono differenze.";
+"Install" = "Installa";
 "Install and Log In" = "Installa e accedi";
 "Install Git" = "Installa Git";
 "Install Git…" = "Installa Git…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Questo file è di {0}. Copialo prima sul computer (F5).";
 "This file is being copied now." = "Questo file è in fase di copia.";
 "This file is no longer here." = "Questo file non è più qui.";
+"This file needs an addition from Ubuntu. It is free." = "Questo file richiede un componente aggiuntivo di Ubuntu. È gratuito.";
+"This file needs an addition from Ubuntu. Press Space to add it." = "Questo file richiede un componente aggiuntivo di Ubuntu. Premi Spazio per aggiungerlo.";
 "This folder already belongs to a repository: {0}" = "Questa cartella appartiene già a un repository: {0}";
 "This folder belongs to another user, so Git does not open it." = "Questa cartella appartiene a un altro utente, quindi Git non la apre.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Questa cartella appartiene a un altro utente, quindi Git non la apre. Se ti fidi, esegui questo comando nel terminale:";
@@ -1291,7 +1294,6 @@
 "Title" = "Titolo";
 "Title Case" = "Come Nei Titoli";
 "To" = "Al";
-"To add codecs, open Terminal and enter this command:" = "Per aggiungere i codec, apri il Terminale e inserisci questo comando:";
 "To copy: {0}" = "Da copiare: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Per accedere con il browser serve un piccolo programma gratuito di GitHub. Si chiama gh.";
 "To open servers, open Terminal and enter this command:" = "Per aprire i server, apri il Terminale e inserisci questo comando:";

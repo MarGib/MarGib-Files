@@ -517,6 +517,7 @@
 "In the selection:" = "選択範囲内:";
 "In this folder" = "このフォルダー内";
 "In what was checked there are no differences." = "確認した範囲に違いはありません。";
+"Install" = "インストール";
 "Install and Log In" = "インストールしてログイン";
 "Install Git" = "Gitをインストール";
 "Install Git…" = "Gitをインストール…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "このファイルは{0}あります。先にコンピューターにコピーしてください（F5）。";
 "This file is being copied now." = "このファイルはコピー中です。";
 "This file is no longer here." = "このファイルはもうここにありません。";
+"This file needs an addition from Ubuntu. It is free." = "このファイルには Ubuntu の追加パッケージが必要です。無料です。";
+"This file needs an addition from Ubuntu. Press Space to add it." = "このファイルには Ubuntu の追加パッケージが必要です。スペースキーを押すと追加できます。";
 "This folder already belongs to a repository: {0}" = "このフォルダーはすでにリポジトリに含まれています: {0}";
 "This folder belongs to another user, so Git does not open it." = "このフォルダーは別のユーザーのものなので、Gitは開きません。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "このフォルダーは別のユーザーのものなので、Gitは開きません。信頼する場合は、端末で次のコマンドを実行してください:";
@@ -1291,7 +1294,6 @@
 "Title" = "タイトル";
 "Title Case" = "単語の先頭を大文字に";
 "To" = "終了日";
-"To add codecs, open Terminal and enter this command:" = "コーデックを追加するには、端末を開いて次のコマンドを入力してください:";
 "To copy: {0}" = "コピーするファイル: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "ブラウザでログインするには、GitHubの小さな無料プログラムghが必要です。";
 "To open servers, open Terminal and enter this command:" = "サーバーを開くには、端末を開いて次のコマンドを入力してください:";

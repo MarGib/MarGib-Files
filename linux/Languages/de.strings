@@ -517,6 +517,7 @@
 "In the selection:" = "In der Auswahl:";
 "In this folder" = "In diesem Ordner";
 "In what was checked there are no differences." = "In dem, was geprüft wurde, gibt es keine Unterschiede.";
+"Install" = "Installieren";
 "Install and Log In" = "Installieren und anmelden";
 "Install Git" = "Git installieren";
 "Install Git…" = "Git installieren…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Diese Datei hat {0}. Kopiere sie zuerst auf den Computer (F5).";
 "This file is being copied now." = "Diese Datei wird gerade kopiert.";
 "This file is no longer here." = "Diese Datei ist nicht mehr hier.";
+"This file needs an addition from Ubuntu. It is free." = "Diese Datei braucht eine Ergänzung von Ubuntu. Sie ist kostenlos.";
+"This file needs an addition from Ubuntu. Press Space to add it." = "Diese Datei braucht eine Ergänzung von Ubuntu. Drück die Leertaste, um sie zu installieren.";
 "This folder already belongs to a repository: {0}" = "Dieser Ordner gehört schon zu einem Repository: {0}";
 "This folder belongs to another user, so Git does not open it." = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Dieser Ordner gehört einem anderen Benutzer, deshalb öffnet Git ihn nicht. Wenn du ihm vertraust, führe diesen Befehl im Terminal aus:";
@@ -1291,7 +1294,6 @@
 "Title" = "Titel";
 "Title Case" = "Wie Im Titel";
 "To" = "Bis";
-"To add codecs, open Terminal and enter this command:" = "Um Codecs hinzuzufügen, öffne das Terminal und gib diesen Befehl ein:";
 "To copy: {0}" = "Zu kopieren: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Für die Anmeldung über den Browser wird ein kleines kostenloses Programm von GitHub gebraucht. Es heißt gh.";
 "To open servers, open Terminal and enter this command:" = "Um Server zu öffnen, öffne das Terminal und gib diesen Befehl ein:";

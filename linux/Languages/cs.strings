@@ -517,6 +517,7 @@
 "In the selection:" = "Ve výběru:";
 "In this folder" = "V této složce";
 "In what was checked there are no differences." = "V tom, co bylo zkontrolováno, nejsou žádné rozdíly.";
+"Install" = "Nainstalovat";
 "Install and Log In" = "Nainstalovat a přihlásit";
 "Install Git" = "Nainstalovat Git";
 "Install Git…" = "Nainstalovat Git…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Tento soubor má {0}. Nejdřív ho zkopírujte do počítače (F5).";
 "This file is being copied now." = "Tento soubor se právě kopíruje.";
 "This file is no longer here." = "Tento soubor už tady není.";
+"This file needs an addition from Ubuntu. It is free." = "Tento soubor potřebuje doplněk z Ubuntu. Je zdarma.";
+"This file needs an addition from Ubuntu. Press Space to add it." = "Tento soubor potřebuje doplněk z Ubuntu. Přidáte ho mezerníkem.";
 "This folder already belongs to a repository: {0}" = "Tato složka už patří k repozitáři: {0}";
 "This folder belongs to another user, so Git does not open it." = "Tato složka patří jinému uživateli, proto ji Git neotevře.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Tato složka patří jinému uživateli, proto ji Git neotevře. Pokud jí důvěřujete, spusťte v terminálu tento příkaz:";
@@ -1291,7 +1294,6 @@
 "Title" = "Název";
 "Title Case" = "Jako V Nadpisu";
 "To" = "Do";
-"To add codecs, open Terminal and enter this command:" = "Kodeky přidáte tak, že otevřete Terminál a zadáte tento příkaz:";
 "To copy: {0}" = "Ke zkopírování: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "K přihlášení přes prohlížeč je potřeba malý bezplatný program od GitHubu. Jmenuje se gh.";
 "To open servers, open Terminal and enter this command:" = "Chcete-li otevírat servery, otevřete Terminál a zadejte tento příkaz:";

@@ -517,6 +517,7 @@
 "In the selection:" = "У виділеному:";
 "In this folder" = "У цій папці";
 "In what was checked there are no differences." = "У тому, що перевірено, відмінностей немає.";
+"Install" = "Встановити";
 "Install and Log In" = "Встановити й увійти";
 "Install Git" = "Встановити Git";
 "Install Git…" = "Встановити Git…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "Цей файл має {0}. Спочатку скопіюйте його на комп’ютер (F5).";
 "This file is being copied now." = "Цей файл зараз копіюється.";
 "This file is no longer here." = "Цього файлу тут уже немає.";
+"This file needs an addition from Ubuntu. It is free." = "Для цього файлу потрібне доповнення з Ubuntu. Воно безкоштовне.";
+"This file needs an addition from Ubuntu. Press Space to add it." = "Для цього файлу потрібне доповнення з Ubuntu. Натисніть пробіл, щоб додати його.";
 "This folder already belongs to a repository: {0}" = "Ця папка вже належить до репозиторію: {0}";
 "This folder belongs to another user, so Git does not open it." = "Ця тека належить іншому користувачеві, тому Git її не відкриває.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "Ця тека належить іншому користувачеві, тому Git її не відкриває. Якщо ви їй довіряєте, виконайте в терміналі цю команду:";
@@ -1291,7 +1294,6 @@
 "Title" = "Назва";
 "Title Case" = "Як У Заголовку";
 "To" = "До";
-"To add codecs, open Terminal and enter this command:" = "Щоб додати кодеки, відкрийте Термінал і введіть цю команду:";
 "To copy: {0}" = "До копіювання: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "Щоб увійти через браузер, потрібна невелика безкоштовна програма GitHub. Вона називається gh.";
 "To open servers, open Terminal and enter this command:" = "Щоб відкривати сервери, відкрийте Термінал і введіть цю команду:";

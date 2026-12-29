@@ -8,7 +8,7 @@ use super::menu::{self, Choice, Entry};
 use super::playback::{self, Event, Playback};
 use super::style::{background, spawn};
 use super::viewer::{Viewer, turn_title};
-use super::{App, label, set_tip};
+use super::{App, addons, label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib, pango};
 use margib_core::disks;
@@ -471,9 +471,6 @@ impl Player {
         } else {
             why.push(tf("The system has no codec for it: {0}.", &[&codec]));
         }
-        if !missing.is_empty() {
-            why.push(format!("{}\n\nsudo apt install {}", t("To add codecs, open Terminal and enter this command:"), missing.join(" ")));
-        }
         let about = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).valign(gtk::Align::Center).halign(gtk::Align::Center).build();
         about.append(&super::viewer::file_picture(&self.path.borrow(), 96));
         about.append(&gtk::Label::builder().label(t("Ubuntu cannot play this file by itself.")).css_classes(["big"]).wrap(true).justify(gtk::Justification::Center).build());
@@ -481,7 +478,19 @@ impl Player {
             let text = gtk::Label::builder().label(text).css_classes(["note"]).wrap(true).justify(gtk::Justification::Center).max_width_chars(60).selectable(true).focusable(false);
             about.append(&text.build());
         }
-        let open = gtk::Button::builder().label(t("Open in another program")).css_classes(["primary"]).halign(gtk::Align::Center).margin_top(8).focusable(false).build();
+        let has_all = missing.is_empty();
+        if !has_all {
+            let viewer = self.viewer.clone();
+            let open_again = move || viewer.upgrade().iter().for_each(|v| v.open_again());
+            about.append(&addons::offer(if self.is_audio { Kind::Audio } else { Kind::Video }, missing, open_again));
+        }
+        let open = gtk::Button::builder()
+            .label(t("Open in another program"))
+            .css_classes(if has_all { &["primary"][..] } else { &[] })
+            .halign(gtk::Align::Center)
+            .margin_top(8)
+            .focusable(false)
+            .build();
         let own = Rc::downgrade(self);
         open.connect_clicked(move |_| {
             if let Some(player) = own.upgrade() {

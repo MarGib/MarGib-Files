@@ -135,13 +135,13 @@ pub fn of(path: &Path) -> Facts {
 }
 
 fn grid(rows: &Rows, width: i32) -> gtk::Grid {
-    let grid = gtk::Grid::builder().column_spacing(14).row_spacing(7).build();
+    let grid = gtk::Grid::builder().column_spacing(10).row_spacing(7).build();
     for (row, (name, value)) in rows.iter().enumerate() {
         let left = label(name, "small");
         left.set_ellipsize(gtk::pango::EllipsizeMode::None);
         left.set_wrap(true);
         left.set_valign(gtk::Align::Start);
-        left.set_width_request(76);
+        left.set_width_request(84);
         let right = dialogs::text(value);
         right.set_selectable(true);
         right.set_focusable(false);
@@ -183,14 +183,14 @@ pub fn column(app: &Rc<App>, facts: &Facts) -> gtk::Box {
         all.append(&gtk::Image::builder().paintable(cover).pixel_size(150).halign(gtk::Align::Start).build());
     }
     if !facts.rows.is_empty() {
-        all.append(&grid(&facts.rows, 100));
+        all.append(&grid(&facts.rows, 128));
     }
     if let Some(place) = facts.place {
         all.append(&place_row(app, place));
     }
     if !facts.file.is_empty() {
         all.append(&label(t("File"), "strong"));
-        all.append(&grid(&facts.file, 100));
+        all.append(&grid(&facts.file, 128));
     }
     all
 }

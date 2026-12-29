@@ -1,10 +1,10 @@
 //! Helps with what Git needs: its package, and logging in to GitHub in the browser. Everything begins with a click, the
 //! system itself asks for the password of the administrator, and `gh` keeps what GitHub gives it.
 
-use super::App;
 use super::dialogs;
 use super::git::details_of;
 use super::style::{background, spawn};
+use super::{App, addons};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -146,21 +146,12 @@ impl Guide {
     async fn install(self: &Rc<Self>, package: &'static str) -> bool {
         self.work(Some(t("Installing. The system asks for the password of the administrator.")));
         drop(self.offer(&[]));
-        let command = setup::install_command(package).map(OsStr::new);
-        let flags = gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_PIPE;
-        let result = match gio::Subprocess::newv(&command, flags) {
-            Ok(program) => program.communicate_utf8_future(None).await.map(|(_, words)| (program.exit_status(), words.unwrap_or_default().to_string())),
-            Err(e) => Err(e),
-        };
+        let result = addons::install(&[package]).await;
         self.work(None);
-        match result {
-            Ok((0, _)) => return true,
-            // The user closed the question, or the password was not right
-            Ok((126 | 127, _)) => self.tell(t("Nothing was installed, because the system did not get the password."), ""),
-            Ok((_, words)) => self.tell(t("It could not be installed."), &words),
-            Err(e) => self.tell(t("It could not be installed."), e.message()),
+        if let Err((note, words)) = &result {
+            self.tell(note, words);
         }
-        false
+        result.is_ok()
     }
 }
 

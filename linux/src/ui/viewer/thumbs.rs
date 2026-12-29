@@ -52,6 +52,10 @@ impl Thumbs {
         self.known.borrow().iter().find(|k| k.0 == id).map(|k| k.1.clone())
     }
 
+    pub fn forget_empty(&self) {
+        self.known.borrow_mut().retain(|k| k.1.picture.is_some());
+    }
+
     pub fn add(&self, id: u32, thumb: Thumb) {
         let mut known = self.known.borrow_mut();
         known.retain(|k| k.0 != id);

@@ -517,6 +517,7 @@
 "In the selection:" = "In the selection:";
 "In this folder" = "In this folder";
 "In what was checked there are no differences." = "In what was checked there are no differences.";
+"Install" = "Install";
 "Install and Log In" = "Install and Log In";
 "Install Git" = "Install Git";
 "Install Git…" = "Install Git…";
@@ -1250,6 +1251,8 @@
 "This file has {0}. Copy it to the computer first (F5)." = "This file has {0}. Copy it to the computer first (F5).";
 "This file is being copied now." = "This file is being copied now.";
 "This file is no longer here." = "This file is no longer here.";
+"This file needs an addition from Ubuntu. It is free." = "This file needs an addition from Ubuntu. It is free.";
+"This file needs an addition from Ubuntu. Press Space to add it." = "This file needs an addition from Ubuntu. Press Space to add it.";
 "This folder already belongs to a repository: {0}" = "This folder already belongs to a repository: {0}";
 "This folder belongs to another user, so Git does not open it." = "This folder belongs to another user, so Git does not open it.";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:";
@@ -1291,7 +1294,6 @@
 "Title" = "Title";
 "Title Case" = "Title Case";
 "To" = "To";
-"To add codecs, open Terminal and enter this command:" = "To add codecs, open Terminal and enter this command:";
 "To copy: {0}" = "To copy: {0}";
 "To log in with the browser, a small free program of GitHub is needed. Its name is gh." = "To log in with the browser, a small free program of GitHub is needed. Its name is gh.";
 "To open servers, open Terminal and enter this command:" = "To open servers, open Terminal and enter this command:";

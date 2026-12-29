@@ -46,9 +46,15 @@ pub fn photo(path: &Path) -> Option<Photo> {
     let (format, width, height) = Pixbuf::file_info(path)?;
     let mut bytes = Vec::new();
     File::open(path).ok()?.take(LOOKED_AT).read_to_end(&mut bytes).ok()?;
+    let is_heif = format.name().is_some_and(|n| n.starts_with("heif"));
     let mut photo = Photo { size: (width, height), format: format.name().unwrap_or_default().to_uppercase(), ..Photo::default() };
     if let Some(tiff) = find(&bytes) {
         photo.read(&Tiff::of(tiff));
+    }
+    if is_heif {
+        // One name for three kinds of files
+        let ending = path.extension().unwrap_or_default().to_string_lossy().to_uppercase();
+        photo.format = if ending == "AVIF" || ending == "HEIC" { ending } else { "HEIF".into() };
     }
     let words = keywords(&bytes);
     if !words.is_empty() {
