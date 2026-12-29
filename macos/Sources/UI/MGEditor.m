@@ -178,6 +178,7 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
 
     [self makeBar];
     _list = [[MGGrid alloc] initWithColumns:@[L(@"Line|number"), L(@"Text")] widths:@[@60, @700] checkable:NO];
+    _list.table.accessibilityLabel = L(@"Find in this file");
     _list.hidden = YES;
     NSLayoutConstraint *height = [_list.heightAnchor constraintEqualToConstant:170];
     height.priority = NSLayoutPriorityDefaultHigh;
@@ -200,6 +201,7 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     BOOL editable = _code.editable;
     MGSyntax *syntax = _code ? _code.syntax : [MGSyntax forFile:_path.lastPathComponent firstLine:[file.text substringToIndex:MIN(file.text.length, 200u)]];
     MGCode *code = [[MGCode alloc] initWithText:file.text syntax:syntax editable:editable];
+    code.view.accessibilityLabel = _path.lastPathComponent;
     code.step = syntax.useTabs ? @"\t" : [MGText indentOf:file.text];
     code.numbers = Setting(@"textNoNumbers"); code.colors = Setting(@"textNoColors"); code.wraps = Setting(@"textNoWrap");
     code.invisibles = [NSUserDefaults.standardUserDefaults boolForKey:@"textInvisibles"];

@@ -130,6 +130,7 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 == Guardare dentro
 # preview eye Visualizzazione rapida e anteprima
 ^quickLook: | Mostra il file in grande senza aprire un’app: immagini, PDF, testo, audio e video. {space} apre e chiude. `N` e `B` passano al file successivo e al precedente.
+^copyImage: | Copia l’immagine stessa, per incollarla in un messaggio o in un documento.
 ^view: | Mostra il testo di un file, anche grande. Audio e video si aprono nel lettore.
 ^togglePreview: | Una colonna che segue il cursore, con immagine o testo, dimensioni e date.
 ^metadata: | Dimensioni, fotocamera, obiettivo, esposizione e data dello scatto.
@@ -238,7 +239,7 @@ Fai clic destro su un file e scegli un colore. Sono i tag del Finder, quindi li 
 # zip archivebox Archivi ZIP
 ^pack: | Crea un archivio nella stessa cartella. I file di più cartelle, per esempio dai risultati di una ricerca, finiscono in un solo archivio.
 ^unpack: | Estrae nell’altro pannello, in una nuova cartella con il nome dell’archivio.
-^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve.
+^browseArchive: | Mostra il contenuto. Estrai solo ciò che ti serve. I nomi con lettere accentate negli archivi vecchi vengono letti correttamente.
 
 # encrypt lock Crittografia
 ^encrypt: | Crea una copia crittografata con estensione .mgenc. L’originale resta, quindi eliminalo tu se non lo vuoi più.
@@ -278,20 +279,29 @@ In una cartella di un repository Git il branch sta accanto al percorso, con il n
 ^gitWindow: | Scegli i file, scrivi che cosa hai cambiato e conferma. Il commit resta su questo Mac finché non lo invii.
 ^gitDiff: | Due versioni affiancate o in una colonna, con le parole modificate evidenziate. `Invio` passa alla differenza successiva. In alto scegli altre versioni.
 ^gitHistory: | Tutti i commit con un grafico dei branch. Cerca per descrizione, autore, testo modificato o numero. Fai clic destro su un commit per confrontarlo o per cominciare lì un branch o un tag.
+^gitPeople: | Mostra accanto a ogni riga chi l’ha modificata per ultimo e quando. Fai clic per vedere il commit.
+^gitPast: | Mostra la cartella com’era in una versione precedente. Puoi sfogliarla, cercarvi e copiarne i file. Sul disco non cambia nulla.
 ^gitOnlyChanged: | Mette tutti i file modificati in un elenco. Lo stesso comando torna indietro.
 ^gitFetch: | Chiede al server che cosa c’è di nuovo. Nessun file cambia.
 ^gitPull: | Porta i nuovi commit dal server nella tua cartella.
 ^gitPush: | Invia i tuoi commit al server.
 ^gitNewBranch: | Comincia una linea di lavoro a sé. In [Branch|git] passi da un branch all’altro.
 | [Find a branch] | A sinistra nella finestra di Git: bastano poche lettere del nome. Con [All people] puoi mostrare solo i branch di una persona.
+| [Put Aside] | Mette da parte le modifiche per dopo e la cartella è pulita. Aspettano nella pagina [Put Aside].
 ^gitWeb: | Apre la pagina del repository nel browser.
 ^gitCopyLink: | Copia l’indirizzo del file su GitHub, per esempio per mandarlo a qualcuno.
+^cloneRepository: | Scarica un repository dal suo indirizzo o ne crea uno nuovo nella cartella attuale.
+^gitProject: | Mette il repository nella barra laterale, con il numero di file modificati e di commit da inviare.
 | [Restore Last Version…] | Fai clic con il tasto destro su un file modificato. Quello attuale va nel Cestino, e {undo:} lo riporta indietro.
+- **Unire**: fai clic destro su un branch e uniscilo al tuo. La finestra dice in anticipo quali file avranno un conflitto. In un conflitto scegli [Take Mine], [Take the Other] o [Take Both], oppure scrivi tu il risultato. [Break Off and Return] riporta allo stato di prima.
+- [Put in Order] sopra la cronologia cambia l’ordine, le descrizioni e il numero dei commit non ancora inviati. Per quelli sul server c’è [Revert Safely…]: crea un nuovo commit che annulla le modifiche.
+- [Only files kept in Git] nella finestra di ricerca esclude ciò che Git ignora. Il campo di ricerca della cronologia trova anche un testo nei file di una versione.
+- **La riga di comando di Git** è in fondo alla finestra Git (`⌘L`). `Tab` accetta un suggerimento, `↑` richiama i comandi precedenti. Prima di un comando che farebbe perdere qualcosa, l’app mostra che cosa esattamente. Qui funziona solo Git; pipe e altri programmi vanno nel Terminale.
 - **Server:** MarGib Files lo interroga solo quando fai clic. Non chiede mai una password: Git usa l’accesso che funziona nel Terminale.
 - **GitHub non ti fa entrare?** Scegli [Sign In with the Browser]. L’app mostra un codice e tu lo scrivi nella pagina di GitHub.
 - **Con una chiave SSH** l’indirizzo del server deve cominciare con `git@`. Cambialo una volta nel Terminale: `git remote set-url origin git@github.com:name/repository.git`
 - **Manca Git su questo Mac?** Fai clic sull’indicazione accanto al percorso e l’app ti aiuta a installarlo.
-- **Modifiche diverse** sul server e su questo Mac non vengono mai mescolate da sole. L’app te lo dice e tu le unisci nel Terminale.
+- **Modifiche diverse** sul server e su questo Mac non vengono mai mescolate da sole. L’app mostra come unirle.
 > Alcuni repository hanno programmi propri. Git li esegue solo dopo che dici di fidarti del repository. Puoi tornare indietro nelle impostazioni.
 
 == L’app

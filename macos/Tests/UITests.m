@@ -4118,8 +4118,44 @@ static void CheckReadable(NSWindow *window, NSString *where) {
     ReadTexts(window.contentView, PictureOf(window), seen, where);
 }
 
+/// What a screen reader says about a control. Nothing means that it can only be guessed.
+static NSString *SpokenName(NSView *v) {
+    id<NSAccessibility> e = [v isKindOfClass:NSControl.class] && ((NSControl *)v).cell ? (id)((NSControl *)v).cell : v;
+    for (id one in @[v, e]) {
+        id title = [one accessibilityTitleUIElement];
+        for (NSString *name in @[[one accessibilityLabel] ?: @"", [one accessibilityTitle] ?: @"", [title respondsToSelector:@selector(stringValue)] ? [title stringValue] : @""]) if (name.length) return name;
+    }
+    return [e respondsToSelector:@selector(accessibilityPlaceholderValue)] ? [e accessibilityPlaceholderValue] : nil;
+}
+
+/// Everything that can be pressed, typed in or chosen from has a name for a screen reader.
+static void CheckNames(NSView *v, NSString *where) {
+    static NSMutableSet<NSString *> *seen;
+    seen = seen ?: [NSMutableSet set];
+    if (v.hidden) return;
+    BOOL text = [v isKindOfClass:NSTextField.class], list = [v isKindOfClass:NSTableView.class], button = [v isKindOfClass:NSButton.class];
+    // The bar between two panes, the numbers of lines and the strip of differences only help the mouse: keys do the same.
+    static NSSet *aids;
+    aids = aids ?: [NSSet setWithArray:MGWords(@"MGSplit MGGitSplit MGGitBar MGNumbers MGDiffStrip")];
+    BOOL own = [NSStringFromClass(v.class) hasPrefix:@"MG"] && ![aids containsObject:NSStringFromClass(v.class)] && ![v isKindOfClass:NSControl.class] && ![v isKindOfClass:NSText.class]
+        && class_getMethodImplementation(v.class, @selector(mouseDown:)) != class_getMethodImplementation(NSView.class, @selector(mouseDown:));
+    BOOL counts = button || list || own || (text && ((NSTextField *)v).editable) || [v isKindOfClass:NSSegmentedControl.class] || [v isKindOfClass:NSSlider.class] || [v isKindOfClass:NSStepper.class]
+        || ([v isKindOfClass:NSTextView.class] && !((NSTextView *)v).fieldEditor) || [v isKindOfClass:NSProgressIndicator.class];
+    if (counts) {
+        checks++;
+        NSString *name = SpokenName(v), *tip = v.toolTip ?: @"";
+        // A name that macOS gives to a symbol by itself says what is drawn, not what it does.
+        BOOL drawn = button && !((NSButton *)v).title.length && ![v isKindOfClass:NSPopUpButton.class];
+        NSString *line = [NSString stringWithFormat:@"%s “%@”%@ tip “%@” %@%@", object_getClassName(v), name ?: @"", drawn ? @" (drawn)" : @"", tip, NSStringFromSize(v.frame.size), text ? [NSString stringWithFormat:@" value “%@”", ((NSTextField *)v).stringValue] : @""];
+        if (getenv("MG_NAMES") && ![seen containsObject:line]) { [seen addObject:line]; printf("NAME %s: %s\n", where.UTF8String, line.UTF8String); }
+        if (!name.length) { failures++; if (![seen containsObject:[line stringByAppendingString:@"!"]]) { [seen addObject:[line stringByAppendingString:@"!"]]; printf("NAMELESS %s: %s in %s\n", where.UTF8String, line.UTF8String, object_getClassName(v.superview)); } }
+    }
+    if (!list) for (NSView *sub in v.subviews) CheckNames(sub, where);
+}
+
 static void CheckFits(NSView *v, NSString *where) {
     static int depth;
+    if (!depth) CheckNames(v, where);
     if (!depth) [v.window layoutIfNeeded];
     if (!depth && v == v.window.contentView && NSProcessInfo.processInfo.environment[@"MG_READ"]) CheckReadable(v.window, where);
     depth++;

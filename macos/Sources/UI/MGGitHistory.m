@@ -16,6 +16,7 @@
     self = [super initWithFrame:frame];
     _view = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, 100, 10)];
     _view.editable = NO;
+    _view.accessibilityLabel = L(@"Description of the commit");
     _view.drawsBackground = NO;
     _view.textContainerInset = NSMakeSize(0, 1);
     _view.textContainer.lineFragmentPadding = 0;

@@ -54,20 +54,23 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 | `⌫` | 前往上一层文件夹。
 | `⇥` | 切换面板。
 | `Home` `End` | 第一行和最后一行。
-| `Esc` | 停止等待没有响应的磁盘或服务器。
+| `Esc` | 停止等待没有响应的磁盘或服务器。也可退出所有子文件夹的列表。
 ^openSelected: | 打开光标所在的文件夹或文件。
 ^goBack: | 返回上一个文件夹。
 ^goForward: | 再次前进。
 ^goUp: | 打开上层文件夹。
 ^goHome: | 打开您的个人文件夹。
 ^editPath: | 键入或粘贴路径，然后按 `↩`。
-^switchPanel: | 将另一面板设为活动面板。
+^switchPanel: | 激活另一个面板。
+^leftDisk: | 为左侧面板列出所有磁盘，边栏隐藏时也可使用。
+^rightDisk: | 右侧面板的同样列表。
 ^sameFolder: | 在另一面板中也打开此文件夹。
 ^swapPanels: | 左侧面板与右侧面板互换。
 ^newTab: | 在同一面板中打开另一个文件夹。
 ^nextTab: | 显示下一个标签页。
 ^previousTab: | 显示上一个标签页。
-^closeTab: | 关闭标签页。
+^closeTab: | 关闭标签页。标签页上的叉号或鼠标中键也可以关闭。最后一个标签页会保留。
+^reopenTab: | 在原位置打开最后关闭的标签页。右键点按标签页也可使用。
 ^refresh: | 重新读取文件夹。通常更改会自动出现。
 ^toggleFlat: | 在一个列表中显示所有子文件夹中的全部文件。配合过滤功能，可以找到磁盘上最大的视频等内容。
 ^openPackage: | 像文件夹一样打开应用程序或其他包。
@@ -117,16 +120,17 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 # create square.and.pencil 创建、重命名与删除
 ^newFolder: | 创建文件夹。
 ^newFile: | 创建空白文本文件。
-^rename: | 更改名称。扩展名不会被选中。
+^rename: | 更改名称。扩展名不在选中范围内。标记多个文件时，会一次更改所有名称。
 ^duplicate: | 在同一文件夹中创建副本。
-^moveToTrash: | 将文件移到废纸篓。您可以在设置中选择先询问。
+^moveToTrash: | 将文件移到废纸篓。您可以在设置中选择先询问。在没有废纸篓的磁盘上，永久删除前会先询问。
 ^deleteForever: | 不经过废纸篓直接删除。始终会先询问，且无法撤销。
 ^undo: | 撤销复制、移动、重命名、新建文件和文件夹，以及移到废纸篓的操作。
 ^redo: | 重新执行已撤销的操作。
 
 == 查看内容
 # preview eye 快速查看与预览
-^quickLook: | 无需打开程序即可放大查看文件：图片、PDF、文本、声音和视频。按 {space} 打开和关闭。
+^quickLook: | 无需打开程序即可放大查看文件：图片、PDF、文本、声音和视频。按 {space} 打开和关闭。`N` 和 `B` 转到下一个和上一个文件。
+^copyImage: | 复制图像本身，以便粘贴到信息或文档中。
 ^view: | 显示文件中的文本，大文件也可以。声音和视频会在播放器中打开。
 ^togglePreview: | 随光标变化的一列，显示图片或文本、尺寸和日期。
 ^metadata: | 尺寸、相机、镜头、曝光以及照片的拍摄日期。
@@ -141,6 +145,7 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 | `,` `.` | 后退或前进一帧
 | `↑` `↓` | 调高、调低音量
 | `M` | 静音
+| `N` `B` | 下一个文件，上一个文件
 | `R` `⇧R` | 旋转画面
 | `C` | 字幕和音轨
 | `G` `H` | 字幕提前或延后半秒
@@ -172,13 +177,19 @@ MarGib Files 并排显示两个文件夹。您可以在一个面板中选择文�
 # phone iphone.gen2 手机中的照片
 !phone
 1. 用数据线连接手机。**iPhone：**解锁并轻点“信任”。**Android：**在 USB 通知中选择“传输照片 (PTP)”。
-2. 选择 [Photos from a Phone…]，或点按边栏中的手机。
-3. 选择文件夹，并可根据需要选择 [A folder for every month]。
-4. 点按 [Copy]。
+2. 选择 [Photos from a Phone…]，或点按边栏中的“[Photo Import]”。
+3. 选择要复制的内容、目标文件夹和 [Folder layout]。
+4. 点按 [Copy and verify]。手机上的内容不会消失。
 ^photosFromPhone: | 从手机或相机复制原件。
+- 点按边栏中的手机，即可像磁盘一样在面板中打开。`Space` 显示文件，`F5` 将其复制到另一个面板。[All photos and videos] 中的绿色对勾表示副本仍在电脑上。
+- [All files] 在一张表中显示所有照片和视频。您可以按名称搜索，按大小、日期、文件夹或 [Without a copy] 过滤，并逐个勾选文件。`Space` 显示文件。
+- 手机旁的 [Choose…] 可从文件夹（例如存储卡）导入照片。
+- Mac 只显示手机中的照片和视频。Android 手机在您选择“传输照片 (PTP)”后才会显示。
 - 文件夹中已有的照片会被跳过，因此您可以随时重复导入。
 - 如果数据线松动或手机自动锁定，复制会等待，然后从同一文件的中断处继续。
-- 最后会显示哪些文件无法复制以及原因。
+- 您可以隐藏窗口或关闭程序。点按边栏中的 [Finish]，复制会从中断处继续。
+- 复制后，每个文件都会从磁盘重新读取，并与手机发送的内容进行比较。[Show the report] 列出每个文件，包括无法复制的文件及其原因。
+- iPhone 会为电脑转换照片。如需原件（复制速度也更快），请在“设置”›“App”›“照片”的“传输到 Mac 或 PC”下选择“保留原片”。
 > 开启 iCloud 照片后，部分原件仅存于 iCloud，无法通过数据线读取。请先在手机上下载。
 
 # cloud icloud 云端文件
@@ -190,7 +201,7 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 !search
 ^search: | 搜索活动文件夹及其中的所有内容。
 - 输入部分名称或通配符（如 `*.pdf`）、文件中的文本，或两者都输入。文本搜索适用于 2 MB 以内的文件。
-- [Go to file] 会打开结果所在的文件夹。
+- [Go to file] 会打开结果所在的文件夹。按 `Space` 可直接显示文件，无需离开列表。
 - [Feed to panel] 会将所有结果放入面板。您可以像处理普通文件一样复制、重命名或删除它们。
 - 列表最多显示 5000 个结果。
 
@@ -200,12 +211,14 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 ^comparePanels: | 用颜色标出两个文件夹之间的差异。
 ^syncFolders: | 列出将要复制的内容及方向。取消勾选不需要的项目，然后确认。
 ^toggleAutoSync: | 每 60 秒重复检查一次，有更改时显示列表。它绝不会自行复制。
-^diffFiles: | 显示两个文本文件之间的差异。请在每个面板中各选择一个。
+^diffFiles: | 显示两个文本文件之间的差异。请在每个面板中各选择一个。按钮可跳到下一处差异。
 - 同步绝不会删除文件。被替换的旧文件会移到废纸篓。
-- 不会比较两侧都存在的子文件夹中的文件。请在两个面板中都打开该子文件夹。
+- 两侧都有的文件夹会逐层检查，并列出其中差异的数量。连按两次即可在两个面板中打开该文件夹。
+- 日期相同但大小不同的文件会列出但不勾选，因为无法得知哪一个是正确的。
+- 在面板显示隐藏文件之前，隐藏文件会被跳过。窗口会说明其中有多少个不同。
 
 # space chart.pie 重复文件与文件夹大小
-^findDuplicates: | 比较两个面板中文件的内容，而不仅是名称。多余的副本可移到废纸篓；每个文件始终会保留一份。
+^findDuplicates: | 比较两个面板中文件的内容，而不仅仅是名称。多余的副本可以移到废纸篓；每个文件始终保留一份。窗口会说明可以释放多少空间。
 ^folderSizes: | 填入所有文件夹的大小。条形图显示哪些内容占用空间最多。
 > 要检查整个文件夹树，请先开启 [All Files in Subfolders] {toggleFlat:}。
 
@@ -225,8 +238,8 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 == 工具与网络
 # zip archivebox ZIP 归档
 ^pack: | 在同一文件夹中创建归档。来自多个文件夹的文件（例如搜索结果）会放入同一个归档。
-^unpack: | 解压缩到与归档同名的新文件夹中。
-^browseArchive: | 显示其中的内容。可以只取出您需要的部分。
+^unpack: | 在另一个面板中解压缩到与归档同名的新文件夹。
+^browseArchive: | 显示其中的内容。可以只取出您需要的部分。旧归档中带有各国文字的名称也能正确读取。
 
 # encrypt lock 加密
 ^encrypt: | 创建扩展名为 .mgenc 的加密副本。原文件会保留，如果不再需要，请自行删除。
@@ -235,19 +248,23 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 在此处加密的文件可以在 Windows 版中打开，反之亦然。
 
 # checksums checkmark.seal 校验和与分割
-^checksums: | 显示 SHA-256 和 MD5，例如用于核对下载的文件。
+^checksums: | 显示 SHA-256 和 MD5，例如用于检查下载的文件。标记多个文件时会显示列表。粘贴校验和，即可知道它属于哪个文件。
 ^createManifest: | 将文件的校验和写入清单。
 ^verifyManifest: | 之后检查文件是否已更改或缺失。适合归档和备份磁盘。
-^splitFile: | 将大文件按您输入的大小分割为多个分卷：.001、.002，依此类推。
+^splitFile: | 将大文件按您输入的大小切分为 .001、.002 等部分。各部分会出现在另一个面板中。
 ^joinFiles: | 将分卷重新合并。请选择第一个，即 .001。
 
 # servers network 服务器
 !servers
-^siteManager: | 保存并打开站点。FTP 和 FTPS 在面板中打开，SFTP 在终端中打开。
+^siteManager: | 保存服务器并在面板中打开：FTP、FTPS 和 SFTP。点按一次显示服务器的信息，连按两次即可连接。
 ^connectSMB: | 打开 Windows 共享文件夹：`\\server\share` 或 `smb://server/share`。
 ^disconnect: | 断开连接。
 - {copyToOther:} 可下载和上传文件及整个文件夹。服务器上的同名文件只有在询问后才会被替换。
 - 仅当您选择 [Remember in the Keychain] 时才会保存密码。普通 FTP 会以未加密方式发送密码，因此如果服务器支持，请选择 FTPS 或 SFTP。
+- 如果 macOS 无法验证 FTPS 服务器的证书，应用会显示其指纹并询问您。只有在您接受后才会发送密码。
+- 服务器的使用方式与其他文件夹相同：可以重命名、搜索、比较、同步和打开归档。服务器没有废纸篓，因此程序会在删除前询问，且删除无法撤销。
+- 打开服务器上的文件，更改并存储：程序会将其发送回服务器。更改前的版本保留在此 Mac 上。
+- 如果连接中断，复制会等待，重新连接后从文件的中断处继续。
 
 # commands terminal 命令行
 ^toggleCommandLine: | 面板下方用于输入命令的一行。`cd folder` 会切换文件夹，其他命令都在终端中运行。
@@ -262,20 +279,29 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 ^gitWindow: | 选择文件，写明您更改了什么，然后提交。推送前，提交仅保留在此 Mac 上。
 ^gitDiff: | 并排或以单列显示两个版本，并标出更改的字词。按 `Return` 前往下一处差异。可在顶部选择其他版本。
 ^gitHistory: | 所有提交及分支图。可按说明、作者、更改的文本或编号查找。右键点按提交可进行比较，或从该处新建分支或标签。
+^gitPeople: | 在每一行旁边显示最后由谁在何时更改。点按即可查看该提交。
+^gitPast: | 显示文件夹在较早版本中的样子。可以浏览、搜索并从中复制。磁盘上的内容不会改变。
 ^gitOnlyChanged: | 将所有已更改的文件放入一个列表。再次使用同一命令可返回。
 ^gitFetch: | 检查服务器上的新内容。不会更改任何文件。
 ^gitPull: | 将服务器上的新提交拉取到您的文件夹。
 ^gitPush: | 将您的提交推送到服务器。
 ^gitNewBranch: | 开始一条独立的工作线。在 [Branch|git] 下可切换分支。
 | [Find a branch] | 位于 Git 窗口左侧：输入名称中任意位置的几个字符即可。[All people] 可只显示某一个人的分支。
+| [Put Aside] | 将更改搁置以备稍后使用，文件夹随之变干净。它们保存在 [Put Aside] 页面中。
 ^gitWeb: | 在浏览器中打开仓库页面。
 ^gitCopyLink: | 复制文件在 GitHub 上的地址，例如用于发送给他人。
+^cloneRepository: | 从指定地址下载仓库，或在当前文件夹中新建一个。
+^gitProject: | 将仓库添加到侧边栏，并显示已更改的文件数和待推送的提交数。
 | [Restore Last Version…] | 右键点按已更改的文件。当前文件会移到废纸篓，按 {undo:} 可恢复。
+- **合并**：右键点按一个分支，将其合并到您的分支。窗口会提前说明哪些文件会有冲突。遇到冲突时，选择 [Take Mine]、[Take the Other] 或 [Take Both]，也可以自己写出结果。[Break Off and Return] 会恢复到之前的状态。
+- 历史记录上方的 [Put in Order] 可以更改尚未推送的提交的顺序、说明和数量。对于已在服务器上的提交，请使用 [Revert Safely…]：它会创建一个撤销这些更改的新提交。
+- 搜索窗口中的 [Only files kept in Git] 会排除 Git 忽略的内容。历史记录的搜索框还可以在某个版本的文件中查找文本。
+- **Git 命令行**位于 Git 窗口底部（`⌘L`）。`Tab` 接受建议，`↑` 返回之前的命令。如果某个命令会造成丢失，程序会先明确显示将丢失什么。这里只运行 Git；管道和其他程序请在终端中使用。
 - **服务器：**MarGib Files 仅在您点按时才检查。它从不询问密码：Git 使用在终端中有效的登录信息。
 - **GitHub 拒绝访问？**请选取 [Sign In with the Browser]。应用会显示一个代码，请在 GitHub 页面上输入。
 - **使用 SSH 密钥时**，服务器地址须以 `git@` 开头。请在终端中更改一次：`git remote set-url origin git@github.com:name/repository.git`
 - **此 Mac 上没有 Git？**点按路径旁的标记，应用会帮助您安装。
-- 服务器与此 Mac 上的**不同更改**绝不会自动合并。应用会提示您，由您在终端中合并。
+- 服务器与此 Mac 上的**不同更改**绝不会自动合并。应用会说明如何合并它们。
 > 有些仓库自带程序。只有在您表示信任该仓库后，Git 才会运行它们。您可以在设置中撤销。
 
 == 应用
@@ -287,14 +313,14 @@ iCloud 云盘、Google Drive、Dropbox 和 OneDrive 在您的 Mac 上设置后�
 | [Typing filters the list] | 关闭时，键入会跳到名称。
 | [Calculate folder sizes automatically] | 使用较慢的网络磁盘时请关闭。
 | [Ask before moving to Trash] | 默认关闭，因为 {undo:} 可以恢复文件。
-| [Copy buffer] | 1 MB 适合大多数磁盘。
+| [Copying speed limit:] | 在较慢的磁盘或网络上为他人留出余量。初始为不限制。
 | [Show Git in folders] | 关闭时，无论是否使用 Git，文件夹的外观都相同。
 ^toggleHidden: | 显示被 macOS 隐藏的文件。
 ^toggleDark: | 在浅色和深色主题之间切换。
 
 # keys keyboard 所有键盘快捷键
 @keys
-Windows 版的操作习惯同样有效：`⌃H`、`⌃Q`、`⌃F`、`⌃R`、`⌃D`、`⌃T` 和 `⌃W`。
+Windows 版的快捷键同样有效，用 `⌃` 代替 Ctrl：`⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`。
 ^shortcuts: | 在带搜索栏的小窗口中显示相同的列表。
 
 # updates arrow.down.app 新版本
@@ -306,7 +332,7 @@ Windows 版的操作习惯同样有效：`⌃H`、`⌃Q`、`⌃F`、`⌃R`、`�
 - 如果出现任何问题，当前版本会保留。
 ^checkForUpdates: | 立即检查。“帮助”菜单中也有此命令。
 | [Look for new versions by itself] | 此开关位于设置中。
-> 更新后，macOS 会再次询问文件夹权限。权限与应用的签名绑定，而签名会随每个版本改变。
+> 从版本 3.2.3 起，更新后会保留对文件夹的访问权限。从更早的版本更新后，macOS 会再询问一次。
 
 # problems lifepreserver 疑问与问题
 **文件夹为空或无法读取。**macOS 对其进行了保护。

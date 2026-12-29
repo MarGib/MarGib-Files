@@ -323,6 +323,14 @@ BOOL MGIsComposing(NSWindow *window) {
     return [text isKindOfClass:NSTextView.class] && text.hasMarkedText;
 }
 
+/// Gives `name` to everything inside that has none yet, for a screen reader. Buttons have words of their own.
+static void Name(NSView *v, NSString *name) {
+    BOOL list = [v isKindOfClass:NSTableView.class], field = [v isKindOfClass:NSTextField.class];
+    if (list || [v isKindOfClass:NSTextView.class] || [v isKindOfClass:NSPopUpButton.class] || [v isKindOfClass:NSStepper.class] || (field && ((NSTextField *)v).editable && !((NSTextField *)v).placeholderString.length))
+        if (!v.accessibilityLabel.length) v.accessibilityLabel = name;
+    if (!list && !field) for (NSView *sub in v.subviews) Name(sub, name);
+}
+
 NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
     NSMutableArray *lines = [NSMutableArray array];
     NSMutableCharacterSet *ends = [NSMutableCharacterSet characterSetWithCharactersInString:@":："];
@@ -336,6 +344,7 @@ NSView *MGCard(NSString *title, NSArray<NSArray *> *rows) {
         if (row.count == 1) { [lines addObject:row[0]]; continue; }   // speaks for itself
         NSTextField *name = MGLabel([row[0] stringByTrimmingCharactersInSet:ends], nil);
         [name setContentCompressionResistancePriority:NSLayoutPriorityRequired forOrientation:NSLayoutConstraintOrientationHorizontal];
+        Name(row[1], name.stringValue);
         NSStackView *line = MGRow(@[name, MGSpacer(), row[1]]);
         [line.heightAnchor constraintGreaterThanOrEqualToConstant:32].active = YES;
         [lines addObject:line];
@@ -387,6 +396,7 @@ NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *c
     if (![content isKindOfClass:NSStackView.class] && ![content isKindOfClass:NSScrollView.class])
         [content.widthAnchor constraintLessThanOrEqualToAnchor:all.widthAnchor constant:-40].active = YES;
     w.contentView = all;
+    Name(content, title);
     MGTheme *theme = MGTheme.current;
     if (theme.dialog) {   // macOS gives a sheet a ground of its own, so it lies on the content
         all.wantsLayer = YES;
@@ -465,6 +475,7 @@ static NSWindow *Prompt(NSWindow *parent, NSString *title, NSString *text, NSStr
     NSTextField *f = secret ? MGSecretField() : MGField(@"", nil, 300);
     f.frame = NSMakeRect(0, 0, 300, 24);
     f.stringValue = value ?: @"";
+    f.accessibilityLabel = title;
     a.accessoryView = f;
     a.window.initialFirstResponder = f;
     Present(a, parent, ^(NSModalResponse r) {

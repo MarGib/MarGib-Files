@@ -238,6 +238,7 @@ static NSString *const BesideKey = @"gitSideBySide";
     [columns setToolTip:one forSegment:0];
     [columns setToolTip:two forSegment:1];
     columns.selectedSegment = self.isBeside;
+    columns.accessibilityLabel = L(@"Columns");
     _head.columns = columns;
     for (NSView *v in @[both[0], _head.swap, both[1], spaces, columns]) [_head addSubview:v];
 

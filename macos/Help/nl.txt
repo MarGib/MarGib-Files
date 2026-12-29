@@ -130,6 +130,7 @@ Eén venster toont alle bestanden die aan beide kanten bestaan, met datum en gro
 == Bekijken
 # preview eye Snelle weergave en voorvertoning
 ^quickLook: | Toont het bestand groot zonder een programma te openen: afbeeldingen, PDF, tekst, geluid en video. {space} opent en sluit de weergave. `N` en `B` gaan naar het volgende en het vorige bestand.
+^copyImage: | Kopieert de afbeelding zelf, om die in een bericht of document te plakken.
 ^view: | Toont de tekst van een bestand, ook van een groot bestand. Geluid en video openen in de speler.
 ^togglePreview: | Een kolom die de cursor volgt, met beeld of tekst, afmetingen en datums.
 ^metadata: | Afmetingen, camera, lens, belichting en de opnamedatum van een foto.
@@ -238,7 +239,7 @@ Klik met de rechtermuisknop op een bestand en kies een kleur. Dit zijn de labels
 # zip archivebox ZIP-archieven
 ^pack: | Maakt een archief in dezelfde map. Bestanden uit meerdere mappen, bijvoorbeeld uit zoekresultaten, komen in één archief.
 ^unpack: | Pakt uit in het andere paneel, in een nieuwe map met de naam van het archief.
-^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt.
+^browseArchive: | Toont wat erin zit. Haal er alleen uit wat je nodig hebt. Namen met bijzondere letters in oude archieven worden goed gelezen.
 
 # encrypt lock Versleuteling
 ^encrypt: | Maakt een versleutelde kopie met de extensie .mgenc. Het origineel blijft staan, dus verwijder het zelf als je het niet meer wilt.
@@ -278,20 +279,29 @@ In een map van een Git-repository staat de branch naast het pad, met het aantal 
 ^gitWindow: | Kies de bestanden, schrijf wat je hebt veranderd en maak de commit. De commit blijft op deze Mac tot je hem verstuurt.
 ^gitDiff: | Twee versies naast elkaar of in één kolom, met de gewijzigde woorden gemarkeerd. `Return` gaat naar het volgende verschil. Bovenaan kies je andere versies.
 ^gitHistory: | Alle commits met een grafiek van de branches. Zoek op beschrijving, auteur, gewijzigde tekst of nummer. Klik met rechts op een commit om te vergelijken of om daar een branch of tag te beginnen.
+^gitPeople: | Toont naast elke regel wie die het laatst wijzigde en wanneer. Klik om de commit te zien.
+^gitPast: | Toont de map zoals die in een oudere versie was. Je kunt erin bladeren, zoeken en eruit kopiëren. Op de schijf verandert niets.
 ^gitOnlyChanged: | Zet alle gewijzigde bestanden in één lijst. Dezelfde opdracht gaat terug.
 ^gitFetch: | Vraagt de server wat er nieuw is. Er verandert geen bestand.
 ^gitPull: | Haalt de nieuwe commits van de server naar je map.
 ^gitPush: | Verstuurt je commits naar de server.
 ^gitNewBranch: | Begint een eigen werklijn. Onder [Branch|git] wissel je tussen branches.
 | [Find a branch] | Links in het venster van Git: een paar letters uit de naam zijn genoeg. Met [All people] toon je alleen de branches van één persoon.
+| [Put Aside] | Legt de wijzigingen weg voor later, zodat de map schoon is. Ze wachten op de pagina [Put Aside].
 ^gitWeb: | Opent de pagina van de repository in de browser.
 ^gitCopyLink: | Kopieert het adres van het bestand op GitHub, bijvoorbeeld om het iemand te sturen.
+^cloneRepository: | Downloadt een repository van het adres, of maakt een nieuwe in de huidige map.
+^gitProject: | Zet de repository in de navigatiekolom, met het aantal gewijzigde bestanden en nog te versturen commits.
 | [Restore Last Version…] | Klik met de rechtermuisknop op een gewijzigd bestand. Het huidige gaat naar de Prullenmand, en {undo:} haalt het terug.
+- **Samenvoegen**: klik met rechts op een branch en voeg hem samen met de jouwe. Het venster zegt vooraf welke bestanden een conflict krijgen. Kies bij een conflict [Take Mine], [Take the Other] of [Take Both], of schrijf het resultaat zelf. [Break Off and Return] brengt de toestand van ervoor terug.
+- [Put in Order] boven de geschiedenis wijzigt de volgorde, de beschrijvingen en het aantal commits die nog niet verstuurd zijn. Voor die op de server is er [Revert Safely…]: dat maakt een nieuwe commit die de wijzigingen terugdraait.
+- [Only files kept in Git] in het zoekvenster laat weg wat Git negeert. Het zoekveld van de geschiedenis vindt ook tekst in de bestanden van een versie.
+- **De opdrachtregel van Git** staat onder in het Git-venster (`⌘L`). `Tab` neemt een suggestie over, `↑` gaat terug naar eerdere opdrachten. Vóór een opdracht waardoor iets verloren gaat, toont de app wat precies. Hier werkt alleen Git; pipes en andere programma’s horen in Terminal.
 - **Server:** MarGib Files raadpleegt hem alleen als je klikt. De app vraagt nooit om een wachtwoord: Git gebruikt de aanmelding die in Terminal werkt.
 - **Laat GitHub je niet binnen?** Kies [Sign In with the Browser]. De app toont een code en die typ je op de pagina van GitHub.
 - **Met een SSH-sleutel** moet het adres van de server met `git@` beginnen. Wijzig het één keer in Terminal: `git remote set-url origin git@github.com:name/repository.git`
 - **Geen Git op deze Mac?** Klik op de aanduiding naast het pad en de app helpt bij het installeren.
-- **Verschillende wijzigingen** op de server en op deze Mac worden nooit vanzelf vermengd. De app meldt het, en jij voegt ze samen in Terminal.
+- **Verschillende wijzigingen** op de server en op deze Mac worden nooit vanzelf vermengd. De app toont hoe je ze samenvoegt.
 > Sommige repository’s hebben eigen programma’s. Git voert ze pas uit als je zegt dat je de repository vertrouwt. In de instellingen kun je dat terugnemen.
 
 == De app

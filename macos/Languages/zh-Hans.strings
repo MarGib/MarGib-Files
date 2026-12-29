@@ -1667,3 +1667,6 @@
 "Opening…" = "正在打开…";
 "There is no repository at this address." = "此地址没有仓库。";
 "Its folder may have been moved or deleted, or the disk is not connected." = "文件夹可能已被移动或删除，或者磁盘未连接。";
+"Columns" = "列";
+"Preview" = "预览";
+"Picture of the sound" = "声音图像";

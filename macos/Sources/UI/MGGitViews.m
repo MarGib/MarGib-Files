@@ -4,6 +4,12 @@
 #import "MGVisuals.h"
 
 @implementation MGGitButton
+/// Without this macOS reads out the name of the symbol.
++ (instancetype)title:(NSString *)title run:(MGBlock)run {
+    MGGitButton *b = [super title:title run:run];
+    b.accessibilityLabel = title;
+    return b;
+}
 - (void)setStressed:(BOOL)on { _stressed = on; self.needsDisplay = YES; }
 - (NSSize)intrinsicContentSize {
     NSSize size = super.intrinsicContentSize;
@@ -32,7 +38,6 @@
 
 MGGitButton *MGGitPush(NSString *title, NSString *symbol, MGBlock run) {
     MGGitButton *b = [MGGitButton title:title run:run];
-    b.accessibilityLabel = title;
     if (symbol) { b.image = MGSymbol(symbol, nil); b.imagePosition = title.length ? NSImageLeading : NSImageOnly; }
     [b setContentCompressionResistancePriority:800 forOrientation:NSLayoutConstraintOrientationHorizontal];
     return b;
@@ -112,6 +117,7 @@ enum { Gap = 7, LeastName = 90 };
         if (!partnerTight && !(self.areTwins && i == 1 && !seen[0].title.length) && all + MIN(name, LeastName) + more + 10 <= width) break;
         all -= b.fittingSize.width;
         b.title = @"";
+        b.toolTip = b.toolTip ?: b.accessibilityLabel;
         b.imagePosition = NSImageOnly;
         all += MAX(32, b.fittingSize.width);
     }

@@ -1667,3 +1667,6 @@
 "Opening…" = "여는 중…";
 "There is no repository at this address." = "이 주소에는 저장소가 없습니다.";
 "Its folder may have been moved or deleted, or the disk is not connected." = "폴더가 이동되었거나 삭제되었거나 디스크가 연결되어 있지 않습니다.";
+"Columns" = "열";
+"Preview" = "미리보기";
+"Picture of the sound" = "소리 그림";

@@ -532,6 +532,7 @@ static NSUInteger LineCount(NSString *text) { return text.length ? MGSplit(text,
             body = view;
         } else if (text) {
             MGCode *code = [[MGCode alloc] initWithText:[text stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"] syntax:[MGSyntax forFile:file.path.lastPathComponent firstLine:nil] editable:NO];
+            code.view.accessibilityLabel = file.path.lastPathComponent;
             code.wraps = NO;
             body = code;
         } else {
