@@ -6,11 +6,11 @@ use super::diff::one_line;
 use super::git::{Desk, Repo};
 use super::gitwindow::{GitWindow, Page};
 use super::icons::Icon;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::tools::button;
 use super::{App, dialogs, label, pictures};
 use gtk::prelude::*;
-use gtk::{gio, glib, pango};
+use gtk::{glib, pango};
 use margib_core::Cancel;
 use margib_core::git::changes::Kind;
 use margib_core::git::conflict::{Conflicted, Merged, Piece, Side, both};
@@ -319,7 +319,7 @@ impl Conflicts {
         let (own, number) = (self.clone(), self.read_number.get());
         spawn(async move {
             let read = move || Ok::<_, margib_core::git::Problem>((repository.standing()?, repository.conflicted()?));
-            let Ok(Ok((standing, files))) = gio::spawn_blocking(read).await else { return };
+            let Ok(Ok((standing, files))) = blocking(read).await else { return };
             if own.read_number.get() == number {
                 own.set(standing, files);
             }
@@ -479,7 +479,7 @@ impl Conflicts {
                 let sides = if merged.is_none() { Some([contents(Side::Mine)?, contents(Side::Other)?]) } else { None };
                 Ok::<_, margib_core::git::Problem>((merged, sides))
             };
-            let Ok(result) = gio::spawn_blocking(read).await else { return };
+            let Ok(result) = blocking(read).await else { return };
             if own.show_number.get() != number {
                 return;
             }

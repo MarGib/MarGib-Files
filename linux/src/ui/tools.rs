@@ -2,11 +2,11 @@
 
 use super::dialogs::{self, Answer};
 use super::panel::Cursor;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::table::{Table, column, number};
 use super::{App, label};
+use gtk::glib;
 use gtk::prelude::*;
-use gtk::{gio, glib};
 use margib_core::archive::{self, Archive, Unpacked};
 use margib_core::history::{self, Step};
 use margib_core::names::{display_name, exists, free_path, size_text};
@@ -102,7 +102,7 @@ impl App {
             }
             glib::ControlFlow::Continue
         });
-        let result = gio::spawn_blocking(move || run(&cancel)).await;
+        let result = blocking(move || run(&cancel)).await;
         self.works.borrow_mut().retain(|w| w.0 != number);
         self.hide_note(number);
         match result {
@@ -234,7 +234,7 @@ impl App {
                         target
                     };
                     let place = folder.clone();
-                    let done = gio::spawn_blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
+                    let done = blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
                     window.child().iter().for_each(|c| c.set_sensitive(true));
                     match done {
                         Ok(Ok(Unpacked { made, skipped })) => {

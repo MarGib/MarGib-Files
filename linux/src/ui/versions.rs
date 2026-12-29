@@ -8,11 +8,11 @@ use super::githistory::short;
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
 use super::split::Split;
-use super::style::{lens, rgba, spawn, theme};
+use super::style::{blocking, lens, rgba, spawn, theme};
 use super::tools::button;
 use super::{App, dialogs, icon_button, label, pictures, set_tip};
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{gdk, glib};
 use margib_core::folder::kind_of;
 use margib_core::git::Repository;
 use margib_core::git::branches::Refs;
@@ -548,7 +548,7 @@ impl Versions {
         let Some(repository) = self.app.repository(repo) else { return };
         spawn(async move {
             let read = move || repository.log(&Filter::default()).and_then(|mut log| log.next(RECENT));
-            if let Ok(Ok(list)) = gio::spawn_blocking(read).await {
+            if let Ok(Ok(list)) = blocking(read).await {
                 own.recent.replace(list.into_iter().map(|c| c.0).collect());
             }
         });

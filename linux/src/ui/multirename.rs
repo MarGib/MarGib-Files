@@ -4,10 +4,9 @@ use super::App;
 use super::dialogs;
 use super::label;
 use super::panel::Cursor;
-use super::style::spawn;
+use super::style::{blocking, spawn};
 use super::table::{Table, column};
 use super::tools::{bottom, button, cancel_button, field, list_of_problems, wide_frame};
-use gtk::gio;
 use gtk::prelude::*;
 use margib_core::folder::kind_of;
 use margib_core::names::display_name;
@@ -63,7 +62,7 @@ pub fn show(app: &Rc<App>) {
             let (app, plan) = (app.clone(), plan());
             window.child().iter().for_each(|c| c.set_sensitive(false));
             spawn(async move {
-                let done = gio::spawn_blocking(move || rename::run(&plan)).await;
+                let done = blocking(move || rename::run(&plan)).await;
                 window.close();
                 let Ok((count, errors)) = done else { return };
                 app.refresh_both(side, Cursor::default()).await;

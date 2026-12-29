@@ -4,7 +4,7 @@ use super::App;
 use super::label;
 use super::panel::Cursor;
 use super::projects::short_problem;
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::table::{Table, column, number};
 use super::tools::{bottom, button, close_button, field, wide_frame};
 use gtk::prelude::*;
@@ -266,7 +266,7 @@ impl Search {
                     None
                 }
             };
-            let problem = gio::spawn_blocking(look).await.ok().flatten();
+            let problem = blocking(look).await.ok().flatten();
             is_over.set(true);
             if let Some(search) = own.upgrade().filter(|_| !cancel.is_set()) {
                 search.show_new(true);

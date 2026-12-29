@@ -2,7 +2,7 @@
 
 use super::icons::Icon;
 use super::menu::{self, Choice, Entry};
-use super::style::{background, spawn};
+use super::style::{background, blocking, spawn};
 use super::{App, fit, icon_button, label, memory, phone, servers, set_tip, split};
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -334,7 +334,7 @@ impl App {
             let paths: Vec<_> = found.iter().map(Disk::asked_path).collect();
             let has_phone = found.iter().any(|d| d.symbol == PHONE);
             let look = move || (paths.into_iter().map(|p| space_of(&p?)).collect::<Vec<_>>(), if has_phone { None } else { usb::phone_on_cable() });
-            let (spaces, charging) = gio::spawn_blocking(look).await.unwrap_or_default();
+            let (spaces, charging) = blocking(look).await.unwrap_or_default();
             app.sidebar.charging.set(charging);
             found.iter_mut().zip(spaces).for_each(|(disk, space)| disk.space = space);
             *app.sidebar.disks.borrow_mut() = found;
