@@ -1054,9 +1054,9 @@ static BOOL Same(NSArray<MGItem *> *a, NSArray<MGItem *> *b) {
         [self load:[MGPlace path:p] record:NO select:nil keep:NO];
         return;
     }
-    // A version that is not there any more: the folder of today, at the start without a word.
+    // A version that is not there any more: the folder of today, when a tab is opened again.
     NSString *instead = [place.space respondsToSelector:@selector(instead:)] ? [place.space instead:place.path] : nil;
-    if (instead && !_all) { [self load:[MGPlace path:instead] record:NO select:nil keep:NO]; return; }
+    if (instead && (!_all || [place isSameAs:self.place])) { [self load:[MGPlace path:instead] record:NO select:nil keep:NO]; return; }
     if (!_all) [self show:@[[MGItem parentItemForDirectory:place.path remote:place.space != nil]] select:nil keep:NO];
     [self showStatus];
     [self placeChanged];

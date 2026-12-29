@@ -260,6 +260,7 @@ Soubory zašifrované zde se otevřou ve verzi pro Windows a naopak.
 ^disconnect: | Ukončí připojení.
 - {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.
 - Hesla se ukládají, jen když zvolíte [Remember in the Keychain]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
+- Když macOS nemůže ověřit certifikát serveru FTPS, aplikace ukáže jeho otisk a zeptá se. Heslo se odešle, až když souhlasíte.
 - Server funguje jako každá jiná složka: můžete na něm přejmenovávat, hledat, porovnávat, synchronizovat a otevírat archivy. Nemá koš, proto se program před smazáním zeptá a vrátit to nejde.
 - Otevřete soubor na serveru, změňte ho a uložte: program ho pošle zpět. Předchozí verze zůstane na tomto Macu.
 - Když se spojení přeruší, kopírování počká, znovu se připojí a pokračuje uprostřed souboru.

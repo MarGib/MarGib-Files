@@ -1264,3 +1264,10 @@
 "%@: the content is not in this repository." = "%@：内容不在此仓库中。";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "在网络磁盘上，链接可能看起来像文件夹。这种情况下，它指向的文件也会丢失。";
 "Move: %@?" = "移动：%@？";
+"Issued to: %@" = "颁发给：%@";
+"Valid until: %@" = "有效期至：%@";
+"The certificate of the server is not trusted." = "服务器的证书不受信任。";
+"macOS cannot verify the certificate of %@." = "macOS 无法验证 %@ 的证书。";
+"The certificate of %@ is not the one you accepted before." = "%@ 的证书与你之前接受的不同。";
+"Trust this certificate" = "信任此证书";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "可能有其他计算机在冒充此服务器。仅当指纹与服务器所有者提供的一致时才继续。";

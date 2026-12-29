@@ -260,6 +260,7 @@ Bestanden die hier zijn versleuteld, openen in de Windows-versie en omgekeerd.
 ^disconnect: | Verbreekt de verbinding.
 - {copyToOther:} downloadt en uploadt bestanden en hele mappen. Bestanden met dezelfde naam op de server worden pas na een vraag vervangen.
 - Wachtwoorden worden alleen bewaard als je [Remember in the Keychain] kiest. Gewoon FTP verstuurt ze onversleuteld, kies dus FTPS of SFTP als de server dat biedt.
+- Als macOS het certificaat van een FTPS-server niet kan controleren, toont de app de vingerafdruk en vraagt ze het je. Je wachtwoord wordt pas verstuurd als je akkoord gaat.
 - Een server werkt als elke andere map: je kunt er namen wijzigen, zoeken, vergelijken, synchroniseren en archieven openen. Hij heeft geen prullenmand, dus het programma vraagt het voor het verwijderen, en dat is niet terug te draaien.
 - Open een bestand op de server, wijzig en bewaar het: het programma stuurt het terug. De vorige versie blijft op deze Mac.
 - Valt de verbinding weg, dan wacht het kopiëren, maakt het opnieuw verbinding en gaat het midden in het bestand verder.

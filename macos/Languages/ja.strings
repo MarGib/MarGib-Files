@@ -1264,3 +1264,10 @@
 "%@: the content is not in this repository." = "%@: 内容はこのリポジトリにありません。";
 "On a network disk, a link can look like a folder. Then the files that it leads to are gone, too." = "ネットワークディスクでは、リンクがフォルダーのように見えることがあります。その場合、リンク先のファイルも失われます。";
 "Move: %@?" = "%@を移動しますか？";
+"Issued to: %@" = "発行先: %@";
+"Valid until: %@" = "有効期限: %@";
+"The certificate of the server is not trusted." = "サーバーの証明書は信頼されていません。";
+"macOS cannot verify the certificate of %@." = "macOS は %@ の証明書を確認できません。";
+"The certificate of %@ is not the one you accepted before." = "%@ の証明書は、以前に承認したものと異なります。";
+"Trust this certificate" = "この証明書を信頼";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "別のコンピューターがこのサーバーになりすましている可能性があります。フィンガープリントがサーバーの管理者から知らされたものと同じ場合にのみ続けてください。";

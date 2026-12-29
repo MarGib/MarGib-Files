@@ -1266,3 +1266,10 @@
 "A version from the past can only be read." = "Una versión del pasado solo se puede leer.";
 "%@: the content is on the LFS server and not in this repository." = "%@: el contenido está en el servidor LFS y no en este repositorio.";
 "%@: the content is not in this repository." = "%@: el contenido no está en este repositorio.";
+"Issued to: %@" = "Emitido para: %@";
+"Valid until: %@" = "Válido hasta: %@";
+"The certificate of the server is not trusted." = "El certificado del servidor no es de confianza.";
+"macOS cannot verify the certificate of %@." = "macOS no puede comprobar el certificado de %@.";
+"The certificate of %@ is not the one you accepted before." = "El certificado de %@ no es el que aceptaste antes.";
+"Trust this certificate" = "Confiar en este certificado";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Otro equipo podría hacerse pasar por este servidor. Continúa solo si la huella es igual a la que da el propietario del servidor.";

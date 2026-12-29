@@ -598,15 +598,55 @@ enum { WorthResuming = 5 << 20 };
 
 #pragma mark - FTP and FTPS
 
-@implementation MGFtpServer { BOOL _entered; NSObject *_asking; }
+@implementation MGFtpServer { BOOL _entered, _sure; NSObject *_asking; }
 - (instancetype)init { if ((self = [super init])) _asking = [NSObject new]; return self; }
 
 - (BOOL)isConnected { return _entered; }
 - (BOOL)exactDates { return NO; }
-- (void)disconnect { _entered = NO; [super disconnect]; }
+- (void)disconnect { _entered = _sure = NO; [super disconnect]; }
+
+/// The same, and sure of its certificate.
+- (MGSite *)ready:(NSError **)error {
+    MGSite *site = [self known:error];
+    if (!site || _sure || ![site.protocol isEqualToString:@"FTPS"]) return site;
+    // The certificate comes first. Only a list asks about it without this.
+    NSError *e = [MGRemote command:@[] on:site];
+    if ([self asks:e site:site cancelled:nil error:&e]) e = [MGRemote command:@[] on:site];
+    if (e) NOTHING([self noted:e]);
+    _sure = YES;
+    return site;
+}
+
+static BOOL IsCertificate(NSError *e) { return [e.domain isEqualToString:MGSftpDomain] && e.code == MGSftpCertificate; }
+
+/// Shows a certificate that macOS cannot check. YES when it is to be tried again.
+- (BOOL)asks:(NSError *)problem site:(MGSite *)site cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
+    void (^ask)(MGServer *, MGQuestion *) = MGServer.ask;
+    if (error) *error = problem;
+    if (!IsCertificate(problem) || !ask) return NO;
+    @synchronized (_asking) {
+        // While this thread waited, another one may have got the answer.
+        NSError *now = [MGRemote command:@[] on:site];
+        if (!IsCertificate(now)) return YES;
+        MGCertificate *c = [MGCertificate of:site cancelled:cancelled];
+        if (!c) return NO;
+        if (c.isAnother && [MGCertificate isKnown:site]) return YES;
+        NSMutableArray<NSString *> *lines = [NSMutableArray array];
+        if (c.name.length) [lines addObject:[NSString stringWithFormat:L(@"Issued to: %@"), c.name]];
+        if (c.end) [lines addObject:[NSString stringWithFormat:L(@"Valid until: %@"), [NSDateFormatter localizedStringFromDate:c.end dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterNoStyle]]];
+        MGQuestion *q = [[MGQuestion alloc] initWithCertificate:c.fingerprint of:site.host text:[lines componentsJoinedByString:@"\n"] changed:c.isAnother];
+        dispatch_semaphore_t said = dispatch_semaphore_create(0);
+        __block BOOL good = NO;
+        [q onAnswer:^(NSString *answer) { good = [answer isEqualToString:@"yes"]; dispatch_semaphore_signal(said); }];
+        ask(self, q);
+        while (dispatch_semaphore_wait(said, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5))) if (cancelled && cancelled()) [q answer:nil];
+        if (good) [c accept];
+        return good;
+    }
+}
 
 /// The site with its password; the user is asked for one that is missing or wrong. nil when the server has refused before.
-- (MGSite *)ready:(NSError **)error {
+- (MGSite *)known:(NSError **)error {
     if (self.refused) NOTHING(self.refused);
     // Nobody has told the password yet, for example after a bookmark was clicked.
     @synchronized (_asking) {
@@ -629,6 +669,7 @@ enum { WorthResuming = 5 << 20 };
 
 - (NSError *)noted:(NSError *)e {
     if (e.code == MGSftpWrongLogin && [e.domain isEqualToString:MGSftpDomain]) { self.refused = e; self.site.password = nil; }
+    if (IsCertificate(e)) _sure = NO;
     return e;
 }
 
@@ -639,12 +680,13 @@ enum { WorthResuming = 5 << 20 };
 }
 
 - (NSMutableArray<MGItem *> *)list:(NSString *)path cancelled:(BOOL (^)(void))cancelled error:(NSError **)error {
-    MGSite *site = [self ready:error];
+    MGSite *site = [self known:error];
     if (!site) return nil;
     NSError *e;
     NSMutableArray *items = [MGRemote list:path on:site cancelled:cancelled error:&e];
+    if (!items && [self asks:e site:site cancelled:cancelled error:&e]) items = [MGRemote list:path on:site cancelled:cancelled error:&e];
     if (!items) NOTHING([self noted:e]);
-    _entered = YES;
+    _entered = _sure = YES;
     return items;
 }
 

@@ -260,6 +260,7 @@ Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
 - As senhas só são salvas se você escolher [Remember in the Keychain]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
+- Quando o macOS não consegue verificar o certificado de um servidor FTPS, o aplicativo mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
 - Um servidor funciona como qualquer outra pasta: você pode renomear, buscar, comparar, sincronizar e abrir arquivos compactados nele. Ele não tem Lixo, então o programa pergunta antes de excluir, e isso não pode ser desfeito.
 - Abra um arquivo do servidor, altere e salve: o programa o envia de volta. A versão anterior fica neste Mac.
 - Se a conexão cair, a cópia espera, conecta de novo e continua no meio do arquivo.

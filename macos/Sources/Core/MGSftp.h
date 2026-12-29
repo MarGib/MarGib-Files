@@ -10,7 +10,7 @@ typedef NS_ENUM(NSInteger, MGSftpCode) {
     MGSftpExists = 100, MGSftpNotEmpty,       // what the server only calls a failure
     MGSftpElsewhere,                          // maybe a link to another folder
     MGSftpLost = 200, MGSftpCancelled,
-    MGSftpWrongLogin = 300, MGSftpChangedKey, MGSftpUnknownKey, MGSftpNoServer, MGSftpNoFiles,   // why there is no connection
+    MGSftpWrongLogin = 300, MGSftpChangedKey, MGSftpUnknownKey, MGSftpNoServer, MGSftpNoFiles, MGSftpCertificate,   // why there is no connection
 };
 
 typedef struct {

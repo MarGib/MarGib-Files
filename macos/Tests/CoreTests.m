@@ -956,8 +956,33 @@ static void TestRemote(void) {
         if ([protocol isEqualToString:@"FTPS"] && space == plain) {
             space = [MGServerSpace of:[MGServer of:secret]];
             NSError *stranger = nil;
-            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && stranger, @"a certificate nobody knows");
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && stranger.code == MGSftpCertificate, @"a certificate nobody knows");
+            // The user is asked before anybody signs in. "No" is asked again the next time.
+            __block int asked = 0;
+            __block NSString *answer = nil;
+            __block MGQuestion *last;
+            int logins = [[NSString alloc] initWithData:[plain.server start:@"/logins" length:9 error:nil] encoding:NSUTF8StringEncoding].intValue;
+            MGServer.ask = ^(MGServer *s, MGQuestion *q) { asked++; last = q; [q answer:answer]; };
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && stranger.code == MGSftpCertificate && asked == 1);
+            CHECK(last.kind == MGAsksCertificate && !last.changed && last.fingerprint.length == 95 && [last.host isEqualToString:site.host], @"%@", last.fingerprint);
+            EQUAL(@([[NSString alloc] initWithData:[plain.server start:@"/logins" length:9 error:nil] encoding:NSUTF8StringEncoding].intValue), @(logins + 1));
+            NSString *sum = [[NSString alloc] initWithData:[MGProcess run:@"/usr/bin/openssl" arguments:@[@"x509", @"-noout", @"-sha256", @"-fingerprint", @"-in", @(certificate)] folder:nil input:nil].output encoding:NSUTF8StringEncoding];
+            CHECK([sum containsString:last.fingerprint], @"%@", sum);
+            // Another one than before: said so, and nothing is sent to it.
+            NSString *place = [NSString stringWithFormat:@"%@:%s", site.host, port];
+            [NSUserDefaults.standardUserDefaults setObject:@{ place: @"sha256//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" } forKey:@"certificates"];
+            CHECK(![space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 2 && last.changed);
+            CHECK(![space.server makeFolder:@"/never" error:&stranger] && stranger.code == MGSftpCertificate && asked == 3);
+            // One that macOS knows itself needs no question.
             setenv("CURL_CA_BUNDLE", certificate, 1);
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 3 && ![NSUserDefaults.standardUserDefaults dictionaryForKey:@"certificates"].count, @"%@", stranger);
+            unsetenv("CURL_CA_BUNDLE");
+            [space.server disconnect];
+            space.server.site.password = site.password;
+            answer = @"yes";
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 4, @"%@", stranger);
+            CHECK([space list:space.key flat:NO cancelled:nil error:&stranger] && asked == 4);
+            MGServer.ask = nil;
         }
         for (NSString *name in @[@"a.bin", @"b.bin"]) command([NSString stringWithFormat:@"*DELE %@/%@", folder, name]);
         CHECK(!upload(@[P(@"f/old/a.bin")], folder).errorCount);
@@ -977,6 +1002,31 @@ static void TestRemote(void) {
     // A new file that was not finished is gone, too.
     job = go(@[P(@"f/new")], [space outside:@"/slow"], MGConflictReplace, NO, ^BOOL(MGJob *j) { return Names([space list:[space outside:@"/slow/new"] flat:NO cancelled:nil error:nil]).count > 0; });
     EQUAL(there(@"/slow/new"), @"");
+    // The connection breaks twice within a large file. Then it goes on where it was, or from the beginning when the server cannot.
+    NSMutableData *much = [NSMutableData dataWithLength:14000000];
+    arc4random_buf(much.mutableBytes, much.length);
+    MakeFolder(@"f/much");
+    [much writeToFile:P(@"f/much/a.bin") atomically:NO];
+    NSData *(^bytes)(NSString *) = ^(NSString *path) { return [plain.server start:path length:20000000 error:nil]; };
+    int64_t (^count)(void) = ^int64_t { return [[NSString alloc] initWithData:bytes(@"/count") encoding:NSUTF8StringEncoding].longLongValue; };
+    for (NSString *folder in @[@"/breaks", @"/rough"]) {
+        BOOL good = [folder isEqualToString:@"/breaks"];
+        count();
+        job = go(@[P(@"f/much/a.bin")], [space outside:folder], MGConflictReplace, NO, nil);
+        CHECK(job.errorCount == 0 && job.state == MGJobDone, @"%@: %@", folder, job.detail);
+        int64_t went = count();
+        CHECK(went >= 14000000 && went < (good ? 15000000 : 40000000), @"%@: %lld", folder, went);
+        NSString *to = [@"f/got" stringByAppendingString:folder];
+        MakeFolder(to);
+        count();
+        job = go(@[[space outside:[folder stringByAppendingString:@"/a.bin"]]], P(to), MGConflictReplace, NO, nil);
+        CHECK(!job.errorCount && job.state == MGJobDone, @"%@: %@", folder, job.detail);
+        went = count();
+        CHECK(went >= 14000000 && went < (good ? 15000000 : 40000000), @"%@: %lld", folder, went);
+        CHECK([[NSData dataWithContentsOfFile:P([to stringByAppendingString:@"/a.bin"])] isEqual:much]);
+        NSString *listed = [[NSString alloc] initWithData:[MGProcess run:@"/usr/bin/curl" arguments:@[@"-sq", @"-u", @"user:p\"a\\ss", [NSString stringWithFormat:@"ftp://127.0.0.1:%s%@/", port, folder]] folder:nil input:nil].output encoding:NSUTF8StringEncoding];
+        CHECK(![listed containsString:@".mg-"], @"%@", listed);
+    }
     // What only the owner may read stays that way, and what arrives is what was sent.
     for (MGServerSpace *one in certificate ? @[plain, space] : @[plain]) {
         space = one;

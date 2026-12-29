@@ -260,6 +260,7 @@ Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 ^disconnect: | Met fin à la connexion.
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
 - Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the Keychain]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
+- Si macOS ne peut pas vérifier le certificat d’un serveur FTPS, l’app montre son empreinte et demande. Votre mot de passe n’est envoyé qu’après votre accord.
 - Un serveur fonctionne comme n’importe quel dossier : vous pouvez y renommer, chercher, comparer, synchroniser et ouvrir des archives. Il n’a pas de corbeille : le programme demande donc avant de supprimer, et c’est irréversible.
 - Ouvrez un fichier du serveur, modifiez-le et enregistrez : le programme le renvoie. La version précédente reste sur ce Mac.
 - Si la connexion est coupée, la copie attend, se reconnecte et reprend au milieu du fichier.

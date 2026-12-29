@@ -260,6 +260,7 @@ I file crittografati qui si aprono nella versione per Windows e viceversa.
 ^disconnect: | Chiude la connessione.
 - {copyToOther:} scarica e carica file e cartelle intere. I file con lo stesso nome sul server vengono sostituiti solo dopo una domanda.
 - Le password vengono salvate solo se scegli [Remember in the Keychain]. L’FTP semplice le invia in chiaro: scegli FTPS o SFTP se il server lo permette.
+- Se macOS non può verificare il certificato di un server FTPS, l’app ne mostra l’impronta e chiede. La password viene inviata solo dopo il tuo consenso.
 - Un server funziona come qualsiasi altra cartella: puoi rinominare, cercare, confrontare, sincronizzare e aprire archivi. Non ha un Cestino, quindi il programma chiede prima di eliminare, e non si può annullare.
 - Apri un file sul server, modificalo e salvalo: il programma lo rimanda indietro. La versione precedente resta su questo Mac.
 - Se la connessione cade, la copia aspetta, si ricollega e riprende a metà del file.

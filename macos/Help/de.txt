@@ -260,6 +260,7 @@ Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 ^disconnect: | Beendet die Verbindung.
 - {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
 - Passwörter werden nur gesichert, wenn du [Remember in the Keychain] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
+- Kann macOS das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
 - Ein Server verhält sich wie jeder andere Ordner: Du kannst dort umbenennen, suchen, vergleichen, synchronisieren und Archive öffnen. Er hat keinen Papierkorb. Deshalb fragt das Programm vor dem Löschen, und das lässt sich nicht widerrufen.
 - Öffne eine Datei auf dem Server, ändere und sichere sie: Das Programm schickt sie zurück. Die bisherige Version bleibt auf diesem Mac.
 - Bricht die Verbindung ab, wartet das Kopieren, verbindet sich neu und geht mitten in der Datei weiter.

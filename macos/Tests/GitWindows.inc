@@ -118,7 +118,7 @@ static MGItem *Row(MGPanel *panel, NSString *name) {
 static MGGitPill *PillOf(MGPanel *panel) { return Find(panel, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitPill.class]; }); }
 static NSButton *ButtonIn(NSWindow *w, NSString *title) { return Find(w.contentView, ^BOOL(NSView *v) { return [v isKindOfClass:NSButton.class] && !v.hiddenOrHasHiddenAncestor && [((NSButton *)v).title isEqualToString:title]; }); }
 static NSMenuItem *GitItem(NSString *action) { for (NSMenuItem *i in app.gitMenu.itemArray) if (i.action == NSSelectorFromString(action)) return i; return nil; }
-static BOOL Allowed(NSString *action) { return [app validateMenuItem:GitItem(action)]; }
+static BOOL Allowed(NSString *action) { return [app validateMenuItem:GitItem(action) ?: [[NSMenuItem alloc] initWithTitle:action action:NSSelectorFromString(action) keyEquivalent:@""]]; }
 
 static void TestGitReasons(MGGitRepo *repo, NSWindow *w, NSString *code);
 static void TestGitHistory(void);
@@ -352,9 +352,10 @@ static void TestGitPast(MGGitRepo *repo) {
     // A version that is gone leads to the folder of today.
     [now newTab:[MGGitSpace pathOf:@"" in:root commit:@"0123456789012345678901234567890123456789" called:@"gone"]];
     UNTIL([now.path isEqualToString:root]);
+    [app panelBecameActive:now];
     [NSApp sendAction:@selector(closeTab:) to:app from:nil];
     [past go:root];
-    UNTIL([past.path isEqualToString:root]);
+    UNTIL([past.path isEqualToString:root.stringByStandardizingPath]);
 }
 
 static void TestGitHistory(void) {

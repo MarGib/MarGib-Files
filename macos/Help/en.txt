@@ -260,6 +260,7 @@ Files encrypted here open in the Windows version, and the other way round.
 ^disconnect: | Ends the connection.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
 - Passwords are saved only if you choose [Remember in the Keychain]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
+- When macOS cannot verify the certificate of an FTPS server, the app shows its fingerprint and asks. Your password is sent only after you accept it.
 - A server works like any other folder: you can rename, search, compare, synchronize and open archives on it. It has no Trash, so the program asks before it deletes, and that cannot be undone.
 - Open a file on the server, change it and save: the program sends it back. The version from before stays on this Mac.
 - If the connection breaks, copying waits, connects again and goes on in the middle of the file.

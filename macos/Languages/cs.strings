@@ -1266,3 +1266,10 @@
 "A version from the past can only be read." = "Verzi z minulosti lze jen číst.";
 "%@: the content is on the LFS server and not in this repository." = "%@: obsah je na serveru LFS, ne v tomto repozitáři.";
 "%@: the content is not in this repository." = "%@: obsah v tomto repozitáři není.";
+"Issued to: %@" = "Vydáno pro: %@";
+"Valid until: %@" = "Platný do: %@";
+"The certificate of the server is not trusted." = "Certifikát serveru není důvěryhodný.";
+"macOS cannot verify the certificate of %@." = "macOS nemůže ověřit certifikát serveru %@.";
+"The certificate of %@ is not the one you accepted before." = "Certifikát serveru %@ není ten, který jste dříve přijali.";
+"Trust this certificate" = "Důvěřovat tomuto certifikátu";
+"Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Jiný počítač se může za tento server vydávat. Pokračujte jen tehdy, když se otisk shoduje s tím od vlastníka serveru.";
