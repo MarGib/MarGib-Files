@@ -1,7 +1,8 @@
 //! Files out of a place, written to a disk. What the place says about names and links is not trusted: nothing is
 //! written outside of the target, nothing goes through a link, and nothing that is there is lost.
 
-use super::{Choice, Conflict, Run};
+use super::{Finder, Run};
+use crate::conflicts::Decision;
 use crate::disks::{is_near, space};
 use crate::files::{part_path, rename_new};
 use crate::folder::{Folder, with_path};
@@ -17,7 +18,7 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::os::unix::ffi::OsStringExt;
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -37,7 +38,7 @@ struct Wanted {
     modified: i64,
     is_program: bool,
     is_link: bool,
-    meets_old: bool,
+    decision: Option<Decision>,
 }
 
 /// The folder in which the last file was written, because the next one often goes there too.
@@ -77,7 +78,6 @@ impl Run<'_> {
         let paths: Vec<PathBuf> = job.sources.iter().map(|s| s.from.clone()).collect();
         let targets: HashMap<&Path, &Path> = job.sources.iter().map(|s| (s.from.as_path(), s.to.as_path())).collect();
         let list = place.everything(&paths, &job.cancel)?;
-        let mut open = Open { root: rustix::fs::openat(CWD, &job.target, OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC, Mode::empty())?, last: None };
 
         let mut wanted: HashMap<u32, Wanted> = HashMap::new();
         let mut folders = Vec::new();
@@ -95,13 +95,22 @@ impl Run<'_> {
                 continue;
             }
             let is_program = item.mode & 0o111 != 0 && !item.is_link;
-            wanted.insert(n as u32, Wanted { to, size: item.size(), modified: item.modified, is_program, is_link: item.is_link, meets_old: false });
+            if !job.only.is_empty() && !job.only.matches(&list.name(item), (item.size() >= 0).then(|| item.size()), Some(item.modified)) {
+                continue;
+            }
+            wanted.insert(n as u32, Wanted { to, size: item.size(), modified: item.modified, is_program, is_link: item.is_link, decision: None });
         }
         self.total = wanted.values().map(|w| w.size.max(0)).fold(0, i64::saturating_add);
         self.files = wanted.len();
         self.check_room(self.total)?;
-        let choice = self.ask_about(&list, &mut wanted)?;
+        if !job.only.is_empty() {
+            let needed: HashSet<&Path> = wanted.values().flat_map(|w| w.to.ancestors().skip(1)).collect();
+            folders.retain(|(_, to, _)| needed.contains(to.as_path()));
+        }
+        self.ask_about(&list, &mut wanted, &mut folders)?;
         self.started = std::time::Instant::now();
+        self.make_target()?;
+        let mut open = Open { root: rustix::fs::openat(CWD, &job.target, OFlags::PATH | OFlags::DIRECTORY | OFlags::CLOEXEC, Mode::empty())?, last: None };
 
         for (from, to, _) in &folders {
             job.cancel.check()?;
@@ -127,9 +136,8 @@ impl Run<'_> {
             self.go_on()?;
             let before = self.done;
             let result = self.enter(&mut open, file.to.parent().unwrap_or(Path::new("")));
-            let result = result.and_then(|folder| {
-                self.land(None, &job.target.join(&file.to), file.modified, file.meets_old, choice, |run, to, replace| run.write(folder, to, replace, &file, from, &path))
-            });
+            let result =
+                result.and_then(|folder| self.land(None, &job.target.join(&file.to), file.decision, |run, to, replace| run.write(folder, to, replace, &file, from, &path)));
             self.end_one(&path, before, file.size.max(0), result.map(|to| to.map(|to| Step::Made { to, bin: None })))
         });
         match result {
@@ -141,7 +149,7 @@ impl Run<'_> {
             let before = self.done;
             let result = if stays_inside(&file.to, &target) {
                 self.enter(&mut open, file.to.parent().unwrap_or(Path::new(""))).and_then(|folder| {
-                    self.land(None, &job.target.join(&file.to), file.modified, file.meets_old, choice, |_, to, replace| {
+                    self.land(None, &job.target.join(&file.to), file.decision, |_, to, replace| {
                         let part = name_in(folder, Path::new(part_path(to).file_name().unwrap_or_default()));
                         std::os::unix::fs::symlink(&target, &part)?;
                         settle(&part, &name_in(folder, Path::new(to.file_name().unwrap_or_default())), replace)
@@ -180,24 +188,33 @@ impl Run<'_> {
         Ok(())
     }
 
-    fn ask_about(&mut self, list: &Folder, wanted: &mut HashMap<u32, Wanted>) -> Result<Choice> {
-        let mut conflicts = Vec::new();
-        let mut order: Vec<_> = wanted.iter_mut().collect();
+    fn ask_about(&mut self, list: &Folder, wanted: &mut HashMap<u32, Wanted>, folders: &mut Vec<(PathBuf, PathBuf, i64)>) -> Result<()> {
+        let target = &self.job.target;
+        let mut finder = Finder::default();
+        let mut found: Vec<_> = folders.iter().filter_map(|(from, to, modified)| Some((None, finder.meet(|| from.clone(), &target.join(to), true, 0, *modified)?))).collect();
+        let mut order: Vec<_> = wanted.iter().collect();
         order.sort_unstable_by_key(|(n, _)| **n);
-        let mut taken = HashSet::new();
-        for (n, file) in order {
-            let to = self.job.target.join(&file.to);
-            let Ok(there) = to.symlink_metadata() else { continue };
-            // Archives can repeat names, and the second file must not replace the first
-            if !taken.insert(to.clone()) {
-                continue;
+        found.extend(order.into_iter().filter_map(|(n, file)| {
+            let from = || list.path_of(&list.items[*n as usize]);
+            Some((Some(*n), finder.meet(from, &target.join(&file.to), false, file.size, file.modified)?))
+        }));
+        found.sort_by(|a, b| a.1.to.cmp(&b.1.to));
+        let (numbers, conflicts): (Vec<_>, Vec<_>) = found.into_iter().unzip();
+        let (decisions, detours) = self.choose(conflicts)?;
+        for (n, decision) in numbers.into_iter().zip(decisions) {
+            if let Some(file) = n.and_then(|n| wanted.get_mut(&n)) {
+                file.decision = Some(decision);
             }
-            file.meets_old = true;
-            let from = list.path_of(&list.items[*n as usize]);
-            conflicts.push(Conflict { from, to, from_size: file.size, to_size: there.len() as i64, from_time: file.modified, to_time: there.mtime() });
         }
-        conflicts.sort_by(|a, b| a.to.cmp(&b.to));
-        self.choose(conflicts)
+        if let Some(detours) = detours {
+            let turn = |to: &mut PathBuf| {
+                let new = detours.target(target.join(&to)).and_then(|new| Some(new.strip_prefix(target).ok()?.to_path_buf()));
+                new.map(|new| *to = new).is_some()
+            };
+            wanted.retain(|_, file| turn(&mut file.to));
+            folders.retain_mut(|(_, to, _)| turn(to));
+        }
+        Ok(())
     }
 
     /// Opens a folder of the target and makes it when it is not there. A link in its place is not followed.

@@ -12,6 +12,7 @@ mod columns;
 mod commands;
 mod compare;
 mod complete;
+mod conflicts;
 mod convert;
 mod dialogs;
 mod diff;

@@ -5,6 +5,7 @@ use crate::ui::dialogs;
 use crate::ui::style::{background, spawn};
 use gtk::prelude::*;
 use margib_core::archives::place as archives;
+use margib_core::conflicts::{Conflict, Decision};
 use margib_core::disks::space;
 use margib_core::folder::{SharedFolder, kind_of};
 use margib_core::names::{display_name, exists, size_text};
@@ -15,7 +16,7 @@ use margib_core::phone::task::memo;
 use margib_core::phone::{Item, Trouble};
 use margib_core::place::{self, Place, cache};
 use margib_core::text::{t, tf};
-use margib_core::transfer::{Choice, Conflict, Job};
+use margib_core::transfer::Job;
 use margib_core::{Cancel, Error, Result};
 use std::collections::VecDeque;
 use std::fs::{self, File};
@@ -95,7 +96,10 @@ fn plan(phone: &PhonePlace, paths: &[PathBuf], order: &Order, target: &Path, can
         let old = to.symlink_metadata().ok().filter(|m| m.is_file())?;
         use std::os::unix::fs::MetadataExt;
         let from = Path::new(phone.key()).join(&item.path);
-        Some((n, Conflict { from, to, from_size: item.size as i64, to_size: old.len() as i64, from_time: item.modified, to_time: old.mtime() }))
+        Some((
+            n,
+            Conflict { from, to, from_size: item.size as i64, to_size: old.len() as i64, from_time: item.modified, to_time: old.mtime(), from_folder: false, to_folder: false },
+        ))
     };
     let conflicts = items.iter().enumerate().filter_map(conflict).collect();
     let folders = folders.iter().map(|f| target.join(order.folder(&Item { path: format!("{f}/"), size: 0, modified: 0 }, None, false))).collect();
@@ -232,16 +236,11 @@ impl App {
             let run = move |cancel: &Cancel| plan(&own, &paths, &planned, &to, cancel);
             let Some(Plan { mut items, folders, conflicts }) = app.work(&name, t("Reading…"), run).await else { return };
             if !conflicts.is_empty() {
-                let choice = dialogs::conflicts(&app.window, conflicts.iter().map(|c| c.1.clone()).collect()).await;
-                let skipped = |c: &Conflict| choice == Choice::Skip || choice == Choice::ReplaceOlder && c.from_time <= c.to_time;
-                match choice {
-                    Choice::Cancel => return,
-                    Choice::KeepBoth => {}
-                    _ => {
-                        order.replaces = choice != Choice::Skip;
-                        conflicts.iter().rev().filter(|c| skipped(&c.1)).for_each(|c| drop(items.remove(c.0)));
-                    }
-                }
+                let (numbers, list): (Vec<_>, Vec<_>) = conflicts.into_iter().unzip();
+                // The journal of the phone keeps one answer for all files
+                let Some(decisions) = app.ask_conflicts(&app.window, list.clone(), false).await.decisions(&list) else { return };
+                order.replaces = decisions.contains(&Decision::Replace);
+                numbers.into_iter().zip(decisions).rev().filter(|(_, d)| *d == Decision::Skip).for_each(|(n, _)| drop(items.remove(n)));
             }
             let made = background(move || folders.iter().try_for_each(fs::create_dir_all)).await;
             if let Err(e) = made {

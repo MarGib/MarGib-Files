@@ -1256,7 +1256,7 @@ fn names(folder: &margib_core::folder::Folder) -> Vec<String> {
 /// Brings files of a version to a folder, and gives back what could not be brought.
 fn bring(from: &[&Path], to: &Path, choice: Choice) -> Vec<String> {
     let sources = from.iter().map(|p| Source { from: p.to_path_buf(), to: to.join(p.file_name().unwrap()) }).collect();
-    Job::from_place(place::of(from[0]).unwrap(), sources, to, Some(Box::new(move |_| choice))).run()
+    Job::from_place(place::of(from[0]).unwrap(), sources, to, Some(Box::new(move |_| choice.into()))).run()
 }
 
 #[test]

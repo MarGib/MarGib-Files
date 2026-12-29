@@ -1,17 +1,19 @@
 //! Copying and moving with progress, pause and undo. One bad file does not stop the rest.
 
+use crate::conflicts::{Answer, Decision, Detours, Finder};
 use crate::connection::{self, Contact};
+use crate::copyto;
 use crate::disks::{disk_of, is_attached, is_built_in, is_near, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{open_dir, with_path};
 use crate::history::{self, Step};
 use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, readable, size_text};
+use crate::patterns::Patterns;
 use crate::place::{self, Place};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, links, sizes, store, trash};
-use gtk::glib;
 use rustix::fs::{AtFlags, CWD, FileType, Timespec, Timestamps, UTIME_OMIT};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashSet, VecDeque};
 use std::ffi::OsStr;
 use std::fs::Metadata;
 use std::os::unix::ffi::OsStrExt;
@@ -22,6 +24,8 @@ use std::sync::{Arc, Condvar, LazyLock, Mutex, mpsc};
 use std::time::{Duration, Instant};
 
 mod bring;
+
+pub use crate::conflicts::Conflict;
 
 /// In KB/s, 0 means no limit. Works at once, also for jobs under way.
 static SPEED_LIMIT: AtomicU32 = AtomicU32::new(0);
@@ -39,17 +43,6 @@ pub fn speed_limit() -> f64 {
 pub struct Source {
     pub from: PathBuf,
     pub to: PathBuf,
-}
-
-/// A file that would land on another one.
-#[derive(Clone, Debug)]
-pub struct Conflict {
-    pub from: PathBuf,
-    pub to: PathBuf,
-    pub from_size: i64,
-    pub to_size: i64,
-    pub from_time: i64,
-    pub to_time: i64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -115,7 +108,7 @@ impl Work for Job {
 }
 
 /// Asks about all conflicts at once, in the thread of the job, and waits for the answer.
-pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Choice + Send + Sync>;
+pub type Ask = Box<dyn Fn(Vec<Conflict>) -> Answer + Send + Sync>;
 
 /// Why a server could not be connected again.
 pub struct Refusal {
@@ -135,9 +128,13 @@ pub struct Job {
     pub moves: bool,
     pub sources: Vec<Source>,
     pub target: PathBuf,
+    /// Only these files; without patterns all of them
+    pub only: Patterns,
     pub cancel: Cancel,
     /// In the history, when it is over; 0 when nothing was done
     pub number: AtomicU64,
+    /// Files that got another name, because theirs was taken after the question
+    pub renamed: Mutex<Vec<String>>,
     ask: Option<Ask>,
     /// Where the files come from when they are on no disk
     place: Option<Arc<dyn Place>>,
@@ -162,8 +159,10 @@ impl Job {
             moves,
             sources,
             target: target.to_path_buf(),
+            only: Patterns::default(),
             cancel: Cancel::default(),
             number: AtomicU64::default(),
+            renamed: Mutex::default(),
             ask,
             place: None,
             connect: None,
@@ -176,6 +175,11 @@ impl Job {
     /// Copies files out of a place.
     pub fn from_place(place: Arc<dyn Place>, sources: Vec<Source>, target: &Path, ask: Option<Ask>) -> Self {
         Job { place: Some(place), ..Job::new(sources, target, false, ask) }
+    }
+
+    pub fn only(mut self, only: Patterns) -> Self {
+        self.only = only;
+        self
     }
 
     /// Without it the job gives up everything on a server that goes away.
@@ -287,8 +291,8 @@ struct Task {
     whole: bool,
     /// This job has created the folder
     made: bool,
-    /// A file had this name before the job began, and no other file of the job takes its place
-    meets_old: bool,
+    /// Set when something had this name before the job began, and no other file of the job takes its place
+    decision: Option<Decision>,
 }
 
 impl Task {
@@ -377,33 +381,56 @@ impl Run<'_> {
     }
 
     fn copy(&mut self) -> Result<()> {
+        if self.job.ask.is_some() {
+            self.job.say(t("Looking for files with the same names…").into());
+        }
         for source in &self.job.sources {
             self.plan(source)?;
+        }
+        if !self.job.only.is_empty() {
+            self.leave_out();
         }
         self.total = self.tasks.iter().map(|t| t.size).sum::<i64>().max(1);
         self.files = self.tasks.iter().filter(|t| !t.is_folder()).count();
         self.check_space()?;
-        let choice = self.ask()?;
+        self.ask()?;
         self.started = Instant::now();
+        self.make_target()?;
         let mut tasks = std::mem::take(&mut self.tasks);
-        let result = self.work(&mut tasks, choice);
+        let result = self.work(&mut tasks);
         self.delete_originals(&tasks);
         self.finish_folders(&tasks);
         result
     }
 
-    fn work(&mut self, tasks: &mut [Task], choice: Choice) -> Result<()> {
+    /// The folder to copy to may be new.
+    fn make_target(&mut self) -> Result<()> {
+        for folder in copyto::missing_folders(&self.job.target) {
+            files::make_folder(&folder)?;
+            self.undo.push(Step::CreatedFolder(folder));
+        }
+        Ok(())
+    }
+
+    fn work(&mut self, tasks: &mut [Task]) -> Result<()> {
         let count = tasks.len();
+        // Nothing can get into a folder that could not be made
+        let mut closed: Vec<PathBuf> = Vec::new();
         for (n, task) in tasks.iter_mut().enumerate() {
             self.go_on()?;
             let before = self.done;
-            let mut result = if task.is_folder() { self.do_folder(task) } else { self.do_file(task, choice) };
+            if closed.iter().any(|folder| task.to.starts_with(folder)) {
+                self.done += task.size;
+                self.lost += task.size;
+                continue;
+            }
+            let mut result = if task.is_folder() { self.do_folder(task) } else { self.do_file(task) };
             // What fails before a file is copied has changed nothing yet
             while let Err(why) = result {
                 self.done = before;
                 result = match self.again(why, &[&task.from, &task.to]) {
                     Ok(()) if task.is_folder() => self.do_folder(task),
-                    Ok(()) => self.do_file(task, choice),
+                    Ok(()) => self.do_file(task),
                     Err(why) => {
                         result = Err(why);
                         break;
@@ -415,6 +442,9 @@ impl Run<'_> {
                 Err(e) => {
                     self.errors.push(with_path(&task.from, connection::reason(&task.to, e)));
                     self.lost += (before + task.size - self.done).clamp(0, task.size);
+                    if task.is_folder() {
+                        closed.push(task.to.clone());
+                    }
                 }
                 Ok(()) => self.files_done += !task.is_folder() as usize,
             }
@@ -430,7 +460,7 @@ impl Run<'_> {
         // A copy of a link to a file on a server is a copy of the file. The one that is moved stays a link, because its file may be gone by then
         let link = link.filter(|_| self.job.moves || !info.is_file());
         let size = if info.is_file() && link.is_none() { info.len() as i64 } else { 0 };
-        self.tasks.push(Task { from, to, size, info, link, whole: false, made: false, meets_old: false });
+        self.tasks.push(Task { from, to, size, info, link, whole: false, made: false, decision: None });
     }
 
     fn plan(&mut self, source: &Source) -> Result<()> {
@@ -451,7 +481,7 @@ impl Run<'_> {
             }
             to = free_name(&source.to);
         } else if is_folder
-            && let (Ok(real), Some(Ok(target))) = (source.from.canonicalize(), to.parent().map(Path::canonicalize))
+            && let (Ok(real), Some(target)) = (source.from.canonicalize(), to.ancestors().skip(1).find_map(|p| p.canonicalize().ok()))
             && target.starts_with(real)
         {
             return crate::fail("A folder cannot be put inside itself.");
@@ -466,7 +496,7 @@ impl Run<'_> {
             }
         }
         // On the same disk a folder that is not there yet only gets a new path
-        let whole = is_folder && self.job.moves && !exists(&to) && same_disk(&source.from, &to);
+        let whole = is_folder && self.job.moves && self.job.only.is_empty() && !exists(&to) && same_disk(&source.from, &to);
         self.add(source.from.clone(), to, info, link);
         self.tasks[first].whole = whole;
         if !is_folder || whole {
@@ -524,7 +554,7 @@ impl Run<'_> {
     }
 
     fn check_room(&self, needed: i64) -> Result<()> {
-        match space(&self.job.target) {
+        match self.job.target.ancestors().find(|p| exists(p)).and_then(space) {
             Some(space) if needed > space.free => {
                 let values: [&dyn std::fmt::Display; 3] = [&readable(&self.job.target), &size_text(needed), &size_text(space.free)];
                 Err(Error::Text(tf("Not enough space on {0}: {1} needed, {2} free. Nothing was copied.", &values)))
@@ -533,37 +563,43 @@ impl Run<'_> {
         }
     }
 
-    fn ask(&mut self) -> Result<Choice> {
-        let mut conflicts = Vec::new();
-        let mut taken: HashMap<glib::GString, Vec<(PathBuf, u64, u64)>> = HashMap::new();
-        for task in self.tasks.iter_mut().filter(|t| !t.is_folder()) {
-            let Ok(there) = task.to.symlink_metadata() else { continue };
-            // Files from different folders may get one name; some disks do not tell capital letters either
-            let same = taken.entry(glib::casefold(task.to.to_string_lossy())).or_default();
-            let is_taken = same.iter().any(|(path, disk, number)| *path == task.to || (*disk, *number) == (there.dev(), there.ino()));
-            if is_taken || is_same_file(&task.from, &task.to) {
-                continue;
-            }
-            same.push((task.to.clone(), there.dev(), there.ino()));
-            task.meets_old = true;
-            conflicts.push(Conflict {
-                from: task.from.clone(),
-                to: task.to.clone(),
-                from_size: task.size,
-                to_size: there.len() as i64,
-                from_time: task.info.mtime(),
-                to_time: there.mtime(),
-            });
-        }
-        self.choose(conflicts)
+    /// Leaves only the files that are wanted, and the folders around them.
+    fn leave_out(&mut self) {
+        let list: Vec<_> = self.tasks.iter().map(|t| (t.to.as_path(), !t.is_folder() && copyto::takes(&self.job.only, &t.from, &t.info))).collect();
+        let mut needed = copyto::needed(&list).into_iter();
+        self.tasks.retain(|_| needed.next().unwrap_or(true));
     }
 
-    fn choose(&self, conflicts: Vec<Conflict>) -> Result<Choice> {
-        let choice = match &self.job.ask {
-            Some(ask) if !conflicts.is_empty() => ask(conflicts),
-            _ => Choice::Replace,
-        };
-        if choice == Choice::Cancel { Err(Error::Cancelled) } else { Ok(choice) }
+    fn ask(&mut self) -> Result<()> {
+        let mut finder = Finder::default();
+        let (mut numbers, mut conflicts) = (Vec::new(), Vec::new());
+        for (n, task) in self.tasks.iter().enumerate() {
+            self.job.cancel.check()?;
+            if let Some(conflict) = finder.meet(|| task.from.clone(), &task.to, task.is_folder(), task.size, task.info.mtime()) {
+                numbers.push(n);
+                conflicts.push(conflict);
+            }
+        }
+        let (decisions, detours) = self.choose(conflicts)?;
+        for (n, decision) in numbers.into_iter().zip(decisions) {
+            self.tasks[n].decision = Some(decision);
+        }
+        if let Some(detours) = detours {
+            self.tasks.retain_mut(|task| detours.target(std::mem::take(&mut task.to)).map(|to| task.to = to).is_some());
+        }
+        Ok(())
+    }
+
+    /// What becomes of each file, and where folders go that would land on files.
+    fn choose(&self, conflicts: Vec<Conflict>) -> Result<(Vec<Decision>, Option<Detours>)> {
+        if conflicts.is_empty() {
+            return Ok((Vec::new(), None));
+        }
+        let answer = self.job.ask.as_ref().map_or(Answer::All(Choice::Replace), |ask| ask(conflicts.clone()));
+        let decisions = answer.decisions(&conflicts).ok_or(Error::Cancelled)?;
+        self.job.cancel.check()?;
+        let detours = conflicts.iter().any(|c| c.from_folder).then(|| Detours::new(&conflicts, &decisions));
+        Ok((decisions, detours))
     }
 
     // ── One step ──
@@ -592,9 +628,9 @@ impl Run<'_> {
         Ok(())
     }
 
-    fn do_file(&mut self, task: &Task, choice: Choice) -> Result<()> {
+    fn do_file(&mut self, task: &Task) -> Result<()> {
         let moves = self.job.moves;
-        let landed = self.land(Some(task), &task.to, task.info.mtime(), task.meets_old, choice, |run, to, replace| run.put(task, to, replace))?;
+        let landed = self.land(Some(task), &task.to, task.decision, |run, to, replace| run.put(task, to, replace))?;
         let Some(to) = landed else { return Ok(()) };
         if moves {
             store::move_tags(&task.from, &to);
@@ -607,26 +643,17 @@ impl Run<'_> {
 
     /// Finds the name under which a file arrives, puts aside what it replaces, and lets `put` write it there. Nothing
     /// when the file is left out. `task` is there when the file comes from a disk or a server.
-    fn land(
-        &mut self,
-        task: Option<&Task>,
-        to: &Path,
-        modified: i64,
-        meets_old: bool,
-        choice: Choice,
-        put: impl FnOnce(&mut Self, &Path, bool) -> Result<()>,
-    ) -> Result<Option<PathBuf>> {
+    fn land(&mut self, task: Option<&Task>, to: &Path, decision: Option<Decision>, put: impl FnOnce(&mut Self, &Path, bool) -> Result<()>) -> Result<Option<PathBuf>> {
         let mut to = to.to_path_buf();
-        let mut replace = false;
+        let (mut replace, mut is_new) = (false, false);
         if let Ok(there) = to.symlink_metadata() {
-            // What came during the job was not part of the question, so it stays
-            let choice = if meets_old { choice } else { Choice::KeepBoth };
-            let older_only = choice == Choice::ReplaceOlder && modified <= there.mtime();
-            if choice == Choice::Skip || older_only || task.is_some_and(|task| is_same_file(&task.from, &to)) {
+            if decision == Some(Decision::Skip) || task.is_some_and(|task| is_same_file(&task.from, &to)) {
                 return Ok(None);
             }
-            if choice == Choice::KeepBoth || there.is_dir() || task.is_some_and(|task| self.leads_to(task, &there)) {
+            // What came during the job was not part of the question, so it stays
+            if decision != Some(Decision::Replace) || there.is_dir() || task.is_some_and(|task| self.leads_to(task, &there)) {
                 to = free_name(&to);
+                is_new = decision.is_none();
             } else {
                 replace = true;
             }
@@ -660,6 +687,9 @@ impl Run<'_> {
                 self.undo.pop();
             }
             return Err(e);
+        }
+        if is_new {
+            self.job.renamed.lock().unwrap().push(display_name(&to));
         }
         Ok(Some(to))
     }
@@ -735,7 +765,7 @@ impl Run<'_> {
         if later.is_empty() {
             return;
         }
-        for task in tasks.iter().filter(|t| t.is_folder() && !t.whole) {
+        for task in tasks.iter().filter(|t| t.is_folder() && !t.whole && self.job.only.is_empty()) {
             if !is_gone(&gone, &task.from) && task.to.is_dir() && links::delete_alone(&task.from) {
                 gone.insert(task.from.as_path());
             }
@@ -760,7 +790,7 @@ impl Run<'_> {
                 let _ = rustix::fs::utimensat(CWD, &task.to, &times, AtFlags::empty());
                 let _ = std::fs::set_permissions(&task.to, std::fs::Permissions::from_mode(task.info.mode() & 0o7777));
             }
-            if self.job.moves {
+            if self.job.moves && self.job.only.is_empty() {
                 let is_gone = std::fs::remove_dir(&task.from).is_ok(); // refuses when something is still inside
                 // An empty folder that a server shows under both paths went away with its other name
                 if is_gone && !task.made && links::is_there(&task.to).is_ok_and(|there| !there) {

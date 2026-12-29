@@ -142,7 +142,7 @@ fn job(archive: &Path, chosen: &[&str], to: &Path, ask: impl Fn(Vec<Conflict>) -
     let source = |path: &&str| Source { from: top.join(path), to: to.join(Path::new(path).file_name().unwrap()) };
     // The whole archive goes to the folder itself
     let sources = if chosen.is_empty() { vec![Source { from: top.clone(), to: to.into() }] } else { chosen.iter().map(source).collect() };
-    Job::from_place(place::of(&top).unwrap(), sources, to, Some(Box::new(ask)))
+    Job::from_place(place::of(&top).unwrap(), sources, to, Some(Box::new(move |list| ask(list).into())))
 }
 
 fn unpack_all(archive: &Path, to: &Path) -> Vec<String> {

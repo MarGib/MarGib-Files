@@ -1,8 +1,10 @@
 //! Checks of the work on files, on folders made for each test.
 
+use margib_core::conflicts::{Answer, Decision};
 use margib_core::folder::{By, Compared, Folder, Sort, compare, kind_of, mode_text};
 use margib_core::history::{self, Direction, Step};
 use margib_core::names::*;
+use margib_core::patterns::Patterns;
 use margib_core::theme::{self, Color, Kind, Theme};
 use margib_core::transfer::{Choice, Job, Source};
 use margib_core::{Cancel, files, sizes, textfile, trash, unsent};
@@ -65,7 +67,7 @@ fn names(folder: &Folder, by: By, descending: bool) -> Vec<String> {
 
 fn transfer(from: &[PathBuf], target: &Path, moves: bool, choice: Choice) -> Vec<String> {
     let sources = from.iter().map(|f| Source { from: f.clone(), to: target.join(f.file_name().unwrap()) }).collect();
-    Job::new(sources, target, moves, Some(Box::new(move |_| choice))).run()
+    Job::new(sources, target, moves, Some(Box::new(move |_| choice.into()))).run()
 }
 
 fn key(name: &str) -> Vec<u8> {
@@ -595,4 +597,87 @@ fn a_draft_waits_for_its_server() {
     assert!(left.is_there());
     left.discard();
     assert!(!draft.file().exists() && unsent::left().iter().all(|d| d.path != path));
+}
+
+#[test]
+fn only_some_files_with_new_names() {
+    let p = place("only");
+    p.write("from/a/x.jpg", "x");
+    p.write("from/a/y.txt", "y");
+    p.write("from/b/z.txt", "z");
+    p.write("from/c.jpg", "c");
+    let sources = |to: &str| ["a", "b", "c.jpg"].map(|n| Source { from: p.path("from").join(n), to: p.path(to).join(n) }).to_vec();
+    let run = |to: &str, moves| {
+        let mut job = Job::new(sources(to), &p.path(to), moves, None);
+        job.only = Patterns::new("*.jpg", 0).unwrap();
+        assert_eq!(job.run(), [""; 0]);
+    };
+    run("new/deep", false);
+    assert_eq!((p.read("new/deep/a/x.jpg"), p.read("new/deep/c.jpg")), ("x".into(), "c".into()));
+    assert!(!p.path("new/deep/a/y.txt").exists() && !p.path("new/deep/b").exists(), "no other files and no empty folders");
+    history::run(Direction::Undo);
+    assert!(!p.path("new").exists(), "the folders made for it go as well");
+    run("moved", true);
+    assert_eq!((p.read("moved/a/x.jpg"), p.read("from/a/y.txt"), p.read("from/b/z.txt")), ("x".into(), "y".into(), "z".into()));
+    assert!(!p.path("from/c.jpg").exists() && !p.path("from/a/x.jpg").exists());
+}
+
+#[test]
+fn an_answer_for_each_file() {
+    let p = place("each");
+    for (name, new, old) in [("a", "A", "1"), ("b", "B", "2"), ("c", "C", "3")] {
+        p.write(&format!("from/d/{name}"), new);
+        p.write(&format!("to/d/{name}"), old);
+    }
+    p.write("from/f/in/x", "X");
+    p.write("to/f", "a file");
+    p.write("from/g/x", "G");
+    p.write("to/g", "a file");
+    p.write("from/h", "a file");
+    p.write("to/h/x", "H");
+    let (late, target) = (p.path("to/d/late"), p.path("to"));
+    p.write("from/d/late", "new");
+    let sources = ["d", "f", "g", "h"].map(|n| Source { from: p.path("from").join(n), to: target.join(n) }).to_vec();
+    let ask = move |list: Vec<margib_core::transfer::Conflict>| {
+        // Another program is faster
+        fs::write(&late, "old").unwrap();
+        let decide = |c: &margib_core::transfer::Conflict| match c.to.file_name().unwrap().to_str().unwrap() {
+            "a" | "h" => Decision::Replace,
+            "b" | "g" => Decision::Skip,
+            _ => Decision::KeepBoth,
+        };
+        Answer::Each(list.iter().map(decide).collect())
+    };
+    assert_eq!(Job::new(sources, &target, false, Some(Box::new(ask))).run(), [""; 0]);
+    let there = |list: &[(&str, &str)]| list.iter().for_each(|(name, text)| assert_eq!(p.read(&format!("to/{name}")), *text, "{name}"));
+    there(&[("d/a", "A"), ("d/b", "2"), ("d/c", "3"), ("d/c (1)", "C"), ("d/late", "old"), ("d/late (1)", "new")]);
+    there(&[("f", "a file"), ("f (1)/in/x", "X"), ("g", "a file"), ("h/x", "H"), ("h (1)", "a file")]);
+    assert!(!p.path("to/g (1)").exists());
+    history::run(Direction::Undo);
+    there(&[("d/a", "1"), ("d/b", "2"), ("d/c", "3"), ("d/late", "old"), ("f", "a file"), ("g", "a file"), ("h/x", "H")]);
+    assert!(!p.path("to/d/c (1)").exists() && !p.path("to/f (1)").exists() && !p.path("to/h (1)").exists());
+}
+
+#[test]
+fn two_files_of_one_name_from_different_folders() {
+    let p = place("twice");
+    p.write("a/x", "1");
+    p.write("b/x", "2");
+    fs::create_dir(p.path("to")).unwrap();
+    assert_eq!(transfer(&[p.path("a/x"), p.path("b/x")], &p.path("to"), true, Choice::Replace), [""; 0]);
+    assert_eq!((p.read("to/x"), p.read("to/x (1)")), ("1".into(), "2".into()));
+}
+
+#[test]
+fn what_is_in_a_closed_folder_is_told_once() {
+    let p = place("closed");
+    for name in ["d/a", "d/b", "d/in/c", "e"] {
+        p.write(&format!("from/{name}"), "x");
+    }
+    p.write("to/e", "old");
+    let sources = ["d", "e"].map(|n| Source { from: p.path("from").join(n), to: p.path("to").join(n) }).to_vec();
+    // Another program puts a file where the folder should be
+    let late = p.path("to/d");
+    let errors = Job::new(sources, &p.path("to"), false, Some(Box::new(move |_| (fs::write(&late, "late").unwrap(), Choice::Replace).1.into()))).run();
+    assert_eq!((errors.len(), p.read("to/d"), p.read("to/e")), (1, "late".into(), "x".into()), "{errors:?}");
 }

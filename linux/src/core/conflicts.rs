@@ -1,10 +1,11 @@
 //! Files that would land on others, and what becomes of them.
 
+use crate::files::is_same_file;
 use crate::names::free_name;
 use crate::transfer::Choice;
-use crate::{Cancel, Result};
+use gtk::glib;
 use std::cmp::Ordering;
-use std::fs::Metadata;
+use std::collections::HashMap;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
@@ -56,25 +57,6 @@ impl Answer {
 }
 
 impl Conflict {
-    /// Folders that meet become one, so they are no conflict. Asks the disk.
-    fn between(from: &Path, info: &Metadata, to: &Path) -> Option<Self> {
-        let there = to.symlink_metadata().ok()?;
-        if info.is_dir() && to.is_dir() {
-            return None;
-        }
-        let size = |info: &Metadata| if info.is_dir() { 0 } else { info.len() as i64 };
-        Some(Conflict {
-            from: from.to_path_buf(),
-            to: to.to_path_buf(),
-            from_size: size(info),
-            to_size: size(&there),
-            from_time: info.mtime(),
-            to_time: there.mtime(),
-            from_folder: info.is_dir(),
-            to_folder: there.is_dir(),
-        })
-    }
-
     /// A file and a folder of the same name never replace each other.
     pub fn is_mixed(&self) -> bool {
         self.from_folder != self.to_folder
@@ -104,24 +86,43 @@ impl Conflict {
     }
 }
 
-/// All conflicts of files that are listed folder by folder, with their numbers in the list. Asks the disk.
-pub fn find<'a>(files: impl Iterator<Item = (&'a Path, &'a Metadata, &'a Path)>, cancel: &Cancel) -> Result<Vec<(usize, Conflict)>> {
-    let mut found = Vec::new();
-    // Nothing can be in the way in a folder that is not there, and most files of a large copy go to such folders
-    let mut last: Option<(&Path, bool)> = None;
-    for (n, (from, info, to)) in files.enumerate() {
-        cancel.check()?;
-        let folder = to.parent().unwrap_or(to);
-        let is_there = match last {
-            Some((path, is_there)) if path == folder => is_there,
-            _ => folder.is_dir(),
-        };
-        last = Some((folder, is_there));
-        if is_there && let Some(conflict) = Conflict::between(from, info, to) {
-            found.push((n, conflict));
+/// Looks for conflicts among files that are listed folder by folder. Asks the disk.
+#[derive(Default)]
+pub struct Finder {
+    /// Nothing can be in the way in a folder that is not there, and most files of a large copy go to such folders
+    last: Option<(PathBuf, bool)>,
+    /// What has been met, with its disk and number
+    taken: HashMap<glib::GString, Vec<(PathBuf, u64, u64)>>,
+}
+
+impl Finder {
+    /// What has the name already. Folders that meet become one, so they are no conflict.
+    pub fn meet(&mut self, from: impl FnOnce() -> PathBuf, to: &Path, is_folder: bool, size: i64, modified: i64) -> Option<Conflict> {
+        let folder = to.parent()?;
+        if self.last.as_ref().is_none_or(|(last, _)| last != folder) {
+            self.last = Some((folder.to_path_buf(), folder.is_dir()));
         }
+        if self.last.as_ref().is_some_and(|(_, is_there)| !is_there) {
+            return None;
+        }
+        let there = to.symlink_metadata().ok()?;
+        if is_folder && to.is_dir() {
+            return None;
+        }
+        // Files from different folders may get one name; some disks do not tell capital letters either
+        let same = self.taken.entry(glib::casefold(to.to_string_lossy())).or_default();
+        if same.iter().any(|(path, disk, number)| path == to || (*disk, *number) == (there.dev(), there.ino())) {
+            return None;
+        }
+        let from = from();
+        if is_same_file(&from, to) {
+            return None;
+        }
+        same.push((to.to_path_buf(), there.dev(), there.ino()));
+        let to_size = if there.is_dir() { 0 } else { there.len() as i64 };
+        let (to_time, to_folder) = (there.mtime(), there.is_dir());
+        Some(Conflict { from, to: to.to_path_buf(), from_size: size, to_size, from_time: modified, to_time, from_folder: is_folder, to_folder })
     }
-    Ok(found)
 }
 
 /// Where folders go that would land on files, or nowhere.

@@ -216,6 +216,10 @@ impl App {
             list.current().map(|i| &folder.items[i as usize]).filter(|i| !i.is_folder).map(|i| folder.path_of(i))
         });
         let [Some(left), Some(right)] = files else { return self.toast(t("Select a file in each panel.")) };
+        self.compare_files(left, right);
+    }
+
+    pub fn compare_files(self: &Rc<Self>, left: PathBuf, right: PathBuf) {
         let title = t("Compare Text Files (Left ↔ Right)");
         let app = self.clone();
         spawn(async move {

@@ -6,12 +6,7 @@ use super::{icon_button, label, set_tip};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gdk, glib};
-use margib_core::archives::common_folder;
-use margib_core::folder::kind_of;
-use margib_core::names::{date_text, display_name, path_key, size_text};
-use margib_core::text::{plain, t, tf};
-use margib_core::transfer::{Choice, Conflict};
-use margib_core::trash;
+use margib_core::text::{plain, t};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -243,85 +238,6 @@ pub async fn password(parent: &impl IsA<gtk::Window>, title: &str, prompt: &str,
     window.present();
     first.grab_focus();
     receiver.await.ok()
-}
-
-/// Shows all files that would be replaced and asks once for all of them.
-pub async fn conflicts(parent: &impl IsA<gtk::Window>, mut list: Vec<Conflict>) -> Choice {
-    const SHOWN: usize = 200;
-    list.sort_by_cached_key(|c| path_key(&c.to));
-    let (window, content) = frame(parent, &tf("Files that already exist: {0}", &[&list.len()]), 760);
-    window.set_modal(true);
-    let folder = common_folder(&list.iter().map(|c| c.to.clone()).collect::<Vec<_>>());
-    content.append(&text(&tf("“{0}” already contains:", &[&display_name(&folder)])));
-
-    let table = gtk::Grid::builder().column_spacing(18).css_classes(["table"]).build();
-    for (n, title) in ["Name", "Arriving", "Already there"].iter().enumerate() {
-        let head = label(t(title), "tablehead");
-        head.set_hexpand(n == 0);
-        table.attach(&head, n as i32, 0, 1, 1);
-    }
-    for (row, c) in list.iter().take(SHOWN).enumerate() {
-        if row % 2 == 1 {
-            table.attach(&gtk::Box::builder().css_classes(["odd"]).build(), 0, row as i32 + 1, 3, 1);
-        }
-        // Files of folders inside keep the way to them
-        let name = label(&c.to.strip_prefix(&folder).unwrap_or(&c.to).to_string_lossy(), "name");
-        name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        name.set_tooltip_text(Some(&c.to.to_string_lossy()));
-        let cell = gtk::Box::builder().spacing(8).build();
-        let icon = Icon::new("", 18);
-        icon.set_file(kind_of(&c.to), false);
-        cell.append(&icon);
-        cell.append(&name);
-        table.attach(&cell, 0, row as i32 + 1, 1, 1);
-        // The newer one of the two stands out
-        let is_same = c.from_time.abs_diff(c.to_time) <= 2;
-        for (column, size, time, other) in [(1, c.from_size, c.from_time, c.to_time), (2, c.to_size, c.to_time, c.from_time)] {
-            let newer = !is_same && time > other;
-            let mut words = format!("{}  {}", date_text(time), size_text(size));
-            if newer || is_same {
-                words = format!("{words} · {}", t(if newer { "Newer" } else { "same date" }).to_lowercase());
-            }
-            table.attach(&label(&words, if newer { "newer" } else { "small" }), column, row as i32 + 1, 1, 1);
-        }
-    }
-    let scroll =
-        gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(272).child(&table).css_classes(["box"]).build();
-    content.append(&scroll);
-    if list.len() > SHOWN {
-        content.append(&text(&tf("The first {0} are shown.", &[&SHOWN])));
-    }
-    let older = gtk::CheckButton::builder().label(t("Replace only files that are older")).build();
-    content.append(&older);
-    let kept = trash::is_available(&list[0].to);
-    let is_far = !list[0].from.is_absolute();
-    let note = text(t(if kept && is_far {
-        "Replaced files go to the Trash."
-    } else if kept {
-        "Replaced files go to the Trash, and Ctrl+Z brings them back."
-    } else {
-        "This disk has no Trash. Replaced files cannot be brought back."
-    }));
-    note.add_css_class("small");
-    content.append(&note);
-    let (answer, receiver) = Answer::new(&window);
-    let made = buttons(
-        &content,
-        &answer,
-        &[
-            (t("Cancel"), "button", None),
-            (t("Skip these"), "button", Some(Choice::Skip)),
-            (t("Replace"), "button", Some(Choice::Replace)),
-            (t("Keep both"), "primary", Some(Choice::KeepBoth)),
-        ],
-    );
-    window.present();
-    made[3].grab_focus();
-    match receiver.await {
-        Ok(Choice::Replace) if older.is_active() => Choice::ReplaceOlder,
-        Ok(choice) => choice,
-        Err(_) => Choice::Cancel,
-    }
 }
 
 pub fn about(app: &Rc<App>) {

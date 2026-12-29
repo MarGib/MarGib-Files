@@ -96,14 +96,14 @@ impl App {
             let window = window.clone();
             glib::MainContext::default().invoke(move || {
                 spawn(async move {
-                    let choice = match window.upgrade() {
-                        Some(window) => dialogs::conflicts(&window, list).await,
-                        None => Choice::Cancel,
+                    let answer = match (App::running(), window.upgrade()) {
+                        (Some(app), Some(window)) => app.ask_conflicts(&window, list, true).await,
+                        _ => Choice::Cancel.into(),
                     };
-                    let _ = sender.send(choice);
+                    let _ = sender.send(answer);
                 });
             });
-            receiver.recv().unwrap_or(Choice::Cancel)
+            receiver.recv().unwrap_or(Choice::Cancel.into())
         };
         let connect = move |server: &Path, asks: bool| {
             let (sender, receiver) = mpsc::channel();
@@ -131,6 +131,10 @@ impl App {
         }
         if errors.is_empty() && job.number.load(std::sync::atomic::Ordering::Relaxed) > 0 {
             self.tell_arrived(&job.target, job.sources.len(), moves);
+        }
+        let renamed = job.renamed.lock().unwrap().join(", ");
+        if !renamed.is_empty() {
+            self.toast(&tf("Kept both, because they appeared in the meantime: {0}", &[&renamed]));
         }
         self.queue.remove_later(job.clone(), !errors.is_empty());
         self.refresh_both(side, Cursor { name: None, row: moves.then_some(row) }).await;
