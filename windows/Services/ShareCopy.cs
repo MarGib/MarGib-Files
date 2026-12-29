@@ -142,6 +142,13 @@ internal sealed class ShareCopy
         return Directory.CreateDirectory(folder).FullName;
     }
 
+    /// <summary>After "Cancel" nothing of the copies stays.</summary>
+    public static void Remove(Lazy<string> folder)
+    {
+        if (!folder.IsValueCreated) return;
+        try { Directory.Delete(folder.Value, true); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // it goes with the old ones
+    }
+
     /// <summary>Puts what was prepared on the disk. A file that did not change stays where it is.</summary>
     /// <param name="isBorrowed">The file was fetched only for a moment and will be deleted.</param>
     public string Write(Lazy<string> folder, bool isBorrowed)

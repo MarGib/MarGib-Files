@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Threading;
 using static MarGibFiles.Services.LocalizationService;
 
 namespace MarGibFiles.Services;
@@ -34,7 +35,7 @@ public static class ZipService
     /// </summary>
     /// <param name="isKept">False for an archive that is deleted by itself, so there is nothing to undo.</param>
     /// <returns>What had to be left out, with the reason.</returns>
-    public static List<string> Pack(List<string> paths, string target, bool isKept = true)
+    public static List<string> Pack(List<string> paths, string target, bool isKept = true, CancellationToken stop = default)
     {
         // The same file can be listed twice, once by itself and once inside a chosen folder
         var chosen = paths.Select(p => p.TrimEnd('\\')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -57,8 +58,8 @@ public static class ZipService
             using (var zip = new ZipArchive(file, ZipArchiveMode.Create))
                 foreach (string path in chosen)
                 {
-                    if (Directory.Exists(path)) AddFolder(zip, path, NameOf(path), part, skipped);
-                    else AddFile(zip, path, NameOf(path), skipped);
+                    if (Directory.Exists(path)) AddFolder(zip, path, NameOf(path), part, skipped, stop);
+                    else AddFile(zip, path, NameOf(path), skipped, stop);
                 }
             File.Move(part, target);
             var made = new UndoAction { Title = $"{T("Pack to ZIP")}: {Path.GetFileName(target)}" };
@@ -73,7 +74,7 @@ public static class ZipService
         return skipped;
     }
 
-    private static void AddFolder(ZipArchive zip, string folder, string name, string archive, List<string> skipped)
+    private static void AddFolder(ZipArchive zip, string folder, string name, string archive, List<string> skipped, CancellationToken stop)
     {
         List<DirectoryEntry> entries;
         try { entries = DirectoryReader.Read(folder); }
@@ -83,9 +84,9 @@ public static class ZipService
         {
             string path = Path.Combine(folder, e.Name);
             if (path.Equals(archive, StringComparison.OrdinalIgnoreCase)) continue;
-            if (!e.IsDirectory) AddFile(zip, path, name + "\\" + e.Name, skipped);
+            if (!e.IsDirectory) AddFile(zip, path, name + "\\" + e.Name, skipped, stop);
             else if (e.IsLink) skipped.Add(T("{0} is a link to a folder and was skipped.", path));
-            else AddFolder(zip, path, name + "\\" + e.Name, archive, skipped);
+            else AddFolder(zip, path, name + "\\" + e.Name, archive, skipped, stop);
         }
     }
 
@@ -93,8 +94,9 @@ public static class ZipService
     private static readonly HashSet<string> Packed = new(StringComparer.OrdinalIgnoreCase)
         { ".zip", ".7z", ".rar", ".gz", ".xz", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".mp3", ".m4a", ".aac", ".ogg", ".flac", ".mp4", ".m4v", ".mov", ".mkv", ".webm", ".avi", ".docx", ".xlsx", ".pptx", ".mgenc", ".ncenc" };
 
-    private static void AddFile(ZipArchive zip, string path, string name, List<string> skipped)
+    private static void AddFile(ZipArchive zip, string path, string name, List<string> skipped, CancellationToken stop)
     {
+        stop.ThrowIfCancellationRequested();
         FileStream source;
         try { source = new FileStream(SafeCopy.Long(path), FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16, FileOptions.SequentialScan); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { skipped.Add($"{path}: {ex.Message}"); return; }
@@ -104,7 +106,8 @@ public static class ZipService
             var time = File.GetLastWriteTime(SafeCopy.Long(path));
             entry.LastWriteTime = time.Year is >= 1980 and < 2108 ? time : new DateTime(1980, 1, 1); // the range of ZIP
             using var to = entry.Open();
-            source.CopyTo(to, 1 << 18);
+            var buffer = new byte[1 << 18];
+            for (int n; (n = source.Read(buffer, 0, buffer.Length)) > 0; stop.ThrowIfCancellationRequested()) to.Write(buffer, 0, n);
         }
     }
 

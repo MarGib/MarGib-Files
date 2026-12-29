@@ -89,10 +89,11 @@ internal sealed partial class SharePanel
         var card = new ShareCard(_window, () => { stop.Cancel(); _work?.Stop(); });
         card.WaitFrom(300, () => _work is { IsDone: false } work ? T("{0} of {1}", work.Done, _paths.Count) : "", _paths.Count);
         (List<string> Files, bool HasPlace)? made;
-        try { made = await FilesAsync(card, stop.Token); }
+        var folder = new Lazy<string>(ShareCopy.NewFolder);
+        try { made = await FilesAsync(folder, card, stop.Token); }
         catch (OperationCanceledException) { made = null; }
-        catch { card.Close(); throw; }
-        if (made is not { } ready || stop.IsCancellationRequested) { card.Close(); return; }
+        catch { card.Close(); ShareCopy.Remove(folder); throw; }
+        if (made is not { } ready || stop.IsCancellationRequested) { card.Close(); ShareCopy.Remove(folder); return; }
 
         if (way.Kind == WayKind.Copy)
         {
@@ -128,9 +129,8 @@ internal sealed partial class SharePanel
     private static string NameOf(List<string> files) => files.Count == 1 ? Path.GetFileName(files[0]) : T("Files: {0}", files.Count);
 
     /// <summary>The paths of the copies, and whether a place is written in one of them. Null after a question was cancelled.</summary>
-    private async Task<(List<string>, bool)?> FilesAsync(ShareCard card, CancellationToken stop)
+    private async Task<(List<string>, bool)?> FilesAsync(Lazy<string> folder, ShareCard card, CancellationToken stop)
     {
-        var folder = new Lazy<string>(ShareCopy.NewFolder);
         if (_isPacked)
         {
             string name = _paths.Count == 1 ? Path.GetFileName(_paths[0].TrimEnd('\\')) : T(_photos == _paths.Count ? "Photos" : "Files");
@@ -170,7 +170,7 @@ internal sealed partial class SharePanel
             inside.Add(copy);
         }
         string zip = Path.Combine(folder.Value, name + ".zip");
-        if (inside.Count > 0) bad.AddRange(ZipService.Pack(inside, zip, isKept: false));
+        if (inside.Count > 0) bad.AddRange(ZipService.Pack(inside, zip, isKept: false, stop));
         made.ForEach(File.Delete);
         return (zip, bad);
     }
