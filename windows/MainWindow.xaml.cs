@@ -62,6 +62,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ServerQuestions.Listen();
+        ServerDraft.Sent = OnDraftSent;
 
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); ToastBorder.Visibility = Visibility.Collapsed; };
         _autoSyncTimer.Tick += async (_, _) =>
@@ -104,7 +105,7 @@ public partial class MainWindow : Window
         EditorOptions.Changed += () => SavePreferences();
 
         WindowChromeHelper.AttachWorkAreaFix(this);
-        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync());
+        WindowChromeHelper.AttachDeviceChangeHook(this, () => _ = RefreshDrivesAsync(notify: true), () => _ = RefreshPhonesAsync(), () => { foreach (var place in Places.Servers) place.Server.Renew(); });
         Closing += (_, e) =>
         {
             var phone = PhoneTasks.All.Find(t => t.IsRunning);
@@ -116,7 +117,7 @@ public partial class MainWindow : Window
             else if (_updateStage != UpdateStage.Done && (hasOther || phone == null && !FileWorkGate.IsIdle)
                 && !DialogsService.ShowConfirm(this, T("Files are still being copied."), T("Quitting cancels the transfer. Files copied so far stay."), yes: T("Cancel transfer and quit"))) e.Cancel = true;
             else if (_updateStage != UpdateStage.Done) SavePreferences(wait: true);
-            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); }
+            if (!e.Cancel) { PhoneTasks.Close(); PhoneInPanel.ClearCache(); PhoneInPanel.ClearBackups(); ServerDraft.CloseAll(); }
         };
         StateChanged += (_, _) =>
         {
@@ -144,6 +145,7 @@ public partial class MainWindow : Window
 
             _ = RefreshDrivesAsync();
             _ = RefreshPhonesAsync();
+            _ = ServerDraft.OfferLeftAsync(this);
 
             if (_checkUpdates) _ = CheckUpdatesSilentlyAsync();
             var again = new DispatcherTimer { Interval = TimeSpan.FromHours(6) };
@@ -736,6 +738,7 @@ public partial class MainWindow : Window
             BtnBrowseZip_Click(this, new RoutedEventArgs());
             return;
         }
+        if (tab.Place is ServerPlace server) { await OpenFromServerAsync(server, item); return; }
         if (tab.Place != null) { await LookAsync(); return; }
         try { Process.Start(new ProcessStartInfo(item.FullPath) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(item.FullPath) }); }
         catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }

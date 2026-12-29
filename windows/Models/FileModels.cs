@@ -134,6 +134,10 @@ public sealed class TransferJob : INotifyPropertyChanged
     public string Operation { get; set; } = "Copy"; // Copy, Move, Delete, Upload, Download
     public string Title { get; set; } = string.Empty;
     public CancellationTokenSource Cts { get; } = new();
+    /// <summary>How many files arrived.</summary>
+    public int Finished { get; set; }
+    /// <summary>Why the connection does not come back.</summary>
+    public string LastProblem { get; set; } = "";
     /// <summary>Files that could not be transferred, each with the reason.</summary>
     public List<string> Errors { get; } = new();
     public ManualResetEventSlim PauseEvent { get; } = new(true);

@@ -17,6 +17,7 @@ internal static partial class Program
         Console.OutputEncoding = Encoding.UTF8;
         Directory.CreateDirectory(Folder);
         if (args.Length == 2 && args[0] == "speed") { Speed(int.Parse(args[1])); return 0; }
+        if (args.Length == 2 && args[0] == "serve") { Serve(int.Parse(args[1])); return 0; }
         ServerCopy.Waits = new[] { 0, 0, 0, 0 };
         int failed = 0, passed = 0;
         foreach (var check in typeof(Program).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly).Where(m => args.Length == 0 || args.Contains(m.Name)))
@@ -485,6 +486,27 @@ internal static partial class Program
         }))
             Same(true, seen.ToString().Contains("sftp"), "the command was looked at");
         Same(false, seen.ToString().Contains("Sesame"), "password in a command");
+    }
+
+    /// <summary>A server to try the program with. The password is "test".</summary>
+    private static void Serve(int port)
+    {
+        using var server = new SshServer(port) { Password = "test" };
+        var files = server.Files;
+        foreach (string folder in new[] { "/home", "/home/tester", "/home/tester/public_html", "/home/tester/public_html/images", "/home/tester/Dokumenty", "/home/tester/.config", "/etc" }) files.Folder(folder);
+        files.Put("/home/tester/public_html/index.html", "<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Example</h1>\n  </body>\n</html>\n");
+        files.Put("/home/tester/public_html/style.css", "h1 { color: teal; }\n");
+        files.Put("/home/tester/Dokumenty/zażółć.txt", "Zażółć gęślą jaźń\n");
+        files.Put("/home/tester/.profile", "# hidden\n");
+        files.Put("/etc/hosts", "127.0.0.1 localhost\n");
+        files.Link("/home/tester/www", "public_html");
+        files.Link("/home/tester/broken", "nowhere");
+        Console.WriteLine($"port {server.Port}, {server.Fingerprint}");
+        for (string? line; (line = Console.ReadLine()) != null;)
+            if (line == "names") Console.WriteLine(files.Names);
+            else if (line == "break") server.Break();
+            else if (line.StartsWith("cat ")) Console.WriteLine(files.Get(line.Substring(4)));
+            else if (line.StartsWith("change ")) files.Put(line.Substring(7), "changed by somebody else\n");
     }
 
     // ── Speed, only when asked for ──

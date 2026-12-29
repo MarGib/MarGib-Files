@@ -262,6 +262,69 @@ internal static partial class Program
         if (!copy.Wait(3000)) throw new Exception("Cancel waits");
     }
 
+    // ── Files that are open here ──
+
+    public static void ADraftGoesBack()
+    {
+        var files = new SftpServer();
+        files.Folder("/real"); files.Put("/real/a?.txt", "first", 0x1ED); files.Link("/a.txt", "real/a?.txt");
+        var place = new ServerPlace("sftp://test", Open(files));
+        var draft = ServerDraft.Fetch(place, "/a.txt", (_, _) => { }, default);
+        try
+        {
+            Same("first", File.ReadAllText(draft.File));
+            Same("sftp://test/real/a?.txt", draft.Address);
+            Same(false, draft.IsChanged, "changed at first");
+            Same(draft, ServerDraft.Fetch(place, "/real/a?.txt", (_, _) => { }, default), "the same file is not fetched twice");
+            for (int i = 0; i < 3; i++)
+            {
+                File.WriteAllText(draft.File, "save " + i);
+                Same(true, draft.IsChanged, "changed");
+                // Another program keeps it open
+                using (new FileStream(draft.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)) draft.SendAsync(null!).Wait();
+                Same("save " + i, files.Get("/real/a?.txt"));
+                Same(false, draft.IsChanged, "changed after sending");
+            }
+            Same("/a.txt /real /real/a?.txt", files.Names, "on the server");
+            Same(0x1ED | 0x8000u, files.Files["/real/a?.txt"].Mode, "rights");
+
+            // A newer one on the server comes, but own changes are never written over
+            files.Put("/real/a?.txt", "by somebody else");
+            var newer = ServerDraft.Fetch(place, "/a.txt", (_, _) => { }, default);
+            Same("by somebody else", File.ReadAllText(newer.File));
+            File.WriteAllText(newer.File, "mine");
+            files.Put("/real/a?.txt", "again somebody else");
+            Same("mine", File.ReadAllText(ServerDraft.Fetch(place, "/a.txt", (_, _) => { }, default).File));
+            string file = newer.File;
+            ServerDraft.CloseAll();
+            Same("mine", File.ReadAllText(file), "what was not sent stays");
+            Same(false, File.Exists(draft.File), "what was sent goes");
+            Directory.Delete(Path.GetDirectoryName(file)!, true);
+            File.Delete(Path.GetDirectoryName(file) + ".txt");
+        }
+        finally { ServerDraft.CloseAll(); }
+    }
+
+    public static void ADraftIsNotSentToAServerThatIsAway()
+    {
+        var files = new SftpServer();
+        files.Put("/a.txt", "old");
+        bool isAway = false;
+        var place = new ServerPlace("sftp://test", new Server(new RemoteSite { Protocol = "SFTP", Host = "test" }, null, _ => isAway ? throw new ServerException(ServerTrouble.NoAnswer) : Speak(files)));
+        var draft = ServerDraft.Fetch(place, "/a.txt", (_, _) => { }, default);
+        File.WriteAllText(draft.File, "new");
+        isAway = true;
+        files.BreaksIn = 0;
+        try { draft.SendAsync(null!).Wait(); throw new Exception("nothing was told"); }
+        catch (AggregateException ex) when (ex.InnerException is IOException) { }
+        Same(true, draft.IsChanged, "still to be sent");
+        isAway = false;
+        draft.SendAsync(null!).Wait();
+        Same("new", files.Get("/a.txt"));
+        ServerDraft.CloseAll();
+        Same(false, File.Exists(draft.File));
+    }
+
     public static void ManySmallFilesToAFarServer()
     {
         var files = new SftpServer { Delay = 50 };

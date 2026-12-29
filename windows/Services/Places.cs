@@ -51,6 +51,12 @@ public interface IPlace
     /// </summary>
     Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel);
 
+    /// <summary>A question for the user when a file is so large that it takes time to come here; null for others.</summary>
+    string? AskBeforeFetching(FileEntryItem item);
+
+    /// <summary>The beginning of a file, where this is quicker than the whole one; null elsewhere.</summary>
+    Task<byte[]?> StartOfAsync(FileEntryItem item, int size, CancellationToken cancel);
+
     // ── What can be done ──
 
     /// <summary>Null when it can be done, otherwise a sentence that says why not.</summary>
@@ -68,6 +74,7 @@ public interface IPlace
     Task<TransferJob?> SendAsync(Window owner, IReadOnlyList<FileEntryItem> items, string to, bool isMove);
     Task RenameAsync(FileEntryItem item, string name);
     Task NewFolderAsync(string path, string name);
+    Task NewFileAsync(string path, string name);
 
     /// <summary>Asks and deletes. True when the user wants to copy the files first.</summary>
     Task<bool> DeleteAsync(Window owner, IReadOnlyList<FileEntryItem> items);

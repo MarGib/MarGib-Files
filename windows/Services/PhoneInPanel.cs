@@ -199,6 +199,10 @@ internal sealed partial class PhoneInPanel : IPlace
 
     // ── Files for the preview ──
 
+    public string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay);
+    public Task<byte[]?> StartOfAsync(FileEntryItem item, int size, CancellationToken cancel) => Task.FromResult<byte[]?>(null);
+    public Task NewFileAsync(string path, string name) => throw new IOException(T("This works on local folders only."));
+
     private static string Cache => Path.Combine(Path.GetTempPath(), "MarGibFiles", "phone");
 
     public async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)

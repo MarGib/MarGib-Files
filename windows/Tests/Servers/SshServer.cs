@@ -11,7 +11,7 @@ namespace MarGibFiles.Tests;
 /// <summary>A server for SSH on this computer only, just enough for the ssh of Windows to bring files through it. Never meant for anything else.</summary>
 internal sealed class SshServer : IDisposable
 {
-    private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+    private readonly TcpListener _listener;
     private readonly RSACng _key = new(2048);
     private readonly List<TcpClient> _clients = new();
 
@@ -24,8 +24,9 @@ internal sealed class SshServer : IDisposable
     public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
     public int Connections { get { lock (_clients) return _clients.Count(c => c.Connected); } }
 
-    public SshServer()
+    public SshServer(int port = 0)
     {
+        _listener = new TcpListener(IPAddress.Loopback, port);
         _listener.Start();
         new Thread(() =>
         {

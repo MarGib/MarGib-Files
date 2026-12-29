@@ -225,9 +225,19 @@ public partial class MainWindow
 
     private async Task NewFileAsync()
     {
-        if (ActiveTab.Place != null) { ShowToast(T("This works on local folders only.")); return; }
+        if (IsRefused(PlaceAction.Write)) return;
         string? name = AskName(T("New file"), T("Name:"), T(StartValues.NewFile) + StartValues.NewFileExtension);
         if (name == null) { FocusGridRow(ActiveGrid); return; }
+        if (ActiveTab.Place is { } place)
+        {
+            await ChangePlaceAsync(place, async () =>
+            {
+                await place.NewFileAsync(ActiveTab.Path, name);
+                await RefreshPanelAsync(_leftActive, focusGrid: true, selectName: name);
+                if (ActiveGrid.SelectedItem is { IsDirectory: false } made && made.Name == name) await place.EditAsync(this, made, ShowToast);
+            }, name);
+            return;
+        }
         string path = Path.Combine(ActiveTab.Path, name);
         try
         {
@@ -294,12 +304,24 @@ public partial class MainWindow
     private async void BtnDuplicateHere_Click(object sender, RoutedEventArgs e)
     {
         var items = GetSelectedItems(ActiveGrid);
-        if (ActiveTab.IsRemote || items.Count == 0) return;
+        if (items.Count == 0 || IsRefused(PlaceAction.Write)) return;
+        if (ActiveTab.Place is PhoneInPanel) { ShowToast(T("This works on local folders only.")); return; }
         using var work = BeginFileWork();
         if (work == null) return;
         bool isLeft = _leftActive;
         string folder = ActiveTab.Path;
         // Copying to the same path makes "name (1)"
+        if (ActiveTab.Place is { } place)
+        {
+            QueueBorder.Visibility = Visibility.Visible;
+            if (await place.CopyAsync(this, items, folder, folder, isMove: false) is { } job)
+            {
+                if (job.Errors.Count > 0) ShowErrors(job);
+                RemoveJobLater(job);
+            }
+            await RefreshPanelAsync(isLeft, focusGrid: true);
+            return;
+        }
         await RunTransferAsync(items.Select(i => new TransferService.Source(i.FullPath, i.FullPath, i.IsDirectory)).ToList(), folder, isMove: false);
         await RefreshPanelAsync(isLeft, focusGrid: true);
     }

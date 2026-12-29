@@ -81,6 +81,33 @@ public static class DialogsService
         return result;
     }
 
+    /// <summary>Somebody else changed the file on the server. True to replace it, false for another name, null to leave it.</summary>
+    public static bool? AskAboutChanged(Window owner, string name, string server)
+    {
+        bool? result = null;
+        var win = Ui.Dialog(owner, T("{0} on {1}", name, server), 520);
+        var replace = Ui.Danger(Ui.Button(win, T("Overwrite"), () => { result = true; win.Close(); }));
+        var other = Ui.Button(win, T("Save as…"), () => { result = false; win.Close(); });
+        var cancel = Ui.Cancel(win);
+        cancel.IsDefault = true;
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("Somebody has changed this file on the server.")), Ui.Bottom(null, replace, other, cancel));
+        win.Loaded += (_, _) => cancel.Focus();
+        win.ShowDialog();
+        return result;
+    }
+
+    /// <summary>True to send it now, false to show where it is, null to ask again another time.</summary>
+    public static bool? AskAboutUnsent(Window owner, string name, string server)
+    {
+        bool? result = null;
+        var win = Ui.Dialog(owner, T("Not saved on the server"), 540);
+        var show = Ui.Button(win, T("Show the file"), () => { result = false; win.Close(); });
+        var send = Ui.Button(win, T("Send"), () => { result = true; win.Close(); }, main: true);
+        win.Content = Ui.Rows(null, MessageRow(win, "!", "AccentAmber", T("“{0}” was changed on this computer, and the changes have not reached the server {1}.", name, server)), Ui.Bottom(null, show, Ui.Cancel(win), send));
+        win.ShowDialog();
+        return result;
+    }
+
     /// <summary>Shows the certificate of a server that Windows cannot verify. Enter does not accept it.</summary>
     public static bool AskToTrust(Window owner, UnknownCertificateException certificate)
     {

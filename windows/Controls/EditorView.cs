@@ -48,14 +48,18 @@ internal sealed class EditorView : DockPanel
     private bool _edits, _isCut, _isBeginning, _isLoaded;
     private Encoding _encoding = TextFiles.Utf8;
     private DateTime _onDisk;
+    private readonly Func<Window, Task>? _send;
+    private bool _isSending;
 
     public bool WasSaved { get; private set; }
     /// <summary>Keys are not typed into anything, so they can mean something else.</summary>
     public bool IsOnlyRead => !_edits && _view.IsKeyboardFocusWithin;
     private TextDocument Text => _view.Document;
 
-    public EditorView(Window window, string path, bool edits)
+    /// <param name="send">Brings the saved file to where it belongs, when that is not here.</param>
+    public EditorView(Window window, string path, bool edits, Func<Window, Task>? send = null)
     {
+        _send = send;
         (_window, _path, _name, _edits) = (window, path, Path.GetFileName(path), edits);
         AutomationProperties.SetName(_view, _name);
 
@@ -221,7 +225,7 @@ internal sealed class EditorView : DockPanel
 
     private bool Save()
     {
-        if (!_edits || !_isLoaded) return false;
+        if (!_edits || !_isLoaded || _isSending) return false;
         try
         {
             if (File.Exists(_path) && File.GetLastWriteTimeUtc(_path) != _onDisk
@@ -238,6 +242,7 @@ internal sealed class EditorView : DockPanel
             }
             TextFiles.Save(_path, Text.GetText(), _encoding);
             _onDisk = File.GetLastWriteTimeUtc(_path);
+            if (_send != null && !Send()) return false;
             Text.MarkSaved();
             WasSaved = true;
             ShowStatus();
@@ -250,8 +255,37 @@ internal sealed class EditorView : DockPanel
         }
     }
 
+    /// <summary>The window stays drawn, but nothing can be typed until the file is there.</summary>
+    private bool Send()
+    {
+        _isSending = true;
+        _window.IsEnabled = false;
+        try
+        {
+            var sending = _send!(_window);
+            var wait = new DispatcherFrame();
+            _ = sending.ContinueWith(_ => wait.Continue = false, TaskScheduler.FromCurrentSynchronizationContext());
+            Dispatcher.PushFrame(wait);
+            sending.GetAwaiter().GetResult();
+            return true;
+        }
+        catch (OperationCanceledException) { return false; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            DialogsService.ShowInfo(_window, T("Not saved on the server"), ex.Message, "✕", "#EF4444");
+            return false;
+        }
+        finally
+        {
+            _isSending = false;
+            _window.IsEnabled = true;
+            _view.Focus();
+        }
+    }
+
     private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (_isSending) { e.Cancel = true; return; }
         if (!_edits || !Text.IsChanged) return;
         switch (DialogsService.AskToSave(_window, T("Save changes to “{0}”?", _name)))
         {

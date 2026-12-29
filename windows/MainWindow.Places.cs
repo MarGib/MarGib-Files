@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -193,7 +194,7 @@ public partial class MainWindow
     /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>
     private async Task<string?> FetchFromPlaceAsync(Window window, IPlace place, FileEntryItem item)
     {
-        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(window, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return null;
+        if (place.AskBeforeFetching(item) is { } question && !DialogsService.ShowConfirm(window, item.Name, question, yes: T("Fetch for the preview"))) return null;
         _fetching?.Cancel();
         var cancel = _fetching = new CancellationTokenSource();
         _toastTimer.Stop();
@@ -207,6 +208,26 @@ public partial class MainWindow
         ToastBorder.Visibility = Visibility.Collapsed;
         if (why != null) ShowToast(why);
         return file;
+    }
+
+    /// <summary>Opens a file of a server in the program that Windows has for it, and every save goes back.</summary>
+    private async Task OpenFromServerAsync(ServerPlace place, FileEntryItem item)
+    {
+        if (await FetchFromPlaceAsync(this, place, item) is not { } file || await place.DraftOf(item, (_, _) => { }, default) is not { } draft) return;
+        // What Windows would start, and not open
+        if ((Environment.GetEnvironmentVariable("PATHEXT") + ";.lnk;.url;.ps1;.scr;.msi;.reg;.hta;.jar;.appref-ms;.pif;.msc;.chm").Split(';').Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)
+            && !DialogsService.ShowConfirm(this, item.Name, T("This is a program from a server. Start it on this computer?"), isDanger: true, yes: T("Start"), enterCancels: true)) return;
+        draft.Watch();
+        try { Process.Start(new ProcessStartInfo(file) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(file) }); }
+        catch (System.ComponentModel.Win32Exception ex) { ShowToast(ex.Message); }
+    }
+
+    /// <summary>A file was saved on its server, from the editor or from another program.</summary>
+    private void OnDraftSent(ServerDraft draft)
+    {
+        ShowToast(T("Saved on the server: {0}", draft.Name));
+        foreach (bool isLeft in new[] { true, false })
+            if (Tab(isLeft).Place == draft.Place && draft.Place.Above(draft.Address)?.Path.TrimEnd('/') == Tab(isLeft).Path.TrimEnd('/')) _ = RefreshPanelAsync(isLeft);
     }
 
     private void SayFetching(FileEntryItem item, long done, long all)

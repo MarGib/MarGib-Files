@@ -14,6 +14,7 @@ public static class WindowChromeHelper
 {
     private const int WM_GETMINMAXINFO = 0x0024;
     private const int WM_DEVICECHANGE = 0x0219;
+    private const int WM_POWERBROADCAST = 0x218, PBT_APMRESUMEAUTOMATIC = 0x12;
     private const int DBT_DEVICEARRIVAL = 0x8000;
     private const int DBT_DEVNODES_CHANGED = 7;
     private const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
@@ -33,7 +34,7 @@ public static class WindowChromeHelper
         };
     }
 
-    public static void AttachDeviceChangeHook(Window window, Action onDriveChanged, Action onOtherDeviceChanged)
+    public static void AttachDeviceChangeHook(Window window, Action onDriveChanged, Action onOtherDeviceChanged, Action onAwake)
     {
         if (window == null || onDriveChanged == null) return;
         window.SourceInitialized += (_, _) =>
@@ -50,6 +51,7 @@ public static class WindowChromeHelper
                     else if (evt == DBT_DEVNODES_CHANGED)
                         onOtherDeviceChanged();
                 }
+                else if (msg == WM_POWERBROADCAST && wParam.ToInt32() == PBT_APMRESUMEAUTOMATIC) onAwake();
                 return IntPtr.Zero;
             });
         };

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
+using MarGibFiles.Controls;
 using MarGibFiles.Models;
 using MarGibFiles.Phone;
 using MarGibFiles.Servers;
@@ -9,16 +10,26 @@ using static MarGibFiles.Services.LocalizationService;
 namespace MarGibFiles.Services;
 
 /// <summary>What stays on this computer of files from servers.</summary>
-internal static class ServerFolders
+public static class ServerFolders
 {
     private static string Base => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MarGibFiles", "servers");
 
     /// <summary>Old versions of files that a server could not replace safely.</summary>
     public static string Replaced => Path.Combine(Base, "replaced");
+
+    /// <summary>Files that are looked at, edited or open in another program.</summary>
+    public static string Opened => Path.Combine(Base, "opened");
+
+    /// <summary>Old versions stay for a month.</summary>
+    public static void ClearOld()
+    {
+        try { if (Directory.Exists(Replaced)) foreach (var d in new DirectoryInfo(Replaced).GetDirectories().Where(d => d.LastWriteTime < DateTime.Now.AddDays(-30))) d.Delete(true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
 }
 
 /// <summary>A server in a panel. A path is "sftp://user@host/folder", the same text that other programs understand.</summary>
-internal sealed class ServerPlace : IPlace
+public sealed class ServerPlace : IPlace
 {
     private readonly string _id;
     private long _free = -1;
@@ -121,7 +132,33 @@ internal sealed class ServerPlace : IPlace
 
     public Task<List<FileEntryItem>>? ListAll(string path) => null;
 
-    public Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel) => throw new NotSupportedException();
+    /// <summary>Comes without a question up to this size.</summary>
+    private const long SmallFile = 50L << 20;
+
+    public string? AskBeforeFetching(FileEntryItem item) => item.SizeBytes <= SmallFile ? null : T("“{0}” has {1}. Download it to look at it?", item.Name, item.SizeDisplay);
+
+    public async Task<List<(FileEntryItem Item, string? File, string? WhyNot)>> FetchAsync(IReadOnlyList<FileEntryItem> items, Action<long, long> progress, CancellationToken cancel)
+    {
+        var answers = new List<(FileEntryItem, string?, string?)>();
+        foreach (var item in items)
+            try { answers.Add((item, (await DraftOf(item, progress, cancel)).File, null)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { answers.Add((item, null, Server.Say(ex))); }
+        return answers;
+    }
+
+    public Task<ServerDraft> DraftOf(FileEntryItem item, Action<long, long> progress, CancellationToken cancel) => Task.Run(() => ServerDraft.Fetch(this, Inside(item.FullPath), progress, cancel), cancel);
+
+    public async Task<byte[]?> StartOfAsync(FileEntryItem item, int size, CancellationToken cancel)
+    {
+        var to = new MemoryStream();
+        await Task.Run(() => Server.Do(f =>
+        {
+            to.SetLength(0);
+            f.Read(Inside(item.FullPath), 0, Math.Min(size, item.SizeBytes), to, _ => { }, cancel);
+            return true;
+        }, cancel), cancel);
+        return to.ToArray();
+    }
 
     // ── Changes ──
 
@@ -236,9 +273,37 @@ internal sealed class ServerPlace : IPlace
         TransferService.Jobs.Insert(0, job);
         await ServerCopy.RunAsync(job, from, to, items, target, isMove,
             (list, isRough) => owner.Dispatcher.Invoke(() => DialogsService.ShowConflicts(owner, target, list, isOnServer: to != null, isRough)),
-            folder => owner.Dispatcher.Invoke(() => DialogsService.ShowConfirm(owner, job.Title, T("The server cannot replace a file safely. Write it directly? The old version is first saved here:\n{0}", folder), yes: T("Write directly"), enterCancels: true)));
+            folder => owner.Dispatcher.Invoke(() => MayWriteStraight(owner, job.Title, folder)));
         return job;
     }
 
-    public Task EditAsync(Window owner, FileEntryItem item, Action<string> say) => throw new NotSupportedException();
+    public static bool MayWriteStraight(Window owner, string title, string folder) =>
+        DialogsService.ShowConfirm(owner, title, T("The server cannot replace a file safely. Write it directly? The old version is first saved here:\n{0}", folder), yes: T("Write directly"), enterCancels: true);
+
+    // ── Editing ──
+
+    public async Task NewFileAsync(string path, string name)
+    {
+        string inside = Trim(Inside(path)).TrimEnd('/') + "/" + name;
+        void Make(IServerFiles f)
+        {
+            if (f.Look(inside) != null) throw new ServerException(ServerTrouble.Taken);
+            f.Write(inside, new MemoryStream(), 0, _ => { }, default);
+            f.SetAbout(inside, ServerCopy.NewFile, DateTime.MinValue);
+        }
+        await Try(Make, f => { if (f.Look(inside) is not { Size: 0 }) Make(f); });
+    }
+
+    public async Task EditAsync(Window owner, FileEntryItem item, Action<string> say)
+    {
+        if (item.SizeBytes > EditorService.LargestEdited) throw new IOException(T("Texts larger than {0} cannot be edited on a server.", FileEntryItem.FormatBytes(EditorService.LargestEdited)));
+        ServerDraft? draft;
+        try { draft = await Ui.WaitAsync(owner, T("Edit Text"), T("Fetching {0}…", item.Name), stop => ServerDraft.Fetch(this, Inside(item.FullPath), (_, _) => { }, stop)); }
+        catch (OperationCanceledException) { return; }
+        catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
+        if (draft == null) return;
+        draft.IsEdited = true;
+        try { EditorService.OpenEditor(owner, draft.File, draft.SendAsync, T("{0} on {1}", draft.Name, Title)); }
+        finally { draft.IsEdited = false; }
+    }
 }

@@ -20,7 +20,8 @@ public sealed class ServerCopy
     /// <summary>Seconds before each new try to connect. After the last one the job waits for the user.</summary>
     public static int[] Waits = { 2, 5, 15, 30 };
     private const long Large = 5L << 20;
-    private const int TriesOfAFile = 4, NewFile = 420; // 420 is rw-r--r--
+    private const int TriesOfAFile = 4;
+    public const int NewFile = 420; // rw-r--r--
 
     private readonly TransferJob _job;
     private readonly Line? _from, _to;
@@ -66,7 +67,8 @@ public sealed class ServerCopy
     private CancellationToken Cancel => _stop.Token;
 
     /// <param name="items">With paths of the disk, or with paths on the server that begin with a slash.</param>
-    public static Task RunAsync(TransferJob job, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, Func<List<Conflict>, bool, ConflictResolution> ask, Func<string, bool> mayWriteStraight) => Task.Factory.StartNew(() =>
+    /// <param name="newName">What one file is to be called there, when not as here.</param>
+    public static Task RunAsync(TransferJob job, Server? from, Server? to, IReadOnlyList<FileEntryItem> items, string target, bool isMove, Func<List<Conflict>, bool, ConflictResolution> ask, Func<string, bool> mayWriteStraight, string? newName = null) => Task.Factory.StartNew(() =>
     {
         using var awake = TransferService.StayAwake();
         var copy = new ServerCopy(job, from, to, isMove, ask, mayWriteStraight);
@@ -75,7 +77,7 @@ public sealed class ServerCopy
             void Waits() => job.DetailText = T("Waiting for the server…");
             using var first = from?.WaitForCopy(Waits, copy.Cancel);
             using var second = to != null && to != from ? to.WaitForCopy(Waits, copy.Cancel) : null;
-            copy.Run(items, target);
+            copy.Run(items, target, newName);
         }
         catch (OperationCanceledException)
         {
@@ -148,6 +150,7 @@ public sealed class ServerCopy
                     if (i == Waits.Length)
                     {
                         i = 0;
+                        _copy._job.LastProblem = Server.Say(why);
                         _copy._job.IsPaused = true;
                         _copy._job.DetailText = text;
                         _copy._job.PauseEvent.Wait(_copy.Cancel);
@@ -203,12 +206,12 @@ public sealed class ServerCopy
 
     // ── The plan ──
 
-    private void Run(IReadOnlyList<FileEntryItem> items, string target)
+    private void Run(IReadOnlyList<FileEntryItem> items, string target, string? newName)
     {
         _job.DetailText = T("Connecting…");
         if (There(target) == null) throw new IOException(T("The folder is no longer there: {0}", target));
         var steps = new List<Step>();
-        foreach (var item in items.Where(i => !i.IsParentEntry)) Plan(item, target, steps);
+        foreach (var item in items.Where(i => !i.IsParentEntry)) Plan(item, target, newName, steps);
         steps = Settle(steps);
         _files = steps.Count(s => !s.IsFolder);
         _total = Math.Max(1, steps.Sum(s => s.Source.Size));
@@ -228,9 +231,9 @@ public sealed class ServerCopy
         _job.IsDone = true;
     }
 
-    private void Plan(FileEntryItem item, string target, List<Step> steps)
+    private void Plan(FileEntryItem item, string target, string? newName, List<Step> steps)
     {
-        string source = item.FullPath.TrimEnd('\\'), name = NameOf(source), to = Join(_to, target, _to == null ? PhonePlace.SafeName(name) : name);
+        string source = item.FullPath.TrimEnd('\\'), name = newName ?? NameOf(source), to = Join(_to, target, _to == null ? PhonePlace.SafeName(name) : name);
         bool isSame = IsInside && source == to;
         if (isSame && _isMove) return;
         if (item.IsDirectory && IsInside && !isSame && (to + "/").StartsWith(source + "/", StringComparison.Ordinal)) throw new IOException(T("A folder cannot be put inside itself."));
@@ -356,7 +359,7 @@ public sealed class ServerCopy
         }
         catch { Add(-before, ""); throw; }
         if (_isMove && _from != null && !IsInside) _from.Do(f => f.DeleteFile(s.From), f => { if (f.Look(s.From) != null) f.DeleteFile(s.From); });
-        lock (_count) _finished++;
+        lock (_count) _job.Finished = ++_finished;
         Add(s.Source.Size - before, NameOf(s.From));
     }
 

@@ -38,9 +38,18 @@ public partial class MainWindow
         {
             // Only pictures that come quickly, and only when the cursor stays on them
             ShowPreview(null, item.IsDirectory ? "" : T("Press Space for Quick Look."));
-            if (kind != "img" || item.SizeBytes > PhoneInPanel.SmallFile) return;
+            bool isText = kind is "text" or "code" || ext is "csv" or "bat" or "ps1" or "cmd" or "srt" or "svg";
+            if (item.IsDirectory || !isText && (kind != "img" || item.SizeBytes > (place is ServerPlace ? 5L << 20 : PhoneInPanel.SmallFile))) return;
             await Task.Delay(300);
             if (load != _previewLoad) return;
+            if (isText)
+            {
+                byte[]? start = null;
+                try { start = await place.StartOfAsync(item, PreviewTextBytes, default); }
+                catch (Exception ex) when (ex is IOException or OperationCanceledException) { }
+                if (load == _previewLoad && start != null) ShowPreview(null, TextFiles.Decode(start, start.Length, isCut: item.SizeBytes > start.Length).Text + (item.SizeBytes > start.Length ? "\n…" : ""));
+                return;
+            }
             var (_, file, why) = (await place.FetchAsync(new[] { item }, (_, _) => { }, default))[0];
             var picture = file != null && load == _previewLoad ? await Task.Run(() => Pictures.Load(file, 560, out facts[2])) : null;
             if (load != _previewLoad) return;

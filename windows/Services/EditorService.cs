@@ -47,14 +47,15 @@ public static class EditorService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
-    /// <summary>True when the file was saved.</summary>
-    public static bool OpenEditor(Window owner, string path)
+    /// <param name="send">Brings a saved file to where it belongs; an <see cref="IOException"/> says why it could not.</param>
+    /// <returns>True when the file was saved.</returns>
+    public static bool OpenEditor(Window owner, string path, Func<Window, Task>? send = null, string? title = null)
     {
         if (!IsText(path) && File.Exists(path) && new FileInfo(path).Length > 0)
         {
             DialogsService.ShowInfo(owner, Path.GetFileName(path), T("This is not a text file."), "⚠", "#F59E0B");
             return false;
         }
-        return QuickLookWindow.Show(owner, path, edits: true);
+        return QuickLookWindow.Show(owner, path, edits: true, send: send, title: title);
     }
 }
