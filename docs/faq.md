@@ -91,7 +91,7 @@ Yes, on Ubuntu 24.04 and newer, on 64-bit Intel and AMD computers. [Installation
 The app tells you and updates itself when you click. [How it works](installation.md#update). To get an e-mail as well, choose **Watch → Custom → Releases** on GitHub.
 
 **An update did not work.**
-The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. On Ubuntu wait until the system has finished installing other things. If it fails again, [download the new version](installation.md) and replace the app by hand.
+The present version stays, so you can go on working. The app must be in a folder where you may write, on a Mac normally Applications. On Ubuntu an error with the words "dpkg frontend lock" means that the system is installing its own updates: wait until it has finished, and click again. Since version 3.2.5 the app waits by itself. If it fails again, [download the new version](installation.md) and replace the app by hand.
 
 **I found an error.**
 [Report it](https://github.com/MarGib/MarGib-Files/issues/new/choose), in English or Polish.

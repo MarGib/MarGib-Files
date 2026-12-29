@@ -37,6 +37,7 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 
 ### Ubuntu
 
+- **An update of the app waits for the updates of the system.** When Ubuntu is just installing something, the app waits as long as it takes, and you can go on working. Then it installs the new version by itself, also after the app was closed and opened again, and without a second download. Before, it could end with an error.
 - Servers opened in a panel before, too. New are the rest of the points above. Over FTP an interrupted file starts from the beginning; over SFTP and from Windows shares it continues.
 - **Saving a text on an FTP or FTPS server works also when the server cannot set permissions.** In 3.2.4 the editor showed an error there, and the server kept the old contents.
 - When a server does not offer the encryption of FTPS, the app says so. No password is sent then.
@@ -47,6 +48,7 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 
 ### Known issues
 
+- **Ubuntu:** the update from an older version to 3.2.5 is still done by the older app. If it shows an error with the words "dpkg frontend lock", wait until Ubuntu has finished its own installation, and click **Update and Restart** again.
 - **Windows 10:** SFTP was checked on Windows 11 only. With the older OpenSSH of Windows 10 a password may not work; log in with a key then.
 - **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
 

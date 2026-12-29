@@ -91,7 +91,7 @@ Tak, na Ubuntu 24.04 i nowszych, na 64-bitowych komputerach z procesorem Intel l
 Aplikacja sama o niej powie i zaktualizuje się po Twoim kliknięciu. [Jak to działa](installation.pl.md#aktualizacja). Żeby dostać też e-mail, wybierz na GitHubie **Watch → Custom → Releases**.
 
 **Aktualizacja się nie udała.**
-Obecna wersja zostaje, więc możesz pracować dalej. Aplikacja musi być w folderze, w którym możesz zapisywać, na Macu zwykle w Aplikacjach. Na Ubuntu poczekaj, aż system skończy instalować inne rzeczy. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
+Obecna wersja zostaje, więc możesz pracować dalej. Aplikacja musi być w folderze, w którym możesz zapisywać, na Macu zwykle w Aplikacjach. Na Ubuntu błąd ze słowami „dpkg frontend lock” oznacza, że system instaluje własne aktualizacje: poczekaj, aż skończy, i kliknij ponownie. Od wersji 3.2.5 aplikacja czeka sama. Jeśli znów się nie uda, [pobierz nową wersję](installation.pl.md) i podmień aplikację ręcznie.
 
 **Znalazłem błąd.**
 [Zgłoś go](https://github.com/MarGib/MarGib-Files/issues/new/choose), po polsku lub angielsku.

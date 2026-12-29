@@ -116,7 +116,8 @@ Aplikacja szuka nowej wersji przy uruchomieniu i potem co cztery godziny. Gdy j�
 
 - Trwające kopiowanie najpierw się kończy.
 - W ten sposób można zainstalować tylko nowszy pakiet podpisany przez autora. Gdy podpis się nie zgadza, nic się nie zmienia.
-- Gdy system instaluje akurat coś innego, aplikacja o tym powie. Spróbuj ponownie za chwilę.
+- Gdy system instaluje właśnie własne aktualizacje, aplikacja czeka na ich koniec, nawet jeśli potrwa to godzinę. Możesz dalej pracować, tylko nie wyłączaj komputera. Potem aplikacja sama instaluje nową wersję, także po jej zamknięciu i ponownym otwarciu. Po długim czekaniu nie uruchamia się ponownie sama: kliknij **Uruchom teraz** albo nowa wersja otworzy się następnym razem.
+- Wersje starsze niż 3.2.5 nie umieją tak czekać. Jeśli zobaczysz błąd ze słowami „dpkg frontend lock”, poczekaj, aż Ubuntu skończy, i kliknij ponownie **Zaktualizuj i uruchom**.
 - Gdy podczas instalacji zabraknie prądu, aplikacja przy następnym uruchomieniu poda polecenie, które ją dokończy.
 - Żeby sprawdzić od razu, wybierz **Pomoc → Sprawdź aktualizacje…** Sprawdzanie wyłączysz w ustawieniach, opcją **Sam szuka nowych wersji**.
 

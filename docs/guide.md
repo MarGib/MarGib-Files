@@ -489,7 +489,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 | FTP, SFTP and SMB | Work through a component of the system (GVfs). The certificate of an FTPS server has to be accepted at every connection. Over FTP an interrupted file starts from the beginning |
 | Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
-| Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
+| Updates | Installed by the package manager of the system. When it is busy, the app waits and then goes on by itself |
 | Files only in the cloud | Do not exist, because Ubuntu has no such clients for iCloud and OneDrive |
 
 | Ubuntu | |
