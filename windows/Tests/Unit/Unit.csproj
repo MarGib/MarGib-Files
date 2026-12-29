@@ -15,6 +15,7 @@
     <Reference Include="System.Drawing;System.Web.Extensions;System.IO.Compression;System.IO.Compression.FileSystem" />
     <Compile Include="..\..\Editing\*.cs" LinkBase="Editing" />
     <Compile Include="..\..\Git\*.cs" LinkBase="Git" />
+    <Compile Include="..\..\Archives\*.cs" LinkBase="Archives" />
     <Compile Include="..\..\Services\SpectrumMeter.cs;..\..\Services\DirectoryReader.cs;..\..\Services\FolderDifferences.cs;..\..\Services\FileParts.cs;..\..\Services\Pace.cs;..\..\Services\ChildProcess.cs;..\..\Services\TextFiles.cs;..\..\Services\ZipNames.cs;..\..\Services\CleanCopy.cs;..\..\Services\PortableDevices.cs" LinkBase="Services" />
     <Compile Include="..\..\Models\StartValues.cs;..\..\Models\ButtonOrder.cs" LinkBase="Models" />
     <Compile Include="..\..\Phone\*.cs" LinkBase="Phone" />

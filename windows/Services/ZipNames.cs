@@ -46,7 +46,7 @@ public static class ZipNames
         return pages.OrderByDescending(p => names.Sum(n => Value(p.GetString(n), own))).First();
     }
 
-    private static bool IsWhole(Encoding strict, byte[] bytes)
+    internal static bool IsWhole(Encoding strict, byte[] bytes)
     {
         try { strict.GetCharCount(bytes); return true; }
         catch (DecoderFallbackException) { return false; }

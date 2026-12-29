@@ -36,7 +36,7 @@ internal sealed class ChildProcess : IDisposable
     /// <param name="most">How much of the first output is kept; null when <see cref="Output"/> is read instead.</param>
     /// <param name="isHelper">It ends together with this program, and has no console: ssh would wait for ever for an answer in one that nobody sees. Git needs one, or it could not be asked to stop.</param>
     /// <param name="tell">Gets both outputs in the order in which they come, and nothing of them is kept.</param>
-    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper, Action<byte[], int>? tell = null)
+    private ChildProcess(string program, string arguments, string folder, IDictionary<string, string> environment, int? most, Action<string>? onLine, bool isHelper, Action<byte[], int>? tell = null, long memory = 0)
     {
         var (stdin, read) = isHelper ? QuietPipe() : UsualPipe();
         var stdout = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable, isHelper ? 1 << 18 : 1 << 16);
@@ -44,7 +44,7 @@ internal sealed class ChildProcess : IDisposable
         try
         {
             var handles = new[] { read, stdout.ClientSafePipeHandle, (tell == null ? stderr : stdout).ClientSafePipeHandle }.Select(h => h.DangerousGetHandle()).ToArray();
-            (_process, _job, _id) = Start(program, arguments, folder, environment, handles, isHelper);
+            (_process, _job, _id) = Start(program, arguments, folder, environment, handles, isHelper, memory);
         }
         catch
         {
@@ -94,9 +94,10 @@ internal sealed class ChildProcess : IDisposable
 
     /// <summary>For an output that is read while the program works. Closing it stops the program.</summary>
     /// <param name="answers">The program gets its questions one by one through <see cref="Input"/>.</param>
-    internal static ChildProcess Open(string program, string arguments, string folder, IDictionary<string, string> environment, bool answers = false)
+    /// <param name="memory">The most that it may take; 0 for no limit. Such a program also ends together with this one.</param>
+    internal static ChildProcess Open(string program, string arguments, string folder, IDictionary<string, string> environment, bool answers = false, long memory = 0)
     {
-        var child = new ChildProcess(program, arguments, folder, environment, null, null, false);
+        var child = new ChildProcess(program, arguments, folder, environment, null, null, false, null, memory);
         if (!answers) child.Input.Dispose();
         return child;
     }
@@ -244,7 +245,7 @@ internal sealed class ChildProcess : IDisposable
         return text.Append('\\', slashes * 2).Append('"').ToString();
     }
 
-    private static (IntPtr Process, IntPtr Job, uint Id) Start(string program, string arguments, string folder, IDictionary<string, string> environment, IntPtr[] handles, bool isHelper)
+    private static (IntPtr Process, IntPtr Job, uint Id) Start(string program, string arguments, string folder, IDictionary<string, string> environment, IntPtr[] handles, bool isHelper, long memory)
     {
         const uint suspended = 0x4, detached = 0x8, unicode = 0x400, extended = 0x80000, noWindow = 0x0800_0000;
         const int useHandles = 0x100;
@@ -267,9 +268,10 @@ internal sealed class ChildProcess : IDisposable
             // Whoever started this program may have switched off Ctrl+C, and Git would inherit it and could not be asked to stop
             SetConsoleCtrlHandler(null, false);
             IntPtr job = CreateJobObjectW(IntPtr.Zero, null);
-            if (isHelper)
+            if (isHelper || memory > 0)
             {
                 var limits = new JobLimits { Flags = 0x2000 }; // when this program ends in any way, its helpers end too
+                if (memory > 0) (limits.Flags, limits.ProcessMemory) = (0x2100, (UIntPtr)memory);
                 SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(limits));
             }
             Check(CreateProcessW(program, new StringBuilder($"\"{program}\" {arguments}"), IntPtr.Zero, IntPtr.Zero, true, suspended | unicode | extended | (isHelper ? detached : noWindow), text, folder, ref info, out var made));
