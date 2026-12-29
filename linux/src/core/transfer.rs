@@ -140,6 +140,7 @@ impl Job {
             total: 0,
             done: 0,
             lost: 0,
+            later: Vec::new(),
             files: 0,
             files_done: 0,
             started: Instant::now(),
@@ -211,6 +212,8 @@ struct Run<'a> {
     done: i64,
     /// Bytes of files that could not be copied
     lost: i64,
+    /// Files that are copied and have yet to be deleted where they were
+    later: Vec<PathBuf>,
     files: usize,
     files_done: usize,
     started: Instant,
@@ -232,6 +235,7 @@ impl Run<'_> {
         self.started = Instant::now();
         let mut tasks = std::mem::take(&mut self.tasks);
         let result = self.work(&mut tasks, choice);
+        self.delete_originals(&tasks);
         self.finish_folders(&tasks);
         // When the job says that it is done, a stick can be pulled out
         if !is_built_in(&self.job.target)
@@ -468,10 +472,36 @@ impl Run<'_> {
         if !moves {
             return files::copy_file(from, to, Copy { replace, verify: false }, &cancel, &mut progress);
         }
+        // What is in a hidden link belongs to another folder. Which folders are links comes out when they are deleted
+        if links::may_be_hidden(from) {
+            files::copy_file(from, to, Copy { replace, verify: true }, &cancel, &mut progress)?;
+            self.later.push(from.clone());
+            return Ok(());
+        }
         let renamed = if replace { std::fs::rename(from, to).map_err(Error::from) } else { files::rename(from, to) };
         match renamed {
             Err(e) if files::is_other_disk(&e) => files::move_to_other_disk(from, to, replace, &cancel, &mut progress),
             result => result,
+        }
+    }
+
+    /// Folders go first. A server deletes one with files in it only when it is a link, and then what it leads to has to stay.
+    fn delete_originals(&mut self, tasks: &[Task]) {
+        let mut gone = HashSet::new();
+        let is_gone = |gone: &HashSet<&Path>, path: &Path| path.ancestors().any(|p| gone.contains(p));
+        let later = std::mem::take(&mut self.later);
+        if later.is_empty() {
+            return;
+        }
+        for task in tasks.iter().filter(|t| t.is_folder() && !t.whole) {
+            if !is_gone(&gone, &task.from) && task.to.is_dir() && links::delete_alone(&task.from) {
+                gone.insert(task.from.as_path());
+            }
+        }
+        for from in later.iter().filter(|p| !is_gone(&gone, p)) {
+            if let Err(e) = files::delete(from, &Cancel::default()) {
+                self.errors.push(with_path(from, e));
+            }
         }
     }
 
