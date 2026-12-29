@@ -306,6 +306,7 @@
 "Invert Selection" = "Інвертувати вибір";
 "Is there no message?" = "Немає повідомлення?";
 "It belongs together with a file that has no verified copy." = "Він пов’язаний із файлом, що не має перевіреної копії.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Це може тривати годину або довше. Можна працювати далі, лише не вимикайте комп’ютер. Нову версію вже завантажено.";
 "It does not exist any more." = "Більше не існує.";
 "It has no verified copy." = "Немає перевіреної копії.";
 "It is no longer in the Trash." = "Цього вже немає в Смітнику.";
@@ -350,6 +351,7 @@
 "MarGib Files Settings" = "Параметри MarGib Files";
 "MarGib Files was not updated." = "MarGib Files не оновлено.";
 "MarGib Files {0} is available." = "Доступна версія MarGib Files {0}.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} встановлено, нова версія відкриється наступного разу.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} запуститься, щойно завершиться поточна робота.";
 "Mark and go down" = "Позначити й перейти нижче";
 "Match Case" = "Враховувати регістр";
@@ -518,6 +520,7 @@
 "Replaced files go to the Trash." = "Замінені файли потраплять до Кошика.";
 "Replaced: {0}" = "Замінено: {0}";
 "Report" = "Звіт";
+"Restart Now" = "Перезапустити зараз";
 "Restore Defaults" = "Відновити типові";
 "Result" = "Результат";
 "Resume" = "Продовжити";
@@ -686,7 +689,7 @@
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Система не повідомляє, які папки цього сервера є посиланнями, тому нічого не зроблено.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
-"The system is installing something else now. Try again in a moment." = "Система зараз встановлює щось інше. Спробуйте ще раз за мить.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "Система зараз щось встановлює. MarGib Files {0} встановиться одразу після цього, без вашої допомоги.";
 "The window goes on by itself, there is nothing to click." = "Вікно продовжить само, нічого натискати не треба.";
 "Theme" = "Тема";
 "Theme:" = "Тема:";

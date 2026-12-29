@@ -280,6 +280,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 1. Clique em [Update and Restart].
 2. O aplicativo baixa a nova versão, verifica a assinatura do autor, instala sem pedir senha e abre de novo. Pastas, abas, tema e ajustes permanecem.
 - As cópias em andamento terminam antes.
+- Se o sistema estiver instalando as próprias atualizações, o aplicativo espera o fim e continua sozinho, também depois de ser fechado e aberto de novo.
 - Se algo der errado, a versão atual permanece. Se faltar energia durante a instalação, o aplicativo indica na próxima abertura o comando que a conclui.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.

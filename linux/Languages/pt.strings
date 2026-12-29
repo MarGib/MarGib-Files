@@ -306,6 +306,7 @@
 "Invert Selection" = "Inverter Seleção";
 "Is there no message?" = "Não aparece a mensagem?";
 "It belongs together with a file that has no verified copy." = "Faz par com um arquivo sem cópia verificada.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "Pode levar uma hora ou mais. Você pode continuar trabalhando, só não desligue o computador. A nova versão já foi baixada.";
 "It does not exist any more." = "Não existe mais.";
 "It has no verified copy." = "Não tem cópia verificada.";
 "It is no longer in the Trash." = "Já não está na Lixeira.";
@@ -350,6 +351,7 @@
 "MarGib Files Settings" = "Ajustes do MarGib Files";
 "MarGib Files was not updated." = "O MarGib Files não foi atualizado.";
 "MarGib Files {0} is available." = "O MarGib Files {0} está disponível.";
+"MarGib Files {0} is installed and opens the next time." = "O MarGib Files {0} está instalado e abrirá na próxima vez.";
 "MarGib Files {0} starts as soon as the current work is finished." = "O MarGib Files {0} abre assim que o trabalho atual terminar.";
 "Mark and go down" = "Marcar e descer";
 "Match Case" = "Diferenciar maiúsculas";
@@ -518,6 +520,7 @@
 "Replaced files go to the Trash." = "Os arquivos substituídos vão para a Lixeira.";
 "Replaced: {0}" = "Substituídos: {0}";
 "Report" = "Relatório";
+"Restart Now" = "Reiniciar agora";
 "Restore Defaults" = "Restaurar padrões";
 "Result" = "Resultado";
 "Resume" = "Continuar";
@@ -686,7 +689,7 @@
 "The system did not give permission to install the new version." = "O sistema não permitiu instalar a nova versão.";
 "The system does not tell which folders of this server are links, so nothing was done." = "O sistema não informa quais pastas deste servidor são links, por isso nada foi feito.";
 "The system has no codec for it: {0}." = "Falta no sistema o codec necessário: {0}.";
-"The system is installing something else now. Try again in a moment." = "O sistema está instalando outra coisa agora. Tente de novo daqui a pouco.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "O sistema está instalando algo. O MarGib Files {0} vem em seguida, sem a sua ajuda.";
 "The window goes on by itself, there is nothing to click." = "A janela continua sozinha, não é preciso clicar em nada.";
 "Theme" = "Tema";
 "Theme:" = "Tema:";

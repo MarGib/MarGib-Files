@@ -306,6 +306,7 @@
 "Invert Selection" = "Invert Selection";
 "Is there no message?" = "Is there no message?";
 "It belongs together with a file that has no verified copy." = "It belongs together with a file that has no verified copy.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded.";
 "It does not exist any more." = "It does not exist any more.";
 "It has no verified copy." = "It has no verified copy.";
 "It is no longer in the Trash." = "It is no longer in the Trash.";
@@ -350,6 +351,7 @@
 "MarGib Files Settings" = "MarGib Files Settings";
 "MarGib Files was not updated." = "MarGib Files was not updated.";
 "MarGib Files {0} is available." = "MarGib Files {0} is available.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} is installed and opens the next time.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} starts as soon as the current work is finished.";
 "Mark and go down" = "Mark and go down";
 "Match Case" = "Match Case";
@@ -518,6 +520,7 @@
 "Replaced files go to the Trash." = "Replaced files go to the Trash.";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
+"Restart Now" = "Restart Now";
 "Restore Defaults" = "Restore Defaults";
 "Result" = "Result";
 "Resume" = "Resume";
@@ -686,7 +689,7 @@
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
 "The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
-"The system is installing something else now. Try again in a moment." = "The system is installing something else now. Try again in a moment.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "The system is installing something now. MarGib Files {0} is next, without your help.";
 "The window goes on by itself, there is nothing to click." = "The window goes on by itself, there is nothing to click.";
 "Theme" = "Theme";
 "Theme:" = "Theme:";

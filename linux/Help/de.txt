@@ -280,6 +280,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 1. Klicke auf [Update and Restart].
 2. Die App lädt die neue Version, prüft die Signatur des Autors, installiert sie ohne Passwortabfrage und startet neu. Ordner, Tabs, Design und Einstellungen bleiben.
 - Laufendes Kopieren wird zuerst beendet.
+- Wenn das System gerade eigene Updates installiert, wartet die App auf das Ende und macht von selbst weiter, auch nachdem sie geschlossen und wieder geöffnet wurde.
 - Geht etwas schief, bleibt die jetzige Version. Fällt während der Installation der Strom aus, nennt die App beim nächsten Start den Befehl, der sie abschließt.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
