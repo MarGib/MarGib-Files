@@ -74,6 +74,7 @@ impl Help {
         side.add_css_class("topics");
         side.set_size_request(SIDE, -1);
         let search = gtk::Entry::builder().placeholder_text(plain("Search")).css_classes(["field"]).build();
+        search.update_property(&[gtk::accessible::Property::Label(plain("Search"))]);
         let contents = column(0);
         side.append(&search);
         side.append(&gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&contents).build());

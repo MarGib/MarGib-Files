@@ -210,12 +210,14 @@
 "conflict" = "冲突";
 "conflict {0} of {1}" = "冲突 {0}/{1}";
 "Connect" = "连接";
+"Connect again" = "重新连接";
 "Connect the phone with a cable" = "用数据线连接手机";
 "Connect the phone “{0}”. This folder then opens by itself." = "请连接手机“{0}”。连接后此文件夹会自动打开。";
 "Connect to a Windows share" = "连接到 Windows 共享";
 "Connect to a Windows Share (SMB)…" = "连接到 Windows 共享 (SMB)…";
 "Connected" = "已连接";
 "Connecting…" = "正在连接…";
+"Connection interrupted" = "连接已中断";
 "Continued at {0}" = "已从 {0} 继续";
 "Continue…" = "继续…";
 "Coordinates" = "坐标";
@@ -604,6 +606,7 @@
 "Last 30 days" = "最近 30 天";
 "Last Commit" = "上次提交";
 "Last: {0}" = "上次：{0}";
+"Later" = "稍后";
 "Latest Commits" = "最近的提交";
 "Lavender" = "薰衣草";
 "Leave empty if you log in with a key." = "如果使用密钥登录，请留空。";
@@ -1009,6 +1012,7 @@
 "Save This Version As" = "此版本另存为";
 "Save This Version As…" = "此版本另存为…";
 "saved in the file" = "已保存在文件中";
+"Saved on the server: {0}" = "已保存到服务器：{0}";
 "Saved: {0}" = "已保存：{0}";
 "Save…" = "保存…";
 "Saving replaces those changes." = "保存会覆盖那些更改。";
@@ -1038,6 +1042,7 @@
 "Selected {0} ({1}) · {2}" = "已选择 {0} 项 ({1}) · {2}";
 "Selected: {0}" = "已选择：{0}";
 "Selected: {0} of {1}" = "已选择：{0}/{1}";
+"Send" = "发送";
 "Send Anyway" = "仍要发送";
 "Send by E-mail…" = "通过电子邮件发送…";
 "send commits to the server|git" = "把提交发送到服务器";
@@ -1073,6 +1078,7 @@
 "Show Sidebar" = "显示侧边栏";
 "Show Spaces and Line Ends" = "显示空格和换行符";
 "show the differences line by line|git" = "逐行显示差异";
+"Show the file" = "显示文件";
 "show the history|git" = "显示历史";
 "Show the list" = "显示列表";
 "Show the report" = "显示报告";
@@ -1187,6 +1193,7 @@
 "The commits were taken over." = "已取用这些提交。";
 "The computer does not fall asleep while files are being copied." = "复制文件期间，计算机不会进入睡眠。";
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
+"The connection was interrupted. Connecting again…" = "连接已中断，正在重新连接…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "连接已断开。文件安全无损，但现在的名称可能是：{0}";
 "The content is not in this repository." = "内容不在此仓库中。";
 "The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
@@ -1261,6 +1268,7 @@
 "The same text with other line ends" = "文本相同，换行符不同";
 "The same word: {0}" = "相同的词：{0}";
 "The server already has everything." = "服务器上已有全部内容。";
+"The server asks for a password or a code." = "服务器要求输入密码或验证码。";
 "The server cannot be reached." = "无法连接服务器。";
 "The server cannot be reached. Check the connection with the internet." = "无法连接服务器。请检查网络连接。";
 "The server did not accept the changes." = "服务器未接受更改。";
@@ -1405,6 +1413,7 @@
 "Track" = "音轨号";
 "Transfers" = "传输";
 "Trusted: {0}" = "受信任：{0}";
+"Try again" = "重试";
 "Try it once in the terminal, where Git can ask you:" = "请在终端中试一次，Git 可以在那里询问您：";
 "Two commits can be compared: click them with the right button." = "可以比较两个提交：请用右键点击它们。";
 "Two files would be named {0}." = "两个文件将使用相同的名称“{0}”。";
@@ -1507,6 +1516,7 @@
 "Your own changes could not come back. They are still put aside in the Git window." = "您的更改未能取回，仍搁置在 Git 窗口中。";
 "Your own changes do not fit any more. Choose what stays." = "您的更改不再吻合。请选择保留哪些内容。";
 "Your photo is ready to paste" = "照片可以粘贴了";
+"Your version stayed on the computer: {0}" = "您的版本保留在这台电脑上：{0}";
 "Zoom" = "缩放";
 "{0}   Esc cancels" = "{0}   按 Esc 取消";
 "{0} - files" = "{0} - 文件";
@@ -1537,6 +1547,7 @@
 "“{0}” already contains:" = "“{0}”中已包含：";
 "“{0}” already exists." = "“{0}”已存在。";
 "“{0}” in line {1} does not exist in {2}." = "第 {1} 行中的“{0}”在 {2} 中不存在。";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”已在这台电脑上更改，但更改尚未送达服务器 {1}。";
 "← Copy to Left Panel" = "← 复制到左侧面板";
 "← Move to Left Panel" = "← 移到左侧面板";
 "← to left" = "← 到左侧";

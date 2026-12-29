@@ -210,12 +210,14 @@
 "conflict" = "충돌";
 "conflict {0} of {1}" = "충돌 {0}/{1}";
 "Connect" = "연결";
+"Connect again" = "다시 연결";
 "Connect the phone with a cable" = "휴대전화를 케이블로 연결";
 "Connect the phone “{0}”. This folder then opens by itself." = "휴대전화 “{0}”을(를) 연결하세요. 그러면 이 폴더가 자동으로 열립니다.";
 "Connect to a Windows share" = "Windows 공유에 연결";
 "Connect to a Windows Share (SMB)…" = "Windows 공유에 연결 (SMB)…";
 "Connected" = "연결됨";
 "Connecting…" = "연결하는 중…";
+"Connection interrupted" = "연결이 끊어짐";
 "Continued at {0}" = "{0}부터 이어서 재생";
 "Continue…" = "계속…";
 "Coordinates" = "좌표";
@@ -604,6 +606,7 @@
 "Last 30 days" = "최근 30일";
 "Last Commit" = "마지막 커밋";
 "Last: {0}" = "최근: {0}";
+"Later" = "나중에";
 "Latest Commits" = "최근 커밋";
 "Lavender" = "라벤더";
 "Leave empty if you log in with a key." = "키로 로그인하는 경우 비워 두세요.";
@@ -1009,6 +1012,7 @@
 "Save This Version As" = "이 버전을 다른 이름으로 저장";
 "Save This Version As…" = "이 버전을 다른 이름으로 저장…";
 "saved in the file" = "파일에 저장되어 있음";
+"Saved on the server: {0}" = "서버에 저장됨: {0}";
 "Saved: {0}" = "저장함: {0}";
 "Save…" = "저장…";
 "Saving replaces those changes." = "저장하면 해당 변경 사항을 덮어씁니다.";
@@ -1038,6 +1042,7 @@
 "Selected {0} ({1}) · {2}" = "{0}개 선택됨 ({1}) · {2}";
 "Selected: {0}" = "선택됨: {0}";
 "Selected: {0} of {1}" = "선택됨: {0}/{1}";
+"Send" = "보내기";
 "Send Anyway" = "그래도 보내기";
 "Send by E-mail…" = "이메일로 보내기…";
 "send commits to the server|git" = "커밋을 서버로 보내기";
@@ -1073,6 +1078,7 @@
 "Show Sidebar" = "사이드바 보기";
 "Show Spaces and Line Ends" = "공백 및 줄 끝 문자 보기";
 "show the differences line by line|git" = "차이를 줄 단위로 보기";
+"Show the file" = "파일 보기";
 "show the history|git" = "기록 보기";
 "Show the list" = "목록 보기";
 "Show the report" = "보고서 보기";
@@ -1187,6 +1193,7 @@
 "The commits were taken over." = "커밋을 가져왔습니다.";
 "The computer does not fall asleep while files are being copied." = "파일을 복사하는 동안 컴퓨터가 절전 모드로 들어가지 않습니다.";
 "The connection ended before the whole file arrived." = "파일 전체가 도착하기 전에 연결이 끊어졌습니다.";
+"The connection was interrupted. Connecting again…" = "연결이 끊어졌습니다. 다시 연결하는 중…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "연결이 끊어졌습니다. 파일은 안전하지만 이름이 다음과 같이 바뀌었을 수 있습니다: {0}";
 "The content is not in this repository." = "내용이 이 저장소에 없습니다.";
 "The content is on the LFS server and not in the repository." = "내용이 저장소가 아니라 LFS 서버에 있습니다.";
@@ -1261,6 +1268,7 @@
 "The same text with other line ends" = "같은 텍스트, 줄 끝만 다름";
 "The same word: {0}" = "같은 단어: {0}";
 "The server already has everything." = "서버에 이미 모두 있습니다.";
+"The server asks for a password or a code." = "서버가 암호 또는 코드를 요구합니다.";
 "The server cannot be reached." = "서버에 연결할 수 없습니다.";
 "The server cannot be reached. Check the connection with the internet." = "서버에 연결할 수 없습니다. 인터넷 연결을 확인하세요.";
 "The server did not accept the changes." = "서버가 변경 사항을 받아들이지 않았습니다.";
@@ -1405,6 +1413,7 @@
 "Track" = "트랙 번호";
 "Transfers" = "전송";
 "Trusted: {0}" = "신뢰함: {0}";
+"Try again" = "다시 시도";
 "Try it once in the terminal, where Git can ask you:" = "Git이 물어볼 수 있는 터미널에서 한 번 시도하세요:";
 "Two commits can be compared: click them with the right button." = "두 커밋을 비교할 수 있습니다. 오른쪽 버튼으로 클릭하세요.";
 "Two files would be named {0}." = "두 파일의 이름이 {0}(으)로 같아집니다.";
@@ -1507,6 +1516,7 @@
 "Your own changes could not come back. They are still put aside in the Git window." = "내 변경 사항을 되돌리지 못했습니다. Git 창에 아직 보관되어 있습니다.";
 "Your own changes do not fit any more. Choose what stays." = "내 변경 사항이 더는 맞지 않습니다. 남길 내용을 고르세요.";
 "Your photo is ready to paste" = "사진을 붙여넣을 준비가 되었습니다";
+"Your version stayed on the computer: {0}" = "변경한 내용은 이 컴퓨터에 남아 있습니다: {0}";
 "Zoom" = "확대/축소";
 "{0}   Esc cancels" = "{0}   Esc로 취소";
 "{0} - files" = "{0} - 파일";
@@ -1537,6 +1547,7 @@
 "“{0}” already contains:" = "“{0}”에 이미 있는 항목:";
 "“{0}” already exists." = "“{0}”이(가) 이미 있습니다.";
 "“{0}” in line {1} does not exist in {2}." = "{1}행의 “{0}”은(는) {2}에 없습니다.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}”을(를) 이 컴퓨터에서 변경했지만 변경 내용이 서버 {1}에 도달하지 않았습니다.";
 "← Copy to Left Panel" = "← 왼쪽 패널로 복사";
 "← Move to Left Panel" = "← 왼쪽 패널로 이동";
 "← to left" = "← 왼쪽으로";

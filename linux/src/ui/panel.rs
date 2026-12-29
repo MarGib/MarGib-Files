@@ -9,6 +9,7 @@ use super::{App, commands, icon_button, label, menu, set_tip};
 use super::{icons::Icon, menu::Choice, menu::Entry};
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::connection::server_with;
 pub use margib_core::folder::Sort;
 use margib_core::folder::{By, Compared, Differences, Folder, Item, SharedFolder, clear_compared, compare, compare_contents};
 use margib_core::names::{Pattern, display_name, folder_above, grouped, is_place, readable, size_text, space_text};
@@ -93,6 +94,10 @@ pub struct Panel {
     /// About a version of the past
     note_bar: gtk::Box,
     note: [gtk::Label; 2],
+    /// Above the last list of a server that went away
+    away: gtk::Box,
+    away_text: gtk::Label,
+    connect: gtk::Button,
     pub list: FileList,
     status: gtk::Label,
     free: gtk::Label,
@@ -218,6 +223,9 @@ impl Panel {
             chips_bar: gtk::Box::builder().css_classes(["chips"]).spacing(6).visible(false).build(),
             note_bar: gtk::Box::builder().css_classes(["past"]).spacing(8).visible(false).build(),
             note: ["strong", ""].map(|class| label("", class)),
+            away: gtk::Box::builder().css_classes(["chips"]).spacing(8).visible(false).build(),
+            away_text: label("", "problem"),
+            connect: gtk::Button::builder().css_classes(["chip"]).focusable(false).build(),
             list: Default::default(),
             status: label("", "status"),
             free: label("", "status"),
@@ -257,7 +265,17 @@ impl Panel {
             part.set_ellipsize(gtk::pango::EllipsizeMode::End);
             panel.note_bar.append(part);
         }
-        for part in [tabs.upcast_ref::<gtk::Widget>(), top.upcast_ref(), panel.chips_bar.upcast_ref(), panel.note_bar.upcast_ref(), panel.list.upcast_ref(), foot.upcast_ref()] {
+        panel.away.append(&panel.away_text);
+        panel.away.append(&panel.connect);
+        for part in [
+            tabs.upcast_ref::<gtk::Widget>(),
+            top.upcast_ref(),
+            panel.chips_bar.upcast_ref(),
+            panel.note_bar.upcast_ref(),
+            panel.away.upcast_ref(),
+            panel.list.upcast_ref(),
+            foot.upcast_ref(),
+        ] {
             panel.root.append(part);
         }
         panel
@@ -303,6 +321,13 @@ impl Panel {
         self.filter.get_visible() && self.filter.focus_child().is_some()
     }
 
+    /// A server that went away: its last list stays, dimmed, with a button that connects it again.
+    fn set_away(&self, why: Option<&str>) {
+        self.away.set_visible(why.is_some());
+        self.away.set_tooltip_text(why);
+        self.list.set_opacity(if why.is_some() { 0.45 } else { 1.0 });
+    }
+
     pub fn set_active(&self, active: bool) {
         self.list.set_active(active);
         if active { self.root.add_css_class("active") } else { self.root.remove_css_class("active") }
@@ -336,6 +361,8 @@ impl Panel {
     }
 
     pub fn apply_language(&self, app: &App) {
+        self.away_text.set_text(t("Connection interrupted"));
+        self.connect.set_label(t("Connect again"));
         let disk = if self.name == "left" { "leftDisk" } else { "rightDisk" };
         for (button, id) in [
             (&self.back, "goBack"),
@@ -365,6 +392,21 @@ impl Panel {
 
 impl App {
     pub fn connect_panel(self: &Rc<Self>, side: usize) {
+        let app = self.clone();
+        self.panel(side).connect.connect_clicked(move |_| {
+            let app = app.clone();
+            spawn(async move {
+                let path = app.panel(side).path();
+                app.doubt(&path);
+                match app.reach(&path, true).await {
+                    Ok(()) => app.reload(side),
+                    Err(refusal) => {
+                        app.panel(side).set_away(Some(&refusal.why));
+                        app.toast(&refusal.why);
+                    }
+                }
+            });
+        });
         let panel = self.panel(side);
         let on = |button: &gtk::Button, act: fn(&Rc<App>, usize)| {
             let app = self.clone();
@@ -599,6 +641,7 @@ impl App {
         };
         if is_new {
             self.remember_place(side);
+            panel.set_away(None);
         }
         let mut shown = !is_new;
         let mut sort = if is_new { self.options().sort() } else { panel.sort() };
@@ -634,8 +677,8 @@ impl App {
         if source.as_ref().is_some_and(|p| p.is_media(&path)) {
             self.tell_count(side, load, done.clone());
         }
-        let read = gio::spawn_blocking(move || {
-            let folder = match source {
+        let read = move || {
+            let folder = match &source {
                 Some(place) => place.read(&own, hidden, &cancel, &|n| done.store(n, Relaxed)),
                 None if flat => Folder::read_flat(&own, hidden, &cancel),
                 None => Folder::read(&own, hidden, &cancel),
@@ -643,11 +686,29 @@ impl App {
             let same = shown && before.same_as(&folder);
             let order = folder.order(sort);
             (folder, order, same)
-        });
-        let Ok((folder, mut order, same)) = read.await else { return };
-        if panel.state.borrow().load != load {
-            return; // something newer was opened, or Esc was pressed
-        }
+        };
+        let mut is_second = false;
+        let (folder, mut order, same) = loop {
+            let there = self.reach(&path, false).await;
+            if panel.state.borrow().load != load {
+                return; // something newer was opened, or Esc was pressed
+            }
+            if let Err(refusal) = there {
+                return self.show_away(side, &path, &refusal.why);
+            }
+            let read = self.work_at(&path, read.clone()).await;
+            if panel.state.borrow().load != load {
+                return;
+            }
+            // A server that has just gone away gives an error, or only the beginning of the list
+            if is_second || server_with(&path).is_none() || read.0.error.is_none() && disks::is_attached(&path) {
+                break read;
+            }
+            self.doubt(&path);
+            is_second = true;
+        };
+        self.hear(&path);
+        panel.set_away(None);
         panel.state.borrow_mut().waiting = false;
         panel.list.set_busy("");
         if folder.error.is_some()
@@ -719,6 +780,35 @@ impl App {
             state.tabs[n].path = path;
         }
         self.open(side, Cursor::default());
+    }
+
+    /// The server of the folder did not come back.
+    fn show_away(self: &Rc<Self>, side: usize, path: &Path, why: &str) {
+        let panel = self.panel(side);
+        panel.state.borrow_mut().waiting = false;
+        panel.list.set_busy("");
+        if panel.state.borrow().shown.as_ref().is_none_or(|(shown, _)| shown != path) {
+            let mut folder = Folder::default();
+            (folder.path, folder.error) = (path.into(), Some(why.into()));
+            self.show_folder(side, path, false, SharedFolder::new(folder), Vec::new(), panel.sort(), true);
+        }
+        panel.set_away(Some(why));
+    }
+
+    /// The system says that the server at this path has gone. The next thing that is done there connects it again.
+    pub fn server_gone(self: &Rc<Self>, gone: &Path) {
+        self.doubt(gone);
+        for side in 0..2 {
+            let panel = self.panel(side);
+            if panel.path().starts_with(gone) && !panel.state.borrow().waiting {
+                panel.set_away(Some(t("Connection interrupted")));
+            }
+        }
+    }
+
+    /// The server is here again, perhaps because of the other panel or a copy under way.
+    pub fn server_back(self: &Rc<Self>, server: &Path) {
+        (0..2).filter(|side| self.panel(*side).away.is_visible() && self.panel(*side).path().starts_with(server)).for_each(|side| self.reload(side));
     }
 
     /// How many files were found, because a list of thousands takes a phone a while.

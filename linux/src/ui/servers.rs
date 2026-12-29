@@ -7,13 +7,17 @@ use super::{App, dialogs, label};
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use margib_core::connection::{self, Contact, server_with};
 use margib_core::disks;
 use margib_core::names::add_place;
 use margib_core::sites::{self, PROTOCOLS, Site, clean_host, share_address, usual_port};
 use margib_core::text::{t, tf};
+use margib_core::transfer::Refusal;
 use std::cell::{Cell, RefCell};
-use std::path::Path;
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 /// What the user typed for one connection.
 #[derive(Clone)]
@@ -30,7 +34,141 @@ impl Login {
     }
 }
 
+/// Why a server is not connected, in words for the user.
+enum Failure {
+    /// The user knows already
+    GaveUp,
+    /// Only the user can help
+    Refused(String),
+    Silent(String),
+}
+
+/// Servers of this run of the program.
+#[derive(Default)]
+pub struct Servers {
+    /// By their folders. None is one that the user has left
+    logins: RefCell<HashMap<PathBuf, Option<Login>>>,
+    /// When they answered last
+    heard: RefCell<HashMap<PathBuf, Instant>>,
+    /// Being connected right now
+    busy: RefCell<HashSet<PathBuf>>,
+}
+
+/// A server that has just answered is not asked whether it is there
+const FRESH: Duration = Duration::from_secs(60);
+
 impl App {
+    /// Makes sure that the server of a path is there, and connects it once more when it is not. Asks the user nothing
+    /// unless `asks`. The error says why it is not there. Whatever is not on a server is there at once.
+    pub async fn reach(self: &Rc<Self>, path: &Path, asks: bool) -> Result<(), Refusal> {
+        let Some(server) = server_with(path) else { return Ok(()) };
+        // An SFTP server disappears a moment after its connection, and another panel may have connected it again by then
+        let mut failures = 0;
+        loop {
+            if self.servers.busy.borrow().contains(&server) {
+                glib::timeout_future(Duration::from_millis(100)).await;
+                continue;
+            }
+            if !disks::is_attached(&server) {
+                break;
+            }
+            if self.servers.heard.borrow().get(&server).is_some_and(|when| when.elapsed() < FRESH) {
+                return Ok(());
+            }
+            let own = server.clone();
+            let contact = background(move || {
+                let contact = connection::contact(&own);
+                if contact == Contact::Silent {
+                    connection::cut(&own);
+                }
+                contact
+            });
+            if contact.await == Contact::Here {
+                self.hear(&server);
+                return Ok(());
+            }
+            // The system keeps SMB and FTP servers attached, whether they answer or not
+            failures += 1;
+            if failures == 30 {
+                return Err(Refusal { why: silence().into(), is_final: false });
+            }
+            glib::timeout_future(Duration::from_millis(100)).await;
+        }
+        let address = sites::address_of(&server).unwrap_or_default();
+        let site = site_of(&address);
+        let login = match self.servers.logins.borrow().get(&server) {
+            Some(None) if !asks => return Err(Refusal { why: t("Connection interrupted").into(), is_final: true }),
+            Some(Some(login)) => Some(login.clone()),
+            _ => site.as_ref().map(|s| Login::of(s, "")),
+        };
+        let name = site.map_or_else(|| sites::host_of(&address).to_string(), |s| s.name);
+        self.servers.busy.borrow_mut().insert(server.clone());
+        let mut result = self.attach(&address, &name, login.clone(), asks).await;
+        // The password has been changed since then
+        if asks
+            && matches!(result, Err(Failure::Refused(_)))
+            && let Some(old) = login.filter(|l| !l.password.is_empty())
+        {
+            self.servers.logins.borrow_mut().remove(&server);
+            result = self.attach(&address, &name, Some(Login { password: String::new(), ..old }), asks).await;
+        }
+        self.servers.busy.borrow_mut().remove(&server);
+        match result {
+            Ok(_) => Ok(()),
+            Err(Failure::Silent(why)) => Err(Refusal { why, is_final: false }),
+            Err(Failure::Refused(why)) => Err(Refusal { why, is_final: true }),
+            Err(Failure::GaveUp) => Err(Refusal { why: t("The server asks for a password or a code.").into(), is_final: true }),
+        }
+    }
+
+    /// Work that may wait for the server of the path. When the server says nothing at all, it is cut off, so the work ends with an error.
+    pub async fn work_at<T: Send + 'static>(self: &Rc<Self>, path: &Path, work: impl FnOnce() -> T + Send + 'static) -> T {
+        const SILENCE: Duration = Duration::from_secs(10);
+        let is_done = Rc::new(Cell::new(false));
+        if let Some(server) = server_with(path) {
+            let is_done = is_done.clone();
+            spawn(async move {
+                loop {
+                    glib::timeout_future(SILENCE).await;
+                    if is_done.get() {
+                        return;
+                    }
+                    let own = server.clone();
+                    background(move || {
+                        if connection::contact(&own) == Contact::Silent {
+                            connection::cut(&own);
+                        }
+                    })
+                    .await;
+                }
+            });
+        }
+        let result = background(work).await;
+        is_done.set(true);
+        result
+    }
+
+    /// The server of the path has just answered.
+    pub fn hear(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.heard.borrow_mut().insert(server, Instant::now());
+        }
+    }
+
+    /// Something went wrong on the server of the path, so it is asked before the next thing.
+    pub fn doubt(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.heard.borrow_mut().remove(&server);
+        }
+    }
+
+    /// The user does not want this server any more, so nothing connects it by itself.
+    pub fn forget_server(&self, path: &Path) {
+        if let Some(server) = server_with(path) {
+            self.servers.logins.borrow_mut().insert(server, None);
+        }
+    }
+
     /// Shows a folder. A server that is not attached any more is connected first.
     pub fn visit(self: &Rc<Self>, side: usize, path: &Path) {
         match sites::address_of(path).filter(|_| !disks::is_attached(path)) {
@@ -41,7 +179,7 @@ impl App {
 
     /// Opens an address such as `sftp://jan@example.org/folder`, with what is saved about its server.
     pub fn open_server(self: &Rc<Self>, side: usize, address: String) {
-        let site = sites::load().into_iter().find(|s| address.strip_prefix(&s.address()).is_some_and(|rest| rest.is_empty() || rest.starts_with('/')));
+        let site = site_of(&address);
         let name = site.as_ref().map_or_else(|| sites::host_of(&address).to_string(), |s| s.name.clone());
         let app = self.clone();
         spawn(async move {
@@ -81,12 +219,31 @@ impl App {
     /// Attaches the server when it is not there yet, and shows its folder in a panel.
     /// The error is for the user, who gets none after giving up.
     async fn connect_to(self: &Rc<Self>, side: usize, address: &str, name: &str, login: Option<Login>) -> Result<(), String> {
+        match self.attach(address, name, login, true).await {
+            Ok(path) => {
+                // An address can also be the one of a file
+                let own = path.clone();
+                if let (true, Some(folder)) = (background(move || own.is_file()).await, path.parent()) {
+                    self.navigate_to(side, folder, Cursor { name: path.file_name().map(Into::into), row: None });
+                } else {
+                    self.navigate(side, &path);
+                }
+                Ok(())
+            }
+            Err(Failure::GaveUp) => Ok(()),
+            Err(Failure::Refused(why) | Failure::Silent(why)) => Err(why),
+        }
+    }
+
+    /// Gives back the folder of the address. Without `asks` nobody is there to answer questions.
+    async fn attach(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>, asks: bool) -> Result<PathBuf, Failure> {
         let file = gio::File::for_uri(address);
-        let note = self.show_note(t("Connecting…"));
+        let note = asks.then(|| self.show_note(t("Connecting…")));
         let is_wrong = Rc::new(Cell::new(false));
-        let operation = self.answers(address, name, login, is_wrong.clone());
+        let used = Rc::new(RefCell::new(login.clone()));
+        let operation = self.answers(address, name, login, asks, is_wrong.clone(), used.clone());
         let result = file.mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&operation)).await;
-        self.hide_note(note);
+        note.into_iter().for_each(|n| self.hide_note(n));
         let why = match result {
             Err(e) if !e.matches(gio::IOErrorEnum::AlreadyMounted) => e,
             _ => match file.path() {
@@ -96,28 +253,26 @@ impl App {
                     if let Some(root) = gio::spawn_blocking(top).await.ok().flatten() {
                         add_place(root, name.into());
                     }
-                    // An address can also be the one of a file
-                    let own = path.clone();
-                    if let (true, Some(folder)) = (background(move || own.is_file()).await, path.parent()) {
-                        self.navigate_to(side, folder, Cursor { name: path.file_name().map(Into::into), row: None });
-                    } else {
-                        self.navigate(side, &path);
+                    if let Some(server) = server_with(&path) {
+                        let login = used.take().unwrap_or_else(|| Login { user: String::new(), password: String::new(), keep: false, is_anonymous: false });
+                        self.servers.logins.borrow_mut().insert(server, Some(login));
                     }
-                    return Ok(());
+                    self.hear(&path);
+                    return Ok(path);
                 }
                 None => glib::Error::new(gio::IOErrorEnum::NotSupported, ""),
             },
         };
         if is_wrong.get() {
-            return Err(t("The server did not accept the user or the password.").into());
+            return Err(Failure::Refused(t("The server did not accept the user or the password.").into()));
         }
         if why.matches(gio::IOErrorEnum::FailedHandled) || why.matches(gio::IOErrorEnum::Cancelled) {
-            return Ok(());
+            return Err(Failure::GaveUp);
         }
         // Ubuntu has these packages from the beginning, but they can be removed
         if why.matches(gio::IOErrorEnum::NotSupported) || why.matches(gio::IOErrorEnum::NotMounted) {
             let command = "sudo apt install gvfs-backends gvfs-fuse";
-            return Err(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:")));
+            return Err(Failure::Refused(format!("{}\n\n{command}", t("To open servers, open Terminal and enter this command:"))));
         }
         // Only the words tell that the key has changed: the error is the same as for a broken connection
         const REFUSED: &str = "Host key verification failed";
@@ -126,14 +281,17 @@ impl App {
                 "The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect.",
                 &[&sites::host_of(address)],
             );
+            if !asks {
+                return Err(Failure::Refused(text));
+            }
             dialogs::info(&self.window, name, &text);
-            return Ok(());
+            return Err(Failure::GaveUp);
         }
-        Err(no_answer(&why))
+        Err(if why.matches(gio::IOErrorEnum::PermissionDenied) { Failure::Refused(no_answer(&why)) } else { Failure::Silent(no_answer(&why)) })
     }
 
     /// Gives the server what was typed, or asks for it, and lets the user decide about unknown servers.
-    fn answers(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>, is_wrong: Rc<Cell<bool>>) -> gio::MountOperation {
+    fn answers(self: &Rc<Self>, address: &str, name: &str, login: Option<Login>, asks: bool, is_wrong: Rc<Cell<bool>>, used: Rc<RefCell<Option<Login>>>) -> gio::MountOperation {
         let operation = gio::MountOperation::new();
         let (app, name, is_saved) = (self.clone(), name.to_string(), login.is_some());
         let (login, tried) = (RefCell::new(login), Cell::new(false));
@@ -142,6 +300,9 @@ impl App {
             operation.stop_signal_emission_by_name("ask-password");
             let is_key = is_one_of(question, &KEY);
             if is_key || is_one_of(question, &CODE) {
+                if !asks {
+                    return operation.reply(gio::MountOperationResult::Aborted);
+                }
                 // A password in the form is the one of the account. Without an answer the next key comes, and at last the account
                 let is_left_out = is_key && login.borrow().as_ref().is_some_and(|l| !l.password.is_empty());
                 let (app, operation, name) = (app.clone(), operation.clone(), name.clone());
@@ -158,7 +319,11 @@ impl App {
                 is_wrong.set(true);
                 return operation.reply(gio::MountOperationResult::Aborted);
             }
-            let (app, operation, login) = (app.clone(), operation.clone(), login.take());
+            let is_known = login.borrow().as_ref().is_some_and(|l| !l.password.is_empty() || l.is_anonymous);
+            if !asks && !is_known {
+                return operation.reply(gio::MountOperationResult::Aborted);
+            }
+            let (app, operation, login, used) = (app.clone(), operation.clone(), login.take(), used.clone());
             let (name, user) = (name.clone(), user.to_string());
             spawn(async move {
                 let login = match login {
@@ -186,6 +351,7 @@ impl App {
                     operation.set_username(Some(if login.is_anonymous { "anonymous" } else { user }));
                 }
                 operation.set_password(Some(&login.password));
+                used.replace(Some(login.clone()));
                 operation.set_password_save(if login.keep { gio::PasswordSave::Permanently } else { gio::PasswordSave::Never });
                 operation.reply(gio::MountOperationResult::Handled);
             });
@@ -194,6 +360,10 @@ impl App {
         operation.connect_local("ask-question", false, move |values| {
             let operation = values[0].get::<gio::MountOperation>().ok()?;
             operation.stop_signal_emission_by_name("ask-question");
+            if !asks {
+                operation.reply(gio::MountOperationResult::Aborted);
+                return None;
+            }
             let question = values[1].get::<String>().unwrap_or_default();
             let choices = values[2].get::<Vec<String>>().unwrap_or_default();
             let (app, host) = (app.clone(), host.clone());
@@ -242,12 +412,20 @@ fn is_one_of(question: &str, texts: &[&str]) -> bool {
     texts.iter().any(|text| fits(text) || fits(&glib::dgettext(Some("gvfs"), *text)))
 }
 
+fn silence() -> &'static str {
+    t("The server does not answer. Check the address, the port and the network.")
+}
+
+/// What is saved about the server of an address.
+fn site_of(address: &str) -> Option<Site> {
+    sites::load().into_iter().find(|s| address.strip_prefix(&s.address()).is_some_and(|rest| rest.is_empty() || rest.starts_with('/')))
+}
+
 /// Why a server was not reached. The words of the system are added when they say more than that.
 fn no_answer(why: &glib::Error) -> String {
     use gio::IOErrorEnum::*;
-    let silent = t("The server does not answer. Check the address, the port and the network.");
     if [HostNotFound, ConnectionRefused, TimedOut, HostUnreachable, NetworkUnreachable].iter().any(|kind| why.matches(*kind)) || why.message() == "Connection failed" {
-        return silent.into();
+        return silence().into();
     }
     if why.matches(PermissionDenied) {
         return t("The server did not accept the user or the password.").into();
@@ -271,7 +449,11 @@ async fn ask_login(app: &Rc<App>, name: &str, user: &str, again: bool) -> Option
     let (answer, receiver) = dialogs::Answer::new(&window);
     dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Connect"), "primary", Some(()))]);
     window.present();
-    user.grab_focus();
+    if user.text().is_empty() {
+        user.grab_focus()
+    } else {
+        password.grab_focus()
+    };
     receiver.await.ok()?;
     let user = user.text().trim().to_string();
     Some(Login { is_anonymous: user.is_empty(), user, password: password.text().into(), keep: keep.is_active() })
@@ -472,7 +654,7 @@ impl Form {
             let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
             row.append(&label(&site.name, "name"));
             row.append(&label(&format!("{}  {}", site.protocol, site.host), "small"));
-            self.list.append(&row);
+            super::add_row(&self.list, &row, &format!("{} {} {}", site.name, site.protocol, site.host));
         }
         let at = selected.and_then(|name| self.sites.borrow().iter().position(|s| s.name == name));
         if let Some(row) = at.and_then(|n| self.list.row_at_index(n as i32)) {

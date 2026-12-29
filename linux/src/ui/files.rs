@@ -198,6 +198,7 @@ impl Files {
         if let Some(check) = next.as_ref().and_then(|w| w.downcast_ref::<gtk::CheckButton>()) {
             check.set_active(file.checked.get());
             check.set_inconsistent(file.is_part.get());
+            check.update_property(&[gtk::accessible::Property::Label(&file.change.path.to_string_lossy())]);
             next = parts.next();
         }
         let change = &file.change;

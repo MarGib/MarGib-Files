@@ -59,6 +59,7 @@ pub mod style;
 mod table;
 mod toolbar;
 mod tools;
+mod unsent;
 mod update;
 mod versions;
 mod viewer;
@@ -114,6 +115,7 @@ pub struct App {
     works: tools::Works,
     updates: update::Updates,
     phones: phone::Phones,
+    servers: servers::Servers,
     checking: compare::Checking,
     settings_window: RefCell<Option<gtk::Window>>,
     viewers: RefCell<Vec<Rc<viewer::Viewer>>>,
@@ -136,6 +138,13 @@ pub fn set_tip(widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>), text: &s
     widget.update_property(&[gtk::accessible::Property::Label(text)]);
 }
 
+/// A row of a list, with the name that a screen reader says.
+pub fn add_row(list: &gtk::ListBox, child: &impl IsA<gtk::Widget>, name: &str) {
+    let row = gtk::ListBoxRow::builder().child(child).build();
+    row.update_property(&[gtk::accessible::Property::Label(name)]);
+    list.append(&row);
+}
+
 pub fn label(text: &str, class: &str) -> gtk::Label {
     gtk::Label::builder().label(text).css_classes([class]).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build()
 }
@@ -148,6 +157,11 @@ impl App {
             app.show_in_tab(app.active(), folder);
         }
         app.window.present();
+    }
+
+    /// For work in other threads that needs the window.
+    fn running() -> Option<Rc<App>> {
+        APP.with(|a| a.get().cloned())
     }
 
     /// Called when the program has ended.
@@ -198,6 +212,7 @@ impl App {
             works: Default::default(),
             updates: Default::default(),
             phones,
+            servers: Default::default(),
             checking: Default::default(),
             settings_window: Default::default(),
             viewers: Default::default(),
@@ -219,6 +234,7 @@ impl App {
         glib::timeout_add_seconds_local_once(20, || drop(gtk::gio::spawn_blocking(margib_core::share::tidy)));
         app.find_git_program();
         app.start_phones();
+        app.offer_unsent();
         app
     }
 
@@ -530,6 +546,7 @@ impl App {
             set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
         }
         self.command.set_placeholder_text(Some(t("Command, or cd folder")));
+        self.command.update_property(&[gtk::accessible::Property::Label(t("Command, or cd folder"))]);
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
             if panel.is_empty() {

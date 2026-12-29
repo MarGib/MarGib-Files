@@ -46,6 +46,7 @@ pub fn show(app: &Rc<App>) {
     rows.extend(commands.map(|c| vec![c.whole_title(app), all_keys_of(c).join("   ")]));
 
     let search = gtk::Entry::builder().placeholder_text(plain("Search")).css_classes(["field"]).build();
+    search.update_property(&[gtk::accessible::Property::Label(plain("Search"))]);
     let table = Table::new(&[column(t("Command"), 0), column(t("Keys"), 220)], false);
     let nothing = dialogs::text(t("Nothing found"));
     nothing.set_visible(false);

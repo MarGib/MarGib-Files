@@ -210,12 +210,14 @@
 "conflict" = "conflict";
 "conflict {0} of {1}" = "conflict {0} of {1}";
 "Connect" = "Connect";
+"Connect again" = "Connect again";
 "Connect the phone with a cable" = "Connect the phone with a cable";
 "Connect the phone “{0}”. This folder then opens by itself." = "Connect the phone “{0}”. This folder then opens by itself.";
 "Connect to a Windows share" = "Connect to a Windows share";
 "Connect to a Windows Share (SMB)…" = "Connect to a Windows Share (SMB)…";
 "Connected" = "Connected";
 "Connecting…" = "Connecting…";
+"Connection interrupted" = "Connection interrupted";
 "Continued at {0}" = "Continued at {0}";
 "Continue…" = "Continue…";
 "Coordinates" = "Coordinates";
@@ -604,6 +606,7 @@
 "Last 30 days" = "Last 30 days";
 "Last Commit" = "Last Commit";
 "Last: {0}" = "Last: {0}";
+"Later" = "Later";
 "Latest Commits" = "Latest Commits";
 "Lavender" = "Lavender";
 "Leave empty if you log in with a key." = "Leave empty if you log in with a key.";
@@ -1009,6 +1012,7 @@
 "Save This Version As" = "Save This Version As";
 "Save This Version As…" = "Save This Version As…";
 "saved in the file" = "saved in the file";
+"Saved on the server: {0}" = "Saved on the server: {0}";
 "Saved: {0}" = "Saved: {0}";
 "Save…" = "Save…";
 "Saving replaces those changes." = "Saving replaces those changes.";
@@ -1038,6 +1042,7 @@
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
 "Selected: {0}" = "Selected: {0}";
 "Selected: {0} of {1}" = "Selected: {0} of {1}";
+"Send" = "Send";
 "Send Anyway" = "Send Anyway";
 "Send by E-mail…" = "Send by E-mail…";
 "send commits to the server|git" = "send commits to the server";
@@ -1073,6 +1078,7 @@
 "Show Sidebar" = "Show Sidebar";
 "Show Spaces and Line Ends" = "Show Spaces and Line Ends";
 "show the differences line by line|git" = "show the differences line by line";
+"Show the file" = "Show the file";
 "show the history|git" = "show the history";
 "Show the list" = "Show the list";
 "Show the report" = "Show the report";
@@ -1187,6 +1193,7 @@
 "The commits were taken over." = "The commits were taken over.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The connection was interrupted. Connecting again…" = "The connection was interrupted. Connecting again…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "The connection was lost. The file is safe, but it may be called now: {0}";
 "The content is not in this repository." = "The content is not in this repository.";
 "The content is on the LFS server and not in the repository." = "The content is on the LFS server and not in the repository.";
@@ -1261,6 +1268,7 @@
 "The same text with other line ends" = "The same text with other line ends";
 "The same word: {0}" = "The same word: {0}";
 "The server already has everything." = "The server already has everything.";
+"The server asks for a password or a code." = "The server asks for a password or a code.";
 "The server cannot be reached." = "The server cannot be reached.";
 "The server cannot be reached. Check the connection with the internet." = "The server cannot be reached. Check the connection with the internet.";
 "The server did not accept the changes." = "The server did not accept the changes.";
@@ -1405,6 +1413,7 @@
 "Track" = "Track";
 "Transfers" = "Transfers";
 "Trusted: {0}" = "Trusted: {0}";
+"Try again" = "Try again";
 "Try it once in the terminal, where Git can ask you:" = "Try it once in the terminal, where Git can ask you:";
 "Two commits can be compared: click them with the right button." = "Two commits can be compared: click them with the right button.";
 "Two files would be named {0}." = "Two files would be named {0}.";
@@ -1507,6 +1516,7 @@
 "Your own changes could not come back. They are still put aside in the Git window." = "Your own changes could not come back. They are still put aside in the Git window.";
 "Your own changes do not fit any more. Choose what stays." = "Your own changes do not fit any more. Choose what stays.";
 "Your photo is ready to paste" = "Your photo is ready to paste";
+"Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";
 "{0} - files" = "{0} - files";
@@ -1537,6 +1547,7 @@
 "“{0}” already contains:" = "“{0}” already contains:";
 "“{0}” already exists." = "“{0}” already exists.";
 "“{0}” in line {1} does not exist in {2}." = "“{0}” in line {1} does not exist in {2}.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "“{0}” was changed on this computer, and the changes have not reached the server {1}.";
 "← Copy to Left Panel" = "← Copy to Left Panel";
 "← Move to Left Panel" = "← Move to Left Panel";
 "← to left" = "← to left";

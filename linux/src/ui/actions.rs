@@ -13,7 +13,7 @@ use margib_core::names::{Pattern, display_name, exists, free_path, name_problem}
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::transfer::{Ask, Choice, Conflict, Job, Source};
+use margib_core::transfer::{Ask, Choice, Conflict, Job, Refusal, Source};
 use margib_core::{Cancel, files, links, sites, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -103,7 +103,19 @@ impl App {
             });
             receiver.recv().unwrap_or(Choice::Cancel)
         };
-        let job = Arc::new(make(Box::new(ask)));
+        let connect = move |server: &Path, asks: bool| {
+            let (sender, receiver) = mpsc::channel();
+            let server = server.to_path_buf();
+            glib::MainContext::default().invoke(move || {
+                spawn(async move {
+                    let Some(app) = App::running() else { return };
+                    app.doubt(&server);
+                    let _ = sender.send(app.reach(&server, asks).await);
+                });
+            });
+            receiver.recv().unwrap_or(Err(Refusal { why: String::new(), is_final: true }))
+        };
+        let job = Arc::new(make(Box::new(ask)).connecting(Box::new(connect)));
         self.queue.add(job.clone());
         let work = job.clone();
         let errors = gio::spawn_blocking(move || work.run()).await.unwrap_or_default();
@@ -291,8 +303,11 @@ impl App {
             let (side, folder) = (app.active(), app.panel(app.active()).path());
             let Some(name) = app.ask_name(title, t("Name:"), &suggestion, t("Create"), -1, folder.clone(), None).await else { return };
             let path = folder.join(&name);
+            if let Err(refusal) = app.reach(&folder, false).await {
+                return dialogs::info(&app.window, title, &refusal.why);
+            }
             let new = path.clone();
-            match background(move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
+            match app.work_at(&folder, move || if is_folder { files::make_folder(&new) } else { files::make_empty_file(&new) }).await {
                 Ok(()) => {
                     history::record(format!("{title}: {name}"), vec![Step::created(path, is_folder)]);
                     app.refresh_both(side, Cursor { name: Some(name.into()), row: None }).await;
@@ -338,8 +353,11 @@ impl App {
                 return;
             }
             let to = folder.join(&name);
+            if let Err(refusal) = app.reach(&folder, false).await {
+                return dialogs::info(&app.window, t("Rename"), &refusal.why);
+            }
             let (own, new) = (path.clone(), to.clone());
-            match background(move || files::rename(&own, &new)).await {
+            match app.work_at(&folder, move || files::rename(&own, &new)).await {
                 Ok(()) => {
                     store::move_tags(&path, &to);
                     sizes::forget_in(&path);
@@ -423,7 +441,14 @@ impl App {
                 }
             });
         }
-        let errors = gio::spawn_blocking(move || remove(title, paths, forever)).await.unwrap_or_default().1;
+        if let Some(path) = paths.first()
+            && let Err(refusal) = self.reach(path, false).await
+        {
+            note.into_iter().for_each(|n| self.hide_note(n));
+            return dialogs::info(&self.window, t("Delete"), &refusal.why);
+        }
+        let place = paths.first().cloned().unwrap_or_default();
+        let errors = self.work_at(&place, move || remove(title, paths, forever)).await.1;
         self.refresh_both(side, Cursor { name: None, row }).await;
         note.into_iter().for_each(|n| self.hide_note(n));
         if errors.is_empty() {
@@ -530,7 +555,7 @@ impl App {
     pub fn terminal_in(self: &Rc<Self>, folder: &Path, command: &str) {
         // After the command the shell stays open, so its output can be read
         let script = format!("{command}\nexec \"${{SHELL:-/bin/bash}}\"");
-        let folder = folder.to_path_buf();
+        let (folder, there) = (folder.to_path_buf(), folder.to_path_buf());
         let start = move || {
             let mut candidates: Vec<Vec<&str>> = vec![
                 vec!["xdg-terminal-exec"],
@@ -555,6 +580,9 @@ impl App {
         };
         let app = self.clone();
         spawn(async move {
+            if let Err(refusal) = app.reach(&there, true).await {
+                return app.toast(&refusal.why);
+            }
             // A new program begins only when it is in its folder, and a silent server lets it wait
             if !background(start).await {
                 app.toast(t("No program is set for this kind of file."));

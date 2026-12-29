@@ -275,7 +275,8 @@ Hier verschlüsselte Dateien öffnen sich in der Version für macOS und umgekehr
 - Kann die App das Zertifikat eines FTPS-Servers nicht überprüfen, zeigt die App den Fingerabdruck und fragt. Dein Passwort wird erst gesendet, wenn du zustimmst.
 - SFTP meldet sich mit Passwort, Schlüssel oder SSH-Agent an und kennt die Namen aus deiner Datei `~/.ssh/config`. Mit einem Schlüssel lass das Passwort leer. Bei der ersten Verbindung zeigt die App den Fingerabdruck des Serverschlüssels.
 - Gib eine Adresse wie `sftp://user@server/folder` in das Pfadfeld ein oder füge sie dort ein, um sie zu öffnen. Ein Lesezeichen zu einem Server verbindet sich von selbst.
-- Der Editor speichert direkt auf dem Server. Hat jemand die Datei dort inzwischen geändert, fragt die App, was geschehen soll.
+- Bricht die Verbindung ab, verbindet sich die App selbst wieder, und das Kopieren geht weiter. Über SFTP und bei Windows-Freigaben wird eine große Datei an der Stelle fortgesetzt, an der sie abbrach, über FTP beginnt sie von vorn. [Connect again] über der Liste tut es sofort.
+- Der Editor speichert direkt auf dem Server. Hat jemand die Datei dort inzwischen geändert, fragt die App, was geschehen soll. Lassen sich die Änderungen nicht senden, bleiben sie auf diesem Computer, und die App bietet sie erneut zum Senden an, auch nach einem Neustart.
 - Auf einem Server gibt es keinen Papierkorb. Was du dort löschst oder ersetzt, kommt nicht zurück.
 
 # git Git

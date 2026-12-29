@@ -210,12 +210,14 @@
 "conflict" = "konflikt";
 "conflict {0} of {1}" = "konflikt {0} z {1}";
 "Connect" = "Připojit";
+"Connect again" = "Znovu připojit";
 "Connect the phone with a cable" = "Připojte telefon kabelem";
 "Connect the phone “{0}”. This folder then opens by itself." = "Připojte telefon „{0}“. Tato složka se pak otevře sama.";
 "Connect to a Windows share" = "Připojit ke sdílené složce Windows";
 "Connect to a Windows Share (SMB)…" = "Připojit ke sdílené složce Windows (SMB)…";
 "Connected" = "Připojeno";
 "Connecting…" = "Připojování…";
+"Connection interrupted" = "Spojení přerušeno";
 "Continued at {0}" = "Pokračuje se od {0}";
 "Continue…" = "Pokračovat…";
 "Coordinates" = "Souřadnice";
@@ -604,6 +606,7 @@
 "Last 30 days" = "Posledních 30 dní";
 "Last Commit" = "Poslední commit";
 "Last: {0}" = "Naposledy: {0}";
+"Later" = "Později";
 "Latest Commits" = "Poslední commity";
 "Lavender" = "Levandule";
 "Leave empty if you log in with a key." = "Nechte prázdné, pokud se přihlašujete klíčem.";
@@ -1009,6 +1012,7 @@
 "Save This Version As" = "Uložit tuto verzi jako";
 "Save This Version As…" = "Uložit tuto verzi jako…";
 "saved in the file" = "uloženo v souboru";
+"Saved on the server: {0}" = "Uloženo na serveru: {0}";
 "Saved: {0}" = "Uloženo: {0}";
 "Save…" = "Uložit…";
 "Saving replaces those changes." = "Uložením se tyto změny přepíšou.";
@@ -1038,6 +1042,7 @@
 "Selected {0} ({1}) · {2}" = "Vybráno {0} ({1}) · {2}";
 "Selected: {0}" = "Vybráno: {0}";
 "Selected: {0} of {1}" = "Vybráno: {0} z {1}";
+"Send" = "Odeslat";
 "Send Anyway" = "Přesto odeslat";
 "Send by E-mail…" = "Odeslat e-mailem…";
 "send commits to the server|git" = "odeslat commity na server";
@@ -1073,6 +1078,7 @@
 "Show Sidebar" = "Zobrazit boční panel";
 "Show Spaces and Line Ends" = "Zobrazit mezery a konce řádků";
 "show the differences line by line|git" = "ukázat rozdíly řádek po řádku";
+"Show the file" = "Zobrazit soubor";
 "show the history|git" = "ukázat historii";
 "Show the list" = "Zobrazit seznam";
 "Show the report" = "Zobrazit zprávu";
@@ -1187,6 +1193,7 @@
 "The commits were taken over." = "Commity byly převzaty.";
 "The computer does not fall asleep while files are being copied." = "Počítač se během kopírování neuspí.";
 "The connection ended before the whole file arrived." = "Spojení skončilo dřív, než dorazil celý soubor.";
+"The connection was interrupted. Connecting again…" = "Spojení se přerušilo. Připojuji znovu…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "Spojení se přerušilo. Soubor je v bezpečí, ale teď se možná jmenuje: {0}";
 "The content is not in this repository." = "Obsah v tomto repozitáři není.";
 "The content is on the LFS server and not in the repository." = "Obsah je na serveru LFS, ne v repozitáři.";
@@ -1261,6 +1268,7 @@
 "The same text with other line ends" = "Stejný text, jiné konce řádků";
 "The same word: {0}" = "Stejné slovo: {0}";
 "The server already has everything." = "Server už má všechno.";
+"The server asks for a password or a code." = "Server žádá heslo nebo kód.";
 "The server cannot be reached." = "K serveru se nelze připojit.";
 "The server cannot be reached. Check the connection with the internet." = "Server není dostupný. Zkontrolujte připojení k internetu.";
 "The server did not accept the changes." = "Server změny nepřijal.";
@@ -1405,6 +1413,7 @@
 "Track" = "Číslo";
 "Transfers" = "Přenosy";
 "Trusted: {0}" = "Důvěryhodné: {0}";
+"Try again" = "Zkusit znovu";
 "Try it once in the terminal, where Git can ask you:" = "Zkuste to jednou v terminálu, kde se vás Git může zeptat:";
 "Two commits can be compared: click them with the right button." = "Dva commity lze porovnat: klepněte na ně pravým tlačítkem.";
 "Two files would be named {0}." = "Dva soubory by se jmenovaly {0}.";
@@ -1507,6 +1516,7 @@
 "Your own changes could not come back. They are still put aside in the Git window." = "Vaše změny se nemohly vrátit. Jsou stále odložené v okně Git.";
 "Your own changes do not fit any more. Choose what stays." = "Vaše změny už nesedí. Vyberte, co zůstane.";
 "Your photo is ready to paste" = "Fotka je připravena k vložení";
+"Your version stayed on the computer: {0}" = "Vaše verze zůstala v počítači: {0}";
 "Zoom" = "Změnit velikost";
 "{0}   Esc cancels" = "{0}   Esc zruší";
 "{0} - files" = "{0} - soubory";
@@ -1537,6 +1547,7 @@
 "“{0}” already contains:" = "„{0}“ už obsahuje:";
 "“{0}” already exists." = "„{0}“ už existuje.";
 "“{0}” in line {1} does not exist in {2}." = "Znak „{0}“ na řádku {1} v {2} neexistuje.";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "Soubor „{0}“ byl v tomto počítači změněn a změny se nedostaly na server {1}.";
 "← Copy to Left Panel" = "← Kopírovat do levého panelu";
 "← Move to Left Panel" = "← Přesunout do levého panelu";
 "← to left" = "← doleva";

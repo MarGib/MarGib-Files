@@ -210,12 +210,14 @@
 "conflict" = "競合";
 "conflict {0} of {1}" = "競合 {0} / {1}";
 "Connect" = "接続";
+"Connect again" = "再接続";
 "Connect the phone with a cable" = "スマートフォンをケーブルで接続";
 "Connect the phone “{0}”. This folder then opens by itself." = "スマートフォン「{0}」を接続してください。接続すると、このフォルダーが自動的に開きます。";
 "Connect to a Windows share" = "Windows共有に接続";
 "Connect to a Windows Share (SMB)…" = "Windows共有に接続 (SMB)…";
 "Connected" = "接続しました";
 "Connecting…" = "接続中…";
+"Connection interrupted" = "接続が切れました";
 "Continued at {0}" = "{0}から再開しました";
 "Continue…" = "続ける…";
 "Coordinates" = "座標";
@@ -604,6 +606,7 @@
 "Last 30 days" = "過去30日間";
 "Last Commit" = "前回のコミット";
 "Last: {0}" = "前回: {0}";
+"Later" = "後で";
 "Latest Commits" = "最近のコミット";
 "Lavender" = "ラベンダー";
 "Leave empty if you log in with a key." = "鍵でログインする場合は空のままにします。";
@@ -1009,6 +1012,7 @@
 "Save This Version As" = "このバージョンを別名で保存";
 "Save This Version As…" = "このバージョンを別名で保存…";
 "saved in the file" = "ファイルに保存されています";
+"Saved on the server: {0}" = "サーバーに保存しました：{0}";
 "Saved: {0}" = "保存しました: {0}";
 "Save…" = "保存…";
 "Saving replaces those changes." = "保存するとその変更は上書きされます。";
@@ -1038,6 +1042,7 @@
 "Selected {0} ({1}) · {2}" = "{0}項目を選択 ({1}) · {2}";
 "Selected: {0}" = "選択: {0}";
 "Selected: {0} of {1}" = "選択: {0}/{1}";
+"Send" = "送信";
 "Send Anyway" = "このまま送信";
 "Send by E-mail…" = "メールで送信…";
 "send commits to the server|git" = "コミットをサーバーに送信";
@@ -1073,6 +1078,7 @@
 "Show Sidebar" = "サイドバーを表示";
 "Show Spaces and Line Ends" = "空白と改行コードを表示";
 "show the differences line by line|git" = "違いを行ごとに表示";
+"Show the file" = "ファイルを表示";
 "show the history|git" = "履歴を表示";
 "Show the list" = "一覧を表示";
 "Show the report" = "レポートを表示";
@@ -1187,6 +1193,7 @@
 "The commits were taken over." = "コミットを取り込みました。";
 "The computer does not fall asleep while files are being copied." = "ファイルのコピー中、コンピューターはスリープしません。";
 "The connection ended before the whole file arrived." = "ファイル全体を受信する前に接続が切れました。";
+"The connection was interrupted. Connecting again…" = "接続が切れました。再接続しています…";
 "The connection was lost. The file is safe, but it may be called now: {0}" = "接続が切れました。ファイルは無事ですが、名前が次のように変わっている可能性があります：{0}";
 "The content is not in this repository." = "内容がこのリポジトリにありません。";
 "The content is on the LFS server and not in the repository." = "内容はリポジトリではなく LFS サーバーにあります。";
@@ -1261,6 +1268,7 @@
 "The same text with other line ends" = "同じテキスト、改行コードのみ異なる";
 "The same word: {0}" = "同じ単語: {0}";
 "The server already has everything." = "サーバーは既に最新です。";
+"The server asks for a password or a code." = "サーバーがパスワードまたはコードを求めています。";
 "The server cannot be reached." = "サーバーに接続できません。";
 "The server cannot be reached. Check the connection with the internet." = "サーバーに接続できません。インターネット接続を確認してください。";
 "The server did not accept the changes." = "サーバーが変更を受け付けませんでした。";
@@ -1405,6 +1413,7 @@
 "Track" = "トラック番号";
 "Transfers" = "転送";
 "Trusted: {0}" = "信頼済み: {0}";
+"Try again" = "再試行";
 "Try it once in the terminal, where Git can ask you:" = "Git が質問できる端末で一度試してください:";
 "Two commits can be compared: click them with the right button." = "2つのコミットを比較できます。右ボタンでクリックしてください。";
 "Two files would be named {0}." = "2つのファイルが同じ名前「{0}」になります。";
@@ -1507,6 +1516,7 @@
 "Your own changes could not come back. They are still put aside in the Git window." = "自分の変更を戻せませんでした。Git ウィンドウによけたままです。";
 "Your own changes do not fit any more. Choose what stays." = "自分の変更が合わなくなりました。残す内容を選んでください。";
 "Your photo is ready to paste" = "写真を貼り付ける準備ができました";
+"Your version stayed on the computer: {0}" = "変更した内容はこのコンピューターに残っています：{0}";
 "Zoom" = "拡大／縮小";
 "{0}   Esc cancels" = "{0}   Escでキャンセル";
 "{0} - files" = "{0} - ファイル";
@@ -1537,6 +1547,7 @@
 "“{0}” already contains:" = "「{0}」に既に存在する項目:";
 "“{0}” already exists." = "「{0}」は既に存在します。";
 "“{0}” in line {1} does not exist in {2}." = "{1}行目の「{0}」は{2}では表せません。";
+"“{0}” was changed on this computer, and the changes have not reached the server {1}." = "「{0}」はこのコンピューターで変更されましたが、変更はサーバー {1} に届いていません。";
 "← Copy to Left Panel" = "← 左のパネルにコピー";
 "← Move to Left Panel" = "← 左のパネルに移動";
 "← to left" = "← 左へ";

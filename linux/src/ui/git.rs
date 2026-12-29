@@ -1152,6 +1152,8 @@ pub fn set_face(button: &gtk::Button, symbol: &str, title: &str, is_next: bool) 
     line.append(&Icon::new(symbol, 14));
     line.append(&gtk::Label::builder().label(title).ellipsize(gtk::pango::EllipsizeMode::End).build());
     button.set_child(Some(&line));
+    // The words that the button had before would still be its name for a screen reader
+    button.reset_relation(gtk::AccessibleRelation::LabelledBy);
     button.update_property(&[gtk::accessible::Property::Label(title)]);
     button.set_css_classes(&[if is_next { "primary" } else { "button" }]);
 }

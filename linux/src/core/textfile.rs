@@ -175,9 +175,8 @@ pub fn read(path: &Path, limit: u64, encoding: Option<Encoding>) -> Result<TextF
     Ok(TextFile { text, encoding, line_end, is_cut, modified: stamp(&info) })
 }
 
-/// Writes next to the file and swaps the two at the end, so a full disk or a power cut leaves the old text.
-/// Returns the time of the new file.
-pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> Result<Option<Stamp>> {
+/// The bytes of a file with this text.
+pub fn bytes(text: &str, encoding: Encoding, line_end: LineEnd) -> Result<Vec<u8>> {
     let ends;
     let text = if line_end == LineEnd::CrLf {
         ends = text.replace('\n', "\r\n");
@@ -185,8 +184,13 @@ pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> R
     } else {
         text
     };
-    let Some(bytes) = encoding.encode(text) else { return fail("Some characters do not exist in this encoding.") };
-    replace_whole(path, &bytes)?;
+    encoding.encode(text).map_or_else(|| fail("Some characters do not exist in this encoding."), Ok)
+}
+
+/// Writes next to the file and swaps the two at the end, so a full disk or a power cut leaves the old text.
+/// Returns the time of the new file.
+pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> Result<Option<Stamp>> {
+    replace_whole(path, &bytes(text, encoding, line_end)?)?;
     Ok(modified(path))
 }
 

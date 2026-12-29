@@ -22,6 +22,8 @@ struct Row {
     bar: gtk::ProgressBar,
     buttons: gtk::Box,
     pause: Icon,
+    pause_button: gtk::Button,
+    again: gtk::Button,
 }
 
 pub struct Queue {
@@ -93,6 +95,10 @@ impl Row {
         let cancel = icon_button("close", 16, "small");
         set_tip(&pause_button, t("Pause / resume"));
         set_tip(&cancel, t("Cancel transfer"));
+        let again = gtk::Button::builder().label(t("Try again")).css_classes(["chip"]).focusable(false).valign(gtk::Align::Center).visible(false).build();
+        let own = job.clone();
+        again.connect_clicked(move |_| own.pause(false));
+        buttons.append(&again);
         buttons.append(&pause_button);
         buttons.append(&cancel);
         root.append(&buttons);
@@ -101,16 +107,18 @@ impl Row {
         pause_button.connect_clicked(move |_| own.pause(!own.state().paused));
         let own = job.clone();
         cancel.connect_clicked(move |_| own.cancel());
-        Row { job, root, sign, percent, speed, detail, bar, buttons, pause }
+        Row { job, root, sign, percent, speed, detail, bar, buttons, pause, pause_button, again }
     }
 
     fn update(&self) {
-        let State { part, speed, detail, paused, finished, failed } = self.job.state();
+        let State { part, speed, detail, paused, is_cut_off, finished, failed } = self.job.state();
         self.bar.set_fraction(part);
         self.percent.set_text(&format!("{:.0}%", part * 100.0));
         self.speed.set_text(if paused { t("Paused") } else { &speed });
         self.detail.set_text(&detail);
         self.buttons.set_visible(!finished);
+        self.again.set_visible(is_cut_off);
+        self.pause_button.set_visible(!is_cut_off);
         self.pause.set_symbol(if paused { "play" } else { "pause" });
         let (symbol, class) = match (finished, failed, paused) {
             (true, true, _) => ("warning", "failed"),

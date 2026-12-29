@@ -155,7 +155,7 @@ impl Shelf {
             let row = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).build();
             row.append(&gtk::Label::builder().label(title_of(entry)).xalign(0.0).ellipsize(pango::EllipsizeMode::End).build());
             row.append(&gtk::Label::builder().label(about(entry)).xalign(0.0).ellipsize(pango::EllipsizeMode::End).css_classes(["small"]).build());
-            self.list.append(&row);
+            super::add_row(&self.list, &row, &format!("{} {}", title_of(entry), about(entry)));
         }
         self.entries.replace(entries);
         self.list.select_row(self.list.row_at_index(at as i32).as_ref());
