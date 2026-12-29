@@ -320,10 +320,11 @@ internal static class Ui
     /// <summary>What the row under the mouse shows, or null.</summary>
     public static object? RowAt(System.Windows.Input.MouseEventArgs e)
     {
-        for (var d = e.OriginalSource as DependencyObject; d != null; d = d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : null)
-            if (d is ListBoxItem item) return item.DataContext;
+        for (var d = e.OriginalSource as DependencyObject; d != null; d = Above(d)) if (d is ListBoxItem item) return item.DataContext;
         return null;
     }
+
+    public static DependencyObject? Above(DependencyObject part) => part is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(part) : null;
 
     /// <summary>Gives the keyboard to the chosen row, or to the first one.</summary>
     public static void FocusRow(System.Windows.Controls.ListBox list)

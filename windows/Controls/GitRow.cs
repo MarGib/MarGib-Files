@@ -91,6 +91,7 @@ internal sealed class GitRow : FrameworkElement
         public object Convert(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => value switch
         {
             GitChoice c => $"{c.Change.Path}, {GitService.WordFor(c.Change.Sign)}, {(c.IsPart ? T("chosen in part|Git") : c.IsChosen ? T("chosen|Git") : T("not chosen|Git"))}{string.Concat(new[] { c.Note, c.Warning }.Where(w => w.Length > 0).Select(w => ", " + w))}",
+            GitConflictRow r => r.ToString(),
             GitShelved s => $"{GitShelfView.TitleOf(s)}, {GitShelfView.AboutOf(s)}",
             GitChange c => $"{c.Path}, {GitService.WordFor(c.Sign)}",
             GitLogRow r => r.ToString(),
@@ -127,6 +128,10 @@ internal sealed class GitRow : FrameworkElement
             case GitShelved entry:
                 Semibold.Draw(dc, GitShelfView.TitleOf(entry), 0, Tall / 2, width, FontSize, Color("TextPrimary"), dip);
                 Regular.Draw(dc, GitShelfView.AboutOf(entry), 0, Tall * 1.5 - 2, width, Small, Color("TextSecondary"), dip);
+                break;
+            case GitConflictRow conflict:
+                Semibold.Draw(dc, conflict.IsSolved ? "✓" : "!", 0, middle, 16, FontSize, Color(conflict.IsSolved ? "AccentGreen" : "AccentRed"), dip);
+                DrawName(dc, conflict.File.Path, "", 20, width, middle, dip);
                 break;
             case GitChange change: DrawFile(dc, change, 0, width, middle, dip, ""); break;
             case GitReferenceRow row: DrawReference(dc, row, width, middle, dip); break;
@@ -182,9 +187,6 @@ internal sealed class GitRow : FrameworkElement
     {
         Semibold.Draw(dc, change.Letter, x, middle, 16, FontSize, Color(GitService.ColorOf(change.Sign)), dip);
         x += 20;
-        int slash = change.Path.LastIndexOf('/');
-        string name = change.Path.Substring(slash + 1), folder = slash < 0 ? "" : change.Path.Substring(0, slash);
-        if (change.From != null) folder = "← " + change.From;
         if (note.Length > 0)
         {
             double wide = Math.Min(Regular.Measure(note, Small, dip), Math.Max(0, width - x) * 0.55);
@@ -199,6 +201,14 @@ internal sealed class GitRow : FrameworkElement
             Regular.Draw(dc, number, width - wide, middle, wide + 1, Small, Color(key), dip);
             width -= wide + 9;
         }
+        DrawName(dc, change.Path, change.From != null ? "← " + change.From : "", x, width, middle, dip);
+    }
+
+    /// <param name="about">In place of the folder.</param>
+    private void DrawName(DrawingContext dc, string path, string about, double x, double width, double middle, double dip)
+    {
+        int slash = path.LastIndexOf('/');
+        string name = path.Substring(slash + 1), folder = about.Length > 0 || slash < 0 ? about : path.Substring(0, slash);
         double nameWidth = Math.Min(Regular.Measure(name, FontSize, dip), Math.Max(0, width - x));
         Regular.Draw(dc, name, x, middle, nameWidth + 1, FontSize, Color("TextPrimary"), dip);
         x += nameWidth + 10;

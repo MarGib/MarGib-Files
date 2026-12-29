@@ -18,7 +18,7 @@ namespace MarGibFiles.Controls;
 /// <summary>What was done just now, and the way back.</summary>
 internal sealed partial class GitWindow
 {
-    private readonly Border _note = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(14, 7, 8, 7), Margin = new Thickness(12), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Collapsed };
+    private readonly Border _note = new() { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(14, 7, 8, 7), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Visibility = Visibility.Collapsed };
     private readonly TextBlock _noteText = Ui.Text("", size: 13);
     private readonly DispatcherTimer _noteTime = new();
     private Button _noteBack = null!;
@@ -54,7 +54,7 @@ internal sealed partial class GitWindow
     public void Say(string text) => Say(text, null, 6);
 
     /// <summary>With a button that takes it back.</summary>
-    private void SayDone(string text) => Say(text, T("Undo"), 10);
+    internal void SayDone(string text) => Say(text, T("Undo"), 10);
 
     private void Say(string text, string? back, int seconds)
     {

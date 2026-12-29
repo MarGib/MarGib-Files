@@ -57,6 +57,9 @@ public sealed class GitMerged
     internal readonly (DateTime, long)? Stamp;
     internal GitMerged(List<GitPiece> pieces, Encoding encoding, bool isWide, (DateTime, long)? stamp) => (Pieces, Encoding, IsWide, Stamp) = (pieces, encoding, isWide, stamp);
 
+    /// <summary>The same places with the same words, so that what was decided about them still counts.</summary>
+    public bool IsSame(GitMerged other) => IsWide == other.IsWide && Pieces.Count == other.Pieces.Count && Pieces.Zip(other.Pieces, (a, b) => a.Same == b.Same && a.Mine == b.Mine && a.Base == b.Base && a.Other == b.Other).All(x => x);
+
     /// <summary>The output of "git merge-file" with marks of this length, longer than anything like them in the text.</summary>
     internal static List<GitPiece> Parse(string output, int size, string mine, string @base, string other)
     {

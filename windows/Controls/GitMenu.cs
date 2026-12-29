@@ -77,7 +77,7 @@ internal static class GitMenu
         lines.Children.Add(Ui.Note(about));
         var (ahead, behind) = status?.Distance ?? (0, 0);
         if (ahead + behind > 0) lines.Children.Add(Ui.Note(string.Join("   •   ", new[] { ahead > 0 ? T("To push: {0}", ahead) : "", behind > 0 ? T("To pull: {0}", behind) : "" }.Where(x => x.Length > 0))));
-        if (state.Place.Unfinished is { } unfinished) lines.Children.Add(Ui.Text(T("Something is unfinished here: {0}. Finish it in a terminal first.", GitService.NameOf(unfinished)), "AccentAmber", 12));
+        if (state.Place.Unfinished is { } unfinished) lines.Children.Add(Ui.Text(T("Git: something is not finished yet"), "AccentAmber", 12));
         if (state.Address.Kind != ServerKind.OnlyHere && GitService.Program != null)
         {
             lines.Children.Add(Ui.Note(GitBadge.LastFetch(state)));

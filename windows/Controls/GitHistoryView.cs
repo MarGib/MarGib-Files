@@ -257,6 +257,10 @@ internal sealed class GitHistoryView
     private readonly ComboBox _kind = new() { Height = 28, MinWidth = 150 };
     private readonly TextBlock _count = Ui.Note(""), _part = Ui.Text("", size: 12.5, bold: true), _empty = Ui.Note("");
     private readonly DockPanel _searchRow = new() { Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed }, _partRow = new() { Margin = new Thickness(6, 8, 0, 0), Visibility = Visibility.Collapsed };
+
+    /// <summary>Shown when there are unsent commits that can be put in order.</summary>
+    private readonly DockPanel _unsentRow = new() { Margin = new Thickness(6, 8, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly TextBlock _unsentCount = Ui.Note("");
     private Button _stopSearch = null!;
     private bool _isFilling;
 
@@ -314,6 +318,13 @@ internal sealed class GitHistoryView
         _partRow.Children.Add(whole);
         _partRow.Children.Add(_part);
 
+        var order = Sign(T("Put Unsent Commits in Order"), T("Put Unsent Commits in Order"), () => _ = GitService.TidyAsync(_window, _state));
+        order.ToolTip = null;
+        DockPanel.SetDock(order, Dock.Right);
+        _unsentCount.VerticalAlignment = VerticalAlignment.Center;
+        _unsentRow.Children.Add(order);
+        _unsentRow.Children.Add(_unsentCount);
+
         // ── The rows ──
 
         _list.ItemsSource = _rows;
@@ -358,7 +369,7 @@ internal sealed class GitHistoryView
         };
 
         _empty.Margin = new Thickness(10, 14, 10, 0);
-        foreach (UIElement part in new UIElement[] { top, _searchRow, _partRow, _empty }) { DockPanel.SetDock(part, Dock.Top); List.Children.Add(part); }
+        foreach (UIElement part in new UIElement[] { top, _searchRow, _partRow, _unsentRow, _empty }) { DockPanel.SetDock(part, Dock.Top); List.Children.Add(part); }
         _list.Margin = new Thickness(-5, 4, -5, -5);
         List.Children.Add(_list);
     }
@@ -381,8 +392,11 @@ internal sealed class GitHistoryView
     // ── Reading ──
 
     /// <summary>Names of branches and tags, and what no server has.</summary>
-    public void SetReferences(GitReferences references, HashSet<string> unsent)
+    /// <param name="here">The same on the present branch, in order.</param>
+    public void SetReferences(GitReferences references, HashSet<string> unsent, List<GitCommit> here)
     {
+        _unsentRow.Visibility = GitService.CanTidy(here) ? Visibility.Visible : Visibility.Collapsed;
+        _unsentCount.Text = T("Commits not sent yet: {0}", here.Count);
         (_references, _unsent) = (references, unsent);
         _look.Names = references.ByCommit();
         FillScope();
@@ -779,7 +793,12 @@ internal sealed class GitHistoryView
         {
             // The later one stands higher
             yield return Item(T("Compare Selected"), () => DiffWindow.Open(_state, GitVersion.Of(commits[1]), GitVersion.Of(commits[0])));
-            yield break;
+            yield return new Separator();
+        }
+        if (commits.Count > 1)
+        {
+            // Those of the other branch, from the oldest on
+            if (commits.All(c => c.Parents.Length < 2)) yield return Item(T("Take Over to the Current Branch…"), () => _ = GitService.TakeOverAsync(_window, _state, Enumerable.Reverse(commits).ToList()));
         }
         if (commits.Count != 1) yield break;
         var commit = commits[0];
@@ -796,6 +815,9 @@ internal sealed class GitHistoryView
         yield return Item(T("New Tag…"), () => _ = GitService.CreateTagAsync(_window, _state, commit.Id));
         foreach (var branch in (_look.Names.TryGetValue(commit.Id, out var names) ? names : new()).Where(n => n.Kind == GitReferenceKind.Branch && !n.IsCurrent).Take(5))
             yield return Item(T("Change to {0}", branch.Name), () => _ = GitService.SwitchAsync(_window, _state, branch));
+        yield return new Separator();
+        if (commit.Parents.Length < 2) yield return Item(T("Take Over to the Current Branch…"), () => _ = GitService.TakeOverAsync(_window, _state, commits), commit.Id != _state.Status?.Commit);
+        yield return Item(T("Revert Safely…"), () => _ = GitService.RevertAsync(_window, _state, commit));
         yield return new Separator();
         yield return Item(T("Copy Identifier"), () => GitService.CopyText(commit.Id));
         yield return Item(T("Save Changes as a Patch…"), () => _ = GitService.SavePatchAsync(_window, _state, commit), commit.Parents.Length < 2);

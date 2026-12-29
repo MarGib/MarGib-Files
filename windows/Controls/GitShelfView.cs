@@ -127,10 +127,11 @@ internal sealed class GitShelfView
         if (Chosen is not { } entry) return;
         bool keeps = _keeps.IsChecked == true;
         _restore.IsEnabled = false;
-        bool isDone = await GitService.WorkAsync(_window, _state, (r, _, _) => r.Unshelve(entry, keeps));
+        bool fits = true, isDone = await GitService.WorkAsync(_window, _state, (r, _, _) => fits = r.Unshelve(entry, keeps).Count == 0);
         _restore.IsEnabled = Chosen != null;
         if (!isDone) return;
         _keeps.IsChecked = false;
+        if (!fits) { GitService.TellAfter(_window, _state, GitReturn.Conflict, "", false); return; }
         Restored?.Invoke();
     }
 

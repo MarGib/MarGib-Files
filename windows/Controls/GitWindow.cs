@@ -76,7 +76,7 @@ internal sealed class GitFileView : DockPanel
 /// <summary>A repository in a window of its own: on the left its branches, in the middle the changes or the history, on the right what they are made of.</summary>
 internal sealed partial class GitWindow : Window
 {
-    private enum Page { Changes, History, Shelf }
+    private enum Page { Changes, History, Shelf, Conflicts }
 
     private const double NarrowWidth = 1100;
 
@@ -88,6 +88,7 @@ internal sealed partial class GitWindow : Window
     private readonly GitBranchList _branches;
     private readonly GitHistoryView _history;
     private readonly GitShelfView _shelf;
+    private readonly GitConflictView _conflicts;
     private readonly Border _leftCard, _middleCard, _rightCard;
     private readonly Grid _body = new() { Margin = new Thickness(16, 0, 16, 16) };
     private readonly GridSplitter _leftSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch }, _middleSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -117,7 +118,7 @@ internal sealed partial class GitWindow : Window
         left.Children.Add(_repository);
         left.Children.Add(_badge);
         _badge.Click += (_, _) => { if (IsNarrow) OpenLeft(!_isLeftOpen); else GitMenu.Show(this, _state, _badge, UndoItem()); };
-        _record = Ui.Button(this, "", () => Open(Page.Changes));
+        _record = Ui.Button(this, "", GoOn);
         _fetch = Ui.Button(this, "", async () => await GitService.FetchAsync(this, _state));
         _pull = Ui.Button(this, "", async () => { if (await GitService.PullAsync(this, _state)) SayDone(T("The changes from the server are here.")); });
         _push = Ui.Button(this, "", async () => await GitService.PushAsync(this, _state));
@@ -173,6 +174,10 @@ internal sealed partial class GitWindow : Window
         _history.ChangesWanted += () => Open(Page.Changes);
         _changesView = new GitFileView(this);
         _shelf = new GitShelfView(this, state);
+        _conflicts = new GitConflictView(this, state);
+        _conflicts.Ended += () => { if (_page == Page.Conflicts) Open(Page.Changes); };
+        _conflicts.Changed += ShowButtons;
+        _conflicts.Root.Margin = _body.Margin;
         _shelf.Restored += () => { Open(Page.Changes); Say(T("The changes are back.")); };
         _shelf.Deleted += () => SayDone(T("Changes put aside were deleted."));
         MakeChanges();
@@ -185,15 +190,16 @@ internal sealed partial class GitWindow : Window
         parts.Children.Add(_history.Details);
         parts.Children.Add(_shelf.Details);
         MakeNote();
-        parts.Children.Add(_note);
         (_middleCard, _rightCard) = (Ui.Card(middle), Ui.Card(parts));
         for (int i = 0; i < 5; i++) _body.ColumnDefinitions.Add(new ColumnDefinition());
         foreach (var (part, at) in new (UIElement, int)[] { (_middleCard, 2), (_middleSplitter, 3), (_rightCard, 4), (_leftSplitter, 1), (_leftCard, 0) }) { Grid.SetColumn(part, at); _body.Children.Add(part); }
         foreach (var splitter in new[] { _leftSplitter, _middleSplitter }) splitter.DragCompleted += (_, _) => KeepWidths();
 
         var root = new DockPanel();
-        foreach (var part in new UIElement[] { top, _noticeBar }) { DockPanel.SetDock(part, Dock.Top); root.Children.Add(part); }
-        root.Children.Add(_body);
+        foreach (var part in new UIElement[] { top, _noticeBar, _conflicts.Strip }) { DockPanel.SetDock(part, Dock.Top); root.Children.Add(part); }
+        var pages = new Grid();
+        foreach (UIElement part in new UIElement[] { _body, _conflicts.Root, _note }) pages.Children.Add(part);
+        root.Children.Add(pages);
         Content = root;
 
         PreviewKeyDown += OnKey;
@@ -270,13 +276,34 @@ internal sealed partial class GitWindow : Window
         bool isHistory = page == Page.History;
         foreach (var (list, details, own) in new (UIElement, UIElement, Page)[] { (_changesList, _changesView, Page.Changes), (_history.List, _history.Details, Page.History), (_shelf.List, _shelf.Details, Page.Shelf) })
             list.Visibility = details.Visibility = own == page ? Visibility.Visible : Visibility.Collapsed;
+        bool isSolving = page == Page.Conflicts;
+        (_body.Visibility, _conflicts.Root.Visibility) = isSolving ? (Visibility.Collapsed, Visibility.Visible) : (Visibility.Visible, Visibility.Collapsed);
+        // Not over the button for the next file
+        _note.Margin = new Thickness(12, 12, 28, isSolving ? 84 : 28);
         OpenLeft(false);
         Fit();
         if (isHistory && loads && !_isHistoryRead) _history.Show(new GitLogScope());
         if (isHistory) _isHistoryRead = true;
+        if (_isBehind && !isSolving) ShowPages();
     }
 
     private bool _isHistoryRead;
+
+    /// <summary>The button for the next step of the work on this computer.</summary>
+    private void GoOn()
+    {
+        var advice = GitAdvisor.For(_state.Status, _state.Place.Unfinished, false);
+        if (_conflicts.IsReady) _ = _conflicts.FinishAsync();
+        else if (advice is GitAdvice.Resolve or GitAdvice.Finish || _page == Page.Conflicts) ShowConflicts();
+        else Open(Page.Changes);
+    }
+
+    public void ShowConflicts()
+    {
+        if (_page != Page.Conflicts) Open(Page.Conflicts);
+        _ = _conflicts.RefreshAsync(true);
+        Dispatcher.BeginInvoke(new Action(() => { if (_page == Page.Conflicts) _conflicts.Focus(); }), System.Windows.Threading.DispatcherPriority.Background);
+    }
 
     // ── The state of the repository ──
 
@@ -292,14 +319,15 @@ internal sealed partial class GitWindow : Window
         _record.Content = advice switch { GitAdvice.Resolve => T("Resolve Conflict"), GitAdvice.Finish => T("Finish…"), _ => With(T("Commit|Git"), count) };
         _record.IsEnabled = advice is GitAdvice.Resolve or GitAdvice.Finish || count > 0;
         // Among the changes the button stands under the words about them
-        _record.Visibility = _page == Page.Changes ? Visibility.Collapsed : Visibility.Visible;
+        _record.Visibility = _page == Page.Changes && advice is not (GitAdvice.Resolve or GitAdvice.Finish) ? Visibility.Collapsed : Visibility.Visible;
+        if (_page == Page.Conflicts || _conflicts.IsReady) (_record.Content, _record.IsEnabled) = (T("Finish"), _conflicts.IsReady);
         _fetch.Content = T(_isNarrow ? "Check|Git" : "Check the Server");
         _fetch.IsEnabled = hasServer;
         _fetch.ToolTip = GitBadge.LastFetch(_state);
         (_pull.IsEnabled, _pull.Content) = (hasServer && behind > 0, With(T("Pull|Git"), behind));
         (_push.IsEnabled, _push.Content) = (hasServer && (ahead > 0 || isNew), isNew && !_isNarrow ? T("Push Branch") : With(T("Push|Git"), ahead));
         _push.ToolTip = hasServer && status?.Branch != null ? $"{GitBadge.PlaceOf(_state.Address)}, {status.Branch}" : null;
-        foreach (var (button, isMain) in new[] { (_record, advice is GitAdvice.Resolve or GitAdvice.Finish or GitAdvice.Commit), (_pull, advice == GitAdvice.Pull), (_push, advice is GitAdvice.Push or GitAdvice.PushBranch) })
+        foreach (var (button, isMain) in new[] { (_record, _page == Page.Conflicts || advice is GitAdvice.Resolve or GitAdvice.Finish or GitAdvice.Commit), (_pull, advice == GitAdvice.Pull), (_push, advice is GitAdvice.Push or GitAdvice.PushBranch) })
             button.Style = (Style)FindResource(isMain ? "PrimaryButton" : "ActionButton");
 
         Ui.FillNavigation(_toChanges, "\uE7C3", T("Changes|Git"), count > 0 ? count.ToString() : "", _page == Page.Changes);
@@ -314,10 +342,20 @@ internal sealed partial class GitWindow : Window
     {
         _badge.Show(_state);
         ShowButtons();
-        var unfinished = _state.Place.Unfinished;
-        string notice = _state.Problem != null ? GitService.TextOf(_state, _state.Problem) : unfinished != null ? T("Something is unfinished here: {0}. Finish it in a terminal first.", GitService.NameOf(unfinished)) : "";
+        string notice = _state.Problem != null ? GitService.TextOf(_state, _state.Problem) : "";
+        _ = _conflicts.RefreshAsync(GitAdvisor.For(_state.Status, _state.Place.Unfinished, false) is GitAdvice.Resolve or GitAdvice.Finish);
         _notice.Text = notice;
         _noticeBar.Visibility = notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // While conflicts are solved nobody sees the other pages
+        _isBehind = _page == Page.Conflicts;
+        if (!_isBehind) ShowPages();
+    }
+
+    private bool _isBehind;
+
+    private void ShowPages()
+    {
+        _isBehind = false;
         if (_state.Status is not { } status) return;
         _history.ShowUncommitted();
         _ = ShowStatusAsync(status);
@@ -333,14 +371,14 @@ internal sealed partial class GitWindow : Window
         int load = ++_referenceLoad;
         try
         {
-            var (references, unsent, author) = await Task.Run(() => (repository.References(), repository.Unsent(), repository.Author()));
+            var (references, unsent, here, author) = await Task.Run(() => (repository.References(), repository.Unsent(), _state.Status?.Commit == null ? new() : repository.UnsentHere(), repository.Author()));
             if (load != _referenceLoad) return;
             string known = string.Join("\n", references.All.Select(r => r.Full + r.Commit + r.IsCurrent + r.Upstream + r.Ahead + "," + r.Behind)) + "\n" + _state.Status?.Commit;
             if (known == _known) return;
             bool isFirst = _known.Length == 0;
             _known = known;
             _branches.Show(references, author == null ? null : new GitPerson("", author.Substring(author.LastIndexOf('<') + 1)).Email);
-            _history.SetReferences(references, unsent);
+            _history.SetReferences(references, unsent, here);
             if (_isHistoryRead && !isFirst) _history.Reload();
             else if (_isHistoryRead) Ui.Redraw(_history.List);
         }
@@ -360,6 +398,7 @@ internal sealed partial class GitWindow : Window
             Open(Page.History, false);
             _history.Show(new GitLogScope { Reference = reference.Full }, reference.Commit);
         }
+        bool hasServer = _state.Address.Kind != ServerKind.OnlyHere;
         void InPanel() => (Owner as MainWindow)?.OpenVersion(_state, reference.Commit, reference.Shown, "");
         if (reference.Kind == GitReferenceKind.Tag)
         {
@@ -370,6 +409,10 @@ internal sealed partial class GitWindow : Window
             });
             yield return Item(T("Compare with Files on the Disk"), () => DiffWindow.Open(_state, GitVersion.Of(reference), GitVersion.Disk));
             yield return Item(T("Open in the Other Panel"), InPanel);
+            yield return new Separator();
+            if (hasServer) yield return Item(T("Push Tag"), () => _ = GitService.SendTagAsync(this, _state, reference));
+            yield return Item(T("Delete Tag"), () => _ = GitService.DeleteTagAsync(this, _state, reference));
+            yield return new Separator();
             yield return Item(T("Copy Name"), () => GitService.CopyText(reference.Name));
             yield break;
         }
@@ -378,6 +421,21 @@ internal sealed partial class GitWindow : Window
         yield return Item(T("Compare with the Main Branch"), () => _ = GitService.CompareWithMainAsync(this, _state, _branches.References, reference));
         yield return Item(T("Open in the Other Panel"), InPanel);
         yield return Item(T("New Branch from Here…"), () => _ = GitService.CreateBranchAsync(this, _state, reference.Commit));
+        yield return new Separator();
+        if (!reference.IsCurrent)
+        {
+            yield return Item(T("Merge into {0}…", _state.BranchName), () => _ = GitService.JoinAsync(this, _state, reference, onTop: false));
+            yield return Item(T("Move {0} onto It…", _state.BranchName), () => _ = GitService.JoinAsync(this, _state, reference, onTop: true));
+        }
+        // The main branch is never removed from here
+        bool isMain = reference.Name is "main" or "master";
+        if (reference.Kind == GitReferenceKind.Branch)
+        {
+            if (!reference.IsCurrent && !isMain) yield return Item(T("Delete Branch…"), () => _ = GitService.DeleteBranchAsync(this, _state, reference));
+            yield return Item(T("Clean Up Merged Branches…"), () => _ = GitService.CleanBranchesAsync(this, _state));
+        }
+        var remote = reference.Kind == GitReferenceKind.Remote ? reference : _branches.References.All.Find(r => r.Full == reference.Upstream);
+        if (remote != null && !isMain && remote.Name is not ("main" or "master")) yield return Item(T("Delete Branch on the Server…"), () => _ = GitService.DeleteOnServerAsync(this, _state, remote.Server, remote.Name));
         yield return new Separator();
         yield return Item(T("Copy Name"), () => GitService.CopyText(reference.Name));
         string there = reference.Kind == GitReferenceKind.Remote ? reference.Name : _branches.References.All.Find(r => r.Full == reference.Upstream)?.Name ?? "";
@@ -394,14 +452,19 @@ internal sealed partial class GitWindow : Window
         {
             case Key.Escape when mods == ModifierKeys.None:
                 if (Mouse.Captured is System.Windows.Controls.ComboBox) return;
-                if (_isLeftOpen && !_branches.ClearSearch()) OpenLeft(false);
+                if (_page == Page.Conflicts) Open(Page.Changes);
+                else if (_isLeftOpen && !_branches.ClearSearch()) OpenLeft(false);
                 else if (!(_page == Page.History && _history.ClearSearch()) && !_branches.ClearSearch()) Close();
                 break;
             case Key.W when mods == ModifierKeys.Control: Close(); break;
             case Key.D1 or Key.NumPad1 when mods == ModifierKeys.Control: Open(Page.Changes); Ui.FocusRow(_files); break;
             case Key.D2 or Key.NumPad2 when mods == ModifierKeys.Control: Open(Page.History); _history.FocusList(); break;
             case Key.D3 or Key.NumPad3 when mods == ModifierKeys.Control && _shelf.Count > 0: Open(Page.Shelf); _shelf.FocusList(); break;
-            case Key.Z when mods == ModifierKeys.Control && Keyboard.FocusedElement is not TextBox: _ = UndoAsync(); break;
+            case Key.Z when mods == ModifierKeys.Control && Keyboard.FocusedElement is not (TextBox or CodeView { IsReadOnly: false }): _ = UndoAsync(); break;
+            case Key.Enter when mods == ModifierKeys.Control && _page == Page.Conflicts: _ = _conflicts.FinishFileAsync(); break;
+            case Key.F7 when mods == ModifierKeys.None && _page == Page.Conflicts: _conflicts.GoToNext(); break;
+            case Key.F6 when _page == Page.Conflicts: _conflicts.FocusNext(); break;
+            case Key.E or Key.F4 when _page == Page.Conflicts: return;
             case Key.F when mods == ModifierKeys.Control: Open(Page.History); _history.FocusSearch(); break;
             case Key.F when mods == (ModifierKeys.Control | ModifierKeys.Shift): OpenLeft(true); _branches.FocusSearch(); break;
             case Key.E when mods == ModifierKeys.Control: if (_page == Page.History) _history.OpenDiff(); else if (_page == Page.Changes) OpenDiff(); else _shelf.OpenDiff(); break;

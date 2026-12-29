@@ -248,6 +248,9 @@ public sealed class TextDocument
 
     public bool CanUndo => _undo.Count > 0;
     public bool CanRedo => _redo.Count > 0;
+
+    /// <summary>The last change that was not undone. The same one stands for the same text, except while letters are typed.</summary>
+    internal object? LastChange => _undo.Count > 0 ? _undo[_undo.Count - 1] : null;
     public bool IsChanged => (_undo.Count > 0 ? _undo[_undo.Count - 1].Group : 0) != _savedGroup;
     public void MarkSaved() => _savedGroup = _undo.Count > 0 ? _undo[_undo.Count - 1].Group : 0;
 

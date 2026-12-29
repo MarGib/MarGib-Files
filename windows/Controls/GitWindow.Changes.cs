@@ -128,7 +128,7 @@ internal sealed partial class GitWindow
         foreach (string path in _parts.Keys.Where(p => choices.All(c => c.Change.Path != p || c.Change.Sign != GitSign.Changed)).ToList()) _parts.Remove(path);
         foreach (var c in choices)
         {
-            c.IsChosen = _decisions.TryGetValue(c.Change.Path, out bool decided) ? decided : c.Doubt == null;
+            c.IsChosen = _decisions.TryGetValue(c.Change.Path, out bool decided) ? decided : c.Doubt == null && c.Change.Sign != GitSign.Conflict;
             c.IsPart = _parts.ContainsKey(c.Change.Path);
         }
         _author.Text = author != null ? T("As {0}. It stays on this computer until you push it.", author) : T("It stays on this computer until you push it.");

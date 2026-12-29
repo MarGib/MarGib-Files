@@ -146,6 +146,9 @@ public partial class MainWindow
     private string GitFooter(bool isLeft)
     {
         if (GitOf(isLeft).State is not { } state) return "";
+        int conflicts = state.Status?.Changes.Count(c => c.Sign == GitSign.Conflict) ?? 0;
+        if (conflicts > 0) return " · " + T("Git: files with a conflict: {0}", conflicts);
+        if (state.Place.Unfinished != null) return " · " + T("Git: something is not finished yet");
         if (state.Status is { IsPartial: false, Changes.Count: > 0 } status) return " · " + T("Changed in Git: {0}", status.Changes.Count);
         return state.Address.Kind == ServerKind.OnlyHere ? " · " + T("Git: only on this computer") : "";
     }
@@ -199,7 +202,7 @@ public partial class MainWindow
         return (GitOf(_leftActive).Folder, true);
     }
 
-    private GitWindow? OpenGitWindow(GitState? state = null)
+    internal GitWindow? OpenGitWindow(GitState? state = null)
     {
         if (state == null ? (state = NeedGit()) == null : !IsReady(state)) return null;
         if (!_gitWindows.TryGetValue(state.Place, out var window))

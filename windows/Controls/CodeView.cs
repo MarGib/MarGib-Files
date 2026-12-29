@@ -180,6 +180,25 @@ internal sealed partial class CodeView : FrameworkElement
     /// <summary>The difference that is looked at has a line at its left side.</summary>
     public void ChooseRows(int from, int to) { _chosenRows = (from, to); InvalidateVisual(); }
 
+    private IReadOnlyList<(int From, int To, string Color)> _bands = Array.Empty<(int, int, string)>();
+    private int _band = -1;
+
+    /// <summary>Colored parts of the text, such as places with a conflict. The chosen one is stronger than the others.</summary>
+    public void ShowBands(IReadOnlyList<(int From, int To, string Color)> bands, int chosen) { (_bands, _band) = (bands, chosen); InvalidateVisual(); }
+
+    private void DrawBand(DrawingContext dc, int line, double y, double width)
+    {
+        for (int i = 0; i < _bands.Count; i++)
+        {
+            var (from, to, color) = _bands[i];
+            if (line < from || line >= to) continue;
+            dc.PushOpacity(i == _band ? 0.24 : 0.1);
+            dc.DrawRectangle(Theme(color), null, new Rect(0, y, width, _row));
+            dc.Pop();
+            dc.DrawRectangle(Theme(color), null, new Rect(0, y, 3, _row));
+        }
+    }
+
     /// <summary>Lines that are not shown were clicked.</summary>
     public event Action<Git.DiffLine>? GapClicked;
 
@@ -564,6 +583,7 @@ internal sealed partial class CodeView : FrameworkElement
             double y = Math.Round((row * _row - _bar.Value) * _dip) / _dip;
             if (_diff != null) DrawDiffGutter(dc, line, y, width);
             else if (line == _text.Caret.Line && !_text.HasSelection) dc.DrawRectangle(Theme("BgAltRow"), null, new Rect(0, y, width, _row));
+            if (_bands.Count > 0) DrawBand(dc, line, y, width);
             var (from, to) = PartOf(line, part);
             dc.PushClip(new RectangleGeometry(new Rect(_gutter - 2, 0, Math.Max(0, width - _gutter + 2), height)));
             DrawRow(dc, line, from, to, y, pair);

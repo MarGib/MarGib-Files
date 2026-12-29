@@ -320,7 +320,7 @@ internal sealed class DiffView : Grid
         Changed?.Invoke();
     }
 
-    private static BitmapSource? PictureOf(byte[]? bytes)
+    internal static BitmapSource? PictureOf(byte[]? bytes)
     {
         if (bytes == null || bytes.Length == 0) return null;
         try

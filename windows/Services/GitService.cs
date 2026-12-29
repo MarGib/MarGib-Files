@@ -206,7 +206,7 @@ public static class GitOptions
 }
 
 /// <summary>The Git of this computer, and everything that asks or tells the user something about it.</summary>
-public static class GitService
+public static partial class GitService
 {
     private static readonly Dictionary<GitPlace, GitState> States = new();
     private static Task? _search;
@@ -263,6 +263,8 @@ public static class GitService
                 state.WasRefused = true;
                 if (!await AskToLogInAsync(owner, state, ex, before)) return false;
             }
+            // What it stands in the middle of can be ended in the window of Git, whoever has begun it
+            catch (GitException ex) when (ex.Reason == GitReason.Conflict || ex.Reason == GitReason.Unfinished && repository.CanEnd(ex.Unfinished)) { ShowConflicts(owner, state); return false; }
             catch (GitException ex) { state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before, other?.Invoke(ex)); return false; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
         }
@@ -468,6 +470,8 @@ public static class GitService
             case GitReason.Unreachable: return (T("{0} cannot be reached. Check the network and try again.", server), null, false);
             case GitReason.Behind: return (T("The server has something new. Pull it first, then push yours."), null, false);
             case GitReason.BothSides: return (T("There are different changes on the server and on this computer. They have to be merged."), "git pull --no-rebase", true);
+            case GitReason.Sent: return (T("The server has these commits already, so they are not changed any more. Use Merge."), null, false);
+            case GitReason.HasMerges: return (T("Branches are joined among these commits, and that would be lost. Use Merge."), null, false);
             case GitReason.Refused: return (T("The server or a hook did not accept this."), null, false);
             case GitReason.NoAuthor: return (T("Git does not know your name yet."), null, false);
             case GitReason.NoServer: return (T("This branch has no server to work with."), null, false);
@@ -501,7 +505,18 @@ public static class GitService
 
     public static Task<bool> FetchAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Fetch(cancel, tell), T("Check the Server"));
 
-    public static Task<bool> PullAsync(Window owner, GitState state) => WorkAsync(owner, state, (r, cancel, tell) => r.Pull(cancel, tell), T("Pull from the Server"));
+    /// <returns>Whether there is something new to tell. When both sides have changes, the user chooses how they are joined.</returns>
+    public static async Task<bool> PullAsync(Window owner, GitState state)
+    {
+        bool areBoth = false;
+        bool isDone = await WorkAsync(owner, state, (r, cancel, tell) =>
+        {
+            try { r.Pull(cancel, tell); }
+            catch (GitException ex) when (ex.Reason == GitReason.BothSides) { areBoth = true; }
+        }, T("Pull from the Server"));
+        if (areBoth) await JoinBothSidesAsync(owner, state);
+        return isDone && !areBoth;
+    }
 
     /// <param name="isAfterCommit">When it fails, the user has to know that the commit is there.</param>
     public static Task<bool> PushAsync(Window owner, GitState state, bool isAfterCommit = false) =>
@@ -574,7 +589,7 @@ public static class GitService
         const int most = 10;
         string names = string.Join("\n", changes.Take(most).Select(c => c.Path)) + (changes.Count > most ? "\n…" : "");
         if (!DialogsService.ShowConfirm(owner, T("Restore Last Version…"), T("These files go back to the last commit. The present ones go to the Recycle Bin.") + "\n\n" + names, yes: T("Restore"))) return false;
-        return await WorkAsync(owner, state, (r, _, _) => r.Restore(changes, new Bin()));
+        return await WorkAsync(owner, state, (r, _, _) => r.Restore(changes, Trash));
     }
 
     /// <summary>A name for a commit, with words about it or without them.</summary>
@@ -695,6 +710,8 @@ public static class GitService
         win.ShowDialog();
         return picked;
     }
+
+    internal static readonly IGitBin Trash = new Bin();
 
     private sealed class Bin : IGitBin
     {
