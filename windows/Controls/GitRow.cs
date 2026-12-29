@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using MarGibFiles.Git;
+using MarGibFiles.Models;
 using MarGibFiles.Services;
 using static MarGibFiles.Services.LocalizationService;
 using Binding = System.Windows.Data.Binding;
@@ -24,13 +25,20 @@ internal sealed class GitChoice
 {
     public GitChange Change = new();
     public bool IsChosen;
-    public GitDoubt? Doubt;
 
-    /// <summary>Why it is not chosen from the start, or what happens to it.</summary>
-    public string Note => Doubt switch
+    /// <summary>Only some of its changes are chosen.</summary>
+    public bool IsPart;
+    public GitDoubt? Doubt;
+    public long Size;
+
+    /// <summary>What happens to it.</summary>
+    public string Note => Change.IsPartlyPrepared ? T("prepared in part, goes in whole|Git") : "";
+
+    /// <summary>Why it is not chosen from the start.</summary>
+    public string Warning => Doubt switch
     {
-        GitDoubt.Secret => T("may hold a password|Git"), GitDoubt.Large => T("large file|Git"), GitDoubt.Folder => T("a repository of its own|Git"),
-        _ => Change.IsPartlyPrepared ? T("prepared in part, goes in whole|Git") : ""
+        GitDoubt.Secret => T("May hold passwords or keys"), GitDoubt.Key => T("Holds something that looks like a key"), GitDoubt.Folder => T("A repository of its own"),
+        GitDoubt.Large => T("Large file, {0}. GitHub takes up to 100 MB.", FileEntryItem.FormatBytes(Size)), _ => ""
     };
 }
 
@@ -40,7 +48,7 @@ internal sealed class GitRow : FrameworkElement
     private const double FontSize = 12.5, Small = 11.5, Box = 15;
     private static TextPainter Regular => ProgramFonts.Regular;
     private static TextPainter Semibold => ProgramFonts.Semibold;
-    private static readonly Geometry Check = Geometry.Parse("M3.6,7.8 L6.4,10.6 L11.6,4.6");
+    private static readonly Geometry Check = Geometry.Parse("M3.6,7.8 L6.4,10.6 L11.6,4.6"), Dash = Geometry.Parse("M4,7.5 L11,7.5");
 
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register("IsSelected", typeof(bool), typeof(GitRow), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
 
@@ -57,6 +65,9 @@ internal sealed class GitRow : FrameworkElement
 
     /// <summary>A box of a file was clicked.</summary>
     public static readonly RoutedEvent ToggledEvent = EventManager.RegisterRoutedEvent("Toggled", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(GitRow));
+
+    /// <summary>The word that has Git leave a file out was clicked.</summary>
+    public static readonly RoutedEvent IgnoredEvent = EventManager.RegisterRoutedEvent("Ignored", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(GitRow));
 
     /// <summary>A list of such rows. Only those on the screen are made.</summary>
     public static ListBox List(string name, bool small = false)
@@ -79,7 +90,8 @@ internal sealed class GitRow : FrameworkElement
         public static readonly Words Instance = new();
         public object Convert(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => value switch
         {
-            GitChoice c => $"{c.Change.Path}, {GitService.WordFor(c.Change.Sign)}, {(c.IsChosen ? T("chosen|Git") : T("not chosen|Git"))}{(c.Note.Length > 0 ? ", " + c.Note : "")}",
+            GitChoice c => $"{c.Change.Path}, {GitService.WordFor(c.Change.Sign)}, {(c.IsPart ? T("chosen in part|Git") : c.IsChosen ? T("chosen|Git") : T("not chosen|Git"))}{string.Concat(new[] { c.Note, c.Warning }.Where(w => w.Length > 0).Select(w => ", " + w))}",
+            GitShelved s => $"{GitShelfView.TitleOf(s)}, {GitShelfView.AboutOf(s)}",
             GitChange c => $"{c.Path}, {GitService.WordFor(c.Sign)}",
             GitLogRow r => r.ToString(),
             GitReferenceRow { Reference: var b } => string.Join(", ", new[] { b.Shown, b.IsCurrent ? T("current|branch") : "", b.Ahead > 0 ? T("To push: {0}", b.Ahead) : "", b.Behind > 0 ? T("To pull: {0}", b.Behind) : "", b.IsGone ? T("deleted on the server|Git") : "", b.Person.Name }.Where(w => w.Length > 0)),
@@ -91,7 +103,9 @@ internal sealed class GitRow : FrameworkElement
         public object ConvertBack(object value, Type type, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
     }
 
-    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, 20);
+    private const double Tall = 20;
+
+    protected override Size MeasureOverride(Size available) => new(double.IsInfinity(available.Width) ? 200 : available.Width, DataContext is GitShelved or GitChoice { Doubt: not null } ? Tall * 2 - 2 : Tall);
 
     private Brush Color(string key) => (Brush)FindResource((bool)GetValue(IsSelectedProperty) ? "ButtonText" : key);
 
@@ -102,8 +116,17 @@ internal sealed class GitRow : FrameworkElement
         switch (DataContext)
         {
             case GitChoice choice:
-                DrawBox(dc, choice.IsChosen, middle);
-                DrawFile(dc, choice.Change, Box + 10, width, middle, dip, choice.Note);
+                bool isSelected = (bool)GetValue(IsSelectedProperty);
+                DrawBox(dc, choice.IsPart ? null : choice.IsChosen, 0, Tall / 2, (Brush)FindResource(isSelected ? "ButtonText" : choice.IsChosen ? "ButtonBg" : "BorderControl"), isSelected ? null : (Brush)FindResource("ButtonText"));
+                DrawFile(dc, choice.Change, Box + 10, width, Tall / 2, dip, choice.Note);
+                if (choice.Doubt == null) break;
+                double ignore = Semibold.Measure(T("Ignore"), Small, dip), room = width - Box - 30;
+                Regular.Draw(dc, choice.Warning, Box + 30, Tall * 1.5 - 2, room - ignore - 12, Small, Color("AccentAmber"), dip);
+                Semibold.Draw(dc, T("Ignore"), width - ignore, Tall * 1.5 - 2, ignore + 1, Small, Color("AccentBlue"), dip);
+                break;
+            case GitShelved entry:
+                Semibold.Draw(dc, GitShelfView.TitleOf(entry), 0, Tall / 2, width, FontSize, Color("TextPrimary"), dip);
+                Regular.Draw(dc, GitShelfView.AboutOf(entry), 0, Tall * 1.5 - 2, width, Small, Color("TextSecondary"), dip);
                 break;
             case GitChange change: DrawFile(dc, change, 0, width, middle, dip, ""); break;
             case GitReferenceRow row: DrawReference(dc, row, width, middle, dip); break;
@@ -143,15 +166,15 @@ internal sealed class GitRow : FrameworkElement
         painter.Draw(dc, b.Name, left, middle, right - left, FontSize, Color("TextPrimary"), dip);
     }
 
-    private void DrawBox(DrawingContext dc, bool isOn, double middle)
+    /// <param name="isOn">Null for something in between.</param>
+    /// <param name="sign">The color of the sign on a filled box; without it the box stays empty behind the sign.</param>
+    internal static void DrawBox(DrawingContext dc, bool? isOn, double x, double middle, Brush line, Brush? sign)
     {
-        bool isSelected = (bool)GetValue(IsSelectedProperty);
-        var box = new Rect(0.5, Math.Round(middle - Box / 2) + 0.5, Box - 1, Box - 1);
-        var line = (Brush)FindResource(isSelected ? "ButtonText" : isOn ? "ButtonBg" : "BorderControl");
-        dc.DrawRoundedRectangle(isOn && !isSelected ? line : null, new Pen(line, 1.2), box, 4, 4);
-        if (!isOn) return;
-        dc.PushTransform(new TranslateTransform(0, box.Y - 0.5));
-        dc.DrawGeometry(null, new Pen((Brush)FindResource("ButtonText"), 1.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, Check);
+        var box = new Rect(x + 0.5, Math.Round(middle - Box / 2) + 0.5, Box - 1, Box - 1);
+        dc.DrawRoundedRectangle(isOn != false && sign != null ? line : null, new Pen(line, 1.2), box, 4, 4);
+        if (isOn == false) return;
+        dc.PushTransform(new TranslateTransform(x, box.Y - 0.5));
+        dc.DrawGeometry(null, new Pen(sign ?? line, 1.6) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round }, isOn == true ? Check : Dash);
         dc.Pop();
     }
 
@@ -185,10 +208,17 @@ internal sealed class GitRow : FrameworkElement
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (DataContext is not GitChoice choice || e.GetPosition(this).X > Box + 6) return;
-        choice.IsChosen = !choice.IsChosen;
-        InvalidateVisual();
-        RaiseEvent(new RoutedEventArgs(ToggledEvent, this));
+        if (DataContext is not GitChoice choice) return;
+        var at = e.GetPosition(this);
+        if (at.X <= Box + 6)
+        {
+            // A choice in part becomes a whole one
+            (choice.IsChosen, choice.IsPart) = (choice.IsPart || !choice.IsChosen, false);
+            InvalidateVisual();
+            RaiseEvent(new RoutedEventArgs(ToggledEvent, this));
+        }
+        else if (choice.Doubt != null && at.Y > Tall && at.X > ActualWidth - Semibold.Measure(T("Ignore"), Small, VisualTreeHelper.GetDpi(this).PixelsPerDip) - 6) RaiseEvent(new RoutedEventArgs(IgnoredEvent, this));
+        else return;
         e.Handled = true;
     }
 }

@@ -183,6 +183,23 @@ internal sealed class CodeView : FrameworkElement
     /// <summary>Lines that are not shown were clicked.</summary>
     public event Action<Git.DiffLine>? GapClicked;
 
+    // Boxes before the parts that can be chosen
+
+    private const double BoxRoom = 22;
+    private bool _hasBoxes;
+    private IReadOnlyDictionary<int, bool>? _boxes;
+
+    /// <summary>Leaves room for the boxes, also as long as there are none, so that the text does not move.</summary>
+    public bool HasBoxes { get => _hasBoxes; set { _hasBoxes = value; ForgetRows(); } }
+
+    /// <summary>The lines that have a box, and whether it is on.</summary>
+    public void ShowBoxes(IReadOnlyDictionary<int, bool>? boxes) { _boxes = boxes; InvalidateVisual(); }
+
+    /// <summary>A box was clicked, or Space was pressed in some line.</summary>
+    public event Action<int>? BoxWanted;
+
+    private bool IsBoxAt(Point at) => _boxes != null && at.X < BoxRoom + Inset / 2 && at.Y + _bar.Value < RowCount * _row && _boxes.ContainsKey(PlaceAt(at).Line);
+
     /// <summary>For two views that move together.</summary>
     public event Action? Scrolled;
     public (double Down, double Across) Scroll
@@ -216,7 +233,8 @@ internal sealed class CodeView : FrameworkElement
         string? fill = l.Kind switch { Git.LineKind.Added => "DiffAddedBg", Git.LineKind.Removed => "DiffRemovedBg", Git.LineKind.None => "BgAltRow", _ => null };
         if (fill != null) dc.DrawRectangle(Theme(fill), null, new Rect(0, y, width, _row));
         if (_chosenRows is var (first, last) && line >= first && line < last) dc.DrawRectangle(Theme("AccentBlue"), null, new Rect(0, y, 3, _row));
-        double digits = _diffDigits * _cell, at = Inset + digits;
+        if (_boxes != null && _boxes.TryGetValue(line, out bool isOn)) GitRow.DrawBox(dc, isOn, 4, y + _row / 2, Theme(isOn ? "ButtonBg" : "BorderControl"), Theme("ButtonText"));
+        double digits = _diffDigits * _cell, at = Inset + digits + (_hasBoxes ? BoxRoom : 0);
         foreach (int? number in _diffSide switch { Side.Before => new[] { l.Old }, Side.After => new[] { l.New }, _ => new[] { l.Old, l.New } })
         {
             if (number is { } n) DrawPlain(dc, n.ToString(CultureInfo.InvariantCulture), at - _cell, y, Theme("TextSecondary"), true);
@@ -226,7 +244,7 @@ internal sealed class CodeView : FrameworkElement
     }
 
     /// <summary>What a screen reader says: the sign of every line goes first.</summary>
-    private string DiffText => string.Join("\r\n", _diff!.Select(l => (l.Kind switch { Git.LineKind.Added => "+ ", Git.LineKind.Removed => "- ", _ => "" }) + (l.Hidden != null ? LocalizationService.T("Show {0} unchanged lines", l.Hidden.Count) : l.Text)));
+    private string DiffText => string.Join("\r\n", _diff!.Select((l, i) => (_boxes != null && _boxes.TryGetValue(i, out bool isOn) ? $"[{LocalizationService.T(isOn ? "chosen|Git" : "not chosen|Git")}] " : "") + (l.Kind switch { Git.LineKind.Added => "+ ", Git.LineKind.Removed => "- ", _ => "" }) + (l.Hidden != null ? LocalizationService.T("Show {0} unchanged lines", l.Hidden.Count) : l.Text)));
 
     // ── Cells ──
 
@@ -277,6 +295,7 @@ internal sealed class CodeView : FrameworkElement
         _cell = Math.Max(1, Math.Round(_font.AdvanceWidths[_font.CharacterToGlyphMap['0']] * _size * _dip)) / _dip;
         _row = Math.Ceiling(_font.Height * _size * 1.18 * _dip) / _dip;
         _gutter = _diff != null ? _diffSide == Side.Both ? (_diffDigits * 2 + 2) * _cell + Inset * 3 : (_diffDigits + 2) * _cell + Inset * 2 : _numbers ? (Math.Max(3, _text.Count.ToString(CultureInfo.InvariantCulture).Length) + 1) * _cell + Inset * 2 : Inset;
+        if (_diff != null && _hasBoxes) _gutter += BoxRoom;
         int perRow = Math.Max(10, (int)((width - _gutter - BarSize - Inset) / _cell));
         if (_areRowsKnown && (!_wrap || perRow == _perRow)) return;
         _perRow = perRow;
@@ -822,6 +841,7 @@ internal sealed class CodeView : FrameworkElement
         var mods = Keyboard.Modifiers;
         bool shift = mods.HasFlag(ModifierKeys.Shift), ctrl = mods.HasFlag(ModifierKeys.Control), alt = mods.HasFlag(ModifierKeys.Alt);
         if (ctrl && alt) return; // AltGr writes letters
+        if (_boxes?.Count > 0 && key == Key.Space && mods == ModifierKeys.None) { e.Handled = true; BoxWanted?.Invoke(_text.Caret.Line); return; }
         e.Handled = alt ? AltKey(key) : ctrl ? CtrlKey(key, shift) : PlainKey(key, shift);
     }
 
@@ -968,6 +988,7 @@ internal sealed class CodeView : FrameworkElement
         Focus();
         var at = e.GetPosition(this);
         var p = PlaceAt(at);
+        if (IsBoxAt(at) && e.ChangedButton == MouseButton.Left) { e.Handled = true; BoxWanted?.Invoke(p.Line); return; }
         if (GapAt(at) is { } gap && e.ChangedButton == MouseButton.Left) { e.Handled = true; GapClicked?.Invoke(gap); return; }
         if (e.ChangedButton == MouseButton.Right)
         {
@@ -1008,7 +1029,7 @@ internal sealed class CodeView : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        Cursor = GapAt(e.GetPosition(this)) != null ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
+        Cursor = GapAt(e.GetPosition(this)) != null || IsBoxAt(e.GetPosition(this)) ? System.Windows.Input.Cursors.Hand : _numbers && e.GetPosition(this).X < _gutter - Inset ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.IBeam;
         if (IsMouseCaptured) DragTo(e.GetPosition(this));
     }
 

@@ -12,20 +12,24 @@
 "A gallery with a cloud" = "A gallery with a cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "A name cannot contain \\ / : * ? \" < > | or end with a dot.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "A phone has no Recycle Bin over a cable. What is deleted does not come back.";
+"A repository of its own" = "A repository of its own";
 "a repository of its own|Git" = "a repository of its own";
 "A server has no Recycle Bin." = "A server has no Recycle Bin.";
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "A server has no Recycle Bin. Replaced files cannot be brought back.";
 "A tag cannot have this name." = "A tag cannot have this name.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "A tag gives a commit a name, such as a version. It stays on this computer.";
+"a typed command|undo" = "a typed command";
 "A version from the past can only be read." = "A version from the past can only be read.";
 "about {0} left" = "about {0} left";
 "Add" = "Add";
+"Added to .gitignore: {0}" = "Added to .gitignore: {0}";
 "After" = "After";
 "After the author of the last commit in the branch" = "After the author of the last commit in the branch";
 "After|versions" = "After";
 "Agree only when you know where this folder comes from." = "Agree only when you know where this folder comes from.";
 "All Branches" = "All Branches";
 "All Branches…" = "All Branches…";
+"All changes ({0})" = "All changes ({0})";
 "All dates" = "All dates";
 "All files" = "All files";
 "All files are intact." = "All files are intact.";
@@ -40,6 +44,7 @@
 "Already there" = "Already there";
 "An update is being installed. Try again after the restart." = "An update is being installed. Try again after the restart.";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?";
 "Another program is reading from the phone now." = "Another program is reading from the phone now.";
 "Another program is using the phone" = "Another program is using the phone";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone.";
@@ -72,7 +77,9 @@
 "Both|spectrum" = "Both";
 "Branch" = "Branch";
 "Branch: {0}" = "Branch: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Your changes are put aside in the Git window.";
 "Branches|Git" = "Branches";
+"Bring Back" = "Bring Back";
 "Browse Inside ZIP…" = "Browse Inside ZIP…";
 "Cable" = "Cable";
 "Calculate Folder Sizes" = "Calculate Folder Sizes";
@@ -93,6 +100,8 @@
 "changed|Git" = "changed";
 "Changes and Commit…" = "Changes and Commit…";
 "changes inside|Git" = "changes inside";
+"Changes put aside were deleted." = "Changes put aside were deleted.";
+"Changes put aside. They wait in the list on the left." = "Changes put aside. They wait in the list on the left.";
 "Changes without a commit: {0}" = "Changes without a commit: {0}";
 "Changes|Git" = "Changes";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "Characters: {0}\nWords: {1}\nLines: {2}";
@@ -112,6 +121,7 @@
 "Choose files…" = "Choose files…";
 "Choose this disk" = "Choose this disk";
 "Choose…" = "Choose…";
+"chosen in part|Git" = "chosen in part";
 "chosen|Git" = "chosen";
 "Clear finished" = "Clear finished";
 "Click to see how to connect the phone" = "Click to see how to connect the phone";
@@ -131,7 +141,9 @@
 "Commands" = "Commands";
 "Comment" = "Comment";
 "Commit and Push" = "Commit and Push";
+"Committed files: {0}" = "Committed files: {0}";
 "Commit|Git" = "Commit";
+"commit|undo" = "commit";
 "Compare it with the one that the owner of the server gives. If it is another one, somebody may be pretending to be this server." = "Compare it with the one that the owner of the server gives. If it is another one, somebody may be pretending to be this server.";
 "Compare Panels" = "Compare Panels";
 "Compare Selected" = "Compare Selected";
@@ -181,10 +193,15 @@
 "Copy to the disk {0}" = "Copy to the disk {0}";
 "Copy:" = "Copy:";
 "Copying" = "Copying";
+"copying commits|undo" = "copying commits";
 "Copying goes on by itself after the next start of the program." = "Copying goes on by itself after the next start of the program.";
 "Copying speed limit:" = "Copying speed limit:";
 "Copy|noun" = "Copy";
+"Correct Commit" = "Correct Commit";
+"Correct Commit ({0})" = "Correct Commit ({0})";
+"Correct the last commit" = "Correct the last commit";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
+"correction of a commit|undo" = "correction of a commit";
 "could not be checked" = "could not be checked";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "Created" = "Created";
@@ -205,6 +222,7 @@
 "Decrypting…" = "Decrypting…";
 "Delete" = "Delete";
 "Delete also the files without a verified copy: {0}" = "Delete also the files without a verified copy: {0}";
+"Delete Changes Put Aside" = "Delete Changes Put Aside";
 "Delete files with a verified copy from the phone" = "Delete files with a verified copy from the phone";
 "Delete from the phone" = "Delete from the phone";
 "Delete from the phone: {0}" = "Delete from the phone: {0}";
@@ -219,9 +237,14 @@
 "Deleted from the phone: {0}, freed {1}" = "Deleted from the phone: {0}, freed {1}";
 "deleted on the server|Git" = "deleted on the server";
 "deleted|Git" = "deleted";
+"Delete…" = "Delete…";
+"deleting a branch|undo" = "deleting a branch";
+"deleting a tag|undo" = "deleting a tag";
+"deleting changes put aside|undo" = "deleting changes put aside";
 "Deleting from the phone" = "Deleting from the phone";
 "Deleting was interrupted, and the file is still there." = "Deleting was interrupted, and the file is still there.";
 "Deleting…" = "Deleting…";
+"Description" = "Description";
 "Deselect by pattern" = "Deselect by pattern";
 "Deselect by Pattern…" = "Deselect by Pattern…";
 "Desktop" = "Desktop";
@@ -300,6 +323,7 @@
 "Files with a verified copy: {0}" = "Files with a verified copy: {0}";
 "Files with identical content" = "Files with identical content";
 "Files without a verified copy: {0}" = "Files without a verified copy: {0}";
+"Files: {0}" = "Files: {0}";
 "files: {0}" = "files: {0}";
 "files: {0} of {1}" = "files: {0} of {1}";
 "Files: {0}, folders: {1}, together {2}" = "Files: {0}, folders: {1}, together {2}";
@@ -316,6 +340,7 @@
 "Finishing…" = "Finishing…";
 "Finish…" = "Finish…";
 "First connection with {0}" = "First connection with {0}";
+"First line: {0} characters" = "First line: {0} characters";
 "First {0} must come from the server. Go on?" = "First {0} must come from the server. Go on?";
 "First {0} results" = "First {0} results";
 "Fjord" = "Fjord";
@@ -344,6 +369,7 @@
 "Full screen (F)" = "Full screen (F)";
 "Get {0} from the Microsoft Store" = "Get {0} from the Microsoft Store";
 "Git" = "Git";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository.";
 "Git could not do this." = "Git could not do this.";
 "Git did not answer in time." = "Git did not answer in time.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key.";
@@ -379,9 +405,12 @@
 "History of the File or Folder" = "History of the File or Folder";
 "History of This File" = "History of This File";
 "History|Git" = "History";
+"Holds something that looks like a key" = "Holds something that looks like a key";
 "Home" = "Home";
 "Identifier, Branch or Tag" = "Identifier, Branch or Tag";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays.";
+"Ignore" = "Ignore";
+"Ignore All {0}" = "Ignore All {0}";
 "Ignore spaces" = "Ignore spaces";
 "ignored|Git" = "ignored";
 "In a table with the largest ones at the top" = "In a table with the largest ones at the top";
@@ -397,6 +426,7 @@
 "Issued to" = "Issued to";
 "It changed on the phone after copying." = "It changed on the phone after copying.";
 "It has changed on the phone. Refresh the panel." = "It has changed on the phone. Refresh the panel.";
+"It is already on the server, so it cannot be undone." = "It is already on the server, so it cannot be undone.";
 "It is no longer in the Recycle Bin." = "It is no longer in the Recycle Bin.";
 "It is no longer on the phone. Refresh the panel." = "It is no longer on the phone. Refresh the panel.";
 "It is no longer on the server. Refresh the panel." = "It is no longer on the server. Refresh the panel.";
@@ -408,12 +438,14 @@
 "Joining…" = "Joining…";
 "Jump to a name" = "Jump to a name";
 "Keep both" = "Keep both";
+"Keep it here as well" = "Keep it here as well";
 "Keep on the phone" = "Keep on the phone";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
 "Keys" = "Keys";
 "Kind" = "Kind";
 "Language" = "Language";
 "Language:" = "Language:";
+"Large file, {0}. GitHub takes up to 100 MB." = "Large file, {0}. GitHub takes up to 100 MB.";
 "large file|Git" = "large file";
 "Large repository" = "Large repository";
 "Larger subtitles" = "Larger subtitles";
@@ -455,7 +487,9 @@
 "Mark as the First to Compare" = "Mark as the First to Compare";
 "Match case" = "Match case";
 "may hold a password|Git" = "may hold a password";
+"May hold passwords or keys" = "May hold passwords or keys";
 "Memory card" = "Memory card";
+"merge|undo" = "merge";
 "Metadata and EXIF…" = "Metadata and EXIF…";
 "Mine|branches" = "Mine";
 "Minify {0}" = "Minify {0}";
@@ -475,6 +509,7 @@
 "Move to the Recycle Bin: {0}?" = "Move to the Recycle Bin: {0}?";
 "Move:" = "Move:";
 "Moved to Recycle Bin: {0}" = "Moved to Recycle Bin: {0}";
+"moving a branch|undo" = "moving a branch";
 "Music" = "Music";
 "Mute (M)" = "Mute (M)";
 "My commands" = "My commands";
@@ -501,6 +536,7 @@
 "Next Tab" = "Next Tab";
 "Next:" = "Next:";
 "Next…" = "Next…";
+"No changes" = "No changes";
 "no changes|Git" = "no changes";
 "No date" = "No date";
 "No duplicates." = "No duplicates.";
@@ -616,11 +652,18 @@
 "Protocol:" = "Protocol:";
 "Pull from the Server" = "Pull from the Server";
 "Pull|Git" = "Pull";
+"pull|undo" = "pull";
 "Purple" = "Purple";
 "Purple|icons" = "Purple";
 "Push Branch" = "Push Branch";
 "Push to the Server" = "Push to the Server";
 "Push|Git" = "Push";
+"Put All Aside" = "Put All Aside";
+"Put Aside" = "Put Aside";
+"Put Aside and Switch" = "Put Aside and Switch";
+"Put Aside for Later" = "Put Aside for Later";
+"Put Aside for Later…" = "Put Aside for Later…";
+"Put Aside|git" = "Put Aside";
 "Quick Look" = "Quick Look";
 "Quit" = "Quit";
 "Quitting cancels the transfer. Files copied so far stay." = "Quitting cancels the transfer. Files copied so far stay.";
@@ -628,6 +671,7 @@
 "Reading the list of photos…" = "Reading the list of photos…";
 "Reason" = "Reason";
 "Receiving…" = "Receiving…";
+"Recent Descriptions" = "Recent Descriptions";
 "Red" = "Red";
 "Redo" = "Redo";
 "Red|icons" = "Red";
@@ -666,9 +710,11 @@
 "Restore…" = "Restore…";
 "Result" = "Result";
 "Retry failed" = "Retry failed";
+"Return to the State Before" = "Return to the State Before";
 "Right panel" = "Right panel";
 "Rotate (R, Shift+R)" = "Rotate (R, Shift+R)";
 "Run in Terminal" = "Run in Terminal";
+"safe undoing|undo" = "safe undoing";
 "Safely eject" = "Safely eject";
 "Sahara" = "Sahara";
 "Sakura" = "Sakura";
@@ -709,6 +755,7 @@
 "Select by Pattern…" = "Select by Pattern…";
 "Select files or folders first." = "Select files or folders first.";
 "Select one file." = "Select one file.";
+"Selected files ({0})" = "Selected files ({0})";
 "Selected {0} ({1}) · {2}" = "Selected {0} ({1}) · {2}";
 "Selected: {0}" = "Selected: {0}";
 "Selected: {0} of {1}" = "Selected: {0} of {1}";
@@ -720,6 +767,7 @@
 "Servers" = "Servers";
 "Servers of this kind do not tell exact dates." = "Servers of this kind do not tell exact dates.";
 "Settings…" = "Settings…";
+"Should these files really be committed? After a push, others can see them." = "Should these files really be committed? After a push, others can see them.";
 "Show All ({0})" = "Show All ({0})";
 "Show Command Line" = "Show Command Line";
 "Show Details" = "Show Details";
@@ -753,6 +801,7 @@
 "Smaller text" = "Smaller text";
 "Some files differ." = "Some files differ.";
 "Somebody has changed this file on the server." = "Somebody has changed this file on the server.";
+"Something has changed since then, so it is not undone automatically." = "Something has changed since then, so it is not undone automatically.";
 "Something is unfinished here: {0}. Finish it in a terminal first." = "Something is unfinished here: {0}. Finish it in a terminal first.";
 "Something with this name is already there." = "Something with this name is already there.";
 "Sort by" = "Sort By";
@@ -773,6 +822,7 @@
 "Statistics" = "Statistics";
 "Stay on the phone" = "Stay on the phone";
 "Stayed on the phone: {0}" = "Stayed on the phone: {0}";
+"Stop Keeping" = "Stop Keeping";
 "Stopping…" = "Stopping…";
 "Stop|end copying" = "Stop";
 "Subtitles 0.5 s earlier (G)" = "Subtitles 0.5 s earlier (G)";
@@ -798,9 +848,12 @@
 "The cable only charges the phone now. Over the network Windows fetches every file separately and often refuses, so this way is not good for copying. Allow file transfer as below." = "The cable only charges the phone now. Over the network Windows fetches every file separately and often refuses, so this way is not good for copying. Allow file transfer as below.";
 "The certificate of {0} is not the one you accepted before." = "The certificate of {0} is not the one you accepted before.";
 "The certificate of {0} is not trusted." = "The certificate of {0} is not trusted.";
+"The changes are back." = "The changes are back.";
+"The changes from the server are here." = "The changes from the server are here.";
 "The checksums differ." = "The checksums differ.";
 "The checksums match." = "The checksums match.";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free.";
+"The commit is corrected." = "The commit is corrected.";
 "The commit is recorded on this computer, but it was not pushed." = "The commit is recorded on this computer, but it was not pushed.";
 "The computer stays awake as long as it copies." = "The computer stays awake as long as it copies.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
@@ -827,6 +880,7 @@
 "The file was changed by another program." = "The file was changed by another program.";
 "The file was different in every reading." = "The file was different in every reading.";
 "The file was replaced, but its permissions on the server may be different now." = "The file was replaced, but its permissions on the server may be different now.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "The files return to the last commit, and the changes wait in the list on the left until you bring them back.";
 "The first {0} are shown." = "The first {0} are shown.";
 "The folder is no longer there: {0}" = "The folder is no longer there: {0}";
 "The folder is not empty." = "The folder is not empty.";
@@ -834,6 +888,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "The installed Git ({0}) is too old. Version 2.26 or newer is needed.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect.";
 "The largest files:" = "The largest files:";
+"The last operation was interrupted." = "The last operation was interrupted.";
 "The link is copied, but this version was not pushed yet." = "The link is copied, but this version was not pushed yet.";
 "The link is copied." = "The link is copied.";
 "The list of the phone could not be read" = "The list of the phone could not be read";
@@ -895,7 +950,9 @@
 "There is no such version." = "There is no such version.";
 "There is no verified copy." = "There is no verified copy.";
 "There is not enough space on the phone." = "There is not enough space on the phone.";
+"There is nothing to undo." = "There is nothing to undo.";
 "There is something in this folder. Open it and select the files." = "There is something in this folder. Open it and select the files.";
+"There was nothing to put aside." = "There was nothing to put aside.";
 "These copies were not compared." = "These copies were not compared.";
 "These files are already in the folder" = "These files are already in the folder";
 "These files go back to the last commit. The present ones go to the Recycle Bin." = "These files go back to the last commit. The present ones go to the Recycle Bin.";
@@ -904,6 +961,8 @@
 "This branch has no server to work with." = "This branch has no server to work with.";
 "This cannot be undone on a server." = "This cannot be undone on a server.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "This cannot be undone. Files deleted over the cable do not go to the phone's trash.";
+"This commit is already on the server. Make a new one." = "This commit is already on the server. Make a new one.";
+"This commit joins two branches, so it cannot be corrected here." = "This commit joins two branches, so it cannot be corrected here.";
 "This disk has no Recycle Bin." = "This disk has no Recycle Bin.";
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "This disk has no Recycle Bin. Replaced files cannot be brought back.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS.";
@@ -944,6 +1003,7 @@
 "This works on local folders only." = "This works on local folders only.";
 "This year" = "This year";
 "Tidy Up" = "Tidy Up";
+"tidying up commits|undo" = "tidying up commits";
 "To copy: {0}" = "To copy: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "To free the phone here, choose “File transfer” in its USB message.";
 "To pull: {0}" = "To pull: {0}";
@@ -960,6 +1020,8 @@
 "Two files would be named {0}." = "Two files would be named {0}.";
 "Typing filters the list" = "Typing filters the list";
 "Undo" = "Undo";
+"Undo: {0}" = "Undo: {0}";
+"Undone: {0}" = "Undone: {0}";
 "Unknown certificate" = "Unknown certificate";
 "Unlock the iPhone, tap “Trust” and enter the code. If the question does not come, unplug the cable and plug it in again." = "Unlock the iPhone, tap “Trust” and enter the code. If the question does not come, unplug the cable and plug it in again.";
 "Unlock the phone and tap “Trust” if it asks." = "Unlock the phone and tap “Trust” if it asks.";
@@ -1015,6 +1077,7 @@
 "Windows needs an extension of Microsoft for it." = "Windows needs an extension of Microsoft for it.";
 "Windows needs two extensions of Microsoft for it." = "Windows needs two extensions of Microsoft for it.";
 "Without a copy" = "Without a copy";
+"Without a description" = "Without a description";
 "Without verifying, space on the phone cannot be freed." = "Without verifying, space on the phone cannot be freed.";
 "Words about it (optional):" = "Words about it (optional):";
 "Words and Author" = "Words and Author";
@@ -1027,6 +1090,7 @@
 "You have one copy now, on the disk {0}" = "You have one copy now, on the disk {0}";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
+"You have written no descriptions here yet." = "You have written no descriptions here yet.";
 "You log in with a browser. The password never passes through this program, and Git remembers the login." = "You log in with a browser. The password never passes through this program, and Git remembers the login.";
 "You stopped it. Nothing goes on by itself." = "You stopped it. Nothing goes on by itself.";
 "You will see what was copied and verified." = "You will see what was copied and verified.";
@@ -1036,6 +1100,7 @@
 "{0} cannot be reached. Check the network and try again." = "{0} cannot be reached. Check the network and try again.";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} did not let Git in. Log in once in a terminal:";
 "{0} free, everything fits" = "{0} free, everything fits";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} has changed in the meantime. Look at the changes and choose the parts again.";
 "{0} is a link to a folder and was skipped." = "{0} is a link to a folder and was skipped.";
 "{0} new, {1} missing" = "{0} new, {1} missing";
 "{0} of {1}" = "{0} of {1}";

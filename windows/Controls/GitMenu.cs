@@ -27,7 +27,7 @@ internal static class GitMenu
     public static ContextMenu Under(UIElement target) => new() { PlacementTarget = target, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, VerticalOffset = 4, MinWidth = 330 };
 
     /// <summary>In the Git window everything else is in sight already.</summary>
-    public static void Show(Window owner, GitState state, UIElement target)
+    public static void Show(Window owner, GitState state, UIElement target, MenuItem? undo = null)
     {
         var menu = Under(target);
         menu.Items.Add(Header(owner, state, menu));
@@ -35,6 +35,7 @@ internal static class GitMenu
         branches.Items.Add(new MenuItem { Header = "…", IsEnabled = false });
         branches.SubmenuOpened += async (_, e) => { if (ReferenceEquals(e.OriginalSource, branches)) await FillBranchesAsync(branches, owner, state, null); };
         menu.Items.Add(branches);
+        if (undo != null) menu.Items.Add(undo);
         menu.Items.Add(new Separator());
         if (state.Address.Page is { } page) menu.Items.Add(Item(T(state.Address.Kind == ServerKind.GitHub ? "Open on GitHub" : "Open the Page of the Repository"), () => GitService.OpenPage(page)));
         menu.Items.Add(Item(T("Terminal Here"), () => GitService.OpenTerminal(owner, state.Place.Root)));

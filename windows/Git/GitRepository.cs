@@ -79,8 +79,8 @@ public sealed partial class GitRepository
         if (GitPlace.At(root) is not { } place) return new();
         var index = new FileInfo(Path.Combine(place.Own, "index"));
         var (time, size) = index.Exists ? (index.LastWriteTimeUtc.Ticks, index.Length) : (0, 0);
-        // Two changes in one moment could not be told apart
-        bool isSettled = DateTime.UtcNow.Ticks - time > TimeSpan.TicksPerSecond;
+        // Two changes in one moment could not be told apart. Some disks only know whole seconds, and FAT every second one.
+        bool isSettled = DateTime.UtcNow.Ticks - time > (time % TimeSpan.TicksPerSecond == 0 ? 3 * TimeSpan.TicksPerSecond : 50 * TimeSpan.TicksPerMillisecond);
         if (!KnownLinks.TryGetValue(root, out var known) || (known.Time, known.Size) != (time, size) || !isSettled) KnownLinks[root] = known = (isSettled ? time : -1, size, ReadLinks(root));
         return known.Paths.Select(p => GitPlace.At(Path.Combine(root, p))).OfType<GitPlace>().ToList();
     }

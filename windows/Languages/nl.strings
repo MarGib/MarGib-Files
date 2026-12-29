@@ -12,20 +12,24 @@
 "A gallery with a cloud" = "Een galerij met een cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Een naam mag geen \\ / : * ? \" < > | bevatten en niet op een punt eindigen.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Via een kabel heeft een telefoon geen prullenbak. Wat verwijderd is, komt niet terug.";
+"A repository of its own" = "Een eigen repository";
 "a repository of its own|Git" = "eigen repository";
 "A server has no Recycle Bin." = "Een server heeft geen Prullenbak.";
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "Een server heeft geen Prullenbak. Vervangen bestanden zijn niet terug te halen.";
 "A tag cannot have this name." = "Een tag kan niet zo heten.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Een tag geeft een commit een naam, bijvoorbeeld een versie. Hij blijft op deze computer.";
+"a typed command|undo" = "getypte opdracht";
 "A version from the past can only be read." = "Een versie uit het verleden kun je alleen lezen.";
 "about {0} left" = "nog ongeveer {0}";
 "Add" = "Voeg toe";
+"Added to .gitignore: {0}" = "Toegevoegd aan .gitignore: {0}";
 "After" = "Straks";
 "After the author of the last commit in the branch" = "Naar de auteur van de laatste commit in de branch";
 "After|versions" = "Na";
 "Agree only when you know where this folder comes from." = "Ga alleen akkoord als je weet waar deze map vandaan komt.";
 "All Branches" = "Alle branches";
 "All Branches…" = "Alle branches…";
+"All changes ({0})" = "Alle wijzigingen ({0})";
 "All dates" = "Alle datums";
 "All files" = "Alle bestanden";
 "All files are intact." = "Alle bestanden zijn in orde.";
@@ -40,6 +44,7 @@
 "Already there" = "Al aanwezig";
 "An update is being installed. Try again after the restart." = "Er wordt een update geïnstalleerd. Probeer het opnieuw na de herstart.";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Een andere computer kan zich voordoen als deze server. Ga alleen verder als de vingerafdruk gelijk is aan die van de eigenaar van de server.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Een ander programma heeft ook wijzigingen in andere bestanden voorbereid, en Git zou ze samen met deze opzijzetten. Alle wijzigingen opzijzetten?";
 "Another program is reading from the phone now." = "Een ander programma leest nu van de telefoon.";
 "Another program is using the phone" = "Een ander programma gebruikt de telefoon";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "Een ander programma gebruikt de telefoon. Sluit Foto’s, Smart Switch of een venster van Verkenner met de telefoon.";
@@ -72,7 +77,9 @@
 "Both|spectrum" = "Beide";
 "Branch" = "Branch";
 "Branch: {0}" = "Branch: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Je wijzigingen staan opzij in het Git-venster.";
 "Branches|Git" = "Branches";
+"Bring Back" = "Terughalen";
 "Browse Inside ZIP…" = "Bekijk inhoud van ZIP…";
 "Cable" = "Kabel";
 "Calculate Folder Sizes" = "Bereken mapgroottes";
@@ -93,6 +100,8 @@
 "changed|Git" = "gewijzigd";
 "Changes and Commit…" = "Wijzigingen en commit…";
 "changes inside|Git" = "wijzigingen erin";
+"Changes put aside were deleted." = "Opzijgezette wijzigingen verwijderd.";
+"Changes put aside. They wait in the list on the left." = "Wijzigingen opzijgezet. Ze wachten in de lijst links.";
 "Changes without a commit: {0}" = "Wijzigingen zonder commit: {0}";
 "Changes|Git" = "Wijzigingen";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "Tekens: {0}\nWoorden: {1}\nRegels: {2}";
@@ -112,6 +121,7 @@
 "Choose files…" = "Kies bestanden…";
 "Choose this disk" = "Kies deze schijf";
 "Choose…" = "Kies…";
+"chosen in part|Git" = "deels gekozen";
 "chosen|Git" = "gekozen";
 "Clear finished" = "Wis voltooide";
 "Click to see how to connect the phone" = "Klik om te zien hoe je de telefoon aansluit";
@@ -131,7 +141,9 @@
 "Commands" = "Opdrachten";
 "Comment" = "Commentaar";
 "Commit and Push" = "Commit en sturen";
+"Committed files: {0}" = "Bestanden in de commit: {0}";
 "Commit|Git" = "Commit";
+"commit|undo" = "commit";
 "Compare it with the one that the owner of the server gives. If it is another one, somebody may be pretending to be this server." = "Vergelijk hem met die van de eigenaar van de server. Is hij anders, dan doet iemand zich misschien voor als deze server.";
 "Compare Panels" = "Vergelijk panelen";
 "Compare Selected" = "Selectie vergelijken";
@@ -181,10 +193,15 @@
 "Copy to the disk {0}" = "Kopieer naar schijf {0}";
 "Copy:" = "Kopieer:";
 "Copying" = "Kopiëren";
+"copying commits|undo" = "overnemen van commits";
 "Copying goes on by itself after the next start of the program." = "Het kopiëren gaat vanzelf verder als het programma weer start.";
 "Copying speed limit:" = "Snelheidslimiet bij kopiëren:";
 "Copy|noun" = "Kopie";
+"Correct Commit" = "Commit corrigeren";
+"Correct Commit ({0})" = "Commit corrigeren ({0})";
+"Correct the last commit" = "Laatste commit corrigeren";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nGewijzigd: {1}\nOntbreekt: {2}";
+"correction of a commit|undo" = "correctie van een commit";
 "could not be checked" = "kon niet worden gecontroleerd";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Created" = "Aangemaakt";
@@ -205,6 +222,7 @@
 "Decrypting…" = "Ontsleutelen…";
 "Delete" = "Verwijder";
 "Delete also the files without a verified copy: {0}" = "Ook de bestanden zonder gecontroleerde kopie verwijderen: {0}";
+"Delete Changes Put Aside" = "Opzijgezette wijzigingen verwijderen";
 "Delete files with a verified copy from the phone" = "Verwijder bestanden met een gecontroleerde kopie van de telefoon";
 "Delete from the phone" = "Verwijder van de telefoon";
 "Delete from the phone: {0}" = "Verwijder van de telefoon: {0}";
@@ -219,9 +237,14 @@
 "Deleted from the phone: {0}, freed {1}" = "Verwijderd van de telefoon: {0}, vrijgemaakt: {1}";
 "deleted on the server|Git" = "verwijderd op de server";
 "deleted|Git" = "verwijderd";
+"Delete…" = "Verwijderen…";
+"deleting a branch|undo" = "verwijderen van een branch";
+"deleting a tag|undo" = "verwijderen van een tag";
+"deleting changes put aside|undo" = "verwijderen van opzijgezette wijzigingen";
 "Deleting from the phone" = "Verwijderen van de telefoon";
 "Deleting was interrupted, and the file is still there." = "Het verwijderen werd onderbroken en het bestand is er nog.";
 "Deleting…" = "Verwijderen…";
+"Description" = "Beschrijving";
 "Deselect by pattern" = "Deselecteer op patroon";
 "Deselect by Pattern…" = "Deselecteer op patroon…";
 "Desktop" = "Bureaublad";
@@ -300,6 +323,7 @@
 "Files with a verified copy: {0}" = "Bestanden met een gecontroleerde kopie: {0}";
 "Files with identical content" = "Bestanden met gelijke inhoud";
 "Files without a verified copy: {0}" = "Bestanden zonder gecontroleerde kopie: {0}";
+"Files: {0}" = "Bestanden: {0}";
 "files: {0}" = "bestanden: {0}";
 "files: {0} of {1}" = "bestanden: {0} van {1}";
 "Files: {0}, folders: {1}, together {2}" = "Bestanden: {0}, mappen: {1}, samen {2}";
@@ -316,6 +340,7 @@
 "Finishing…" = "Afronden…";
 "Finish…" = "Afmaken…";
 "First connection with {0}" = "Eerste verbinding met {0}";
+"First line: {0} characters" = "Eerste regel: {0} tekens";
 "First {0} must come from the server. Go on?" = "Eerst moet {0} van de server komen. Doorgaan?";
 "First {0} results" = "Eerste {0} resultaten";
 "Fjord" = "Fjord";
@@ -344,6 +369,7 @@
 "Full screen (F)" = "Volledig scherm (F)";
 "Get {0} from the Microsoft Store" = "Haal {0} uit de Microsoft Store";
 "Git" = "Git";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git bewaart dit bestand al, dus alleen negeren verandert niets. Moet Git ermee stoppen? Het bestand blijft op de schijf en de volgende commit haalt het uit de repository.";
 "Git could not do this." = "Git kon dit niet doen.";
 "Git did not answer in time." = "Git antwoordde niet op tijd.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git kent deze server nog niet, of de sleutel is gewijzigd. Maak één keer verbinding in een terminal en vergelijk de sleutel.";
@@ -379,9 +405,12 @@
 "History of the File or Folder" = "Geschiedenis van bestand of map";
 "History of This File" = "Geschiedenis van dit bestand";
 "History|Git" = "Geschiedenis";
+"Holds something that looks like a key" = "Bevat iets dat op een sleutel lijkt";
 "Home" = "Thuismap";
 "Identifier, Branch or Tag" = "Kenmerk, branch of tag";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Als de telefoon zijn foto’s synchroniseert, bijvoorbeeld met OneDrive, kunnen ze ook daar verdwijnen. De kopie op de schijf blijft.";
+"Ignore" = "Negeren";
+"Ignore All {0}" = "Alle {0} negeren";
 "Ignore spaces" = "Spaties negeren";
 "ignored|Git" = "genegeerd";
 "In a table with the largest ones at the top" = "In een tabel met de grootste bovenaan";
@@ -397,6 +426,7 @@
 "Issued to" = "Uitgegeven aan";
 "It changed on the phone after copying." = "Het is na het kopiëren op de telefoon veranderd.";
 "It has changed on the phone. Refresh the panel." = "Dit is op de telefoon gewijzigd. Vernieuw het paneel.";
+"It is already on the server, so it cannot be undone." = "Het staat al op de server en kan niet ongedaan worden gemaakt.";
 "It is no longer in the Recycle Bin." = "Het staat niet meer in de Prullenbak.";
 "It is no longer on the phone. Refresh the panel." = "Dit staat niet meer op de telefoon. Vernieuw het paneel.";
 "It is no longer on the server. Refresh the panel." = "Dit staat niet meer op de server. Vernieuw het paneel.";
@@ -408,12 +438,14 @@
 "Joining…" = "Samenvoegen…";
 "Jump to a name" = "Naar een naam springen";
 "Keep both" = "Bewaar beide";
+"Keep it here as well" = "Ook hier bewaren";
 "Keep on the phone" = "Laat op de telefoon staan";
 "Keyboard Shortcuts" = "Toetscombinaties";
 "Keys" = "Toetsen";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
+"Large file, {0}. GitHub takes up to 100 MB." = "Groot bestand, {0}. GitHub accepteert tot 100 MB.";
 "large file|Git" = "groot bestand";
 "Large repository" = "Grote repository";
 "Larger subtitles" = "Grotere ondertitels";
@@ -455,7 +487,9 @@
 "Mark as the First to Compare" = "Markeren als eerste om te vergelijken";
 "Match case" = "Hoofdlettergevoelig";
 "may hold a password|Git" = "kan een wachtwoord bevatten";
+"May hold passwords or keys" = "Bevat misschien wachtwoorden of sleutels";
 "Memory card" = "Geheugenkaart";
+"merge|undo" = "samenvoeging";
 "Metadata and EXIF…" = "Metagegevens en EXIF…";
 "Mine|branches" = "Van mij";
 "Minify {0}" = "Verklein {0}";
@@ -475,6 +509,7 @@
 "Move to the Recycle Bin: {0}?" = "Naar de Prullenbak verplaatsen: {0}?";
 "Move:" = "Verplaats:";
 "Moved to Recycle Bin: {0}" = "In de Prullenbak: {0}";
+"moving a branch|undo" = "verplaatsing van een branch";
 "Music" = "Muziek";
 "Mute (M)" = "Geluid uit (M)";
 "My commands" = "Mijn opdrachten";
@@ -501,6 +536,7 @@
 "Next Tab" = "Volgend tabblad";
 "Next:" = "Volgende:";
 "Next…" = "Volgende…";
+"No changes" = "Geen wijzigingen";
 "no changes|Git" = "geen wijzigingen";
 "No date" = "Geen datum";
 "No duplicates." = "Geen duplicaten.";
@@ -616,11 +652,18 @@
 "Protocol:" = "Protocol:";
 "Pull from the Server" = "Ophalen van de server";
 "Pull|Git" = "Ophalen";
+"pull|undo" = "ophalen";
 "Purple" = "Paars";
 "Purple|icons" = "Paars";
 "Push Branch" = "Branch sturen";
 "Push to the Server" = "Naar de server sturen";
 "Push|Git" = "Sturen";
+"Put All Aside" = "Alles opzijzetten";
+"Put Aside" = "Opzijzetten";
+"Put Aside and Switch" = "Opzijzetten en wisselen";
+"Put Aside for Later" = "Opzijzetten";
+"Put Aside for Later…" = "Opzijzetten…";
+"Put Aside|git" = "Opzijgezet";
 "Quick Look" = "Snelle weergave";
 "Quit" = "Stop";
 "Quitting cancels the transfer. Files copied so far stay." = "Stoppen annuleert de overdracht. Wat al is gekopieerd, blijft staan.";
@@ -628,6 +671,7 @@
 "Reading the list of photos…" = "Lijst met foto’s wordt gelezen…";
 "Reason" = "Reden";
 "Receiving…" = "Ontvangen…";
+"Recent Descriptions" = "Recente beschrijvingen";
 "Red" = "Rood";
 "Redo" = "Opnieuw";
 "Red|icons" = "Rood";
@@ -666,9 +710,11 @@
 "Restore…" = "Terugzetten…";
 "Result" = "Resultaat";
 "Retry failed" = "Probeer mislukte opnieuw";
+"Return to the State Before" = "Vorige toestand herstellen";
 "Right panel" = "Rechterpaneel";
 "Rotate (R, Shift+R)" = "Draai (R, Shift+R)";
 "Run in Terminal" = "Voer uit in Terminal";
+"safe undoing|undo" = "veilig ongedaan maken";
 "Safely eject" = "Veilig uitwerpen";
 "Sahara" = "Sahara";
 "Sakura" = "Sakura";
@@ -709,6 +755,7 @@
 "Select by Pattern…" = "Selecteer op patroon…";
 "Select files or folders first." = "Selecteer eerst bestanden of mappen.";
 "Select one file." = "Selecteer één bestand.";
+"Selected files ({0})" = "Geselecteerde bestanden ({0})";
 "Selected {0} ({1}) · {2}" = "Geselecteerd {0} ({1}) · {2}";
 "Selected: {0}" = "Geselecteerd: {0}";
 "Selected: {0} of {1}" = "Gekozen: {0} van {1}";
@@ -720,6 +767,7 @@
 "Servers" = "Servers";
 "Servers of this kind do not tell exact dates." = "Dit soort servers geeft geen exacte datums.";
 "Settings…" = "Instellingen…";
+"Should these files really be committed? After a push, others can see them." = "Deze bestanden echt vastleggen? Na het verzenden kunnen anderen ze zien.";
 "Show All ({0})" = "Alles tonen ({0})";
 "Show Command Line" = "Toon opdrachtregel";
 "Show Details" = "Details tonen";
@@ -753,6 +801,7 @@
 "Smaller text" = "Kleinere tekst";
 "Some files differ." = "Sommige bestanden zijn anders.";
 "Somebody has changed this file on the server." = "Iemand heeft dit bestand op de server gewijzigd.";
+"Something has changed since then, so it is not undone automatically." = "Er is sindsdien iets veranderd, dus het wordt niet automatisch ongedaan gemaakt.";
 "Something is unfinished here: {0}. Finish it in a terminal first." = "Hier is iets niet af: {0}. Maak het eerst af in een terminal.";
 "Something with this name is already there." = "Er bestaat al iets met deze naam.";
 "Sort by" = "Sorteer op";
@@ -773,6 +822,7 @@
 "Statistics" = "Statistiek";
 "Stay on the phone" = "Blijven op de telefoon";
 "Stayed on the phone: {0}" = "Op de telefoon gebleven: {0}";
+"Stop Keeping" = "Niet meer bewaren";
 "Stopping…" = "Stoppen…";
 "Stop|end copying" = "Breek af";
 "Subtitles 0.5 s earlier (G)" = "Ondertitels 0,5 s eerder (G)";
@@ -798,9 +848,12 @@
 "The cable only charges the phone now. Over the network Windows fetches every file separately and often refuses, so this way is not good for copying. Allow file transfer as below." = "De kabel laadt de telefoon nu alleen op. Via het netwerk haalt Windows elk bestand apart op en weigert het vaak, dus deze weg is niet geschikt om te kopiëren. Sta bestandsoverdracht toe zoals hieronder.";
 "The certificate of {0} is not the one you accepted before." = "Het certificaat van {0} is niet het certificaat dat je eerder hebt geaccepteerd.";
 "The certificate of {0} is not trusted." = "Het certificaat van {0} wordt niet vertrouwd.";
+"The changes are back." = "De wijzigingen zijn terug.";
+"The changes from the server are here." = "De wijzigingen van de server zijn binnen.";
 "The checksums differ." = "De controlesommen verschillen.";
 "The checksums match." = "De controlesommen komen overeen.";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "De gekozen bestanden nemen {0} in. Schijf {1} heeft {2}, en {3} moet vrij blijven.";
+"The commit is corrected." = "De commit is gecorrigeerd.";
 "The commit is recorded on this computer, but it was not pushed." = "De commit staat op deze computer, maar is niet verstuurd.";
 "The computer stays awake as long as it copies." = "De computer blijft wakker zolang hij kopieert.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
@@ -827,6 +880,7 @@
 "The file was changed by another program." = "Een ander programma heeft het bestand gewijzigd.";
 "The file was different in every reading." = "Het bestand was bij elke lezing anders.";
 "The file was replaced, but its permissions on the server may be different now." = "Het bestand is vervangen, maar de rechten op de server kunnen nu anders zijn.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "De bestanden gaan terug naar de laatste commit en de wijzigingen wachten in de lijst links tot je ze terughaalt.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
 "The folder is no longer there: {0}" = "De map is er niet meer: {0}";
 "The folder is not empty." = "De map is niet leeg.";
@@ -834,6 +888,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "De geïnstalleerde Git ({0}) is te oud. Versie 2.26 of nieuwer is nodig.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "De sleutel van de server {0} is niet dezelfde als eerst. Een andere computer doet zich misschien voor als deze server, of de eigenaar heeft de sleutel gewijzigd. Vraag het de eigenaar voordat je verbindt.";
 "The largest files:" = "De grootste bestanden:";
+"The last operation was interrupted." = "De laatste bewerking is onderbroken.";
 "The link is copied, but this version was not pushed yet." = "De koppeling is gekopieerd, maar deze versie is nog niet verstuurd.";
 "The link is copied." = "De koppeling is gekopieerd.";
 "The list of the phone could not be read" = "De lijst van de telefoon kon niet worden gelezen";
@@ -895,7 +950,9 @@
 "There is no such version." = "Deze versie bestaat niet.";
 "There is no verified copy." = "Er is geen gecontroleerde kopie.";
 "There is not enough space on the phone." = "Er is niet genoeg ruimte op de telefoon.";
+"There is nothing to undo." = "Er is niets om ongedaan te maken.";
 "There is something in this folder. Open it and select the files." = "Er staat iets in deze map. Open die en selecteer de bestanden.";
+"There was nothing to put aside." = "Er was niets om opzij te zetten.";
 "These copies were not compared." = "Deze kopieën zijn niet vergeleken.";
 "These files are already in the folder" = "Deze bestanden staan al in de map";
 "These files go back to the last commit. The present ones go to the Recycle Bin." = "Deze bestanden gaan terug naar de laatste commit. De huidige gaan naar de Prullenbak.";
@@ -904,6 +961,8 @@
 "This branch has no server to work with." = "Deze branch heeft geen server.";
 "This cannot be undone on a server." = "Op een server is dit niet ongedaan te maken.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Dit kan niet ongedaan worden gemaakt. Bestanden die via de kabel worden verwijderd, komen niet in de prullenbak van de telefoon.";
+"This commit is already on the server. Make a new one." = "Deze commit staat al op de server. Maak een nieuwe.";
+"This commit joins two branches, so it cannot be corrected here." = "Deze commit voegt twee branches samen en kan hier niet worden gecorrigeerd.";
 "This disk has no Recycle Bin." = "Dit station heeft geen Prullenbak.";
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Dit station heeft geen Prullenbak. Vervangen bestanden kunnen niet worden teruggehaald.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Deze schijf heeft de indeling FAT32, waar ze niet op passen, dus blijven ze op de telefoon. Kies een schijf met exFAT of NTFS.";
@@ -944,6 +1003,7 @@
 "This works on local folders only." = "Dit werkt alleen in lokale mappen.";
 "This year" = "Dit jaar";
 "Tidy Up" = "Opruimen";
+"tidying up commits|undo" = "opruimen van commits";
 "To copy: {0}" = "Te kopiëren: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Kies “Bestandsoverdracht” in de melding over USB om hier ruimte op de telefoon vrij te maken.";
 "To pull: {0}" = "Op te halen: {0}";
@@ -960,6 +1020,8 @@
 "Two files would be named {0}." = "Twee bestanden zouden {0} heten.";
 "Typing filters the list" = "Typen filtert de lijst";
 "Undo" = "Herstel";
+"Undo: {0}" = "Ongedaan maken: {0}";
+"Undone: {0}" = "Ongedaan gemaakt: {0}";
 "Unknown certificate" = "Onbekend certificaat";
 "Unlock the iPhone, tap “Trust” and enter the code. If the question does not come, unplug the cable and plug it in again." = "Ontgrendel de iPhone, tik op “Vertrouw” en voer de code in. Komt de vraag niet, haal de kabel dan los en sluit hem weer aan.";
 "Unlock the phone and tap “Trust” if it asks." = "Ontgrendel de telefoon en tik op “Vertrouw” als daarom wordt gevraagd.";
@@ -1015,6 +1077,7 @@
 "Windows needs an extension of Microsoft for it." = "Windows heeft er een extensie van Microsoft voor nodig.";
 "Windows needs two extensions of Microsoft for it." = "Windows heeft er twee extensies van Microsoft voor nodig.";
 "Without a copy" = "Zonder kopie";
+"Without a description" = "Zonder beschrijving";
 "Without verifying, space on the phone cannot be freed." = "Zonder controle kan er geen ruimte op de telefoon worden vrijgemaakt.";
 "Words about it (optional):" = "Beschrijving (optioneel):";
 "Words and Author" = "Beschrijving en auteur";
@@ -1027,6 +1090,7 @@
 "You have one copy now, on the disk {0}" = "Je hebt nu één kopie, op schijf {0}";
 "You have the newest version, {0}." = "Je hebt de nieuwste versie, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Je hebt versie {0}. Mappen, tabbladen, thema en instellingen blijven.";
+"You have written no descriptions here yet." = "Je hebt hier nog geen beschrijvingen.";
 "You log in with a browser. The password never passes through this program, and Git remembers the login." = "Je meldt je aan in de browser. Het wachtwoord gaat nooit door dit programma, en Git onthoudt de aanmelding.";
 "You stopped it. Nothing goes on by itself." = "Je hebt het gestopt. Niets gaat vanzelf verder.";
 "You will see what was copied and verified." = "Je ziet wat er is gekopieerd en gecontroleerd.";
@@ -1036,6 +1100,7 @@
 "{0} cannot be reached. Check the network and try again." = "{0} is niet bereikbaar. Controleer het netwerk en probeer het opnieuw.";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} liet Git niet binnen. Meld je één keer aan in een terminal:";
 "{0} free, everything fits" = "{0} vrij, alles past";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} is intussen veranderd. Bekijk de wijzigingen en kies de delen opnieuw.";
 "{0} is a link to a folder and was skipped." = "{0} is een koppeling naar een map en is overgeslagen.";
 "{0} new, {1} missing" = "{0} nieuw, {1} ontbreken";
 "{0} of {1}" = "{0} van {1}";

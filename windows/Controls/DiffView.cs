@@ -30,6 +30,7 @@ internal sealed class DiffView : Grid
     private GitComparison? _comparison;
     private GitPair? _pair;
     private GitDiff? _large;
+    private List<DiffLine> _lines = new();
     private string _name = "";
     private bool _isSideBySide, _ignoresSpace, _isMoving;
     private int _load, _place = -1;
@@ -40,6 +41,7 @@ internal sealed class DiffView : Grid
         {
             var view = new CodeView { ShowsColors = EditorOptions.ShowsColors, TextSize = EditorOptions.TextSize };
             view.GapClicked += Open;
+            view.BoxWanted += line => { if (_boxes.Count > 0) PartToggled?.Invoke(_boxes.Last(b => b.Line <= line || b.Line == _boxes[0].Line).Part); };
             view.TextSizeChanged += () => { foreach (var other in new[] { _one, _before, _after }) if (other != null && other != view) other.TextSize = view.TextSize; };
             return view;
         }
@@ -64,6 +66,35 @@ internal sealed class DiffView : Grid
     /// <summary>Another file, or the same one in another form, is on the screen.</summary>
     public event Action? Changed;
 
+    // ── Parts that can be chosen ──
+
+    private List<(int Line, int Part)> _boxes = new();
+    private Func<int, bool>? _isChosen;
+
+    /// <summary>How many parts could be chosen one by one.</summary>
+    public int Parts => _comparison?.Starts().Count ?? 0;
+
+    /// <summary>Leaves room for boxes before the parts, which come with <see cref="ShowParts"/>. Only for one column.</summary>
+    public bool HasBoxes { set => _one.HasBoxes = value; }
+
+    /// <summary>The number of a part whose box was clicked.</summary>
+    public event Action<int>? PartToggled;
+
+    /// <summary>Puts a box before every part; null takes them away.</summary>
+    public void ShowParts(Func<int, bool>? isChosen)
+    {
+        _isChosen = isChosen;
+        _boxes.Clear();
+        if (isChosen != null && !_isSideBySide && _comparison is { } comparison)
+        {
+            // Lines can be hidden or opened since the last time
+            var starts = comparison.Starts();
+            for (int i = 0; i < _lines.Count && _boxes.Count < starts.Count; i++)
+                if (starts[_boxes.Count] is var (old, now) && (old != null ? _lines[i].Kind == LineKind.Removed && _lines[i].Old == old : _lines[i].Kind == LineKind.Added && _lines[i].New == now)) _boxes.Add((i, _boxes.Count));
+        }
+        _one.ShowBoxes(_boxes.Count > 0 ? _boxes.ToDictionary(b => b.Line, b => isChosen!(b.Part)) : null);
+    }
+
     public int Added { get; private set; }
     public int Removed { get; private set; }
 
@@ -87,6 +118,7 @@ internal sealed class DiffView : Grid
     {
         _load++;
         (_comparison, _pair, _large) = (null, null, null);
+        ShowParts(null);
         (Added, Removed) = (0, 0);
         _places.Clear();
         _place = -1;
@@ -117,6 +149,9 @@ internal sealed class DiffView : Grid
                 return both;
             });
             if (load != _load) return;
+            // Nothing is drawn anew, so that the cursor stays where it is
+            if (isSame && large == null && _large == null && _pair != null && Same(_pair.Before, pair.Before) && Same(_pair.After, pair.After)) return;
+            if (!isSame) ShowParts(null);
             (_name, _pair, _large, _comparison) = (file.Path, pair, large, null);
             if (!isSame) _opened.Clear();
             if (file.IsFolder) { Clear(T("a repository of its own|Git")); return; }
@@ -137,6 +172,8 @@ internal sealed class DiffView : Grid
         }
         Draw(keepsPlace);
     }
+
+    private static bool Same(byte[]? a, byte[]? b) => a == null || b == null ? a == b : a.Length == b.Length && a.SequenceEqual(b);
 
     private static string TextOf(byte[]? bytes) => bytes == null ? "" : TextFiles.Decode(bytes, bytes.Length).Text;
 
@@ -160,6 +197,7 @@ internal sealed class DiffView : Grid
             if (_isSideBySide) { var (before, after) = comparison.SideBySide(_opened); Show(before, after, false, keepsPlace); }
             else Show(comparison.InOneColumn(_opened), null, false, keepsPlace);
         }
+        ShowParts(_isChosen);
         if (place >= 0 && place < _places.Count) { _place = place; Choose(false); }
         Changed?.Invoke();
     }
@@ -167,6 +205,7 @@ internal sealed class DiffView : Grid
     private void Show(List<DiffLine> lines, List<DiffLine>? after, bool isCut, bool keepsPlace)
     {
         _message.Visibility = _pictures.Visibility = Visibility.Collapsed;
+        _lines = lines;
         (_one.Visibility, _sides.Visibility) = after == null ? (Visibility.Visible, Visibility.Collapsed) : (Visibility.Collapsed, Visibility.Visible);
         string file = _name.Substring(_name.LastIndexOf('/') + 1);
         var grammar = Syntax.Detect(file, (after ?? lines).Find(l => l.Hidden == null && l.Text.Length > 0)?.Text ?? "");

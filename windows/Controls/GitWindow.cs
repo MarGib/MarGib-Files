@@ -25,7 +25,7 @@ namespace MarGibFiles.Controls;
 internal sealed class GitFileView : DockPanel
 {
     private readonly TextBlock _name = Ui.Text("", size: 13.5, bold: true), _added = Ui.Text("", "AccentGreen", 13, true), _removed = Ui.Text("", "AccentRed", 13, true);
-    private readonly DiffView _view = new();
+    public readonly DiffView View = new();
     public readonly StackPanel Buttons = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed };
 
     public GitFileView(Window window)
@@ -37,11 +37,11 @@ internal sealed class GitFileView : DockPanel
         Add(window, T("Side by Side"), () => SideBySideWanted?.Invoke()).ToolTip = MainWindow.ShowKeys("Ctrl+E");
         SetDock(top, Dock.Top);
         Children.Add(top);
-        Children.Add(_view);
-        _view.Changed += () =>
+        Children.Add(View);
+        View.Changed += () =>
         {
-            _added.Text = _view.Added > 0 ? "+" + _view.Added : "";
-            _removed.Text = _view.Removed > 0 ? "−" + _view.Removed : "";
+            _added.Text = View.Added > 0 ? "+" + View.Added : "";
+            _removed.Text = View.Removed > 0 ? "−" + View.Removed : "";
         };
     }
 
@@ -59,7 +59,7 @@ internal sealed class GitFileView : DockPanel
     {
         _name.Text = "";
         Buttons.Visibility = Visibility.Collapsed;
-        _view.Clear(message);
+        View.Clear(message);
     }
 
     public async Task ShowAsync(GitChange file, Func<GitPair> read, Func<GitDiff> readLarge)
@@ -67,26 +67,27 @@ internal sealed class GitFileView : DockPanel
         _name.Text = file.From != null ? $"{file.From} → {file.Path}" : file.Path;
         _name.ToolTip = _name.Text;
         Buttons.Visibility = Visibility.Visible;
-        await _view.ShowAsync(file, read, readLarge);
+        await View.ShowAsync(file, read, readLarge);
     }
 
-    public void FocusView() => _view.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+    public void FocusView() => View.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
 }
 
 /// <summary>A repository in a window of its own: on the left its branches, in the middle the changes or the history, on the right what they are made of.</summary>
-internal sealed class GitWindow : Window
+internal sealed partial class GitWindow : Window
 {
-    private enum Page { Changes, History }
+    private enum Page { Changes, History, Shelf }
 
     private const double NarrowWidth = 1100;
 
     private readonly GitState _state;
     private readonly GitBadge _badge = new() { IsActive = true, Margin = new Thickness(12, 0, 0, 0) };
-    private readonly Button _record, _fetch, _pull, _push, _toChanges, _toHistory;
+    private readonly Button _record, _fetch, _pull, _push, _toChanges, _toHistory, _toShelf;
     private readonly TextBlock _notice = Ui.Text("", size: 12.5), _repository = Ui.Text("", size: 16, bold: true);
     private readonly Border _noticeBar;
     private readonly GitBranchList _branches;
     private readonly GitHistoryView _history;
+    private readonly GitShelfView _shelf;
     private readonly Border _leftCard, _middleCard, _rightCard;
     private readonly Grid _body = new() { Margin = new Thickness(16, 0, 16, 16) };
     private readonly GridSplitter _leftSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch }, _middleSplitter = new() { Width = 8, HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -115,10 +116,10 @@ internal sealed class GitWindow : Window
         var left = new StackPanel { Orientation = Orientation.Horizontal };
         left.Children.Add(_repository);
         left.Children.Add(_badge);
-        _badge.Click += (_, _) => { if (IsNarrow) OpenLeft(!_isLeftOpen); else GitMenu.Show(this, _state, _badge); };
+        _badge.Click += (_, _) => { if (IsNarrow) OpenLeft(!_isLeftOpen); else GitMenu.Show(this, _state, _badge, UndoItem()); };
         _record = Ui.Button(this, "", () => Open(Page.Changes));
         _fetch = Ui.Button(this, "", async () => await GitService.FetchAsync(this, _state));
-        _pull = Ui.Button(this, "", async () => await GitService.PullAsync(this, _state));
+        _pull = Ui.Button(this, "", async () => { if (await GitService.PullAsync(this, _state)) SayDone(T("The changes from the server are here.")); });
         _push = Ui.Button(this, "", async () => await GitService.PushAsync(this, _state));
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
         foreach (var b in new[] { _record, _fetch, _pull, _push })
@@ -157,10 +158,12 @@ internal sealed class GitWindow : Window
         _toHistory = Ui.NavigationRow(this, () => Open(Page.History));
         _toChanges.ToolTip = MainWindow.ShowKeys("Ctrl+1");
         _toHistory.ToolTip = MainWindow.ShowKeys("Ctrl+2");
+        _toShelf = Ui.NavigationRow(this, () => Open(Page.Shelf));
+        _toShelf.ToolTip = MainWindow.ShowKeys("Ctrl+3");
         var line = new Border { Height = 1, Margin = new Thickness(0, 8, 0, 9) };
         line.SetResourceReference(Border.BackgroundProperty, "BorderSubtle");
         var column = new DockPanel();
-        foreach (UIElement part in new UIElement[] { _toChanges, _toHistory, line }) { DockPanel.SetDock(part, Dock.Top); column.Children.Add(part); }
+        foreach (UIElement part in new UIElement[] { _toChanges, _toHistory, _toShelf, line }) { DockPanel.SetDock(part, Dock.Top); column.Children.Add(part); }
         column.Children.Add(_branches);
         _leftCard = Ui.Card(column);
 
@@ -169,13 +172,20 @@ internal sealed class GitWindow : Window
         _history = new GitHistoryView(this, state);
         _history.ChangesWanted += () => Open(Page.Changes);
         _changesView = new GitFileView(this);
+        _shelf = new GitShelfView(this, state);
+        _shelf.Restored += () => { Open(Page.Changes); Say(T("The changes are back.")); };
+        _shelf.Deleted += () => SayDone(T("Changes put aside were deleted."));
         MakeChanges();
         var middle = new Grid();
         middle.Children.Add(_changesList);
         middle.Children.Add(_history.List);
+        middle.Children.Add(_shelf.List);
         var parts = new Grid();
         parts.Children.Add(_changesView);
         parts.Children.Add(_history.Details);
+        parts.Children.Add(_shelf.Details);
+        MakeNote();
+        parts.Children.Add(_note);
         (_middleCard, _rightCard) = (Ui.Card(middle), Ui.Card(parts));
         for (int i = 0; i < 5; i++) _body.ColumnDefinitions.Add(new ColumnDefinition());
         foreach (var (part, at) in new (UIElement, int)[] { (_middleCard, 2), (_middleSplitter, 3), (_rightCard, 4), (_leftSplitter, 1), (_leftCard, 0) }) { Grid.SetColumn(part, at); _body.Children.Add(part); }
@@ -258,8 +268,8 @@ internal sealed class GitWindow : Window
     {
         _page = page;
         bool isHistory = page == Page.History;
-        (_changesList.Visibility, _changesView.Visibility) = isHistory ? (Visibility.Collapsed, Visibility.Collapsed) : (Visibility.Visible, Visibility.Visible);
-        (_history.List.Visibility, _history.Details.Visibility) = isHistory ? (Visibility.Visible, Visibility.Visible) : (Visibility.Collapsed, Visibility.Collapsed);
+        foreach (var (list, details, own) in new (UIElement, UIElement, Page)[] { (_changesList, _changesView, Page.Changes), (_history.List, _history.Details, Page.History), (_shelf.List, _shelf.Details, Page.Shelf) })
+            list.Visibility = details.Visibility = own == page ? Visibility.Visible : Visibility.Collapsed;
         OpenLeft(false);
         Fit();
         if (isHistory && loads && !_isHistoryRead) _history.Show(new GitLogScope());
@@ -294,6 +304,8 @@ internal sealed class GitWindow : Window
 
         Ui.FillNavigation(_toChanges, "\uE7C3", T("Changes|Git"), count > 0 ? count.ToString() : "", _page == Page.Changes);
         Ui.FillNavigation(_toHistory, "\uE81C", T("History|Git"), "", _page == Page.History);
+        Ui.FillNavigation(_toShelf, "\uE7B8", T("Put Aside|git"), _shelf.Count.ToString(), _page == Page.Shelf);
+        _toShelf.Visibility = _shelf.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private string _known = "";
@@ -388,9 +400,11 @@ internal sealed class GitWindow : Window
             case Key.W when mods == ModifierKeys.Control: Close(); break;
             case Key.D1 or Key.NumPad1 when mods == ModifierKeys.Control: Open(Page.Changes); Ui.FocusRow(_files); break;
             case Key.D2 or Key.NumPad2 when mods == ModifierKeys.Control: Open(Page.History); _history.FocusList(); break;
+            case Key.D3 or Key.NumPad3 when mods == ModifierKeys.Control && _shelf.Count > 0: Open(Page.Shelf); _shelf.FocusList(); break;
+            case Key.Z when mods == ModifierKeys.Control && Keyboard.FocusedElement is not TextBox: _ = UndoAsync(); break;
             case Key.F when mods == ModifierKeys.Control: Open(Page.History); _history.FocusSearch(); break;
             case Key.F when mods == (ModifierKeys.Control | ModifierKeys.Shift): OpenLeft(true); _branches.FocusSearch(); break;
-            case Key.E when mods == ModifierKeys.Control: if (_page == Page.History) _history.OpenDiff(); else OpenDiff(); break;
+            case Key.E when mods == ModifierKeys.Control: if (_page == Page.History) _history.OpenDiff(); else if (_page == Page.Changes) OpenDiff(); else _shelf.OpenDiff(); break;
             case Key.F5: _known = ""; _state.Ask(now: true); if (_isHistoryRead) _history.Reload(); break;
             case Key.F6: NextPart(mods == ModifierKeys.Shift); break;
             case Key.Enter when mods == ModifierKeys.Control && _page == Page.Changes: if (_commit.IsEnabled) _ = CommitAsync(false); break;
@@ -403,187 +417,21 @@ internal sealed class GitWindow : Window
 
     private void NextPart(bool isBack)
     {
-        var middle = _page == Page.History ? (UIElement)_history.List : _changesList;
+        var (middle, focusList, focusView) = _page switch
+        {
+            Page.History => ((UIElement)_history.List, (Action)_history.FocusList, (Action)_history.Files.FocusView),
+            Page.Shelf => (_shelf.List, _shelf.FocusList, _shelf.Files.FocusView),
+            _ => (_changesList, () => { if (_files.Items.Count > 0) Ui.FocusRow(_files); else _message.Focus(); }, _changesView.FocusView)
+        };
         var parts = new List<(UIElement Part, Action Focus)>
         {
             (_leftCard, () => { OpenLeft(true); if (_branches.Rows.Items.Count > 0) { if (_branches.Rows.SelectedItem == null) _branches.Rows.SelectedIndex = Math.Min(1, _branches.Rows.Items.Count - 1); Ui.FocusRow(_branches.Rows); } else _branches.FocusSearch(); }),
-            (middle, () => { if (_page == Page.History) _history.FocusList(); else if (_files.Items.Count > 0) Ui.FocusRow(_files); else _message.Focus(); }),
-            (_rightCard, () => { if (_page == Page.History) _history.Files.FocusView(); else _changesView.FocusView(); })
+            (middle, focusList),
+            (_rightCard, focusView)
         };
         int now = parts.FindIndex(p => p.Part.IsKeyboardFocusWithin);
         if (now == 0) OpenLeft(false);
         parts[((now < 0 ? isBack ? 0 : -1 : now) + (isBack ? parts.Count - 1 : 1)) % parts.Count].Focus();
-    }
-
-    // ── Changes ──
-
-    private readonly DockPanel _changesList = new();
-    private readonly GitFileView _changesView;
-    private readonly ListBox _files = GitRow.List(T("Changes|Git"));
-    private readonly CheckBox _all = new() { Margin = new Thickness(8, 4, 0, 8) };
-    private readonly TextBox _message = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 78, MaxLength = 20_000, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalContentAlignment = VerticalAlignment.Top, Padding = new Thickness(8, 6, 8, 6) };
-    private readonly TextBlock _author = Ui.Note("");
-    private Button _commit = null!, _commitAndSend = null!, _edit = null!, _restore = null!;
-    private readonly Dictionary<string, bool> _decisions = new();
-    private string? _wanted;
-    private int _statusLoad;
-
-    private void MakeChanges()
-    {
-        _files.SelectionMode = System.Windows.Controls.SelectionMode.Extended;
-        _files.SelectionChanged += (_, _) => ShowSelected();
-        _files.AddHandler(GitRow.ToggledEvent, new RoutedEventHandler((s, e) => { if (((FrameworkElement)e.OriginalSource).DataContext is GitChoice c) _decisions[c.Change.Path] = c.IsChosen; ShowChoice(); }));
-        _files.MouseDoubleClick += (_, e) => { if (Ui.RowAt(e) != null) OpenDiff(); };
-        _files.Margin = new Thickness(-4, 0, -4, 0);
-        _all.Click += (_, _) => ChooseAll();
-        _all.IsThreeState = false;
-
-        AutomationProperties.SetName(_message, T("What have you changed?"));
-        _message.Text = _state.Draft;
-        _message.TextChanged += (_, _) => { _state.Draft = _message.Text; ShowChoice(); };
-        var box = Ui.Hinted(_message, T("What have you changed?"));
-        box.Margin = new Thickness(4, 8, 4, 0);
-
-        _author.Margin = new Thickness(6, 7, 6, 0);
-        _commit = Ui.Button(this, "", () => _ = CommitAsync(false), main: true);
-        _commit.ToolTip = MainWindow.ShowKeys("Ctrl+Enter");
-        _commitAndSend = Ui.Button(this, T("Commit and Push"), () => _ = CommitAsync(true));
-        var buttons = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Margin = new Thickness(0, 9, 0, 2) };
-        foreach (var b in new[] { _commit, _commitAndSend })
-        {
-            (b.IsDefault, b.MinWidth, b.Margin, b.Padding) = (false, 0, new Thickness(4, 0, 4, 0), new Thickness(6, 7, 6, 8));
-            buttons.Children.Add(b);
-        }
-        foreach (var (part, side) in new (UIElement, Dock)[] { (_all, Dock.Top), (_author, Dock.Bottom), (buttons, Dock.Bottom), (box, Dock.Bottom) }) { DockPanel.SetDock(part, side); _changesList.Children.Add(part); }
-        _changesList.Children.Add(_files);
-
-        _restore = _changesView.Add(this, T("Restore…"), async () => await GitService.RestoreAsync(this, _state, Selected));
-        _edit = _changesView.Add(this, T("Edit"), EditFile);
-        _edit.ToolTip = "F4";
-        _changesView.SideBySideWanted += OpenDiff;
-        ShowChoice();
-    }
-
-    private IEnumerable<GitChoice> Choices => _files.Items.Cast<GitChoice>();
-    private List<GitChange> Selected => _files.SelectedItems.Cast<GitChoice>().Select(c => c.Change).ToList();
-
-    private async Task ShowStatusAsync(GitStatus status)
-    {
-        if (_state.Repository is not { } repository) return;
-        int load = ++_statusLoad;
-        List<GitChoice> choices;
-        string? author;
-        try
-        {
-            (choices, author) = await Task.Run(() => (repository.WithNewFiles(status).Changes.Select(c => new GitChoice { Change = c, Doubt = repository.DoubtAbout(c) }).ToList(), repository.Author()));
-        }
-        catch (Exception ex) when (ex is GitException or IOException or UnauthorizedAccessException) { return; }
-        if (load != _statusLoad) return;
-        foreach (var c in choices) c.IsChosen = _decisions.TryGetValue(c.Change.Path, out bool decided) ? decided : c.Doubt == null;
-        _author.Text = author != null ? T("As {0}. It stays on this computer until you push it.", author) : T("It stays on this computer until you push it.");
-
-        var before = Choices.ToList();
-        bool isSame = before.Count == choices.Count && before.Zip(choices, (a, b) => a.Change.Path == b.Change.Path && a.Change.Sign == b.Change.Sign && a.Change.IsPartlyPrepared == b.Change.IsPartlyPrepared).All(x => x);
-        if (!isSame)
-        {
-            var selected = new HashSet<string>(Selected.Select(c => c.Path));
-            int index = _files.SelectedIndex;
-            _files.ItemsSource = choices;
-            foreach (var c in choices.Where(c => selected.Contains(c.Change.Path))) _files.SelectedItems.Add(c);
-            if (_files.SelectedItems.Count == 0 && choices.Count > 0) _files.SelectedIndex = Math.Max(0, Math.Min(index, choices.Count - 1));
-        }
-        if (_wanted != null) Select(_wanted);
-        else if (isSame) ShowSelected(); // the lines may be others
-        ShowChoice();
-        if (choices.Count == 0) _changesView.Clear(T("Nothing has changed since the last commit."));
-    }
-
-    public void ShowChanges(string? path)
-    {
-        Open(Page.Changes);
-        _wanted = path;
-        if (path != null) Select(path);
-        if (_files.Items.Count == 0) Dispatcher.BeginInvoke(new Action(() => _message.Focus()));
-    }
-
-    /// <summary>A file, or the first one in a folder.</summary>
-    private void Select(string path)
-    {
-        var choice = Choices.FirstOrDefault(c => c.Change.Path.Equals(path, StringComparison.OrdinalIgnoreCase)) ?? Choices.FirstOrDefault(c => path.Length > 0 && c.Change.Path.StartsWith(path + "/", StringComparison.OrdinalIgnoreCase));
-        if (choice == null)
-        {
-            if (_files.Items.Count > 0 && _state.Status != null) { _files.SelectedIndex = -1; _changesView.Clear(T("“{0}” has not changed since the last commit.", path)); _wanted = null; }
-            return;
-        }
-        _wanted = null;
-        _files.SelectedItem = choice;
-        _files.ScrollIntoView(choice);
-    }
-
-    private void ShowSelected()
-    {
-        if (_files.SelectedItem is not GitChoice choice || _state.Repository is not { } repository) return;
-        var change = choice.Change;
-        _restore.IsEnabled = Selected.Any(GitRepository.CanRestore);
-        _edit.IsEnabled = change.Sign != GitSign.Deleted && !change.IsFolder;
-        _ = _changesView.ShowAsync(change, () => repository.Read("HEAD", null, change), () => repository.Diff(repository.Last(), null, change));
-    }
-
-    private void OpenDiff()
-    {
-        if (_files.SelectedItem is not GitChoice choice || _state.Repository is null) return;
-        var some = Selected.Count > 1 ? Selected.Select(c => c.Path).ToList() : null;
-        GitService.CompareWithLast(_state, "", some, choice.Change.Path);
-    }
-
-    private void ShowChoice()
-    {
-        int all = _files.Items.Count, chosen = Choices.Count(c => c.IsChosen);
-        _all.Content = T("Selected: {0} of {1}", chosen, all);
-        _all.IsChecked = chosen == 0 ? false : chosen == all ? true : null;
-        _commit.Content = chosen > 0 ? $"{T("Commit|Git")} ({chosen})" : T("Commit|Git");
-        _commit.IsEnabled = chosen > 0 && _message.Text.Trim().Length > 0 && _state.Place.Unfinished == null;
-        _commitAndSend.IsEnabled = _commit.IsEnabled && _state.Address.Kind != ServerKind.OnlyHere;
-    }
-
-    private void ChooseAll()
-    {
-        bool on = Choices.Any(c => !c.IsChosen);
-        foreach (var c in Choices) _decisions[c.Change.Path] = c.IsChosen = on;
-        Ui.Redraw(_files);
-        ShowChoice();
-    }
-
-    private void ToggleSelected()
-    {
-        var selected = _files.SelectedItems.Cast<GitChoice>().ToList();
-        bool on = selected.Any(c => !c.IsChosen);
-        foreach (var c in selected) _decisions[c.Change.Path] = c.IsChosen = on;
-        Ui.Redraw(_files);
-        ShowChoice();
-    }
-
-    private void EditFile()
-    {
-        if (_files.SelectedItem is not GitChoice { Change: { Sign: not GitSign.Deleted, IsFolder: false } change }) return;
-        EditorService.OpenEditor(this, _state.Place.Full(change.Path));
-        _state.Ask(now: true);
-    }
-
-    private async Task CommitAsync(bool send)
-    {
-        var chosen = Choices.Where(c => c.IsChosen).Select(c => c.Change).ToList();
-        string message = _message.Text;
-        IsEnabled = false;
-        bool isDone;
-        try { isDone = await GitService.CommitAsync(this, _state, message, chosen); }
-        finally { IsEnabled = true; }
-        if (!isDone) return;
-        _message.Text = "";
-        _decisions.Clear();
-        _files.Focus();
-        // Two steps: when sending fails, the commit stays and the message says so
-        if (send) await GitService.PushAsync(this, _state, isAfterCommit: true);
     }
 
     // ── What the main window asks for ──

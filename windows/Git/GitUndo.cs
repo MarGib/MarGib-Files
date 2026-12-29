@@ -28,6 +28,9 @@ public sealed class GitPoint
 
     /// <summary>The commit that holds the entry, and the one before it.</summary>
     internal string Id = "", Earlier = "";
+
+    /// <summary>The newest entry when this one was found as the last operation.</summary>
+    internal string Newest = "";
     public GitOperation Operation;
 
     /// <summary>The whole name of the branch or tag.</summary>
@@ -191,8 +194,8 @@ public sealed partial class GitRepository
     public List<GitPoint> Steps()
     {
         var steps = new List<GitPoint>();
-        if (CommitAt(Chain) == null) return steps;
-        foreach (string record in Ask("log", "-z", "--first-parent", "--no-show-signature", "--max-count=" + KeptSteps, "--format=%H%x1f%P%x1f%B", Chain, "--").Run().Text.Split('\0'))
+        // Without any operation yet Git only complains that there is no such name
+        foreach (string record in Ask("log", "-z", "--first-parent", "--no-show-signature", "--max-count=" + KeptSteps, "--format=%H%x1f%P%x1f%B", Chain, "--").Answer().Text.Split('\0'))
             if (GitPoint.Read(record) is { } step) steps.Add(step);
             else break;
         return steps;
@@ -211,7 +214,13 @@ public sealed partial class GitRepository
     }
 
     /// <summary>The operation that would be taken back now. One that was broken off before it did anything is passed over.</summary>
-    public GitPoint? LastStep() => Steps().Find(s => s.After != null || Place.Unfinished != null || TargetOf(s.Reference) != s.Before);
+    public GitPoint? LastStep()
+    {
+        var steps = Steps();
+        var last = steps.Find(s => s.After != null || Place.Unfinished != null || TargetOf(s.Reference) != s.Before);
+        if (last != null) last.Newest = steps[0].Id;
+        return last;
+    }
 
     /// <summary>Whether the last operation can be taken back.</summary>
     public GitWay WayBack(GitPoint step)
@@ -226,13 +235,17 @@ public sealed partial class GitRepository
         return step.After.Length > 0 && step.Operation != GitOperation.Pull && IsSent(step.After) ? GitWay.Sent : GitWay.Free;
     }
 
-    /// <summary>Takes the newest operation back. Gives back the description of a commit that is no more.</summary>
-    public string? Undo(GitPoint step)
+    /// <summary>Takes the last operation back. Gives back the description of a commit that is no more.</summary>
+    /// <param name="step">What <see cref="LastStep"/> has just found.</param>
+    /// <param name="way">What <see cref="WayBack"/> has just said about it.</param>
+    public string? Undo(GitPoint step, GitWay way)
     {
         // An unfinished operation has its own way back, unless this very one was broken off
         if (step.After != null) CheckFinished();
-        string last = CommitAt(Chain) ?? "";
-        if (LastStep()?.Id != step.Id || WayBack(step) is not (GitWay.Free or GitWay.Broken)) throw new GitException(GitReason.Unknown);
+        if (way is not (GitWay.Free or GitWay.Broken)) throw new GitException(GitReason.Unknown);
+        // Another program may have been faster
+        var now = CommitsAt(Chain, step.Reference);
+        if (now[0] != step.Newest || step.After != null && step.Operation != GitOperation.DropStash && (now[1] ?? "") != step.After) throw new GitException(GitReason.Unknown);
         string? words = null;
         switch (step.Operation)
         {
@@ -264,7 +277,7 @@ public sealed partial class GitRepository
                 Act("reset", "--quiet", "--keep", step.Before, "--").Run();
                 break;
         }
-        MoveChain(step.Earlier, last);
+        MoveChain(step.Earlier, step.Newest);
         return words;
     }
 }

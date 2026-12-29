@@ -112,6 +112,15 @@ internal static class Ui
         return b;
     }
 
+    /// <summary>A button that looks like a word in a text.</summary>
+    public static Button Quiet(Window window, string text, Action action)
+    {
+        var b = new Button { Content = text, Style = (Style)window.FindResource("FlatButton"), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 3, 6, 4) };
+        b.SetResourceReference(Control.ForegroundProperty, "AccentBlue");
+        b.Click += (_, _) => action();
+        return b;
+    }
+
     /// <summary>The look of a button after which something is gone.</summary>
     public static Button Danger(Button b)
     {

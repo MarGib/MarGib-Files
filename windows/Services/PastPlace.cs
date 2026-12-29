@@ -46,6 +46,15 @@ public sealed class PastPlace : ServerPlace
     /// <summary>The same folder on the disk, now.</summary>
     public string Now(string path) => Path.Combine(_past.Root, GitPast.Inside(path).Replace('/', '\\')).TrimEnd('\\') is var now && now.EndsWith(":", StringComparison.Ordinal) ? now + "\\" : now;
 
+    /// <summary>The nearest folder on the disk when the version or its repository is gone, as after a tidying up; null while it can be read.</summary>
+    public string? Instead(string path)
+    {
+        if (!_files.IsGone) return null;
+        string? now = Now(path);
+        while (now != null && !Directory.Exists(now)) now = Path.GetDirectoryName(now);
+        return now;
+    }
+
     public override string Title => $"{NameOfRoot} @ {_past.Label}";
     private string NameOfRoot => Path.GetFileName(_past.Root.TrimEnd('\\')) is { Length: > 0 } name ? name : _past.Root;
     public override string Badge => _past.Id.Substring(0, 7);
@@ -57,6 +66,7 @@ public sealed class PastPlace : ServerPlace
         if (Above(path) is { } above) up.Add(new FileEntryItem { Name = "..", FullPath = above.Path, IsRemote = true, IsDirectory = true, IsParentEntry = true });
         try
         {
+            await GitService.FindProgramAsync(); // a tab from the last time comes before anything else has asked for Git
             string inside = "/" + GitPast.Inside(path);
             up.AddRange((await Task.Run(() => _files.List(inside, cancel), cancel)).Select(e => ItemOf(inside, e)));
             return (up, "");
@@ -153,6 +163,9 @@ internal sealed class GitFiles : IServerFiles
     /// <summary>Contents come one after another, so whoever copies gets a program of its own.</summary>
     public GitFiles Another() => new(_past, _all);
 
+    /// <summary>The version was looked for and not found.</summary>
+    public bool IsGone { get; private set; }
+
     public DateTime? Date => _all.Commit?.Date;
     public bool IsAlive => true;
 
@@ -162,11 +175,18 @@ internal sealed class GitFiles : IServerFiles
         {
             if (_all.Repository != null) return _all.Repository;
             if (GitService.Program is not { } program) throw new IOException(T("Git is not installed"));
-            if (GitPlace.Find(_past.Root) is not { } place) throw new IOException(T("The repository of this version is not there any more."));
+            if (GitPlace.Find(_past.Root) is not { } place) throw Gone(T("The repository of this version is not there any more."));
             var repository = new GitRepository(place, program, GitService.Trusted);
-            _all.Commit = repository.Commit(_past.Id) ?? throw new IOException(T("This version is not in the repository any more."));
+            _all.Commit = repository.Commit(_past.Id) ?? throw Gone(T("This version is not in the repository any more."));
+            IsGone = false;
             return _all.Repository = repository;
         }
+    }
+
+    private IOException Gone(string message)
+    {
+        IsGone = true;
+        return new IOException(message);
     }
 
     private static string Bare(string path) => path.Trim('/');

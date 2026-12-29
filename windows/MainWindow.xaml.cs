@@ -176,7 +176,7 @@ public partial class MainWindow : Window
     private static List<FileEntryItem> GetSelectedItems(FileListView grid) =>
         grid.SelectedItems.Where(x => !x.IsParentEntry).ToList();
 
-    private void ShowToast(string msg)
+    internal void ShowToast(string msg)
     {
         TxtToast.Text = msg;
         ToastBorder.Visibility = Visibility.Visible;

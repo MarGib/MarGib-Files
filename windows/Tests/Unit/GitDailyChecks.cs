@@ -21,7 +21,7 @@ internal static class GitDailyChecks
     }
 
     private static (GitPoint Step, GitWay Way)? Last(GitRepository r) => r.LastStep() is { } step ? (step, r.WayBack(step)) : null;
-    private static string? UndoLast(GitRepository r) => r.Undo(r.LastStep()!);
+    private static string? UndoLast(GitRepository r) => Last(r) is var (step, way) ? r.Undo(step, way) : throw new Exception("no step");
 
     public static void ACommitIsTakenBack() => With(f =>
     {
@@ -37,10 +37,10 @@ internal static class GitDailyChecks
         var (step, way) = Last(one)!.Value;
         Check.Same((GitOperation.Commit, "refs/heads/main", GitWay.Free), (step.Operation, step.Reference, way));
         ForgetTheRest(f, "one");
-        Same("Zażółć \"it\\\n\nMore words", one.Undo(step)!);
+        Same("Zażółć \"it\\\n\nMore words", one.Undo(step, way)!);
         Same(before, Everything(f, "one"));
         Check.True(one.LastStep() == null, "the step is still there");
-        Fails(() => one.Undo(step), "undone twice");
+        Fails(() => one.Undo(step, way), "undone twice");
 
         // A hook that refuses leaves nothing behind
         f.Program_("one/.git/hooks/pre-commit", "exit 1");
@@ -56,7 +56,7 @@ internal static class GitDailyChecks
         (step, way) = Last(one)!.Value;
         Check.Same(GitWay.Changed, way);
         before = Everything(f, "one");
-        Fails(() => one.Undo(step));
+        Fails(() => one.Undo(step, way));
         Same(before, Everything(f, "one"));
         // The history of the user shows nothing of all this
         Check.Same(3, Log(one, "", false, 0).Count);
@@ -80,7 +80,7 @@ internal static class GitDailyChecks
         Check.Same(GitWay.Free, one.WayBack(sent));
         one.Push(none);
         Check.Same(GitWay.Sent, one.WayBack(sent));
-        Fails(() => one.Undo(sent));
+        Fails(() => one.Undo(sent, GitWay.Sent));
 
         // Work that is not recorded yet stays
         f.Write("two/a.txt", "not recorded\n");
@@ -89,7 +89,7 @@ internal static class GitDailyChecks
         two.Pull(none);
         var (step, way) = Last(two)!.Value;
         Check.Same((GitOperation.Pull, GitWay.Free), (step.Operation, way));
-        Check.True(two.Undo(step) == null, "words came back");
+        Check.True(two.Undo(step, way) == null, "words came back");
         Same(before, Everything(f, "two"));
         // With nothing new there is nothing to take back
         two.Pull(none);
@@ -136,7 +136,7 @@ internal static class GitDailyChecks
         f.Git("one", "update-ref", "refs/margib/undo", f.Git("one", "commit-tree", f.Git("one", "rev-parse", "refs/margib/undo^{tree}"), "-p", parents[0], "-p", parents[1], "-m", words));
         var (step, way) = Last(one)!.Value;
         Check.Same((null, GitWay.Broken), (step.After, way));
-        Same("Broken off", one.Undo(step)!);
+        Same("Broken off", one.Undo(step, way)!);
         Same(before, Everything(f, "one"));
         Check.True(one.LastStep() == null, "the step is still there");
     });
@@ -367,7 +367,7 @@ internal static class GitDailyChecks
         // The entry itself can be had back
         var (step, way) = Last(r)!.Value;
         Check.Same((GitOperation.DropStash, GitWay.Free), (step.Operation, way));
-        r.Undo(step);
+        r.Undo(step, way);
         var back = r.Shelved();
         Check.Same((2, entry.Commit.Id, "Half: of it"), (back.Count, back[0].Commit.Id, back[0].Commit.Subject));
 

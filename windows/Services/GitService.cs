@@ -23,10 +23,12 @@ namespace MarGibFiles.Services;
 /// </summary>
 public sealed class GitState
 {
-    private const int Delay = 300;
+    /// <summary>The short one lets the last notices about our own work arrive first.</summary>
+    private const int Delay = 300, Short = 30;
     private readonly DispatcherTimer _soon = new();
     private readonly List<FileSystemWatcher> _watchers = new();
     private bool _isAsking, _isAskedAgain;
+    private int _works;
     private string _folder = "";
     private int _users;
 
@@ -68,9 +70,23 @@ public sealed class GitState
     public void Ask(string? folder = null, bool now = false)
     {
         if (folder != null) _folder = folder;
+        if (_works > 0) return; // asked when the work ends
         if (_isAsking) { _isAskedAgain = true; return; }
-        _soon.Interval = TimeSpan.FromMilliseconds(now || Status == null ? 1 : Delay);
+        _soon.Interval = TimeSpan.FromMilliseconds(now || Status == null ? Short : Delay);
         if (!_soon.IsEnabled || now) { _soon.Stop(); _soon.Start(); }
+    }
+
+    /// <summary>Our own work changes the repository in several steps, and only its end is worth a look.</summary>
+    internal async Task WorkAsync(Task work)
+    {
+        _works++;
+        _soon.Stop();
+        try { await work; }
+        finally
+        {
+            _works--;
+            Ask(now: true);
+        }
     }
 
     private async Task AskAsync()
@@ -211,8 +227,9 @@ public static class GitService
     /// </summary>
     /// <param name="progress">The title of a small window with a bar and Cancel; null for work that is short and not stopped halfway.</param>
     /// <param name="before">Told in front of what went wrong.</param>
+    /// <param name="other">Another way that is offered when something went wrong.</param>
     /// <returns>Whether it was done.</returns>
-    public static async Task<bool> WorkAsync(Window owner, GitState state, Action<GitRepository, CancellationToken, Action<GitProgress>> work, string? progress = null, string before = "")
+    public static async Task<bool> WorkAsync(Window owner, GitState state, Action<GitRepository, CancellationToken, Action<GitProgress>> work, string? progress = null, string before = "", Func<GitException, (string Title, Action Run)?>? other = null)
     {
         if (state.Repository is not { } repository) { ShowInstall(owner); return false; }
         using var pass = FileWorkGate.TryEnter();
@@ -221,10 +238,10 @@ public static class GitService
         {
             try
             {
-                if (progress == null) await Task.Run(() => work(repository, CancellationToken.None, _ => { }));
+                if (progress == null) await state.WorkAsync(Task.Run(() => work(repository, CancellationToken.None, _ => { })));
                 else
                 {
-                    await WithProgressAsync(owner, progress, (cancel, tell) => work(repository, cancel, tell));
+                    await state.WorkAsync(WithProgressAsync(owner, progress, (cancel, tell) => work(repository, cancel, tell)));
                     state.WasRefused = false;
                 }
                 return true;
@@ -239,9 +256,8 @@ public static class GitService
                 state.WasRefused = true;
                 if (!await AskToLogInAsync(owner, state, ex, before)) return false;
             }
-            catch (GitException ex) { state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before); return false; }
+            catch (GitException ex) { state.WasRefused = ex.Reason == GitReason.Login; ShowProblem(owner, state, ex, before, other?.Invoke(ex)); return false; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(owner, "Git", ex.Message, "✕", "#EF4444"); return false; }
-            finally { state.Ask(now: true); }
         }
     }
 
@@ -403,7 +419,7 @@ public static class GitService
     }
 
     /// <summary>What has happened in words of this program, with a way on where there is one.</summary>
-    public static void ShowProblem(Window owner, GitState state, GitException problem, string before = "")
+    public static void ShowProblem(Window owner, GitState state, GitException problem, string before = "", (string Title, Action Run)? other = null)
     {
         var (text, command, terminal) = Explain(state, problem);
         var win = Ui.Dialog(owner, "Git", 540);
@@ -414,6 +430,7 @@ public static class GitService
         var buttons = new List<System.Windows.Controls.Button>();
         if (problem.Message.Length > 0) buttons.Add(Ui.Button(win, T("Show Details"), () => details.Visibility = details.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible));
         if (terminal) buttons.Add(Ui.Button(win, T("Terminal Here"), () => { win.Close(); OpenTerminal(owner, state.Place.Root); }));
+        if (other is var (title, run)) buttons.Add(Ui.Button(win, title, () => { win.Close(); run(); }));
         buttons.Add(Ui.Button(win, "OK", win.Close, main: true));
         parts.Add(Ui.Bottom(null, buttons.ToArray()));
         win.Content = Ui.Rows(null, parts.ToArray());
@@ -445,6 +462,7 @@ public static class GitService
             case GitReason.WouldOverwrite:
                 const int most = 8;
                 return (T("These files have changes that would be lost. Commit them first:") + "\n\n" + string.Join("\n", problem.Files.Take(most)) + (problem.Files.Count > most ? "\n" + T("+ {0} more", problem.Files.Count - most) : ""), null, false);
+            case GitReason.ChangedMeanwhile: return (T("{0} has changed in the meantime. Look at the changes and choose the parts again.", problem.Files.FirstOrDefault() ?? ""), null, false);
             default: return (T("Git could not do this."), null, false);
         }
     }
@@ -475,7 +493,17 @@ public static class GitService
     public static Task<bool> PushAsync(Window owner, GitState state, bool isAfterCommit = false) =>
         WorkAsync(owner, state, (r, cancel, tell) => r.Push(cancel, tell), T("Push to the Server"), isAfterCommit ? T("The commit is recorded on this computer, but it was not pushed.") : "");
 
-    public static Task<bool> SwitchAsync(Window owner, GitState state, GitReference branch) => WorkAsync(owner, state, (r, _, _) => r.Switch(branch));
+    /// <summary>When files are in the way, they can wait aside.</summary>
+    public static async Task<bool> SwitchAsync(Window owner, GitState state, GitReference branch)
+    {
+        bool putsAside = false;
+        bool isDone = await WorkAsync(owner, state, (r, _, _) => r.Switch(branch), other: ex => ex.Reason == GitReason.WouldOverwrite ? (T("Put Aside and Switch"), () => putsAside = true) : null);
+        if (!putsAside) return isDone;
+        if (!await WorkAsync(owner, state, (r, _, _) => r.ShelveAndSwitch(branch))) return false;
+        string words = T("Branch: {0}. Your changes are put aside in the Git window.", branch.Name);
+        if (owner is Controls.GitWindow window) window.Say(words); else (owner as MainWindow)?.ShowToast(words);
+        return true;
+    }
 
     /// <param name="at">The commit to begin with; null for the present one.</param>
     public static async Task<bool> CreateBranchAsync(Window owner, GitState state, string? at = null)
@@ -493,10 +521,11 @@ public static class GitService
         }
     }
 
-    /// <summary>Records files, and asks for a name the first time.</summary>
-    public static async Task<bool> CommitAsync(Window owner, GitState state, string message, List<GitChange> changes)
+    /// <summary>Records files and parts of others, and asks for a name the first time.</summary>
+    /// <param name="amends">The last commit is corrected.</param>
+    public static async Task<bool> CommitAsync(Window owner, GitState state, string message, List<GitChange> whole, List<GitChosen> parts, bool amends)
     {
-        return await HasAuthorAsync(owner, state) && await WorkAsync(owner, state, (r, _, _) => r.Commit(message, changes));
+        return await HasAuthorAsync(owner, state) && await WorkAsync(owner, state, (r, _, _) => r.Commit(message, whole, parts, amends));
     }
 
     private static async Task<bool> HasAuthorAsync(Window owner, GitState state)

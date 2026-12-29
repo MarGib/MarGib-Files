@@ -12,20 +12,24 @@
 "A gallery with a cloud" = "Eine Galerie mit Cloud";
 "A name cannot contain \\ / : * ? \" < > | or end with a dot." = "Ein Name darf kein \\ / : * ? \" < > | enthalten und nicht mit einem Punkt enden.";
 "A phone has no Recycle Bin over a cable. What is deleted does not come back." = "Über das Kabel hat ein Telefon keinen Papierkorb. Gelöschtes kommt nicht zurück.";
+"A repository of its own" = "Ein eigenes Repository";
 "a repository of its own|Git" = "eigenes Repository";
 "A server has no Recycle Bin." = "Auf einem Server gibt es keinen Papierkorb.";
 "A server has no Recycle Bin. Replaced files cannot be brought back." = "Auf einem Server gibt es keinen Papierkorb. Ersetzte Dateien lassen sich nicht zurückholen.";
 "A tag cannot have this name." = "Ein Tag kann nicht so heißen.";
 "A tag gives a commit a name, such as a version. It stays on this computer." = "Ein Tag gibt einem Commit einen Namen, etwa eine Version. Es bleibt auf diesem Computer.";
+"a typed command|undo" = "eingegebener Befehl";
 "A version from the past can only be read." = "Eine frühere Version kann man nur lesen.";
 "about {0} left" = "noch etwa {0}";
 "Add" = "Hinzufügen";
+"Added to .gitignore: {0}" = "Zu .gitignore hinzugefügt: {0}";
 "After" = "Nachher";
 "After the author of the last commit in the branch" = "Nach dem Autor des letzten Commits im Branch";
 "After|versions" = "Nachher";
 "Agree only when you know where this folder comes from." = "Nur zustimmen, wenn die Herkunft dieses Ordners bekannt ist.";
 "All Branches" = "Alle Branches";
 "All Branches…" = "Alle Branches…";
+"All changes ({0})" = "Alle Änderungen ({0})";
 "All dates" = "Alle Daten";
 "All files" = "Alle Dateien";
 "All files are intact." = "Alle Dateien sind unverändert.";
@@ -40,6 +44,7 @@
 "Already there" = "Bereits vorhanden";
 "An update is being installed. Try again after the restart." = "Ein Update wird installiert. Bitte nach dem Neustart erneut versuchen.";
 "Another computer could be pretending to be this server. Continue only when the fingerprint is the same as the one from the owner of the server." = "Ein anderer Computer könnte sich als dieser Server ausgeben. Fahre nur fort, wenn der Fingerabdruck mit dem vom Betreiber des Servers übereinstimmt.";
+"Another program has prepared changes in other files too, and Git would put them aside together with these. Put all changes aside?" = "Ein anderes Programm hat auch Änderungen in anderen Dateien vorbereitet, und Git würde sie mit diesen beiseitelegen. Alle Änderungen beiseitelegen?";
 "Another program is reading from the phone now." = "Ein anderes Programm liest gerade vom Telefon.";
 "Another program is using the phone" = "Ein anderes Programm benutzt das Telefon";
 "Another program is using the phone. Close Photos, Smart Switch or an Explorer window with the phone." = "Ein anderes Programm benutzt das Telefon. Schließe Fotos, Smart Switch oder ein Explorer-Fenster mit dem Telefon.";
@@ -72,7 +77,9 @@
 "Both|spectrum" = "Beide";
 "Branch" = "Branch";
 "Branch: {0}" = "Branch: {0}";
+"Branch: {0}. Your changes are put aside in the Git window." = "Branch: {0}. Deine Änderungen liegen beiseitegelegt im Git-Fenster.";
 "Branches|Git" = "Branches";
+"Bring Back" = "Zurückholen";
 "Browse Inside ZIP…" = "ZIP-Inhalt anzeigen …";
 "Cable" = "Kabel";
 "Calculate Folder Sizes" = "Ordnergrößen berechnen";
@@ -93,6 +100,8 @@
 "changed|Git" = "geändert";
 "Changes and Commit…" = "Änderungen und Commit…";
 "changes inside|Git" = "Änderungen darin";
+"Changes put aside were deleted." = "Beiseitegelegte Änderungen gelöscht.";
+"Changes put aside. They wait in the list on the left." = "Änderungen beiseitegelegt. Sie warten links in der Liste.";
 "Changes without a commit: {0}" = "Änderungen ohne Commit: {0}";
 "Changes|Git" = "Änderungen";
 "Characters: {0}\nWords: {1}\nLines: {2}" = "Zeichen: {0}\nWörter: {1}\nZeilen: {2}";
@@ -112,6 +121,7 @@
 "Choose files…" = "Dateien wählen…";
 "Choose this disk" = "Diesen Datenträger wählen";
 "Choose…" = "Wählen …";
+"chosen in part|Git" = "teilweise ausgewählt";
 "chosen|Git" = "ausgewählt";
 "Clear finished" = "Fertige entfernen";
 "Click to see how to connect the phone" = "Klicke hier, um zu sehen, wie du das Telefon verbindest";
@@ -131,7 +141,9 @@
 "Commands" = "Befehle";
 "Comment" = "Kommentar";
 "Commit and Push" = "Commit und senden";
+"Committed files: {0}" = "Dateien im Commit: {0}";
 "Commit|Git" = "Commit";
+"commit|undo" = "Commit";
 "Compare it with the one that the owner of the server gives. If it is another one, somebody may be pretending to be this server." = "Vergleiche ihn mit dem, den der Besitzer des Servers angibt. Ist er anders, gibt sich vielleicht jemand als dieser Server aus.";
 "Compare Panels" = "Bereiche vergleichen";
 "Compare Selected" = "Ausgewählte vergleichen";
@@ -181,10 +193,15 @@
 "Copy to the disk {0}" = "Auf {0} kopieren";
 "Copy:" = "Kopieren:";
 "Copying" = "Kopieren";
+"copying commits|undo" = "Übernahme von Commits";
 "Copying goes on by itself after the next start of the program." = "Das Kopieren geht nach dem nächsten Start des Programms von selbst weiter.";
 "Copying speed limit:" = "Tempolimit beim Kopieren:";
 "Copy|noun" = "Kopie";
+"Correct Commit" = "Commit korrigieren";
+"Correct Commit ({0})" = "Commit korrigieren ({0})";
+"Correct the last commit" = "Letzten Commit korrigieren";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Korrekt: {0}\nGeändert: {1}\nFehlend: {2}";
+"correction of a commit|undo" = "Korrektur eines Commits";
 "could not be checked" = "konnte nicht geprüft werden";
 "Create .sha256 Manifest" = ".sha256-Liste erstellen";
 "Created" = "Erstellt";
@@ -205,6 +222,7 @@
 "Decrypting…" = "Wird entschlüsselt …";
 "Delete" = "Löschen";
 "Delete also the files without a verified copy: {0}" = "Auch die Dateien ohne geprüfte Kopie löschen: {0}";
+"Delete Changes Put Aside" = "Beiseitegelegte Änderungen löschen";
 "Delete files with a verified copy from the phone" = "Dateien mit geprüfter Kopie vom Telefon löschen";
 "Delete from the phone" = "Vom Telefon löschen";
 "Delete from the phone: {0}" = "Vom Telefon löschen: {0}";
@@ -219,9 +237,14 @@
 "Deleted from the phone: {0}, freed {1}" = "Vom Telefon gelöscht: {0}, freigegeben: {1}";
 "deleted on the server|Git" = "auf dem Server gelöscht";
 "deleted|Git" = "gelöscht";
+"Delete…" = "Löschen…";
+"deleting a branch|undo" = "Löschen eines Branches";
+"deleting a tag|undo" = "Löschen eines Tags";
+"deleting changes put aside|undo" = "Löschen beiseitegelegter Änderungen";
 "Deleting from the phone" = "Löschen vom Telefon";
 "Deleting was interrupted, and the file is still there." = "Das Löschen wurde unterbrochen, und die Datei ist noch da.";
 "Deleting…" = "Wird gelöscht…";
+"Description" = "Beschreibung";
 "Deselect by pattern" = "Auswahl nach Muster aufheben";
 "Deselect by Pattern…" = "Auswahl nach Muster aufheben…";
 "Desktop" = "Schreibtisch";
@@ -300,6 +323,7 @@
 "Files with a verified copy: {0}" = "Dateien mit geprüfter Kopie: {0}";
 "Files with identical content" = "Dateien mit gleichem Inhalt";
 "Files without a verified copy: {0}" = "Dateien ohne geprüfte Kopie: {0}";
+"Files: {0}" = "Dateien: {0}";
 "files: {0}" = "Dateien: {0}";
 "files: {0} of {1}" = "Dateien: {0} von {1}";
 "Files: {0}, folders: {1}, together {2}" = "Dateien: {0}, Ordner: {1}, zusammen {2}";
@@ -316,6 +340,7 @@
 "Finishing…" = "Abschließen…";
 "Finish…" = "Abschließen…";
 "First connection with {0}" = "Erste Verbindung mit {0}";
+"First line: {0} characters" = "Erste Zeile: {0} Zeichen";
 "First {0} must come from the server. Go on?" = "Zuerst müssen {0} vom Server geladen werden. Fortfahren?";
 "First {0} results" = "Erste {0} Ergebnisse";
 "Fjord" = "Fjord";
@@ -344,6 +369,7 @@
 "Full screen (F)" = "Vollbild (F)";
 "Get {0} from the Microsoft Store" = "{0} aus dem Microsoft Store holen";
 "Git" = "Git";
+"Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git verwaltet diese Datei schon, Ignorieren allein ändert also nichts. Soll Git sie nicht mehr verwalten? Die Datei bleibt auf der Festplatte, und der nächste Commit entfernt sie aus dem Repository.";
 "Git could not do this." = "Git konnte das nicht ausführen.";
 "Git did not answer in time." = "Git hat nicht rechtzeitig geantwortet.";
 "Git does not know this server yet, or its key has changed. Connect once in a terminal and compare the key." = "Git kennt diesen Server noch nicht, oder sein Schlüssel hat sich geändert. Einmal im Terminal verbinden und den Schlüssel vergleichen.";
@@ -379,9 +405,12 @@
 "History of the File or Folder" = "Verlauf der Datei oder des Ordners";
 "History of This File" = "Verlauf dieser Datei";
 "History|Git" = "Verlauf";
+"Holds something that looks like a key" = "Enthält etwas, das wie ein Schlüssel aussieht";
 "Home" = "Benutzerordner";
 "Identifier, Branch or Tag" = "Kennung, Branch oder Tag";
 "If the phone synchronizes its photos, for example with OneDrive, they may disappear there too. The copy on the disk stays." = "Wenn das Telefon seine Fotos abgleicht, zum Beispiel mit OneDrive, können sie auch dort verschwinden. Die Kopie auf dem Datenträger bleibt.";
+"Ignore" = "Ignorieren";
+"Ignore All {0}" = "Alle {0} ignorieren";
 "Ignore spaces" = "Leerzeichen ignorieren";
 "ignored|Git" = "ignoriert";
 "In a table with the largest ones at the top" = "In einer Tabelle, die größten oben";
@@ -397,6 +426,7 @@
 "Issued to" = "Ausgestellt für";
 "It changed on the phone after copying." = "Sie hat sich nach dem Kopieren auf dem Telefon geändert.";
 "It has changed on the phone. Refresh the panel." = "Das hat sich auf dem Telefon geändert. Aktualisiere den Bereich.";
+"It is already on the server, so it cannot be undone." = "Es ist schon auf dem Server und kann nicht rückgängig gemacht werden.";
 "It is no longer in the Recycle Bin." = "Es ist nicht mehr im Papierkorb.";
 "It is no longer on the phone. Refresh the panel." = "Das ist nicht mehr auf dem Telefon. Aktualisiere den Bereich.";
 "It is no longer on the server. Refresh the panel." = "Das ist nicht mehr auf dem Server. Aktualisiere den Bereich.";
@@ -408,12 +438,14 @@
 "Joining…" = "Wird zusammengefügt …";
 "Jump to a name" = "Zu einem Namen springen";
 "Keep both" = "Beide behalten";
+"Keep it here as well" = "Auch hier behalten";
 "Keep on the phone" = "Auf dem Telefon lassen";
 "Keyboard Shortcuts" = "Tastaturkurzbefehle";
 "Keys" = "Tasten";
 "Kind" = "Art";
 "Language" = "Sprache (Language)";
 "Language:" = "Sprache:";
+"Large file, {0}. GitHub takes up to 100 MB." = "Große Datei, {0}. GitHub nimmt bis zu 100 MB an.";
 "large file|Git" = "große Datei";
 "Large repository" = "Großes Repository";
 "Larger subtitles" = "Größere Untertitel";
@@ -455,7 +487,9 @@
 "Mark as the First to Compare" = "Als erste Version zum Vergleich merken";
 "Match case" = "Groß- und Kleinschreibung beachten";
 "may hold a password|Git" = "kann ein Passwort enthalten";
+"May hold passwords or keys" = "Enthält vielleicht Passwörter oder Schlüssel";
 "Memory card" = "Speicherkarte";
+"merge|undo" = "Zusammenführung";
 "Metadata and EXIF…" = "Metadaten und EXIF …";
 "Mine|branches" = "Meine";
 "Minify {0}" = "{0} verkleinern";
@@ -475,6 +509,7 @@
 "Move to the Recycle Bin: {0}?" = "In den Papierkorb verschieben: {0}?";
 "Move:" = "Bewegen:";
 "Moved to Recycle Bin: {0}" = "Im Papierkorb: {0}";
+"moving a branch|undo" = "Verschieben eines Branches";
 "Music" = "Musik";
 "Mute (M)" = "Stumm (M)";
 "My commands" = "Meine Befehle";
@@ -501,6 +536,7 @@
 "Next Tab" = "Nächster Tab";
 "Next:" = "Danach:";
 "Next…" = "Weiter…";
+"No changes" = "Keine Änderungen";
 "no changes|Git" = "keine Änderungen";
 "No date" = "Ohne Datum";
 "No duplicates." = "Keine Duplikate.";
@@ -616,11 +652,18 @@
 "Protocol:" = "Protokoll:";
 "Pull from the Server" = "Vom Server holen";
 "Pull|Git" = "Holen";
+"pull|undo" = "Holen";
 "Purple" = "Lila";
 "Purple|icons" = "Violett";
 "Push Branch" = "Branch senden";
 "Push to the Server" = "Zum Server senden";
 "Push|Git" = "Senden";
+"Put All Aside" = "Alle beiseitelegen";
+"Put Aside" = "Beiseitelegen";
+"Put Aside and Switch" = "Beiseitelegen und wechseln";
+"Put Aside for Later" = "Beiseitelegen";
+"Put Aside for Later…" = "Beiseitelegen…";
+"Put Aside|git" = "Beiseitegelegt";
 "Quick Look" = "Übersicht";
 "Quit" = "Beenden";
 "Quitting cancels the transfer. Files copied so far stay." = "Beim Beenden wird die Übertragung abgebrochen. Bereits kopierte Dateien bleiben erhalten.";
@@ -628,6 +671,7 @@
 "Reading the list of photos…" = "Fotoliste wird gelesen …";
 "Reason" = "Grund";
 "Receiving…" = "Empfangen…";
+"Recent Descriptions" = "Letzte Beschreibungen";
 "Red" = "Rot";
 "Redo" = "Wiederholen";
 "Red|icons" = "Rot";
@@ -666,9 +710,11 @@
 "Restore…" = "Wiederherstellen…";
 "Result" = "Ergebnis";
 "Retry failed" = "Fehlgeschlagene wiederholen";
+"Return to the State Before" = "Vorherigen Zustand wiederherstellen";
 "Right panel" = "Rechter Bereich";
 "Rotate (R, Shift+R)" = "Drehen (R, Umschalt+R)";
 "Run in Terminal" = "Im Terminal ausführen";
+"safe undoing|undo" = "sicheres Rückgängigmachen";
 "Safely eject" = "Sicher auswerfen";
 "Sahara" = "Sahara";
 "Sakura" = "Sakura";
@@ -709,6 +755,7 @@
 "Select by Pattern…" = "Nach Muster auswählen …";
 "Select files or folders first." = "Zuerst Dateien oder Ordner auswählen.";
 "Select one file." = "Wähle eine Datei aus.";
+"Selected files ({0})" = "Ausgewählte Dateien ({0})";
 "Selected {0} ({1}) · {2}" = "Ausgewählt: {0} ({1}) · {2}";
 "Selected: {0}" = "Ausgewählt: {0}";
 "Selected: {0} of {1}" = "Ausgewählt: {0} von {1}";
@@ -720,6 +767,7 @@
 "Servers" = "Server";
 "Servers of this kind do not tell exact dates." = "Server dieser Art geben keine genauen Daten an.";
 "Settings…" = "Einstellungen …";
+"Should these files really be committed? After a push, others can see them." = "Sollen diese Dateien wirklich übernommen werden? Nach dem Senden können andere sie sehen.";
 "Show All ({0})" = "Alle zeigen ({0})";
 "Show Command Line" = "Befehlszeile einblenden";
 "Show Details" = "Details anzeigen";
@@ -753,6 +801,7 @@
 "Smaller text" = "Kleinerer Text";
 "Some files differ." = "Einige Dateien sind verschieden.";
 "Somebody has changed this file on the server." = "Jemand hat diese Datei auf dem Server geändert.";
+"Something has changed since then, so it is not undone automatically." = "Seitdem hat sich etwas geändert, deshalb wird nichts automatisch rückgängig gemacht.";
 "Something is unfinished here: {0}. Finish it in a terminal first." = "Hier ist etwas nicht abgeschlossen: {0}. Bitte zuerst im Terminal beenden.";
 "Something with this name is already there." = "Dort gibt es schon etwas mit diesem Namen.";
 "Sort by" = "Sortieren nach";
@@ -773,6 +822,7 @@
 "Statistics" = "Statistik";
 "Stay on the phone" = "Bleiben auf dem Telefon";
 "Stayed on the phone: {0}" = "Auf dem Telefon geblieben: {0}";
+"Stop Keeping" = "Nicht mehr verwalten";
 "Stopping…" = "Abbrechen…";
 "Stop|end copying" = "Abbrechen";
 "Subtitles 0.5 s earlier (G)" = "Untertitel 0,5 s früher (G)";
@@ -798,9 +848,12 @@
 "The cable only charges the phone now. Over the network Windows fetches every file separately and often refuses, so this way is not good for copying. Allow file transfer as below." = "Das Kabel lädt das Telefon jetzt nur. Über das Netz holt Windows jede Datei einzeln und lehnt oft ab, deshalb taugt dieser Weg nicht zum Kopieren. Erlaube die Dateiübertragung wie unten.";
 "The certificate of {0} is not the one you accepted before." = "Das Zertifikat von {0} ist nicht das, das du früher akzeptiert hast.";
 "The certificate of {0} is not trusted." = "Dem Zertifikat von {0} wird nicht vertraut.";
+"The changes are back." = "Die Änderungen sind wieder da.";
+"The changes from the server are here." = "Die Änderungen vom Server sind da.";
 "The checksums differ." = "Die Prüfsummen sind verschieden.";
 "The checksums match." = "Die Prüfsummen stimmen überein.";
 "The chosen files take {0}. The disk {1} has {2}, and {3} have to stay free." = "Die gewählten Dateien brauchen {0}. Auf {1} sind {2} frei, und {3} müssen frei bleiben.";
+"The commit is corrected." = "Der Commit ist korrigiert.";
 "The commit is recorded on this computer, but it was not pushed." = "Der Commit ist auf diesem Computer gespeichert, wurde aber nicht gesendet.";
 "The computer stays awake as long as it copies." = "Der Computer bleibt wach, solange er kopiert.";
 "The connection ended before the whole file arrived." = "Die Verbindung endete, bevor die ganze Datei ankam.";
@@ -827,6 +880,7 @@
 "The file was changed by another program." = "Die Datei wurde von einem anderen Programm geändert.";
 "The file was different in every reading." = "Die Datei war bei jedem Lesen anders.";
 "The file was replaced, but its permissions on the server may be different now." = "Die Datei wurde ersetzt, aber ihre Rechte auf dem Server können jetzt andere sein.";
+"The files return to the last commit, and the changes wait in the list on the left until you bring them back." = "Die Dateien kehren zum letzten Commit zurück, und die Änderungen warten links in der Liste, bis du sie zurückholst.";
 "The first {0} are shown." = "Die ersten {0} werden angezeigt.";
 "The folder is no longer there: {0}" = "Der Ordner ist nicht mehr da: {0}";
 "The folder is not empty." = "Der Ordner ist nicht leer.";
@@ -834,6 +888,7 @@
 "The installed Git ({0}) is too old. Version 2.26 or newer is needed." = "Das installierte Git ({0}) ist zu alt. Nötig ist Version 2.26 oder neuer.";
 "The key of the server {0} is not the same as before. Another computer may be pretending to be this server, or its owner has changed the key. Ask the owner before you connect." = "Der Schlüssel des Servers {0} ist nicht derselbe wie vorher. Vielleicht gibt sich ein anderer Computer als dieser Server aus, oder der Besitzer hat den Schlüssel geändert. Frage den Besitzer, bevor du dich verbindest.";
 "The largest files:" = "Die größten Dateien:";
+"The last operation was interrupted." = "Der letzte Vorgang wurde unterbrochen.";
 "The link is copied, but this version was not pushed yet." = "Der Link ist kopiert, aber diese Version wurde noch nicht gesendet.";
 "The link is copied." = "Der Link ist kopiert.";
 "The list of the phone could not be read" = "Die Liste des Telefons konnte nicht gelesen werden";
@@ -895,7 +950,9 @@
 "There is no such version." = "Diese Version gibt es nicht.";
 "There is no verified copy." = "Es gibt keine geprüfte Kopie.";
 "There is not enough space on the phone." = "Auf dem Telefon ist nicht genug Platz.";
+"There is nothing to undo." = "Es gibt nichts rückgängig zu machen.";
 "There is something in this folder. Open it and select the files." = "In diesem Ordner ist etwas. Öffne ihn und wähle die Dateien aus.";
+"There was nothing to put aside." = "Es gab nichts beiseitezulegen.";
 "These copies were not compared." = "Diese Kopien wurden nicht verglichen.";
 "These files are already in the folder" = "Diese Dateien sind schon im Ordner";
 "These files go back to the last commit. The present ones go to the Recycle Bin." = "Diese Dateien kehren zum letzten Commit zurück. Die jetzigen kommen in den Papierkorb.";
@@ -904,6 +961,8 @@
 "This branch has no server to work with." = "Dieser Branch hat keinen Server.";
 "This cannot be undone on a server." = "Auf einem Server lässt sich das nicht rückgängig machen.";
 "This cannot be undone. Files deleted over the cable do not go to the phone's trash." = "Das lässt sich nicht rückgängig machen. Über das Kabel gelöschte Dateien kommen nicht in den Papierkorb des Telefons.";
+"This commit is already on the server. Make a new one." = "Dieser Commit ist schon auf dem Server. Mach einen neuen.";
+"This commit joins two branches, so it cannot be corrected here." = "Dieser Commit verbindet zwei Branches und kann hier nicht korrigiert werden.";
 "This disk has no Recycle Bin." = "Dieses Laufwerk hat keinen Papierkorb.";
 "This disk has no Recycle Bin. Replaced files cannot be brought back." = "Dieses Laufwerk hat keinen Papierkorb. Ersetzte Dateien lassen sich nicht zurückholen.";
 "This disk has the FAT32 format, which cannot hold them, so they stay on the phone. Choose a disk with exFAT or NTFS." = "Dieser Datenträger hat das Format FAT32, das sie nicht aufnehmen kann, deshalb bleiben sie auf dem Telefon. Wähle einen Datenträger mit exFAT oder NTFS.";
@@ -944,6 +1003,7 @@
 "This works on local folders only." = "Das funktioniert nur mit lokalen Ordnern.";
 "This year" = "Dieses Jahr";
 "Tidy Up" = "Aufräumen";
+"tidying up commits|undo" = "Aufräumen von Commits";
 "To copy: {0}" = "Zu kopieren: {0}";
 "To free the phone here, choose “File transfer” in its USB message." = "Um hier Platz auf dem Telefon freizugeben, wähle in seiner USB-Meldung „Dateiübertragung“.";
 "To pull: {0}" = "Zu holen: {0}";
@@ -960,6 +1020,8 @@
 "Two files would be named {0}." = "Zwei Dateien würden {0} heißen.";
 "Typing filters the list" = "Tippen filtert die Liste";
 "Undo" = "Widerrufen";
+"Undo: {0}" = "Rückgängig: {0}";
+"Undone: {0}" = "Rückgängig gemacht: {0}";
 "Unknown certificate" = "Unbekanntes Zertifikat";
 "Unlock the iPhone, tap “Trust” and enter the code. If the question does not come, unplug the cable and plug it in again." = "Entsperre das iPhone, tippe auf „Vertrauen“ und gib den Code ein. Wenn die Frage nicht kommt, zieh das Kabel ab und stecke es wieder ein.";
 "Unlock the phone and tap “Trust” if it asks." = "Telefon entsperren und bei Nachfrage auf „Vertrauen“ tippen.";
@@ -1015,6 +1077,7 @@
 "Windows needs an extension of Microsoft for it." = "Windows braucht dafür eine Erweiterung von Microsoft.";
 "Windows needs two extensions of Microsoft for it." = "Windows braucht dafür zwei Erweiterungen von Microsoft.";
 "Without a copy" = "Ohne Kopie";
+"Without a description" = "Ohne Beschreibung";
 "Without verifying, space on the phone cannot be freed." = "Ohne Prüfung kann auf dem Telefon kein Platz freigegeben werden.";
 "Words about it (optional):" = "Beschreibung (optional):";
 "Words and Author" = "Beschreibung und Autor";
@@ -1027,6 +1090,7 @@
 "You have one copy now, on the disk {0}" = "Du hast jetzt eine Kopie, auf {0}";
 "You have the newest version, {0}." = "Du hast die neueste Version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Du hast Version {0}. Ordner, Tabs, Design und Einstellungen bleiben.";
+"You have written no descriptions here yet." = "Du hast hier noch keine Beschreibungen.";
 "You log in with a browser. The password never passes through this program, and Git remembers the login." = "Du meldest dich im Browser an. Das Passwort läuft nie durch dieses Programm, und Git merkt sich die Anmeldung.";
 "You stopped it. Nothing goes on by itself." = "Du hast es angehalten. Von selbst geht nichts weiter.";
 "You will see what was copied and verified." = "Du siehst, was kopiert und geprüft wurde.";
@@ -1036,6 +1100,7 @@
 "{0} cannot be reached. Check the network and try again." = "{0} ist nicht erreichbar. Netzwerk prüfen und erneut versuchen.";
 "{0} did not let Git in. Log in once in a terminal:" = "{0} hat Git nicht hereingelassen. Einmal im Terminal anmelden:";
 "{0} free, everything fits" = "{0} frei, alles passt";
+"{0} has changed in the meantime. Look at the changes and choose the parts again." = "{0} hat sich inzwischen geändert. Sieh dir die Änderungen an und wähle die Teile neu.";
 "{0} is a link to a folder and was skipped." = "{0} ist eine Verknüpfung zu einem Ordner und wurde übersprungen.";
 "{0} new, {1} missing" = "{0} neu, {1} fehlen";
 "{0} of {1}" = "{0} von {1}";
