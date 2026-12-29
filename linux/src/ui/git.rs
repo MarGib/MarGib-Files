@@ -282,6 +282,9 @@ impl App {
         let known = self.git.known.borrow().iter().filter(|r| path.starts_with(&r.place.root)).max_by_key(|r| r.place.root.as_os_str().len()).cloned();
         let found = known.filter(|_| self.options().git).and_then(|repo| path.strip_prefix(&repo.place.root).ok().map(|inside| (repo.clone(), inside.to_path_buf())));
         self.link_repo(side, found);
+        if side == self.active() {
+            self.show_tools();
+        }
     }
 
     pub fn find_repo(self: &Rc<Self>, side: usize) {
@@ -357,7 +360,7 @@ impl App {
             self.show_repo(side);
             self.show_footer(side);
         }
-        if side == self.active() {
+        if side == self.active() && !is_same {
             self.show_tools();
         }
     }
@@ -727,6 +730,7 @@ impl App {
                     Reason::Refused => (t("The server did not accept the changes."), None),
                     Reason::NoAuthor => (t("Git does not know your name yet."), None),
                     Reason::NoServer => (t("This branch has no server yet."), None),
+                    Reason::Gone => (t("There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached."), None),
                     Reason::Unknown => (t("Git could not do it."), None),
                 };
                 let mut ways = if command.is_some() { vec![terminal] } else { vec![] };

@@ -1,5 +1,6 @@
 /* Українська. Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "(зараз не видно: {0})";
 "+ {0} more" = "+ ще {0}";
 "@@ next: line {0}" = "@@ далі: рядок {0}";
 "A disk that you connect now appears here by itself." = "Диск, який ви зараз під’єднаєте, з’явиться тут сам.";
@@ -32,6 +33,7 @@
 "All files" = "Усі файли";
 "All files are intact." = "Усі файли цілі.";
 "All Files in Subfolders" = "Усі файли в підпапках";
+"All folders" = "Усі папки";
 "All photos and videos" = "Усі фото й відео";
 "All servers were checked." = "Усі сервери перевірено.";
 "All Versions…" = "Усі версії…";
@@ -52,6 +54,7 @@
 "Another program is using the phone" = "Телефон використовує інша програма";
 "Another program is using the phone. Close it, and copying continues by itself." = "Телефон використовує інша програма. Закрийте її, і копіювання продовжиться саме.";
 "Another program is using this repository now. Try again in a moment." = "Зараз цей репозиторій використовує інша програма. Спробуйте за мить.";
+"Any size" = "Будь-який розмір";
 "Aperture" = "Діафрагма";
 "Appearance" = "Оформлення";
 "Archive and Encryption" = "Архів і шифрування";
@@ -146,6 +149,8 @@
 "Choose a folder…" = "Вибрати папку…";
 "Choose at least one folder." = "Виберіть принаймні одну папку.";
 "choose files for the next commit|git" = "вибрати файли для наступного коміту";
+"Choose files one by one" = "Вибрати файли по одному";
+"Choose files…" = "Вибрати файли…";
 "Choose…" = "Вибрати…";
 "Clean Up Merged Branches" = "Прибрати злиті гілки";
 "Clean Up Merged Branches…" = "Прибрати злиті гілки…";
@@ -202,6 +207,7 @@
 "Continue…" = "Далі…";
 "Coordinates" = "Координати";
 "Copied" = "Скопійовано";
+"copied" = "скопійована";
 "Copied and verified" = "Скопійовано й перевірено";
 "Copied, but not verified." = "Скопійовано, але не перевірено.";
 "Copied." = "Скопійовано.";
@@ -230,6 +236,7 @@
 "copying commits|undo" = "перенесення комітів";
 "Copying from {0} is under way. It continues when you open the program again." = "Триває копіювання з {0}. Воно продовжиться, коли ви знову відкриєте програму.";
 "Copying speed limit:" = "Обмеження швидкості копіювання:";
+"Copy|noun" = "Копія";
 "Correct Commit" = "Виправити коміт";
 "Correct Commit ({0})" = "Виправити коміт ({0})";
 "Correct the last commit" = "Виправити останній коміт";
@@ -315,6 +322,7 @@
 "Disk of the Left Panel…" = "Диск лівої панелі…";
 "Disk of the Right Panel…" = "Диск правої панелі…";
 "Disks" = "Диски";
+"Disks fail too. A second copy on another disk protects your photos." = "Диски теж псуються. Друга копія на іншому диску захистить ваші фото.";
 "Do you trust this repository?" = "Чи довіряєте ви цьому репозиторію?";
 "Documents" = "Документи";
 "Done" = "Готово";
@@ -397,10 +405,12 @@
 "Find Duplicates (Left + Right)" = "Знайти дублікати (ліворуч + праворуч)";
 "find the commit that broke something|git" = "знайти коміт, що щось зламав";
 "Find:" = "Знайти:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Відбиток ключа: {0}\n\nПорівняйте його з тим, який надає хостингова компанія.";
 "Finish" = "Завершити";
 "Finish: {0}" = "Завершити: {0}";
 "Finished." = "Готово.";
 "Finish…" = "Завершити…";
+"First connection to {0}" = "Перше підключення до {0}";
 "First line: {0} characters" = "Перший рядок: {0} символів";
 "First {0} results" = "Перші {0} результатів";
 "First {0} results. Search for more words or in a smaller folder." = "Перші результати: {0}. Уточніть пошук: введіть більше слів або виберіть меншу папку.";
@@ -410,6 +420,7 @@
 "folder" = "папка";
 "Folder layout" = "Структура папок";
 "Folder:" = "Папка:";
+"Folders" = "Папки";
 "Folders before files" = "Папки перед файлами";
 "Folders: {0}, files: {1} · {2}" = "Папок: {0}, файлів: {1} · {2}";
 "for example: Trip_[C]_" = "наприклад: Подорож_[C]_";
@@ -500,6 +511,7 @@
 "Ignore" = "Ігнорувати";
 "Ignore All {0}" = "Ігнорувати всі {0}";
 "ignored" = "ігнорований";
+"In a table with the largest ones at the top" = "У таблиці, найбільші вгорі";
 "In Selection Only" = "Лише у виділеному";
 "In the list of files" = "У списку файлів";
 "In the selection:" = "У виділеному:";
@@ -552,6 +564,7 @@
 "Last Commit" = "Останній коміт";
 "Latest Commits" = "Останні коміти";
 "Lavender" = "Лаванда";
+"Leave empty if you log in with a key." = "Залиште порожнім, якщо входите за ключем.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Leave Out" = "Пропустити";
 "Left panel" = "Ліва панель";
@@ -682,6 +695,7 @@
 "Not copied: {0}" = "Не скопійовано: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
+"Not saved on the server" = "Не збережено на сервері";
 "not sent yet" = "ще не надіслано";
 "Nothing changes. You can come back to this choice at any time." = "Нічого не зміниться. До цього вибору можна повернутися будь-коли.";
 "Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефона нічого не зникне.";
@@ -699,6 +713,7 @@
 "of all branches|git" = "усіх гілок";
 "of what is prepared for the commit|git" = "того, що підготовлено до коміту";
 "Older than a year" = "Старші за рік";
+"on another disk" = "на іншому диску";
 "On the left {0}, on the right {1}" = "Ліворуч {0}, праворуч {1}";
 "On the Server" = "На сервері";
 "on the server|branch" = "на сервері";
@@ -706,6 +721,7 @@
 "One Column" = "Один стовпець";
 "one line for each commit|git" = "один рядок на коміт";
 "One side has deleted the file, and the other one has changed it." = "Одна сторона видалила файл, а інша його змінила.";
+"One-time code:" = "Одноразовий код:";
 "Only files kept in Git" = "Лише файли в Git";
 "only files that Git knows|git" = "лише файли, які Git знає";
 "only from a date on|git" = "лише від певної дати";
@@ -744,6 +760,7 @@
 "Other Panel" = "Інша панель";
 "Output" = "Результат";
 "Over 1 GB" = "Понад 1 ГБ";
+"Overwrite" = "Перезаписати";
 "own commits on top|git" = "власні коміти зверху";
 "Pack" = "Запакувати";
 "Pack to ZIP" = "Запакувати в ZIP";
@@ -757,6 +774,7 @@
 "Part {0} is missing. Nothing was joined." = "Бракує частини {0}. Нічого не об’єднано.";
 "Part {0} of {1}, from line {2}" = "Частина {0} з {1}, від рядка {2}";
 "Parts created: {0}" = "Створено частин: {0}";
+"Password of the key:" = "Пароль ключа:";
 "Password. There is no way to recover it." = "Пароль. Відновити його неможливо.";
 "Password:" = "Пароль:";
 "Paste" = "Вставити";
@@ -772,6 +790,7 @@
 "Photos and videos" = "Фото й відео";
 "Photos and videos separately" = "Фото й відео окремо";
 "Photos and videos together" = "Фото й відео разом";
+"Photos and videos:" = "Фото та відео:";
 "Photos from a phone" = "Фото з телефона";
 "Photos from a Phone…" = "Фото з телефона…";
 "Photos only" = "Лише фото";
@@ -895,6 +914,7 @@
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
 "Save as UTF-8" = "Зберегти як UTF-8";
+"Save As…" = "Зберегти як…";
 "Save Changes as Patch" = "Зберегти зміни як латку";
 "Save Changes as Patch…" = "Зберегти зміни як латку…";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
@@ -909,6 +929,7 @@
 "Search by a part of the name, by the text inside, or by both." = "Шукайте за частиною назви, за текстом усередині або за обома.";
 "Search files" = "Шукати файли";
 "Search Files…" = "Шукати файли…";
+"Search in names" = "Шукати в назвах";
 "search in the files of the repository|git" = "шукати у файлах репозиторію";
 "Search results" = "Результати пошуку";
 "Search: {0}" = "Шукати: {0}";
@@ -965,6 +986,7 @@
 "show where branches have been|git" = "показати, де були гілки";
 "show who changed each line|git" = "показати, хто змінив кожен рядок";
 "Show {0} equal lines" = "Показати однакові рядки: {0}";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "Показано: {0} із {1}. Ctrl+A позначає всі показані, вдруге знімає позначки.";
 "Shown: {0}, Esc clears the filter · {1}" = "Показано: {0}, Esc очищає фільтр · {1}";
 "Side by Side" = "Поруч";
 "Sidebar" = "Бокова панель";
@@ -981,6 +1003,7 @@
 "solved in another program" = "вирішено в іншій програмі";
 "Some characters do not exist in this encoding." = "Деяких символів немає в цьому кодуванні.";
 "Some files differ." = "Деякі файли відрізняються.";
+"Somebody has changed this file on the server" = "Хтось змінив цей файл на сервері";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "Тим часом щось змінилося, тому нічого не запущено. Запустіть команду ще раз.";
 "Something has changed since then, so it is not undone automatically." = "Відтоді щось змінилося, тому автоматично не скасовується.";
 "Something with this name is already there." = "Тут уже є щось із такою назвою.";
@@ -1030,6 +1053,7 @@
 "Take Over to the Current Branch…" = "Перенести на поточну гілку…";
 "Take the Other" = "Взяти інше";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "Приберіть пароль з адреси. Git зберіг би його у файлі, який може прочитати будь-хто, і сам про нього запитає.";
+"Taken" = "Знято";
 "Terminal" = "Термінал";
 "Terminal Here" = "Термінал тут";
 "Text" = "Текст";
@@ -1061,6 +1085,7 @@
 "The commits were taken over." = "Коміти перенесено.";
 "The computer does not fall asleep while files are being copied." = "Комп’ютер не засне, доки копіюються файли.";
 "The connection ended before the whole file arrived." = "З’єднання завершилося, перш ніж надійшов увесь файл.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "З’єднання розірвано. Файл у безпеці, але тепер він може називатися: {0}";
 "The content is not in this repository." = "Вмісту немає в цьому репозиторії.";
 "The content is on the LFS server and not in the repository." = "Вміст зберігається на сервері LFS, а не в репозиторії.";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "Вміст той самий. Змінилися лише права доступу або кінці рядків.";
@@ -1091,6 +1116,7 @@
 "The first {0} are shown." = "Показано перші {0}.";
 "The identifier of a commit, or the name of a branch or a tag:" = "Ідентифікатор коміту або назва гілки чи мітки:";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "Встановлений Git ({0}) застарий. Потрібна версія {1} або новіша.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "Ключ сервера {0} інший, ніж раніше. Хтось може видавати себе за сервер, або компанія замінила ключ. Запитайте компанію, перш ніж підключатися.";
 "The largest files:" = "Найбільші файли:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The last operation was interrupted." = "Останню операцію було перервано.";
@@ -1139,6 +1165,7 @@
 "The server was checked." = "Сервер перевірено.";
 "The system could not install the new version." = "Системі не вдалося встановити нову версію.";
 "The system did not give permission to install the new version." = "Система не дозволила встановити нову версію.";
+"The system does not tell which folders of this server are links, so nothing was done." = "Система не повідомляє, які папки цього сервера є посиланнями, тому нічого не зроблено.";
 "The system has no codec for it: {0}." = "У системі бракує потрібного кодека: {0}.";
 "The system is installing something else now. Try again in a moment." = "Система зараз встановлює щось інше. Спробуйте ще раз за мить.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "Тег позначає {0}, наприклад як версію. Він лишається на цьому комп’ютері.";
@@ -1163,6 +1190,7 @@
 "There is no command {0}. Did you mean {1}?" = "Команди {0} немає. Можливо, ви мали на увазі {1}?";
 "There is no main or master branch in this repository." = "У цьому репозиторії немає гілки main чи master.";
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
+"There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "За адресою сервера більше немає репозиторію. Можливо, його перемістили чи видалили, або його диск не підключено.";
 "There is no such file" = "Такого файлу немає";
 "There is no {0} in this repository." = "У цьому репозиторії немає {0}.";
 "There is nothing to undo." = "Немає чого скасовувати.";
@@ -1231,6 +1259,8 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "Цей репозиторій має власні програми або налаштування, які Git запустить чи використає. Дозволяйте це, лише якщо знаєте, звідки ця тека.";
 "This repository has its own programs. Click to decide whether you trust it." = "Цей репозиторій має власні програми. Клацніть, щоб вирішити, чи довіряєте ви йому.";
 "This repository uses others inside of it (submodules). They can be brought from their servers too." = "Цей репозиторій містить у собі інші (субмодулі). Їх також можна отримати з їхніх серверів.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде видалено.";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "Цей сервер не відрізняє посилань від папок. Якщо всередині є посилання на іншу папку, файли з тієї папки теж буде переміщено.";
 "This text is not correct." = "Цей текст містить помилку.";
 "This version is not in the repository any more." = "Цієї версії більше немає в репозиторії.";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "Цієї версії більше немає в репозиторії. Папку показано такою, якою вона є зараз: {0}";
@@ -1366,6 +1396,7 @@
 "{0} of {1} files, {2} of {3}" = "Файли: {0} з {1}, {2} з {3}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
 "{0} on GitHub" = "{0} на GitHub";
+"{0} on {1}" = "{0} на {1}";
 "{0} short" = "Бракує {0}";
 "{0} stays free on the disk." = "На диску залишиться вільно {0}.";
 "{0} when {1} began" = "{0} на початку {1}";

@@ -172,6 +172,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 4. Clique em [Copy and verify]. Nada desaparece do telefone.
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
 - Clique no telefone na barra lateral para abri-lo no painel como um disco. `Espaço` mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
+- [All files] mostra todas as fotos e vídeos em uma só tabela. Procure nos nomes, filtre por tamanho, data, pasta ou [Without a copy] e marque arquivos avulsos. `Espaço` mostra um arquivo.
 - As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
 - Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
 - O mesmo vale para o disco com as cópias: conecte-o de novo e a cópia continua sozinha. Depois de uma queda de energia, o aplicativo continua na próxima vez que for aberto e lê de novo tudo o que já tinha copiado.
@@ -248,6 +249,10 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
 - As senhas só são salvas se você escolher [Remember in the keyring]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
 - Quando o aplicativo não consegue verificar o certificado de um servidor FTPS, ele mostra a impressão digital e pergunta. Sua senha só é enviada depois que você aceita.
+- O SFTP entra com senha, chave ou um agente SSH e conhece os nomes do seu arquivo `~/.ssh/config`. Com uma chave, deixe a senha vazia. Na primeira conexão o aplicativo mostra a impressão digital da chave do servidor.
+- Digite ou cole um endereço como `sftp://user@server/folder` no campo do caminho para abri-lo. Um favorito de um servidor se conecta sozinho.
+- O editor salva direto no servidor. Se alguém mudou o arquivo lá nesse meio-tempo, o aplicativo pergunta o que fazer.
+- Um servidor não tem Lixeira. O que você exclui ou substitui lá não volta.
 
 # git Git
 Quando a pasta pertence a um repositório Git, o caminho mostra o ramo, por exemplo `main ●5 ↑2`: 5 arquivos alterados e 2 commits a enviar. `↓` indica commits a baixar. Clique para verificar o servidor, baixar, enviar ou mudar de ramo.

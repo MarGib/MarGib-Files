@@ -463,12 +463,12 @@ impl App {
         }
         transfer::set_speed_limit(now.speed_limit);
         style::set_code_size(now.code.size);
-        if now.theme != before.theme {
-            style::apply(&now.theme);
-        }
         if now.language != before.language {
             text::set_language(&now.language);
             self.apply_language();
+        }
+        if now.theme != before.theme || now.language != before.language {
+            style::apply(&now.theme);
         }
         self.apply_options();
         if now.preview != before.preview || now.language != before.language {

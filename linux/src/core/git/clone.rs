@@ -5,7 +5,7 @@ use super::guard::has_key;
 use super::run::{Access, Call, Git, Problem, Progress, Reason, Result};
 use super::trust::Trusted;
 use super::{Place, Repository, find};
-use crate::Cancel;
+use crate::{Cancel, files};
 use std::ffi::OsStr;
 use std::path::Path;
 
@@ -82,7 +82,7 @@ pub fn clone(git: Git, address: &str, folder: &Path, cancel: &Cancel, progress: 
     let answer = call(&nowhere, &[arguments.as_slice(), &[folder.as_os_str()]].concat()).cancel(cancel).on_progress(progress).run_unchecked();
     let result = answer.and_then(|answer| if answer.code == 0 { Ok(()) } else { Err(answer.problem()) });
     if result.is_err() {
-        let _ = std::fs::remove_dir_all(folder);
+        let _ = files::delete(folder, &Cancel::default());
     }
     result
 }

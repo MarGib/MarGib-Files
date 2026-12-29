@@ -5,12 +5,12 @@ use crate::place::{self, Likeness, Place};
 use crate::sizes;
 use crate::store::tags_in;
 use crate::theme::Kind;
-use crate::{Cancel, Error, Result};
+use crate::{Cancel, Error, Result, links};
 use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags, Statx, StatxFlags, statx};
 use std::borrow::Cow;
 use std::cmp::Ordering;
 use std::collections::HashMap;
-use std::ffi::{CStr, OsStr};
+use std::ffi::OsStr;
 use std::ops::Range;
 use std::os::fd::{AsFd, BorrowedFd};
 use std::os::unix::ffi::OsStrExt;
@@ -468,17 +468,24 @@ impl Folder {
     fn fill(&mut self, hidden: bool, cancel: &Cancel) -> Result<()> {
         let mut dir = open_dir(&self.path)?;
         let first = self.items.len();
-        while let Some(entry) = dir.read() {
-            let entry = entry?;
-            let name: &CStr = entry.file_name();
-            let bytes = name.to_bytes();
-            if (bytes[0] == b'.' && (!hidden || matches!(bytes, b"." | b".."))) || cancel.is_set() {
-                continue;
+        let is_shown = |name: &[u8]| hidden && !matches!(name, b"." | b"..") || name[0] != b'.';
+        if let Some(list) = links::list(&self.path, dir.fd()?, cancel) {
+            for (name, info) in list.iter().filter(|(name, _)| is_shown(name.to_bytes())) {
+                let mut item = self.add_name(name.to_bytes());
+                describe(&mut item, &self.texts, info);
+                self.items.push(item);
             }
-            let item = self.add_name(bytes);
-            self.items.push(item);
+        } else {
+            while let Some(entry) = dir.read() {
+                let entry = entry?;
+                let name = entry.file_name().to_bytes();
+                if is_shown(name) && !cancel.is_set() {
+                    let item = self.add_name(name);
+                    self.items.push(item);
+                }
+            }
+            describe_all(&mut self.items[first..], &self.texts, dir.fd()?, cancel);
         }
-        describe_all(&mut self.items[first..], &self.texts, dir.fd()?, cancel);
         self.add_tags();
         sizes::add_known(self);
         Ok(())
@@ -519,7 +526,7 @@ impl Folder {
                     continue;
                 }
             };
-            let names: Vec<_> = entries(&mut dir).flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
+            let names: Vec<_> = links::inside(&path.join(&at), &mut dir).into_iter().flatten().filter(|(n, _)| hidden || n.to_bytes()[0] != b'.').collect();
             let Ok(fd) = dir.fd() else { continue };
             for (name, kind) in names {
                 if cancel.is_set() || list.items.len() > LIST_LIMIT {

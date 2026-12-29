@@ -1,5 +1,6 @@
 /* 简体中文 (Simplified Chinese). Left: the key, never change it. Right: the translation. See README.md in this folder. */
 
+"(not shown now: {0})" = "（当前未显示：{0}）";
 "+ {0} more" = "另外 {0} 项";
 "@@ next: line {0}" = "@@ 下一处：第 {0} 行";
 "A disk that you connect now appears here by itself." = "现在连接的磁盘会自动显示在这里。";
@@ -32,6 +33,7 @@
 "All files" = "所有文件";
 "All files are intact." = "所有文件均完好。";
 "All Files in Subfolders" = "子文件夹中的所有文件";
+"All folders" = "所有文件夹";
 "All photos and videos" = "所有照片和视频";
 "All servers were checked." = "已检查所有服务器。";
 "All Versions…" = "所有版本…";
@@ -52,6 +54,7 @@
 "Another program is using the phone" = "其他程序正在使用手机";
 "Another program is using the phone. Close it, and copying continues by itself." = "其他程序正在使用手机。关闭该程序后，复制会自动继续。";
 "Another program is using this repository now. Try again in a moment." = "其他程序正在使用此仓库。请稍后重试。";
+"Any size" = "任意大小";
 "Aperture" = "光圈";
 "Appearance" = "外观";
 "Archive and Encryption" = "压缩与加密";
@@ -146,6 +149,8 @@
 "Choose a folder…" = "选择文件夹…";
 "Choose at least one folder." = "请至少选择一个文件夹。";
 "choose files for the next commit|git" = "选择下次提交的文件";
+"Choose files one by one" = "逐个选择文件";
+"Choose files…" = "选择文件…";
 "Choose…" = "选择…";
 "Clean Up Merged Branches" = "清理已合并的分支";
 "Clean Up Merged Branches…" = "清理已合并的分支…";
@@ -202,6 +207,7 @@
 "Continue…" = "继续…";
 "Coordinates" = "坐标";
 "Copied" = "已复制";
+"copied" = "已复制";
 "Copied and verified" = "已复制并验证";
 "Copied, but not verified." = "已复制，但未验证。";
 "Copied." = "已复制。";
@@ -230,6 +236,7 @@
 "copying commits|undo" = "复制提交";
 "Copying from {0} is under way. It continues when you open the program again." = "正在从 {0} 复制。再次打开程序后会继续。";
 "Copying speed limit:" = "复制速度限制：";
+"Copy|noun" = "副本";
 "Correct Commit" = "修正提交";
 "Correct Commit ({0})" = "修正提交（{0}）";
 "Correct the last commit" = "修正上一次提交";
@@ -315,6 +322,7 @@
 "Disk of the Left Panel…" = "左侧面板的磁盘…";
 "Disk of the Right Panel…" = "右侧面板的磁盘…";
 "Disks" = "磁盘";
+"Disks fail too. A second copy on another disk protects your photos." = "磁盘也会损坏。在另一个磁盘上再存一份副本，可以保护您的照片。";
 "Do you trust this repository?" = "您信任此仓库吗？";
 "Documents" = "文档";
 "Done" = "完成";
@@ -397,10 +405,12 @@
 "Find Duplicates (Left + Right)" = "查找重复文件 (左 + 右)";
 "find the commit that broke something|git" = "找出引入问题的提交";
 "Find:" = "查找：";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "密钥指纹：{0}\n\n请与主机托管公司提供的指纹进行比对。";
 "Finish" = "继续完成";
 "Finish: {0}" = "继续完成：{0}";
 "Finished." = "已完成。";
 "Finish…" = "完成操作…";
+"First connection to {0}" = "首次连接到 {0}";
 "First line: {0} characters" = "首行：{0} 个字符";
 "First {0} results" = "前 {0} 个结果";
 "First {0} results. Search for more words or in a smaller folder." = "前 {0} 个结果。请输入更多词语或选择更小的文件夹。";
@@ -410,6 +420,7 @@
 "folder" = "文件夹";
 "Folder layout" = "文件夹结构";
 "Folder:" = "文件夹：";
+"Folders" = "文件夹";
 "Folders before files" = "文件夹排在文件之前";
 "Folders: {0}, files: {1} · {2}" = "文件夹：{0}，文件：{1} · {2}";
 "for example: Trip_[C]_" = "例如：Trip_[C]_";
@@ -500,6 +511,7 @@
 "Ignore" = "忽略";
 "Ignore All {0}" = "忽略所有 {0}";
 "ignored" = "已忽略";
+"In a table with the largest ones at the top" = "在表格中，最大的排在最前";
 "In Selection Only" = "仅在所选内容中";
 "In the list of files" = "在文件列表中";
 "In the selection:" = "所选内容中：";
@@ -552,6 +564,7 @@
 "Last Commit" = "上次提交";
 "Latest Commits" = "最近的提交";
 "Lavender" = "薰衣草";
+"Leave empty if you log in with a key." = "如果使用密钥登录，请留空。";
 "Leave one copy in every group." = "每组请保留一份。";
 "Leave Out" = "去掉";
 "Left panel" = "左侧面板";
@@ -682,6 +695,7 @@
 "Not copied: {0}" = "未复制：{0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "{0} 上的空间不足：需要 {1}，可用 {2}。未复制任何内容。";
 "Not enough space: {0} needed, {1} free." = "空间不足：需要 {0}，可用 {1}。";
+"Not saved on the server" = "未保存到服务器";
 "not sent yet" = "尚未推送";
 "Nothing changes. You can come back to this choice at any time." = "不会有任何改变。您可以随时回到此选择。";
 "Nothing disappears from the phone without your separate consent." = "未经您另行同意，手机上的任何内容都不会消失。";
@@ -699,6 +713,7 @@
 "of all branches|git" = "所有分支的";
 "of what is prepared for the commit|git" = "已为提交准备好的内容";
 "Older than a year" = "一年以前";
+"on another disk" = "在另一磁盘上";
 "On the left {0}, on the right {1}" = "左侧为 {0}，右侧为 {1}";
 "On the Server" = "服务器上";
 "on the server|branch" = "在服务器上";
@@ -706,6 +721,7 @@
 "One Column" = "单列";
 "one line for each commit|git" = "每个提交一行";
 "One side has deleted the file, and the other one has changed it." = "一方删除了该文件，另一方修改了它。";
+"One-time code:" = "一次性验证码：";
 "Only files kept in Git" = "仅 Git 中的文件";
 "only files that Git knows|git" = "仅 Git 已知的文件";
 "only from a date on|git" = "仅某日期之后";
@@ -744,6 +760,7 @@
 "Other Panel" = "另一面板";
 "Output" = "输出";
 "Over 1 GB" = "超过 1 GB";
+"Overwrite" = "覆盖";
 "own commits on top|git" = "自己的提交放在最上面";
 "Pack" = "压缩";
 "Pack to ZIP" = "压缩为 ZIP";
@@ -757,6 +774,7 @@
 "Part {0} is missing. Nothing was joined." = "缺少第 {0} 个分卷。未合并任何内容。";
 "Part {0} of {1}, from line {2}" = "第 {0} 部分，共 {1} 部分，从第 {2} 行开始";
 "Parts created: {0}" = "已创建分卷：{0}";
+"Password of the key:" = "密钥的密码：";
 "Password. There is no way to recover it." = "密码。忘记后无法找回。";
 "Password:" = "密码：";
 "Paste" = "粘贴";
@@ -772,6 +790,7 @@
 "Photos and videos" = "照片和视频";
 "Photos and videos separately" = "照片和视频分开";
 "Photos and videos together" = "照片和视频放在一起";
+"Photos and videos:" = "照片和视频：";
 "Photos from a phone" = "手机中的照片";
 "Photos from a Phone…" = "手机中的照片…";
 "Photos only" = "仅照片";
@@ -895,6 +914,7 @@
 "Save" = "保存";
 "Save anyway" = "仍然保存";
 "Save as UTF-8" = "保存为 UTF-8";
+"Save As…" = "另存为…";
 "Save Changes as Patch" = "将更改保存为补丁";
 "Save Changes as Patch…" = "将更改保存为补丁…";
 "Save changes to “{0}”?" = "要保存对“{0}”的更改吗？";
@@ -909,6 +929,7 @@
 "Search by a part of the name, by the text inside, or by both." = "可按部分名称、文件中的文本或两者同时搜索。";
 "Search files" = "搜索文件";
 "Search Files…" = "搜索文件…";
+"Search in names" = "按名称搜索";
 "search in the files of the repository|git" = "在仓库文件中搜索";
 "Search results" = "搜索结果";
 "Search: {0}" = "搜索：{0}";
@@ -965,6 +986,7 @@
 "show where branches have been|git" = "显示分支曾经的位置";
 "show who changed each line|git" = "显示每一行由谁更改";
 "Show {0} equal lines" = "显示 {0} 行相同内容";
+"Shown: {0} of {1}. Ctrl+A marks all that are shown, a second time clears them." = "显示 {1} 个中的 {0} 个。按 Ctrl+A 勾选所有显示的文件，再按一次取消勾选。";
 "Shown: {0}, Esc clears the filter · {1}" = "显示：{0}，按 Esc 清除过滤 · {1}";
 "Side by Side" = "并排显示";
 "Sidebar" = "侧边栏";
@@ -981,6 +1003,7 @@
 "solved in another program" = "已在其他程序中解决";
 "Some characters do not exist in this encoding." = "有些字符在此编码中不存在。";
 "Some files differ." = "部分文件不同。";
+"Somebody has changed this file on the server" = "有人更改了服务器上的此文件";
 "Something has changed in the meantime, so nothing was run. Run the command again." = "期间发生了变化，因此没有运行任何内容。请重新运行命令。";
 "Something has changed since then, so it is not undone automatically." = "此后有内容发生了变化，因此不会自动撤销。";
 "Something with this name is already there." = "该位置已有同名项目。";
@@ -1030,6 +1053,7 @@
 "Take Over to the Current Branch…" = "取用到当前分支…";
 "Take the Other" = "采用对方的";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "请从地址中去掉密码。Git 会把它保存在任何人都能读取的文件中，需要时 Git 会自行询问。";
+"Taken" = "拍摄时间";
 "Terminal" = "终端";
 "Terminal Here" = "在此处打开终端";
 "Text" = "文本";
@@ -1061,6 +1085,7 @@
 "The commits were taken over." = "已取用这些提交。";
 "The computer does not fall asleep while files are being copied." = "复制文件期间，计算机不会进入睡眠。";
 "The connection ended before the whole file arrived." = "文件尚未全部传完，连接已断开。";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "连接已断开。文件安全无损，但现在的名称可能是：{0}";
 "The content is not in this repository." = "内容不在此仓库中。";
 "The content is on the LFS server and not in the repository." = "内容在 LFS 服务器上，不在仓库中。";
 "The contents are the same. Only the permissions or the ends of lines have changed." = "内容相同。仅权限或换行符有更改。";
@@ -1091,6 +1116,7 @@
 "The first {0} are shown." = "显示前 {0} 项。";
 "The identifier of a commit, or the name of a branch or a tag:" = "提交的标识符，或者分支或标签的名称：";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "已安装的 Git ({0}) 版本过旧。需要 {1} 或更高版本。";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "服务器 {0} 的密钥与之前不同。可能有人冒充该服务器，也可能是公司更换了密钥。连接前请先向公司确认。";
 "The largest files:" = "最大的文件：";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "上次安装被中断。要完成安装，请打开终端并输入以下命令：";
 "The last operation was interrupted." = "上一次操作被中断。";
@@ -1139,6 +1165,7 @@
 "The server was checked." = "已检查服务器。";
 "The system could not install the new version." = "系统无法安装新版本。";
 "The system did not give permission to install the new version." = "系统未授权安装新版本。";
+"The system does not tell which folders of this server are links, so nothing was done." = "系统未说明此服务器上哪些文件夹是链接，因此未执行任何操作。";
 "The system has no codec for it: {0}." = "系统缺少相应的编解码器：{0}。";
 "The system is installing something else now. Try again in a moment." = "系统正在安装其他内容。请稍后重试。";
 "The tag marks {0}, for example as a version. It stays on this computer." = "标签用于标记 {0}，例如标记为一个版本。它仅保留在此计算机上。";
@@ -1163,6 +1190,7 @@
 "There is no command {0}. Did you mean {1}?" = "没有命令 {0}。您是指 {1} 吗？";
 "There is no main or master branch in this repository." = "此仓库中没有 main 或 master 分支。";
 "There is no preview for this kind of file." = "无法预览此类文件。";
+"There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "服务器地址处已没有仓库。它可能已被移动或删除，或者其磁盘未连接。";
 "There is no such file" = "没有此文件";
 "There is no {0} in this repository." = "此仓库中没有 {0}。";
 "There is nothing to undo." = "没有可撤销的操作。";
@@ -1231,6 +1259,8 @@
 "This repository has its own programs or settings, which Git will run or use. Allow it only if you know where the folder comes from." = "此仓库自带程序或设置，Git 会运行或使用它们。仅当您知道此文件夹的来源时才允许。";
 "This repository has its own programs. Click to decide whether you trust it." = "此仓库自带程序。点击以决定是否信任它。";
 "This repository uses others inside of it (submodules). They can be brought from their servers too." = "此仓库内部使用了其他仓库（子模块）。也可以从它们的服务器获取。";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be deleted too." = "此服务器不区分链接和文件夹。如果其中有指向其他文件夹的链接，那个文件夹中的文件也会被删除。";
+"This server does not tell links from folders. If there is a link to another folder inside, the files in that other folder will be moved too." = "此服务器不区分链接和文件夹。如果其中有指向其他文件夹的链接，那个文件夹中的文件也会被移动。";
 "This text is not correct." = "此文本不正确。";
 "This version is not in the repository any more." = "此版本已不在仓库中。";
 "This version is not in the repository any more. The folder is shown as it is now: {0}" = "此版本已不在仓库中。文件夹按当前状态显示：{0}";
@@ -1366,6 +1396,7 @@
 "{0} of {1} files, {2} of {3}" = "{0}/{1} 个文件，{2}/{3}";
 "{0} of {1} names change" = "{1} 个名称中有 {0} 个会更改";
 "{0} on GitHub" = "GitHub 上的 {0}";
+"{0} on {1}" = "{1} 上的 {0}";
 "{0} short" = "还差 {0}";
 "{0} stays free on the disk." = "磁盘上将剩余 {0} 可用空间。";
 "{0} when {1} began" = "创建 {1} 时的 {0}";

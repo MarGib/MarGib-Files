@@ -39,6 +39,39 @@ pub struct Wish {
     pub groups: HashSet<String>,
     /// Files that are copied to another disk come here too
     pub also_here: bool,
+    /// Numbers of files that the user chose one by one. Then only they count, whatever else is chosen.
+    pub picked: Option<HashSet<usize>>,
+}
+
+impl Wish {
+    /// Files that belong together stay together.
+    pub fn units<'a>(&self, phone: &'a Phoned) -> Vec<&'a Unit> {
+        match &self.picked {
+            Some(picked) => phone.units.units.iter().filter(|u| u.items.iter().any(|i| picked.contains(i))).collect(),
+            None => phone.units.chosen(self.kinds, self.dates, |i| self.groups.contains(group_of(&phone.items[i].path))),
+        }
+    }
+}
+
+/// What is known about the copy of a file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Copy {
+    None,
+    Elsewhere,
+    Here,
+}
+
+impl Place {
+    pub fn copy_of(&self, item: &Item, converts: bool) -> Copy {
+        let copies = self.history.copies(item);
+        if known_in(copies, &self.volume, &self.target).any(|k| self.there.has(k)) || self.there.find(item, converts, &HashSet::new()).is_some() {
+            Copy::Here
+        } else if copies.iter().any(|c| c.volume != self.volume) {
+            Copy::Elsewhere
+        } else {
+            Copy::None
+        }
+    }
 }
 
 /// The folder for the copies, as it was read in the background.
@@ -92,7 +125,7 @@ pub fn make(phone: &Phoned, wish: &Wish, place: &Place) -> Plan {
     let mut new: Vec<(&Unit, u64)> = Vec::new();
     let mut needed = 0;
     let mut copied = HashSet::new();
-    for unit in phone.units.chosen(wish.kinds, wish.dates, |i| wish.groups.contains(group_of(&phone.items[i].path))) {
+    for unit in wish.units(phone) {
         let mut size = 0;
         let mut is_new = false;
         for n in &unit.items {
@@ -104,7 +137,7 @@ pub fn make(phone: &Phoned, wish: &Wish, place: &Place) -> Plan {
             if let Some(path) = found {
                 used.insert(path.clone());
                 plan.there.add(item.size);
-            } else if !wish.also_here && copies.iter().any(|c| c.volume != place.volume) {
+            } else if !wish.also_here && wish.picked.is_none() && copies.iter().any(|c| c.volume != place.volume) {
                 plan.elsewhere.add(item.size);
                 continue;
             } else if item.size > largest {

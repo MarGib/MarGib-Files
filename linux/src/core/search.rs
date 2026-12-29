@@ -1,9 +1,9 @@
 //! Looks for files by a part of the name, a pattern, or a text inside.
 
-use crate::Cancel;
-use crate::folder::{Folder, Info, entries, look, open_dir};
+use crate::folder::{Folder, Info, look, open_dir};
 use crate::names::{Pattern, path_key};
 use crate::textfile::{self, looks_like_text};
+use crate::{Cancel, links};
 use rustix::fs::FileType;
 use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
@@ -93,9 +93,9 @@ impl Work<'_> {
         let mut below = Vec::new();
         let full = self.root.join(at);
         let Ok(mut dir) = open_dir(&full) else { return below };
-        let names: Vec<_> = entries(&mut dir).flatten().collect();
+        let names = links::inside(&full, &mut dir);
         let Ok(fd) = dir.fd() else { return below };
-        for (name, kind) in names {
+        for (name, kind) in names.into_iter().flatten() {
             let own = OsStr::from_bytes(name.to_bytes());
             let path = at.join(own);
             let is_folder = kind == FileType::Directory;

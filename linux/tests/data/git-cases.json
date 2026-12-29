@@ -19,6 +19,8 @@
   ],
   "config": [
     {"what": "as Git writes it", "text": "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = false\n\tlogallrefupdates = true\n[remote \"origin\"]\n\turl = https://github.com/Owner/project.git\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n", "unusual": [], "branch": "main", "server": "github:Owner/project", "upstream": "origin/main"},
+    {"what": "no signing", "text": "[commit]\n\tgpgsign = false\n[tag]\n\tgpgSign = False\n", "unusual": [], "branch": "main", "server": "none"},
+    {"what": "signing starts a program", "text": "[commit]\n\tgpgsign = true\n", "unusual": ["commit.gpgsign = true"], "branch": "main", "server": "none"},
     {"what": "empty", "text": "", "unusual": [], "branch": "main", "server": "none"},
     {"what": "comments, spaces, large letters and Windows line ends", "text": "# a\r\n; b\r\n\r\n [Core]\r\n\tBare = FALSE\r\n[Remote \"origin\"]\r\n  URL=git@github.com:Owner/project.git  \r\n", "unusual": [], "branch": "main", "server": "github:Owner/project"},
     {"what": "the remote of the branch goes first", "text": "[remote \"origin\"]\n\turl = https://github.com/a/b\n[remote \"work\"]\n\turl = https://git.example.org/c/d.git\n[branch \"fix\"]\n\tremote = work\n\tmerge = refs/heads/repair/1\n", "unusual": [], "branch": "fix", "server": "server:git.example.org", "upstream": "work/repair/1"},
@@ -135,7 +137,8 @@
     ["ssh: connect to host x port 22: Connection refused", "unreachable"],
     ["fatal: Not possible to fast-forward, aborting.", "both sides"],
     ["Author identity unknown\n\n*** Please tell me who you are.", "no author"],
-    ["fatal: 'x' does not appear to be a git repository", "no server"],
+    ["fatal: 'x' does not appear to be a git repository", "gone"],
+    ["fatal: repository 'https://git.example.org/a.git/' not found", "gone"],
     ["something else", "unknown"]
   ],
   "endangered": [

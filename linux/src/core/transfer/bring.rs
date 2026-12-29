@@ -123,7 +123,7 @@ impl Run<'_> {
             let before = self.done;
             let result = self.enter(&mut open, file.to.parent().unwrap_or(Path::new("")));
             let result = result.and_then(|folder| {
-                self.land(&job.target.join(&file.to), file.modified, file.meets_old, choice, |run, to, replace| run.write(folder, to, replace, &file, from, &path))
+                self.land(None, &job.target.join(&file.to), file.modified, file.meets_old, choice, |run, to, replace| run.write(folder, to, replace, &file, from, &path))
             });
             self.end_one(&path, before, file.size, result.map(|to| to.map(|to| Step::Made { to, bin: None })))
         });
@@ -136,7 +136,7 @@ impl Run<'_> {
             let before = self.done;
             let result = if stays_inside(&file.to, &target) {
                 self.enter(&mut open, file.to.parent().unwrap_or(Path::new(""))).and_then(|folder| {
-                    self.land(&job.target.join(&file.to), file.modified, file.meets_old, choice, |_, to, replace| {
+                    self.land(None, &job.target.join(&file.to), file.modified, file.meets_old, choice, |_, to, replace| {
                         let part = name_in(folder, Path::new(part_path(to).file_name().unwrap_or_default()));
                         std::os::unix::fs::symlink(&target, &part)?;
                         settle(&part, &name_in(folder, Path::new(to.file_name().unwrap_or_default())), replace)

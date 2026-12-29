@@ -16,7 +16,7 @@ use margib_core::place::{self, Likeness, Wish};
 use margib_core::store::{self, Settings};
 use margib_core::text::{t, tf};
 use margib_core::theme::Kind;
-use margib_core::{Cancel, disks, sizes};
+use margib_core::{Cancel, disks, sites, sizes};
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::ffi::OsString;
@@ -392,9 +392,12 @@ impl App {
 
         let app = self.clone();
         panel.path_field.connect_activate(move |field| {
-            let typed = app.full_path(side, &field.text());
+            let text = field.text();
             app.end_path_edit(side);
-            app.navigate(side, &typed);
+            match text.trim() {
+                address if sites::is_address(address) => app.open_server(side, address.into()),
+                typed => app.navigate(side, &app.full_path(side, typed)),
+            }
         });
         let keys = gtk::EventControllerKey::new();
         let app = self.clone();
@@ -1405,7 +1408,7 @@ impl App {
         for bookmark in store::bookmarks() {
             let app = self.clone();
             let title = display_name(&bookmark);
-            entries.push(Entry::Choice(Choice { symbol: "bookmark", ..Choice::new(title, || false, move || app.navigate(side, &bookmark)) }));
+            entries.push(Entry::Choice(Choice { symbol: "bookmark", ..Choice::new(title, || false, move || app.visit(side, &bookmark)) }));
         }
         menu::popup(self, &self.panel(side).star, None, entries);
     }

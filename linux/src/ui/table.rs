@@ -34,6 +34,7 @@ pub struct Table {
     /// Which color each row has, when not all of them are alike
     kinds: Rc<RefCell<Vec<&'static str>>>,
     checked: Rc<RefCell<Vec<bool>>>,
+    columns: Rc<Vec<gtk::ColumnViewColumn>>,
 }
 
 /// Gives a whole row its color; without one every second row is a little darker. Only for cells on the screen: a row that is still being made belongs to nobody,
@@ -52,6 +53,7 @@ impl Table {
         let selection: gtk::SelectionModel = if many { gtk::MultiSelection::new(Some(rows.clone())).upcast() } else { gtk::SingleSelection::new(Some(rows.clone())).upcast() };
         let view = gtk::ColumnView::builder().model(&selection).hexpand(true).vexpand(true).build();
         let kinds: Rc<RefCell<Vec<&'static str>>> = Rc::default();
+        let mut all = Vec::with_capacity(columns.len());
         for (n, column) in columns.iter().enumerate() {
             let factory = gtk::SignalListItemFactory::new();
             let is_number = column.is_number;
@@ -86,9 +88,10 @@ impl Table {
                 made.set_fixed_width(column.width);
             }
             view.append_column(&made);
+            all.push(made);
         }
         let root = gtk::ScrolledWindow::builder().child(&view).vexpand(true).css_classes(["box", "rows"]).overflow(gtk::Overflow::Hidden).build();
-        Table { root, view, rows, selection, kinds, checked: Rc::default() }
+        Table { root, view, rows, selection, kinds, checked: Rc::default(), columns: Rc::new(all) }
     }
 
     /// Puts the icon of its file in front of each row, before the boxes are added.
@@ -166,6 +169,28 @@ impl Table {
             visible.iter().for_each(|check| check.set_active(on));
             changed(&own.checked.borrow());
         });
+    }
+
+    /// The boxes of the next rows.
+    pub fn set_checked(&self, checked: Vec<bool>) {
+        self.checked.replace(checked);
+    }
+
+    /// A click on a title asks for another order. `run` gets the column and whether the largest come first, and gives the rows anew.
+    pub fn on_sort(&self, first: usize, falling: bool, run: impl Fn(usize, bool) + 'static) {
+        for column in &*self.columns {
+            // The table has only texts, so it does not sort them itself
+            column.set_sorter(Some(&gtk::CustomSorter::new(|_, _| gtk::Ordering::Equal)));
+        }
+        self.view.sort_by_column(self.columns.get(first), if falling { gtk::SortType::Descending } else { gtk::SortType::Ascending });
+        let columns = self.columns.clone();
+        if let Some(sorter) = self.view.sorter().and_downcast::<gtk::ColumnViewSorter>() {
+            sorter.connect_changed(move |sorter, _| {
+                if let Some(n) = sorter.primary_sort_column().and_then(|c| columns.iter().position(|own| *own == c)) {
+                    run(n, sorter.primary_sort_order() == gtk::SortType::Descending);
+                }
+            });
+        }
     }
 
     pub fn checked(&self) -> Vec<usize> {

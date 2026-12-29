@@ -3,11 +3,12 @@
 use crate::codepage::CodePage;
 use crate::disks::space;
 use crate::files::write_whole;
-use crate::folder::{entries, open_dir, with_path};
+use crate::folder::{open_dir, with_path};
 use crate::names::{exists, free_path, size_text, sort_key};
 use crate::text::{language, system_language, tf};
-use crate::{Cancel, Error, Result, fail, sizes};
+use crate::{Cancel, Error, Result, fail, links, sizes};
 use gtk::glib;
+use rustix::fs::FileType;
 use rustix::io::Errno;
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsStr;
@@ -81,7 +82,7 @@ pub fn pack(paths: &[PathBuf], target: &Path, cancel: &Cancel) -> Result<Vec<Str
         for path in &chosen {
             let name = path.file_name().unwrap_or_default();
             let name = if count[name] > 1 { path.strip_prefix(&common).unwrap_or(path) } else { Path::new(name) };
-            work.add(path, &name.to_string_lossy())?;
+            work.add(path, &name.to_string_lossy(), true)?;
         }
         skipped = work.skipped;
         Ok(work.zip.finish().map_err(error_of)?.flush()?)
@@ -113,7 +114,7 @@ impl Packing<'_> {
     }
 
     /// An error ends the packing; a file that cannot be read is only left out.
-    fn add(&mut self, path: &Path, name: &str) -> Result<()> {
+    fn add(&mut self, path: &Path, name: &str, may_be_link: bool) -> Result<()> {
         self.cancel.check()?;
         let info = match path.symlink_metadata() {
             Ok(info) => info,
@@ -123,11 +124,17 @@ impl Packing<'_> {
             return Ok(());
         }
         let options = SimpleFileOptions::default().last_modified_time(time_of(info.mtime())).unix_permissions(info.mode() & 0o777).system(System::Unix);
-        if info.is_dir() {
+        // A link of a server looks like a folder
+        let link = if may_be_link { links::target(path) } else { Ok(None) };
+        let link = match link {
+            Ok(link) => link.filter(|_| !info.is_file()),
+            Err(e) => return self.skip(path, e),
+        };
+        if info.is_dir() && link.is_none() {
             return self.add_folder(path, name, options);
         }
-        if info.is_symlink() {
-            let result = std::fs::read_link(path).map_err(Error::from).and_then(|to| self.zip.add_symlink(name, to.to_string_lossy(), options).map_err(error_of));
+        if let Some(link) = link.map(Ok).or_else(|| info.is_symlink().then(|| std::fs::read_link(path).map_err(Error::from))) {
+            let result = link.and_then(|to| self.zip.add_symlink(name, to.to_string_lossy(), options).map_err(error_of));
             return self.note(path, result);
         }
         if !info.is_file() {
@@ -147,14 +154,14 @@ impl Packing<'_> {
     fn add_folder(&mut self, path: &Path, name: &str, options: SimpleFileOptions) -> Result<()> {
         let result = self.zip.add_directory(name, options).map_err(error_of);
         self.note(path, result)?;
-        let mut inside: Vec<_> = match open_dir(path).and_then(|mut dir| entries(&mut dir).map(|e| Ok(e?.0)).collect::<Result<Vec<_>>>()) {
-            Ok(names) => names.into_iter().map(|n| (OsStr::from_bytes(n.to_bytes()).to_os_string(), Vec::new())).collect(),
+        let mut inside: Vec<_> = match open_dir(path).and_then(|mut dir| links::inside(path, &mut dir).into_iter().collect::<Result<Vec<_>>>()) {
+            Ok(names) => names.into_iter().map(|(n, kind)| (OsStr::from_bytes(n.to_bytes()).to_os_string(), Vec::new(), kind)).collect(),
             Err(e) => return self.skip(path, e),
         };
-        inside.iter_mut().for_each(|(name, key)| sort_key(&name.to_string_lossy(), key));
+        inside.iter_mut().for_each(|(name, key, _)| sort_key(&name.to_string_lossy(), key));
         inside.sort_by(|a, b| a.1.cmp(&b.1));
-        for (child, _) in inside {
-            self.add(&path.join(&child), &format!("{name}/{}", child.to_string_lossy()))?;
+        for (child, _, kind) in inside {
+            self.add(&path.join(&child), &format!("{name}/{}", child.to_string_lossy()), kind == FileType::Symlink)?;
         }
         Ok(())
     }

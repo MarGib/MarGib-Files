@@ -149,7 +149,7 @@ impl App {
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
             let title = if shown < list.len() { t("More…") } else { t("Fewer") };
             line.append(&label(title, "small"));
-            self.row(&line, "", |app, _| {
+            self.row(&line, "", None, |app, _| {
                 app.mine.shows_all.set(!app.mine.shows_all.get());
                 app.build_sidebar();
             });

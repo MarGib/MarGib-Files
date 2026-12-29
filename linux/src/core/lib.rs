@@ -13,6 +13,7 @@ pub mod folder;
 pub mod git;
 pub mod history;
 pub mod lines;
+pub mod links;
 pub mod manual;
 pub mod metadata;
 pub mod names;
