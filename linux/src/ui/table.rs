@@ -2,7 +2,7 @@
 
 use super::icons::Icon;
 use gtk::prelude::*;
-use gtk::{gdk, gio, glib};
+use gtk::{Widget, gdk, gio, glib};
 use margib_core::theme::Kind;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -202,7 +202,25 @@ impl Table {
 
     /// Enter or a double click on a row.
     pub fn on_open(&self, run: impl Fn(usize) + 'static) {
-        self.view.connect_activate(move |_, row| run(row as usize));
+        let run = Rc::new(run);
+        let own = run.clone();
+        self.view.connect_activate(move |_, row| own(row as usize));
+        // The first click brings a half hidden row into view. The row has moved then, and by itself it would not take
+        // the second click for a double one.
+        let clicks = gtk::GestureClick::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
+        let selection = self.selection.downgrade();
+        clicks.connect_pressed(move |clicks, count, x, y| {
+            let mut above = std::iter::successors(clicks.widget().and_then(|v| v.pick(x, y, gtk::PickFlags::DEFAULT)), Widget::parent);
+            let is_on_row = above.find(|w| w.css_name() == "row" || w.is::<gtk::CheckButton>()).is_some_and(|w| !w.is::<gtk::CheckButton>());
+            if count == 2
+                && is_on_row
+                && let Some(chosen) = selection.upgrade().map(|s| s.selection()).filter(|s| s.size() == 1)
+            {
+                clicks.set_state(gtk::EventSequenceState::Claimed);
+                run(chosen.nth(0) as usize);
+            }
+        });
+        self.view.add_controller(clicks);
     }
 
     /// Space on a row; the table would only select it.
