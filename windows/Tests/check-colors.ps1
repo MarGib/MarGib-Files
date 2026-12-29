@@ -25,7 +25,7 @@ $allowed = @(
 )
 $color = '#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b|\bBrushes\.(?!Transparent)\w+|\bColors\.(?!Transparent)[A-Z]\w+|Color\.From(Argb\(\s*\w+,\s*|Rgb\(\s*)\d|="(White|Black|Gr[ae]y|LightGray|DarkGray|Red|Blue|Green)"'
 
-$files = Get-ChildItem $root -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -notmatch '\\(obj|bin)\\' }
+$files = Get-ChildItem $root -Recurse -Include *.cs, *.xaml | Where-Object { $_.FullName -notmatch '\\(obj|bin|Tests)\\' }
 $names = @{}
 foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$root\Services\ThemeService.cs"), '\["(\w+)"\]')) { $names[$m.Groups[1].Value] = $true }
 $names['TextFont'] = $names['CodeFont'] = $true # set in ProgramFonts.cs

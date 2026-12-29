@@ -45,11 +45,19 @@ internal static class CopyService
         return Put(data, cut: false) ?? Done;
     }
 
+    /// <summary>The paths as a window for opening files takes them.</summary>
+    public static string Paths(IReadOnlyList<string> paths)
+    {
+        var data = new DataObject();
+        data.SetText(paths.Count == 1 ? paths[0] : string.Join(" ", paths.Select(p => $"\"{p}\"")));
+        return Put(data) ?? Done;
+    }
+
     /// <summary>What the picture shows, in its full size, without its name and the data of the camera.</summary>
     public static async Task<string> ImageAsync(string path) =>
         await Task.Run(() => ImageOf(path)) is { } data ? Put(data) ?? Done : T("There is no preview for this kind of file.");
 
-    private static string Done => T("Copied. Paste with {0}", "Ctrl+V");
+    internal static string Done => T("Copied. Paste with {0}", "Ctrl+V");
 
     internal static DataObject? ImageOf(string path)
     {

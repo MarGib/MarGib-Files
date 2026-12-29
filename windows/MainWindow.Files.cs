@@ -199,6 +199,17 @@ public partial class MainWindow
         ShowToast(await copying);
     }
 
+    /// <summary>One file from a server or a phone is fetched first; more of them have to be copied here by the user.</summary>
+    private async Task ShareAsync()
+    {
+        var items = GetSelectedItems(ActiveGrid).Where(i => !i.IsParentEntry).ToList();
+        if (items.Count == 0) return;
+        var place = ActiveTab.Place;
+        if (place != null && (items.Count > 1 || items[0].IsDirectory)) { ShowToast(T("Copy the files to this computer first.")); return; }
+        var paths = place == null ? items.ConvertAll(i => i.FullPath) : await FetchFromPlaceAsync(this, place, items[0]) is { } file ? new List<string> { file } : null;
+        if (paths != null) Controls.SharePanel.Show(this, null, paths, place != null, false, ShowToast);
+    }
+
     private async Task PasteFromClipboardAsync(bool move)
     {
         string[] paths;

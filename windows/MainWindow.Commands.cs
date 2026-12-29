@@ -100,6 +100,7 @@ public partial class MainWindow
         Add("quickLook", "Quick Look", "Space", () => BtnQuickLook_Click(this, none), notWhileTyping: true);
         Add("view", "View", "F3", () => BtnQuickLook_Click(this, none));
         Add("edit", "Edit Text", "F4", () => BtnF4Edit_Click(this, none));
+        Add("share", "Share…", "Ctrl+Shift+S", () => _ = ShareAsync());
         Add("copyToOther", "Copy to Other Panel", "F5", () => StartTransferAsync(false));
         Add("moveToOther", "Move to Other Panel", "F6", () => StartTransferAsync(true));
         Add("rename", "Rename…", "F2", () => (IsOnDiskOrServer(ActiveTab) && GetSelectedItems(ActiveGrid).Count > 1 ? (RoutedEventHandler)BtnMultiRename_Click : BtnF2Rename_Click)(this, none)); // one name in its own window, many by one rule
@@ -238,7 +239,7 @@ public partial class MainWindow
     {
         TopMenu.Items.Clear();
         Top("File",
-            "newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "-",
+            "newTab", "newFolder", "newFile", "-", "openSelected", "quickLook", "view", "edit", "share", "-",
             "copyToOther", "moveToOther", "rename", "duplicate", TagMenu(), "-",
             Group("pack", "Archive and Encryption", "pack", "unpack", "browseArchive", "-", "splitFile", "joinFiles", "-", "encrypt", "decrypt"),
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
@@ -472,7 +473,7 @@ public partial class MainWindow
             menu.Items.Clear();
             bool any = grid.SelectedItem is { IsParentEntry: false };
             if (!any) { Fill(menu, "newFile", "newFolder", "paste", "-", "terminalHere", "refresh"); AddSymbols(menu); return; }
-            Fill(menu, "openSelected", "quickLook", "edit", "-");
+            Fill(menu, "openSelected", "quickLook", "edit", "share", "-");
             menu.Items.Add(Renamed("copyToOther", isLeft ? "Copy to Right Panel →" : "← Copy to Left Panel"));
             menu.Items.Add(Renamed("moveToOther", isLeft ? "Move to Right Panel →" : "← Move to Left Panel"));
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");

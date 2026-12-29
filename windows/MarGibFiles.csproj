@@ -39,7 +39,8 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Resource Include="Assets\app.ico" />
-    <!-- Parts of Windows 10 and later: drawing pages of PDF files. Nothing is copied next to the program. -->
+    <!-- Parts of Windows 10 and later: drawing pages of PDF files, and its window for sharing. Nothing is copied next to the program. -->
+    <Reference Include="Windows.ApplicationModel" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.ApplicationModel.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Data" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Data.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Foundation" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Foundation.winmd" IsWinMDFile="true" Private="false" />
     <Reference Include="Windows.Storage" HintPath="$(SystemRoot)/System32/WinMetadata/Windows.Storage.winmd" IsWinMDFile="true" Private="false" />

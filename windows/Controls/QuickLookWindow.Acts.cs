@@ -415,5 +415,6 @@ internal sealed partial class QuickLookWindow
 
     // ── Sharing ──
 
-    private void Share(bool byMail) { }
+    private void Share(bool byMail) =>
+        SharePanel.Show(this, _bar.Share.IsVisible ? _bar.Share : null, new[] { _shown.Path }, IsFetched(_shown.Path), byMail, text => _bar.Say(text));
 }

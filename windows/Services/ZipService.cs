@@ -32,8 +32,9 @@ public static class ZipService
     /// Packs files and folders, also from different places. They lie side by side in the archive; those that
     /// share a name keep their folders. The archive gets its name only when it is complete.
     /// </summary>
+    /// <param name="isKept">False for an archive that is deleted by itself, so there is nothing to undo.</param>
     /// <returns>What had to be left out, with the reason.</returns>
-    public static List<string> Pack(List<string> paths, string target)
+    public static List<string> Pack(List<string> paths, string target, bool isKept = true)
     {
         // The same file can be listed twice, once by itself and once inside a chosen folder
         var chosen = paths.Select(p => p.TrimEnd('\\')).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -62,7 +63,7 @@ public static class ZipService
             File.Move(part, target);
             var made = new UndoAction { Title = $"{T("Pack to ZIP")}: {Path.GetFileName(target)}" };
             made.Steps.Add(new UndoStep { Kind = UndoStepKind.Made, To = target });
-            HistoryService.Record(made);
+            if (isKept) HistoryService.Record(made);
         }
         catch
         {

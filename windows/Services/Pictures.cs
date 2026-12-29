@@ -107,7 +107,7 @@ internal sealed class PdfFile
         catch (Exception) { return null; }
     }
 
-    private static T Wait<T>(IAsyncOperation<T> operation)
+    internal static T Wait<T>(IAsyncOperation<T> operation)
     {
         using var done = new ManualResetEventSlim();
         operation.Completed = (_, _) => done.Set();
