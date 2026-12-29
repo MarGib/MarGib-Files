@@ -50,6 +50,23 @@ fn links_to_folders_are_never_entered() {
     assert!(here.join("tree/a/b/file").exists() && !server.join("into/tree").exists());
     is_safe();
 
+    // The same folder under another path
+    for moves in [true, false] {
+        fs::create_dir_all(server.join("into/precious")).unwrap();
+        let door = server.join("into/door");
+        links::make(&Path::new("..").join("precious"), &door).unwrap();
+        copy(&door.join("inside/file"), &server.join("precious/inside"), moves);
+        is_safe();
+        copy(&door.join("inside"), &server.join("precious"), moves);
+        is_safe();
+        // A link and the file that it leads to
+        links::make(Path::new("../precious/inside/file"), &server.join("into/file")).unwrap();
+        copy(&server.join("into/file"), &server.join("precious/inside"), moves);
+        is_safe();
+        files::delete(&server.join("into"), &Cancel::default()).unwrap();
+        is_safe();
+    }
+
     let tree = make(&server);
     files::delete(&tree.join("far"), &Cancel::default()).unwrap();
     is_safe();

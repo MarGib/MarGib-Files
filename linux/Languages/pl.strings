@@ -600,6 +600,7 @@
 "The chosen folders have no such files from this time." = "W wybranych folderach nie ma takich plików z tego okresu.";
 "The computer does not fall asleep while files are being copied." = "Komputer nie zaśnie, dopóki pliki się kopiują.";
 "The connection ended before the whole file arrived." = "Połączenie zakończyło się, zanim dotarł cały plik.";
+"The connection was lost. The file is safe, but it may be called now: {0}" = "Połączenie zostało zerwane. Plik jest bezpieczny, ale może teraz nazywać się: {0}";
 "The contents of common folders ({0}) were not compared. Synchronizing does that." = "Zawartości wspólnych folderów ({0}) nie porównano. Zrobi to synchronizacja.";
 "The copy differs from the file on the phone." = "Kopia różni się od pliku w telefonie.";
 "The copy differs from the original. The original was kept." = "Kopia różni się od oryginału. Oryginał został zachowany.";

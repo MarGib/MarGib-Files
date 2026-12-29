@@ -2,7 +2,8 @@
 
 use crate::disks::{is_built_in, is_near};
 use crate::folder::entries;
-use crate::names::exists;
+use crate::names::{exists, free_name};
+use crate::text::tf;
 use crate::{Cancel, Error, Result, fail, links};
 use rustix::fs::{Advice, AtFlags, CWD, Dir, FileType, Mode, OFlags, RenameFlags, Timespec, Timestamps, XattrFlags};
 use rustix::io::Errno;
@@ -300,6 +301,22 @@ pub fn is_same_file(a: &Path, b: &Path) -> bool {
     let lower = |p: &Path| p.file_name().map(|n| n.to_string_lossy().to_lowercase());
     let folder = |p: &Path| p.parent().and_then(|f| f.metadata().ok()).map(|m| (m.dev(), m.ino()));
     x.nlink() == 1 || x.is_dir() || (folder(a) == folder(b) && lower(a) == lower(b))
+}
+
+/// Whether both paths are one file although the system does not know it, as through a link on a server. The second
+/// one gets another name for a moment, and then the first one is gone as well.
+pub fn is_hidden_same(a: &Path, b: &Path) -> Result<bool> {
+    let aside = free_name(b);
+    let answer = rename(b, &aside).and_then(|()| links::is_there(a));
+    // The connection can break at any point, so the server says whether the name is back
+    for _ in 0..30 {
+        match links::is_there(&aside) {
+            Ok(false) => return answer.map(|there| !there),
+            Ok(true) if rename(&aside, b).is_ok() => {}
+            _ => std::thread::sleep(Duration::from_secs(1)),
+        }
+    }
+    Err(Error::Text(tf("The connection was lost. The file is safe, but it may be called now: {0}", &[&aside.display()])))
 }
 
 /// Whether reading it could wait forever.

@@ -46,6 +46,15 @@ pub fn target(path: &Path) -> Result<Option<PathBuf>> {
     Ok(is_link(&info).then(|| info.symlink_target().unwrap_or_default()))
 }
 
+/// Asks the server itself, because the system remembers its files for a moment.
+pub fn is_there(path: &Path) -> Result<bool> {
+    let Some(file) = on_server(path)? else { return Ok(path.symlink_metadata().is_ok()) };
+    match file.query_info("standard::name", OWN, NOTHING) {
+        Err(e) if e.matches(gio::IOErrorEnum::NotFound) => Ok(false),
+        answer => answer.map(|_| true).map_err(error),
+    }
+}
+
 /// The names in an open folder with their types. A link is always a link here.
 pub fn inside(folder: &Path, dir: &mut Dir) -> Vec<Result<(CString, FileType)>> {
     let list = |file: gio::File| Ok(file.enumerate_children(ASKED, OWN, NOTHING).map_err(error)?.map(|info| named(info.map_err(error)?)).collect());
