@@ -5,6 +5,7 @@
 "A disk that you connect now appears here by itself." = "现在连接的磁盘会自动显示在这里。";
 "a file on one side, a folder on the other" = "一侧是文件，另一侧是文件夹";
 "A file with this name has appeared in the meantime." = "在此期间出现了同名文件。";
+"A file with this name is already here." = "这里已有同名文件。";
 "A folder cannot be put inside itself." = "无法将文件夹放入其自身中。";
 "A name cannot contain “/”." = "名称不能包含“/”。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新的提交会撤回“{0}”所做的全部更改。两者都保留在历史中。";
@@ -23,6 +24,7 @@
 "After" = "更改后";
 "After: {0}" = "之后：{0}";
 "After|version" = "之后";
+"Album" = "专辑";
 "All Branches" = "所有分支";
 "All Branches…" = "所有分支…";
 "All changes ({0})" = "所有更改 ({0})";
@@ -41,6 +43,7 @@
 "already on the server" = "已在服务器上";
 "Already there" = "已存在";
 "also from before a file was renamed|git" = "包括文件重命名之前的";
+"Also rename: {0}" = "同时重命名：{0}";
 "always with a commit of its own|git" = "总是单独生成一个提交";
 "and {0} more" = "还有 {0} 个";
 "Another command is still running." = "另一个命令仍在运行。";
@@ -56,6 +59,7 @@
 "Appearance" = "外观";
 "Archive and Encryption" = "压缩与加密";
 "Arriving" = "传入";
+"Artist" = "艺术家";
 "As on the phone" = "与手机相同";
 "as one change that is not recorded yet|git" = "作为一个尚未提交的更改";
 "As {0}, {1}" = "身份：{0}，{1}";
@@ -103,6 +107,7 @@
 "Camera" = "相机";
 "Camera make" = "相机制造商";
 "Camera model" = "相机型号";
+"Camera or phone" = "相机或手机";
 "Cancel" = "取消";
 "Cancel transfer" = "取消传输";
 "Cancel transfer and quit" = "取消传输并退出";
@@ -203,6 +208,7 @@
 "Coordinates" = "坐标";
 "Copied" = "已复制";
 "Copied and verified" = "已复制并验证";
+"Copied to {0}: {1}" = "已复制到 {0}：{1}";
 "Copied, but not verified." = "已复制，但未验证。";
 "Copied." = "已复制。";
 "Copied. Paste with {0}" = "已复制。按 {0} 粘贴";
@@ -249,6 +255,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "已剪切：{0}。按 Ctrl+V 粘贴。";
 "Dark" = "深色";
 "Dark Ocean" = "深海";
+"Data rate" = "码率";
 "Date taken" = "拍摄日期";
 "Date, newest first" = "日期，最新的在前";
 "Date, oldest first" = "日期，最早的在前";
@@ -370,6 +377,7 @@
 "Fewer" = "收起";
 "File" = "文件";
 "File list" = "文件列表";
+"Files" = "文件";
 "Files are still being copied." = "文件仍在复制中。";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "只有设为“文件传输”的 Android 手机才能删除文件。";
 "Files deleted over the cable do not go to the Trash of the phone." = "通过数据线删除的文件不会进入手机的回收站，无法恢复。";
@@ -418,10 +426,12 @@
 "Format XML" = "格式化 XML";
 "Forward" = "前进";
 "Found: {0}" = "已找到：{0}";
+"Frames" = "帧";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由软件：您可以将其用于任何目的，查看和修改其代码，并以相同的许可证再分发。不提供任何担保。";
 "Free {0}" = "可用 {0}";
 "Freed on the phone" = "手机上将释放的空间";
 "Frees {0}. The program asks once more before it deletes anything." = "将释放 {0}。删除任何内容之前，程序会再次询问。";
+"Frequency" = "采样率";
 "From" = "开始日期";
 "from all servers|git" = "从所有服务器";
 "from another version|git" = "从其他版本";
@@ -434,6 +444,7 @@
 "FTP, FTPS and SFTP Sites…" = "FTP、FTPS 和 SFTP 站点…";
 "Full screen (F)" = "全屏 (F)";
 "Gallery with a cloud" = "带云端的图库";
+"Genre" = "流派";
 "get commits and take them over|git" = "获取提交并合并";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "Git 已在管理此文件，仅忽略不会有任何变化。要让 Git 停止管理它吗？文件会留在磁盘上，下一次提交会将其从仓库中移除。";
 "Git Command" = "git 命令";
@@ -492,6 +503,7 @@
 "I do not trust it" = "我不信任";
 "I Have an SSH Key" = "我有 SSH 密钥";
 "I trust it" = "我信任";
+"Ideas:" = "建议：";
 "Identifier copied." = "已复制标识符。";
 "Identifier or Name…" = "标识符或名称…";
 "Identifier, Branch or Tag" = "标识符、分支或标签";
@@ -541,9 +553,11 @@
 "Keyboard Shortcuts" = "键盘快捷键";
 "Keys" = "按键";
 "Keys on GitHub" = "GitHub 上的密钥";
+"Keywords" = "关键词";
 "Kind" = "种类";
 "Language" = "语言";
 "Language:" = "语言：";
+"Languages of the sound" = "音轨语言";
 "Large file, without colors" = "文件较大，不显示颜色";
 "Large file, {0}. GitHub takes up to 100 MB." = "大文件，{0}。GitHub 最多接受 100 MB。";
 "large repository" = "大型仓库";
@@ -555,6 +569,7 @@
 "Leave one copy in every group." = "每组请保留一份。";
 "Leave Out" = "去掉";
 "Left panel" = "左侧面板";
+"Length" = "时长";
 "Lens" = "镜头";
 "letters" = "字母键";
 "Light" = "浅色";
@@ -570,8 +585,10 @@
 "Link copied." = "已复制链接。";
 "Link copied. It will work after you send your commits." = "已复制链接。推送提交后链接才会生效。";
 "Links that were skipped: {0}" = "已跳过的链接：{0}";
+"List of files (L)" = "文件列表 (L)";
 "list or change servers|git" = "查看或更改服务器";
 "list, create or delete branches|git" = "查看、新建或删除分支";
+"Location" = "位置";
 "Log In to GitHub…" = "登录 GitHub…";
 "Log In with the Browser" = "通过浏览器登录";
 "Logging in did not work." = "登录失败。";
@@ -609,7 +626,9 @@
 "Minimize" = "最小化";
 "missing on the other side" = "另一侧缺失";
 "Modified" = "修改日期";
+"modified {0}" = "修改于 {0}";
 "Month" = "月";
+"More" = "更多";
 "more working folders for one repository|git" = "一个仓库使用多个工作文件夹";
 "More…" = "更多…";
 "Move" = "移动";
@@ -624,11 +643,13 @@
 "Move to Right Panel →" = "移到右侧面板 →";
 "Move to the Trash: {0}?" = "要将 {0} 移到回收站吗？";
 "Move to Trash" = "移到回收站";
+"Move to {0}" = "移动到 {0}";
 "Move {0} onto It…" = "将 {0} 移到其上…";
 "Move:" = "移动：";
 "Moved onto {0}." = "已移到 {0} 之上。";
 "Moved to the Trash: {0}" = "已移到回收站：{0}";
 "Moved to Trash: {0}" = "已移到回收站：{0}";
+"Moved to {0}: {1}" = "已移动到 {0}：{1}";
 "moving a branch|undo" = "移动分支";
 "Music" = "音乐";
 "Mute (M)" = "静音 (M)";
@@ -648,6 +669,7 @@
 "New Folder" = "新建文件夹";
 "New folder" = "新建文件夹";
 "New Folder…" = "新建文件夹…";
+"New name" = "新名称";
 "New Repository" = "新建仓库";
 "New Tab" = "新建标签页";
 "New Tag" = "新建标签";
@@ -658,7 +680,11 @@
 "Next" = "下一个";
 "Next Conflict" = "下一个冲突";
 "Next difference" = "下一处差异";
+"Next file (N)" = "下一个文件 (N)";
+"Next film (N)" = "下一个视频 (N)";
+"Next photo (N)" = "下一张照片 (N)";
 "Next Tab" = "下一个标签页";
+"Next track (N)" = "下一首 (N)";
 "Next|found" = "下一个";
 "No branches yet" = "尚无分支";
 "no changes" = "没有更改";
@@ -782,6 +808,7 @@
 "Plain FTP sends passwords unencrypted." = "普通 FTP 会以未加密方式发送密码。";
 "Plain Text" = "纯文本";
 "Play / pause (Space)" = "播放／暂停 (空格键)";
+"Play the Next Track Afterwards" = "接着播放下一首";
 "Port:" = "端口：";
 "Position|playback" = "位置";
 "Postponed to the end: {0}. The program tries them again." = "推迟到最后的文件：{0}。程序会再次尝试。";
@@ -790,7 +817,11 @@
 "Press Space to see what is inside." = "按空格键查看其中内容。";
 "Previous" = "上一个";
 "Previous difference" = "上一处差异";
+"Previous file (B)" = "上一个文件 (B)";
+"Previous film (B)" = "上一个视频 (B)";
+"Previous photo (B)" = "上一张照片 (B)";
 "Previous Tab" = "上一个标签页";
+"Previous track (B)" = "上一首 (B)";
 "Probably files with a conflict: {0}" = "可能有冲突的文件：{0}";
 "Program: {0}" = "程序：{0}";
 "Protocol:" = "协议：";
@@ -813,6 +844,7 @@
 "Put in Order" = "整理";
 "Put Unsent Commits in Order" = "整理未推送的提交";
 "Putting changes aside…" = "正在搁置更改…";
+"Quality" = "音质";
 "Quick Look" = "快速查看";
 "Quit" = "退出";
 "Quitting cancels the transfer. Files copied so far stay." = "退出会取消传输。已复制的文件会保留。";
@@ -824,6 +856,8 @@
 "Reason" = "原因";
 "Recent Descriptions" = "最近的描述";
 "record the chosen changes|git" = "提交所选更改";
+"Recorded" = "录制时间";
+"recorded {0}" = "录制于 {0}";
 "Red" = "红色";
 "Redo" = "重做";
 "Red|icons" = "红色";
@@ -841,11 +875,13 @@
 "Remove Spaces at Line Ends" = "删除行尾空格";
 "Remove This Folder from Bookmarks" = "从书签中移除此文件夹";
 "Rename" = "重命名";
+"Rename (F2)" = "重命名 (F2)";
 "rename a branch|git" = "重命名分支";
 "Rename many files" = "批量重命名";
 "Rename Many Files…" = "批量重命名…";
 "rename or move a file|git" = "重命名或移动文件";
 "renamed" = "已重命名";
+"Renamed." = "已重命名。";
 "Renamed: {0}" = "已重命名：{0}";
 "Rename|many" = "批量重命名";
 "Rename…" = "重命名…";
@@ -893,6 +929,7 @@
 "Same text with other line ends: {0}" = "文本相同但换行符不同：{0}";
 "Samurai" = "武士";
 "Save" = "保存";
+"Save and Next" = "保存并继续";
 "Save anyway" = "仍然保存";
 "Save as UTF-8" = "保存为 UTF-8";
 "Save Changes as Patch" = "将更改保存为补丁";
@@ -900,6 +937,7 @@
 "Save changes to “{0}”?" = "要保存对“{0}”的更改吗？";
 "Save This Version As" = "此版本另存为";
 "Save This Version As…" = "此版本另存为…";
+"saved in the file" = "已保存在文件中";
 "Saved: {0}" = "已保存：{0}";
 "Save…" = "保存…";
 "Saving replaces those changes." = "保存会覆盖那些更改。";
@@ -938,7 +976,9 @@
 "Servers" = "服务器";
 "Settings…" = "设置…";
 "Should these files really be committed? After a push, others can see them." = "确定要提交这些文件吗？推送后其他人就能看到它们。";
+"Show" = "显示";
 "show a commit or a file in a version|git" = "显示提交或某版本的文件";
+"Show All" = "全部显示";
 "Show All ({0})" = "全部显示 ({0})";
 "Show all, not only {0}" = "显示全部，而不仅是 {0}";
 "Show Also in History" = "同时在历史记录中显示";
@@ -988,6 +1028,7 @@
 "Sort Lines A to Z" = "按 A 到 Z 排序行";
 "Sort Lines Z to A" = "按 Z 到 A 排序行";
 "Sort new folders by:" = "新文件夹的排序方式：";
+"Sound" = "声音";
 "Sound: {0}" = "声音：{0}";
 "Spaces to Tabs" = "空格转换为制表符";
 "Space|key" = "空格";
@@ -1007,6 +1048,7 @@
 "Subtitles 0.5 s later (H)" = "字幕延后 0.5 秒 (H)";
 "Subtitles and languages (C)" = "字幕和语言 (C)";
 "Subtitles from a file…" = "从文件加载字幕…";
+"Subtitles inside" = "内嵌字幕";
 "Subtitles shifted by {0} s" = "字幕偏移 {0} 秒";
 "Swap Panels" = "交换面板";
 "Swap the versions" = "互换两个版本";
@@ -1030,6 +1072,7 @@
 "Take Over to the Current Branch…" = "取用到当前分支…";
 "Take the Other" = "采用对方的";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "请从地址中去掉密码。Git 会把它保存在任何人都能读取的文件中，需要时 Git 会自行询问。";
+"taken {0}" = "拍摄于 {0}";
 "Terminal" = "终端";
 "Terminal Here" = "在此处打开终端";
 "Text" = "文本";
@@ -1092,6 +1135,7 @@
 "The identifier of a commit, or the name of a branch or a tag:" = "提交的标识符，或者分支或标签的名称：";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "已安装的 Git ({0}) 版本过旧。需要 {1} 或更高版本。";
 "The largest files:" = "最大的文件：";
+"The last change was made outside of this window. Undo it in the panel." = "上一次更改不是在此窗口中进行的。请在面板中撤销。";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "上次安装被中断。要完成安装，请打开终端并输入以下命令：";
 "The last operation was interrupted." = "上一次操作被中断。";
 "The link leads out of the folder, so it was not copied." = "链接指向文件夹之外，因此未复制。";
@@ -1100,6 +1144,7 @@
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "最新的在最上面。拖动提交即可移动，也可以按 Alt+↑ 和 Alt+↓。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "现在复制最早的文件，直到 {0}（{1}）。其余的可在另一个磁盘上完成。";
 "The Other Everywhere" = "全部采用对方的";
+"The other panel shows the same folder." = "另一个面板显示的是同一个文件夹。";
 "The Other|side" = "对方的";
 "The passwords differ." = "两次输入的密码不一致。";
 "The phone did not answer in time." = "手机未及时响应。";
@@ -1203,6 +1248,8 @@
 "This disk is still in use." = "此磁盘仍在使用中。";
 "This file has {0} and has to be fetched from the phone first." = "此文件大小为 {0}，需要先从手机获取。";
 "This file has {0}. Copy it to the computer first (F5)." = "此文件大小为 {0}。请先将其复制到计算机 (F5)。";
+"This file is being copied now." = "正在复制此文件。";
+"This file is no longer here." = "此文件已不在这里。";
 "This folder already belongs to a repository: {0}" = "此文件夹已属于一个仓库：{0}";
 "This folder belongs to another user, so Git does not open it." = "此文件夹属于其他用户，因此 Git 不会打开它。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "此文件夹属于其他用户，因此 Git 不会打开它。如果您信任它，请在终端中运行以下命令：";
@@ -1241,6 +1288,7 @@
 "throw changes away|git" = "放弃更改";
 "Tidy Up" = "整理";
 "tidying up commits|undo" = "整理提交";
+"Title" = "标题";
 "Title Case" = "单词首字母大写";
 "To" = "结束日期";
 "To add codecs, open Terminal and enter this command:" = "要添加编解码器，请打开终端并输入以下命令：";
@@ -1251,12 +1299,14 @@
 "Toolbar Icons" = "工具栏图标";
 "Toolbar icons:" = "工具栏图标：";
 "Tooltip delay:" = "工具提示延迟：";
+"Track" = "音轨号";
 "Transfers" = "传输";
 "Trusted: {0}" = "受信任：{0}";
 "Try it once in the terminal, where Git can ask you:" = "请在终端中试一次，Git 可以在那里询问您：";
 "Two commits can be compared: click them with the right button." = "可以比较两个提交：请用右键点击它们。";
 "Two files would be named {0}." = "两个文件将使用相同的名称“{0}”。";
 "type a command, for example status or log" = "输入命令，例如 status 或 log";
+"Type a name." = "请输入名称。";
 "Typing filters the list" = "键入时过滤列表";
 "Ubuntu cannot play this file by itself." = "Ubuntu 本身无法播放此文件。";
 "Undo" = "撤销";
@@ -1280,11 +1330,13 @@
 "Update and Restart" = "更新并重新启动";
 "UPPERCASE" = "全部大写";
 "Use this disk" = "使用此磁盘";
+"Use: {0}" = "使用：{0}";
 "User:" = "用户：";
 "Verified copy" = "经验证的副本";
 "Verify .sha256 Manifest" = "验证 .sha256 校验清单";
 "Verify the copies again" = "重新验证副本";
 "Verifying the copy" = "正在验证副本";
+"Video codec" = "视频编解码器";
 "Videos" = "视频";
 "Videos|folder" = "视频";
 "Videos only" = "仅视频";
@@ -1366,6 +1418,7 @@
 "{0} of {1} files, {2} of {3}" = "{0}/{1} 个文件，{2}/{3}";
 "{0} of {1} names change" = "{1} 个名称中有 {0} 个会更改";
 "{0} on GitHub" = "GitHub 上的 {0}";
+"{0} per second" = "每秒 {0}";
 "{0} short" = "还差 {0}";
 "{0} stays free on the disk." = "磁盘上将剩余 {0} 可用空间。";
 "{0} when {1} began" = "创建 {1} 时的 {0}";

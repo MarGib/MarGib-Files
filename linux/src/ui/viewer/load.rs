@@ -44,8 +44,8 @@ impl Viewer {
         };
         let mut path = shown.path();
         if let Some((folder, item, size, is_gone)) = far {
-            if is_gone {
-                return self.show_nothing(shown, t("This file is no longer here."));
+            if is_gone && place::of(&path).is_some() {
+                return self.show_missing(shown);
             }
             if let Some(item) = item.filter(|_| place::of(&path).is_some()) {
                 let Some(local) = self.app.local_file(&folder, item, true).await else {
@@ -76,7 +76,7 @@ impl Viewer {
                 self.describe("");
                 self.show_folder(shown).await;
             }
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => self.show_nothing(shown, t("This file is no longer here.")),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => self.show_missing(shown),
             _ => {
                 self.describe("");
                 self.show_file(shown, edit).await;
@@ -395,6 +395,11 @@ impl Viewer {
         self.clear_deck();
         self.set_body(shown, &self.about(shown, why));
         self.show_place();
+    }
+
+    fn show_missing(self: &Rc<Self>, shown: &Shown) {
+        shown.is_missing.set(true);
+        self.show_nothing(shown, t("This file is no longer here."));
     }
 
     /// Photos from phones need a package of the system.

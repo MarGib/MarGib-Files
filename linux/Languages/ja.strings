@@ -5,6 +5,7 @@
 "A disk that you connect now appears here by itself." = "ここで接続したディスクは自動的に表示されます。";
 "a file on one side, a folder on the other" = "片方はファイル、もう片方はフォルダー";
 "A file with this name has appeared in the meantime." = "この間に同じ名前のファイルが作成されました。";
+"A file with this name is already here." = "同じ名前のファイルがすでにあります。";
 "A folder cannot be put inside itself." = "フォルダーをそれ自身の中に入れることはできません。";
 "A name cannot contain “/”." = "名前に「/」を含めることはできません。";
 "A new commit takes back everything that “{0}” has changed. The history keeps both." = "新しいコミットで「{0}」の変更をすべて打ち消します。履歴には両方が残ります。";
@@ -23,6 +24,7 @@
 "After" = "変更後";
 "After: {0}" = "次: {0}";
 "After|version" = "変更後";
+"Album" = "アルバム";
 "All Branches" = "すべてのブランチ";
 "All Branches…" = "すべてのブランチ…";
 "All changes ({0})" = "すべての変更 ({0})";
@@ -41,6 +43,7 @@
 "already on the server" = "サーバーに送信済み";
 "Already there" = "既存";
 "also from before a file was renamed|git" = "名前変更前の分も";
+"Also rename: {0}" = "これも名前を変更: {0}";
 "always with a commit of its own|git" = "必ず専用のコミットを作る";
 "and {0} more" = "ほか {0} 件";
 "Another command is still running." = "別のコマンドがまだ実行中です。";
@@ -56,6 +59,7 @@
 "Appearance" = "外観";
 "Archive and Encryption" = "圧縮と暗号化";
 "Arriving" = "コピー元";
+"Artist" = "アーティスト";
 "As on the phone" = "スマートフォンと同じ";
 "as one change that is not recorded yet|git" = "未コミットの 1 つの変更として";
 "As {0}, {1}" = "{0}としてコミット、{1}";
@@ -103,6 +107,7 @@
 "Camera" = "カメラ";
 "Camera make" = "カメラのメーカー";
 "Camera model" = "カメラの機種";
+"Camera or phone" = "カメラまたはスマートフォン";
 "Cancel" = "キャンセル";
 "Cancel transfer" = "転送をキャンセル";
 "Cancel transfer and quit" = "転送をキャンセルして終了";
@@ -203,6 +208,7 @@
 "Coordinates" = "座標";
 "Copied" = "コピーしました";
 "Copied and verified" = "コピーして検証済み";
+"Copied to {0}: {1}" = "{0} にコピーしました: {1}";
 "Copied, but not verified." = "コピーしましたが、未検証です。";
 "Copied." = "コピーしました。";
 "Copied. Paste with {0}" = "コピーしました。貼り付け: {0}";
@@ -249,6 +255,7 @@
 "Cut: {0}. Paste with Ctrl+V." = "切り取りました: {0}。Ctrl+Vで貼り付けます。";
 "Dark" = "ダーク";
 "Dark Ocean" = "深海";
+"Data rate" = "データ速度";
 "Date taken" = "撮影日";
 "Date, newest first" = "日付（新しい順）";
 "Date, oldest first" = "日付（古い順）";
@@ -370,6 +377,7 @@
 "Fewer" = "表示を減らす";
 "File" = "ファイル";
 "File list" = "ファイル一覧";
+"Files" = "ファイル";
 "Files are still being copied." = "ファイルをまだコピーしています。";
 "Files can be deleted only from an Android phone that is set to “File transfer”." = "ファイルを削除できるのは、「ファイル転送」に設定されたAndroidのスマートフォンだけです。";
 "Files deleted over the cable do not go to the Trash of the phone." = "ケーブル経由で削除したファイルは、スマートフォンのゴミ箱に入らず、元に戻せません。";
@@ -418,10 +426,12 @@
 "Format XML" = "XMLを整形";
 "Forward" = "進む";
 "Found: {0}" = "見つかった数: {0}";
+"Frames" = "フレーム";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "自由ソフトウェアです。目的を問わず使用でき、コードを調べ、変更し、同じライセンスで再配布できます。保証はありません。";
 "Free {0}" = "空き {0}";
 "Freed on the phone" = "スマートフォンで解放される容量";
 "Frees {0}. The program asks once more before it deletes anything." = "{0}を解放します。何かを削除する前に、プログラムがもう一度確認します。";
+"Frequency" = "周波数";
 "From" = "開始日";
 "from all servers|git" = "すべてのサーバーから";
 "from another version|git" = "別のバージョンから";
@@ -434,6 +444,7 @@
 "FTP, FTPS and SFTP Sites…" = "FTP、FTPS、SFTPサイト…";
 "Full screen (F)" = "全画面表示 (F)";
 "Gallery with a cloud" = "クラウド連携のギャラリー";
+"Genre" = "ジャンル";
 "get commits and take them over|git" = "コミットを取得して取り込む";
 "Git already keeps this file, so ignoring alone changes nothing. Should Git stop keeping it? The file stays on the disk, and the next commit removes it from the repository." = "このファイルはすでにGitで管理されているため、無視するだけでは何も変わりません。Gitでの管理をやめますか？ファイルはディスクに残り、次のコミットでリポジトリから削除されます。";
 "Git Command" = "git コマンド";
@@ -492,6 +503,7 @@
 "I do not trust it" = "信頼しない";
 "I Have an SSH Key" = "SSH鍵を使う";
 "I trust it" = "信頼する";
+"Ideas:" = "候補:";
 "Identifier copied." = "IDをコピーしました。";
 "Identifier or Name…" = "IDまたは名前…";
 "Identifier, Branch or Tag" = "ID、ブランチ、またはタグ";
@@ -541,9 +553,11 @@
 "Keyboard Shortcuts" = "キーボードショートカット";
 "Keys" = "キー";
 "Keys on GitHub" = "GitHubの鍵のページ";
+"Keywords" = "キーワード";
 "Kind" = "種類";
 "Language" = "言語";
 "Language:" = "言語:";
+"Languages of the sound" = "音声の言語";
 "Large file, without colors" = "大きなファイルのため色分けなし";
 "Large file, {0}. GitHub takes up to 100 MB." = "大きいファイル、{0}。GitHubの上限は100 MBです。";
 "large repository" = "大きなリポジトリ";
@@ -555,6 +569,7 @@
 "Leave one copy in every group." = "各グループに1つはコピーを残してください。";
 "Leave Out" = "外す";
 "Left panel" = "左のパネル";
+"Length" = "長さ";
 "Lens" = "レンズ";
 "letters" = "文字キー";
 "Light" = "ライト";
@@ -570,8 +585,10 @@
 "Link copied." = "リンクをコピーしました。";
 "Link copied. It will work after you send your commits." = "リンクをコピーしました。コミットをプッシュすると使えるようになります。";
 "Links that were skipped: {0}" = "省略したリンク: {0}";
+"List of files (L)" = "ファイル一覧 (L)";
 "list or change servers|git" = "サーバーの一覧と変更";
 "list, create or delete branches|git" = "ブランチの一覧、作成、削除";
+"Location" = "場所";
 "Log In to GitHub…" = "GitHubにログイン…";
 "Log In with the Browser" = "ブラウザでログイン";
 "Logging in did not work." = "ログインできませんでした。";
@@ -609,7 +626,9 @@
 "Minimize" = "最小化";
 "missing on the other side" = "反対側にありません";
 "Modified" = "変更日";
+"modified {0}" = "変更 {0}";
 "Month" = "月";
+"More" = "その他";
 "more working folders for one repository|git" = "1 つのリポジトリに複数の作業フォルダー";
 "More…" = "さらに表示…";
 "Move" = "移動";
@@ -624,11 +643,13 @@
 "Move to Right Panel →" = "右のパネルに移動 →";
 "Move to the Trash: {0}?" = "ゴミ箱に入れますか: {0}?";
 "Move to Trash" = "ゴミ箱に入れる";
+"Move to {0}" = "{0} に移動";
 "Move {0} onto It…" = "{0} をこの上に移す…";
 "Move:" = "移動:";
 "Moved onto {0}." = "{0} の上に移しました。";
 "Moved to the Trash: {0}" = "ゴミ箱に移動: {0}";
 "Moved to Trash: {0}" = "ゴミ箱に入れました: {0}";
+"Moved to {0}: {1}" = "{0} に移動しました: {1}";
 "moving a branch|undo" = "ブランチの移動";
 "Music" = "ミュージック";
 "Mute (M)" = "消音 (M)";
@@ -648,6 +669,7 @@
 "New Folder" = "新規フォルダー";
 "New folder" = "新規フォルダー";
 "New Folder…" = "新規フォルダー…";
+"New name" = "新しい名前";
 "New Repository" = "新しいリポジトリ";
 "New Tab" = "新規タブ";
 "New Tag" = "新規タグ";
@@ -658,7 +680,11 @@
 "Next" = "次へ";
 "Next Conflict" = "次の競合";
 "Next difference" = "次の相違点";
+"Next file (N)" = "次のファイル (N)";
+"Next film (N)" = "次の動画 (N)";
+"Next photo (N)" = "次の写真 (N)";
 "Next Tab" = "次のタブ";
+"Next track (N)" = "次の曲 (N)";
 "Next|found" = "次へ";
 "No branches yet" = "ブランチはまだありません";
 "no changes" = "変更なし";
@@ -782,6 +808,7 @@
 "Plain FTP sends passwords unencrypted." = "通常のFTPではパスワードが暗号化されずに送信されます。";
 "Plain Text" = "標準テキスト";
 "Play / pause (Space)" = "再生／一時停止 (スペース)";
+"Play the Next Track Afterwards" = "続けて次の曲を再生";
 "Port:" = "ポート:";
 "Position|playback" = "位置";
 "Postponed to the end: {0}. The program tries them again." = "後回しにしたファイル: {0}。プログラムがもう一度試します。";
@@ -790,7 +817,11 @@
 "Press Space to see what is inside." = "スペースキーを押すと中身を表示します。";
 "Previous" = "前へ";
 "Previous difference" = "前の相違点";
+"Previous file (B)" = "前のファイル (B)";
+"Previous film (B)" = "前の動画 (B)";
+"Previous photo (B)" = "前の写真 (B)";
 "Previous Tab" = "前のタブ";
+"Previous track (B)" = "前の曲 (B)";
 "Probably files with a conflict: {0}" = "競合しそうなファイル: {0}";
 "Program: {0}" = "プログラム: {0}";
 "Protocol:" = "プロトコル:";
@@ -813,6 +844,7 @@
 "Put in Order" = "整理";
 "Put Unsent Commits in Order" = "未送信のコミットを整理";
 "Putting changes aside…" = "変更を退避しています…";
+"Quality" = "品質";
 "Quick Look" = "クイックルック";
 "Quit" = "終了";
 "Quitting cancels the transfer. Files copied so far stay." = "終了すると転送がキャンセルされます。コピー済みのファイルは残ります。";
@@ -824,6 +856,8 @@
 "Reason" = "理由";
 "Recent Descriptions" = "最近の説明";
 "record the chosen changes|git" = "選んだ変更をコミット";
+"Recorded" = "録画日時";
+"recorded {0}" = "録画 {0}";
 "Red" = "レッド";
 "Redo" = "やり直す";
 "Red|icons" = "レッド";
@@ -841,11 +875,13 @@
 "Remove Spaces at Line Ends" = "行末の空白を削除";
 "Remove This Folder from Bookmarks" = "このフォルダーをブックマークから削除";
 "Rename" = "名前を変更";
+"Rename (F2)" = "名前を変更 (F2)";
 "rename a branch|git" = "ブランチ名を変更";
 "Rename many files" = "複数のファイル名を変更";
 "Rename Many Files…" = "複数のファイル名を変更…";
 "rename or move a file|git" = "ファイル名の変更、移動";
 "renamed" = "名前変更";
+"Renamed." = "名前を変更しました。";
 "Renamed: {0}" = "名前を変更しました: {0}";
 "Rename|many" = "一括変更";
 "Rename…" = "名前を変更…";
@@ -893,6 +929,7 @@
 "Same text with other line ends: {0}" = "改行コードだけが違う同じテキスト: {0}";
 "Samurai" = "侍";
 "Save" = "保存";
+"Save and Next" = "保存して次へ";
 "Save anyway" = "このまま保存";
 "Save as UTF-8" = "UTF-8で保存";
 "Save Changes as Patch" = "変更をパッチとして保存";
@@ -900,6 +937,7 @@
 "Save changes to “{0}”?" = "「{0}」への変更を保存しますか?";
 "Save This Version As" = "このバージョンを別名で保存";
 "Save This Version As…" = "このバージョンを別名で保存…";
+"saved in the file" = "ファイルに保存されています";
 "Saved: {0}" = "保存しました: {0}";
 "Save…" = "保存…";
 "Saving replaces those changes." = "保存するとその変更は上書きされます。";
@@ -938,7 +976,9 @@
 "Servers" = "サーバー";
 "Settings…" = "設定…";
 "Should these files really be committed? After a push, others can see them." = "本当にこれらのファイルをコミットしますか？プッシュすると、ほかの人にも見えるようになります。";
+"Show" = "表示";
 "show a commit or a file in a version|git" = "コミットや特定バージョンのファイルを表示";
+"Show All" = "すべてを表示";
 "Show All ({0})" = "すべてを表示 ({0})";
 "Show all, not only {0}" = "{0}だけでなくすべてを表示";
 "Show Also in History" = "履歴にも表示";
@@ -988,6 +1028,7 @@
 "Sort Lines A to Z" = "行を昇順に並べ替え";
 "Sort Lines Z to A" = "行を降順に並べ替え";
 "Sort new folders by:" = "新しいフォルダーの並べ替え:";
+"Sound" = "音声";
 "Sound: {0}" = "音声: {0}";
 "Spaces to Tabs" = "空白をタブに変換";
 "Space|key" = "スペース";
@@ -1007,6 +1048,7 @@
 "Subtitles 0.5 s later (H)" = "字幕を0.5秒遅く (H)";
 "Subtitles and languages (C)" = "字幕と言語 (C)";
 "Subtitles from a file…" = "ファイルから字幕を読み込む…";
+"Subtitles inside" = "内蔵の字幕";
 "Subtitles shifted by {0} s" = "字幕を{0}秒ずらしました";
 "Swap Panels" = "パネルを入れ替え";
 "Swap the versions" = "バージョンの左右を入れ替え";
@@ -1030,6 +1072,7 @@
 "Take Over to the Current Branch…" = "現在のブランチに取り込む…";
 "Take the Other" = "相手側を使う";
 "Take the password out of the address. Git would keep it in a file that anybody can read, and asks for it by itself." = "アドレスからパスワードを外してください。Git が誰でも読めるファイルに保存してしまいます。必要なときは Git が尋ねます。";
+"taken {0}" = "撮影 {0}";
 "Terminal" = "端末";
 "Terminal Here" = "ここで端末を開く";
 "Text" = "テキスト";
@@ -1092,6 +1135,7 @@
 "The identifier of a commit, or the name of a branch or a tag:" = "コミットのID、またはブランチかタグの名前:";
 "The installed Git ({0}) is too old. Version {1} or newer is needed." = "インストールされているGit（{0}）は古すぎます。バージョン{1}以降が必要です。";
 "The largest files:" = "最も大きいファイル:";
+"The last change was made outside of this window. Undo it in the panel." = "最後の変更はこのウィンドウの外で行われました。パネルで元に戻してください。";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "前回のインストールが中断されました。完了するには、端末を開いて次のコマンドを入力してください:";
 "The last operation was interrupted." = "前回の操作は中断されました。";
 "The link leads out of the folder, so it was not copied." = "リンクがフォルダーの外を指しているため、コピーしませんでした。";
@@ -1100,6 +1144,7 @@
 "The newest at the top. Drag a commit to move it, or press Alt+↑ and Alt+↓." = "新しいものが上です。ドラッグするか、Alt+↑ と Alt+↓ で移動します。";
 "The oldest files now, until {0} ({1}). You finish the rest on another disk." = "今は最も古いファイルから{0}までをコピーします（{1}）。残りは別のディスクにコピーできます。";
 "The Other Everywhere" = "すべて相手側";
+"The other panel shows the same folder." = "もう一方のパネルも同じフォルダーを表示しています。";
 "The Other|side" = "相手側";
 "The passwords differ." = "パスワードが一致しません。";
 "The phone did not answer in time." = "スマートフォンが時間内に応答しませんでした。";
@@ -1203,6 +1248,8 @@
 "This disk is still in use." = "このディスクはまだ使用中です。";
 "This file has {0} and has to be fetched from the phone first." = "このファイルは{0}あり、先にスマートフォンから取得する必要があります。";
 "This file has {0}. Copy it to the computer first (F5)." = "このファイルは{0}あります。先にコンピューターにコピーしてください（F5）。";
+"This file is being copied now." = "このファイルはコピー中です。";
+"This file is no longer here." = "このファイルはもうここにありません。";
 "This folder already belongs to a repository: {0}" = "このフォルダーはすでにリポジトリに含まれています: {0}";
 "This folder belongs to another user, so Git does not open it." = "このフォルダーは別のユーザーのものなので、Gitは開きません。";
 "This folder belongs to another user, so Git does not open it. If you trust it, run this command in the terminal:" = "このフォルダーは別のユーザーのものなので、Gitは開きません。信頼する場合は、端末で次のコマンドを実行してください:";
@@ -1241,6 +1288,7 @@
 "throw changes away|git" = "変更を破棄";
 "Tidy Up" = "整理";
 "tidying up commits|undo" = "コミットの整理";
+"Title" = "タイトル";
 "Title Case" = "単語の先頭を大文字に";
 "To" = "終了日";
 "To add codecs, open Terminal and enter this command:" = "コーデックを追加するには、端末を開いて次のコマンドを入力してください:";
@@ -1251,12 +1299,14 @@
 "Toolbar Icons" = "ツールバーのアイコン";
 "Toolbar icons:" = "ツールバーのアイコン:";
 "Tooltip delay:" = "ヒントを表示するまでの時間:";
+"Track" = "トラック番号";
 "Transfers" = "転送";
 "Trusted: {0}" = "信頼済み: {0}";
 "Try it once in the terminal, where Git can ask you:" = "Git が質問できる端末で一度試してください:";
 "Two commits can be compared: click them with the right button." = "2つのコミットを比較できます。右ボタンでクリックしてください。";
 "Two files would be named {0}." = "2つのファイルが同じ名前「{0}」になります。";
 "type a command, for example status or log" = "コマンドを入力 (例: status、log)";
+"Type a name." = "名前を入力してください。";
 "Typing filters the list" = "文字を入力するとリストを絞り込む";
 "Ubuntu cannot play this file by itself." = "Ubuntuだけではこのファイルを再生できません。";
 "Undo" = "元に戻す";
@@ -1280,11 +1330,13 @@
 "Update and Restart" = "アップデートして再起動";
 "UPPERCASE" = "大文字";
 "Use this disk" = "このディスクを使用";
+"Use: {0}" = "使う: {0}";
 "User:" = "ユーザー:";
 "Verified copy" = "検証済みのコピー";
 "Verify .sha256 Manifest" = ".sha256チェックサム一覧を検証";
 "Verify the copies again" = "コピーをもう一度検証";
 "Verifying the copy" = "コピーを検証中";
+"Video codec" = "ビデオコーデック";
 "Videos" = "ビデオ";
 "Videos|folder" = "ビデオ";
 "Videos only" = "ビデオのみ";
@@ -1366,6 +1418,7 @@
 "{0} of {1} files, {2} of {3}" = "{0}/{1}ファイル、{2}/{3}";
 "{0} of {1} names change" = "{1}件中{0}件の名前が変わります";
 "{0} on GitHub" = "GitHub上の{0}";
+"{0} per second" = "毎秒 {0}";
 "{0} short" = "{0}不足";
 "{0} stays free on the disk." = "ディスクの空き容量は{0}になります。";
 "{0} when {1} began" = "{1}が作成された時点の{0}";

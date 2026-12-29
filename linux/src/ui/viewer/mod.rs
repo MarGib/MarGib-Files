@@ -103,6 +103,8 @@ pub struct Shown {
     player: OnceCell<Rc<Player>>,
     /// Something is on the screen
     is_filled: Cell<bool>,
+    /// The file was not there when it was opened
+    is_missing: Cell<bool>,
     closed: Cancel,
     /// Where to go in the text when it is there: the line, the signs before the place, its length
     place: Cell<Option<(u32, usize, usize)>>,
@@ -218,6 +220,7 @@ impl Shown {
             editor: OnceCell::new(),
             player: OnceCell::new(),
             is_filled: Cell::default(),
+            is_missing: Cell::default(),
             closed: Cancel::default(),
             place: Cell::default(),
         })
@@ -506,20 +509,31 @@ impl Viewer {
         if self.seen.borrow().as_ref().is_some_and(|s| std::sync::Arc::ptr_eq(s, &folder)) {
             return;
         }
+        let is_gone = || self.album.borrow().as_ref().is_some_and(|a| a.current().is_some_and(|e| e.is_gone));
+        let was_gone = is_gone();
         let is_new = self.album.borrow_mut().as_mut().is_some_and(|a| a.update(&folder, &list.rows()));
         self.seen.replace(Some(folder));
         if !is_new {
             return;
         }
-        let (count, now, is_gone) = self.album.borrow().as_ref().map_or((0, 0, false), |a| (a.len(), a.now(), a.current().is_some_and(|e| e.is_gone)));
+        let (count, now) = self.album.borrow().as_ref().map_or((0, 0), |a| (a.len(), a.now()));
         if self.kind().is_some() {
             self.shelf.set(count, now);
         }
         self.show_side();
         self.show_place();
-        if is_gone && !self.shown().closed.is_set() {
-            self.show_current();
+        if was_gone == is_gone() || self.shown().closed.is_set() {
+            return;
         }
+        // The list can be a moment old: what is on the screen stays when the file is there
+        let (own, shown) = (self.clone(), self.shown());
+        spawn(async move {
+            let path = shown.path();
+            let is_there = place::of(&path).is_none() && background(move || margib_core::names::exists(&path)).await;
+            if !shown.closed.is_set() && is_there == shown.is_missing.get() {
+                own.show_current();
+            }
+        });
     }
 
     fn show_all(self: &Rc<Self>) {
