@@ -108,6 +108,12 @@ static NSString *lastSearch;
     return NO;
 }
 
++ (NSWindow *)windowOf:(NSString *)path { for (MGEditor *e in windows) if ([e->_path isEqualToString:path]) return e.window; return nil; }
++ (void)tell:(NSString *)text bad:(BOOL)bad about:(NSString *)path { for (MGEditor *e in windows) if ([e->_path isEqualToString:path]) [e note:text bad:bad]; }
+static NSString *(^titled)(NSString *);
++ (NSString *(^)(NSString *))titled { return titled; }
++ (void)setTitled:(NSString *(^)(NSString *))block { titled = [block copy]; }
+
 + (BOOL)allSaved {
     for (MGEditor *e in windows)
         if (e.window.documentEdited) { [e.window makeKeyAndOrderFront:nil]; [e.window performClose:nil]; return NO; }
@@ -127,8 +133,9 @@ static BOOL Setting(NSString *key) { return ![NSUserDefaults.standardUserDefault
     _diskDate = DiskDate(path);
     _current = NSNotFound;
     w.delegate = self;
-    w.representedFilename = path;
-    w.title = path.lastPathComponent;
+    NSString *title = titled ? titled(path) : nil;
+    if (!title) w.representedFilename = path;
+    w.title = title ?: path.lastPathComponent;
     w.backgroundColor = MGTheme.current.chrome;
     w.titlebarAppearsTransparent = YES;
     w.minSize = NSMakeSize(620, 320);
@@ -396,7 +403,7 @@ static const Command commands[] = {
     NSString *(^count)(NSString *) = ^(NSString *text) {
         NSUInteger c, w, l;
         [MGText count:text characters:&c words:&w lines:&l];
-        NSString *(^n)(NSUInteger) = ^(NSUInteger v) { return [NSNumberFormatter localizedStringFromNumber:@(v) numberStyle:NSNumberFormatterDecimalStyle]; };
+        NSString *(^n)(NSUInteger) = ^(NSUInteger v) { return MGFormatCount(v); };
         return [NSString stringWithFormat:L(@"Characters: %@\nWords: %@\nLines: %@"), n(c), n(w), n(l)];
     };
     NSRange r = _code.view.selectedRange;

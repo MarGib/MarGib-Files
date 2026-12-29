@@ -44,11 +44,12 @@ internal sealed class WpfPlayback : IPlayback
     private int _tries, _stands, _jumps, _returns;
     private TimeSpan _from, _seen;
 
-    public WpfPlayback(string path)
+    public WpfPlayback(string path, bool isFilm)
     {
         _media = new MediaElement { Source = SafeAddress(path), LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, Stretch = Stretch.Uniform, ScrubbingEnabled = true };
         _media.MediaFailed += (_, e) => Failed?.Invoke(e.ErrorException?.Message ?? "");
         _media.MediaEnded += (_, _) => Ended?.Invoke();
+        _media.MediaOpened += (_, _) => { if (isFilm && !_media.HasVideo) Failed?.Invoke(""); }; // only sound came out of a film
         _media.MediaOpened += (_, _) => { if (_tries > 0 && _from > TimeSpan.Zero) _media.Position = _from; };
         _start.Tick += (_, _) => CheckStart();
     }
@@ -112,6 +113,24 @@ internal sealed class WpfPlayback : IPlayback
         }
         return new Uri(path);
     }
+}
+
+/// <summary>Nothing plays, because Windows has no codec for the file.</summary>
+internal sealed class NoPlayback : IPlayback
+{
+    public FrameworkElement View { get; } = new Border();
+    public bool AllowsOverlay => true;
+    public TimeSpan Position { get; set; }
+    public TimeSpan Duration => TimeSpan.Zero;
+    public double Volume { set { } }
+    public bool IsMuted { set { } }
+    public double Speed { set { } }
+    public void Play() { }
+    public void Pause() { }
+    public bool Rotate(int angle) => true;
+    public event Action<string>? Failed { add { } remove { } }
+    public event Action? Ended { add { } remove { } }
+    public void Dispose() { }
 }
 
 /// <summary>Media Foundation in a window of its own: films of phones (HEVC) that WPF does not open.</summary>

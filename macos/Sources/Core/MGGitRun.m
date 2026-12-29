@@ -345,7 +345,7 @@ static NSString *tooOld;
     }
     for (NSString *url in _place.config.addresses) {
         MGGitAddress *address = [MGGitAddress address:url];
-        if (address.kind != MGServerFolder) continue;
+        if (address.kind != MGGitServerFolder) continue;
         NSString *folder = MGJoined(_place.root, address.name);
         MGGitPlace *server = [MGGitPlace at:folder] ?: [MGGitPlace bare:folder];
         if (server) [all addObject:server];

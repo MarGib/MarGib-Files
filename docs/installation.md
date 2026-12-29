@@ -4,6 +4,7 @@
 
 - [macOS](#macos): [install](#install), [first launch](#first-launch), [folder access](#access-to-folders), [update](#update), [remove](#remove)
 - [Windows](#windows): [first launch](#first-launch-1), [update](#update-1), [remove](#remove-1)
+- [Ubuntu](#ubuntu): [install](#install-on-ubuntu), [update](#update-2), [remove](#remove-2)
 - [Checking the download](#checking-the-download)
 
 ## macOS
@@ -50,7 +51,7 @@ The app looks for a new version when it starts and then every few hours. When th
 - If the new version does not start, the previous one comes back.
 - To look right away, choose **Check for Updates…** in the **MarGib Files** or **Help** menu. To switch the checking off, clear **Look for new versions by itself** in the settings.
 
-**After every update macOS asks for access to your folders again.** It connects the permission with the signature of the app, and without a paid Apple signature that changes with each version. Click **Allow** once more.
+**From version 3.2.3 on, an update keeps the access to your folders.** After an update from an older version macOS asks about them once more: click **Allow**.
 
 You can also update by hand: quit the app, download the new disk image, drag the app to Applications and choose **Replace**.
 
@@ -91,6 +92,44 @@ If the program is in a folder where you may not write, close it and replace the 
 
 Delete `MarGibFiles.exe`. The settings are in `%LocalAppData%\MarGibFiles`; delete that folder to remove them too. Server passwords, if you saved any, are in the Credential Manager of Windows. Your own translation files are in the folder `lang` next to the program.
 
+## Ubuntu
+
+Needs Ubuntu 24.04 or newer on a 64-bit Intel or AMD computer.
+
+### Install on Ubuntu
+
+1. Download [MarGibFiles-Ubuntu-amd64.deb](https://github.com/MarGib/MarGib-Files/raw/main/releases/MarGibFiles-Ubuntu-amd64.deb).
+2. Open Terminal in the folder with the file, usually Downloads, and install it:
+
+   ```bash
+   cd ~/Downloads
+   sudo apt install ./MarGibFiles-Ubuntu-amd64.deb
+   ```
+
+3. Open **MarGib Files** from the list of apps.
+
+`apt` also brings what the player and the servers need: codecs for films and music, and the Ubuntu components for FTP, SFTP and SMB. That is why it is better than `dpkg`, which installs the app alone. The `./` before the name is needed. A note at the end that the download was performed "unsandboxed" is harmless.
+
+### Update
+
+The app looks for a new version when it starts and then every four hours. When there is one, a bar appears above the panels and waits for you. Click **Update and Restart**: the app downloads the new version, checks the signature of the author, installs it **without asking for a password** and opens again with the same folders, tabs, theme and settings.
+
+- Copying that is under way is finished first.
+- Only a newer package signed by the author can be installed this way. When the signature is wrong, nothing changes.
+- When the system is installing something else, the app says so. Try again in a moment.
+- If the power goes off during the installation, the app says at the next start which command finishes it.
+- To look right away, choose **Help → Check for Updates…** To switch the checking off, clear **Look for new versions by itself** in the settings.
+
+You can also update by hand: download the new package and install it with the same command.
+
+### Remove
+
+```bash
+sudo apt remove margib-files
+```
+
+The settings are in `~/.config/margib-files` and `~/.local/share/margib-files`; delete these folders to remove them too. Server passwords, if you saved any, are in the keyring of Ubuntu.
+
 ## Checking the download
 
 Each [release](https://github.com/MarGib/MarGib-Files/releases) lists SHA-256 checksums. Compare them with your file:
@@ -102,5 +141,11 @@ shasum -a 256 ~/Downloads/MarGibFiles-macOS.dmg
 ```powershell
 Get-FileHash .\MarGibFiles.exe -Algorithm SHA256
 ```
+
+```bash
+sha256sum ~/Downloads/MarGibFiles-Ubuntu-amd64.deb
+```
+
+The commands are for macOS, Windows and Ubuntu, in this order.
 
 Next: [User guide](guide.md)

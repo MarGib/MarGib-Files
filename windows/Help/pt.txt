@@ -63,6 +63,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^nextTab: | Mostra a próxima aba.
 ^previousTab: | Mostra a aba anterior.
 ^closeTab: | Fecha a aba.
+^reopenTab: | Traz de volta a última aba fechada, com sua pasta.
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^revealInFinder: | Mostra o arquivo no Explorador.
@@ -72,7 +73,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 **Basta começar a digitar.** A lista encolhe a cada letra, e `Esc` a traz de volta. O filtro também entende padrões: `*.jpg`, `>10MB`, `<50KB`. Nos ajustes você pode escolher que digitar pule para um nome.
 | `Ctrl` com um clique | Adiciona ou retira um arquivo.
 | `Shift` com um clique, `Shift+↑` `Shift+↓` | Seleciona um intervalo.
-| {mark} | Marca o arquivo e desce uma linha.
+| {mark} `Shift+Espaço` | Marca o arquivo e desce uma linha.
 | `+` `−` `*` | Selecionar por padrão, desmarcar por padrão, inverter.
 ^focusFilter: | Coloca o cursor no filtro.
 ^selectAll: | Seleciona tudo.
@@ -160,15 +161,19 @@ A fileira de baixo mostra a linguagem, a codificação e os fins de linha; cliqu
 
 == Fotos e nuvem
 # phone Fotos de um telefone
-1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
-2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
-3. Escolha a pasta e, se quiser, [A folder for every month].
-4. Clique em [Copy].
-^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
-- As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
-- Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
-- No fim você vê quais arquivos não puderam ser copiados e por quê.
-- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
+1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferência de arquivos”.
+2. Escolha [Photos from a Phone…]. A janela diz o que ainda falta e avança sozinha.
+3. Escolha pastas, datas, [Photos only] ou [Films only] e o lugar das cópias. [All files] mostra uma tabela em que você pode escolher arquivos avulsos.
+4. Clique em [Copy and verify]. Enquanto isso os painéis funcionam como sempre, e a janela pode ser ocultada.
+^photosFromPhone: | Copia fotos e filmes de um telefone, de uma câmera ou de um cartão de memória.
+- Cada cópia é lida do disco de novo e comparada com o que o telefone enviou. O que já está na pasta não é copiado outra vez.
+- Se o cabo se soltar, ou se você fechar o programa ou o computador, a cópia continua depois no meio do mesmo arquivo.
+- Se faltar espaço, a janela propõe outro disco, ou uma parte agora e o resto depois.
+@changes - Para liberar o telefone, escolha no fim [Delete files with a verified copy from the phone]. O programa pergunta mais uma vez. Não dá para desfazer.
+@changes - Um telefone na barra lateral se abre em um painel como um disco. `F5` copia dele, `F6` também exclui lá depois da cópia verificada e do seu consentimento, e `Espaço` mostra uma visualização. [All photos and films] é uma lista só, com os maiores no topo.
+@copies - Um telefone na barra lateral se abre em um painel como um disco. `F5` copia dele e `Espaço` mostra uma visualização. Nada é excluído nem alterado lá. [All photos and films] é uma lista só, com os maiores no topo.
+@changes - `F5` e `F6` também levam arquivos para um telefone Android, e `F2`, `F4`, `F7` e `F8` funcionam lá também. Cada arquivo enviado é lido de volta e comparado. Um arquivo substituído fica 30 dias no computador. O que `F8` exclui no telefone não volta, por isso o programa mostra antes quais arquivos têm uma cópia verificada.
+- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC. Os arquivos de um iPhone só podem ser excluídos no iPhone.
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud Arquivos na nuvem
@@ -270,7 +275,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 **Uma pasta está vazia ou não pode ser lida.** A mensagem no painel diz o motivo. Pastas de outros usuários e do próprio Windows só são abertas a administradores.
 **As teclas F mudam o volume ou o brilho.** Segure `Fn`. Em muitos notebooks, `Fn+Esc` troca essas teclas de vez.
 **Substituí ou excluí um arquivo por engano.** Pressione {undo:} ou olhe na Lixeira.
-**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferir fotos (PTP)”. Tente outro cabo, porque alguns só carregam.
+**Meu telefone não aparece.** Desbloqueie-o e toque em Confiar; no Android escolha “Transferência de arquivos”. Tente outro cabo, porque alguns só carregam. Um telefone que o Explorador mostra como conectado pode estar lá só pelo Wi-Fi.
 **Um vídeo não é reproduzido.** Use o botão do reprodutor que o abre em outro programa.
 **As legendas não aparecem.** Coloque-as ao lado do vídeo com o mesmo nome, ou pressione `C` no reprodutor.
 **O aplicativo envia dados?** Não. Não tem conta nem rastreamento. Ele só pergunta ao GitHub se há uma nova versão, e isso pode ser desativado. Fora isso, conecta-se apenas aos servidores que você digitar.

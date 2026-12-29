@@ -1,5 +1,7 @@
 #import "MGPreview.h"
 #import "MGDirectory.h"
+#import "MGFetched.h"
+#import "MGServerSpace.h"
 #import "MGLocalization.h"
 #import "MGPanel.h"
 #import "MGTools.h"
@@ -20,6 +22,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     NSView *_rest;
     MGHint *_hint;
     MGItem *_item;
+    NSString *_cloudText;
     NSUInteger _ticket;
     QLThumbnailGenerationRequest *_request;
 }
@@ -57,6 +60,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _table.rowSpacing = 5;
     [_table columnAtIndex:0].xPlacement = NSGridCellPlacementLeading;
     _cloud = MGNote(L(@"Only in the cloud, to save space on this Mac. macOS downloads the whole file when you open it."));
+    _cloudText = _cloud.stringValue;
     _cloud.hidden = YES;
     _text = MGTextArea(@"", NO);
     _text.wantsLayer = YES;
@@ -93,6 +97,7 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
     _hint.hidden = _item != nil;
     _table.hidden = !_item;
     _cloud.hidden = !_item || !_item->inCloud;
+    if (!_cloud.hidden) _cloud.stringValue = _cloudText;
     if (_item) {
         [self fact:FactKind is:_item->isFolder ? L(@"folder") : _item->extension];
         [self fact:FactSize is:_item->isFolder && !_item->sizeKnown ? nil : _item.sizeText];
@@ -100,8 +105,8 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
         [self fact:FactDimensions is:nil];
         [self fact:FactCreated is:nil];
     }
-    // Holding an arrow key must not start hundreds of previews.
-    [self performSelector:@selector(load) withObject:nil afterDelay:0.08];
+    // Holding an arrow key must not start hundreds of previews, and even less questions to a server.
+    [self performSelector:@selector(load) withObject:nil afterDelay:_item && [MGServerSpace at:_item.path] ? 0.3 : 0.08];
 }
 
 /// As wide as the pane and as high as the picture needs, but never higher than wide and a third.
@@ -120,12 +125,12 @@ enum { FactKind, FactSize, FactDimensions, FactCreated, FactModified, FactCount 
 }
 
 /// What only a look into the file tells. Reads the header of a picture, never the picture.
-static void ReadFacts(MGItem *item, struct stat st, NSString *__strong *facts) {
-    NSURL *url = [NSURL fileURLWithPath:item.path];
+static void ReadFacts(MGItem *item, NSString *path, struct stat st, NSString *__strong *facts) {
+    NSURL *url = [NSURL fileURLWithPath:path];
     NSString *kind;
     [url getResourceValue:&kind forKey:NSURLLocalizedTypeDescriptionKey error:nil];
     facts[FactKind] = kind;
-    facts[FactCreated] = MGFormatDate(st.st_birthtimespec.tv_sec);
+    facts[FactCreated] = item->isRemote ? nil : MGFormatDate(st.st_birthtimespec.tv_sec);
     if (item->kind != MGKindImage) return;
     CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)url, NULL);
     if (!source) return;
@@ -138,19 +143,41 @@ static void ReadFacts(MGItem *item, struct stat st, NSString *__strong *facts) {
 - (void)load {
     MGItem *item = _item;
     if (!item) { [self showImage:nil]; return; }
-    if (item->isRemote) { [self showLargeIcon:item]; return; }
+    if (!item->isRemote) { [self load:item from:item.path]; return; }
+    // A photo on a phone comes to this Mac for the look; of what is large the phone has a small picture.
+    NSUInteger ticket = _ticket;
+    id<MGSpace> space = item->isFolder ? nil : [MGSpaces of:item.path];
+    NSString *known = space ? [MGFetched.shared known:item] : nil;
+    if (known) { [self load:item from:known]; return; }
+    [self showLargeIcon:item];
+    if (!space) return;
+    MGServerSpace *server = [MGServerSpace at:item.path];
+    if (server) {
+        enum { Beginning = 16000, Picture = 5 << 20 };
+        if (item->kind == MGKindImage && item->size <= Picture) [MGFetched.shared bring:item asked:NO then:^(NSString *path, NSError *error) { if (path && self->_ticket == ticket) [self load:item from:path]; }];
+        else if ((item->kind == MGKindText || item->kind == MGKindCode) && item->size > 0) {
+            __block NSString *text;
+            MGBackground(^{ if (self->_ticket == ticket) text = [MGTools textFromData:[server.server start:[server inside:item.path] length:Beginning error:nil] encoding:NULL]; }, ^{ if (text.length && self->_ticket == ticket) [self showText:text]; });
+        } else { _cloud.stringValue = L(@"The space bar shows the file."); _cloud.hidden = NO; }
+        return;
+    }
+    if ([space isQuick:item]) [MGFetched.shared bring:item asked:NO then:^(NSString *path, NSError *error) { if (path && self->_ticket == ticket) [self load:item from:path]; }];
+    else [MGFetched.shared pictureOf:item then:^(NSImage *picture) { if (picture && self->_ticket == ticket) [self showImage:picture]; }];
+}
+
+/// `path` is on this Mac.
+- (void)load:(MGItem *)item from:(NSString *)path {
     NSUInteger ticket = _ticket;
     __block BOOL local = NO;
     __block NSString *content, *kind, *created, *dimensions;
     // All reading happens away from the window: a slow disk must not hold up the arrow keys.
     MGBackground(^{
-        NSString *path = item.path;
         struct stat st;
         // Previewing must never download a file that is only in iCloud.
         local = !lstat(path.fileSystemRepresentation, &st) && !(st.st_flags & SF_DATALESS);
         if (!local) return;
         NSString *facts[FactCount] = { nil };
-        ReadFacts(item, st, facts);
+        ReadFacts(item, path, st, facts);
         kind = facts[FactKind];
         created = facts[FactCreated];
         dimensions = facts[FactDimensions];
@@ -168,7 +195,7 @@ static void ReadFacts(MGItem *item, struct stat st, NSString *__strong *facts) {
         [self fact:FactDimensions is:dimensions];
         if (content) [self showText:content];
         else if (item->isFolder && !item->isPackage) [self showLargeIcon:item];
-        else [self showPicture:item];
+        else [self showPicture:item from:path];
     });
 }
 
@@ -179,8 +206,7 @@ static void ReadFacts(MGItem *item, struct stat st, NSString *__strong *facts) {
     _image.hidden = _rest.hidden = YES;
 }
 
-- (void)showPicture:(MGItem *)item {
-    NSString *path = item.path;
+- (void)showPicture:(MGItem *)item from:(NSString *)path {
     NSUInteger ticket = _ticket;
     CGFloat side = MIN(MAX(NSWidth(self.bounds), 200), 900);
     _request = [[QLThumbnailGenerationRequest alloc] initWithFileAtURL:[NSURL fileURLWithPath:path] size:NSMakeSize(side, side)

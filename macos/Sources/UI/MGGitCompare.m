@@ -120,7 +120,7 @@ static NSString *Short(NSString *commit) { return [commit substringToIndex:MIN(7
 static MGGitCompare *shared;
 static MGGitVersion *marked;
 + (MGGitCompare *)current { return shared; }
-- (MGGitDiffView *)diff { return _view.diff; }
+- (MGDiffView *)diff { return _view.diff; }
 + (MGGitVersion *)marked { return marked; }
 + (void)setMarked:(MGGitVersion *)version { marked = version; }
 + (void)refresh { if (shared) { [shared build]; [shared read]; } }
@@ -339,14 +339,14 @@ static NSString *const BesideKey = @"gitSideBySide";
     [_view show:c of:_repo with:^MGGitDiff *(NSError **error) { return [git diff:c from:from to:to whole:YES ignoreSpaces:ignore error:error]; }];
 }
 - (void)shown {
-    MGGitDiffView *view = _view.diff;
+    MGDiffView *view = _view.diff;
     if (_field.stringValue.length) [self find];
     else if (view.places && (_fromEnd || view.place < 0)) [view goToPlace:_fromEnd ? view.places - 1 : 0];
     _fromEnd = NO;
     [self showPlace];
 }
 - (void)showPlace {
-    MGGitDiffView *view = _view.diff;
+    MGDiffView *view = _view.diff;
     _view.place = _field.stringValue.length ? _view.place : !view.places ? nil : [NSString stringWithFormat:L(@"Difference %lu of %lu"), (unsigned long)MAX(1, view.place + 1), (unsigned long)view.places];
 }
 

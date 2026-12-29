@@ -43,7 +43,7 @@ static NSWindow *DemoFilm(double at) {
     MGPlayer *p = w.windowController;
     UNTIL([[p valueForKey:@"ready"] boolValue] && [[p valueForKey:@"cues"] count]);
     [[p valueForKey:@"note"] removeFromSuperview];
-    [[p valueForKey:@"player"] setVolume:0];   // nobody has to hear it
+    ((AVPlayer *)[p valueForKey:@"player"]).volume = 0;   // nobody has to hear it
     [p seekTo:at exact:YES];
     return w;
 }
@@ -141,6 +141,7 @@ static void DemoSites(void) {
 }
 
 static void WindowShots(NSString *theme);
+static void CompareShots(void);
 
 static void TakeScreenshots(void) {
     LookLikeDemo();
@@ -151,6 +152,7 @@ static void TakeScreenshots(void) {
     [d setObject:@[P(left, @"Trip"), P(left, @"Website")] forKey:@"bookmarks"];
     Look(@"Dark Ocean");
     if (NSProcessInfo.processInfo.environment[@"MG_MENUS"]) { MenuShots(); return; }
+    if (NSProcessInfo.processInfo.environment[@"MG_COMPARE"]) { CompareShots(); return; }
     NSString *windows = NSProcessInfo.processInfo.environment[@"MG_WINDOWS"];
     if (windows) { DemoSites(); for (NSString *theme in [windows componentsSeparatedByString:@","]) WindowShots(theme); return; }
     Select(app.left, @[@"Report 2026.pdf"]);
@@ -177,7 +179,7 @@ static void TakeScreenshots(void) {
     Wait(0.6);
     Shot(@"11-sync");
     CloseSheet();
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
     Shot(@"12-conflict");
@@ -253,17 +255,30 @@ static void TakeScreenshots(void) {
     // Photos coming from a phone
     Look(@"Dark Ocean");
     MGDemoPhone *phone = [MGDemoPhone new];
-    for (MGPhoto *p in phone->list) p->size = 2600000 + p->size * 37 % 900000;
+    [phone fill];
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[phone];
     NSArray<MGJob *> *copies = ShowTransfers();
     for (MGJob *job in copies) { job.symbol = @"iphone"; job.moves = NO; }
+    ((NSTextField *)Find(app.queue, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextField.class] && [((NSTextField *)v).stringValue hasPrefix:@"Move: "]; })).stringValue = @"Copy: Photos → Backup";
     copies[0].problem = MGPhoneMessage(MGPhoneAway);
     Wait(0.4);
     Shot(@"08-phone-away");
     EndTransfers(copies);
     [app photosFrom:phone];
-    Shot(@"07-phone");
-    Press(@"Close");
+    ShowRoom(300LL << 30);
+    ShotOf(PhoneWindow(), @"07-phone");
+    [PhoneWindow() performClose:nil];
+    // The same phone in a panel
+    MGPhoneSpace *space = [[MGPhoneSpace alloc] initWithSource:phone];
+    [MGSpaces add:space];
+    NSString *folder = app.left.path;
+    [app.left go:P(space.key, @"DCIM/Camera")];
+    UNTIL(app.left.items.count > 1000);
+    [app.left focusList];
+    Wait(0.5);
+    Shot(@"27-phone-panel");
+    [app.left go:folder];
+    Wait(0.3);
     ((MGSidebar *)[app valueForKey:@"sidebar"]).phones = @[];
 
     [app.left go:P(left, @"Trip")];
@@ -289,7 +304,7 @@ static void TakeScreenshots(void) {
     [MGPlayer open:song];
     UNTIL((w = WindowTitled(song.lastPathComponent)) != nil);
     MGPlayer *music = w.windowController;
-    [[music valueForKey:@"player"] setVolume:0];
+    ((AVPlayer *)[music valueForKey:@"player"]).volume = 0;
     UNTIL([[music valueForKey:@"ready"] boolValue]);
     [w setContentSize:NSMakeSize(860, 484)];
     Wait(9.4);   // the bars need music before them, and the end of the piece is quiet
@@ -371,6 +386,62 @@ static void WindowShots(NSString *theme) {
     [WindowTitled(@"MarGib Files Help") performClose:nil];
 }
 
+/// The windows that are compared with those of Windows and Ubuntu, with their sizes in points.
+static void CompareShots(void) {
+    MGLanguage.current = @"pl";
+    NSMutableArray *sites = [NSMutableArray array];
+    for (NSArray *row in @[@[@"Build server", @"SFTP", @"build.example.com", @22], @[@"Company website", @"FTP", @"ftp.example.com", @21], @[@"Photo archive", @"SFTP", @"files.example.com", @22]]) {
+        MGSite *s = [MGSite new];
+        s.name = row[0]; s.protocol = row[1]; s.host = row[2]; s.port = [row[3] integerValue]; s.user = @"alex"; s.path = @"/";
+        [sites addObject:s];
+    }
+    MGSite.saved = sites;
+    app.showsCommandLine = YES;
+    for (NSArray *look in @[@[@"Light", @"light"], @[@"Dark Ocean", @"ocean"]]) {
+        Look(look[0]);
+        __block int number = 0;
+        void (^shot)(NSWindow *, NSString *) = ^(NSWindow *w, NSString *name) {
+            ShotOf(w, [NSString stringWithFormat:@"mac-%@-%d-%@", look[1], ++number, name]);
+            printf("size %s %.0f × %.0f\n", name.UTF8String, w.frame.size.width, w.frame.size.height);
+        };
+        void (^sheet)(NSString *, NSString *) = ^(NSString *command, NSString *name) { Send(command); UNTIL(Sheet() != nil); shot(Sheet(), name); CloseSheet(); };
+        Select(app.left, @[@"Report 2026.pdf"]);
+        shot(app.window, @"okno");
+        Send(@"settings:");
+        shot(Settings(), @"ustawienia");
+        CloseSettings();
+        Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
+        sheet(@"copyToOther:", @"konflikty");
+        [app.left focusList];
+        Send(@"search:");
+        Type(0, @"*.jpg");
+        [ButtonNamed(Sheet().contentView, L(@"Search")) performClick:nil];
+        MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+        UNTIL(grid.rows.count >= 9);
+        shot(Sheet(), @"szukanie");
+        CloseSheet();
+        [app.left go:P(left, @"Trip")];
+        UNTIL([app.left.path hasSuffix:@"Trip"] && app.left.items.count > 8);
+        [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];
+        Send(@"multiRename:");
+        Type(0, @"DSC_"); Type(2, @"Alps_[C]_");
+        shot(Sheet(), @"wiele-nazw");
+        CloseSheet();
+        [app.left go:left];
+        UNTIL([app.left.path isEqualToString:left] && Shows(app.left, @"Notes.md"));
+        [app.left focusList];
+        sheet(@"syncFolders:", @"synchronizacja");
+        sheet(@"findDuplicates:", @"duplikaty");
+        Send(@"siteManager:");
+        UNTIL(Sheet() != nil);
+        grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
+        [grid.table selectRowIndexes:[NSIndexSet indexSetWithIndex:0] byExtendingSelection:NO];
+        shot(Sheet(), @"serwery");
+        CloseSheet();
+    }
+    MGLanguage.current = @"en";
+}
+
 #pragma mark Pictures of the manual
 
 /// The next picture of the series `name`: the upper part of `view`, or the whole window. All pictures of a
@@ -384,6 +455,7 @@ static void HelpShot(NSWindow *window, NSView *view, NSSize size, NSString *name
     NSBitmapImageRep *all = (NSBitmapImageRep *)[NSBitmapImageRep imageRepWithContentsOfFile:file];
     CGFloat scale = all.pixelsWide / window.frame.size.width;
     NSRect from = view ? [view convertRect:view.bounds toView:nil] : (NSRect){ NSZeroPoint, window.frame.size };
+    if (from.size.width > size.width) printf("%s %s: %.0f wide\n", MGLanguage.current.UTF8String, name.UTF8String, from.size.width);
     CHECK(from.size.width <= size.width);
     CGFloat height = MIN(from.size.height, size.height);
     NSBitmapImageRep *rep = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:size.width * scale pixelsHigh:size.height * scale bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
@@ -413,7 +485,7 @@ static NSWindow *DemoGit(void) {
     UNTIL(repo.status.changes.count == 5);
     NSWindow *w = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"].window;
     [w setContentSize:NSMakeSize(1160, 640)];
-    MGGitDiffView *diff = Find([MGGitWindow windowOf:repo].changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    MGDiffView *diff = Find([MGGitWindow windowOf:repo].changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
     UNTIL(diff.added == 3);
     return w;
 }
@@ -445,23 +517,23 @@ static void TakeHelpPictures(NSString *code) {
     [ButtonNamed(Sheet().contentView, L(@"Search")) performClick:nil];
     MGGrid *grid = Find(Sheet().contentView, ^BOOL(NSView *v) { return [v isKindOfClass:MGGrid.class]; });
     UNTIL(grid.rows.count >= 8);
-    HelpShot(Sheet(), nil, NSMakeSize(780, 480), @"search");
+    HelpShot(Sheet(), nil, NSMakeSize(920, 600), @"search");
     CloseSheet();
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:");
     UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(714, 340), @"conflict");
+    HelpShot(Sheet(), nil, NSMakeSize(820, 392), @"conflict");
     CloseSheet();
     Send(@"siteManager:");
     UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(620, 530), @"servers");
+    HelpShot(Sheet(), nil, NSMakeSize(740, 450), @"servers");
     CloseSheet();
     MGDemoPhone *phone = [MGDemoPhone new];
-    for (MGPhoto *p in phone->list) p->size = 2600000 + p->size * 37 % 900000;
+    [phone fill];
     [app photosFrom:phone];
-    UNTIL(Sheet() != nil);
-    HelpShot(Sheet(), nil, NSMakeSize(540, 337), @"phone");
-    CloseSheet();
+    ShowRoom(300LL << 30);
+    HelpShot(PhoneWindow(), nil, NSMakeSize(720, 566), @"phone");
+    [PhoneWindow() performClose:nil];
     [app.left go:P(left, @"Trip")];
     UNTIL([app.left.path hasSuffix:@"Trip"]);
     [app.left selectMatching:^BOOL(MGItem *it) { return YES; }];
@@ -469,12 +541,13 @@ static void TakeHelpPictures(NSString *code) {
     Type(0, @"DSC_");
     Type(1, @"");
     Type(2, @"Alps_[C]_");
-    HelpShot(Sheet(), nil, NSMakeSize(680, 480), @"rename");
+    HelpShot(Sheet(), nil, NSMakeSize(920, 600), @"rename");
     CloseSheet();
     [app.left go:left];
     UNTIL([app.left.path isEqualToString:left]);
     Send(@"settings:");
-    HelpShot(Settings(), nil, NSMakeSize(940, 900), @"settings");
+    CHECK(Settings().frame.size.width == 820);   // in every language
+    HelpShot(Settings(), nil, NSMakeSize(820, 760), @"settings");
     CloseSettings();
     NSWindow *w = DemoGit();
     HelpShot(w, nil, NSMakeSize(1160, 640), @"git");
@@ -582,7 +655,7 @@ static void RecordPreview(void) {
     Send(@"comparePanels:"); Wait(2.2);
     Send(@"comparePanels:");
     Say(@"F5", @"Copy: nothing is replaced without asking");
-    Select(app.left, @[@"Budget.xlsx", @"Notes.md"]);
+    Select(app.left, @[@"Trip", @"Budget.xlsx", @"Notes.md"]);
     Send(@"copyToOther:"); Wait(2.2);
     CloseSheet();
     Say(nil, @"Transfers with speed and time left");

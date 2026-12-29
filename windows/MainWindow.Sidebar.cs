@@ -53,12 +53,14 @@ public partial class MainWindow
         var before = _drives;
         var found = await Task.Run(() => DriveInfo.GetDrives()
             .Where(d => d.DriveType is DriveType.Fixed or DriveType.Removable or DriveType.Network or DriveType.CDRom or DriveType.Ram)
-            .Select(d => (Drive: d, Task: Task.Run(() => ReadDrive(d)))).ToList());
+            .Select(d => (Drive: d, Task: Reading(d))).ToList());
         await Task.WhenAny(Task.WhenAll(found.Select(x => x.Task)), Task.Delay(1500));
-        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
+        ShowDrives(found.Select(x => x.Task.Status == TaskStatus.RanToCompletion ? x.Task.Result : before.FirstOrDefault(d => d.Root == x.Drive.Name) ?? new DriveEntry { Root = x.Drive.Name, Type = x.Drive.DriveType }));
 
         if (notify)
         {
+            _ = Task.Run(PhoneTasks.ForgetChecks);
+            _ = PhoneTasks.ResumeAsync();
             foreach (var d in _drives.Where(d => before.All(b => b.Root != d.Root)))
                 ShowToast($"{T("Connected")}: {d.Letter} {d.Label}");
             foreach (var d in before.Where(b => _drives.All(x => x.Root != b.Root)))
@@ -72,20 +74,16 @@ public partial class MainWindow
         }
     }
 
-    private List<PortableDevices.Device> _phones = new();
-    private int _phoneLook;
-
-    /// <summary>Phones and cameras without a letter. Windows announces every device many times, so only the last one counts.</summary>
-    private async Task RefreshPhonesAsync()
+    /// <summary>A disk that has not answered yet is not asked again meanwhile.</summary>
+    private Task<DriveEntry?> Reading(DriveInfo d)
     {
-        int look = ++_phoneLook;
-        await Task.Delay(700);
-        if (look != _phoneLook) return;
-        var found = await Task.Run(PortableDevices.List);
-        if (look != _phoneLook || found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id))) return;
-        _phones = found;
-        BuildSidebar();
+        lock (_reading)
+        {
+            if (!_reading.TryGetValue(d.Name, out var task) || task.IsCompleted) _reading[d.Name] = task = Task.Run(() => ReadDrive(d));
+            return task;
+        }
     }
+    private readonly Dictionary<string, Task<DriveEntry?>> _reading = new();
 
     private void ShowDrives(IEnumerable<DriveEntry?> drives)
     {
@@ -135,21 +133,12 @@ public partial class MainWindow
             foreach (var c in clouds) AddRow(IconCloud, c.Label, c.Path);
         }
 
-        AddHeading(T("Phones"));
-        foreach (var phone in _phones) AddPhoneRow(phone.Name, phone.Id);
-        if (_phones.Count == 0) AddPhoneRow(T("Photo Import"), null);
+        AddPhones();
 
         AddHeading(T("Disks"));
         foreach (var d in _drives) AddDrive(d);
 
         MarkSidebar();
-    }
-
-    private void AddPhoneRow(string name, string? device)
-    {
-        var row = MakeRow(RowContent(IconPhone, name), T("Copy photos and films…"));
-        row.Click += async (_, _) => await ImportPhotosAsync(device);
-        SidebarStack.Children.Add(row);
     }
 
     private void AddHeading(string text)
@@ -258,11 +247,11 @@ public partial class MainWindow
     private void MarkSidebar()
     {
         if (_leftTabs.Count == 0 || _rightTabs.Count == 0) return;
-        string path = ActiveTab.IsRemote ? "" : ActiveTab.Path;
+        string path = ActiveTab.RemoteSite != null ? "" : ActiveTab.Path;
         var best = _sidebarRows.FirstOrDefault(r => string.Equals(r.Path.TrimEnd('\\'), path.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
         if (best.Row == null && path.Length > 0)
         {
-            string root = Path.GetPathRoot(path) ?? "";
+            string root = ActiveTab.Place != null ? PhoneInPanel.IdOf(path) + "/" : Path.GetPathRoot(path) ?? "";
             best = _sidebarRows.LastOrDefault(r => r.Path.Equals(root, StringComparison.OrdinalIgnoreCase));
         }
         foreach (var (row, _) in _sidebarRows)

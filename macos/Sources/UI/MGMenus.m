@@ -38,14 +38,14 @@ NSString *MGSymbolOf(NSString *action) {
         @"copyToOther:": @"doc.on.doc", @"moveToOther:": @"arrow.right.doc.on.clipboard", @"rename:": @"pencil", @"duplicate:": @"plus.square.on.square",
         @"pack:": @"archivebox", @"unpack:": @"shippingbox", @"browseArchive:": @"doc.zipper", @"splitFile:": @"scissors", @"joinFiles:": @"link", @"encrypt:": @"lock", @"decrypt:": @"lock.open",
         @"checksums:": @"number", @"createManifest:": @"list.bullet.rectangle", @"verifyManifest:": @"checkmark.seal", @"metadata:": @"info.circle", @"exportList:": @"square.and.arrow.up",
-        @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"performClose:": @"xmark.square",
+        @"revealInFinder:": @"macwindow", @"openPackage:": @"shippingbox", @"moveToTrash:": @"trash", @"deleteForever:": @"trash.slash", @"closeTab:": @"xmark", @"reopenTab:": @"arrow.uturn.backward.square", @"performClose:": @"xmark.square",
         @"undo:": @"arrow.uturn.backward", @"redo:": @"arrow.uturn.forward", @"cut:": @"scissors", @"copy:": @"doc.on.doc", @"paste:": @"doc.on.clipboard", @"pasteMove:": @"arrow.right.doc.on.clipboard",
         @"copyPath:": @"point.topleft.down.curvedto.point.bottomright.up", @"selectAll:": @"checkmark.square", @"selectPattern:": @"plus.magnifyingglass", @"deselectPattern:": @"minus.magnifyingglass",
         @"invertSelection:": @"square.lefthalf.filled", @"focusFilter:": @"line.3.horizontal.decrease",
         @"toggleSidebar:": @"sidebar.left", @"togglePreview:": @"sidebar.right", @"toggleCommandLine:": @"chevron.right.square", @"toggleKeyBar:": @"keyboard", @"toggleHidden:": @"eye.slash",
         @"toggleFlat:": @"list.bullet.indent", @"refresh:": @"arrow.clockwise", @"switchToolbar:": @"menubar.rectangle", @"runToolbarCustomizationPalette:": @"wrench",
         @"switchFullScreen:": @"arrow.up.left.and.arrow.down.right", @"toggleDark:": @"circle.lefthalf.filled",
-        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"switchPanel:": @"rectangle.split.2x1",
+        @"goBack:": @"chevron.left", @"goForward:": @"chevron.right", @"goUp:": @"chevron.up", @"goHome:": @"house", @"editPath:": @"folder", @"leftDisk:": @"internaldrive", @"rightDisk:": @"internaldrive", @"switchPanel:": @"rectangle.split.2x1",
         @"sameFolder:": @"rectangle.on.rectangle", @"swapPanels:": @"arrow.left.arrow.right", @"nextTab:": @"arrow.right.square", @"previousTab:": @"arrow.left.square",
         @"siteManager:": @"network", @"connectSMB:": @"externaldrive.connected.to.line.below", @"disconnect:": @"xmark.circle",
         @"search:": @"magnifyingglass", @"photosFromPhone:": @"iphone.gen2", @"multiRename:": @"character.cursor.ibeam", @"comparePanels:": @"notequal.square", @"syncFolders:": @"arrow.triangle.2.circlepath",
@@ -165,6 +165,7 @@ static void AddTags(NSMenu *menu) {
     Alias(m, @"deleteForever:", F(8), Shift);
     Line(m);
     Add(m, L(@"Close Tab"), @"closeTab:", @"w", Cmd);
+    Add(m, L(@"Reopen Closed Tab"), @"reopenTab:", @"t", Cmd | Shift);
     Add(m, L(@"Close Window"), @"performClose:", @"w", Cmd | Shift);
 
     m = top(L(@"Edit|menu"));
@@ -233,6 +234,8 @@ static void AddTags(NSMenu *menu) {
     Add(m, L(@"Home"), @"goHome:", @"h", Cmd | Shift);
     Add(m, L(@"Go to Folder…"), @"editPath:", @"l", Cmd);
     Alias(m, @"editPath:", @"g", Cmd | Shift);
+    Add(m, L(@"Disk of the Left Panel…"), @"leftDisk:", F(1), Opt);
+    Add(m, L(@"Disk of the Right Panel…"), @"rightDisk:", F(2), Opt);
     Line(m);
     Add(m, L(@"Other Panel"), @"switchPanel:", @"0", Cmd);
     Add(m, L(@"Show This Folder in the Other Panel"), @"sameFolder:", right, Cmd | Opt);
@@ -325,10 +328,14 @@ static void AddTags(NSMenu *menu) {
         Line(m);
         Add(m, right ? L(@"Copy to Right Panel →") : L(@"← Copy to Left Panel"), @"copyToOther:", @"", 0);
         Add(m, right ? L(@"Move to Right Panel →") : L(@"← Move to Left Panel"), @"moveToOther:", @"", 0);
+        Add(m, L(@"Cut"), @"cut:", @"", 0);
+        Add(m, L(@"Copy"), @"copy:", @"", 0);
+        Add(m, L(@"Paste"), @"paste:", @"", 0);
         Line(m);
         Add(m, L(@"Rename…"), @"rename:", @"", 0);
         Add(m, L(@"Duplicate"), @"duplicate:", @"", 0);
         AddTags(m);
+        Line(m);
         Add(m, L(@"Pack to ZIP…"), @"pack:", @"", 0);
         Add(m, L(@"Checksums…"), @"checksums:", @"", 0);
         Add(m, L(@"Copy Path"), @"copyPath:", @"", 0);
@@ -362,7 +369,7 @@ static void AddTags(NSMenu *menu) {
     NSMenu *m = [NSMenu new];
     NSArray<NSString *> *saved = [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"];
     for (NSString *path in saved) {
-        NSMenuItem *item = Add(m, path.lastPathComponent, @"goBookmark:", @"", 0);
+        NSMenuItem *item = Add(m, [MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"goBookmark:", @"", 0);
         item.representedObject = path;
         item.toolTip = path;
         MGMenuImage(item, MGFolderIcon(@"star.fill", MGTheme.current.accent, 16));
@@ -395,7 +402,8 @@ static void AddTags(NSMenu *menu) {
 - (void)switchFullScreen:(id)sender { [self.window toggleFullScreen:sender]; }
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item {
-    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly;
+    static NSSet<NSString *> *always, *noText, *needsTarget, *localOnly, *realOnly, *writing, *deleting, *looking;
+    static NSHashTable<NSMenuItem *> *said;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSSet *(^set)(NSString *) = ^(NSString *names) { return [NSSet setWithArray:[names componentsSeparatedByString:@" "]]; };
@@ -404,6 +412,11 @@ static void AddTags(NSMenu *menu) {
         noText = set(@"moveToTrash: deleteForever: duplicate: copyPath: goUp: nextTab: previousTab: sameFolder: pasteMove: selectPattern: deselectPattern: invertSelection:");
         needsTarget = set(@"rename: copyToOther: moveToOther: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: "
                           "checksums: verifyManifest: metadata: moveToTrash: deleteForever: copyPath: revealInFinder: copy: cut: edit: view: openPackage: openSelected:");
+        said = [NSHashTable weakObjectsHashTable];
+        writing = set(@"newFile: newFolder: rename: multiRename: paste: pasteMove: setTag: edit: duplicate:");
+        deleting = set(@"moveToTrash: deleteForever: cut:");
+        looking = set(@"view: quickLook: toggleFlat:");
+        realOnly = set(@"setTag: revealInFinder: terminalHere: macros:");
         localOnly = set(@"newFile: newFolder: rename: duplicate: setTag: pack: unpack: browseArchive: splitFile: joinFiles: encrypt: decrypt: checksums: "
                         "createManifest: verifyManifest: metadata: moveToTrash: deleteForever: revealInFinder: copy: cut: edit: view: openPackage: terminalHere: "
                         "syncFolders: diffFiles: search: multiRename: folderSizes: macros: moveToOther: quickLook: toggleFlat:");
@@ -430,10 +443,20 @@ static void AddTags(NSMenu *menu) {
     }
     if ([action isEqualToString:@"toggleFlat:"] && self.active.place.found) return NO;
     if ([needsTarget containsObject:action] && !self.active.targets.count) return NO;
-    if ([localOnly containsObject:action] && self.active.place.site) return NO;
     if ([action hasPrefix:@"git"]) return [self canGit:action];
-    if ([action isEqualToString:@"disconnect:"]) return self.active.place.site != nil;
+    // In a folder of a phone or a server the tooltip says why a command is grey.
+    id<MGSpace> space = self.active.place.space;
+    NSString *why = nil;
+    if (space && [writing containsObject:action]) why = [space refuses:MGNeedWrite];
+    else if (space && [deleting containsObject:action]) why = [space refuses:MGNeedDelete];
+    else if (space && [action isEqualToString:@"moveToOther:"]) why = [space refuses:MGNeedMove];
+    else if (space && [realOnly containsObject:action]) why = [space refuses:MGNeedRealPath];
+    else if (space && [localOnly containsObject:action] && ![looking containsObject:action]) why = [space refuses:MGNeedCopy];
+    if (why || [said containsObject:item]) item.toolTip = why;
+    if (why) { [said addObject:item]; return NO; }
+    if ([action isEqualToString:@"disconnect:"]) return self.active.place.server != nil;
     if ([action isEqualToString:@"closeTab:"]) return self.active.tabCount > 1;
+    if ([action isEqualToString:@"reopenTab:"]) return self.active.canReopenTab;
     if ([action isEqualToString:@"saveDocument:"]) return NO;
     return YES;
 }

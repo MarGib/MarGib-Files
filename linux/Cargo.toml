@@ -1,0 +1,53 @@
+[package]
+name = "margib-files"
+version = "3.2.3"
+edition = "2024"
+rust-version = "1.92"
+license = "GPL-3.0-or-later"
+description = "Fast file manager with two panels"
+repository = "https://github.com/MarGib/MarGib-Files"
+publish = false
+
+[lib]
+name = "margib_core"
+path = "src/core/lib.rs"
+
+[[bin]]
+name = "margib-files"
+path = "src/main.rs"
+
+# Installs a new version. It runs as root, so it is a program of its own with as little in it as possible.
+[[bin]]
+name = "margib-files-installer"
+path = "src/installer.rs"
+
+[dependencies]
+futures-channel = "0.3"
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+openssl = "0.10"
+tinyjson = "2.5"
+poppler = { package = "poppler-rs", version = "0.26" }
+rustix = { version = "1.1", features = ["fs", "mm", "process"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+gst = { version = "0.25", package = "gstreamer" }
+gst-app = { version = "0.25", package = "gstreamer-app" }
+gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_14", "waylandegl", "x11egl", "x11glx", "dmabuf"] }
+soup = { version = "0.9", package = "soup3" }
+
+[build-dependencies]
+glib-build-tools = "0.22"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.release]
+# As fast as 3 in all measured work, and a fifth smaller
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+unsafe_code = "deny"

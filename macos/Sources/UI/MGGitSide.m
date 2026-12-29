@@ -281,10 +281,10 @@ static NSString *Heading(MGGitKind group) { return @[L(@"On this Mac"), L(@"On t
         MGGitItem(menu, L(@"New Branch from Here…"), @"plus", can ? ^{ [host newBranchAt:b.isCurrent ? nil : b.identifier called:b.shown]; } : nil);
     }
     [menu addItem:NSMenuItem.separatorItem];
-    MGGitItem(menu, L(@"Copy Name"), @"doc.on.doc", ^{ MGCopyText(b.name); [host say:L(@"Copied")]; });
+    MGGitItem(menu, L(@"Copy Name"), @"doc.on.doc", ^{ MGCopyText(b.name); [host say:L(@"Copied|text")]; });
     MGGitAddress *address = host.repo.look.address;
     NSString *there = b.kind == MGGitThere ? b.name : b.kind == MGGitHere && b.upstream && !b.isGone ? [b.upstream substringFromIndex:NSMaxRange([b.upstream rangeOfString:@"/"])] : nil;
-    NSString *page = address.kind == MGServerGitHub && there ? [address pageOf:@"" version:there folder:YES] : nil;
+    NSString *page = address.kind == MGGitServerGitHub && there ? [address pageOf:@"" version:there folder:YES] : nil;
     if (b.kind != MGGitTag) MGGitItem(menu, L(@"Open on GitHub"), @"safari", page ? ^{ [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:page]]; } : nil);
     return menu;
 }

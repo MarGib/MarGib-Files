@@ -17,6 +17,16 @@ typedef struct {
 /// Calls `visit` for every entry of an open directory (without "." and ".."). Return NO to stop. Returns 0 or errno.
 int MGEnumerateDirectory(int fd, BOOL (^visit)(const MGEntry *entry));
 
+/// What a look into a folder that both sides have has found. It compares names, sizes and dates, reads no file and follows no link.
+@interface MGInside : NSObject {
+@public
+    NSUInteger different, hidden, links;   // hidden: differ as well, but hidden files are not shown; links: to folders, on both sides
+    BOOL unread;                           // a folder could not be opened, or is only in the cloud
+}
+/// Worth telling.
+@property (readonly) BOOL differs;
+@end
+
 @interface MGDirectory : NSObject
 /// Lists a folder, ".." first. `error` is set when the folder could not be read.
 + (NSMutableArray<MGItem *> *)list:(NSString *)path showHidden:(BOOL)hidden error:(NSError **)error;
@@ -52,6 +62,9 @@ int MGEnumerateDirectory(int fd, BOOL (^visit)(const MGEntry *entry));
 /// Marks differences on the items themselves.
 + (void)compare:(NSArray<MGItem *> *)left with:(NSArray<MGItem *> *)right
      uniqueLeft:(NSUInteger *)uniqueLeft uniqueRight:(NSUInteger *)uniqueRight different:(NSUInteger *)different;
+/// Goes through two folders to any depth. A folder that is missing as a whole counts as one difference. nil when cancelled; `seen` hears of
+/// every folder.
++ (MGInside *)inside:(NSString *)left and:(NSString *)right showHidden:(BOOL)shown cancelled:(BOOL (^)(void))cancelled seen:(void (^)(void))seen;
 /// The size of the disk that holds `path`, and what is free on it, in bytes. 0 when it does not say.
 + (int64_t)spaceAt:(NSString *)path free:(int64_t *)free;
 /// "Free / size", or nothing.

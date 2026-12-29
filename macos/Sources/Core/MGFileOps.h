@@ -13,9 +13,10 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)isSameFile:(NSString *)a as:(NSString *)b;
 /// `folder` lies inside `ancestor`, or is it. Resolves symbolic links.
 + (BOOL)isFolder:(NSString *)folder inside:(NSString *)ancestor;
-/// "photo_copy.jpg", "photo_copy2.jpg"... whichever is free. Returns `path` itself when nothing is there.
+/// "photo (1).jpg", "photo (2).jpg"... whichever is free first. Returns `path` itself when nothing is there.
 + (NSString *)freePathFor:(NSString *)path;
-+ (NSString *)freePathFor:(NSString *)path taken:(BOOL (^)(NSString *path))taken;
+/// Asks `taken` instead of the disk. `item` tells whether it is a folder.
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *path))taken;
 
 /// Returns an error for names that cannot be used, nil when the name is fine.
 + (NSError *)validateName:(NSString *)name;
@@ -25,9 +26,11 @@ NSError *MGPosixError(int code, NSString *path);
 + (BOOL)write:(NSData *)data to:(NSString *)path error:(NSError **)error;
 /// Copies one file with its metadata, through a temporary file, so a failed copy never damages `to`.
 + (BOOL)copyFile:(NSString *)from to:(NSString *)to replace:(BOOL)replace error:(NSError **)error;
-/// Moves to Trash, or deletes for good when `permanently`. Returns the number of removed items and the first error.
+/// NO when files of this disk can only be deleted for good.
++ (BOOL)hasTrash:(NSString *)path;
+/// Moves to Trash, or deletes for good when `permanently`. Returns what is still there because its disk has no Trash, and the first other error.
 /// What went to the Trash is noted in `action`, which may be nil.
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error;
++ (NSArray<NSString *> *)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error;
 /// Returns the new path in the Trash, or nil.
 + (NSString *)trash:(NSString *)path error:(NSError **)error;
 /// Straight into the Trash of iCloud Drive; nil when the file is not there or the move fails.

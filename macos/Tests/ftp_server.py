@@ -74,11 +74,24 @@ class Handler(socketserver.StreamRequestHandler):
                 self.say("257 made")
             elif command == "DELE":
                 self.say("250 ok" if FILES.pop(path, None) is not None else "550 missing")
+            elif command == "RMD":
+                empty = path in FOLDERS and not any(posixpath.dirname(p) == path for p in [*FOLDERS, *FILES])
+                self.say("250 ok" if empty else "550 no")
+                if empty:
+                    FOLDERS.remove(path)
             elif command == "RNFR":
                 source = path
-                self.say("350 to?" if path in FILES and posixpath.dirname(path) != "/fixed" else "550 no")
+                self.say("350 to?" if path in FILES | dict.fromkeys(FOLDERS - KIND) and posixpath.dirname(path) != "/fixed" else "550 no")
             elif command == "RNTO":
                 folder = posixpath.dirname(path)
+                if source in FOLDERS:   # with everything inside
+                    for p in [p for p in FOLDERS if (p + "/").startswith(source + "/")]:
+                        FOLDERS.remove(p)
+                        FOLDERS.add(path + p[len(source):])
+                    for p in [p for p in FILES if p.startswith(source + "/")]:
+                        FILES[path + p[len(source):]] = FILES.pop(p)
+                    self.say("250 ok")
+                    continue
                 if source not in FILES or arg.startswith("refused") or folder == "/careful" and path in FILES or folder == "/strange" and source.endswith(".part"):
                     self.say("550 no")
                     continue

@@ -12,7 +12,7 @@ This page is for developers and for those who like details. To use the app, see 
 |---|---|
 | **System** | macOS 13 or newer, Apple Silicon and Intel in one file |
 | **Built with** | Objective-C and AppKit, no bundled libraries |
-| **Signature** | ad hoc, without an Apple Developer account and not notarized, so [the first launch must be allowed](../docs/installation.md#first-launch) |
+| **Signature** | the author's own certificate, so macOS keeps the access to folders after an update; without an Apple Developer account and not notarized, so [the first launch must be allowed](../docs/installation.md#first-launch) |
 | **Accessibility** | follows the Human Interface Guidelines: text contrast of at least 4.5 : 1 in every theme, Return never confirms a permanent deletion, nothing is said by color alone, Increase Contrast and Reduce Motion are respected |
 | **Updates** | from GitHub releases; the disk image must carry the author's signature (ECDSA P-256), and the two versions change places in one step |
 | **Passwords** | saved in the Keychain, and only if you ask for it; they reach `curl` outside the command line, where another user of the Mac could read them |
@@ -55,7 +55,7 @@ Measured on an Apple M5 with macOS 27:
 | Change the tab | 15 ms |
 | Leave a disk that does not answer | 20 ms |
 
-A folder with 100,000 files that was not seen before opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core. The disk image takes 2 MB, about half of it for the pictures of the manual.
+A folder with 100,000 files that was not seen before opens in about 0.13 s (`ls -l` needs 0.7–1.0 s), sorting it takes 0.05 s, filtering 0.01–0.04 s and scrolling by a page 3 ms. 5000 small files are copied in about 0.5 s (`cp -Rp`: 1.1 s). `./build.sh speed` repeats these measurements. Showing transfers takes about 2% of one processor core. The disk image takes 2.6 MB, about half of it for the pictures of the manual.
 
 ## Build from source
 

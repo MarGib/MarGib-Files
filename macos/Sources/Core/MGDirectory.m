@@ -1,4 +1,5 @@
 #import "MGDirectory.h"
+#import "MGPhoto.h"
 #import <fcntl.h>
 #import <os/lock.h>
 #import <sys/attr.h>
@@ -69,6 +70,10 @@ static NSError *PosixError(int code, NSString *path) {
     return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{
         NSFilePathErrorKey: path, NSLocalizedDescriptionKey: @(strerror(code)) }];
 }
+
+@implementation MGInside
+- (BOOL)differs { return different || unread; }
+@end
 
 @implementation MGDirectory
 
@@ -335,27 +340,82 @@ static NSSet<NSString *> *allowed;
     NSMutableDictionary<NSString *, MGItem *> *rest = [NSMutableDictionary dictionary];
     for (MGItem *r in right) {
         r->compare = MGCompareNone;
-        if (!r->isParent) rest[r->name.lowercaseString] = r;
+        if (!r->isParent) rest[MGNameKey(r->name)] = r;
     }
     NSUInteger onlyLeft = 0, changed = 0;
     for (MGItem *l in left) {
         l->compare = MGCompareNone;
         if (l->isParent) continue;
-        NSString *key = l->name.lowercaseString;
+        NSString *key = MGNameKey(l->name);
         MGItem *r = rest[key];
         if (!r) { l->compare = MGCompareUnique; onlyLeft++; continue; }
         [rest removeObjectForKey:key];
+        if (l->isFolder != r->isFolder) { l->compare = r->compare = MGCompareDifferent; changed++; continue; }
         // Two seconds of tolerance: FAT volumes store modification times no finer than that.
-        if (l->isFolder || r->isFolder || (l->size == r->size && labs(l->modified - r->modified) <= 2)) continue;
-        BOOL leftNewer = l->modified > r->modified;
-        l->compare = leftNewer ? MGCompareNewer : MGCompareDifferent;
-        r->compare = leftNewer ? MGCompareDifferent : MGCompareNewer;
+        if (l->isFolder || (l->size == r->size && labs(l->modified - r->modified) <= 2)) continue;
+        BOOL same = labs(l->modified - r->modified) <= 2, leftNewer = l->modified > r->modified;   // of one date neither is newer
+        l->compare = leftNewer && !same ? MGCompareNewer : MGCompareDifferent;
+        r->compare = leftNewer || same ? MGCompareDifferent : MGCompareNewer;
         changed++;
     }
     for (MGItem *r in rest.allValues) r->compare = MGCompareUnique;
     *uniqueLeft = onlyLeft;
     *uniqueRight = rest.count;
     *different = changed;
+}
+
+/// Large folders have to be read fast, so there are no objects here but the names.
+typedef struct { int64_t size; time_t modified; BOOL folder, link, hidden; } MGFact;
+
+static BOOL ReadFacts(NSString *path, NSMutableDictionary<NSString *, NSData *> *into) {
+    int fd = open(path.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0) return NO;
+    int code = MGEnumerateDirectory(fd, ^BOOL(const MGEntry *e) {
+        NSString *name = [NSString stringWithUTF8String:e->name];
+        if (!name) return YES;
+        MGFact f = { e->size, e->modified, e->type == VDIR, e->type == VLNK, e->name[0] == '.' || (e->flags & UF_HIDDEN) || (e->finderFlags & 0x4000) };
+        struct stat st;
+        if (f.link && !fstatat(fd, e->name, &st, 0)) f.folder = S_ISDIR(st.st_mode);
+        into[name] = [NSData dataWithBytes:&f length:sizeof f];
+        return YES;
+    });
+    close(fd);
+    return !code;
+}
+
++ (MGInside *)inside:(NSString *)left and:(NSString *)right showHidden:(BOOL)shown cancelled:(BOOL (^)(void))cancelled seen:(void (^)(void))seen {
+    MGInside *found = [MGInside new];
+    int policy = getiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD);
+    setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF);
+    NSMutableArray<NSArray *> *stack = [NSMutableArray arrayWithObject:@[left, right, @NO]];
+    BOOL stopped = NO;
+    while (stack.count && !(stopped = cancelled && cancelled())) @autoreleasepool {
+        NSString *a = stack.lastObject[0], *b = stack.lastObject[1];
+        BOOL covered = [stack.lastObject[2] boolValue];   // inside a hidden folder everything is hidden
+        [stack removeLastObject];
+        NSMutableDictionary<NSString *, NSData *> *ours = [NSMutableDictionary dictionary], *theirs = [NSMutableDictionary dictionary];
+        if (!ReadFacts(a, ours) || !ReadFacts(b, theirs)) { found->unread = YES; continue; }
+        if (seen) seen();
+        // The same name first; what is left may differ in large and small letters.
+        NSMutableDictionary<NSString *, NSString *> *loose = [NSMutableDictionary dictionary];
+        for (NSString *name in theirs) if (!ours[name]) loose[MGNameKey(name)] = name;
+        void (^differ)(BOOL) = ^(BOOL hidden) { if (hidden && !shown) found->hidden++; else found->different++; };
+        for (NSString *name in ours) {
+            const MGFact *l = ours[name].bytes;
+            NSString *other = theirs[name] ? name : loose[MGNameKey(name)];
+            if (!other) { differ(covered || l->hidden); continue; }
+            if (other != name) [loose removeObjectForKey:MGNameKey(name)];
+            const MGFact *r = theirs[other].bytes;
+            BOOL hidden = covered || l->hidden || r->hidden;
+            if (l->folder != r->folder) differ(hidden);
+            else if (!l->folder) { if (l->size != r->size || labs(l->modified - r->modified) > 2) differ(hidden); }
+            else if (l->link || r->link) found->links++;
+            else [stack addObject:@[[a stringByAppendingPathComponent:name], [b stringByAppendingPathComponent:other], @(hidden)]];
+        }
+        for (NSString *name in loose.allValues) differ(covered || ((const MGFact *)theirs[name].bytes)->hidden);
+    }
+    setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, policy);
+    return stopped ? nil : found;
 }
 
 + (int64_t)spaceAt:(NSString *)path free:(int64_t *)free {

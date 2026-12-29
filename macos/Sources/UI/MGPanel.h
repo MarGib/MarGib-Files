@@ -1,7 +1,7 @@
 // One side of the window: tabs, places, breadcrumbs, the file list and its status line.
 #import <Cocoa/Cocoa.h>
 #import "MGDirectory.h"
-#import "MGRemote.h"
+#import "MGServerSpace.h"
 #import "MGTools.h"
 
 @class MGGitRepo, MGPanel;
@@ -9,10 +9,14 @@
 /// The name of a file or folder as the Finder shows it.
 NSString *MGDisplayName(NSString *path);
 
-/// Where a panel can be: a local folder, a folder on a server, or a list of found files.
+/// Paths of files on servers, for our own drags and for Paste. Other programs get the files themselves, when they are dropped.
+extern NSPasteboardType const MGServerPaths;
+/// Files of this Mac or of a server.
+NSArray<NSString *> *MGPathsOn(NSPasteboard *board);
+
+/// Where a panel can be: a local folder, a folder on a server or on a phone, or a list of found files.
 @interface MGPlace : NSObject
 @property (copy) NSString *path;
-@property MGSite *site;
 @property (copy) NSArray<MGItem *> *found;
 /// `found` is what has changed in the repository at `path`.
 @property BOOL changes;
@@ -22,6 +26,11 @@ NSString *MGDisplayName(NSString *path);
 @property (copy) NSString *cursor;
 + (instancetype)path:(NSString *)path;
 @property (readonly) BOOL isLocalFolder;
+/// What the path leads into when it is not on a disk, such as a phone.
+@property (readonly) id<MGSpace> space;
+@property (readonly) MGServerSpace *server;
+/// The list holds files of many folders.
+@property (readonly) BOOL isSpread;
 @end
 
 @protocol MGPanelOwner <NSObject>
@@ -32,17 +41,22 @@ NSString *MGDisplayName(NSString *path);
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
 - (void)panel:(MGPanel *)panel failed:(NSError *)error;
 - (void)panelWantsOppositeFolder:(MGPanel *)panel;
+/// Another program wants a file of a server. The end is told on the main thread.
+- (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *error))done;
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel;
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel;
 - (void)panel:(MGPanel *)panel showsGitAt:(NSView *)pill;
 /// The folder came into a repository, left it, or something there is different.
 - (void)panelChangedGit:(MGPanel *)panel;
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel;
 @end
 
 @interface MGPanel : NSView <NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate>
 /// `name` is read aloud by VoiceOver, `key` identifies the saved column layout.
 - (instancetype)initWithOwner:(id<MGPanelOwner>)owner name:(NSString *)name key:(NSString *)key tabs:(NSArray<NSString *> *)tabs selected:(NSInteger)selected;
 
+/// The list of disks below its button.
+- (void)showDisks;
 @property (readonly) MGPlace *place;
 @property (readonly) NSString *path;
 @property (readonly) NSArray<MGItem *> *items;         // as shown, with the filter applied
@@ -75,12 +89,19 @@ NSString *MGDisplayName(NSString *path);
 /// Shares the width out between the columns again.
 - (void)fitColumns;
 /// Takes the marks off files that a command is done with.
+/// Nothing of a server that was left stays open: its tabs go to the home folder.
+- (void)leave:(NSString *)key;
 - (void)unmark:(NSArray<NSString *> *)paths;
 - (void)showBookmark;
 - (void)redraw;
 
 - (void)newTab:(NSString *)path;
 - (void)closeTab;
+- (void)closeTab:(NSInteger)index;
+- (void)closeTabsExcept:(NSInteger)index;
+/// The one that was closed last, where it was.
+- (void)reopenTab;
+@property (readonly) BOOL canReopenTab;
 - (void)nextTab:(NSInteger)step;
 @property (readonly) NSInteger tabCount, selectedTab;
 /// Folders of all tabs, for restoring the session.
@@ -99,6 +120,8 @@ NSString *MGDisplayName(NSString *path);
 - (void)markCursor;
 - (void)computeSizes;
 - (void)focusList;
+/// Moves the cursor to the next file that fits, starting at `path`, and returns it; nil when there is none.
+- (MGItem *)step:(NSInteger)by from:(NSString *)path to:(BOOL (^)(MGItem *item))fits;
 - (void)focusFilter;
 - (void)editPath;
 @end

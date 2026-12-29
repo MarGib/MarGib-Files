@@ -18,14 +18,24 @@
 @property (readonly) MGPreview *preview;
 /// Runs while "check for differences every 60 s" is on.
 @property NSTimer *autoSync;
+/// What the window of differences showed last; the check every minute does not show the same again.
+@property (copy) NSString *syncShown;
+/// Two folders are compared now. Only the newest comparison counts.
+@property BOOL syncing;
+@property NSUInteger syncTurn;
+/// The path of a file that a dialog shows in Quick Look.
+@property (copy) NSString *previewed;
 
 /// A short message in the corner of the window.
 - (void)toast:(NSString *)text;
+- (void)hideToast;
 /// `busy` shows a moving bar and stays until the next message.
 - (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy;
 /// Rebuilds the window in the current language and theme; tabs stay.
 - (void)rebuild;
 - (void)reloadBoth;
+/// A server was connected or left.
+- (void)serversChanged;
 /// Disks or bookmarks came or went.
 - (void)placesChanged;
 @property (nonatomic) BOOL showsCommandLine;
@@ -39,18 +49,36 @@
 - (void)run:(NSString *)title work:(NSString *(^)(NSError **error))work;
 @end
 
+@interface MGMain (Start)
+/// How large the first window is when the screen has the room, and what its panels show.
++ (NSSize)startSize;
++ (NSString *)startFolder:(BOOL)onRight;
++ (void)takeNewStart:(NSUserDefaults *)defaults;
+@end
+
 @interface MGMain (Commands) <QLPreviewPanelDataSource, QLPreviewPanelDelegate>
+- (void)preview:(MGItem *)item;
 - (void)openItem:(MGItem *)item;
 /// Asks what to do with files that exist already.
 - (void)transfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move;
 /// Does not ask. Can be undone.
 - (void)startTransfer:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move conflict:(MGConflict)conflict;
 - (void)deletePaths:(NSArray<NSString *> *)paths permanently:(BOOL)permanently;
-- (void)upload:(NSArray<NSString *> *)paths to:(NSString *)folder on:(MGSite *)site;
 - (void)runCommand:(NSString *)command;
-/// Selected files of a local panel; tells the user why when there are none.
-- (NSArray<MGItem *> *)localTargets;
-- (BOOL)requireLocal:(MGPanel *)panel;
+/// Selected files that a tool can have a copy of; tells the user why when there are none.
+- (NSArray<MGItem *> *)toolTargets;
+/// Says why not, when a folder does not take it.
+- (BOOL)allows:(MGNeed)need;
+- (BOOL)allows:(MGNeed)need in:(MGPanel *)panel;
+/// For good, after a question: a server has no Trash.
+- (void)deleteOnServer:(NSArray<MGItem *> *)items;
+/// A file of a phone or a server comes to this Mac and is shown.
+- (void)look:(MGItem *)it;
+/// The preview panel is open and the cursor is on another file of a phone.
+- (void)lookOn;
+/// A file from the list of a dialog; the panels stay as they are. nil closes it.
+- (void)preview:(MGItem *)it;
+- (void)askAbout:(NSArray<NSArray<MGItem *> *> *)pairs in:(NSString *)folder then:(void (^)(MGConflict))start;
 /// Every shortcut, from the menus: [heading, [[title, [keys]]]].
 @property (readonly) NSArray<NSArray *> *shortcutGroups;
 @end
@@ -73,7 +101,8 @@ NSString *MGShortcutText(NSMenuItem *item);
 @interface MGMain (Phone)
 /// The window that copies photos. nil: whichever phone is connected, or comes while it is open.
 - (void)photosFrom:(id<MGPhotoSource>)phone;
-- (void)importPhotos:(NSArray<MGPhoto *> *)photos from:(id<MGPhotoSource>)phone to:(NSString *)folder byMonth:(BOOL)byMonth;
+/// Files of the active panel, whose folder is on a phone.
+- (void)copyFromPhone:(NSArray<MGItem *> *)items to:(NSString *)folder move:(BOOL)move;
 @end
 
 /// A choice for the icons of the toolbar. Their colour is a setting of its own and does not depend on the theme.

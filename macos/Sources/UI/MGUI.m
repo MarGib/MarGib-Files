@@ -207,6 +207,13 @@ NSView *MGSpacer(void) {
     return v;
 }
 
+NSStackView *MGNamed(NSString *name, NSView *control) {
+    NSStackView *both = MGColumn(@[MGLabel(name, MGTheme.quiet), control]);
+    both.spacing = 4;
+    if ([control isKindOfClass:NSControl.class]) control.accessibilityLabel = name;
+    return both;
+}
+
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows) {
     NSGridView *g = [NSGridView gridViewWithViews:rows];
     g.rowSpacing = 10;
@@ -362,7 +369,9 @@ NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *c
                                                 backing:NSBackingStoreBuffered defer:YES];
     w.releasedWhenClosed = NO;
     w.title = title;
-    buttons.lastObject.keyEquivalent = @"\e";
+    // Escape is for the button that says so, wherever it stands.
+    NSUInteger leave = [[buttons valueForKey:@"title"] indexOfObject:L(@"Cancel")];
+    (leave == NSNotFound ? buttons.lastObject : buttons[leave]).keyEquivalent = @"\e";
     if (buttons.count > 1) buttons.firstObject.keyEquivalent = @"\r";
     NSTextField *heading = MGLabel(title, nil);
     heading.font = [NSFont systemFontOfSize:15 weight:NSFontWeightSemibold];
@@ -414,25 +423,29 @@ static void Present(NSAlert *alert, NSWindow *parent, void (^done)(NSModalRespon
     }];
 }
 
-void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
+void MGWarnOn(NSButton *b) {
+    // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 5 : 1 even on the sand of Sahara.
+    NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
+        BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
+        return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.5 green:0.02 blue:0.01 alpha:1];
+    }];
+    NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
+    [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
+    b.attributedTitle = title;
+}
+
+NSWindow *MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
     for (NSString *b in buttons) [a addButtonWithTitle:b];
     if (destructive) {
-        NSButton *b = a.buttons.firstObject;
-        b.keyEquivalent = @"";   // Return must not destroy anything
-        // The mark of macOS for such a button, red letters on pale red, is hard to read (2.7 : 1). These have 6 : 1.
-        NSColor *red = [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *look) {
-            BOOL dark = [[look bestMatchFromAppearancesWithNames:@[NSAppearanceNameAqua, NSAppearanceNameDarkAqua]] isEqualToString:NSAppearanceNameDarkAqua];
-            return dark ? [NSColor colorWithSRGBRed:1 green:0.74 blue:0.71 alpha:1] : [NSColor colorWithSRGBRed:0.64 green:0.05 blue:0.03 alpha:1];
-        }];
-        NSMutableAttributedString *title = [b.attributedTitle mutableCopy];
-        [title addAttribute:NSForegroundColorAttributeName value:red range:NSMakeRange(0, title.length)];
-        b.attributedTitle = title;
+        a.buttons.firstObject.keyEquivalent = @"";   // Return must not destroy anything
+        MGWarnOn(a.buttons.firstObject);
     }
     if (buttons.count > 1) a.buttons.lastObject.keyEquivalent = @"\e";
     Present(a, parent, ^(NSModalResponse r) { if (answer) answer(r - NSAlertFirstButtonReturn); });
+    return a.window;
 }
 
 void MGAlert(NSWindow *parent, NSString *title, NSString *text) { MGAsk(parent, title, text, @[@"OK"], NO, nil); }
@@ -443,7 +456,7 @@ void MGShowError(NSWindow *parent, NSError *error) {
     MGAlert(parent, error.localizedDescription, path);
 }
 
-void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
+static NSWindow *Prompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
     NSAlert *a = [NSAlert new];
     a.messageText = title;
     a.informativeText = text ?: @"";
@@ -455,12 +468,18 @@ void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value
     a.accessoryView = f;
     a.window.initialFirstResponder = f;
     Present(a, parent, ^(NSModalResponse r) {
-        if (r == NSAlertFirstButtonReturn && f.stringValue.length) answer(f.stringValue);
+        answer(r == NSAlertFirstButtonReturn && f.stringValue.length ? f.stringValue : nil);
     });
     NSUInteger stem = f.stringValue.stringByDeletingPathExtension.length;
     [a.window makeFirstResponder:f];
     if (!secret) f.currentEditor.selectedRange = NSMakeRange(0, stem);
+    return a.window;
 }
+void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *)) {
+    Prompt(parent, title, text, value, action, secret, ^(NSString *typed) { if (typed) answer(typed); });
+}
+NSWindow *MGAskText(NSWindow *parent, NSString *title, NSString *text, NSString *action, BOOL secret, void (^answer)(NSString *)) { return Prompt(parent, title, text, nil, action, secret, answer); }
+NSWindow *MGAskValue(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, void (^answer)(NSString *)) { return Prompt(parent, title, text, value, action, NO, answer); }
 
 void MGCopyText(NSString *text) {
     [NSPasteboard.generalPasteboard clearContents];
@@ -483,12 +502,85 @@ void MGBackground(MGBlock work, MGBlock done) {
 
 #pragma mark Grid
 
-@implementation MGGrid { NSLayoutConstraint *_least; MGHint *_hint; }
+@interface MGGridTable : NSTableView
+@end
+@implementation MGGridTable
+- (void)keyDown:(NSEvent *)event {
+    MGGrid *grid = (MGGrid *)self.dataSource;
+    if (grid.looked && [event.charactersIgnoringModifiers isEqualToString:@" "]) { if (self.selectedRow >= 0) grid.looked(self.selectedRow); }
+    else if (grid.opened && [event.charactersIgnoringModifiers isEqualToString:@"\r"] && self.selectedRow >= 0) grid.opened(self.selectedRow);
+    else [super keyDown:event];
+}
+@end
+
+/// Two texts, one under the other.
+@interface MGTwoLines : NSTableCellView
+@property (readonly) NSTextField *upper, *lower;
+/// nil for its own colours.
+- (void)tint:(NSColor *)letters;
+@end
+@implementation MGTwoLines
+- (instancetype)initWithFrame:(NSRect)frame {
+    self = [super initWithFrame:frame];
+    self.identifier = @"two";
+    _upper = MGLabel(@"", nil);
+    _lower = MGLabel(@"", nil);
+    _lower.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+    NSStackView *both = MGColumn(@[_upper, _lower]);
+    for (NSView *v in both.views) [v.widthAnchor constraintEqualToAnchor:both.widthAnchor].active = YES;
+    both.spacing = 2;
+    both.translatesAutoresizingMaskIntoConstraints = NO;
+    [self addSubview:both];
+    [NSLayoutConstraint activateConstraints:@[[both.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:8], [both.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-4],
+                                              [both.centerYAnchor constraintEqualToAnchor:self.centerYAnchor]]];
+    return self;
+}
+- (void)tint:(NSColor *)letters {
+    _upper.textColor = letters ?: NSColor.labelColor;
+    _lower.textColor = letters ?: MGTheme.quiet;
+}
+@end
+
+/// A text of a table, which has another colour while its row is selected.
+@interface MGGridText : NSTextField
+@property NSColor *own;
+@end
+@implementation MGGridText
+@end
+
+/// A selected row has the colours of the lists of files.
+@interface MGGridRow : NSTableRowView
+@end
+@implementation MGGridRow
+- (NSBackgroundStyle)interiorBackgroundStyle { return NSBackgroundStyleNormal; }
+- (void)drawSelectionInRect:(NSRect)dirty {
+    [[MGTheme.current selection:NULL] set];
+    [[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds, 4, 1) xRadius:6 yRadius:6] fill];
+}
+- (void)setSelected:(BOOL)selected {
+    [super setSelected:selected];
+    [self tint];
+}
+- (void)didAddSubview:(NSView *)view {
+    [super didAddSubview:view];
+    [self tint];
+}
+- (void)tint {
+    NSColor *letters;
+    [MGTheme.current selection:&letters];
+    for (NSView *v in self.subviews) {
+        if ([v isKindOfClass:MGTwoLines.class]) [(MGTwoLines *)v tint:self.selected ? letters : nil];
+        else if ([v isKindOfClass:MGGridText.class]) ((MGGridText *)v).textColor = self.selected ? letters : ((MGGridText *)v).own;
+    }
+}
+@end
+
+@implementation MGGrid { NSLayoutConstraint *_least, *_leastHeight; MGHint *_hint; }
 
 - (instancetype)initWithColumns:(NSArray<NSString *> *)titles widths:(NSArray<NSNumber *> *)widths checkable:(BOOL)checkable {
     if (!(self = [super initWithFrame:NSZeroRect])) return nil;
     _checked = [NSMutableIndexSet indexSet];
-    _table = [NSTableView new];
+    _table = [MGGridTable new];
     if (checkable) {
         NSTableColumn *c = [[NSTableColumn alloc] initWithIdentifier:@"check"];
         c.title = @"";
@@ -515,12 +607,30 @@ void MGBackground(MGBlock work, MGBlock done) {
     self.hasVerticalScroller = YES;
     self.borderType = NSNoBorder;
     self.wantsLayer = YES;
-    [self.heightAnchor constraintGreaterThanOrEqualToConstant:140].active = YES;
+    _leastHeight = [self.heightAnchor constraintGreaterThanOrEqualToConstant:140];
+    _leastHeight.active = YES;
     [self setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     _least = [self.widthAnchor constraintGreaterThanOrEqualToConstant:0];
     _least.active = YES;
     return self;
 }
+
+- (void)setNumbers:(NSIndexSet *)numbers {
+    _numbers = numbers.copy;
+    for (NSTableColumn *c in _table.tableColumns) if (isdigit([c.identifier characterAtIndex:0]) && [numbers containsIndex:c.identifier.integerValue]) c.headerCell.alignment = NSTextAlignmentRight;
+}
+- (void)setTwoLines:(BOOL)two {
+    _twoLines = two;
+    _table.headerView = two ? nil : [NSTableHeaderView new];
+    _table.rowHeight = two ? 34 : 17;
+}
+- (void)fitRows {
+    enum { Most = 10 };
+    CGFloat row = _table.rowHeight + _table.intercellSpacing.height;
+    self.leastHeight = NSHeight(_table.headerView.frame) + row * MIN(MAX(_rows.count, 1u), Most) + 2;
+}
+- (CGFloat)leastHeight { return _leastHeight.constant; }
+- (void)setLeastHeight:(CGFloat)height { _leastHeight.constant = height; }
 
 /// Short texts, such as sizes and directions, are never cut, and the window grows for them. Long ones, such as paths, share what is left.
 - (void)setRows:(NSArray<NSArray<NSString *> *> *)rows {
@@ -559,6 +669,8 @@ void MGBackground(MGBlock work, MGBlock done) {
     _hint.hidden = _rows.count > 0;
 }
 
+- (NSTableRowView *)tableView:(NSTableView *)t rowViewForRow:(NSInteger)row { return [MGGridRow new]; }
+
 /// Only rows that exist are striped.
 - (void)tableView:(NSTableView *)t didAddRowView:(NSTableRowView *)view forRow:(NSInteger)row {
     view.backgroundColor = row & 1 ? MGFade(NSColor.labelColor, 0.04) : NSColor.clearColor;
@@ -581,12 +693,14 @@ void MGBackground(MGBlock work, MGBlock done) {
 }
 
 - (NSInteger)numberOfRowsInTableView:(NSTableView *)t { return _rows.count; }
+- (void)tableViewSelectionDidChange:(NSNotification *)n { if (self.selected) self.selected(_table.selectedRow); }
 - (void)open:(id)sender { if (_table.clickedRow >= 0 && self.opened) self.opened(_table.clickedRow); }
 
 - (void)check:(NSButton *)sender {
     NSInteger row = [_table rowForView:sender];
     if (row < 0) return;
     if (sender.state) [_checked addIndex:row]; else [_checked removeIndex:row];
+    if (self.checkChanged) self.checkChanged();
 }
 
 - (NSView *)tableView:(NSTableView *)t viewForTableColumn:(NSTableColumn *)column row:(NSInteger)row {
@@ -598,6 +712,7 @@ void MGBackground(MGBlock work, MGBlock done) {
         }
         b.accessibilityLabel = _rows[row].firstObject;
         b.state = [_checked containsIndex:row];
+        b.hidden = [self.told containsIndex:row];
         return b;
     }
     if ([column.identifier isEqualToString:@"icon"]) {
@@ -609,14 +724,23 @@ void MGBackground(MGBlock work, MGBlock done) {
         v.image = self.icon(row);
         return v;
     }
-    NSTextField *f = [t makeViewWithIdentifier:@"text" owner:nil];
+    if (_twoLines) {
+        MGTwoLines *v = [t makeViewWithIdentifier:@"two" owner:nil] ?: [[MGTwoLines alloc] initWithFrame:NSZeroRect];
+        v.upper.stringValue = _rows[row][0];
+        v.lower.stringValue = _rows[row][1];
+        v.toolTip = [_rows[row] componentsJoinedByString:@"\n"];
+        return v;
+    }
+    MGGridText *f = [t makeViewWithIdentifier:@"text" owner:nil];
     if (!f) {
-        f = MGLabel(@"", nil);
+        f = [MGGridText labelWithString:@""];
+        f.lineBreakMode = NSLineBreakByTruncatingMiddle;
         f.identifier = @"text";
     }
     NSUInteger i = column.identifier.integerValue;
     f.stringValue = f.toolTip = i < _rows[row].count ? _rows[row][i] : @"";
-    f.textColor = (self.color ? self.color(row) : nil) ?: NSColor.labelColor;
+    f.alignment = [self.numbers containsIndex:i] ? NSTextAlignmentRight : NSTextAlignmentNatural;
+    f.textColor = f.own = (self.color ? self.color(row, i) : nil) ?: NSColor.labelColor;
     return f;
 }
 @end

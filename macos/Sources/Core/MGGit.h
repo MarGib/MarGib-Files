@@ -1,7 +1,7 @@
 // Folders that belong to a Git repository. What a folder is can be told without running Git at all; everything else is asked
 // from the Git of the system, and only after the settings of the repository were looked at: they can name programs that Git
 // runs for as little as a look at what has changed. Nothing here belongs on the main thread except +[MGGitStatus signsIn:].
-#import <Foundation/Foundation.h>
+#import "MGDiff.h"
 
 /// From the least to the most important.
 typedef NS_ENUM(uint8_t, MGSign) { MGSignNone, MGSignInside, MGSignDeleted, MGSignChanged, MGSignNew, MGSignRenamed, MGSignConflict };
@@ -27,7 +27,7 @@ typedef NS_ERROR_ENUM(MGGitDomain, MGGitReason) {
 @property (readonly) NSString *gitDetails;
 @end
 
-typedef NS_ENUM(NSInteger, MGServer) { MGServerNone, MGServerGitHub, MGServerOther, MGServerFolder };
+typedef NS_ENUM(NSInteger, MGGitServer) { MGGitServerNone, MGGitServerGitHub, MGGitServerOther, MGGitServerFolder };
 
 /// Where a repository is sent to. Names and passwords in it are never shown.
 @interface MGGitAddress : NSObject
@@ -36,7 +36,7 @@ typedef NS_ENUM(NSInteger, MGServer) { MGServerNone, MGServerGitHub, MGServerOth
 + (BOOL)isPlain:(NSString *)url;
 /// A message without names and passwords in addresses.
 + (NSString *)cleaned:(NSString *)text;
-@property (readonly) MGServer kind;
+@property (readonly) MGGitServer kind;
 /// "owner/project", the name of the server, or a folder.
 @property (readonly) NSString *name;
 /// The page of the repository, nil when it is not likely to have one.
@@ -188,27 +188,12 @@ typedef BOOL (^MGGitStop)(void);
 - (NSArray<NSArray<NSString *> *> *)restore:(NSArray<MGGitChange *> *)changes error:(NSError **)error;
 @end
 
-typedef NS_ENUM(uint8_t, MGGitLineKind) { MGGitSame, MGGitAdded, MGGitRemoved, MGGitGap };
-@interface MGGitLine : NSObject
-@property (readonly) MGGitLineKind kind;
-@property (readonly) NSUInteger old, new;   // from 1; 0 for none
-@property (readonly) NSString *text;
-@end
-@interface MGGitDiff : NSObject
+/// What Git says about one file.
+@interface MGGitDiff : MGDiff
 + (instancetype)parse:(NSData *)output;
-@property (readonly) NSArray<MGGitLine *> *lines;
 @property (readonly) BOOL isBinary;
 /// Before and after, of what is not text.
 @property (readonly) int64_t sizeBefore, sizeAfter;
-@property (readonly) BOOL isCut;
-@end
-
-@interface MGGitDiff (Words)
-/// Which signs of a line that was replaced are other ones: whole words, before and after. NO when the two have too little in
-/// common for that to say anything.
-+ (BOOL)words:(NSString *)before to:(NSString *)after removed:(NSIndexSet **)removed added:(NSIndexSet **)added;
-/// The line on the other side of a removed or added one, when a line was replaced; NSNotFound otherwise.
-- (NSUInteger)partnerOf:(NSUInteger)line;
 @end
 
 @interface MGGitCommit : NSObject

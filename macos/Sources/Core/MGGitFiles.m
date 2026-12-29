@@ -117,14 +117,6 @@ NSArray<NSString *> *MGWords(NSString *text) { return [text componentsSeparatedB
 
 #pragma mark - Differences
 
-@implementation MGGitLine
-+ (instancetype)kind:(MGGitLineKind)kind old:(NSUInteger)old new:(NSUInteger)new text:(NSString *)text {
-    MGGitLine *line = [self new];
-    line->_kind = kind; line->_old = old; line->_new = new; line->_text = text;
-    return line;
-}
-@end
-
 /// Calls `take` for every line without its end; NO stops.
 static void EachLine(NSData *data, BOOL (^take)(const char *line, NSUInteger length)) {
     const char *at = data.bytes, *end = at + data.length;
@@ -136,41 +128,12 @@ static void EachLine(NSData *data, BOOL (^take)(const char *line, NSUInteger len
 }
 static NSString *TextOf(const char *line, NSUInteger length) { return MGUTF8([NSData dataWithBytes:line length:length]); }
 
-/// "-12,7", where a missing length is one line.
-static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger *count) {
-    int from = 0, lines = 1;
-    if (sscanf(MGAfter(word, sign).UTF8String ?: "", "%d,%d", &from, &lines) < 1 || from < 0 || lines < 0) return NO;
-    *start = from; *count = lines;
-    return YES;
-}
-
 @implementation MGGitDiff
 
 + (instancetype)parse:(NSData *)output { return [self parse:output most:MostLines]; }
 + (instancetype)parse:(NSData *)output most:(NSUInteger)most {
-    MGGitDiff *diff = [self new];
-    NSMutableArray *lines = [NSMutableArray array];
-    // Lines that are still to come in this part, and the numbers of the next ones, before and after.
-    __block NSUInteger oldLeft = 0, newLeft = 0, old = 0, new = 0;
-    EachLine(output, ^BOOL(const char *line, NSUInteger length) {
-        if (lines.count >= most) { diff.isCut = YES; return NO; }
-        if (!oldLeft && !newLeft) {
-            if (length > 3 && !memcmp(line, "@@ ", 3)) {
-                NSArray *w = MGSplit(TextOf(line, length), @" ", 4);
-                if (w.count == 4 && Range(w[1], @"-", &old, &oldLeft) && Range(w[2], @"+", &new, &newLeft) && lines.count) [lines addObject:[MGGitLine kind:MGGitGap old:0 new:0 text:@""]];
-            } else if (length > 13 && !memcmp(line, "Binary files ", 13)) diff.isBinary = YES;
-            return YES;
-        }
-        char sign = length ? *line : 0;
-        // The rest is "\ No newline at end of file".
-        if (sign != ' ' && sign != '+' && sign != '-') return YES;
-        NSUInteger before = 0, after = 0;
-        if (sign != '+') { before = old++; if (oldLeft) oldLeft--; }
-        if (sign != '-') { after = new++; if (newLeft) newLeft--; }
-        [lines addObject:[MGGitLine kind:sign == ' ' ? MGGitSame : sign == '+' ? MGGitAdded : MGGitRemoved old:before new:after text:TextOf(line + 1, length - 1)]];
-        return YES;
-    });
-    diff.lines = lines;
+    MGGitDiff *diff = [super parse:output most:most];
+    diff.isBinary = !diff.lines.count && memmem(output.bytes, output.length, "\nBinary files ", 14);
     return diff;
 }
 
@@ -197,7 +160,7 @@ static BOOL Range(NSString *word, NSString *sign, NSUInteger *start, NSUInteger 
     NSMutableArray *lines = [NSMutableArray array];
     EachLine(bytes, ^BOOL(const char *line, NSUInteger length) {
         if (lines.count == MostLines) { diff.isCut = YES; return NO; }
-        [lines addObject:[MGGitLine kind:MGGitAdded old:0 new:lines.count + 1 text:TextOf(line, length)]];
+        [lines addObject:[MGDiffLine kind:MGLineAdded old:0 new:lines.count + 1 text:TextOf(line, length)]];
         return YES;
     });
     diff.lines = lines;

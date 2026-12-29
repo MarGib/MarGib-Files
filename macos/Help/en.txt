@@ -12,8 +12,8 @@ Type a word into the search field on the left to find a function. {help:} opens 
 !window
 | Two panels | The active one has a colored border. Commands work on it, and copying goes to the other one. `⇥` or a click changes the active panel.
 | Sidebar | Places, bookmarks, cloud folders, phones and disks. A click opens a place in the active panel, `⌥` click in the other one. The button next to an external disk ejects it. Under a disk you see how much of it is used, in percent as well, and how much is free. `F9` hides and shows it.
-| Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked.
-| Column headers | A click sorts, a second click turns the order around.
+| Above a panel | Back, forward, up, the path, the filter, a star for bookmarks and + for a new tab. Every part of the path can be clicked. A click beside the path lets you type another one.
+| Column headers | A click sorts, a second click turns the order around. `⌃1` … `⌃6` do the same from the keyboard.
 | Below a panel | The number and size of the files, the size of the selection and the free space.
 | Bottom row | The most common commands with their keys. You can click them.
 The next start opens the same tabs, folders and files, even after a power cut.
@@ -32,7 +32,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^newFolder: | Creates a folder in the active panel.
 ^search: | Looks for files by name or by the text inside.
 ^siteManager: | Opens a server: FTP, FTPS or SFTP.
-^photosFromPhone: | Copies photos and films from an iPhone, an Android phone or a camera.
+^photosFromPhone: | Copies photos and videos from an iPhone, an Android phone or a camera.
 ^comparePanels: | Colors what differs between the two folders. A second press ends it.
 ^syncFolders: | Lists what is missing or newer on each side and copies what you confirm.
 ^multiRename: | Changes the names of all marked files at once.
@@ -54,7 +54,7 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 | `⌫` | Goes one folder up.
 | `⇥` | Changes the panel.
 | `Home` `End` | First and last row.
-| `Esc` | Stops waiting for a disk or server that does not answer.
+| `Esc` | Stops waiting for a disk or server that does not answer. Also leaves the list of all subfolders.
 ^openSelected: | Opens the folder or file under the cursor.
 ^goBack: | Returns to the previous folder.
 ^goForward: | Goes forward again.
@@ -62,14 +62,17 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^goHome: | Opens your home folder.
 ^editPath: | Type or paste a path and press `↩`.
 ^switchPanel: | Makes the other panel active.
+^leftDisk: | Lists all disks for the left panel, also when the sidebar is hidden.
+^rightDisk: | The same for the right panel.
 ^sameFolder: | Opens this folder in the other panel as well.
 ^swapPanels: | The left panel becomes the right one.
 ^newTab: | Another folder in the same panel.
 ^nextTab: | Shows the next tab.
 ^previousTab: | Shows the previous tab.
-^closeTab: | Closes the tab.
+^closeTab: | Closes the tab. So does the cross on it, or the middle mouse button. The last one stays.
+^reopenTab: | Opens the tab that was closed last, where it was. Also under the right mouse button on a tab.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
-^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
+^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest video on a disk.
 ^openPackage: | Opens an application or another package like a folder.
 ^revealInFinder: | Shows the file in Finder.
 > The star above a panel adds the folder to the bookmarks. They are in the sidebar and under the star.
@@ -98,7 +101,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 ^paste: | Copies the remembered files into this folder.
 ^pasteMove: | Moves the remembered files into this folder.
 ^copyPath: | Copies the path of the file as text.
-**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Finder and to it. Dragging copies; hold `⇧` or `⌘` to move.
+**With the mouse:** drag files to the other panel, to a folder, a tab or the sidebar, also from Finder and to it. Dragging copies; hold `⇧` or `⌘` to move. Hold the files over a tab for a moment and it opens.
 - The Mac does not fall asleep while files are being copied.
 - Transfers on the same external or network disk wait for each other, because that is faster.
 - What was copied before you cancel stays in the target folder.
@@ -107,7 +110,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 # conflict questionmark.folder When a file already exists
 !conflict
 One window shows all files that exist on both sides, with date and size, and says which one is newer.
-| [Keep both] | The arriving file gets a new name.
+| [Keep both] | The arriving file gets a new name, such as “report (1).pdf”.
 | [Replace] | The arriving file takes the place of the old one.
 | [Replace only files that are older] | Newer files stay as they are.
 | [Skip these] | These files are not copied, all others are.
@@ -117,16 +120,16 @@ One window shows all files that exist on both sides, with date and size, and say
 # create square.and.pencil Creating, renaming, deleting
 ^newFolder: | Creates a folder.
 ^newFile: | Creates an empty text file.
-^rename: | Changes the name. The extension stays outside the selection.
+^rename: | Changes the name. The extension stays outside the selection. With many files marked it changes all names at once.
 ^duplicate: | Makes a copy in the same folder.
-^moveToTrash: | Moves files to the Trash. In the settings you can choose that it asks first.
+^moveToTrash: | Moves files to the Trash. In the settings you can choose that it asks first. On a disk without a Trash it asks before it deletes for good.
 ^deleteForever: | Deletes without the Trash. It always asks, and it cannot be undone.
 ^undo: | Takes back copying, moving, renaming, new files and folders, and the Trash.
 ^redo: | Does again what was undone.
 
 == Looking inside
 # preview eye Quick Look and preview
-^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it.
+^quickLook: | Shows the file large, without opening a program: pictures, PDF, text, sound and video. {space} opens it and closes it. `N` and `B` go to the next and the previous file.
 ^view: | Shows the text of a file, also of a large one. Sound and video open in the player.
 ^togglePreview: | A column that follows the cursor, with the picture or text, dimensions and dates.
 ^metadata: | Dimensions, camera, lens, exposure and the date a photo was taken.
@@ -141,13 +144,14 @@ One window shows all files that exist on both sides, with date and size, and say
 | `,` `.` | One picture back or forward
 | `↑` `↓` | Louder, quieter
 | `M` | Mute
+| `N` `B` | Next file, previous file
 | `R` `⇧R` | Rotates the picture
 | `C` | Subtitles and sound tracks
 | `G` `H` | Subtitles half a second earlier or later
 | `F` | Full screen
 | `Esc` | Closes the player
-- **Films:** MP4, MOV, M4V, 3GP, MKV, WebM and some AVI. When macOS cannot decode a film (most DivX and Xvid, DTS sound, VP8, WMV), the player says why and opens it in another program with one click.
-- **Subtitles** load by themselves when they lie next to the film and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
+- **Videos:** MP4, MOV, M4V, 3GP, MKV, WebM and some AVI. When macOS cannot decode a video (most DivX and Xvid, DTS sound, VP8, WMV), the player says why and opens it in another program with one click.
+- **Subtitles** load by themselves when they lie next to the video and have the same name: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer. Subtitles inside MKV files work too.
 - Hold the pointer over the time bar to see the picture at that place.
 
 # editor doc.text Reading and editing text
@@ -172,13 +176,19 @@ One window shows all files that exist on both sides, with date and size, and say
 # phone iphone.gen2 Photos from a phone
 !phone
 1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
-2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [A folder for every month].
-4. Click [Copy].
+2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
+3. Choose what to copy, the target folder and [Folder layout].
+4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
+- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- [All files] shows every photo and video in one table. Search in the names, filter by size, date, folder or [Without a copy], and tick single files. `Space` shows a file.
+- [Choose…] next to the phone takes photos from a folder, for example from a memory card.
+- A Mac shows only photos and videos of a phone. An Android phone shows them after you choose “Transfer photos (PTP)”.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
-- At the end you see which files could not be copied and why.
+- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
+- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud icloud Files in the cloud
@@ -190,7 +200,7 @@ To save space, some files are only on the server. They have a small cloud next t
 !search
 ^search: | Searches the active folder and everything inside it.
 - Enter a part of the name or a pattern such as `*.pdf`, a text from inside the files, or both. Text is searched in files up to 2 MB.
-- [Go to file] opens the folder of the result.
+- [Go to file] opens the folder of the result. `Space` shows it without leaving the list.
 - [Feed to panel] puts all results into the panel. There you can copy, rename or delete them like ordinary files.
 - The list ends at 5000 results.
 
@@ -200,19 +210,21 @@ Green files exist only on one side. When files with the same name differ, the ne
 ^comparePanels: | Colors the differences between the two folders.
 ^syncFolders: | Lists what will be copied and in which direction. Untick what you do not want, then confirm.
 ^toggleAutoSync: | Repeats the check every 60 seconds and shows the list when something has changed. It never copies by itself.
-^diffFiles: | Shows the differences between two text files. Select one in each panel.
+^diffFiles: | Shows the differences between two text files. Select one in each panel. Buttons lead from one difference to the next.
 - Synchronizing never deletes files. Older files that are replaced go to the Trash.
-- Files inside a subfolder that exists on both sides are not compared. Open that subfolder in both panels.
+- Folders on both sides are checked to any depth and listed with the number of differences inside. A double click opens such a folder in both panels.
+- Files with the same date but another size are listed without a tick, because it is not known which one is right.
+- Hidden files are skipped until the panels show them. The window says how many of them differ.
 
 # space chart.pie Duplicates and folder sizes
-^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Trash; one copy of each file always stays.
+^findDuplicates: | Compares the contents of the files in both panels, not only their names. Extra copies can go to the Trash; one copy of each file always stays. The window says how much space that frees.
 ^folderSizes: | Fills in the sizes of all folders. The bars show what takes the most space.
 > To check a whole tree of folders, first turn on [All Files in Subfolders] {toggleFlat:}.
 
 # renaming character.cursor.ibeam Renaming many files
 !rename
 ^multiRename: | Mark the files first. The list shows every new name before anything changes.
-| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` and `Rome ` make `Rome 12.jpg` out of `IMG_12.jpg`. Upper and lower case count as the same.
 | [Prefix:] | `Trip_` makes `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | A counter: `Trip_[C]_` makes `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | For servers and devices that do not like such letters.
@@ -225,7 +237,7 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 == Tools and network
 # zip archivebox ZIP archives
 ^pack: | Makes an archive in the same folder. Files from several folders, for example from search results, go into one archive.
-^unpack: | Unpacks into a new folder with the name of the archive.
+^unpack: | Unpacks in the other panel, into a new folder with the name of the archive.
 ^browseArchive: | Shows what is inside. Take out only what you need.
 
 # encrypt lock Encryption
@@ -235,19 +247,22 @@ Right-click a file and choose a color. These are the tags of Finder, so you see 
 Files encrypted here open in the Windows version, and the other way round.
 
 # checksums checkmark.seal Checksums and splitting
-^checksums: | Shows SHA-256 and MD5, for example to check a download.
+^checksums: | Shows SHA-256 and MD5, for example to check a download. With many files marked it shows a list. Paste a checksum, and it says which file it belongs to.
 ^createManifest: | Writes the checksums of the files into a list.
-^verifyManifest: | Checks later whether a file has changed or is missing. Good for archives and backup disks.
-^splitFile: | Cuts a large file into parts of the size you enter: .001, .002 and so on.
+^verifyManifest: | Checks later whether a file has changed or is missing. Good for archives and backup disks. It names each of them.
+^splitFile: | Cuts a large file into parts of the size you enter: .001, .002 and so on. The parts appear in the other panel.
 ^joinFiles: | Puts the parts together again. Select the first one, .001.
 
 # servers network Servers
 !servers
-^siteManager: | Saves sites and opens them. FTP and FTPS open in the panel, SFTP in Terminal.
+^siteManager: | Saves servers and opens them in the panel: FTP, FTPS and SFTP. One click shows the data of a server, a double click connects.
 ^connectSMB: | Opens a shared folder of Windows: `\\server\share` or `smb://server/share`.
 ^disconnect: | Ends the connection.
 - {copyToOther:} downloads and uploads files and whole folders. Files on the server with the same names are replaced only after a question.
 - Passwords are saved only if you choose [Remember in the Keychain]. Plain FTP sends them unencrypted, so choose FTPS or SFTP when the server offers them.
+- A server works like any other folder: you can rename, search, compare, synchronize and open archives on it. It has no Trash, so the program asks before it deletes, and that cannot be undone.
+- Open a file on the server, change it and save: the program sends it back. The version from before stays on this Mac.
+- If the connection breaks, copying waits, connects again and goes on in the middle of the file.
 
 # commands terminal Command line
 ^toggleCommandLine: | A row under the panels for commands. `cd folder` changes the folder, everything else runs in Terminal.
@@ -282,19 +297,19 @@ In a folder of a Git repository the branch stands next to the path, with the num
 # settings gearshape Settings
 !settings
 ^settings: | Themes, icons, language, text size, sorting and questions. Changes apply at once. The language is that of your Mac until you choose another.
-| [Theme] | System follows your Mac. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara.
+| [Theme] | “Like the system” follows your Mac. Light: Light, Samurai, Bamboo, Sakura, Sepia, Fjord, Lavender. Dark: Dark, Dark Ocean, Dracula, Solarized Dark, High Contrast, Matrix, Orange. In between: Sahara.
 | [Language] | Changes the whole app at once, this help included.
 | [Typing filters the list] | Off: typing jumps to a name.
 | [Calculate folder sizes automatically] | Turn it off for slow network disks.
 | [Ask before moving to Trash] | Off at first, because {undo:} brings files back.
-| [Copy buffer] | 1 MB suits most disks.
+| [Copying speed limit:] | Leaves room for others on a slow disk or network. No limit at first.
 | [Show Git in folders] | Off: folders look the same with and without Git.
 ^toggleHidden: | Shows files that macOS hides.
 ^toggleDark: | Switches between a light and a dark theme.
 
 # keys keyboard All keyboard shortcuts
 @keys
-The habits of the Windows version work too: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` and `⌃W`.
+The shortcuts of the Windows version work too, with `⌃` for Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | The same list in a small window with a search field.
 
 # updates arrow.down.app New versions
@@ -306,7 +321,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 - If anything goes wrong, the present version stays.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.
-> After an update macOS asks about folders again. The permission belongs to the signature of the app, which changes with each version.
+> From version 3.2.3 on, an update keeps the access to your folders. After an update from an older version macOS asks about them once more.
 
 # problems lifepreserver Questions and problems
 **A folder is empty or cannot be read.** macOS protects it.
@@ -314,8 +329,8 @@ The app looks for a new version by itself, when it opens and then every few hour
 **The F keys change the volume or brightness.** Hold `fn`, or switch on “Use F1, F2, etc. keys as standard function keys” in System Settings › Keyboard.
 **I replaced or deleted a file by mistake.** Press {undo:}, or look in the Trash.
 **My phone is not there.** Unlock it and tap Trust; on Android choose “Transfer photos (PTP)”. Try another cable, because some only charge.
-**A film does not play.** Use the button of the player that opens it in another program.
-**Subtitles do not appear.** Put them next to the film with the same name, or press `C` in the player.
+**A video does not play.** Use the button of the player that opens it in another program.
+**Subtitles do not appear.** Put them next to the video with the same name, or press `C` in the player.
 **Does the app send any data?** No. It has no account and no tracking. It only asks GitHub whether there is a new version, and you can turn that off. Apart from that it connects only to servers that you enter.
 
 # about person.crop.circle Author and license

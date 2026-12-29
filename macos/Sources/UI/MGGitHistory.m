@@ -506,7 +506,7 @@ static CGFloat DateWidth(void) {
     __block NSArray *files;
     __block NSString *message;
     __block BOOL sent;
-    BOOL server = self.repo.look.address.kind != MGServerNone;
+    BOOL server = self.repo.look.address.kind != MGGitServerNone;
     [self.repo run:^{
         if (self->_shown != c) return;   // somebody goes quickly through the list
         files = [git filesOf:c error:nil];
@@ -578,10 +578,10 @@ static CGFloat DateWidth(void) {
     MGGitItem(menu, L(@"New Tag…"), @"tag", can ? ^{ [MGGitWork newTagAt:c.identifier called:name of:repo in:host.window then:^(BOOL done) { if (done) [repo refresh]; }]; } : nil);
     for (MGGitBranch *b in _labels[c.identifier]) if (b.kind == MGGitHere && !b.isCurrent) MGGitItem(menu, [NSString stringWithFormat:L(@"Switch to %@"), b.name], @"arrow.triangle.swap", can ? ^{ [host switchTo:b]; } : nil);
     [menu addItem:NSMenuItem.separatorItem];
-    MGGitItem(menu, L(@"Copy Number"), @"doc.on.doc", ^{ MGCopyText(c.identifier); [host say:L(@"Copied")]; });
+    MGGitItem(menu, L(@"Copy Number"), @"doc.on.doc", ^{ MGCopyText(c.identifier); [host say:L(@"Copied|text")]; });
     MGGitItem(menu, L(@"Save Changes as a Patch…"), @"square.and.arrow.down", c.parents.count < 2 ? ^{ [me savePatch:c]; } : nil);
     MGGitAddress *address = repo.look.address;
-    if (address.kind == MGServerGitHub) MGGitItem(menu, L(@"Open on GitHub"), @"safari", ^{ [me openPage:c]; });
+    if (address.kind == MGGitServerGitHub) MGGitItem(menu, L(@"Open on GitHub"), @"safari", ^{ [me openPage:c]; });
     return menu;
 }
 - (void)openPage:(MGGitCommit *)c {

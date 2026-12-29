@@ -12,7 +12,7 @@ Strona dla programistów i ciekawych szczegółów. Do używania aplikacji słu�
 |---|---|
 | **System** | macOS 13 lub nowszy, Apple Silicon i Intel w jednym pliku |
 | **Technologia** | Objective-C i AppKit, bez dołączonych bibliotek |
-| **Podpis** | ad hoc, bez konta Apple Developer i bez notaryzacji, dlatego [pierwsze uruchomienie trzeba zatwierdzić](../docs/installation.pl.md#pierwsze-uruchomienie) |
+| **Podpis** | własny certyfikat autora, dzięki czemu macOS po aktualizacji zachowuje dostęp do folderów; bez konta Apple Developer i bez notaryzacji, dlatego [pierwsze uruchomienie trzeba zatwierdzić](../docs/installation.pl.md#pierwsze-uruchomienie) |
 | **Dostępność** | według Human Interface Guidelines: kontrast tekstu co najmniej 4,5 : 1 w każdym motywie, Return nigdy nie zatwierdza trwałego usunięcia, żadna informacja nie jest przekazywana samym kolorem, działają ustawienia Zwiększ kontrast i Redukuj ruch |
 | **Aktualizacje** | z wydań na GitHubie; obraz dysku musi mieć podpis autora (ECDSA P-256), a obie wersje zamieniają się miejscami w jednym kroku |
 | **Hasła** | zapisywane w Pęku kluczy i tylko na Twoje życzenie; do programu `curl` trafiają poza wierszem poleceń, gdzie mógłby je odczytać inny użytkownik Maca |
@@ -55,7 +55,7 @@ Zmierzone na Apple M5 z macOS 27:
 | Zmiana karty | 15 ms |
 | Wyjście z dysku, który nie odpowiada | 20 ms |
 
-Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2 MB, z czego około połowy zajmują zdjęcia instrukcji.
+Folder ze 100 000 plików, otwierany pierwszy raz, pojawia się w około 0,13 s (`ls -l` potrzebuje 0,7–1,0 s), sortowanie go trwa 0,05 s, filtrowanie 0,01–0,04 s, a przewinięcie o stronę 3 ms. 5000 małych plików kopiuje się w około 0,5 s (`cp -Rp`: 1,1 s). `./build.sh speed` powtarza te pomiary. Pokazywanie transferów zajmuje około 2% jednego rdzenia procesora. Obraz dysku ma 2,6 MB, z czego około połowy zajmują zdjęcia instrukcji.
 
 ## Budowanie ze źródeł
 

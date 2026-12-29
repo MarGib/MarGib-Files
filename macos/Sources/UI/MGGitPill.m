@@ -13,14 +13,14 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
 
 + (NSString *)serverOf:(MGGitAddress *)address {
     switch (address.kind) {
-        case MGServerGitHub: return L(@"on GitHub");
-        case MGServerOther: return [NSString stringWithFormat:L(@"on the server %@"), address.name];
-        case MGServerFolder: return L(@"in a folder on a disk");
+        case MGGitServerGitHub: return L(@"on GitHub");
+        case MGGitServerOther: return [NSString stringWithFormat:L(@"on the server %@"), address.name];
+        case MGGitServerFolder: return L(@"in a folder on a disk");
         default: return L(@"only on this Mac");
     }
 }
 + (NSString *)symbolOf:(MGGitAddress *)address {
-    return address.kind == MGServerFolder ? @"externaldrive" : address.kind == MGServerNone ? @"laptopcomputer" : @"cloud";
+    return address.kind == MGGitServerFolder ? @"externaldrive" : address.kind == MGGitServerNone ? @"laptopcomputer" : @"cloud";
 }
 + (NSString *)askedText:(NSDate *)when {
     if (!when) return L(@"The server was not asked yet");
@@ -97,8 +97,8 @@ enum { Height = 24, Edge = 8, Gap = 6, LeastLetters = 8, WidestName = 190 };
     if (reason == MGGitNotTrusted) [lines addObject:L(@"Git waits until you trust this repository.")];
     if (reason == MGGitNotOwner) [lines addObject:L(@"The folder belongs to another user.")];
     NSString *server = [MGGitPill serverOf:look.address];
-    [lines addObject:look.address.kind == MGServerGitHub ? [NSString stringWithFormat:@"%@: %@", @"GitHub", look.address.name] : server];
-    if (look.address.kind != MGServerNone) [lines addObject:[MGGitPill askedText:look.lastFetch]];
+    [lines addObject:look.address.kind == MGGitServerGitHub ? [NSString stringWithFormat:@"%@: %@", @"GitHub", look.address.name] : server];
+    if (look.address.kind != MGGitServerNone) [lines addObject:[MGGitPill askedText:look.lastFetch]];
     _tip = [lines componentsJoinedByString:@"\n"];
     self.toolTip = _open ? nil : _tip;
     self.accessibilityLabel = [@"Git: " stringByAppendingString:[lines componentsJoinedByString:@", "]];

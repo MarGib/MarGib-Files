@@ -12,8 +12,8 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 !window
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `⇥` ou um clique muda o painel ativo.
 | Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `⌥` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
-| Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
-| Títulos das colunas | Um clique ordena, outro inverte a ordem.
+| Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada. Um clique ao lado permite digitar outro.
+| Títulos das colunas | Um clique ordena, outro inverte a ordem. `⌃1` … `⌃6` fazem o mesmo pelo teclado.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
 | Fileira de baixo | Os comandos mais comuns com suas teclas. Você pode clicar neles.
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
@@ -54,7 +54,7 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 | `⌫` | Sobe uma pasta.
 | `⇥` | Muda de painel.
 | `Home` `End` | Primeira e última linha.
-| `Esc` | Para de esperar por um disco ou servidor que não responde.
+| `Esc` | Para de esperar por um disco ou servidor que não responde. Também sai da lista de todas as subpastas.
 ^openSelected: | Abre a pasta ou o arquivo sob o cursor.
 ^goBack: | Volta à pasta anterior.
 ^goForward: | Avança de novo.
@@ -62,12 +62,15 @@ Cada botão no alto faz o mesmo que um comando dos menus. Deixe o ponteiro sobre
 ^goHome: | Abre a sua pasta de início.
 ^editPath: | Digite ou cole um caminho e pressione `↩`.
 ^switchPanel: | Ativa o outro painel.
+^leftDisk: | Lista os discos para o painel esquerdo, mesmo com a barra lateral oculta.
+^rightDisk: | O mesmo para o painel direito.
 ^sameFolder: | Abre esta pasta também no outro painel.
 ^swapPanels: | O painel esquerdo passa a ser o direito.
 ^newTab: | Mais uma pasta no mesmo painel.
 ^nextTab: | Mostra a próxima aba.
 ^previousTab: | Mostra a aba anterior.
-^closeTab: | Fecha a aba.
+^closeTab: | Fecha a aba. A cruz nela e o botão do meio do mouse também fazem isso. A última fica.
+^reopenTab: | Abre a última aba fechada onde ela estava. Também com o botão direito em uma aba.
 ^refresh: | Lê a pasta de novo. Em geral as mudanças aparecem sozinhas.
 ^toggleFlat: | Mostra em uma só lista todos os arquivos de todas as subpastas. Com o filtro, acha por exemplo o maior vídeo de um disco.
 ^openPackage: | Abre um aplicativo ou outro pacote como uma pasta.
@@ -98,7 +101,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
 ^copyPath: | Copia o caminho do arquivo como texto.
-**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Finder e para ele. Arrastar copia; segure `⇧` ou `⌘` para mover.
+**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também do Finder e para ele. Arrastar copia; segure `⇧` ou `⌘` para mover. Segure os arquivos por um instante sobre uma aba e ela se abre.
 - O Mac não adormece enquanto há arquivos sendo copiados.
 - Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
 - O que já foi copiado antes de cancelar fica na pasta de destino.
@@ -107,7 +110,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 # conflict questionmark.folder Quando um arquivo já existe
 !conflict
 Uma só janela mostra todos os arquivos que existem nos dois lados, com data e tamanho, e diz qual é mais novo.
-| [Keep both] | O arquivo que chega recebe um novo nome.
+| [Keep both] | O arquivo que chega recebe um novo nome, por exemplo “relatório (1).pdf”.
 | [Replace] | O arquivo que chega toma o lugar do antigo.
 | [Replace only files that are older] | Os arquivos mais novos ficam como estão.
 | [Skip these] | Estes arquivos não são copiados, todos os outros são.
@@ -117,16 +120,16 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 # create square.and.pencil Criar, renomear, excluir
 ^newFolder: | Cria uma pasta.
 ^newFile: | Cria um arquivo de texto vazio.
-^rename: | Muda o nome. A extensão fica fora da seleção.
+^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos marcados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
-^moveToTrash: | Move arquivos para o Lixo. Nos ajustes você pode escolher que pergunte antes.
+^moveToTrash: | Move arquivos para o Lixo. Nos ajustes você pode escolher que pergunte antes. Em um disco sem Lixo, pergunta antes de apagar de vez.
 ^deleteForever: | Exclui sem passar pelo Lixo. Sempre pergunta, e não pode ser desfeito.
 ^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e o Lixo.
 ^redo: | Faz de novo o que foi desfeito.
 
 == Ver o conteúdo
 # preview eye Visualização Rápida e prévia
-^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha.
+^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha. `N` e `B` vão para o próximo arquivo e o anterior.
 ^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
 ^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
@@ -141,6 +144,7 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `,` `.` | Um quadro para trás ou para a frente
 | `↑` `↓` | Mais alto, mais baixo
 | `M` | Sem som
+| `N` `B` | Próximo arquivo, anterior
 | `R` `⇧R` | Gira a imagem
 | `C` | Legendas e faixas de som
 | `G` `H` | Legendas meio segundo antes ou depois
@@ -172,13 +176,19 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 # phone iphone.gen2 Fotos de um telefone
 !phone
 1. Conecte o telefone com um cabo. **iPhone:** desbloqueie-o e toque em Confiar. **Android:** na mensagem sobre USB escolha “Transferir fotos (PTP)”.
-2. Escolha [Photos from a Phone…] ou clique no telefone na barra lateral.
-3. Escolha a pasta e, se quiser, [A folder for every month].
-4. Clique em [Copy].
+2. Escolha [Photos from a Phone…] ou clique em “Importar fotos” na barra lateral.
+3. Escolha o que copiar, a pasta de destino e [Folder layout].
+4. Clique em [Copy and verify]. Nada desaparece do telefone.
 ^photosFromPhone: | Copia os originais de um telefone ou de uma câmera.
+- Clique no telefone na barra lateral para abri-lo no painel como um disco. `Espaço` mostra um arquivo e `F5` copia-o para o outro painel. Uma marca verde em “Todas as fotos e vídeos” significa que a cópia ainda está no computador.
+- [All files] mostra todas as fotos e vídeos em uma só tabela. Procure nos nomes, filtre por tamanho, data, pasta ou [Without a copy] e marque arquivos avulsos. `Espaço` mostra um arquivo.
+- [Choose…] ao lado do telefone pega fotos de uma pasta, por exemplo de um cartão de memória.
+- Um Mac mostra apenas as fotos e os filmes de um telefone. Um telefone Android os mostra depois de escolher “Transferir fotos (PTP)”.
 - As fotos que já estão na pasta são puladas, então você pode repetir a importação quando quiser.
 - Se o cabo se soltar ou o telefone se bloquear, a cópia espera e continua no meio do mesmo arquivo.
-- No fim você vê quais arquivos não puderam ser copiados e por quê.
+- Você pode ocultar a janela ou fechar o programa. A cópia continua onde parou: clique em [Finish] na barra lateral.
+- Depois da cópia, cada arquivo é lido de novo do disco e comparado com o que o telefone enviou. [Show the report] mostra cada arquivo, também os que não puderam ser copiados, e por quê.
+- Um iPhone converte as fotos para computadores. Para os originais, que também copiam mais rápido, escolha “Manter Originais” em Ajustes › Apps › Fotos, na transferência para Mac ou PC.
 > Com o Fotos do iCloud ativado, alguns originais estão só no iCloud e não podem ser lidos pelo cabo. Baixe-os antes no telefone.
 
 # cloud icloud Arquivos na nuvem
@@ -190,7 +200,7 @@ Para poupar espaço, alguns arquivos estão só no servidor. Eles têm uma peque
 !search
 ^search: | Busca na pasta ativa e em tudo dentro dela.
 - Digite parte do nome ou um padrão como `*.pdf`, um texto de dentro dos arquivos, ou ambos. O texto é buscado em arquivos de até 2 MB.
-- [Go to file] abre a pasta do resultado.
+- [Go to file] abre a pasta do resultado. `Espaço` mostra o arquivo sem sair da lista.
 - [Feed to panel] coloca todos os resultados no painel. Lá você pode copiar, renomear ou excluir como arquivos comuns.
 - A lista termina em 5000 resultados.
 
@@ -200,19 +210,21 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 ^comparePanels: | Colore as diferenças entre as duas pastas.
 ^syncFolders: | Lista o que será copiado e em que direção. Desmarque o que não quiser e confirme.
 ^toggleAutoSync: | Repete a verificação a cada 60 segundos e mostra a lista quando algo mudou. Nunca copia por conta própria.
-^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
+^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel. Os botões levam de uma diferença à próxima.
 - A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para o Lixo.
-- Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
+- As pastas que existem nos dois lados são verificadas em qualquer profundidade e aparecem com o número de diferenças. Um clique duplo abre essa pasta nos dois painéis.
+- Arquivos com a mesma data, mas outro tamanho, aparecem desmarcados, porque não se sabe qual é o certo.
+- Arquivos ocultos são ignorados enquanto os painéis não os mostram. A janela diz quantos deles são diferentes.
 
 # space chart.pie Duplicados e tamanho das pastas
-^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para o Lixo; sempre fica uma cópia de cada arquivo.
+^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para o Lixo; sempre fica uma cópia de cada arquivo. A janela diz quanto espaço isso libera.
 ^folderSizes: | Preenche o tamanho de todas as pastas. As barras mostram o que ocupa mais espaço.
 > Para verificar uma árvore inteira de pastas, ative antes [All Files in Subfolders] {toggleFlat:}.
 
 # renaming character.cursor.ibeam Renomear vários arquivos
 !rename
 ^multiRename: | Marque antes os arquivos. A lista mostra cada novo nome antes de qualquer mudança.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`. Maiúsculas e minúsculas são tratadas da mesma forma.
 | [Prefix:] | `Trip_` faz `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Um contador: `Trip_[C]_` faz `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Para servidores e aparelhos que não gostam dessas letras.
@@ -225,7 +237,7 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 == Ferramentas e rede
 # zip archivebox Arquivos ZIP
 ^pack: | Cria um arquivo ZIP na mesma pasta. Arquivos de várias pastas, por exemplo dos resultados de uma busca, vão para um só ZIP.
-^unpack: | Descompacta em uma nova pasta com o nome do ZIP.
+^unpack: | Descompacta no outro painel, em uma nova pasta com o nome do ZIP.
 ^browseArchive: | Mostra o que há dentro. Tire só o que precisar.
 
 # encrypt lock Criptografia
@@ -235,19 +247,22 @@ Clique com o botão direito em um arquivo e escolha uma cor. São as etiquetas d
 Os arquivos criptografados aqui abrem na versão para Windows, e vice-versa.
 
 # checksums checkmark.seal Somas de verificação e divisão
-^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download.
+^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download. Com vários arquivos marcados, mostra uma lista. Cole uma soma e ela diz a qual arquivo pertence.
 ^createManifest: | Escreve as somas de verificação dos arquivos em uma lista.
-^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup.
-^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante.
+^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup. Indica cada um pelo nome.
+^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante. As partes aparecem no outro painel.
 ^joinFiles: | Junta as partes de novo. Selecione a primeira, .001.
 
 # servers network Servidores
 !servers
-^siteManager: | Salva servidores e os abre. FTP e FTPS abrem no painel, SFTP no Terminal.
+^siteManager: | Salva servidores e os abre no painel: FTP, FTPS e SFTP. Um clique mostra os dados de um servidor, um clique duplo conecta.
 ^connectSMB: | Abre uma pasta compartilhada do Windows: `\\servidor\pasta` ou `smb://servidor/pasta`.
 ^disconnect: | Encerra a conexão.
 - {copyToOther:} baixa e envia arquivos e pastas inteiras. Arquivos com o mesmo nome no servidor só são substituídos após uma pergunta.
 - As senhas só são salvas se você escolher [Remember in the Keychain]. O FTP simples as envia sem criptografia, então escolha FTPS ou SFTP quando o servidor oferecer.
+- Um servidor funciona como qualquer outra pasta: você pode renomear, buscar, comparar, sincronizar e abrir arquivos compactados nele. Ele não tem Lixo, então o programa pergunta antes de excluir, e isso não pode ser desfeito.
+- Abra um arquivo do servidor, altere e salve: o programa o envia de volta. A versão anterior fica neste Mac.
+- Se a conexão cair, a cópia espera, conecta de novo e continua no meio do arquivo.
 
 # commands terminal Linha de comando
 ^toggleCommandLine: | Uma fileira para comandos sob os painéis. `cd pasta` muda de pasta, todo o resto roda no Terminal.
@@ -282,19 +297,19 @@ Em uma pasta de um repositório Git, o ramo aparece ao lado do caminho, com o n�
 # settings gearshape Ajustes
 !settings
 ^settings: | Temas, ícones, idioma, tamanho do texto, ordenação e perguntas. As mudanças valem na hora. O idioma é o do seu Mac até você escolher outro.
-| [Theme] | Sistema acompanha o seu Mac. Claros: Claro, Samurai, Bambu, Sakura, Sépia, Fiorde, Lavanda. Escuros: Escuro, Dark Ocean, Dracula, Solarized Dark, Alto Contraste, Matrix, Orange. Intermediário: Saara.
+| [Theme] | “Como o sistema” acompanha o seu Mac. Claros: Claro, Samurai, Bambu, Sakura, Sépia, Fiorde, Lavanda. Escuros: Escuro, Dark Ocean, Dracula, Solarized Dark, Alto Contraste, Matrix, Orange. Intermediário: Saara.
 | [Language] | Muda o aplicativo inteiro de uma vez, inclusive esta ajuda.
 | [Typing filters the list] | Desativado: digitar pula para um nome.
 | [Calculate folder sizes automatically] | Desative em discos de rede lentos.
 | [Ask before moving to Trash] | Vem desativado, porque {undo:} traz os arquivos de volta.
-| [Copy buffer] | 1 MB serve para a maioria dos discos.
+| [Copying speed limit:] | Deixa espaço para os outros em um disco ou rede lentos. No início, sem limite.
 | [Show Git in folders] | Desligado: as pastas têm a mesma aparência com e sem Git.
 ^toggleHidden: | Mostra arquivos que o macOS oculta.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 
 # keys keyboard Todos os atalhos de teclado
 @keys
-Os hábitos da versão para Windows também funcionam: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` e `⌃W`.
+Os atalhos da versão para Windows também funcionam, com `⌃` no lugar de Ctrl: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | A mesma lista em uma janela pequena com campo de busca.
 
 # updates arrow.down.app Novas versões
@@ -306,7 +321,7 @@ O aplicativo procura sozinho uma nova versão, ao abrir e depois a cada poucas h
 - Se algo der errado, a versão atual permanece.
 ^checkForUpdates: | Procura na hora. Também está no menu Ajuda.
 | [Look for new versions by itself] | A chave fica nos ajustes.
-> Depois de uma atualização, o macOS pergunta de novo sobre as pastas. A permissão está ligada à assinatura do aplicativo, que muda a cada versão.
+> A partir da versão 3.2.3, uma atualização mantém o acesso às pastas. Ao passar de uma versão mais antiga, o macOS pergunta mais uma vez.
 
 # problems lifepreserver Perguntas e problemas
 **Uma pasta está vazia ou não pode ser lida.** O macOS a protege.

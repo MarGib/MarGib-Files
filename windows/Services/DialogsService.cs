@@ -60,12 +60,7 @@ public static class DialogsService
         bool result = false;
         var win = Ui.Dialog(owner, title.TrimEnd('…'), 480);
         var main = Ui.Button(win, yes ?? T(isDanger ? "Delete" : "Continue"), () => { result = true; win.Close(); }, main: true);
-        if (isDanger)
-        {
-            main.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "DangerBg");
-            main.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "DangerBg");
-            main.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "DangerText");
-        }
+        if (isDanger) Ui.Danger(main);
         var cancel = Ui.Cancel(win);
         if (enterCancels) (main.IsDefault, cancel.IsDefault) = (false, true);
         win.Content = Ui.Rows(null, MessageRow(win, isDanger ? "!" : "?", isDanger ? "AccentRed" : "AccentBlue", message), Ui.Bottom(null, cancel, main));

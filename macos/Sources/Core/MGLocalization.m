@@ -6,6 +6,7 @@ static __unsafe_unretained NSDictionary<NSString *, NSString *> *strings;
 static NSMutableDictionary<NSString *, NSDictionary<NSString *, NSString *> *> *loaded;
 static NSArray<NSString *> *codes;
 static NSString *current;
+static BOOL comma;
 
 NSString *L(NSString *key) {
     NSString *text = strings[key];
@@ -13,6 +14,8 @@ NSString *L(NSString *key) {
     NSRange bar = [key rangeOfString:@"|"];
     return bar.length ? [key substringToIndex:bar.location] : key;
 }
+
+NSString *MGDecimal(NSString *number) { return comma ? [number stringByReplacingOccurrencesOfString:@"." withString:@","] : number; }
 
 /// The languages in the application, then the user's own ones, whose texts win.
 static NSArray<NSString *> *Folders(void) {
@@ -35,6 +38,7 @@ static void Use(NSString *code) {
     if (!loaded[code]) loaded[code] = Load(code);
     strings = loaded[code];
     current = [code copy];
+    comma = [[NSLocale localeWithLocaleIdentifier:code].decimalSeparator isEqualToString:@","];
 }
 
 @implementation MGLanguage

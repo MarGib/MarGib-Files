@@ -17,7 +17,7 @@ static BOOL Same(id a, id b) { a = Known(a); b = Known(b); return a == b || [a i
 static NSData *Bytes(NSString *text) { return [text dataUsingEncoding:NSUTF8StringEncoding]; }
 
 static NSString *Shown(MGGitAddress *a) {
-    return a.kind == MGServerNone ? @"none" : [@{ @(MGServerGitHub): @"github:", @(MGServerOther): @"server:", @(MGServerFolder): @"folder:" }[@(a.kind)] stringByAppendingString:a.name];
+    return a.kind == MGGitServerNone ? @"none" : [@{ @(MGGitServerGitHub): @"github:", @(MGGitServerOther): @"server:", @(MGGitServerFolder): @"folder:" }[@(a.kind)] stringByAppendingString:a.name];
 }
 static NSString *ReasonName(MGGitReason reason) {
     return @{ @(MGGitNotOwner): @"not owner", @(MGGitBusy): @"busy", @(MGGitLogin): @"login", @(MGGitServerKey): @"server key", @(MGGitUnreachable): @"unreachable",
@@ -145,7 +145,7 @@ static void TestGitCases(void) {
     for (NSDictionary *c in Cases(@"diff")) {
         MGGitDiff *diff = [MGGitDiff parse:Bytes(c[@"output"])];
         NSMutableArray *lines = [NSMutableArray array];
-        for (MGGitLine *l in diff.lines) [lines addObject:@[@[@"same", @"added", @"removed", @"gap"][l.kind], l.old ? @(l.old) : NSNull.null, l.new ? @(l.new) : NSNull.null, l.text]];
+        for (MGDiffLine *l in diff.lines) [lines addObject:@[@[@"same", @"added", @"removed", @"gap"][l.kind], l.old ? @(l.old) : NSNull.null, l.new ? @(l.new) : NSNull.null, l.text]];
         MATCH(lines, c[@"lines"], c[@"what"]);
         CHECK(diff.isBinary == [c[@"binary"] boolValue]);
     }
@@ -463,7 +463,7 @@ static void TestGitNames(void) {
     for (NSString *name in odd) Write(at(name), @"other\n");
     CHECK(Changes(git).count == odd.count);
     for (MGGitChange *c in Changes(git)) {
-        EQUAL([[git diff:c error:nil].lines valueForKey:@"kind"], (@[@(MGGitRemoved), @(MGGitAdded)]));
+        EQUAL([[git diff:c error:nil].lines valueForKey:@"kind"], (@[@(MGLineRemoved), @(MGLineAdded)]));
         CHECK(Past(git, c.path, YES).count == 1, @"%@", c);
         CHECK(Past(git, [git.place relative:P(at(c.path))], YES).count == 1, @"%@", c);
     }
@@ -525,7 +525,7 @@ static void TestGitCommit(void) {
     NSArray<MGGitChange *> *files = [git filesOf:log[0] error:nil];
     EQUAL(Listed(files), @"M a.txt, D gone, R new name, N new/deep/b.txt");
     NSMutableArray *added = [NSMutableArray array];
-    for (MGGitLine *l in [git diff:files[0] in:log[0] error:nil].lines) if (l.kind == MGGitAdded) [added addObject:l.text];
+    for (MGDiffLine *l in [git diff:files[0] in:log[0] error:nil].lines) if (l.kind == MGLineAdded) [added addObject:l.text];
     EQUAL(added, @[@"TWO"]);
     // The first commit has nothing before it, and a file keeps its past under a new name.
     CHECK([git filesOf:log[2] error:nil][0].sign == MGSignNew);
@@ -717,7 +717,7 @@ static void TestGitPast(void) {
     CHECK(diff.lines.count == 4 && [diff partnerOf:1] == 2 && [diff partnerOf:2] == 1 && [diff partnerOf:0] == NSNotFound);
     CHECK([git diff:files[0] from:@"HEAD" to:nil whole:YES ignoreSpaces:YES error:nil].lines.count == 0);
     diff = [git diff:[git changesFrom:nil to:@"HEAD" paths:nil error:nil][1] from:nil to:@"HEAD" whole:NO ignoreSpaces:NO error:nil];
-    CHECK(diff.lines.count == 2 && diff.lines[0].kind == MGGitRemoved && diff.lines[1].old == 2);
+    CHECK(diff.lines.count == 2 && diff.lines[0].kind == MGLineRemoved && diff.lines[1].old == 2);
     EQUAL(([[git changesFrom:@"HEAD" to:nil paths:@[@"new"] error:nil] valueForKey:@"path"]), @[@"new"]);
     diff = [git diff:[git changesFrom:@"refs/heads/side" to:@"v2" paths:@[@"obraz.bin"] error:nil][0] from:@"refs/heads/side" to:@"v2" whole:YES ignoreSpaces:NO error:nil];
     CHECK(diff.isBinary && diff.sizeAfter == 4 && !diff.sizeBefore);

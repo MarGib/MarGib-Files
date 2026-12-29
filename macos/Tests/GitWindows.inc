@@ -212,7 +212,7 @@ static void TestGit(void) {
     MGGitWindow *git = [MGGitWindow windowOf:repo];
     CHECK(git != nil);
     MGGitList *list = git.changes.list;
-    MGGitDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    MGDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
     UNTIL(list.count == 5);
     for (NSUInteger i = 0; i < 5; i++) if ([list.spoken(i) hasPrefix:@"index.html"]) list.selected = i;
     list.chosen();
@@ -425,7 +425,7 @@ static void TestGitWords(NSString *code) {
     MGGitWindow *git = [MGGitWindow open:repo page:MGGitPageChanges path:@"index.html"];
     NSWindow *w = git.window;
     [w setContentSize:NSMakeSize(900, 560)];
-    MGGitDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGGitDiffView.class]; });
+    MGDiffView *diff = Find(git.changes.right, ^BOOL(NSView *v) { return [v isKindOfClass:MGDiffView.class]; });
     UNTIL(git.changes.list.count == 6 && diff.added == 3);
     NSTextView *message = Find(git.changes.center, ^BOOL(NSView *v) { return [v isKindOfClass:NSTextView.class]; });
     [message insertText:@"-" replacementRange:NSMakeRange(0, message.string.length)];

@@ -323,7 +323,7 @@ static void (^record)(MGAction *);
         b.toolTip = [MGGitWork tipOf:what for:_repo];
         b.enabled = !self.isBusy && [MGGitWork can:what of:_repo];
         b.stressed = (what == MGGitGet && next == MGGitNextGet) || (what == MGGitSend && next == MGGitNextSend);
-        b.hidden = _repo.look.address.kind == MGServerNone;
+        b.hidden = _repo.look.address.kind == MGGitServerNone;
     }
     _header.needsLayout = YES;
     [self.pane showButtons];

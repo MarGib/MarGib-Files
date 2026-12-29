@@ -47,16 +47,9 @@ NSError *MGGitError(MGGitReason reason, NSString *details);
 @end
 
 @interface MGGitDiff ()
-@property NSArray<MGGitLine *> *lines;
-@property BOOL isBinary, isCut;
+@property BOOL isBinary;
 @property int64_t sizeBefore, sizeAfter;
-/// Stops after `most` lines.
-+ (instancetype)parse:(NSData *)output most:(NSUInteger)most;
-/// A new file; nil when it cannot be read.
 + (instancetype)added:(NSString *)path error:(NSError **)error;
-@end
-@interface MGGitLine ()
-+ (instancetype)kind:(MGGitLineKind)kind old:(NSUInteger)old new:(NSUInteger)new text:(NSString *)text;
 @end
 
 @interface MGGitAnswer : NSObject

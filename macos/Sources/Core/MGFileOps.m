@@ -12,7 +12,8 @@ NSError *MGError(NSString *message) {
 }
 
 NSError *MGPosixError(int code, NSString *path) {
-    return MGError([NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)]);
+    NSString *text = path.length ? [NSString stringWithFormat:@"%@: %s", path.lastPathComponent, strerror(code)] : @(strerror(code));
+    return [NSError errorWithDomain:NSPOSIXErrorDomain code:code userInfo:@{ NSLocalizedDescriptionKey: text }];
 }
 
 #define FAIL(e) do { NSError *_e = (e); if (error) *error = _e; return NO; } while (0)
@@ -46,12 +47,17 @@ NSError *MGPosixError(int code, NSString *path) {
     }
 }
 
-+ (NSString *)freePathFor:(NSString *)path { return [self freePathFor:path taken:^BOOL(NSString *p) { return [self exists:p]; }]; }
-+ (NSString *)freePathFor:(NSString *)path taken:(BOOL (^)(NSString *))taken {
++ (NSString *)freePathFor:(NSString *)path {
+    return [self freePathFor:path like:path taken:^BOOL(NSString *p) { return [self exists:p]; }];
+}
++ (NSString *)freePathFor:(NSString *)path like:(NSString *)item taken:(BOOL (^)(NSString *))taken {
     if (!taken(path)) return path;
-    NSString *stem = path.stringByDeletingPathExtension, *ext = path.pathExtension;
+    // The name of a folder has no ending, "Version 1.2" becomes "Version 1.2 (1)", but an application is one too and has.
+    NSNumber *package;
+    if ([self isFolder:item]) [[NSURL fileURLWithPath:item isDirectory:YES] getResourceValue:&package forKey:NSURLIsPackageKey error:nil];
+    NSString *ext = package && !package.boolValue ? @"" : path.pathExtension, *stem = ext.length ? path.stringByDeletingPathExtension : path;
     for (int i = 1;; i++) {
-        NSString *s = [stem stringByAppendingString:i == 1 ? @"_copy" : [NSString stringWithFormat:@"_copy%d", i]];
+        NSString *s = [stem stringByAppendingFormat:@" (%d)", i];
         if (ext.length) s = [s stringByAppendingPathExtension:ext];
         if (!taken(s)) return s;
     }
@@ -188,17 +194,24 @@ static BOOL IsRefusal(NSError *e) {
     return nil;
 }
 
-+ (NSUInteger)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
-    NSUInteger removed = 0;
++ (BOOL)hasTrash:(NSString *)path {
+    NSError *error;
+    return [NSFileManager.defaultManager URLForDirectory:NSTrashDirectory inDomain:NSUserDomainMask appropriateForURL:[NSURL fileURLWithPath:path] create:NO error:&error]
+        || error.code != NSFeatureUnsupportedError;
+}
+
++ (NSArray<NSString *> *)remove:(NSArray<NSString *> *)paths permanently:(BOOL)permanently action:(MGAction *)action error:(NSError **)error {
+    NSMutableArray *homeless = [NSMutableArray array];
     NSError *first = nil;
     for (NSString *path in paths) {
         NSError *e = nil;
         NSString *trash = permanently ? nil : [self trash:path error:&e];
         if (trash) [action trashed:path to:trash];
-        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) removed++;
+        if (trash || (permanently && [NSFileManager.defaultManager removeItemAtPath:path error:&e])) continue;
+        if (!permanently && [e.domain isEqualToString:NSCocoaErrorDomain] && e.code == NSFeatureUnsupportedError) [homeless addObject:path];
         else first = first ?: e;
     }
     if (error) *error = first;
-    return removed;
+    return homeless;
 }
 @end

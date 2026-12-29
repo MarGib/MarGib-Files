@@ -1,7 +1,10 @@
 #import "MGMain.h"
+#import "MGSsh.h"
 #import <sys/resource.h>
 
 int main(int argc, const char **argv) {
+    int status;
+    if (MGSshHelper(argc, argv, &status)) return status;   // started by ssh, only to pass on a question
     @autoreleasepool {
         if (argc == 2 && !strcmp(argv[1], MG_LOOK)) return MGDirectory.hasFullAccess ? 0 : 1;
 #ifdef MG_UPDATE_BROKEN   // ./build.sh test-update: a version that ends before it shows anything

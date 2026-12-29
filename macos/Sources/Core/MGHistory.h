@@ -31,6 +31,8 @@ typedef NS_ENUM(uint8_t, MGStepKind) {
 @property (readonly) MGAction *undoable, *redoable;
 /// Ignores actions that changed nothing. A new action empties the redo list.
 - (void)record:(MGAction *)action;
+/// Undoing it would do harm now.
+- (void)forget:(MGAction *)action;
 /// Takes the next action off its list, to be performed.
 - (MGAction *)takeForUndo:(BOOL)undo;
 /// Puts the steps that were performed on the opposite list and the ones that failed back on their own.

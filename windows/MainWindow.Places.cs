@@ -1,0 +1,198 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using MarGibFiles.Models;
+using MarGibFiles.Phone;
+using MarGibFiles.Services;
+using static MarGibFiles.Services.LocalizationService;
+using ProgressBar = System.Windows.Controls.ProgressBar;
+
+namespace MarGibFiles;
+
+/// <summary>Panels that show something else than a folder of a disk, such as a phone.</summary>
+public partial class MainWindow
+{
+    // ── Phones that are connected ──
+
+    private List<PortableDevices.Device> _phones = new();
+    private int _phoneLook;
+
+    /// <summary>Phones and cameras without a letter. Windows announces every device many times, so only the last one counts.</summary>
+    private async Task RefreshPhonesAsync()
+    {
+        int look = ++_phoneLook;
+        await Task.Delay(700);
+        if (look != _phoneLook) return;
+        var found = await Task.Run(PortableDevices.List);
+        if (look != _phoneLook) return;
+        if (!found.Select(p => p.Id).SequenceEqual(_phones.Select(p => p.Id)))
+        {
+            foreach (var gone in Places.Phones.Where(p => p.Device.Length > 0 && found.All(f => f.Id != p.Device)).ToList()) gone.Leave();
+            _phones = found;
+        }
+        // A phone that was only charged may share its files now, without being connected anew
+        foreach (var device in found.Where(d => Places.Phones.All(p => p.Device != d.Id))) await PhoneInPanel.MeetAsync(device.Id, device.Name);
+        if (look != _phoneLook) return;
+        BuildSidebar();
+        foreach (bool isLeft in new[] { true, false })
+            if (Tab(isLeft).Place != null) await RefreshPanelAsync(isLeft);
+        await PhoneTasks.ResumeAsync();
+    }
+
+    private void AddPhones()
+    {
+        AddHeading(T("Phones"));
+        var import = MakeRow(RowContent(IconPhone, T("Photo Import")), T("Copy photos and films…"));
+        import.Click += (_, _) => ImportPhotos(null);
+        SidebarStack.Children.Add(import);
+        foreach (var device in _phones)
+        {
+            var place = Places.Phones.FirstOrDefault(p => p.Device == device.Id);
+            var info = new StackPanel();
+            info.Children.Add(Controls.Ui.Text(device.Name, size: 12.5));
+            if (place is { Storages.Count: > 0 })
+                foreach (var (name, free, total) in place.Storages.Where(s => s.Total > 0))
+                {
+                    var bar = new ProgressBar { Value = 100.0 * (total - free) / total, Height = 5, Margin = new Thickness(0, 3, 0, 2) };
+                    bar.SetResourceReference(ForegroundProperty, bar.Value >= 90 ? "AccentRed" : "AccentBlue");
+                    bar.SetResourceReference(BackgroundProperty, "BorderSubtle");
+                    info.Children.Add(bar);
+                    var left = Controls.Ui.Text((place.Storages.Count > 1 ? name + ": " : "") + $"{FileEntryItem.FormatBytes(free)} {T("free")}", "TextSecondary", 11);
+                    info.Children.Add(left);
+                }
+            else info.Children.Add(Controls.Ui.Text(T("does not share its files yet"), "AccentAmber", 11));
+            var dock = new DockPanel();
+            var icon = RowIcon(IconPhone);
+            icon.VerticalAlignment = VerticalAlignment.Top;
+            dock.Children.Add(icon);
+            dock.Children.Add(info);
+            var row = MakeRow(dock, place != null ? T("Click: active panel • Alt+click: opposite panel") : T("Click to see how to connect the phone"));
+            if (place != null) GoesTo(row, PhoneInPanel.PathOf(place.Serial));
+            else row.Click += (_, _) => ImportPhotos(device.Id);
+            SidebarStack.Children.Add(row);
+        }
+    }
+
+    // ── All photos and films ──
+
+    /// <summary>What the buttons above the list of all photos and films let through; nothing chosen shows everything.</summary>
+    private sealed class MediaFilter { public bool Photos, Films, Large, WithoutCopy; }
+    private readonly MediaFilter _leftMedia = new(), _rightMedia = new();
+
+    private List<FileEntryItem> OnlyMedia(bool isLeft, List<FileEntryItem> items)
+    {
+        var f = isLeft ? _leftMedia : _rightMedia;
+        if (!PhoneInPanel.IsMedia(Tab(isLeft).Path) || !(f.Photos || f.Films || f.Large || f.WithoutCopy)) return items;
+        return items.FindAll(x => x.IsParentEntry || (f.Photos == f.Films || (f.Films ? MediaKind.Video : MediaKind.Photo) == PhoneMedia.KindOf(x.Name)) && (!f.Large || x.SizeBytes > 1L << 30) && (!f.WithoutCopy || x.AttributesText.Length == 0));
+    }
+
+    private void RenderMediaBar(bool isLeft)
+    {
+        var bar = isLeft ? LeftMediaBar : RightMediaBar;
+        bool isShown = PhoneInPanel.IsMedia(Tab(isLeft).Path);
+        bar.Visibility = isShown ? Visibility.Visible : Visibility.Collapsed;
+        string language = CurrentCode;
+        if (!isShown || bar.Tag as string == language) return;
+        bar.Tag = language;
+        bar.Children.Clear();
+        var f = isLeft ? _leftMedia : _rightMedia;
+        void Add(string text, bool isOn, Action<bool> set)
+        {
+            var b = new ToggleButton { Content = text, IsChecked = isOn, Style = (Style)FindResource("SignToggle"), Focusable = false, Margin = new Thickness(0, 0, 5, 4) };
+            b.Checked += (_, _) => { set(true); ApplyFilter(isLeft); UpdatePanelFooter(isLeft); };
+            b.Unchecked += (_, _) => { set(false); ApplyFilter(isLeft); UpdatePanelFooter(isLeft); };
+            bar.Children.Add(b);
+        }
+        Add(T("Photos"), f.Photos, on => f.Photos = on);
+        Add(T("Films"), f.Films, on => f.Films = on);
+        Add("> 1 GB", f.Large, on => f.Large = on);
+        Add(T("Without a copy"), f.WithoutCopy, on => f.WithoutCopy = on);
+    }
+
+    // ── Copying and looking ──
+
+    private async Task CopyFromPlaceAsync(IPlace place, List<FileEntryItem> items, bool isMove)
+    {
+        if (OppositeTab.IsRemote) { ShowToast(T("Copy through a local folder.")); return; }
+        if (isMove && place.WhyNot(PlaceAction.Delete) is { } why && (place is not PhoneInPanel || !PhoneRules.ChangesPhones)) { ShowToast(why); return; }
+        bool isLeft = _leftActive;
+        try { await place.CopyAsync(this, items, ActiveTab.Path, OppositeTab.Path, isMove); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex is PhoneException ? PhoneTexts.Reason(ex.Message) : ex.Message, "✕", "#EF4444"); }
+        FileSystemService.InvalidateFolderSize(Tab(!isLeft).Path);
+        await RefreshPanelAsync(!isLeft);
+    }
+
+    // ── Changing ──
+
+    /// <summary>Brings files of a disk into a place. The caller holds the gate for work with files.</summary>
+    private async Task SendToPlaceAsync(IPlace place, IReadOnlyList<FileEntryItem> items, string to, bool isMove)
+    {
+        QueueBorder.Visibility = Visibility.Visible;
+        try
+        {
+            if (await place.SendAsync(this, items, to, isMove) is { } job)
+            {
+                if (job.Errors.Count > 0) ShowErrors(job);
+                RemoveJobLater(job);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+        await Task.WhenAll(RefreshPanelAsync(true), RefreshPanelAsync(false));
+    }
+
+    /// <summary>One change in the place of the active panel, and the panel shows it.</summary>
+    private async Task ChangePlaceAsync(IPlace place, Func<Task> change, string? select = null)
+    {
+        bool isLeft = _leftActive;
+        using (var work = BeginFileWork())
+        {
+            if (work == null) return;
+            try { await change(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { DialogsService.ShowInfo(this, place.Title, ex.Message, "✕", "#EF4444"); }
+        }
+        await RefreshPanelAsync(isLeft, focusGrid: _leftActive == isLeft, selectName: select);
+    }
+
+    private CancellationTokenSource? _fetching;
+
+    /// <summary>Fetches a file from a place and shows it. A large one only when the user wants to wait for it.</summary>
+    private async Task LookIntoPlaceAsync(IPlace place, FileEntryItem item)
+    {
+        if (item.IsDirectory) return;
+        if (item.SizeBytes > PhoneInPanel.SmallFile && !DialogsService.ShowConfirm(this, item.Name, T("The whole file has to come from the phone before it can be shown: {0}.", item.SizeDisplay), yes: T("Fetch for the preview"))) return;
+        _fetching?.Cancel();
+        var cancel = _fetching = new CancellationTokenSource();
+        _toastTimer.Stop();
+        var progress = new Progress<(long Done, long All)>(p => { if (!cancel.IsCancellationRequested && _fetching == cancel) SayFetching(item, p.Done, p.All); });
+        SayFetching(item, 0, item.SizeBytes);
+        string? file = null, why = null;
+        try { (_, file, why) = (await place.FetchAsync(new[] { item }, (done, all) => ((IProgress<(long, long)>)progress).Report((done, all)), cancel.Token))[0]; }
+        catch (OperationCanceledException) { }
+        if (_fetching != cancel) return;
+        _fetching = null;
+        ToastBorder.Visibility = Visibility.Collapsed;
+        if (file != null) QuickLookService.Show(this, file);
+        else if (why != null) ShowToast(why);
+    }
+
+    private void SayFetching(FileEntryItem item, long done, long all)
+    {
+        TxtToast.Text = $"{T("Fetching {0}…", item.Name)}  {(all > 0 ? done * 100 / all : 0)}%   Esc";
+        ToastBorder.Visibility = Visibility.Visible;
+    }
+
+    private bool StopFetching()
+    {
+        if (_fetching == null) return false;
+        _fetching.Cancel();
+        _fetching = null;
+        ToastBorder.Visibility = Visibility.Collapsed;
+        return true;
+    }
+}

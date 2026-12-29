@@ -12,8 +12,8 @@ Tapez un mot dans le champ de recherche à gauche pour trouver une fonction. {he
 !window
 | Deux panneaux | Le panneau actif a un bord coloré. Les commandes agissent sur lui et la copie va vers l’autre. `⇥` ou un clic change de panneau.
 | Barre latérale | Lieux, signets, dossiers cloud, téléphones et disques. Un clic ouvre un lieu dans le panneau actif, `⌥` clic dans l’autre. Le bouton à côté d’un disque externe l’éjecte. Sous un disque figurent l’espace utilisé, aussi en pourcentage, et l’espace libre. `F9` la masque et l’affiche.
-| Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable.
-| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre.
+| Au-dessus d’un panneau | Précédent, suivant, dossier parent, chemin, filtre, étoile des signets et + pour un nouvel onglet. Chaque partie du chemin est cliquable. Un clic à côté permet de saisir un autre chemin.
+| Titres des colonnes | Un clic trie, un deuxième inverse l’ordre. `⌃1` … `⌃6` font la même chose au clavier.
 | Sous un panneau | Nombre et taille des fichiers, taille de la sélection et espace libre.
 | Ligne du bas | Les commandes les plus courantes avec leurs touches. Vous pouvez cliquer dessus.
 Au prochain démarrage, vous retrouvez les mêmes onglets, dossiers et fichiers, même après une coupure de courant.
@@ -54,7 +54,7 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 | `⌫` | Remonte d’un dossier.
 | `⇥` | Change de panneau.
 | `Home` `End` | Première et dernière ligne.
-| `Esc` | Arrête l’attente d’un disque ou d’un serveur qui ne répond pas.
+| `Esc` | Arrête l’attente d’un disque ou d’un serveur qui ne répond pas. Quitte aussi la liste de tous les sous-dossiers.
 ^openSelected: | Ouvre le dossier ou le fichier sous le curseur.
 ^goBack: | Revient au dossier précédent.
 ^goForward: | Avance de nouveau.
@@ -62,12 +62,15 @@ Chaque bouton en haut fait la même chose qu’une commande des menus. Laissez l
 ^goHome: | Ouvre votre dossier de départ.
 ^editPath: | Tapez ou collez un chemin et appuyez sur `↩`.
 ^switchPanel: | Active l’autre panneau.
+^leftDisk: | Liste les disques pour le panneau gauche, même si la barre latérale est masquée.
+^rightDisk: | La même chose pour le panneau droit.
 ^sameFolder: | Ouvre aussi ce dossier dans l’autre panneau.
 ^swapPanels: | Le panneau de gauche passe à droite.
 ^newTab: | Un autre dossier dans le même panneau.
 ^nextTab: | Affiche l’onglet suivant.
 ^previousTab: | Affiche l’onglet précédent.
-^closeTab: | Ferme l’onglet.
+^closeTab: | Ferme l’onglet. La croix sur l’onglet et le bouton central de la souris font de même. Le dernier reste.
+^reopenTab: | Rouvre à sa place le dernier onglet fermé. Aussi avec un clic droit sur un onglet.
 ^refresh: | Relit le dossier. En général, les changements apparaissent d’eux-mêmes.
 ^toggleFlat: | Affiche dans une seule liste tous les fichiers de tous les sous-dossiers. Avec le filtre, on trouve par exemple le plus gros film d’un disque.
 ^openPackage: | Ouvre une application ou un autre paquet comme un dossier.
@@ -98,7 +101,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 ^paste: | Copie dans ce dossier les fichiers retenus.
 ^pasteMove: | Déplace dans ce dossier les fichiers retenus.
 ^copyPath: | Copie le chemin du fichier sous forme de texte.
-**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis le Finder et vers lui. Glisser copie ; maintenez `⇧` ou `⌘` pour déplacer.
+**À la souris :** faites glisser les fichiers vers l’autre panneau, un dossier, un onglet ou la barre latérale, aussi depuis le Finder et vers lui. Glisser copie ; maintenez `⇧` ou `⌘` pour déplacer. Maintenez les fichiers un instant sur un onglet et il s’ouvre.
 - Le Mac ne s’endort pas pendant la copie.
 - Les transferts sur le même disque externe ou réseau s’attendent, car c’est plus rapide.
 - Ce qui a été copié avant l’annulation reste dans le dossier cible.
@@ -107,7 +110,7 @@ Les transferts se font en arrière-plan et vous pouvez continuer à travailler. 
 # conflict questionmark.folder Quand un fichier existe déjà
 !conflict
 Une seule fenêtre montre tous les fichiers présents des deux côtés, avec date et taille, et indique le plus récent.
-| [Keep both] | Le fichier qui arrive reçoit un nouveau nom.
+| [Keep both] | Le fichier qui arrive reçoit un nouveau nom, par exemple « rapport (1).pdf ».
 | [Replace] | Le fichier qui arrive prend la place de l’ancien.
 | [Replace only files that are older] | Les fichiers plus récents restent tels quels.
 | [Skip these] | Ces fichiers ne sont pas copiés, les autres le sont.
@@ -117,16 +120,16 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 # create square.and.pencil Créer, renommer, supprimer
 ^newFolder: | Crée un dossier.
 ^newFile: | Crée un fichier texte vide.
-^rename: | Change le nom. L’extension reste hors de la sélection.
+^rename: | Change le nom. L’extension reste hors de la sélection. Avec plusieurs fichiers marqués, change tous les noms à la fois.
 ^duplicate: | Crée une copie dans le même dossier.
-^moveToTrash: | Place les fichiers dans la corbeille. Dans les réglages, vous pouvez demander une confirmation.
+^moveToTrash: | Place les fichiers dans la corbeille. Dans les réglages, vous pouvez demander une confirmation. Sur un disque sans corbeille, demande avant de supprimer définitivement.
 ^deleteForever: | Supprime sans passer par la corbeille. Une question est toujours posée et c’est irréversible.
 ^undo: | Annule copies, déplacements, changements de nom, nouveaux fichiers et dossiers, et mises à la corbeille.
 ^redo: | Refait ce qui a été annulé.
 
 == Voir le contenu
 # preview eye Coup d’œil et aperçu
-^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme.
+^quickLook: | Affiche le fichier en grand sans ouvrir d’application : images, PDF, texte, son et vidéo. {space} ouvre et ferme. `N` et `B` passent au fichier suivant et au précédent.
 ^view: | Affiche le texte d’un fichier, même gros. Le son et la vidéo s’ouvrent dans le lecteur.
 ^togglePreview: | Une colonne qui suit le curseur, avec l’image ou le texte, les dimensions et les dates.
 ^metadata: | Dimensions, appareil, objectif, exposition et date de prise de vue.
@@ -141,6 +144,7 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 | `,` `.` | Une image en arrière ou en avant
 | `↑` `↓` | Plus fort, moins fort
 | `M` | Coupe le son
+| `N` `B` | Fichier suivant, précédent
 | `R` `⇧R` | Fait pivoter l’image
 | `C` | Sous-titres et pistes audio
 | `G` `H` | Sous-titres une demi-seconde plus tôt ou plus tard
@@ -172,13 +176,19 @@ Une seule fenêtre montre tous les fichiers présents des deux côtés, avec dat
 # phone iphone.gen2 Photos d’un téléphone
 !phone
 1. Connectez le téléphone par câble. **iPhone :** déverrouillez-le et touchez « Se fier ». **Android :** dans la notification USB, choisissez « Transfert de photos (PTP) ».
-2. Choisissez [Photos from a Phone…] ou cliquez sur le téléphone dans la barre latérale.
-3. Choisissez le dossier et, si vous le souhaitez, [A folder for every month].
-4. Cliquez sur [Copy].
+2. Choisissez [Photos from a Phone…] ou cliquez sur « Import photo » dans la barre latérale.
+3. Choisissez ce qu’il faut copier, le dossier de destination et [Folder layout].
+4. Cliquez sur [Copy and verify]. Rien ne disparaît du téléphone.
 ^photosFromPhone: | Copie les originaux d’un téléphone ou d’un appareil photo.
+- Cliquez sur le téléphone dans la barre latérale pour l’ouvrir dans le panneau comme un disque. `Espace` montre un fichier et `F5` le copie dans l’autre panneau. Une coche verte dans « Toutes les photos et vidéos » signifie que la copie est toujours sur l’ordinateur.
+- [All files] montre toutes les photos et vidéos dans un seul tableau. Cherchez dans les noms, filtrez par taille, date, dossier ou [Without a copy] et cochez des fichiers un par un. `Espace` montre un fichier.
+- [Choose…] à côté du téléphone prend des photos dans un dossier, par exemple sur une carte mémoire.
+- Un Mac n’affiche que les photos et les films d’un téléphone. Un téléphone Android les affiche une fois « Transfert de photos (PTP) » choisi.
 - Les photos déjà présentes dans le dossier sont ignorées : vous pouvez répéter l’import à tout moment.
 - Si le câble se détache ou si le téléphone se verrouille, la copie attend et reprend au milieu du même fichier.
-- À la fin, vous voyez quels fichiers n’ont pas pu être copiés et pourquoi.
+- Vous pouvez masquer la fenêtre ou fermer le programme. La copie reprend où elle s’est arrêtée : cliquez sur [Finish] dans la barre latérale.
+- Après la copie, chaque fichier est relu sur le disque et comparé à ce que le téléphone a envoyé. [Show the report] indique chaque fichier, y compris ceux qui n’ont pas pu être copiés, et pourquoi.
+- Un iPhone convertit les photos pour les ordinateurs. Pour les originaux, qui se copient aussi plus vite, choisissez « Conserver les originaux » dans Réglages › Apps › Photos, au transfert vers Mac ou PC.
 > Avec Photos iCloud, certains originaux ne sont que dans iCloud et ne peuvent pas être lus par câble. Téléchargez-les d’abord sur le téléphone.
 
 # cloud icloud Fichiers dans le cloud
@@ -190,7 +200,7 @@ Pour gagner de la place, certains fichiers ne sont que sur le serveur. Un petit 
 !search
 ^search: | Cherche dans le dossier actif et tout ce qu’il contient.
 - Entrez une partie du nom ou un motif comme `*.pdf`, un texte contenu dans les fichiers, ou les deux. Le texte est cherché dans les fichiers jusqu’à 2 Mo.
-- [Go to file] ouvre le dossier du résultat.
+- [Go to file] ouvre le dossier du résultat. `Espace` le montre sans quitter la liste.
 - [Feed to panel] affiche tous les résultats dans le panneau. Vous pouvez y copier, renommer ou supprimer ces fichiers comme les autres.
 - La liste s’arrête à 5000 résultats.
 
@@ -200,19 +210,21 @@ Les fichiers verts n’existent que d’un côté. Si des fichiers de même nom 
 ^comparePanels: | Colore les différences entre les deux dossiers.
 ^syncFolders: | Liste ce qui sera copié et dans quel sens. Décochez ce que vous ne voulez pas, puis confirmez.
 ^toggleAutoSync: | Répète la vérification toutes les 60 secondes et affiche la liste si quelque chose a changé. Ne copie jamais seul.
-^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau.
+^diffFiles: | Montre les différences entre deux fichiers texte. Sélectionnez-en un dans chaque panneau. Des boutons mènent d’une différence à la suivante.
 - La synchronisation ne supprime jamais de fichiers. Les anciens fichiers remplacés vont dans la corbeille.
-- Les fichiers d’un sous-dossier présent des deux côtés ne sont pas comparés. Ouvrez ce sous-dossier dans les deux panneaux.
+- Les dossiers présents des deux côtés sont vérifiés à toute profondeur et listés avec le nombre de différences. Un double clic ouvre un tel dossier dans les deux panneaux.
+- Les fichiers de même date mais de taille différente sont listés sans être cochés, car on ne sait pas lequel est le bon.
+- Les fichiers masqués sont ignorés tant que les panneaux ne les affichent pas. La fenêtre indique combien d’entre eux diffèrent.
 
 # space chart.pie Doublons et taille des dossiers
-^findDuplicates: | Compare le contenu des fichiers des deux panneaux, pas seulement leurs noms. Les copies en trop peuvent aller dans la corbeille ; une copie de chaque fichier reste toujours.
+^findDuplicates: | Compare le contenu des fichiers des deux panneaux, pas seulement leurs noms. Les copies en trop peuvent aller dans la corbeille ; une copie de chaque fichier reste toujours. La fenêtre indique la place ainsi libérée.
 ^folderSizes: | Indique la taille de tous les dossiers. Les barres montrent ce qui prend le plus de place.
 > Pour vérifier toute une arborescence, activez d’abord [All Files in Subfolders] {toggleFlat:}.
 
 # renaming character.cursor.ibeam Renommer plusieurs fichiers
 !rename
 ^multiRename: | Marquez d’abord les fichiers. La liste montre chaque nouveau nom avant tout changement.
-| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` et `Rome ` changent `IMG_12.jpg` en `Rome 12.jpg`. Majuscules et minuscules sont traitées de la même façon.
 | [Prefix:] | `Trip_` donne `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Un compteur : `Trip_[C]_` donne `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Pour les serveurs et appareils qui n’aiment pas ces lettres.
@@ -225,7 +237,7 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 == Outils et réseau
 # zip archivebox Archives ZIP
 ^pack: | Crée une archive dans le même dossier. Des fichiers de plusieurs dossiers, par exemple des résultats de recherche, vont dans une seule archive.
-^unpack: | Décompresse dans un nouveau dossier portant le nom de l’archive.
+^unpack: | Décompresse dans l’autre panneau, dans un nouveau dossier portant le nom de l’archive.
 ^browseArchive: | Montre le contenu. Ne sortez que ce qu’il vous faut.
 
 # encrypt lock Chiffrement
@@ -235,19 +247,22 @@ Faites un clic droit sur un fichier et choisissez une couleur. Ce sont les tags 
 Les fichiers chiffrés ici s’ouvrent dans la version Windows, et inversement.
 
 # checksums checkmark.seal Sommes de contrôle et découpage
-^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement.
+^checksums: | Affiche SHA-256 et MD5, par exemple pour vérifier un téléchargement. Avec plusieurs fichiers marqués, affiche une liste. Collez une somme et vous saurez à quel fichier elle correspond.
 ^createManifest: | Écrit les sommes de contrôle des fichiers dans une liste.
-^verifyManifest: | Vérifie plus tard si un fichier a changé ou manque. Utile pour les archives et les disques de sauvegarde.
-^splitFile: | Découpe un gros fichier en parties de la taille indiquée : .001, .002 et ainsi de suite.
+^verifyManifest: | Vérifie plus tard si un fichier a changé ou manque. Utile pour les archives et les disques de sauvegarde. Chacun est nommé.
+^splitFile: | Découpe un gros fichier en parties de la taille indiquée : .001, .002 et ainsi de suite. Les parties apparaissent dans l’autre panneau.
 ^joinFiles: | Rassemble les parties. Sélectionnez la première, .001.
 
 # servers network Serveurs
 !servers
-^siteManager: | Enregistre des serveurs et les ouvre. FTP et FTPS s’ouvrent dans le panneau, SFTP dans Terminal.
+^siteManager: | Enregistre des serveurs et les ouvre dans le panneau : FTP, FTPS et SFTP. Un clic affiche les données d’un serveur, un double-clic s’y connecte.
 ^connectSMB: | Ouvre un dossier partagé Windows : `\\server\share` ou `smb://server/share`.
 ^disconnect: | Met fin à la connexion.
 - {copyToOther:} télécharge et envoie des fichiers et des dossiers entiers. Les fichiers du même nom sur le serveur ne sont remplacés qu’après une question.
 - Les mots de passe ne sont enregistrés que si vous choisissez [Remember in the Keychain]. Le FTP simple les envoie en clair ; choisissez FTPS ou SFTP si le serveur le propose.
+- Un serveur fonctionne comme n’importe quel dossier : vous pouvez y renommer, chercher, comparer, synchroniser et ouvrir des archives. Il n’a pas de corbeille : le programme demande donc avant de supprimer, et c’est irréversible.
+- Ouvrez un fichier du serveur, modifiez-le et enregistrez : le programme le renvoie. La version précédente reste sur ce Mac.
+- Si la connexion est coupée, la copie attend, se reconnecte et reprend au milieu du fichier.
 
 # commands terminal Ligne de commande
 ^toggleCommandLine: | Une ligne de commande sous les panneaux. `cd folder` change de dossier, tout le reste s’exécute dans Terminal.
@@ -282,19 +297,19 @@ Dans un dossier d’un dépôt Git, la branche se trouve à côté du chemin, av
 # settings gearshape Réglages
 !settings
 ^settings: | Thèmes, icônes, langue, taille du texte, tri et questions. Les changements s’appliquent aussitôt. La langue est celle de votre Mac tant que vous n’en choisissez pas une autre.
-| [Theme] | Système suit votre Mac. Clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande. Sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange. Entre les deux : Sahara.
+| [Theme] | « Comme le système » suit votre Mac. Clairs : Clair, Samouraï, Bambou, Sakura, Sépia, Fjord, Lavande. Sombres : Sombre, Océan sombre, Dracula, Solarized Dark, Contraste élevé, Matrix, Orange. Entre les deux : Sahara.
 | [Language] | Change aussitôt toute l’application, y compris cette aide.
 | [Typing filters the list] | Désactivé : la frappe saute à un nom.
 | [Calculate folder sizes automatically] | À désactiver pour les disques réseau lents.
 | [Ask before moving to Trash] | Désactivé au départ, car {undo:} rétablit les fichiers.
-| [Copy buffer] | 1 Mo convient à la plupart des disques.
+| [Copying speed limit:] | Laisse de la place aux autres sur un disque ou un réseau lent. Sans limite au départ.
 | [Show Git in folders] | Désactivé : les dossiers ont le même aspect avec ou sans Git.
 ^toggleHidden: | Affiche les fichiers que macOS cache.
 ^toggleDark: | Passe du thème clair au thème sombre et inversement.
 
 # keys keyboard Tous les raccourcis clavier
 @keys
-Les habitudes de la version Windows fonctionnent aussi : `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` et `⌃W`.
+Les raccourcis de la version Windows marchent aussi, avec `⌃` pour Ctrl : `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | La même liste dans une petite fenêtre avec un champ de recherche.
 
 # updates arrow.down.app Nouvelles versions
@@ -306,7 +321,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 - En cas de problème, la version actuelle reste en place.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.
-> Après une mise à jour, macOS redemande l’accès aux dossiers. L’autorisation est liée à la signature de l’app, qui change à chaque version.
+> À partir de la version 3.2.3, une mise à jour conserve l’accès aux dossiers. Après le passage depuis une version plus ancienne, macOS le redemande une dernière fois.
 
 # problems lifepreserver Questions et problèmes
 **Un dossier est vide ou illisible.** macOS le protège.

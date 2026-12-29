@@ -1,5 +1,7 @@
 # Checks the manuals and the languages. Every build runs it, and any problem stops the build.
 #   powershell -ExecutionPolicy Bypass -File Tests\check-texts.ps1
+# With a folder it also writes there what travels inside the program: the keys once, and the texts of every language in their order.
+param([string]$Pack)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -64,4 +66,10 @@ foreach ($code in $languages.Keys) {
 
 foreach ($problem in $problems) { Write-Output "error: $problem" }
 if ($problems.Count -gt 0) { exit 1 }
+if ($Pack) {
+    [IO.Directory]::CreateDirectory($Pack) | Out-Null
+    $keys = @($english.Keys)
+    [IO.File]::WriteAllText("$Pack\keys", $keys -join "`n")
+    foreach ($code in $languages.Keys) { [IO.File]::WriteAllText("$Pack\$code", @($keys | ForEach-Object { $languages[$code][$_] }) -join "`n") }
+}
 Write-Output "Texts are correct: $($languages.Count) languages, $($english.Count) texts, $($commands.Count) commands."

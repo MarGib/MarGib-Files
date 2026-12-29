@@ -12,8 +12,8 @@ Tippe links ein Wort in das Suchfeld, um eine Funktion zu finden. {help:} öffne
 !window
 | Zwei Bereiche | Der aktive hat einen farbigen Rand. Befehle wirken auf ihn, kopiert wird in den anderen. `⇥` oder ein Klick wechselt den aktiven Bereich.
 | Seitenleiste | Orte, Lesezeichen, Cloud-Ordner, Telefone und Festplatten. Ein Klick öffnet einen Ort im aktiven Bereich, mit `⌥` im anderen. Die Taste neben einer externen Festplatte wirft sie aus. Unter einer Festplatte steht, wie viel belegt ist, auch in Prozent, und wie viel frei ist. `F9` blendet sie aus und wieder ein.
-| Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar.
-| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um.
+| Über einem Bereich | Zurück, vor, nach oben, der Pfad, der Filter, ein Stern für Lesezeichen und + für einen neuen Tab. Jeder Teil des Pfads ist anklickbar. Ein Klick daneben lässt dich einen Pfad eintippen.
+| Spaltentitel | Ein Klick sortiert, ein zweiter kehrt die Reihenfolge um. `⌃1` … `⌃6` tun dasselbe mit der Tastatur.
 | Unter einem Bereich | Anzahl und Größe der Dateien, Größe der Auswahl und freier Speicher.
 | Unterste Zeile | Die häufigsten Befehle mit ihren Tasten, auch zum Anklicken.
 Der nächste Start öffnet dieselben Tabs, Ordner und Dateien, selbst nach einem Stromausfall.
@@ -54,7 +54,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 | `⌫` | Geht einen Ordner nach oben.
 | `⇥` | Wechselt den Bereich.
 | `Home` `End` | Erste und letzte Zeile.
-| `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet.
+| `Esc` | Beendet das Warten auf ein Volume oder einen Server, der nicht antwortet. Verlässt auch die Liste aller Unterordner.
 ^openSelected: | Öffnet den Ordner oder die Datei unter dem Cursor.
 ^goBack: | Kehrt zum vorigen Ordner zurück.
 ^goForward: | Geht wieder vor.
@@ -62,12 +62,15 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^goHome: | Öffnet deinen Benutzerordner.
 ^editPath: | Pfad tippen oder einsetzen und `↩` drücken.
 ^switchPanel: | Macht den anderen Bereich aktiv.
+^leftDisk: | Zeigt alle Laufwerke für den linken Bereich, auch bei ausgeblendeter Seitenleiste.
+^rightDisk: | Dasselbe für den rechten Bereich.
 ^sameFolder: | Öffnet diesen Ordner auch im anderen Bereich.
 ^swapPanels: | Der linke Bereich wird zum rechten.
 ^newTab: | Ein weiterer Ordner im selben Bereich.
 ^nextTab: | Zeigt den nächsten Tab.
 ^previousTab: | Zeigt den vorigen Tab.
-^closeTab: | Schließt den Tab.
+^closeTab: | Schließt den Tab. Das macht auch das Kreuz darauf oder die mittlere Maustaste. Der letzte Tab bleibt.
+^reopenTab: | Öffnet den zuletzt geschlossenen Tab an seiner Stelle. Auch mit der rechten Maustaste auf einem Tab.
 ^refresh: | Liest den Ordner neu ein. Meist erscheinen Änderungen von selbst.
 ^toggleFlat: | Zeigt alle Dateien aus allen Unterordnern in einer Liste. Zusammen mit dem Filter findest du so zum Beispiel den größten Film einer Festplatte.
 ^openPackage: | Öffnet eine App oder ein anderes Paket wie einen Ordner.
@@ -98,7 +101,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 ^paste: | Kopiert die gemerkten Dateien in diesen Ordner.
 ^pasteMove: | Bewegt die gemerkten Dateien in diesen Ordner.
 ^copyPath: | Kopiert den Pfad der Datei als Text.
-**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Finder und dorthin. Ziehen kopiert; halte `⇧` oder `⌘`, um zu bewegen.
+**Mit der Maus:** Ziehe Dateien in den anderen Bereich, auf einen Ordner, einen Tab oder die Seitenleiste, auch vom Finder und dorthin. Ziehen kopiert; halte `⇧` oder `⌘`, um zu bewegen. Halte die Dateien kurz über einen Tab, und er öffnet sich.
 - Der Mac schläft nicht ein, solange Dateien kopiert werden.
 - Übertragungen auf dieselbe externe oder Netzwerk-Festplatte warten aufeinander, weil das schneller ist.
 - Was vor dem Abbruch kopiert wurde, bleibt im Zielordner.
@@ -107,7 +110,7 @@ Jede Taste oben tut dasselbe wie ein Befehl in den Menüs. Halte den Zeiger dar�
 # conflict questionmark.folder Wenn eine Datei schon existiert
 !conflict
 Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Größe, und sagt, welche neuer ist.
-| [Keep both] | Die ankommende Datei erhält einen neuen Namen.
+| [Keep both] | Die ankommende Datei erhält einen neuen Namen, zum Beispiel „Bericht (1).pdf“.
 | [Replace] | Die ankommende Datei tritt an die Stelle der alten.
 | [Replace only files that are older] | Neuere Dateien bleiben, wie sie sind.
 | [Skip these] | Diese Dateien werden nicht kopiert, alle anderen schon.
@@ -117,16 +120,16 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # create square.and.pencil Erstellen, umbenennen, löschen
 ^newFolder: | Erstellt einen Ordner.
 ^newFile: | Erstellt eine leere Textdatei.
-^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt.
+^rename: | Ändert den Namen. Die Endung ist nicht mit ausgewählt. Bei mehreren markierten Dateien ändert es alle Namen auf einmal.
 ^duplicate: | Erstellt eine Kopie im selben Ordner.
-^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten.
+^moveToTrash: | Legt Dateien in den Papierkorb. In den Einstellungen kannst du eine Rückfrage einschalten. Auf einem Laufwerk ohne Papierkorb fragt es, bevor es endgültig löscht.
 ^deleteForever: | Löscht ohne Papierkorb. Es wird immer gefragt und lässt sich nicht rückgängig machen.
 ^undo: | Nimmt Kopieren, Bewegen, Umbenennen, neue Dateien und Ordner und den Papierkorb zurück.
 ^redo: | Führt das Zurückgenommene wieder aus.
 
 == Hineinschauen
 # preview eye Übersicht und Vorschau
-^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt.
+^quickLook: | Zeigt die Datei groß, ohne ein Programm zu öffnen: Bilder, PDF, Text, Ton und Video. {space} öffnet und schließt. `N` und `B` gehen zur nächsten und zur vorigen Datei.
 ^view: | Zeigt den Text einer Datei, auch einer großen. Ton und Video öffnen sich im Player.
 ^togglePreview: | Eine Spalte, die dem Cursor folgt, mit Bild oder Text, Abmessungen und Daten.
 ^metadata: | Abmessungen, Kamera, Objektiv, Belichtung und Aufnahmedatum eines Fotos.
@@ -141,6 +144,7 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 | `,` `.` | Ein Bild zurück oder vor
 | `↑` `↓` | Lauter, leiser
 | `M` | Ton aus
+| `N` `B` | Nächste Datei, vorige Datei
 | `R` `⇧R` | Dreht das Bild
 | `C` | Untertitel und Tonspuren
 | `G` `H` | Untertitel eine halbe Sekunde früher oder später
@@ -172,13 +176,19 @@ Ein Fenster zeigt alle Dateien, die es auf beiden Seiten gibt, mit Datum und Gr�
 # phone iphone.gen2 Fotos vom Telefon
 !phone
 1. Schließe das Telefon per Kabel an. **iPhone:** entsperren und auf „Vertrauen“ tippen. **Android:** in der USB-Meldung „Fotos übertragen (PTP)“ wählen.
-2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf das Telefon.
-3. Wähle den Ordner und, wenn du möchtest, [A folder for every month].
-4. Klicke auf [Copy].
+2. Wähle [Photos from a Phone…] oder klicke in der Seitenleiste auf „Fotoimport“.
+3. Wähle, was kopiert wird, den Zielordner und [Folder layout].
+4. Klicke auf [Copy and verify]. Vom Telefon verschwindet nichts.
 ^photosFromPhone: | Kopiert die Originale von Telefon oder Kamera.
+- Klicke in der Seitenleiste auf das Telefon, um es wie ein Laufwerk im Panel zu öffnen. `Leertaste` zeigt eine Datei, `F5` kopiert sie ins andere Panel. Ein grünes Häkchen unter „Alle Fotos und Videos“ bedeutet, dass die Kopie noch auf dem Computer ist.
+- [All files] zeigt alle Fotos und Videos in einer Tabelle. Suche in den Namen, filtere nach Größe, Datum, Ordner oder [Without a copy] und wähle einzelne Dateien. Die `Leertaste` zeigt eine Datei.
+- [Choose…] neben dem Telefon nimmt Fotos aus einem Ordner, zum Beispiel von einer Speicherkarte.
+- Ein Mac zeigt von einem Telefon nur Fotos und Filme. Ein Android-Telefon zeigt sie, sobald du „Fotos übertragen (PTP)“ wählst.
 - Fotos, die schon im Ordner sind, werden übersprungen. Du kannst den Import also jederzeit wiederholen.
 - Löst sich das Kabel oder sperrt sich das Telefon, wartet das Kopieren und geht mitten in derselben Datei weiter.
-- Am Ende siehst du, welche Dateien nicht kopiert werden konnten und warum.
+- Du kannst das Fenster ausblenden oder das Programm schließen. Das Kopieren geht dort weiter, wo es aufgehört hat: Klicke in der Seitenleiste auf [Finish].
+- Nach dem Kopieren wird jede Datei noch einmal vom Laufwerk gelesen und mit dem verglichen, was das Telefon gesendet hat. [Show the report] nennt jede Datei, auch die nicht kopierten, und den Grund.
+- Ein iPhone wandelt Fotos für Computer um. Für die Originale, die sich auch schneller kopieren, wähle in Einstellungen › Apps › Fotos bei der Übertragung auf Mac oder PC „Originale behalten“.
 > Mit iCloud-Fotos liegen manche Originale nur in iCloud und lassen sich nicht über das Kabel lesen. Lade sie zuerst auf das Telefon.
 
 # cloud icloud Dateien in der Cloud
@@ -190,7 +200,7 @@ Um Platz zu sparen, liegen manche Dateien nur auf dem Server. Neben ihrem Namen 
 !search
 ^search: | Durchsucht den aktiven Ordner und alles darin.
 - Gib einen Teil des Namens oder ein Muster wie `*.pdf` ein, einen Text aus dem Inhalt oder beides. Text wird in Dateien bis 2 MB gesucht.
-- [Go to file] öffnet den Ordner des Treffers.
+- [Go to file] öffnet den Ordner des Treffers. Die `Leertaste` zeigt die Datei, ohne die Liste zu verlassen.
 - [Feed to panel] zeigt alle Treffer im Bereich. Dort kannst du sie wie gewöhnliche Dateien kopieren, umbenennen oder löschen.
 - Die Liste endet bei 5000 Treffern.
 
@@ -200,19 +210,21 @@ Grüne Dateien gibt es nur auf einer Seite. Unterscheiden sich Dateien mit gleic
 ^comparePanels: | Färbt die Unterschiede zwischen beiden Ordnern.
 ^syncFolders: | Listet auf, was in welche Richtung kopiert wird. Entferne die Häkchen, wo du nicht möchtest, und bestätige.
 ^toggleAutoSync: | Wiederholt die Prüfung alle 60 Sekunden und zeigt die Liste, wenn sich etwas geändert hat. Kopiert nie von selbst.
-^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus.
+^diffFiles: | Zeigt die Unterschiede zweier Textdateien. Wähle in jedem Bereich eine aus. Tasten führen von einem Unterschied zum nächsten.
 - Synchronisieren löscht nie Dateien. Ersetzte ältere Dateien kommen in den Papierkorb.
-- Dateien in einem Unterordner, den es auf beiden Seiten gibt, werden nicht verglichen. Öffne diesen Unterordner in beiden Bereichen.
+- Ordner, die es auf beiden Seiten gibt, werden bis in jede Tiefe geprüft und mit der Zahl der Unterschiede aufgeführt. Ein Doppelklick öffnet so einen Ordner in beiden Bereichen.
+- Dateien mit gleichem Datum, aber anderer Größe stehen ohne Häkchen in der Liste, weil nicht klar ist, welche richtig ist.
+- Versteckte Dateien werden übersprungen, solange die Bereiche sie nicht zeigen. Es wird angegeben, wie viele davon sich unterscheiden.
 
 # space chart.pie Duplikate und Ordnergrößen
-^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer.
+^findDuplicates: | Vergleicht den Inhalt der Dateien in beiden Bereichen, nicht nur die Namen. Überzählige Kopien können in den Papierkorb; eine Kopie jeder Datei bleibt immer. Das Fenster zeigt, wie viel Platz dadurch frei wird.
 ^folderSizes: | Trägt die Größen aller Ordner ein. Die Balken zeigen, was am meisten Platz braucht.
 > Um einen ganzen Ordnerbaum zu prüfen, schalte zuerst [All Files in Subfolders] {toggleFlat:} ein.
 
 # renaming character.cursor.ibeam Viele Dateien umbenennen
 !rename
 ^multiRename: | Markiere zuerst die Dateien. Die Liste zeigt jeden neuen Namen, bevor sich etwas ändert.
-| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` und `Rome ` machen aus `IMG_12.jpg` `Rome 12.jpg`. Groß- und Kleinbuchstaben gelten als gleich.
 | [Prefix:] | `Trip_` ergibt `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Ein Zähler: `Trip_[C]_` ergibt `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Für Server und Geräte, die solche Buchstaben nicht mögen.
@@ -225,7 +237,7 @@ Klicke mit der rechten Taste auf eine Datei und wähle eine Farbe. Es sind die T
 == Werkzeuge und Netzwerk
 # zip archivebox ZIP-Archive
 ^pack: | Erstellt ein Archiv im selben Ordner. Dateien aus mehreren Ordnern, etwa aus Suchergebnissen, kommen in ein Archiv.
-^unpack: | Entpackt in einen neuen Ordner mit dem Namen des Archivs.
+^unpack: | Entpackt im anderen Bereich, in einen neuen Ordner mit dem Namen des Archivs.
 ^browseArchive: | Zeigt den Inhalt. Nimm nur heraus, was du brauchst.
 
 # encrypt lock Verschlüsseln
@@ -235,19 +247,22 @@ Klicke mit der rechten Taste auf eine Datei und wähle eine Farbe. Es sind die T
 Hier verschlüsselte Dateien öffnen sich in der Windows-Version und umgekehrt.
 
 # checksums checkmark.seal Prüfsummen und Teilen
-^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen.
+^checksums: | Zeigt SHA-256 und MD5, etwa um einen Download zu prüfen. Bei mehreren markierten Dateien zeigt es eine Liste. Füge eine Prüfsumme ein, und es sagt, zu welcher Datei sie gehört.
 ^createManifest: | Schreibt die Prüfsummen der Dateien in eine Liste.
-^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten.
-^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter.
+^verifyManifest: | Prüft später, ob eine Datei geändert wurde oder fehlt. Gut für Archive und Backup-Festplatten. Jede solche Datei wird genannt.
+^splitFile: | Zerlegt eine große Datei in Teile der angegebenen Größe: .001, .002 und so weiter. Die Teile erscheinen im anderen Bereich.
 ^joinFiles: | Setzt die Teile wieder zusammen. Wähle den ersten aus, .001.
 
 # servers network Server
 !servers
-^siteManager: | Sichert Server und öffnet sie. FTP und FTPS öffnen sich im Bereich, SFTP im Terminal.
+^siteManager: | Sichert Server und öffnet sie im Bereich: FTP, FTPS und SFTP. Ein Klick zeigt die Daten eines Servers, ein Doppelklick verbindet.
 ^connectSMB: | Öffnet einen freigegebenen Windows-Ordner: `\\server\share` oder `smb://server/share`.
 ^disconnect: | Beendet die Verbindung.
 - {copyToOther:} lädt Dateien und ganze Ordner herunter und hoch. Gleichnamige Dateien auf dem Server werden erst nach einer Rückfrage ersetzt.
 - Passwörter werden nur gesichert, wenn du [Remember in the Keychain] wählst. Einfaches FTP überträgt sie unverschlüsselt, wähle also FTPS oder SFTP, wenn der Server es anbietet.
+- Ein Server verhält sich wie jeder andere Ordner: Du kannst dort umbenennen, suchen, vergleichen, synchronisieren und Archive öffnen. Er hat keinen Papierkorb. Deshalb fragt das Programm vor dem Löschen, und das lässt sich nicht widerrufen.
+- Öffne eine Datei auf dem Server, ändere und sichere sie: Das Programm schickt sie zurück. Die bisherige Version bleibt auf diesem Mac.
+- Bricht die Verbindung ab, wartet das Kopieren, verbindet sich neu und geht mitten in der Datei weiter.
 
 # commands terminal Befehlszeile
 ^toggleCommandLine: | Eine Zeile für Befehle unter den Bereichen. `cd folder` wechselt den Ordner, alles andere läuft im Terminal.
@@ -282,19 +297,19 @@ In einem Ordner eines Git-Repositorys steht der Branch neben dem Pfad, mit der Z
 # settings gearshape Einstellungen
 !settings
 ^settings: | Designs, Symbole, Sprache, Textgröße, Sortierung und Rückfragen. Änderungen gelten sofort. Die Sprache ist die deines Mac, bis du eine andere wählst.
-| [Theme] | System folgt deinem Mac. Hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel. Dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange. Dazwischen: Sahara.
+| [Theme] | „Wie das System“ folgt deinem Mac. Hell: Hell, Samurai, Bambus, Sakura, Sepia, Fjord, Lavendel. Dunkel: Dunkel, Dunkler Ozean, Dracula, Solarized Dark, Hoher Kontrast, Matrix, Orange. Dazwischen: Sahara.
 | [Language] | Ändert sofort die ganze App, auch diese Hilfe.
 | [Typing filters the list] | Aus: Tippen springt zu einem Namen.
 | [Calculate folder sizes automatically] | Bei langsamen Netzwerk-Festplatten ausschalten.
 | [Ask before moving to Trash] | Anfangs aus, weil {undo:} Dateien zurückholt.
-| [Copy buffer] | 1 MB passt zu den meisten Festplatten.
+| [Copying speed limit:] | Lässt anderen Platz auf einem langsamen Laufwerk oder im Netzwerk. Anfangs ohne Limit.
 | [Show Git in folders] | Aus: Ordner sehen mit und ohne Git gleich aus.
 ^toggleHidden: | Zeigt Dateien, die macOS verbirgt.
 ^toggleDark: | Wechselt zwischen hellem und dunklem Design.
 
 # keys keyboard Alle Tastaturkurzbefehle
 @keys
-Auch die Gewohnheiten der Windows-Version funktionieren: `⌃H`, `⌃Q`, `⌃F`, `⌃R`, `⌃D`, `⌃T` und `⌃W`.
+Auch die Kurzbefehle der Windows-Version funktionieren, mit `⌃` als Strg: `⌃C` `⌃X` `⌃V` `⌃Z` `⌃Y` `⌃A` `⌃T` `⌃W` `⌃⇧T` `⌃L` `⌃F` `⌃⇧F` `⌃R` `⌃H` `⌃Q` `⌃B` `⌃D` `⌃⇧M` `⌃K` `⌃⇧K` `⌃U`.
 ^shortcuts: | Dieselbe Liste in einem kleinen Fenster mit Suchfeld.
 
 # updates arrow.down.app Neue Versionen
@@ -306,7 +321,7 @@ Die App sucht selbst nach einer neuen Version, beim Öffnen und dann alle paar S
 - Geht etwas schief, bleibt die jetzige Version.
 ^checkForUpdates: | Sucht sofort. Steht auch im Menü Hilfe.
 | [Look for new versions by itself] | Der Schalter ist in den Einstellungen.
-> Nach einem Update fragt macOS wieder nach den Ordnern. Die Erlaubnis gehört zur Signatur der App, und die ändert sich mit jeder Version.
+> Ab Version 3.2.3 bleibt der Zugriff auf die Ordner beim Update erhalten. Nach dem Update von einer älteren Version fragt macOS noch einmal danach.
 
 # problems lifepreserver Fragen und Probleme
 **Ein Ordner ist leer oder nicht lesbar.** macOS schützt ihn.

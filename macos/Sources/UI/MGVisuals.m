@@ -249,7 +249,6 @@ enum { MostValues = 48 };
 @interface MGCrumb : MGButton
 @property BOOL last;
 @property (copy) NSString *symbol;
-@property (copy) MGBlock doubleBlock;
 @end
 
 @implementation MGCrumb { BOOL _hover; }
@@ -261,7 +260,6 @@ enum { MostValues = 48 };
 }
 - (void)mouseEntered:(NSEvent *)e { _hover = YES; self.needsDisplay = YES; }
 - (void)mouseExited:(NSEvent *)e { _hover = NO; self.needsDisplay = YES; }
-- (void)mouseDown:(NSEvent *)e { if (e.clickCount == 2 && self.doubleBlock) self.doubleBlock(); else [super mouseDown:e]; }
 
 - (void)drawRect:(NSRect)dirty {
     if (_hover || self.highlighted) {
@@ -285,6 +283,9 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
     return self;
 }
 
+- (void)mouseDown:(NSEvent *)e { }   // the window does not move
+- (void)mouseUp:(NSEvent *)e { if (self.emptyClicked && NSPointInRect([self convertPoint:e.locationInWindow fromView:nil], self.bounds)) self.emptyClicked(); }
+
 - (MGCrumb *)crumb:(NSString *)title symbol:(NSString *)symbol last:(BOOL)last run:(MGBlock)run {
     MGCrumb *b = [MGCrumb title:title run:run];
     b.bordered = NO;
@@ -298,8 +299,6 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
         b.image = MGNeon(MGSymbol(symbol, nil), 11, MGTheme.current.accent);
         b.imagePosition = title.length ? NSImageLeading : NSImageOnly;
     }
-    __weak MGPathBar *me = self;
-    b.doubleBlock = ^{ if (me.doubleClicked) me.doubleClicked(); };
     return b;
 }
 
@@ -402,16 +401,33 @@ enum { CrumbPadding = 10, ArrowWidth = 11, SymbolGap = 0, CrumbHeight = 20 };
 
 + (instancetype)path:(NSString *)path prefix:(NSString *)prefix {
     MGPathLabel *f = [self labelWithString:@""];
-    f->_path = path.stringByAbbreviatingWithTildeInPath;
     f->_prefix = prefix ?: @"";
-    f.stringValue = [f->_prefix stringByAppendingString:f->_path];
-    f.toolTip = path;
-    f.accessibilityLabel = path;
+    f.path = path;
     f.textColor = MGTheme.quiet;
     f.lineBreakMode = NSLineBreakByTruncatingMiddle;
     [f setContentCompressionResistancePriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     [f setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationHorizontal];
     return f;
+}
+
++ (instancetype)tight:(NSString *)path {
+    enum { Enough = 380 };
+    MGPathLabel *f = [self path:path prefix:nil];
+    CGFloat whole = ceil([f->_path sizeWithAttributes:@{ NSFontAttributeName: f.font }].width) + 8;
+    NSLayoutConstraint *wish = [f.widthAnchor constraintEqualToConstant:whole], *least = [f.widthAnchor constraintGreaterThanOrEqualToConstant:MIN(whole, Enough)];
+    wish.priority = 240;
+    least.priority = 490;   // the window may be made smaller
+    [NSLayoutConstraint activateConstraints:@[wish, least, [f.widthAnchor constraintLessThanOrEqualToConstant:whole]]];
+    return f;
+}
+
+- (NSString *)path { return self.accessibilityLabel; }
+- (void)setPath:(NSString *)path {
+    _path = path.stringByAbbreviatingWithTildeInPath;
+    self.stringValue = [_prefix stringByAppendingString:_path];
+    self.toolTip = path;
+    self.accessibilityLabel = path;
+    self.needsLayout = YES;
 }
 
 - (NSSize)intrinsicContentSize { return NSMakeSize(NSViewNoIntrinsicMetric, super.intrinsicContentSize.height); }
@@ -595,10 +611,13 @@ static void DrawWindow(MGTheme *theme, NSRect r) {
     }
     for (int i = 0; i < 2; i++) {
         NSStackView *row = [NSStackView stackViewWithViews:rows[i]];
-        row.spacing = 2;
+        row.spacing = 1;
+        row.distribution = NSStackViewDistributionEqualSpacing;
         [self addArrangedSubview:row];
+        [row.widthAnchor constraintEqualToAnchor:self.widthAnchor].active = YES;
     }
-    for (MGSwatch *s in tiles) if (s != tiles[0]) [s.widthAnchor constraintEqualToAnchor:tiles[0].widthAnchor].active = YES;
+    // A long name makes its own column wider, not all of them.
+    for (NSUInteger i = 0; i < MIN(rows[0].count, rows[1].count); i++) [rows[0][i].widthAnchor constraintEqualToAnchor:rows[1][i].widthAnchor].active = YES;
     _tiles = tiles;
     return self;
 }

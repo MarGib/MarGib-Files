@@ -135,7 +135,10 @@ internal sealed class PlayerView : Grid, IDisposable
         // Films of phones are usually HEVC, which only the second way plays
         string type = Path.GetExtension(path).ToLowerInvariant();
         _isNative = !isAudio && (type is ".mov" or ".m4v" or ".3gp" || path.Any(c => c is >= '' and <= ''));
-        _media = Open();
+        // Without the decoder there would be sound and a black picture
+        var missing = isAudio ? new List<string>() : Codecs.MissingFor(path);
+        _media = missing.Count > 0 ? new NoPlayback() : Open();
+        if (missing.Count > 0) ExplainCodecs(missing);
         if (!isAudio) _subtitles = Subtitles.Beside(path).Select(Subtitles.Load).FirstOrDefault(s => s != null);
 
         _time.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, _) => _isMoving = true));
@@ -199,7 +202,7 @@ internal sealed class PlayerView : Grid, IDisposable
 
     private IPlayback Open()
     {
-        IPlayback media = _isNative ? new NativePlayback(_path) : new WpfPlayback(_path);
+        IPlayback media = _isNative ? new NativePlayback(_path) : new WpfPlayback(_path, isFilm: !_isAudio);
         media.Failed += OnFailed;
         media.Ended += () => { _isPlaying = false; ShowPlaying(); ShowDeck(); };
         if (_isAudio) media.View.Visibility = Visibility.Hidden;
@@ -220,6 +223,23 @@ internal sealed class PlayerView : Grid, IDisposable
         return media;
     }
 
+    private void ExplainCodecs(List<string> missing)
+    {
+        _isFailed = true;
+        _isPlaying = false;
+        ShowPlaying();
+        var place = new Border();
+        place.Child = Codecs.Explain(_window, _path, missing, _openElsewhere, () =>
+        {
+            _stage.Children.Remove(place);
+            _isFailed = false;
+            _isPlaying = true;
+            _media = Open();
+            ShowPlaying();
+        });
+        _stage.Children.Add(place);
+    }
+
     private void OnFailed(string reason)
     {
         if (_isFailed) return;
@@ -236,7 +256,7 @@ internal sealed class PlayerView : Grid, IDisposable
         _isPlaying = false;
         ShowPlaying();
         var title = Ui.Text(T("Windows cannot play this file by itself."), size: 15, bold: true);
-        var text = Ui.Note(T("Another program, or an extension from the Microsoft Store such as HEVC Video Extensions, is needed for it.") + (reason.Length > 0 ? "\n\n" + reason : ""));
+        var text = Ui.Note(T("The file may be damaged, or it needs another program.") + (reason.Length > 0 ? "\n\n" + reason : ""));
         title.TextAlignment = text.TextAlignment = TextAlignment.Center;
         text.Margin = new Thickness(0, 8, 0, 16);
         var open = Ui.Button(_window, T("Open in another program"), _openElsewhere, main: true);

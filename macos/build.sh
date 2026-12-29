@@ -3,10 +3,10 @@
 #
 #   ./build.sh           build/MarGib Files.app for this Mac's processor
 #   ./build.sh release   one application for Apple Silicon and Intel, as a disk image in ../releases/
-#   ./build.sh test      run all tests (test-core, test-ui, test-languages: one part)
+#   ./build.sh test      run all tests (test-core, test-phone, test-servers, test-ui, test-languages: one part)
 #   ./build.sh languages     list missing and broken translations
 #   ./build.sh test-themes   can every text of every window be read, in all themes
-#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work
+#   ./build.sh speed         measure large folders, sorting, filtering, scrolling and copying; "speed feel": only everyday work, "speed rest": memory and processor at rest
 #   ./build.sh screenshots   take the pictures of the README
 #   ./build.sh test-update   let a small trial application replace itself, also with files that it must refuse
 #   ./build.sh help-pictures take the pictures of the manual in every language (needs ffmpeg)
@@ -148,6 +148,28 @@ run_core() {
     ./build/core-tests ${MG_ONLY:-}
 }
 
+# Copying from a phone, with a phone and a disk that fail in every way. "speed" measures it as it is released.
+run_phone() {
+    mkdir -p build
+    local kind=(-g -O1 -fsanitize=address,undefined) out=build/phone-tests
+    [ "${1:-}" != speed ] || { kind=("${SIZE_FLAGS[@]}" -fobjc-exceptions -fexceptions); out=build/phone-speed; }
+    clang "${kind[@]}" "${FLAGS[@]}" Sources/Core/*.m Tests/PhoneTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework IOKit -framework Security -o $out
+    [ "${1:-}" != speed ] && [ -z "${MG_ONLY:-}" ] || { "$out" ${1:-}; return; }
+    local pids=() failed=0 part
+    for part in {0..19}; do MG_CASES=../shared/phone-delete-cases.json MG_ONLY=$part "$out" & pids+=($!); done
+    for part in "${pids[@]}"; do wait "$part" || failed=1; done
+    return $failed
+}
+
+# Servers of the test's own on this Mac: the sshd of macOS with keys made for it, and a program in the place of ssh that asks for a password.
+run_servers() {
+    mkdir -p build
+    clang -g -O1 -fsanitize=address,undefined "${FLAGS[@]}" Sources/Core/*.m Tests/ServerTests.m \
+        -framework Cocoa -framework ImageIO -framework ImageCaptureCore -framework Security -o build/server-tests
+    ./build/server-tests ../shared/ssh-prompts.json
+}
+
 # The complete application plus the driver from Tests/UITests.m.
 build_test_app() {
     [ -z "${MG_BUILT:-}" ] || return 0   # several parts of the tests can share one build
@@ -217,6 +239,26 @@ run_languages() {
     return $status
 }
 
+run_parts() {   # the window tests in six groups at the same time, each with its own files, settings and name
+    local status=0 jobs=() part name demo
+    build_test_app
+    start_ftp
+    for part in 1 2 3 4 5 6; do
+        name="ui-tests-part-$part"
+        (
+            demo=$(make_demo)
+            cp build/ui-tests "build/$name"
+            code=0
+            CFFIXED_USER_HOME="$demo/home" MG_PART=$part MG_LEFT="$demo/Work" MG_RIGHT="$demo/Backup" \
+                "./build/$name" -left "$demo/Work" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || code=$?
+            rm -rf "$demo" "build/$name"
+            defaults delete "$name" 2>/dev/null || true
+            exit $code
+        ) & jobs+=($!)
+    done
+    for job in "${jobs[@]}"; do wait "$job" || status=1; done
+    return $status
+}
 run_interface() {
     local demo
     build_test_app
@@ -234,17 +276,18 @@ run_interface() {
 # MG_FILM=folder records the frames of preview.gif; in that folder:
 # ffmpeg -f concat -i list.txt -filter_complex "fps=10,split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" preview.gif
 take_screenshots() {
-    local demo=/Users/Shared/Demo
+    local demo=/Users/Shared/Demo failed=0
     [ ! -e "$demo" ] || { echo "$demo already exists"; return 1; }
-    mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
+    mkdir -p "$demo"/{Alex/{Library/{Preferences,Mobile\ Documents/com~apple~CloudDocs},Desktop,Documents,Downloads,Pictures,Music,Movies},Projects/{Website,Trip,Music},Backup/{Trip,Music}} screenshots build
     clang -fobjc-arc -framework Cocoa -framework AVFoundation -framework CoreMedia -framework CoreVideo Tests/DemoFiles.m -o build/demo-files
     ./build/demo-files "$demo"
     build_test_app
     cp build/ui-tests build/ui-pictures   # a name of its own has preferences of its own
     CFFIXED_USER_HOME="$demo/Alex" MG_DEMO=1 MG_SHOTS="${MG_SHOTS:-$PWD/screenshots}" MG_LEFT="$demo/Projects" MG_RIGHT="$demo/Backup" \
-        ./build/ui-pictures -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES
+        ./build/ui-pictures -left "$demo/Projects" -right "$demo/Backup" -ApplePersistenceIgnoreState YES || failed=1
     rm -rf "$demo" build/ui-pictures
     defaults delete ui-pictures 2>/dev/null || true
+    return $failed
 }
 
 # One small film per picture, a second for every language; nothing takes less space.
@@ -330,9 +373,12 @@ test_update() {
 
 case "${1:-}" in
     "") build_app "$(uname -m)" build ;;
-    test) run_core; run_interface; run_languages "${languages[@]}" ;;
+    test) run_core; run_phone; run_servers; run_interface; run_languages "${languages[@]}" ;;
     test-core) run_core ;;
-    test-ui) run_interface ;;
+    test-phone) run_phone "${2:-}" ;;
+    test-servers) run_servers ;;
+    test-build) build_test_app ;;   # for several parts of the tests with MG_BUILT=1
+    test-ui) if [ -n "${MG_ONLY:-}" ]; then run_interface; else run_parts; fi ;;
     test-update) test_update ;;
     speed) MG_SPEED="${2:-all}" run_interface ;;
     test-languages) shift; run_languages "${@:-${languages[@]}}" ;;

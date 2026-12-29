@@ -55,6 +55,8 @@ NSStackView *MGRow(NSArray<NSView *> *views);
 NSStackView *MGColumn(NSArray<NSView *> *views);
 /// An invisible view that takes the free space of a row.
 NSView *MGSpacer(void);
+/// The control below its name, as wide as there is room.
+NSStackView *MGNamed(NSString *name, NSView *control);
 /// Label on the left, control on the right, labels aligned.
 NSGridView *MGForm(NSArray<NSArray<NSView *> *> *rows);
 /// Buttons in one row. All of equal width while every title fits, then sized by their titles, then in a smaller font, then without the last ones.
@@ -74,14 +76,19 @@ NSView *MGCard(NSString *title, NSArray<NSArray *> *rows);
 BOOL MGIsComposing(NSWindow *window);
 NSSwitch *MGToggle(NSString *name, BOOL on);
 
-/// Opens `content` as a sheet of `parent`, with a symbol before the title. The last button closes on Escape; the first one is the default.
+/// Opens `content` as a sheet of `parent`, with a symbol before the title. “Cancel” closes on Escape, without one the last button; the first one is the default.
 NSWindow *MGSheet(NSWindow *parent, NSString *symbol, NSString *title, NSView *content, NSSize size, NSArray<NSButton *> *buttons);
 void MGEndSheet(NSWindow *sheet);
 
 void MGAlert(NSWindow *parent, NSString *title, NSString *text);
 void MGShowError(NSWindow *parent, NSError *error);
 /// `answer` receives the index of the pressed button. The last button is the one Escape presses. Return presses the first one, unless it destroys something.
-void MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger index));
+NSWindow *MGAsk(NSWindow *parent, NSString *title, NSString *text, NSArray<NSString *> *buttons, BOOL destructive, void (^answer)(NSInteger index));
+/// Letters that warn, and can be read.
+void MGWarnOn(NSButton *button);
+/// The same, and `answer` hears nil when the user gives up. The window can be closed when nobody waits for the answer any more.
+NSWindow *MGAskText(NSWindow *parent, NSString *title, NSString *text, NSString *action, BOOL secret, void (^answer)(NSString *value));
+NSWindow *MGAskValue(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, void (^answer)(NSString *value));
 /// Asks for one line of text; `action` is the title of the button that goes on. Selects the name without its extension. Not called when cancelled.
 void MGPrompt(NSWindow *parent, NSString *title, NSString *text, NSString *value, NSString *action, BOOL secret, void (^answer)(NSString *value));
 void MGShowText(NSWindow *parent, NSString *title, NSString *text);
@@ -96,8 +103,24 @@ void MGBackground(MGBlock work, MGBlock done);
 @property (readonly) NSTableView *table;
 @property (nonatomic, copy) NSArray<NSArray<NSString *> *> *rows;
 @property (readonly) NSMutableIndexSet *checked;
+/// Rows that only tell something and have no box.
+@property (copy) NSIndexSet *told;
+/// The user has checked something, or no longer.
+@property (copy) MGBlock checkChanged;
+/// Columns with numbers, which end at one line.
+@property (nonatomic, copy) NSIndexSet *numbers;
+/// A list without titles: the second text of a row stands under the first one.
+@property (nonatomic) BOOL twoLines;
+/// 140 unless there is little room.
+@property (nonatomic) CGFloat leastHeight;
+/// As high as its rows, up to ten; the others are scrolled to.
+- (void)fitRows;
 @property (copy) void (^opened)(NSInteger row);
-@property (copy) NSColor *(^color)(NSInteger row);
+/// Another row is selected; -1 for none.
+@property (copy) void (^selected)(NSInteger row);
+/// The space key.
+@property (copy) void (^looked)(NSInteger row);
+@property (copy) NSColor *(^color)(NSInteger row, NSUInteger column);
 /// A picture before each row; set it before the rows.
 @property (nonatomic, copy) NSImage *(^icon)(NSInteger row);
 /// What an empty table says.

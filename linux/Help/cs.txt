@@ -1,0 +1,285 @@
+== Začátek
+# start První kroky
+MarGib Files zobrazuje dvě složky vedle sebe. V jednom panelu vyberete soubory a do druhého je zkopírujete nebo přesunete. Vše funguje myší, a rychleji z klávesnice.
+1. V jednom panelu otevřete zdrojovou složku, ve druhém cílovou. Dvojité kliknutí složku otevře, kliknutí na cestu vede zpět nahoru.
+2. Klikněte na soubor, nebo jich označte víc pomocí `Ctrl` a kliknutí.
+3. Stiskněte `F5` pro kopírování nebo `F6` pro přesun.
+4. Něco se nepovedlo? {undo:} to vrátí.
+Napište slovo do vyhledávacího pole vlevo a najdete funkci. {help:} otevře toto okno kdykoli.
+
+# window Okno
+| Dva panely | Aktivní má barevný okraj. Příkazy pracují v něm a kopíruje se do druhého. `Tab` nebo kliknutí aktivní panel změní.
+| Boční panel | Místa, záložky, cloudové složky, telefony a disky. Kliknutí otevře místo v aktivním panelu, `Alt` s kliknutím ve druhém. Tlačítko u externího disku ho vysune. Pod diskem vidíte, kolik je obsazeno, i v procentech, a kolik je volno. `F9` ho skryje a zobrazí.
+| Nad panelem | Zpět, vpřed, nahoru, cesta, filtr, hvězdička pro záložky a + pro novou kartu. Na každou část cesty lze kliknout.
+| Záhlaví sloupců | Kliknutí seřadí, druhé obrátí pořadí.
+| Pod panelem | Počet a velikost souborů, velikost výběru a volné místo.
+| Spodní řádek | Nejčastější příkazy s klávesami. Dá se na ně klikat.
+Příště se otevřou stejné karty, složky a soubory, i po výpadku proudu.
+^toggleSidebar: | Zobrazí nebo skryje místa vlevo.
+^togglePreview: | Zobrazí nebo skryje sloupec s obrázkem či textem aktuálního souboru.
+^toggleKeyBar: | Zobrazí nebo skryje řádek kláves dole.
+^switchToolbar: | Zobrazí nebo skryje tlačítka nahoře.
+^switchFullScreen: | Využije celou obrazovku.
+^performClose: | Zavře okno.
+
+# buttons Tlačítka na panelu nástrojů
+Každé tlačítko nahoře dělá totéž co příkaz v nabídkách. Podržte nad ním ukazatel a uvidíte jeho název.
+^newFolder: | Vytvoří složku v aktivním panelu.
+^search: | Hledá soubory podle názvu nebo textu uvnitř.
+^siteManager: | Otevře server: FTP, FTPS nebo SFTP.
+^photosFromPhone: | Kopíruje fotky a videa z iPhonu, telefonu s Androidem nebo fotoaparátu.
+^comparePanels: | Obarví, čím se obě složky liší. Druhé stisknutí to ukončí.
+^syncFolders: | Vypíše, co na které straně chybí nebo je novější, a zkopíruje, co potvrdíte.
+^multiRename: | Změní názvy všech označených souborů najednou.
+^pack: | Vytvoří z označených souborů archiv ZIP.
+^unpack: | Rozbalí archiv do nové složky.
+^checksums: | Zobrazí SHA-256 a MD5 souboru.
+^folderSizes: | Spočítá, kolik místa zabírá každá složka.
+^terminalHere: | Otevře Terminál v aktuální složce.
+^toggleHidden: | Zobrazí nebo skryje skryté soubory.
+^toggleDark: | Přepíná mezi světlým a tmavým motivem.
+^togglePreview: | Otevře náhled vedle seznamu.
+> Barvu ikon si volíte sami: černá nebo bílá, jedna barva, nebo každá svou. Viz [View|menu] › [Toolbar Icons].
+
+== Práce se soubory
+# moving Pohyb ve složkách
+| `Enter` nebo dvojité kliknutí | Otevře složku. Soubor se otevře ve svém programu.
+| `Backspace` | O složku výš.
+| `Tab` | Přepne panel.
+| `Home` `End` | První a poslední řádek.
+| `Esc` | Přestane čekat na disk nebo server, který neodpovídá.
+^openSelected: | Otevře složku nebo soubor pod kurzorem.
+^goBack: | Vrátí se do předchozí složky.
+^goForward: | Jde zase vpřed.
+^goUp: | Otevře nadřazenou složku.
+^goHome: | Otevře vaši domovskou složku.
+^editPath: | Napište nebo vložte cestu a stiskněte `Enter`.
+^switchPanel: | Aktivuje druhý panel.
+^sameFolder: | Otevře tuto složku i v druhém panelu.
+^leftDisk: | Vypíše disky a místa pro levý panel, i když je boční panel skrytý.
+^rightDisk: | Totéž pro pravý panel.
+^swapPanels: | Z levého panelu bude pravý.
+^newTab: | Další složka ve stejném panelu.
+^nextTab: | Zobrazí další kartu.
+^previousTab: | Zobrazí předchozí kartu.
+^closeTab: | Zavře kartu. Totéž udělá ✕ na kartě a prostřední tlačítko myši.
+^closeOtherTabs: | Nechá otevřenou jen tuto kartu.
+^reopenTab: | Vrátí naposledy zavřenou kartu.
+^refresh: | Znovu načte složku. Změny se obvykle objeví samy.
+^toggleFlat: | Zobrazí všechny soubory ze všech podsložek v jednom seznamu. S filtrem tak najdete třeba největší film na disku.
+^revealInFinder: | Zobrazí soubor v Souborech, správci souborů Ubuntu.
+> Hvězdička nad panelem přidá složku do záložek. Najdete je v bočním panelu a pod hvězdičkou.
+
+# select Výběr a filtrování
+**Prostě začněte psát.** S každým písmenem se seznam zkrátí a `Esc` ho vrátí. Filtr rozumí i vzorům: `*.jpg`, `>10MB`, `<50KB`. V nastavení můžete zvolit, aby psaní místo toho skákalo na název.
+| `Ctrl` s kliknutím | Přidá nebo odebere jeden soubor.
+| `Shift` s kliknutím, `Shift+↑` `Shift+↓` | Vybere rozsah.
+| {mark} | Označí soubor a přejde o řádek níž.
+| `+` `−` `*` | Vybrat podle vzoru, zrušit výběr podle vzoru, obrátit.
+^focusFilter: | Umístí kurzor do filtru.
+^selectAll: | Vybere vše.
+^selectPattern: | Vybere podle vzoru, například `*.jpg`, `foto?.png` nebo `>10MB`.
+^deselectPattern: | Odebere soubory z výběru podle vzoru.
+^invertSelection: | Vybere vše, co vybráno nebylo.
+> Když není nic označeno, příkazy pracují s řádkem pod kurzorem.
+
+# copy Kopírování a přesouvání
+Přenosy běží na pozadí, takže můžete dál pracovat. Každý ukazuje průběh, rychlost, zbývající čas a počet souborů a má tlačítka pro pozastavení a zrušení. Malý ukazatel je i na hlavním panelu.
+^copyToOther: | Zkopíruje označené soubory do složky v druhém panelu.
+^moveToOther: | Přesune je tam.
+^copy: | Zapamatuje si soubory. Vložit je můžete zde nebo v Souborech.
+^cut: | Zapamatuje si soubory k přesunu.
+^paste: | Zkopíruje zapamatované soubory do této složky.
+^pasteMove: | Přesune zapamatované soubory do této složky.
+^copyPath: | Zkopíruje cestu k souboru jako text.
+**Myší:** přetáhněte soubory do druhého panelu, na složku, kartu nebo boční panel, i ze Souborů a do nich. Přetažením se kopíruje; pro přesun držte `Shift`.
+- Počítač během kopírování neusne.
+- Přenosy na stejném externím nebo síťovém disku na sebe čekají, protože je to rychlejší.
+- Co se zkopírovalo před zrušením, zůstane v cílové složce.
+- Při přesunu na jiný disk originály zmizí, až když jsou tam kopie bezpečně zapsané. Nedostatek místa se ohlásí před kopírováním.
+
+# conflict Když soubor už existuje
+Jedno okno ukáže všechny soubory, které jsou na obou stranách, s datem a velikostí, a řekne, který je novější.
+| [Keep both] | Příchozí soubor dostane nový název.
+| [Replace] | Příchozí soubor nahradí ten starý.
+| [Replace only files that are older] | Novější soubory zůstanou, jak jsou.
+| [Skip these] | Tyto soubory se nezkopírují, všechny ostatní ano.
+| [Cancel] | Nezkopíruje se nic.
+> Nahrazené soubory jdou do koše a {undo:} je vrátí.
+
+# create Vytváření, názvy, mazání
+^newFolder: | Vytvoří složku.
+^newFile: | Vytvoří prázdný textový soubor.
+^rename: | Změní název. Přípona zůstane mimo výběr.
+^duplicate: | Vytvoří kopii ve stejné složce.
+^moveToTrash: | Přesune soubory do koše. V nastavení můžete zvolit, aby se předem ptal.
+^deleteForever: | Smaže bez koše. Vždy se zeptá a nelze to vrátit.
+^undo: | Vrátí kopírování, přesun, přejmenování, nové soubory a složky i koš.
+^redo: | Znovu provede, co bylo vráceno.
+
+== Pohled dovnitř
+# preview Rychlý náhled a panel náhledu
+^quickLook: | Ukáže soubor velký, bez otevření programu: obrázky, PDF, text, zvuk i video. {space} ho otevře i zavře.
+^view: | Ukáže text souboru, i velkého. Zvuk a video se otevřou v přehrávači.
+^togglePreview: | Sloupec, který sleduje kurzor, s obrázkem nebo textem, rozměry a daty.
+^metadata: | Rozměry, fotoaparát, objektiv, expozice a datum pořízení fotky.
+
+# player Přehrávač
+{space} nebo `F3` na zvukovém či obrazovém souboru otevře přehrávač. Pokračuje tam, kde jste minule skončili.
+| {space} | Přehrát nebo pozastavit
+| `←` `→` | 10 sekund zpět nebo vpřed, s `Shift` 60 sekund
+| `Home` `End` | Začátek, blízko konce
+| `0` … `9` | Skočí na 0 až 90 %
+| `,` `.` | O jeden snímek zpět nebo vpřed
+| `↑` `↓` | Hlasitěji, tišeji
+| `M` | Ztlumit
+| `R` `Shift+R` | Otočí obraz
+| `C` | Titulky
+| `G` `H` | Titulky o půl sekundy dříve nebo později
+| `F` | Celá obrazovka
+| `Esc` | Zavře přehrávač
+- **Filmy:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS a další. Kodeky se instalují spolu s aplikací. Když některý chybí, přehrávač to oznámí, ukáže příkaz, který ho přidá, a jedním kliknutím otevře film v jiném programu.
+- **Titulky** se načtou samy, když leží vedle filmu a mají stejný název: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
+
+# editor Čtení a úpravy textu
+{space} nebo `F3` na textovém souboru nebo souboru s kódem ho hned otevře s čísly řádků a barvami syntaxe 29 jazyků. `Esc` nebo {space} ho zavře.
+^edit: | Zapne úpravy ve stejném okně a na stejném místě. Totéž dělá tlačítko [Edit].
+| `Ctrl+S` | Uloží změny. Kódování a konce řádků souboru zůstanou, jaké byly.
+| `Ctrl+F` | Hledá, ukáže počet výskytů a označí každé místo, i vedle posuvníku
+| `Ctrl+H` | Najde a nahradí, po jednom nebo vše najednou
+| `F3` `Shift+F3` | Další místo, předchozí místo
+| `Ctrl+G` | Přejde na řádek
+| `Ctrl+D` `Ctrl+Shift+K` | Duplikuje nebo smaže vybrané řádky
+| `Alt+↑` `Alt+↓` | Přesune vybrané řádky
+| `Ctrl+/` | Změní řádky na komentář a zpět
+| `Ctrl++` `Ctrl+-` `Ctrl+0` | Větší, menší nebo běžný text
+- **Hledání** umí rozlišovat velikost písmen, celá slova a regulární výrazy, zůstat ve vybraných řádcích a ukázat všechna místa v seznamu. Vyberte slovo a uvidíte, kolikrát se vyskytuje.
+- [Tidy Up] seřadí řádky, odstraní opakované a prázdné i mezery na koncích, změní velikost písmen a naformátuje JSON a XML. `Ctrl+Z` vrátí každý krok.
+- Spodní řádek ukazuje místo kurzoru, jazyk, kódování a konce řádků. Kliknutím na poslední tři je změníte. Tlačítko se dvěma písmeny má čísla řádků, zalamování a statistiku.
+- Upravovat lze soubory do 50 MB, větší se otevřou ke čtení. Editor se zeptá, než zavře neuložené změny, a upozorní, když soubor změnil jiný program.
+
+== Fotky a cloud
+# phone Fotky z telefonu
+1. Připojte telefon kabelem. **iPhone:** odemkněte ho a klepněte na Důvěřovat. **Android:** ve zprávě o USB zvolte „Přenos souborů“.
+2. Zvolte [Photos from a Phone…] nebo klikněte na „Import fotek“ v bočním panelu.
+3. Vyberte, co kopírovat, cílovou složku a [Folder layout].
+4. Klikněte na [Copy and verify]. Z telefonu nic nezmizí.
+^photosFromPhone: | Zkopíruje originály z telefonu nebo fotoaparátu.
+- Kliknutím na telefon v bočním panelu ho otevřete v panelu jako disk. `Mezerník` soubor ukáže a `F5` ho zkopíruje do druhého panelu. Zelená značka ve složce „Všechny fotky a videa“ znamená, že kopie je stále v počítači.
+- Fotky, které už ve složce jsou, se přeskočí, takže import můžete kdykoli zopakovat.
+- Když se kabel uvolní nebo se telefon zamkne, kopírování počká a pokračuje uprostřed stejného souboru.
+- Totéž platí pro disk s kopiemi: znovu ho připojte a kopírování bude samo pokračovat. Po výpadku proudu aplikace pokračuje při dalším spuštění a znovu přečte vše, co už zkopírovala.
+- Okno můžete skrýt nebo program zavřít. Kopírování pokračuje tam, kde se zastavilo: klikněte na [Finish] v bočním panelu.
+- Po zkopírování se každý soubor znovu přečte z disku a porovná s tím, co telefon poslal. [Show the report] ukáže každý soubor, i ty, které se nepodařilo zkopírovat, a proč.
+@deletes - Po zkopírování rozhodnete, co bude se soubory v telefonu. Na začátku je vždy zvoleno [Keep on the phone]. [Delete files with a verified copy from the phone] ukáže, kolik souborů to je, a zeptá se ještě jednou. Smazané soubory nejdou do koše telefonu.
+@deletes - `F6` zkopíruje soubory z telefonu, ověří kopie a teprve potom se zeptá, zda je smazat. Funguje to s telefony s Androidem nastavenými na „Přenos souborů“ a jen tehdy, když je kopie na disku tohoto počítače, ne na serveru nebo ve složce cloudu.
+- iPhone fotky pro počítače převádí. Pokud chcete originály, které se i rychleji kopírují, zvolte „Ponechat originály“ v Nastavení › Aplikace › Fotky u přenosu do Macu nebo PC.
+> Při zapnutých Fotkách na iCloudu jsou některé originály jen na iCloudu a přes kabel je nelze číst. Nejprve je stáhněte do telefonu.
+
+# cloud Soubory v cloudu
+Google Drive, Dropbox, OneDrive, Nextcloud a MEGA jsou v bočním panelu, když je jejich složka ve vaší domovské složce.
+O aktuálnost této složky se stará program dané služby. MarGib Files s ní pracuje jako s každou jinou.
+
+== Pořádek v souborech
+# search Hledání
+^search: | Prohledá aktivní složku a vše v ní.
+- Zadejte část názvu nebo vzor, například `*.pdf`, text zevnitř souborů, nebo obojí. Text se hledá v souborech do 2 MB.
+- [Go to file] otevře složku výsledku.
+- [Feed to panel] vloží všechny výsledky do panelu. Tam je můžete kopírovat, přejmenovat nebo mazat jako běžné soubory.
+- Seznam končí u 5000 výsledků.
+
+# compare Porovnávání a synchronizace
+Zelené soubory jsou jen na jedné straně. Když se soubory se stejným názvem liší, novější je modrý.
+^comparePanels: | Obarví rozdíly mezi oběma složkami.
+^syncFolders: | Vypíše, co se zkopíruje a kterým směrem. Odškrtněte, co nechcete, a potvrďte.
+^toggleAutoSync: | Opakuje kontrolu každých 60 sekund a ukáže seznam, když se něco změnilo. Sám nikdy nekopíruje.
+^diffFiles: | Ukáže rozdíly mezi dvěma textovými soubory. Vyberte po jednom v každém panelu.
+- Synchronizace nikdy nemaže soubory. Starší soubory, které se nahradí, jdou do koše.
+- Soubory v podsložce, která je na obou stranách, se neporovnávají. Otevřete tuto podsložku v obou panelech.
+
+# space Duplikáty a velikosti složek
+^findDuplicates: | Porovná obsah souborů v obou panelech, nejen názvy. Nadbytečné kopie mohou jít do koše; jedna kopie každého souboru vždy zůstane.
+^folderSizes: | Doplní velikosti všech složek. Pruhy ukazují, co zabírá nejvíc místa.
+> Chcete-li zkontrolovat celý strom složek, zapněte nejprve [All Files in Subfolders] {toggleFlat:}.
+
+# renaming Přejmenování více souborů
+^multiRename: | Nejprve soubory označte. Seznam ukáže každý nový název dřív, než se cokoli změní.
+| [Find:] / [Replace with:] | `IMG_` a `Rome ` udělají z `IMG_12.jpg` název `Rome 12.jpg`.
+| [Prefix:] | `Trip_` vytvoří `Trip_IMG_12.jpg`.
+| [Prefix:] `[C]` | Počítadlo: `Trip_[C]_` vytvoří `Trip_01_IMG_12.jpg`.
+| [Remove diacritics (ą → a)] | Pro servery a zařízení, která taková písmena nemají ráda.
+Názvy, které by se opakovaly, se odmítnou a {undo:} vrátí ty původní.
+
+# tags Barevné štítky a seznamy
+Klikněte na soubor pravým tlačítkem a vyberte barvu. Tyto štítky ukazuje jen MarGib Files, samotný soubor se nezmění.
+^exportList: | Uloží seznam souborů jako CSV, Markdown nebo prostý text.
+
+== Nástroje a síť
+# zip Archivy ZIP
+^pack: | Vytvoří archiv ve stejné složce. Soubory z více složek, například z výsledků hledání, se zabalí do jednoho archivu.
+^unpack: | Rozbalí do nové složky s názvem archivu.
+^browseArchive: | Ukáže, co je uvnitř. Vyjměte jen to, co potřebujete.
+
+# encrypt Šifrování
+^encrypt: | Vytvoří zašifrovanou kopii s příponou .mgenc. Originál zůstane, takže ho smažte sami, pokud ho už nechcete.
+^decrypt: | Zeptá se na heslo a soubor obnoví.
+> Zapomenuté heslo nikdo neobnoví. Než smažete originál, kopii jednou dešifrujte.
+Soubory zašifrované zde se otevřou ve verzi pro macOS a naopak.
+
+# checksums Kontrolní součty a dělení
+^checksums: | Ukáže SHA-256 a MD5, například pro kontrolu staženého souboru.
+^createManifest: | Zapíše kontrolní součty souborů do seznamu.
+^verifyManifest: | Později ověří, zda se některý soubor nezměnil nebo nechybí. Hodí se pro archivy a zálohy.
+^splitFile: | Rozřeže velký soubor na části zadané velikosti: .001, .002 a tak dále.
+^joinFiles: | Části zase spojí. Vyberte první, .001.
+
+# servers Servery
+^siteManager: | Ukládá servery a otevírá je. Server se otevře v panelu jako běžná složka.
+^connectSMB: | Otevře sdílenou složku Windows: `\\server\složka` nebo `smb://server/složka`.
+^disconnect: | Ukončí připojení.
+- {copyToOther:} stahuje i odesílá soubory a celé složky. Soubory se stejným názvem na serveru se nahradí až po dotazu.
+- Hesla se ukládají, jen když zvolíte [Remember in the keyring]. Prosté FTP je posílá nešifrovaně, proto zvolte FTPS nebo SFTP, pokud je server nabízí.
+- Když aplikace nemůže ověřit certifikát serveru FTPS, ukáže jeho otisk a zeptá se. Heslo se odešle, až když souhlasíte.
+
+# commands Příkazový řádek
+^toggleCommandLine: | Řádek pro příkazy pod panely. `cd složka` změní složku, vše ostatní běží v Terminálu.
+^terminalHere: | Otevře Terminál v aktuální složce.
+^macros: | Uchová příkazy, které používáte často. `{dir}` znamená aktuální složku, například `tree {dir}`.
+> Příkazy běží s vašimi právy. Přidávejte jen ty, kterým rozumíte.
+
+== Aplikace
+# settings Nastavení
+^settings: | Motivy, ikony, jazyk, velikost textu, řazení a dotazy. Změny platí hned. Jazyk je stejný jako v Ubuntu, dokud nevyberete jiný.
+| [Theme] | Podle systému; světlé: Světlý, Samuraj, Bambus, Sakura, Sépie, Fjord, Levandule; tmavé: Tmavý, Dark Ocean, Dracula, Solarized Dark, Vysoký kontrast, Matrix, Orange; mezi nimi: Sahara.
+| [Language] | Změní najednou celou aplikaci včetně této nápovědy.
+| [Typing filters the list] | Vypnuto: psaní skočí na název.
+| [Calculate folder sizes automatically] | U pomalých síťových disků vypněte.
+| [Ask before moving to Trash] | Zpočátku vypnuto, protože {undo:} soubory vrátí.
+| [Copying speed limit:] | Nechá část pomalé sítě nebo disku ostatním programům.
+^toggleHidden: | Zobrazí soubory, jejichž název začíná tečkou.
+^toggleDark: | Přepíná mezi světlým a tmavým motivem.
+
+# keys Všechny klávesové zkratky
+@keys
+
+# updates Nové verze
+Aplikace sama hledá novou verzi, při spuštění a pak každých několik hodin. Když nějaká je, objeví se nahoře tlačítko a čeká, až na něj kliknete.
+1. Klikněte na [Update and Restart].
+2. Aplikace stáhne novou verzi, ověří podpis autora, nainstaluje ji bez dotazu na heslo a spustí se znovu. Složky, karty, motiv i nastavení zůstanou.
+- Probíhající kopírování se nejdřív dokončí.
+- Když se cokoli nepovede, zůstane současná verze. Pokud během instalace vypadne proud, aplikace při dalším spuštění ukáže příkaz, který ji dokončí.
+^checkForUpdates: | Podívá se hned. Je i v nabídce Nápověda.
+| [Look for new versions by itself] | Přepínač je v nastavení.
+
+# problems Otázky a problémy
+**Složka je prázdná nebo ji nelze číst.** Zpráva v panelu řekne proč. Složky jiných uživatelů a systému jsou přístupné jen správci.
+**Klávesy F mění hlasitost nebo jas.** Držte `Fn`. Na mnoha noteboocích je `Fn+Esc` přepne natrvalo.
+**Omylem jsem nahradil(a) nebo smazal(a) soubor.** Stiskněte {undo:} nebo se podívejte do koše.
+**Telefon není vidět.** Odemkněte ho a klepněte na Důvěřovat; na Androidu zvolte „Přenos souborů“. Zkuste jiný kabel, některé jen nabíjejí.
+**Film se nepřehrává.** Přidejte kodeky příkazem, který ukazuje přehrávač, nebo použijte jeho tlačítko, které film otevře v jiném programu.
+**Titulky se neobjeví.** Dejte je vedle filmu pod stejným názvem, nebo v přehrávači stiskněte `C`.
+**Posílá aplikace nějaká data?** Ne. Nemá účet ani sledování. Jen se GitHubu ptá, zda je nová verze, a to lze vypnout. Jinak se připojuje pouze k serverům, které zadáte.
+
+# about Autor a licence
+@about
+**Licence:** GNU General Public License, verze 3. Aplikaci smíte používat k jakémukoli účelu, prohlížet si její kód, měnit ho a předávat dál. Když ji předáte dál, i změněnou, platí stejná licence a patří k ní zdrojový kód. Záruka se neposkytuje.

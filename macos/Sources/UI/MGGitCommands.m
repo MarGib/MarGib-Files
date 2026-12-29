@@ -227,7 +227,7 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
 - (void)nameGit:(NSMenuItem *)item {
     SEL action = item.action;
     if (action == @selector(gitHistory:)) { BOOL folder = YES; [self gitPath:&folder]; item.title = folder ? L(@"History of This Folder") : L(@"History of This File"); }
-    else if (action == @selector(gitWeb:)) item.title = self.active.repo && self.active.repo.look.address.kind != MGServerGitHub ? L(@"Open the Page of the Repository") : L(@"Open on GitHub");
+    else if (action == @selector(gitWeb:)) item.title = self.active.repo && self.active.repo.look.address.kind != MGGitServerGitHub ? L(@"Open the Page of the Repository") : L(@"Open on GitHub");
     else if (action == @selector(gitOnlyChanged:)) item.state = self.active.place.changes;
 }
 
@@ -240,7 +240,7 @@ static NSArray<MGGitChange *> *ChangesAt(MGGitRepo *repo, NSArray<NSString *> *p
     if ([action isEqualToString:@"gitPush:"]) return [MGGitWork can:MGGitSend of:repo];
     if ([action isEqualToString:@"gitNewBranch:"]) return !repo.look.unfinished;
     if ([action isEqualToString:@"gitWeb:"]) return repo.look.address.page != nil;
-    if ([action isEqualToString:@"gitCopyLink:"]) return repo.look.address.kind == MGServerGitHub;
+    if ([action isEqualToString:@"gitCopyLink:"]) return repo.look.address.kind == MGGitServerGitHub;
     if ([action isEqualToString:@"gitRestore:"]) return self.restorable.count > 0;
     return YES;
 }
@@ -341,7 +341,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     MGGitStatus *status = repo.status;
     NSImageView *sign = [NSImageView imageViewWithImage:MGSymbol([MGGitPill symbolOf:address], nil)];
     sign.contentTintColor = theme.accent;
-    NSTextField *name = MGLabel(address.kind == MGServerGitHub ? address.name : repo.place.root.lastPathComponent, theme.text);
+    NSTextField *name = MGLabel(address.kind == MGGitServerGitHub ? address.name : repo.place.root.lastPathComponent, theme.text);
     name.font = [NSFont systemFontOfSize:14 weight:NSFontWeightSemibold];
     NSTextField *where = MGLabel([MGGitPill serverOf:address], theme.dim);
     NSStackView *head = MGRow(@[sign, name, where, MGSpacer()]);
@@ -352,7 +352,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
     say(!status ? branch : [NSString stringWithFormat:@"%@  ·  %@", branch, status.isPartial ? L(@"large repository") : status.changes.count ? [NSString stringWithFormat:L(@"Changed files: %lu"), (unsigned long)status.changes.count] : L(@"no changes")]);
     if (status.ahead > 0) say([NSString stringWithFormat:L(@"Commits to send: %lu"), (unsigned long)status.ahead]);
     if (status.behind > 0) say([NSString stringWithFormat:L(@"Commits to get: %lu"), (unsigned long)status.behind]);
-    if (address.kind != MGServerNone) say([MGGitPill askedText:repo.look.lastFetch]);
+    if (address.kind != MGGitServerNone) say([MGGitPill askedText:repo.look.lastFetch]);
     if (repo.look.unfinished) { NSTextField *note = MGNote(L(@"A merge or something like it was begun here and is not finished. Finish it in Terminal first.")); note.textColor = [theme ink:theme.warn]; [views addObject:note]; }
     NSError *problem = [repo.problem.domain isEqualToString:MGGitDomain] ? repo.problem : nil;
     if (problem.code == MGGitNotTrusted || problem.code == MGGitNotOwner) {
@@ -363,7 +363,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
         [views addObjectsFromArray:@[note, more]];
     }
 
-    if (repo.refused && address.kind == MGServerGitHub) {
+    if (repo.refused && address.kind == MGGitServerGitHub) {
         MGButton *signIn = [MGGitButton title:L(@"Sign in to GitHub…") run:^{ after(^{ [MGGitWork signInFor:repo in:me.window error:nil again:nil]; }); }];
         [stops addObject:signIn];
         [views addObject:signIn];
@@ -371,7 +371,7 @@ static NSMenuItem *Command(NSMenu *menu, NSString *title, SEL action, id target)
 
     MGGitNext next = [MGGitWork nextFor:repo];
     NSMutableArray<MGButton *> *buttons = [NSMutableArray array];
-    if (address.kind != MGServerNone) for (MGGitAsk what = MGGitAskServer; what <= MGGitSend; what++) {
+    if (address.kind != MGGitServerNone) for (MGGitAsk what = MGGitAskServer; what <= MGGitSend; what++) {
         MGGitButton *b = [MGGitButton title:[MGGitWork titleOf:what for:repo] run:^{ after(^{ [me gitServer:what]; }); }];
         b.image = MGSymbol([MGGitWork symbolOf:what], nil);
         b.imagePosition = NSImageLeading;

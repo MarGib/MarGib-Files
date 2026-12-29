@@ -4,15 +4,17 @@
 #import "MGLocalization.h"
 #import "MGPanel.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
 #import "MGVisuals.h"
 
 @interface MGSpot : NSObject {
 @public
     NSString *title, *symbol, *path;   // a heading has only a title, a disk no symbol
-    BOOL disk, ejectable, bookmark, asked;
+    BOOL disk, server, ejectable, bookmark, asked, imports;
     MGDisk kind;
     int64_t size, free;
     id<MGPhotoSource> phone;
+    NSNumber *unfinished;   // which one
 }
 @property (readonly) BOOL isHeading;
 @property (readonly) double used;
@@ -20,7 +22,7 @@
 @property (readonly) NSString *usedText, *freeText;
 @end
 @implementation MGSpot
-- (BOOL)isHeading { return !path && !phone; }
+- (BOOL)isHeading { return !path && !imports && !unfinished; }
 - (double)used { return size > 0 ? 1 - (double)free / size : 0; }
 /// Full only when nothing is free, empty only when nothing is used.
 - (NSUInteger)percent { return free >= size ? 0 : free <= 0 ? 100 : MIN(99, MAX(1, lround(self.used * 100))); }
@@ -47,6 +49,8 @@
     NSArray<MGSpot *> *_spots;
     NSString *_shown;
     NSTimer *_clock;
+    __weak NSMenu *_disks;
+    void (^_diskChosen)(NSString *);
 }
 
 enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
@@ -70,7 +74,7 @@ enum { HeadingHeight = 26, PlaceHeight = 29, DiskHeight = 74, SideInset = 18 };
     _table.menu = [NSMenu new];
     _table.menu.delegate = self;
     _table.accessibilityLabel = L(@"Sidebar");
-    [_table registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
+    [_table registerForDraggedTypes:@[NSPasteboardTypeFileURL, MGServerPaths]];
     NSScrollView *scroll = [NSScrollView new];
     scroll.documentView = _table;
     scroll.drawsBackground = NO;
@@ -98,6 +102,12 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 }
 
 - (void)setPhones:(NSArray *)phones { _phones = phones.copy; [self reload]; }
+- (void)setServers:(NSArray<MGServer *> *)servers {
+    if ([servers isEqualToArray:_servers ?: @[]]) return;
+    _servers = servers.copy;
+    [self reload];
+}
+- (void)setUnfinished:(NSArray *)unfinished { _unfinished = unfinished.copy; [self reload]; }
 
 - (void)reload {
     NSFileManager *fm = NSFileManager.defaultManager;
@@ -109,16 +119,16 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     };
     NSString *home = NSHomeDirectory();
     NSMutableArray<MGSpot *> *spots = [NSMutableArray arrayWithObject:Spot([fm displayNameAtPath:home], @"house.fill", home)];
-    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures"]) {
+    for (NSString *e in @[@"Desktop", @"Downloads", @"Documents", @"Pictures", @"Music", @"Movies"]) {
         NSString *path = [home stringByAppendingPathComponent:e];
-        if ([fm fileExistsAtPath:path]) [spots addObject:Spot([fm displayNameAtPath:path], MGFolderSymbol(home, e), path)];
+        if ([fm fileExistsAtPath:path]) [spots addObject:Spot(MGDisplayName(path), MGFolderSymbol(home, e), path)];
     }
-    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot([fm displayNameAtPath:@"/Applications"], MGFolderSymbol(@"/", @"Applications"), @"/Applications")];
+    if ([fm fileExistsAtPath:@"/Applications"]) [spots addObject:Spot(MGDisplayName(@"/Applications"), MGFolderSymbol(@"/", @"Applications"), @"/Applications")];
     section(L(@"Places"), spots);
 
     spots = [NSMutableArray array];
     for (NSString *path in [NSUserDefaults.standardUserDefaults stringArrayForKey:@"bookmarks"]) {
-        MGSpot *s = Spot(path.lastPathComponent, @"star.fill", path);
+        MGSpot *s = Spot([MGSpaces of:path] ? MGDisplayName(path) : path.lastPathComponent, @"star.fill", path);
         s->bookmark = YES;
         [spots addObject:s];
     }
@@ -139,13 +149,28 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     }
     section(L(@"Cloud"), spots);
 
-    spots = [NSMutableArray array];
+    MGSpot *import = Spot(L(@"Photo Import"), @"square.and.arrow.down.on.square", nil);
+    import->imports = YES;
+    spots = [NSMutableArray arrayWithObject:import];
     for (id<MGPhotoSource> phone in _phones) {
-        MGSpot *s = Spot(phone.name, nil, nil);
+        MGSpot *s = Spot(phone.name, nil, [MGPhoneSpace keyOf:phone.identity]);
         s->phone = phone;
         [spots addObject:s];
     }
+    for (NSUInteger i = 0; i < _unfinished.count; i++) {
+        MGSpot *s = Spot([NSString stringWithFormat:L(@"Finish: %@"), _unfinished[i]], @"arrow.clockwise", nil);
+        s->unfinished = @(i);
+        [spots addObject:s];
+    }
     section(L(@"Phones"), spots);
+
+    spots = [NSMutableArray array];
+    for (MGServer *server in _servers) {
+        MGSpot *s = Spot(server.title, @"network", server.key);
+        s->server = YES;
+        [spots addObject:s];
+    }
+    section(L(@"Servers"), spots);
 
     NSMutableArray<MGSpot *> *disks = [NSMutableArray array];
     for (NSURL *url in [fm mountedVolumeURLsIncludingResourceValuesForKeys:nil options:NSVolumeEnumerationSkipHiddenVolumes]) {
@@ -178,9 +203,83 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
             s->free = free;
             MGSidebar *bar = me;
             NSUInteger row = bar ? [bar->_spots indexOfObjectIdenticalTo:s] : NSNotFound;
+            if (row != NSNotFound) [bar nameDisks];
             if (row != NSNotFound && ![before isEqualToString:size ? [s.usedText stringByAppendingString:s.freeText] : @""])
                 [bar->_table reloadDataForRowIndexes:[NSIndexSet indexSetWithIndex:row] columnIndexes:[NSIndexSet indexSetWithIndex:0]];
         });
+    }
+}
+
+static NSImage *PhoneIcon(MGSpot *s, CGFloat side) { return MGPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((MGPhone *)s->phone).isCamera, side); }
+
+static BOOL IsInside(NSString *path, NSString *folder) {
+    return [path isEqualToString:folder] || [folder isEqualToString:@"/"] || [path hasPrefix:[folder stringByAppendingString:@"/"]];
+}
+
+- (NSMenu *)disksMenuFor:(NSString *)path chosen:(void (^)(NSString *))chosen {
+    NSMenu *menu = [NSMenu new];
+    menu.autoenablesItems = NO;
+    menu.delegate = self;
+    menu.font = [NSFont menuFontOfSize:0];
+    NSMenuItem *present = nil;
+    for (MGSpot *s in _spots) {
+        if (!s->disk) continue;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, MGDiskIcon(s->kind, 18));
+        if (path && IsInside(path, s->path) && s->path.length > (present ? ((MGSpot *)present.representedObject)->path.length : 0)) present = item;
+    }
+    if (_phones.count) [menu addItem:NSMenuItem.separatorItem];
+    for (MGSpot *s in _spots) {
+        if (!s->phone) continue;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, PhoneIcon(s, 18));
+        if (path && IsInside(path, s->path)) present = item;
+    }
+    if (_servers.count) [menu addItem:NSMenuItem.separatorItem];
+    for (MGSpot *s in _spots) {
+        if (!s->server) continue;
+        NSMenuItem *item = [menu addItemWithTitle:s->title action:@selector(diskChosen:) keyEquivalent:@""];
+        item.target = self;
+        item.representedObject = s;
+        MGMenuImage(item, MGGlyphIcon(@"network", MGTheme.current.accent, 18));
+        if (path && IsInside(path, s->path)) present = item;
+    }
+    present.state = NSControlStateValueOn;
+    _disks = menu;
+    _diskChosen = chosen;
+    [self nameDisksWithBright:nil];
+    [self measure];
+    return menu;
+}
+- (void)diskChosen:(NSMenuItem *)item { _diskChosen(((MGSpot *)item.representedObject)->path); }
+
+/// The name on the left and the free space on the right. A disk that does not answer has only its name.
+- (void)nameDisks { [self nameDisksWithBright:_disks.highlightedItem]; }
+- (void)menu:(NSMenu *)menu willHighlightItem:(NSMenuItem *)item { if (menu == _disks) [self nameDisksWithBright:item]; }
+- (void)nameDisksWithBright:(NSMenuItem *)bright {
+    NSMenu *menu = _disks;
+    if (!menu) return;
+    NSDictionary *font = @{ NSFontAttributeName: menu.font };
+    CGFloat names = 0, numbers = 0;
+    for (NSMenuItem *item in menu.itemArray) {
+        MGSpot *s = item.representedObject;
+        if (!s) continue;   // the line above the phones
+        names = MAX(names, [s->title sizeWithAttributes:font].width);
+        numbers = MAX(numbers, [s.freeText sizeWithAttributes:font].width);   // room for it also before the first answer
+    }
+    NSMutableParagraphStyle *style = [NSMutableParagraphStyle new];
+    style.tabStops = @[[[NSTextTab alloc] initWithTextAlignment:NSTextAlignmentRight location:ceil(names + numbers) + 32 options:@{}]];
+    for (NSMenuItem *item in menu.itemArray) {
+        MGSpot *s = item.representedObject;
+        if (!s) continue;
+        NSMutableAttributedString *text = [[NSMutableAttributedString alloc] initWithString:s->title attributes:font];
+        if (s->size) [text appendAttributedString:[[NSAttributedString alloc] initWithString:[@"\t" stringByAppendingString:s.freeText] attributes:@{ NSFontAttributeName: menu.font, NSForegroundColorAttributeName: item == bright ? NSColor.selectedMenuItemTextColor : NSColor.secondaryLabelColor }]];
+        [text addAttribute:NSParagraphStyleAttributeName value:style range:NSMakeRange(0, text.length)];
+        if (![item.attributedTitle isEqualToAttributedString:text]) item.attributedTitle = text;
     }
 }
 
@@ -190,8 +289,7 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
     for (NSUInteger i = 0; i < _spots.count; i++) {
         NSString *p = _spots[i]->path;
         if (!p || !path) continue;
-        BOOL inside = [path isEqualToString:p] || [p isEqualToString:@"/"] || [path hasPrefix:[p stringByAppendingString:@"/"]];
-        if (inside && (best < 0 || p.length > _spots[best]->path.length)) best = i;
+        if (IsInside(path, p) && (best < 0 || p.length > _spots[best]->path.length)) best = i;
     }
     if (best < 0) [_table deselectAll:nil];
     else [_table selectRowIndexes:[NSIndexSet indexSetWithIndex:best] byExtendingSelection:NO];
@@ -199,7 +297,8 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 
 - (void)clicked:(id)sender {
     NSInteger row = _table.clickedRow;
-    if (row >= 0 && _spots[row]->phone) self.phoneChosen(_spots[row]->phone);
+    if (row >= 0 && _spots[row]->imports) self.phoneChosen(nil);
+    else if (row >= 0 && _spots[row]->unfinished) self.finishChosen(_spots[row]->unfinished.unsignedIntegerValue);
     else if (row >= 0 && _spots[row]->path) self.opened(_spots[row]->path, (NSEvent.modifierFlags & NSEventModifierFlagOption) != 0);
     [self showPath:_shown];   // the panel says when it is there
 }
@@ -236,17 +335,17 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
             [title.trailingAnchor constraintLessThanOrEqualToAnchor:cell.trailingAnchor constant:-8], [title.bottomAnchor constraintEqualToAnchor:cell.bottomAnchor constant:-4]]];
         return cell;
     }
-    cell.toolTip = s->phone ? L(@"Copy photos and films…") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
+    cell.toolTip = s->imports ? L(@"Copy photos and videos…") : s->phone ? s->title : [MGServerSpace at:s->path] ? [[MGServerSpace at:s->path] addressOf:s->path] : s->unfinished ? L(@"Goes on with copying from where it stopped") : s->size ? [@[s->path, s.usedText, s.freeText] componentsJoinedByString:@"\n"] : s->path;
     CGFloat side = 20 + self.step * 3;
-    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? MGPhoneIcon([(id)s->phone respondsToSelector:@selector(isCamera)] && ((MGPhone *)s->phone).isCamera, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
+    NSImageView *icon = [NSImageView imageViewWithImage:s->phone ? PhoneIcon(s, side + 2) : s->disk ? MGDiskIcon(s->kind, side + 2) : s->unfinished || s->imports || s->server || [s->symbol containsString:@"cloud"] ? MGGlyphIcon(s->symbol, theme.accent, side)
                                                                     : MGFolderIcon(s->symbol, theme.accent, side)];
     icon.translatesAutoresizingMaskIntoConstraints = NO;
     [cell addSubview:icon];
     NSLayoutXAxisAnchor *end = cell.trailingAnchor;
     CGFloat gap = SideInset;
-    if (s->ejectable) {
+    if (s->ejectable || s->server) {
         __weak MGSidebar *me = self;
-        MGButton *eject = [MGButton symbol:@"eject.fill" tip:L(@"Eject") run:^{ [me eject:s]; }];
+        MGButton *eject = [MGButton symbol:@"eject.fill" tip:s->server ? L(@"Disconnect") : L(@"Eject") run:^{ if (s->server) me.disconnected(s->path); else [me eject:s]; }];
         eject.translatesAutoresizingMaskIntoConstraints = NO;
         [cell addSubview:eject];
         [eject.trailingAnchor constraintEqualToAnchor:cell.trailingAnchor constant:-14].active = YES;
@@ -291,12 +390,12 @@ static MGSpot *Spot(NSString *title, NSString *symbol, NSString *path) {
 #pragma mark Drop and menu
 
 static NSArray<NSString *> *DroppedPaths(id<NSDraggingInfo> info) {
-    return [[info.draggingPasteboard readObjectsForClasses:@[NSURL.class] options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }] valueForKey:@"path"];
+    return MGPathsOn(info.draggingPasteboard);
 }
 static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFlagShift | NSEventModifierFlagCommand)) != 0; }
 
 - (NSDragOperation)tableView:(NSTableView *)t validateDrop:(id<NSDraggingInfo>)info proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
-    if (operation != NSTableViewDropOn || row < 0 || row >= (NSInteger)_spots.count || !_spots[row]->path) return NSDragOperationNone;
+    if (operation != NSTableViewDropOn || row < 0 || row >= (NSInteger)_spots.count || !_spots[row]->path || _spots[row]->phone) return NSDragOperationNone;
     for (NSString *path in DroppedPaths(info)) if ([path.stringByDeletingLastPathComponent isEqualToString:_spots[row]->path]) return NSDragOperationNone;
     return WantsMove() ? NSDragOperationMove : NSDragOperationCopy;
 }
@@ -309,6 +408,7 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
 }
 
 - (void)menuNeedsUpdate:(NSMenu *)menu {
+    if (menu != _table.menu) return;
     [menu removeAllItems];
     NSInteger row = _table.clickedRow;
     if (row < 0 || _spots[row].isHeading) return;
@@ -319,15 +419,19 @@ static BOOL WantsMove(void) { return (NSEvent.modifierFlags & (NSEventModifierFl
         item.representedObject = self->_spots[row];
         return item;
     };
-    if (_spots[row]->phone) { add(L(@"Copy photos and films…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:)); return; }
+    if (_spots[row]->unfinished) return;
+    if (_spots[row]->phone || _spots[row]->imports) add(L(@"Copy photos and videos…"), @"square.and.arrow.down.on.square", @selector(copyPhotos:));
+    if (_spots[row]->imports) return;
     add(L(@"Open"), @"arrow.up.forward.square", @selector(openHere:));
     add(L(@"Open in the Other Panel"), @"rectangle.righthalf.inset.filled", @selector(openThere:));
     if (_spots[row]->bookmark) add(L(@"Remove from Bookmarks"), @"star.slash", @selector(removeBookmark:));
+    if (_spots[row]->server) add(L(@"Disconnect"), @"xmark.circle", @selector(disconnectItem:));
     if (_spots[row]->ejectable) add(L(@"Eject"), @"eject", @selector(ejectItem:));
 }
 - (void)copyPhotos:(NSMenuItem *)item { self.phoneChosen(((MGSpot *)item.representedObject)->phone); }
 - (void)openHere:(NSMenuItem *)item { self.opened(((MGSpot *)item.representedObject)->path, NO); }
 - (void)openThere:(NSMenuItem *)item { self.opened(((MGSpot *)item.representedObject)->path, YES); }
+- (void)disconnectItem:(NSMenuItem *)item { self.disconnected(((MGSpot *)item.representedObject)->path); }
 - (void)ejectItem:(NSMenuItem *)item { [self eject:item.representedObject]; }
 - (void)removeBookmark:(NSMenuItem *)item {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;

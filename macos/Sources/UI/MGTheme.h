@@ -26,6 +26,12 @@ NSColor *MGFade(NSColor *color, CGFloat alpha);
 - (NSColor *)selection:(NSColor **)letters;
 /// Names of marked files, and what went well, is new, needs a look or went wrong.
 @property (readonly) NSColor *marked, *good, *info, *warn, *bad;
+/// `part` of a colour over the background, for whole lines.
+- (NSColor *)mix:(NSColor *)color part:(CGFloat)part;
+/// The same under words that are marked: as strong as that, unless the text would become hard to read.
+- (NSColor *)mark:(NSColor *)color part:(CGFloat)part;
+/// `good`, `info`, `warn` or `bad` for letters: those of macOS are too light for white and its red and blue too dark for black.
+- (NSColor *)ink:(NSColor *)color;
 /// The rows of a comparison are the background with a fifth of these.
 @property (readonly) NSColor *uniqueTint, *newerTint, *differentTint;
 /// The ground of sheets and of Settings; nil leaves the one of macOS.

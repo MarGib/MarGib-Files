@@ -1,5 +1,5 @@
 // The parts of the window of Git. Each of them has its own work; the window holds them together, and speaks with the server.
-#import "MGGitLines.h"
+#import "MGDiffView.h"
 #import "MGGitViews.h"
 #import "MGGitWindow.h"
 #import "MGGitWork.h"
@@ -43,7 +43,7 @@
 - (instancetype)initWithButtons:(NSArray<MGGitButton *> *)buttons;
 @property (readonly) MGGitHead *head;
 @property (readonly) NSTextField *note;
-@property (readonly) MGGitDiffView *diff;
+@property (readonly) MGDiffView *diff;
 @property (readonly) MGGitChange *file;
 @property (nonatomic) BOOL withStrip;
 /// Stands behind the numbers.
@@ -136,7 +136,7 @@
 + (void)refresh;
 /// The first one for a comparison, which the user has marked.
 @property (class) MGGitVersion *marked;
-@property (readonly) MGGitDiffView *diff;
+@property (readonly) MGDiffView *diff;
 @property (readonly) MGGitList *list;
 @end
 

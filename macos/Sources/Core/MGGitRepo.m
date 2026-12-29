@@ -87,7 +87,7 @@ static void Changed(ConstFSEventStreamRef stream, void *info, size_t count, void
 }
 
 - (NSString *)branch { return _status.branch ?: _look.head ?: [_status.commit substringToIndex:MIN(_status.commit.length, 7u)]; }
-- (BOOL)hasServer { return _look.address.kind != MGServerNone && !_look.isDetached && !(_status && !_status.branch); }
+- (BOOL)hasServer { return _look.address.kind != MGGitServerNone && !_look.isDetached && !(_status && !_status.branch); }
 
 - (void)filesChanged { if (_asked) [self refresh]; }
 - (void)refresh { [self refresh:_folder]; }

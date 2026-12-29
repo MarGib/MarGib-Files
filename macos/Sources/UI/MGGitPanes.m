@@ -110,19 +110,19 @@ enum { Gap = 8 };
     enum { Wide = 12 };
     NSRect all = self.bounds;
     CGFloat strip = 0;
-    for (NSView *v in self.subviews) if ([v isKindOfClass:MGGitStrip.class]) { strip = Wide; v.frame = NSMakeRect(all.size.width - Wide, 0, Wide, all.size.height); }
-    for (NSView *v in self.subviews) if ([v isKindOfClass:MGGitDiffView.class]) v.frame = NSMakeRect(0, 0, MAX(0, all.size.width - strip), all.size.height);
+    for (NSView *v in self.subviews) if ([v isKindOfClass:MGDiffStrip.class]) { strip = Wide; v.frame = NSMakeRect(all.size.width - Wide, 0, Wide, all.size.height); }
+    for (NSView *v in self.subviews) if ([v isKindOfClass:MGDiffView.class]) v.frame = NSMakeRect(0, 0, MAX(0, all.size.width - strip), all.size.height);
 }
 @end
 
-@implementation MGGitFileView { NSUInteger _asked; NSView *_body; MGGitStrip *_strip; }
+@implementation MGGitFileView { NSUInteger _asked; NSView *_body; MGDiffStrip *_strip; }
 - (instancetype)initWithButtons:(NSArray<MGGitButton *> *)buttons {
     self = [super initWithFrame:NSZeroRect];
     _head = [[MGGitHead alloc] initWithButtons:buttons];
     _note = MGNote(@"");
     _note.textColor = [MGTheme.current ink:MGTheme.current.warn];
     _note.hidden = YES;
-    _diff = [MGGitDiffView new];
+    _diff = [MGDiffView new];
     _body = [MGGitDiffBody new];
     [_body setContentHuggingPriority:1 forOrientation:NSLayoutConstraintOrientationVertical];
     [_body addSubview:_diff];
@@ -144,7 +144,7 @@ enum { Gap = 8 };
     _strip = nil;
     _body.needsLayout = YES;
     if (!with) return;
-    _strip = [MGGitStrip new];
+    _strip = [MGDiffStrip new];
     _strip.view = _diff;
     [_body addSubview:_strip positioned:NSWindowAbove relativeTo:_diff];
 }
@@ -159,7 +159,7 @@ enum { Gap = 8 };
 }
 - (void)setPlace:(NSString *)place { if (_place != place && ![_place isEqualToString:place]) { _place = [place copy]; [self showNumbers]; } }
 - (void)showNumbers {
-    MGGitDiff *diff = _diff.diff;
+    MGDiff *diff = _diff.diff;
     MGTheme *theme = MGTheme.current;
     NSMutableAttributedString *text = [NSMutableAttributedString new];
     NSFont *font = [NSFont monospacedDigitSystemFontOfSize:NSFont.systemFontSize weight:NSFontWeightMedium];
@@ -190,7 +190,7 @@ enum { Gap = 8 };
     __block NSError *failure;
     [repo run:^{ NSError *e; diff = read(&e); failure = e; } then:^{
         if (self->_asked != ticket) return;
-        MGGitDiffView *view = self->_diff;
+        MGDiffView *view = self->_diff;
         self.extra = nil;
         if (diff.isBinary && self.binary && self.binary(diff)) { [view show:nil file:@""]; return; }
         if (!diff) [view say:failure.gitDetails ?: failure.localizedDescription ?: L(@"Git could not do this.") symbol:@"exclamationmark.triangle"];

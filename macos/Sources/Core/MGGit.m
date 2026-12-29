@@ -86,9 +86,9 @@ NSError *MGGitError(MGGitReason reason, NSString *details) {
 
 + (instancetype)address:(NSString *)url {
     MGGitAddress *a = [self new];
-    a->_kind = MGServerFolder;
+    a->_kind = MGGitServerFolder;
     a->_name = url;
-    if (!url.length) { a->_kind = MGServerNone; a->_name = nil; return a; }
+    if (!url.length) { a->_kind = MGGitServerNone; a->_name = nil; return a; }
     NSString *scheme, *host, *path = @"", *before, *after;
     if (MGCut(url, @"://", NO, &scheme, &after)) {
         if ([scheme isEqualToString:@"file"]) { a->_name = after; return a; }
@@ -107,12 +107,12 @@ NSError *MGGitError(MGGitReason reason, NSString *details) {
     path = [path stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"/"]];
     path = MGBefore(path, @".git") ?: path;
     if ([@[@"github.com", @"www.github.com", @"ssh.github.com"] containsObject:bare] && MGCut(path, @"/", NO, &before, &after) && !MGHas(after, @"/")) {
-        a->_kind = MGServerGitHub;
+        a->_kind = MGGitServerGitHub;
         a->_name = path;
         a->_page = [@"https://github.com/" stringByAppendingString:[self escaped:path]];
         return a;
     }
-    a->_kind = MGServerOther;
+    a->_kind = MGGitServerOther;
     a->_name = bare;
     if ([scheme isEqualToString:@"https"] && path.length) a->_page = [NSString stringWithFormat:@"https://%@/%@", host, path];
     return a;
@@ -127,7 +127,7 @@ NSError *MGGitError(MGGitReason reason, NSString *details) {
 }
 
 - (NSString *)pageOf:(NSString *)path version:(NSString *)version folder:(BOOL)isFolder {
-    if (_kind != MGServerGitHub || !version.length) return nil;
+    if (_kind != MGGitServerGitHub || !version.length) return nil;
     NSString *page = [NSString stringWithFormat:@"%@/%@/%@", _page, isFolder ? @"tree" : @"blob", [MGGitAddress escaped:version]];
     return path.length ? [NSString stringWithFormat:@"%@/%@", page, [MGGitAddress escaped:path]] : page;
 }

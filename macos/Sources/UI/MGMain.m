@@ -1,10 +1,15 @@
 #import "MGMain.h"
 #import "MGHelp.h"
 #import "MGPhone.h"
+#import "MGPhoneSpace.h"
+#import "MGPhoneWindow.h"
 #import "MGEditor.h"
 #import "MGGitWindow.h"
+#import "MGFetched.h"
+#import "MGServerWork.h"
 #import "MGInstall.h"
 #import "MGLocalization.h"
+#import "MGPlayer.h"
 #import "MGUI.h"
 #import "MGVisuals.h"
 #import "MGUpdate.h"
@@ -37,6 +42,11 @@
 - (NSColor *)dividerColor { return NSColor.clearColor; }
 @end
 
+enum { ToastWidth = 460 };
+
+/// Where macOS keeps the width of the sidebar.
+static NSString *const SidebarFrames = @"NSSplitView Subview Frames sidebar";
+
 @implementation MGMain {
     NSSplitView *_split;
     NSTextField *_command, *_prompt, *_toast;
@@ -59,10 +69,29 @@
 - (instancetype)init {
     if (!(self = [super init])) return nil;
     [NSUserDefaults.standardUserDefaults registerDefaults:@{
-        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"neutral", @"typeToFilter": @YES, @"bufferKB": @1024, @"fontSize": @13, @"sortKey": @(MGSortModified),
-        @"NSInitialToolTipDelay": @400,
+        @"confirmDelete": @NO, @"keyBar": @YES, @"NSFullScreenMenuItemEverywhere": @NO, @"autoSizes": @YES, @"updates": @YES, @"git": @YES, @"gitDim": @YES, @"foldersFirst": @YES, @"attributes": @NO, @"toolbarColor": @"each", @"commandLine": @YES, @"typeToFilter": @YES, @"fontSize": @13, @"sortKey": @(MGSortModified),
+        @"NSInitialToolTipDelay": @400, @"theme": @"System", @"preview": @NO, @"showHidden": @NO, @"speedLimit": @0, @"volume": @0.85, @"textSize": @12, @"textNoNumbers": @NO, @"textNoColors": @NO, @"textNoWrap": @YES, @"textInvisibles": @NO,
     }];
+    [MGMain takeNewStart:NSUserDefaults.standardUserDefaults];
+    [MGJob limitSpeed:[NSUserDefaults.standardUserDefaults doubleForKey:@"speedLimit"]];
     return self;
+}
+
+/// Once: who still has the look with which an older version started gets the look of today. Whatever else was chosen stays.
++ (void)takeNewStart:(NSUserDefaults *)d {
+    NSInteger known = [d integerForKey:@"startValues"];
+    if (known >= 2) return;
+    [d setInteger:2 forKey:@"startValues"];
+    // The sidebar began as narrow as it can be.
+    NSArray<NSString *> *widths = [d arrayForKey:SidebarFrames];
+    if ([widths.firstObject hasPrefix:@"0.000000, 0.000000, 170.000000,"] && [widths.firstObject hasSuffix:@"NO, NO"]) [d removeObjectForKey:SidebarFrames];
+    if (known < 1 && [[d stringForKey:@"toolbarColor"] isEqualToString:@"neutral"]) [d removeObjectForKey:@"toolbarColor"];
+}
+
++ (NSSize)startSize { return NSMakeSize(1380, 840); }
++ (NSString *)startFolder:(BOOL)onRight {
+    NSString *downloads = [NSHomeDirectory() stringByAppendingPathComponent:@"Downloads"];
+    return onRight && [MGFileOps exists:downloads] ? downloads : NSHomeDirectory();
 }
 
 - (MGPanel *)other { return _active == _left ? _right : _left; }
@@ -80,6 +109,16 @@
         styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView
           backing:NSBackingStoreBuffered defer:YES];
     __weak MGMain *me = self;
+    MGPlayer.beside = ^NSString *(NSString *path, NSInteger by) {
+        BOOL (^plays)(MGItem *) = ^BOOL(MGItem *it) { return !it->isFolder && !it->isRemote && [MGPlayer canPlay:it.path]; };
+        return ([me.active step:by from:path to:plays] ?: [me.other step:by from:path to:plays]).path;
+    };
+    [MGSpaces kind:@"server:" made:^id<MGSpace>(NSString *key) { MGServer *server = [MGServer withKey:key]; return server ? [MGServerSpace new:server] : nil; }];
+    MGServer.ask = ^(MGServer *server, MGQuestion *question) { dispatch_async(dispatch_get_main_queue(), ^{ if (me) [me server:server asks:question]; else [question answer:nil]; }); };
+    MGEditor.titled = ^NSString *(NSString *path) {
+        for (MGAway *a in MGAway.all) if ([a.here isEqualToString:path]) return [NSString stringWithFormat:L(@"%@ on %@"), path.lastPathComponent, [MGServerSpace at:a.path].server.title];
+        return nil;
+    };
     window.pressed = ^(NSView *view) { if ([view isDescendantOf:me.other]) [me.other focusList]; };
     _window = window;
     _window.title = @"MarGib Files";
@@ -89,11 +128,15 @@
     _window.contentMinSize = NSMakeSize(760, 420);
     _window.titlebarAppearsTransparent = YES;   // lets the colour of the theme reach the top
     _window.toolbarStyle = NSWindowToolbarStyleUnified;
-    if (![_window setFrameUsingName:@"main"]) [_window center];
+    if (![_window setFrameUsingName:@"main"]) {
+        NSSize room = [_window contentRectForFrameRect:(NSScreen.mainScreen ?: NSScreen.screens.firstObject).visibleFrame].size;
+        [_window setContentSize:NSMakeSize(MIN(MGMain.startSize.width, room.width), MIN(MGMain.startSize.height, room.height))];
+        [_window center];
+    }
     _window.frameAutosaveName = @"main";
 
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
-    NSString *home = NSHomeDirectory();
+    NSString *home = [MGMain startFolder:NO], *downloads = [MGMain startFolder:YES];
     NSString *left = [d stringForKey:@"left"], *right = [d stringForKey:@"right"];   // -left and -right on the command line
     // One question for all folders comes first. Until it is answered no folder is opened that macOS would ask about by itself.
     BOOL away = [d boolForKey:@"accessAway"];   // back from System Settings: the permissions are checked without a click
@@ -113,8 +156,12 @@
         for (NSString *p in paths) [result addObject:welcome && [MGDirectory isGuarded:p] ? home : p];
         return result;
     };
+    [MGSpaces kind:@"phone:" made:^id<MGSpace>(NSString *key) {
+        NSString *phone = [MGPhoneSpace identityOf:key];
+        return [[MGPhoneSpace alloc] initWithSource:[MGPhones.shared phone:phone name:[NSUserDefaults.standardUserDefaults dictionaryForKey:@"phoneNames"][phone] ?: L(@"Phone")]];
+    }];
     [self buildWithLeft:open(left ? @[left] : [d stringArrayForKey:@"leftTabs"] ?: @[home]) at:left ? 0 : [d integerForKey:@"leftTab"]
-                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[[home stringByAppendingPathComponent:@"Downloads"]])
+                  right:open(right ? @[right] : [d stringArrayForKey:@"rightTabs"] ?: @[downloads])
                      at:right ? 0 : [d integerForKey:@"rightTab"]
             rightActive:[d boolForKey:@"rightActive"]];
     [_window makeKeyAndOrderFront:nil];
@@ -124,7 +171,7 @@
         NSString *(^saved)(NSString *) = ^NSString *(NSString *side) {
             NSArray<NSString *> *tabs = [d stringArrayForKey:[side stringByAppendingString:@"Tabs"]];
             NSUInteger i = (NSUInteger)[d integerForKey:[side stringByAppendingString:@"Tab"]];
-            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? [home stringByAppendingPathComponent:@"Downloads"] : home;
+            return i < tabs.count ? tabs[i] : [side isEqualToString:@"right"] ? downloads : home;
         };
         NSString *wantedLeft = saved(@"left"), *wantedRight = saved(@"right");
         _welcoming = YES;
@@ -145,7 +192,7 @@
     for (NSNotificationName name in @[NSWorkspaceDidMountNotification, NSWorkspaceDidUnmountNotification, NSWorkspaceDidRenameVolumeNotification])
         [ws addObserver:self selector:@selector(volumesChanged:) name:name object:nil];
     // Not needed for the first picture, so it does not delay it.
-    if (!NSClassFromString(@"MGUITests")) for (NSString *later in @[@"watchPhones", @"watchUpdates"]) [self performSelector:NSSelectorFromString(later) withObject:nil afterDelay:1];
+    if (!NSClassFromString(@"MGUITests")) for (NSString *later in @[@"watchPhones", @"watchUpdates", @"watchServers"]) [self performSelector:NSSelectorFromString(later) withObject:nil afterDelay:1];
 }
 
 /// The user may have been in System Settings and changed what the function keys do.
@@ -162,6 +209,7 @@
 - (void)volumesChanged:(NSNotification *)n {
     [self readAccess];
     [self placesChanged];
+    [MGPhoneWork.shared lookAround];
     NSString *path = [n.userInfo[NSWorkspaceVolumeURLKey] path];
     if ([path hasPrefix:@"/Volumes/"] && [n.name isEqualToString:NSWorkspaceDidMountNotification])
         [self toast:[NSString stringWithFormat:L(@"Connected: %@"), [NSFileManager.defaultManager displayNameAtPath:path]] symbol:@"externaldrive.fill.badge.checkmark" color:MGTheme.current.good busy:NO];
@@ -173,13 +221,24 @@
         MGMain *app = me;
         if (!app) return;
         app->_sidebar.phones = MGPhones.shared.phones;
+        if (arrived) {
+            [MGPhoneWork.shared lookAround];
+            // A folder of this phone can be opened again before the phone is there, and then it needs a name.
+            NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+            NSMutableDictionary *names = [[d dictionaryForKey:@"phoneNames"] mutableCopy] ?: [NSMutableDictionary dictionary];
+            names[arrived.identity] = arrived.name;
+            [d setObject:names forKey:@"phoneNames"];
+        }
         if (arrived) [app toast:[NSString stringWithFormat:L(@"Connected: %@"), arrived.name] symbol:@"iphone" color:MGTheme.current.good busy:NO];
     };
     [MGPhones.shared start];
+    [MGPhoneWork.shared lookAround];
 }
 
 /// Nothing is running that a restart would interrupt, and no question is open.
 - (BOOL)idle { return !_queue.busy && !_working && !_window.attachedSheet && !NSApp.modalWindow; }
+
+- (void)watchServers { [MGAway offerLeft:self]; }
 
 - (void)watchUpdates {
     __weak MGMain *me = self;
@@ -218,10 +277,18 @@
     }];
 }
 
-- (void)applicationWillTerminate:(NSNotification *)n { [MGUpdate.shared finish]; }
+- (void)applicationWillTerminate:(NSNotification *)n { [MGAway finish]; [MGFetched.shared forget]; [MGUpdate.shared finish]; }
+
+- (NSMenu *)disksMenuForPanel:(MGPanel *)panel {
+    return [_sidebar disksMenuFor:panel.place.isLocalFolder || panel.place.space ? panel.path : nil chosen:^(NSString *disk) { [panel go:disk]; [panel focusList]; }];
+}
+- (void)leftDisk:(id)sender { [_left showDisks]; }
+- (void)rightDisk:(id)sender { [_right showDisks]; }
+
+- (void)serversChanged { _sidebar.servers = MGServer.connected; }
 
 - (void)placesChanged {
-    [_sidebar reload];
+    _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
     [_left showBookmark];
     [_right showBookmark];
 }
@@ -281,12 +348,22 @@
     if (![MGEditor allSaved]) return NSTerminateCancel;
     [self saveSession];
     if (!_queue.busy) return NSTerminateNow;
+    NSArray<MGImport *> *imports = MGPhoneWork.shared.running;
+    if (imports.count == _queue.running) {   // these go on by themselves the next time
+        MGAsk(_window, [NSString stringWithFormat:L(@"Copying from %@ is under way. It continues when you open the program again."), imports.firstObject.journal.phoneName], @"", @[L(@"Quit"), L(@"Keep copying")], NO, ^(NSInteger i) {
+            if (i) [NSApp replyToApplicationShouldTerminate:NO];
+            else [MGPhoneWork.shared leaveThen:^{ [NSApp replyToApplicationShouldTerminate:YES]; }];
+        });
+        return NSTerminateLater;
+    }
     MGAsk(_window, L(@"Files are still being copied."), L(@"Quitting cancels the transfer. Files copied so far stay."),
           @[L(@"Cancel transfer and quit"), L(@"Keep copying")], YES, ^(NSInteger i) {
         if (i) { [NSApp replyToApplicationShouldTerminate:NO]; return; }
-        [self->_queue cancelAll];
-        // The worker removes its temporary file after noticing the cancel.
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 700 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [NSApp replyToApplicationShouldTerminate:YES]; });
+        [MGPhoneWork.shared leaveThen:^{
+            [self->_queue cancelAll];
+            // The worker removes its temporary file after noticing the cancel.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 700 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [NSApp replyToApplicationShouldTerminate:YES]; });
+        }];
     });
     return NSTerminateLater;
 }
@@ -406,11 +483,17 @@
         [all.topAnchor constraintEqualToAnchor:content.safeAreaLayoutGuide.topAnchor], [all.bottomAnchor constraintEqualToAnchor:content.bottomAnchor],
         [message.leadingAnchor constraintEqualToAnchor:_toastBox.leadingAnchor constant:14], [message.trailingAnchor constraintEqualToAnchor:_toastBox.trailingAnchor constant:-16],
         [message.topAnchor constraintEqualToAnchor:_toastBox.topAnchor constant:11], [message.bottomAnchor constraintEqualToAnchor:_toastBox.bottomAnchor constant:-11],
-        [_toastBox.centerXAnchor constraintEqualToAnchor:content.centerXAnchor], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
-        [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor multiplier:0.8]]];
+        [_toastBox.trailingAnchor constraintEqualToAnchor:content.trailingAnchor constant:-20], _toastPlace = [_toastBox.bottomAnchor constraintEqualToAnchor:_split.bottomAnchor constant:-38],
+        [_toastBox.widthAnchor constraintLessThanOrEqualToConstant:ToastWidth], [_toastBox.widthAnchor constraintLessThanOrEqualToAnchor:content.widthAnchor constant:-40]]];
     NSRect frame = _window.frame;
+    BOOL chosen = _outer || [NSUserDefaults.standardUserDefaults objectForKey:SidebarFrames];   // the width of the sidebar
     [self arrange:content];
     [_window setFrame:frame display:NO];
+    if (!chosen) {
+        enum { SidebarStart = 203 };
+        [_window layoutIfNeeded];
+        [_outer.splitView setPosition:SidebarStart ofDividerAtIndex:0];
+    }
 
     NSToolbar *toolbar = [[NSToolbar alloc] initWithIdentifier:[@"main7-" stringByAppendingString:MGLanguage.current]];
     toolbar.delegate = self;
@@ -446,8 +529,16 @@ static void Fill(NSView *box, NSView *view) {
         [panel focusList];
     };
     _sidebar.dropped = ^(NSArray<NSString *> *paths, NSString *folder, BOOL move) { [me transfer:paths to:folder move:move]; };
+    _sidebar.servers = MGServer.connected;
+    _sidebar.disconnected = ^(NSString *key) { [me leaveServer:key]; };
     _sidebar.phones = MGPhones.shared.phones;
+    MGPhoneWork.shared.app = self;
     _sidebar.phoneChosen = ^(id<MGPhotoSource> phone) { [me photosFrom:phone]; };
+    _sidebar.unfinished = [MGPhoneWork.shared.unfinished valueForKey:@"phoneName"];
+    _sidebar.finishChosen = ^(NSUInteger i) {
+        NSArray *all = MGPhoneWork.shared.unfinished;
+        if (i < all.count) [MGPhoneWindow follow:[MGPhoneWork.shared goOn:all[i] from:nil]];
+    };
     _sidebar.failed = ^(NSError *error) { MGShowError(me.window, error); };
     // The split view itself stays when the theme or the language changes, and with it the width of the sidebar.
     if (_outer) {
@@ -481,6 +572,7 @@ static void Fill(NSView *box, NSView *view) {
     [_right continueFrom:right];
     [MGHelp refresh];
     [MGGitWindow refresh];
+    [MGPhoneWindow rebuild];
 }
 
 - (void)windowDidBecomeKey:(NSNotification *)n { if (!_window.attachedSheet && _window.firstResponder == _window) [_active focusList]; }
@@ -504,10 +596,11 @@ static void Fill(NSView *box, NSView *view) {
     _prompt.stringValue = [name stringByAppendingString:@" ❯"];
     _prompt.toolTip = path;
     _window.title = name;
-    [_sidebar showPath:_active.place.isLocalFolder ? path : nil];
+    [_sidebar showPath:_active.place.isLocalFolder || _active.place.space ? path : nil];
 }
 
 - (void)panelChangedFolder:(MGPanel *)panel {
+    [self serversChanged];
     if (panel == _active) [self showFolder];
     if (panel != _left && panel != _right) return;
     // Also after a crash or a power cut everything is where it was. Not in the moment in which the folder is drawn.
@@ -518,13 +611,12 @@ static void Fill(NSView *box, NSView *view) {
 - (void)panelChangedSelection:(MGPanel *)panel {
     if (panel != _active) return;
     if (!_preview.hidden) [_preview show:panel.cursor];
-    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) [QLPreviewPanel.sharedPreviewPanel reloadData];
+    if (QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible) panel.place.space ? [self lookOn] : [QLPreviewPanel.sharedPreviewPanel reloadData];
 }
 
 - (void)panel:(MGPanel *)panel dropped:(NSArray<NSString *> *)paths to:(NSString *)folder move:(BOOL)move {
     [self panelBecameActive:panel];
-    if (panel.place.site) [self upload:paths to:folder on:panel.place.site];
-    else [self transfer:paths to:folder move:move];
+    [self transfer:paths to:folder move:move];
 }
 
 - (void)panel:(MGPanel *)panel failed:(NSError *)error {
@@ -537,6 +629,7 @@ static void Fill(NSView *box, NSView *view) {
     });
 }
 
+- (void)fetch:(NSString *)path to:(NSString *)target done:(void (^)(NSError *))done { [self hand:path to:target done:done]; }
 - (void)panel:(MGPanel *)panel open:(MGItem *)item { [self openItem:item]; }
 - (NSMenu *)contextMenuForPanel:(MGPanel *)panel { return [self menuForPanel:panel]; }
 - (NSMenu *)bookmarksMenuForPanel:(MGPanel *)panel { return [self bookmarksFor:panel]; }
@@ -557,7 +650,7 @@ static void Fill(NSView *box, NSView *view) {
 - (void)toast:(NSString *)text { [self toast:text symbol:@"info.circle.fill" color:MGTheme.current.accent busy:NO]; }
 
 - (void)toast:(NSString *)text symbol:(NSString *)symbol color:(NSColor *)color busy:(BOOL)busy {
-    _toast.preferredMaxLayoutWidth = _toastBox.superview.bounds.size.width * 0.8 - 160;
+    _toast.preferredMaxLayoutWidth = MIN(ToastWidth, _toastBox.superview.bounds.size.width - 40) - 56 - (busy ? 100 : 0);
     _toast.stringValue = text;
     _toastIcon.image = MGSymbol(symbol, nil);
     _toastIcon.contentTintColor = color;

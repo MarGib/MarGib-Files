@@ -448,7 +448,7 @@ static NSArray<NSString *> *Between(NSString *from, NSString *to) { return from 
         MGGitDiff *diff = [MGGitDiff added:disk error:error];
         if (!diff || from) return diff;
         NSMutableArray *lines = [NSMutableArray array];
-        for (MGGitLine *line in diff.lines) [lines addObject:[MGGitLine kind:MGGitRemoved old:line.new new:0 text:line.text]];
+        for (MGDiffLine *line in diff.lines) [lines addObject:[MGDiffLine kind:MGLineRemoved old:line.new new:0 text:line.text]];
         diff.lines = lines;
         diff.sizeBefore = diff.sizeAfter;
         diff.sizeAfter = 0;

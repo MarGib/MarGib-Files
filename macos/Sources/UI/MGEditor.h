@@ -9,6 +9,10 @@
 + (void)open:(NSString *)path editing:(BOOL)editing failed:(void (^)(NSError *error))failed;
 /// Closes the window that shows this file for reading. NO when there is none.
 + (BOOL)closeReading:(NSString *)path;
+/// The window of a file, a line for it, and how a file is called that is only a copy.
++ (NSWindow *)windowOf:(NSString *)path;
++ (void)tell:(NSString *)text bad:(BOOL)bad about:(NSString *)path;
+@property (class, copy) NSString *(^titled)(NSString *path);
 /// NO when an editor with unsaved text wants to stay open.
 + (BOOL)allSaved;
 @end

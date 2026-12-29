@@ -1,0 +1,310 @@
+/* The colors are defined by the theme, under the names from src/core/theme.rs. */
+
+window, dialog { background: @chrome; color: @text; font-size: 13px; }
+window.dialog { background: @popup; }
+tooltip, tooltip.background { background: @popup; color: @text; border: 1px solid @control; border-radius: 7px; }
+tooltip label { font-size: 12px; padding: 1px 3px; }
+
+button {
+  background: none; border: none; box-shadow: none; outline: none; text-shadow: none;
+  color: @text; min-height: 0; min-width: 0; padding: 0; margin: 0; font-weight: normal;
+  transition: background-color 90ms;
+}
+button:disabled { opacity: 0.35; }
+separator { background: @border; min-height: 1px; min-width: 1px; }
+
+/* Title bar and menus */
+.titlebar { background: @chrome; border-bottom: 1px solid @border; min-height: 32px; padding: 0; }
+.menubar > button { padding: 4px 9px; margin: 0 1px; border-radius: 5px; }
+.menubar > button:hover, .menubar > button.open { background: @chrome_hover; }
+.windowbutton, .windowclose { min-width: 42px; min-height: 32px; color: @dim; }
+.windowbutton:hover { background: @chrome_hover; color: @text; }
+.windowclose:hover { background: #dc2626; color: #ffffff; }
+
+popover.menu > contents { background: @popup; border: 1px solid @control; border-radius: 9px; padding: 5px; box-shadow: 0 4px 14px alpha(black, 0.28); }
+.menurow { padding: 4px 9px 4px 6px; border-radius: 6px; min-width: 190px; }
+.menurow icon { color: inherit; }
+.menurow .symbol { margin: 0 9px 0 5px; }
+.menurow .keys { margin-left: 28px; font-size: 12px; color: @dim; }
+.menurow:focus, .menurow:hover, .menurow:active, .menurow.open { background: @selection; color: @selection_text; }
+/* Only its own keys: a submenu lies inside its row */
+.menurow:focus > * > .keys, .menurow:hover > * > .keys, .menurow.open > * > .keys { color: @selection_text; }
+popover.menu separator { margin: 4px 8px; background: @border; }
+
+/* Head and toolbar */
+.frame { padding: 0 10px 6px; background: @chrome; }
+.head { padding: 5px 0 6px; }
+.title { font-size: 16px; font-weight: 600; }
+.tool { min-width: 32px; min-height: 30px; border-radius: 7px; margin: 0 2px; }
+.tool:hover { background: @chrome_hover; }
+.tool:active { background: @selection_idle; }
+
+/* Panels */
+.card { background: @bg; border: 1px solid @border; border-radius: 10px; }
+.panel { padding: 8px; }
+.panel.active { border-color: @accent; box-shadow: 0 0 0 0.6px @accent; }
+.pathline { min-height: 30px; margin-bottom: 2px; }
+.small { font-size: 11px; color: @dim; }
+button.small { min-width: 28px; min-height: 26px; border-radius: 6px; color: @accent; font-size: 13px; }
+button.small:hover { background: @hover; }
+button.small:active { background: @selection_idle; }
+pathbar { margin: 0 4px 0 2px; font-size: 12.5px; }
+.foot { padding: 5px 4px 0; }
+.status { font-size: 11px; color: @dim; }
+filelist { outline: none; }
+
+.tabs { margin-bottom: 5px; }
+.tab { padding: 3px 4px 3px 10px; border-radius: 6px; margin-right: 4px; background: @surface; color: @dim; font-size: 12px; }
+.tab:hover { background: @hover; color: @text; }
+.tab.current { background: @selection_idle; color: @text; font-weight: 600; }
+.tabclose { min-width: 18px; min-height: 18px; border-radius: 5px; color: inherit; }
+.tabclose:hover { background: @bad; color: @bg; }
+
+/* Fields */
+entry.field {
+  background: @input; color: @text; border: 1px solid @control; border-radius: 6px;
+  min-height: 24px; padding: 1px 7px; font-size: 12.5px; box-shadow: none; outline: none; caret-color: @accent;
+}
+entry.field:focus-within { border-color: @accent; }
+entry.field selection { background: @selection; color: @selection_text; }
+entry.field.filter { margin: 0 2px 0 4px; }
+.dialogbody entry.field { min-height: 30px; }
+.mono, .prompt { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
+.commandline { margin-top: 6px; }
+.prompt { color: @accent; font-weight: bold; margin: 0 8px 0 4px; }
+
+.keybar { margin-top: 6px; }
+.key { min-height: 28px; border-radius: 6px; }
+.key:hover { background: @chrome_hover; }
+.key .cap { font-size: 11.5px; font-weight: 600; color: @dim; background: @chrome_hover; border-radius: 4px; padding: 1px 6px 2px; }
+.key .name { font-size: 12.5px; }
+.key.off { opacity: .45; }
+
+/* Sidebar */
+.sidebar { padding: 8px 6px; }
+.heading { font-size: 11px; font-weight: 600; color: @dim; margin: 10px 4px 3px 10px; }
+.heading:first-child { margin-top: 2px; }
+.place { padding: 5px 10px; border-radius: 7px; }
+.place:hover { background: @hover; }
+.place.current { background: @selection_idle; }
+.place .name { font-size: 12.5px; }
+.place icon { color: @accent; }
+progressbar trough { margin: 0; padding: 0; min-width: 20px; background: @border; min-height: 5px; border-radius: 3px; border: none; box-shadow: none; }
+progressbar progress { margin: 0; background: @accent; min-height: 5px; border-radius: 3px; border: none; box-shadow: none; }
+progressbar.full progress { background: @bad; }
+
+/* Copies under way */
+.queue { margin-top: 6px; padding: 6px 8px; }
+.queuetitle { font-size: 12px; font-weight: 600; color: @dim; }
+.job { background: @surface; border-radius: 7px; padding: 6px 8px 7px 10px; }
+.job > icon { color: @accent; }
+.jobtitle { font-size: 12px; font-weight: 600; }
+.percent { font-size: 12.5px; font-weight: 600; }
+.job.done > icon { color: @good; }
+.job.done progress { background: @good; }
+.job.paused > icon { color: @warn; }
+.job.paused progress { background: @warn; }
+.job.failed > icon { color: @bad; }
+.job.failed progress { background: @bad; }
+.job.failed .percent, .job.failed .small { color: @bad; }
+
+.toast {
+  background: @popup; color: @text; border: 1px solid @accent; border-radius: 9px; padding: 8px 13px; margin: 0 18px 68px 0;
+  font-size: 12px; font-weight: 600; box-shadow: 0 4px 14px alpha(black, 0.3);
+}
+
+/* Buttons with a text */
+.button, .chip, .step { background: @surface; border: 1px solid @control; border-radius: 6px; padding: 5px 14px; }
+.chip { padding: 2px 8px; font-size: 12px; }
+.step { padding: 2px 11px; }
+.button:hover, .chip:hover, .step:hover { background: @hover; }
+.chip:checked { background: @button; color: @button_text; border-color: @button; }
+.place .warn { color: @warn; font-size: 9px; }
+.chips { padding: 2px 6px 4px; }
+.primary { background: @button; color: @button_text; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }
+.primary:hover { background: @button_hover; }
+.danger { background: #b91c1c; color: #ffffff; border: 1px solid transparent; border-radius: 6px; padding: 5px 16px; font-weight: 600; }
+.danger:hover { background: #991b1b; }
+.button:focus-visible, .primary:focus-visible, .danger:focus-visible, .step:focus-visible, .link:focus-visible { outline: 2px solid @accent; outline-offset: 2px; }
+.link { color: @accent; padding: 3px 6px; border-radius: 6px; }
+.link:hover { background: @hover; }
+
+/* Photos from a phone */
+.notice { border: 1px solid @border; border-radius: 8px; padding: 9px 12px; background: @surface; }
+.notice.good { border-color: @good; }
+.notice label { color: @text; }
+.notice.good > icon { color: @good; }
+.notice.warn { border-color: @warn; }
+.notice.warn > icon { color: @warn; }
+.notice.bad { border-color: @bad; }
+.notice.bad > icon { color: @bad; }
+.notice.info > icon { color: @accent; }
+.strong { font-weight: 600; }
+.segments { border: 1px solid @control; border-radius: 6px; }
+.segment { padding: 4px 12px; border-radius: 5px; }
+.segment:hover { background: @hover; }
+.segment:checked { background: @button; color: @button_text; }
+.segment:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
+.place-field { background: @input; border: 1px solid @control; border-radius: 6px; padding: 4px 10px; min-height: 22px; }
+.place-field icon { color: @accent; }
+.groups { background: @bg; color: @text; }
+.groups > row { padding: 4px 11px; }
+.groups > row:hover { background: @hover; }
+.steps > .step-row { padding: 10px 12px; }
+.steps > .step-row:not(:first-child) { border-top: 1px solid @border; }
+.ring { min-width: 18px; min-height: 18px; border-radius: 11px; border: 2px solid @muted; }
+.ring.good { border-color: @good; color: @good; }
+.ring.now { border-color: @accent; }
+.ring.now > box { background: @accent; min-width: 8px; min-height: 8px; border-radius: 4px; }
+progressbar.work progress { background: @good; }
+
+/* Dialogs */
+.dialogbar { background: @chrome; border-bottom: 1px solid @border; min-height: 34px; padding: 0 5px; }
+.dialogtitle { font-weight: 600; }
+.dialogbody { padding: 16px 18px 16px; }
+.problem { color: @bad; }
+.good { color: @good; }
+.big { font-size: 20px; font-weight: 700; }
+.box { border: 1px solid @border; border-radius: 8px; background: @bg; }
+.table { padding: 8px 12px; }
+.tablehead { font-size: 11.5px; font-weight: 600; color: @dim; }
+.table .name { font-size: 12.5px; }
+.newer { font-size: 11px; color: @good; font-weight: 600; }
+.rows columnview { background: none; color: @text; font-size: 12.5px; }
+.rows columnview > header { background: @surface; border-bottom: 1px solid @border; }
+.rows columnview > header > button { padding: 5px 8px; font-size: 11.5px; font-weight: 600; color: @dim; border-radius: 0; }
+.rows columnview listview { background: none; }
+.rows columnview listview > row { padding: 0; outline: none; border: none; background: none; color: @text; }
+.rows columnview listview > row > cell { padding: 3px 8px; border: none; }
+.rows columnview listview > row:hover { background: @hover; }
+.rows columnview listview > row:selected { background: @selection; color: @selection_text; }
+/* What differs keeps its color when the row is selected */
+.rows columnview listview > row.changed, .rows columnview listview > row.changed:selected { background: @different; color: @text; }
+.rows columnview listview > row.left, .rows columnview listview > row.left:selected { background: @unique; color: @text; }
+.rows columnview listview > row.right, .rows columnview listview > row.right:selected { background: @newer; color: @text; }
+.rows columnview listview > row.changed:selected, .rows columnview listview > row.left:selected, .rows columnview listview > row.right:selected { font-weight: 700; }
+.code columnview { font-family: monospace; font-size: 12px; }
+.code columnview listview > row > cell { padding: 1px 6px; }
+checkbutton check { background: @input; border: 1px solid @muted; border-radius: 5px; min-width: 15px; min-height: 15px; box-shadow: none; color: @button_text; }
+checkbutton check:checked { background: @button; border-color: @button; }
+
+/* Settings */
+.settings { padding: 0; }
+.cards { padding: 4px 20px 18px; }
+.cardtitle { font-size: 12.5px; font-weight: 600; color: @dim; margin-top: 12px; }
+.settingscard { background: @surface; border: 1px solid @border; border-radius: 10px; padding: 2px 14px; }
+.settingsrow { min-height: 38px; }
+.themes { padding: 9px 0 8px; }
+.theme { padding: 4px 2px; border-radius: 9px; border: 2px solid transparent; }
+.theme:hover { background: @hover; }
+.theme:checked { border-color: @accent; background: @selection_idle; }
+.theme:focus-visible { outline: 1.5px dashed @accent; outline-offset: 1px; }
+.themename { font-size: 11px; }
+.sample { border-radius: 7px; box-shadow: 0 0 0 1px @control; }
+switch { background: @input; border: 1.3px solid @muted; border-radius: 11px; min-height: 18px; min-width: 38px; padding: 0; box-shadow: none; outline: none; }
+switch:checked { background: @button; border-color: @button; }
+switch > slider { background: @muted; border: none; box-shadow: none; min-width: 14px; min-height: 14px; margin: 2px; border-radius: 7px; }
+switch:checked > slider { background: @button_text; }
+switch image { color: transparent; }
+switch:focus-visible { outline: 2px solid @accent; outline-offset: 2px; }
+dropdown > button { background: @bg; border: 1px solid @control; border-radius: 6px; padding: 3px 9px; min-height: 22px; }
+dropdown > button:hover { background: @hover; }
+dropdown > button:focus-visible { border-color: @accent; }
+dropdown popover > contents { background: @popup; border: 1px solid @control; border-radius: 9px; padding: 4px; }
+dropdown listview { background: none; color: @text; }
+dropdown listview > row { padding: 4px 9px; border-radius: 6px; }
+dropdown listview > row:hover { background: @hover; }
+dropdown listview > row:selected { background: @selection_idle; color: @text; }
+
+/* Scroll bars */
+scrolledwindow { background: none; }
+scrollbar { background: none; border: none; }
+scrollbar trough { background: none; border: none; box-shadow: none; }
+scrollbar slider { background: @control; border: 3px solid transparent; background-clip: padding-box; border-radius: 8px; min-width: 6px; min-height: 6px; margin: 0; }
+scrollbar.vertical slider { min-height: 30px; }
+scrollbar.horizontal slider { min-width: 30px; }
+scrollbar slider:hover, scrollbar slider:active { background-color: @muted; }
+
+/* The frame of a window. A maximized one has no corners. */
+window.csd { border-radius: 11px; box-shadow: 0 3px 14px 2px alpha(black, 0.32), 0 0 0 1px @control; }
+window.csd .titlebar, window.csd .dialogbar { border-radius: 11px 11px 0 0; }
+window.csd .frame, window.csd .dialogbody { border-radius: 0 0 11px 11px; }
+window.solid-csd { box-shadow: none; border: 1px solid @control; border-radius: 0; padding: 0; margin: 0; }
+window.maximized, window.fullscreen, window.tiled { border-radius: 0; box-shadow: none; border: none; }
+window.maximized .titlebar, window.maximized .frame, window.fullscreen .titlebar, window.fullscreen .frame, window.tiled .titlebar, window.tiled .frame { border-radius: 0; }
+
+/* Preview and editor */
+.viewer .dialogbody { padding: 0; }
+textview.code { background: @bg; color: @text; caret-color: @text; font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; }
+textview.code text { background: none; color: @text; }
+textview.code text selection { background: @selection; color: @selection_text; }
+textview.code border { background: @surface; }
+.texttools { background: @chrome; border-bottom: 1px solid @border; padding: 5px 10px; }
+.texttools .button, .texttools .primary { margin-right: 8px; padding: 4px 12px; }
+.toggle { min-width: 30px; min-height: 28px; border-radius: 7px; margin: 0 1px; color: @dim; font-size: 12.5px; }
+.toggle:hover { background: @chrome_hover; }
+.toggle:checked { background: @selection_idle; color: @accent; box-shadow: inset 0 0 0 1px @control; }
+.findbar { background: @surface; border-bottom: 1px solid @border; padding: 7px 10px; }
+.findbar .status { margin-left: 8px; }
+entry.field.wrong { border-color: @bad; }
+.results { background: @bg; border-top: 1px solid @border; }
+.results listview { background: none; color: @text; }
+.results listview > row { padding: 2px 10px; }
+.results listview > row:hover { background: @hover; }
+.result { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
+.textstatus { background: @surface; border-top: 1px solid @border; padding: 3px 12px; min-height: 24px; }
+.statusbutton { font-size: 11px; color: @dim; padding: 2px 7px; border-radius: 5px; }
+.statusbutton:hover { background: @hover; color: @text; }
+.viewbar { background: @chrome; border-top: 1px solid @border; padding: 7px 12px; }
+.viewer .viewbar { border-radius: 0 0 11px 11px; }
+.picture { background: @bg; margin: 12px; }
+textview.paper, textview.paper text { background: white; color: black; caret-color: black; }
+.pages { background: @bg; }
+.page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
+.note { color: @dim; }
+.preview { padding: 10px 12px; }
+.previewtext { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 12.5px; }
+
+/* The player for films and music */
+.film { background: #000000; }
+.music { background: @bg; }
+.player .music > * { margin: 14px 18px 10px; }
+.deck { background: @surface; border-top: 1px solid @border; padding: 8px 16px 10px; }
+.film > .deck { background: alpha(@surface, 0.96); }
+.deck .button, .deck .primary { padding: 5px 10px; min-width: 20px; min-height: 20px; font-size: 12px; }
+.clock { font-size: 12px; font-feature-settings: "tnum"; }
+.say { font-size: 13px; }
+.subtitles { color: #ffffff; font-weight: 600; text-shadow: 0 1px 6px #000000, 0 0 3px #000000, 0 0 2px #000000; }
+scale { padding: 6px 8px; min-height: 16px; }
+scale trough { background: @control; border: none; border-radius: 3px; min-height: 5px; box-shadow: none; outline: none; }
+scale highlight { margin: 0; min-width: 0; background: @accent; border: none; border-radius: 3px; min-height: 5px; }
+scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border-radius: 8px; min-width: 16px; min-height: 14px; margin: -6px; box-shadow: 0 1px 3px alpha(black, 0.3); }
+
+/* A new version */
+.updatebar { background: alpha(@accent, 0.14); border: 1px solid alpha(@accent, 0.45); border-radius: 10px; padding: 4px 8px 4px 12px; margin: 0 0 7px; min-height: 28px; }
+.updatebar icon { color: @accent; }
+.updatebar .button, .updatebar .primary { padding: 3px 12px; }
+
+/* The manual */
+.manual { padding: 0; }
+.topics { background: @chrome; border-right: 1px solid @border; border-radius: 0 0 0 11px; padding: 12px 8px 8px 12px; }
+.topics .place { padding: 5px 9px; }
+.topics .place.current { background: @bg; box-shadow: inset 0 0 0 1px @border; }
+.page-of-manual { padding: 20px 30px 28px; }
+.topic { font-size: 23px; font-weight: 700; margin-bottom: 10px; }
+.said, .item, .fact, .tip { font-size: 13px; }
+.said { margin: 4px 0 6px; }
+.item { margin: 3px 0 3px 4px; }
+.item .mark { color: @accent; font-weight: 700; }
+.group { font-size: 14px; font-weight: 600; margin-top: 12px; }
+.facts { margin: 6px 0 10px; }
+.fact { padding: 7px 16px 7px 0; border-bottom: 1px solid @border; }
+.fact.meaning { color: @dim; padding-right: 0; }
+.tip { background: @surface; border-left: 3px solid @accent; border-radius: 0 8px 8px 0; padding: 9px 14px; margin: 8px 0 10px; }
+
+/* Servers */
+.sites { background: @bg; color: @text; }
+.sites > row { padding: 7px 11px; }
+.sites > row:hover { background: @hover; }
+.sites > row:selected { background: @selection_idle; color: @text; }
+.done { color: @good; }

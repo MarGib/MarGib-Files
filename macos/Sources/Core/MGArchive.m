@@ -127,18 +127,19 @@ static uint64_t LE(const uint8_t *p, int bytes) {
     return !failure;
 }
 
-+ (BOOL)unpack:(NSString *)zip entry:(NSString *)entry to:(NSString *)folder error:(NSError **)error {
++ (BOOL)unpack:(NSString *)zip entries:(NSArray<NSString *> *)entries to:(NSString *)folder error:(NSError **)error {
     if (![NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:error]) return NO;
     // bsdtar refuses "..", absolute paths and writing through symbolic links; -k keeps files that already exist.
     NSMutableArray *arguments = [@[@"-x", @"-k", @"-f", zip, @"-C", folder] mutableCopy];
-    if (entry) {
+    if (entries) [arguments addObject:@"--"];
+    for (NSString *entry in entries) {
         NSMutableString *literal = [NSMutableString string];
         for (NSUInteger i = 0; i < entry.length; i++) {
             unichar c = [entry characterAtIndex:i];
             if (c == '*' || c == '?' || c == '[' || c == ']' || c == '\\') [literal appendString:@"\\"];
             [literal appendFormat:@"%C", c];
         }
-        [arguments addObjectsFromArray:@[@"--", literal]];
+        [arguments addObject:literal];
     }
     MGProcess *p = [MGProcess run:@"/usr/bin/tar" arguments:arguments folder:nil input:nil];
     if (!p.status) return YES;

@@ -33,6 +33,11 @@ typedef NS_OPTIONS(uint8_t, MGAttributes) {
     BOOL inCloud;            // a file whose content is not on this Mac
     BOOL ignored;            // by Git
     uint8_t sign;            // MGSign, what Git says about it
+    BOOL broken;             // a link that leads nowhere
+    int mode;                // the rights of a file on a server, -1 when it does not tell
+    BOOL copied;             // a file of a phone that has a copy on a disk
+    id handle;               // what the space of this file knows it by, until the next list
+    NSString *leads;         // the path, when it is not the folder with the name
 }
 + (instancetype)itemWithName:(NSString *)name directory:(NSString *)directory folder:(BOOL)isFolder;
 /// Reads one file from disk; nil when it does not exist.

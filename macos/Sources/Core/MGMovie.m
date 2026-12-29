@@ -953,7 +953,7 @@ static void Collect(MGTrack *t, int fd) {
     for (MGTrack *t in tracks) { hasPictures |= t->media == MGMediaVideo; hasSounds |= t->media == MGMediaAudio && t->samples.count; }
     if (!ident || (hasPictures && !pictures) || (hasSounds && !sounds)) {
         NSString *codec = [missing hasPrefix:@"V_MPEG4/ISO/A"] ? @"MPEG-4 ASP (Xvid, DivX)" : missing.length > 2 ? [missing substringFromIndex:2] : nil;
-        return codec.length ? [NSString stringWithFormat:L(@"This film contains %@, which macOS cannot play."), codec] : L(@"This film is damaged or not complete.");
+        return codec.length ? [NSString stringWithFormat:L(@"This video contains %@, which macOS cannot play."), codec] : L(@"This video is damaged or not complete.");
     }
     NSMutableData *file = [NSMutableData data];
     Atom(file, "ftyp", ^{ [file appendBytes:"mp42\0\0\0\0mp42" length:12]; });

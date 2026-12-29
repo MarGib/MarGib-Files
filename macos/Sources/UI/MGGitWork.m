@@ -78,7 +78,7 @@ static NSString *ListOf(NSArray<MGGitFound *> *found) {
         case MGGitBusy: Say(window, error, L(@"Another program is using this repository now."), L(@"Try again in a moment."), again ? @[@[L(@"Try Again"), again]] : @[]); return;
         case MGGitLogin: {
             repo.refused = YES;
-            if (repo.look.address.kind == MGServerGitHub) { [self signInFor:repo in:window error:error again:again]; return; }
+            if (repo.look.address.kind == MGGitServerGitHub) { [self signInFor:repo in:window error:error again:again]; return; }
             NSString *command = @"git fetch", *server = repo.look.address.name;
             Say(window, error, server.length ? [NSString stringWithFormat:L(@"The server %@ did not let Git in."), server] : L(@"The server did not let Git in."), [NSString stringWithFormat:L(@"Sign in once in Terminal:\n\n%@"), command],
                 @[@[L(@"Copy the Command"), ^{ MGCopyText(command); }], terminal]);
@@ -155,7 +155,7 @@ static NSString *Commit(MGGit *git) { return [git status:@"" error:nil].commit; 
 
 + (BOOL)can:(MGGitAsk)what of:(MGGitRepo *)repo {
     if (!repo.look || repo.work) return NO;
-    if (what == MGGitAskServer) return repo.look.address.kind != MGServerNone;
+    if (what == MGGitAskServer) return repo.look.address.kind != MGGitServerNone;
     MGGitStatus *status = repo.status;
     // What waits is not known without trust. The command stays, and asks.
     if (!repo.hasServer) return NO;
