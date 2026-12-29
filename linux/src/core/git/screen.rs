@@ -24,11 +24,17 @@ pub struct Piece {
     pub look: Look,
 }
 
-/// Takes the output as it comes, and gives it on by lines.
+/// Makes text of the output as it comes, line by line.
 #[derive(Default)]
-pub struct Screen {
+pub struct Reader {
     line: Vec<u8>,
     look: Look,
+    pieces: Vec<Piece>,
+}
+
+/// The text that waits to be shown. Nothing slow happens in here, because the window takes from it while more is coming.
+#[derive(Default)]
+pub struct Screen {
     pieces: VecDeque<Piece>,
     size: usize,
     /// Something at the beginning was thrown away since the last [`Screen::take`]
@@ -36,27 +42,14 @@ pub struct Screen {
 }
 
 impl Screen {
-    pub fn add(&mut self, bytes: &[u8]) {
-        for part in bytes.split_inclusive(|b| *b == b'\n') {
-            let room = (LONGEST * 8).saturating_sub(self.line.len());
-            self.line.extend_from_slice(&part[..part.len().min(room)]);
-            if part.ends_with(b"\n") {
-                let line = std::mem::take(&mut self.line);
-                self.read(&line);
-                self.push("\n", Look::default());
-            }
-        }
+    pub fn add(&mut self, pieces: Vec<Piece>) {
+        self.size += pieces.iter().map(|p| p.text.len()).sum::<usize>();
+        self.pieces.extend(pieces);
         while self.size > MOST {
             let Some(old) = self.pieces.pop_front() else { break };
             self.size -= old.text.len();
             self.is_cut = true;
         }
-    }
-
-    /// The last line may have no end.
-    pub fn finish(&mut self) {
-        let line = std::mem::take(&mut self.line);
-        self.read(&line);
     }
 
     /// About so many bytes, and whether everything before them was lost.
@@ -73,18 +66,42 @@ impl Screen {
         (pieces, std::mem::take(&mut self.is_cut))
     }
 
-    pub fn is_empty(&self) -> bool {
-        self.pieces.is_empty()
+    /// So many bytes wait to be taken.
+    pub fn size(&self) -> usize {
+        self.size
+    }
+}
+
+impl Reader {
+    pub fn add(&mut self, bytes: &[u8]) -> Vec<Piece> {
+        for part in bytes.split_inclusive(|b| *b == b'\n') {
+            let room = (LONGEST * 8).saturating_sub(self.line.len());
+            self.line.extend_from_slice(&part[..part.len().min(room)]);
+            if part.ends_with(b"\n") {
+                let line = std::mem::take(&mut self.line);
+                self.read(&line);
+                // An end of a line has no color, and in the piece before it a long output needs far fewer of them
+                let look = self.pieces.last().map(|p| p.look).filter(|l| !l.is_reversed).unwrap_or_default();
+                self.push("\n", look);
+            }
+        }
+        std::mem::take(&mut self.pieces)
+    }
+
+    /// The last line may have no end.
+    pub fn finish(mut self) -> Vec<Piece> {
+        let line = std::mem::take(&mut self.line);
+        self.read(&line);
+        self.pieces
     }
 
     fn push(&mut self, text: &str, look: Look) {
         if text.is_empty() {
             return;
         }
-        self.size += text.len();
-        match self.pieces.back_mut().filter(|p| p.look == look && p.text.len() < 1 << 12) {
+        match self.pieces.last_mut().filter(|p| p.look == look && p.text.len() < 1 << 12) {
             Some(last) => last.text.push_str(text),
-            None => self.pieces.push_back(Piece { text: text.into(), look }),
+            None => self.pieces.push(Piece { text: text.into(), look }),
         }
     }
 
@@ -207,9 +224,9 @@ mod tests {
     use super::*;
 
     fn read(parts: &[&[u8]]) -> Vec<(String, Look)> {
-        let mut screen = Screen::default();
-        parts.iter().for_each(|p| screen.add(p));
-        screen.finish();
+        let (mut reader, mut screen) = (Reader::default(), Screen::default());
+        parts.iter().for_each(|p| screen.add(reader.add(p)));
+        screen.add(reader.finish());
         screen.take(usize::MAX).0.into_iter().map(|p| (p.text, p.look)).collect()
     }
 
@@ -221,10 +238,7 @@ mod tests {
     fn colors_are_read() {
         let yellow = Look { color: Some(3), ..Look::default() };
         let bold = Look { color: Some(2), is_bold: true, ..Look::default() };
-        assert_eq!(
-            read(&[b"\x1b[33mab", b"c\x1b[m d\x1b[1;32me\x1b[0m\n"]),
-            [("abc".into(), yellow), (" d".into(), Look::default()), ("e".into(), bold), ("\n".into(), Look::default())]
-        );
+        assert_eq!(read(&[b"\x1b[33mab", b"c\x1b[m d\x1b[1;32me\x1b[0m\n"]), [("abc".into(), yellow), (" d".into(), Look::default()), ("e\n".into(), bold)]);
         assert_eq!(
             read(&[b"\x1b[38;5;196mx\x1b[38;2;10;200;10my\x1b[48;5;1mz"]),
             [("x".into(), Look { color: Some(1), ..Look::default() }), ("yz".into(), Look { color: Some(2), ..Look::default() })]
@@ -243,13 +257,13 @@ mod tests {
 
     #[test]
     fn only_the_end_is_kept() {
-        let mut screen = Screen::default();
+        let (mut reader, mut screen) = (Reader::default(), Screen::default());
         for n in 0..200_000 {
-            screen.add(format!("line {n} with some more words in it\n").as_bytes());
+            screen.add(reader.add(format!("line {n} with some more words in it\n").as_bytes()));
         }
         assert!(screen.size <= MOST);
         let (pieces, is_cut) = screen.take(usize::MAX);
-        assert!(is_cut && screen.size == 0 && screen.is_empty());
+        assert!(is_cut && screen.size == 0 && screen.pieces.is_empty());
         assert!(pieces.last().unwrap().text.ends_with("line 199999 with some more words in it\n"));
     }
 }

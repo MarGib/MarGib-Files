@@ -12,7 +12,7 @@ use super::{label, set_tip};
 use gtk::prelude::*;
 use gtk::{gdk, glib, pango};
 use margib_core::git::losses::{Danger, Losses, MOST as MOST_COMMITS};
-use margib_core::git::screen::{Look, MOST as MOST_BYTES, Piece, Screen};
+use margib_core::git::screen::{Look, MOST as MOST_BYTES, Piece, Reader, Screen};
 use margib_core::git::suggest::{About, Kind, Known, Suggestion};
 use margib_core::git::typed::{self, Order, Unclear, Verdict, Why};
 use margib_core::git::{Problem, address, branches::Refs};
@@ -33,7 +33,9 @@ const HISTORY: &str = "git-line.txt";
 const PROGRAMS: &str = "git-programs.txt";
 const MOST_LINES: usize = 200;
 /// So much is shown at once, so that the window answers in between
-const AT_ONCE: usize = 1 << 17;
+const AT_ONCE: usize = 1 << 16;
+/// While more is coming than can be shown, only a little of it is, so that the window has time for the user
+const IN_FLOOD: usize = 1 << 13;
 
 type Run = Box<dyn Fn(&Rc<GitWindow>)>;
 
@@ -66,6 +68,8 @@ pub struct Line {
     /// The text comes from this program and asks for no suggestions
     is_set: Cell<bool>,
     is_running: Cell<bool>,
+    /// Counts what was shown, because a long output still comes in when the next command is there already
+    turn: Cell<u32>,
 }
 
 /// How a question about losses was answered.
@@ -136,6 +140,7 @@ impl Line {
             place: Default::default(),
             is_set: Default::default(),
             is_running: Default::default(),
+            turn: Default::default(),
         }
     }
 
@@ -193,6 +198,7 @@ impl Line {
     }
 
     fn show_pane(&self, command: &str) {
+        self.turn.set(self.turn.get() + 1);
         self.title.set_text(&format!("git {}", address::cleaned(command)));
         self.result.set_text("");
         self.note.set_visible(false);
@@ -210,7 +216,11 @@ impl Line {
     /// Adds what has come since the last time. Says whether there is more.
     fn show_output(&self, screen: &Mutex<Screen>) -> bool {
         let buffer = self.output.buffer();
-        let (pieces, is_cut) = screen.lock().unwrap().take(AT_ONCE);
+        let (pieces, is_cut) = {
+            let mut screen = screen.lock().unwrap();
+            let is_flood = self.is_running.get() && screen.size() > 4 * AT_ONCE;
+            screen.take(if is_flood { IN_FLOOD } else { AT_ONCE })
+        };
         if is_cut {
             buffer.set_text("");
             self.note.set_text(t("Only the last 5 MB are shown."));
@@ -238,7 +248,7 @@ impl Line {
             self.output.scroll_to_mark(&mark, 0.0, false, 0.0, 1.0);
             buffer.delete_mark(&mark);
         }
-        !screen.lock().unwrap().is_empty()
+        screen.lock().unwrap().size() > 0
     }
 
     fn tag(&self, look: Look) -> Option<gtk::TextTag> {
@@ -327,17 +337,12 @@ fn row(one: &Suggestion) -> gtk::Box {
     let name = gtk::Label::builder().label(&one.name).ellipsize(pango::EllipsizeMode::Middle).max_width_chars(46).css_classes(["mono"]).build();
     let found = pango::AttrList::new();
     if one.found.1 > one.found.0 {
-        let color = rgba(theme().color.warn);
-        let part = |c: f32| (c * 65535.0) as u16;
-        let mut mark = pango::AttrColor::new_background(part(color.red()), part(color.green()), part(color.blue()));
-        let mut faint = pango::AttrInt::new_background_alpha(part(0.4));
-        let (start, end) = (one.found.0 as u32, one.found.1 as u32);
-        mark.set_start_index(start);
-        mark.set_end_index(end);
-        faint.set_start_index(start);
-        faint.set_end_index(end);
-        found.insert(mark);
-        found.insert(faint);
+        // Seen on a chosen row too, in every theme
+        for mut mark in [pango::Attribute::from(pango::AttrInt::new_weight(pango::Weight::Bold)), pango::AttrInt::new_underline(pango::Underline::Single).into()] {
+            mark.set_start_index(one.found.0 as u32);
+            mark.set_end_index(one.found.1 as u32);
+            found.insert(mark);
+        }
     }
     name.set_attributes(Some(&found));
     line.append(&name);
@@ -516,7 +521,7 @@ impl GitWindow {
             line.refs.replace(Some(refs));
         }
         if let Some(status) = self.repo.status.borrow().as_ref()
-            && known.changed.len() != status.changes.len()
+            && !known.changed.iter().eq(status.changes.iter().map(|c| &c.path))
         {
             known.changed = Arc::new(status.changes.iter().map(|c| c.path.clone()).collect());
         }
@@ -844,6 +849,7 @@ impl GitWindow {
         let line = &self.line;
         let start = Instant::now();
         line.show_pane(&text);
+        let turn = line.turn.get();
         line.stop.set_visible(true);
         line.result.set_text(t("Running…"));
         line.is_running.set(true);
@@ -858,12 +864,17 @@ impl GitWindow {
         let (into, folder) = (screen.clone(), line.folder.borrow().clone());
         let run = move |r: &margib_core::git::Repository, cancel: &margib_core::Cancel| {
             let last = r.last_step()?;
-            let end = match r.run_typed(&order, &folder, agreed.as_ref(), cancel, &mut |part| into.lock().unwrap().add(part)) {
+            let mut reader = Reader::default();
+            let end = match r.run_typed(&order, &folder, agreed.as_ref(), cancel, &mut |part| {
+                let pieces = reader.add(part);
+                into.lock().unwrap().add(pieces);
+            }) {
                 // What gets lost is not what the user has seen any more
                 Err(Problem::ChangedMeanwhile(_)) => End::Changed,
                 Err(Problem::Cancelled) => End::Cancelled,
                 code => End::Code(code?),
             };
+            into.lock().unwrap().add(reader.finish());
             Ok((end, r.last_step()? != last))
         };
         let note = format!("git {}", text.split_whitespace().next().unwrap_or_default());
@@ -871,10 +882,6 @@ impl GitWindow {
         ticks.remove();
         line.is_running.set(false);
         line.stop.set_visible(false);
-        screen.lock().unwrap().finish();
-        while line.show_output(&screen) {
-            glib::timeout_future(Duration::from_millis(8)).await;
-        }
         let time = start.elapsed().as_secs_f64();
         let time = format!("{} s", decimal(if time < 10.0 { format!("{time:.2}") } else { format!("{time:.0}") }));
         // What went wrong before Git could begin was told in a window already
@@ -886,7 +893,11 @@ impl GitWindow {
             End::Changed => t("Something has changed in the meantime, so nothing was run. Run the command again.").into(),
         };
         line.result.set_text(&result);
-        if line.output.buffer().char_count() == 0 && end == End::Code(0) && !line.note.is_visible() {
+        let is_shown = || line.turn.get() == turn;
+        while is_shown() && line.show_output(&screen) {
+            glib::timeout_future(Duration::from_millis(8)).await;
+        }
+        if is_shown() && line.output.buffer().char_count() == 0 && end == End::Code(0) && !line.note.is_visible() {
             line.note.set_text(t("Done. Git has nothing to say about it."));
             line.note.set_visible(true);
         }
