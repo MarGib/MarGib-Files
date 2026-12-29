@@ -180,6 +180,14 @@ fn new_file(path: &Path, mode: u32) -> std::io::Result<File> {
     File::options().read(true).write(true).create_new(true).mode(mode).open(path)
 }
 
+/// Many FTP servers have no command for it. Then they decide on their own, and the contents are as good as with it.
+pub fn set_rights(file: &File, mode: u32) -> std::io::Result<()> {
+    match file.set_permissions(PermissionsExt::from_mode(mode & 0o7777)) {
+        Err(e) if matches!(Errno::from_io_error(&e), Some(Errno::OPNOTSUPP | Errno::NOSYS)) => Ok(()),
+        result => result,
+    }
+}
+
 /// How to copy one file.
 #[derive(Clone, Copy, Default)]
 pub struct Copy {
@@ -470,7 +478,7 @@ pub fn replace_whole(path: &Path, bytes: &[u8]) -> Result<()> {
             if (old.uid(), old.gid()) != file.metadata().map(|m| (m.uid(), m.gid()))? {
                 let _ = std::os::unix::fs::fchown(&file, Some(old.uid()), Some(old.gid()));
             }
-            file.set_permissions(PermissionsExt::from_mode(old.mode()))?;
+            set_rights(&file, old.mode())?;
         }
         file.sync_all()?;
         Ok(std::fs::rename(&part, path)?)

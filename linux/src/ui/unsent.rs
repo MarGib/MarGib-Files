@@ -84,24 +84,43 @@ impl App {
         let app = self.clone();
         spawn(async move {
             glib::timeout_future_seconds(2).await;
-            for draft in background(unsent::left).await {
+            let mut drafts = background(unsent::left).await;
+            drafts.reverse();
+            while let Some(draft) = drafts.pop() {
                 let (name, address) = (display_name(&draft.path), sites::address_of(&draft.path).unwrap_or_default());
-                let (window, content) = dialogs::frame(&app.window, t("Not saved on the server"), 540);
+                let (window, content) = dialogs::frame(&app.window, t("Not saved on the server"), 600);
                 window.set_modal(true);
                 let text = tf("“{0}” was changed on this computer, and the changes have not reached the server {1}.", &[&name, &sites::host_of(&address)]);
                 content.append(&dialogs::text(&text));
                 let (answer, receiver) = dialogs::Answer::new(&window);
-                let made = dialogs::buttons(&content, &answer, &[(t("Later"), "button", None), (t("Show the file"), "button", Some(false)), (t("Send"), "primary", Some(true))]);
+                let made = dialogs::buttons(
+                    &content,
+                    &answer,
+                    &[
+                        (t("Later"), "button", None),
+                        (t("Discard Changes"), "button", Some(What::Discard)),
+                        (t("Show the file"), "button", Some(What::Show)),
+                        (t("Send"), "primary", Some(What::Send)),
+                    ],
+                );
                 window.present();
-                made[2].grab_focus();
+                made[3].grab_focus();
                 match receiver.await {
-                    Ok(true) => {
+                    Ok(What::Send) => {
                         if app.send_draft(app.window.upcast_ref(), &Arc::new(draft)).await.is_some() {
                             app.toast(&tf("Saved on the server: {0}", &[&name]));
                             (0..2).for_each(|side| app.reload(side));
                         }
                     }
-                    Ok(false) => {
+                    Ok(What::Discard) => {
+                        let text = tf("Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is.", &[&name]);
+                        if dialogs::confirm_unlikely(&app.window, t("Discard Changes?"), &format!("{text}\n{}", t("This cannot be undone.")), t("Discard Changes")).await {
+                            background(move || draft.discard()).await;
+                        } else {
+                            drafts.push(draft);
+                        }
+                    }
+                    Ok(What::Show) => {
                         let file = draft.file();
                         let name = file.file_name().map(Into::into);
                         app.navigate_to(app.active(), file.parent().unwrap_or(&file), Cursor { name, row: None });
@@ -111,6 +130,13 @@ impl App {
             }
         });
     }
+}
+
+#[derive(Clone, Copy)]
+enum What {
+    Send,
+    Show,
+    Discard,
 }
 
 /// Somebody else changed the file on the server: true replaces it, false saves under another name. Enter does nothing.

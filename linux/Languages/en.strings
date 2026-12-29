@@ -167,6 +167,8 @@
 "differs inside: {0}" = "differs inside: {0}";
 "Dimensions" = "Dimensions";
 "Direction" = "Direction";
+"Discard Changes" = "Discard Changes";
+"Discard Changes?" = "Discard Changes?";
 "Disconnect" = "Disconnect";
 "Disconnected" = "Disconnected";
 "Disk of the Left Panel…" = "Disk of the Left Panel…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "The server asks for a password or a code.";
 "The server did not accept the user or the password." = "The server did not accept the user or the password.";
 "The server does not answer. Check the address, the port and the network." = "The server does not answer. Check the address, the port and the network.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS.";
 "The system could not install the new version." = "The system could not install the new version.";
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "You have one copy now.";
 "You have the newest version, {0}." = "You have the newest version, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "You have version {0}. Folders, tabs, theme and settings stay.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is.";
 "Your version stayed on the computer: {0}" = "Your version stayed on the computer: {0}";
 "Zoom" = "Zoom";
 "{0}   Esc cancels" = "{0}   Esc cancels";

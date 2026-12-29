@@ -167,6 +167,8 @@
 "differs inside: {0}" = "diversa all’interno: {0}";
 "Dimensions" = "Dimensioni";
 "Direction" = "Direzione";
+"Discard Changes" = "Scarta le modifiche";
+"Discard Changes?" = "Scartare le modifiche?";
 "Disconnect" = "Disconnetti";
 "Disconnected" = "Scollegato";
 "Disk of the Left Panel…" = "Disco del pannello sinistro…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Il server chiede una password o un codice.";
 "The server did not accept the user or the password." = "Il server non ha accettato l’utente o la password.";
 "The server does not answer. Check the address, the port and the network." = "Il server non risponde. Controlla indirizzo, porta e rete.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Il server non offre la cifratura. Nessuna password è stata inviata. Se vuoi collegarti senza cifratura, scegli FTP invece di FTPS.";
 "The system could not install the new version." = "Il sistema non è riuscito a installare la nuova versione.";
 "The system did not give permission to install the new version." = "Il sistema non ha autorizzato l’installazione della nuova versione.";
 "The system does not tell which folders of this server are links, so nothing was done." = "Il sistema non indica quali cartelle di questo server sono collegamenti, quindi non è stato fatto nulla.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Ora hai una copia.";
 "You have the newest version, {0}." = "Hai la versione più recente, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Hai la versione {0}. Cartelle, schede, tema e impostazioni restano.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Le tue modifiche a “{0}” verranno eliminate da questo computer. Il file sul server resta com’è.";
 "Your version stayed on the computer: {0}" = "La tua versione è rimasta sul computer: {0}";
 "Zoom" = "Ridimensiona";
 "{0}   Esc cancels" = "{0}   Esc annulla";

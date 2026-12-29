@@ -167,6 +167,8 @@
 "differs inside: {0}" = "różni się w środku: {0}";
 "Dimensions" = "Wymiary";
 "Direction" = "Kierunek";
+"Discard Changes" = "Odrzuć zmiany";
+"Discard Changes?" = "Odrzucić zmiany?";
 "Disconnect" = "Rozłącz";
 "Disconnected" = "Odłączono";
 "Disk of the Left Panel…" = "Dysk lewego panelu…";
@@ -679,6 +681,7 @@
 "The server asks for a password or a code." = "Serwer pyta o hasło lub kod.";
 "The server did not accept the user or the password." = "Serwer nie przyjął użytkownika lub hasła.";
 "The server does not answer. Check the address, the port and the network." = "Serwer nie odpowiada. Sprawdź adres, port i sieć.";
+"The server does not offer encryption. No password was sent. If you want to connect without encryption, choose FTP instead of FTPS." = "Serwer nie obsługuje szyfrowania. Hasło nie zostało wysłane. Jeśli chcesz połączyć się bez szyfrowania, wybierz FTP zamiast FTPS.";
 "The system could not install the new version." = "Systemowi nie udało się zainstalować nowej wersji.";
 "The system did not give permission to install the new version." = "System nie zezwolił na instalację nowej wersji.";
 "The system does not tell which folders of this server are links, so nothing was done." = "System nie mówi, które foldery tego serwera są dowiązaniami, więc nic nie zostało zrobione.";
@@ -781,6 +784,7 @@
 "You have one copy now." = "Masz teraz jedną kopię.";
 "You have the newest version, {0}." = "Masz najnowszą wersję, {0}.";
 "You have version {0}. Folders, tabs, theme and settings stay." = "Masz wersję {0}. Foldery, karty, motyw i ustawienia zostaną.";
+"Your changes to “{0}” will be deleted from this computer. The file on the server stays as it is." = "Twoje zmiany w pliku „{0}” zostaną usunięte z tego komputera. Plik na serwerze zostaje taki, jaki jest.";
 "Your version stayed on the computer: {0}" = "Twoja wersja została na komputerze: {0}";
 "Zoom" = "Powiększ";
 "{0}   Esc cancels" = "{0}   Esc przerywa";
