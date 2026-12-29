@@ -36,6 +36,21 @@ pub fn read(path: &Path) -> Result<Vec<(String, String)>> {
     Ok(list)
 }
 
+/// Year, month, day, hour, minute and second on the clock of the camera, from the beginning of a photo.
+pub fn taken(bytes: &[u8]) -> Option<[i32; 6]> {
+    let tiff = Tiff::of(find(bytes)?);
+    let first = tiff.number(4, 4)? as usize;
+    let more = tiff.entries(first).find(|e| e.0 == 0x8769).and_then(|e| tiff.number(e.1 + 8, 4))?;
+    let entry = tiff.entries(more as usize).find(|e| e.0 == 0x9003)?.1;
+    let Value::Text(text) = tiff.value(entry)? else { return None };
+    let mut numbers = text.split([':', ' ', '-']).map(str::parse);
+    let mut all = [0; 6];
+    for one in &mut all {
+        *one = numbers.next()?.ok()?;
+    }
+    Some(all)
+}
+
 /// The data are a small TIFF file, in a TIFF by itself, and in other pictures behind the word "Exif".
 fn find(bytes: &[u8]) -> Option<&[u8]> {
     let is_start = |b: &[u8]| b.starts_with(b"II*\0") || b.starts_with(b"MM\0*");
@@ -55,7 +70,11 @@ enum Value {
     Number(f64),
 }
 
-impl Tiff<'_> {
+impl<'a> Tiff<'a> {
+    fn of(bytes: &'a [u8]) -> Self {
+        Tiff { bytes, is_big_first: bytes[0] == b'M' }
+    }
+
     fn number(&self, at: usize, size: usize) -> Option<u32> {
         let bytes = self.bytes.get(at..at.checked_add(size)?)?;
         let add = |all: u32, b: &u8| all << 8 | u32::from(*b);
@@ -113,7 +132,7 @@ impl Tiff<'_> {
 
 fn photo(bytes: &[u8]) -> Vec<(String, String)> {
     let Some(bytes) = find(bytes) else { return Vec::new() };
-    let tiff = Tiff { bytes, is_big_first: bytes[0] == b'M' };
+    let tiff = Tiff::of(bytes);
     let Some(first) = tiff.number(4, 4) else { return Vec::new() };
     let mut entries: Vec<(u32, usize)> = tiff.entries(first as usize).collect();
     if let Some(Value::Number(more)) = entries.iter().find(|e| e.0 == 0x8769).and_then(|e| tiff.value(e.1)) {

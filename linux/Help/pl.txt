@@ -62,7 +62,9 @@ Każdy przycisk na górze robi to samo co polecenie w menu. Przytrzymaj nad nim 
 ^newTab: | Kolejny folder w tym samym panelu.
 ^nextTab: | Pokazuje następną kartę.
 ^previousTab: | Pokazuje poprzednią kartę.
-^closeTab: | Zamyka kartę.
+^closeTab: | Zamyka kartę. To samo robi ✕ na karcie i środkowy przycisk myszy.
+^closeOtherTabs: | Zostawia otwartą tylko tę kartę.
+^reopenTab: | Przywraca kartę zamkniętą jako ostatnią.
 ^refresh: | Czyta folder od nowa. Zwykle zmiany pojawiają się same.
 ^toggleFlat: | Pokazuje wszystkie pliki ze wszystkich podfolderów na jednej liście. Razem z filtrem znajdzie na przykład największy film na dysku.
 ^revealInFinder: | Pokazuje plik w Plikach, menedżerze plików Ubuntu.
@@ -158,14 +160,19 @@ Jedno okno pokazuje wszystkie pliki obecne po obu stronach, z datą i rozmiarem,
 
 == Zdjęcia i chmura
 # phone Zdjęcia z telefonu
-1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie zdjęć (PTP)”.
-2. Wybierz [Photos from a Phone…] albo kliknij telefon w pasku bocznym.
-3. Wybierz folder i, jeśli chcesz, [A folder for every month].
-4. Kliknij [Copy].
+1. Podłącz telefon kablem. **iPhone:** odblokuj go i stuknij „Zaufaj”. **Android:** w powiadomieniu o USB wybierz „Przesyłanie plików”.
+2. Wybierz [Photos from a Phone…] albo kliknij „Import zdjęć” w pasku bocznym.
+3. Wybierz, co skopiować, folder docelowy i [Folder layout].
+4. Kliknij [Copy and verify]. Z telefonu nic nie znika.
 ^photosFromPhone: | Kopiuje oryginały z telefonu lub aparatu.
+- Kliknij telefon w pasku bocznym, żeby otworzyć go w panelu jak dysk. `Spacja` pokazuje plik, a `F5` kopiuje go do drugiego panelu. Zielony znaczek w folderze „Wszystkie zdjęcia i filmy” oznacza, że kopia jest nadal na komputerze.
 - Zdjęcia, które już są w folderze, zostają pominięte, więc import można powtarzać w każdej chwili.
 - Gdy kabel się poluzuje lub telefon się zablokuje, kopiowanie czeka i rusza od środka tego samego pliku.
-- Na końcu widzisz, których plików nie udało się skopiować i dlaczego.
+- Tak samo jest z dyskiem na kopie: podłącz go ponownie, a kopiowanie ruszy dalej samo. Po zaniku prądu program wznawia pracę przy następnym uruchomieniu i na nowo odczytuje wszystko, co już skopiował.
+- Okno można ukryć, a program zamknąć. Kopiowanie rusza od miejsca, w którym stanęło: kliknij [Finish] w pasku bocznym.
+- Po skopiowaniu każdy plik jest jeszcze raz czytany z dysku i porównywany z tym, co wysłał telefon. [Show the report] pokazuje każdy plik, także te, których nie udało się skopiować, i dlaczego.
+@deletes - Po skopiowaniu decydujesz, co z plikami w telefonie. Na początku zawsze zaznaczone jest [Keep on the phone]. [Delete files with a verified copy from the phone] pokazuje, ile jest plików, i pyta jeszcze raz. Usunięte pliki nie trafiają do kosza telefonu.
+@deletes - `F6` kopiuje pliki z telefonu, sprawdza kopie i dopiero wtedy pyta, czy je usunąć. Działa z telefonami z Androidem ustawionymi na „Przesyłanie plików” i tylko wtedy, gdy kopia jest na dysku tego komputera, a nie na serwerze lub w folderze chmury.
 - iPhone przerabia zdjęcia dla komputerów. Aby dostać oryginały, które kopiują się też szybciej, wybierz „Zachowaj oryginały” w Ustawieniach › Aplikacje › Zdjęcia, w części o przesyłaniu na Maca lub PC.
 > Przy włączonych Zdjęciach iCloud część oryginałów jest tylko w iCloud i nie da się ich odczytać przez kabel. Pobierz je najpierw na telefonie.
 
@@ -268,7 +275,7 @@ Aplikacja sama szuka nowej wersji, przy uruchomieniu i potem co kilka godzin. Gd
 **Folder jest pusty albo nie da się go odczytać.** Komunikat w panelu mówi dlaczego. Foldery innych użytkowników i systemu są dostępne tylko dla administratora.
 **Klawisze F zmieniają głośność lub jasność.** Przytrzymaj `Fn`. W wielu laptopach `Fn+Esc` przełącza te klawisze na stałe.
 **Plik został zastąpiony lub usunięty przez pomyłkę.** Naciśnij {undo:} albo zajrzyj do Kosza.
-**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie zdjęć (PTP)”. Spróbuj innego kabla, bo niektóre tylko ładują.
+**Nie widać telefonu.** Odblokuj go i stuknij „Zaufaj”; na Androidzie wybierz „Przesyłanie plików”. Spróbuj innego kabla, bo niektóre tylko ładują.
 **Film się nie odtwarza.** Dodaj kodeki poleceniem, które pokazuje odtwarzacz, albo użyj przycisku, który otwiera film w innym programie.
 **Nie ma napisów.** Umieść je obok filmu z tą samą nazwą albo naciśnij `C` w odtwarzaczu.
 **Czy aplikacja wysyła jakieś dane?** Nie. Nie ma konta ani śledzenia. Pyta tylko GitHuba, czy jest nowa wersja, i można to wyłączyć. Poza tym łączy się wyłącznie z serwerami, które sam wpiszesz.

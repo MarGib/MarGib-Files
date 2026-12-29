@@ -62,7 +62,9 @@ Ogni pulsante in alto fa lo stesso di un comando nei menu. Tieni il puntatore so
 ^newTab: | Un’altra cartella nello stesso pannello.
 ^nextTab: | Mostra la scheda successiva.
 ^previousTab: | Mostra la scheda precedente.
-^closeTab: | Chiude la scheda.
+^closeTab: | Chiude la scheda. Lo stesso fanno la ✕ sulla scheda e il tasto centrale del mouse.
+^closeOtherTabs: | Lascia aperta solo questa scheda.
+^reopenTab: | Riapre l’ultima scheda chiusa.
 ^refresh: | Rilegge la cartella. Di solito le modifiche appaiono da sole.
 ^toggleFlat: | Mostra in un unico elenco tutti i file di tutte le sottocartelle. Insieme al filtro trova, per esempio, il film più grande di un disco.
 ^revealInFinder: | Mostra il file in File, il gestore di file di Ubuntu.
@@ -158,14 +160,19 @@ Una sola finestra mostra tutti i file presenti su entrambi i lati, con data e di
 
 == Foto e cloud
 # phone Foto da un telefono
-1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento foto (PTP)”.
-2. Scegli [Photos from a Phone…] o fai clic sul telefono nella barra laterale.
-3. Scegli la cartella e, se vuoi, [A folder for every month].
-4. Fai clic su [Copy].
+1. Collega il telefono con un cavo. **iPhone:** sbloccalo e tocca “Autorizza”. **Android:** nella notifica USB scegli “Trasferimento file”.
+2. Scegli [Photos from a Phone…] o fai clic su “Importa foto” nella barra laterale.
+3. Scegli che cosa copiare, la cartella di destinazione e [Folder layout].
+4. Fai clic su [Copy and verify]. Dal telefono non sparisce nulla.
 ^photosFromPhone: | Copia gli originali da un telefono o una fotocamera.
+- Fai clic sul telefono nella barra laterale per aprirlo nel pannello come un disco. `Spazio` mostra un file e `F5` lo copia nell’altro pannello. Un segno di spunta verde in “Tutte le foto e i video” significa che la copia è ancora sul computer.
 - Le foto già presenti nella cartella vengono saltate, quindi puoi ripetere l’importazione quando vuoi.
 - Se il cavo si stacca o il telefono si blocca, la copia aspetta e riprende a metà dello stesso file.
-- Alla fine vedi quali file non è stato possibile copiare e perché.
+- Lo stesso vale per il disco con le copie: ricollegalo e la copia prosegue da sola. Dopo un’interruzione di corrente l’app riprende al prossimo avvio e rilegge tutto ciò che aveva già copiato.
+- Puoi nascondere la finestra o chiudere il programma. La copia riprende da dove si era fermata: fai clic su [Finish] nella barra laterale.
+- Dopo la copia ogni file viene riletto dal disco e confrontato con ciò che ha inviato il telefono. [Show the report] elenca ogni file, anche quelli non copiati, e il motivo.
+@deletes - Dopo la copia decidi che cosa fare dei file sul telefono. All’inizio è sempre scelto [Keep on the phone]. [Delete files with a verified copy from the phone] mostra quanti sono i file e chiede ancora una volta. I file eliminati non vanno nel cestino del telefono.
+@deletes - `F6` copia i file dal telefono, verifica le copie e solo allora chiede se eliminarli. Funziona con i telefoni Android impostati su “Trasferimento file” e solo quando la copia è su un disco di questo computer, non su un server o in una cartella cloud.
 - Un iPhone converte le foto per i computer. Per gli originali, che si copiano anche più in fretta, scegli “Mantieni originali” in Impostazioni › App › Foto, per il trasferimento su Mac o PC.
 > Con Foto di iCloud alcuni originali sono solo in iCloud e non si possono leggere via cavo. Scaricali prima sul telefono.
 
@@ -268,7 +275,7 @@ L’app cerca da sola una nuova versione, all’apertura e poi ogni poche ore. Q
 **Una cartella è vuota o non si può leggere.** Il messaggio nel pannello dice perché. Le cartelle di altri utenti e del sistema sono aperte solo all’amministratore.
 **I tasti F cambiano volume o luminosità.** Tieni premuto `Fn`. Su molti portatili `Fn+Esc` cambia i tasti in modo permanente.
 **Un file è stato sostituito o eliminato per errore.** Premi {undo:} o guarda nel Cestino.
-**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento foto (PTP)”. Prova un altro cavo, perché alcuni servono solo a caricare.
+**Il telefono non compare.** Sbloccalo e tocca “Autorizza”; su Android scegli “Trasferimento file”. Prova un altro cavo, perché alcuni servono solo a caricare.
 **Un film non parte.** Aggiungi i codec con il comando mostrato dal lettore, oppure usa il suo pulsante che apre il film in un’altra app.
 **I sottotitoli non appaiono.** Mettili accanto al film con lo stesso nome, oppure premi `C` nel lettore.
 **L’app invia dati?** No. Non ha account né tracciamento. Chiede solo a GitHub se c’è una nuova versione, e puoi disattivarlo. Per il resto si collega solo ai server che indichi tu.

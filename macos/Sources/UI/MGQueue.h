@@ -5,6 +5,8 @@
 @interface MGQueue : NSStackView
 /// A job that is over at once gets no line; `finishedQuickly` is told instead.
 - (void)add:(MGJob *)job;
+/// Jobs that have not ended.
+@property (readonly) NSUInteger running;
 @property (copy) void (^finishedQuickly)(MGJob *job);
 @property (readonly) BOOL busy;
 - (void)cancelAll;

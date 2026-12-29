@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 pub struct Mount {
     pub point: PathBuf,
+    /// The device, or the address of a server
+    pub source: PathBuf,
     pub kind: String,
     pub read_only: bool,
 }
@@ -19,7 +21,7 @@ impl Mount {
     }
 }
 
-fn mounts() -> Vec<Mount> {
+pub fn mounts() -> Vec<Mount> {
     let list = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
     list.split(|b| *b == b'\n').filter_map(mount).collect()
 }
@@ -29,9 +31,16 @@ fn mount(line: &[u8]) -> Option<Mount> {
     let mut words = line.split(|b| *b == b' ');
     let point = words.nth(4)?;
     let options = words.next()?;
-    let kind = words.skip_while(|w| *w != b"-").nth(1)?;
-    let mut path = Vec::with_capacity(point.len());
-    let mut rest = point;
+    let mut words = words.skip_while(|w| *w != b"-").skip(1);
+    let (kind, source) = (words.next()?, words.next()?);
+    let read_only = options.split(|b| *b == b',').any(|o| o == b"ro");
+    Some(Mount { point: unescaped(point), source: unescaped(source), kind: String::from_utf8_lossy(kind).into_owned(), read_only })
+}
+
+/// The kernel writes a space in a path as `\040`.
+fn unescaped(text: &[u8]) -> PathBuf {
+    let mut path = Vec::with_capacity(text.len());
+    let mut rest = text;
     while let Some((first, after)) = rest.split_first() {
         let code = after.get(..3).and_then(|c| u8::from_str_radix(std::str::from_utf8(c).ok()?, 8).ok());
         match (first, code) {
@@ -45,7 +54,7 @@ fn mount(line: &[u8]) -> Option<Mount> {
             }
         }
     }
-    Some(Mount { point: OsString::from_vec(path).into(), kind: String::from_utf8_lossy(kind).into_owned(), read_only: options.split(|b| *b == b',').any(|o| o == b"ro") })
+    OsString::from_vec(path).into()
 }
 
 /// The disk that holds a path. Asks only the kernel, so a server that does not answer cannot stop it.
@@ -61,6 +70,9 @@ fn last_mount<'a>(mounts: &'a [Mount], path: &Path) -> Option<&'a Mount> {
 /// Not a server or a phone. A link on the way may lead to one; links are read one by one, and only on disks in this computer.
 pub fn is_near(path: &Path) -> bool {
     const MOST_LINKS: usize = 40;
+    if !path.is_absolute() {
+        return false;
+    }
     let mounts = mounts();
     let is_far = |path: &Path| last_mount(&mounts, path).is_none_or(Mount::is_away);
     let mut rest: Vec<OsString> = path.components().rev().map(|c| c.as_os_str().to_os_string()).collect();
@@ -84,6 +96,15 @@ pub fn is_near(path: &Path) -> bool {
         }
     }
     true
+}
+
+/// Folders of programs that keep files in a cloud
+pub const CLOUDS: [&str; 5] = ["OneDrive", "Google Drive", "Dropbox", "Nextcloud", "MEGA"];
+
+/// Whether a cloud looks after the path. Second accounts add something to the name: `Dropbox (Work)`.
+pub fn is_cloud(path: &Path) -> bool {
+    let has = |name: &str| CLOUDS.iter().any(|c| name.strip_prefix(c).is_some_and(|rest| !rest.starts_with(char::is_alphabetic)));
+    path.components().any(|c| c.as_os_str().to_str().is_some_and(has))
 }
 
 /// Whether there is a folder. For servers it is believed, because they may not answer.

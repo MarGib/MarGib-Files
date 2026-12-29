@@ -409,3 +409,31 @@ fn files_of_one_name_from_different_folders_all_stay() {
         }
     }
 }
+
+#[test]
+fn folders_of_one_name_from_different_places_stay_apart() {
+    for moves in [false, true] {
+        for has_old in [false, true] {
+            for choice in [Choice::Replace, Choice::Skip, Choice::KeepBoth] {
+                let p = place("twice-folders");
+                for (folder, text) in [("a", "1"), ("b", "2"), ("c", "3")] {
+                    p.write(&format!("{folder}/D/x"), text);
+                }
+                fs::create_dir_all(p.path("to")).unwrap();
+                if has_old {
+                    p.write("to/D/x", "old");
+                }
+                let errors = transfer(&["a/D", "b/D", "c/D"].map(|f| p.path(f)), &p.path("to"), moves, choice);
+                let about = format!("{choice:?}, moves: {moves}, old: {has_old}");
+                assert_eq!(errors, [""; 0], "{about}");
+                // Only the first one joins the folder that was there
+                assert_eq!(p.read("to/D/x"), if has_old && choice != Choice::Replace { "old" } else { "1" }, "{about}");
+                assert_eq!((p.read("to/D (1)/x"), p.read("to/D (2)/x")), ("2".into(), "3".into()), "{about}");
+                if has_old && choice == Choice::KeepBoth {
+                    assert_eq!(p.read("to/D/x (1)"), "1");
+                }
+                assert_eq!(p.path("b/D").exists(), !moves, "{about}");
+            }
+        }
+    }
+}

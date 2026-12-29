@@ -1,0 +1,581 @@
+[
+ {
+  "name": "wszystko się zgadza",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "wolno"
+ },
+ {
+  "name": "route_is_cable_mtp: nie",
+  "in": {
+   "route_is_cable_mtp": false,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "droga"
+ },
+ {
+  "name": "route_is_cable_mtp: nie wiadomo",
+  "in": {
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "droga"
+ },
+ {
+  "name": "platform_can_delete: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": false,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "system"
+ },
+ {
+  "name": "platform_can_delete: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "system"
+ },
+ {
+  "name": "icloud_off: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": false,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "icloud"
+ },
+ {
+  "name": "icloud_off: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "icloud"
+ },
+ {
+  "name": "target_is_local_disk: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": false,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "cel"
+ },
+ {
+  "name": "target_is_local_disk: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "cel"
+ },
+ {
+  "name": "target_connected: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": false,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "dysk-odlaczony"
+ },
+ {
+  "name": "target_connected: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "dysk-odlaczony"
+ },
+ {
+  "name": "copy_hash_from_phone_bytes: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": false,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "brak-sumy-z-telefonu"
+ },
+ {
+  "name": "copy_hash_from_phone_bytes: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "brak-sumy-z-telefonu"
+ },
+ {
+  "name": "copy_reread_uncached: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": false,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-niesprawdzona"
+ },
+ {
+  "name": "copy_reread_uncached: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-niesprawdzona"
+ },
+ {
+  "name": "hashes_equal: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": false,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-inna"
+ },
+ {
+  "name": "hashes_equal: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-inna"
+ },
+ {
+  "name": "copy_unchanged_since_check: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": false,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-zmieniona"
+ },
+ {
+  "name": "copy_unchanged_since_check: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "kopia-zmieniona"
+ },
+ {
+  "name": "phone_size_same: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": false,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "telefon-zmieniony"
+ },
+ {
+  "name": "phone_size_same: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "telefon-zmieniony"
+ },
+ {
+  "name": "phone_date_same: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": false,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "telefon-zmieniony"
+ },
+ {
+  "name": "phone_date_same: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "telefon-zmieniony"
+ },
+ {
+  "name": "one_object_with_path: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": false,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "niejednoznaczny"
+ },
+ {
+  "name": "one_object_with_path: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "niejednoznaczny"
+ },
+ {
+  "name": "unit_complete: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": false,
+   "confirmed_in_this_run": true
+  },
+  "expect": "para"
+ },
+ {
+  "name": "unit_complete: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "confirmed_in_this_run": true
+  },
+  "expect": "para"
+ },
+ {
+  "name": "confirmed_in_this_run: nie",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true,
+   "confirmed_in_this_run": false
+  },
+  "expect": "brak-zgody"
+ },
+ {
+  "name": "confirmed_in_this_run: nie wiadomo",
+  "in": {
+   "route_is_cable_mtp": true,
+   "platform_can_delete": true,
+   "icloud_off": true,
+   "target_is_local_disk": true,
+   "target_connected": true,
+   "copy_hash_from_phone_bytes": true,
+   "copy_reread_uncached": true,
+   "hashes_equal": true,
+   "copy_unchanged_since_check": true,
+   "phone_size_same": true,
+   "phone_date_same": true,
+   "one_object_with_path": true,
+   "unit_complete": true
+  },
+  "expect": "brak-zgody"
+ },
+ {
+  "name": "pusty opis",
+  "in": {},
+  "expect": "droga"
+ },
+ {
+  "name": "zgadza się tylko rozmiar",
+  "in": {
+   "phone_size_same": true,
+   "route_is_cable_mtp": true
+  },
+  "expect": "system"
+ }
+]

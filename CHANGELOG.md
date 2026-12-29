@@ -22,14 +22,43 @@ What a user notices in each version. Downloads: [Releases](https://github.com/Ma
 
 ## 3.2.3
 
+### On all systems
+
+- **Photos from a phone have a window of their own.** Choose folders, dates and the target, and see at once whether everything fits. Copying runs in the background.
+- **Every copy from a phone is verified.** It is read again from the disk and compared with what the phone sent. A report lists each file, also those that could not be copied, and why.
+- **Copying from a phone survives any interruption:** a pulled cable, a missing disk, a closed program or a power cut. It goes on in the middle of the same file. A list of files that the phone gave only in part, or empty, is asked for again and never taken for the truth.
+- **A phone opens in a panel like a disk,** with its folders and with all photos and films in one list with filters. `Space` shows a file and `F5` copies it to the other panel, with the same verification.
+- **Nothing on the phone is deleted or changed.** This version only copies.
+- **The list of disks** next to the path marks the disk of the panel and shows current free space.
+- **Tabs** close with a cross, the middle mouse button or a menu, which can also close the others and open again the one closed last.
+- Files with the same name that come from different folders and are copied together all stay, also on servers. The next one gets a number, as in "report (1).pdf".
+
+### macOS
+
+- The disk button is new in the panels, also with `⌥F1` and `⌥F2`.
+- **Updates keep the access to your folders.** After the update to this version macOS asks once more, and then no longer.
+- Cut, Copy and Paste are in the menu of a file, and Music and Movies in the sidebar. Colored icons and the command line are on from the first start, unless you chose otherwise.
+
 ### Windows
 
-- **A phone opens in a panel like a disk.** Files can be looked at and copied, and all photos and films are shown in one list with the largest at the top.
-- **Copies from a phone are verified.** Every file is read again from the disk and compared with what the phone sent. Copying continues by itself after a pulled cable, a missing disk, a closed program or a power cut.
-- This version only copies from phones: it deletes and changes nothing on them.
-- The list of disks opens in the panel whose button was clicked.
-- `Shift+Space` marks a file and moves on, and `+`, `-` and `*` of the main keyboard select files by a pattern or invert the selection.
+- `Shift+Space` marks a file and moves on. `+`, `−` and `*` work on every keyboard, also without a number pad.
+- When Windows cannot show a HEVC film or a HEIC photo, the app says what is missing, and opens the file by itself once it is installed.
 - A new list of checksums no longer replaces the one that is already in the folder.
+- The list of disks opens in the panel whose button was clicked.
+
+### Ubuntu
+
+- A new file opens in the editor at once.
+- Scroll bars are thin.
+
+### Known limits
+
+- Copying from a phone was tested with a real Android phone (Samsung Galaxy S25 Ultra) on Windows. On macOS and Ubuntu it was tested only with simulated phones so far, and on no system yet with a real iPhone.
+- On macOS an Android phone shows only the photos and films in its folders DCIM and Pictures.
+
+### Known issues
+
+- **Synchronize Folders** and **Compare Panels** do not look into subfolders that exist on both sides. When only files inside them differ, the app wrongly says that both sides have the same files. Open such a subfolder in both panels and compare it there. Earlier versions do the same, on all systems. The correction is planned for 3.2.4.
 
 ## 3.2.2
 

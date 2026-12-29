@@ -61,12 +61,15 @@ Each button at the top does the same as a command in the menus. Hold the pointer
 ^goHome: | Opens your home folder.
 ^editPath: | Type or paste a path and press `↩`.
 ^switchPanel: | Makes the other panel active.
+^leftDisk: | Lists all disks for the left panel, also when the sidebar is hidden.
+^rightDisk: | The same for the right panel.
 ^sameFolder: | Opens this folder in the other panel as well.
 ^swapPanels: | The left panel becomes the right one.
 ^newTab: | Another folder in the same panel.
 ^nextTab: | Shows the next tab.
 ^previousTab: | Shows the previous tab.
-^closeTab: | Closes the tab.
+^closeTab: | Closes the tab. So does the cross on it, or the middle mouse button. The last one stays.
+^reopenTab: | Opens the tab that was closed last, where it was. Also under the right mouse button on a tab.
 ^refresh: | Reads the folder again. Usually changes appear by themselves.
 ^toggleFlat: | Shows all files from all subfolders in one list. Together with the filter it finds, for example, the largest film on a disk.
 ^openPackage: | Opens an application or another package like a folder.
@@ -106,7 +109,7 @@ Transfers run in the background, so you can go on working. Each one shows its pr
 # conflict questionmark.folder When a file already exists
 !conflict
 One window shows all files that exist on both sides, with date and size, and says which one is newer.
-| [Keep both] | The arriving file gets a new name.
+| [Keep both] | The arriving file gets a new name, such as “report (1).pdf”.
 | [Replace] | The arriving file takes the place of the old one.
 | [Replace only files that are older] | Newer files stay as they are.
 | [Skip these] | These files are not copied, all others are.
@@ -171,13 +174,17 @@ One window shows all files that exist on both sides, with date and size, and say
 # phone iphone.gen2 Photos from a phone
 !phone
 1. Connect the phone with a cable. **iPhone:** unlock it and tap Trust. **Android:** in the message about USB choose “Transfer photos (PTP)”.
-2. Choose [Photos from a Phone…] or click the phone in the sidebar.
-3. Choose the folder and, if you like, [A folder for every month].
-4. Click [Copy].
+2. Choose [Photos from a Phone…] or click “Photo Import” in the sidebar.
+3. Choose what to copy, the target folder and [Folder layout].
+4. Click [Copy and verify]. Nothing disappears from the phone.
 ^photosFromPhone: | Copies the originals from a phone or camera.
+- Click the phone in the sidebar to open it in the panel like a disk. `Space` shows a file and `F5` copies it to the other panel. A green check mark under “All photos and videos” means that the copy is still on the computer.
+- A Mac shows only photos and films of a phone. An Android phone shows them after you choose “Transfer photos (PTP)”.
 - Photos that are already in the folder are skipped, so you can repeat the import at any time.
 - If the cable comes loose or the phone locks itself, copying waits and goes on in the middle of the same file.
-- At the end you see which files could not be copied and why.
+- You can hide the window or close the program. Copying goes on where it stopped: click [Finish] in the sidebar.
+- After copying, every file is read again from the disk and compared with what the phone sent. [Show the report] lists each file, also those that could not be copied, and why.
+- An iPhone converts photos for computers. For the originals, which also copy faster, choose “Keep Originals” in Settings › Apps › Photos, under the transfer to Mac or PC.
 > With iCloud Photos on, some originals are only in iCloud and cannot be read over the cable. Download them on the phone first.
 
 # cloud icloud Files in the cloud
@@ -281,7 +288,7 @@ The app looks for a new version by itself, when it opens and then every few hour
 - If anything goes wrong, the present version stays.
 ^checkForUpdates: | Looks right away. It is in the Help menu as well.
 | [Look for new versions by itself] | The switch is in the settings.
-> After an update macOS asks about folders again. The permission belongs to the signature of the app, which changes with each version.
+> From version 3.2.3 on, an update keeps the access to your folders. After an update from an older version macOS asks about them once more.
 
 # problems lifepreserver Questions and problems
 **A folder is empty or cannot be read.** macOS protects it.

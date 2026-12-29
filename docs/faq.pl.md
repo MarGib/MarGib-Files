@@ -22,7 +22,7 @@ Cały kod źródłowy jest w tym repozytorium, a aplikację możesz [zbudować s
 Chroni go macOS. Otwórz **MarGib Files → Dostęp do wszystkich folderów…** Jeśli kiedyś odmówiłeś, włącz folder w **Ustawienia systemowe → Prywatność i ochrona → Pliki i foldery**.
 
 **Po aktualizacji macOS znów pyta o dostęp do folderów.**
-macOS łączy zgodę z podpisem aplikacji, a bez płatnego certyfikatu podpis zmienia się z każdą wersją. Kliknij jeszcze raz **Pozwól**, a gdy pytanie się nie pojawi, otwórz **MarGib Files → Dostęp do wszystkich folderów…**
+Zdarza się to raz, po aktualizacji z wersji starszej niż 3.2.3. Następne aktualizacje zachowują dostęp. Kliknij **Pozwól**, a gdy pytanie się nie pojawi, otwórz **MarGib Files → Dostęp do wszystkich folderów…**
 
 **Co oznacza mała chmurka przy pliku?**
 Plik jest tylko w chmurze, na przykład w iCloud lub OneDrive, żeby oszczędzać miejsce na komputerze. Pobierze się, gdy go otworzysz lub skopiujesz.
@@ -39,10 +39,19 @@ Przytrzymaj `fn`. Na wielu laptopach z Windows lub Ubuntu `Fn+Esc` przełącza k
 Odblokuj go, podłącz kabel i stuknij **Zaufaj**. Spróbuj innego kabla, bo niektóre tylko ładują.
 
 **Mojego telefonu z Androidem nie ma na liście.**
-Rozwiń powiadomienia, stuknij to o USB i wybierz **Przesyłanie zdjęć (PTP)**.
+Rozwiń powiadomienia, stuknij to o USB i wybierz **Przesyłanie plików** na Windows i Ubuntu albo **Przesyłanie zdjęć (PTP)** na Macu. Spróbuj też innego kabla, bo niektóre tylko ładują.
+
+**Na Macu nie widzę wszystkich folderów telefonu z Androidem.**
+Przez PTP telefon pokazuje Macowi tylko zdjęcia i filmy z DCIM i Pictures. Windows i Ubuntu pokazują też pozostałe foldery.
+
+**Czy aplikacja może zwolnić miejsce w telefonie?**
+Jeszcze nie. Ta wersja tylko kopiuje i niczego w telefonie nie usuwa ani nie zmienia.
+
+**Kopiowanie z telefonu zostało przerwane.**
+Nic nie przepadło. Podłącz telefon ponownie, a kopiowanie ruszy od środka tego samego pliku. Jeśli program był zamknięty, uruchom go ponownie; na macOS i Ubuntu kliknij **Dokończ** na pasku bocznym, jeśli kopiowanie nie ruszy samo. [Więcej](guide.pl.md#kopiowanie-zdjęć-i-filmów)
 
 **Część zdjęć się nie skopiowała.**
-Lista na końcu podaje powód. Przy włączonych Zdjęciach iCloud i opcji **Optymalizuj pamięć iPhone'a** oryginał może być tylko w iCloud. Najpierw pobierz go w telefonie albo weź z iCloud.
+Raport na końcu podaje powód. Przy włączonych Zdjęciach iCloud i opcji **Optymalizuj pamięć iPhone'a** oryginał może być tylko w iCloud. Najpierw pobierz go w telefonie albo weź z iCloud.
 
 **Film się nie odtwarza.**
 Aplikacja korzysta z dekoderów systemu. Na Macu większość filmów DivX i Xvid, dźwięk DTS, VP8 i WMV wymagają innego programu, a na Windows może brakować kodeka, na przykład HEVC, który jest w Microsoft Store. Na Ubuntu kodeki instalują się razem z aplikacją przez `apt`, a gdy jakiegoś brakuje, odtwarzacz pokazuje polecenie, które go doda. Odtwarzacz proponuje wtedy otwarcie filmu w innym programie.
