@@ -100,6 +100,9 @@ impl LineEnd {
     }
 }
 
+/// Some servers know the time only to the minute, so the size counts as well
+pub type Stamp = (std::time::SystemTime, u64);
+
 #[derive(Clone, Debug, Default)]
 pub struct TextFile {
     pub text: String,
@@ -107,8 +110,8 @@ pub struct TextFile {
     pub line_end: LineEnd,
     /// Only the beginning was read
     pub is_cut: bool,
-    /// The moment of the last change, to notice when another program changes the file
-    pub modified: Option<std::time::SystemTime>,
+    /// The moment of the last change and the size, to notice when another program changes the file
+    pub modified: Option<Stamp>,
 }
 
 /// Text has no zero bytes, except in UTF-16, which begins with a mark.
@@ -169,12 +172,12 @@ pub fn read(path: &Path, limit: u64, encoding: Option<Encoding>) -> Result<TextF
     if text.contains('\0') {
         text = text.replace('\0', "\u{FFFD}");
     }
-    Ok(TextFile { text, encoding, line_end, is_cut, modified: info.modified().ok() })
+    Ok(TextFile { text, encoding, line_end, is_cut, modified: stamp(&info) })
 }
 
 /// Writes next to the file and swaps the two at the end, so a full disk or a power cut leaves the old text.
 /// Returns the time of the new file.
-pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> Result<Option<std::time::SystemTime>> {
+pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> Result<Option<Stamp>> {
     let ends;
     let text = if line_end == LineEnd::CrLf {
         ends = text.replace('\n', "\r\n");
@@ -187,6 +190,10 @@ pub fn save(path: &Path, text: &str, encoding: Encoding, line_end: LineEnd) -> R
     Ok(modified(path))
 }
 
-pub fn modified(path: &Path) -> Option<std::time::SystemTime> {
-    std::fs::metadata(path).and_then(|m| m.modified()).ok()
+pub fn modified(path: &Path) -> Option<Stamp> {
+    stamp(&std::fs::metadata(path).ok()?)
+}
+
+fn stamp(info: &std::fs::Metadata) -> Option<Stamp> {
+    Some((info.modified().ok()?, info.len()))
 }

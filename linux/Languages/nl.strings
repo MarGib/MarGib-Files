@@ -224,8 +224,10 @@
 "Find All" = "Alles zoeken";
 "Find Duplicates (Left + Right)" = "Zoek duplicaten (links + rechts)";
 "Find:" = "Zoek:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Vingerafdruk van de sleutel: {0}\n\nVergelijk hem met die van het hostingbedrijf.";
 "Finish" = "Afmaken";
 "Finish: {0}" = "Afmaken: {0}";
+"First connection to {0}" = "Eerste verbinding met {0}";
 "First {0} results" = "Eerste {0} resultaten";
 "Fjord" = "Fjord";
 "Focal length" = "Brandpuntsafstand";
@@ -310,6 +312,7 @@
 "Larger subtitles" = "Grotere ondertitels";
 "Last 30 days" = "Laatste 30 dagen";
 "Lavender" = "Lavendel";
+"Leave empty if you log in with a key." = "Laat leeg als je met een sleutel inlogt.";
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
@@ -388,6 +391,7 @@
 "Not copied: {0}" = "Niet gekopieerd: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Te weinig ruimte op {0}: {1} nodig, {2} vrij. Er is niets gekopieerd.";
 "Not enough space: {0} needed, {1} free." = "Te weinig ruimte: {0} nodig, {1} vrij.";
+"Not saved on the server" = "Niet op de server bewaard";
 "Nothing changes. You can come back to this choice at any time." = "Er verandert niets. Je kunt altijd op deze keuze terugkomen.";
 "Nothing disappears from the phone without your separate consent." = "Er verdwijnt niets van de telefoon zonder uw aparte toestemming.";
 "Nothing found" = "Niets gevonden";
@@ -411,6 +415,7 @@
 "Other files" = "Andere bestanden";
 "Other Panel" = "Ander paneel";
 "Over 1 GB" = "Groter dan 1 GB";
+"Overwrite" = "Overschrijven";
 "Pack" = "Pak in";
 "Pack to ZIP" = "Pak in als ZIP";
 "Pack to ZIP…" = "Pak in als ZIP…";
@@ -511,6 +516,7 @@
 "Save" = "Bewaar";
 "Save anyway" = "Bewaar toch";
 "Save as UTF-8" = "Opslaan als UTF-8";
+"Save As…" = "Bewaren als…";
 "Save changes to “{0}”?" = "Wijzigingen in “{0}” bewaren?";
 "Saved: {0}" = "Bewaard: {0}";
 "Save…" = "Opslaan…";
@@ -560,6 +566,7 @@
 "Smaller subtitles" = "Kleinere ondertitels";
 "Some characters do not exist in this encoding." = "Sommige tekens bestaan niet in deze codering.";
 "Some files differ." = "Sommige bestanden zijn anders.";
+"Somebody has changed this file on the server" = "Iemand heeft dit bestand op de server gewijzigd";
 "Something with this name is already there." = "Er bestaat al iets met deze naam.";
 "Sort by" = "Sorteer op";
 "Sort Lines A to Z" = "Regels sorteren van A tot Z";
@@ -619,6 +626,7 @@
 "The files disappear from the phone only after their copies are verified and you confirm it." = "De bestanden verdwijnen pas van de telefoon als de kopieën zijn gecontroleerd en jij het bevestigt.";
 "The files stay on the phone." = "De bestanden blijven op de telefoon.";
 "The first {0} are shown." = "De eerste {0} worden getoond.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "De sleutel van de server {0} is anders dan voorheen. Iemand doet zich misschien voor als de server, of het bedrijf heeft de sleutel vervangen. Vraag het bedrijf voordat je verbinding maakt.";
 "The largest files:" = "De grootste bestanden:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "De laatste installatie is onderbroken. Open Terminal en voer deze opdracht in om die af te maken:";
 "The name is too long." = "De naam is te lang.";
@@ -751,6 +759,7 @@
 "{0} of {1}" = "{0} van {1}";
 "{0} of {1} files, {2} of {3}" = "Bestanden: {0} van {1}, {2} van {3}";
 "{0} of {1} names change" = "Namen die veranderen: {0} van {1}";
+"{0} on {1}" = "{0} op {1}";
 "{0} short" = "{0} te weinig";
 "{0} stays free on the disk." = "Er blijft {0} vrij op de schijf.";
 "{0}: all files of this folder, {1}" = "{0}: alle bestanden in deze map, {1}";

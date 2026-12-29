@@ -224,8 +224,10 @@
 "Find All" = "Знайти все";
 "Find Duplicates (Left + Right)" = "Знайти дублікати (ліворуч + праворуч)";
 "Find:" = "Знайти:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Відбиток ключа: {0}\n\nПорівняйте його з тим, який надає хостингова компанія.";
 "Finish" = "Завершити";
 "Finish: {0}" = "Завершити: {0}";
+"First connection to {0}" = "Перше підключення до {0}";
 "First {0} results" = "Перші {0} результатів";
 "Fjord" = "Фіорд";
 "Focal length" = "Фокусна відстань";
@@ -310,6 +312,7 @@
 "Larger subtitles" = "Більші субтитри";
 "Last 30 days" = "Останні 30 днів";
 "Lavender" = "Лаванда";
+"Leave empty if you log in with a key." = "Залиште порожнім, якщо входите за ключем.";
 "Leave one copy in every group." = "Залиште по одній копії в кожній групі.";
 "Left panel" = "Ліва панель";
 "Lens" = "Об’єктив";
@@ -388,6 +391,7 @@
 "Not copied: {0}" = "Не скопійовано: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Недостатньо місця на {0}: потрібно {1}, вільно {2}. Нічого не скопійовано.";
 "Not enough space: {0} needed, {1} free." = "Замало місця: потрібно {0}, вільно {1}.";
+"Not saved on the server" = "Не збережено на сервері";
 "Nothing changes. You can come back to this choice at any time." = "Нічого не зміниться. До цього вибору можна повернутися будь-коли.";
 "Nothing disappears from the phone without your separate consent." = "Без вашої окремої згоди з телефона нічого не зникне.";
 "Nothing found" = "Нічого не знайдено";
@@ -411,6 +415,7 @@
 "Other files" = "Інші файли";
 "Other Panel" = "Інша панель";
 "Over 1 GB" = "Понад 1 ГБ";
+"Overwrite" = "Перезаписати";
 "Pack" = "Запакувати";
 "Pack to ZIP" = "Запакувати в ZIP";
 "Pack to ZIP…" = "Запакувати в ZIP…";
@@ -511,6 +516,7 @@
 "Save" = "Зберегти";
 "Save anyway" = "Усе одно зберегти";
 "Save as UTF-8" = "Зберегти як UTF-8";
+"Save As…" = "Зберегти як…";
 "Save changes to “{0}”?" = "Зберегти зміни в «{0}»?";
 "Saved: {0}" = "Збережено: {0}";
 "Save…" = "Зберегти…";
@@ -560,6 +566,7 @@
 "Smaller subtitles" = "Менші субтитри";
 "Some characters do not exist in this encoding." = "Деяких символів немає в цьому кодуванні.";
 "Some files differ." = "Деякі файли відрізняються.";
+"Somebody has changed this file on the server" = "Хтось змінив цей файл на сервері";
 "Something with this name is already there." = "Тут уже є щось із такою назвою.";
 "Sort by" = "Сортувати за";
 "Sort Lines A to Z" = "Сортувати рядки від А до Я";
@@ -619,6 +626,7 @@
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Файли зникнуть з телефону лише після перевірки копій і вашого підтвердження.";
 "The files stay on the phone." = "Файли залишаються в телефоні.";
 "The first {0} are shown." = "Показано перші {0}.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "Ключ сервера {0} інший, ніж раніше. Хтось може видавати себе за сервер, або компанія замінила ключ. Запитайте компанію, перш ніж підключатися.";
 "The largest files:" = "Найбільші файли:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Останнє встановлення перервано. Щоб завершити його, відкрийте Термінал і введіть цю команду:";
 "The name is too long." = "Назва задовга.";
@@ -751,6 +759,7 @@
 "{0} of {1}" = "{0} з {1}";
 "{0} of {1} files, {2} of {3}" = "Файли: {0} з {1}, {2} з {3}";
 "{0} of {1} names change" = "Зміниться назв: {0} з {1}";
+"{0} on {1}" = "{0} на {1}";
 "{0} short" = "Бракує {0}";
 "{0} stays free on the disk." = "На диску залишиться вільно {0}.";
 "{0}: all files of this folder, {1}" = "{0}: усі файли цієї папки, {1}";

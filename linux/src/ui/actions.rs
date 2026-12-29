@@ -12,7 +12,7 @@ use margib_core::names::{Pattern, display_name, exists, free_path, name_problem}
 use margib_core::place::{self, Wish};
 use margib_core::text::{t, tf};
 use margib_core::transfer::{Choice, Conflict, Job, Source};
-use margib_core::{Cancel, files, sizes, store, trash};
+use margib_core::{Cancel, files, sites, sizes, store, trash};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::{Arc, mpsc};
@@ -191,7 +191,7 @@ impl App {
     pub fn copy_path(self: &Rc<Self>) {
         let paths = self.selected_paths();
         if !paths.is_empty() {
-            let text = paths.iter().map(|p| p.to_string_lossy()).collect::<Vec<_>>().join("\n");
+            let text = paths.iter().map(|p| sites::address_of(p).unwrap_or_else(|| p.to_string_lossy().into())).collect::<Vec<_>>().join("\n");
             self.window.clipboard().set_text(&text);
             self.toast(t("Path copied."));
         }

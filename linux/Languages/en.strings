@@ -224,8 +224,10 @@
 "Find All" = "Find All";
 "Find Duplicates (Left + Right)" = "Find Duplicates (Left + Right)";
 "Find:" = "Find:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives.";
 "Finish" = "Finish";
 "Finish: {0}" = "Finish: {0}";
+"First connection to {0}" = "First connection to {0}";
 "First {0} results" = "First {0} results";
 "Fjord" = "Fjord";
 "Focal length" = "Focal length";
@@ -310,6 +312,7 @@
 "Larger subtitles" = "Larger subtitles";
 "Last 30 days" = "Last 30 days";
 "Lavender" = "Lavender";
+"Leave empty if you log in with a key." = "Leave empty if you log in with a key.";
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
@@ -388,6 +391,7 @@
 "Not copied: {0}" = "Not copied: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Not enough space on {0}: {1} needed, {2} free. Nothing was copied.";
 "Not enough space: {0} needed, {1} free." = "Not enough space: {0} needed, {1} free.";
+"Not saved on the server" = "Not saved on the server";
 "Nothing changes. You can come back to this choice at any time." = "Nothing changes. You can come back to this choice at any time.";
 "Nothing disappears from the phone without your separate consent." = "Nothing disappears from the phone without your separate consent.";
 "Nothing found" = "Nothing found";
@@ -411,6 +415,7 @@
 "Other files" = "Other files";
 "Other Panel" = "Other Panel";
 "Over 1 GB" = "Over 1 GB";
+"Overwrite" = "Overwrite";
 "Pack" = "Pack";
 "Pack to ZIP" = "Pack to ZIP";
 "Pack to ZIP…" = "Pack to ZIP…";
@@ -511,6 +516,7 @@
 "Save" = "Save";
 "Save anyway" = "Save anyway";
 "Save as UTF-8" = "Save as UTF-8";
+"Save As…" = "Save As…";
 "Save changes to “{0}”?" = "Save changes to “{0}”?";
 "Saved: {0}" = "Saved: {0}";
 "Save…" = "Save…";
@@ -560,6 +566,7 @@
 "Smaller subtitles" = "Smaller subtitles";
 "Some characters do not exist in this encoding." = "Some characters do not exist in this encoding.";
 "Some files differ." = "Some files differ.";
+"Somebody has changed this file on the server" = "Somebody has changed this file on the server";
 "Something with this name is already there." = "Something with this name is already there.";
 "Sort by" = "Sort By";
 "Sort Lines A to Z" = "Sort Lines A to Z";
@@ -619,6 +626,7 @@
 "The files disappear from the phone only after their copies are verified and you confirm it." = "The files disappear from the phone only after their copies are verified and you confirm it.";
 "The files stay on the phone." = "The files stay on the phone.";
 "The first {0} are shown." = "The first {0} are shown.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect.";
 "The largest files:" = "The largest files:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "The last installation was interrupted. To finish it, open Terminal and enter this command:";
 "The name is too long." = "The name is too long.";
@@ -751,6 +759,7 @@
 "{0} of {1}" = "{0} of {1}";
 "{0} of {1} files, {2} of {3}" = "{0} of {1} files, {2} of {3}";
 "{0} of {1} names change" = "{0} of {1} names change";
+"{0} on {1}" = "{0} on {1}";
 "{0} short" = "{0} short";
 "{0} stays free on the disk." = "{0} stays free on the disk.";
 "{0}: all files of this folder, {1}" = "{0}: all files of this folder, {1}";

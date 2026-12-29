@@ -224,8 +224,10 @@
 "Find All" = "Tout rechercher";
 "Find Duplicates (Left + Right)" = "Rechercher les doublons (gauche + droite)";
 "Find:" = "Rechercher :";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Empreinte de la clé : {0}\n\nComparez-la à celle que donne l’hébergeur.";
 "Finish" = "Terminer";
 "Finish: {0}" = "Terminer : {0}";
+"First connection to {0}" = "Première connexion à {0}";
 "First {0} results" = "{0} premiers résultats";
 "Fjord" = "Fjord";
 "Focal length" = "Focale";
@@ -310,6 +312,7 @@
 "Larger subtitles" = "Sous-titres plus grands";
 "Last 30 days" = "30 derniers jours";
 "Lavender" = "Lavande";
+"Leave empty if you log in with a key." = "Laissez vide si vous vous connectez avec une clé.";
 "Leave one copy in every group." = "Laissez une copie dans chaque groupe.";
 "Left panel" = "Panneau gauche";
 "Lens" = "Objectif";
@@ -388,6 +391,7 @@
 "Not copied: {0}" = "Non copiés : {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Espace insuffisant sur {0} : {1} nécessaires, {2} libres. Rien n’a été copié.";
 "Not enough space: {0} needed, {1} free." = "Espace insuffisant : {0} nécessaires, {1} libres.";
+"Not saved on the server" = "Non enregistré sur le serveur";
 "Nothing changes. You can come back to this choice at any time." = "Rien ne change. Vous pouvez revenir à ce choix à tout moment.";
 "Nothing disappears from the phone without your separate consent." = "Rien ne disparaît du téléphone sans votre accord séparé.";
 "Nothing found" = "Aucun résultat";
@@ -411,6 +415,7 @@
 "Other files" = "Autres fichiers";
 "Other Panel" = "Autre panneau";
 "Over 1 GB" = "Plus de 1 Go";
+"Overwrite" = "Écraser";
 "Pack" = "Compresser";
 "Pack to ZIP" = "Compresser en ZIP";
 "Pack to ZIP…" = "Compresser en ZIP…";
@@ -511,6 +516,7 @@
 "Save" = "Enregistrer";
 "Save anyway" = "Enregistrer quand même";
 "Save as UTF-8" = "Enregistrer en UTF-8";
+"Save As…" = "Enregistrer sous…";
 "Save changes to “{0}”?" = "Enregistrer les modifications de « {0} » ?";
 "Saved: {0}" = "Enregistré : {0}";
 "Save…" = "Enregistrer…";
@@ -560,6 +566,7 @@
 "Smaller subtitles" = "Sous-titres plus petits";
 "Some characters do not exist in this encoding." = "Certains caractères n’existent pas dans cet encodage.";
 "Some files differ." = "Certains fichiers sont différents.";
+"Somebody has changed this file on the server" = "Quelqu’un a modifié ce fichier sur le serveur";
 "Something with this name is already there." = "Un élément de ce nom existe déjà.";
 "Sort by" = "Trier par";
 "Sort Lines A to Z" = "Trier les lignes de A à Z";
@@ -619,6 +626,7 @@
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Les fichiers ne disparaissent du téléphone qu’après la vérification des copies et votre confirmation.";
 "The files stay on the phone." = "Les fichiers restent sur le téléphone.";
 "The first {0} are shown." = "Les premiers {0} sont affichés.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "La clé du serveur {0} n’est plus la même qu’avant. Quelqu’un se fait peut-être passer pour le serveur, ou l’entreprise a changé la clé. Demandez à l’entreprise avant de vous connecter.";
 "The largest files:" = "Les plus gros fichiers :";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "La dernière installation a été interrompue. Pour la terminer, ouvrez le Terminal et saisissez cette commande :";
 "The name is too long." = "Le nom est trop long.";
@@ -751,6 +759,7 @@
 "{0} of {1}" = "{0} sur {1}";
 "{0} of {1} files, {2} of {3}" = "Fichiers : {0} sur {1}, {2} sur {3}";
 "{0} of {1} names change" = "Noms modifiés : {0} sur {1}";
+"{0} on {1}" = "{0} sur {1}";
 "{0} short" = "Il manque {0}";
 "{0} stays free on the disk." = "Il restera {0} de libre sur le disque.";
 "{0}: all files of this folder, {1}" = "{0} : tous les fichiers de ce dossier, {1}";

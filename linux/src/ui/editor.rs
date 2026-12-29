@@ -12,6 +12,7 @@ use gtk::prelude::*;
 use gtk::{gdk, glib};
 use margib_core::lines::{self, Tool};
 use margib_core::names::{grouped, size_text};
+use margib_core::sites;
 use margib_core::syntax::{Language, detect};
 use margib_core::text::{t, tf};
 use margib_core::textfile::{self, ENCODINGS, Encoding, LineEnd, TextFile};
@@ -345,7 +346,13 @@ impl Editor {
 
     fn show_title(&self) {
         let sign = if self.view.buffer().is_modified() { "● " } else { "" };
-        super::viewer::set_title(&self.window, &format!("{sign}{}", self.name()));
+        super::viewer::set_title(
+            &self.window,
+            &match sites::address_of(&self.path) {
+                Some(address) => format!("{sign}{}", tf("{0} on {1}", &[&self.name(), &sites::host_of(&address)])),
+                None => format!("{sign}{}", self.name()),
+            },
+        );
     }
 
     fn show_status(&self) {
@@ -395,13 +402,20 @@ impl Editor {
         };
         let path = self.path.clone();
         let now = background(move || textfile::modified(&path)).await;
-        if now.is_some()
-            && now != before
+        let on_server = sites::address_of(&self.path).is_some();
+        let is_replaced = now.is_some() && now != before;
+        let text = self.view.text();
+        if is_replaced && on_server {
+            match self.ask_about_server().await {
+                Some(true) => {}
+                Some(false) => return self.save_elsewhere(text.into()).await,
+                None => return false,
+            }
+        } else if is_replaced
             && !dialogs::confirm_unlikely(&self.window, t("The file was changed by another program."), t("Saving replaces those changes."), t("Save anyway")).await
         {
             return false;
         }
-        let text = self.view.text();
         if encoding.encode(&text).is_none() {
             let question = match encoding.first_missing(&text) {
                 Some((sign, line)) => tf("“{0}” in line {1} does not exist in {2}.", &[&sign, &line, &encoding.name()]),
@@ -430,7 +444,43 @@ impl Editor {
                 true
             }
             Err(e) => {
-                dialogs::info(&self.window, &title, &e.to_string());
+                dialogs::info(&self.window, if on_server { t("Not saved on the server") } else { &title }, &e.to_string());
+                false
+            }
+        }
+    }
+
+    /// Somebody else changed the file on the server: true replaces it, false saves under another name. Enter does nothing.
+    async fn ask_about_server(&self) -> Option<bool> {
+        let (window, content) = dialogs::frame(&self.window, t("Somebody has changed this file on the server"), 460);
+        window.set_modal(true);
+        content.append(&dialogs::text(t("Saving replaces those changes.")));
+        let (answer, receiver) = dialogs::Answer::new(&window);
+        let made = dialogs::buttons(&content, &answer, &[(t("Cancel"), "button", None), (t("Save As…"), "button", Some(false)), (t("Overwrite"), "danger", Some(true))]);
+        window.set_default_widget(Some(&made[0]));
+        window.present();
+        made[0].grab_focus();
+        receiver.await.ok()
+    }
+
+    /// The window stays with its file, whose newer version is on the server.
+    async fn save_elsewhere(&self, text: String) -> bool {
+        let dialog = gtk::FileDialog::builder().title(t("Save As…")).initial_name(self.name()).build();
+        let Some(path) = dialog.save_future(Some(&self.window)).await.ok().and_then(|f| f.path()) else { return false };
+        let (encoding, line_end) = {
+            let file = self.file.borrow();
+            (file.encoding, file.line_end)
+        };
+        let name = margib_core::names::display_name(&path);
+        match background(move || textfile::save(&path, &text, encoding, line_end)).await {
+            Ok(_) => {
+                self.view.buffer().set_modified(false);
+                self.say(&tf("Saved: {0}", &[&name]));
+                (0..2).for_each(|side| self.app.reload(side));
+                true
+            }
+            Err(e) => {
+                dialogs::info(&self.window, &name, &e.to_string());
                 false
             }
         }

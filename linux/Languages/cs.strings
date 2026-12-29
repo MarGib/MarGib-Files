@@ -224,8 +224,10 @@
 "Find All" = "Najít vše";
 "Find Duplicates (Left + Right)" = "Najít duplikáty (vlevo + vpravo)";
 "Find:" = "Najít:";
+"Fingerprint of the key: {0}\n\nCompare it with the one that the hosting company gives." = "Otisk klíče: {0}\n\nPorovnejte ho s tím, který uvádí hostingová firma.";
 "Finish" = "Dokončit";
 "Finish: {0}" = "Dokončit: {0}";
+"First connection to {0}" = "První připojení k {0}";
 "First {0} results" = "Prvních {0} výsledků";
 "Fjord" = "Fjord";
 "Focal length" = "Ohnisková vzdálenost";
@@ -310,6 +312,7 @@
 "Larger subtitles" = "Větší titulky";
 "Last 30 days" = "Posledních 30 dní";
 "Lavender" = "Levandule";
+"Leave empty if you log in with a key." = "Nechte prázdné, pokud se přihlašujete klíčem.";
 "Leave one copy in every group." = "V každé skupině ponechte jednu kopii.";
 "Left panel" = "Levý panel";
 "Lens" = "Objektiv";
@@ -388,6 +391,7 @@
 "Not copied: {0}" = "Nezkopírováno: {0}";
 "Not enough space on {0}: {1} needed, {2} free. Nothing was copied." = "Na {0} není dost místa: potřeba {1}, volných {2}. Nic se nezkopírovalo.";
 "Not enough space: {0} needed, {1} free." = "Málo místa: potřeba {0}, volno {1}.";
+"Not saved on the server" = "Na server neuloženo";
 "Nothing changes. You can come back to this choice at any time." = "Nic se nezmění. K této volbě se můžete kdykoli vrátit.";
 "Nothing disappears from the phone without your separate consent." = "Bez vašeho zvláštního souhlasu z telefonu nic nezmizí.";
 "Nothing found" = "Nic nenalezeno";
@@ -411,6 +415,7 @@
 "Other files" = "Jiné soubory";
 "Other Panel" = "Druhý panel";
 "Over 1 GB" = "Nad 1 GB";
+"Overwrite" = "Přepsat";
 "Pack" = "Zabalit";
 "Pack to ZIP" = "Zabalit do ZIP";
 "Pack to ZIP…" = "Zabalit do ZIP…";
@@ -511,6 +516,7 @@
 "Save" = "Uložit";
 "Save anyway" = "Přesto uložit";
 "Save as UTF-8" = "Uložit jako UTF-8";
+"Save As…" = "Uložit jako…";
 "Save changes to “{0}”?" = "Uložit změny v „{0}“?";
 "Saved: {0}" = "Uloženo: {0}";
 "Save…" = "Uložit…";
@@ -560,6 +566,7 @@
 "Smaller subtitles" = "Menší titulky";
 "Some characters do not exist in this encoding." = "Některé znaky v tomto kódování neexistují.";
 "Some files differ." = "Některé soubory se liší.";
+"Somebody has changed this file on the server" = "Někdo tento soubor na serveru změnil";
 "Something with this name is already there." = "Něco s tímto názvem už existuje.";
 "Sort by" = "Řadit podle";
 "Sort Lines A to Z" = "Seřadit řádky od A do Z";
@@ -619,6 +626,7 @@
 "The files disappear from the phone only after their copies are verified and you confirm it." = "Soubory zmizí z telefonu až po ověření kopií a vašem potvrzení.";
 "The files stay on the phone." = "Soubory zůstanou v telefonu.";
 "The first {0} are shown." = "Zobrazeno je prvních {0}.";
+"The key of the server {0} is not the same as before. Somebody may be pretending to be the server, or the company has changed the key. Ask the company before you connect." = "Klíč serveru {0} je jiný než dříve. Někdo se může za server vydávat, nebo firma klíč vyměnila. Než se připojíte, zeptejte se firmy.";
 "The largest files:" = "Největší soubory:";
 "The last installation was interrupted. To finish it, open Terminal and enter this command:" = "Poslední instalace byla přerušena. Dokončíte ji tak, že otevřete Terminál a zadáte tento příkaz:";
 "The name is too long." = "Název je příliš dlouhý.";
@@ -751,6 +759,7 @@
 "{0} of {1}" = "{0} z {1}";
 "{0} of {1} files, {2} of {3}" = "Soubory: {0} z {1}, {2} z {3}";
 "{0} of {1} names change" = "Změní se názvy: {0} z {1}";
+"{0} on {1}" = "{0} na {1}";
 "{0} short" = "Chybí {0}";
 "{0} stays free on the disk." = "Na disku zůstane volných {0}.";
 "{0}: all files of this folder, {1}" = "{0}: všechny soubory této složky, {1}";
