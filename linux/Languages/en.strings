@@ -529,6 +529,7 @@
 "Invert Selection" = "Invert Selection";
 "Is there no message?" = "Is there no message?";
 "It belongs together with a file that has no verified copy." = "It belongs together with a file that has no verified copy.";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded.";
 "It could not be installed." = "It could not be installed.";
 "It does not exist any more." = "It does not exist any more.";
 "It has no verified copy." = "It has no verified copy.";
@@ -602,6 +603,7 @@
 "MarGib Files Settings" = "MarGib Files Settings";
 "MarGib Files was not updated." = "MarGib Files was not updated.";
 "MarGib Files {0} is available." = "MarGib Files {0} is available.";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} is installed and opens the next time.";
 "MarGib Files {0} starts as soon as the current work is finished." = "MarGib Files {0} starts as soon as the current work is finished.";
 "mark a version|git" = "mark a version";
 "Mark and go down" = "Mark and go down";
@@ -881,6 +883,7 @@
 "Replaced files go to the Trash." = "Replaced files go to the Trash.";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
+"Restart Now" = "Restart Now";
 "Restore" = "Restore";
 "Restore Defaults" = "Restore Defaults";
 "Restore Last Version" = "Restore Last Version";
@@ -1177,7 +1180,8 @@
 "The system did not give permission to install the new version." = "The system did not give permission to install the new version.";
 "The system does not tell which folders of this server are links, so nothing was done." = "The system does not tell which folders of this server are links, so nothing was done.";
 "The system has no codec for it: {0}." = "The system has no codec for it: {0}.";
-"The system is installing something else now. Try again in a moment." = "The system is installing something else now. Try again in a moment.";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "The system is installing something now. MarGib Files {0} is next, without your help.";
+"The system is installing something now. The installation follows by itself." = "The system is installing something now. The installation follows by itself.";
 "The tag marks {0}, for example as a version. It stays on this computer." = "The tag marks {0}, for example as a version. It stays on this computer.";
 "The tag {0} is on the server." = "The tag {0} is on the server.";
 "The window goes on by itself, there is nothing to click." = "The window goes on by itself, there is nothing to click.";

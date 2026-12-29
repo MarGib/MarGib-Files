@@ -321,6 +321,7 @@ De app zoekt zelf naar een nieuwe versie, bij het openen en daarna om de paar uu
 1. Klik op [Update and Restart].
 2. De app downloadt de nieuwe versie, controleert de handtekening van de auteur, installeert haar zonder om een wachtwoord te vragen en opent opnieuw. Mappen, tabbladen, thema en instellingen blijven hetzelfde.
 - Lopend kopieerwerk wordt eerst afgemaakt.
+- Als het systeem net zijn eigen updates installeert, wacht de app tot die klaar zijn en gaat dan vanzelf verder, ook na sluiten en opnieuw openen.
 - Als er iets misgaat, blijft de huidige versie staan. Valt de stroom uit tijdens de installatie, dan noemt de app bij de volgende start de opdracht die haar afmaakt.
 ^checkForUpdates: | Zoekt meteen. Staat ook in het menu Help.
 | [Look for new versions by itself] | De schakelaar staat in de instellingen.

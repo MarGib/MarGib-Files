@@ -1,14 +1,14 @@
 //! Looks for new versions on GitHub, tells about them in a bar above the panels, and installs one after a single click.
 
 use super::icons::Icon;
-use super::style::{blocking, spawn};
+use super::style::{background, blocking, spawn};
 use super::{App, dialogs};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use margib_core::signature;
 use margib_core::store::{read_lines, write_lines};
 use margib_core::text::{t, tf};
-use margib_core::update::{self, FEED, FILE, Release, VERSION};
+use margib_core::update::{self, FEED, FILE, Release, VERSION, is_system_installing};
 use soup::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
@@ -19,6 +19,11 @@ const INSTALLER: &str = "/usr/libexec/margib-files/install-update";
 const PROGRAM: &str = "/usr/bin/margib-files";
 /// What the new version finds at its first start: the number it should have.
 const NOTE: &str = "update.ini";
+/// The version that the user asked for, until it is installed. The next start of the program goes on with it.
+const WANTED: &str = "update-wanted.ini";
+/// Between two looks whether the other installation has ended, and after how many of them nobody expects a restart.
+const BUSY: Duration = Duration::from_secs(3);
+const LATE: u32 = 20;
 const EVERY: Duration = Duration::from_secs(4 * 3600);
 /// Often enough to notice soon that the computer is online again; GitHub is only asked when it is time.
 const RETRY: u32 = 600;
@@ -33,8 +38,12 @@ enum State {
     Checking,
     /// For the end of the work that a restart would interrupt
     Waiting,
+    /// For the end of another installation, which may take an hour
+    Busy,
     Installing,
     Ready,
+    /// After a long wait: the new version opens the next time, or with the button
+    Installed,
 }
 
 #[derive(Default)]
@@ -52,6 +61,8 @@ pub struct Updates {
     checked: Cell<Option<Instant>>,
     is_asking: Cell<bool>,
     restarts: Cell<bool>,
+    /// The user asked for the update long ago, so the program does not restart by itself
+    is_late: Cell<bool>,
 }
 
 fn unreachable() -> String {
@@ -110,10 +121,16 @@ fn is_half_installed() -> bool {
     [&b"half-installed"[..], b"unpacked", b"half-configured", b"triggers-awaited", b"triggers-pending"].contains(&status.as_slice())
 }
 
-/// Whether the system is just installing something. Its locks can be seen only by the administrator, so by its programs.
-fn is_installing() -> bool {
-    let is_one = |e: std::fs::DirEntry| std::fs::read_to_string(e.path().join("comm")).is_ok_and(|name| matches!(name.trim(), "apt" | "apt-get" | "dpkg"));
-    std::fs::read_dir("/proc").is_ok_and(|mut list| list.any(|e| e.is_ok_and(is_one)))
+/// Waits for the end of another installation, before asking for a password that could not be used yet. `tell` shows
+/// the sentence and says whether anybody still wants to wait. True when the system is free.
+pub async fn is_system_free(tell: impl Fn(&str) -> bool) -> bool {
+    while background(is_system_installing).await {
+        if !tell(t("The system is installing something now. The installation follows by itself.")) {
+            return false;
+        }
+        glib::timeout_future(BUSY).await;
+    }
+    true
 }
 
 impl App {
@@ -165,7 +182,12 @@ impl App {
         if !Path::new(INSTALLER).exists() {
             return;
         }
-        self.look_if_due();
+        if self.options().check_updates || read_lines(WANTED).is_empty() {
+            self.look_if_due();
+        } else {
+            let app = self.clone();
+            spawn(async move { app.look().await.unwrap_or_default() });
+        }
         let app = Rc::downgrade(self);
         glib::timeout_add_seconds_local(RETRY, move || match app.upgrade() {
             Some(app) => {
@@ -181,7 +203,7 @@ impl App {
         // Opened during an installation, it would take that for an interrupted one
         let mut quiet = 0;
         let is_broken = loop {
-            match blocking(|| is_half_installed().then(is_installing)).await.unwrap_or(None) {
+            match blocking(|| is_half_installed().then(is_system_installing)).await.unwrap_or(None) {
                 None => break false,
                 Some(false) if quiet == 3 => break true,
                 Some(is_working) => quiet = if is_working { 0 } else { quiet + 1 },
@@ -215,7 +237,7 @@ impl App {
         }
     }
 
-    async fn look(&self) -> Result<(), String> {
+    async fn look(self: &Rc<Self>) -> Result<(), String> {
         let folder = trial_folder();
         let feed = folder.as_ref().map_or(FEED.to_string(), |f| format!("{f}/releases.json"));
         let answer = fetch(&feed, 8 << 20, |_| true).await?;
@@ -226,6 +248,9 @@ impl App {
             let state = if found.is_some() { State::Available } else { State::None };
             own.found.replace(found);
             self.set_update_state(state);
+            if !read_lines(WANTED).is_empty() {
+                if state == State::None { write_lines(WANTED, []) } else { self.start_update() }
+            }
         }
         Ok(())
     }
@@ -245,6 +270,9 @@ impl App {
             let answer = app.look().await;
             app.hide_note(note);
             app.updates.is_asking.set(false);
+            if app.updates.state.get() > State::Available {
+                return;
+            }
             let found = app.updates.found.borrow().as_ref().map(|f| f.version.clone());
             match (answer, found) {
                 (Err(why), _) => dialogs::info(&app.window, &why, t("Check the internet connection.")),
@@ -263,10 +291,14 @@ impl App {
 
     fn start_update(self: &Rc<Self>) {
         let own = &self.updates;
-        if own.state.get() == State::Ready {
+        if own.state.get() == State::Installed {
+            self.set_update_state(State::Ready);
             return self.restart_when_idle();
         }
         let Some(found) = own.found.borrow().clone().filter(|_| own.state.get() == State::Available) else { return };
+        // Left from before the program was closed
+        own.is_late.set(!read_lines(WANTED).is_empty());
+        write_lines(WANTED, [found.version.clone()]);
         let attempt = own.attempt.get() + 1;
         own.attempt.set(attempt);
         own.progress.set_fraction(0.0);
@@ -278,6 +310,7 @@ impl App {
                 // Cancelled in the meantime
                 Err(_) if app.updates.attempt.get() != attempt => {}
                 Err(why) => {
+                    write_lines(WANTED, []);
                     app.set_update_state(State::Available);
                     dialogs::info(&app.window, t("MarGib Files was not updated."), &why);
                 }
@@ -289,6 +322,7 @@ impl App {
         let own = &self.updates;
         if (State::Loading..State::Installing).contains(&own.state.get()) {
             own.attempt.set(own.attempt.get() + 1);
+            write_lines(WANTED, []);
             self.set_update_state(State::Available);
         }
     }
@@ -299,55 +333,76 @@ impl App {
         if !Path::new(INSTALLER).exists() {
             return Err(t("This copy was not installed from the package, so the system cannot replace it.").to_string());
         }
-        let package = fetch(&found.file, LARGEST, |part| {
-            own.progress.set_fraction(part);
-            go_on().is_ok()
-        })
-        .await?;
+        let folder = glib::user_cache_dir().join("margib-files").join("update");
+        let files = [folder.join(FILE), folder.join(format!("{FILE}.sig"))];
         let mark = fetch(&found.signature, 1 << 10, |_| true).await?;
+        // It may be there from an attempt that the system had no time for
+        let (place, [file, sign], own_mark) = (folder.clone(), files.clone(), mark.clone());
+        let kept = move || std::fs::read(file).is_ok_and(|package| signature::is_signed(&package, &own_mark));
+        let mut package = None;
+        if !blocking(kept).await.unwrap_or(false) {
+            let progress = |part| {
+                own.progress.set_fraction(part);
+                go_on().is_ok()
+            };
+            package = Some(fetch(&found.file, LARGEST, progress).await?);
+        }
         go_on()?;
         self.set_update_state(State::Checking);
-        let folder = glib::user_cache_dir().join("margib-files").join("update");
-        let place = folder.clone();
-        let files = blocking(move || {
-            if !signature::is_signed(&package, &mark) {
+        let file = files[0].clone();
+        let keep = move || {
+            if package.as_ref().is_some_and(|p| !signature::is_signed(p, &mark)) {
                 return Err(untrusted());
             }
-            let write = || -> std::io::Result<[PathBuf; 2]> {
-                std::fs::create_dir_all(&place)?;
-                let files = [place.join(FILE), place.join(format!("{FILE}.sig"))];
-                std::fs::write(&files[0], &package)?;
-                std::fs::write(&files[1], &mark)?;
-                Ok(files)
+            let write = || {
+                std::fs::create_dir_all(place)?;
+                package.map_or(Ok(()), |p| std::fs::write(file, p))?;
+                std::fs::write(sign, mark)
             };
-            write().map_err(|e| e.to_string())
-        });
-        let files = files.await.map_err(|_| untrusted())??;
-        go_on()?;
-        while !self.is_idle() {
-            self.set_update_state(State::Waiting);
-            glib::timeout_future(Duration::from_millis(500)).await;
-            go_on()?;
-        }
+            write().map_err(|e: std::io::Error| e.to_string())
+        };
+        blocking(keep).await.map_err(|_| untrusted())??;
 
-        self.set_update_state(State::Installing);
-        let flags = gio::SubprocessFlags::STDERR_PIPE | gio::SubprocessFlags::STDOUT_SILENCE;
-        let [package, mark] = &files;
-        let program = gio::Subprocess::newv(&["/usr/bin/pkexec".as_ref(), INSTALLER.as_ref(), package.as_os_str(), mark.as_os_str()], flags);
-        let program = program.map_err(|e| e.message().to_string())?;
-        let (_, errors) = program.communicate_utf8_future(None).await.map_err(|e| e.message().to_string())?;
-        let _ = std::fs::remove_dir_all(&folder);
-        match if program.has_exited() { program.exit_status() } else { -1 } {
-            // The system has this version or a newer one already, and only a restart is missing
-            0 | 3 => {}
-            2 => return Err(untrusted()),
-            4 => return Err(t("The system is installing something else now. Try again in a moment.").to_string()),
-            126 | 127 => return Err(t("The system did not give permission to install the new version.").to_string()),
-            _ => return Err(format!("{}\n\n{}", t("The system could not install the new version."), errors.unwrap_or_default().trim()).trim().to_string()),
+        let mut rounds = 0;
+        loop {
+            go_on()?;
+            if !self.is_idle() {
+                self.set_update_state(State::Waiting);
+                glib::timeout_future(Duration::from_millis(500)).await;
+                continue;
+            }
+            let is_busy = blocking(is_system_installing).await.unwrap_or(false);
+            go_on()?;
+            if !is_busy {
+                self.set_update_state(State::Installing);
+                let flags = gio::SubprocessFlags::STDERR_PIPE | gio::SubprocessFlags::STDOUT_SILENCE;
+                let command = ["/usr/bin/pkexec".as_ref(), INSTALLER.as_ref(), files[0].as_os_str(), files[1].as_os_str()];
+                let program = gio::Subprocess::newv(&command, flags).map_err(|e| e.message().to_string())?;
+                let (_, errors) = program.communicate_utf8_future(None).await.map_err(|e| e.message().to_string())?;
+                match if program.has_exited() { program.exit_status() } else { -1 } {
+                    // The system has this version or a newer one already, and only a restart is missing
+                    0 | 3 => break,
+                    2 => return Err(untrusted()),
+                    // Another installation was faster
+                    4 => {}
+                    126 | 127 => return Err(t("The system did not give permission to install the new version.").to_string()),
+                    _ => return Err(format!("{}\n\n{}", t("The system could not install the new version."), errors.unwrap_or_default().trim()).trim().to_string()),
+                }
+            }
+            self.set_update_state(State::Busy);
+            glib::timeout_future(BUSY).await;
+            rounds += 1;
+            own.is_late.set(own.is_late.get() || rounds == LATE);
         }
+        let _ = std::fs::remove_dir_all(&folder);
+        write_lines(WANTED, []);
         write_lines(NOTE, [found.version.clone()]);
-        self.set_update_state(State::Ready);
-        self.restart_when_idle();
+        if own.is_late.get() {
+            self.set_update_state(State::Installed);
+        } else {
+            self.set_update_state(State::Ready);
+            self.restart_when_idle();
+        }
         Ok(())
     }
 
@@ -384,16 +439,22 @@ impl App {
             State::Loading => "Downloading MarGib Files {0}…",
             State::Checking => "Checking MarGib Files {0}…",
             State::Waiting | State::Ready => "MarGib Files {0} starts as soon as the current work is finished.",
+            State::Busy => "The system is installing something now. MarGib Files {0} will follow by itself.",
+            State::Installed => "MarGib Files {0} is installed and opens the next time.",
             State::Installing => "Installing MarGib Files {0}…",
             State::None | State::Available => "MarGib Files {0} is available.",
         };
         own.text.set_text(&tf(key, &[&found.version]));
         own.news.set_label(t("What’s New"));
-        own.go.set_label(t("Update and Restart"));
-        own.cancel.set_label(t("Cancel"));
+        let is_busy = state == State::Busy;
+        own.text.set_tooltip_text(
+            is_busy.then(|| t("It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded.")),
+        );
+        own.go.set_label(t(if state == State::Installed { "Restart Now" } else { "Update and Restart" }));
+        own.cancel.set_label(t(if is_busy { "Later" } else { "Cancel" }));
         own.progress.set_visible(state == State::Loading);
         own.news.set_visible(state == State::Available && !found.page.is_empty());
-        own.go.set_visible(state == State::Available);
+        own.go.set_visible(matches!(state, State::Available | State::Installed));
         own.cancel.set_visible((State::Loading..State::Installing).contains(&state));
     }
 

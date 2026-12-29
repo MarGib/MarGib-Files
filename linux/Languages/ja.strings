@@ -529,6 +529,7 @@
 "Invert Selection" = "選択を反転";
 "Is there no message?" = "通知が表示されない場合";
 "It belongs together with a file that has no verified copy." = "検証済みのコピーがないファイルと対になっています。";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "1時間以上かかることがあります。作業は続けられますが、コンピューターの電源は切らないでください。新しいバージョンはダウンロード済みです。";
 "It could not be installed." = "インストールできませんでした。";
 "It does not exist any more." = "もう存在しません。";
 "It has no verified copy." = "検証済みのコピーがありません。";
@@ -602,6 +603,7 @@
 "MarGib Files Settings" = "MarGib Files設定";
 "MarGib Files was not updated." = "MarGib Filesはアップデートされませんでした。";
 "MarGib Files {0} is available." = "MarGib Files {0}が利用できます。";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} をインストールしました。次回の起動から使えます。";
 "MarGib Files {0} starts as soon as the current work is finished." = "現在の処理が終わりしだい、MarGib Files {0}が起動します。";
 "mark a version|git" = "バージョンに印を付ける";
 "Mark and go down" = "マークして下へ移動";
@@ -881,6 +883,7 @@
 "Replaced files go to the Trash." = "置き換えられたファイルはゴミ箱に入ります。";
 "Replaced: {0}" = "置き換えました: {0}";
 "Report" = "レポート";
+"Restart Now" = "今すぐ再起動";
 "Restore" = "元に戻す";
 "Restore Defaults" = "デフォルトに戻す";
 "Restore Last Version" = "前回のバージョンに戻す";
@@ -1177,7 +1180,8 @@
 "The system did not give permission to install the new version." = "新しいバージョンのインストールがシステムに許可されませんでした。";
 "The system does not tell which folders of this server are links, so nothing was done." = "このサーバーのどのフォルダーがリンクなのかをシステムから取得できないため、何も行いませんでした。";
 "The system has no codec for it: {0}." = "システムにコーデックがありません: {0}。";
-"The system is installing something else now. Try again in a moment." = "システムが現在ほかのものをインストールしています。しばらくしてからもう一度お試しください。";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "システムが別のインストールを実行中です。終わると MarGib Files {0} が自動でインストールされます。";
+"The system is installing something now. The installation follows by itself." = "システムが別のインストールを実行中です。終わると自動でインストールが始まります。";
 "The tag marks {0}, for example as a version. It stays on this computer." = "タグは{0}に、バージョンなどの目印を付けます。このコンピューターにのみ残ります。";
 "The tag {0} is on the server." = "タグ {0} はサーバーにあります。";
 "The window goes on by itself, there is nothing to click." = "ウィンドウは自動的に次へ進みます。クリックは不要です。";

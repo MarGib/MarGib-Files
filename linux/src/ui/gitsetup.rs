@@ -5,6 +5,7 @@ use super::App;
 use super::dialogs;
 use super::git::details_of;
 use super::style::{background, spawn};
+use super::update::is_system_free;
 use futures_channel::oneshot;
 use gtk::prelude::*;
 use gtk::{gio, glib};
@@ -144,8 +145,15 @@ impl Guide {
 
     /// Installs a package. True when it is there.
     async fn install(self: &Rc<Self>, package: &'static str) -> bool {
-        self.work(Some(t("Installing. The system asks for the password of the administrator.")));
         drop(self.offer(&[]));
+        let tell = |sentence: &str| {
+            self.work(Some(sentence));
+            !self.is_closed.get()
+        };
+        if !is_system_free(tell).await || self.is_closed.get() {
+            return false;
+        }
+        self.work(Some(t("Installing. The system asks for the password of the administrator.")));
         let command = setup::install_command(package).map(OsStr::new);
         let flags = gio::SubprocessFlags::STDOUT_SILENCE | gio::SubprocessFlags::STDERR_PIPE;
         let result = match gio::Subprocess::newv(&command, flags) {

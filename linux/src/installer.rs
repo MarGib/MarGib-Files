@@ -24,6 +24,7 @@ enum Refusal {
     /// One answer for everything before the signature is right, or it would tell what files of others hold
     NotFromTheAuthor,
     NotNewer,
+    /// Something else is being installed; the program waits for its end and asks again
     Busy,
     Failed(String),
 }
@@ -102,12 +103,16 @@ fn install(package: &Path, signature: &Path) -> Result<(), Refusal> {
     }
 
     // New libraries may come along, but nothing is taken away
-    let options = ["-y", "-q", "--no-remove", "-o", "DPkg::Lock::Timeout=60", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"];
+    let options = ["-y", "-q", "--no-remove", "-o", "DPkg::Lock::Timeout=5", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"];
     let output = system("apt-get").env("DEBIAN_FRONTEND", "noninteractive").arg("install").args(options).arg(&file).output().map_err(failed)?;
     if output.status.success() {
         return Ok(());
     }
     let errors = String::from_utf8_lossy(&output.stderr);
+    // The words of apt and dpkg, which `system` keeps in English
+    if ["is another process using it?", "Could not get lock ", "lock was locked by another process"].iter().any(|words| errors.contains(words)) {
+        return Err(Refusal::Busy);
+    }
     Err(Refusal::Failed(errors.lines().filter_map(|l| l.strip_prefix("E: ")).take(3).collect::<Vec<_>>().join("\n")))
 }
 

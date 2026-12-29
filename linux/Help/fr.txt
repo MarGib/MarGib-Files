@@ -321,6 +321,7 @@ L’app cherche seule une nouvelle version, à l’ouverture puis toutes les que
 1. Cliquez sur [Update and Restart].
 2. L’app télécharge la nouvelle version, vérifie la signature de l’auteur, l’installe sans demander de mot de passe et se relance. Dossiers, onglets, thème et réglages sont conservés.
 - Les copies en cours se terminent d’abord.
+- Si le système installe ses propres mises à jour, l’application attend la fin et continue toute seule, même après avoir été fermée puis rouverte.
 - En cas de problème, la version actuelle reste en place. Si le courant est coupé pendant l’installation, l’app indique au prochain démarrage la commande qui la termine.
 ^checkForUpdates: | Cherche tout de suite. Se trouve aussi dans le menu Aide.
 | [Look for new versions by itself] | L’interrupteur se trouve dans les réglages.

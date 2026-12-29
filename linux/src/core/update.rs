@@ -1,6 +1,7 @@
 //! Finds a newer version among those that are published on GitHub.
 
 use std::cmp::Ordering;
+use std::os::unix::fs::MetadataExt;
 use tinyjson::JsonValue;
 
 /// The version of the package. Trial packages have an ending: "3.2.1~beta4".
@@ -67,4 +68,24 @@ pub fn newest(answer: &str, after: &str, folder: Option<&str>) -> Option<Release
         }
     }
     best
+}
+
+/// What the programs that install software hold for all of their work.
+const LOCKS: [&str; 3] = ["/var/lib/dpkg/lock-frontend", "/var/lib/dpkg/lock", "/var/cache/apt/archives/lock"];
+
+/// Whether the system is just installing something, by itself or for the user. Only the administrator may open its locks,
+/// but everybody may read the list of those that are held.
+pub fn is_system_installing() -> bool {
+    let numbers: Vec<u64> = LOCKS.iter().filter_map(|l| Some(std::fs::metadata(l).ok()?.ino())).collect();
+    std::fs::read_to_string("/proc/locks").is_ok_and(|held| is_held(&held, &numbers))
+}
+
+/// Looks for whole files with these numbers. A line is "1: POSIX  ADVISORY  WRITE 812 08:02:2662593 0 EOF"; one of a
+/// program that still waits has "->" after its number.
+pub fn is_held(locks: &str, numbers: &[u64]) -> bool {
+    locks.lines().any(|line| {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        let [_, "POSIX", _, "WRITE", _, file, "0", "EOF"] = words[..] else { return false };
+        file.rsplit(':').next().and_then(|n| n.parse().ok()).is_some_and(|n| numbers.contains(&n))
+    })
 }

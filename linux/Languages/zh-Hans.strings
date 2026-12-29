@@ -529,6 +529,7 @@
 "Invert Selection" = "反向选择";
 "Is there no message?" = "没有出现通知？";
 "It belongs together with a file that has no verified copy." = "它与一个没有经验证副本的文件是一对。";
+"It can take an hour or longer. You can go on working, only do not turn the computer off. The new version is already downloaded." = "可能需要一小时或更久。您可以继续工作，但请不要关闭电脑。新版本已下载。";
 "It could not be installed." = "无法安装。";
 "It does not exist any more." = "它已不存在。";
 "It has no verified copy." = "没有经验证的副本。";
@@ -602,6 +603,7 @@
 "MarGib Files Settings" = "MarGib Files 设置";
 "MarGib Files was not updated." = "MarGib Files 未更新。";
 "MarGib Files {0} is available." = "MarGib Files {0} 现已推出。";
+"MarGib Files {0} is installed and opens the next time." = "MarGib Files {0} 已安装，下次打开时生效。";
 "MarGib Files {0} starts as soon as the current work is finished." = "当前工作完成后，MarGib Files {0} 会立即启动。";
 "mark a version|git" = "标记版本";
 "Mark and go down" = "标记并下移";
@@ -881,6 +883,7 @@
 "Replaced files go to the Trash." = "被替换的文件会移到回收站。";
 "Replaced: {0}" = "已替换：{0}";
 "Report" = "报告";
+"Restart Now" = "立即重新启动";
 "Restore" = "恢复";
 "Restore Defaults" = "恢复默认设置";
 "Restore Last Version" = "恢复上个版本";
@@ -1177,7 +1180,8 @@
 "The system did not give permission to install the new version." = "系统未授权安装新版本。";
 "The system does not tell which folders of this server are links, so nothing was done." = "系统未说明此服务器上哪些文件夹是链接，因此未执行任何操作。";
 "The system has no codec for it: {0}." = "系统缺少相应的编解码器：{0}。";
-"The system is installing something else now. Try again in a moment." = "系统正在安装其他内容。请稍后重试。";
+"The system is installing something now. MarGib Files {0} will follow by itself." = "系统正在安装其他内容。完成后会自动安装 MarGib Files {0}。";
+"The system is installing something now. The installation follows by itself." = "系统正在安装其他内容。完成后会自动开始安装。";
 "The tag marks {0}, for example as a version. It stays on this computer." = "标签用于标记 {0}，例如标记为一个版本。它仅保留在此计算机上。";
 "The tag {0} is on the server." = "标签 {0} 已在服务器上。";
 "The window goes on by itself, there is nothing to click." = "窗口会自动继续，无需单击任何内容。";
