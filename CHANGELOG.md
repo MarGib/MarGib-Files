@@ -60,6 +60,7 @@ The three versions now have the same functions and the same look: each function 
 ### Known issues
 
 - **macOS:** on a network drive, a link made on the server can look like an ordinary folder. Moving such a folder to another disk, or deleting it for good, can then also take the files of the folder it leads to. A warning before that comes in 3.2.5.
+- **Ubuntu:** when the connection to a server breaks at the moment the app checks a file that is being moved, the file can stay under a name like "report (1).pdf". The app tries to give the name back for 30 seconds and then shows the full path. The file itself is safe.
 
 ## 3.2.3
 
