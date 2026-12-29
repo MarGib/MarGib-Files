@@ -136,6 +136,8 @@ internal sealed class FtpFiles : IServerFiles
         return path;
     }
 
+    public string PlaceOf(string folder, CancellationToken cancel = default) => _control.PlaceOf(folder) ?? throw new ServerException(ServerTrouble.Unsupported);
+
     public List<ServerEntry> List(string folder, CancellationToken cancel = default)
     {
         var all = Read(folder, cancel).ConvertAll(e => e.Entry);

@@ -251,6 +251,13 @@ public sealed class ServerCopy
         {
             Cancel.ThrowIfCancellationRequested();
             var (from, there, e) = stack.Pop();
+            if (e.IsFolder && !e.IsLink && _from != null && (_isMove || !_from.Server.IsSftp))
+                try { e.IsLink = !_from.Do(f => f.IsItself(from, Cancel)); }
+                catch (ServerException ex) when (!ex.EndsAll)
+                {
+                    // Without the answer a move could empty another folder. A copy changes nothing there
+                    if (_isMove) { Fail(item.FullPath, $"{from}\n{Say(ex)}"); continue; }
+                }
             if (e.IsFolder && e.IsLink)
             {
                 // What a link points to stays where it is; following it could copy the same files without end
@@ -353,6 +360,7 @@ public sealed class ServerCopy
             Add(bytes, NameOf(s.From));
             _pace.Wait(bytes, Cancel);
         }
+        if (_isMove && s.Replaces && IsOneFile(s)) throw new IOException(T("Both panels show the same folder."));
         try
         {
             if (IsInside && _isMove) MoveInside(s);
@@ -363,6 +371,14 @@ public sealed class ServerCopy
         if (_isMove && _from != null && !IsInside) _from.Do(f => f.DeleteFile(s.From), f => { if (f.Look(s.From) != null) f.DeleteFile(s.From); });
         lock (_count) _job.Finished = ++_finished;
         Add(s.Source.Size - before, NameOf(s.From));
+    }
+
+    /// <summary>Through a link, or with one server saved twice, the target can be the file itself, and a move would delete it.</summary>
+    private bool IsOneFile(Step s)
+    {
+        if (_from == null || _to == null || !_from.Server.Site.Host.Equals(_to.Server.Site.Host, StringComparison.OrdinalIgnoreCase)) return false;
+        string Real(Line side, string path) => side.Do(f => f.RealPath(f.PlaceOf(FolderOf(side, path), Cancel).TrimEnd('/') + "/" + NameOf(path), Cancel));
+        return Real(_from, s.From) == Real(_to, s.To);
     }
 
     private void Add(long bytes, string name)

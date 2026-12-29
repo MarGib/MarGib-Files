@@ -374,35 +374,38 @@ public sealed class ServerPlace : IPlace
         if (isLong) TransferService.Jobs.Insert(0, job);
         try
         {
-            await Task.Run(() =>
-            {
-                int done = 0;
-                foreach (var item in items) Delete(Inside(item.FullPath), item.Handle is ServerEntry e ? e is { IsFolder: true, IsLink: false } : item.IsDirectory);
-
-                bool Delete(string path, bool isFolder)
-                {
-                    job.PauseEvent.Wait(job.Cts.Token);
-                    job.Cts.Token.ThrowIfCancellationRequested();
-                    try
-                    {
-                        bool isEmpty = true;
-                        // A link is deleted itself, and what it leads to stays
-                        if (isFolder) foreach (var e in Server.Do(f => f.List(path, job.Cts.Token), job.Cts.Token)) isEmpty &= Delete(path.TrimEnd('/') + "/" + e.Name, e is { IsFolder: true, IsLink: false });
-                        if (!isEmpty) return false;
-                        void Remove(IServerFiles f) { if (isFolder) f.DeleteFolder(path); else f.DeleteFile(path); }
-                        Server.Do(Remove, f => { if (f.Look(path) != null) Remove(f); });
-                        if (++done % 10 == 0) job.DetailText = $"{done} • {path}";
-                        return true;
-                    }
-                    catch (ServerException ex) when (!ex.EndsAll) { errors.Add($"{path}\n{Server.Say(ex)}"); return false; }
-                }
-            });
+            await Task.Run(() => Delete(Server, items.Select(i => (Inside(i.FullPath), i.Handle is ServerEntry e ? e is { IsFolder: true, IsLink: false } : i.IsDirectory)), job, errors));
         }
         catch (OperationCanceledException) { }
         catch (ServerException ex) { throw new IOException(Server.Say(ex), ex); }
         finally { if (isLong) TransferService.Jobs.Remove(job); }
         if (errors.Count > 0) throw new IOException(string.Join("\n\n", errors.Take(12)));
         return false;
+    }
+
+    /// <summary>A link is deleted itself, and what it leads to stays.</summary>
+    public static void Delete(Server server, IEnumerable<(string Path, bool IsFolder)> items, TransferJob job, List<string> errors)
+    {
+        int done = 0;
+        foreach (var (path, isFolder) in items) Delete(path, isFolder);
+
+        bool Delete(string path, bool isFolder)
+        {
+            job.PauseEvent.Wait(job.Cts.Token);
+            job.Cts.Token.ThrowIfCancellationRequested();
+            try
+            {
+                bool isEmpty = true;
+                if (isFolder && !server.Do(f => f.IsItself(path, job.Cts.Token), job.Cts.Token)) { errors.Add($"{path}\n{T("Link to a folder, skipped.")}"); return false; }
+                if (isFolder) foreach (var e in server.Do(f => f.List(path, job.Cts.Token), job.Cts.Token)) isEmpty &= Delete(path.TrimEnd('/') + "/" + e.Name, e is { IsFolder: true, IsLink: false });
+                if (!isEmpty) return false;
+                void Remove(IServerFiles f) { if (isFolder) f.DeleteFolder(path); else f.DeleteFile(path); }
+                server.Do(Remove, f => { if (f.Look(path) != null) Remove(f); });
+                if (++done % 10 == 0) job.DetailText = $"{done} • {path}";
+                return true;
+            }
+            catch (ServerException ex) when (!ex.EndsAll) { errors.Add($"{path}\n{server.Say(ex)}"); return false; }
+        }
     }
 
     // ── Copying ──
