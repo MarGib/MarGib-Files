@@ -256,6 +256,7 @@ impl App {
     pub fn target_label(&self) -> gtk::Label {
         let target = label("", "target");
         target.set_max_width_chars(20);
+        target.set_margin_start(7);
         target.set_ellipsize(pango::EllipsizeMode::Middle);
         self.fold.targets.borrow_mut().push(target.clone());
         target

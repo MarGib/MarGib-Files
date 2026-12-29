@@ -157,7 +157,9 @@ impl Shelf {
         row.picture.set_paintable(picture.as_ref());
         let length = thumb.as_ref().filter(|t| t.length > 0.0).map(|t| clock(t.length));
         let about = [length, Some(size_text(entry.size)), Some(folder).filter(|f| !f.is_empty())];
-        row.about.set_text(&about.into_iter().flatten().collect::<Vec<_>>().join(" · "));
+        let about = about.into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        row.item.set_accessible_label(&format!("{} {about}", row.name.text()));
+        row.about.set_text(&about);
         if thumb.is_none() && !entry.is_gone {
             thumbs.ask(entry.id, &entry.path, kind, entry.modified);
         }

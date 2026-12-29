@@ -1352,6 +1352,7 @@ impl App {
     }
 
     pub fn swap_panels(self: &Rc<Self>) {
+        self.hide_hint();
         {
             let (mut a, mut b) = (self.panel(0).state.borrow_mut(), self.panel(1).state.borrow_mut());
             let (a, b) = (&mut *a, &mut *b);

@@ -571,9 +571,16 @@ impl App {
             let Some(command) = commands::find(id) else { continue };
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
-            line.append(&label(plain(title), "name"));
+            let name = label(plain(title), "name");
             if self.fold.side().is_some() && matches!(id, "copyToOther" | "moveToOther") {
-                line.append(&self.target_label());
+                // In a narrow window the folder gives way to the name
+                let words = fit::Fit::generous();
+                name.set_hexpand(true);
+                words.append(&name);
+                words.append(&self.target_label());
+                line.append(&words);
+            } else {
+                line.append(&name);
             }
             let button = gtk::Button::builder().child(&line).css_classes(["key"]).hexpand(true).focusable(false).build();
             let app = self.clone();
