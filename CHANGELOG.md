@@ -13,14 +13,14 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 - **SFTP logs in with a password, a key or an SSH agent** and knows the names from your `~/.ssh/config`. The first connection shows the fingerprint of the server's key. If that key changes later, the app does not connect and says why.
 - **Type or paste an address** such as `sftp://user@server/folder` into the path field to open it.
 - **Connected servers have their own place in the sidebar,** with a button that disconnects.
+- **A broken connection loses nothing.** Copying connects again by itself and waits for you when the server stays away. A large file continues in the middle when the server allows it. The panel keeps its list, with a button to connect again.
+- **A change that could not be sent to a server is not lost.** It stays on the computer, and the app offers to send it again, also after a restart.
 - **The window for photos from a phone has a clearer layout,** and all three systems now have its table **All files**: search in the names, filter by size, date, folder or **Without a copy**, and tick single files.
 
 ### macOS
 
 - **SFTP, FTP and FTPS files can now be moved, renamed, edited and deleted.** Before, SFTP opened in Terminal, and on FTP you could only copy.
-- **An interrupted transfer goes on by itself.** The app connects again, and a large file continues in the middle if the server allows it. A file on the server is replaced only when the new one has arrived whole.
 - **An unknown certificate of an FTPS server** is shown with its fingerprint, and the password is sent only after you accept it. The app remembers the answer and warns when the certificate changes.
-- **A change that could not be sent is not lost.** It stays on the Mac, and the app offers it again at the next start.
 - **Photos can also come from a folder or a memory card,** with the same verification: **Choose…** next to **From where**.
 - **A warning on network drives.** Links there can look like ordinary folders, so the app asks before a folder is moved to another disk or deleted for good.
 - New window for servers: the saved ones on the left, the details on the right.
@@ -30,15 +30,14 @@ A server now opens in a panel like any other folder: SFTP, FTP and FTPS, on macO
 ### Windows
 
 - **SFTP opens in a panel** instead of a console window, and FTP files can now be moved, renamed, edited and deleted too.
-- **Files of a server open in their programs,** and every save goes back. Changes that could not be sent are offered again later.
-- **A broken connection loses nothing.** Copying connects again by itself and continues a large file in the middle, a file on the server is replaced only by a whole one, and the panel keeps its list with the button **Connect again**.
+- **Files of a server open in their programs,** and every save goes back.
 - Checksums, ZIP and encryption work on files of a server too.
 - The window for photos from a phone is as high as its contents, and the folders stand in columns.
 - The speed limit of copying is kept also with many small files and after a pause.
 
 ### Ubuntu
 
-- Servers opened in a panel before, too. New are the address in the path field, the group in the sidebar and the question before a file changed by somebody else is overwritten.
+- Servers opened in a panel before, too. New are the rest of the points above. Over FTP an interrupted file starts from the beginning; over SFTP and from Windows shares it continues.
 - **SFTP asks in plain words.** The password of a key and a one-time code are asked for by their names, and a changed key of the server is refused with an explanation.
 - A bookmark to a server connects by itself, and a copied path of a file on a server is its address, without the password.
 - Saving a link on a server changes the file it leads to, and the link stays a link.

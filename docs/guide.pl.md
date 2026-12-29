@@ -408,8 +408,8 @@ Klawisze są takie same jak na dysku: `F2` zmienia nazwę, `F4` edytuje, `F5` ko
 > Serwer nie ma Kosza. Tego, co tam usuniesz lub zastąpisz, nie da się przywrócić.
 
 - **Edycja:** zapis odsyła plik na serwer. Jeśli ktoś go tam w tym czasie zmienił, aplikacja pyta, czy anulować, zapisać pod inną nazwą, czy nadpisać. `Enter` otwiera plik w jego programie, a to, co tam zapiszesz, też wraca na serwer.
-- **Nie udało się wysłać?** Na **macOS** i **Windows** taka zmiana zostaje na komputerze, a aplikacja później znów proponuje jej wysłanie.
-- **Zerwane połączenie:** na **macOS** i **Windows** kopiowanie samo łączy się ponownie, a duży plik rusza od środka, jeśli serwer na to pozwala. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Na **Ubuntu** połącz się ponownie i powtórz kopiowanie.
+- **Nie udało się wysłać?** Taka zmiana zostaje na komputerze, a aplikacja znów proponuje jej wysłanie, także po ponownym uruchomieniu.
+- **Zerwane połączenie:** kopiowanie samo łączy się ponownie, a duży plik rusza od środka, jeśli serwer na to pozwala. Na **Ubuntu** przez FTP plik zaczyna się od początku. Gdy serwer nadal nie odpowiada, kopiowanie czeka na Ciebie. Panel zachowuje listę, a przycisk **Połącz ponownie** przywraca połączenie.
 - **Etykiety i Terminal:** na **macOS** i **Windows** kolorowe etykiety, Terminal i wiersz poleceń nie działają w folderze serwera. Na **Ubuntu** działają, bo system pokazuje serwer jako folder. Polecenia i tak wykonuje Twój komputer, a nie serwer.
 - Na **Windows** SFTP sprawdzono w Windows 11. Jeśli w Windows 10 hasło nie działa, zaloguj się kluczem.
 
@@ -484,7 +484,7 @@ Polski, angielski, niemiecki, francuski, włoski, hiszpański, niderlandzki, por
 |---|---|
 | Dyski paneli | `Ctrl+F1` i `Ctrl+F2`, bo `Alt+F1` i `Alt+F2` należą do Ubuntu |
 | Kolumna z atrybutami | Pokazuje uprawnienia (`rwx`), bo Linux nie ma atrybutów takich jak Windows |
-| FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu. Po zerwanym połączeniu kopiowanie nie rusza samo |
+| FTP, SFTP i SMB | Działają przez składnik systemu (GVfs). Certyfikat serwera FTPS trzeba zaakceptować przy każdym połączeniu. Przez FTP przerwany plik zaczyna się od początku |
 | Filmy i muzyka | Kodeki są pakietami systemu i instalują się razem z aplikacją |
 | Zdjęcia z iPhone'a (HEIC) | Też potrzebują dwóch pakietów systemu, które od wersji 3.2.2 instalują się razem z aplikacją |
 | Aktualizacje | Instaluje je menedżer pakietów systemu. Gdy jest zajęty, aplikacja czeka albo prosi, by spróbować ponownie |

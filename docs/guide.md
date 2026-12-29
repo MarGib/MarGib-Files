@@ -408,8 +408,8 @@ The keys are the same as on a disk: `F2` renames, `F4` edits, `F5` copies, `F6` 
 > A server has no Trash. What you delete or replace there does not come back.
 
 - **Editing:** saving sends the file back to the server. If somebody has changed it there in the meantime, the app asks whether to cancel, save under another name or overwrite. `Enter` opens a file in its program, and what you save there goes back too.
-- **Not sent?** On **macOS** and **Windows** a change that could not be sent stays on the computer, and the app offers it again later.
-- **A broken connection:** on **macOS** and **Windows** copying connects again by itself, and a large file continues in the middle if the server allows it. When the server stays away, the transfer waits for you. On **Ubuntu** connect again and repeat the copying.
+- **Not sent?** A change that could not be sent stays on the computer, and the app offers to send it again, also after a restart.
+- **A broken connection:** copying connects again by itself, and a large file continues in the middle if the server allows it. On **Ubuntu** a file over FTP starts from the beginning. When the server stays away, the transfer waits for you. The panel keeps its list, and the button **Connect again** brings the server back.
 - **Tags and Terminal:** on **macOS** and **Windows** color tags, Terminal and the command line do not work in a folder of a server. On **Ubuntu** they do, because the system shows the server as a folder. The commands still run on your computer, not on the server.
 - On **Windows** SFTP was checked on Windows 11. If a password does not work on Windows 10, log in with a key.
 
@@ -484,7 +484,7 @@ English, Polish, German, French, Italian, Spanish, Dutch, Portuguese (Brazil), C
 |---|---|
 | Disks of the panels | `Ctrl+F1` and `Ctrl+F2`, because `Alt+F1` and `Alt+F2` belong to Ubuntu |
 | Column with attributes | Shows the permissions (`rwx`), because Linux has no attributes like those of Windows |
-| FTP, SFTP and SMB | Work through a component of the system (GVfs). The certificate of an FTPS server has to be accepted at every connection. After a broken connection copying does not go on by itself |
+| FTP, SFTP and SMB | Work through a component of the system (GVfs). The certificate of an FTPS server has to be accepted at every connection. Over FTP an interrupted file starts from the beginning |
 | Videos and music | The codecs are packages of the system, installed together with the app |
 | Photos of an iPhone (HEIC) | Also need two packages of the system, installed together with the app since version 3.2.2 |
 | Updates | Installed by the package manager of the system. When it is busy, the app waits or asks you to try again |
