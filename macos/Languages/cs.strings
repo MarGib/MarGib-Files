@@ -1248,3 +1248,4 @@
 "Copied|text" = "Zkopírováno";
 "Folders" = "Složky";
 "Try Again" = "Zkusit znovu";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ může být odkaz na jinou složku, proto se jejího obsahu nic nedotklo.";

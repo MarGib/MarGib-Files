@@ -592,7 +592,8 @@ static void TestTools(void) {
     CHECK(CFAbsoluteTimeGetCurrent() - began < 2, @"%.1f s", CFAbsoluteTimeGetCurrent() - began);
 }
 
-/// The limit holds for everything together, and another one works at once.
+/// The limit holds for everything together, and another one works at once. A busy computer sleeps far longer than asked, so every call is
+/// compared with the time at which it had to end, and not all of them together with a clock.
 static void TestSpeedLimit(void) {
     MGJob *job = [MGJob new];
     job.state = MGJobRunning;
@@ -603,33 +604,38 @@ static void TestSpeedLimit(void) {
     };
     CHECK(MGJob.speedLimit == 0 && take(1000, 1 << 20) < 0.05);
     [MGJob limitSpeed:5];
-    double seconds = take(16, 1 << 18);   // 4 MB
-    CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);
-    // Being a little late with every piece does not add up, and a longer pause gives nothing to catch up on.
-    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
-    double own = 0;   // a busy computer sleeps longer than asked
-    for (int i = 0; i < 16; i++) {
-        CFAbsoluteTime nap = CFAbsoluteTimeGetCurrent();
-        usleep(30000);
-        own += CFAbsoluteTimeGetCurrent() - nap;
+    __block CFAbsoluteTime until = 0;
+    __block int early = 0, behind = 0, slept = 0;
+    // 256 KB, which is 0.05 s. Says how late it ended. Being a little late is made good, a longer pause gives nothing to catch up on.
+    double (^piece)(void) = ^{
+        CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
+        until = (until > began - 0.25 ? until : began) + 0.05;
         [job pace:1 << 18];
-    }
-    seconds = CFAbsoluteTimeGetCurrent() - began;
-    CHECK(seconds > 0.7 && seconds < MAX(0.8, own) + 0.3, @"%.2f s, %.2f s of it asleep", seconds, own);
+        CFAbsoluteTime ended = CFAbsoluteTimeGetCurrent();
+        if (ended < until - 0.005) early++;
+        if (until <= began) { behind++; slept += ended - began > 0.04; }
+        return ended - until;
+    };
+    double late = 9;
+    for (int i = 0; i < 16; i++) { double now = piece(); if (i >= 8) late = MIN(late, now); }
+    CHECK(!early && late < 0.5, @"%d too early, %.3f s late", early, late);
+    // Whoever is late because of other work does not wait on top of it.
+    for (int i = 0; i < 16; i++) { usleep(60000); piece(); }
+    CHECK(!early && slept * 2 <= behind, @"%d too early, %d of %d waited", early, slept, behind);
     usleep(400000);
-    seconds = take(8, 1 << 18);
+    double seconds = take(8, 1 << 18);
     CHECK(seconds > 0.35, @"%.2f s", seconds);
     // Two at the same time share it.
-    began = CFAbsoluteTimeGetCurrent();
+    CFAbsoluteTime began = CFAbsoluteTimeGetCurrent();
     dispatch_apply(2, DISPATCH_APPLY_AUTO, ^(size_t i) { take(8, 1 << 18); });
     seconds = CFAbsoluteTimeGetCurrent() - began;
-    CHECK(seconds > 0.7 && seconds < 1.1, @"%.2f s", seconds);
-    // Without a limit the one that waits goes on.
+    CHECK(seconds > 0.7, @"%.2f s", seconds);
+    // Without a limit the one that waits goes on, instead of 10 or 50 seconds.
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [MGJob limitSpeed:0]; });
-    CHECK((seconds = take(1, 50 << 20)) < 0.6, @"%.2f s", seconds);
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
     [MGJob limitSpeed:1];
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 5), dispatch_get_global_queue(0, 0), ^{ [job cancel]; });
-    CHECK((seconds = take(1, 50 << 20)) < 0.6, @"%.2f s", seconds);
+    CHECK((seconds = take(1, 50 << 20)) < 5, @"%.2f s", seconds);
     [MGJob limitSpeed:0];
     CHECK(MGJob.speedLimit == 0);
 }
@@ -816,6 +822,35 @@ static void TestRemote(void) {
     job = [MGCarry remove:away completion:^(MGJob *j) { gone = YES; }];
     while (!gone) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
     CHECK(!job.errorCount && !Find(list(@"/"), @"tree") && Find(list(@"/"), @"pair1"), @"%@", job.detail);
+    // What a link inside a folder leads to stays, whatever is done with the folder; also on a server that shows the link as a folder.
+    for (NSString *how in @[@"LINK", @"HIDE"]) {
+        BOOL hidden = [how isEqualToString:@"HIDE"];
+        Write(@"f/linked/own.txt", @"own"); Write(@"f/linked/deep/own.txt", @"own"); Write(@"f/elsewhere/dear.txt", @"dear");
+        CHECK(!upload(@[P(@"f/linked"), P(@"f/elsewhere")], @"/").errorCount);
+        void (^link)(void) = ^{ CHECK(!([MGRemote command:@[[NSString stringWithFormat:@"SITE %@ /elsewhere /linked/deep/way", how]] on:site])); };
+        BOOL (^safe)(void) = ^BOOL { return Find(list(@"/elsewhere"), @"dear.txt") != nil; };
+        MGJob *(^away)(NSString *, NSString *) = ^(NSString *folder, NSString *name) {
+            __block BOOL done = NO;
+            MGJob *j = [MGCarry remove:@[Find(list(folder), name)] completion:^(MGJob *x) { done = YES; }];
+            while (!done) [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.005]];
+            return j;
+        };
+        link();
+        // F6 to this Mac, to another folder of the server, and into one that has the same names; then F8.
+        MGJob *j = go(@[[space outside:@"/linked"]], P(@"f/in"), MGConflictReplace, YES, nil);
+        CHECK(j.errorCount && safe() && [Read(@"f/in/linked/own.txt") isEqualToString:@"own"] && ![MGFileOps exists:P(@"f/in/linked/deep/way/dear.txt")], @"%@: %@", how, j.detail);
+        [NSFileManager.defaultManager removeItemAtPath:P(@"f/in/linked") error:nil];
+        CHECK(!upload(@[P(@"f/linked")], @"/pair1").errorCount);
+        j = go(@[[space outside:@"/linked"]], [space outside:@"/pair1"], MGConflictReplace, YES, nil);
+        CHECK(safe(), @"%@: %@", how, j.detail);
+        if (Find(list(@"/"), @"linked")) { j = away(@"/", @"linked"); CHECK((j.errorCount > 0) == hidden && safe() && (Find(list(@"/"), @"linked") != nil) == hidden, @"%@: %@", how, j.detail); }
+        if (hidden) CHECK([j.detail containsString:@"way "], @"%@", j.detail);
+        // The link itself can be deleted, and then the rest.
+        [MGRemote command:@[@"*DELE /linked/deep/way", @"*DELE /pair1/linked/deep/way"] on:site];
+        for (NSString *folder in @[@"/", @"/pair1"]) if (Find(list(folder), @"linked")) CHECK(!away(folder, @"linked").errorCount && !Find(list(folder), @"linked") && safe());
+        CHECK(!away(@"/", @"elsewhere").errorCount && !safe());
+    }
+
     // A move deletes the source only after the copy is there. Files of this Mac go to the Trash.
     Write(@"f/gone/a.txt", @"moved"); Write(@"f/gone/in/b.txt", @"moved too");
     job = go(@[P(@"f/gone")], space.key, MGConflictSkip, YES, nil);

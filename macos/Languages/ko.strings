@@ -1246,3 +1246,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "사진이 있는 디스크가 연결되어 있지 않습니다. 연결하면 복사가 저절로 계속됩니다.";
 "Dates" = "날짜";
 "verified|photo" = "확인됨";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@은(는) 다른 폴더로 연결되는 링크일 수 있어 안의 내용을 건드리지 않았습니다.";

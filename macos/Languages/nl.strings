@@ -1248,3 +1248,4 @@
 "Copied|text" = "Gekopieerd";
 "Folders" = "Mappen";
 "Try Again" = "Probeer opnieuw";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ is misschien een koppeling naar een andere map, dus de inhoud is niet aangeraakt.";

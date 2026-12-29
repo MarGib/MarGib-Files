@@ -1246,3 +1246,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "写真のあるディスクが接続されていません。接続するとコピーが自動的に続きます。";
 "Dates" = "日付";
 "verified|photo" = "検証済み";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@は別のフォルダーへのリンクの可能性があるため、中身には触れていません。";

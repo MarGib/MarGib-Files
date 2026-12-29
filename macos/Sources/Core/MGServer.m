@@ -68,6 +68,8 @@ static BOOL IsMissing(NSError *e) { return [e.domain isEqualToString:MGSftpDomai
 
 #pragma mark Common
 
+static BOOL MGSameName(NSString *a, NSString *b) { return b && [a.precomposedStringWithCanonicalMapping isEqualToString:b.precomposedStringWithCanonicalMapping]; }
+
 @implementation MGServer { @protected MGSite *_site; NSError *_refused; }
 static NSMutableDictionary<NSString *, MGServer *> *servers;
 static void (^asks)(MGServer *, MGQuestion *);
@@ -149,13 +151,27 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 - (void)disconnect { self.site.password = nil; self.refused = nil; }
 
 /// Folder after folder of one depth, several at a time.
-- (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *, NSError *))failed {
+- (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *, NSError *))failed { return [self below:folders care:MGCareNone cancelled:cancelled failed:failed]; }
+- (NSError *)elsewhere:(NSString *)folder {
+    return [NSError errorWithDomain:MGSftpDomain code:MGSftpElsewhere userInfo:@{ NSLocalizedDescriptionKey: [NSString stringWithFormat:L(@"%@ may be a link to another folder, so nothing in it was touched."), folder.lastPathComponent] }];
+}
+- (NSArray<MGItem *> *)below:(NSArray<NSString *> *)folders care:(MGCare)care cancelled:(BOOL (^)(void))cancelled failed:(void (^)(NSString *, NSError *))failed {
     enum { Deepest = 200 };
     NSMutableArray<MGItem *> *all = [NSMutableArray array];
     NSArray<NSString *> *level = folders;
     for (int depth = 0; level.count && depth < Deepest; depth++) {
         NSMutableArray<NSString *> *next = [NSMutableArray array];
         NSMutableArray *found = [NSMutableArray array];
+        if (care) {
+            NSDictionary<NSString *, NSNumber *> *standing = [self standing:level care:care];
+            NSMutableArray<NSString *> *own = [NSMutableArray array];
+            for (NSString *f in level) {
+                MGStanding s = standing[f].unsignedCharValue;
+                if (s == MGStandingOwn) [own addObject:f];
+                else if (s == MGStandingDoubt && !(cancelled && cancelled()) && failed) failed(f, [self elsewhere:f]);
+            }
+            level = own;
+        }
         for (NSUInteger i = 0; i < level.count; i++) [found addObject:NSNull.null];
         NSArray<NSString *> *now = level;
         [self many:level.count do:^(NSUInteger i) {
@@ -200,7 +216,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
     BOOL (^stop)(void) = ^BOOL { return ![job proceed]; };
     NSMutableArray<NSString *> *folders = [NSMutableArray array];
     for (MGItem *it in items) if (it->isFolder && !(it->attributes & MGAttrLink)) [folders addObject:it.path];
-    NSArray<MGItem *> *inside = [self below:folders cancelled:stop failed:^(NSString *folder, NSError *e) { [job report:e]; }];
+    NSArray<MGItem *> *inside = [self below:folders care:MGCareDelete cancelled:stop failed:^(NSString *folder, NSError *e) { [job report:e]; }];
     if (stop()) return;
     NSArray<MGItem *> *all = [items arrayByAddingObjectsFromArray:inside];
     MGTally *tally = [[MGTally alloc] initWithJob:job bytes:0 files:all.count];
@@ -237,6 +253,7 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
 - (BOOL)makeFile:(NSString *)path error:(NSError **)error { return NO; }
 - (BOOL)rename:(NSString *)from to:(NSString *)to error:(NSError **)error { return NO; }
 - (BOOL)removeOne:(MGItem *)item error:(NSError **)error { return NO; }
+- (NSDictionary<NSString *, NSNumber *> *)standing:(NSArray<NSString *> *)folders care:(MGCare)care { return nil; }
 - (void)fetch:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
 - (void)send:(NSArray<MGLoad *> *)loads tally:(MGTally *)tally arrived:(void (^)(MGLoad *))arrived {}
 - (BOOL)overwrite:(MGLoad *)load error:(NSError **)error { return NO; }
@@ -381,6 +398,26 @@ static NSInteger UsualPort(NSString *protocol) { return [protocol isEqualToStrin
         NSError *gone;
         return ![s facts:&f of:path follow:NO error:&gone] && gone.code == MGSftpMissing;
     } cancelled:nil error:error];
+}
+
+/// Not a link, and right where its name says inside its parent.
+- (NSDictionary<NSString *, NSNumber *> *)standing:(NSArray<NSString *> *)folders care:(MGCare)care {
+    NSMutableDictionary<NSString *, NSNumber *> *all = [NSMutableDictionary dictionary];
+    NSString *(^real)(NSString *) = ^NSString *(NSString *path) {
+        __block NSString *found;
+        [self once:^BOOL(MGSftp *s, NSError **e) { return (found = [s realPath:path error:e]) != nil; } already:nil cancelled:nil error:nil];
+        return found;
+    };
+    NSArray<NSString *> *parents = [NSSet setWithArray:[folders valueForKey:@"stringByDeletingLastPathComponent"]].allObjects;
+    NSMutableDictionary<NSString *, NSString *> *places = [NSMutableDictionary dictionary];
+    [self many:parents.count do:^(NSUInteger i) { NSString *place = real(parents[i]); @synchronized (places) { places[parents[i]] = place; } }];
+    [self many:folders.count do:^(NSUInteger i) {
+        NSString *f = folders[i], *parent = places[f.stringByDeletingLastPathComponent];
+        __block MGSftpFacts facts;
+        if (!parent || ![self once:^BOOL(MGSftp *s, NSError **e) { return [s facts:&facts of:f follow:NO error:e]; } already:nil cancelled:nil error:nil] || !MGSftpIsFolder(facts)) return;
+        if (MGSameName([parent stringByAppendingPathComponent:f.lastPathComponent], real(f))) @synchronized (all) { all[f] = @(MGStandingOwn); }
+    }];
+    return all;
 }
 
 - (NSData *)start:(NSString *)path length:(NSUInteger)length error:(NSError **)error {
@@ -668,13 +705,45 @@ static NSString *From(NSString *path) { return [path hasPrefix:@"/"] ? [path sub
     return [self command:@[[folder ? @"RMD " : @"DELE " stringByAppendingString:From(item.path)]] path:item.path error:error];
 }
 
+/// Goes into every folder and asks where that is. A link that looks like a folder is deleted by RMD on some servers; a real folder
+/// with something in it never is.
+- (NSDictionary<NSString *, NSNumber *> *)standing:(NSArray<NSString *> *)folders care:(MGCare)care {
+    enum { AtOnce = 100 };
+    NSMutableDictionary<NSString *, NSNumber *> *all = [NSMutableDictionary dictionary];
+    MGSite *site = [self ready:nil];
+    if (!site) return all;
+    NSString *entry = [MGRemote placesOf:@[] on:site].firstObject;
+    if (![entry isKindOfClass:NSString.class] || ![entry hasPrefix:@"/"]) return all;
+    NSMutableDictionary<NSString *, NSString *> *places = [NSMutableDictionary dictionary];
+    void (^ask)(NSArray<NSString *> *, BOOL, void (^)(NSString *, id)) = ^(NSArray<NSString *> *paths, BOOL take, void (^said)(NSString *, id)) {
+        for (NSUInteger at = 0; at < paths.count; at += AtOnce) {
+            NSArray<NSString *> *some = [paths subarrayWithRange:NSMakeRange(at, MIN(AtOnce, paths.count - at))];
+            NSMutableArray *commands = [NSMutableArray array];
+            for (NSString *p in some) {
+                NSString *whole = [entry stringByAppendingPathComponent:From(p)];
+                if ([p rangeOfCharacterFromSet:NSCharacterSet.newlineCharacterSet].length) return;
+                [commands addObject:@[whole, @(take)]];
+            }
+            NSArray *answers = [MGRemote placesOf:commands on:site];
+            for (NSUInteger i = 0; i < some.count && i + 1 < answers.count; i++) said(some[i], answers[i + 1]);
+        }
+    };
+    ask([NSSet setWithArray:[folders valueForKey:@"stringByDeletingLastPathComponent"]].allObjects, NO, ^(NSString *p, id place) { if (place != NSNull.null) places[p] = place; });
+    ask(folders, care == MGCareDelete, ^(NSString *f, id place) {
+        NSString *parent = places[f.stringByDeletingLastPathComponent];
+        if ([place isEqual:@YES]) all[f] = @(MGStandingGone);
+        else if (parent && [place isKindOfClass:NSString.class] && MGSameName([parent stringByAppendingPathComponent:f.lastPathComponent], place)) all[f] = @(MGStandingOwn);
+    });
+    return all;
+}
+
 - (void)remove:(NSArray<MGItem *> *)items job:(MGJob *)job {
     enum { AtOnce = 100 };
     // Signing in takes far longer than deleting, so many go in one call. What is still there afterwards could not be deleted.
     BOOL (^stop)(void) = ^BOOL { return ![job proceed]; };
     NSMutableArray<NSString *> *folders = [NSMutableArray array];
     for (MGItem *it in items) if (it->isFolder && !(it->attributes & MGAttrLink)) [folders addObject:it.path];
-    NSArray<MGItem *> *inside = [self below:folders cancelled:stop failed:^(NSString *f, NSError *e) { [job report:e]; }];
+    NSArray<MGItem *> *inside = [self below:folders care:MGCareDelete cancelled:stop failed:^(NSString *f, NSError *e) { [job report:e]; }];
     if (stop()) return;
     NSArray<MGItem *> *all = [items arrayByAddingObjectsFromArray:inside];
     MGTally *tally = [[MGTally alloc] initWithJob:job bytes:0 files:all.count];

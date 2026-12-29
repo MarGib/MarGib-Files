@@ -1246,3 +1246,4 @@
 "The disk with the photos is not connected. Connect it and copying continues by itself." = "存有照片的磁盘未连接。连接后复制会自动继续。";
 "Dates" = "日期";
 "verified|photo" = "已验证";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ 可能是指向其他文件夹的链接，因此未改动其中的任何内容。";

@@ -1248,3 +1248,4 @@
 "Copied|text" = "Kopiert";
 "Folders" = "Ordner";
 "Try Again" = "Erneut versuchen";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ ist vielleicht ein Verweis auf einen anderen Ordner, daher blieb der Inhalt unberührt.";

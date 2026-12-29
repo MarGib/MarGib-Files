@@ -15,10 +15,11 @@
     MGServerSpace *space;   // nil: this Mac
     NSError *problem;       // the first folder that could not be read
     NSMutableDictionary<NSString *, NSMutableDictionary<NSString *, MGItem *> *> *read;
+    NSMutableDictionary<NSString *, NSError *> *closed;   // folders in doubt, which nobody opens
 }
 @end
 @implementation MGSide
-+ (instancetype)of:(NSString *)path { MGSide *s = [self new]; s->space = [MGServerSpace at:path]; s->read = [NSMutableDictionary dictionary]; return s; }
++ (instancetype)of:(NSString *)path { MGSide *s = [self new]; s->space = [MGServerSpace at:path]; s->read = [NSMutableDictionary dictionary]; s->closed = [NSMutableDictionary dictionary]; return s; }
 
 static NSString *Plain(NSString *name) { return name.precomposedStringWithCanonicalMapping; }
 
@@ -36,6 +37,7 @@ static MGItem *Known(MGItem *it) {
 - (NSMutableDictionary<NSString *, MGItem *> *)inside:(NSString *)folder {
     NSMutableDictionary<NSString *, MGItem *> *all = read[folder];
     if (all) return all;
+    if (closed[folder]) { problem = closed[folder]; return nil; }
     NSError *e;
     NSArray<MGItem *> *items = space ? [space list:folder flat:NO cancelled:nil error:&e] : [MGDirectory list:folder showHidden:YES error:&e];
     if (!items || (!space && e)) { problem = problem ?: e; if (!items) return nil; }
@@ -152,7 +154,11 @@ static BOOL IsLink(MGItem *it) { return (it->attributes & MGAttrLink) != 0; }
     if (!tops_.count) return;
     NSMutableSet<NSString *> *unread = [NSMutableSet set];
     MGJob *j = job;
-    NSArray<MGItem *> *all = [space.server below:tops_ cancelled:^BOOL { return ![j proceed]; } failed:^(NSString *folder, NSError *e) { [unread addObject:folder]; }];
+    NSMutableDictionary<NSString *, NSError *> *closed = source->closed;
+    NSArray<MGItem *> *all = [space.server below:tops_ care:move ? MGCareMove : MGCareNone cancelled:^BOOL { return ![j proceed]; } failed:^(NSString *folder, NSError *e) {
+        [unread addObject:folder];
+        if (e.code == MGSftpElsewhere) closed[[space outside:folder]] = e;
+    }];
     NSMutableDictionary *read = source->read;
     for (NSString *t in tops_) read[[space outside:t]] = [NSMutableDictionary dictionary];
     for (MGItem *it in all) if (it->isFolder && !IsLink(it)) read[[space outside:it.path]] = [NSMutableDictionary dictionary];
@@ -378,6 +384,8 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
         old = nil;
     }
     if (old && it->isFolder && old->isFolder && !IsLink(it) && !IsLink(old)) {
+        NSString *from = [space inside:it.path];
+        if ([space.server standing:@[from] care:MGCareMove][from].unsignedCharValue != MGStandingOwn) { [job report:[space.server elsewhere:from]]; return NO; }
         NSDictionary<NSString *, MGItem *> *inside = [source inside:it.path].copy;
         if (!inside) { [job report:source->problem ?: MGPosixError(EACCES, it.path)]; source->problem = nil; return NO; }
         BOOL all = YES;
@@ -387,7 +395,8 @@ static MGLoad *Load(NSString *there, NSString *here, MGItem *it) {
         return all;
     }
     if (old) {
-        if (it->isFolder != old->isFolder) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
+        // A link never takes the place of a real folder, nor the other way round.
+        if (it->isFolder != old->isFolder || (it->isFolder && IsLink(it) != IsLink(old))) { [self report:L(@"%@: a file and a folder have the same name"), it->name]; return NO; }
         if (conflict == MGConflictSkip || (conflict == MGConflictReplaceOlder && old->modified >= it->modified)) return NO;
         // The old one steps aside until the new one has its name.
         NSString *aside = [to.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".mg-%016llx.old", (unsigned long long)arc4random() << 32 | arc4random()]];

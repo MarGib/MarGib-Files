@@ -25,6 +25,7 @@
 /// Runs commands on the server one after the other, until one is refused. Those with a "*" may fail.
 + (NSError *)command:(NSArray<NSString *> *)commands on:(MGSite *)site;
 /// `arrived` hears of every file that is complete. Errors of single files go to the job, and the others go on.
++ (NSArray *)placesOf:(NSArray<NSArray *> *)folders on:(MGSite *)site;
 + (void)move:(NSArray<MGLoad *> *)files up:(BOOL)upload on:(MGSite *)site tally:(MGTally *)tally arrived:(void (^)(MGLoad *load))arrived;
 + (NSError *)overwrite:(MGLoad *)load on:(MGSite *)site;
 + (NSData *)start:(NSString *)path length:(NSUInteger)length on:(MGSite *)site error:(NSError **)error;

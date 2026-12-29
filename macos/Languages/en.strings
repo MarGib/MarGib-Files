@@ -1248,3 +1248,4 @@
 "Copied|text" = "Copied";
 "Folders" = "Folders";
 "Try Again" = "Try Again";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ may be a link to another folder, so nothing in it was touched.";

@@ -1248,3 +1248,4 @@
 "Copied|text" = "Copiado";
 "Folders" = "Pastas";
 "Try Again" = "Tentar de Novo";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ pode ser um link para outra pasta, por isso nada nela foi alterado.";

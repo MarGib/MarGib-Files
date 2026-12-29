@@ -1248,3 +1248,4 @@
 "Copied|text" = "Copiado";
 "Folders" = "Carpetas";
 "Try Again" = "Reintentar";
+"%@ may be a link to another folder, so nothing in it was touched." = "%@ puede ser un enlace a otra carpeta, así que no se ha tocado nada de su contenido.";
