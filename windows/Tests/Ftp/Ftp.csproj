@@ -8,6 +8,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>MarGibFiles.Tests</RootNamespace>
+    <!-- Windows shows folders of a cloud to a program as its manifest tells -->
+    <ApplicationManifest>..\..\app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>

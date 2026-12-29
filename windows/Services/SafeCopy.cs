@@ -81,6 +81,29 @@ public static class SafeCopy
         File.Delete(Long(source));
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileInformation { public uint Attributes; public long Created, Read, Written; public uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow; }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle file, out FileInformation information);
+
+    /// <summary>Whether two paths lead to one file. When Windows does not tell, the names decide, as they always did.</summary>
+    public static bool IsSameFile(string a, string b)
+    {
+        try
+        {
+            using var x = new FileStream(Long(a), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
+            using var y = new FileStream(Long(b), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
+            return GetFileInformationByHandle(x.SafeFileHandle, out var p) && GetFileInformationByHandle(y.SafeFileHandle, out var q)
+                && (p.IndexHigh | p.IndexLow) != 0 && (p.Volume, p.IndexHigh, p.IndexLow) == (q.Volume, q.IndexHigh, q.IndexLow);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>A folder that only leads to another one.</summary>
+    public static bool IsLink(string folder) => new DirectoryEntry("", File.GetAttributes(Long(folder)), 0, 0).IsLink;
+
     /// <summary>A new name on the same disk. Nothing is copied, so nothing can be interrupted.</summary>
     public static void Rename(string source, string target)
     {

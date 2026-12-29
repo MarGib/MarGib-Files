@@ -201,6 +201,9 @@ public static class TransferService
                 return;
             }
 
+            // Its files belong to the place it leads to. Moving them would empty a folder that nobody has chosen
+            if (_isMove && SafeCopy.IsLink(s.Path)) { _job.Errors.Add($"{s.Path}\n{T("Link to a folder, skipped.")}"); return; }
+
             var stack = new Stack<(string From, string To)>();
             stack.Push((s.Path, target));
             while (stack.Count > 0)
@@ -269,6 +272,8 @@ public static class TransferService
             else if (_made.Contains(to) && File.Exists(SafeCopy.Long(to))) to = FreeName(to);
             else if (File.Exists(SafeCopy.Long(to)))
             {
+                // Through a link or another letter of a disk the target can be the file itself, and replacing would delete it
+                if (SafeCopy.IsSameFile(from, to)) throw new IOException(T("Both panels show the same folder."));
                 // A file that came after the question is not replaced by an answer that was not about it
                 switch (_asked?.Contains(to) == false ? DialogsService.ConflictResolution.KeepBoth : _answer)
                 {
@@ -395,7 +400,7 @@ public static class TransferService
         {
             try
             {
-                if (!Directory.Exists(SafeCopy.Long(folder))) return;
+                if (!Directory.Exists(SafeCopy.Long(folder)) || SafeCopy.IsLink(folder)) return;
                 foreach (var e in DirectoryReader.TryRead(folder))
                     if (e.IsDirectory && !e.IsLink) RemoveEmptyFolders(Path.Combine(folder, e.Name));
                 Directory.Delete(SafeCopy.Long(folder), recursive: false); // refuses when something is still inside
