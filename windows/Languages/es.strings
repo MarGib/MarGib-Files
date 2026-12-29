@@ -217,6 +217,7 @@
 "copied and verified" = "copiado y comprobado";
 "copied, stays on the phone: {0}" = "copiado, se queda en el teléfono: {0}";
 "Copied." = "Copiado.";
+"Copied. Paste with {0}" = "Copiado. Pega con {0}";
 "Copied: {0}" = "Copiado: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copiados: {0}. Pega con Ctrl+V.";
 "Copied|files" = "Copiados";
@@ -224,6 +225,7 @@
 "Copy and verify" = "Copiar y comprobar";
 "Copy first" = "Copiar primero";
 "Copy Identifier" = "Copiar identificador";
+"Copy Image" = "Copiar imagen";
 "Copy Link to the File" = "Copiar enlace al archivo";
 "Copy more" = "Copiar más";
 "Copy Name" = "Copiar nombre";

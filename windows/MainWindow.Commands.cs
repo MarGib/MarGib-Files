@@ -129,6 +129,8 @@ public partial class MainWindow
         Add("redo", "Redo", "Ctrl+Shift+Z Ctrl+Y", () => UndoOrRedoAsync(false), notWhileTyping: true);
         Add("cut", "Cut", "Ctrl+X", () => CopyToClipboard(true), notWhileTyping: true);
         Add("copy", "Copy", "Ctrl+C", () => CopyToClipboard(false), notWhileTyping: true);
+        Add("copyImage", "Copy Image", "", CopyImageAsync);
+        _commands["copyImage"].CanRun = () => ChosenImage != null;
         Add("paste", "Paste", "Ctrl+V", () => PasteFromClipboardAsync(false), notWhileTyping: true);
         Add("pasteMove", "Move Here", "Ctrl+Shift+V", () => PasteFromClipboardAsync(true), notWhileTyping: true);
         Add("copyPath", "Copy Path", "Ctrl+Shift+C", () => MiCopyPath_Click(this, none), notWhileTyping: true);
@@ -241,7 +243,7 @@ public partial class MainWindow
             Group("checksums", "Checksums", "checksums", "createManifest", "verifyManifest"),
             "metadata", "exportList", "revealInFinder", "-", "moveToTrash", "deleteForever", "-", "settings", "-", "closeTab", "reopenTab", "performClose");
         Top("Edit|menu",
-            "undo", "redo", "-", "cut", "copy", "paste", "pasteMove", "copyPath", "-",
+            "undo", "redo", "-", "cut", "copy", "copyImage", "paste", "pasteMove", "copyPath", "-",
             "selectAll", "selectPattern", "deselectPattern", "invertSelection", "-", "focusFilter");
         Top("View|menu",
             "toggleSidebar", "togglePreview", "toggleCommandLine", "toggleKeyBar", "toggleHidden", "-",
@@ -473,6 +475,7 @@ public partial class MainWindow
             Fill(menu, "cut", "copy", "paste", "-", "rename", "duplicate", TagMenu(), "-", "pack", "checksums", "copyPath", "revealInFinder", "-", "moveToTrash");
             if (GitOf(isLeft).State != null) menu.Items.Insert(menu.Items.Count - 2, Group("gitBranch", "Git", "gitDiff", "gitHistory", "gitCopyLink", "-", "gitRestore"));
             else if (Tab(isLeft).Place is PastPlace) Fill(menu, "-", "gitDiff", "gitHistory", "gitPast");
+            if (ChosenImage != null) menu.Items.Insert(menu.Items.IndexOf(menu.Items.OfType<MenuItem>().First(i => i.Tag == _commands["copy"])) + 1, ItemFor(_commands["copyImage"]));
             AddSymbols(menu);
         };
 

@@ -217,6 +217,7 @@
 "copied and verified" = "zkopírovaný a ověřený";
 "copied, stays on the phone: {0}" = "zkopírovaný, zůstává v telefonu: {0}";
 "Copied." = "Zkopírováno.";
+"Copied. Paste with {0}" = "Zkopírováno. Vložit: {0}";
 "Copied: {0}" = "Zkopírováno: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Zkopírováno: {0}. Vložte pomocí Ctrl+V.";
 "Copied|files" = "Zkopírované";
@@ -224,6 +225,7 @@
 "Copy and verify" = "Kopírovat a ověřit";
 "Copy first" = "Nejprve zkopírovat";
 "Copy Identifier" = "Kopírovat identifikátor";
+"Copy Image" = "Kopírovat obrázek";
 "Copy Link to the File" = "Kopírovat odkaz na soubor";
 "Copy more" = "Kopírovat další";
 "Copy Name" = "Kopírovat název";

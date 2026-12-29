@@ -176,21 +176,24 @@ public partial class MainWindow
 
     // ── Clipboard, shared with Explorer ──
 
-    private const string DropEffectFormat = "Preferred DropEffect";
-
     private void CopyToClipboard(bool cut)
     {
         var items = GetSelectedItems(ActiveGrid);
         if (DataOf(items) is not { } data) { ShowToast(NothingSelected); return; }
-        data.SetData(DropEffectFormat, new MemoryStream(BitConverter.GetBytes((int)(cut ? DragDropEffects.Move : DragDropEffects.Copy | DragDropEffects.Link))));
-        try
-        {
-            Clipboard.SetDataObject(data, copy: true);
-            ShowToast(cut
-                ? T("Cut: {0}. Paste with Ctrl+V.", items.Count)
-                : T("Copied: {0}. Paste with Ctrl+V.", items.Count));
-        }
-        catch (System.Runtime.InteropServices.ExternalException ex) { ShowToast(ex.Message); } // held by another program
+        ShowToast(CopyService.Put(data, cut) ?? T(cut ? "Cut: {0}. Paste with Ctrl+V." : "Copied: {0}. Paste with Ctrl+V.", items.Count));
+    }
+
+    /// <summary>The only selected file, when it is a picture.</summary>
+    private FileEntryItem? ChosenImage => GetSelectedItems(ActiveGrid) is { Count: 1 } one && one[0] is { FileKind: "img" } item && item.Extension != "svg" ? item : null;
+
+    private async Task CopyImageAsync()
+    {
+        if (ChosenImage is not { } item) return;
+        string? path = ActiveTab.Place is { } place ? await FetchFromPlaceAsync(this, place, item) : item.FullPath;
+        if (path == null) return;
+        var copying = CopyService.ImageAsync(path);
+        if (await Task.WhenAny(copying, Task.Delay(300)) != copying) ShowToast(T("Opening…"));
+        ShowToast(await copying);
     }
 
     private async Task PasteFromClipboardAsync(bool move)
@@ -206,7 +209,7 @@ public partial class MainWindow
                 ShowToast(T("There are no files on the clipboard."));
                 return;
             }
-            if (data!.GetData(DropEffectFormat) is MemoryStream effect && effect.Length >= 4)
+            if (data!.GetData(CopyService.EffectFormat) is MemoryStream effect && effect.Length >= 4)
                 cut |= ((DragDropEffects)BitConverter.ToInt32(effect.ToArray(), 0) & DragDropEffects.Move) != 0;
             if (cut) Clipboard.Clear();
         }

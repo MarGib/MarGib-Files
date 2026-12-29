@@ -12,6 +12,9 @@ namespace MarGibFiles.Services;
 /// <summary>Reads pictures and pages of PDF files, no larger than they are shown. Everything here may run in the background.</summary>
 internal static class Pictures
 {
+    /// <summary>A larger one would take more memory than anybody can see.</summary>
+    private const double MostPixels = 50e6;
+
     /// <summary>The picture as the camera was held, or null when it is damaged or Windows has no codec for it.</summary>
     /// <param name="size">The full size in pixels, such as "4032 × 3024".</param>
     public static BitmapSource? Load(string path, int maxWidth, out string size)
@@ -24,6 +27,7 @@ internal static class Pictures
             int width = frame.PixelWidth, height = frame.PixelHeight, turn = Turn(frame);
             size = turn % 180 == 0 ? $"{width} × {height}" : $"{height} × {width}";
 
+            maxWidth = (int)Math.Min(maxWidth, Math.Sqrt(MostPixels * width / height));
             file.Position = 0;
             var picture = new BitmapImage();
             picture.BeginInit();

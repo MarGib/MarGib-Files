@@ -196,11 +196,13 @@
 "Continued at {0}" = "{0}から再開しました";
 "copied" = "コピー済み";
 "Copied." = "コピーしました。";
+"Copied. Paste with {0}" = "コピーしました。貼り付け: {0}";
 "Copied: {0}" = "コピーしました: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "コピーしました: {0}。Ctrl+Vで貼り付けます。";
 "Copy" = "コピー";
 "Copy and verify" = "コピーして検証";
 "Copy Identifier" = "IDをコピー";
+"Copy Image" = "画像をコピー";
 "Copy Link to the File" = "ファイルへのリンクをコピー";
 "Copy Name" = "名前をコピー";
 "Copy Output" = "結果をコピー";

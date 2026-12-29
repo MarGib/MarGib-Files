@@ -217,6 +217,7 @@
 "copied and verified" = "copied and verified";
 "copied, stays on the phone: {0}" = "copied, stays on the phone: {0}";
 "Copied." = "Copied.";
+"Copied. Paste with {0}" = "Copied. Paste with {0}";
 "Copied: {0}" = "Copied: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Copied: {0}. Paste with Ctrl+V.";
 "Copied|files" = "Copied";
@@ -224,6 +225,7 @@
 "Copy and verify" = "Copy and verify";
 "Copy first" = "Copy first";
 "Copy Identifier" = "Copy Identifier";
+"Copy Image" = "Copy Image";
 "Copy Link to the File" = "Copy Link to the File";
 "Copy more" = "Copy more";
 "Copy Name" = "Copy Name";

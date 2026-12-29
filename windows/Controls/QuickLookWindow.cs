@@ -7,12 +7,16 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using MarGibFiles.Services;
 using MarGibFiles.Models;
 using static MarGibFiles.Services.LocalizationService;
+using ContextMenu = System.Windows.Controls.ContextMenu;
+using MenuItem = System.Windows.Controls.MenuItem;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Image = System.Windows.Controls.Image;
@@ -34,6 +38,8 @@ internal sealed class QuickLookWindow : Window
     private PlayerView? _player;
     private string _path = "", _kind = "";
     private int _turns;
+    private TextBlock _info = new();
+    private string _facts = "";
     private (int Line, int Column, int Length)? _at;
     private bool _wasSaved;
 
@@ -84,6 +90,11 @@ internal sealed class QuickLookWindow : Window
             TurnAsync(forward);
         }
         if (!e.Handled) _text?.OnKey(e);
+        if (!e.Handled && _text == null && _kind == "img" && e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            if (IsFetched) CopyImage(); else Say(CopyService.File(_path));
+        }
         if (e.Handled || _text != null || Keyboard.Modifiers != ModifierKeys.None) return;
         if (e.Key == Key.F4 && IsRichText(_path)) Fill(_path, true);
         else if (e.Key is Key.Escape or Key.F3 || e.Key == Key.Space && _player == null) Close();
@@ -123,6 +134,42 @@ internal sealed class QuickLookWindow : Window
         if (path != null && File.Exists(path)) Fill(path); else Title = Path.GetFileName(_path);
     }
 
+    // ── Copying a picture ──
+
+    /// <summary>A file from a phone, a server or the past lies here only for a moment, so that only its picture can be copied.</summary>
+    private bool IsFetched => new[] { Path.GetTempPath(), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) }
+        .Any(f => _path.StartsWith(Path.Combine(f, "MarGibFiles") + "\\", StringComparison.OrdinalIgnoreCase));
+
+    private async void CopyImage()
+    {
+        string path = _path, said = await CopyService.ImageAsync(path);
+        if (path == _path) Say(said);
+    }
+
+    /// <summary>In the bar at the bottom for three seconds, because a note of the main window would be hidden.</summary>
+    private async void Say(string text)
+    {
+        var info = _info;
+        info.Text = text;
+        UIElementAutomationPeer.CreatePeerForElement(info)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        await Task.Delay(3000);
+        if (info.Text == text) info.Text = _facts;
+    }
+
+    private ContextMenu CopyMenu()
+    {
+        var menu = new ContextMenu();
+        void Add(string title, string keys, Action run)
+        {
+            var item = new MenuItem { Header = T(title), InputGestureText = keys };
+            item.Click += (_, _) => run();
+            menu.Items.Add(item);
+        }
+        if (!IsFetched) Add("Copy", "Ctrl+C", () => Say(CopyService.File(_path)));
+        Add("Copy Image", IsFetched ? "Ctrl+C" : "", CopyImage);
+        return menu;
+    }
+
     // ── What it shows ──
 
     private static bool IsRichText(string path) => path.EndsWith(".rtf", StringComparison.OrdinalIgnoreCase);
@@ -137,6 +184,7 @@ internal sealed class QuickLookWindow : Window
         string kind = isFolder ? "dir" : new FileEntryItem { Name = name, FullPath = path, Extension = file.Extension }.FileKind;
         if (isFull && kind != "video") before!.FullScreen(false);
         Leave();
+        ContextMenu = null;
         (_path, _kind, Title, _closed) = (path, kind, name, new CancellationTokenSource());
         if (edits || !isFolder && !IsRichText(path) && (kind is not ("img" or "pdf" or "audio" or "video") || file.Extension.Equals(".svg", StringComparison.OrdinalIgnoreCase)) && EditorService.IsText(path))
         {
@@ -147,11 +195,12 @@ internal sealed class QuickLookWindow : Window
         }
         (MinWidth, MinHeight) = (520, 300);
 
-        var info = Ui.Note("");
+        var info = _info = Ui.Note("");
+        AutomationProperties.SetLiveSetting(info, AutomationLiveSetting.Polite);
         info.TextWrapping = TextWrapping.NoWrap;
         info.TextTrimming = TextTrimming.CharacterEllipsis;
         info.VerticalAlignment = VerticalAlignment.Center;
-        void Describe(string more) => info.Text = string.Join("   •   ",
+        void Describe(string more) => info.Text = _facts = string.Join("   •   ",
             new[] { isFolder ? "" : FileEntryItem.FormatBytes(file.Length), more, file.LastWriteTime.ToString("g") }.Where(x => x.Length > 0));
         Describe("");
 
@@ -193,14 +242,14 @@ internal sealed class QuickLookWindow : Window
         {
             Loaded -= Load;
             if (isFolder) await ShowFolderAsync(body, path, closed);
-            else await ShowFileAsync(this, body, path, kind, Describe, OpenElsewhere, closed);
+            else await ShowFileAsync(body, path, kind, Describe, OpenElsewhere, closed);
         }
         if (IsLoaded) Load(null, null); else Loaded += Load;
     }
 
-    private static async Task ShowFileAsync(Window win, Border body, string path, string kind, Action<string> describe, Action openElsewhere, CancellationToken closed)
+    private async Task ShowFileAsync(Border body, string path, string kind, Action<string> describe, Action openElsewhere, CancellationToken closed)
     {
-        int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(win).DpiScaleX);
+        int width = (int)(SystemParameters.WorkArea.Width * VisualTreeHelper.GetDpi(this).DpiScaleX);
         string size = "";
         var loading = Task.Run(() => kind == "img" ? Pictures.Load(path, width, out size) : null);
         if (await Task.WhenAny(loading, Task.Delay(300)) != loading && !closed.IsCancellationRequested) body.Child = Center(Ui.Note(T("Opening…")));
@@ -212,13 +261,14 @@ internal sealed class QuickLookWindow : Window
             var image = new Image { Source = picture, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12) };
             RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
             body.Child = image;
+            ContextMenu = CopyMenu(); // of the window, which has the focus, so that the key for menus opens it too
             return;
         }
 
         if (kind == "img" && await Task.Run(() => Codecs.MissingFor(path)) is { Count: > 0 } missing)
         {
             if (closed.IsCancellationRequested) return;
-            body.Child = Codecs.Explain(win, path, missing, openElsewhere, async () => await ShowFileAsync(win, body, path, kind, describe, openElsewhere, closed));
+            body.Child = Codecs.Explain(this, path, missing, openElsewhere, async () => await ShowFileAsync(body, path, kind, describe, openElsewhere, closed));
             return;
         }
 

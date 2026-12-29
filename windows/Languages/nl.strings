@@ -217,6 +217,7 @@
 "copied and verified" = "gekopieerd en gecontroleerd";
 "copied, stays on the phone: {0}" = "gekopieerd, blijft op de telefoon: {0}";
 "Copied." = "Gekopieerd.";
+"Copied. Paste with {0}" = "Gekopieerd. Plakken met {0}";
 "Copied: {0}" = "Gekopieerd: {0}";
 "Copied: {0}. Paste with Ctrl+V." = "Gekopieerd: {0}. Plak met Ctrl+V.";
 "Copied|files" = "Gekopieerd";
@@ -224,6 +225,7 @@
 "Copy and verify" = "Kopieer en controleer";
 "Copy first" = "Eerst kopiëren";
 "Copy Identifier" = "Kenmerk kopiëren";
+"Copy Image" = "Afbeelding kopiëren";
 "Copy Link to the File" = "Koppeling naar bestand kopiëren";
 "Copy more" = "Kopieer meer";
 "Copy Name" = "Naam kopiëren";
