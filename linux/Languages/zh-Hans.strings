@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "无法预览此类文件。";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "服务器地址处已没有仓库。它可能已被移动或删除，或者其磁盘未连接。";
 "There is no such file" = "没有此文件";
+"There is no web browser on this computer." = "此电脑上没有网页浏览器。";
 "There is no {0} in this repository." = "此仓库中没有 {0}。";
 "There is nothing to undo." = "没有可撤销的操作。";
 "There was nothing to put aside." = "没有可搁置的更改。";

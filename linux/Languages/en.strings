@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "There is no preview for this kind of file.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached.";
 "There is no such file" = "There is no such file";
+"There is no web browser on this computer." = "There is no web browser on this computer.";
 "There is no {0} in this repository." = "There is no {0} in this repository.";
 "There is nothing to undo." = "There is nothing to undo.";
 "There was nothing to put aside." = "There was nothing to put aside.";

@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "Não há pré-visualização para este tipo de arquivo.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Não há mais nenhum repositório no endereço do servidor. Ele pode ter sido movido ou excluído, ou o disco dele não está conectado.";
 "There is no such file" = "Este arquivo não existe";
+"There is no web browser on this computer." = "Não há navegador neste computador.";
 "There is no {0} in this repository." = "Não há {0} neste repositório.";
 "There is nothing to undo." = "Não há nada para desfazer.";
 "There was nothing to put aside." = "Não havia nada para guardar.";

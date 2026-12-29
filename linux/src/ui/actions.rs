@@ -513,6 +513,9 @@ impl App {
     }
 
     fn open_address(self: &Rc<Self>, address: &str) {
+        if address.starts_with("https:") && !has_browser() {
+            return self.toast(t("There is no web browser on this computer."));
+        }
         let (app, address) = (self.clone(), address.to_string());
         let context = gtk::prelude::WidgetExt::display(&self.window).app_launch_context();
         spawn(async move {
@@ -637,6 +640,11 @@ async fn read_all(stream: gio::InputStream) -> String {
 }
 
 /// Deletes files, or puts them into the Trash. Gives the number of it in the history, and what went wrong.
+/// Without one the system would fetch the page itself to learn what it is.
+pub fn has_browser() -> bool {
+    gio::AppInfo::default_for_uri_scheme("https").is_some()
+}
+
 pub fn remove(title: String, paths: Vec<PathBuf>, forever: bool) -> (u64, Vec<String>) {
     let (mut steps, mut errors) = (Vec::new(), Vec::new());
     for path in paths {

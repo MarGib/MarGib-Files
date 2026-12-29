@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "この種類のファイルはプレビューできません。";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "サーバーのアドレスにはもうリポジトリがありません。移動または削除されたか、ディスクが接続されていない可能性があります。";
 "There is no such file" = "このファイルはありません";
+"There is no web browser on this computer." = "このコンピューターにはWebブラウザーがありません。";
 "There is no {0} in this repository." = "このリポジトリに{0}はありません。";
 "There is nothing to undo." = "取り消す操作はありません。";
 "There was nothing to put aside." = "退避するものはありませんでした。";

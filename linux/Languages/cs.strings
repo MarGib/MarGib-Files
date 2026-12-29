@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "Pro tento druh souboru není náhled.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Na adrese serveru už žádný repozitář není. Možná byl přesunut nebo smazán, nebo není připojen jeho disk.";
 "There is no such file" = "Tento soubor zde není";
+"There is no web browser on this computer." = "V tomto počítači není webový prohlížeč.";
 "There is no {0} in this repository." = "V tomto repozitáři není {0}.";
 "There is nothing to undo." = "Není co vrátit zpět.";
 "There was nothing to put aside." = "Nebylo co odložit.";

@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "Для цього виду файлів немає перегляду.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "За адресою сервера більше немає репозиторію. Можливо, його перемістили чи видалили, або його диск не підключено.";
 "There is no such file" = "Такого файлу немає";
+"There is no web browser on this computer." = "На цьому комп’ютері немає веббраузера.";
 "There is no {0} in this repository." = "У цьому репозиторії немає {0}.";
 "There is nothing to undo." = "Немає чого скасовувати.";
 "There was nothing to put aside." = "Не було чого відкладати.";

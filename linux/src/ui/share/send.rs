@@ -1,6 +1,6 @@
 //! Hands the copies over: to the clipboard, a mail program, Bluetooth, or a place where the user pastes them.
 
-use super::super::actions::file_content;
+use super::super::actions::{file_content, has_browser};
 use super::super::dialogs::{self, Answer, buttons, frame};
 use super::super::style::background;
 use super::card::Card;
@@ -177,6 +177,9 @@ impl Share {
     pub async fn give(self: &Rc<Self>, way: Way) {
         Card::close_last();
         let Some(goal) = self.goal(&way).await else { return };
+        if matches!(goal, Goal::Paste(_, true)) && !has_browser() {
+            return dialogs::info(&self.window, t("Share"), t("There is no web browser on this computer."));
+        }
         if let Way::Place(place) = &way
             && !margib_core::share::places::Places::load().is_chosen(&place.id)
         {

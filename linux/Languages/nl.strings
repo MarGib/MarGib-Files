@@ -1314,6 +1314,7 @@
 "There is no preview for this kind of file." = "Voor dit soort bestand is er geen voorvertoning.";
 "There is no repository at the address of the server any more. It may have been moved or deleted, or its disk is not attached." = "Op het adres van de server staat geen repository meer. Misschien is die verplaatst of verwijderd, of is de schijf niet aangesloten.";
 "There is no such file" = "Dit bestand is er niet";
+"There is no web browser on this computer." = "Er is geen webbrowser op deze computer.";
 "There is no {0} in this repository." = "{0} bestaat niet in deze repository.";
 "There is nothing to undo." = "Er is niets om ongedaan te maken.";
 "There was nothing to put aside." = "Er was niets om opzij te zetten.";

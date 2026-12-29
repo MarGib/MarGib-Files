@@ -210,7 +210,10 @@ pub fn write(ready: &Ready, folder: &Path, cancel: &Cancel) -> Result<PathBuf> {
             })?;
         }
         Body::Bytes(bytes) => {
-            std::fs::write(&path, bytes)?;
+            if let Err(e) = std::fs::write(&path, bytes) {
+                let _ = std::fs::remove_file(&path);
+                return Err(e.into());
+            }
             cancel.advance(bytes.len());
         }
     }

@@ -154,7 +154,7 @@ impl App {
         own.news.connect_clicked(move |_| {
             let Some(app) = app.upgrade() else { return };
             let page = app.updates.found.borrow().as_ref().map(|f| f.page.clone()).unwrap_or_default();
-            gtk::UriLauncher::new(&page).launch(Some(&app.window), gio::Cancellable::NONE, |_| {});
+            app.open_link(&page);
         });
     }
 
