@@ -141,11 +141,11 @@ public sealed partial class GitRepository
     }
 
     /// <summary>Runs something that moves the present branch, with a point to go back to.</summary>
-    private void Recorded(GitOperation operation, Action run)
+    private void Recorded(GitOperation operation, Action run, string more = "")
     {
         // Before the first commit there is nothing to go back to
         var now = CommitsAt("HEAD", Chain);
-        if (now[0] is { } before) RecordedAt(operation, Present, before, null, "", now[1], run);
+        if (now[0] is { } before) RecordedAt(operation, Present, before, null, more, now[1], run);
         else run();
     }
 

@@ -33,7 +33,13 @@ public enum GitReason
     /// <summary>Files would lose changes that are not recorded.</summary>
     WouldOverwrite,
     /// <summary>A file is not what the user has seen any more.</summary>
-    ChangedMeanwhile
+    ChangedMeanwhile,
+    /// <summary>Both sides have changed the same places. The operation waits for a decision.</summary>
+    Conflict,
+    /// <summary>The commits cannot be moved because branches were joined among them.</summary>
+    HasMerges,
+    /// <summary>A server has the commits already.</summary>
+    Sent
 }
 
 /// <summary>Why something did not work. The window has the words for each reason, and the words of Git are only details.</summary>

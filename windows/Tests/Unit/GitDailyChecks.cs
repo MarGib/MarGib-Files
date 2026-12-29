@@ -8,7 +8,7 @@ namespace MarGibFiles.Tests;
 internal static class GitDailyChecks
 {
     /// <summary>Everything that a step back may not change: files, what is prepared, branches.</summary>
-    private static string Everything(GitFolder f, string name)
+    internal static string Everything(GitFolder f, string name)
     {
         var files = Directory.GetFiles(f[name]).OrderBy(p => p, StringComparer.Ordinal).Select(p => Path.GetFileName(p) + " " + Convert.ToBase64String(File.ReadAllBytes(p)));
         return string.Join("\n", files) + "\n" + f.Git(name, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags", "refs/remotes") + "\n" + f.Git(name, "status", "--porcelain=v2", "--branch");
