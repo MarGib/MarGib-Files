@@ -69,6 +69,8 @@ entry.field:focus-within { border-color: @accent; }
 entry.field selection { background: @selection; color: @selection_text; }
 entry.field.filter { margin: 0 2px 0 4px; }
 .dialogbody entry.field { min-height: 30px; }
+/* As high as a field in a window */
+.button.beside { min-height: 22px; }
 .mono, .prompt { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 13px; }
 .commandline { margin-top: 6px; }
 .prompt { color: @accent; font-weight: bold; margin: 0 8px 0 4px; }
@@ -169,6 +171,8 @@ progressbar.work progress { background: @good; }
 .table { padding: 8px 12px; }
 .tablehead { font-size: 11.5px; font-weight: 600; color: @dim; }
 .table .name { font-size: 12.5px; }
+.table .icon, .table label { margin: 3px 0; }
+.table .odd { background: @stripe; margin: 0 -6px; border-radius: 4px; }
 .newer { font-size: 11px; color: @good; font-weight: 600; }
 .rows columnview { background: none; color: @text; font-size: 12.5px; }
 .rows columnview > header { background: @surface; border-bottom: 1px solid @border; }
@@ -176,6 +180,7 @@ progressbar.work progress { background: @good; }
 .rows columnview listview { background: none; }
 .rows columnview listview > row { padding: 0; outline: none; border: none; background: none; color: @text; }
 .rows columnview listview > row > cell { padding: 3px 8px; border: none; }
+.rows columnview listview > row.odd { background: @stripe; }
 .rows columnview listview > row:hover { background: @hover; }
 .rows columnview listview > row:selected { background: @selection; color: @selection_text; }
 /* What differs keeps its color when the row is selected */
@@ -194,10 +199,14 @@ checkbutton check:checked { background: @button; border-color: @button; }
 .cardtitle { font-size: 12.5px; font-weight: 600; color: @dim; margin-top: 12px; }
 .settingscard { background: @surface; border: 1px solid @border; border-radius: 10px; padding: 2px 14px; }
 .settingsrow { min-height: 38px; }
+.settingsrow dropdown { margin: 5px 0; }
 .themes { padding: 9px 0 8px; }
-.theme { padding: 4px 2px; border-radius: 9px; border: 2px solid transparent; }
+.theme { padding: 4px 2px; border-radius: 9px; }
+.theme .sample { border: 2px solid transparent; border-radius: 9px; padding: 1px; }
 .theme:hover { background: @hover; }
-.theme:checked { border-color: @accent; background: @selection_idle; }
+.theme:checked { background: none; }
+.theme:checked .sample { border-color: @accent; }
+.theme:checked .themename { font-weight: 700; }
 .theme:focus-visible { outline: 1.5px dashed @accent; outline-offset: 1px; }
 .themename { font-size: 11px; }
 .sample { border-radius: 7px; box-shadow: 0 0 0 1px @control; }
@@ -207,7 +216,8 @@ switch > slider { background: @muted; border: none; box-shadow: none; min-width:
 switch:checked > slider { background: @button_text; }
 switch image { color: transparent; }
 switch:focus-visible { outline: 2px solid @accent; outline-offset: 2px; }
-dropdown > button { background: @bg; border: 1px solid @control; border-radius: 6px; padding: 3px 9px; min-height: 22px; }
+dropdown > button { background: @bg; border: 1px solid @control; border-radius: 6px; padding: 3px 9px; min-height: 22px; color: @text; font-weight: 400; }
+dropdown > button label { color: @text; }
 dropdown > button:hover { background: @hover; }
 dropdown > button:focus-visible { border-color: @accent; }
 dropdown popover > contents { background: @popup; border: 1px solid @control; border-radius: 9px; padding: 4px; }
@@ -223,6 +233,7 @@ scrollbar trough { background: none; border: none; box-shadow: none; }
 scrollbar slider { background: @control; border: 3px solid transparent; background-clip: padding-box; border-radius: 8px; min-width: 6px; min-height: 6px; margin: 0; }
 scrollbar.vertical slider { min-height: 30px; }
 scrollbar.horizontal slider { min-width: 30px; }
+popover scrollbar.vertical slider { min-height: 12px; }
 scrollbar slider:hover, scrollbar slider:active { background-color: @muted; }
 
 /* The frame of a window. A maximized one has no corners. */
@@ -263,6 +274,8 @@ textview.paper, textview.paper text { background: white; color: black; caret-col
 .page { background: #ffffff; box-shadow: 0 0 0 1px @border; }
 .note { color: @dim; }
 .preview { padding: 10px 12px; }
+.preview .filename { font-size: 13px; font-weight: 600; }
+.preview .value { font-size: 11px; }
 .previewtext { font-family: "Ubuntu Mono", "Ubuntu Sans Mono", monospace; font-size: 12.5px; }
 
 /* The player for films and music */
@@ -272,6 +285,11 @@ textview.paper, textview.paper text { background: white; color: black; caret-col
 .deck { background: @surface; border-top: 1px solid @border; padding: 8px 16px 10px; }
 .film > .deck { background: alpha(@surface, 0.96); }
 .deck .button, .deck .primary { padding: 5px 10px; min-width: 20px; min-height: 20px; font-size: 12px; }
+.arranged { padding: 0 6px; border-radius: 6px; }
+.arranged:hover { background: @hover; }
+.arranged .handle { color: @dim; font-size: 13px; }
+.still { background: @popup; border: 1px solid @border; border-radius: 8px; padding: 5px; margin-bottom: 6px; }
+.film .still .clock { color: @text; }
 .clock { font-size: 12px; font-feature-settings: "tnum"; }
 .say { font-size: 13px; }
 .subtitles { color: #ffffff; font-weight: 600; text-shadow: 0 1px 6px #000000, 0 0 3px #000000, 0 0 2px #000000; }
@@ -306,5 +324,5 @@ scale slider { background: #ffffff; border: 1px solid alpha(black, 0.25); border
 .sites { background: @bg; color: @text; }
 .sites > row { padding: 7px 11px; }
 .sites > row:hover { background: @hover; }
-.sites > row:selected { background: @selection_idle; color: @text; }
+.sites > row:selected, .sites > row:selected label { background: @selection; color: @selection_text; }
 .done { color: @good; }

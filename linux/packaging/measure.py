@@ -11,15 +11,18 @@ import select
 import shutil
 import signal
 import statistics
+import struct
 import subprocess
 import sys
 import tempfile
 import time
+import zlib
 from pathlib import Path
 
 ROUNDS = 7
 QUIET = 0.25  # The picture is complete when nothing was drawn for this long
 FILES = 10_000
+PICTURES = 12
 
 # What is measured, its unit, and how much worse is clearly worse: a share and at least so much
 ROWS = {
@@ -31,6 +34,8 @@ ROWS = {
     "menu": ("ms", 1.25, 12),
     "settings": ("ms", 1.20, 25),
     "memory when idle": ("MB", 1.10, 4),
+    "memory after pictures": ("MB", 1.10, 10),
+    "largest memory": ("MB", 1.10, 20),
     "processor when idle": ("%", 1.5, 0.5),
     "copying: usual time between pictures": ("ms", 1.25, 5),
     "copying: longest time between pictures": ("ms", 1.5, 40),
@@ -132,9 +137,24 @@ def memory(pid):
     return next(int(line.split()[1]) for line in Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines() if line.startswith("Pss:")) / 1024
 
 
+def picture(width, height, shade):
+    """A PNG file as large as a photo."""
+    def part(name, data):
+        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
+    row = b"\0" + bytes((shade + x // 40) % 256 for x in range(width * 3))
+    head = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(row * height, 1)) + part(b"IEND", b"")
+
+
 def samples(folder):
+    # The newest folder is shown first, and the list of many files has to be that one
+    pictures = folder / "left" / "pictures"
+    pictures.mkdir(parents=True)
+    for number in range(PICTURES):
+        (pictures / f"{number}.png").write_bytes(picture(4000, 3000, number * 20))
+    os.utime(pictures, (1e9, 1e9))
     many = folder / "left" / "many"
-    many.mkdir(parents=True)
+    many.mkdir()
     for number in range(FILES):
         (many / f"photo {number:05}.{('jpg', 'txt', 'rs', 'mp4')[number % 4]}").write_bytes(b"x" * (number % 700))
     (folder / "right").mkdir()
@@ -143,7 +163,7 @@ def samples(folder):
             file.write(os.urandom(1 << 20))
 
 
-def one_round(screen, program, folder, environment):
+def one_round(screen, program, folder, environment, look):
     result = {}
     config = folder / "config" / "margib-files"
     shutil.rmtree(folder / "config", ignore_errors=True)
@@ -176,6 +196,8 @@ def one_round(screen, program, folder, environment):
         result["processor when idle"] = (processor(app.pid) - before) / 4 * 100
         result["memory when idle"] = memory(app.pid)
         copying(screen, folder, result)
+        if look:
+            looking(screen, app, result)
         if app.poll() is not None:
             sys.exit("The program ended during the measurement.")
     finally:
@@ -210,6 +232,32 @@ def copying(screen, folder, result):
     gaps = [(b - a) * 1000 for a, b in zip(pictures, pictures[1:]) if b - a > 0.002]
     result["copying: usual time between pictures"] = statistics.median(gaps)
     result["copying: longest time between pictures"] = max(gaps)
+
+
+def looking(screen, app, result):
+    """Goes through pictures in the preview, then in the large window."""
+    time.sleep(1)
+    screen.focus()
+    for name in ("BackSpace", "Home", "Down", "Down", "Return"):
+        screen.key(name)
+        screen.drawn(1)
+    screen.key("Control_L", "q")
+    for _ in range(3):
+        screen.key("Home")
+        for _ in range(PICTURES):
+            screen.key("Down")
+            screen.pictures(0.3)
+    for _ in range(8):
+        screen.key("F3")
+        screen.pictures(0.6)
+        screen.focus()
+        screen.key("Escape")
+        screen.drawn(0.5)
+        screen.focus()
+    time.sleep(3)
+    result["memory after pictures"] = memory(app.pid)
+    status = Path(f"/proc/{app.pid}/status").read_text()
+    result["largest memory"] = int(status.split("VmHWM:")[1].split()[0]) / 1024
 
 
 def environment_for(folder, stack):
@@ -252,7 +300,7 @@ def main(packages):
             print(f"\rRound {turn} of {ROUNDS}", end="", file=sys.stderr, flush=True)
             for number, program in enumerate(programs):
                 # The first round only fills the caches
-                for name, value in one_round(screen, program, folder, environment).items():
+                for name, value in one_round(screen, program, folder, environment, turn > ROUNDS - 2).items():
                     if turn:
                         results[number][name].append(value)
         print(file=sys.stderr)

@@ -6,12 +6,14 @@ use super::label;
 use super::panel::Cursor;
 use super::style::spawn;
 use super::table::{Table, column};
-use super::tools::{bottom, button, close_button, field, list_of_problems, wide_frame};
+use super::tools::{bottom, button, cancel_button, field, list_of_problems, wide_frame};
 use gtk::gio;
 use gtk::prelude::*;
+use margib_core::folder::kind_of;
 use margib_core::names::display_name;
 use margib_core::rename::{self, Rules};
 use margib_core::text::{t, tf};
+use margib_core::theme::Kind;
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -28,7 +30,7 @@ pub fn show(app: &Rc<App>) {
         return app.toast(t("Select files or folders first."));
     }
     let side = app.active();
-    let (window, content) = wide_frame(app, t("Rename many files"), 860, 580);
+    let (window, content) = wide_frame(app, t("Rename many files"), 920, 600);
     window.set_modal(true);
     let [find, replace, prefix] = [(); 3].map(|()| gtk::Entry::new());
     prefix.set_tooltip_text(Some(t("for example: Trip_[C]_")));
@@ -45,6 +47,8 @@ pub fn show(app: &Rc<App>) {
     let note = label("", "small");
 
     let files = Rc::new(files);
+    let own = files.clone();
+    table.add_icons(move |row| own.get(row).map(|(path, is_folder)| if *is_folder { Kind::Dir } else { kind_of(path) }));
     let plan = {
         let (files, find, replace, prefix, plain) = (files.clone(), find.clone(), replace.clone(), prefix.clone(), plain.clone());
         Rc::new(move || {
@@ -70,7 +74,7 @@ pub fn show(app: &Rc<App>) {
             });
         })
     };
-    content.append(&bottom(&note, &[&close_button(&window), &apply]));
+    content.append(&bottom(&note, &[&cancel_button(&window), &apply]));
     let refresh = {
         let (table, note, apply) = (table.clone(), note.clone(), apply.downgrade());
         Rc::new(move || {

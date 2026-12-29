@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ nog {0}";
 "A disk that you connect now appears here by itself." = "Een schijf die u nu aansluit, verschijnt hier vanzelf.";
+"a file on one side, a folder on the other" = "bestand aan de ene kant, map aan de andere";
 "A file with this name has appeared in the meantime." = "Er is intussen een bestand met deze naam verschenen.";
 "A folder cannot be put inside itself." = "Een map kan niet in zichzelf worden geplaatst.";
 "A name cannot contain “/”." = "Een naam mag geen “/” bevatten.";
@@ -110,7 +111,7 @@
 "Copy and verify" = "Kopiëren en controleren";
 "Copy only the photos" = "Alleen de foto's kopiëren";
 "Copy Path" = "Kopieer pad";
-"Copy photos and films…" = "Kopieer foto’s en films…";
+"Copy photos and videos…" = "Kopieer foto’s en video’s…";
 "Copy selected" = "Kopieer selectie";
 "Copy some now, the rest later" = "Nu een deel kopiëren, de rest later";
 "Copy to Other Panel" = "Kopieer naar ander paneel";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Er wordt gekopieerd van {0}. Dat gaat verder als u het programma weer opent.";
 "Copying speed limit:" = "Snelheidslimiet bij kopiëren:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nGewijzigd: {1}\nOntbreekt: {2}";
+"could not be checked" = "kon niet worden gecontroleerd";
 "Create" = "Maak aan";
 "Create .sha256 Manifest" = "Maak lijst .sha256";
 "Created" = "Aangemaakt";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Deselecteer op patroon…";
 "Desktop" = "Bureaublad";
 "Details" = "Details";
+"differs inside: {0}" = "verschilt vanbinnen: {0}";
 "Dimensions" = "Afmetingen";
 "Direction" = "Richting";
 "Disconnect" = "Verbreek verbinding";
@@ -165,8 +168,11 @@
 "Don’t save" = "Bewaar niet";
 "Downloading MarGib Files {0}…" = "MarGib Files {0} wordt gedownload…";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Sleep een knop naar zijn plek of druk op Ctrl+↑ en Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Slepen kopieert; houd Shift ingedrukt om te verplaatsen.";
 "Duplicate" = "Dupliceer";
 "Duplicate Line" = "Regel dupliceren";
+"Duration" = "Duur";
 "Each its own color" = "Elk een eigen kleur";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Elk bestand is opnieuw van de schijf gelezen en is gelijk aan wat de telefoon stuurde: {0}";
 "Edit" = "Bewerk";
@@ -211,6 +217,7 @@
 "files: {0}" = "bestanden: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Bestanden: {0}, mappen: {1}, samen {2}";
 "files: {0}, {1}" = "bestanden: {0}, {1}";
+"Filter the list" = "Lijst filteren";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: deel van de naam, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Zoek";
@@ -233,7 +240,6 @@
 "Format XML" = "XML opmaken";
 "Forward" = "Vooruit";
 "Found: {0}" = "Gevonden: {0}";
-"free" = "vrij";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Vrije software: je mag het voor elk doel gebruiken, de code bekijken, wijzigen en doorgeven onder dezelfde licentie. Zonder garantie.";
 "Free {0}" = "Vrij {0}";
 "Freed on the phone" = "Komt vrij op de telefoon";
@@ -261,6 +267,7 @@
 "Help" = "Help";
 "Hidden files are not shown." = "Verborgen bestanden zijn onzichtbaar.";
 "Hidden files are shown." = "Verborgen bestanden zijn zichtbaar.";
+"Hidden files that differ and were skipped: {0}" = "Overgeslagen verborgen bestanden die verschillen: {0}";
 "Hide Command Line" = "Verberg opdrachtregel";
 "Hide Function Keys" = "Verberg functietoetsen";
 "Hide Hidden Files" = "Verberg verborgen bestanden";
@@ -277,6 +284,7 @@
 "In the list of files" = "In de bestandenlijst";
 "In the selection:" = "In de selectie:";
 "In this folder" = "In deze map";
+"In what was checked there are no differences." = "In wat is gecontroleerd zijn er geen verschillen.";
 "Installing MarGib Files {0}…" = "MarGib Files {0} wordt geïnstalleerd…";
 "Invalid name." = "Ongeldige naam.";
 "Invert Selection" = "Keer selectie om";
@@ -290,9 +298,11 @@
 "Join Parts (.001)" = "Voeg delen samen (.001)";
 "Joined {0} parts: {1}" = "{0} delen samengevoegd: {1}";
 "Joining…" = "Samenvoegen…";
+"Jump to a name" = "Naar een naam springen";
 "Keep both" = "Bewaar beide";
 "Keep on the phone" = "Op de telefoon laten";
 "Keyboard Shortcuts" = "Toetscombinaties";
+"Keys" = "Toetsen";
 "Kind" = "Soort";
 "Language" = "Taal";
 "Language:" = "Taal:";
@@ -303,6 +313,7 @@
 "Leave one copy in every group." = "Laat in elke groep één exemplaar staan.";
 "Left panel" = "Linkerpaneel";
 "Lens" = "Lens";
+"letters" = "letters";
 "Light" = "Licht";
 "Light / dark" = "Licht / donker";
 "Like the system" = "Zoals het systeem";
@@ -311,6 +322,7 @@
 "Line {0}, column {1}" = "Regel {0}, kolom {1}";
 "Lines that differ: {0}" = "Verschillende regels: {0}";
 "Lines: {0}" = "Regels: {0}";
+"Links that were skipped: {0}" = "Overgeslagen koppelingen: {0}";
 "Look for new versions by itself" = "Zoek zelf naar nieuwe versies";
 "Looking for a new version…" = "Zoeken naar een nieuwe versie…";
 "lowercase" = "kleine letters";
@@ -388,6 +400,7 @@
 "Older than a year" = "Ouder dan een jaar";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Alleen links: {0} · alleen rechts: {1} (groen) · verschillend: {2} (blauw is nieuwer)";
 "Open" = "Open";
+"Open folders that differ inside with a double click." = "Open mappen die vanbinnen verschillen met een dubbelklik.";
 "Open in another program" = "Openen in een ander programma";
 "Open in the Other Panel" = "Open in ander paneel";
 "Opening “{0}”…   Esc cancels" = "“{0}” wordt geopend…   Esc annuleert";
@@ -422,7 +435,7 @@
 "Photo Import" = "Foto-import";
 "Photos" = "Foto's";
 "Photos and videos" = "Foto's en video's";
-"Photos and videos apart" = "Foto's en video's apart";
+"Photos and videos separately" = "Foto's en video's apart";
 "Photos and videos together" = "Foto's en video's samen";
 "Photos from a phone" = "Foto’s van een telefoon";
 "Photos from a Phone…" = "Foto’s van een telefoon…";
@@ -481,6 +494,7 @@
 "Replaced files go to the Trash." = "Vervangen bestanden gaan naar de Prullenbak.";
 "Replaced: {0}" = "Vervangen: {0}";
 "Report" = "Rapport";
+"Restore Defaults" = "Standaard herstellen";
 "Result" = "Resultaat";
 "Resume" = "Ga door";
 "Retry failed" = "Mislukte opnieuw proberen";
@@ -492,6 +506,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Gelijk aan een ander bestand";
 "same date" = "zelfde datum";
+"same date, different size" = "zelfde datum, andere grootte";
 "Samurai" = "Samoerai";
 "Save" = "Bewaar";
 "Save anyway" = "Bewaar toch";
@@ -585,6 +600,7 @@
 "The chosen folders have no such files from this time." = "De gekozen mappen hebben geen zulke bestanden uit deze periode.";
 "The computer does not fall asleep while files are being copied." = "De computer gaat niet in slaapstand tijdens het kopiëren.";
 "The connection ended before the whole file arrived." = "De verbinding stopte voordat het hele bestand binnen was.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "De inhoud van gemeenschappelijke mappen ({0}) is niet vergeleken. Synchroniseren doet dat.";
 "The copy differs from the file on the phone." = "De kopie verschilt van het bestand op de telefoon.";
 "The copy differs from the original. The original was kept." = "De kopie wijkt af van het origineel. Het origineel is bewaard.";
 "The copy has a different size than the original." = "De kopie heeft een andere grootte dan het origineel.";
@@ -698,6 +714,7 @@
 "Verify the copies again" = "Kopieën opnieuw controleren";
 "Verifying the copy" = "Kopie controleren";
 "Videos" = "Video’s";
+"Videos|folder" = "Video’s";
 "Videos only" = "Alleen video's";
 "Videos:" = "Video's:";
 "View" = "Bekijken";
@@ -713,6 +730,7 @@
 "What’s New" = "Wat is er nieuw";
 "Where to" = "Waarheen";
 "Whole Words" = "Hele woorden";
+"Will be freed: {0}" = "Komt vrij: {0}";
 "Without a copy" = "Zonder kopie";
 "Without verification you cannot free up space on the phone." = "Zonder controle kunt u geen ruimte vrijmaken op de telefoon.";
 "Words: {0}" = "Woorden: {0}";

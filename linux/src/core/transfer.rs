@@ -4,7 +4,7 @@ use crate::disks::{disk_of, is_built_in, same_disk, space};
 use crate::files::{self, Copy, is_same_file};
 use crate::folder::{entries, open_dir, with_path};
 use crate::history::{self, Step};
-use crate::names::{display_name, duration_text, exists, free_name, numbered, size_text};
+use crate::names::{decimal, display_name, duration_text, exists, free_name, numbered, size_text};
 use crate::text::{plain, t, tf};
 use crate::{Cancel, Error, Result, sizes, store, trash};
 use gtk::glib;
@@ -509,7 +509,7 @@ impl Run<'_> {
         let detail = format!("{}/{} • {} / {}{left} • {}", self.files_done, self.files, size_text(self.done), size_text(self.total), display_name(path));
         let mut state = self.job.state.lock().unwrap();
         state.part = ((self.done - self.lost) as f64 / self.total as f64).clamp(0.0, 1.0);
-        state.speed = format!("{:.1} MB/s", speed / 1048576.0);
+        state.speed = decimal(format!("{:.1} MB/s", speed / 1048576.0));
         state.detail = detail;
     }
 }

@@ -9,9 +9,9 @@ Digite uma palavra no campo de busca à esquerda para achar uma função. {help:
 
 # window A janela
 | Dois painéis | O ativo tem uma borda colorida. Os comandos agem nele, e a cópia vai para o outro. `Tab` ou um clique muda o painel ativo.
-| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra.
+| Barra lateral | Locais, favoritos, pastas na nuvem, telefones e discos. Um clique abre o local no painel ativo, `Alt` com um clique abre no outro. O botão ao lado de um disco externo o ejeta. Abaixo de um disco você vê quanto está em uso, também em porcentagem, e quanto está livre. `F9` a oculta e a mostra. Arraste a borda para mudar a largura; um duplo clique restaura a normal.
 | Acima do painel | Voltar, avançar, subir, o caminho, o filtro, uma estrela para favoritos e + para uma nova aba. Cada parte do caminho pode ser clicada.
-| Títulos das colunas | Um clique ordena, outro inverte a ordem.
+| Títulos das colunas | Um clique ordena, outro inverte a ordem. `Ctrl+1` … `Ctrl+6` fazem o mesmo pelo teclado.
 | Abaixo do painel | O número e o tamanho dos arquivos, o tamanho da seleção e o espaço livre.
 | Fileira de baixo | Os comandos mais comuns com suas teclas. Você pode clicar neles.
 Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda de energia.
@@ -19,6 +19,7 @@ Na próxima vez abrem as mesmas abas, pastas e arquivos, mesmo após uma queda d
 ^togglePreview: | Mostra ou oculta a coluna com a imagem ou o texto do arquivo atual.
 ^toggleKeyBar: | Mostra ou oculta a fileira de teclas embaixo.
 ^switchToolbar: | Mostra ou oculta os botões no alto.
+^customizeToolbar: | Escolhe os botões e a ordem deles. Um clique direito na barra também abre.
 ^switchFullScreen: | Usa a tela inteira.
 ^performClose: | Fecha a janela.
 
@@ -92,7 +93,7 @@ As transferências correm em segundo plano, então você pode continuar trabalha
 ^paste: | Copia para esta pasta os arquivos memorizados.
 ^pasteMove: | Move para esta pasta os arquivos memorizados.
 ^copyPath: | Copia o caminho do arquivo como texto.
-**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também de Arquivos e para lá. Arrastar copia; segure `Shift` para mover.
+**Com o mouse:** arraste arquivos para o outro painel, uma pasta, uma aba ou a barra lateral, também de Arquivos e para lá. Arrastar copia; segure `Shift` para mover. Segure os arquivos por um instante sobre uma aba e ela se abre.
 - O computador não adormece enquanto há arquivos sendo copiados.
 - Transferências no mesmo disco externo ou de rede esperam uma pela outra, porque assim é mais rápido.
 - O que já foi copiado antes de cancelar fica na pasta de destino.
@@ -110,19 +111,20 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 # create Criar, renomear, excluir
 ^newFolder: | Cria uma pasta.
 ^newFile: | Cria um arquivo de texto vazio.
-^rename: | Muda o nome. A extensão fica fora da seleção.
+^rename: | Muda o nome. A extensão fica fora da seleção. Com vários arquivos selecionados, muda todos os nomes de uma vez.
 ^duplicate: | Faz uma cópia na mesma pasta.
 ^moveToTrash: | Move arquivos para a Lixeira. Nos ajustes você pode escolher que pergunte antes.
 ^deleteForever: | Exclui sem passar pela Lixeira. Sempre pergunta, e não pode ser desfeito.
-^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira.
+^undo: | Desfaz cópias, movimentos, renomeações, novos arquivos e pastas, e a Lixeira. Também compactar e extrair: o que foi criado vai para a Lixeira.
 ^redo: | Faz de novo o que foi desfeito.
 
 == Ver o conteúdo
 # preview Visualização Rápida e prévia
 ^quickLook: | Mostra o arquivo grande, sem abrir um programa: imagens, PDF, texto, som e vídeo. {space} abre e fecha.
 ^view: | Mostra o texto de um arquivo, mesmo grande. Som e vídeo abrem no reprodutor.
-^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas.
+^togglePreview: | Uma coluna que segue o cursor, com a imagem ou o texto, dimensões e datas. Um filme mostra um dos seus quadros.
 ^metadata: | Dimensões, câmera, lente, exposição e a data em que a foto foi tirada.
+- `N` e `B` passam para o próximo arquivo e o anterior na mesma janela. `Ctrl+→` `Ctrl+←` também, e com imagens as setas sozinhas.
 
 # player Reprodutor
 {space} ou `F3` em um arquivo de som ou vídeo abre o reprodutor. Ele continua de onde você parou da última vez.
@@ -137,7 +139,9 @@ Uma só janela mostra todos os arquivos que existem nos dois lados, com data e t
 | `C` | Legendas
 | `G` `H` | Legendas meio segundo antes ou depois
 | `F` | Tela cheia
+| `N` `B` | Próximo arquivo, arquivo anterior
 | `Esc` | Fecha o reprodutor
+- Mantenha o ponteiro sobre a barra de tempo para ver a imagem daquele momento.
 - **Vídeos:** MP4, MOV, M4V, 3GP, MKV, WebM, AVI, WMV, FLV, MPG, MTS e outros. Os codecs são instalados junto com o aplicativo. Se faltar algum, o reprodutor avisa, mostra o comando que o adiciona e abre o vídeo em outro programa com um clique.
 - **As legendas** carregam sozinhas quando estão ao lado do vídeo e têm o mesmo nome: SRT, VTT, ASS, MicroDVD, MPL2, TMPlayer.
 
@@ -195,7 +199,9 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 ^toggleAutoSync: | Repete a verificação a cada 60 segundos e mostra a lista quando algo mudou. Nunca copia por conta própria.
 ^diffFiles: | Mostra as diferenças entre dois arquivos de texto. Selecione um em cada painel.
 - A sincronização nunca exclui arquivos. Os mais antigos que são substituídos vão para a Lixeira.
-- Arquivos dentro de uma subpasta que existe nos dois lados não são comparados. Abra essa subpasta nos dois painéis.
+- Os arquivos ocultos são ignorados enquanto os painéis não os mostram. A janela diz quantos deles são diferentes.
+- As pastas que existem dos dois lados são verificadas por dentro, em todos os níveis. A que difere tem sua própria linha com o número de diferenças; um clique duplo a abre nos dois painéis.
+- Dois arquivos com a mesma data e tamanhos diferentes não ficam marcados, porque não se sabe qual é o bom.
 
 # space Duplicados e tamanho das pastas
 ^findDuplicates: | Compara o conteúdo dos arquivos dos dois painéis, não só os nomes. As cópias extras podem ir para a Lixeira; sempre fica uma cópia de cada arquivo.
@@ -204,7 +210,7 @@ Os arquivos verdes existem só em um lado. Quando arquivos com o mesmo nome dife
 
 # renaming Renomear vários arquivos
 ^multiRename: | Marque antes os arquivos. A lista mostra cada novo nome antes de qualquer mudança.
-| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`.
+| [Find:] / [Replace with:] | `IMG_` e `Rome ` fazem `Rome 12.jpg` de `IMG_12.jpg`. Maiúsculas e minúsculas contam como iguais.
 | [Prefix:] | `Trip_` faz `Trip_IMG_12.jpg`.
 | [Prefix:] `[C]` | Um contador: `Trip_[C]_` faz `Trip_01_IMG_12.jpg`.
 | [Remove diacritics (ą → a)] | Para servidores e aparelhos que não gostam dessas letras.
@@ -227,7 +233,7 @@ Clique com o botão direito em um arquivo e escolha uma cor. Só o MarGib Files 
 Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 
 # checksums Somas de verificação e divisão
-^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download.
+^checksums: | Mostra SHA-256 e MD5, por exemplo para conferir um download. Com vários arquivos selecionados, mostra uma lista; cole uma soma e ela encontra o arquivo correspondente.
 ^createManifest: | Escreve as somas de verificação dos arquivos em uma lista.
 ^verifyManifest: | Verifica mais tarde se um arquivo mudou ou sumiu. Bom para arquivos guardados e discos de backup.
 ^splitFile: | Corta um arquivo grande em partes do tamanho que você digitar: .001, .002 e assim por diante.
@@ -260,6 +266,7 @@ Os arquivos criptografados aqui abrem na versão para macOS, e vice-versa.
 ^toggleDark: | Alterna entre um tema claro e um escuro.
 
 # keys Todos os atalhos de teclado
+^shortcuts: | A mesma lista em uma janela própria, com busca.
 @keys
 
 # updates Novas versões

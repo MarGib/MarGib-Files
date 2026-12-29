@@ -311,6 +311,12 @@ impl Color {
         (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
+    /// Whether one of the two would hardly be seen on the other.
+    pub fn is_like(self, other: Color) -> bool {
+        const NEAR: u32 = 120;
+        [(self.r, other.r), (self.g, other.g), (self.b, other.b)].iter().map(|(a, b)| u32::from(a.abs_diff(*b))).sum::<u32>() < NEAR
+    }
+
     /// The same color, moved toward white or black until it is readable on the background.
     pub fn readable(self, background: Color, ratio: f64) -> Color {
         let target = if background.luminance() < 0.18 { WHITE } else { BLACK };

@@ -7,7 +7,8 @@ use super::table::{Table, column, number};
 use super::{App, label};
 use gtk::prelude::*;
 use gtk::{gio, glib};
-use margib_core::archive::{self, Archive};
+use margib_core::archive::{self, Archive, Unpacked};
+use margib_core::history::{self, Step};
 use margib_core::names::{display_name, exists, free_path, size_text};
 use margib_core::text::{t, tf};
 use margib_core::{Cancel, Error, Result, checksums};
@@ -47,8 +48,17 @@ pub fn button(title: &str, class: &str, run: impl Fn() + 'static) -> gtk::Button
 }
 
 pub fn close_button(window: &gtk::Window) -> gtk::Button {
+    leave_button(window, "Close")
+}
+
+/// Where leaving means that nothing will be changed.
+pub fn cancel_button(window: &gtk::Window) -> gtk::Button {
+    leave_button(window, "Cancel")
+}
+
+fn leave_button(window: &gtk::Window, title: &'static str) -> gtk::Button {
     let own = window.downgrade();
-    button(t("Close"), "button", move || {
+    button(t(title), "button", move || {
         if let Some(window) = own.upgrade() {
             window.close();
         }
@@ -64,6 +74,10 @@ pub fn wide_frame(app: &App, title: &str, width: i32, height: i32) -> (gtk::Wind
     window.set_size_request(480, 320);
     window.set_destroy_with_parent(true);
     (window, content)
+}
+
+fn remember(archive: &str, made: HashSet<PathBuf>) {
+    history::record(format!("{}: {archive}", t("Unpack")), made.into_iter().map(|to| Step::Made { to, bin: None }).collect());
 }
 
 pub fn list_of_problems(list: &[String]) -> String {
@@ -146,6 +160,7 @@ impl App {
             let target = background(move || free_path(place)).await;
             let place = target.clone();
             let Some(skipped) = app.work(title, t("Packing…"), move |cancel| archive::pack(&paths, &place, cancel)).await else { return };
+            history::record(format!("{title}: {}", display_name(&target)), vec![Step::Made { to: target.clone(), bin: None }]);
             let name = target.file_name().map(|n| n.to_os_string());
             let is_here = target.parent() == Some(&app.panel(side).path());
             app.refresh_both(side, Cursor { name: name.filter(|_| is_here), row: None }).await;
@@ -166,9 +181,11 @@ impl App {
             let target = background(move || free_path(place)).await;
             let title = t("Unpack");
             let folder = target.clone();
-            let skipped = app.work(title, t("Unpacking…"), move |cancel| Archive::open(&path)?.unpack(&folder, None, cancel)).await;
+            let name = display_name(&path);
+            let done = app.work(title, t("Unpacking…"), move |cancel| Archive::open(&path)?.unpack(&folder, None, cancel)).await;
             app.refresh_both(app.active(), Cursor::default()).await;
-            let Some(skipped) = skipped else { return };
+            let Some(Unpacked { made, skipped }) = done else { return };
+            remember(&name, made);
             app.toast(&tf("Unpacked to: {0}", &[&target.display()]));
             if !skipped.is_empty() {
                 dialogs::info(&app.window, title, &list_of_problems(&skipped));
@@ -204,6 +221,7 @@ impl App {
                     return note.set_text(t("Select a file or folder first."));
                 }
                 let target = target.clone();
+                let name = display_name(&path);
                 let (app, note, path, cancel, window) = (app.clone(), note.clone(), path.clone(), cancel.clone(), window.clone());
                 let Some(window) = window.upgrade() else { return };
                 note.set_text(t("Unpacking…"));
@@ -219,7 +237,8 @@ impl App {
                     let done = gio::spawn_blocking(move || Archive::open(&path)?.unpack(&place, only.as_ref(), &cancel)).await;
                     window.child().iter().for_each(|c| c.set_sensitive(true));
                     match done {
-                        Ok(Ok(skipped)) => {
+                        Ok(Ok(Unpacked { made, skipped })) => {
+                            remember(&name, made);
                             note.set_text(&tf("Unpacked to: {0}", &[&folder.display()]));
                             if !skipped.is_empty() {
                                 dialogs::info(&window, t("Unpack"), &list_of_problems(&skipped));
@@ -249,6 +268,12 @@ impl App {
     // ── Checksums ──
 
     pub fn show_checksums(self: &Rc<Self>) {
+        let folder = self.list().folder();
+        let selected = self.list().selected();
+        if selected.len() > 1 {
+            let files: Vec<_> = selected.iter().map(|i| &folder.items[*i as usize]).filter(|i| !i.is_folder).map(|i| folder.path_of(i)).collect();
+            return if files.is_empty() { self.toast(t("Select one file.")) } else { self.show_many_checksums(files) };
+        }
         let Some(path) = self.one_file() else { return };
         let app = self.clone();
         spawn(async move {
@@ -277,6 +302,43 @@ impl App {
             if let Some(line) = made[0].parent().and_downcast::<gtk::Box>() {
                 line.prepend(&copy);
             }
+            window.present();
+            expected.grab_focus();
+        });
+    }
+
+    /// A row for each file. A pasted checksum finds the file that it belongs to.
+    fn show_many_checksums(self: &Rc<Self>, files: Vec<PathBuf>) {
+        let app = self.clone();
+        spawn(async move {
+            let names: Vec<_> = files.iter().map(|f| display_name(f)).collect();
+            let Some(sums) = app.work(t("Checksums"), t("Calculating…"), move |cancel| checksums::of_files(&files, cancel)).await else { return };
+            let (window, content) = wide_frame(&app, t("Checksums"), 1080, 480);
+            let table = Table::new(&[column(t("Name"), 0), column("SHA-256", 520), column("MD5", 270)], true);
+            table.root.add_css_class("sums");
+            table.set(names.iter().zip(&sums).map(|(name, sums)| match sums {
+                Ok((sha, md5)) => vec![name.clone(), sha.clone(), md5.clone()],
+                Err(e) => vec![name.clone(), e.to_string()],
+            }));
+            content.append(&table.root);
+            let expected = gtk::Entry::builder().css_classes(["mono"]).build();
+            content.append(&field(t("Paste a checksum to compare:"), &expected));
+            let verdict = label("", "good");
+            let sums: Vec<_> = names.into_iter().zip(sums).filter_map(|(name, sums)| sums.ok().map(|s| (name, s))).collect();
+            let list: String = sums.iter().map(|(name, (sha, _))| format!("{sha}  {name}\n")).collect();
+            let (clipboard, own) = (window.clipboard(), verdict.clone());
+            expected.connect_changed(move |entry| {
+                let typed = entry.text().trim().to_ascii_lowercase();
+                let found = sums.iter().position(|(_, (sha, md5))| typed == *sha || typed == *md5);
+                own.set_css_classes(&[if found.is_some() { "good" } else { "problem" }]);
+                own.set_text(&match found {
+                    _ if typed.is_empty() => String::new(),
+                    Some(n) => format!("{} {}", t("The checksums match."), sums[n].0),
+                    None => t("The checksums differ.").into(),
+                });
+            });
+            let copy = button(&format!("{} SHA-256", t("Copy")), "button", move || clipboard.set_text(&list));
+            content.append(&bottom(&verdict, &[&copy, &close_button(&window)]));
             window.present();
             expected.grab_focus();
         });

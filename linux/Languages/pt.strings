@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ mais {0}";
 "A disk that you connect now appears here by itself." = "Um disco conectado agora aparece aqui sozinho.";
+"a file on one side, a folder on the other" = "arquivo de um lado, pasta do outro";
 "A file with this name has appeared in the meantime." = "Enquanto isso, apareceu um arquivo com este nome.";
 "A folder cannot be put inside itself." = "Uma pasta não pode ser colocada dentro de si própria.";
 "A name cannot contain “/”." = "Um nome não pode conter “/”.";
@@ -110,7 +111,7 @@
 "Copy and verify" = "Copiar e verificar";
 "Copy only the photos" = "Copiar só as fotos";
 "Copy Path" = "Copiar Caminho";
-"Copy photos and films…" = "Copiar fotos e vídeos…";
+"Copy photos and videos…" = "Copiar fotos e vídeos…";
 "Copy selected" = "Copiar selecionados";
 "Copy some now, the rest later" = "Copiar uma parte agora, o resto depois";
 "Copy to Other Panel" = "Copiar para o Outro Painel";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Copiando de {0}. Continua quando você voltar a abrir o programa.";
 "Copying speed limit:" = "Limite de velocidade de cópia:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Corretos: {0}\nAlterados: {1}\nAusentes: {2}";
+"could not be checked" = "não foi possível verificar";
 "Create" = "Criar";
 "Create .sha256 Manifest" = "Criar Lista .sha256";
 "Created" = "Criado";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Desmarcar por Padrão…";
 "Desktop" = "Ambiente de trabalho";
 "Details" = "Detalhes";
+"differs inside: {0}" = "difere por dentro: {0}";
 "Dimensions" = "Dimensões";
 "Direction" = "Direção";
 "Disconnect" = "Desconectar";
@@ -165,8 +168,11 @@
 "Don’t save" = "Não salvar";
 "Downloading MarGib Files {0}…" = "Baixando o MarGib Files {0}…";
 "Downloads" = "Transferências";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Arraste um botão para o lugar dele ou pressione Ctrl+↑ e Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Arrastar copia; segure Shift para mover.";
 "Duplicate" = "Duplicar";
 "Duplicate Line" = "Duplicar linha";
+"Duration" = "Duração";
 "Each its own color" = "Cada um com sua cor";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Cada um foi lido de novo do disco e é idêntico ao que o telefone enviou: {0}";
 "Edit" = "Editar";
@@ -211,6 +217,7 @@
 "files: {0}" = "arquivos: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Arquivos: {0}, pastas: {1}, no total {2}";
 "files: {0}, {1}" = "arquivos: {0}, {1}";
+"Filter the list" = "Filtrar a lista";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filtro: parte do nome, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filtrar";
 "Find" = "Buscar";
@@ -233,7 +240,6 @@
 "Format XML" = "Formatar XML";
 "Forward" = "Avançar";
 "Found: {0}" = "Encontrados: {0}";
-"free" = "livres";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Software livre: você pode usá-lo para qualquer fim, ver o código, alterá-lo e distribuí-lo sob a mesma licença. Sem garantia.";
 "Free {0}" = "Livre {0}";
 "Freed on the phone" = "Liberado no telefone";
@@ -261,6 +267,7 @@
 "Help" = "Ajuda";
 "Hidden files are not shown." = "Os arquivos ocultos não estão visíveis.";
 "Hidden files are shown." = "Os arquivos ocultos estão visíveis.";
+"Hidden files that differ and were skipped: {0}" = "Arquivos ocultos diferentes e ignorados: {0}";
 "Hide Command Line" = "Ocultar Linha de Comando";
 "Hide Function Keys" = "Ocultar Teclas de Função";
 "Hide Hidden Files" = "Não Mostrar Arquivos Ocultos";
@@ -277,6 +284,7 @@
 "In the list of files" = "Na lista de arquivos";
 "In the selection:" = "Na seleção:";
 "In this folder" = "Nesta pasta";
+"In what was checked there are no differences." = "No que foi verificado não há diferenças.";
 "Installing MarGib Files {0}…" = "Instalando o MarGib Files {0}…";
 "Invalid name." = "Nome inválido.";
 "Invert Selection" = "Inverter Seleção";
@@ -290,9 +298,11 @@
 "Join Parts (.001)" = "Juntar Partes (.001)";
 "Joined {0} parts: {1}" = "{0} partes juntadas: {1}";
 "Joining…" = "Juntando…";
+"Jump to a name" = "Ir para um nome";
 "Keep both" = "Manter ambos";
 "Keep on the phone" = "Manter no telefone";
 "Keyboard Shortcuts" = "Atalhos de Teclado";
+"Keys" = "Teclas";
 "Kind" = "Tipo";
 "Language" = "Idioma";
 "Language:" = "Idioma:";
@@ -303,6 +313,7 @@
 "Leave one copy in every group." = "Deixe uma cópia em cada grupo.";
 "Left panel" = "Painel esquerdo";
 "Lens" = "Lente";
+"letters" = "letras";
 "Light" = "Claro";
 "Light / dark" = "Claro / Escuro";
 "Like the system" = "Como o sistema";
@@ -311,6 +322,7 @@
 "Line {0}, column {1}" = "Linha {0}, coluna {1}";
 "Lines that differ: {0}" = "Linhas diferentes: {0}";
 "Lines: {0}" = "Linhas: {0}";
+"Links that were skipped: {0}" = "Links ignorados: {0}";
 "Look for new versions by itself" = "Buscar novas versões sozinho";
 "Looking for a new version…" = "Buscando uma nova versão…";
 "lowercase" = "minúsculas";
@@ -388,6 +400,7 @@
 "Older than a year" = "Com mais de um ano";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Só à esquerda: {0} · só à direita: {1} (verde) · diferentes: {2} (azul é o mais novo)";
 "Open" = "Abrir";
+"Open folders that differ inside with a double click." = "Abra com um clique duplo as pastas que diferem por dentro.";
 "Open in another program" = "Abrir em outro programa";
 "Open in the Other Panel" = "Abrir no Outro Painel";
 "Opening “{0}”…   Esc cancels" = "A abrir “{0}”…   Esc cancela";
@@ -422,7 +435,7 @@
 "Photo Import" = "Importar fotos";
 "Photos" = "Fotos";
 "Photos and videos" = "Fotos e vídeos";
-"Photos and videos apart" = "Fotos e vídeos separados";
+"Photos and videos separately" = "Fotos e vídeos separados";
 "Photos and videos together" = "Fotos e vídeos juntos";
 "Photos from a phone" = "Fotos de um telefone";
 "Photos from a Phone…" = "Fotos de um Telefone…";
@@ -481,6 +494,7 @@
 "Replaced files go to the Trash." = "Os arquivos substituídos vão para a Lixeira.";
 "Replaced: {0}" = "Substituídos: {0}";
 "Report" = "Relatório";
+"Restore Defaults" = "Restaurar padrões";
 "Result" = "Resultado";
 "Resume" = "Continuar";
 "Retry failed" = "Repetir os que falharam";
@@ -492,6 +506,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Igual a outro arquivo";
 "same date" = "mesma data";
+"same date, different size" = "mesma data, tamanho diferente";
 "Samurai" = "Samurai";
 "Save" = "Salvar";
 "Save anyway" = "Salvar mesmo assim";
@@ -585,6 +600,7 @@
 "The chosen folders have no such files from this time." = "As pastas escolhidas não têm arquivos desse tipo desse período.";
 "The computer does not fall asleep while files are being copied." = "O computador não adormece enquanto copia arquivos.";
 "The connection ended before the whole file arrived." = "A conexão terminou antes de o arquivo inteiro chegar.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "O conteúdo das pastas em comum ({0}) não foi comparado. A sincronização faz isso.";
 "The copy differs from the file on the phone." = "A cópia é diferente do arquivo no telefone.";
 "The copy differs from the original. The original was kept." = "A cópia difere do original. O original foi mantido.";
 "The copy has a different size than the original." = "A cópia tem um tamanho diferente do original.";
@@ -698,6 +714,7 @@
 "Verify the copies again" = "Verificar as cópias de novo";
 "Verifying the copy" = "Verificação da cópia";
 "Videos" = "Vídeos";
+"Videos|folder" = "Vídeos";
 "Videos only" = "Só vídeos";
 "Videos:" = "Vídeos:";
 "View" = "Ver";
@@ -713,6 +730,7 @@
 "What’s New" = "Novidades";
 "Where to" = "Destino";
 "Whole Words" = "Palavras inteiras";
+"Will be freed: {0}" = "Será liberado: {0}";
 "Without a copy" = "Sem cópia";
 "Without verification you cannot free up space on the phone." = "Sem verificação não pode liberar espaço no telefone.";
 "Words: {0}" = "Palavras: {0}";

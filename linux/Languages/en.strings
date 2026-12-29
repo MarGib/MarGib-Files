@@ -2,6 +2,7 @@
 
 "+ {0} more" = "+ {0} more";
 "A disk that you connect now appears here by itself." = "A disk that you connect now appears here by itself.";
+"a file on one side, a folder on the other" = "a file on one side, a folder on the other";
 "A file with this name has appeared in the meantime." = "A file with this name has appeared in the meantime.";
 "A folder cannot be put inside itself." = "A folder cannot be put inside itself.";
 "A name cannot contain “/”." = "A name cannot contain “/”.";
@@ -110,7 +111,7 @@
 "Copy and verify" = "Copy and verify";
 "Copy only the photos" = "Copy only the photos";
 "Copy Path" = "Copy Path";
-"Copy photos and films…" = "Copy photos and films…";
+"Copy photos and videos…" = "Copy photos and videos…";
 "Copy selected" = "Copy selected";
 "Copy some now, the rest later" = "Copy some now, the rest later";
 "Copy to Other Panel" = "Copy to Other Panel";
@@ -121,6 +122,7 @@
 "Copying from {0} is under way. It continues when you open the program again." = "Copying from {0} is under way. It continues when you open the program again.";
 "Copying speed limit:" = "Copying speed limit:";
 "Correct: {0}\nChanged: {1}\nMissing: {2}" = "Correct: {0}\nChanged: {1}\nMissing: {2}";
+"could not be checked" = "could not be checked";
 "Create" = "Create";
 "Create .sha256 Manifest" = "Create .sha256 Manifest";
 "Created" = "Created";
@@ -153,6 +155,7 @@
 "Deselect by Pattern…" = "Deselect by Pattern…";
 "Desktop" = "Desktop";
 "Details" = "Details";
+"differs inside: {0}" = "differs inside: {0}";
 "Dimensions" = "Dimensions";
 "Direction" = "Direction";
 "Disconnect" = "Disconnect";
@@ -165,8 +168,11 @@
 "Don’t save" = "Don’t save";
 "Downloading MarGib Files {0}…" = "Downloading MarGib Files {0}…";
 "Downloads" = "Downloads";
+"Drag a button to its place, or press Ctrl+↑ and Ctrl+↓." = "Drag a button to its place, or press Ctrl+↑ and Ctrl+↓.";
+"Dragging copies; hold Shift to move." = "Dragging copies; hold Shift to move.";
 "Duplicate" = "Duplicate";
 "Duplicate Line" = "Duplicate Line";
+"Duration" = "Duration";
 "Each its own color" = "Each its own color";
 "Each was read again from the disk and is identical to what the phone sent: {0}" = "Each was read again from the disk and is identical to what the phone sent: {0}";
 "Edit" = "Edit";
@@ -211,6 +217,7 @@
 "files: {0}" = "files: {0}";
 "Files: {0}, folders: {1}, together {2}" = "Files: {0}, folders: {1}, together {2}";
 "files: {0}, {1}" = "files: {0}, {1}";
+"Filter the list" = "Filter the list";
 "Filter: part of a name, *.jpg, >10MB, <50KB" = "Filter: part of a name, *.jpg, >10MB, <50KB";
 "Filter|command" = "Filter";
 "Find" = "Find";
@@ -233,7 +240,6 @@
 "Format XML" = "Format XML";
 "Forward" = "Forward";
 "Found: {0}" = "Found: {0}";
-"free" = "free";
 "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty." = "Free software: you may use it for any purpose, look into its code, change it and pass it on under the same license. There is no warranty.";
 "Free {0}" = "Free {0}";
 "Freed on the phone" = "Freed on the phone";
@@ -261,6 +267,7 @@
 "Help" = "Help";
 "Hidden files are not shown." = "Hidden files are not shown.";
 "Hidden files are shown." = "Hidden files are shown.";
+"Hidden files that differ and were skipped: {0}" = "Hidden files that differ and were skipped: {0}";
 "Hide Command Line" = "Hide Command Line";
 "Hide Function Keys" = "Hide Function Keys";
 "Hide Hidden Files" = "Hide Hidden Files";
@@ -277,6 +284,7 @@
 "In the list of files" = "In the list of files";
 "In the selection:" = "In the selection:";
 "In this folder" = "In this folder";
+"In what was checked there are no differences." = "In what was checked there are no differences.";
 "Installing MarGib Files {0}…" = "Installing MarGib Files {0}…";
 "Invalid name." = "Invalid name.";
 "Invert Selection" = "Invert Selection";
@@ -290,9 +298,11 @@
 "Join Parts (.001)" = "Join Parts (.001)";
 "Joined {0} parts: {1}" = "Joined {0} parts: {1}";
 "Joining…" = "Joining…";
+"Jump to a name" = "Jump to a name";
 "Keep both" = "Keep both";
 "Keep on the phone" = "Keep on the phone";
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
+"Keys" = "Keys";
 "Kind" = "Kind";
 "Language" = "Language";
 "Language:" = "Language:";
@@ -303,6 +313,7 @@
 "Leave one copy in every group." = "Leave one copy in every group.";
 "Left panel" = "Left panel";
 "Lens" = "Lens";
+"letters" = "letters";
 "Light" = "Light";
 "Light / dark" = "Light / Dark";
 "Like the system" = "Like the system";
@@ -311,6 +322,7 @@
 "Line {0}, column {1}" = "Line {0}, column {1}";
 "Lines that differ: {0}" = "Lines that differ: {0}";
 "Lines: {0}" = "Lines: {0}";
+"Links that were skipped: {0}" = "Links that were skipped: {0}";
 "Look for new versions by itself" = "Look for new versions by itself";
 "Looking for a new version…" = "Looking for a new version…";
 "lowercase" = "lowercase";
@@ -388,6 +400,7 @@
 "Older than a year" = "Older than a year";
 "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)" = "Only left: {0} · only right: {1} (green) · different: {2} (blue is newer)";
 "Open" = "Open";
+"Open folders that differ inside with a double click." = "Open folders that differ inside with a double click.";
 "Open in another program" = "Open in another program";
 "Open in the Other Panel" = "Open in the Other Panel";
 "Opening “{0}”…   Esc cancels" = "Opening “{0}”…   Esc cancels";
@@ -422,7 +435,7 @@
 "Photo Import" = "Photo Import";
 "Photos" = "Photos";
 "Photos and videos" = "Photos and videos";
-"Photos and videos apart" = "Photos and videos apart";
+"Photos and videos separately" = "Photos and videos separately";
 "Photos and videos together" = "Photos and videos together";
 "Photos from a phone" = "Photos from a phone";
 "Photos from a Phone…" = "Photos from a Phone…";
@@ -481,6 +494,7 @@
 "Replaced files go to the Trash." = "Replaced files go to the Trash.";
 "Replaced: {0}" = "Replaced: {0}";
 "Report" = "Report";
+"Restore Defaults" = "Restore Defaults";
 "Result" = "Result";
 "Resume" = "Resume";
 "Retry failed" = "Retry failed";
@@ -492,6 +506,7 @@
 "Sakura" = "Sakura";
 "Same as another file" = "Same as another file";
 "same date" = "same date";
+"same date, different size" = "same date, different size";
 "Samurai" = "Samurai";
 "Save" = "Save";
 "Save anyway" = "Save anyway";
@@ -585,6 +600,7 @@
 "The chosen folders have no such files from this time." = "The chosen folders have no such files from this time.";
 "The computer does not fall asleep while files are being copied." = "The computer does not fall asleep while files are being copied.";
 "The connection ended before the whole file arrived." = "The connection ended before the whole file arrived.";
+"The contents of common folders ({0}) were not compared. Synchronizing does that." = "The contents of common folders ({0}) were not compared. Synchronizing does that.";
 "The copy differs from the file on the phone." = "The copy differs from the file on the phone.";
 "The copy differs from the original. The original was kept." = "The copy differs from the original. The original was kept.";
 "The copy has a different size than the original." = "The copy has a different size than the original.";
@@ -698,6 +714,7 @@
 "Verify the copies again" = "Verify the copies again";
 "Verifying the copy" = "Verifying the copy";
 "Videos" = "Videos";
+"Videos|folder" = "Videos";
 "Videos only" = "Videos only";
 "Videos:" = "Videos:";
 "View" = "View";
@@ -713,6 +730,7 @@
 "What’s New" = "What’s New";
 "Where to" = "Where to";
 "Whole Words" = "Whole Words";
+"Will be freed: {0}" = "Will be freed: {0}";
 "Without a copy" = "Without a copy";
 "Without verification you cannot free up space on the phone." = "Without verification you cannot free up space on the phone.";
 "Words: {0}" = "Words: {0}";

@@ -7,7 +7,7 @@ use super::line::Line;
 use super::order::Order;
 use super::target::RealDisk;
 use super::{Away, Item};
-use crate::names::{display_name, grouped, size_text};
+use crate::names::{decimal, display_name, grouped, size_text};
 use crate::text::{t, tf};
 use crate::transfer::{State, Work};
 use std::collections::VecDeque;
@@ -127,7 +127,7 @@ impl View {
         let (files, all) = (grouped(p.files_done as i64), grouped(p.files as i64));
         let mut text = tf("{0} of {1} files, {2} of {3}", &[&files, &all, &size_text(p.bytes_done as i64), &size_text(p.bytes as i64)]);
         if let Some(speed) = self.speed {
-            text += &format!("  •  {:.1} MB/s", speed / 1_048_576.0);
+            text += &decimal(format!("  •  {:.1} MB/s", speed / 1_048_576.0));
         }
         if let Some(left) = self.left {
             text += &format!("  •  {}", time_text(left));

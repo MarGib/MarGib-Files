@@ -5,7 +5,7 @@ use margib_core::history::{self, Direction, Step};
 use margib_core::names::*;
 use margib_core::theme::{self, Color, Kind, Theme};
 use margib_core::transfer::{Choice, Job, Source};
-use margib_core::{Cancel, files, sizes, trash};
+use margib_core::{Cancel, archive, files, sizes, trash};
 use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
@@ -89,6 +89,10 @@ fn sizes_and_names_are_written_well() {
     assert_eq!(size_text(999), "999 B");
     assert_eq!(size_text(348_672), "340.5 KB");
     assert_eq!(size_text(3 << 30), "3.00 GB");
+    // The room on a disk: what is used has the unit of the whole disk
+    let gb = 1 << 30;
+    assert_eq!((space_text(390 * gb, None), space_text(1000 * gb, None), space_text(gb * 15 / 2, None)), ("390 GB".into(), "1.0 TB".into(), "7.5 GB".into()));
+    assert_eq!((space_text(536 * gb, Some(926 * gb)), space_text(gb / 2, Some(2048 * gb))), ("536".into(), "0.0".into()));
     assert_eq!(grouped(1_234_567), "1\u{a0}234\u{a0}567");
     assert_eq!(duration_text(3723.4), "1:02:03");
     assert_eq!(split_name("a.tar.gz"), ("a", ".tar.gz"));
@@ -436,4 +440,36 @@ fn folders_of_one_name_from_different_places_stay_apart() {
             }
         }
     }
+}
+
+#[test]
+fn packing_and_unpacking_can_be_undone() {
+    let p = place("undo-zip");
+    let file = p.write("in/a/b.txt", "text");
+    let zip = p.path("in.zip");
+    archive::pack(&[p.path("in")], &zip, &Cancel::default()).unwrap();
+    history::record("pack", vec![Step::Made { to: zip.clone(), bin: None }]);
+    let made = archive::Archive::open(&zip).unwrap().unpack(&p.path("out"), None, &Cancel::default()).unwrap().made;
+    history::record("unpack", made.into_iter().map(|to| Step::Made { to, bin: None }).collect());
+    let there = || (zip.exists(), p.path("out/in/a/b.txt").exists());
+    let run = |direction, wanted| {
+        assert!(history::run(direction).1);
+        assert_eq!(there(), wanted);
+    };
+    run(Direction::Undo, (true, false));
+    run(Direction::Undo, (false, false));
+    run(Direction::Redo, (true, false));
+    run(Direction::Redo, (true, true));
+    assert!(file.exists());
+}
+
+#[test]
+fn order_is_kept_in_settings() {
+    for by in [By::Name, By::Extension, By::Size, By::Modified, By::Kind, By::Mode] {
+        for descending in [false, true] {
+            let sort = Sort { by, descending, folders_first: true };
+            assert_eq!(Sort::read(&sort.write(), true), Some(sort));
+        }
+    }
+    assert_eq!(Sort::read("", true), None);
 }

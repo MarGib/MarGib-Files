@@ -83,7 +83,7 @@ const SYMBOLS: &[(&str, &str)] = &[
     ("language", "M12,2.5 A9.5,9.5 0 1,0 12,21.5 A9.5,9.5 0 1,0 12,2.5 M2.5,12 H21.5 M12,2.5 A13,13 0 0,1 12,21.5 M12,2.5 A13,13 0 0,0 12,21.5"),
     ("refresh", "M20,12 A8,8 0 1,1 17.6,6.3 M18.5,2.5 V7 H14"),
     ("switchToolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M6,6.5 H7 M10,6.5 H11"),
-    ("toolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M12,12 V17 M9.5,14.5 H14.5"),
+    ("customizeToolbar", "M3,4 H21 V20 H3 Z M3,9 H21 M12,12 V17 M9.5,14.5 H14.5"),
     ("switchFullScreen", "M9,4 H4 V9 M15,4 H20 V9 M9,20 H4 V15 M15,20 H20 V15"),
     ("goBack", "M20,12 H4 M10,6 L4,12 L10,18"),
     ("goForward", "M4,12 H20 M14,6 L20,12 L14,18"),
@@ -187,6 +187,15 @@ fn stroke(width: f32) -> gsk::Stroke {
     gsk::Stroke::builder(width).line_cap(gsk::LineCap::Round).line_join(gsk::LineJoin::Round).build()
 }
 
+const FOLDER: (Color, Color) = (Color::hex(0x7dd3fc), Color::hex(0x38a3e8));
+
+/// The color in the middle of an icon
+fn middle_of(kind: Kind) -> Color {
+    let (top, bottom, ..) = page_of(kind);
+    let (top, bottom) = if kind == Kind::Dir { FOLDER } else { (Color::hex(top), Color::hex(bottom)) };
+    top.mix(bottom, 0.5)
+}
+
 /// Draws the picture of a file into a square.
 pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32, selected: bool) {
     let theme = theme();
@@ -195,7 +204,13 @@ pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32
     snapshot.translate(&graphene::Point::new(x, y));
     snapshot.scale(size / 24.0, size / 24.0);
     // The newer themes have one color for the whole icon, and the background of the list for what is drawn on it
-    let own = theme.exact.then(|| if selected { (selection, theme.color.selection) } else { (theme.kind(kind), theme.color.bg) });
+    let on_selection = (selection, theme.color.selection);
+    let own = match theme.exact {
+        true if selected => Some(on_selection),
+        true => Some((theme.kind(kind), theme.color.bg)),
+        // The older ones have two, and a selected row may have nearly the same
+        false => (selected && middle_of(kind).is_like(theme.color.selection)).then_some(on_selection),
+    };
     let fill = |data, top: Color, bottom: Color| {
         let shape = path(data);
         if top == bottom {
@@ -211,7 +226,7 @@ pub fn draw_file(snapshot: &gtk::Snapshot, kind: Kind, x: f32, y: f32, size: f32
     if kind == Kind::Dir {
         let (back, top, bottom) = match own {
             Some((color, _)) => (color.mix(if selected { theme.color.selection } else { theme.color.bg }, 0.25), color, color),
-            None => (Color::hex(0x5bbcf5), Color::hex(0x7dd3fc), Color::hex(0x38a3e8)),
+            None => (Color::hex(0x5bbcf5), FOLDER.0, FOLDER.1),
         };
         fill(FOLDER_BACK, back, back);
         fill(FOLDER_FRONT, top, bottom);
@@ -241,6 +256,8 @@ mod imp {
         pub fill: Cell<&'static str>,
         pub size: Cell<i32>,
         pub color: Cell<Option<gdk::RGBA>>,
+        /// A file instead of a symbol, and if its row is selected
+        pub file: Cell<Option<(Kind, bool)>>,
     }
 
     #[glib::object_subclass]
@@ -265,6 +282,9 @@ mod imp {
         fn snapshot(&self, snapshot: &gtk::Snapshot) {
             let widget = self.obj();
             let size = self.size.get() as f32;
+            if let Some((kind, selected)) = self.file.get() {
+                return draw_file(snapshot, kind, (widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0, size, selected);
+            }
             let color = self.color.get().unwrap_or_else(|| widget.color());
             snapshot.translate(&graphene::Point::new((widget.width() as f32 - size) / 2.0, (widget.height() as f32 - size) / 2.0));
             snapshot.scale(size / 24.0, size / 24.0);
@@ -302,6 +322,16 @@ impl Icon {
     pub fn set_filled(&self, filled: bool) {
         self.imp().fill.set(if filled { self.imp().data.get() } else { "" });
         self.queue_draw();
+    }
+
+    /// Shows the picture of a file instead of a symbol.
+    pub fn set_file(&self, kind: Kind, selected: bool) {
+        self.imp().file.set(Some((kind, selected)));
+        self.queue_draw();
+    }
+
+    pub fn file(&self) -> Option<(Kind, bool)> {
+        self.imp().file.get()
     }
 
     pub fn set_color(&self, color: Option<gdk::RGBA>) {

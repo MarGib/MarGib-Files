@@ -10,9 +10,11 @@ mod dialogs;
 mod editor;
 mod find;
 mod fit;
+mod frames;
 mod help;
 mod icons;
 mod list;
+mod memory;
 mod menu;
 mod multirename;
 mod options;
@@ -27,10 +29,12 @@ mod queue;
 mod search;
 mod servers;
 mod settings;
+mod shortcuts;
 mod sidebar;
 mod split;
 pub mod style;
 mod table;
+mod toolbar;
 mod tools;
 mod update;
 mod viewer;
@@ -71,6 +75,8 @@ pub struct App {
     preview: preview::Preview,
     queue: queue::Queue,
     command_line: gtk::Box,
+    /// The folder in which a command would run
+    prompt: gtk::Label,
     command: gtk::Entry,
     key_bar: gtk::Box,
     toast: gtk::Label,
@@ -120,7 +126,8 @@ impl App {
     }
 
     fn build(application: &gtk::Application) -> Rc<App> {
-        let settings = Settings::load();
+        let mut settings = Settings::load();
+        options::upgrade(&mut settings);
         let options = Options::load(&settings);
         text::set_language(&options.language);
         style::apply(&options.theme);
@@ -129,11 +136,12 @@ impl App {
 
         let phones = phone::Phones::default();
         phones.restore(&settings);
+        let active = settings.number("active", 0.0, 0.0, 1.0) as usize;
         let app = Rc::new(App {
             window: gtk::ApplicationWindow::builder().application(application).icon_name(crate::APP_ID).build(),
             menus: Default::default(),
             panels: [Panel::new("left", &settings), Panel::new("right", &settings)],
-            active: Cell::new(0),
+            active: Cell::new(active),
             options: RefCell::new(options),
             settings: RefCell::new(settings),
             save_waits: Default::default(),
@@ -147,8 +155,9 @@ impl App {
             preview: Default::default(),
             queue: Default::default(),
             command_line: gtk::Box::builder().css_classes(["commandline"]).build(),
+            prompt: label("", "prompt"),
             command: gtk::Entry::builder().hexpand(true).css_classes(["field", "mono"]).build(),
-            key_bar: gtk::Box::builder().homogeneous(true).css_classes(["keybar"]).build(),
+            key_bar: gtk::Box::builder().css_classes(["keybar"]).build(),
             toast: gtk::Label::builder().wrap(true).max_width_chars(60).visible(false).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["toast"]).build(),
             toast_number: Default::default(),
             works: Default::default(),
@@ -167,7 +176,7 @@ impl App {
             app.connect_panel(side);
             app.reload(side);
         }
-        app.activate(0, true);
+        app.activate(active, true);
         app.start_sidebar();
         app.start_updates();
         app.start_phones();
@@ -209,13 +218,19 @@ impl App {
         head.append(&self.title);
         self.toolbar.set_hexpand(true);
         head.append(&self.toolbar);
-        for (id, color, gap) in commands::TOOLBAR {
+        let right_click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+        right_click.connect_pressed(glib::clone!(
+            #[strong(rename_to = app)]
+            self,
+            move |_, _, _, _| toolbar::customize(&app)
+        ));
+        self.toolbar.add_controller(right_click);
+        for (id, ..) in commands::TOOLBAR {
             let Some(command) = commands::find(id) else { continue };
             let icon = Icon::new(command.symbol(), 19);
             let button = gtk::Button::builder().child(&icon).css_classes(["tool"]).focusable(false).build();
             let app = self.clone();
             button.connect_clicked(move |_| command.run(&app));
-            let _ = (color, gap);
             self.toolbar.append(&button);
             self.tools.borrow_mut().push((id, button, icon));
         }
@@ -234,12 +249,13 @@ impl App {
         // In a narrow window both panels need the place of the sidebar
         let body = fit::Fit::new(true);
         body.set_vexpand(true);
-        self.sidebar.root.set_margin_end(7);
         body.append(&self.sidebar.root);
         body.append(&middle);
+        self.let_sidebar_be_resized(&body, &middle);
         body.append(&self.preview.root);
 
-        self.command_line.append(&label(">_", "prompt"));
+        self.prompt.set_max_width_chars(28);
+        self.command_line.append(&self.prompt);
         self.command_line.append(&self.command);
         self.command.connect_activate(glib::clone!(
             #[strong(rename_to = app)]
@@ -357,6 +373,7 @@ impl App {
         self.show_place();
         if is_other {
             self.show_preview();
+            self.save_soon();
         }
     }
 
@@ -365,6 +382,7 @@ impl App {
         let path = self.panels[self.active()].path();
         let name = panel::place_name(&path);
         self.title.set_text(&name);
+        self.prompt.set_text(&format!("{name} ❯"));
         self.window.set_title(Some(&format!("{name} — MarGib Files")));
         self.sidebar.mark(&path);
         self.show_refusals();
@@ -425,18 +443,7 @@ impl App {
         for panel in &self.panels {
             panel.list.set_look(o.font_size, o.columns, o.attributes, Duration::from_millis(o.tip_delay.into()));
         }
-        let (mut gap, mut any) = (false, false);
-        for (id, button, icon) in self.tools.borrow().iter() {
-            let (_, color, first) = commands::TOOLBAR.iter().find(|t| t.0 == *id).copied().unwrap_or_default();
-            gap |= first;
-            let is_shown = !o.hidden_buttons.iter().any(|b| b == id);
-            button.set_visible(is_shown);
-            if is_shown {
-                button.set_margin_start(if gap && any { 18 } else { 2 });
-                (gap, any) = (false, true);
-            }
-            icon.set_color(style::icon_color(&o.icons, color));
-        }
+        self.arrange_toolbar(&o);
     }
 
     pub fn apply_language(self: &Rc<Self>) {
@@ -451,7 +458,7 @@ impl App {
             let keys = commands::find("toggleSidebar").filter(|_| *tip == "Sidebar").map(|c| format!(" ({})", commands::show_keys(c.first_key())));
             set_tip(button, &(t(tip).to_string() + &keys.unwrap_or_default()));
         }
-        self.command.set_tooltip_text(Some(t("Command, or cd folder")));
+        self.command.set_placeholder_text(Some(t("Command, or cd folder")));
         for (n, panel) in self.panels.iter().enumerate() {
             panel.apply_language(self);
             self.show_head(n);
@@ -473,7 +480,7 @@ impl App {
             let line = gtk::Box::builder().spacing(7).halign(gtk::Align::Center).build();
             line.append(&label(&commands::show_keys(command.first_key()), "cap"));
             line.append(&label(plain(title), "name"));
-            let button = gtk::Button::builder().child(&line).css_classes(["key"]).focusable(false).build();
+            let button = gtk::Button::builder().child(&line).css_classes(["key"]).hexpand(true).focusable(false).build();
             let app = self.clone();
             button.connect_clicked(move |_| command.run(&app));
             self.key_bar.append(&button);
@@ -509,7 +516,8 @@ impl App {
         self.save_waits.set(false);
         let mut s = self.settings.borrow_mut();
         self.options().save(&mut s);
-        self.panels.iter().for_each(|p| p.save(&mut s));
+        self.panels.iter().for_each(|p| p.save(&mut s, &self.known.borrow()));
+        s.set("active", self.active().to_string());
         self.phones.save(&mut s);
         s.set_flag("maximized", self.window.is_maximized());
         if !self.window.is_maximized() && !self.window.is_fullscreen() && self.window.is_mapped() {
@@ -606,7 +614,8 @@ impl App {
             gdk::Key::Escape if panel.is_flat() => self.toggle_flat(),
             _ => match sign {
                 Some(letter) if self.options().typing_filters => self.open_filter(side, letter.encode_utf8(&mut [0; 4])),
-                _ => return false,
+                Some(letter) => panel.list.jump_to(letter),
+                None => return false,
             },
         }
         true
